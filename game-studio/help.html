@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How to · Mr. Morris's Game Studio</title>
   <link rel="icon" href="img/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/studio.css?v=11">
+  <link rel="stylesheet" href="css/studio.css?v=12">
   <style>
     body { overflow: auto; height: auto; background: var(--paper) }
     .help { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 22px; max-width: 1150px; margin: 0 auto; padding: 18px }
@@ -98,6 +98,7 @@
 <ul>
   <li>The game has over 120 built-in sounds in groups (collect and power-ups, jumping and moving, shooting and fighting, winning and losing, menus and talking, racing, monsters and animals, nature and things) and 17 songs (adventure, happy, spooky, space, boss, chill, racing, castle, underwater, jungle, snowy, arcade, mystery, victory, battle, shop, dreamy). Use the DO steps <b>Play sound</b> and <b>Play music</b>. Press <b>▶</b> next to the menu to hear one.</li>
   <li>Each level can have its own music in <b>🌄 Background &amp; music</b>.</li>
+  <li>Let players turn the volume down with a <b>music slider</b> or <b>sound switch</b> (see <a href="#menus">Menus</a>). Their choice is remembered.</li>
   <li><b>Your own sounds:</b> in the <b>🔊 Sounds</b> box press <b>➕</b>, then pick a sound file (up to 1.4 MB) or <b>🎙️ record</b> up to 10 seconds with the microphone. Pick <i>Music</i> to make it loop.</li>
 </ul>
 </section>
@@ -115,6 +116,34 @@
   <li>Cut a sprite sheet into frames with columns and rows.</li>
   <li>Press <b>Save</b>, then <b>Use for a thing</b>, or make a new thing from it.</li>
 </ul>
+</section>
+
+<section id="menus"><h2>🔘 Menus, buttons and settings</h2>
+<p>Start from <b>Title Screen and Menus</b> to see it all working: a title screen, a settings screen, a how-to-play screen and a pause button. Copy the parts into any game.</p>
+<h3>Buttons</h3>
+<ol class="steps">
+  <li>Press <b>＋ New thing ▸ 🔘 Buttons and menus</b> and pick a button. Drag it into a level.</li>
+  <li>Click it to change its words, colours, shape (rounded, pill, square, flat), click sound, or add a small picture.</li>
+  <li>Make it do something with a rule: <b>WHEN</b> <i>Play button is clicked</i> → <b>DO</b> <i>Go to the level Level 1</i>.</li>
+</ol>
+<p>Buttons light up when the mouse is over them and press down when clicked. Put <code>{Score}</code> in a button's words to show a counter. Clicking a button never makes the player jump or shoot.</p>
+<h3>A menu screen</h3>
+<p>A menu is just a level with buttons on it. Make a level called <i>Title screen</i>, put it first in the Levels list, add buttons, and give each button a <b>Go to the level</b> rule. A <b>◀ Back</b> button goes back to the title screen.</p>
+<h3>Sliders and switches</h3>
+<ul>
+  <li>A <b>🎚️ slider</b> is dragged to pick a number. A <b>🔛 switch</b> is clicked to turn something on or off.</li>
+  <li>Click it and choose in <b>What it changes</b> (sliders) or <b>What it turns on and off</b> (switches): the music, the sounds, full screen (switches only) or one of your counters. Linked to a counter, the slider sets the counter (like <i>Lives to start</i>, from 1 to 9) and a switch sets it to 1 or 0.</li>
+  <li>Not linked to anything? Use <b>WHEN</b> <i>The switch … is on</i> or <i>The slider … is ≥ 5</i>.</li>
+  <li><b>DO</b> steps: <i>Set the slider … to</i>, <i>Turn the switch … on / off / the other way</i>, <i>Set the music / sound volume to … %</i>, <i>Full screen on / off / switch</i>.</li>
+</ul>
+<div class="tip">The sound and music volume are <b>remembered</b> for each game, even after the player closes it.</div>
+<h3>Pause menu</h3>
+<ul>
+  <li>Tick <b>⏸️ Pause menu (press P)</b> in the Game settings. Players press <kbd>P</kbd> to pause.</li>
+  <li>Or make a <b>⏸ small button</b> and write <b>WHEN</b> <i>Pause button is clicked</i> → <b>DO</b> <i>Pause the game</i>.</li>
+  <li>The pause menu has: keep playing, sound volume, music volume, full screen, start this level again, and back to the first level. Use <kbd>←</kbd> <kbd>→</kbd> to change the volume.</li>
+</ul>
+<div class="tip">Buttons, sliders and switches stay in place on the screen when the camera moves. Untick <b>Stays in place on the screen</b> to make one part of the world instead (like a button on a wall).</div>
 </section>
 
 <section id="rpg"><h2>🗡️ RPGs and top-down adventures</h2>
@@ -191,7 +220,7 @@
   <li><b>WHEN</b> <i>Gems ≥ the counter PickCost</i> compares two counters (can I afford it?).</li>
   <li><b>DO</b> <i>Add PerSec × 1 to Gems</i> adds one counter to another. Use × -1 to take it away (pay the price).</li>
   <li><b>DO</b> <i>Multiply PickCost by 1.15</i> makes the price go up.</li>
-  <li>Buttons are <i>Colour box</i> things with words on top. <b>WHEN</b> <i>… is clicked</i> works on anything.</li>
+  <li>Buttons are <i>Colour box</i> things with words on top. You can also use real buttons from <b>＋ New thing ▸ 🔘 Buttons and menus</b>. <b>WHEN</b> <i>… is clicked</i> works on anything.</li>
 </ul>
 <p><b>Escape the Study</b> is an escape room. Every clue is a <b>WHEN</b> <i>… is clicked</i> rule with a talk box. The safe uses <b>Ask</b> (the answer number goes in a counter), the key goes in the bag with <i>Put … in the bag</i>, and the door checks <i>The bag has at least 1 Gold key</i>. A Time counter counts down. Change the clues and the code to make your own room.</p>
 </section>
@@ -228,6 +257,8 @@
 <h3>…make an escape room or point-and-click game?</h3><p>Start from <b>Escape the Study</b>. See <a href="#clicker">Escape rooms</a>.</p>
 <h3>…make a fighting game?</h3><p>Start from <b>Brawl Stage</b>. See <a href="#fighting">Fighting games</a>.</p>
 <h3>…make a character talk?</h3><p>Give it the <i>Talks</i> power and type what it says. Players press <kbd>E</kbd> next to it. Or use the DO steps <b>… says … for … seconds</b> (speech bubble) and <b>Show a talk box</b>.</p>
+<h3>…make a title screen, a menu or a settings screen?</h3><p>Start from <b>Title Screen and Menus</b>. See <a href="#menus">Menus, buttons and settings</a>.</p>
+<h3>…add a pause menu or a volume slider?</h3><p>Tick <b>⏸️ Pause menu</b> in the Game settings, or see <a href="#menus">Menus, buttons and settings</a>.</p>
 <h3>…add a timer?</h3><p>Use <b>✨ Recipes ▸ Countdown timer</b>.</p>
 <h3>…make enemies keep appearing?</h3><p>Give a thing the <i>Makes copies</i> power, or write <b>WHEN</b> Every 2 seconds → <b>DO</b> Make a new Enemy at a random spot.</p>
 <h3>…make my game work on a tablet or phone?</h3><p>In the Game settings, set <b>📱 Touch buttons</b> to <i>On</i> (or <i>Auto</i>). A d-pad and A/B buttons appear.</p>
@@ -296,8 +327,8 @@
 
     </article>
   </div>
-  <script src="js/art.js?v=11"></script>
-  <script src="js/catalog.js?v=11"></script>
+  <script src="js/art.js?v=12"></script>
+  <script src="js/catalog.js?v=12"></script>
   <script>
   (function () {
     'use strict';

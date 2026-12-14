@@ -459,6 +459,83 @@
     return base('Brawl Stage', [{ id: id('l'), name: 'Sky Island', bg: '#7ec8ff', w: 800, h: 450, items }], [hero, robo, ground, dirt, cloudP, cloud, fire, laser], rules, []);
   }
 
+  // Title screen, settings screen and a pause button: shows off buttons, sliders and switches.
+  function menus() {
+    const ui = (kind, name, extra) => Object.assign({ id: id('t'), name, kind, fixed: true, layer: 3, powers: [] }, extra);
+    const txt = (name, text, size, color, w, h) => ({ id: id('t'), name, kind: 'text', text, size, color, fixed: true, layer: 3, w, h, powers: [] });
+    const btn = (name, text, bg, w, h, extra) => ui('button', name, Object.assign({ text, size: 24, color: '#ffffff', bg, style: 'rounded', w, h, sound: 'click' }, extra || {}));
+    const title = txt('Title', 'STAR HOPPER', 64, '#ffe14a', 600, 80);
+    const tagline = txt('Tagline', 'Hop across the clouds and grab every star!', 22, '#ffffff', 600, 34);
+    const playB = btn('Play button', '▶ Play', '#1fb86b', 240, 60, { size: 28 });
+    const setB = btn('Settings button', '⚙️ Settings', '#6a2fd6', 240, 54, { style: 'pill' });
+    const helpB = btn('How to play button', '❓ How to play', '#2f7de1', 240, 54, { style: 'pill' });
+    const head = txt('Settings title', 'Settings', 48, '#ffffff', 400, 60);
+    const lbl = (name, text) => txt(name, text, 24, '#ffffff', 220, 34);
+    const musicL = lbl('Music label', '🎵 Music'), soundL = lbl('Sound label', '🔊 Sounds'), fullL = lbl('Full screen label', '🖥️ Full screen'), livesL = lbl('Lives label', '❤️ Lives');
+    const musicS = ui('slider', 'Music slider', { counter: '@music', min: 0, max: 100, step: 1, bg: '#1de9c8', w: 260, h: 34 });
+    const soundS = ui('slider', 'Sound slider', { counter: '@sound', min: 0, max: 100, step: 1, bg: '#ffb84a', w: 260, h: 34 });
+    const fullSw = ui('switch', 'Full screen switch', { counter: '@fullscreen', bg: '#1de9c8', w: 96, h: 42 });
+    const livesS = ui('slider', 'Lives slider', { counter: 'Lives to start', min: 1, max: 9, step: 1, bg: '#ff5a7a', w: 260, h: 34 });
+    const backB = btn('Back button', '◀ Back', '#55507a', 180, 52);
+    const howText = txt('How to play text', 'Arrow keys or A / D to move\nUp, W or Space to jump\nGrab the stars, jump on the blobs\nReach the flag to win!\nPress P or click ⏸ to pause', 26, '#ffffff', 600, 200);
+    const pauseB = btn('Pause button', '⏸', '#2b2350', 56, 52, { size: 26 });
+    const hud = txt('Lives and stars', '❤️ {Lives}   ⭐ {Stars}', 26, '#ffffff', 260, 36);
+    const player = thing('Player', 'hero', { powers: [power('platformer'), power('camera'), power('stay', { bottom: false })] });
+    const ground = thing('Ground', 'grass', { tile: true, w: 48, h: 48, layer: 0, powers: [power('solid')] });
+    const brick = thing('Brick', 'brick', { tile: true, w: 48, h: 48, layer: 0, powers: [power('solid')] });
+    const star = thing('Star', 'star', { powers: [power('float')] });
+    const slime = thing('Blob', 'slime', { powers: [power('patrol', { speed: 70 })] });
+    const flag = thing('Flag', 'flag');
+    const cloud = thing('Cloud', 'cloud', { layer: 0 });
+    const G = 402, cx = w => (800 - w) / 2;
+    const titleL = { id: id('l'), name: 'Title screen', bg: '#2a1f5c', w: 800, h: 450, items: [
+      item(cloud, 40, 30), item(cloud, 680, 160), item(cloud, 330, 400),
+      item(title, 175, 40), item(tagline, 170, 120),
+      item(playB, cx(240), 180), item(setB, cx(240), 258), item(helpB, cx(240), 330),
+    ] };
+    const settingsL = { id: id('l'), name: 'Settings', bg: '#1d2a4f', w: 800, h: 450, items: [
+      item(head, 300, 24),
+      item(musicL, 150, 108), item(musicS, 390, 108),
+      item(soundL, 150, 168), item(soundS, 390, 168),
+      item(livesL, 150, 228), item(livesS, 390, 228),
+      item(fullL, 150, 290), item(fullSw, 390, 286),
+      item(backB, cx(180), 370),
+    ] };
+    const helpHead = txt('How to play title', 'How to play', 48, '#ffffff', 400, 60);
+    const helpL = { id: id('l'), name: 'How to play', bg: '#1f3b3a', w: 800, h: 450, items: [
+      item(helpHead, 262, 24), item(howText, 190, 100), item(backB, cx(180), 370),
+    ] };
+    const stars = (x, y, n) => Array.from({ length: n }, (_, i) => item(star, x + i * 48, y));
+    const gameL = { id: id('l'), name: 'Level 1', bg: '#8fd3ff', w: 2000, h: 450, items: [
+      item(cloud, 150, 60), item(cloud, 700, 100), item(cloud, 1300, 50), item(cloud, 1800, 90),
+      item(ground, 0, G, 864, 48), item(ground, 1008, G, 992, 48),
+      item(brick, 400, 312, 144, 48), item(brick, 1200, 290, 144, 48),
+      ...stars(412, 262, 3), ...stars(700, 350, 3), ...stars(1212, 240, 3), ...stars(1600, 350, 4),
+      item(slime, 650, G - 30), item(slime, 1500, G - 30),
+      item(flag, 1900, G - 48),
+      item(player, 80, 300),
+      item(hud, 12, 10), item(pauseB, 732, 10),
+    ] };
+    const rules = [
+      { when: [W('clicked', { a: playB.id })], do: [D('goLevel', { level: gameL.id })] },
+      { when: [W('clicked', { a: setB.id })], do: [D('goLevel', { level: settingsL.id })] },
+      { when: [W('clicked', { a: helpB.id })], do: [D('goLevel', { level: helpL.id })] },
+      { when: [W('clicked', { a: backB.id })], do: [D('goLevel', { level: titleL.id })] },
+      { when: [W('clicked', { a: pauseB.id })], do: [D('pause')] },
+      { when: [W('start'), W('check', { counter: 'Lives to start', op: '≥', n: 1 })], do: [D('set', { counter: 'Lives', n: 0 }), D('addCounter', { from: 'Lives to start', times: 1, counter: 'Lives' })] },
+      { when: [W('jumps', { a: player.id })], do: [D('sound', { sound: 'jump' })] },
+      { when: [W('touch', { a: player.id, b: star.id })], do: [D('remove', { a: star.id }), D('add', { n: 1, counter: 'Stars' }), D('sound', { sound: 'coin' })] },
+      { when: [W('touch', { a: player.id, b: slime.id }), W('falling', { a: player.id })], do: [D('remove', { a: slime.id }), D('jump', { a: player.id }), D('sound', { sound: 'pop' })] },
+      { when: [W('touch', { a: player.id, b: slime.id })], do: [D('add', { n: -1, counter: 'Lives' }), D('respawn', { a: player.id }), D('sound', { sound: 'hit' })] },
+      { when: [W('leaves', { a: player.id })], do: [D('add', { n: -1, counter: 'Lives' }), D('respawn', { a: player.id }), D('sound', { sound: 'hit' })] },
+      { when: [W('check', { counter: 'Lives', op: '≤', n: 0 })], do: [D('gameOver', { text: 'Game over!\nStars: {Stars}' })] },
+      { when: [W('touch', { a: player.id, b: flag.id })], do: [D('sound', { sound: 'powerup' }), D('win', { text: 'You win!\nStars: {Stars}' })] },
+    ];
+    return base('Star Hopper', [titleL, settingsL, helpL, gameL],
+      [title, tagline, playB, setB, helpB, head, helpHead, musicL, soundL, livesL, fullL, musicS, soundS, livesS, fullSw, backB, howText, pauseB, hud, player, ground, brick, star, slime, flag, cloud],
+      rules, [{ name: 'Lives to start', start: 3, show: false }, { name: 'Lives', start: 3, show: false }, { name: 'Stars', start: 0, show: false }], { pauseMenu: true });
+  }
+
   const LIST = [
     { key: 'platformer', name: 'Jump and Run', icon: '🏃', desc: 'Run, jump on slimes, grab coins and reach the flag. 2 levels.', make: platformer },
     { key: 'maze', name: 'Gem Maze', icon: '💎', desc: 'Seen from above. Collect every gem before the ghost catches you.', make: maze },
@@ -473,6 +550,7 @@
     { key: 'tycoon', name: 'Gem Tycoon', icon: '💎', desc: 'Clicker game: click the giant gem, buy helpers that mine for you, reach 10,000 gems.', make: gemTycoon },
     { key: 'escape', name: 'Escape the Study', icon: '🔐', desc: 'Escape room: click things to find clues, crack the safe, find the key before time runs out.', make: escapeRoom },
     { key: 'brawl', name: 'Brawl Stage', icon: '🥊', desc: 'Fighting game: hit to build up damage %, then knock your rival off the stage. 1 or 2 players.', make: brawl },
+    { key: 'menus', name: 'Title Screen and Menus', icon: '🔘', desc: 'A title screen with Play, Settings and How to play buttons; volume sliders and switches; a pause button. Copy the menus into any game.', make: menus },
     { key: 'clicker', name: 'Bat Clicker', icon: '🦇', desc: 'Click the bouncing bats before the timer runs out.', make: clicker },
     { key: 'blank', name: 'Empty game', icon: '⬜', desc: 'Start from nothing and build it your way.', make: blank },
   ];

@@ -12,6 +12,20 @@
     if (actx && actx.state === 'suspended') actx.resume();
     return actx;
   }
+  // Volume (the player's settings): every sound goes through sfxBus, music through musBus.
+  const vol = { sound: 1, music: 1 };
+  let sfxBus = null, musBus = null;
+  function bus(kind) {
+    const a = actx; if (!a) return null;
+    if (!sfxBus) { sfxBus = a.createGain(); sfxBus.connect(a.destination); musBus = a.createGain(); musBus.connect(a.destination); }
+    sfxBus.gain.value = vol.sound; musBus.gain.value = vol.music;
+    return kind === 'music' ? musBus : sfxBus;
+  }
+  function setVolume(kind, v) {
+    vol[kind] = Math.max(0, Math.min(1, Number(v) || 0));
+    if (sfxBus) { sfxBus.gain.value = vol.sound; musBus.gain.value = vol.music; }
+    if (kind === 'music' && music.el) music.el.volume = 0.6 * vol.music;
+  }
   function note(freq, t, dur, type, vol, slideTo, dest) {
     const a = actx; if (!a) return;
     const o = a.createOscillator(), g = a.createGain();
@@ -20,7 +34,7 @@
     if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
     g.gain.setValueAtTime(vol || 0.12, t);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(dest || a.destination);
+    o.connect(g); g.connect(dest || bus('sound') || a.destination);
     o.start(t); o.stop(t + dur + 0.02);
   }
   function tone(freq, dur, type, vol, slideTo, delay) {
@@ -35,7 +49,7 @@
     for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
     const s = a.createBufferSource(), g = a.createGain();
     s.buffer = buf; g.gain.setValueAtTime(vol || 0.3, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    s.connect(g); g.connect(dest || a.destination); s.start(t);
+    s.connect(g); g.connect(dest || bus('sound') || a.destination); s.start(t);
   }
   function noise(dur, vol, delay) { const a = audio(); if (a) noiseAt(a.currentTime + (delay || 0), dur, vol); }
   const SFX = {
@@ -176,7 +190,7 @@
     if (silent) return;
     if (SFX[name]) { try { SFX[name](); } catch (e) { /* sound is optional */ } return; }
     const s = findSound(project, name);
-    if (s && s.src) { try { const a = new Audio(s.src); a.volume = 0.85; a.play().catch(() => {}); } catch (e) { /* ignore */ } }
+    if (s && s.src) { try { if (!vol.sound) return; const a = new Audio(s.src); a.volume = 0.85 * vol.sound; a.play().catch(() => {}); } catch (e) { /* ignore */ } }
     else if (name && strict) throw new Error('There is no sound called "' + name + '".');
   }
 
@@ -240,12 +254,12 @@
     if (SONGS[name]) {
       const a = audio(); if (!a) return;
       music.song = SONGS[name]; music.step = 0; music.next = a.currentTime + 0.05;
-      music.gain = a.createGain(); music.gain.gain.value = 0.55; music.gain.connect(a.destination);
+      music.gain = a.createGain(); music.gain.gain.value = 0.55; music.gain.connect(bus('music') || a.destination);
       music.timer = setInterval(musicTick, 25);
     } else {
       const s = findSound(project, name);
       if (!s) throw new Error('There is no music called "' + name + '".');
-      try { music.el = new Audio(s.src); music.el.loop = true; music.el.volume = 0.6; music.el.play().catch(() => {}); } catch (e) { /* ignore */ }
+      try { music.el = new Audio(s.src); music.el.loop = true; music.el.volume = 0.6 * vol.music; music.el.play().catch(() => {}); } catch (e) { /* ignore */ }
     }
     music.name = name;
   }
@@ -443,10 +457,91 @@
     // RPG: the bag, quests, questions, shops and battles. 3D: pointer lock for mouse steering.
     let bag = {}, bagOrder = [], quests = [], usedNow = [], beatenNow = [], askQ = null, shopUI = null, battle = null, locked = false;
     let team = [], caughtNow = [], finishedNow = [], race = null, fightRoster = [], lastDt = 0;
-    const modal = () => askQ || shopUI || battle;
+    let pauseUI = null;
+    const modal = () => pauseUI || askQ || shopUI || battle;
     const saveKey = 'mmgs.save.' + (project.id || project.title || 'game');
     const held = {}, pressed = {}, released = {};
-    const mouse = { x: 0, y: 0, sx: 0, sy: 0, clicked: false, down: false, drag: null };
+    const mouse = { x: 0, y: 0, sx: 0, sy: 0, clicked: false, uiClick: false, down: false, drag: null, ui: null };
+
+    // ---------- menus, buttons and settings ----------
+    // Buttons, sliders and on/off switches are things with kind 'button' | 'slider' | 'switch'.
+    // A thing with a kind (words too) and "fixed" stays in place on the screen.
+    const UIK = { button: 1, slider: 1, switch: 1 };
+    const onScreenT = t => !!(t.fixed && t.kind && t.kind !== 'sprite');
+    function inside(i, p) { const x = onScreenT(i.t) ? p.sx : p.x, y = onScreenT(i.t) ? p.sy : p.y; return x >= i.x && x <= i.x + i.w && y >= i.y && y <= i.y + i.h; }
+    // The player's settings (sound and music volume), remembered for this game.
+    const setKey = 'mmgs.settings.' + (project.id || project.title || 'game');
+    const settings = { sound: 100, music: 100 };
+    try { let d = null; try { d = localStorage.getItem(setKey); } catch (e) { /* sandboxed */ } Object.assign(settings, JSON.parse(d || opts.settings || 'null') || {}); } catch (e) { /* ignore */ }
+    function applySettings() { setVolume('sound', settings.sound / 100); setVolume('music', settings.music / 100); }
+    applySettings();
+    function keepSettings() {
+      const d = JSON.stringify(settings);
+      try { localStorage.setItem(setKey, d); } catch (e) { /* the play window keeps it instead */ }
+      opts.settings = d;
+      if (opts.onSettings) opts.onSettings(d);
+    }
+    function setSetting(k, v) { settings[k] = Math.round(clamp(Number(v) || 0, 0, 100)); applySettings(); keepSettings(); }
+    const canFull = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+    const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+    function setFull(on) {
+      try {
+        if (on && !isFull()) { const el = document.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen; if (f) { const r = f.call(el); if (r && r.catch) r.catch(() => {}); } }
+        else if (!on && isFull()) { const f = document.exitFullscreen || document.webkitExitFullscreen; if (f) { const r = f.call(document); if (r && r.catch) r.catch(() => {}); } }
+      } catch (e) { /* not allowed here */ }
+    }
+    const SETTING = { '@sound': 'sound', '@music': 'music' };
+    function uiRange(n) {
+      if (SETTING[n.t.counter]) return [0, 100];
+      const a = Number(n.t.min) || 0, b = n.t.max == null || n.t.max === '' ? 10 : Number(n.t.max);
+      return [a, b === a ? a + 1 : b];
+    }
+    function uiVal(n) {
+      const k = n.t.counter || '';
+      if (k === '@fullscreen') return isFull() ? 1 : 0;
+      if (SETTING[k]) return settings[SETTING[k]];
+      if (k) return val(k);
+      if (n.st.val == null) n.st.val = n.t.kind === 'slider' ? (n.t.value != null ? Number(n.t.value) : uiRange(n)[0]) : (n.t.value ? 1 : 0);
+      return n.st.val;
+    }
+    function uiSet(n, v) {
+      const k = n.t.counter || '';
+      if (k === '@fullscreen') setFull(!!v);
+      else if (SETTING[k]) setSetting(SETTING[k], v);
+      else if (k) counters[k] = v;
+      else n.st.val = v;
+    }
+    function slide(n, p) {
+      const x = onScreenT(n.t) ? p.sx : p.x, pad = n.h / 2, [a, b] = uiRange(n);
+      const k = clamp((x - n.x - pad) / Math.max(1, n.w - pad * 2), 0, 1), stp = Math.abs(Number(n.t.step) || 1);
+      let v = a + k * (b - a);
+      v = Math.round(v / stp) * stp; v = Math.round(v * 1000) / 1000;
+      if (v !== uiVal(n)) uiSet(n, v);
+    }
+    // What a button, slider or switch looks like right now (for drawing).
+    function uiLook(n) {
+      if (!UIK[n.t.kind]) return {};
+      const v = uiVal(n), [a, b] = uiRange(n);
+      return { hover: !!n.st.hover, down: !!n.st.down, value: v, ratio: clamp((v - a) / (b - a), 0, 1), on: !!v };
+    }
+    function pauseRows() {
+      const pct = v => v ? v + '%' : '🔇 off';
+      const r = [{ k: 'resume', label: '▶ Keep playing' }, { k: 'sound', label: '🔊 Sounds', right: pct(settings.sound) }, { k: 'music', label: '🎵 Music', right: pct(settings.music) }];
+      if (canFull()) r.push({ k: 'full', label: isFull() ? '🗗 Leave full screen' : '⛶ Full screen' });
+      r.push({ k: 'restart', label: '🔄 Start this level again' });
+      if (levelIdx > 0) r.push({ k: 'home', label: '🏠 Back to the first level' });
+      return r;
+    }
+    function pausePick(i) {
+      const r = pauseRows()[i]; if (!r) return;
+      sfx('click');
+      if (r.k === 'resume') pauseUI = null;
+      else if (r.k === 'sound' || r.k === 'music') setSetting(r.k, settings[r.k] ? 0 : 100);
+      else if (r.k === 'full') setFull(!isFull());
+      else if (r.k === 'restart') { pauseUI = null; api.restartLevel(); }
+      else if (r.k === 'home') { pauseUI = null; pending = 0; }
+    }
+    function openPause() { if (end || showTitle || problem || modal()) return; pauseUI = { sel: 0 }; sfx('pause'); }
 
     function fail(e) {
       const info = { message: (e && e.message) || String(e), rule: (e && e.rule) || curRule || 0 };
@@ -680,9 +775,11 @@
       keyPressed: k => !!pressed[k],
       keyHeld: k => !!held[k],
       keyReleased: k => !!released[k],
-      clicked(name) { if (!mouse.clicked) return narrow(name, []); return narrow(name, sel(name).filter(i => !i.hidden && mouse.x >= i.x && mouse.x <= i.x + i.w && mouse.y >= i.y && mouse.y <= i.y + i.h)); },
+      clicked(name) { if (!mouse.clicked && !mouse.uiClick) return narrow(name, []); return narrow(name, sel(name).filter(i => !i.hidden && inside(i, mouse))); },
       clickedAnywhere: () => mouse.clicked,
-      mouseOver: name => narrow(name, sel(name).filter(i => !i.hidden && mouse.x >= i.x && mouse.x <= i.x + i.w && mouse.y >= i.y && mouse.y <= i.y + i.h)),
+      mouseOver: name => narrow(name, sel(name).filter(i => !i.hidden && inside(i, mouse))),
+      switchOn: name => narrow(name, sel(name).filter(i => !!uiVal(i))),
+      sliderIs(name, op, n) { return narrow(name, sel(name).filter(i => compare(uiVal(i), op, Number(n) || 0))); },
       touches(a, b) {
         const la = sel(a), lb = sel(b), ra = new Set(), rb = new Set();
         for (const x of la) { if (x.hidden) continue; for (const y of lb) { if (x !== y && !y.hidden && overlap(x, y, 1)) { ra.add(x); rb.add(y); } } }
@@ -797,6 +894,11 @@
         pending = i;
       },
       restartLevel() { pending = levelIdx; pendingKeep = true; },
+      pauseGame() { openPause(); },
+      setVolume(kind, pct) { setSetting(kind === 'music' ? 'music' : 'sound', Number(pct)); },
+      fullScreen(how) { setFull(how === 'on' ? true : how === 'off' ? false : !isFull()); },
+      setSlider(name, n) { sel(name).forEach(i => { const [a, b] = uiRange(i); uiSet(i, clamp(Number(n) || 0, Math.min(a, b), Math.max(a, b))); }); },
+      setSwitch(name, how) { sel(name).forEach(i => uiSet(i, how === 'on' ? 1 : how === 'off' ? 0 : uiVal(i) ? 0 : 1)); },
       giveItem(name, n) { thingNamed(name); giveItem(name, n == null ? 1 : n); },
       takeItem(name, n) { thingNamed(name); giveItem(name, -(n == null ? 1 : Number(n) || 0)); },
       startQuest(q) { q = String(q); if (!quests.some(x => x.name === q)) { quests.push({ name: q, done: false, t: 0 }); sfx('magic'); msg = { text: '📜 New quest:\n' + fill(q), t: 2 }; } },
@@ -885,7 +987,7 @@
       counters = {};
       (project.counters || []).forEach(c => { counters[c.name] = Number(c.start) || 0; });
       end = null; carry = {};
-      bag = {}; bagOrder = []; quests = []; askQ = null; shopUI = null; battle = null; team = [];
+      bag = {}; bagOrder = []; quests = []; askQ = null; shopUI = null; battle = null; pauseUI = null; team = [];
       stopMusic();
       loadLevel(opts.startLevel || 0, true);
     }
@@ -2180,7 +2282,7 @@
       // Things standing in the world, far ones first.
       const list = [];
       inst.forEach(n => {
-        if ((n === eye && !chase) || n.dead || n.hidden || walls.includes(n) || (n.t.kind === 'text' && n.t.fixed)) return;
+        if ((n === eye && !chase) || n.dead || n.hidden || walls.includes(n) || onScreenT(n.t) || UIK[n.t.kind]) return;
         if (floors.includes(n) && !n.t._p.raceGate) return; // flat on the ground
         const oc = center(n), rx = oc.x - c.x, ry = oc.y - c.y, depth = rx * fx + ry * fy;
         if (depth < 6) return;
@@ -2277,7 +2379,7 @@
         g.fillStyle = 'rgba(10,10,30,.6)'; roundRect(mx - 4, my - 4, mw + 8, mh + 8, 8); g.fill();
         g.fillStyle = 'rgba(200,200,220,.85)'; walls.forEach(w => g.fillRect(mx + w.x * k, my + w.y * k, Math.max(1, w.w * k), Math.max(1, w.h * k)));
         inst.forEach(n => {
-          if (n === eye || n.dead || n.hidden || walls.includes(n) || n.t.kind === 'text') return;
+          if (n === eye || n.dead || n.hidden || walls.includes(n) || (n.t.kind && n.t.kind !== 'sprite')) return;
           const P2 = n.t._p, col = isEnemy(n) ? '#ff5470' : (P2.collect || P2.item || P2.goal) ? '#ffd23f' : P2.talks || P2.shop ? '#7cf' : null;
           if (!col) return;
           g.fillStyle = col; g.fillRect(mx + center(n).x * k - 2, my + center(n).y * k - 2, 4, 4);
@@ -2286,7 +2388,7 @@
         g.fillStyle = '#5ef08a'; g.beginPath(); g.moveTo(ex + Math.cos(ang) * 7, ey + Math.sin(ang) * 7); g.lineTo(ex + Math.cos(ang + 2.4) * 5, ey + Math.sin(ang + 2.4) * 5); g.lineTo(ex + Math.cos(ang - 2.4) * 5, ey + Math.sin(ang - 2.4) * 5); g.fill();
       }
       // Labels that stay on the screen.
-      inst.forEach(n => { if (!n.dead && !n.hidden && n.t.kind === 'text' && n.t.fixed) A.draw(g, n.t, project, n.x, n.y, n.w, n.h, { text: fill(n.text) }); });
+      inst.slice().sort((a, b) => ((a.t.layer == null ? 1 : a.t.layer) - (b.t.layer == null ? 1 : b.t.layer)) || (a.uid - b.uid)).forEach(n => { if (!n.dead && !n.hidden && onScreenT(n.t)) A.draw(g, n.t, project, n.x, n.y, n.w, n.h, Object.assign({ text: fill(n.text) }, uiLook(n))); });
       if (!locked && s.mouse !== false && !touchUI && levelTime < 6 && !showTitle) { g.font = 'bold 14px system-ui'; g.fillStyle = 'rgba(255,255,255,.75)'; g.textAlign = 'center'; g.fillText('Click the game to steer with the mouse', W / 2, H - 14); g.textAlign = 'left'; }
     }
 
@@ -2384,6 +2486,11 @@
         g.textBaseline = 'alphabetic';
       };
       if (askQ) menuBox(fill(askQ.text), '', askQ.choices.map(c => ({ label: fill(c) })), askQ.sel, 'Press a number, or use the arrows and Space');
+      if (pauseUI) {
+        g.fillStyle = 'rgba(10,12,40,.55)'; g.fillRect(0, 0, W, H);
+        uiRects = [];
+        menuBox('⏸️ Paused', project.title || '', pauseRows(), pauseUI.sel, '← → change the volume · Space to pick' + (project.pauseMenu ? ' · P to keep playing' : ''));
+      }
       if (shopUI) {
         const m = shopUI.s.money;
         menuBox('🏪 ' + fill(shopUI.s.words || 'Welcome!'), (m ? m + ': ' + Math.floor(val(m)) + '   ' : '') + (shopUI.note || ''),
@@ -2524,7 +2631,7 @@
       const ox = -cam.x * z + sx, oy = -cam.y * z + sy;
       const list = inst.filter(i => !i.hidden).sort((a, b) => ((a.t.layer == null ? 1 : a.t.layer) - (b.t.layer == null ? 1 : b.t.layer)) || (a.uid - b.uid));
       for (const n of list) {
-        const fixed = n.t.kind === 'text' && n.t.fixed;
+        const fixed = onScreenT(n.t);
         if (fixed) g.setTransform(1, 0, 0, 1, 0, 0); else g.setTransform(z, 0, 0, z, ox, oy);
         const P = n.t._p;
         let x = n.x, y = n.y, w = n.w, h = n.h, alpha = 1;
@@ -2547,7 +2654,7 @@
         const frame = n.t.anim === 'never' ? 0 : Math.floor((n.animT || 0) * A.fps(key, project));
         const swinging = P.attack && n.st.atkT > 0 && n.st.atkDir;
         if (P.attack && !swinging) drawSword(n, P.attack, null, alpha);
-        A.draw(g, key !== n.t.art ? Object.assign({}, n.t, { art: key }) : n.t, project, x, y, w, h, { flip: P.faces && !n.art ? !!n.st.faceFlip : n.flip, angle: ang, text: fill(n.text), frame, alpha });
+        A.draw(g, key !== n.t.art ? Object.assign({}, n.t, { art: key }) : n.t, project, x, y, w, h, Object.assign({ flip: P.faces && !n.art ? !!n.st.faceFlip : n.flip, angle: ang, text: fill(n.text), frame, alpha }, uiLook(n)));
         if (swinging) {
           const d = n.st.atkDir, c = center(n), r = Math.max(n.w, n.h) / 2 + (Number(P.attack.reach) || 44) * 0.75, a0 = Math.atan2(d.y, d.x), k = 1 - n.st.atkT / SWING, e = 1 - (1 - k) * (1 - k);
           // a faint trail behind the blade, then the sword itself sweeping across
@@ -2691,11 +2798,22 @@
     // Question boxes, shops and battles take the keys and clicks while they are open.
     let uiRects = [];
     function uiPick(i) {
+      if (pauseUI) { pauseUI.sel = i; pausePick(i); return; }
       if (askQ) { if (i < 0 || i >= askQ.choices.length) return; if (askQ.counter) counters[askQ.counter] = i + 1; askQ = null; sfx('click'); return; }
       if (shopUI) { if (i === shopUI.list.length) { shopUI = null; sfx('door'); } else buy(i); return; }
       if (battle) battleAct(i);
     }
     function uiKey(k) {
+      if (pauseUI) {
+        const rows = pauseRows(), r = rows[pauseUI.sel] || {};
+        if ((k === 'P' && project.pauseMenu) || k === 'Escape') { pauseUI = null; sfx('click'); return; }
+        if (/^[1-9]$/.test(k)) { pauseUI.sel = Math.min(rows.length - 1, Number(k) - 1); pausePick(pauseUI.sel); return; }
+        if ((k === 'Left' || k === 'A' || k === 'Right' || k === 'D') && (r.k === 'sound' || r.k === 'music')) { setSetting(r.k, settings[r.k] + (k === 'Left' || k === 'A' ? -10 : 10)); if (r.k === 'sound') sfx('blip'); return; }
+        if (k === 'Up' || k === 'W') { pauseUI.sel = (pauseUI.sel + rows.length - 1) % rows.length; sfx('click'); }
+        else if (k === 'Down' || k === 'S') { pauseUI.sel = (pauseUI.sel + 1) % rows.length; sfx('click'); }
+        else if (k === 'Space' || k === 'Enter') pausePick(pauseUI.sel);
+        return;
+      }
       const box = askQ || shopUI || battle, count = askQ ? askQ.choices.length : shopUI ? shopUI.list.length + 1 : battle.opts.length;
       if (battle && (battle.turn !== 'menu' || battle.intro > 0)) { if (k === 'Space' || k === 'Enter') battle.t = Math.min(battle.t, 0.05); return; }
       box.sel = box.sel || 0;
@@ -2714,6 +2832,7 @@
       audio();
       if (showTitle) { showTitle = false; return; }
       if (talkQ.length) { if (!e.repeat) talkQ.shift(); held[k] = true; return; }
+      if (k === 'P' && project.pauseMenu && !pauseUI && !e.repeat && !modal()) { openPause(); return; }
       if (modal()) { if (!e.repeat) uiKey(k); held[k] = true; return; }
       if (!held[k]) pressed[k] = true;
       held[k] = true;
@@ -2730,6 +2849,20 @@
       if (modal()) { const sp = toScreen(e), r = uiRects.find(q => sp.x >= q.x && sp.x <= q.x + q.w && sp.y >= q.y && sp.y <= q.y + q.h); if (r) uiPick(r.i); return; }
       const sp0 = toScreen(e), slot = uiRects.find(q => q.bag && sp0.x >= q.x && sp0.x <= q.x + q.w && sp0.y >= q.y && sp0.y <= q.y + q.h);
       if (slot) { useItem(slot.bag); return; }
+      // Buttons, sliders and switches: clicking them doesn't also make the player jump or shoot.
+      if (!locked) {
+        const pw = toWorld(e), ui = uiUnder(pw);
+        if (ui) {
+          Object.assign(mouse, { x: pw.x, y: pw.y, sx: pw.sx, sy: pw.sy, uiClick: true, down: true, ui });
+          ui.st.down = true;
+          if (ui.t.kind === 'switch') uiSet(ui, uiVal(ui) ? 0 : 1);
+          if (ui.t.kind === 'slider') slide(ui, pw);
+          const snd = ui.t.sound == null ? 'click' : ui.t.sound;
+          if (snd) sfx(snd, project);
+          e.preventDefault();
+          return;
+        }
+      }
       const eye = eye3D();
       if (eye && !touchUI && eye.t._p.fps3d.mouse !== false) {
         if (!locked && canvas.requestPointerLock) { try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (err) { /* not allowed here */ } }
@@ -2738,7 +2871,7 @@
       const p = toWorld(e);
       const b = buttonAt(p);
       if (b) { touchPtr[e.pointerId] = b.k; if (!held[b.k]) pressed[b.k] = true; held[b.k] = true; e.preventDefault(); return; }
-      mouse.x = p.x; mouse.y = p.y; mouse.clicked = true; mouse.down = true;
+      mouse.x = p.x; mouse.y = p.y; mouse.sx = p.sx; mouse.sy = p.sy; mouse.clicked = true; mouse.down = true;
       const hit = inst.filter(i => !i.hidden && i.t._p.drag && p.x >= i.x && p.x <= i.x + i.w && p.y >= i.y && p.y <= i.y + i.h).pop();
       if (hit) { mouse.drag = hit; mouse.dragDx = p.x - hit.x; mouse.dragDy = p.y - hit.y; }
     }
@@ -2750,14 +2883,17 @@
         if (b && b.k !== old) { held[old] = false; released[old] = true; touchPtr[e.pointerId] = b.k; if (!held[b.k]) pressed[b.k] = true; held[b.k] = true; }
         return;
       }
-      mouse.x = p.x; mouse.y = p.y;
+      mouse.x = p.x; mouse.y = p.y; mouse.sx = p.sx; mouse.sy = p.sy;
+      if (mouse.ui && mouse.ui.t.kind === 'slider' && !modal()) slide(mouse.ui, p);
     }
     function onUp(e) {
       const k = e && touchPtr[e.pointerId];
       if (k) { held[k] = false; released[k] = true; delete touchPtr[e.pointerId]; return; }
       if (mouse.lockKey) { held[mouse.lockKey] = false; released[mouse.lockKey] = true; mouse.lockKey = null; }
+      if (mouse.ui) { mouse.ui.st.down = false; mouse.ui = null; }
       mouse.down = false; mouse.drag = null;
     }
+    function uiUnder(p) { return inst.filter(i => UIK[i.t.kind] && !i.hidden && !i.dead && inside(i, p)).sort((a, b) => ((a.t.layer == null ? 1 : a.t.layer) - (b.t.layer == null ? 1 : b.t.layer)) || (a.uid - b.uid)).pop() || null; }
     function onBlur() { for (const k in held) held[k] = false; }
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
@@ -2778,7 +2914,12 @@
       if (battle && !problem) battleStep(dt);
       for (const k in pressed) delete pressed[k];
       for (const k in released) delete released[k];
-      mouse.clicked = false;
+      mouse.clicked = false; mouse.uiClick = false;
+      // Hover look for buttons, and a pointing-hand cursor over anything clickable.
+      let hand = false;
+      if (!modal() && !locked) inst.forEach(i => { if (UIK[i.t.kind]) { i.st.hover = !i.hidden && !i.dead && inside(i, mouse); if (i.st.hover) hand = true; } });
+      const cur = hand ? 'pointer' : '';
+      if (canvas.style.cursor !== cur) canvas.style.cursor = cur;
       render();
     }
     raf = requestAnimationFrame(frame);
