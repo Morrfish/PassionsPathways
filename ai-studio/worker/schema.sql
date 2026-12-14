@@ -61,7 +61,10 @@ CREATE TABLE IF NOT EXISTS usage (
   bonus_credits REAL NOT NULL DEFAULT 0,
   covered_credits REAL NOT NULL DEFAULT 0, -- part of `credits` the teacher covers (reading reference pictures) -- part of `credits` paid from approved bonus credits
   images INTEGER NOT NULL DEFAULT 0,  -- reference pictures sent (kept in the EXPORTS store as img:<id>:<n>)
-  created_at INTEGER NOT NULL
+  created_at INTEGER NOT NULL,
+  alive_at INTEGER,                   -- last sign of life of a running build (heartbeat)
+  cont_of TEXT,                       -- the cut-off build this one continues
+  base_id TEXT                        -- the version a full rewrite started from
 );
 CREATE INDEX IF NOT EXISTS usage_email_day ON usage(email, day);
 CREATE INDEX IF NOT EXISTS usage_email_week ON usage(email, week);
@@ -178,3 +181,12 @@ CREATE TABLE IF NOT EXISTS connections (
 );
 CREATE INDEX IF NOT EXISTS connections_project ON connections(project_id, status);
 CREATE INDEX IF NOT EXISTS connections_status ON connections(status, created_at);
+
+-- Text of a build saved in pieces while it streams, so a build that gets cut off can be continued.
+CREATE TABLE IF NOT EXISTS partials (
+  usage_id TEXT NOT NULL,
+  n INTEGER NOT NULL,
+  text TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (usage_id, n)
+);

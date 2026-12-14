@@ -107,9 +107,13 @@ const MAPS_RULES = `- Maps are allowed. For a map of a place or directions, embe
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"> and <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>, tiles from https://tile.openstreetmap.org/{z}/{x}/{y}.png with the attribution "© OpenStreetMap contributors" (the studio routes these tiles so they load).
 - Use only those exact sources for maps. No Google Maps JavaScript API (it needs a key).`;
 
+// A build that was cut off (out of room, or stopped by the server) is finished with a second call.
+// These models don't take a prefilled answer, so Claude gets what it wrote and is asked for the rest.
+const CONTINUE_FORMAT = `How to answer: you are finishing an answer of yours that was cut off. Write only the rest of it, starting by repeating its last line exactly as the message asks. No introduction, no summary, no starting over.`;
+
 // net: { maps: true/false, hosts: [approved hostnames for this app] }
 export function buildSystem(settings, mode = 'full', net = {}) {
-  let base = BUILD_RULES.replace('{{FORMAT}}', mode === 'edit' ? EDIT_FORMAT : FULL_FORMAT);
+  let base = BUILD_RULES.replace('{{FORMAT}}', mode === 'edit' ? EDIT_FORMAT : mode === 'continue' ? CONTINUE_FORMAT : FULL_FORMAT);
   const online = [];
   if (net.maps) online.push(MAPS_RULES);
   if (net.hosts && net.hosts.length) {
@@ -135,6 +139,51 @@ export function buildUserMessage(prompt, currentHtml, images = [], assets = []) 
   }
   if (!currentHtml) return `Build this app:\n${prompt}${pics}`;
   return `Here is the student's current app:\n\`\`\`html\n${currentHtml}\n\`\`\`\n\nChange it like this:\n${prompt}${pics}`;
+}
+
+// The last line of a cut-off answer (two lines if the last one is very short). Claude repeats it so the
+// two parts can be joined at the right place.
+export function anchorOf(prior) {
+  const lines = String(prior).split('\n');
+  let a = lines.pop();
+  while (a.trim().length < 12 && lines.length) a = lines.pop() + '\n' + a;
+  return a;
+}
+
+// The message for finishing a cut-off build.
+export function continueMessage(prompt, prior, assets = [], currentHtml = null) {
+  return `${buildUserMessage(prompt, currentHtml, [], assets)}
+
+---
+You already started answering this, but your answer was cut off. Here is everything you wrote so far:
+<previous_answer>
+${prior}
+</previous_answer>
+
+Continue that answer from exactly where it stops. Begin by writing again its last line (it may be unfinished, so finish it):
+<last_line>
+${anchorOf(prior)}
+</last_line>
+Then keep going. Don't start over, don't repeat anything earlier, and don't write anything before that line. Finish the html document and close the \`\`\`html code block.`;
+}
+
+// Joins a cut-off answer and its continuation. Claude was asked to begin by repeating the last line;
+// if it did, splice there. Otherwise drop any overlap, then just append.
+export function joinContinued(prior, cont) {
+  let c = String(cont).replace(/^\s*```html[^\n]*\n/i, '');
+  const anchor = anchorOf(prior);
+  const keyLen = Math.min(anchor.trim().length, 80);
+  const key = anchor.trim().slice(0, keyLen);
+  const at = key ? c.slice(0, 4000).indexOf(key) : -1;
+  if (at >= 0) {
+    const base = prior.slice(0, prior.length - anchor.length);
+    const lead = anchor.slice(0, anchor.length - anchor.trimStart().length); // keep the line's indent
+    return base + lead + c.slice(at);
+  }
+  for (let k = Math.min(600, prior.length, c.length); k >= 12; k--) {
+    if (prior.endsWith(c.slice(0, k))) return prior + c.slice(k);
+  }
+  return prior + c;
 }
 
 // Reference pictures go before the text, as the API recommends.
@@ -271,16 +320,38 @@ async function mockBuild(userText, onText, onThinking, images, system = '') {
     for (let i = 0; i < t.length; i += 40) { onText(t.slice(i, i + 40)); await sleep(10); }
     return { text: t, model: 'mock', usage: { input_tokens: 1800, output_tokens: 120 }, stop_reason: 'end_turn' };
   }
+  if (system.includes('finishing an answer of yours that was cut off')) {
+    // Test mode continue: repeat the last line, then finish the app.
+    const prior = (userText.match(/<previous_answer>\n([\s\S]*)\n<\/previous_answer>/) || [, ''])[1];
+    const orig = (userText.match(/Build this app:\n([\s\S]*?)\n\n(?:The student|---)/) || [, 'an app'])[1].trim();
+    const full = mockApp(orig.replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c])), (userText.match(/asset:(photo\d+)/) || [])[1]);
+    const anchor = anchorOf(prior);
+    const i = full.indexOf(anchor.trim());
+    const t = i >= 0 ? full.slice(i) : full;
+    for (let j = 0; j < t.length; j += 60) { onText(t.slice(j, j + 60)); await sleep(15); }
+    return { text: t, model: 'mock', usage: { input_tokens: 2000, output_tokens: 600 }, stop_reason: 'end_turn' };
+  }
   const assetName = (userText.match(/asset:(photo\d+)/) || [])[1];
-  const text = `This is a practice build from test mode (no real AI, no real cost; the credits shown are simulated). It shows a counter app with your request at the top.\n\n` +
+  if (ask.includes('MOCKCUT')) {
+    // Test mode: an answer that runs out of room halfway through.
+    const full = mockApp(safe, assetName);
+    const t = full.slice(0, Math.floor(full.length * 0.55));
+    for (let j = 0; j < t.length; j += 60) { onText(t.slice(j, j + 60)); await sleep(15); }
+    return { text: t, model: 'mock', usage: { input_tokens: 900, output_tokens: 32000 }, stop_reason: 'max_tokens' };
+  }
+  const text = mockApp(safe, assetName);
+  for (let i = 0; i < text.length; i += 60) { onText(text.slice(i, i + 60)); await sleep(15); }
+  return { text, model: 'mock', usage: { input_tokens: 900 + (images ? images.length * 1500 : 0), output_tokens: 1200 }, stop_reason: 'end_turn' };
+}
+
+function mockApp(safe, assetName) {
+  return `This is a practice build from test mode (no real AI, no real cost; the credits shown are simulated). It shows a counter app with your request at the top.\n\n` +
     '```html\n<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>Mock app</title>\n<style>\n  /* Page colors and layout */\n' +
     '  body { font-family: system-ui, sans-serif; background: #eef4ff; color: #1b2140; display: grid; place-items: center; min-height: 100vh; margin: 0; }\n' +
     '  .card { background: #fff; padding: 24px 32px; border-radius: 14px; box-shadow: 0 6px 20px #0002; text-align: center; max-width: 420px; }\n' +
     '  button { font: inherit; font-size: 1.2rem; padding: 10px 22px; border-radius: 999px; border: 0; background: #1e2761; color: #fff; cursor: pointer; }\n' +
     '</style>\n</head>\n<body>\n<div class="card">\n' + (assetName ? '  <img id="pic" src="asset:' + assetName + '" alt="Your picture" style="width:120px;height:120px;object-fit:cover;border-radius:12px">\n' : '') + '  <p><b>You asked for:</b> ' + safe + '</p>\n  <h1 id="count">0</h1>\n  <button id="add">Add one</button>\n</div>\n<script>\n' +
     '  // Keep the count in a variable and show it on the page\n  let count = 0;\n  document.getElementById("add").addEventListener("click", () => {\n    count += 1;\n    document.getElementById("count").textContent = count;\n  });\n</script>\n</body>\n</html>\n```';
-  for (let i = 0; i < text.length; i += 60) { onText(text.slice(i, i + 60)); await sleep(15); }
-  return { text, model: 'mock', usage: { input_tokens: 900 + (images ? images.length * 1500 : 0), output_tokens: 1200 }, stop_reason: 'end_turn' };
 }
 
 function mockQuick(system) {

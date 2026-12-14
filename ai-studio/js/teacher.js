@@ -213,8 +213,9 @@ async function activity() {
         <td class="prompt small">${esc(r.prompt.length > 400 ? r.prompt.slice(0, 400) + '…' : r.prompt)}${r.images ? `<br><button class="btn alt sm" style="margin-top:4px" data-pics="${r.id}" data-n="${r.images}" data-who="${esc(r.name || r.email)}">${r.images} picture${r.images === 1 ? '' : 's'}</button>` : ''}</td>
         <td class="small">${esc(r.model.replace('claude-', ''))}</td>
         <td class="n">${fmtCredits(r.credits)}</td>
-        <td>${r.version_id ? `<button class="btn alt sm" data-v="${r.version_id}">View app</button>` : `<span class="chip ${r.status === 'done' || r.status === 'rerun' ? 'ok' : r.status === 'running' ? 'wait' : 'bad'}">${r.status === 'rerun' ? 'ran again' : r.status}</span>`}
+        <td>${r.version_id ? `<button class="btn alt sm" data-v="${r.version_id}">View app</button>` : `<span class="chip ${r.status === 'done' || r.status === 'rerun' || r.status === 'continued' ? 'ok' : r.status === 'running' ? 'wait' : 'bad'}">${r.status === 'rerun' ? 'ran again' : r.status}</span>`}
           ${r.too_big ? `<div class="small muted" style="margin-top:4px;max-width:180px">Too big for one build. Raise Longest answer, or ask for a smaller version.</div>` : ''}
+          ${r.saved_chars ? `<div class="small muted" style="margin-top:4px;max-width:180px">Cut off after ${Math.round(r.saved_chars / 1000)}k characters (saved).</div><button class="btn go sm" style="margin-top:4px" data-cont="${r.id}" data-who="${esc(r.name || r.email)}">Continue</button>` : ''}
           ${r.kind === 'build' && (r.status === 'stopped' || r.status === 'error') && r.project_id && !r.too_big ? `<button class="btn warn sm" style="margin-top:4px" data-rerun="${r.id}" data-who="${esc(r.name || r.email)}">Run again</button>` : ''}</td>
       </tr>`).join('') || '<tr><td colspan="7" class="muted">Nothing yet.</td></tr>'}</tbody>
     </table></div>`;
@@ -223,6 +224,10 @@ async function activity() {
   document.querySelectorAll('[data-rerun]').forEach(b => b.onclick = () => {
     if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = 'Click again (charged to you)'; return; }
     rerunBuild(b.dataset.rerun, b.dataset.who);
+  });
+  document.querySelectorAll('[data-cont]').forEach(b => b.onclick = () => {
+    if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = 'Click again (charged to you)'; return; }
+    rerunBuild(b.dataset.cont, b.dataset.who, true);
   });
   document.querySelectorAll('[data-pics]').forEach(b => b.onclick = () => openPics(b.dataset.pics, Number(b.dataset.n), b.dataset.who));
 }
@@ -511,8 +516,9 @@ async function zipAll(list) {
 }
 
 // ---------- Run again: redo a student's build that stopped, charged to the teacher ----------
-async function rerunBuild(usageId, who) {
-  $('vtitle').textContent = `Running ${who}'s request again`;
+// cont = true: Continue a build that was cut off, from where it stopped.
+async function rerunBuild(usageId, who, cont = false) {
+  $('vtitle').textContent = cont ? `Finishing ${who}'s cut-off build` : `Running ${who}'s request again`;
   $('vmeta').textContent = 'Keep this window open until it finishes (usually under 2 minutes). The cost is charged to you, not the student.';
   $('vcode').hidden = true; $('vdl').hidden = true;
   const box = $('vframe');
@@ -522,7 +528,8 @@ async function rerunBuild(usageId, who) {
   let chars = 0;
   const msg = t => { const m = document.getElementById('rrMsg'); if (m) m.textContent = t; };
   try {
-    await stream('/api/admin/rerun/' + usageId, {}, {
+    await stream((cont ? '/api/admin/continue/' : '/api/admin/rerun/') + usageId, {}, {
+      start: d => { if (d.continuing) msg('Claude is picking up where it stopped…'); },
       thinking: () => msg('Claude is planning…'),
       text: d => { chars += d.t.length; msg(`Claude is writing… ${Math.round(chars / 1000)}k characters`); },
       done: d => {
@@ -533,7 +540,7 @@ async function rerunBuild(usageId, who) {
       fail: d => { throw new Error(d.error); },
     });
   } catch (e) {
-    $('vmeta').textContent = 'It did not finish: ' + e.message;
+    $('vmeta').textContent = 'It did not finish: ' + e.message + (e.cutOff ? ' What Claude wrote is saved: in about a minute, use Continue in Activity.' : '');
     box.innerHTML = '';
   }
 }
@@ -755,7 +762,7 @@ async function buildForStudent(c) {
         },
         fail: d2 => { throw new Error(d2.error); },
       });
-    } catch (e) { msg('It did not finish: ' + e.message); $('bfGo').disabled = false; }
+    } catch (e) { msg('It did not finish: ' + e.message + (e.cutOff || /Continue/.test(e.message) ? ' What Claude wrote is saved: use Continue in Activity to finish it.' : '')); $('bfGo').disabled = false; }
     $('pkClose').disabled = false;
   };
 }
