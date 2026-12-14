@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   const ACC = window.GS_ACCOUNT, PLAYER = window.GS_PLAYER;
-  const VER = '15';
+  const VER = '16';
   const $ = s => document.querySelector(s);
   function h(tag, attrs) {
     const el = document.createElement(tag);
@@ -171,7 +171,7 @@
     const setKey = 'mmgs.showsettings.' + e.id;
     let settings = null; try { settings = localStorage.getItem(setKey); } catch (err) { /* ignore */ }
     const opts = { title: true, saved, settings };
-    const frame = h('iframe', { class: 'play-frame', sandbox: 'allow-scripts allow-pointer-lock', allow: 'fullscreen', allowfullscreen: true, title: e.title });
+    const frame = h('iframe', { class: 'play-frame', sandbox: 'allow-scripts allow-pointer-lock', allow: 'fullscreen; gamepad', allowfullscreen: true, title: e.title });
     const likeSlot = h('span');
     const close = () => { back.remove(); window.removeEventListener('message', onMsg); document.removeEventListener('keydown', onKey, true); openPlay = null; history.replaceState(null, '', location.pathname + (QS.get('code') ? '?code=' + encodeURIComponent(QS.get('code')) : '')); render(); };
     const restart = () => { frame.srcdoc = PLAYER.html(project, opts, src); setTimeout(() => frame.focus(), 100); };
