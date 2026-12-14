@@ -4,7 +4,7 @@
   'use strict';
   const A = window.GS_ART, C = window.GS_CAT, E = window.GS_ENGINE, T = window.GS_TEMPLATES, ART = window.GS_ARTSTUDIO, ACC = window.GS_ACCOUNT;
   const QS = new URLSearchParams(location.search);
-  const VER = '11';
+  const VER = '12';
   const $ = (s, r) => (r || document).querySelector(s);
 
   // ---------- tiny DOM helper ----------
@@ -139,11 +139,20 @@
       g.strokeText('Aa', size / 2, size / 2); g.fillText('Aa', size / 2, size / 2);
       return cv;
     }
+    if (UI_KINDS[t.kind]) { const k = Math.min((size - 4) / (t.w || 100), (size - 4) / (t.h || 40)); A.draw(g, Object.assign({}, t, { size: (t.size || 22) * k }), P, (size - (t.w || 100) * k) / 2, (size - (t.h || 40) * k) / 2, (t.w || 100) * k, (t.h || 40) * k, { value: 50, ratio: 0.6, on: true }); return cv; }
     let w = t.w || 48, hh = t.h || 48;
     if (t.tile) { const s = A.size(t.art, P); w = s.w; hh = s.h; }
     const k = Math.min((size - 4) / w, (size - 4) / hh, t.art && t.art.startsWith('shape:') ? 1 : 3);
     const dw = w * k, dh = hh * k;
     A.draw(g, Object.assign({}, t, { tile: false }), P, (size - dw) / 2, (size - dh) / 2, dw, dh);
+    return cv;
+  }
+  const UI_KINDS = { button: 1, slider: 1, switch: 1 };
+  // A bigger, true-to-size picture of a button, slider or switch.
+  function uiThumb(t) {
+    const w = Math.min(170, t.w), k = w / t.w, hh = Math.round(t.h * k) + 8;
+    const cv = h('canvas', { width: (w + 8) * 2, height: hh * 2, style: { width: (w + 8) + 'px', height: hh + 'px', display: 'block', margin: '0 auto 6px' } }), g = cv.getContext('2d');
+    g.scale(2, 2); A.draw(g, Object.assign({}, t, { size: (t.size || 22) * k }), P, 4, 4, w, t.h * k, { value: 60, ratio: 0.6, on: true });
     return cv;
   }
   function artThumb(key, size) {
@@ -498,7 +507,8 @@
         }) }, sizes.map(s => h('option', { value: s[0], selected: s[0] === cur }, s[1])))),
         h('label', { class: 'field' }, h('span', null, 'Words under the title (optional)'), h('input', { type: 'text', value: P.subtitle || '', maxlength: 80, placeholder: 'Like: Arrow keys to move, Space to jump', onchange: e => change(() => { P.subtitle = e.target.value.trim(); }) })),
         h('label', { class: 'field' }, h('span', null, '📱 Touch buttons for phones and tablets'), h('select', { onchange: e => change(() => { P.touch = e.target.value; }) },
-          [['auto', 'Show on phones and tablets'], ['on', 'Always show'], ['off', 'Never show']].map(([v, l]) => h('option', { value: v, selected: (P.touch || 'auto') === v }, l))))),
+          [['auto', 'Show on phones and tablets'], ['on', 'Always show'], ['off', 'Never show']].map(([v, l]) => h('option', { value: v, selected: (P.touch || 'auto') === v }, l)))),
+        h('label', { class: 'check', title: 'Press P while playing to pause: keep playing, sound and music volume, full screen, start the level again' }, h('input', { type: 'checkbox', checked: !!P.pauseMenu, onchange: e => change(() => { P.pauseMenu = e.target.checked; }) }), '⏸️ Pause menu (press P)')),
       h('div', { class: 'tip' }, h('b', null, 'How it works'), h('ol', { style: { margin: '4px 0 0', paddingLeft: '18px' } },
         h('li', null, 'Make ', h('b', null, 'things'), ' (heroes, coins, ground…).'),
         h('li', null, 'Drag them into a ', h('b', null, 'level'), '.'),
@@ -519,8 +529,48 @@
     return !!def && def.params.some(p => p.t === 'thing' && s[p.k] === id);
   }
 
+  // The settings of a button, slider or on/off switch.
+  function uiFields(t) {
+    const box = h('div');
+    const colour = (label, k, def) => h('label', { class: 'field' }, h('span', null, label), h('input', { type: 'color', value: t[k] || def, onchange: e => change(() => { t[k] = e.target.value; }) }));
+    const linkSel = opts => h('label', { class: 'field' }, h('span', null, t.kind === 'slider' ? 'What it changes' : 'What it turns on and off'),
+      h('select', { onchange: e => change(() => { t.counter = e.target.value; }) },
+        h('optgroup', { label: 'Game settings (remembered)' }, opts.map(([v, l]) => h('option', { value: v, selected: (t.counter || '') === v }, l))),
+        h('optgroup', { label: 'A counter' }, P.counters.map(c => h('option', { value: c.name, selected: t.counter === c.name }, c.name))),
+        h('option', { value: '', selected: !t.counter }, '(nothing: I will check it with a rule)')));
+    if (t.kind === 'button') {
+      box.append(
+        h('label', { class: 'field' }, h('span', null, 'Words on it (use {Score} to show a counter)'), h('textarea', { rows: 2, onchange: e => change(() => { t.text = e.target.value; }) }, t.text == null ? '' : t.text)),
+        h('div', { class: 'row' }, numField('Word size', t.size || 22, v => change(() => { t.size = Math.max(8, Math.min(90, v || 22)); }), { min: 8, max: 90 }), colour('Words', 'color', '#ffffff'), colour('Button', 'bg', '#6a2fd6')),
+        h('label', { class: 'field' }, h('span', null, 'Shape'), h('select', { onchange: e => change(() => { t.style = e.target.value; }) },
+          [['rounded', 'Rounded'], ['pill', 'Round ends (pill)'], ['square', 'Square'], ['flat', 'Flat (no 3D edge)'], ['none', 'Just the words (no box)']].map(([v, l]) => h('option', { value: v, selected: (t.style || 'rounded') === v }, l)))),
+        h('label', { class: 'field' }, h('span', null, 'Picture on it (optional)'), artSelect(t.art || '', v => change(() => { if (v) t.art = v; else delete t.art; }), '(no picture)')),
+        h('label', { class: 'field' }, h('span', null, 'Sound when clicked'), soundSelect(t.sound == null ? 'click' : t.sound, v => change(() => { t.sound = v; }), 'sound', true)),
+        h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: !!t.outline, onchange: e => change(() => { t.outline = e.target.checked; }) }), 'Dark edge around the words'),
+        h('p', { class: 'hint' }, 'Make it do something with a rule: WHEN "', h('b', null, t.name + ' is clicked'), '" DO … (like Go to a level, Pause the game, or add to a counter).'));
+    }
+    if (t.kind === 'slider') {
+      box.append(linkSel([['@music', '🎵 Music volume'], ['@sound', '🔊 Sound volume']]));
+      if (!/^@/.test(t.counter || '')) box.append(h('div', { class: 'row' },
+        numField('From', t.min == null ? 0 : t.min, v => change(() => { t.min = v || 0; })), numField('To', t.max == null ? 10 : t.max, v => change(() => { t.max = v; })), numField('Steps of', t.step || 1, v => change(() => { t.step = Math.abs(v) || 1; }))));
+      box.append(h('div', { class: 'row' }, colour('Colour', 'bg', '#1de9c8'), h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: t.showValue !== false, onchange: e => change(() => { t.showValue = e.target.checked; }) }), 'Show the number')),
+        h('label', { class: 'field' }, h('span', null, 'Sound when moved'), soundSelect(t.sound == null ? 'click' : t.sound, v => change(() => { t.sound = v; }), 'sound', true)));
+    }
+    if (t.kind === 'switch') {
+      box.append(linkSel([['@sound', '🔊 Sounds on / off'], ['@music', '🎵 Music on / off'], ['@fullscreen', '⛶ Full screen']]),
+        h('div', { class: 'row' }, colour('On colour', 'bg', '#1de9c8'), colour('Off colour', 'off', '#55507a')),
+        h('div', { class: 'row' }, h('label', { class: 'field' }, h('span', null, 'On words'), h('input', { type: 'text', maxlength: 8, value: t.onText || 'ON', onchange: e => change(() => { t.onText = e.target.value; }) })),
+          h('label', { class: 'field' }, h('span', null, 'Off words'), h('input', { type: 'text', maxlength: 8, value: t.offText || 'OFF', onchange: e => change(() => { t.offText = e.target.value; }) }))),
+        !t.counter ? h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: !!t.value, onchange: e => change(() => { t.value = e.target.checked; }) }), 'Starts on') : null,
+        h('label', { class: 'field' }, h('span', null, 'Sound when clicked'), soundSelect(t.sound == null ? 'click' : t.sound, v => change(() => { t.sound = v; }), 'sound', true)));
+    }
+    if (t.kind !== 'button' && t.counter && !/^@/.test(t.counter)) box.append(h('p', { class: 'hint' }, t.kind === 'slider' ? 'Moving it sets the counter "' + t.counter + '". Show it with words like {' + t.counter + '}.' : 'On sets the counter "' + t.counter + '" to 1, off sets it to 0.'));
+    if (t.counter && /^@/.test(t.counter)) box.append(h('p', { class: 'hint' }, 'The game remembers this setting next time it is played.'));
+    box.append(h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: t.fixed !== false, onchange: e => change(() => { t.fixed = e.target.checked; }) }), 'Stays in place on the screen when the camera moves'));
+    return box;
+  }
   function thingPanel(t) {
-    const kind = t.kind === 'text' ? 'text' : (t.art || '').startsWith('shape:') ? 'shape' : 'sprite';
+    const kind = t.kind === 'text' ? 'text' : UI_KINDS[t.kind] ? 'ui' : (t.art || '').startsWith('shape:') ? 'shape' : 'sprite';
     const nameInput = h('input', { type: 'text', value: t.name, maxlength: 30, 'aria-label': 'Thing name', onchange: e => renameThing(t, e.target.value) });
     const card = h('div', { class: 'prop-card' },
       h('div', { class: 'thing-head' }, thumb(t, 64), h('label', { class: 'field' }, h('span', null, 'Name'), nameInput)));
@@ -535,6 +585,7 @@
       card.append(h('label', { class: 'field' }, h('span', null, 'Colour'), h('input', { type: 'color', value: t.color || '#4cc9f0', onchange: e => change(() => { t.color = e.target.value; }) })),
         h('div', { class: 'row', style: { marginBottom: '8px' } }, h('button', { class: 'btn sm alt', onclick: () => artPicker(key => change(() => { t.art = key; }), t.id) }, '🖼️ Use a picture instead')));
     }
+    if (kind === 'ui') card.append(uiFields(t));
     if (kind === 'text') {
       card.append(
         h('label', { class: 'field' }, h('span', null, 'Words (use {Score} to show a counter)'), h('textarea', { rows: 2, onchange: e => change(() => { t.text = e.target.value; }) }, t.text || '')),
@@ -547,14 +598,14 @@
           numField('Width', t.w, v => change(() => { t.w = Math.max(4, v || 48); }), { min: 4 }),
           numField('Height', t.h, v => change(() => { t.h = Math.max(4, v || 48); }), { min: 4 })),
         h('p', { class: 'hint' }, 'The size new copies get. Each copy in the level can be resized too.'),
-        kind === 'sprite' ? h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: !!t.tile, onchange: e => change(() => { t.tile = e.target.checked; }) }), 'Repeat the picture to fill its size (for ground and walls)') : null);
+        kind === 'sprite' ? h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: !!t.tile, onchange: e => change(() => { t.tile = e.target.checked; }) }), 'Repeat the picture to fill its size (for ground and walls)') : '');
     }
     card.append(
       h('label', { class: 'field' }, h('span', null, 'Drawn'), h('select', { onchange: e => change(() => { t.layer = Number(e.target.value); }) },
-        [[0, 'Behind (background)'], [1, 'In the middle'], [2, 'In front']].map(([v, l]) => h('option', { value: v, selected: (t.layer == null ? 1 : t.layer) === v }, l)))),
+        [[0, 'Behind (background)'], [1, 'In the middle'], [2, 'In front'], [3, 'On top of everything (menus)']].map(([v, l]) => h('option', { value: v, selected: (t.layer == null ? 1 : t.layer) === v }, l)))),
       h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: !!t.hidden, onchange: e => change(() => { t.hidden = e.target.checked; }) }), 'Starts hidden'),
       h('label', { class: 'check', title: 'Put it in one level and it shows up in every level, at the same spot, keeping its health' }, h('input', { type: 'checkbox', checked: !!t.everyLevel, onchange: e => change(() => { t.everyLevel = e.target.checked; }) }), '⭐ Keep it on every level'),
-      t.everyLevel ? h('p', { class: 'hint' }, 'It starts where you put it in the first level that has it. Put one in another level to give it a different start there.') : null);
+      t.everyLevel ? h('p', { class: 'hint' }, 'It starts where you put it in the first level that has it. Put one in another level to give it a different start there.') : '');
 
     const powers = h('div', { class: 'prop-card' }, h('h2', null, '⚡ Powers'),
       (t.powers || []).length ? null : h('p', { class: 'hint' }, 'No powers yet. Powers make things move, jump, shoot or block others.'));
@@ -797,11 +848,12 @@
       else if (p.t === 'effect') input = h('select', { onchange: e => set(e.target.value) }, C.EFFECTS.map(o => h('option', { value: o, selected: o === step[p.k] }, o)));
       else if (p.t === 'color') input = h('input', { type: 'color', value: step[p.k] || '#ffffff', oninput: e => set(e.target.value) });
       else if (p.t === 'art') input = artSelect(step[p.k], set);
+      else if (p.t === 'pick') { if (step[p.k] == null) step[p.k] = p.def; input = h('select', { onchange: e => set(e.target.value) }, p.options.map(o => h('option', { value: o, selected: o === step[p.k] }, o))); }
       else if (p.t === 'counter') {
         input = h('div', { class: 'row' }, h('select', { onchange: e => set(e.target.value) }, P.counters.map(c => h('option', { value: c.name, selected: c.name === step[p.k] }, c.name))),
           h('button', { class: 'btn sm alt', type: 'button', onclick: () => addCounter(name => { set(name); dlg.close(); stepForm(kind, def, step, onSave); }) }, '＋ New counter'));
       }
-      const labels = { a: 'Thing', b: 'Other thing', key: 'Key', sec: 'Seconds', counter: 'Counter', op: 'Compare', n: 'Number', pct: 'Percent', level: 'Level', art: 'Picture', sound: 'Sound', text: 'Words', x: 'X (across)', y: 'Y (down)', dist: 'Pixels', edge: 'Where', vx: 'Speed across (minus = left)', vy: 'Speed down (minus = up)', music: 'Music', effect: 'Kind of burst', color: 'Colour', deg: 'Degrees', lo: 'From', hi: 'To', name: 'Who is talking', choices: 'Answers (split them with |)', from: 'Counter to add', times: 'Times', other: 'Other counter' };
+      const labels = { a: 'Thing', b: 'Other thing', key: 'Key', sec: 'Seconds', counter: 'Counter', op: 'Compare', n: 'Number', pct: 'Percent', level: 'Level', art: 'Picture', sound: 'Sound', text: 'Words', x: 'X (across)', y: 'Y (down)', dist: 'Pixels', edge: 'Where', vx: 'Speed across (minus = left)', vy: 'Speed down (minus = up)', music: 'Music', effect: 'Kind of burst', color: 'Colour', deg: 'Degrees', lo: 'From', hi: 'To', name: 'Who is talking', choices: 'Answers (split them with |)', from: 'Counter to add', times: 'Times', other: 'Other counter', which: 'Which', how: 'How' };
       body.append(h('label', { class: 'field' }, h('span', null, labels[p.k] || p.k), input));
       if (p.t === 'text' && p.k === 'text') body.append(h('p', { class: 'hint' }, 'Tip: write {Score} (any counter name in curly brackets) to show its number. For a new line type \\n. In a talk box, | starts a new page.'));
     });
@@ -1248,7 +1300,7 @@
     const body = h('div', null);
     const tabsRow = h('div', { class: 'tabs-small' });
     const content = h('div', null);
-    const tabsList = [['lib', '🖼️ Picture library'], ['mine', '🎨 My pictures'], ['draw', '✏️ Draw my own'], ['upload', '📷 Bring in my own picture'], ['words', '🔤 Words'], ['shape', '🟦 Colour shape']];
+    const tabsList = [['lib', '🖼️ Picture library'], ['mine', '🎨 My pictures'], ['draw', '✏️ Draw my own'], ['upload', '📷 Bring in my own picture'], ['words', '🔤 Words'], ['ui', '🔘 Buttons and menus'], ['shape', '🟦 Colour shape']];
     let cur = 'lib';
     const show = k => {
       cur = k; tabsRow.innerHTML = '';
@@ -1266,6 +1318,17 @@
         const text = h('input', { type: 'text', value: 'Hello!', style: { width: '100%' } });
         content.append(h('label', { class: 'field' }, h('span', null, 'Words to show (write {Score} to show a counter)'), text),
           h('button', { class: 'btn go', onclick: () => { dlg.close(); const t = { id: uid('t'), name: uniqueThingName('Words'), kind: 'text', text: text.value || 'Hello!', size: 28, color: '#ffffff', layer: 2, w: 100, h: 36, powers: [] }; change(() => { P.things.push(t); sel = { item: null, thing: t.id }; }); placeInView(t); } }, 'Make it'));
+      }
+      if (k === 'ui') {
+        const make = t => { dlg.close(); t = Object.assign({ id: uid('t'), fixed: true, layer: 3, powers: [] }, t); t.name = uniqueThingName(t.name); change(() => { P.things.push(t); sel = { item: null, thing: t.id }; }); placeInView(t); };
+        const card = (t, title, about) => h('button', { class: 'art-card', style: { width: '190px', padding: '10px' }, onclick: () => make(t) }, uiThumb(t), h('b', null, title), h('small', { class: 'hint', style: { display: 'block', fontWeight: 400 } }, about));
+        content.append(h('p', { class: 'hint' }, 'Buttons, sliders and switches stay in place on the screen. Use the WHEN step "… is clicked" to make a button do something.'),
+          h('div', { class: 'row', style: { flexWrap: 'wrap', gap: '10px' } },
+            card({ kind: 'button', name: 'Play button', text: '▶ Play', size: 24, color: '#ffffff', bg: '#1fb86b', style: 'rounded', w: 200, h: 58, sound: 'click' }, '▶ Button', 'Click it to start the game, open a menu, buy something…'),
+            card({ kind: 'button', name: 'Menu button', text: 'Settings', size: 22, color: '#ffffff', bg: '#6a2fd6', style: 'pill', w: 200, h: 52, sound: 'click' }, '💊 Round button', 'A pill-shaped button.'),
+            card({ kind: 'button', name: 'Pause button', text: '⏸', size: 26, color: '#ffffff', bg: '#2b2350', style: 'rounded', w: 56, h: 52, sound: 'click' }, '⏸ Small button', 'For a pause or close button in a corner.'),
+            card({ kind: 'slider', name: 'Music slider', counter: '@music', min: 0, max: 100, step: 1, bg: '#1de9c8', w: 240, h: 34 }, '🎚️ Slider', 'Drag it to change a number: the music or sound volume, or any counter.'),
+            card({ kind: 'switch', name: 'Sound switch', counter: '@sound', bg: '#1de9c8', w: 96, h: 42 }, '🔛 On/off switch', 'Click it to turn something on or off: sounds, music, full screen or a counter.')));
       }
       if (k === 'shape') content.append(h('div', { class: 'art-grid' }, A.SHAPES.map(s => h('button', { class: 'art-card', onclick: () => { dlg.close(); makeSpriteThing(s.key); } }, artThumb(s.key, 56), s.name))));
     };
@@ -1801,8 +1864,10 @@
     try { src = await sources(); } catch (e) { alertBox('The game player could not load. Check your internet connection and try again.'); return; }
     const saveKey = 'mmgs.save.' + (P.id || P.title || 'game');
     let saved = null; try { saved = localStorage.getItem(saveKey); } catch (e) { /* private mode */ }
-    const opts = { startLevel: startLevel || 0, title: startLevel == null, saved };
-    const frame = h('iframe', { class: 'play-frame', sandbox: 'allow-scripts allow-pointer-lock', title: 'Your game' });
+    const setKey = 'mmgs.settings.' + (P.id || P.title || 'game');
+    let settings = null; try { settings = localStorage.getItem(setKey); } catch (e) { /* private mode */ }
+    const opts = { startLevel: startLevel || 0, title: startLevel == null, saved, settings };
+    const frame = h('iframe', { class: 'play-frame', sandbox: 'allow-scripts allow-pointer-lock', allow: 'fullscreen', allowfullscreen: true, title: 'Your game' });
     const problem = h('div', { class: 'problem', hidden: true });
     const close = () => { back.remove(); window.removeEventListener('message', onMsg); document.removeEventListener('keydown', onKey, true); };
     const restart = () => { problem.hidden = true; frame.srcdoc = playerHTML(P, opts, src); setTimeout(() => frame.focus(), 100); };
@@ -1815,6 +1880,10 @@
     function onMsg(e) {
       if (e.source !== frame.contentWindow || !e.data) return;
       if (e.data.mmgs === 'esc') { close(); return; }
+      if (e.data.mmgs === 'settings') {
+        if (typeof e.data.data === 'string' && e.data.data.length < 2000) { opts.settings = e.data.data; try { localStorage.setItem(setKey, e.data.data); } catch (err) { /* storage full */ } }
+        return;
+      }
       if (e.data.mmgs === 'save') {
         const d = typeof e.data.data === 'string' && e.data.data.length < 200000 ? e.data.data : null;
         opts.saved = d;

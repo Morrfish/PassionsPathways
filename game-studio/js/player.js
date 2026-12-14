@@ -1,7 +1,7 @@
 // Mr. Morris's Game Studio: builds the stand-alone page a game plays in (the editor's Play
 // window, the Showroom and "Download playable game" all use it). The page runs in an
 // <iframe sandbox="allow-scripts allow-pointer-lock"> (never allow-same-origin) and talks
-// to the page around it only with postMessage: {mmgs:'error'|'esc'|'save'}.
+// to the page around it only with postMessage: {mmgs:'error'|'esc'|'save'|'settings'}.
 (function () {
   'use strict';
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -24,7 +24,7 @@
       '<script>(function(){var P=' + json + ';var O=' + JSON.stringify(opts || {}) + ';var cv=document.getElementById("game");' +
       'function fit(){var w=P.width||800,h=P.height||450,s=Math.min(innerWidth/w,innerHeight/h);cv.style.width=w*s+"px";cv.style.height=h*s+"px";}addEventListener("resize",fit);fit();' +
       'function tell(m){try{parent.postMessage(m,"*")}catch(e){}}' +
-      'O.onError=function(i){tell({mmgs:"error",message:i.message,rule:i.rule||0})};O.onSave=function(d){tell({mmgs:"save",data:d})};' +
+      'O.onError=function(i){tell({mmgs:"error",message:i.message,rule:i.rule||0})};O.onSave=function(d){tell({mmgs:"save",data:d})};O.onSettings=function(d){tell({mmgs:"settings",data:d})};' +
       'addEventListener("error",function(e){tell({mmgs:"error",message:e.message,rule:0})});' +
       'addEventListener("keydown",function(e){if(e.key==="Escape")tell({mmgs:"esc"})});' +
       'GS_ART.preload(P).then(function(){window.game=GS_ENGINE.start(P,cv,O);});})();<\/script></body></html>';

@@ -2924,11 +2924,80 @@
     return { w: Math.max(8, Math.ceil(w) + 4), h: Math.ceil((thing.size || 28) * 1.25 * lines.length) };
   }
 
-  // Draws one thing. o: { flip, angle (degrees), alpha, text }
+  // Buttons, sliders and on/off switches (menus and settings).
+  function shade(hex, k) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return hex;
+    const n = parseInt(m[1], 16), f = c => Math.max(0, Math.min(255, Math.round(k < 0 ? c * (1 + k) : c + (255 - c) * k)));
+    return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(c => f(c).toString(16).padStart(2, '0')).join('');
+  }
+  function rrect(g, x, y, w, h, r) {
+    r = Math.max(0, Math.min(r, w / 2, h / 2));
+    g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+  }
+  function drawUI(g, t, project, x, y, w, h, o) {
+    const bg = t.bg || (t.kind === 'button' ? '#6a2fd6' : '#1de9c8');
+    if (t.kind === 'button') {
+      const style = t.style || 'rounded', flat = style === 'flat' || style === 'none';
+      const r = style === 'pill' ? h / 2 : style === 'square' ? 3 : Math.min(16, h / 3), depth = flat ? 0 : Math.max(3, Math.round(h / 12)), push = o.down ? depth : 0;
+      if (style !== 'none') {
+        if (depth) { g.fillStyle = shade(bg, -0.35); rrect(g, x, y + depth, w, h - depth, r); g.fill(); }
+        g.fillStyle = o.hover ? shade(bg, 0.14) : bg; rrect(g, x, y + push, w, h - depth, r); g.fill();
+        g.fillStyle = 'rgba(255,255,255,.16)'; rrect(g, x + 3, y + push + 2, w - 6, Math.max(2, (h - depth) * 0.42), Math.max(0, r - 2)); g.fill();
+        if (t.border) { g.strokeStyle = t.border; g.lineWidth = 3; rrect(g, x + 1.5, y + push + 1.5, w - 3, h - depth - 3, r); g.stroke(); }
+      } else if (o.hover) { g.fillStyle = 'rgba(255,255,255,.12)'; rrect(g, x, y, w, h, 8); g.fill(); }
+      let tx = x + w / 2;
+      const icon = t.art && !String(t.art).startsWith('shape:') ? t.art : null;
+      const size = t.size || 22, text = String(o.text != null ? o.text : (t.text == null ? 'Button' : t.text));
+      g.font = 'bold ' + size + 'px "Trebuchet MS", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      const lines = text.split('\n'), lh = size * 1.2, tw = Math.max.apply(null, lines.map(l => g.measureText(l).width));
+      const cy = y + push + (h - depth) / 2;
+      if (icon) {
+        const is = Math.min(h - depth - 10, size * 1.5), gap = text ? 8 : 0, total = is + gap + (text ? tw : 0);
+        const ix = x + (w - total) / 2;
+        draw(g, { kind: 'sprite', art: icon }, project, ix, cy - is / 2, is, is, {});
+        tx = ix + is + gap + tw / 2;
+        g.font = 'bold ' + size + 'px "Trebuchet MS", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      }
+      g.lineJoin = 'round';
+      lines.forEach((l, i) => {
+        const ly = cy + (i - (lines.length - 1) / 2) * lh;
+        if (t.outline) { g.lineWidth = Math.max(3, size / 6); g.strokeStyle = 'rgba(0,0,0,.6)'; g.strokeText(l, tx, ly + 1); }
+        g.fillStyle = t.color || '#ffffff'; g.fillText(l, tx, ly + 1);
+      });
+      return;
+    }
+    if (t.kind === 'slider') {
+      const k = o.ratio != null ? o.ratio : 0.5, th = Math.max(6, h * 0.36), ty = y + (h - th) / 2, kr = h / 2 - 1, kx = x + kr + k * (w - kr * 2);
+      g.fillStyle = t.track || 'rgba(20,16,50,.75)'; rrect(g, x, ty, w, th, th / 2); g.fill();
+      g.fillStyle = bg; rrect(g, x, ty, Math.max(th, kx - x), th, th / 2); g.fill();
+      g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.arc(kx, y + h / 2 + 2, kr, 0, Math.PI * 2); g.fill();
+      g.fillStyle = o.hover || o.down ? '#ffffff' : '#f1eeff'; g.beginPath(); g.arc(kx, y + h / 2, kr, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = shade(bg, -0.3); g.lineWidth = 3; g.stroke();
+      if (t.showValue !== false && o.value != null && kr >= 11) {
+        const v = Math.round(o.value * 100) / 100;
+        g.fillStyle = '#1a0f3d'; g.font = 'bold ' + Math.round(kr * (String(v).length > 2 ? 0.7 : 0.9)) + 'px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(String(v), kx, y + h / 2 + 1);
+      }
+      return;
+    }
+    // switch
+    const on = o.on != null ? o.on : true, r = h / 2, kr = r - 4, kx = on ? x + w - r : x + r;
+    g.fillStyle = on ? bg : (t.off || '#55507a'); rrect(g, x, y, w, h, r); g.fill();
+    g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 2; rrect(g, x + 1, y + 1, w - 2, h - 2, r); g.stroke();
+    if (w > h * 1.7) {
+      g.fillStyle = on ? shade(bg, -0.55) : '#e9e5ff'; g.font = 'bold ' + Math.round(h * 0.36) + 'px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(on ? (t.onText || 'ON') : (t.offText || 'OFF'), on ? x + (w - r * 2) / 2 + 2 : x + r * 2 + (w - r * 2) / 2 - 2, y + h / 2 + 1);
+    }
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.arc(kx, y + h / 2 + 2, kr, 0, Math.PI * 2); g.fill();
+    g.fillStyle = o.hover ? '#ffffff' : '#f6f4ff'; g.beginPath(); g.arc(kx, y + h / 2, kr, 0, Math.PI * 2); g.fill();
+  }
+
+  // Draws one thing. o: { flip, angle (degrees), alpha, text; buttons/sliders/switches: hover, down, value, ratio, on }
   function draw(g, thing, project, x, y, w, h, o) {
     o = o || {};
     g.save();
     if (o.alpha != null) g.globalAlpha = o.alpha;
+    if (thing.kind === 'button' || thing.kind === 'slider' || thing.kind === 'switch') { drawUI(g, thing, project, x, y, w, h, o); g.restore(); return; }
     if (thing.kind === 'text') {
       const text = String(o.text != null ? o.text : (thing.text || ''));
       g.font = font(thing);
