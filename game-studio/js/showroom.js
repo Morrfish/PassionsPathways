@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   const ACC = window.GS_ACCOUNT, PLAYER = window.GS_PLAYER;
-  const VER = '13';
+  const VER = '15';
   const $ = s => document.querySelector(s);
   function h(tag, attrs) {
     const el = document.createElement(tag);

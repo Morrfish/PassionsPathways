@@ -4,7 +4,7 @@
   'use strict';
   const A = window.GS_ART, C = window.GS_CAT, E = window.GS_ENGINE, T = window.GS_TEMPLATES, ART = window.GS_ARTSTUDIO, ACC = window.GS_ACCOUNT;
   const QS = new URLSearchParams(location.search);
-  const VER = '13';
+  const VER = '15';
   const $ = (s, r) => (r || document).querySelector(s);
 
   // ---------- tiny DOM helper ----------
@@ -1602,7 +1602,7 @@
     blurb.value = (shared && shared.blurb) || '';
     const open = challenges.filter(c => c.status === 'open');
     const chal = h('select', null, h('option', { value: '' }, '(no challenge)'), open.map(c => h('option', { value: c.id, selected: shared && shared.challenge_id === c.id }, '🎯 ' + c.title)));
-    let thumb = shared ? shared.thumb : null;
+    let thumb = shared ? shared.thumb : (P.thumb || null);
     const pic = h('div', { style: { width: TW / 1.5 + 'px', height: TH / 1.5 + 'px', borderRadius: '10px', overflow: 'hidden', background: 'linear-gradient(135deg,#6a2fd6,#1de9c8)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: '2rem', flex: 'none' } });
     const showPic = () => { pic.innerHTML = ''; pic.append(thumb ? h('img', { src: thumb, alt: 'Thumbnail', style: { width: '100%', height: '100%', objectFit: 'cover' } }) : '🎮'); };
     showPic();
@@ -1905,6 +1905,9 @@
     const body = h('div', null,
       first ? h('img', { src: 'img/logo.png', alt: "Mr. Morris's Game Studio", class: 'welcome-logo' }) : null,
       first ? h('p', null, 'Welcome! Pick a starter game to pull apart and change, or start from nothing.') : null,
+      h('div', { class: 'open-file' },
+        h('button', { class: 'btn alt', onclick: () => openFilePicker() }, '📂 Open a game file'),
+        h('span', { class: 'hint' }, 'A project file (.mmgs.json) someone gave you or you downloaded. You can also drag one onto the studio.')),
       h('h3', null, 'Start a new game'),
       h('div', { class: 'templates' }, T.LIST.map(tp => h('button', { class: 'tpl', onclick: () => { dlg.close(); if (P) saveNow(); if (ACC.signedIn()) newCloudGame(tp.make()); else openGame(tp.make()); } },
         h('div', { class: 'ic' }, tp.icon), h('b', null, tp.name), h('small', null, tp.desc)))));
@@ -2165,6 +2168,10 @@
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
+  function openFilePicker() { $('#fileOpen').value = ''; $('#fileOpen').click(); }
+  // Close any open dialog (the welcome box) before showing a game that was opened from a file.
+  function closeDialogs() { openDialogs.slice().forEach(d => d.close()); }
+  const isProjectFile = f => f && (/\.(mmgs|json)$/i.test(f.name) || f.type === 'application/json');
   function onProjectFile(file) {
     if (!file) return;
     const r = new FileReader();
@@ -2175,7 +2182,9 @@
       delete g.format;
       if (listGames().some(x => x.id === g.id)) g.id = uid('g');
       if (P) saveNow();
-      openGame(g);
+      closeDialogs();
+      if (ACC.signedIn()) newCloudGame(g); else openGame(g);
+      toast('Opened "' + (g.title || 'My Game') + '".');
     };
     r.readAsText(file);
   }
@@ -2210,6 +2219,9 @@
     $('#saveMenu').addEventListener('click', e => { const b = e.target.closest('button'); if (b) saveMenu(b.dataset.act); });
     document.addEventListener('click', () => { $('#saveMenu').hidden = true; });
     $('#fileOpen').addEventListener('change', e => onProjectFile(e.target.files[0]));
+    // Drop a project file anywhere on the studio to open it (pictures still go to the Art Studio).
+    document.addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
+    document.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (!isProjectFile(f)) return; e.preventDefault(); e.stopPropagation(); onProjectFile(f); }, true);
     $('#fileImage').addEventListener('change', e => { const cb = pendingFiles; pendingFiles = null; if (cb && e.target.files.length) cb(Array.from(e.target.files)); });
     $('#addThing').addEventListener('click', newThing);
     $('#addCounter').addEventListener('click', () => addCounter());
@@ -2245,6 +2257,7 @@
       const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement && document.activeElement.tagName);
       const mod = e.ctrlKey || e.metaKey;
       if (mod && e.key === 'Enter') { e.preventDefault(); play(); return; }
+      if (mod && (e.key === 'o' || e.key === 'O')) { e.preventDefault(); openFilePicker(); return; }
       if (typing) return;
       if (tab === 'art') { if (ART.key(e)) e.preventDefault(); return; }
       if (mod && (e.key === 'z' || e.key === 'Z') && !e.shiftKey) { e.preventDefault(); restore(undo, redo); }

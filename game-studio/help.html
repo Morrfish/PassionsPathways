@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How to · Mr. Morris's Game Studio</title>
   <link rel="icon" href="img/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/studio.css?v=13">
+  <link rel="stylesheet" href="css/studio.css?v=15">
   <style>
     body { overflow: auto; height: auto; background: var(--paper) }
     .help { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 22px; max-width: 1150px; margin: 0 auto; padding: 18px }
@@ -170,6 +170,7 @@
 <p>Start from <b>Hero's Quest</b> to see all of this working together. The <b>RPG</b> group of powers and the <b>Bag and quests</b>, <b>Battles</b> and <b>Saving</b> steps do the rest.</p>
 <ul>
   <li><b>⚔️ Sword swing:</b> give the player <i>Sword swing (attack)</i>. <kbd>Space</kbd> swings at whatever is in front of it. Enemies with <i>Has health</i> lose health; others disappear.</li>
+  <li><b>🎬 Pictures for each action:</b> <i>Pictures for each action</i> shows a different picture (or animation) when the thing is standing still, moving, jumping, hitting, doing its special move or getting hit. Great for fighters drawn on sprite sheets: cut each move into its own picture in the Art Studio, then pick them here. A picture that is wider (like a long punch) grows out from the feet, so the character doesn't shrink.</li>
   <li><b>🧭 Pictures for each direction:</b> <i>Pictures for each direction</i> shows a different picture walking up, down, left and right (draw them in the Art Studio).</li>
   <li><b>⭐ XP and levelling up:</b> <i>Levels up (XP)</i> watches an XP counter. When it fills up, the player goes up a level, gets more health and is healed.</li>
   <li><b>🎒 The bag:</b> things with <i>Goes in the bag</i> are picked up and shown in the bottom right. Press their number (<kbd>1</kbd> to <kbd>9</kbd>) or click them to use them. A potion can heal. A <i>Locked door</i> can need a thing in the bag (like a key).</li>
@@ -283,6 +284,7 @@
 <h3>…add a timer?</h3><p>Use <b>✨ Recipes ▸ Countdown timer</b>.</p>
 <h3>…make enemies keep appearing?</h3><p>Give a thing the <i>Makes copies</i> power, or write <b>WHEN</b> Every 2 seconds → <b>DO</b> Make a new Enemy at a random spot.</p>
 <h3>…make my game work on a tablet or phone?</h3><p>In the Game settings, set <b>📱 Touch buttons</b> to <i>On</i> (or <i>Auto</i>). A d-pad and A/B buttons appear.</p>
+<h3>…open a game file someone gave me?</h3><p>Press <b>📂 Open a game file</b> in the welcome box or in <b>📁 My games</b>, or <b>💾 Save ▸ 📂 Open a game file</b>, or press <b>Ctrl+O</b>. You can also drag the file (it ends in <b>.mmgs.json</b>) onto the studio. If you are signed in, it goes into your account. To make one, use <b>💾 Save ▸ 📄 Download project file</b>.</p>
 <h3>…share my game?</h3><p>Use <b>💾 Save ▸ Download playable game</b>. It is one file that plays in any browser.</p>
 </section>
 
@@ -348,8 +350,8 @@
 
     </article>
   </div>
-  <script src="js/art.js?v=13"></script>
-  <script src="js/catalog.js?v=13"></script>
+  <script src="js/art.js?v=15"></script>
+  <script src="js/catalog.js?v=15"></script>
   <script>
   (function () {
     'use strict';

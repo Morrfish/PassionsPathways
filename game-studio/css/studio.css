@@ -360,3 +360,5 @@ pre.code .c { color: #8f8bb0; font-style: italic } pre.code .s { color: #ffd37a 
 .art-side .grid2 select { width: 100%; font-size: .8rem; padding: 5px 4px }
 .prop-sub { border: 1.5px dashed var(--line, #ddd6f3); border-radius: 12px; padding: 8px 10px; margin-top: 10px }
 .prop-sub > b { display: block; margin-bottom: 4px }
+.open-file { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 6px 0 4px; }
+.open-file .hint { flex: 1; min-width: 200px; margin: 0; }
