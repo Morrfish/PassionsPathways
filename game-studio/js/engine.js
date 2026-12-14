@@ -439,6 +439,44 @@
       });
       t._player = PLAYER_POWERS.some(k => t._p[k]) || !!(t._p.fighter && !/^computer/.test(t._p.fighter.controls || ''));
     });
+    // Character select: picks[id of the thing that is played] = id of the chosen thing. A played thing
+    // that was chosen as another keeps its own name and id (so rules about it still work) but takes the
+    // chosen thing's look, size and powers. A fighter keeps who controls it (you, player 1/2, computer).
+    let picks = {};
+    const asCache = {};
+    function asThing(a, b) {
+      if (!a || !b || a === b) return a;
+      const k = a.id + '>' + b.id;
+      if (asCache[k]) return asCache[k];
+      const m = Object.assign({}, b, { id: a.id, name: a.name, everyLevel: a.everyLevel, hidden: a.hidden, base: a, as: b });
+      m._p = Object.assign({}, a._p, b._p);
+      m.powers = Object.values(m._p);
+      if (a._p.fighter && b._p.fighter) m._p.fighter = Object.assign({}, b._p.fighter, { controls: a._p.fighter.controls, skill: a._p.fighter.skill });
+      m._player = PLAYER_POWERS.some(q => m._p[q]) || !!(m._p.fighter && !/^computer/.test(m._p.fighter.controls || ''));
+      return (asCache[k] = m);
+    }
+    const playedAs = t => (picks[t.id] && byId[picks[t.id]] ? asThing(t, byId[picks[t.id]]) : t);
+    const baseOf = t => t.base || t;
+    function isChosen(t) {
+      if (!t.pick || !t.pickAs || !byId[t.pick] || !byId[t.pickAs]) return false;
+      return (picks[t.pickAs] || t.pickAs) === t.pick;
+    }
+    const shownName = n => (n.t.as ? n.t.as.name : n.name);
+    function becomeThing(n, m) {
+      if (n.t === m) return;
+      const bottom = n.y + n.h, mid = n.x + n.w / 2, hpK = n.maxhp ? n.hp / n.maxhp : 1;
+      n.t = m;
+      if (!n.st.sized) { n.w = n.w0 = m.w || n.w; n.h = n.h0 = m.h || n.h; n.x = mid - n.w / 2; n.y = bottom - n.h; }
+      if (m._p.health) { n.maxhp = Math.max(1, Number(m._p.health.max) || 3); n.hp = Math.max(1, Math.round(n.maxhp * hpK)); syncHealth(n); } else { n.hp = n.maxhp = 0; }
+      fightRoster = inst.filter(i => i.t._p.fighter);
+    }
+    function choosePick(a, b) {
+      if (!a || !b) return;
+      if (a === b) delete picks[a.id]; else picks[a.id] = b.id;
+      const m = playedAs(a);
+      inst.forEach(n => { if (!n.dead && baseOf(n.t) === a) becomeThing(n, m); });
+    }
+
     // Things kept on every level start where they were first placed.
     const home = {};
     (project.things || []).forEach(t => {
@@ -522,7 +560,7 @@
     function uiLook(n) {
       if (!UIK[n.t.kind]) return {};
       const v = uiVal(n), [a, b] = uiRange(n);
-      return { hover: !!n.st.hover, down: !!n.st.down, value: v, ratio: clamp((v - a) / (b - a), 0, 1), on: !!v };
+      return { hover: !!n.st.hover, down: !!n.st.down, value: v, ratio: clamp((v - a) / (b - a), 0, 1), on: !!v, chosen: isChosen(n.t) };
     }
     function pauseRows() {
       const pct = v => v ? v + '%' : '🔇 off';
@@ -749,7 +787,7 @@
       if (b.temp) b.e.dead = true; // wild monsters from tall grass go back into the grass
     }
     function saveGame() {
-      const data = JSON.stringify({ counters, bag, bagOrder, quests, team, level: levelIdx, at: Date.now() });
+      const data = JSON.stringify({ counters, bag, bagOrder, quests, team, picks, level: levelIdx, at: Date.now() });
       try { localStorage.setItem(saveKey, data); } catch (e) { /* the editor's play window keeps it instead */ }
       opts.saved = data;
       if (opts.onSave) opts.onSave(data);
@@ -907,11 +945,15 @@
       startBattle(a) { const e = sel(a).find(i => !i.hidden); if (e) startBattle(e); },
       giveMonster(a) { const t = byName[a]; if (t && addMonster(t)) { msg = { text: '🐾 ' + t.name + ' joined your team!', t: 2 }; sfx('yay'); } },
       healTeam() { team.forEach(m => { m.hp = m.max; }); sfx('powerup'); players().forEach(p => burst('hearts', center(p).x, p.y, 10)); },
+      choose(a, b) { const ta = thingNamed(a), tb = thingNamed(b); choosePick(ta, tb); },
+      chosen(a, b) { const ta = thingNamed(a), tb = thingNamed(b); return (picks[ta.id] || ta.id) === tb.id; },
+      turnInto(a, b) { const tb = thingNamed(b); sel(a).forEach(n => { if (!n.dead) becomeThing(n, asThing(baseOf(n.t), tb)); }); },
       saveGame: () => saveGame(),
       loadGame() {
         const d = savedData();
         if (!d) return;
         counters = Object.assign({}, d.counters || {}); bag = Object.assign({}, d.bag || {}); bagOrder = (d.bagOrder || Object.keys(bag)).filter(n => bag[n] > 0); quests = d.quests || []; team = d.team || [];
+        if (d.picks) { picks = {}; Object.keys(d.picks).forEach(k => { if (byId[k] && byId[d.picks[k]]) choosePick(byId[k], byId[d.picks[k]]); }); }
         if (typeof d.level === 'number' && d.level !== levelIdx && project.levels[d.level]) { pending = d.level; pendingKeep = true; }
         msg = { text: '📂 Welcome back!', t: 1.5 };
       },
@@ -970,10 +1012,17 @@
       level.w = Math.max(level.w || W, 1); level.h = Math.max(level.h || H, 1);
       inst = []; ruleState = {}; levelTime = 0; firstFrame = true; msg = null; pending = null; pendingKeep = false; parts = []; talkQ = [];
       bgOverride = null; camName = null; camZoom = 1; speed = 1;
-      (level.items || []).forEach(it => { const t = byId[it.thing]; if (t) spawn(t, it.x, it.y, it.w, it.h); });
+      (level.items || []).forEach(it => {
+        const t0 = byId[it.thing]; if (!t0) return;
+        const t = playedAs(t0);
+        if (t === t0 || it.w) { const n = spawn(t, it.x, it.y, it.w, it.h); if (it.w) n.st.sized = true; return; }
+        // A chosen character stands where the one it replaces stood (same bottom middle).
+        const w0 = t0.w || 48, h0 = t0.h || 48, w = t.w || 48, h = t.h || 48;
+        spawn(t, it.x + (w0 - w) / 2, it.y + h0 - h);
+      });
       Object.keys(home).forEach(id => {
         if ((level.items || []).some(it => it.thing === id)) return;
-        const it = home[id]; spawn(byId[id], it.x, it.y, it.w, it.h);
+        const it = home[id]; spawn(playedAs(byId[id]), it.x, it.y, it.w, it.h);
       });
       inst.forEach(n => { if (n.t.everyLevel && carry[n.t.id] && n.t._p.health && carry[n.t.id].hp > 0) n.hp = carry[n.t.id].hp; if (n.t._p.health) syncHealth(n); });
       if (level.music !== undefined && level.music !== '') { try { playMusic(level.music, project); } catch (e) { fail(e); } }
@@ -987,7 +1036,7 @@
       counters = {};
       (project.counters || []).forEach(c => { counters[c.name] = Number(c.start) || 0; });
       end = null; carry = {};
-      bag = {}; bagOrder = []; quests = []; askQ = null; shopUI = null; battle = null; pauseUI = null; team = [];
+      bag = {}; bagOrder = []; quests = []; askQ = null; shopUI = null; battle = null; pauseUI = null; team = []; picks = {};
       stopMusic();
       loadLevel(opts.startLevel || 0, true);
     }
@@ -1360,7 +1409,7 @@
       n.dead = true;
       const left = fightRoster.filter(i => !i.dead);
       if (fightRoster.length >= 2 && left.length <= 1) {
-        const w = left[0], humans = fightRoster.some(i => fighterKind(i.t._p.fighter) !== 'cpu'), text = (w ? w.name : 'Nobody') + ' wins!';
+        const w = left[0], humans = fightRoster.some(i => fighterKind(i.t._p.fighter) !== 'cpu'), text = (w ? shownName(w) : 'Nobody') + ' wins!';
         if (w && fighterKind(w.t._p.fighter) === 'cpu' && humans) api.gameOver(text); else api.win(text);
       }
     }
@@ -2446,7 +2495,7 @@
           const x = W / 2 - (n2 * (pw + 10) - 10) / 2 + i * (pw + 10), dmg = f.st.dmg || 0, out = f.dead;
           g.fillStyle = 'rgba(20,12,60,' + (out ? 0.4 : 0.78) + ')'; roundRect(x, y, pw, 60, 12); g.fill();
           A.draw(g, f.t, project, x + 6, y + 8, 44, 44, { alpha: out ? 0.3 : 1 });
-          g.textBaseline = 'top'; g.font = 'bold 13px system-ui'; g.fillStyle = '#fff'; g.fillText(f.name, x + 56, y + 6);
+          g.textBaseline = 'top'; g.font = 'bold 13px system-ui'; g.fillStyle = '#fff'; g.fillText(shownName(f), x + 56, y + 6);
           g.font = 'bold 26px "Trebuchet MS", system-ui, sans-serif'; g.fillStyle = out ? '#888' : 'hsl(' + Math.max(0, 55 - dmg / 3) + ',100%,' + Math.max(52, 96 - dmg / 3) + '%)';
           g.fillText(out ? 'OUT' : Math.round(dmg) + '%', x + 56, y + 22);
           for (let k = 0; k < (f.st.stocks || 0); k++) { g.fillStyle = '#ffc915'; g.beginPath(); g.arc(x + pw - 12 - k * 13, y + 13, 5, 0, Math.PI * 2); g.fill(); }
@@ -2576,7 +2625,7 @@
         g.fillStyle = mine ? 'rgba(255,201,21,.9)' : 'rgba(20,12,60,.62)'; roundRect(10, y, 176, 24, 8); g.fill();
         g.font = 'bold 14px ' + F; g.fillStyle = mine ? '#2b1d6b' : '#fff'; g.fillText(String(k.p), 18, y + 5);
         g.fillStyle = col; roundRect(36, y + 4, 22, 16, 5); g.fill(); g.strokeStyle = 'rgba(0,0,0,.4)'; g.lineWidth = 1; g.stroke();
-        g.fillStyle = mine ? '#2b1d6b' : '#fff'; g.fillText((mine ? 'You' : k.n.name).slice(0, 15), 66, y + 5);
+        g.fillStyle = mine ? '#2b1d6b' : '#fff'; g.fillText((mine ? 'You' : shownName(k.n)).slice(0, 15), 66, y + 5);
         if (k.n.st.place) g.fillText('🏁', 160, y + 4);
         y += 28;
       });
@@ -2730,7 +2779,7 @@
       drawHud(t, eye);
       if (flashT > 0) { g.globalAlpha = clamp(flashT / 0.25, 0, 1) * 0.8; g.fillStyle = flashColor; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
       // Counters shown on screen.
-      const shown = (project.counters || []).filter(c => c.show);
+      const shown = level.menu ? [] : (project.counters || []).filter(c => c.show);
       if (shown.length) {
         g.font = 'bold 22px "Trebuchet MS", system-ui, sans-serif';
         g.textBaseline = 'top'; g.lineJoin = 'round';
@@ -2857,6 +2906,7 @@
           ui.st.down = true;
           if (ui.t.kind === 'switch') uiSet(ui, uiVal(ui) ? 0 : 1);
           if (ui.t.kind === 'slider') slide(ui, pw);
+          if (ui.t.kind === 'button' && ui.t.pick && ui.t.pickAs && byId[ui.t.pick] && byId[ui.t.pickAs]) choosePick(byId[ui.t.pickAs], byId[ui.t.pick]);
           const snd = ui.t.sound == null ? 'click' : ui.t.sound;
           if (snd) sfx(snd, project);
           e.preventDefault();

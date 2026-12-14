@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How to · Mr. Morris's Game Studio</title>
   <link rel="icon" href="img/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/studio.css?v=12">
+  <link rel="stylesheet" href="css/studio.css?v=13">
   <style>
     body { overflow: auto; height: auto; background: var(--paper) }
     .help { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 22px; max-width: 1150px; margin: 0 auto; padding: 18px }
@@ -146,6 +146,26 @@
 <div class="tip">Buttons, sliders and switches stay in place on the screen when the camera moves. Untick <b>Stays in place on the screen</b> to make one part of the world instead (like a button on a wall).</div>
 </section>
 
+<section id="choose"><h2>🎭 Character and car select screens</h2>
+<p><b>Brawl Stage</b> starts with <i>Choose your fighter</i> (you and your rival each pick from 6 fighters). <b>Grand Prix</b>, <b>Kart Battle</b> and their 3D versions start with <i>Choose your car</i>. Each choice plays differently: speed, steering, weight, jump or special move.</p>
+<h3>Make one for your game (the quick way)</h3>
+<ol class="steps">
+  <li>Open <b>✨ Recipes ▸ 🎭 Character or car select screen</b> (or <b>＋ New thing ▸ 🔘 Buttons and menus ▸ Make a whole character or car select screen</b>).</li>
+  <li>Pick <b>who is played</b> (the player in your levels) and click the things to choose from.</li>
+  <li>No other characters yet? Press <b>＋ New choice</b> and pick a picture. It makes a copy of your player with that picture. Change its powers (faster, higher jump, heavier…) so it plays differently.</li>
+  <li>Press <b>Make the screen</b>. It adds a new first level with a card for each choice and a <b>▶ Go</b> button.</li>
+</ol>
+<div class="tip">Rules that run when a level starts get <i>The level is not Choose your character</i> added, so they wait for the real game. The select level is a <b>Menu screen</b> (tick box above the level), so counters are hidden there.</div>
+<h3>How it works</h3>
+<ul>
+  <li>A <b>character card</b> is a button with the shape <i>Card</i>. In its settings, <b>Clicking it chooses</b> the character and <b>to play as</b> the player in your levels. The chosen card gets a gold ring and a ✔.</li>
+  <li>The player then looks and plays like the chosen character on every level: its picture, size and powers. It keeps its own name, so all your rules about it still work.</li>
+  <li>A fighter keeps who controls it, so a computer rival stays a computer.</li>
+  <li><b>DO</b> <i>Choose … to play as …</i> does the same from a rule. <b>WHEN</b> <i>… is chosen to play as …</i> checks the choice (for example, change a computer car's colour so it doesn't match yours).</li>
+  <li><b>DO</b> <i>Turn … into …</i> changes a thing's look and powers for this level only (like a power-up that turns you into a dragon).</li>
+</ul>
+</section>
+
 <section id="rpg"><h2>🗡️ RPGs and top-down adventures</h2>
 <p>Start from <b>Hero's Quest</b> to see all of this working together. The <b>RPG</b> group of powers and the <b>Bag and quests</b>, <b>Battles</b> and <b>Saving</b> steps do the rest.</p>
 <ul>
@@ -259,6 +279,7 @@
 <h3>…make a character talk?</h3><p>Give it the <i>Talks</i> power and type what it says. Players press <kbd>E</kbd> next to it. Or use the DO steps <b>… says … for … seconds</b> (speech bubble) and <b>Show a talk box</b>.</p>
 <h3>…make a title screen, a menu or a settings screen?</h3><p>Start from <b>Title Screen and Menus</b>. See <a href="#menus">Menus, buttons and settings</a>.</p>
 <h3>…add a pause menu or a volume slider?</h3><p>Tick <b>⏸️ Pause menu</b> in the Game settings, or see <a href="#menus">Menus, buttons and settings</a>.</p>
+<h3>…let players pick their character or car?</h3><p>Use <b>✨ Recipes ▸ 🎭 Character or car select screen</b>. See <a href="#choose">Character and car select screens</a>.</p>
 <h3>…add a timer?</h3><p>Use <b>✨ Recipes ▸ Countdown timer</b>.</p>
 <h3>…make enemies keep appearing?</h3><p>Give a thing the <i>Makes copies</i> power, or write <b>WHEN</b> Every 2 seconds → <b>DO</b> Make a new Enemy at a random spot.</p>
 <h3>…make my game work on a tablet or phone?</h3><p>In the Game settings, set <b>📱 Touch buttons</b> to <i>On</i> (or <i>Auto</i>). A d-pad and A/B buttons appear.</p>
@@ -327,8 +348,8 @@
 
     </article>
   </div>
-  <script src="js/art.js?v=12"></script>
-  <script src="js/catalog.js?v=12"></script>
+  <script src="js/art.js?v=13"></script>
+  <script src="js/catalog.js?v=13"></script>
   <script>
   (function () {
     'use strict';
