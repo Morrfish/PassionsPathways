@@ -4,7 +4,7 @@
   'use strict';
   const A = window.GS_ART, C = window.GS_CAT, E = window.GS_ENGINE, T = window.GS_TEMPLATES, ART = window.GS_ARTSTUDIO, ACC = window.GS_ACCOUNT;
   const QS = new URLSearchParams(location.search);
-  const VER = '13';
+  const VER = '14';
   const $ = (s, r) => (r || document).querySelector(s);
 
   // ---------- tiny DOM helper ----------
@@ -1602,7 +1602,7 @@
     blurb.value = (shared && shared.blurb) || '';
     const open = challenges.filter(c => c.status === 'open');
     const chal = h('select', null, h('option', { value: '' }, '(no challenge)'), open.map(c => h('option', { value: c.id, selected: shared && shared.challenge_id === c.id }, '🎯 ' + c.title)));
-    let thumb = shared ? shared.thumb : null;
+    let thumb = shared ? shared.thumb : (P.thumb || null);
     const pic = h('div', { style: { width: TW / 1.5 + 'px', height: TH / 1.5 + 'px', borderRadius: '10px', overflow: 'hidden', background: 'linear-gradient(135deg,#6a2fd6,#1de9c8)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: '2rem', flex: 'none' } });
     const showPic = () => { pic.innerHTML = ''; pic.append(thumb ? h('img', { src: thumb, alt: 'Thumbnail', style: { width: '100%', height: '100%', objectFit: 'cover' } }) : '🎮'); };
     showPic();

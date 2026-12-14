@@ -340,6 +340,7 @@
     }
     g.restore();
   }
+  const flashCv = document.createElement('canvas');
   function drawBackground(g, level, project, o, front) {
     const W = o.viewW, H = o.viewH;
     if (!front) {
@@ -1853,6 +1854,23 @@
       if (P.attack) swing(n, dt);
       if (P.xp) levelUp(n);
       if (P.battle && n.st.bcool > 0) n.st.bcool -= dt;
+      if (P.poses) {
+        // Pictures for each action: hitting and specials play once (their whole animation), then
+        // getting hit, jumping, moving or standing.
+        const f = P.poses, st = n.st, hold = k => Math.max(0.2, A.frameCount(k, project) / A.fps(k, project));
+        if (st.atkT > 0 && !(st.pAtk > 0) && !st.dashHit && f.attack) st.poseHold = { k: f.attack, t: hold(f.attack) };
+        const sp = (st.spCool || 0) > (st.pSp || 0) + 0.2 || st.shot || (st.dashHit && !(st.pDash));
+        if (sp && (f.special || f.attack)) st.poseHold = { k: f.special || f.attack, t: hold(f.special || f.attack) };
+        st.pAtk = st.atkT; st.pSp = st.spCool; st.pDash = st.dashHit;
+        const vx = Math.abs(n.vx || 0), vy = Math.abs(n.vy || 0), falls = P.platformer || P.fighter || P.runner || P.flap;
+        let want = null;
+        if (st.poseHold && st.poseHold.t > 0) { st.poseHold.t -= dt; want = st.poseHold.k; }
+        else if (st.stun > 0.05 && f.hurt) want = f.hurt;
+        else if (falls && !n.ground && f.jump) want = f.jump;
+        else if ((vx > 25 || (!falls && vy > 25)) && f.move) want = f.move;
+        else want = f.idle || null;
+        if (want !== st.poseArt) { st.poseArt = want; n.animT = 0; }
+      }
       if (P.faces) {
         const f = P.faces, d = facing(n), want = Math.abs(d.y) > Math.abs(d.x) ? (d.y < 0 ? 'up' : 'down') : (d.x < 0 ? 'left' : 'right');
         n.st.faceArt = f[want] || null; n.st.faceFlip = want === 'left' && !f.left && !!f.right;
@@ -2097,9 +2115,9 @@
       usedNow = []; beatenNow = []; caughtNow = []; finishedNow = [];
       firstFrame = false;
       inst.forEach(i => {
-        const key = i.art || i.t.art;
+        const key = i.art || i.st.poseArt || i.t.art;
         if (A.frameCount(key, project) > 1) {
-          const mode = i.t.anim || 'always';
+          const mode = i.st.poseArt ? 'always' : (i.t.anim || 'always');
           const moved = Math.abs(i.x - (i.px == null ? i.x : i.px)) + Math.abs(i.y - (i.py == null ? i.y : i.py)) > 0.3;
           if (mode === 'always' || (mode === 'moving' && moved)) i.animT = (i.animT || 0) + dt;
           else if (mode === 'moving') i.animT = 0;
@@ -2699,10 +2717,15 @@
         if (P.itemBox && n.st.off > 0) alpha *= 0.12;
         if (P.fighter && n.st.inv > 0 && Math.floor(t * 14) % 2) alpha *= 0.35;
         if (P.lifetime && P.lifetime.fade !== false) { const left = (Number(P.lifetime.sec) || 3) - (n.st.life || 0); if (left < 0.5) alpha *= clamp(left / 0.5, 0, 1); }
-        const key = n.art || n.st.faceArt || n.t.art;
+        const key = n.art || n.st.poseArt || n.st.faceArt || n.t.art;
         const frame = n.t.anim === 'never' ? 0 : Math.floor((n.animT || 0) * A.fps(key, project));
         const swinging = P.attack && n.st.atkT > 0 && n.st.atkDir;
         if (P.attack && !swinging) drawSword(n, P.attack, null, alpha);
+        if (key === n.st.poseArt && key !== n.t.art && n.t.art) {
+          // An action picture with another size (like a wide punch) keeps the same scale, standing on the same spot.
+          const ps = A.size(key, project), bs = A.size(n.t.art, project);
+          if (ps.w && ps.h && bs.w && bs.h && (ps.w !== bs.w || ps.h !== bs.h)) { const nw = ps.w * w / bs.w, nh = ps.h * h / bs.h; x += (w - nw) / 2; y += h - nh; w = nw; h = nh; }
+        }
         A.draw(g, key !== n.t.art ? Object.assign({}, n.t, { art: key }) : n.t, project, x, y, w, h, Object.assign({ flip: P.faces && !n.art ? !!n.st.faceFlip : n.flip, angle: ang, text: fill(n.text), frame, alpha }, uiLook(n)));
         if (swinging) {
           const d = n.st.atkDir, c = center(n), r = Math.max(n.w, n.h) / 2 + (Number(P.attack.reach) || 44) * 0.75, a0 = Math.atan2(d.y, d.x), k = 1 - n.st.atkT / SWING, e = 1 - (1 - k) * (1 - k);
@@ -2716,7 +2739,14 @@
           g.strokeStyle = 'rgba(255,230,120,' + (0.9 * k) + ')'; g.lineWidth = 3; g.stroke();
         }
         if (P.rainbow) g.filter = 'none';
-        if (n.st.flashT > 0) { g.globalAlpha = 0.6; g.fillStyle = '#fff'; g.fillRect(x, y, w, h); g.globalAlpha = 1; }
+        if (n.st.flashT > 0) {
+          // flash white in the thing's own shape, not a box
+          const fw = Math.max(1, Math.ceil(w)), fh = Math.max(1, Math.ceil(h));
+          flashCv.width = fw; flashCv.height = fh; const fg = flashCv.getContext('2d');
+          A.draw(fg, key !== n.t.art ? Object.assign({}, n.t, { art: key }) : n.t, project, 0, 0, fw, fh, Object.assign({ flip: P.faces && !n.art ? !!n.st.faceFlip : n.flip, text: fill(n.text), frame }, uiLook(n)));
+          fg.globalCompositeOperation = 'source-atop'; fg.fillStyle = '#fff'; fg.fillRect(0, 0, fw, fh);
+          g.globalAlpha = 0.6; g.drawImage(flashCv, x, y, fw, fh); g.globalAlpha = 1;
+        }
         if (P.bomb && Number(P.bomb.sec) > 0 && (Number(P.bomb.sec) - (n.st.bt || 0)) < 1.2 && Math.floor(t * 12) % 2) { g.globalAlpha = 0.55; g.fillStyle = '#ff4040'; g.beginPath(); g.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1; }
         if (P.wind && P.wind.show !== false) {
           const d = P.wind.dir || 'up', vert = d === 'up' || d === 'down', sgn = d === 'up' || d === 'left' ? -1 : 1, span = vert ? n.h : n.w;
@@ -2820,10 +2850,12 @@
         banner('Press Space or click to play again', H * 0.62, 22, '#fff');
       }
       if (showTitle) {
-        g.fillStyle = 'rgba(10,12,40,.6)'; g.fillRect(0, 0, W, H);
-        banner(project.title || 'My Game', H * 0.4, 50, '#ffe066');
-        if (project.subtitle) banner(project.subtitle, H * 0.52, 22, '#ffffff');
-        banner(touchUI ? 'Tap to start' : 'Click or press any key to start', H * 0.66, 22, '#fff');
+        // A game that opens on its own menu screen already shows its title: just a light cover.
+        const own = level && level.menu;
+        g.fillStyle = own ? 'rgba(10,12,40,.3)' : 'rgba(10,12,40,.6)'; g.fillRect(0, 0, W, H);
+        if (!own) banner(project.title || 'My Game', H * 0.4, 50, '#ffe066');
+        if (project.subtitle && !own) banner(project.subtitle, H * 0.52, 22, '#ffffff');
+        banner(touchUI ? 'Tap to start' : 'Click or press any key to start', own ? H * 0.5 : H * 0.66, own ? 26 : 22, '#fff');
       }
       if (problem) {
         g.fillStyle = 'rgba(120,10,30,.88)'; g.fillRect(0, H - 92, W, 92);

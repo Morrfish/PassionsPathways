@@ -176,6 +176,8 @@
       settings: [{ k: 'key', label: 'Key', t: 'key', def: 'Space' }, { k: 'hits', label: 'Hits (leave empty for any enemy)', t: 'thing' }, { k: 'damage', label: 'Damage', t: 'num', def: 1 }, { k: 'reach', label: 'Reach (pixels)', t: 'num', def: 44 }, { k: 'wait', label: 'Seconds between swings', t: 'num', def: 0.35 },
         { k: 'counter', label: 'Add points to (like XP)', t: 'counter' }, { k: 'points', label: 'Points for each enemy beaten', t: 'num', def: 2 }, { k: 'sound', label: 'Sound', t: 'sound', def: 'swoosh' },
         { k: 'weapon', label: 'Weapon picture', t: 'art', def: 'sword', none: '(no weapon, just the slash)' }] },
+    { type: 'poses', cat: 'Players', icon: '🎬', name: 'Pictures for each action', desc: 'Shows a different picture (or animation) when it stands still, moves, jumps, hits, uses its special move or gets hit. Hitting and special moves play their whole animation once. Leave one empty to use its normal picture.',
+      settings: [{ k: 'idle', label: 'Standing still', t: 'art' }, { k: 'move', label: 'Moving (walking, running)', t: 'art' }, { k: 'jump', label: 'Jumping or falling', t: 'art' }, { k: 'attack', label: 'Hitting (attack)', t: 'art' }, { k: 'special', label: 'Special move or shooting', t: 'art' }, { k: 'hurt', label: 'Getting hit', t: 'art' }] },
     { type: 'faces', cat: 'Players', icon: '🧭', name: 'Pictures for each direction', desc: 'Shows a different picture when it walks up, down, left or right. Leave one empty to use its normal picture.',
       settings: [{ k: 'down', label: 'Walking down (toward you)', t: 'art' }, { k: 'up', label: 'Walking up (away)', t: 'art' }, { k: 'left', label: 'Walking left', t: 'art' }, { k: 'right', label: 'Walking right', t: 'art' }] },
     // ---- RPG ----
