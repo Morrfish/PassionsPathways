@@ -22,7 +22,7 @@ console-history-games/
     js/                          big 3D games may split code into plain <script> files here
     blender/                     optional Blender scripts that build models into js/models.js
     PITCH.md                     the student's pitch, cleaned up, + what you built
-    cover.jpg                    optional: the student's box art (600×750), shown on the arcade card
+    cover.jpg                    optional: the student's box art (about 600 px wide, any shape), shown on the arcade card
 ```
 
 Everything must work as plain static files on GitHub Pages (no server, no build step at load
