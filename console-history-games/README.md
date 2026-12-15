@@ -9,3 +9,4 @@ How to add one: upload the student's pitch in a Claude Code session on this repo
 | Game | Student | Console | Pitch |
 |---|---|---|---|
 | [RENAGADE](xbox-renagade/) | Wyatt A. | Xbox (2001) | First-person zombie shooter: drive and fight from Pennsylvania to Boston to save your sister. |
+| [SYSTEMS;ONLINE](nes-systems-online/) | Wesley S. | NES (1983) | Puzzle platformer: a furnace-powered construct wakes in an abandoned factory and pieces together what happened to humanity. |
