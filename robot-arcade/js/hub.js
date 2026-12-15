@@ -14,8 +14,9 @@
   /* ---------- little helpers ---------- */
   let tt = 0;
   function toast(msg) { const t = $('#toast'); t.innerHTML = msg; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2800); }
-  function openModal(html, wide) { mbox.className = 'box' + (wide ? ' wide' : ''); mbox.innerHTML = html; modal.classList.add('on'); const f = mbox.querySelector('input,button'); if (f) f.focus(); return mbox; }
-  function closeModal() { modal.classList.remove('on'); }
+  let onClose = null; // runs once when the current pop-up is closed, however it is closed
+  function openModal(html, wide) { onClose = null; mbox.className = 'box' + (wide ? ' wide' : ''); mbox.innerHTML = html; modal.classList.add('on'); const f = mbox.querySelector('input,button'); if (f) f.focus(); return mbox; }
+  function closeModal() { const f = onClose; onClose = null; modal.classList.remove('on'); if (f) f(); }
   modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
   // ask for one line of text in a pop-up; cb(value) on OK
@@ -90,6 +91,7 @@
       ${certBox(me)}
       <p class="save">💡 <b>Save your progress at the end of every class.</b> It downloads a small file. Keep it in your Google Drive or school folder. Next time, if anything is missing (or you're on a different computer), choose <b>Load a progress file</b> and pick it.</p>`;
     $('#certB').onclick = () => certificate(me);
+    if ($('#secretB')) $('#secretB').onclick = secretAsk;
     $('#saveF').onclick = () => { download(me); toast('💾 Saved! Look for <b>robot-arcade-' + esc(me) + '.txt</b> in your Downloads.'); };
     $('#loadF').onclick = () => pickFile('student');
     $('#out').onclick = () => { Session.clear(); view = 'pick'; render(); toast('Signed out. See you next time!'); };
@@ -112,6 +114,7 @@
         ${row(st.rover.done, '🚀', 'Rover Run', `finish all ${st.rover.need} missions (${st.rover.have} / ${st.rover.need})`)}
       </ul>
       <button type="button" id="certB" class="${st.all ? 'run' : ''}" ${st.all ? '' : 'disabled'}>${st.all ? '🎓 Get my certificate' : '🔒 Finish all three games to unlock'}</button>
+      ${st.all ? '<button type="button" id="secretB" style="background:#2a1b4a;color:#e3d4ff;border:1px solid #b45bff">🔬 Secret Challenge</button>' : ''}
     </div>`;
   }
   function certificate(id, fromTeacher) {
@@ -129,7 +132,9 @@
         <div class="acts"><button class="run" id="cDl">⬇️ Download certificate</button><button id="cPr">🖨️ Print</button><button id="cX">${fromTeacher ? 'Back' : 'Close'}</button></div>`, true);
       b.querySelector('#cDl').onclick = () => { RACert.download(cv, file); toast('🎓 Saved! Look for <b>' + esc(file) + '</b> in your Downloads.'); };
       b.querySelector('#cPr').onclick = () => printImage(cv.toDataURL('image/png'));
-      b.querySelector('#cX').onclick = () => fromTeacher ? teacherPanel() : secretAsk();
+      // closing the certificate any way (Close, Escape, clicking outside) asks the secret question
+      if (!fromTeacher) onClose = () => setTimeout(secretAsk, 150);
+      b.querySelector('#cX').onclick = () => fromTeacher ? teacherPanel() : closeModal();
       if (!fromTeacher) RA_confetti();
     });
   }
