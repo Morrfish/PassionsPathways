@@ -12,8 +12,18 @@
     "file": "jonesy-s-christmas-victory-royale_flipbook.html",
     "cover": "jonesy-s-christmas-victory-royale.jpg",
     "title": "Jonesy's Christmas Victory Royale",
+    "by": "Kizer Young",
     "ar": 1.7768,
     "pages": 15,
     "about": "One Christmas Eve. One game. One big adventure. Can Leo win his way home?"
+  },
+  {
+    "file": "the-christmas-hat_flipbook.html",
+    "cover": "the-christmas-hat.jpg",
+    "title": "The Christmas Hat",
+    "by": "Levi Sutkay",
+    "ar": 1,
+    "pages": 23,
+    "about": "When a magic hat appears, and evil gets its hands on it who will save Christmas? And can they do it alone??"
   }
 ]
