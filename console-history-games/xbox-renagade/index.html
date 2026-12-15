@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>RENAGADE - an original Xbox-style game by Wyatt A.</title>
+<style>
+  :root { --green: #7dff7a; --dkgreen: #1f5a28; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-family: 'Arial Narrow', 'Roboto Condensed', Arial, sans-serif; color: #e8e8e0; user-select: none; -webkit-user-select: none; touch-action: none; }
+  #screen { --u: 1px; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 640px; height: 480px; overflow: hidden; background: #000; }
+  #game { width: 100%; height: 100%; display: block; image-rendering: auto; }
+  .layer { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; }
+  button { font-family: inherit; }
+  /* film grain + scanline feel of a CRT TV in 2001 */
+  #grain { position: absolute; inset: 0; pointer-events: none; opacity: 0.07; background-image: repeating-linear-gradient(0deg, rgba(0,0,0,0.5) 0 1px, transparent 1px 3px); mix-blend-mode: multiply; }
+  #tvVignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.55) 100%); }
+
+  /* ---------- logo ---------- */
+  .logo { font-family: Impact, 'Arial Black', sans-serif; font-size: calc(var(--u) * 78); letter-spacing: calc(var(--u) * 3); color: #ddd; line-height: 1; position: relative;
+    background: repeating-linear-gradient(115deg, #f2f2ea 0 6%, #b8b8ae 7% 9%, #e6e6dc 10% 22%, #8e8e86 23% 24%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 calc(var(--u)*3) 0 #000) drop-shadow(0 0 calc(var(--u)*10) rgba(0,0,0,0.9)); }
+  .logo::after { content: ''; position: absolute; left: -4%; right: -4%; bottom: calc(var(--u) * -10); height: calc(var(--u) * 7); background: linear-gradient(90deg, transparent, #a01010 8%, #d02020 50%, #8a0808 92%, transparent); transform: skewX(-20deg); border-radius: 40%; }
+  .sub { font-size: calc(var(--u) * 13); letter-spacing: calc(var(--u) * 2); color: #b8b8a8; margin-top: calc(var(--u) * 22); text-transform: uppercase; text-shadow: 0 1px 2px #000; text-align: center; }
+
+  #loading { display: flex; background: #000; z-index: 50; }
+  #loadText { margin-top: calc(var(--u) * 30); font-size: calc(var(--u) * 13); color: var(--green); letter-spacing: 2px; }
+  #boot { background: radial-gradient(ellipse at center, rgba(10,30,12,0.5), rgba(0,0,0,0.92)); cursor: pointer; z-index: 40; }
+  .blink { animation: blink 1.4s infinite; color: var(--green); font-size: calc(var(--u) * 15); letter-spacing: calc(var(--u) * 3); margin-top: calc(var(--u) * 50); text-shadow: 0 0 8px rgba(125,255,122,0.6); }
+  @keyframes blink { 50% { opacity: 0.25; } }
+
+  /* ---------- menus ---------- */
+  #title { background: linear-gradient(90deg, rgba(0,0,0,0.55), rgba(0,0,0,0.05) 60%); align-items: flex-start; justify-content: flex-start; padding: calc(var(--u) * 40) calc(var(--u) * 46); box-sizing: border-box; z-index: 30; }
+  #title .logo { font-size: calc(var(--u) * 84); }
+  .menu { display: flex; flex-direction: column; gap: calc(var(--u) * 6); margin-top: calc(var(--u) * 40); }
+  .mi { background: rgba(0,0,0,0.45); border: none; border-left: calc(var(--u)*3) solid transparent; color: #d8d8d0; font-size: calc(var(--u) * 22); letter-spacing: calc(var(--u) * 3); padding: calc(var(--u) * 4) calc(var(--u) * 22); text-align: left; cursor: pointer; min-width: calc(var(--u) * 200); font-weight: bold; text-shadow: 0 2px 2px #000; }
+  .mi.sel { color: #fff; border-left-color: var(--green); background: linear-gradient(90deg, rgba(60,140,60,0.55), rgba(0,0,0,0.2)); box-shadow: inset 0 0 0 1px rgba(125,255,122,0.5); }
+  .small { display: flex; gap: calc(var(--u) * 10); margin-top: calc(var(--u) * 20); }
+  .ms { background: rgba(0,0,0,0.5); border: 1px solid #555; color: #bbb; font-size: calc(var(--u) * 11); letter-spacing: 1px; padding: calc(var(--u) * 4) calc(var(--u) * 10); cursor: pointer; }
+  .ms:hover { color: #fff; border-color: var(--green); }
+  .note { margin-top: calc(var(--u) * 12); font-size: calc(var(--u) * 13); color: var(--green); opacity: 0; transition: opacity 0.4s; min-height: 1em; }
+  #saveInfo { position: absolute; left: calc(var(--u) * 46); bottom: calc(var(--u) * 36); font-size: calc(var(--u) * 10); color: #999; }
+  #credit { position: absolute; left: calc(var(--u) * 46); bottom: calc(var(--u) * 18); font-size: calc(var(--u) * 10); color: #bbb; letter-spacing: 1px; }
+  #pause { background: rgba(0,0,0,0.72); z-index: 30; }
+  #pause h2, .panel h2 { font-family: Impact, 'Arial Black', sans-serif; font-size: calc(var(--u) * 34); letter-spacing: calc(var(--u) * 4); margin: 0; color: #eee; }
+  #pause .menu { margin-top: calc(var(--u) * 18); }
+  #dead { background: #c00; z-index: 30; color: #000; }
+  #dead h1 { font-family: Impact, 'Arial Black', sans-serif; font-size: calc(var(--u) * 80); margin: 0; letter-spacing: calc(var(--u) * 6); color: #000; }
+  #dead p { color: #000; font-size: calc(var(--u) * 15); font-weight: bold; margin: calc(var(--u)*4) 0 0; }
+  #dead .mi { background: transparent; color: #000; text-shadow: none; text-align: center; }
+  #dead .mi.sel { background: rgba(0,0,0,0.18); border-left-color: #000; box-shadow: inset 0 0 0 1px #000; color: #000; }
+  #dead .note { color: #000; }
+  .panel { background: rgba(4,10,6,0.94); z-index: 35; padding: calc(var(--u) * 20); box-sizing: border-box; justify-content: flex-start; overflow-y: auto; }
+  .panel .close { position: absolute; right: calc(var(--u) * 14); top: calc(var(--u) * 12); background: #222; border: 1px solid #666; color: #ddd; font-size: calc(var(--u) * 12); padding: calc(var(--u) * 4) calc(var(--u) * 10); cursor: pointer; }
+  .cols { display: flex; gap: calc(var(--u) * 18); margin-top: calc(var(--u) * 10); font-size: calc(var(--u) * 11.5); width: 100%; justify-content: center; }
+  .cols table { border-collapse: collapse; }
+  .cols td { padding: calc(var(--u) * 1.6) calc(var(--u) * 6); border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .cols td:first-child { color: var(--green); font-weight: bold; white-space: nowrap; }
+  .cols h3 { margin: 0 0 calc(var(--u)*4); font-size: calc(var(--u) * 13); color: #ccc; letter-spacing: 2px; }
+  #pad svg { width: calc(var(--u) * 250); height: auto; }
+  #about ul { max-width: calc(var(--u) * 520); font-size: calc(var(--u) * 13); line-height: 1.45; }
+  #about li { margin-bottom: calc(var(--u) * 6); }
+  #about .by { color: var(--green); font-size: calc(var(--u) * 13); margin-top: calc(var(--u) * 6); text-align: center; max-width: calc(var(--u) * 520); }
+  #settings label { display: flex; align-items: center; gap: calc(var(--u) * 10); font-size: calc(var(--u) * 14); margin: calc(var(--u) * 8) 0; }
+  #settings label span:first-child { width: calc(var(--u) * 150); color: #ccc; }
+  #settings input[type=range] { width: calc(var(--u) * 180); accent-color: #4c4; }
+  .hintSmall { font-size: calc(var(--u) * 11); color: #999; max-width: calc(var(--u) * 420); text-align: center; }
+
+  #intro { background: #000; z-index: 30; }
+  #introLines { text-align: center; max-width: 80%; }
+  #introLines p { opacity: 0; font-size: calc(var(--u) * 17); letter-spacing: 1px; margin: calc(var(--u) * 10) 0; animation: fadeIn 1.4s forwards; color: #ddd; }
+  #introLines p:first-child { font-family: Impact, sans-serif; font-size: calc(var(--u) * 30); letter-spacing: calc(var(--u)*5); }
+  .introTitle { opacity: 0; font-family: Impact, sans-serif; font-size: calc(var(--u) * 60); letter-spacing: calc(var(--u) * 4); margin: calc(var(--u) * 20) 0 0; animation: fadeIn 2s forwards; color: #eee; text-shadow: 0 0 20px rgba(200,0,0,0.6); }
+  @keyframes fadeIn { to { opacity: 1; } }
+  .skip { position: absolute; bottom: calc(var(--u) * 14); right: calc(var(--u) * 18); font-size: calc(var(--u) * 11); color: #777; }
+
+  #ending { background: rgba(0,0,0,0.82); z-index: 30; text-align: center; padding: calc(var(--u)*30); box-sizing: border-box; }
+  #endText { font-size: calc(var(--u) * 16); max-width: calc(var(--u) * 480); line-height: 1.5; color: #e8e2d0; }
+  #ending h1 { font-family: Impact, sans-serif; font-size: calc(var(--u) * 44); letter-spacing: calc(var(--u) * 6); margin: calc(var(--u) * 18) 0 calc(var(--u) * 6); }
+  #ending .cred { font-size: calc(var(--u) * 12); color: #aaa; line-height: 1.6; }
+  #endStats { color: var(--green); font-size: calc(var(--u) * 12); margin-top: calc(var(--u) * 10); }
+  #subtitle { position: absolute; left: 50%; bottom: calc(var(--u) * 40); transform: translateX(-50%); background: rgba(0,0,0,0.6); padding: calc(var(--u)*6) calc(var(--u)*14); font-size: calc(var(--u) * 15); opacity: 0; transition: opacity 0.4s; z-index: 25; white-space: nowrap; text-shadow: 0 1px 2px #000; }
+
+  /* ---------- HUD (from Wyatt's sketch: health bottom-left, stamina center, ammo bottom-right) ---------- */
+  #hud { position: absolute; inset: 0; display: none; pointer-events: none; z-index: 10; font-family: 'Arial Narrow', Arial, sans-serif; }
+  .box { position: absolute; background: linear-gradient(rgba(10,14,10,0.62), rgba(0,0,0,0.5)); border: 1px solid rgba(140,160,140,0.35); border-radius: calc(var(--u) * 3); padding: calc(var(--u) * 4) calc(var(--u) * 8); box-shadow: 0 0 calc(var(--u)*6) rgba(0,0,0,0.6); }
+  .lbl { font-size: calc(var(--u) * 10); letter-spacing: calc(var(--u) * 1.5); color: #cfd6cf; font-weight: bold; }
+  #health { left: calc(var(--u) * 14); bottom: calc(var(--u) * 14); width: calc(var(--u) * 110); }
+  #hpNum { font-size: calc(var(--u) * 26); font-weight: bold; line-height: 1; color: #fff; text-shadow: 0 2px 2px #000; }
+  .bar { height: calc(var(--u) * 7); background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.25); margin-top: calc(var(--u) * 3); }
+  .bar > div { height: 100%; width: 100%; transition: width 0.15s; }
+  #stamina { left: 50%; transform: translateX(-50%); bottom: calc(var(--u) * 14); width: calc(var(--u) * 150); transition: opacity 0.4s; }
+  #ammo { right: calc(var(--u) * 14); bottom: calc(var(--u) * 14); text-align: right; min-width: calc(var(--u) * 80); }
+  #ammoNum { font-size: calc(var(--u) * 26); font-weight: bold; line-height: 1; color: #fff; text-shadow: 0 2px 2px #000; }
+  #ammoNum.low { color: #ff8a6a; }
+  #gunName { font-size: calc(var(--u) * 9); color: #9fb59f; letter-spacing: 1px; }
+  #med { position: absolute; left: calc(var(--u) * 146); bottom: calc(var(--u) * 16); font-size: calc(var(--u) * 15); font-weight: bold; color: #fff; background: rgba(160,20,20,0.7); border: 1px solid rgba(255,255,255,0.4); border-radius: 3px; padding: calc(var(--u)*2) calc(var(--u)*6); }
+  #lightIcon { position: absolute; left: calc(var(--u) * 146); bottom: calc(var(--u) * 42); font-size: calc(var(--u) * 11); color: #ffe9a0; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.3); padding: calc(var(--u)*1) calc(var(--u)*5); border-radius: 3px; }
+  #objective { position: absolute; left: calc(var(--u) * 14); top: calc(var(--u) * 12); font-size: calc(var(--u) * 12); color: #e8f0e0; background: rgba(0,0,0,0.45); border-left: calc(var(--u)*3) solid var(--green); padding: calc(var(--u) * 4) calc(var(--u) * 8); max-width: calc(var(--u) * 300); text-shadow: 0 1px 2px #000; }
+  #objective::before { content: 'OBJECTIVE  '; color: var(--green); font-weight: bold; font-size: calc(var(--u) * 9); letter-spacing: 1px; }
+  #cross { --s: 6px; position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+  #cross i { position: absolute; background: rgba(230,255,230,0.9); box-shadow: 0 0 2px #000; }
+  #cross i:nth-child(1) { width: 2px; height: calc(var(--u)*7); left: -1px; top: calc(-1 * var(--s) - var(--u)*7); }
+  #cross i:nth-child(2) { width: 2px; height: calc(var(--u)*7); left: -1px; top: var(--s); }
+  #cross i:nth-child(3) { height: 2px; width: calc(var(--u)*7); top: -1px; left: calc(-1 * var(--s) - var(--u)*7); }
+  #cross i:nth-child(4) { height: 2px; width: calc(var(--u)*7); top: -1px; left: var(--s); }
+  #cross i:nth-child(5) { width: 2px; height: 2px; left: -1px; top: -1px; }
+  #hitmark { position: absolute; left: 50%; top: 50%; width: calc(var(--u)*18); height: calc(var(--u)*18); transform: translate(-50%,-50%) rotate(45deg); opacity: 0; }
+  #hitmark::before, #hitmark::after { content: ''; position: absolute; background: #fff; left: 50%; top: 0; width: 2px; height: 100%; transform: translateX(-50%); clip-path: polygon(0 0,100% 0,100% 30%,0 30%,0 70%,100% 70%,100% 100%,0 100%); }
+  #hitmark::after { transform: translateX(-50%) rotate(90deg); }
+  #hitmark.head::before, #hitmark.head::after { background: #ff4040; }
+  #hitdir { position: absolute; left: 50%; top: 50%; width: calc(var(--u)*120); height: calc(var(--u)*120); opacity: 0; transition: opacity 0.3s; }
+  #hitdir::before { content: ''; position: absolute; left: 50%; top: 0; transform: translateX(-50%); border: calc(var(--u)*9) solid transparent; border-bottom: calc(var(--u)*14) solid rgba(255,40,30,0.85); }
+  #vignette { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse at center, transparent 45%, rgba(170,0,0,0.55) 78%, rgba(120,0,0,0.9) 100%); }
+  #prompt { position: absolute; left: 50%; top: 62%; transform: translateX(-50%); font-size: calc(var(--u) * 13); background: rgba(0,0,0,0.55); padding: calc(var(--u)*4) calc(var(--u)*10); border-radius: 3px; display: none; white-space: nowrap; text-shadow: 0 1px 2px #000; }
+  #prompt b { display: inline-block; min-width: calc(var(--u)*16); text-align: center; background: #2b6dd8; color: #fff; border-radius: 50%; padding: 0 calc(var(--u)*4); margin-right: calc(var(--u)*4); }
+  #toast { position: absolute; left: 50%; top: 30%; transform: translateX(-50%); font-size: calc(var(--u) * 14); color: #fff; background: rgba(0,0,0,0.6); padding: calc(var(--u)*5) calc(var(--u)*14); opacity: 0; transition: opacity 0.4s; text-align: center; max-width: 80%; text-shadow: 0 1px 2px #000; font-weight: bold; }
+  #region { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); font-family: Impact, 'Arial Black', sans-serif; font-size: calc(var(--u) * 26); letter-spacing: calc(var(--u) * 3); color: #eee; opacity: 0; transition: opacity 0.8s; text-shadow: 0 0 calc(var(--u)*8) #000, 0 2px 2px #000; white-space: nowrap; }
+  #waypoint { position: absolute; transform: translate(-50%, -100%); text-align: center; display: none; }
+  #waypoint i { display: block; width: calc(var(--u)*10); height: calc(var(--u)*10); margin: 0 auto; transform: rotate(45deg); border: 2px solid var(--green); background: rgba(40,140,40,0.35); box-shadow: 0 0 6px rgba(125,255,122,0.7); }
+  #wpDist { font-size: calc(var(--u) * 9); color: var(--green); text-shadow: 0 1px 1px #000; font-weight: bold; }
+  #speedo { position: absolute; right: calc(var(--u) * 14); bottom: calc(var(--u) * 14); font-size: calc(var(--u) * 16); font-weight: bold; display: none; }
+  #bossBar { position: absolute; left: 50%; top: calc(var(--u)*44); transform: translateX(-50%); width: calc(var(--u)*320); display: none; text-align: center; }
+  #bossBar .lbl { color: #ffb0a0; font-size: calc(var(--u)*12); letter-spacing: calc(var(--u)*3); text-shadow: 0 1px 2px #000; }
+  #bossBar .bar { height: calc(var(--u)*9); border-color: rgba(255,120,100,0.6); }
+  #bossFill { background: linear-gradient(#ff5a3a, #8a1010); }
+  #bossCard { position: absolute; left: 50%; top: 40%; transform: translate(-50%,-50%); text-align: center; opacity: 0; transition: opacity 0.8s; font-family: Impact, sans-serif; color: #fff; font-size: calc(var(--u)*40); letter-spacing: calc(var(--u)*5); text-shadow: 0 0 calc(var(--u)*14) #f30, 0 3px 3px #000; white-space: nowrap; }
+  #bossCard small { display: block; font-family: Arial, sans-serif; font-size: calc(var(--u)*12); letter-spacing: 2px; color: #fcc; }
+  #dlg { position: absolute; left: 50%; bottom: calc(var(--u) * 70); transform: translateX(-50%); width: 74%; background: rgba(0,0,0,0.78); border: 1px solid rgba(125,255,122,0.4); padding: calc(var(--u)*8) calc(var(--u)*12); display: none; pointer-events: auto; cursor: pointer; }
+  #dlgName { color: var(--green); font-weight: bold; font-size: calc(var(--u)*12); letter-spacing: 1px; }
+  #dlgText { font-size: calc(var(--u)*14); line-height: 1.4; margin-top: calc(var(--u)*3); }
+  #dlgHint { font-size: calc(var(--u)*9); color: #888; text-align: right; margin-top: calc(var(--u)*4); }
+
+  /* ---------- touch controls ---------- */
+  #touch { position: absolute; inset: 0; display: none; z-index: 12; }
+  body.touch #touch { display: block; }
+  body.touch.notplaying #touch { display: none; }
+  #tStick { position: absolute; width: 120px; height: 120px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.35); display: none; pointer-events: none; }
+  #tKnob { position: absolute; left: 35px; top: 35px; width: 50px; height: 50px; border-radius: 50%; background: rgba(255,255,255,0.35); }
+  .tb { position: absolute; width: 58px; height: 58px; border-radius: 50%; background: rgba(0,0,0,0.4); border: 2px solid rgba(255,255,255,0.45); color: #fff; font: bold 11px Arial; display: flex; align-items: center; justify-content: center; }
+  .tb.on { background: rgba(125,255,122,0.4); }
+</style>
+</head>
+<body class="notplaying">
+<div id="screen">
+  <canvas id="game"></canvas>
+  <div id="tvVignette"></div>
+  <div id="grain"></div>
+
+  <div id="hud">
+    <div id="objective"></div>
+    <div id="cross"><i></i><i></i><i></i><i></i><i></i></div>
+    <div id="hitmark"></div>
+    <div id="hitdir"></div>
+    <div id="vignette"></div>
+    <div id="waypoint"><i></i><div id="wpDist"></div></div>
+    <div id="region"></div>
+    <div id="toast"></div>
+    <div id="prompt"></div>
+    <div id="bossBar"><div class="lbl">THE HOLLOW TITAN</div><div class="bar"><div id="bossFill"></div></div></div>
+    <div id="bossCard">THE HOLLOW TITAN<small>Use cover. Make it charge into a wall, then hit it hard.</small></div>
+    <div class="box" id="health"><div class="lbl">HEALTH</div><div id="hpNum">100</div><div class="bar"><div id="hpBar"></div></div></div>
+    <div id="med">+ 0</div>
+    <div id="lightIcon">LIGHT</div>
+    <div class="box" id="stamina"><div class="lbl">STAMINA</div><div class="bar"><div id="stBar"></div></div></div>
+    <div class="box" id="ammo"><div class="lbl">AMMO</div><div id="ammoNum">0 / 0</div><div id="gunName"></div></div>
+    <div class="box" id="speedo"></div>
+    <div id="dlg"><div id="dlgName"></div><div id="dlgText"></div><div id="dlgHint"></div></div>
+  </div>
+  <div id="subtitle"></div>
+
+  <div id="touch">
+    <div id="tStick"><div id="tKnob"></div></div>
+    <div class="tb" data-btn="fire" style="right:20px;bottom:110px;width:74px;height:74px">FIRE</div>
+    <div class="tb" data-btn="aim" style="right:110px;bottom:150px">AIM</div>
+    <div class="tb" data-btn="jump" style="right:110px;bottom:70px">JUMP</div>
+    <div class="tb" data-btn="reload" style="right:190px;bottom:40px">RELOAD</div>
+    <div class="tb" data-btn="use" style="right:30px;bottom:30px">USE</div>
+    <div class="tb" data-btn="sprint" style="left:20px;bottom:150px">SPRINT</div>
+    <div class="tb" data-btn="swap" style="right:20px;top:110px">SWAP</div>
+    <div class="tb" data-btn="med" style="right:90px;top:110px">MED</div>
+    <div class="tb" data-btn="light" style="right:160px;top:110px">LIGHT</div>
+    <div class="tb" data-btn="pause" style="right:20px;top:40px;width:46px;height:46px">II</div>
+  </div>
+
+  <div class="layer" id="loading"><div class="logo">RENAGADE</div><div id="loadText">Loading...</div></div>
+  <div class="layer" id="boot">
+    <div class="logo">RENAGADE</div>
+    <div class="sub">An original Xbox (2001) game idea by Wyatt A.</div>
+    <div class="blink">CLICK OR PRESS ANY KEY</div>
+    <div class="hintSmall" style="margin-top:calc(var(--u)*30)">Best with sound on. Mouse + keyboard, a game controller, or touch.</div>
+  </div>
+  <div class="layer" id="title">
+    <div class="logo">RENAGADE</div>
+    <div class="menu" id="titleMenu"></div>
+    <div class="small" id="titleSmall"></div>
+    <div class="note" id="titleNote"></div>
+    <div id="saveInfo"></div>
+    <div id="credit">Game idea, story and design: Wyatt A.  ·  Video Game History, Mr. Morris' class</div>
+  </div>
+  <div class="layer" id="pause"><h2>PAUSED</h2><div class="menu" id="pauseMenu"></div><div class="note" id="pauseNote"></div></div>
+  <div class="layer" id="dead"><h1>YOU DIED</h1><p>Zach didn't make it... this time.</p><div class="menu" id="deadMenu"></div><div class="note" id="deadNote"></div></div>
+
+  <div class="layer panel" id="controls">
+    <button class="close" data-close>BACK</button>
+    <h2>CONTROLS</h2>
+    <div class="cols">
+      <div><h3>KEYBOARD + MOUSE</h3><table>
+        <tr><td>W A S D</td><td>Move</td></tr><tr><td>Mouse</td><td>Look</td></tr>
+        <tr><td>Left click</td><td>Shoot</td></tr><tr><td>Right click</td><td>Aim</td></tr>
+        <tr><td>Left Shift</td><td>Sprint (uses stamina)</td></tr><tr><td>Space</td><td>Jump</td></tr>
+        <tr><td>R</td><td>Reload</td></tr><tr><td>E</td><td>Talk / pick up / drive</td></tr>
+        <tr><td>1  2  3</td><td>Pistol / shotgun / rifle</td></tr><tr><td>H</td><td>Use med kit</td></tr>
+        <tr><td>F</td><td>Flashlight</td></tr><tr><td>Esc</td><td>Pause</td></tr>
+        <tr><td>Driving</td><td>W/S gas &amp; brake, A/D steer, Space handbrake, E get out</td></tr>
+      </table></div>
+      <div id="pad"><h3>CONTROLLER</h3>
+        <svg viewBox="0 0 260 170">
+          <path d="M40 40 Q70 20 130 28 Q190 20 220 40 Q252 60 250 120 Q248 160 215 160 Q190 160 172 128 L88 128 Q70 160 45 160 Q12 160 10 120 Q8 60 40 40Z" fill="#2a2d2a" stroke="#6a7a6a" stroke-width="2"/>
+          <circle cx="62" cy="70" r="15" fill="#111" stroke="#777"/><circle cx="62" cy="70" r="9" fill="#333"/>
+          <circle cx="160" cy="108" r="13" fill="#111" stroke="#777"/><circle cx="160" cy="108" r="8" fill="#333"/>
+          <path d="M95 98 h8 v-8 h8 v8 h8 v8 h-8 v8 h-8 v-8 h-8z" fill="#111" stroke="#777"/>
+          <circle cx="205" cy="82" r="8" fill="#2c9a3a"/><text x="205" y="86" font-size="9" text-anchor="middle" fill="#fff">A</text>
+          <circle cx="221" cy="66" r="8" fill="#c22"/><text x="221" y="70" font-size="9" text-anchor="middle" fill="#fff">B</text>
+          <circle cx="189" cy="66" r="8" fill="#2a5ad8"/><text x="189" y="70" font-size="9" text-anchor="middle" fill="#fff">X</text>
+          <circle cx="205" cy="50" r="8" fill="#e0c020"/><text x="205" y="54" font-size="9" text-anchor="middle" fill="#000">Y</text>
+          <circle cx="226" cy="94" r="5" fill="#000" stroke="#999"/><circle cx="214" cy="104" r="5" fill="#eee"/>
+          <rect x="112" y="60" width="12" height="6" rx="3" fill="#555"/><rect x="136" y="60" width="12" height="6" rx="3" fill="#555"/>
+          <text x="40" y="18" font-size="10" fill="#bbb">LT aim</text><text x="190" y="18" font-size="10" fill="#bbb">RT shoot</text>
+        </svg>
+        <table>
+          <tr><td>Left stick</td><td>Move (click = sprint)</td></tr><tr><td>Right stick</td><td>Look</td></tr>
+          <tr><td>RT / LT</td><td>Shoot / aim (driving: gas / brake)</td></tr><tr><td>A</td><td>Jump (driving: handbrake)</td></tr>
+          <tr><td>X</td><td>Reload / talk / pick up / drive</td></tr><tr><td>Y</td><td>Switch weapon</td></tr>
+          <tr><td>B or Black</td><td>Use med kit</td></tr><tr><td>White / D-pad up</td><td>Flashlight</td></tr><tr><td>Start</td><td>Pause</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="layer panel" id="about">
+    <button class="close" data-close>BACK</button>
+    <h2>ABOUT THE XBOX</h2>
+    <ul id="facts"></ul>
+    <div class="by">RENAGADE was designed by Wyatt A. for a Video Game History project: research a console from the past, then invent a brand-new game that could have run on it.</div>
+    <div class="hintSmall" style="margin-top:calc(var(--u)*10)">Like real Xbox games, it runs at 480p (640 × 480) by default. Try 720p in Settings, which only a few Xbox games supported.</div>
+  </div>
+  <div class="layer panel" id="settings">
+    <button class="close" data-close>BACK</button>
+    <h2>SETTINGS</h2>
+    <label><span>Music volume</span><input type="range" id="setMusic" min="0" max="1" step="0.05"><span id="setMusicV"></span></label>
+    <label><span>Sound effects</span><input type="range" id="setSfx" min="0" max="1" step="0.05"><span id="setSfxV"></span></label>
+    <label><span>Look sensitivity</span><input type="range" id="setSens" min="0.3" max="2.5" step="0.1"><span id="setSensV"></span></label>
+    <label><span>Invert look up/down</span><input type="checkbox" id="setInv"></label>
+    <label><span>Display</span><input type="radio" name="disp" value="480p"> 480p (4:3, like most Xbox games) &nbsp; <input type="radio" name="disp" value="720p"> 720p (16:9)</label>
+  </div>
+  <div class="layer" id="intro"><div id="introLines"></div><div class="skip">Space / click to skip</div></div>
+  <div class="layer" id="ending">
+    <div id="endBox" style="cursor:pointer">
+      <div id="endText"></div>
+      <h1>THE END</h1>
+      <div class="cred">RENAGADE<br>Game idea, story, characters and design: <b>Wyatt A.</b><br>Video Game History · Mr. Morris' class<br>Built from Wyatt's design document with Claude</div>
+      <div id="endStats"></div>
+      <div class="blink" style="font-size:calc(var(--u)*12);margin-top:calc(var(--u)*20)">CLICK TO RETURN TO THE TITLE SCREEN</div>
+    </div>
+  </div>
+</div>
+
+<script src="../lib/three.min.js"></script>
+<script src="../lib/GLTFLoader.js"></script>
+<script src="js/models.js"></script>
+<script src="js/tex.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/world.js"></script>
+<script src="js/actors.js"></script>
+<script src="js/vehicle.js"></script>
+<script src="js/input.js"></script>
+<script src="js/story.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
