@@ -22,6 +22,7 @@ console-history-games/
     js/                          big 3D games may split code into plain <script> files here
     blender/                     optional Blender scripts that build models into js/models.js
     PITCH.md                     the student's pitch, cleaned up, + what you built
+    cover.jpg                    optional: the student's box art (about 600 px wide, any shape), shown on the arcade card
 ```
 
 Everything must work as plain static files on GitHub Pages (no server, no build step at load
@@ -36,7 +37,9 @@ levels/goal, enemies, any must-have features the student named. Write `PITCH.md`
 ask the teacher if the pitch is too thin to build anything.
 
 **Students are minors:** credit them by first name or first name + last initial only, never full
-names, and keep any other personal details out of files and commits.
+names, and keep any other personal details out of files and commits. Check uploaded art
+(box covers, screenshots) for full names, handles or web addresses with a full name, and cover
+them with "by First L." before adding the image.
 
 The game must be the student's original idea. If the pitch is basically an existing game
 (Mario, Pac-Man, Zelda...), keep the genre and mechanics but use original characters, names, art

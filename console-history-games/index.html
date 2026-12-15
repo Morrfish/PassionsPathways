@@ -15,7 +15,7 @@
   .card .console{font-size:12px;color:#7fdbff;text-transform:uppercase;}
   .card h2{margin:6px 0;font-size:20px;}
   .card .by{font-size:13px;color:#aaa;}
-  .card img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:3px;margin-bottom:10px;background:#000;}
+  .card img{display:block;width:100%;aspect-ratio:4/5;object-fit:contain;border-radius:3px;margin-bottom:12px;background:#000;}
   .empty{text-align:center;color:#777;grid-column:1/-1;padding:40px;}
 </style>
 </head>
@@ -27,12 +27,14 @@
 <main class="grid" id="games">
   <!-- One card per game:
   <a class="card" href="nes-game-slug/">
+    <img src="nes-game-slug/cover.jpg" alt="..." loading="lazy">   (optional: the student's box art, any shape)
     <div class="console">NES · 1985</div>
     <h2>Game Title</h2>
     <div class="by">by Student F.</div>
   </a>
   -->
   <a class="card" href="xbox-renagade/">
+    <img src="xbox-renagade/cover.jpg" alt="RENAGADE game cover: a survivor with a backpack and rifle facing a zombie horde in a ruined city" loading="lazy">
     <div class="console">Xbox · 2001</div>
     <h2>RENAGADE</h2>
     <div class="by">by Wyatt A.</div>
