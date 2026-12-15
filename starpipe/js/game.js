@@ -273,7 +273,7 @@ function update(dt) {
     world = WORLDS[zone];
   }
   const dir = (keys.r ? 1 : 0) - (keys.l ? 1 : 0);
-  if (dir) facing = dir;
+  steer += (dir - steer) * Math.min(1, dt * 10);
   p.u += dir * runner.lat * dt;
   p.z += p.speed * dt;
   p.run += dt * p.speed;
@@ -520,12 +520,68 @@ function drawProfile(g, rn, t = 0, air = false, glide = false) {
   silhouette(g, rn.glow, 16, shapes[rn.id]);
 }
 
-// In-game: the side-view silhouette, facing the way you last steered
-let facing = 1;
+// In-game: seen from behind, running into the tube. Feet at (0,0), about 110 units tall.
+// The animal leans the way you steer.
+let steer = 0;
 function drawRunner(g, rn, t, air, glide) {
-  const bob = air ? 0 : Math.abs(Math.sin(t * 2.4)) * 3;
-  g.save(); g.translate(0, -bob); g.scale(facing * .85, .85);
-  drawProfile(g, rn, t, air, glide);
+  const s = Math.sin(t * 2.4), c = Math.cos(t * 2.4);
+  const bob = air ? 0 : Math.abs(s) * 3;
+  const L = air ? -4 : s * 8, R = air ? 4 : -s * 8;   // leg swing (left / right)
+  const shapes = {
+    elephant(g) {
+      line(g, 11, [-28, -36, -30 + R * .6, -6]); line(g, 11, [28, -36, 30 + L * .6, -6]);   // front legs peeking out
+      line(g, 18, [-16, -34, -17 + L, 0]); line(g, 18, [16, -34, 17 + R, 0]);               // back legs
+      ell(g, 0, -58, 38, 34);                                                              // body
+      ell(g, 0, -92, 18, 16);                                                              // head
+      const flap = Math.sin(t * 1.3) * .22;
+      ell(g, -36, -90, 24, 30, -.35 - flap); ell(g, 36, -90, 24, 30, .35 + flap);          // big ears
+      const sway = Math.sin(t * 1.1) * 8;
+      g.lineWidth = 9; g.beginPath(); g.moveTo(0, -100);
+      g.bezierCurveTo(-6, -120, 4 + sway, -136, 16 + sway, -134); g.stroke();             // trunk raised up
+      g.lineWidth = 6; g.beginPath(); g.moveTo(16 + sway, -134); g.quadraticCurveTo(24 + sway, -130, 20 + sway, -124); g.stroke(); // curled tip
+      line(g, 3, [0, -30, s * 4, -16]); ell(g, s * 4, -14, 3.5, 5);                       // tail
+    },
+    monkey(g) {
+      line(g, 8, [-8, -30, -15 + L, -14 - (air ? 6 : 0), -10 + L, air ? -8 : 0]);
+      line(g, 8, [8, -30, 15 + R, -14 - (air ? 6 : 0), 10 + R, air ? -8 : 0]);
+      ell(g, 0, -46, 16, 21);
+      ell(g, 0, -77, 15, 15); ell(g, -17, -79, 8, 8); ell(g, 17, -79, 8, 8);             // head + round ears
+      const up = air ? -1 : s;
+      line(g, 7, [-12, -58, -26, -56 - up * 14, -30, -46 - up * 34]);                     // arms swinging high
+      line(g, 7, [12, -58, 26, -56 + (air ? -14 : up * 14), 30, -46 + (air ? -34 : up * 34)]);
+      g.lineWidth = 5; g.beginPath(); g.moveTo(2, -28); g.bezierCurveTo(32, -24, 40, -62, 24, -64);
+      g.bezierCurveTo(14, -64, 15, -53, 23, -54); g.stroke();                              // curly tail
+    },
+    flamingo(g) {
+      if (air) { line(g, 3.5, [-4, -48, -7, -30]); line(g, 3.5, [4, -48, 7, -30]); }
+      else { line(g, 3.5, [-4, -48, -5 + L * .6, -24, -4 + L, 0]); line(g, 3.5, [4, -48, 5 + R * .6, -24, 4 + R, 0]); }
+      ell(g, 0, -58, 18, 15);
+      if (glide) {
+        for (const d of [-1, 1]) {                                                          // wings spread wide
+          g.beginPath(); g.moveTo(d * 10, -64); g.lineTo(d * 62, -78); g.lineTo(d * 56, -70); g.lineTo(d * 60, -66);
+          g.lineTo(d * 52, -60); g.lineTo(d * 54, -56); g.lineTo(d * 10, -52); g.fill();
+        }
+      } else { ell(g, -13, -60, 9, 13, -.3); ell(g, 13, -60, 9, 13, .3); }
+      g.lineWidth = 5; g.beginPath(); g.moveTo(0, -70); g.bezierCurveTo(-16, -84, 14, -96, 2, -112); g.stroke(); // S-neck
+      ell(g, 2, -116, 7, 6);
+      line(g, 3.5, [8, -116, 15, -112, 13, -104]);                                          // bent beak
+    },
+    trex(g) {
+      const sway = air ? 0 : c * 10;
+      g.beginPath(); g.moveTo(-18, -46); g.quadraticCurveTo(-8 + sway, -16, sway * 1.5, 12);
+      g.quadraticCurveTo(8 + sway, -16, 18, -46); g.fill();                                // tail toward you
+      line(g, 16, [-18, -42, -22 + L, -20, -20 + L, air ? -8 : 0]); line(g, 16, [18, -42, 22 + R, -20, 20 + R, air ? -8 : 0]);
+      ell(g, 0, -64, 26, 30);
+      ell(g, 0, -100, 20, 17);
+      const jaw = air ? 7 : 0;
+      g.beginPath(); g.moveTo(12, -110); g.lineTo(34, -114); g.lineTo(36, -104); g.lineTo(22, -100);
+      g.lineTo(34, -96 + jaw); g.lineTo(32, -90 + jaw); g.lineTo(12, -92); g.fill();      // snout poking out
+      for (let i = 0; i < 4; i++) { const y = -112 + i * 12; g.beginPath(); g.moveTo(-6, y + 6); g.lineTo(0, y - 6); g.lineTo(6, y + 6); g.fill(); } // ridges
+      line(g, 5, [-24, -74, -33, -68, -31, -62]); line(g, 5, [24, -74, 33, -68, 31, -62]); // tiny arms
+    },
+  };
+  g.save(); g.translate(0, -bob); g.rotate(steer * .14); g.scale(.95, .95);
+  silhouette(g, rn.glow, 16, shapes[rn.id]);
   g.restore();
 }
 
