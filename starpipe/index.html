@@ -38,11 +38,12 @@ h2{margin:0 0 12px;font-size:clamp(28px,6vw,50px);color:#fff;text-shadow:0 0 10p
 .lv.locked{opacity:.3;cursor:not-allowed}
 .lv.done:after{content:'\2605';color:var(--gold);text-shadow:0 0 6px var(--gold)}
 @media (max-width:560px){.lvls{grid-template-columns:repeat(3,1fr)}}
-#runners{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;width:min(720px,100%);margin:10px 0}
+#runners{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;width:min(900px,100%);margin:10px 0}
 .rn{border:2px solid rgba(255,255,255,.25);border-radius:16px;padding:12px;background:rgba(255,255,255,.05)}
 .rn.sel{border-color:var(--gold);box-shadow:0 0 18px rgba(255,216,74,.5)}
 .rn canvas{width:120px;height:120px}
 .rn h3{margin:4px 0;font-size:22px}
+.pow{font-weight:900;font-size:14px;margin:2px 0}
 .rn p{margin:4px 0 10px;font-size:13px;opacity:.85;min-height:36px}
 .stat{font-size:12px;text-align:left;margin:2px auto;width:150px}
 .stat span{display:inline-block;height:7px;background:var(--cyan);border-radius:4px;box-shadow:0 0 6px var(--cyan);vertical-align:middle;margin-left:6px}
@@ -72,7 +73,7 @@ body.touch #touch{display:block}
   <div class="col">
     <button class="btn pink" id="bPlay">Play Sectors</button>
     <button class="btn" id="bEndless">Endless Run</button>
-    <button class="btn" id="bRunners">Runners</button>
+    <button class="btn" id="bRunners">Animals</button>
     <button class="btn small" id="bHelp">How to Play</button>
   </div>
   <p class="cells" id="tCells"></p>
@@ -85,7 +86,7 @@ body.touch #touch{display:block}
 </div>
 
 <div id="sRunners" class="screen dim hide">
-  <h2>Runners</h2>
+  <h2>Choose Your Animal</h2>
   <p class="cells" id="rCells"></p>
   <div id="runners"></div>
   <button class="btn small" data-go="title">&larr; Back</button>
@@ -94,10 +95,11 @@ body.touch #touch{display:block}
 <div id="sHelp" class="screen dim hide">
   <h2>How to Play</h2>
   <div class="help">
-    <p>Your runner always moves forward. Steer with <kbd>&larr;</kbd> <kbd>&rarr;</kbd> or <kbd>A</kbd> <kbd>D</kbd> and jump with <kbd>Space</kbd>, <kbd>&uarr;</kbd> or <kbd>W</kbd>. On a phone or tablet, use the buttons at the bottom of the screen.</p>
+    <p>Your animal always runs forward. Steer with <kbd>&larr;</kbd> <kbd>&rarr;</kbd> or <kbd>A</kbd> <kbd>D</kbd> and jump with <kbd>Space</kbd>, <kbd>&uarr;</kbd> or <kbd>W</kbd>. On a phone or tablet, use the buttons at the bottom of the screen. Hold jump to use the Flamingo's glide.</p>
     <p><b>Walls are floors.</b> Keep steering past the edge of a panel and you step onto the wall. Gravity flips and the whole tube turns with you. Use this to get around holes.</p>
     <p><b>Cracked tiles</b> fall away soon after you touch them, so keep moving.</p>
-    <p><b>Star cells</b> float along the safe path. Collect them to unlock new runners.</p>
+    <p><b>Star cells</b> float along the safe path. Collect them to unlock new animals.</p>
+    <p><b>Animal powers:</b> the Elephant grabs star cells from far away and makes cracked tiles last longer. The Monkey can jump again in mid-air. The Flamingo glides if you hold jump on the way down. The T-Rex jumps the highest and roars its way back out of the void once per run.</p>
     <p>Clear a sector to unlock the next one. Each world's tube has a different number of sides.</p>
   </div>
   <button class="btn small" data-go="title">&larr; Back</button>
@@ -122,6 +124,6 @@ body.touch #touch{display:block}
   </div>
 </div>
 
-<script src="js/game.js?v=1"></script>
+<script src="js/game.js?v=2"></script>
 </body>
 </html>

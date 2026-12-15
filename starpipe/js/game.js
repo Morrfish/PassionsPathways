@@ -31,19 +31,29 @@ const WORLDS = [
     names: ['Edge of Night', 'Broken Rings', 'Rift Runner', 'No Floor', 'Last Light', 'The Far Side'] },
 ];
 
+// Silhouette animals. Every one can clear every sector; the power just helps in its own way.
 const RUNNERS = [
-  { id: 'nibs', name: 'Nibs', desc: 'A space bean who never stops grinning. Good at everything.', cost: 0,
-    jump: 7.6, lat: 6.2, size: 1, color: '#ff9a3c', dark: '#b35410', glow: '#ffd84a' },
-  { id: 'glim', name: 'Glim', desc: 'A floaty star-jelly. Big, slow jumps but slower steering.', cost: 60,
-    jump: 8.4, lat: 5.5, size: 1.05, color: '#8af0ff', dark: '#2a8fb0', glow: '#ff4fd8', grav: .82 },
-  { id: 'bolt', name: 'Bolt', desc: 'A tiny wheel-bot. Steers super fast, jumps a bit lower.', cost: 140,
-    jump: 7.1, lat: 7.8, size: .85, color: '#c8c8e0', dark: '#55557a', glow: '#3cf2ff' },
+  { id: 'elephant', name: 'Elephant', cost: 0, glow: '#3cf2ff',
+    power: 'Trunk Grab', desc: 'Its long trunk grabs star cells from far away, and its careful steps make cracked tiles hold twice as long.',
+    jump: 7.6, lat: 6.0, size: 1.15, magnet: 1.9, crackHold: 2 },
+  { id: 'monkey', name: 'Monkey', cost: 60, glow: '#ffd84a',
+    power: 'Double Jump', desc: 'Jump again in mid-air to reach farther or save a bad jump. Steers fast, too.',
+    jump: 7.2, lat: 7.4, size: .9, airJumps: 1 },
+  { id: 'flamingo', name: 'Flamingo', cost: 120, glow: '#ff4fd8',
+    power: 'Glide', desc: 'Hold jump while coming down to spread its wings and float slowly over long gaps.',
+    jump: 7.6, lat: 5.9, size: 1.05, glide: true },
+  { id: 'trex', name: 'T-Rex', cost: 200, glow: '#7dff5a',
+    power: 'Mighty Roar', desc: 'The biggest jumper. Once per run, if it falls into the void, it ROARS and bounces back up.',
+    jump: 8.1, lat: 5.6, size: 1.2, rescue: 1 },
 ];
 
 // ---------- save ----------
 const SAVE_KEY = 'starpipe_v1';
-let save = { unlocked: 0, done: [], cells: 0, owned: ['nibs'], runner: 'nibs', best: 0 };
+let save = { unlocked: 0, done: [], cells: 0, owned: ['elephant'], runner: 'elephant', best: 0 };
 try { Object.assign(save, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch (e) {}
+save.owned = save.owned.filter(id => RUNNERS.some(r => r.id === id));
+if (!save.owned.includes('elephant')) save.owned.unshift('elephant');
+if (!save.owned.includes(save.runner)) save.runner = 'elephant';
 const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
 
 // ---------- helpers ----------
@@ -207,7 +217,8 @@ let mode = 'level', levelIdx = 0, world = WORLDS[0], level = null, runner = RUNN
 let geo = null; // tube geometry
 let p = null;   // player
 let roll = 0, camY = 0, camX = 0, time = 0, runCells = 0, crumbles = new Map(), deadT = 0, winT = 0;
-const keys = { l: false, r: false, j: false };
+const keys = { l: false, r: false, j: false, jh: false };
+let roarT = -9; // time of the last T-Rex roar, for the on-screen flash
 let jumpBuf = 0;
 
 function buildGeo(S) {
@@ -230,7 +241,9 @@ function startRun(m, idx) {
     level = makeLevel({ sides: 6, seed: (Math.random() * 1e9) | 0, d: .25, speed: 13, length: 0, crack: .8 });
   }
   geo = buildGeo(level.S);
-  p = { u: Math.floor(C / 2) * TW + TW / 2, z: ROW * 2, h: 0, vh: 0, grounded: true, coyote: 0, falling: false, run: 0, speed: level.speed };
+  p = { u: Math.floor(C / 2) * TW + TW / 2, z: ROW * 2, h: 0, vh: 0, grounded: true, coyote: 0, falling: false, run: 0, speed: level.speed,
+        airJumps: 0, rescues: runner.rescue || 0, gliding: false };
+  roarT = -9;
   roll = 0; camX = 0; camY = -geo.Ra + 1.7; time = 0; runCells = 0; crumbles = new Map(); deadT = 0; winT = 0; jumpBuf = 0;
   show(null); $('hudBtns').classList.remove('hide');
   state = 'play'; startMusic();
@@ -242,9 +255,11 @@ function colAt(u) { return modN(Math.floor(u / TW)); }
 function solidAt(r, c) {
   const t = level.tile(r, c);
   if (t === EMPTY) return false;
-  if (t === CRACK) { const k = r * 1000 + modN(c), t0 = crumbles.get(k); if (t0 !== undefined && time - t0 > .32) return false; }
+  if (t === CRACK) { const k = r * 1000 + modN(c), t0 = crumbles.get(k); if (t0 !== undefined && time - t0 > crackDelay()) return false; }
   return true;
 }
+
+const crackDelay = () => .32 * (runner.crackHold || 1);
 
 function update(dt) {
   time += dt;
@@ -258,19 +273,23 @@ function update(dt) {
     world = WORLDS[zone];
   }
   const dir = (keys.r ? 1 : 0) - (keys.l ? 1 : 0);
+  if (dir) facing = dir;
   p.u += dir * runner.lat * dt;
   p.z += p.speed * dt;
   p.run += dt * p.speed;
 
   if (keys.j) jumpBuf = .14; else jumpBuf -= dt;
-  const g = GRAV * (runner.grav || 1);
-  p.vh -= g * dt; p.h += p.vh * dt;
+  p.vh -= GRAV * dt;
+  // Flamingo: hold jump on the way down to glide
+  p.gliding = !!(runner.glide && keys.jh && p.vh < 0 && !p.grounded && !p.falling);
+  if (p.gliding) p.vh = Math.max(p.vh, -2.4);
+  p.h += p.vh * dt;
 
   const r = Math.floor(p.z / ROW), half = .24 * runner.size;
   const cA = Math.floor((p.u - half) / TW), cB = Math.floor((p.u + half) / TW);
   const support = !p.falling && (solidAt(r, cA) || solidAt(r, cB));
   if (p.h <= 0 && p.h > -.4 && p.vh <= 0 && support) {
-    p.h = 0; p.vh = 0; p.grounded = true; p.coyote = .09;
+    p.h = 0; p.vh = 0; p.grounded = true; p.coyote = .09; p.airJumps = runner.airJumps || 0;
     for (const c of [cA, cB]) if (level.tile(r, c) === CRACK) { const k = r * 1000 + modN(c); if (!crumbles.has(k)) { crumbles.set(k, time); sfx.crack(); } }
   } else {
     p.grounded = false; p.coyote -= dt;
@@ -278,15 +297,31 @@ function update(dt) {
   }
   if (jumpBuf > 0 && (p.grounded || p.coyote > 0) && !p.falling) {
     p.vh = runner.jump; p.grounded = false; p.coyote = 0; jumpBuf = 0; keys.j = false; sfx.jump();
+  } else if (jumpBuf > 0 && p.airJumps > 0 && !p.grounded && !p.falling) {
+    // Monkey: second jump in mid-air
+    p.vh = runner.jump * .9; p.airJumps--; jumpBuf = 0; keys.j = false; sfx.jump(); tone(760, .1, 'triangle', .05, 300);
   }
   // cells
   const cell = level.cell(r);
   if (cell >= 0) {
     const cu = cell * TW + TW / 2, N = level.N * TW;
     let du = ((p.u - cu) % N + N) % N; if (du > N / 2) du -= N;
-    if (Math.abs(du) < .75 && p.h < 1.8 && p.h > -.5) { level.takeCell(r); runCells++; sfx.cell(); }
+    const reach = runner.magnet || .75;
+    if (Math.abs(du) < reach && p.h < 1.8 + reach && p.h > -.5) { level.takeCell(r); runCells++; sfx.cell(); }
   }
-  if (p.falling && p.h < -1.2 && state === 'play') { state = 'dying'; sfx.fall(); }
+  // Elephant's trunk also reaches a row ahead
+  if (runner.magnet) {
+    const c2 = level.cell(r + 1);
+    if (c2 >= 0) { const cu = c2 * TW + TW / 2, N = level.N * TW; let du = ((p.u - cu) % N + N) % N; if (du > N / 2) du -= N;
+      if (Math.abs(du) < runner.magnet && p.h > -.5) { level.takeCell(r + 1); runCells++; sfx.cell(); } }
+  }
+  if (p.falling && p.h < -1.2 && state === 'play') {
+    if (p.rescues > 0) {
+      // T-Rex: roar and bounce back out of the void
+      p.rescues--; p.falling = false; p.vh = 11.5; roarT = time;
+      tone(90, .7, 'sawtooth', .09, 60); tone(140, .6, 'square', .05, -60, .05);
+    } else { state = 'dying'; sfx.fall(); }
+  }
   if (mode === 'level' && r >= level.finishRow) { state = 'won'; sfx.win(); }
 
   // camera
@@ -352,7 +387,7 @@ function render() {
         let fallOff = 0, col;
         if (t === CRACK) {
           const t0 = crumbles.get(r * 1000 + c);
-          if (t0 !== undefined) { const e = time - t0; if (e > .32) { fallOff = .5 * 14 * (e - .32) * (e - .32); if (fallOff > 6) continue; } }
+          if (t0 !== undefined) { const e = time - t0; if (e > crackDelay()) { fallOff = .5 * 14 * (e - crackDelay()) * (e - crackDelay()); if (fallOff > 6) continue; } }
           col = world.cr;
         } else if (t === FINISH) col = (Math.floor(time * 6) + j + r) % 2 ? [255, 255, 255] : [255, 216, 74];
         else col = (r + c) % 2 ? world.a : world.b;
@@ -413,47 +448,84 @@ function drawPlayer(proj, pp, f, camZ) {
     ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(g[0], g[1], sz * .35 / (1 + p.h * .4), sz * .1, psi, 0, TAU); ctx.fill();
   }
   ctx.save(); ctx.translate(q[0], q[1]); ctx.rotate(psi); ctx.scale(sz / 100, sz / 100);
-  drawRunner(ctx, runner, p.run, !p.grounded);
+  drawRunner(ctx, runner, p.run, !p.grounded, p.gliding);
   ctx.restore();
 }
 
-// Runners drawn from behind, feet at (0,0), about 100 units tall
-function drawRunner(g, rn, t, air) {
-  const step = Math.sin(t * 2.2), bob = air ? 0 : Math.abs(step) * 4;
-  g.save(); g.translate(0, -bob);
-  g.lineCap = 'round'; g.lineJoin = 'round';
-  if (rn.id === 'nibs') {
-    g.strokeStyle = rn.dark; g.lineWidth = 9;
-    const l1 = air ? -6 : step * 10, l2 = air ? 6 : -step * 10;
-    g.beginPath(); g.moveTo(-12, -28); g.lineTo(-14 + l1, -2 + bob); g.moveTo(12, -28); g.lineTo(14 + l2, -2 + bob); g.stroke();
-    g.fillStyle = rn.color; g.shadowColor = rn.glow; g.shadowBlur = 18;
-    g.beginPath(); g.ellipse(0, -55, 30, 36, 0, 0, TAU); g.fill(); g.shadowBlur = 0;
-    g.fillStyle = rn.dark; g.beginPath(); g.ellipse(0, -48, 18, 20, 0, 0, TAU); g.globalAlpha = .35; g.fill(); g.globalAlpha = 1;
-    g.strokeStyle = rn.dark; g.lineWidth = 7;
-    g.beginPath(); g.moveTo(-26, -58); g.lineTo(-38, -44 - step * 8); g.moveTo(26, -58); g.lineTo(38, -44 + step * 8); g.stroke();
-    g.lineWidth = 4; g.beginPath(); g.moveTo(-8, -88); g.quadraticCurveTo(-14, -104, -20, -108); g.moveTo(8, -88); g.quadraticCurveTo(14, -104, 20, -108); g.stroke();
-    g.fillStyle = rn.glow; g.beginPath(); g.arc(-20, -108, 6, 0, TAU); g.arc(20, -108, 6, 0, TAU); g.fill();
-  } else if (rn.id === 'glim') {
-    g.strokeStyle = rn.color; g.lineWidth = 6; g.globalAlpha = .8;
-    for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(i * 9, -38); g.quadraticCurveTo(i * 12 + Math.sin(t * 3 + i) * 8, -18, i * 10 + Math.sin(t * 3 + i + 1) * 6, -2); g.stroke(); }
-    g.globalAlpha = 1; g.shadowColor = rn.glow; g.shadowBlur = 22;
-    const gg = g.createRadialGradient(0, -70, 4, 0, -62, 40); gg.addColorStop(0, '#ffffff'); gg.addColorStop(1, rn.color);
-    g.fillStyle = gg; g.beginPath(); g.moveTo(-36, -40); g.bezierCurveTo(-40, -95, 40, -95, 36, -40); g.quadraticCurveTo(0, -30, -36, -40); g.fill();
-    g.shadowBlur = 0; g.fillStyle = rn.glow;
-    for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(-20 + i * 10, -70 + Math.sin(i * 2) * 8, 3, 0, TAU); g.fill(); }
-  } else {
-    // bolt: wheel bot
-    g.fillStyle = '#222'; g.beginPath(); g.arc(0, -16, 16, 0, TAU); g.fill();
-    g.strokeStyle = rn.glow; g.lineWidth = 3; g.beginPath();
-    for (let i = 0; i < 4; i++) { const a = t * 3 + i * PI / 2; g.moveTo(0, -16); g.lineTo(Math.cos(a) * 13, -16 + Math.sin(a) * 13); } g.stroke();
-    g.fillStyle = rn.dark; g.fillRect(-6, -40, 12, 16);
-    g.fillStyle = rn.color; g.shadowColor = rn.glow; g.shadowBlur = 14;
-    g.beginPath(); g.roundRect ? g.roundRect(-28, -84, 56, 46, 12) : g.rect(-28, -84, 56, 46); g.fill(); g.shadowBlur = 0;
-    g.fillStyle = rn.dark; g.fillRect(-20, -76, 40, 6);
-    g.fillStyle = rn.glow; g.fillRect(-14, -60, 6, 6); g.fillRect(8, -60, 6, 6);
-    g.strokeStyle = rn.dark; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -84); g.lineTo(0, -98); g.stroke();
-    g.fillStyle = (Math.floor(t * 2) % 2) ? '#ff4fd8' : rn.glow; g.beginPath(); g.arc(0, -100, 5, 0, TAU); g.fill();
-  }
+// ---------- animal silhouettes ----------
+// Each animal is a black silhouette with a glowing rim. The shape is drawn with a glow
+// (twice, for a strong rim), then plain on top so the glow only shows around the outside.
+function silhouette(g, glow, blur, shape) {
+  g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+  g.fillStyle = g.strokeStyle = '#06040c';
+  g.shadowColor = glow; g.shadowBlur = blur; shape(g); shape(g);
+  g.shadowBlur = 0; g.shadowColor = 'transparent'; shape(g);
+  g.restore();
+}
+const ell = (g, x, y, rx, ry, rot = 0) => { g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, TAU); g.fill(); };
+const line = (g, w, pts) => { g.lineWidth = w; g.beginPath(); g.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]); g.stroke(); };
+
+// Side view facing right, feet at (0,0), about 120 units wide.
+// t = run clock (legs move), air = in the air, glide = flamingo wings out
+function drawProfile(g, rn, t = 0, air = false, glide = false) {
+  const s = Math.sin(t * 2.4), c = Math.cos(t * 2.4);
+  const sw = air ? 0 : s, sw2 = air ? 0 : c;     // leg swing
+  const tuck = air ? 1 : 0;
+  const shapes = {
+    elephant(g) {
+      // four legs, diagonal pairs swing together
+      [[-30, sw], [-14, -sw], [14, -sw], [30, sw]].forEach(([x, k]) => line(g, 13, [x, -30, x + k * 9, -tuck * 8]));
+      ell(g, 0, -50, 46, 30);
+      ell(g, 42, -66, 22, 20);
+      ell(g, 30, -62, 13, 20, .1 + Math.sin(t * 1.3) * .15);            // flapping ear
+      g.lineWidth = 9; g.beginPath(); g.moveTo(58, -62);
+      if (air) g.quadraticCurveTo(80, -70, 76, -92);                   // trunk up when jumping
+      else g.quadraticCurveTo(72 + sw * 4, -40, 64 + sw * 6, -14);
+      g.stroke();
+      line(g, 3, [-45, -56, -54, -34 + sw * 4]);
+    },
+    monkey(g) {
+      line(g, 7, [-6, -32, -14 + sw * 8, -14 - tuck * 6, -8 + sw * 14, -tuck * 10]);
+      line(g, 7, [4, -32, 12 - sw * 8, -14 - tuck * 6, 18 - sw * 14, -tuck * 10]);
+      ell(g, 0, -46, 15, 22, .3);
+      ell(g, 12, -76, 15, 14); ell(g, 25, -72, 8, 7); ell(g, 4, -86, 6, 6);
+      if (air) line(g, 6, [8, -60, 24, -80, 30, -98]);                  // arm up when jumping
+      else line(g, 6, [8, -60, 26 + sw2 * 6, -48, 34 + sw2 * 8, -34]);
+      g.lineWidth = 5; g.beginPath(); g.moveTo(-10, -32); g.bezierCurveTo(-46, -30, -48, -76, -30, -78); g.bezierCurveTo(-20, -78, -20, -66, -28, -66); g.stroke();
+    },
+    flamingo(g) {
+      if (air) { line(g, 3, [0, -50, -14, -40, -30, -42]); line(g, 3, [0, -50, -12, -36, -28, -34]); }  // legs trail behind
+      else { line(g, 3, [0, -50, 2 + sw * 8, -24, sw * 14, 0]); line(g, 3, [0, -50, 2 - sw * 8, -24, -sw * 14, 0]); }
+      ell(g, -4, -60, 24, 13, -.15);
+      if (glide) { g.beginPath(); g.moveTo(-14, -66); g.quadraticCurveTo(-30, -120, 10, -124); g.quadraticCurveTo(0, -90, 8, -66); g.fill(); } // wing raised
+      else { g.beginPath(); g.moveTo(-24, -64); g.lineTo(-40, -70); g.lineTo(-22, -56); g.fill(); }
+      g.lineWidth = 5; g.beginPath(); g.moveTo(14, -64);
+      if (glide || air) g.bezierCurveTo(30, -66, 40, -70, 50, -74); else g.bezierCurveTo(34, -78, 0, -96, 16, -112);
+      g.stroke();
+      if (glide || air) { ell(g, 54, -75, 7, 6); line(g, 3, [60, -75, 68, -71, 66, -64]); }
+      else { ell(g, 20, -114, 7, 6); line(g, 3, [26, -114, 34, -110, 32, -102]); }
+    },
+    trex(g) {
+      const wag = air ? -6 : sw2 * 4;
+      g.beginPath(); g.moveTo(-10, -62); g.quadraticCurveTo(-50, -60 + wag, -82, -46 + wag * 2); g.quadraticCurveTo(-46, -42, -10, -42); g.fill();
+      line(g, 14, [-4, -46, 4 + sw * 10, -24 - tuck * 6, sw * 16, -tuck * 10]);
+      line(g, 12, [-14, -46, -20 - sw * 10, -24 - tuck * 6, -14 - sw * 16, -tuck * 10]);
+      ell(g, 0, -56, 24, 20, -.4);
+      const jaw = air ? 8 : 0;
+      g.beginPath(); g.moveTo(10, -80); g.lineTo(46, -84); g.lineTo(48, -72); g.lineTo(30, -66); g.lineTo(44, -62 + jaw); g.lineTo(40, -56 + jaw); g.lineTo(12, -60); g.fill(); // head + jaw
+      ell(g, 16, -74, 12, 12);
+      line(g, 4, [18, -54, 28, -48, 30, -42]);
+    },
+  };
+  silhouette(g, rn.glow, 16, shapes[rn.id]);
+}
+
+// In-game: the side-view silhouette, facing the way you last steered
+let facing = 1;
+function drawRunner(g, rn, t, air, glide) {
+  const bob = air ? 0 : Math.abs(Math.sin(t * 2.4)) * 3;
+  g.save(); g.translate(0, -bob); g.scale(facing * .85, .85);
+  drawProfile(g, rn, t, air, glide);
   g.restore();
 }
 
@@ -474,6 +546,18 @@ function drawHUD() {
   }
   ctx.textAlign = 'left'; ctx.shadowColor = '#ffd84a'; ctx.fillStyle = '#ffd84a'; ctx.font = '900 18px Trebuchet MS, sans-serif';
   ctx.fillText(`★ ${runCells}`, 14, 44);
+  ctx.font = '700 14px Trebuchet MS, sans-serif'; ctx.shadowColor = runner.glow; ctx.fillStyle = runner.glow;
+  let pw = `${runner.name}: ${runner.power}`;
+  if (runner.rescue) pw += p.rescues ? ' (ready)' : ' (used)';
+  if (runner.airJumps && !p.grounded) pw += p.airJumps ? ' (ready)' : '';
+  if (p.gliding) pw += ' (gliding!)';
+  ctx.fillText(pw, 14, 70);
+  const re = time - roarT;
+  if (re < 1.2) {
+    ctx.globalAlpha = 1 - re / 1.2; ctx.textAlign = 'center'; ctx.font = `900 ${60 + re * 60}px Trebuchet MS, sans-serif`;
+    ctx.shadowColor = runner.glow; ctx.shadowBlur = 24; ctx.fillStyle = '#fff'; ctx.fillText('ROAR!', W / 2, H * .28);
+    ctx.globalAlpha = 1;
+  }
   ctx.restore();
 }
 
@@ -536,11 +620,14 @@ function buildRunners() {
     const owned = save.owned.includes(rn.id), sel = save.runner === rn.id;
     const d = document.createElement('div'); d.className = 'rn' + (sel ? ' sel' : '');
     const c = document.createElement('canvas'); c.width = 240; c.height = 240;
-    const g = c.getContext('2d'); g.translate(120, 200); g.scale(1.6, 1.6); drawRunner(g, rn, 1, false);
+    const g = c.getContext('2d'); g.translate(120, 205); g.scale(1.55, 1.55);
+    if (!owned) g.globalAlpha = .55;
+    drawProfile(g, rn);
     d.appendChild(c);
     const bar = v => `<span style="width:${v}px"></span>`;
-    d.insertAdjacentHTML('beforeend', `<h3>${rn.name}</h3><p>${rn.desc}</p>
-      <div class="stat">Jump ${bar((rn.jump / (rn.grav || 1) - 6.5) * 30)}</div><div class="stat">Steer ${bar((rn.lat - 4.5) * 25)}</div>`);
+    d.insertAdjacentHTML('beforeend', `<h3 style="color:${rn.glow};text-shadow:0 0 8px ${rn.glow}">${rn.name}</h3>
+      <div class="pow" style="color:${rn.glow}">Power: ${rn.power}</div><p>${rn.desc}</p>
+      <div class="stat">Jump ${bar((rn.jump - 6.5) * 40)}</div><div class="stat">Steer ${bar((rn.lat - 4.5) * 25)}</div>`);
     const b = document.createElement('button'); b.className = 'btn small' + (sel ? ' pink' : '');
     if (sel) b.textContent = 'Selected';
     else if (owned) { b.textContent = 'Choose'; b.onclick = () => { save.runner = rn.id; persist(); buildRunners(); }; }
@@ -557,20 +644,20 @@ function buildRunners() {
 const KEYMAP = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', Space: 'j', ArrowUp: 'j', KeyW: 'j' };
 addEventListener('keydown', e => {
   const k = KEYMAP[e.code];
-  if (k) { e.preventDefault(); if (k === 'j' && e.repeat) return; keys[k] = true; }
+  if (k) { e.preventDefault(); if (k === 'j') { keys.jh = true; if (e.repeat) return; } keys[k] = true; }
   if ((e.code === 'Escape' || e.code === 'KeyP') && state === 'play') pause();
   else if (e.code === 'Escape' && state === 'pause') resume();
 });
-addEventListener('keyup', e => { const k = KEYMAP[e.code]; if (k && k !== 'j') keys[k] = false; });
+addEventListener('keyup', e => { const k = KEYMAP[e.code]; if (k === 'j') keys.jh = false; else if (k) keys[k] = false; });
 function bindTouch(id, k) {
   const el = $(id);
-  const on = e => { e.preventDefault(); audio(); keys[k] = true; el.classList.add('on'); };
-  const off = e => { e.preventDefault(); if (k !== 'j') keys[k] = false; el.classList.remove('on'); };
+  const on = e => { e.preventDefault(); audio(); keys[k] = true; if (k === 'j') keys.jh = true; el.classList.add('on'); };
+  const off = e => { e.preventDefault(); if (k === 'j') keys.jh = false; else keys[k] = false; el.classList.remove('on'); };
   el.addEventListener('pointerdown', on); el.addEventListener('pointerup', off); el.addEventListener('pointercancel', off); el.addEventListener('pointerleave', off);
 }
 bindTouch('tL', 'l'); bindTouch('tR', 'r'); bindTouch('tJ', 'j');
 if ('ontouchstart' in window || navigator.maxTouchPoints > 0) document.body.classList.add('touch');
-addEventListener('blur', () => { keys.l = keys.r = false; if (state === 'play') pause(); });
+addEventListener('blur', () => { keys.l = keys.r = keys.jh = false; if (state === 'play') pause(); });
 
 function pause() { state = 'pause'; show('sPause'); }
 function resume() { show(null); state = 'play'; last = performance.now(); }
