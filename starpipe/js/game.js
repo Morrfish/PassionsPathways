@@ -29,22 +29,56 @@ const WORLDS = [
   { name: 'Void Rift',    sub: 'The last stretch, where the tube falls apart', sides: 6, crack: 1.6,
     bg: [20, 0, 8], a: [255, 50, 90], b: [140, 30, 200], cr: [255, 140, 140], neb: ['#5a0620', '#080004'], planet: '#ff3060',
     names: ['Edge of Night', 'Broken Rings', 'Rift Runner', 'No Floor', 'Last Light', 'The Far Side'] },
+  { name: 'Aurora Loop',  sub: 'Seven-sided tube wrapped in dancing northern lights', sides: 7, crack: .8,
+    bg: [4, 30, 22], a: [90, 255, 170], b: [60, 200, 255], cr: [220, 255, 140], neb: ['#0c5a40', '#021510'], planet: '#9effc8',
+    names: ['Green Glow', 'Light Curtain', 'Seven Ways', 'Polar Drift', 'Shimmer', 'Aurora Gate'] },
+  { name: 'Lava Moon',    sub: 'A five-sided tube over a moon of melted rock', sides: 5, crack: 2,
+    bg: [44, 8, 0], a: [255, 110, 20], b: [220, 40, 20], cr: [255, 220, 120], neb: ['#8a1e00', '#1a0400'], planet: '#ff6a1a',
+    names: ['Hot Rocks', 'Magma Steps', 'Crumble Run', 'Fire Floor', 'Ash Cloud', 'Lava Gate'] },
+  { name: 'Storm Nebula', sub: 'Nine sides crackling with space lightning', sides: 9, crack: 1,
+    bg: [16, 8, 40], a: [255, 240, 80], b: [150, 90, 255], cr: [200, 255, 255], neb: ['#3a1a7a', '#08031a'], planet: '#fff27a',
+    names: ['Thunder Road', 'Static', 'Nine Lives', 'Zap Zone', 'Eye of the Storm', 'Storm Gate'] },
+  { name: 'Candy Comet',  sub: 'A ten-sided sugar tube spinning through sweet dust', sides: 10, crack: 1.2,
+    bg: [40, 10, 34], a: [255, 140, 200], b: [140, 230, 255], cr: [255, 255, 180], neb: ['#7a2a6a', '#1a0616'], planet: '#ffb3e6',
+    names: ['Sugar Rush', 'Gumdrop Gaps', 'Swirl', 'Taffy Twist', 'Sprinkle Storm', 'Candy Gate'] },
+  { name: 'Star Core',    sub: 'The twelve-sided heart of the galaxy. The final run.', sides: 12, crack: 1.5,
+    bg: [30, 24, 10], a: [255, 250, 220], b: [255, 200, 80], cr: [255, 160, 120], neb: ['#6a5418', '#120e02'], planet: '#fff6c8',
+    names: ['Bright Lights', 'Golden Halls', 'Twelve Faces', 'Supernova', 'Heart of Light', 'The Core'] },
 ];
+const LAST = WORLDS.length * 6 - 1;
 
 // Silhouette animals. Every one can clear every sector; the power just helps in its own way.
 const RUNNERS = [
   { id: 'elephant', name: 'Elephant', cost: 0, glow: '#3cf2ff',
     power: 'Trunk Grab', desc: 'Its long trunk grabs star cells from far away, and its careful steps make cracked tiles hold twice as long.',
     jump: 7.6, lat: 6.0, size: 1.15, magnet: 1.9, crackHold: 2 },
-  { id: 'monkey', name: 'Monkey', cost: 60, glow: '#ffd84a',
+  { id: 'bunny', name: 'Bunny', cost: 150, glow: '#ffffff',
+    power: 'Lucky Foot', desc: 'Every star cell it grabs counts double. The fastest way to save up for other animals.',
+    jump: 7.8, lat: 6.4, size: .85, cellMult: 2 },
+  { id: 'monkey', name: 'Monkey', cost: 300, glow: '#ffd84a',
     power: 'Double Jump', desc: 'Jump again in mid-air to reach farther or save a bad jump. Steers fast, too.',
     jump: 7.2, lat: 7.4, size: .9, airJumps: 1 },
-  { id: 'flamingo', name: 'Flamingo', cost: 120, glow: '#ff4fd8',
+  { id: 'turtle', name: 'Turtle', cost: 450, glow: '#7dffb0',
+    power: 'Shell Shield', desc: 'Slow and steady. Cracked tiles never break under its strong shell.',
+    jump: 7.2, lat: 5.6, size: 1.05, crackHold: Infinity },
+  { id: 'flamingo', name: 'Flamingo', cost: 650, glow: '#ff4fd8',
     power: 'Glide', desc: 'Hold jump while coming down to spread its wings and float slowly over long gaps.',
     jump: 7.6, lat: 5.9, size: 1.05, glide: true },
-  { id: 'trex', name: 'T-Rex', cost: 200, glow: '#7dff5a',
-    power: 'Mighty Roar', desc: 'The biggest jumper. Once per run, if it falls into the void, it ROARS and bounces back up.',
+  { id: 'penguin', name: 'Penguin', cost: 850, glow: '#8fd8ff',
+    power: 'Belly Slide', desc: 'Slides right over one-tile holes without falling in, as long as it stays on the ground.',
+    jump: 7.3, lat: 6.3, size: .95, slide: true },
+  { id: 'kangaroo', name: 'Kangaroo', cost: 1100, glow: '#ffb060',
+    power: 'Auto Hop', desc: 'Its springy legs jump all by themselves when a hole comes up. You can still jump too.',
+    jump: 7.9, lat: 6.0, size: 1.1, autoHop: true },
+  { id: 'owl', name: 'Owl', cost: 1400, glow: '#c9a0ff',
+    power: 'Night Vision', desc: 'Sees much farther down the tube with no fog, and spots holes with a red warning glow.',
+    jump: 7.5, lat: 6.2, size: 1, nightVision: true },
+  { id: 'trex', name: 'T-Rex', cost: 1800, glow: '#7dff5a',
+    power: 'Mighty Roar', desc: 'A huge jumper. Once per run, if it falls into the void, it ROARS and bounces back up.',
     jump: 8.1, lat: 5.6, size: 1.2, rescue: 1 },
+  { id: 'dragon', name: 'Dragon', cost: 2500, glow: '#ff5a3c',
+    power: 'Fly', desc: 'Hold jump in the air to flap its wings and fly. Its flying power refills whenever it lands.',
+    jump: 7.8, lat: 6.2, size: 1.15, fly: 1.1 },
 ];
 
 // ---------- save ----------
@@ -234,15 +268,15 @@ function startRun(m, idx) {
   runner = RUNNERS.find(r => r.id === save.runner) || RUNNERS[0];
   if (mode === 'level') {
     world = WORLDS[Math.floor(levelIdx / 6)];
-    const d = levelIdx / 29, sub = levelIdx % 6;
-    level = makeLevel({ sides: world.sides, seed: 9001 + levelIdx * 7919, d, speed: 12.5 + d * 9, length: 110 + sub * 18 + Math.floor(levelIdx / 6) * 15, crack: world.crack });
+    const d = levelIdx / LAST, sub = levelIdx % 6;
+    level = makeLevel({ sides: world.sides, seed: 9001 + levelIdx * 7919, d, speed: 12.5 + d * 10.5, length: 110 + sub * 18 + Math.floor(levelIdx / 6) * 12, crack: world.crack });
   } else {
     world = WORLDS[0];
     level = makeLevel({ sides: 6, seed: (Math.random() * 1e9) | 0, d: .25, speed: 13, length: 0, crack: .8 });
   }
   geo = buildGeo(level.S);
   p = { u: Math.floor(C / 2) * TW + TW / 2, z: ROW * 2, h: 0, vh: 0, grounded: true, coyote: 0, falling: false, run: 0, speed: level.speed,
-        airJumps: 0, rescues: runner.rescue || 0, gliding: false };
+        airJumps: 0, rescues: runner.rescue || 0, gliding: false, fuel: runner.fly || 0, flying: false, sliding: false };
   roarT = -9;
   roll = 0; camX = 0; camY = -geo.Ra + 1.7; time = 0; runCells = 0; crumbles = new Map(); deadT = 0; winT = 0; jumpBuf = 0;
   show(null); $('hudBtns').classList.remove('hide');
@@ -260,6 +294,7 @@ function solidAt(r, c) {
 }
 
 const crackDelay = () => .32 * (runner.crackHold || 1);
+function gainCell() { runCells += runner.cellMult || 1; sfx.cell(); }
 
 function update(dt) {
   time += dt;
@@ -283,17 +318,30 @@ function update(dt) {
   // Flamingo: hold jump on the way down to glide
   p.gliding = !!(runner.glide && keys.jh && p.vh < 0 && !p.grounded && !p.falling);
   if (p.gliding) p.vh = Math.max(p.vh, -2.4);
+  // Dragon: hold jump in the air to fly while it has flying power
+  p.flying = !!(runner.fly && keys.jh && !p.grounded && !p.falling && p.fuel > 0 && p.vh < 3.5);
+  if (p.flying) { p.vh = Math.min(3.5, p.vh + 55 * dt); p.fuel -= dt; }
   p.h += p.vh * dt;
+  const maxH = Math.min(runner.fly ? 1.5 : 9, (geo.Ra + geo.Rv) * .7);
+  if (p.h > maxH) { p.h = maxH; if (p.vh > 0) p.vh = 0; }
 
   const r = Math.floor(p.z / ROW), half = .24 * runner.size;
   const cA = Math.floor((p.u - half) / TW), cB = Math.floor((p.u + half) / TW);
-  const support = !p.falling && (solidAt(r, cA) || solidAt(r, cB));
+  let support = !p.falling && (solidAt(r, cA) || solidAt(r, cB));
+  // Penguin: slide across a one-row hole while on the ground
+  p.sliding = false;
+  if (!support && runner.slide && !p.falling && p.h <= .01 && p.vh <= 0 && p.coyote > 0 &&
+      (solidAt(r + 1, cA) || solidAt(r + 1, cB)) && (solidAt(r - 1, cA) || solidAt(r - 1, cB))) { support = true; p.sliding = true; }
   if (p.h <= 0 && p.h > -.4 && p.vh <= 0 && support) {
-    p.h = 0; p.vh = 0; p.grounded = true; p.coyote = .09; p.airJumps = runner.airJumps || 0;
+    p.h = 0; p.vh = 0; p.grounded = true; p.coyote = .09; p.airJumps = runner.airJumps || 0; p.fuel = runner.fly || 0;
     for (const c of [cA, cB]) if (level.tile(r, c) === CRACK) { const k = r * 1000 + modN(c); if (!crumbles.has(k)) { crumbles.set(k, time); sfx.crack(); } }
   } else {
     p.grounded = false; p.coyote -= dt;
     if (p.h < -.4) p.falling = true;
+  }
+  if (runner.autoHop && p.grounded) {
+    const ra = Math.floor((p.z + .9) / ROW);
+    if (ra > r && !solidAt(ra, cA) && !solidAt(ra, cB)) jumpBuf = .1;
   }
   if (jumpBuf > 0 && (p.grounded || p.coyote > 0) && !p.falling) {
     p.vh = runner.jump; p.grounded = false; p.coyote = 0; jumpBuf = 0; keys.j = false; sfx.jump();
@@ -307,13 +355,13 @@ function update(dt) {
     const cu = cell * TW + TW / 2, N = level.N * TW;
     let du = ((p.u - cu) % N + N) % N; if (du > N / 2) du -= N;
     const reach = runner.magnet || .75;
-    if (Math.abs(du) < reach && p.h < 1.8 + reach && p.h > -.5) { level.takeCell(r); runCells++; sfx.cell(); }
+    if (Math.abs(du) < reach && p.h < 1.8 + reach && p.h > -.5) { level.takeCell(r); gainCell(); }
   }
   // Elephant's trunk also reaches a row ahead
   if (runner.magnet) {
     const c2 = level.cell(r + 1);
     if (c2 >= 0) { const cu = c2 * TW + TW / 2, N = level.N * TW; let du = ((p.u - cu) % N + N) % N; if (du > N / 2) du -= N;
-      if (Math.abs(du) < runner.magnet && p.h > -.5) { level.takeCell(r + 1); runCells++; sfx.cell(); } }
+      if (Math.abs(du) < runner.magnet && p.h > -.5) { level.takeCell(r + 1); gainCell(); } }
   }
   if (p.falling && p.h < -1.2 && state === 'play') {
     if (p.rescues > 0) {
@@ -364,7 +412,7 @@ function render() {
   const pp = playerPos();
   const pvx = pp.x * cr + pp.y * sr;
   camX += (pvx * .55 - camX) * .15;
-  const targetCamY = -geo.Ra + 1.75 + Math.max(0, p.h) * .25;
+  const targetCamY = -geo.Ra + 1.75 + Math.max(0, p.h) * (runner.fly ? .6 : .25);
   camY += (targetCamY - camY) * .12;
   const camZ = p.z - 3.4;
   const proj = (x, y, z) => {
@@ -372,7 +420,7 @@ function render() {
     return [cx + f * (xv - camX) / dz, cy - f * (yv - camY) / dz];
   };
   const S = geo.S, rp = Math.floor(p.z / ROW), r0 = Math.max(Math.floor((camZ + .2) / ROW), rp - 3);
-  const maxD = VIEW * ROW;
+  const view = runner.nightVision ? 52 : VIEW, maxD = view * ROW * (runner.nightVision ? 1.6 : 1);
 
   function drawRow(r) {
     const z0 = Math.max(r * ROW + .08, camZ + .25), z1 = r * ROW + ROW - .08;
@@ -383,7 +431,16 @@ function render() {
       const ang = geo.centers[k] - roll, light = .5 + .5 * (-Math.sin(ang));
       for (let j = 0; j < C; j++) {
         const c = k * C + j, t = level.tile(r, c);
-        if (t === EMPTY) continue;
+        if (t === EMPTY) {
+          if (runner.nightVision && z0 - camZ < 30 && r >= 0) {   // Owl spots holes
+            const s0 = (j * TW + .08) / SIDE, s1 = ((j + 1) * TW - .08) / SIDE;
+            const q1 = proj(A[0] + (B[0] - A[0]) * s0, A[1] + (B[1] - A[1]) * s0, z0), q2 = proj(A[0] + (B[0] - A[0]) * s1, A[1] + (B[1] - A[1]) * s1, z0);
+            const q3 = proj(A[0] + (B[0] - A[0]) * s1, A[1] + (B[1] - A[1]) * s1, z1), q4 = proj(A[0] + (B[0] - A[0]) * s0, A[1] + (B[1] - A[1]) * s0, z1);
+            ctx.strokeStyle = `rgba(255,60,60,${.6 * fog})`; ctx.lineWidth = Math.max(.6, 2 * fog);
+            ctx.beginPath(); ctx.moveTo(q1[0], q1[1]); ctx.lineTo(q2[0], q2[1]); ctx.lineTo(q3[0], q3[1]); ctx.lineTo(q4[0], q4[1]); ctx.closePath(); ctx.stroke();
+          }
+          continue;
+        }
         let fallOff = 0, col;
         if (t === CRACK) {
           const t0 = crumbles.get(r * 1000 + c);
@@ -423,7 +480,7 @@ function render() {
     }
   }
 
-  for (let r = rp + VIEW; r > rp; r--) drawRow(r);
+  for (let r = rp + view; r > rp; r--) drawRow(r);
   if (p.falling) { drawPlayer(proj, pp, f, camZ); drawRow(rp); }
   else { drawRow(rp); drawPlayer(proj, pp, f, camZ); }
   for (let r = rp - 1; r >= r0; r--) drawRow(r);
@@ -448,7 +505,7 @@ function drawPlayer(proj, pp, f, camZ) {
     ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(g[0], g[1], sz * .35 / (1 + p.h * .4), sz * .1, psi, 0, TAU); ctx.fill();
   }
   ctx.save(); ctx.translate(q[0], q[1]); ctx.rotate(psi); ctx.scale(sz / 100, sz / 100);
-  drawRunner(ctx, runner, p.run, !p.grounded, p.gliding);
+  drawRunner(ctx, runner, p.run, !p.grounded, p.gliding || p.flying);
   ctx.restore();
 }
 
@@ -458,8 +515,9 @@ function drawPlayer(proj, pp, f, camZ) {
 function silhouette(g, glow, blur, shape) {
   g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
   g.fillStyle = g.strokeStyle = '#06040c';
-  g.shadowColor = glow; g.shadowBlur = blur; shape(g); shape(g);
-  g.shadowBlur = 0; g.shadowColor = 'transparent'; shape(g);
+  const pass = () => { g.save(); shape(g); g.restore(); };   // each pass starts from the same transform
+  g.shadowColor = glow; g.shadowBlur = blur; pass(); pass();
+  g.shadowBlur = 0; g.shadowColor = 'transparent'; pass();
   g.restore();
 }
 const ell = (g, x, y, rx, ry, rot = 0) => { g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, TAU); g.fill(); };
@@ -472,6 +530,49 @@ function drawProfile(g, rn, t = 0, air = false, glide = false) {
   const sw = air ? 0 : s, sw2 = air ? 0 : c;     // leg swing
   const tuck = air ? 1 : 0;
   const shapes = {
+    bunny(g) {
+      ell(g, 14, -6, 18, 6); ell(g, -6, -34, 22, 24); ell(g, 18, -56, 14, 12);
+      ell(g, 10, -80, 5, 18, -.4); ell(g, 18, -82, 5, 18, -.15); ell(g, -28, -38, 8, 8);
+      line(g, 5, [10, -30, 18, -12]);
+    },
+    turtle(g) {
+      for (const x of [-22, -8, 10, 24]) line(g, 9, [x, -14, x + (x % 2 ? 3 : -3), 0]);
+      g.beginPath(); g.moveTo(-40, -12); g.bezierCurveTo(-36, -60, 30, -60, 36, -12); g.closePath(); g.fill();
+      ell(g, -2, -12, 40, 6);
+      line(g, 9, [32, -18, 46, -26]); ell(g, 50, -28, 10, 8);
+      line(g, 4, [-40, -12, -50, -8]);
+    },
+    penguin(g) {
+      ell(g, 6, -2, 12, 4); ell(g, 0, -42, 20, 38, .08);
+      ell(g, 6, -82, 14, 13); g.beginPath(); g.moveTo(18, -84); g.lineTo(32, -80); g.lineTo(18, -76); g.fill();
+      ell(g, -6, -46, 6, 24, .35);
+    },
+    kangaroo(g) {
+      g.beginPath(); g.moveTo(-12, -34); g.quadraticCurveTo(-44, -16, -70, -2); g.quadraticCurveTo(-40, -6, -8, -20); g.fill();
+      ell(g, 8, -4, 22, 5); line(g, 12, [-2, -30, 4, -6]);
+      ell(g, 0, -46, 18, 28, .25); ell(g, 18, -84, 15, 10, .2);
+      ell(g, 8, -102, 4, 12, -.3); ell(g, 14, -100, 4, 12, -.05);
+      line(g, 4, [12, -60, 24, -54, 26, -48]);
+    },
+    owl(g) {
+      line(g, 5, [0, -18, 0, 0]); line(g, 5, [8, -18, 10, 0]);
+      ell(g, 0, -44, 24, 30); ell(g, 6, -80, 19, 17);
+      g.beginPath(); g.moveTo(-6, -90); g.lineTo(-8, -108); g.lineTo(4, -94); g.fill();
+      g.beginPath(); g.moveTo(14, -92); g.lineTo(18, -110); g.lineTo(22, -92); g.fill();
+      g.beginPath(); g.moveTo(24, -80); g.lineTo(32, -74); g.lineTo(23, -70); g.fill();
+      ell(g, -8, -42, 12, 24, .3);
+    },
+    dragon(g) {
+      g.beginPath(); g.moveTo(-14, -50); g.quadraticCurveTo(-50, -44, -76, -16); g.lineTo(-86, -20); g.lineTo(-80, -8);
+      g.lineTo(-70, -12); g.quadraticCurveTo(-46, -32, -14, -34); g.fill();
+      line(g, 11, [8, -36, 14, -16, 10, 0]); line(g, 11, [-10, -36, -16, -16, -12, 0]);
+      g.beginPath(); g.moveTo(-6, -62); g.lineTo(-30, -118); g.lineTo(-18, -100); g.lineTo(-4, -116); g.lineTo(2, -96); g.lineTo(16, -106); g.lineTo(12, -62); g.fill();
+      ell(g, 0, -48, 26, 18, -.2);
+      line(g, 10, [18, -56, 30, -80]);
+      g.beginPath(); g.moveTo(24, -92); g.lineTo(54, -88); g.lineTo(52, -80); g.lineTo(28, -76); g.fill();
+      ell(g, 30, -86, 11, 10);
+      g.beginPath(); g.moveTo(26, -94); g.lineTo(18, -110); g.lineTo(32, -96); g.fill();
+    },
     elephant(g) {
       // four legs, diagonal pairs swing together
       [[-30, sw], [-14, -sw], [14, -sw], [30, sw]].forEach(([x, k]) => line(g, 13, [x, -30, x + k * 9, -tuck * 8]));
@@ -528,6 +629,67 @@ function drawRunner(g, rn, t, air, glide) {
   const bob = air ? 0 : Math.abs(s) * 3;
   const L = air ? -4 : s * 8, R = air ? 4 : -s * 8;   // leg swing (left / right)
   const shapes = {
+    bunny(g) {
+      const hop = air ? 0 : Math.abs(s) * 6;
+      g.translate(0, -hop);
+      ell(g, -10, -6, 9, 6); ell(g, 10, -6, 9, 6);                                         // big feet
+      ell(g, 0, -32, 20, 24);                                                              // body
+      ell(g, 0, -62, 14, 13);                                                              // head
+      ell(g, -7, -88, 5.5, 19, -.12 + s * .08); ell(g, 7, -88, 5.5, 19, .12 - s * .08);    // long ears
+      ell(g, 0, -14, 9, 9);                                                                // puffy tail
+    },
+    turtle(g) {
+      line(g, 10, [-24, -14, -28 + L * .5, 0]); line(g, 10, [24, -14, 28 + R * .5, 0]);
+      line(g, 8, [-16, -14, -18 + R * .5, 0]); line(g, 8, [16, -14, 18 + L * .5, 0]);
+      g.beginPath(); g.moveTo(-38, -14); g.bezierCurveTo(-38, -62, 38, -62, 38, -14); g.closePath(); g.fill();   // shell dome
+      ell(g, 0, -12, 38, 6);
+      ell(g, 0, -56, 8, 8);                                                                // head peeking over
+      line(g, 4, [0, -10, s * 4, 2]);                                                      // tiny tail
+    },
+    penguin(g) {
+      const waddle = air ? 0 : s * .12;
+      g.rotate(waddle);
+      ell(g, -8, -2, 8, 4); ell(g, 8, -2, 8, 4);                                           // feet
+      ell(g, 0, -42, 21, 38);                                                              // body
+      ell(g, 0, -82, 15, 14);                                                              // head
+      const fl = air ? -.9 : -.25 + s * .15;
+      ell(g, -24, -48, 6, 22, fl); ell(g, 24, -48, 6, 22, -fl);                            // flippers
+    },
+    kangaroo(g) {
+      const sway = air ? 0 : c * 6;
+      g.beginPath(); g.moveTo(-7, -30); g.quadraticCurveTo(sway, -8, sway, 14); g.quadraticCurveTo(4 + sway, -8, 7, -30); g.fill(); // tail
+      ell(g, -12, -4, 10, 6); ell(g, 12, -4, 10, 6);                                       // big feet
+      line(g, 12, [-12, -26, -12, -6]); line(g, 12, [12, -26, 12, -6]);
+      ell(g, 0, -48, 20, 28);                                                              // body
+      ell(g, 0, -86, 12, 13);                                                              // head
+      ell(g, -9, -104, 4.5, 12, -.3); ell(g, 9, -104, 4.5, 12, .3);                        // pointy ears
+      line(g, 4, [-17, -62, -24, -54]); line(g, 4, [17, -62, 24, -54]);                    // little arms
+    },
+    owl(g) {
+      line(g, 5, [-8, -18, -9 + L * .4, 0]); line(g, 5, [8, -18, 9 + R * .4, 0]);
+      ell(g, 0, -44, 26, 30);                                                              // round body
+      ell(g, 0, -80, 20, 17);                                                              // head
+      g.beginPath(); g.moveTo(-18, -88); g.lineTo(-20, -106); g.lineTo(-8, -94); g.fill(); // ear tufts
+      g.beginPath(); g.moveTo(18, -88); g.lineTo(20, -106); g.lineTo(8, -94); g.fill();
+      if (air) { for (const d of [-1, 1]) { g.beginPath(); g.moveTo(d * 18, -56); g.quadraticCurveTo(d * 60, -80 + s * 10, d * 66, -50); g.quadraticCurveTo(d * 40, -40, d * 18, -36); g.fill(); } }
+      else { ell(g, -24, -44, 8, 22, .15); ell(g, 24, -44, 8, 22, -.15); }
+      g.beginPath(); g.moveTo(-10, -16); g.lineTo(0, -4); g.lineTo(10, -16); g.fill();     // tail feathers
+    },
+    dragon(g) {
+      const sway = air ? 0 : c * 10, flap = glide ? Math.sin(t * 9) : (air ? .3 : -.6);
+      g.beginPath(); g.moveTo(-12, -40); g.quadraticCurveTo(sway, -14, sway * 1.4, 10); g.lineTo(sway * 1.4 + 6, 4); g.lineTo(sway * 1.4 - 6, 4);
+      g.lineTo(sway * 1.4, 10); g.quadraticCurveTo(8 + sway, -14, 12, -40); g.fill();      // tail with spade tip
+      line(g, 13, [-15, -38, -18 + L, -18, -16 + L, air ? -6 : 0]); line(g, 13, [15, -38, 18 + R, -18, 16 + R, air ? -6 : 0]);
+      for (const d of [-1, 1]) {                                                           // bat wings
+        const tipY = -100 - flap * 26;
+        g.beginPath(); g.moveTo(d * 12, -72); g.lineTo(d * 58, tipY); g.lineTo(d * 52, tipY + 22); g.lineTo(d * 62, tipY + 30);
+        g.lineTo(d * 46, tipY + 40); g.lineTo(d * 50, tipY + 52); g.lineTo(d * 16, -54); g.fill();
+      }
+      ell(g, 0, -60, 22, 26);
+      ell(g, 0, -94, 15, 14);
+      g.beginPath(); g.moveTo(-10, -102); g.lineTo(-16, -122); g.lineTo(-3, -106); g.fill(); // horns
+      g.beginPath(); g.moveTo(10, -102); g.lineTo(16, -122); g.lineTo(3, -106); g.fill();
+    },
     elephant(g) {
       line(g, 11, [-28, -36, -30 + R * .6, -6]); line(g, 11, [28, -36, 30 + L * .6, -6]);   // front legs peeking out
       line(g, 18, [-16, -34, -17 + L, 0]); line(g, 18, [16, -34, 17 + R, 0]);               // back legs
@@ -607,6 +769,8 @@ function drawHUD() {
   if (runner.rescue) pw += p.rescues ? ' (ready)' : ' (used)';
   if (runner.airJumps && !p.grounded) pw += p.airJumps ? ' (ready)' : '';
   if (p.gliding) pw += ' (gliding!)';
+  if (p.sliding) pw += ' (sliding!)';
+  if (runner.fly) pw += ` (power ${Math.round(clamp(p.fuel / runner.fly, 0, 1) * 100)}%)`;
   ctx.fillText(pw, 14, 70);
   const re = time - roarT;
   if (re < 1.2) {
@@ -625,11 +789,11 @@ function endRun(won) {
   if (mode === 'level') {
     if (won) {
       if (!save.done.includes(levelIdx)) save.done.push(levelIdx);
-      save.unlocked = Math.max(save.unlocked, Math.min(29, levelIdx + 1));
-      title = levelIdx === 29 ? 'You Crossed the Void!' : 'Sector Clear!';
-      text = `You grabbed ${runCells} star cell${runCells === 1 ? '' : 's'}.` + (levelIdx === 29 ? ' Every sector is done. Try Endless and see how far you can go.' : '');
+      save.unlocked = Math.max(save.unlocked, Math.min(LAST, levelIdx + 1));
+      title = levelIdx === LAST ? 'You Crossed the Void!' : 'Sector Clear!';
+      text = `You grabbed ${runCells} star cell${runCells === 1 ? '' : 's'}.` + (levelIdx === LAST ? ' Every sector is done. Try Endless and see how far you can go.' : '');
     } else { title = 'Lost in the Void'; text = `You made it ${Math.round(clamp(p.z / ROW / level.finishRow, 0, 1) * 100)}% of the way. Star cells you grabbed are still yours.`; }
-    $('bNext').classList.toggle('hide', !won || levelIdx >= 29);
+    $('bNext').classList.toggle('hide', !won || levelIdx >= LAST);
   } else {
     const dist = Math.floor(p.z), best = dist > save.best;
     if (best) save.best = dist;
