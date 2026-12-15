@@ -8,4 +8,4 @@ How to add one: upload the student's pitch in a Claude Code session on this repo
 
 | Game | Student | Console | Pitch |
 |---|---|---|---|
-| _(none yet)_ | | | |
+| [RENAGADE](xbox-renagade/) | Wyatt A. | Xbox (2001) | First-person zombie shooter: drive and fight from Pennsylvania to Boston to save your sister. |

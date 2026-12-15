@@ -16,10 +16,17 @@ All of these games live in `console-history-games/` of `morrfish/passionspathway
 console-history-games/
   index.html                     the class arcade: one card per game
   README.md                      list of games (update it every time)
+  lib/                           shared libraries (three.min.js r149, GLTFLoader.js) for 3D games
   <console>-<game-slug>/
-    index.html                   the whole game, one file, no build step
+    index.html                   the game (2D games: one file, no build step)
+    js/                          big 3D games may split code into plain <script> files here
+    blender/                     optional Blender scripts that build models into js/models.js
     PITCH.md                     the student's pitch, cleaned up, + what you built
 ```
+
+Everything must work as plain static files on GitHub Pages (no server, no build step at load
+time). Models built in Blender are embedded as base64 in a `.js` file so the game works offline.
+`xbox-renagade/` is the example of a big 3D game done this way.
 
 ## 1. Read the pitch
 From the upload, pull out: console, game title, genre, story, player character, controls,
@@ -56,6 +63,9 @@ did. Show the limits off, don't hide them.
 | PlayStation (1994/95) | 320×240 | 16.7M | low-poly 3D, wobbly textures, no z-buffer | CD audio, 24-ch samples | D-pad, △○×□, L1 L2 R1 R2 |
 | Nintendo 64 (1996) | 320×240 | 16.7M | low-poly 3D, blurry filtered textures, fog | sampled, 16–24 voices | analog stick, A B, C-buttons, Z, L R |
 | Sega Saturn / Dreamcast | 320×224 / 640×480 | 16.7M | 2D sprites + early 3D / smoother 3D | sampled | Saturn 6-button / Dreamcast analog + VMU |
+| PlayStation 2 (2000) | 640×480 (interlaced) | 16.7M | mid-poly 3D, fog, bloom-ish glow | 48-ch samples, Dolby Pro Logic II | DualShock 2 (pressure buttons) |
+| Xbox (2001) | 640×480, some 720p | 16.7M | per-pixel lighting, bump/normal maps, shiny surfaces, real shadows | 256-voice, Dolby Digital 5.1 | "Duke"/Controller S: 2 sticks, A B X Y, black/white, 2 analog triggers |
+| GameCube (2001) | 640×480 | 16.7M | smooth 3D, bright colors | 64-ch ADPCM | big A, small B, C-stick, analog L R, Z |
 
 How to make it feel right:
 - Draw to a canvas at the **native resolution**, then scale it up by whole numbers with
@@ -71,8 +81,11 @@ How to make it feel right:
 - Include a title screen (game name, "by <student first name>", console name and year), a pause
   menu, a win and a game-over screen, and a short "About this console" screen with 3–4 facts from
   the student's research.
-- No outside libraries or downloads unless the console is 3D (then three.js from a CDN is fine).
-  Everything else goes in the one `index.html`.
+- No outside libraries unless the console is 3D: then use the shared `../lib/three.min.js`
+  (and `../lib/GLTFLoader.js` for Blender models). No CDN links, so it works on any school network.
+- Blender (headless, `blender -b -P script.py`) is allowed for building 3D models when it is installed.
+- If the student asked for an engine (Unreal, Unity...), build it in the browser anyway so classmates
+  can play it on the class site, and say so in `PITCH.md`.
 
 ## 3. Test it
 Open it with Playwright (headless Chromium is pre-installed), press keys, take a screenshot at
