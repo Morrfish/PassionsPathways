@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Console History Arcade</title>
+<style>
+  body{margin:0;background:#111;color:#eee;font-family:"Courier New",monospace;}
+  header{text-align:center;padding:32px 16px 8px;}
+  h1{margin:0;font-size:clamp(24px,5vw,44px);color:#ffd23f;text-shadow:3px 3px 0 #c0392b;letter-spacing:2px;}
+  header p{color:#aaa;max-width:640px;margin:12px auto;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px;padding:24px;max-width:1100px;margin:0 auto;}
+  .card{display:block;background:#222;border:3px solid #444;border-radius:6px;padding:16px;color:inherit;text-decoration:none;}
+  .card:hover,.card:focus{border-color:#ffd23f;}
+  .card .console{font-size:12px;color:#7fdbff;text-transform:uppercase;}
+  .card h2{margin:6px 0;font-size:20px;}
+  .card .by{font-size:13px;color:#aaa;}
+  .empty{text-align:center;color:#777;grid-column:1/-1;padding:40px;}
+</style>
+</head>
+<body>
+<header>
+  <h1>CONSOLE HISTORY ARCADE</h1>
+  <p>New games for old consoles, pitched by the Video Game History class and built to each console's real limits.</p>
+</header>
+<main class="grid" id="games">
+  <!-- One card per game:
+  <a class="card" href="nes-game-slug/">
+    <div class="console">NES · 1985</div>
+    <h2>Game Title</h2>
+    <div class="by">by Student F.</div>
+  </a>
+  -->
+  <p class="empty">Games coming soon.</p>
+</main>
+</body>
+</html>

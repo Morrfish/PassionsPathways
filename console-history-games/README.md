@@ -1,0 +1,11 @@
+# Video Game History: Console Games
+
+Students researched a console from the past and pitched a brand-new game that could have run on it.
+Each game here is built to that console's real limits (screen size, colors, sprites, sound, controller).
+
+How to add one: upload the student's pitch in a Claude Code session on this repository. The
+`retro-console-game` skill (`.claude/skills/retro-console-game/SKILL.md`) has the steps.
+
+| Game | Student | Console | Pitch |
+|---|---|---|---|
+| _(none yet)_ | | | |
