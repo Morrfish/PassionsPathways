@@ -189,7 +189,7 @@ const WORLD = (() => {
   // a solid box: drawn and collided
   function solid(mat, x, y0, z, w, h, d, ry = 0, ts = 4, collide = true) {
     addGeo(place(boxGeo(w, h, d, ts), x, y0 + h / 2, z, ry), mat, z);
-    if (collide) return W.addCollider(x, z, w / 2, d / 2, ry, y0 + h, y0 - 3);
+    if (collide) return W.addCollider(x, z, w / 2, d / 2, ry, y0 + h, y0 > 0.5 ? y0 : y0 - 3);
   }
 
   // ---------------- materials ----------------
