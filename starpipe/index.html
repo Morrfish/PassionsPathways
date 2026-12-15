@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Starpipe: Hop the Void</title>
+<meta name="theme-color" content="#120626">
+<meta name="description" content="Starpipe: Hop the Void. Run through glowing tubes floating in deep space, step onto the walls to flip gravity, and jump the gaps across five worlds and 30 sectors, or go for distance in Endless.">
+<style>
+:root{--pink:#ff4fd8;--cyan:#3cf2ff;--gold:#ffd84a;--ink:#120626;--font:'Trebuchet MS','Segoe UI',system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:#fff;font-family:var(--font);user-select:none;-webkit-user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;cursor:pointer;color:inherit;border:0}
+.hide{display:none!important}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:20px;z-index:20;overflow:auto}
+.screen>*:first-child{margin-top:auto}.screen>*:last-child{margin-bottom:auto}
+.dim{background:rgba(10,3,24,.72);backdrop-filter:blur(3px)}
+h1{margin:0;font-size:clamp(54px,12vw,120px);line-height:.9;font-weight:900;letter-spacing:4px;color:#fff;text-shadow:0 0 8px var(--pink),0 0 24px var(--pink),0 0 48px #9b2cff;font-style:italic}
+h1 span{display:block;font-size:.3em;letter-spacing:10px;color:var(--cyan);text-shadow:0 0 10px var(--cyan);margin-top:12px;font-style:normal}
+h2{margin:0 0 12px;font-size:clamp(28px,6vw,50px);color:#fff;text-shadow:0 0 10px var(--pink),0 0 26px var(--pink)}
+.btn{display:inline-block;background:transparent;border:3px solid var(--cyan);color:#fff;font-weight:900;font-size:21px;padding:12px 30px;border-radius:14px;margin:7px;min-width:210px;box-shadow:0 0 14px rgba(60,242,255,.55),inset 0 0 14px rgba(60,242,255,.35);text-shadow:0 0 8px var(--cyan);transition:transform .08s}
+.btn:hover{background:rgba(60,242,255,.12)}
+.btn:active{transform:scale(.96)}
+.btn.pink{border-color:var(--pink);box-shadow:0 0 14px rgba(255,79,216,.6),inset 0 0 14px rgba(255,79,216,.35);text-shadow:0 0 8px var(--pink)}
+.btn.small{font-size:15px;padding:8px 16px;min-width:0}
+.col{display:flex;flex-direction:column;align-items:center}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+.tag{opacity:.85;font-size:15px;max-width:540px;margin:16px auto 10px;line-height:1.45}
+.cells{color:var(--gold);font-weight:900;text-shadow:0 0 8px var(--gold)}
+#worlds{width:min(820px,100%)}
+.world{text-align:left;margin:14px 0 6px;font-size:22px;font-weight:900;padding-left:4px}
+.world small{display:block;font-size:13px;opacity:.8;font-weight:700}
+.lvls{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.lv{border:2px solid;border-radius:12px;padding:10px 4px;background:rgba(255,255,255,.05);font-weight:900}
+.lv b{display:block;font-size:24px}
+.lv i{display:block;font-style:normal;font-size:11px;opacity:.85;min-height:28px}
+.lv.locked{opacity:.3;cursor:not-allowed}
+.lv.done:after{content:'\2605';color:var(--gold);text-shadow:0 0 6px var(--gold)}
+@media (max-width:560px){.lvls{grid-template-columns:repeat(3,1fr)}}
+#runners{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;width:min(720px,100%);margin:10px 0}
+.rn{border:2px solid rgba(255,255,255,.25);border-radius:16px;padding:12px;background:rgba(255,255,255,.05)}
+.rn.sel{border-color:var(--gold);box-shadow:0 0 18px rgba(255,216,74,.5)}
+.rn canvas{width:120px;height:120px}
+.rn h3{margin:4px 0;font-size:22px}
+.rn p{margin:4px 0 10px;font-size:13px;opacity:.85;min-height:36px}
+.stat{font-size:12px;text-align:left;margin:2px auto;width:150px}
+.stat span{display:inline-block;height:7px;background:var(--cyan);border-radius:4px;box-shadow:0 0 6px var(--cyan);vertical-align:middle;margin-left:6px}
+.help{max-width:560px;text-align:left;line-height:1.55;font-size:16px}
+.help kbd{border:1px solid #fff6;border-radius:5px;padding:1px 7px;background:#fff1}
+#hudBtns{position:fixed;top:10px;right:10px;z-index:15;display:flex;gap:8px}
+#hudBtns button{width:44px;height:44px;border-radius:12px;background:rgba(0,0,0,.35);border:2px solid #fff5;font-size:20px}
+#touch{position:fixed;left:0;right:0;bottom:0;height:150px;z-index:14;display:none;pointer-events:none}
+#touch button{pointer-events:auto;position:absolute;bottom:22px;width:86px;height:86px;border-radius:50%;background:rgba(255,255,255,.08);border:3px solid rgba(60,242,255,.6);font-size:34px;color:#fff;box-shadow:0 0 14px rgba(60,242,255,.4)}
+#touch button.on{background:rgba(60,242,255,.35)}
+#tL{left:20px}#tR{left:122px}
+#tJ{right:24px;width:110px!important;height:110px!important;border-color:rgba(255,79,216,.7)!important;box-shadow:0 0 14px rgba(255,79,216,.5)!important;font-size:22px!important;font-weight:900}
+body.touch #touch{display:block}
+#back{position:fixed;top:12px;left:12px;z-index:30;font-size:14px;color:#fff;opacity:.7;text-decoration:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<a id="back" href="../">&larr; Passions Pathways</a>
+
+<div id="hudBtns" class="hide"><button id="bPause" title="Pause">&#10074;&#10074;</button><button id="bMute" title="Sound">&#9835;</button></div>
+<div id="touch"><button id="tL">&#9664;</button><button id="tR">&#9654;</button><button id="tJ">JUMP</button></div>
+
+<div id="sTitle" class="screen">
+  <h1>STARPIPE<span>HOP THE VOID</span></h1>
+  <p class="tag">Glowing tubes drift through deep space. Run as far as you can, step onto a wall to make it your new floor, and jump every gap. Fall through and you're lost in the void.</p>
+  <div class="col">
+    <button class="btn pink" id="bPlay">Play Sectors</button>
+    <button class="btn" id="bEndless">Endless Run</button>
+    <button class="btn" id="bRunners">Runners</button>
+    <button class="btn small" id="bHelp">How to Play</button>
+  </div>
+  <p class="cells" id="tCells"></p>
+</div>
+
+<div id="sLevels" class="screen dim hide">
+  <h2>Choose a Sector</h2>
+  <div id="worlds"></div>
+  <button class="btn small" data-go="title">&larr; Back</button>
+</div>
+
+<div id="sRunners" class="screen dim hide">
+  <h2>Runners</h2>
+  <p class="cells" id="rCells"></p>
+  <div id="runners"></div>
+  <button class="btn small" data-go="title">&larr; Back</button>
+</div>
+
+<div id="sHelp" class="screen dim hide">
+  <h2>How to Play</h2>
+  <div class="help">
+    <p>Your runner always moves forward. Steer with <kbd>&larr;</kbd> <kbd>&rarr;</kbd> or <kbd>A</kbd> <kbd>D</kbd> and jump with <kbd>Space</kbd>, <kbd>&uarr;</kbd> or <kbd>W</kbd>. On a phone or tablet, use the buttons at the bottom of the screen.</p>
+    <p><b>Walls are floors.</b> Keep steering past the edge of a panel and you step onto the wall. Gravity flips and the whole tube turns with you. Use this to get around holes.</p>
+    <p><b>Cracked tiles</b> fall away soon after you touch them, so keep moving.</p>
+    <p><b>Star cells</b> float along the safe path. Collect them to unlock new runners.</p>
+    <p>Clear a sector to unlock the next one. Each world's tube has a different number of sides.</p>
+  </div>
+  <button class="btn small" data-go="title">&larr; Back</button>
+</div>
+
+<div id="sPause" class="screen dim hide">
+  <h2>Paused</h2>
+  <div class="col">
+    <button class="btn pink" id="bResume">Resume</button>
+    <button class="btn" id="bRestart">Restart</button>
+    <button class="btn small" id="bQuit">Quit</button>
+  </div>
+</div>
+
+<div id="sEnd" class="screen dim hide">
+  <h2 id="eTitle"></h2>
+  <p class="tag" id="eText"></p>
+  <div class="col">
+    <button class="btn pink" id="bNext">Next Sector</button>
+    <button class="btn" id="bRetry">Try Again</button>
+    <button class="btn small" id="bMenu">Menu</button>
+  </div>
+</div>
+
+<script src="js/game.js?v=1"></script>
+</body>
+</html>
