@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Morrfish Games Arcade</title>
-<meta name="description" content="Morrfish Games Arcade: every Morrfish game in one place. Pick a cabinet and play free in your browser.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23170b2e'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle'%3E%F0%9F%90%9F%3C/text%3E%3C/svg%3E">
+<title>Morrfish Arcade</title>
+<meta name="description" content="Morrfish Arcade: every Morrfish game in one place. Pick a cabinet and play free in your browser.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="icon.png">
 <style>
 :root{--bg:#0c0618;--panel:#170b2e;--pink:#ff3fa4;--cyan:#33e6ff;--gold:#ffc83d;--text:#f3ecff;--dim:#a99bc7}
 *{box-sizing:border-box}
@@ -20,18 +21,11 @@ a{color:inherit}
 .top{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--dim)}
 .top a{text-decoration:none;color:var(--dim)} .top a:hover{color:var(--cyan)}
 /* marquee */
-.marquee{margin:18px auto 26px;text-align:center;padding:26px 16px 22px;border-radius:22px;border:3px solid var(--pink);
-  background:linear-gradient(#1d0d3a,#12082a);box-shadow:0 0 0 6px #22103f,0 0 34px rgba(255,63,164,.55),inset 0 0 40px rgba(255,63,164,.25);position:relative;overflow:hidden}
-.bulbs{position:absolute;left:0;right:0;height:10px;display:flex;justify-content:space-around}
-.bulbs.t{top:8px}.bulbs.b{bottom:8px}
-.bulbs i{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold);animation:blink 1.2s infinite}
-.bulbs i:nth-child(2n){animation-delay:.6s}
+.marquee{margin:6px auto 22px;text-align:center;padding:4px 10px 0}
 @keyframes blink{50%{opacity:.25;box-shadow:none}}
-.brand{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
-.fish{width:86px;height:56px;filter:drop-shadow(0 0 10px var(--cyan))}
-.marquee h1{margin:0;font-family:Impact,"Arial Black",sans-serif;letter-spacing:3px;font-size:clamp(34px,7vw,74px);line-height:1;
-  color:#fff;text-shadow:0 0 6px #fff,0 0 18px var(--pink),0 0 36px var(--pink),0 4px 0 #7a0f4f}
-.marquee h1 span{display:block;font-size:.45em;letter-spacing:12px;color:var(--cyan);text-shadow:0 0 8px var(--cyan),0 0 22px var(--cyan)}
+.brand{margin:0;line-height:0}
+.logo-main{width:min(760px,94vw);height:auto;filter:drop-shadow(0 0 24px rgba(255,63,164,.45)) drop-shadow(0 0 40px rgba(51,230,255,.25));animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-6px)}}
 .marquee p{margin:12px 0 0;color:var(--dim)}
 /* featured */
 .feat{display:grid;grid-template-columns:1.1fr 1fr;gap:22px;align-items:center;background:var(--panel);border-radius:20px;padding:18px;border:2px solid #2d1a55;margin-bottom:26px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
@@ -77,16 +71,7 @@ footer{margin-top:40px;text-align:center;color:var(--dim);font-size:13px}
   <div class="top"><a href="../index.html">&larr; Passions &amp; Pathways</a><span id="clock"></span></div>
 
   <header class="marquee">
-    <div class="bulbs t"></div><div class="bulbs b"></div>
-    <div class="brand">
-      <svg class="fish" viewBox="0 0 120 76" fill="none" stroke="#33e6ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M20 38c14-20 46-26 66-10l14-14v48L86 48C66 64 34 58 20 38z" fill="rgba(51,230,255,.12)"/>
-        <circle cx="34" cy="34" r="4" fill="#33e6ff"/>
-        <path d="M48 26v24M58 24v28M68 26v24M44 38h32" stroke="#ff3fa4"/>
-        <path d="M22 44l8-2"/>
-      </svg>
-      <h1>MORRFISH GAMES<span>ARCADE</span></h1>
-    </div>
+    <h1 class="brand"><img class="logo-main" src="logo.webp" alt="Morrfish Arcade"></h1>
     <p>Pick a cabinet, press Play. Every game runs free in your browser.</p>
   </header>
 
@@ -109,7 +94,6 @@ footer{margin-top:40px;text-align:center;color:var(--dim);font-size:13px}
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const col = g => colors[g.genre] || '#b48cff';
 
-  ['t', 'b'].forEach(k => { const el = document.querySelector('.bulbs.' + k); for (let i = 0; i < 24; i++) el.appendChild(document.createElement('i')); });
 
   // the featured cabinet: the first game marked new, or else the first game
   const f = games.find(g => g.isNew) || games[0];
