@@ -77,6 +77,7 @@ X.LEVELS[0] = {
     const goat = W.animal('goat', 36, 3, { rot: PI / 2 });
     W.fence(18, 7, 24, 7); W.fence(18, 11, 24, 11);
     W.hintZone({ at: [26, 4, 4] }, 'Careful on the plank! There is no rail, and it is a long way down.');
+    W.hintZone({ at: [18, 6, 6] }, 'The goat ran off across the <b>plank</b> to the rock at the east edge. Its glowing circle is out there!');
     // a low house near the start with a roof you can build your way up to (treasure 1)
     W.house(14, 6, 5, 5, 3.2, '#d8c4a0', { face: 'z', plant: false });
     W.build(9, 2.5, () => W.steps(8, 6, 11.5, 6, 0, 3.2, 1.8, '#c8a878'), { value: 400 });
@@ -123,7 +124,12 @@ X.LEVELS[0] = {
       msg: 'Do the 3 chores in any order. Then go home to <b>Mary\'s house</b> on the top terrace.',
       onDone: () => G.message('All done! Time to go home. Mary\'s house is up on the <b>top terrace</b>.', 3.5) });
     W.task(-10, 0, 3.6, 'mary', { id: 'chores', label: 'Press <b>{power}</b> to draw water from the well', value: 300, fn: () => { X.sfx('pour'); G.message('Mary fills her water jar. Ahh, cold well water!', 2.2); } });
-    W.collect('bread', -14, -24, 'chores', { y: 5.4, msg: 'The baker\'s fresh loaf. It smells wonderful!' });
+    // chore 2: a glowing power spot on the baker's roof, next to the loaf (build the stairs from the brick pile to get up there)
+    const loaf = W.itemModel('bread'); loaf.position.set(-14, 5.4, -25.4); W.root.add(loaf);
+    W.task(-14, 5.4, -23.6, 'mary', { id: 'chores', label: 'Press <b>{power}</b> to carry the baker\'s fresh loaf down to him', value: 300, hintY: 2.8, fn: () => {
+      loaf.visible = false; X.sfx('heart'); G.message('The baker\'s fresh loaf. It smells wonderful! "Thank you, Mary!"', 2.6);
+    } });
+    W.hintZone({ at: [-12, -16, 6], y: 2.4 }, 'The baker\'s loaf is cooling on his <b>roof</b>. Hold <b>{use}</b> at the pile of bricks to build stairs up to it.');
     W.task(35, 0, 4.6, 'mary', { id: 'chores', label: 'Press <b>{power}</b> to calm the goat and lead it home', value: 400, fn: () => {
       X.sfx('baa'); W.slideTo(goat.g, 21, 9, 2.2, PI); G.message('"There now, little one. Let\'s get you home." The goat trots back to its pen.', 2.8);
     } });
