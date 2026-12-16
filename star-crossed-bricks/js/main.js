@@ -35,6 +35,7 @@ sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -22
 scene.add(sun); scene.add(sun.target);
 G.scene = scene; G.camera = camera;
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.fov = w < h ? 68 : 50; camera.updateProjectionMatrix(); }
+function splitOn() { return !!(G.p2 && G.mode === 'play' && !G.done); }
 addEventListener('resize', resize); resize();
 
 /* ---------- weather ---------- */
@@ -64,8 +65,13 @@ function updateWeather(dt, c) {
 
 /* ---------- input ---------- */
 const keys = {};
-const I = { mx: 0, mz: 0, jump: false, jumpHeld: false, attack: false, attackHeld: false, special: false, swap: false, build: false, swapTo: -1 };
-const edge = { jump: false, attack: false, special: false, swap: false, pause: false };
+const I = { mx: 0, mz: 0, jump: false, jumpHeld: false, attack: false, attackHeld: false, special: false, swap: false, build: false, swapTo: -1, rot: 0, camReset: false };
+const I2 = { mx: 0, mz: 0, jump: false, jumpHeld: false, attack: false, attackHeld: false, special: false, swap: false, build: false, swapTo: -1, rot: 0, camReset: false };
+const edge = { jump: false, attack: false, special: false, swap: false, pause: false, camReset: false };
+const edge2 = { jump: false, attack: false, special: false, swap: false, camReset: false, join: false, leave: false };
+// player 2 plays on a second controller, or on the keyboard (arrows, Enter, Right Shift, /, ')
+G.p2 = null; // { pad: index or 'kb', actor }
+let p1Pad = -1;
 addEventListener('keydown', e => {
   if (e.repeat) { keys[e.code] = true; return; }
   keys[e.code] = true;
@@ -73,10 +79,19 @@ addEventListener('keydown', e => {
   setPadMode(false);
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault();
   if (G.mode === 'cine') { if (['Space', 'Enter', 'KeyF', 'KeyJ', 'KeyE'].includes(e.code)) cineNext(); if (e.code === 'Escape') cineSkip(); return; }
+  const kb2 = G.p2 && G.p2.pad === 'kb';
+  if (kb2 || (!G.p2 && G.mode === 'play')) {
+    if (e.code === 'Enter') { if (G.p2) edge2.jump = true; else edge2.join = 'kb'; }
+    if (kb2 && (e.code === 'ShiftRight')) edge2.attack = true;
+    if (kb2 && e.code === 'Slash') edge2.special = true;
+    if (kb2 && e.code === 'Quote') edge2.swap = true;
+    if (kb2 && e.code === 'Backspace') edge2.leave = true;
+  }
   if (e.code === 'Space') edge.jump = true;
-  if (e.code === 'KeyF' || e.code === 'KeyJ') edge.attack = true;
-  if (e.code === 'KeyE' || e.code === 'KeyK') edge.special = true;
+  if (e.code === 'KeyF' || (!kb2 && e.code === 'KeyJ')) edge.attack = true;
+  if (e.code === 'KeyE' || (!kb2 && e.code === 'KeyK')) edge.special = true;
   if (e.code === 'KeyQ' || e.code === 'Tab') edge.swap = true;
+  if (e.code === 'KeyV') edge.camReset = true;
   if (e.code === 'Escape' || e.code === 'KeyP') edge.pause = true;
   if (e.code === 'KeyM') { X.audio.setMuted(!X.audio.muted); toast(X.audio.muted ? 'Sound off' : 'Sound on'); }
   const n = parseInt(e.key, 10); if (n >= 1 && n <= 9) I.swapTo = n - 1;
@@ -109,37 +124,85 @@ function setupTouch() {
   });
 }
 addEventListener('touchstart', () => { if (!touch.on) { touch.on = true; document.body.classList.add('touch'); } }, { once: false, passive: true });
-let padPrev = {};
+const padPrevs = {};
 function readInput() {
-  let mx = 0, mz = 0;
-  if (keys.KeyA || keys.ArrowLeft) mx -= 1; if (keys.KeyD || keys.ArrowRight) mx += 1;
-  if (keys.KeyW || keys.ArrowUp) mz -= 1; if (keys.KeyS || keys.ArrowDown) mz += 1;
+  const kb2 = G.p2 && G.p2.pad === 'kb';
+  let mx = 0, mz = 0, rot = 0;
+  if (keys.KeyA || (!kb2 && keys.ArrowLeft)) mx -= 1; if (keys.KeyD || (!kb2 && keys.ArrowRight)) mx += 1;
+  if (keys.KeyW || (!kb2 && keys.ArrowUp)) mz -= 1; if (keys.KeyS || (!kb2 && keys.ArrowDown)) mz += 1;
+  if (keys.KeyZ) rot -= 1; if (keys.KeyC) rot += 1;
+  rot += (touch.btn.camL ? -1 : 0) + (touch.btn.camR ? 1 : 0);
   mx += touch.x; mz += touch.y;
-  let jumpHeld = !!keys.Space || !!touch.btn.jump, attackHeld = !!(keys.KeyF || keys.KeyJ || keys.Mouse0 || touch.btn.attack), build = !!keys.KeyB || !!touch.btn.build;
+  let jumpHeld = !!keys.Space || !!touch.btn.jump, attackHeld = !!(keys.KeyF || (!kb2 && keys.KeyJ) || keys.Mouse0 || touch.btn.attack), build = !!keys.KeyB || !!touch.btn.build;
+  // player 2 on the keyboard
+  let m2x = 0, m2z = 0, rot2 = 0, j2 = false, a2 = false;
+  if (kb2) {
+    if (keys.ArrowLeft) m2x -= 1; if (keys.ArrowRight) m2x += 1; if (keys.ArrowUp) m2z -= 1; if (keys.ArrowDown) m2z += 1;
+    if (keys.BracketLeft) rot2 -= 1; if (keys.BracketRight) rot2 += 1;
+    j2 = !!keys.Enter; a2 = !!keys.ShiftRight;
+  }
   const pads = navigator.getGamepads ? navigator.getGamepads() : [];
-  for (const p of pads) {
+  for (let pi = 0; pi < pads.length; pi++) {
+    const p = pads[pi];
     if (!p) continue;
-    const ax = p.axes[0] || 0, ay = p.axes[1] || 0;
-    if (Math.abs(ax) > 0.2) mx += ax; if (Math.abs(ay) > 0.2) mz += ay;
     const b = i => p.buttons[i] && p.buttons[i].pressed;
+    const ax = p.axes[0] || 0, ay = p.axes[1] || 0, rx = p.axes[2] || 0;
+    let padPrev = padPrevs[pi] || {};
+    const now = { a: b(0), x: b(2), bb: b(1), y: b(3), st: b(9), sel: b(8), lb: b(4), rb: b(5), r3: b(11) };
+    const any = Object.values(now).some(v => v) || Math.abs(ax) > 0.5 || Math.abs(ay) > 0.5;
+    // the second controller belongs to player 2
+    if (G.p2 && G.p2.pad === pi) {
+      if (G.mode === 'play') {
+        if (Math.abs(ax) > 0.2) m2x += ax; if (Math.abs(ay) > 0.2) m2z += ay;
+        if (b(14)) m2x -= 1; if (b(15)) m2x += 1; if (b(12)) m2z -= 1; if (b(13)) m2z += 1;
+        if (Math.abs(rx) > 0.25) rot2 += rx; if (b(6)) rot2 -= 1; if (b(7)) rot2 += 1;
+        if (now.a && !padPrev.a) edge2.jump = true;
+        if (now.x && !padPrev.x) edge2.attack = true;
+        if (now.bb && !padPrev.bb) edge2.special = true;
+        if ((now.y && !padPrev.y) || (now.rb && !padPrev.rb)) edge2.swap = true;
+        if (now.r3 && !padPrev.r3) edge2.camReset = true;
+        if (now.sel && !padPrev.sel) edge2.leave = true;
+        if (now.st && !padPrev.st) edge.pause = true;
+        j2 = j2 || now.a; a2 = a2 || now.x;
+      } else if (G.mode === 'cine' && cine && now.a && !padPrev.a) cineNext();
+      padPrevs[pi] = now; continue;
+    }
+    if (p1Pad < 0 && any) p1Pad = pi;
+    if (p1Pad >= 0 && pi !== p1Pad) {
+      // another controller: Start or A asks to join as player 2
+      if (G.mode === 'play' && !G.p2 && ((now.st && !padPrev.st) || (now.a && !padPrev.a))) edge2.join = pi;
+      padPrevs[pi] = now; continue;
+    }
+    if (Math.abs(ax) > 0.2) mx += ax; if (Math.abs(ay) > 0.2) mz += ay;
     if (b(14)) mx -= 1; if (b(15)) mx += 1; if (b(12)) mz -= 1; if (b(13)) mz += 1;
-    const now = { a: b(0), x: b(2), bb: b(1), y: b(3), st: b(9), lb: b(4), rb: b(5), bk: b(8),
-      up: b(12) || ay < -0.5, down: b(13) || ay > 0.5, left: b(14) || ax < -0.5, right: b(15) || ax > 0.5 };
-    if (Object.keys(now).some(k => now[k])) setPadMode(true);
-    if (padMenu(now, padPrev)) { padPrev = now; continue; }
-    if (G.mode === 'cine' && ((now.bk && !padPrev.bk) || (now.bb && !padPrev.bb))) { cineSkip(); padPrev = now; continue; }
-    if (now.a && !padPrev.a) { edge.jump = true; X.audio.init(); if (G.mode === 'cine') cineNext(); }
+    if (Math.abs(rx) > 0.25) rot += rx; if (b(6)) rot -= 1; if (b(7)) rot += 1;
+    if (now.r3 && !padPrev.r3) edge.camReset = true;
+    const nav = Object.assign({}, now, { bk: now.sel, up: b(12) || ay < -0.5, down: b(13) || ay > 0.5, left: b(14) || ax < -0.5, right: b(15) || ax > 0.5 });
+    const navPrev = padPrevs['nav' + pi] || {}; padPrevs['nav' + pi] = nav;
+    if (Object.keys(nav).some(k => nav[k])) setPadMode(true);
+    if (padMenu(nav, navPrev)) { padPrevs[pi] = now; mx = 0; mz = 0; continue; }
+    if (G.mode === 'cine') {
+      if ((now.sel && !padPrev.sel) || (now.bb && !padPrev.bb)) cineSkip();
+      else if (now.a && !padPrev.a) cineNext();
+      padPrevs[pi] = now; mx = 0; mz = 0; continue;
+    }
+    if (now.a && !padPrev.a) { edge.jump = true; X.audio.init(); }
     if (now.x && !padPrev.x) edge.attack = true;
     if (now.bb && !padPrev.bb) edge.special = true;
     if ((now.y && !padPrev.y) || (now.rb && !padPrev.rb)) edge.swap = true;
     if (now.st && !padPrev.st) edge.pause = true;
     jumpHeld = jumpHeld || now.a; attackHeld = attackHeld || now.x;
-    padPrev = now;
+    padPrevs[pi] = now;
   }
   const l = Math.hypot(mx, mz); if (l > 1) { mx /= l; mz /= l; }
-  I.mx = mx; I.mz = mz; I.jumpHeld = jumpHeld; I.attackHeld = attackHeld; I.build = build;
-  I.jump = edge.jump; I.attack = edge.attack; I.special = edge.special; I.swap = edge.swap; I.pause = edge.pause;
-  edge.jump = edge.attack = edge.special = edge.swap = edge.pause = false;
+  I.mx = mx; I.mz = mz; I.jumpHeld = jumpHeld; I.attackHeld = attackHeld; I.build = build; I.rot = X.clamp(rot, -1, 1);
+  I.jump = edge.jump; I.attack = edge.attack; I.special = edge.special; I.swap = edge.swap; I.pause = edge.pause; I.camReset = edge.camReset;
+  edge.jump = edge.attack = edge.special = edge.swap = edge.pause = edge.camReset = false;
+  const l2 = Math.hypot(m2x, m2z); if (l2 > 1) { m2x /= l2; m2z /= l2; }
+  I2.mx = m2x; I2.mz = m2z; I2.jumpHeld = j2; I2.attackHeld = a2; I2.build = false; I2.rot = X.clamp(rot2, -1, 1);
+  I2.jump = edge2.jump; I2.attack = edge2.attack; I2.special = edge2.special; I2.swap = edge2.swap; I2.camReset = edge2.camReset;
+  I2.join = edge2.join; I2.leave = edge2.leave;
+  edge2.jump = edge2.attack = edge2.special = edge2.swap = edge2.camReset = edge2.leave = false; edge2.join = false;
 }
 
 /* ---------- controller: menus and button names ---------- */
@@ -149,6 +212,7 @@ function setPadMode(on) { if (G.pad === on) return; G.pad = on; document.body.cl
 function padText(t) {
   if (!t || touch.on) return t;
   return t.replace(/<b>WASD<\/b> \/ left stick/g, G.pad ? '<b>left stick</b>' : '<b>WASD</b> or arrows')
+    .replace(/<b>Z<\/b> <b>C<\/b> \/ right stick/g, G.pad ? '<b>right stick</b>' : '<b>Z</b> and <b>C</b>')
     .replace(/<b>([^<]+)<\/b> \/ <b>([^<]+)<\/b>/g, G.pad ? '<b>$2</b>' : '<b>$1</b>');
 }
 function activeScreen() {
@@ -220,6 +284,7 @@ function canSolve(a, charId) { return a.id === charId || ability(a) === NEEDS[ch
 /* ---------- messages ---------- */
 let toastT = 0;
 function toast(text, time) { const el = $('toast'); el.innerHTML = padText(text); el.classList.add('on'); toastT = time || 2.6; }
+G.toast = toast;
 G.message = toast;
 function hintBar(text) { text = padText(text); const el = $('hint'); if (el._t !== text) { el._t = text; el.innerHTML = text || ''; el.classList.toggle('on', !!text); } }
 
@@ -233,17 +298,17 @@ G.addStuds = (v, pos) => {
 };
 let studShown = 0;
 function bumpStuds() { $('studNum').classList.remove('bump'); void $('studNum').offsetWidth; $('studNum').classList.add('bump'); }
-G.hurtPlayer = (n, from) => {
-  const a = G.activeActor(); if (!a || a.dead || G.inv > 0 || G.mode !== 'play') return;
+G.hurtPlayer = (n, from, who) => {
+  const a = who && who.isPlayer ? who : G.activeActor(); if (!a || a.dead || G.inv > 0 || G.mode !== 'play') return;
   if (save.shop.tough && Math.random() < 0.3) return;
   G.hp -= n; G.inv = 1.3; X.sfx('hurt');
   if (from) { const dx = a.pos.x - from.x, dz = a.pos.z - from.z, l = Math.hypot(dx, dz) || 1; a.vel.x = dx / l * 7; a.vel.z = dz / l * 7; a.vel.y = 5; }
   $('flash').classList.remove('on'); void $('flash').offsetWidth; $('flash').classList.add('on');
   updateHearts();
-  if (G.hp <= 0) killPlayer();
+  if (G.hp <= 0) killPlayer(a);
 };
-function killPlayer() {
-  const a = G.activeActor(); a.dead = true; G.deadT = 1.3;
+function killPlayer(a) {
+  a = a || G.activeActor(); a.dead = true; a.deadT = 1.3;
   X.sfx('die');
   W.debris(new T.Vector3(a.pos.x, a.pos.y + 0.8, a.pos.z), [a.def.torso, a.def.legs, a.def.skin, a.def.hat.color || '#333'], 14, 1.2);
   a.f.root.visible = false;
@@ -251,8 +316,8 @@ function killPlayer() {
   G.levelStuds -= lose;
   if (lose > 0) { W.studBurst(new T.Vector3(a.pos.x, a.pos.y + 1, a.pos.z), Math.floor(lose / 2)); W.studs.slice(-24).forEach(s => { if (s.vel) s.life = 6; }); }
 }
-function respawn() {
-  const a = G.activeActor(); a.dead = false; a.f.root.visible = true;
+function respawn(a) {
+  a = a || G.activeActor(); a.dead = false; a.f.root.visible = true;
   G.hp = G.maxHp; G.inv = 2; updateHearts();
   a.pos.copy(a.lastSafe); a.pos.y += 0.3; a.vel.set(0, 0, 0);
   X.sfx('appear'); W.sparkle(a.pos, 0xffffff, 12);
@@ -358,14 +423,16 @@ function doSpecial(a) {
 }
 
 /* ---------- the player-controlled hero ---------- */
-function updatePlayer(a, dt) {
-  if (a.dead) { G.deadT -= dt; if (G.deadT <= 0) respawn(); return; }
+function updatePlayer(a, dt, I, yaw) {
+  if (a.dead) { a.deadT -= dt; if (a.deadT <= 0) respawn(a); return; }
   const big = false;
   const speed = a.id === 'romeo' ? 6.8 : a.id === 'nurse' || a.id === 'friar' ? 5.9 : 6.3;
-  const tx = I.mx * speed, tz = I.mz * speed;
+  const cy = Math.cos(yaw || 0), sy = Math.sin(yaw || 0);
+  const wx = I.mx * cy + I.mz * sy, wz = -I.mx * sy + I.mz * cy;
+  const tx = wx * speed, tz = wz * speed;
   const k = Math.min(1, dt * (a.onGround ? 14 : 5));
   a.vel.x += (tx - a.vel.x) * k; a.vel.z += (tz - a.vel.z) * k;
-  if (Math.abs(I.mx) + Math.abs(I.mz) > 0.1) a.yaw = Math.atan2(I.mx, I.mz);
+  if (Math.abs(I.mx) + Math.abs(I.mz) > 0.1) a.yaw = Math.atan2(wx, wz);
   a.coyote -= dt;
   if (I.jump) {
     if (a.onGround || a.coyote > 0) { a.vel.y = big ? 9.4 : 10; a.jumps = 1; a.coyote = 0; X.sfx('jump'); }
@@ -385,10 +452,10 @@ function updatePlayer(a, dt) {
   a.attackT -= dt; a.attackCd -= dt; a.specCd -= dt; a.aimT = (a.aimT || 0) - dt;
   let nearBuild = null;
   for (const b of W.builds) if (!b.done && Math.hypot(b.pos.x - a.pos.x, b.pos.z - a.pos.z) < 2.3 && Math.abs(b.pos.y - a.pos.y) < 1.5) nearBuild = b;
-  G.nearBuild = nearBuild;
+  if (a === G.activeActor()) G.nearBuild = nearBuild;
   const building = nearBuild && (I.build || (I.attackHeld && a.holdT > 0.2));
   a.holdT = I.attackHeld ? (a.holdT || 0) + dt : 0;
-  W.builds.forEach(b => W.updateBuild(b, dt, b === nearBuild && building));
+  W.builds.forEach(b => { if (b === nearBuild && building) W.updateBuild(b, dt, true); else if (a === G.activeActor()) W.updateBuild(b, dt, false); });
   if (building) { a.yaw = Math.atan2(nearBuild.pos.x - a.pos.x, nearBuild.pos.z - a.pos.z); a.attackT = 0.2; a.vel.x *= 0.5; a.vel.z *= 0.5; }
   if (I.attack && !building) {
     let lever = null;
@@ -404,18 +471,18 @@ function updatePlayer(a, dt) {
   if (G.inv <= 0) {
     for (const f of W.flames) if (f.on && a.pos.x > f.min.x && a.pos.x < f.max.x && a.pos.z > f.min.y && a.pos.z < f.max.y && a.pos.y < f.y + 1) {
       if (ability(a) === 'fireproof') break;
-      G.hurtPlayer(1, null); if (f.back) { a.pos.x = f.back[0]; a.pos.z = f.back[1]; } else a.pos.z = f.max.y + 1; a.vel.set(0, 4, 0);
+      G.hurtPlayer(1, null, a); if (f.back) { a.pos.x = f.back[0]; a.pos.z = f.back[1]; } else a.pos.z = f.max.y + 1; a.vel.set(0, 4, 0);
       toast('Poison weeds! Only <b>Friar Laurence</b> knows how to walk through them safely.');
       break;
     }
     for (const e of W.eyes) if (e.on && !a.invisible && Math.hypot(a.pos.x - e.x, a.pos.z - e.z) < e.r && a.pos.y < e.y + 3) {
-      X.sfx('alarm'); G.hurtPlayer(1, null);
+      X.sfx('alarm'); G.hurtPlayer(1, null, a);
       if (e.back) { a.pos.x = e.back[0]; a.pos.z = e.back[1]; } else { a.pos.z = e.z + e.r + 1.2; a.pos.x = X.clamp(a.pos.x, -1.5, 1.5); } a.vel.set(0, 3, 0);
       toast('Spotted by a <b>Capulet lookout</b>! Only <b>Benvolio</b>, in his mask, can sneak past.');
       break;
     }
   }
-  if (a.pos.y < W.killY) { X.sfx('splash'); G.hp -= 1; updateHearts(); if (G.hp <= 0) { killPlayer(); return; } a.pos.copy(a.lastSafe); a.pos.y += 0.5; a.vel.set(0, 0, 0); G.inv = 1.5; }
+  if (a.pos.y < W.killY) { X.sfx('splash'); G.hp -= 1; updateHearts(); toast('Whoops! Mind the edge.', 1.5); if (G.hp <= 0) { killPlayer(a); return; } a.pos.copy(a.lastSafe); a.pos.y += 0.5; a.vel.set(0, 0, 0); G.inv = 1.5; }
   animActor(a, dt);
 }
 function inHazard(a) {
@@ -428,7 +495,7 @@ function animActor(a, dt) {
   r.rotation.y += ((a.yaw - r.rotation.y + Math.PI * 3) % (Math.PI * 2) - Math.PI) * Math.min(1, dt * 14);
   if (a.spin > 0) { a.spin -= dt; r.rotation.y += dt * 30; }
   X.animFig(a.f, { speed: Math.hypot(a.vel.x, a.vel.z), air: !a.onGround && !a.glide, glide: a.glide, attack: a.attackT > 0 ? 1 - a.attackT / 0.28 : 0, aim: a.aimT > 0, big: a.form === 'hyde', cheer: a.cheer }, dt);
-  if (a.isPlayer && G.inv > 0 && !a.dead) r.visible = Math.floor(G.inv * 12) % 2 === 0; else if (!a.dead) r.visible = true;
+  if (a.isPlayer && G.inv > 0 && !a.dead && !a.p2) r.visible = Math.floor(G.inv * 12) % 2 === 0; else if (!a.dead) r.visible = true;
 }
 
 /* ---------- companions follow and help ---------- */
@@ -464,6 +531,7 @@ function updateCompanion(a, dt, lead, slot) {
 /* ---------- switching heroes ---------- */
 G.switchTo = function (i) {
   if (i < 0 || i >= G.party.length || i === G.active) return;
+  if (G.p2 && G.party[i] === G.p2.actor) return;
   const old = G.activeActor(); if (old.dead) return;
   old.isPlayer = false; old.f.root.visible = true;
   G.active = i;
@@ -475,18 +543,55 @@ G.switchTo = function (i) {
 };
 
 /* ---------- camera ---------- */
-const camPos = new T.Vector3(0, 10, 12), camLook = new T.Vector3();
+const camera2 = new T.PerspectiveCamera(50, 1, 0.1, 400);
+const views = [{ cam: camera, yaw: 0, pos: new T.Vector3(0, 10, 12), look: new T.Vector3(), dist: 1 }, { cam: camera2, yaw: 0, pos: new T.Vector3(0, 10, 12), look: new T.Vector3(), dist: 1 }];
+G.views = views;
 G.camOff = new T.Vector3(0, 8.2, 10.2); G.camOffTarget = G.camOff.clone();
+// how far along the line from the hero to the camera we can go before a wall gets in the way (0..1)
+function camClear(from, to) {
+  const d = to.clone().sub(from); let tmin = 1;
+  for (const s of W.solids) {
+    if (!s.on) continue;
+    if (s.max.y - s.min.y < 1.2) continue;
+    let t0 = 0, t1 = 1, ok = true;
+    for (const ax of ['x', 'y', 'z']) {
+      const o = from[ax], v = d[ax], lo = s.min[ax] - 0.25, hi = s.max[ax] + 0.25;
+      if (Math.abs(v) < 1e-6) { if (o < lo || o > hi) { ok = false; break; } continue; }
+      let a1 = (lo - o) / v, a2 = (hi - o) / v; if (a1 > a2) { const tt = a1; a1 = a2; a2 = tt; }
+      t0 = Math.max(t0, a1); t1 = Math.min(t1, a2); if (t0 > t1) { ok = false; break; }
+    }
+    if (ok && t0 > 0.02 && t0 < tmin) tmin = t0;
+  }
+  return tmin;
+}
+function updateView(v, a, inp, dt, snap) {
+  if (inp) {
+    if (inp.camReset) v.yawT = 0;
+    if (Math.abs(inp.rot) > 0.05) { v.yaw += inp.rot * dt * 2.4; v.yawT = null; }
+    if (v.yawT != null) { const dd = ((v.yawT - v.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI; v.yaw += dd * Math.min(1, dt * 5); if (Math.abs(dd) < 0.01) v.yawT = null; }
+  }
+  const focus = (G.camFocus && v === views[0]) ? G.camFocus : a.pos;
+  const cy = Math.cos(v.yaw), sy = Math.sin(v.yaw);
+  const off = new T.Vector3(G.camOff.z * sy, G.camOff.y, G.camOff.z * cy);
+  const head = new T.Vector3(focus.x, focus.y + 1.4, focus.z);
+  let want = head.clone().add(off).add(new T.Vector3(0, -0.4, 0));
+  const k = (G.mode === 'cine') ? 1 : Math.max(0.35, camClear(head, want));
+  v.dist += (k - v.dist) * Math.min(1, dt * (k < v.dist ? 12 : 3));
+  if (snap) v.dist = k;
+  want = head.clone().lerp(want, v.dist);
+  const look = new T.Vector3(focus.x - sy * 2, focus.y + 1, focus.z - cy * 2);
+  if (snap) { v.pos.copy(want); v.look.copy(look); }
+  v.pos.lerp(want, Math.min(1, dt * 5)); v.look.lerp(look, Math.min(1, dt * 7));
+  v.cam.position.copy(v.pos);
+  if (G.shake > 0) { v.cam.position.x += rnd(-1, 1) * G.shake * 0.6; v.cam.position.y += rnd(-1, 1) * G.shake * 0.6; }
+  v.cam.lookAt(v.look);
+}
 function updateCamera(dt, snap) {
   const a = G.activeActor(); if (!a) return;
   G.camOff.lerp(G.camOffTarget, Math.min(1, dt * 2));
-  const focus = G.camFocus || a.pos;
-  const want = new T.Vector3(focus.x * 0.85, focus.y + 1, focus.z).add(G.camOff);
-  const look = new T.Vector3(focus.x * 0.9, focus.y + 1, focus.z - 2);
-  if (snap) { camPos.copy(want); camLook.copy(look); }
-  camPos.lerp(want, Math.min(1, dt * 5)); camLook.lerp(look, Math.min(1, dt * 7));
-  if (G.shake > 0) { G.shake -= dt; camPos.x += rnd(-1, 1) * G.shake * 0.6; camPos.y += rnd(-1, 1) * G.shake * 0.6; }
-  camera.position.copy(camPos); camera.lookAt(camLook);
+  updateView(views[0], a, G.mode === 'play' ? I : null, dt, snap);
+  if (G.p2) updateView(views[1], G.p2.actor, G.mode === 'play' ? I2 : null, dt, snap);
+  if (G.shake > 0) G.shake -= dt;
   sun.position.set(a.pos.x + 12, a.pos.y + 30, a.pos.z + 14); sun.target.position.set(a.pos.x, a.pos.y, a.pos.z - 4);
 }
 
@@ -498,7 +603,7 @@ function updatePartyHud() {
   $('hudPower').textContent = a.def.power;
   const p = $('party'); p.innerHTML = '';
   G.party.forEach((m, i) => {
-    if (i === G.active) return;
+    if (i === G.active || (G.p2 && m === G.p2.actor)) return;
     const b = document.createElement('button'); b.className = 'pbtn';
     b.innerHTML = `<img src="${X.portraits[m.form]}" alt=""><span>${i + 1}</span>`;
     b.title = m.def.name + ': ' + m.def.power;
@@ -608,6 +713,7 @@ G.setParty = function (ids, at) {
   G.party.forEach(m => m.isPlayer = false);
   let i = G.party.indexOf(cur); if (i < 0) i = 0;
   G.active = i; G.party[i].isPlayer = true;
+  if (G.p2) { const keep = G.party.includes(G.p2.actor) && G.p2.actor !== G.party[i]; if (keep) G.p2.actor.isPlayer = true; else { G.p2.actor.p2 = false; p2Check(); } }
   updatePartyHud();
 };
 G.teleport = function (x, y, z) {
@@ -616,6 +722,7 @@ G.teleport = function (x, y, z) {
     m.pos.set(x + dx, y, z + dz); m.vel.set(0, 0, 0); m.lastSafe.set(x, y, z); m.stuck = 0; m.dead = false; m.f.root.visible = true;
   });
   G.hook = null;
+  views.forEach(v => v.dist = 1);
   updateCamera(1, true);
 };
 G.applyTheme = (th) => applyTheme(th);
@@ -672,6 +779,8 @@ G.startLevel = function (i, free) {
   const ids = free ? heroesUnlocked() : (L.startParty || L.party).slice();
   ids.forEach((id, k) => { const a = makeActor(id); a.pos.set((k % 4 - 1.5) * 1.1, (cfg.start && cfg.start[1]) || 0, ((cfg.start && cfg.start[2]) || 0) + Math.floor(k / 4) * 1.2); if (cfg.start) a.pos.x += cfg.start[0]; a.lastSafe.copy(a.pos); G.party.push(a); });
   G.active = 0; G.party[0].isPlayer = true;
+  views.forEach(v => { v.yaw = 0; v.yawT = null; v.dist = 1; });
+  if (G.p2) { const pad = G.p2.pad; G.p2 = null; if (G.party.length > 1) p2Join(pad); } p2Hud();
   G.hp = G.maxHp = save.shop.hearts ? 5 : 4; G.inv = 0; G.levelStuds = 0; studShown = 0;
   const rec = save.levels[i] || {};
   G.arts = (rec.arts || [false, false, false]).slice();
@@ -789,7 +898,7 @@ function buildHeroes() {
   });
 }
 G.toTitle = function () {
-  G.mode = 'title'; G.boss = null;
+  G.mode = 'title'; G.boss = null; G.p2 = null; p2Hud();
   $('hud').classList.add('hide');
   titleScene();
   showScreen('title');
@@ -840,22 +949,45 @@ function frame(now) {
   else if (G.mode === 'pause') { if (I.pause) resume(); }
   W.updateFx && W.root && W.updateFx(dt, camera);
   updateWeather(dt, camera.position);
-  renderer.render(scene, camera);
+  const w = innerWidth, h = innerHeight;
+  if (splitOn()) {
+    document.body.classList.add('split');
+    renderer.setScissorTest(true);
+    [[views[0], G.activeActor()], [views[1], G.p2.actor]].forEach(([v, a], k) => {
+      const vw = Math.floor(w / 2), x = k ? w - vw : 0;
+      v.cam.aspect = vw / h; v.cam.fov = vw < h ? 64 : 50; v.cam.updateProjectionMatrix();
+      renderer.setViewport(x, 0, vw, h); renderer.setScissor(x, 0, vw, h);
+      if (a) { sun.position.set(a.pos.x + 12, a.pos.y + 30, a.pos.z + 14); sun.target.position.set(a.pos.x, a.pos.y, a.pos.z - 4); }
+      renderer.render(scene, v.cam);
+    });
+    renderer.setScissorTest(false); renderer.setViewport(0, 0, w, h);
+  } else {
+    document.body.classList.remove('split');
+    if (camera.aspect !== w / h) { camera.aspect = w / h; camera.fov = w < h ? 68 : 50; camera.updateProjectionMatrix(); }
+    renderer.render(scene, camera);
+  }
 }
 function tick(dt) {
   if (G.mode === 'play' && I.pause) { pause(); return; }
   const a = G.activeActor();
   if (G.mode === 'play') {
-    if (I.swap) { let i = G.active; i = (i + 1) % G.party.length; G.switchTo(i); }
+    if (I2.join !== false && I2.join != null && !G.p2) p2Join(I2.join);
+    if (I2.leave) p2Leave();
+    p2Check();
+    if (I.swap) { let i = G.active; for (let k = 0; k < G.party.length; k++) { i = (i + 1) % G.party.length; if (!G.p2 || G.party[i] !== G.p2.actor) break; } G.switchTo(i); }
     if (I.swapTo >= 0) { G.switchTo(I.swapTo); }
     I.swapTo = -1;
+    if (G.p2 && I2.swap) p2Swap();
     G.inv -= dt;
-    if (!G.done) updatePlayer(a, dt); else animActor(a, dt);
-    if (!G.done && updateScenes(a)) return;
+    const b2 = G.p2 && G.p2.actor;
+    if (!G.done) updatePlayer(a, dt, I, views[0].yaw); else animActor(a, dt);
+    if (b2) { if (!G.done) updatePlayer(b2, dt, I2, views[1].yaw); else animActor(b2, dt); }
+    if (!G.done && (updateScenes(a) || (b2 && updateScenes(b2)))) return;
     let slot = 0;
-    G.party.forEach(m => { if (m !== a) updateCompanion(m, dt, a, slot++); });
-    W.updateEnemies(dt, a);
-    W.updateShots(dt, a);
+    G.party.forEach(m => { if (m !== a && m !== b2) updateCompanion(m, dt, a, slot++); });
+    const players = b2 ? [a, b2] : a;
+    W.updateEnemies(dt, players);
+    W.updateShots(dt, players);
     W.arenas.forEach(ar => W.updateArena(ar, a));
     W.updaters.forEach(f => f(dt, a));
     if (G.boss) G.boss.update(dt, a);
@@ -878,15 +1010,15 @@ function tick(dt) {
     for (let i = W.hearts.length - 1; i >= 0; i--) {
       const h = W.hearts[i]; h.age += dt; h.mesh.rotation.y += dt * 3;
       if (h.vel) { h.vel.y -= 20 * dt; h.pos.addScaledVector(h.vel, dt); const gy = W.groundAt(h.pos.x, h.pos.z, h.pos.y + 0.3); if (h.pos.y < gy + 0.4) { h.pos.y = gy + 0.4; h.vel = null; } }
-      if (a.pos.distanceTo(h.pos) < 1.1 && !a.dead) { if (G.hp < G.maxHp) { G.hp++; updateHearts(); } X.sfx('heart'); W.root.remove(h.mesh); W.hearts.splice(i, 1); }
+      if ([a, b2].some(m => m && !m.dead && m.pos.distanceTo(h.pos) < 1.1)) { if (G.hp < G.maxHp) { G.hp++; updateHearts(); } X.sfx('heart'); W.root.remove(h.mesh); W.hearts.splice(i, 1); }
       else if (h.age > 15) { W.root.remove(h.mesh); W.hearts.splice(i, 1); }
     }
     if (W.exit) {
       const open = !W.exit.needs || W.isDone(W.exit.needs);
       W.exit.g.visible = open; W.exit.ring.rotation.z += dt;
-      if (open && !G.done && !a.dead && Math.hypot(a.pos.x - W.exit.pos.x, a.pos.z - W.exit.pos.z) < 1.4 && Math.abs(a.pos.y - W.exit.pos.y) < 1.5) finishLevel();
+      if (open && !G.done && [a, b2].some(m => m && !m.dead && Math.hypot(m.pos.x - W.exit.pos.x, m.pos.z - W.exit.pos.z) < 1.4 && Math.abs(m.pos.y - W.exit.pos.y) < 1.5)) finishLevel();
     }
-  } else { animActor(a, dt); if (G.mode === 'cine') W.updaters.forEach(f => f(dt, a)); }
+  } else { animActor(a, dt); if (G.p2) animActor(G.p2.actor, dt); if (G.mode === 'cine') W.updaters.forEach(f => f(dt, a)); }
   W.updateStuds(dt, G.party.filter(m => !m.dead), save.shop.magnet ? 4.5 : 2.4);
   W.updatePop(dt);
   Object.values(W.npcs).forEach(n => X.animFig(n.f, n.anim, dt));
@@ -898,6 +1030,53 @@ function tick(dt) {
   updateCamera(dt);
   updateHud(dt);
   updateCine(dt);
+}
+function p2Join(pad) {
+  const p1 = G.activeActor();
+  const free = G.party.filter(m => m !== p1);
+  if (!free.length) { toast('Player 2 can join as soon as another hero is in the party.', 2.5); return; }
+  const a = free[0];
+  G.p2 = { pad, actor: a }; a.isPlayer = true; a.p2 = true; a.vel.set(0, 0, 0); a.lastSafe.copy(a.pos);
+  views[1].yaw = views[0].yaw; updateView(views[1], a, null, 1, true);
+  X.sfx('switch'); W.sparkle(new T.Vector3(a.pos.x, a.pos.y + 1, a.pos.z), 0x7ad8ff, 12);
+  toast(`<b>Player 2</b> joins as <b>${a.def.name}</b>!` + (pad === 'kb' ? ' Arrows move, Enter jump, Right Shift hit, / power, \' switch, Backspace leave.' : ' Press Back to leave.'), 4);
+  updatePartyHud(); p2Hud();
+}
+function p2Leave() {
+  if (!G.p2) return;
+  const a = G.p2.actor; a.isPlayer = false; a.p2 = false;
+  G.p2 = null; X.sfx('switch'); toast('Player 2 has left. Press Start on a second controller (or Enter) to join again.', 3);
+  updatePartyHud(); p2Hud();
+}
+function p2Swap() {
+  const p1 = G.activeActor(), cur = G.p2.actor;
+  const list = G.party.filter(m => m !== p1);
+  if (list.length < 2) return;
+  const n = list[(list.indexOf(cur) + 1) % list.length];
+  if (cur.dead) return;
+  cur.isPlayer = false; cur.p2 = false;
+  n.isPlayer = true; n.p2 = true; n.vel.set(0, 0, 0); n.lastSafe.copy(n.pos);
+  if (n.pos.distanceTo(cur.pos) > 14) n.pos.copy(cur.pos);
+  G.p2.actor = n; X.sfx('switch'); W.sparkle(new T.Vector3(n.pos.x, n.pos.y + 1, n.pos.z), 0x7ad8ff, 8);
+  updatePartyHud(); p2Hud();
+}
+function p2Check() {
+  // keep player 2 on a hero who is still in the party, and never on player 1's hero
+  if (!G.p2) return;
+  const p1 = G.activeActor();
+  if (G.party.includes(G.p2.actor) && G.p2.actor !== p1) return;
+  const free = G.party.filter(m => m !== p1);
+  if (!free.length) { p2Leave(); return; }
+  G.p2.actor = free[0]; free[0].isPlayer = true; free[0].p2 = true; p2Hud();
+}
+G.p2Join = p2Join; G.p2Leave = p2Leave;
+function p2Hud() {
+  const el = $('p2hud'); if (!el) return;
+  if (!G.p2) { el.classList.add('hide'); return; }
+  el.classList.remove('hide');
+  $('p2Portrait').src = X.portraits[G.p2.actor.form];
+  $('p2Name').textContent = G.p2.actor.def.name;
+  $('p2Power').textContent = G.p2.actor.def.power;
 }
 function pause() { G.mode = 'pause'; showScreen('pause'); }
 function resume() { showScreen(null); G.mode = 'play'; }
