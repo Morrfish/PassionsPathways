@@ -1,0 +1,13 @@
+{
+  "name": "Star-Crossed Bricks: Romeo & Juliet",
+  "short_name": "Star-Crossed Bricks",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#2a0e18",
+  "theme_color": "#2a0e18",
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

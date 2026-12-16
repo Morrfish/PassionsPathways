@@ -8,8 +8,12 @@
      isNew  - true puts a NEW badge on it
      players- optional, e.g. '1-2 players' */
 window.ARCADE_GAMES = [
+  { title: 'Bethlehem Bricks', url: '../bricks-of-bethlehem/', shot: 'shots/bricks-of-bethlehem.jpg', genre: 'Adventure', players: '1-2 players', isNew: true,
+    blurb: 'Follow the story of Jesus in bricks, from the manger to the empty tomb. Puzzles, no fighting.' },
   { title: 'A League of Extraordinary Bricks', url: '../extraordinary-bricks/', shot: 'shots/extraordinary-bricks.jpg', genre: 'Adventure', players: '1-2 players', isNew: true,
     blurb: 'Seven brick-built heroes of 1899 team up against the masked Phantom and his clockwork army.' },
+  { title: 'Star-Crossed Bricks: Romeo & Juliet', url: '../star-crossed-bricks/', shot: 'shots/star-crossed-bricks.jpg', genre: 'Adventure', players: '1-2 players', isNew: true,
+    blurb: "Play all five acts of Shakespeare's Romeo and Juliet as brick-built heroes in fair Verona." },
   { title: 'Pocket Rally', url: '../pocket-rally/', shot: 'shots/pocket-rally.jpg', genre: 'Adventure',
     blurb: "Drive Pip the mouse's tiny toy buggy through a giant garden, house and playground." },
   { title: 'Specimen Zero', url: '../specimen-zero/', shot: 'shots/specimen-zero.jpg', genre: 'Adventure', players: '1-2 players',
