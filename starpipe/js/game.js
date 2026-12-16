@@ -809,7 +809,6 @@ function endRun(won) {
 const SCREENS = ['sTitle', 'sLevels', 'sRunners', 'sHelp', 'sPause', 'sEnd'];
 function show(id) {
   SCREENS.forEach(s => $(s).classList.toggle('hide', s !== id));
-  $('back').classList.toggle('hide', id !== 'sTitle');
   if (id === 'sTitle') { $('tCells').textContent = `★ ${save.cells} star cells` + (save.best ? `   ·   Endless best ${save.best} m` : ''); }
 }
 function toMenu() { state = 'title'; level = null; $('hudBtns').classList.add('hide'); show('sTitle'); }
