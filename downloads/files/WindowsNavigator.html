@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Finding Your Way Around Windows</title>
+<style>
+  :root {
+    --navy: #0B1F3A;
+    --navy-light: #14294d;
+    --cyan: #2FD5E0;
+    --cyan-dim: #1a8f96;
+    --gold: #F5A623;
+    --paper: #F6F8FA;
+    --ink: #0B1F3A;
+    --done: #3ecf8e;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  header {
+    background: var(--navy);
+    color: white;
+    padding: 2rem 1.5rem 2.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::after {
+    content: "";
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, var(--cyan), var(--gold));
+  }
+
+  header h1 {
+    margin: 0 0 0.4rem;
+    font-size: 1.9rem;
+    letter-spacing: -0.02em;
+  }
+
+  header p {
+    margin: 0;
+    color: var(--cyan);
+    font-size: 1rem;
+  }
+
+  .progress-wrap {
+    max-width: 720px;
+    margin: -1rem auto 0;
+    padding: 0 1.5rem;
+    position: relative;
+    z-index: 2;
+  }
+
+  .progress-track {
+    background: white;
+    border-radius: 999px;
+    height: 14px;
+    box-shadow: 0 2px 10px rgba(11,31,58,0.15);
+    overflow: hidden;
+    border: 1px solid #dfe6ee;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--cyan), var(--done));
+    transition: width 0.4s ease;
+  }
+
+  .progress-label {
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--navy);
+    margin-top: 0.5rem;
+    font-weight: 600;
+  }
+
+  main {
+    max-width: 720px;
+    margin: 2.5rem auto 4rem;
+    padding: 0 1.5rem;
+  }
+
+  .step {
+    display: flex;
+    gap: 1rem;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-left: 6px solid var(--cyan);
+    border-radius: 10px;
+    padding: 1.3rem 1.4rem;
+    margin-bottom: 1rem;
+    transition: border-color 0.25s ease, background 0.25s ease;
+  }
+
+  .step.done {
+    border-left-color: var(--done);
+    background: #f4fbf7;
+  }
+
+  .step-number {
+    flex-shrink: 0;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 50%;
+    background: var(--navy);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+
+  .step.done .step-number {
+    background: var(--done);
+  }
+
+  .step-content h2 {
+    margin: 0 0 0.35rem;
+    font-size: 1.15rem;
+    color: var(--navy);
+  }
+
+  .step-content p {
+    margin: 0 0 0.7rem;
+    font-size: 0.96rem;
+    line-height: 1.5;
+    color: #334;
+  }
+
+  .mark-btn {
+    border: 1.5px solid var(--navy);
+    background: transparent;
+    color: var(--navy);
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .mark-btn:hover {
+    background: var(--navy);
+    color: white;
+  }
+
+  .step.done .mark-btn {
+    border-color: var(--done);
+    background: var(--done);
+    color: white;
+  }
+
+  .try-it {
+    margin-top: 0.6rem;
+    background: #fff8ea;
+    border: 1px dashed var(--gold);
+    border-radius: 8px;
+    padding: 0.6rem 0.8rem;
+    font-size: 0.88rem;
+    color: #5a4300;
+  }
+
+  .try-it strong {
+    color: var(--gold);
+    display: block;
+    margin-bottom: 0.2rem;
+    font-size: 0.8rem;
+  }
+
+  footer {
+    text-align: center;
+    padding: 2rem 1rem 3rem;
+    color: #6b7686;
+    font-size: 0.85rem;
+  }
+
+  .reset-btn {
+    display: block;
+    margin: 2rem auto 0;
+    background: var(--gold);
+    color: var(--navy);
+    border: none;
+    padding: 0.6rem 1.4rem;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+
+  .reset-btn:hover { opacity: 0.85; }
+
+  @media print {
+    .mark-btn, .reset-btn, .progress-wrap { display: none; }
+    .step { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Finding Your Way Around Windows</h1>
+  <p>A follow-along guide to your desktop, taskbar, and files</p>
+</header>
+
+<div class="progress-wrap">
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+  <div class="progress-label" id="progressLabel">0 of 8 steps complete</div>
+</div>
+
+<main id="stepsContainer">
+
+  <div class="step" data-step="1">
+    <div class="step-number">1</div>
+    <div class="step-content">
+      <h2>The Desktop &mdash; Your Home Base</h2>
+      <p>This is the screen you land on after logging in. It's covered in small icons &mdash; shortcuts to programs and files. No matter what you open, closing everything always brings you back here.</p>
+      <div class="try-it"><strong>Try it</strong>Press the Windows key + D right now. Notice everything minimizes and you're back at the desktop.</div>
+      <button class="mark-btn" onclick="toggleStep(1)">Mark complete</button>
+    </div>
+  </div>
+
+  <div class="step" data-step="2">
+    <div class="step-number">2</div>
+    <div class="step-content">
+      <h2>The Taskbar &mdash; Always-Visible Tools</h2>
+      <p>The bar running along the bottom of the screen. The Start button lives on the left, your open and pinned apps sit in the middle, and the system tray on the right shows the clock, volume, and Wi-Fi.</p>
+      <div class="try-it"><strong>Try it</strong>Hover your mouse over the clock in the bottom-right corner to see today's date.</div>
+      <button class="mark-btn" onclick="toggleStep(2)">Mark complete</button>
+    </div>
+  </div>
+
+  <div class="step" data-step="3">
+    <div class="step-number">3</div>
+    <div class="step-content">
+      <h2>The Start Menu &mdash; Launching Anything</h2>
+      <p>Click the Start button, or just tap the Windows key. A search bar sits at the top &mdash; type any app's name and it appears instantly. Below that is a list of everything installed on the computer.</p>
+      <div class="try-it"><strong>Try it</strong>Open the Start menu and type "calculator." Watch it appear before you finish typing.</div>
+      <button class="mark-btn" onclick="toggleStep(3)">Mark complete</button>
+    </div>
+  </div>
+
+  <div class="step" data-step="4">
+    <div class="step-number">4</div>
+    <div class="step-content">
+      <h2>File Explorer &mdash; Browsing Your Files</h2>
+      <p>Open the yellow folder icon on the taskbar, or search "File Explorer." This is your tool for looking at everything saved on the computer &mdash; folders inside folders, like a filing cabinet.</p>
+      <div class="try-it"><strong>Try it</strong>Open File Explorer and click through a folder on the left sidebar. Notice a new folder can open inside it.</div>
+      <button class="mark-btn" onclick="toggleStep(4)">Mark complete</button>
+    </div>
+  </div>
+
+  <div class="step" data-step="5">
+    <div class="step-number">5</div>
+    <div class="step-content">
+      <h2>This PC & Drives &mdash; Where Storage Lives</h2>
+      <p>Click "This PC" in the File Explorer sidebar. The C: drive is the computer's main internal storage. If you plug in a USB drive, it shows up as its own separate lettered drive, like D: or E:.</p>
+      <div class="try-it"><strong>Try it</strong>Click into the C: drive and look for a folder called "Users" &mdash; that's where everyone's personal files live.</div>
+      <button class="mark-btn" onclick="toggleStep(5)">Mark complete</button>
+    </div>
+  </div>
+
+  <div class="step" data-step="6">
+    <div class="step-number">6</div>
+    <div class="step-content">
+      <h2>Common Folders &mdash; Documents, Downloads, Pictures</h2>
+      <p>Still in the sidebar, click through Documents, Downloads, Pictures, and Desktop. These are ready-made folders Windows sets up so your files land somewhere predictable and easy to find later.</p>
+      <div class="try-it"><strong>Try it</strong>Click "Downloads" and see if anything is already saved there from browsing the web.</div>
+      <button class="mark-btn" onclick="toggleStep(6)">Mark complete</button>
+    </div>
+  </div>
+
+  <div class="step" data-step="7">
+    <div class="step-number">7</div>
+    <div class="step-content">
+      <h2>The Path Bar &mdash; Knowing Where You Are</h2>
+      <p>Look at the address bar at the top of any File Explorer window. It shows the exact trail to where you are, like This PC &gt; Local Disk (C:) &gt; Users &gt; Student &gt; Downloads &mdash; folder by folder.</p>
+      <div class="try-it"><strong>Try it</strong>Click on an earlier folder name in that path bar to jump straight back to it.</div>
+      <button class="mark-btn" onclick="toggleStep(7)">Mark complete</button>
+    </div>
+  </div>
+
+  <div class="step" data-step="8">
+    <div class="step-number">8</div>
+    <div class="step-content">
+      <h2>Settings &mdash; Changing How Windows Works</h2>
+      <p>Open Settings from the Start menu (the gear icon). Take a quick look at Display for screen brightness, Sound for volume, and Network for Wi-Fi &mdash; the everyday things you might need to adjust yourself.</p>
+      <div class="try-it"><strong>Try it</strong>Open Settings and find where the screen brightness slider lives.</div>
+      <button class="mark-btn" onclick="toggleStep(8)">Mark complete</button>
+    </div>
+  </div>
+
+</main>
+
+<button class="reset-btn" onclick="resetSteps()">Reset progress</button>
+
+<footer>
+  Finding Your Way Around Windows &middot; a classroom walkthrough
+</footer>
+
+<script>
+  const totalSteps = 8;
+
+  function updateProgress() {
+    const doneCount = document.querySelectorAll('.step.done').length;
+    document.getElementById('progressFill').style.width = (doneCount / totalSteps * 100) + '%';
+    document.getElementById('progressLabel').textContent = doneCount + ' of ' + totalSteps + ' steps complete';
+  }
+
+  function toggleStep(n) {
+    const stepEl = document.querySelector('.step[data-step="' + n + '"]');
+    const btn = stepEl.querySelector('.mark-btn');
+    stepEl.classList.toggle('done');
+    btn.textContent = stepEl.classList.contains('done') ? 'Completed ✓' : 'Mark complete';
+    updateProgress();
+  }
+
+  function resetSteps() {
+    document.querySelectorAll('.step').forEach(function(stepEl) {
+      stepEl.classList.remove('done');
+      stepEl.querySelector('.mark-btn').textContent = 'Mark complete';
+    });
+    updateProgress();
+  }
+</script>
+
+</body>
+</html>
