@@ -30,6 +30,7 @@
   .btn small { font-weight:400; opacity:.8; }
   .btn.win { background:var(--win); }
   .btn.and { background:var(--and); }
+  .btn.web { background:#8b5cf6; }
   .btn:hover { filter:brightness(1.12); }
   .empty { grid-column:1/-1; text-align:center; color:var(--muted); padding:40px; }
   footer { max-width:760px; margin:10px auto 50px; padding:0 20px; color:var(--muted); font-size:14px; line-height:1.6; }
@@ -88,6 +89,8 @@ const PROGRAMS = [
     win:[["morrfish-rush-studios-windows","Morrfish.Rush.Studios.Setup.exe","Setup",7],["morrfish-rush-studios-windows","Morrfish.Rush.Studios.Portable.exe","Portable",15]] },
   { name:"Overlay Cam", img:"overlay-cam.webp", desc:"A camera app for your Android phone.",
     and:[["overlay-cam-apk","OverlayCam.apk","Android",9]] },
+  { name:"Page Studio", img:"page-studio.webp", web:"../page-studio/", desc:"Make comics and picture books: lay out pages with panels, speech bubbles and pictures, then export a PDF, comic file, eBook, flipbook or webtoon strip. Unzip it and open index.html, or use it online.",
+    win:[[null,"files/PageStudio.zip","Windows .zip",0.2]] },
   { name:"Pathway CAD", img:"pathway-cad.webp", desc:"A 3D part modeler: sketch, extrude, add details, then export for 3D printing.",
     win:[["pathway-cad-windows","PathwayCAD-Setup.exe","Setup",88],["pathway-cad-windows","PathwayCAD-Portable.exe","Portable",87]] },
   { name:"Say It Back", img:"say-it-back.webp", desc:"A speaking app for your Android phone.",
@@ -114,7 +117,7 @@ function render() {
     const card = document.createElement("div");
     card.className = "card";
     const buttons = [...(p.win || []).map(f => ["win", f, "🪟"]), ...(p.and || []).map(f => ["and", f, "🤖"])]
-      .map(([k, f, icon]) => `<a class="btn ${k}" href="${url(f)}" download>${icon} ${f[2]} <small>${fmt(f[3])}</small></a>`).join("");
+      .map(([k, f, icon]) => `<a class="btn ${k}" href="${url(f)}" download>${icon} ${f[2]} <small>${fmt(f[3])}</small></a>`).join("") + (p.web ? `<a class="btn web" href="${p.web}" target="_blank" rel="noopener">🌐 Use online</a>` : "");
     card.innerHTML = `
       <a class="thumb" href="${url(b)}" download title="Download ${p.name} (${b[2]}, ${fmt(b[3])})">
         <img src="img/${p.img}" alt="${p.name} logo" loading="lazy">
