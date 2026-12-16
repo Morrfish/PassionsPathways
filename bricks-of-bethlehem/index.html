@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Bricks of Bethlehem: The Story of Jesus</title>
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0e1430">
+<meta name="description" content="Bricks of Bethlehem: a brick-built adventure through the life of Jesus, from the angel's visit to Mary, to the manger, the miracles, the cross and the empty tomb. No fighting: just puzzles, building and studs. Works with keyboard, touch and game controllers.">
+<style>
+:root{--gold:#f2c84b;--gold2:#c8962a;--ink:#0e1430;--cream:#f6ecd6;--red:#c0283a;--font:Georgia,'Times New Roman',serif;--ui:'Trebuchet MS','Segoe UI',Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;color:var(--cream);font-family:var(--ui);user-select:none;-webkit-user-select:none;touch-action:none}
+#game canvas{display:block}
+button{font:inherit;cursor:pointer;color:inherit;border:0;background:none}
+.hide{display:none!important}
+/* ---------- HUD ---------- */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+#hud button,#hud .pbtn{pointer-events:auto}
+#hudChar{position:absolute;left:14px;top:12px;display:flex;align-items:center;gap:10px}
+#hudPortrait{width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffffff33,#00000055);border:4px solid var(--gold);box-shadow:0 3px 0 #6a4a10,0 6px 14px #0008}
+#hudName{font-family:var(--font);font-weight:bold;font-size:20px;text-shadow:0 2px 0 #000,0 0 8px #000}
+#hudPower{font-size:13px;color:var(--gold);text-shadow:0 1px 0 #000}
+#hearts{font-size:26px;letter-spacing:2px;line-height:1}
+#hearts i{font-style:normal;color:#3a1a20;text-shadow:0 2px 0 #000}
+#hearts i.full{color:#ff3550;text-shadow:0 2px 0 #6a0010,0 0 8px #ff355088}
+#hudP2{position:absolute;left:14px;bottom:14px;display:flex;align-items:center;gap:8px}
+#p2Portrait{width:62px;height:62px;border-radius:50%;border:4px solid #7ad8ff;background:#0005;box-shadow:0 3px 0 #1a4a6a}
+#p2Name{font-family:var(--font);font-weight:bold;font-size:16px;text-shadow:0 2px 0 #000}#p2Power{font-size:12px;color:#7ad8ff;text-shadow:0 1px 0 #000}
+.p2tag{font-size:10px;font-weight:bold;background:#7ad8ff;color:#0a2030;border-radius:6px;padding:1px 6px}
+#tCamL,#tCamR{position:fixed;bottom:16px;width:48px;height:48px;border-radius:50%;background:#0007;border:2px solid #fff8;color:#fff;font-size:22px;z-index:6}
+#tCamL{left:calc(50% - 56px)}#tCamR{left:calc(50% + 8px)}
+#party{position:absolute;left:14px;top:108px;display:flex;flex-direction:column;gap:6px}
+.pbtn{position:relative;width:50px;height:50px;border-radius:50%;border:3px solid #ffffffaa;background:#00000066;padding:0;overflow:hidden}
+.pbtn img{width:100%;height:100%}
+.pbtn span{position:absolute;right:-2px;bottom:-2px;background:var(--gold);color:#000;font-size:11px;font-weight:bold;border-radius:8px;padding:0 4px}
+.pbtn:hover{border-color:var(--gold)}
+#studBox{position:absolute;right:16px;top:12px;text-align:right}
+#studNum{font-size:34px;font-weight:bold;color:#fff;text-shadow:0 3px 0 #000,0 0 10px #000;display:inline-flex;align-items:center;gap:8px}
+#studNum:before{content:'';width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#c8ccd4 60%,#8a8e96);box-shadow:0 2px 0 #333}
+#studNum.bump{animation:bump .18s}
+@keyframes bump{50%{transform:scale(1.12)}}
+#studBar{width:200px;height:12px;border-radius:7px;background:#0008;border:2px solid #fff8;margin:4px 0 0 auto;overflow:hidden}
+#studFill{height:100%;width:0;background:linear-gradient(90deg,#c8962a,#ffe27a);transition:width .3s}
+#studBar.full{border-color:var(--gold);box-shadow:0 0 10px var(--gold)}
+#studLabel{font-size:11px;opacity:.75;margin-top:2px}
+#arts{font-size:26px;margin-top:4px}
+#arts i{font-style:normal;color:#0006;text-shadow:0 0 2px #fff6;margin-left:3px}
+#arts i.got{color:var(--gold);text-shadow:0 2px 0 #6a4a10,0 0 10px #ffd060}
+#levelName{position:absolute;left:50%;top:12px;transform:translateX(-50%);font-family:var(--font);font-size:15px;opacity:.7;text-shadow:0 1px 0 #000}
+#bPause{position:absolute;right:16px;bottom:14px;width:44px;height:44px;border-radius:50%;background:#0007;border:2px solid #fff8;font-size:18px}
+#toast{position:absolute;left:50%;top:22%;transform:translate(-50%,-10px);max-width:min(640px,90vw);text-align:center;background:linear-gradient(#2a1e30ee,#140e18ee);border:3px solid var(--gold);border-radius:14px;padding:10px 18px;font-size:17px;opacity:0;transition:all .25s;box-shadow:0 6px 20px #000a}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast b,#hint b{color:var(--gold)}
+#hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);max-width:90vw;background:#000a;border-radius:20px;padding:7px 16px;font-size:15px;opacity:0;transition:opacity .2s;white-space:nowrap}
+#hint.on{opacity:1}
+#bossBar{position:absolute;left:50%;top:44px;transform:translateX(-50%);width:min(520px,70vw);text-align:center}
+#bossName{font-family:var(--font);font-weight:bold;font-size:17px;text-shadow:0 2px 0 #000;color:#ffd0c0}
+#bossTrack{height:16px;border-radius:9px;background:#000a;border:2px solid #ffb0a0;overflow:hidden;margin-top:3px}
+#bossFill{height:100%;background:linear-gradient(90deg,#a01020,#ff5040);transition:width .3s}
+#buildBar{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);width:200px;height:12px;border-radius:7px;background:#0008;border:2px solid #fff;overflow:hidden}
+#buildFill{height:100%;background:linear-gradient(90deg,#3a9a3a,#9aff7a)}
+#flash{position:fixed;inset:0;background:#ff0020;opacity:0;pointer-events:none;z-index:6}
+#flash.on{animation:flash .35s}
+@keyframes flash{0%{opacity:.35}100%{opacity:0}}
+body.incine #hud > *:not(#toast){opacity:0}
+/* ---------- touch ---------- */
+#touch{display:none}
+body.touch #touch{display:block}
+#touchZone{position:fixed;left:0;top:0;bottom:0;width:45%;z-index:4}
+#stick{position:fixed;width:120px;height:120px;border-radius:50%;border:3px solid #fff6;background:#0003;display:none;z-index:4;pointer-events:none}
+#stick.on{display:block}
+#knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#fff8}
+#tbtns{position:fixed;right:14px;bottom:70px;width:210px;height:200px;z-index:6}
+#tbtns button{position:absolute;width:76px;height:76px;border-radius:50%;font-weight:bold;font-size:14px;border:3px solid #fff9;color:#fff;text-shadow:0 1px 2px #000;box-shadow:0 4px 0 #0008}
+#tbtns button.down{transform:translateY(3px);box-shadow:0 1px 0 #0008}
+#tJump{right:0;bottom:0;background:#2a8a3acc}
+#tHit{right:86px;bottom:24px;background:#c0283acc}
+#tPow{right:20px;bottom:90px;background:#2a5ac0cc}
+#tSwap{right:118px;bottom:112px;width:60px!important;height:60px!important;background:#8a6a1acc;font-size:12px!important}
+#tBuild{right:150px;bottom:-4px;width:60px!important;height:60px!important;background:#6a3a9acc;font-size:12px!important}
+body.incine #touch{opacity:.2}
+/* ---------- cutscenes ---------- */
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .4s;z-index:16}#fade.on{opacity:1}
+#cine{position:fixed;inset:0;z-index:15;cursor:pointer}
+#cine .bar{position:absolute;left:0;right:0;height:9vh;background:#000}
+#cine .top{top:0}#cine .bot{bottom:0}
+#cineBox{position:absolute;left:50%;bottom:11vh;transform:translateX(-50%);width:min(760px,94vw);display:flex;gap:14px;align-items:center;background:linear-gradient(#1e2448f2,#0e1228f2);border:3px solid var(--gold);border-radius:16px;padding:12px 16px;box-shadow:0 8px 30px #000c}
+#cineBox.narr{justify-content:center;text-align:center;font-style:italic}
+#cinePortrait{width:86px;height:86px;border-radius:50%;border:3px solid var(--gold);background:#0005;flex:none}
+#cineName{font-family:var(--font);font-weight:bold;color:var(--gold);font-size:18px}
+#cineText{font-size:19px;line-height:1.35;min-height:2.7em;font-family:var(--font)}
+#cineSkip{position:absolute;right:16px;top:calc(9vh + 10px);font-size:14px;background:#0008;border:2px solid #fff6;border-radius:14px;padding:5px 12px}
+#cineMore{position:absolute;right:14px;bottom:6px;font-size:12px;opacity:.6}
+/* ---------- screens ---------- */
+.screen{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:20px;overflow:auto}
+.screen>*:first-child{margin-top:auto}.screen>*:last-child{margin-bottom:auto}
+.dim{background:radial-gradient(ellipse at center,#1e2448e6,#06081af2)}
+#title{background:linear-gradient(#0000 40%,#000a)}
+.logo{font-family:var(--font);font-weight:bold;font-size:clamp(40px,8vw,92px);line-height:.95;margin:0;color:var(--gold);letter-spacing:1px;
+  text-shadow:0 2px 0 #fff6,0 5px 0 #8a5a10,0 8px 0 #4a2a08,0 12px 24px #000}
+.logo small{display:block;font-size:.36em;color:var(--cream);letter-spacing:3px;margin-top:10px;text-shadow:0 3px 0 #000,0 0 14px #000}
+.tag{font-family:var(--font);font-style:italic;font-size:17px;max-width:620px;margin:10px auto 18px;text-shadow:0 2px 6px #000}
+.btn{display:inline-block;margin:6px;padding:12px 26px;border-radius:30px;font-weight:bold;font-size:18px;color:#2a1a08;background:linear-gradient(#ffe38a,#e0a836);border:3px solid #fff4c0;box-shadow:0 5px 0 #8a5a10,0 8px 16px #0008;transition:transform .08s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #8a5a10}
+.btn.alt{background:linear-gradient(#9ad0ff,#3a7ad0);border-color:#d0ecff;box-shadow:0 5px 0 #1a3a7a,0 8px 16px #0008;color:#08142a}
+.btn.sm{font-size:14px;padding:8px 16px;margin:3px}
+.btn[disabled]{filter:grayscale(1);opacity:.55;cursor:default}
+.row{display:flex;flex-wrap:wrap;justify-content:center}
+h2{font-family:var(--font);color:var(--gold);font-size:clamp(28px,5vw,46px);margin:0 0 10px;text-shadow:0 3px 0 #4a2a08,0 0 14px #000}
+.panel{width:min(820px,96vw);text-align:left}
+.lvl{display:flex;align-items:center;gap:14px;background:#ffffff10;border:2px solid #ffffff22;border-radius:14px;padding:10px 14px;margin:8px 0}
+.lvl.done{border-color:#f2c84b66}
+.lvl.locked{opacity:.5}
+.lnum{font-family:var(--font);font-size:34px;font-weight:bold;color:var(--gold);width:40px;text-align:center}
+.linfo{flex:1}.linfo b{font-family:var(--font);font-size:19px}.linfo small{display:block;opacity:.7}
+.lmeta{font-size:13px;margin-top:3px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lparty img{width:34px;height:34px;margin-right:2px}
+.ag,.an{font-style:normal;font-size:18px}.ag{color:var(--gold)}.an{color:#ffffff30}
+.xbadge{background:var(--gold);color:#000;font-weight:bold;font-size:10px;padding:2px 6px;border-radius:6px}
+.lbtns{display:flex;flex-direction:column}
+.lock{font-size:26px}
+.bank{font-size:18px;margin:4px 0 6px}.bank b{color:var(--gold)}
+.hero{display:flex;gap:12px;align-items:center;background:#ffffff10;border-radius:14px;padding:8px 12px;margin:6px 0;position:relative}
+.hero img{width:80px;height:80px;flex:none}
+.hero b{font-family:var(--font);font-size:19px;display:block}.hero em{color:var(--gold);font-style:normal;font-weight:bold;display:block}
+.hero small{display:block;opacity:.85;margin-top:2px}.hero small.book{opacity:.6}
+.hero.locked img{filter:brightness(0)}
+.hero img.mini{width:56px;height:56px;position:absolute;right:10px;top:8px}
+.shopit{display:flex;gap:12px;align-items:center;background:#ffffff10;border-radius:14px;padding:8px 12px;margin:6px 0}
+.shopit img{width:60px;height:60px}.shopit div:nth-child(2){flex:1}.shopit b{font-family:var(--font);font-size:18px;display:block}.shopit small{opacity:.8}
+.sico{width:60px;height:60px;display:flex;align-items:center;justify-content:center;font-size:34px;color:var(--gold)}
+.shopit.own{border:2px solid #f2c84b55}
+.resrow{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #ffffff20;font-size:18px}
+.resrow b{color:var(--gold)}
+.extra{font-family:var(--font);font-size:38px;font-weight:bold;color:var(--gold);text-align:center;margin:10px 0;text-shadow:0 3px 0 #6a4a10;animation:bump 1s infinite}
+.joins div{display:flex;align-items:center;gap:10px;font-size:18px;margin:8px 0}.joins img{width:60px;height:60px}
+.how{columns:2;column-gap:28px;font-size:16px;line-height:1.5}
+.how p{margin:0 0 10px;break-inside:avoid}
+.how b{color:var(--gold)}
+@media (max-width:700px){.how{columns:1}#hudPortrait{width:62px;height:62px}#hudName{font-size:16px}#party{top:84px}.pbtn{width:42px;height:42px}#studNum{font-size:26px}#studBar{width:140px}#hint{font-size:13px;bottom:auto;top:58%;white-space:normal}}
+.credit{font-size:12px;opacity:.55;margin-top:16px}
+.padfocus{outline:4px solid #fff!important;outline-offset:3px;transform:translateY(-2px) scale(1.05)}
+.verse{font-family:var(--font);font-style:italic;text-align:center;margin:12px 0 4px;font-size:17px;color:#fff3c8;line-height:1.4}
+.verse b{display:block;font-style:normal;font-size:13px;color:var(--gold);margin-top:4px}
+.ctl{width:100%;border-collapse:collapse;margin:4px 0 12px;font-size:15px;break-inside:avoid}
+.ctl td{padding:3px 6px;border-bottom:1px solid #ffffff18}.ctl td:first-child{color:var(--gold);font-weight:bold}
+.pb{display:inline-block;min-width:22px;padding:0 5px;border-radius:11px;font-weight:bold;text-align:center;color:#fff;font-size:13px}
+.pa{background:#2a9a3a}.px{background:#2a6ad0}.pbb{background:#c0283a}.py{background:#d8a020;color:#000}
+#padNote{display:none;font-size:14px;margin-top:8px;color:#bfe0ff}body.pad #padNote{display:block}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="flash"></div>
+
+<div id="hud" class="hide">
+  <div id="hudChar"><img id="hudPortrait" alt=""><div><div id="hudName"></div><div id="hudPower"></div><div id="hearts"></div></div></div>
+  <div id="party"></div>
+  <div id="levelName"></div>
+  <div id="hudP2" class="hide"><img id="p2Portrait" alt=""><div><div id="p2Name"></div><div id="p2Power"></div><span class="p2tag">PLAYER 2</span></div></div>
+  <div id="studBox"><div id="studNum">0</div><div id="studBar"><div id="studFill"></div></div><div id="studLabel">Fill the bar to be FAITHFUL</div><div id="arts"></div></div>
+  <div id="bossBar" class="hide"><div id="bossName"></div><div id="bossTrack"><div id="bossFill"></div></div></div>
+  <div id="buildBar" class="hide"><div id="buildFill"></div></div>
+  <div id="toast"></div>
+  <div id="hint"></div>
+  <button id="bPause" title="Pause (Esc)">&#10074;&#10074;</button>
+</div>
+
+<div id="touch">
+  <div id="touchZone"></div>
+  <div id="stick"><div id="knob"></div></div>
+  <div id="tbtns">
+    <button id="tJump" data-btn="jump">JUMP</button>
+    <button id="tHit" data-btn="attack">USE</button>
+    <button id="tPow" data-btn="special">POWER</button>
+    <button id="tSwap" data-btn="swap">SWAP</button>
+    <button id="tBuild" data-btn="build">BUILD</button>
+  </div>
+  <button id="tCamL" data-btn="camL">&#10226;</button><button id="tCamR" data-btn="camR">&#10227;</button>
+</div>
+
+<div id="fade"></div>
+<div id="cine" class="hide">
+  <div class="bar top"></div><div class="bar bot"></div>
+  <div id="cineBox"><img id="cinePortrait" alt=""><div><div id="cineName"></div><div id="cineText"></div></div><div id="cineMore">tap / Space &#9654;</div></div>
+  <button id="cineSkip">Skip &#9193;</button>
+</div>
+
+<div id="title" class="screen">
+  <h1 class="logo">Bricks of Bethlehem<small>THE STORY OF JESUS</small></h1>
+  <div class="tag">An angel visits a young woman named Mary. A baby is born in a stable. Shepherds, wise men, fishermen and friends follow him, from the manger to the cross to the empty tomb. Build, explore and solve puzzles through the greatest story ever told.</div>
+  <div class="row"><button class="btn" id="bContinue">Start the Story</button></div>
+  <div class="row"><button class="btn alt sm" id="bMap">Level Select</button><button class="btn alt sm" id="bHeroes">Characters</button><button class="btn alt sm" id="bShop">Market</button><button class="btn alt sm" id="bHow">How to Play</button></div>
+  <div class="row"><button class="btn alt sm" id="bSound"></button><button class="btn alt sm" id="bMusic"></button></div>
+  <div id="padNote">Controller ready: D-pad or stick to choose, <span class="pb pa">A</span> to select, <span class="pb pbb">B</span> to go back.</div>
+  <div class="credit">A brick-built adventure based on the Gospels of Matthew, Mark, Luke and John. Some names (Asher and Ezra the shepherds) and some small moments are made up to help tell the story; the Bible verse for each part is on the Characters page. Not affiliated with any toy company.</div>
+</div>
+
+<div id="map" class="screen dim hide">
+  <h2>Level Select</h2>
+  <div class="bank">Studs in the bank: <b id="bankNum">0</b></div>
+  <div class="panel" id="levelList"></div>
+  <div class="row"><button class="btn sm" data-back>Back</button><button class="btn alt sm" id="bReset">Erase Progress</button></div>
+</div>
+
+<div id="heroes" class="screen dim hide">
+  <h2>Characters</h2>
+  <div class="panel" id="heroList"></div>
+  <button class="btn sm" data-back>Back</button>
+</div>
+
+<div id="shop" class="screen dim hide">
+  <h2>The Bethlehem Market</h2>
+  <div class="bank">Studs to spend: <b id="shopBank">0</b></div>
+  <div class="panel" id="shopList"></div>
+  <button class="btn sm" data-back>Back</button>
+</div>
+
+<div id="how" class="screen dim hide">
+  <h2>How to Play</h2>
+  <div class="panel how">
+    <table class="ctl">
+      <tr><td></td><td><b>Keyboard</b></td><td><b>Controller</b></td></tr>
+      <tr><td>Move</td><td>WASD / arrows</td><td>Left stick / D-pad</td></tr>
+      <tr><td>Jump</td><td>Space (twice: double jump)</td><td><span class="pb pa">A</span></td></tr>
+      <tr><td>Use</td><td>F or left click</td><td><span class="pb px">X</span></td></tr>
+      <tr><td>Build</td><td>hold F (or B)</td><td>hold <span class="pb px">X</span></td></tr>
+      <tr><td>Power</td><td>E or right click</td><td><span class="pb pbb">B</span></td></tr>
+      <tr><td>Switch</td><td>Q, Tab or 1-9</td><td><span class="pb py">Y</span> / RB next, LB back</td></tr>
+      <tr><td>Camera</td><td>Z / C, middle-mouse drag, wheel zoom, R resets</td><td>Right stick (click to reset)</td></tr>
+      <tr><td>Pause</td><td>Esc</td><td>Start</td></tr>
+      <tr><td>Player 2</td><td>Press I: arrows move, I jump, O use, P power, U switch</td><td>Press Start on controller 2</td></tr>
+      <tr><td>Story</td><td>Space / click</td><td><span class="pb pa">A</span>, Start skips</td></tr>
+    </table>
+    <p><b>Nobody fights in this game.</b> You explore, build and solve puzzles. Pots, baskets and hay bales pop apart into studs when you <b>Use</b> them.</p>
+    <p><b>Build:</b> stand next to a pile of bouncing bricks and hold Use to build something useful.</p>
+    <p><b>Glowing circles</b> are power spots. Stand in one and press Power. The picture floating above shows who can do it.</p>
+    <p><b>Powers:</b> Mary and Ezra calm animals. Joseph fixes wooden things. Angels glide (hold Jump in the air). Shepherds and Andrew hook golden rings. Melchior, John and Mary Magdalene light lamps. Caspar and Matthew hide from guards. Balthazar and Peter move heavy cracked stones. John the Baptist puts out fires. James and Zacchaeus leap up high. Young Jesus reads the scrolls.</p>
+    <p><b>Jesus can do anything:</b> heal, light lamps, move stones, hook rings, put out fires, hide, leap, glide, and even walk on water. Just press Power.</p>
+    <p><b>Guards</b> carry lamps. If one sees you, he walks you back. Stay out of the lamplight, or hide.</p>
+    <p><b>Watch your step!</b> Some paths have open edges. Fall off and you lose a heart and pop back where you were.</p>
+    <p><b>Big Moments</b> have a bar at the top: gather the sheep, calm the storm, find the lost coin...</p>
+    <p><b>Studs:</b> fill the bar to be <b>Faithful</b>. Find <b>3 treasures</b> in every level. Spend studs at the Market. Replay levels in <b>Free Play</b> with everyone you've unlocked.</p>
+  </div>
+  <button class="btn sm" data-back>Back</button>
+</div>
+
+<div id="pause" class="screen dim hide">
+  <h2>Paused</h2>
+  <div class="row"><button class="btn" id="bResume">Resume</button></div>
+  <div class="row"><button class="btn alt sm" id="bRestart">Restart Level</button><button class="btn alt sm" id="bQuit">Quit to Level Select</button></div>
+  <h3 style="font-family:var(--font);color:var(--gold);margin:16px 0 4px">2 Players</h3>
+  <div class="row"><button class="btn alt sm" id="bP2Pad">Player 2: Controller</button><button class="btn alt sm" id="bP2Keys">Player 2: Keyboard</button><button class="btn alt sm hide" id="bP2Leave">Player 2: Leave</button></div>
+  <div style="font-size:13px;opacity:.75;max-width:560px">Player 2 can also jump in any time by pressing <b>Start</b> on a second controller, or <b>I</b> on the keyboard (arrows move, I jump, O use, P power, U switch). With only one controller, "Player 2: Controller" gives the controller to Player 2 and Player 1 uses the keyboard.</div>
+</div>
+
+<div id="results" class="screen dim hide">
+  <h2 id="resTitle">Level Complete!</h2>
+  <div class="panel" id="resBody" style="max-width:520px"></div>
+  <div class="row"><button class="btn" id="bResNext">Next Level</button><button class="btn alt" id="bResMap">Level Select</button></div>
+</div>
+
+<div id="ending" class="screen dim hide">
+  <h1 class="logo">He Is Risen!<small>THE END, AND THE BEGINNING</small></h1>
+  <div class="tag">"For God so loved the world that he gave his one and only Son, that whoever believes in him shall not perish but have eternal life." (John 3:16)<br><br>Go back to any level in <b>Free Play</b> with Jesus and all your friends to find every treasure and fill every stud bar. The <b>Risen Jesus</b> can now be played in Free Play too.</div>
+  <button class="btn" id="bEndMap">Level Select</button>
+</div>
+
+<script src="js/three.min.js"></script>
+<script src="js/core.js?v=1"></script>
+<script src="js/figs.js?v=1"></script>
+<script src="js/world.js?v=1"></script>
+<script src="js/scenery.js?v=1"></script>
+<script>window.XB.LEVELS = [];</script>
+<script src="js/levels/l1.js?v=1"></script>
+<script src="js/levels/l2.js?v=1"></script>
+<script src="js/levels/l3.js?v=1"></script>
+<script src="js/levels/l4.js?v=1"></script>
+<script src="js/levels/l5.js?v=1"></script>
+<script src="js/levels/l6.js?v=1"></script>
+<script src="js/levels/l7.js?v=1"></script>
+<script src="js/levels/l8.js?v=1"></script>
+<script src="js/main.js?v=1"></script>
+</body>
+</html>
