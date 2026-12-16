@@ -3,7 +3,8 @@
 (function (X) {
 'use strict';
 const T = THREE;
-const S1 = '#d4a77c', S2 = '#c08f63', S3 = '#a87850', S4 = '#7a5236', S5 = '#e2bb92';
+// everyone has the classic yellow brick-figure face and hands, like on the box cover
+const S1 = '#f2c94a', S2 = '#f2c94a', S3 = '#f2c94a', S4 = '#f2c94a', S5 = '#f2c94a';
 
 /* Powers (abilities):
    gentle     calms and leads animals (golden-paw puzzle spots)
@@ -19,9 +20,9 @@ const S1 = '#d4a77c', S2 = '#c08f63', S3 = '#a87850', S4 = '#7a5236', S5 = '#e2b
    all        Jesus: can do every one of them, and heals people too */
 const C = (o) => Object.assign({ skin: S1, legs: '#5a4630', hat: { type: 'none' }, face: { mouth: 'smile' }, art: 'robe', hand: null, ability: 'none', color: '#c8a060', power: '', powerText: '', desc: '', ref: '' }, o);
 X.CHARS = {
-  mary: C({ name: 'Mary', short: 'Mary', torso: '#3a6ab8', legs: '#2a4a8a', skin: S5, skirt: true, hat: { type: 'veil', color: '#5a8ad8' }, face: { lashes: true, brows: '#3a2414', mouth: 'smile' }, art: 'dress', sash: '#f2efe6', ability: 'gentle', color: '#5a8ad8',
+  mary: C({ name: 'Mary', short: 'Mary', torso: '#3d67ad', legs: '#2c4f8c', skin: S5, skirt: true, hat: { type: 'veil', color: '#4a7cc4' }, face: { lashes: true, brows: '#3a2414', mouth: 'smile' }, art: 'dress', sash: '#f2efe6', ability: 'gentle', color: '#5a8ad8',
     power: 'Gentle Heart', powerText: 'Calms animals and leads them out of the way (golden paw spots).', desc: 'A young woman from Nazareth. An angel told her she would be the mother of the Son of God, and she said yes.', ref: 'Luke 1:26-38' }),
-  joseph: C({ name: 'Joseph', short: 'Joseph', torso: '#8a6a40', legs: '#5a4428', skin: S2, hat: { type: 'headcloth', color: '#d8c8a0', band: '#7a3a20' }, face: { beard: '#4a2e18', brows: '#4a2e18', mouth: 'smile' }, art: 'tunic', sash: '#5a3a1a', hand: 'hammer', ability: 'carpenter', color: '#c88a3a',
+  joseph: C({ name: 'Joseph', short: 'Joseph', torso: '#7a5232', legs: '#5a3c24', skin: S2, hat: { type: 'hair', color: '#5e3a1c' }, face: { beard: '#5e3a1c', brows: '#4a2c14', mouth: 'smile' }, art: 'robe', sash: '#a8845a', hand: 'hammer', ability: 'carpenter', color: '#c88a3a',
     power: "Carpenter's Hammer", powerText: 'Fixes broken wooden things: bridges, ladders, gates and carts (hammer spots).', desc: 'A carpenter from Nazareth, from the family of King David. A quiet, good man who listened when God spoke to him in dreams.', ref: 'Matthew 1:18-25' }),
   gabriel: C({ name: 'The Angel Gabriel', short: 'Gabriel', torso: '#f6f4ee', legs: '#f6f4ee', skin: S5, skirt: true, hat: { type: 'hair', color: '#e8c060' }, face: { brows: '#c89a40', mouth: 'smile' }, art: 'angel', wings: true, glow: true, ability: 'glide', color: '#ffe9a0',
     power: 'Wings of Heaven', powerText: 'Hold Jump in the air to glide across wide gaps.', desc: 'A messenger sent from God. Usually starts with "Do not be afraid," which is good advice when an angel shows up.', ref: 'Luke 1:19' }),
@@ -53,11 +54,11 @@ X.CHARS = {
     desc: 'Guards of the Temple in Jerusalem.', ref: '' }),
   baby: C({ name: 'Baby Jesus', short: 'Baby Jesus', torso: '#f2efe6', legs: '#f2efe6', skin: S5, skirt: true, hat: { type: 'swaddle', color: '#f2efe6' }, face: { mouth: 'smile', sleepy: true }, art: 'swaddle', big: 0.5, color: '#ffe9a0',
     desc: 'Wrapped in cloths and lying in a manger.', ref: 'Luke 2:7' }),
-  boyjesus: C({ name: 'Jesus, age 12', short: 'Young Jesus', torso: '#e8dcc0', legs: '#a08a60', skin: S2, hat: { type: 'hair', color: '#4a2e18' }, face: { brows: '#4a2e18', mouth: 'smile' }, art: 'tunic', sash: '#3a6ab8', hand: 'scroll', ability: 'wisdom', big: 0.82, color: '#ffe9a0',
+  boyjesus: C({ name: 'Jesus, age 12', short: 'Young Jesus', torso: '#f0e6cc', legs: '#a08a60', skin: S2, hat: { type: 'hair', color: '#6b3f1f' }, face: { brows: '#5a3418', mouth: 'smile' }, art: 'tunic', sash: '#3a6ab8', hand: 'scroll', ability: 'wisdom', big: 0.82, color: '#ffe9a0',
     power: 'Wisdom', powerText: 'Reads the scrolls and answers the teachers in the Temple (scroll spots).', desc: 'At twelve years old he amazed the teachers in the Temple with his questions and answers.', ref: 'Luke 2:41-52' }),
-  jesus: C({ name: 'Jesus', short: 'Jesus', torso: '#f2efe6', legs: '#e0d8c8', skin: S2, hat: { type: 'long', color: '#4a2e18' }, face: { beard: '#4a2e18', brows: '#4a2e18', mouth: 'smile' }, art: 'robe', sash: '#b8302a', ability: 'all', color: '#ffe9a0',
+  jesus: C({ name: 'Jesus', short: 'Jesus', torso: '#f4ecd6', legs: '#e8dcc0', skin: S2, hat: { type: 'long', color: '#6b3f1f' }, face: { beard: '#6b3f1f', brows: '#5a3418', mouth: 'grin' }, art: 'robe', sash: '#a8262a', drape: true, ability: 'all', color: '#ffe9a0',
     power: 'Son of God', powerText: 'Can do anything: heal, calm the storm, walk on water, glide, light lamps, move stones, hook rings, put out fires and more.', desc: 'The Son of God, born in Bethlehem and raised in Nazareth. He healed the sick, taught about God\'s love, gave his life on the cross, and rose again.', ref: 'John 3:16' }),
-  jesusrisen: C({ name: 'Jesus (Risen)', short: 'Risen Jesus', torso: '#ffffff', legs: '#f6f4ee', skin: S2, hat: { type: 'long', color: '#4a2e18' }, face: { beard: '#4a2e18', brows: '#4a2e18', mouth: 'smile', scars: true }, art: 'robe', sash: '#e8c040', glow: true, ability: 'all', color: '#fff2b0',
+  jesusrisen: C({ name: 'Jesus (Risen)', short: 'Risen Jesus', torso: '#ffffff', legs: '#f8f6f0', skin: S2, hat: { type: 'long', color: '#6b3f1f' }, face: { beard: '#6b3f1f', brows: '#5a3418', mouth: 'grin', scars: true }, art: 'robe', sash: '#efe6cf', glow: true, ability: 'all', color: '#fff2b0',
     power: 'Risen Lord', powerText: 'Can do anything. He is risen!', desc: 'On the third day, the tomb was empty. Jesus was alive again!', ref: 'Matthew 28:5-6' }),
   baptist: C({ name: 'John the Baptist', short: 'John the Baptist', torso: '#8a6a3a', legs: '#6a4a2a', skin: S3, hat: { type: 'wild', color: '#3a2414' }, face: { beard: '#3a2414', brows: '#3a2414', mouth: 'grin' }, art: 'camel', hand: 'shell', ability: 'water', color: '#5ab8e8',
     power: 'River Water', powerText: 'Pours river water to put out fires blocking the way.', desc: "Elizabeth's son, Jesus' cousin. He lived in the wilderness, wore camel hair, ate locusts and honey, and baptized people in the Jordan River.", ref: 'Matthew 3:1-17' }),
@@ -179,7 +180,11 @@ function torsoTexture(def) {
     switch (def.art) {
       case 'robe':
         folds(); vneck();
-        g.fillStyle = sash; g.save(); g.translate(32, 32); g.rotate(-0.75); g.fillRect(-44, -5, 88, 9); g.restore();
+        if (def.drape) { // a wide mantle draped over one shoulder, with folds (like Jesus on the box cover)
+          g.fillStyle = sash; g.save(); g.translate(30, 30); g.rotate(-0.8); g.fillRect(-46, -11, 92, 22);
+          g.fillStyle = 'rgba(0,0,0,0.22)'; for (let k = -8; k <= 8; k += 6) g.fillRect(-46, k, 92, 2);
+          g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(-46, -11, 92, 3); g.restore();
+        } else { g.fillStyle = sash; g.save(); g.translate(32, 32); g.rotate(-0.75); g.fillRect(-44, -5, 88, 9); g.restore(); }
         break;
       case 'tunic':
         g.fillStyle = def.skin; g.beginPath(); g.arc(32, 0, 9, 0, Math.PI); g.fill();
@@ -285,7 +290,7 @@ function hatMesh(h, skin) {
       break;
     case 'hair': add(cap(0.168, 0.48), 0, -0.01, 0); add(new T.BoxGeometry(0.3, 0.16, 0.07), 0, -0.08, -0.12); break;
     case 'curly': add(cap(0.17, 0.5), 0, -0.01, 0); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; add(new T.SphereGeometry(0.055, 8, 6), Math.cos(a) * 0.15, 0.04 + (i % 2) * 0.04, Math.sin(a) * 0.15 - 0.01); } break;
-    case 'long': add(cap(0.168, 0.5), 0, -0.01, 0); add(new T.BoxGeometry(0.33, 0.36, 0.08), 0, -0.17, -0.12); add(new T.BoxGeometry(0.06, 0.3, 0.12), -0.15, -0.14, -0.04); add(new T.BoxGeometry(0.06, 0.3, 0.12), 0.15, -0.14, -0.04); break;
+    case 'long': add(cap(0.172, 0.52), 0, -0.01, 0); add(new T.BoxGeometry(0.36, 0.42, 0.1), 0, -0.19, -0.12); add(new T.BoxGeometry(0.08, 0.38, 0.16), -0.16, -0.17, -0.03); add(new T.BoxGeometry(0.08, 0.38, 0.16), 0.16, -0.17, -0.03); add(new T.BoxGeometry(0.1, 0.12, 0.12), -0.17, -0.37, 0.02); add(new T.BoxGeometry(0.1, 0.12, 0.12), 0.17, -0.37, 0.02); break;
     case 'crown':
       add(cap(0.168, 0.45), 0, -0.01, 0, X.mat('#4a3a2a', 'shiny'));
       add(new T.CylinderGeometry(0.18, 0.17, 0.1, 16, 1, true), 0, 0.06, 0).material.side = T.DoubleSide;
