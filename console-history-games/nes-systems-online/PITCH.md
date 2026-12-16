@@ -26,46 +26,84 @@ puzzles and slowly becomes less cold and more caring.
 - **Planned enemies:** Drone Unit Mk.28 and the fox-like Iron Maw, which hunts drones before it
   bothers the player.
 
-## How it plays (this first version: Prompt 1)
+## How it plays (update 2: Wesley's change list)
+**Start-up:** a simple opening credit, "A HELIX INDUSTRIES PRODUCTION", then the title. Starting a game
+shows Delta's old computer booting: system checks, then **AUDIO SYSTEMS ONLINE** (sound only starts
+there), **VISUAL SYSTEMS ONLINE**, and **DAYS SINCE LAST OPERATIVE: 78,165** (a little over 214 years).
+Then Delta's visor flickers on in a scrap pile, Delta looks around and slowly gets up. Start skips it.
+
 **Controls:** arrows = D-pad, Z = A, X = B, Enter = Start, Shift = Select (gamepads and touch work too).
 
 | Button | What it does |
 |---|---|
 | Left / Right | walk (tap twice fast to sprint) |
 | Up | jump (press again in the air with the Jump Kit) |
-| Down | crouch, or drop the item in your hand |
-| A | use your item, read terminals and signs, pick things up, grab handholds, cables and vines |
-| B | tap: throw your item. Hold: store it on your back, hold again to draw it |
-| Start / Select | pause (with controller map) / log of codes, files and your goal |
+| Down | crouch, drop the item in your hand, or climb down when standing on top of a ladder |
+| A | use, read, pick up, grab handholds/cables/vines/ladders, pull levers, hide in dumpsters |
+| B | tap: throw your item (hold Up while throwing to toss it straight up). Hold: store it on your back |
+| Start / Select | pause (with controller map and Customize) / log of codes, files and your goal |
+
+**Ladders:** the top of a ladder or handhold wall is a floor you can walk across. Crouch on top to
+climb down. Hands must be empty to climb.
 
 **Level 1: The Factory** (start on the left, head right)
-1. **Cargo room:** wake up among 8 dead units. A terminal shows the old cargo manifest.
-2. **Furnace school:** a terminal teaches fuel. Delta starts low on fuel and damaged, so you learn to
-   take coal from a bin and burn it, and to heal (and save) at a repair bench.
-3. **First climb:** a handhold wall. Hands must be empty. Falling from the top hurts.
-4. **Catwalk:** climb a cable to a high shelf for the **Jump Kit**, then double jump a tall wall.
-5. **Foundry:** jump pillars and swing between cables over molten metal. A rusted shutter only opens
-   if you hit its release lever, so carry the pipe (store it on your back to climb), then throw it.
-6. **Dark storage:** the power is out and the furnace flame is your only light. The breaker is missing
-   a fuse. Drop to the basement, find the **Lantern Module**, jump the coolant water (instant shutdown)
-   and grab the fuse. Store it to climb back up, then put it in the breaker. Lights flicker on.
-7. **Overgrown office:** vines grow through the broken roof. The security terminal gives **access code
-   1 of 5** and unlocks the keycard case. Climb a vine to reach it.
-8. **Janitor's closet:** the keycard opens it. Step into the **safe zone** to clear the level and get
-   the password **EMBER**.
+1. **Cargo room:** wake up in a scrap pile among rusted units that never woke up.
+2. **Furnace school:** take coal from a bin and burn it, heal and save at a repair bench.
+3. **First climb**, then the **catwalk** with the **Jump Kit**, then the **foundry**: hit the shutter's
+   release lever by throwing the pipe.
+4. **Dark storage:** find the fuse in the flooded basement (ladder down) and the **Lantern Module**.
+5. **Overgrown office:** the security terminal gives **access code 1** and unlocks the keycard.
+6. **Janitor's closet:** a safe zone now. It heals you and saves your spot, but doesn't end the level.
+   On the rack hang a **blue hooded coat** and a **long red scarf** to collect. **Jump into the vent**
+   to leave. Password: **EMBER**.
 
-Secret: a hidden room left of the start (walk into the cracked wall) has a squeaky toy and a lore note.
-There are 4 lore files in the level.
+The factory is falling apart: dangling cables, rubble, burst pipes, and every so often a wire snaps,
+falls and sparks, lighting up the walls for a moment.
+
+**Level 2: The City** (18 puzzles, each harder than the last; every block ends in a gate)
+1. Pull a lever.
+2. Hit a high gate release with a thrown brick (jump, then toss it straight up).
+3. Push a crate off a ledge and onto a pressure plate.
+4. Climb to a billboard for a phone number, then type it into a keypad.
+5. Bring two fuses to a breaker: one from an apartment up a handhold wall, one up a vine.
+6. **First drone** (cutscene: **!** bubble, Delta scrambles into a dumpster). Sneak past it to a lever.
+7. Fix a crossed-wire panel to power a lift, ride it up, pull the lever, climb down.
+8. Push a crate to a wall, stand on it and double jump to a high ledge.
+9. **First Iron Maw** (cutscene: **?** bubble, Delta creeps closer). It hunts the drone first. Grab
+   the red keycard.
+10. A timed gate: pull the lever, then run and jump two low walls before it shuts.
+11. A pitch-black warehouse with water pits, and a blue keycard in the back.
+12. Three levers, pulled in the order a mural shows. A wrong lever resets them.
+13. Two high releases that must both be hit within 4 seconds (carry two bricks).
+14. Half a door code in each of two apartments. A cracked wall hides the **critter plush**, which
+    unlocks the **critter onesie** (fox-cat ears, a little tail, and Delta's face makes a **W**).
+15. One generator, two machines: send power to the lift or the bridge, never both.
+16. Push a crate down a whole street patrolled by two drones (hide, stay under them, or knock them
+    down with bricks).
+17. A 4-wire panel opens a storeroom with the red keycard, next to a den of Iron Maws.
+18. Rooftops: ladder, handholds, a crane cable, building jumps under a drone, and the security office:
+    **access code 2**. Jump into the office vent. Password: **RIVET**.
+
+**Enemies:** Drone Unit Mk.28 patrols, sees in front of it (not right underneath), and shoots. A thrown
+item or the pipe knocks it out. The Iron Maw wanders, hunts drones first, stalks and lunges at Delta,
+and runs off when something is thrown at it. **Chase music** plays while something is after you.
+
+**Injured sprites:** Delta's armor cracks at 3 HP, loses pieces and its chimney at 2 HP, and at 1 HP
+an arm hangs loose, the visor flickers and sparks fly.
 
 ## Console limits we kept
 - **256 × 240 screen**, drawn pixel by pixel and scaled up by whole numbers so pixels stay sharp.
 - **Only the designer's 16 colors** (well under the NES's ~25 on screen).
-- **16 × 16 sprites, 3 colors + clear each** (Delta: gray, light gray and the flame color). Items are 8 × 8.
+- **Delta is a 16 × 24 metasprite** (six 8 × 8 hardware sprites, like Mega Man), 3 colors + clear
+  (gray, light gray and the flame color). Outfits are an extra sprite layer with their own 3 colors,
+  the trick NES games used for more color. Arms and legs swing from a little skeleton so they move smoothly.
+  Items are 8 × 8.
 - **8 sprites per scanline:** the game counts sprites on each line like the real NES. Extra ones are
   dropped and the order rotates, so they flicker.
 - **Sound: 2 pulse, 1 triangle, 1 noise channel.** Sound effects borrow a channel from the music the
   way NES games did. All music is original: a soft title tune, a quiet sparse factory theme, an
-  uneasy dark-room drone with crackling sparks, and an engine-sputter game over.
+  uneasy dark-room drone with crackling sparks, a night-city theme, fast chase music, and an
+  engine-sputter game over.
 - **Controls:** only D-pad, A, B, Start and Select. The HUD is a status bar like NES games used.
 - **Password saving** instead of save files.
 
@@ -77,9 +115,13 @@ There are 4 lore files in the level.
 - Molten metal costs 2 HP and sends you back to your last repair bench. Water ends the run.
   Game over lets you **continue** from your last bench.
 - Holding an item while trying to climb shows a hint, since climbing needs empty hands.
-- The pitch's references to other games (a plush from another indie game, coats and scarves from
-  another game) were not copied. The secret room has an original squeaky toy instead, and the
-  Customize screen has room for cosmetics found later.
-- The password **EMBER** opens a "The City: coming next" screen until level 2 is built.
-- Enemies, more levels, and the forest music come in Prompts 2 to 4. The code has an `ENEMY_TYPES`
-  table and a `LEVELS` list ready for them.
+- The change list asked for cosmetics based on characters from other games (two characters' coat
+  and scarf, and a plush and onesie from another indie game). Those characters belong to other
+  creators, so the game uses original versions: a plain blue hooded coat, a red scarf, and an
+  original fox-cat "critter" plush and onesie with the ears, tail and W face Wesley described.
+- Only enemies near the screen move, like on the NES, so the city's drones and Iron Maws are where
+  you expect them when you arrive.
+- The password **EMBER** starts the City (with the Jump Kit and Lantern). **RIVET** opens a
+  "The Forest: coming next" screen until level 3 is built.
+- Cosmetics you find stay unlocked (saved in the browser), and you can change them from the title
+  screen or the pause menu.
