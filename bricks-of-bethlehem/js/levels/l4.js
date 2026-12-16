@@ -23,6 +23,32 @@ function lifted(W, dy, fn) {
   for (let i = n; i < W.root.children.length; i++) W.root.children[i].position.y += dy;
 }
 
+// water: uses W.water, or a stand-in if the engine's W.water was wiped by W.reset (it sets W.water = null)
+function water(W, x1, z1, x2, z2, y, o) {
+  if (typeof W.water === 'function') return W.water(x1, z1, x2, z2, y, o);
+  o = o || {};
+  const w = Math.abs(x2 - x1), d = Math.abs(z2 - z1);
+  const m = new T.Mesh(new T.PlaneGeometry(w, d, Math.max(1, Math.round(w / 2)), Math.max(1, Math.round(d / 2))), new T.MeshPhongMaterial({ color: o.color || 0x3a7ab8, transparent: true, opacity: 0.78, shininess: 90, specular: 0x88aacc, depthWrite: false }));
+  m.rotation.x = -PI / 2; m.position.set((x1 + x2) / 2, y, (z1 + z2) / 2); W.root.add(m);
+  const s = W.addSolid(Math.min(x1, x2), y - 1, Math.min(z1, z2), Math.max(x1, x2), y, Math.max(z1, z2), m); s.only = a => a.def && a.def.ability === 'all';
+  const base = m.geometry.attributes.position.array.slice();
+  const wa = { mesh: m, y, min: s.min, max: s.max, solid: s, rough: 0, base };
+  if (!W.waters || W.waters.levelRoot !== W.root) { W.waters = []; W.waters.levelRoot = W.root; }
+  W.waters.push(wa);
+  W.updaters.push(() => { const pa = m.geometry.attributes.position, t = X.G.t; for (let i = 0; i < pa.count; i++) pa.setZ(i, Math.sin(t * 2 + base[i * 3] * 0.6 + base[i * 3 + 1] * 0.4) * 0.08); pa.needsUpdate = true; });
+  return wa;
+}
+
+// background hills along a line (from x1,z1 to x2,z2), for places where a full ring would poke into the level
+function hillLine(W, x1, z1, x2, z2, n, colors, trees) {
+  for (let i = 0; i < n; i++) {
+    const k = n === 1 ? 0.5 : i / (n - 1), x = X.lerp(x1, x2, k) + X.rnd(-3, 3), z = X.lerp(z1, z2, k) + X.rnd(-3, 3), r = X.rnd(9, 15);
+    const m = W.deco(new T.SphereGeometry(r, 12, 8, 0, PI * 2, 0, PI / 2), X.pick(colors), x, -6, z);
+    m.scale.y = X.rnd(0.35, 0.6); m.castShadow = false;
+    if (trees && Math.random() < 0.5) W.olive(x, z, -6 + r * 0.3, 1.2);
+  }
+}
+
 X.LEVELS[3] = {
   name: 'The Boy in the Temple', place: 'Jerusalem, the Jordan River and the wilderness',
   party: ['mary', 'joseph', 'boyjesus', 'baptist', 'andrew', 'jesus'], startParty: ['mary', 'joseph'], joins: ['boyjesus', 'baptist', 'andrew', 'jesus'],
@@ -139,7 +165,7 @@ X.LEVELS[3] = {
     W.cliff(12, -46, 38, -52, -4, '#b8a47c', { side: '#988462' });
     W.steps(25, -27, 25, -33, -2, -4, 3, '#b8a47c');
     W.slab(12, -36, 38, -46, -7, '#7a8a8a');
-    W.water(12, -36, 38, -46, -4.4, { color: 0x4a8ab8 });
+    water(W, 12, -36, 38, -46, -4.4, { color: 0x4a8ab8 });
     W.stones([[19, -38.5, 0.9], [22.5, -41, 0.9], [19.5, -43.6, 0.9]], -4, '#c0b090');
     W.stones([[30, -39], [33, -42.5]], -4, '#c0b090');
     W.colonnade(13, -46.5, -52, 3, { step: 2.5 });
@@ -181,7 +207,7 @@ X.LEVELS[3] = {
     W.steps(28.5, -70, 28.5, -78.5, 1.5, 5, 5, '#c8b890');
     W.cliff(26, -78, 31, -82, 5, '#c8b890', { side: '#a89878' });
     W.stones([[33.6, -58, 0.8], [36.4, -61.5, 0.8], [39, -65, 0.8, 0.6]], 1.5, '#b0a080');
-    const a2 = W.artifact(39, 2.6, -65, 1);
+    const a2 = W.artifact(39, 2.1, -65, 1);
     W.studLine(27, -54, 30, -68, 6, 1.9);
     // the Royal Porch tower across a gap, reached by a moving platform
     W.cliff(-42, -43, -36, -51, 5, '#e2d6b6', { side: '#b8a888' });
@@ -236,9 +262,10 @@ X.LEVELS[3] = {
        C. THE JORDAN RIVER (z -150 .. -260)
        ================================================================================= */
     W.valley(-60, -130, 60, -280, -13, '#7a8a5a');
-    W.ringScenery(0, -205, 60, 72, { colors: ['#8aa060', '#9aa86a', '#a8a070'] });
+    const GREEN = ['#8aa060', '#9aa86a', '#a8a070'];
+    hillLine(W, 52, -145, 52, -265, 9, GREEN, true); hillLine(W, -15, -135, 45, -135, 5, GREEN, true); hillLine(W, -15, -278, 45, -278, 5, GREEN, true);
     W.slab(-4, -150, 4, -260, -3, '#6a7a6a');
-    W.water(-4, -150, 4, -260, -0.5, { color: 0x4a90a8 });
+    water(W, -4, -150, 4, -260, -0.5, { color: 0x4a90a8 });
     W.cliff(4, -150, 26, -260, 0, '#a8b070', { side: '#8a8a5a', grass: 50 });          // east bank
     W.cliff(18, -150, 32, -260, 2.6, '#b8b078', { side: '#9a9064' });                   // east terrace (open east edge)
     W.steps(14, -176, 18, -176, 0, 2.6, 3, '#b8b078');
@@ -252,8 +279,8 @@ X.LEVELS[3] = {
     W.studLine(2.4, -190, -2.4, -196, 4, 0.4, 25); W.studLine(2.4, -228, -2.4, -228, 4, 0.4, 25);
     // the crowds coming to hear John
     [['villager', 10, -170, 2.5], ['villager2', 8, -184, 2], ['villager3', 12, -200, 2.4], ['child', 9, -202, 2.6], ['servant', 22, -190, -1.5], ['villager', 24, -210, -1.5], ['matthew', 11, -222, 2], ['villager2', -6, -236, -2]].forEach((n, i) => W.npc(n[0], n[1], n[0] === 'servant' || i === 5 ? 2.6 : 0, n[2], n[3], { key: 'jcrowd' + i }));
-    W.tent(26, -168, '#c8a878', 0.3); W.tent(28, -222, '#a87a5a', -0.4); W.campfire(24, -180, { y: 2.6 });
-    W.palm(28, -200); W.palm(22, -246); W.olive(-20, -170, 3.5); W.olive(-14, -246, 3.5); W.olive(16, -255);
+    lifted(W, 2.6, () => { W.tent(26, -168, '#c8a878', 0.3); W.tent(28, -222, '#a87a5a', -0.4); }); W.campfire(24, -180, { y: 2.6 });
+    W.palm(28, -200, 2.6); W.palm(22, -246, 2.6); W.olive(-20, -170, 3.5); W.olive(-14, -246, 3.5); W.olive(16, -255);
     W.animal('camel', 28, -240, { y: 2.6, rot: PI / 2 }); W.animal('dove', 0, -215, { fly: true, y: 5 });
     [[8, -158], [20, -160], [7, -246], [24, -198], [29, -186], [-12, -160], [-24, -230], [-20, -252]].forEach((p, i) => W.breakable(pickPot(), p[0], p[1], { y: p[0] < -7 ? 3.5 : (p[0] >= 18 ? 2.6 : 0) }));
     W.studLine(12, -168, 12, -250, 18); W.studLine(25, -165, 25, -250, 14, 2.6);
@@ -269,7 +296,6 @@ X.LEVELS[3] = {
       msg: '<b>Andrew</b>: hook the ring on the high west bank. <b>John</b>: put out the thorn fire up there, and baptize the people on <b>both</b> beaches.' });
     // 1: Andrew hooks the ring on the high bank: a rope ladder drops down to the west beach
     W.ring(-8.6, 4.8, -213, PREP, { who: 'andrew' });
-    W.on(PREP, () => {}, 4);
     let ladder = false;
     W.rings[W.rings.length - 1].onPull = () => {
       if (ladder) return; ladder = true;
@@ -278,11 +304,10 @@ X.LEVELS[3] = {
       W.trigger(PREP);
     };
     // 2: the thorn fire up on the high bank, with a family waiting behind it
-    const fire = W.flame(-22, -204, -14, -209, { y: 3.5, back: [-12, -206] });
+    const fire = W.flame(-25.5, -204, -10.5, -208, { y: 3.5, back: [-18, -201] });
     const out = fire.out;
     fire.out = () => { if (!fire.on) return; out(); W.trigger(PREP); G.message('The fire is out! The family can come down to the river now.', 2.6); };
     [['villager', -20, -213, 0], ['villager2', -18.5, -213.5, 0.3], ['child', -19.3, -214.5, 0]].forEach((n, i) => W.npc(n[0], n[1], 3.5, n[2], n[3], { key: 'family' + i }));
-    W.box(-26, 3.5, -206.5, 1, 1.4, 12, '#9a8058'); W.box(-10, 3.5, -200.5, 1, 1.4, 0.8, '#9a8058');
     // 3, 4: baptize the people waiting on each beach
     W.task(5.6, 0, -182, 'baptist', { id: PREP, label: 'Press <b>{power}</b> to baptize the people waiting by the river', value: 500, fn: () => G.message('"Turn back to God," John tells them. One by one, they go down into the water.', 2.8) });
     W.npc('villager3', 6.4, 0, -184, PI, { key: 'wait1' });
@@ -318,7 +343,8 @@ X.LEVELS[3] = {
        ================================================================================= */
     const ROCK = '#c8a070', ROCKS = '#a07850';
     W.valley(-150, -150, -30, -260, -13, '#a07a5a');
-    W.ringScenery(-85, -205, 62, 50, { colors: ['#c8986a', '#b8885a', '#d0a878'], trees: false });
+    const SAND = ['#c8986a', '#b8885a', '#d0a878'];
+    hillLine(W, -160, -150, -160, -260, 8, SAND); hillLine(W, -140, -150, -45, -158, 7, SAND); hillLine(W, -140, -258, -45, -256, 7, SAND);
     W.hintIcon(-30, 6, -205, 'jesus');
     W.hintZone({ at: [-26, -205, 5], y: 3.5 }, 'A deep gorge! <b>Jesus</b> can jump and <b>hold {jump}</b> to glide across.');
     // W1: rocky flats (top 3)
@@ -329,11 +355,11 @@ X.LEVELS[3] = {
     W.checkpoint(-205, -48, 3);
     // a cracked rock wall at the plank: Jesus can move it
     W.cracked(-61.2, 3, -205, 1.4, 2.6, 3, { color: '#b89068', hp: 3, value: 400 });
-    W.plank(-62, -205, -70, -205, 3, 1.6);
-    W.studLine(-63, -205, -69, -205, 4, 3.3, 25);
+    W.plank(-62, -205, -67.6, -205, 3, 1.6);
+    W.studLine(-63, -205, -67, -205, 4, 3.3, 25);
     // W2: the stony plateau (top 4.5) where the first temptation happens
     W.cliff(-90, -188, -70, -222, 4.5, ROCK, { side: ROCKS });
-    W.steps(-70.2, -205, -72, -205, 3, 4.5, 1.6, ROCK);
+    W.steps(-67.6, -205, -70, -205, 3, 4.5, 1.6, ROCK);
     for (let i = 0; i < 18; i++) W.deco(new T.SphereGeometry(X.rnd(0.25, 0.45), 7, 5), X.pick(['#d8b888', '#c8a878', '#e0c898']), X.rnd(-88, -72), 4.7, X.rnd(-220, -190)).scale.y = 0.6;
     W.studRing(-80, -196, 2.5, 10, 4.5); W.studLine(-74, -218, -88, -218, 7, 4.9);
     W.checkpoint(-205, -76, 4.5);
@@ -372,7 +398,7 @@ X.LEVELS[3] = {
     // treasure 3: out over the drop on stepping stones
     W.stones([[-108, -213.6, 0.9], [-104.5, -217.5, 0.9], [-101, -221, 0.9, 0.5]], 7.5, '#b89068');
     W.deco(new T.ConeGeometry(0.2, 0.5, 6), '#f6f0ff', -101, 8.3, -221);
-    const a3 = W.artifact(-101, 9, -221, 2);
+    const a3 = W.artifact(-101, 8, -221, 2);
     // the kingdoms of the world, far below
     for (let i = 0; i < 14; i++) {
       const a = X.rnd(-1.2, 1.9), r = X.rnd(40, 60), x = -125 + Math.cos(a + PI) * r, z = -185 + Math.sin(a + PI) * r * 0.8;

@@ -11,11 +11,14 @@ const T = THREE, PI = Math.PI;
 const DAY = { sky: '#88c4ee', fog: '#c0dcee', fogNear: 45, fogFar: 130, hemi: 0.95, hemiSky: '#fff4e0', hemiGround: '#8a6a4a', sun: '#fff0d0', sunI: 1.1 };
 const STORM = { sky: '#2a3040', fog: '#2a3040', fogNear: 14, fogFar: 55, hemi: 0.55, hemiSky: '#8a98b0', hemiGround: '#2a2a2a', sun: '#9aa8c0', sunI: 0.35, weather: 'rain' };
 const DUSK = { sky: '#f2b878', fog: '#f0caa0', fogNear: 45, fogFar: 125, hemi: 0.95, hemiSky: '#ffe0b0', hemiGround: '#7a5a3a', sun: '#ffc888', sunI: 1.0 };
-const NIGHT = { sky: '#0e1630', fog: '#0e1630', fogNear: 24, fogFar: 78, hemi: 0.55, hemiSky: '#8a9ad8', hemiGround: '#1a1a2a', sun: '#b8c4ff', sunI: 0.45, weather: 'rain' };
+const NIGHT = { sky: '#16204a', fog: '#16204a', fogNear: 28, fogFar: 85, hemi: 0.75, hemiSky: '#8a9ad8', hemiGround: '#1a1a2a', sun: '#b8c4ff', sunI: 0.45, weather: 'rain' };
 const DAWN = { sky: '#f0b888', fog: '#e8c0a0', fogNear: 35, fogFar: 100, hemi: 0.9, hemiSky: '#ffe0c0', hemiGround: '#7a5a4a', sun: '#ffd0a0', sunI: 1.0 };
 const SAND = '#e2cf9a', GRASS = '#8aa85a', STONE = '#d8c4a0', ROCK = '#b0a080';
 const WY = -0.3; // the surface of the lake
 const DISC = ['jesus', 'peter', 'andrew', 'james', 'john'];
+// W.reset() sets W.water = null (a list slot with the same name), so keep the water function from load time
+const WATER_FN = X.W.water;
+const water = (...a) => (typeof X.W.water === 'function' ? X.W.water : WATER_FN)(...a);
 
 X.LEVELS[4] = {
   name: 'Fishers of Men', place: 'The Sea of Galilee', party: DISC, startParty: ['jesus'], joins: DISC,
@@ -34,6 +37,7 @@ X.LEVELS[4] = {
     { who: 'jesus', text: 'You are still a fisherman, Peter. Only now you will fish for people.' }
   ],
   build(W, G) {
+    W.waters = []; // (W.reset doesn't clear the list of lakes)
     const pickPot = () => X.pick(['pot', 'pot', 'amphora', 'basketp', 'sack', 'fruit']);
     const props = (list, y) => list.forEach(p => W.breakable(p[2] || pickPot(), p[0], p[1], { y: y || 0, rot: Math.random() * 3 }));
     // hills in an arc (angles in degrees: 0 = +x, 90 = +z, -90 = -z)
@@ -69,14 +73,14 @@ X.LEVELS[4] = {
 
     /* =================== A. Capernaum shore (x -80 .. 40, z 30 .. -42) =================== */
     W.slab(-18, 12, 14, -26, 0, SAND);
-    W.water(-90, 34, -18, -122, WY);
+    water(-90, 34, -18, -122, WY);
     W.valley(-90, 34, -18, -122, -3, '#1e4a6a');
-    W.water(-18, 34, 14, 12, WY); W.valley(-18, 34, 14, 12, -3, '#1e4a6a');
+    water(-18, 34, 14, 12, WY); W.valley(-18, 34, 14, 12, -3, '#1e4a6a');
     W.valley(14, 34, 130, -108, -13, '#8a9a6a');
     hillArc(-35, -15, 78, 95, 265, 16, {});
     hillArc(-10, 10, 70, 30, 90, 4, {});
     W.grass(-16, 10, 12, -24, 30);
-    W.palm(-4, 9); W.palm(10, -20); W.palm(-16, -22, 0, 3.5);
+    W.palm(-15, 9); W.palm(10, -20); W.palm(-16, -22, 0, 3.5);
     W.rock(8, 9, 1, { solid: true }); W.rock(-16.5, 4, 1.2, { solid: true }); W.rock(12.5, -12, 0.9, { solid: true });
     // nets, baskets and the fishermen's camp
     W.net(-12, -2); W.net(-9, -9); W.net(-14, -12); W.campfire(-5, -12);
@@ -115,6 +119,7 @@ X.LEVELS[4] = {
     const crowd = [];
     [[17, -27], [20, -28], [23, -27.5], [26, -28.2], [29, -27.4], [32, -28], [35, -27.6], [38, -28.3]].forEach((p, i) => crowd.push(W.npc(X.pick(['villager', 'villager2', 'villager3', 'child']), p[0], 3, p[1], PI, { key: 'crowd' + i })));
     const crowdBlock = W.blocker(28, -28, 28, 2, 30, 3);
+    const ledgeBlock = W.blocker(13, -51, 10.4, 12.4, 30, 0.6); // (no gliding round the crowd from the headland)
     // treasure 1: a rock out in the lake, for someone who can walk on water
     W.cliff(-47, -35, -42, -30, 0.8, ROCK, { base: -5 });
     W.artifact(-44.5, 0.8, -32.5, 0);
@@ -150,7 +155,7 @@ X.LEVELS[4] = {
     ], post: () => {
       ['npcPeter', 'npcAndrew', 'npcJames', 'npcJohn'].forEach(k => W.removeNpc(k, true));
       G.setParty(DISC);
-      crowdBlock.on = false;
+      crowdBlock.on = false; ledgeBlock.on = false;
       crowd.forEach((n, i) => W.slideTo(n.f.root, n.pos.x + (i % 2 ? 3 : -3), -20 - (i % 3), 1.6, i % 2 ? 0.5 : -0.5));
       W.trigger('called');
     }, goal: 'Take the hill road north of town up to <b>Cana</b>. Your new friends each have a power: press <b>{swap}</b> to switch.' }));
@@ -184,7 +189,6 @@ X.LEVELS[4] = {
 
     /* =================== B2. Cana: plaza (4.5), well yard (1.5), wedding courtyard (7.5) =================== */
     W.cliff(60, -38, 92, -76, 4.5, STONE, { side: '#a8906a' });
-    W.valley(14, -108, 130, -112, -13, '#8a9a6a');
     hillArc(82, -60, 62, -30, 75, 9, {});
     W.checkpoint(-54, 64, 4.5);
     W.grass(61, -40, 90, -74, 25, 4.5);
@@ -224,7 +228,7 @@ X.LEVELS[4] = {
     bucket(88, -43.5, 4.5, 'Behind the cracked wall: a bucket of water!');
     // bucket 5: in the dark wine cellar; light the lamp (John) to open its door
     W.box(72, 4.5, -69, 1, 3, 7, '#bca07a'); W.box(78, 4.5, -69, 1, 3, 7, '#bca07a'); W.box(75, 4.5, -72.5, 7, 3, 1, '#bca07a');
-    W.box(72.65, 4.5, -65.9, 1.3, 3, 1, '#bca07a'); W.box(77.35, 4.5, -65.9, 1.3, 3, 1, '#bca07a');
+    W.box(72.75, 4.5, -65.9, 2.1, 3, 1, '#bca07a'); W.box(77.25, 4.5, -65.9, 2.1, 3, 1, '#bca07a');
     W.box(75, 7.5, -69, 7, 0.4, 8, '#a88a60');
     W.door('cellarLamp', 75, -65.9, 2.4, 3, { y: 4.5, style: 'wall', color: '#6a4a2a', d: 0.8 });
     W.target(79.4, 5.9, -65.4, 'cellarLamp', { who: 'john' });
@@ -273,7 +277,7 @@ X.LEVELS[4] = {
     /* =================== C. Cana's harbor: the storm =================== */
     W.steps(80, -98, 80, -110, 7.5, 0.5, 3.2, STONE);
     W.slab(56, -108, 104, -120, 0.5, SAND);
-    W.water(20, -120, 130, -172, WY, {}); W.valley(20, -120, 130, -172, -3, '#1e4a6a');
+    water(20, -120, 130, -172, WY, {}); W.valley(20, -120, 130, -172, -3, '#1e4a6a');
     const lakeC = W.waters[W.waters.length - 1];
     W.plank(70, -120, 70, -130, 0.5, 2.2);
     const boat3 = W.boat(70, 0, -134, {});
@@ -295,11 +299,11 @@ X.LEVELS[4] = {
       { fn: () => { lakeC.rough = 0; G.applyTheme(DUSK); X.sfx('chime'); }, narr: 'The wind died down, and everything was completely calm.' },
       { who: 'jesus', text: 'Why are you so afraid? Do you still have no faith?' },
       { who: 'james', text: '(whispering) Who is this? Even the wind and the waves obey him!' }
-    ], post: () => { W.removeNpc('calmJesus'); }, to: [-60, 0.6, -152], theme: DUSK, party: DISC,
+    ], post: () => { W.removeNpc('calmJesus'); G.switchTo(G.party.findIndex(m => m.id === 'jesus')); }, to: [-60, 0.6, -152], theme: DUSK, party: DISC,
     goal: 'A huge crowd has followed you around the lake! Walk up the hillside to meet them.' });
 
     /* =================== D. The hillside near Bethsaida: four terraces and a ravine =================== */
-    W.water(-118, -112, -18, -150, WY); W.valley(-118, -112, -18, -150, -3, '#1e4a6a');
+    water(-118, -123, -18, -150, WY); W.valley(-118, -123, -18, -150, -3, '#1e4a6a');
     W.valley(-130, -150, -10, -240, -13, '#7a8a5a');
     hillArc(-66, -185, 64, -170, -10, 12, { colors: ['#8a9a5a', '#9aa86a', '#a8a070'] });
     W.plank(-60, -140, -60, -150, 0.6, 2.2);
@@ -315,7 +319,7 @@ X.LEVELS[4] = {
     [[-94, -160, 0.6], [-36, -152, 0.6], [-92, -178, 3], [-38, -168, 3], [-94, -186, 5.5], [-40, -196, 5.5], [-78, -214, 8.5], [-50, -212, 8.5]].forEach(p => W.olive(p[0], p[1], p[2], X.rnd(0.8, 1.1)));
     W.rock(-60, -212, 1.2, { y: 8.5, solid: true }); // the rock Jesus teaches from
     W.checkpoint(-153, -60, 0.6); W.checkpoint(-172, -60, 3); W.checkpoint(-190, -85, 5.5); W.checkpoint(-205, -64, 8.5);
-    W.studLine(-60, -152, -60, -156, 3, 0.6); W.studLine(-80, -170, -40, -170, 12, 3); W.studLine(-90, -190, -74, -190, 6, 5.5); W.studLine(-58, -188, -38, -188, 6, 5.5);
+    W.studLine(-60, -152, -60, -156, 3, 0.6); W.studLine(-80, -170, -40, -170, 12, 3); W.studLine(-90, -190, -74, -190, 6, 5.5); W.studLine(-58, -196, -46, -196, 5, 5.5);
     W.studLine(-75, -206, -52, -206, 8, 8.5, 10);
     props([[-80, -155], [-45, -158, 'basketp'], [-70, -162, 'sack']], 0.6);
     props([[-90, -172], [-40, -176, 'hay']], 3);
@@ -388,7 +392,6 @@ X.LEVELS[4] = {
       { narr: 'Far out on the lake, the boat was being battered by the waves, because the wind was against it.' },
       { narr: 'Shortly before dawn, Jesus went out to them, walking on the lake.' }
     ], to: [0, 4, -240], theme: NIGHT, party: ['jesus'], goal: 'Walk down to the shore, then walk out across the water to the boat. Only Jesus can do this!' });
-    const a3 = W.artifact(-98, 7, -176.5, 2); a3.pos.z = -175.2; // treasure 3 shares the spire with a basket
 
     /* =================== E. Night on the lake: walking on the water =================== */
     W.cliff(-9, -234, 9, -248, 4, GRASS, { grass: 10, side: '#6a6a5a' });
@@ -396,15 +399,17 @@ X.LEVELS[4] = {
     W.steps(0, -248, 0, -256, 4, 0.6, 3, ROCK);
     W.slab(-14, -248, 14, -262, 0.6, SAND);
     W.rock(-10, -252, 1, { y: 0.6, solid: true }); W.rock(11, -258, 1.3, { y: 0.6, solid: true });
-    W.water(-80, -262, 80, -345, WY, { rough: 0.22, color: 0x2a4a7a }); W.valley(-80, -262, 80, -345, -3, '#0e2238');
+    water(-80, -262, 80, -345, WY, { rough: 0.22, color: 0x3a62a0 }); W.valley(-80, -262, 80, -345, -3, '#0e2238');
     hillArc(0, -300, 92, 0, 360, 22, { colors: ['#2a3a3a', '#334040', '#2a3434'], trees: false, y: -6 });
     W.checkpoint(-244, 0, 4); W.checkpoint(-258, 0, 0.6);
+    W.deco(new T.SphereGeometry(4, 16, 12), '#f4f0d8', -40, 42, -360, 'glow'); // the moon
+    W.lampStand(-3, -240, 4); W.lampStand(3, -252, 0.6);
     // rocks and studs out on the water to show the way
     [[-8, -275, 1.2], [12, -282, 0.9], [-14, -295, 1.4], [6, -300, 1], [-4, -312, 1.1], [18, -306, 1.3]].forEach(p => W.rock(p[0], p[1], p[2], { y: -1, solid: true }));
     W.studLine(0, -264, 0, -316, 20, WY + 0.2, 10); W.studLine(-12, -284, -18, -300, 5, WY + 0.2, 100);
     // a sea stack with a stud ring on top (superjump)
     W.cliff(24, -286, 28, -290, 3.7, '#5a5a6a', { base: -6 });
-    W.studRing(26, -288, 1.2, 6, 3.7, 100);
+    W.artifact(26, 3.7, -288, 2);
     const boat4 = W.boat(0, -0.5, -326, {});
     W.updaters.push(() => { boat4.rotation.z = Math.sin(G.t * 2.6) * 0.09; boat4.rotation.x = Math.sin(G.t * 1.7) * 0.04; });
     W.npc('peter', -0.6, 0, -323.5, PI, { key: 'bPeter' }); W.npc('andrew', 0.7, 0, -325, PI, { key: 'bAndrew' }); W.npc('james', -0.6, 0, -327, PI, { key: 'bJames' }); W.npc('john', 0.7, 0, -328.5, PI, { key: 'bJohn' });
@@ -425,7 +430,7 @@ X.LEVELS[4] = {
 
     /* =================== F. Gennesaret at dawn =================== */
     W.slab(-14, -356, 14, -384, 0.6, SAND);
-    W.water(-60, -345, 60, -356, WY); W.valley(-60, -345, 60, -356, -3, '#1e4a6a');
+    water(-60, -345, 60, -356, WY); W.valley(-60, -345, 60, -356, -3, '#1e4a6a');
     W.plank(0, -350, 0, -356, 0.6, 2.2);
     W.house(-9, -378, 6, 5, 3.2, null, { y: 0.6, face: 1 }); W.house(9, -376, 5, 6, 3.6, null, { y: 0.6, face: -1, awning: '#c84a3a' });
     W.palm(-11, -362, 0.6); W.palm(11, -364, 0.6); W.net(-6, -360, 0.6);
