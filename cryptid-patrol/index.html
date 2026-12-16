@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Cryptid Patrol</title>
+<link rel="icon" type="image/png" href="img/icon-192.png">
+<link rel="preload" as="image" href="img/logo.webp">
+<link rel="apple-touch-icon" href="img/icon.png">
+<meta name="theme-color" content="#0d1424">
+<meta name="description" content="Cryptid Patrol: lead a squad of cryptid hunters down a haunted road. Shoot gates to grow your squad, break crates for better guns, and take down Bigfoot, Mothman and more.">
+<style>
+:root{--gold:#ffd23f;--ink:#0d1424;--red:#ff4b4b;--blue:#3fa0ff;--green:#5ee07a;--font:'Trebuchet MS','Segoe UI',Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d1424;color:#fff;font-family:var(--font);user-select:none;-webkit-user-select:none;touch-action:none}
+#game{position:fixed;inset:0}
+#game canvas{display:block}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+.hide{display:none!important}
+.out{text-shadow:0 2px 0 #000,0 0 6px rgba(0,0,0,.6)}
+
+/* ---------- HUD ---------- */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+#top{position:absolute;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;display:flex;align-items:center;gap:8px}
+.pill{background:rgba(10,16,30,.8);border:2px solid rgba(255,255,255,.2);border-radius:14px;padding:5px 11px;font-weight:900;font-size:15px;white-space:nowrap}
+#lvlBox{flex:1;min-width:0;text-align:center}
+#lvlText{font-weight:900;font-size:16px}
+#prog{height:11px;border-radius:7px;background:#14233c;overflow:hidden;border:2px solid #000;margin-top:3px}
+#prog i{display:block;height:100%;width:0;background:linear-gradient(#9cf08f,#2fae4a)}
+#coinPill{color:var(--gold)}
+#pauseBtn{pointer-events:auto;width:40px;height:40px;border-radius:12px;background:rgba(10,16,30,.8);border:2px solid rgba(255,255,255,.2);font-size:18px;flex:none}
+#count{position:absolute;left:0;top:0;transform:translate(-50%,-100%);font-weight:900;font-size:22px;background:#2f7cf6;border:3px solid #0b2a66;border-radius:12px;padding:1px 10px;min-width:44px;text-align:center;text-shadow:0 2px 0 #0b2a66;white-space:nowrap}
+#count::after{content:'';position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);border:6px solid transparent;border-top-color:#0b2a66}
+#count.hurt{background:#e23b3b;border-color:#6a0c0c}
+#gunBox{position:absolute;bottom:calc(10px + env(safe-area-inset-bottom));left:10px;font-weight:900;white-space:nowrap;background:rgba(10,16,30,.7);padding:6px 10px;border-radius:12px;border:2px solid rgba(255,255,255,.15)}
+#gunName{font-size:16px}
+#gunName b{color:var(--gold)}
+#dpsText{font-size:13px;color:#bfe0ff;margin-top:2px}
+#bossWrap{position:absolute;top:calc(58px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(76vw,420px);text-align:center;font-weight:900;font-size:15px}
+#bossBar{height:15px;border-radius:8px;background:#2a0a14;border:2px solid #000;overflow:hidden;margin-top:3px}
+#bossBar i{display:block;height:100%;width:100%;background:linear-gradient(#ff8a8a,#c4162c);transition:width .1s}
+#banner{position:absolute;top:30%;left:50%;transform:translate(-50%,-50%) scale(.8);font-size:clamp(28px,7vw,54px);font-weight:900;text-align:center;opacity:0;transition:opacity .25s,transform .25s;white-space:nowrap;color:#fff;text-shadow:0 4px 0 #6a1010,0 0 20px #ff5040}
+#banner small{display:block;font-size:.42em;color:var(--gold);text-shadow:0 2px 0 #000}
+#banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#banner.good{text-shadow:0 4px 0 #0b3a7a,0 0 20px #40a0ff}
+#talk{position:absolute;bottom:calc(84px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:rgba(10,16,30,.9);border:2px solid #4a6a9a;padding:8px 14px 8px 8px;border-radius:16px;max-width:92vw;opacity:0;transition:opacity .35s}
+#talk.show{opacity:1}
+#talk .face{width:44px;height:44px;border-radius:50%;background:#c9874f;border:3px solid #6b4b2a;flex:none;position:relative;overflow:hidden}
+#talk .face::before{content:'';position:absolute;left:-4px;right:-4px;top:-2px;height:16px;background:#5a3a1c;border-radius:8px 8px 2px 2px}
+#talk .face::after{content:'• •';position:absolute;top:15px;left:0;right:0;text-align:center;font-size:12px;color:#1a1008;letter-spacing:2px}
+#talk span{font-weight:800;font-size:15px}
+#flash{position:fixed;inset:0;background:radial-gradient(transparent 50%,rgba(255,0,0,.55));opacity:0;pointer-events:none;z-index:6;transition:opacity .3s}
+#distPill{color:#bfe0ff}
+#hand{position:absolute;left:50%;bottom:24%;font-size:52px;transform:translateX(-50%);animation:swipe 1.4s ease-in-out infinite;pointer-events:none}
+@keyframes swipe{0%,100%{margin-left:-70px}50%{margin-left:70px}}
+#tapStart{position:absolute;left:0;right:0;bottom:16%;text-align:center;font-weight:900;font-size:26px;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.45}}
+
+/* ---------- screens ---------- */
+.screen{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:14px;background:radial-gradient(rgba(10,16,30,.5),rgba(5,8,16,.88))}
+.panel{width:min(94vw,440px);max-height:92vh;overflow:auto;background:linear-gradient(#22324f,#141e33);border:3px solid #4a6a9a;border-radius:22px;padding:18px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+h2{margin:0 0 10px;font-size:28px;color:var(--gold);text-shadow:0 3px 0 #000}
+.big{display:block;width:100%;margin:10px 0 0;padding:13px;border-radius:16px;font-weight:900;font-size:22px;background:linear-gradient(#8cf07a,#2fa84a);color:#fff;text-shadow:0 2px 0 #145a22;border-bottom:5px solid #145a22}
+.big:active{transform:translateY(3px);border-bottom-width:2px}
+.big.gold{background:linear-gradient(#ffe066,#f0a010);color:#4a2a00;text-shadow:none;border-bottom-color:#8a5208}
+.big.blue{background:linear-gradient(#7ab8ff,#2f6fe0);border-bottom-color:#173a80;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+.big.gray{background:linear-gradient(#9aa6c0,#5d6884);border-bottom-color:#323a50;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+.big.red{background:linear-gradient(#ff8a7a,#d02a2a);border-bottom-color:#6a1010}
+.big:disabled{filter:grayscale(1) brightness(.7)}
+.row{display:flex;gap:8px}
+.row .big{font-size:18px}
+.sub{color:#b8c6e8;font-size:14px;margin:8px 0 0}
+
+/* home */
+#home{background:linear-gradient(rgba(5,8,16,.55),rgba(5,8,16,0) 30%,rgba(5,8,16,0) 55%,rgba(5,8,16,.85));display:block;padding:0}
+#homeTop{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#homeTop .pill{font-size:17px}
+#gearBtn{width:44px;height:44px;border-radius:12px;background:rgba(10,16,30,.8);border:2px solid rgba(255,255,255,.2);font-size:22px}
+#title{position:absolute;top:calc(56px + env(safe-area-inset-top));left:0;right:0;text-align:center;pointer-events:none}
+#title h1{margin:0;font-size:clamp(44px,12vw,72px);line-height:.9;color:#d8ff6a;letter-spacing:2px;text-shadow:0 5px 0 #24420a,0 0 24px rgba(160,255,80,.45),0 10px 18px rgba(0,0,0,.7)}
+#title h1 span{display:block;color:#fff;text-shadow:0 5px 0 #6a1010,0 0 22px rgba(255,80,60,.5),0 10px 18px rgba(0,0,0,.7)}
+#logo{display:block;width:min(86vw,400px,48vh)}
+@media (min-aspect-ratio:1/1){#logo{width:min(400px,40vh)}}
+#logo{margin:0 auto;filter:drop-shadow(0 8px 14px rgba(0,0,0,.6))}
+#title p{margin:8px 0 0;font-weight:800;letter-spacing:4px;font-size:13px;color:#b8d0ff;text-shadow:0 2px 0 #000}
+#side{position:absolute;left:10px;top:calc(40% + env(safe-area-inset-top));display:flex;flex-direction:column;gap:10px}
+.sideBtn{position:relative;width:64px;height:64px;border-radius:16px;background:rgba(10,16,30,.85);border:2px solid #4a6a9a;font-size:28px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.sideBtn small{font-size:10px;font-weight:900;margin-top:3px;letter-spacing:.5px}
+.dot{position:absolute;top:-5px;right:-5px;width:16px;height:16px;border-radius:50%;background:var(--red);border:2px solid #fff;display:none}
+.dot.on{display:block}
+#homeBottom{position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));padding:0 10px;display:flex;flex-direction:column;align-items:center}
+#modeBtn{background:rgba(10,16,30,.85);border:2px solid #4a6a9a;border-radius:14px;padding:6px 14px;font-weight:900;font-size:14px;margin-bottom:6px}
+#playBtn{width:min(80vw,330px);font-size:30px;padding:12px;margin:0}
+#playBtn small{display:block;font-size:15px;opacity:.95}
+#gunLocker{margin-top:8px;display:flex;align-items:center;gap:8px;background:rgba(10,16,30,.85);border:2px solid #4a6a9a;border-radius:14px;padding:5px 8px 5px 12px;font-weight:900;font-size:14px}
+#lockBtn{border-radius:10px;padding:5px 10px;background:#2f6fe0;font-weight:900;font-size:13px}
+#lockBtn.on{background:#e0a010;color:#3a2200}
+#ups{display:flex;gap:6px;margin-top:8px;width:min(100%,520px)}
+.up{flex:1;background:linear-gradient(#24365a,#16223a);border:2px solid #4a6a9a;border-radius:14px;padding:6px 3px 4px;text-align:center;min-width:0}
+.up .ic{font-size:24px;line-height:1}
+.up .nm{font-weight:900;font-size:11px;letter-spacing:.5px;margin-top:2px}
+.up .lv{font-size:11px;color:#b8c6e8}
+.up button{display:block;width:100%;margin-top:4px;border-radius:9px;padding:5px 2px;font-weight:900;font-size:13px;background:linear-gradient(#ffe066,#f0a010);color:#4a2a00}
+.up button:disabled{background:#4a5470;color:#a0a8c0}
+.up.dmg{border-color:#e05050}.up.rate{border-color:#3fa0ff}.up.rev{border-color:#ffd23f}.up.squad{border-color:#5ee07a}
+
+/* cards and lists */
+.card-ic{width:150px;height:150px;margin:0 auto 6px;display:block}
+.task{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.25);border-radius:12px;padding:8px 10px;margin-top:8px;text-align:left}
+.task .tx{flex:1;font-weight:800;font-size:14px}
+.task .bar{height:8px;border-radius:5px;background:#0b1424;margin-top:5px;overflow:hidden}
+.task .bar i{display:block;height:100%;background:var(--green)}
+.task button{border-radius:10px;padding:7px 10px;font-weight:900;font-size:13px;background:linear-gradient(#ffe066,#f0a010);color:#4a2a00;white-space:nowrap}
+.task button:disabled{background:#4a5470;color:#a0a8c0}
+#giftGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:6px}
+.gday{background:rgba(0,0,0,.3);border:2px solid #4a6a9a;border-radius:12px;padding:6px 2px;font-weight:900;font-size:12px}
+.gday b{display:block;font-size:22px;margin:2px 0}
+.gday.done{opacity:.45}
+.gday.today{border-color:var(--gold);box-shadow:0 0 12px rgba(255,210,63,.6)}
+.gday.big7{grid-column:span 2}
+.set{display:flex;justify-content:space-between;align-items:center;padding:9px 4px;border-bottom:1px solid rgba(255,255,255,.1);font-weight:800}
+.set button{border-radius:10px;padding:6px 14px;font-weight:900;background:#2f6fe0;min-width:70px}
+.set button.off{background:#4a5470}
+.set input{width:120px;padding:7px;border-radius:10px;border:2px solid #4a6a9a;background:#0b1424;color:#fff;font:inherit;text-transform:uppercase}
+.resCoins{font-size:40px;font-weight:900;color:var(--gold);text-shadow:0 3px 0 #000;margin:6px 0}
+.statLine{font-size:15px;color:#cfe0ff;margin:3px 0}
+.milestones{display:flex;justify-content:center;gap:6px;margin:8px 0}
+.milestones span{background:rgba(0,0,0,.3);border:2px solid #4a6a9a;border-radius:10px;padding:4px 6px;font-size:12px;font-weight:900}
+.milestones span.got{border-color:var(--gold);color:var(--gold)}
+</style>
+</head>
+<body>
+<div id="game"></div>
+
+<!-- in-game HUD -->
+<div id="hud" class="hide">
+  <div id="top">
+    <div class="pill" id="coinPill">🪙 0</div>
+    <div id="lvlBox"><div id="lvlText" class="out">Level 1</div><div id="prog"><i></i></div></div>
+    <div class="pill hide" id="distPill">0 m</div>
+    <button id="pauseBtn" aria-label="Pause">⏸</button>
+  </div>
+  <div id="bossWrap" class="hide"><div id="bossName" class="out">BIGFOOT</div><div id="bossBar"><i></i></div></div>
+  <div id="count">0</div>
+  <div id="gunBox"><div id="gunName">🔫 <b>Flare Pistol</b></div><div id="dpsText">DPS 0</div></div>
+  <div id="banner"></div>
+  <div id="talk"><div class="face"></div><span></span></div>
+  <div id="ready" class="hide"><div id="hand">👆</div><div id="tapStart" class="out">Tap to start</div></div>
+</div>
+<div id="flash"></div>
+
+<!-- home -->
+<div id="home" class="screen hide">
+  <div id="homeTop">
+    <div class="pill" id="homeCoins">🪙 0</div>
+    <button id="gearBtn" aria-label="Settings">⚙️</button>
+  </div>
+  <div id="title"><img id="logo" src="img/logo.webp" alt="Cryptid Patrol"></div>
+  <div id="side">
+    <button class="sideBtn" id="giftBtn">🎁<small>GIFT</small><i class="dot" id="giftDot"></i></button>
+    <button class="sideBtn" id="taskBtn">📋<small>TASKS</small><i class="dot" id="taskDot"></i></button>
+    <button class="sideBtn" id="bookBtn">📖<small>FIELD<br>GUIDE</small></button>
+  </div>
+  <div id="homeBottom">
+    <button id="modeBtn">🗺️ ADVENTURE ⇄</button>
+    <button class="big gold" id="playBtn">PLAY<small>Level 1</small></button>
+    <div id="gunLocker">Start gun: <span id="lockGun">Flare Pistol</span><button id="lockBtn">🔓 UNLOCKED</button></div>
+    <div id="ups"></div>
+  </div>
+</div>
+
+<!-- pause -->
+<div id="pause" class="screen hide"><div class="panel">
+  <h2>Paused</h2>
+  <button class="big" id="resumeBtn">Continue</button>
+  <div class="row"><button class="big blue" id="restartBtn">Replay</button><button class="big gray" id="quitBtn">Home</button></div>
+  <p class="sub">Quitting loses the coins from this run.</p>
+</div></div>
+
+<!-- level result -->
+<div id="result" class="screen hide"><div class="panel">
+  <h2 id="resTitle">YOU WIN!</h2>
+  <div id="resMsg" class="sub"></div>
+  <div class="resCoins" id="resCoins">🪙 0</div>
+  <div id="resStats"></div>
+  <div id="resGun" class="hide" style="margin-top:10px;background:rgba(0,0,0,.25);border-radius:12px;padding:8px">
+    <div style="font-weight:900" id="resGunText">You ended with the Shotgun!</div>
+    <button class="big blue" id="resLockBtn" style="font-size:16px;padding:9px">🔒 Lock it as my start gun</button>
+  </div>
+  <button class="big" id="nextBtn">Next</button>
+  <div class="row"><button class="big blue" id="retryBtn">Try Again</button><button class="big gray" id="resHomeBtn">Home</button></div>
+</div></div>
+
+<!-- endless result -->
+<div id="endRes" class="screen hide"><div class="panel">
+  <h2>RUN OVER!</h2>
+  <div class="statLine">Your Score</div>
+  <div class="resCoins" id="endScore" style="color:#bfe0ff">0 m</div>
+  <div class="statLine" id="endBest">Best Score: 0 m</div>
+  <div class="milestones" id="endMiles"></div>
+  <div class="resCoins" id="endCoins">🪙 0</div>
+  <button class="big" id="endAgainBtn">Run Again</button>
+  <button class="big gray" id="endHomeBtn">Home</button>
+</div></div>
+
+<!-- new cryptid / boss card -->
+<div id="card" class="screen hide"><div class="panel">
+  <h2 id="cardTitle">NEW CRYPTID!</h2>
+  <img class="card-ic" id="cardPic" alt="">
+  <div style="font-size:24px;font-weight:900" id="cardName">Chupacabra</div>
+  <p class="sub" id="cardText" style="font-size:15px"></p>
+  <button class="big" id="cardOk">Got it!</button>
+</div></div>
+
+<!-- daily tasks -->
+<div id="tasks" class="screen hide"><div class="panel">
+  <h2>DAILY TASKS</h2>
+  <div class="sub" id="taskReset">Resets at midnight</div>
+  <div id="taskList"></div>
+  <button class="big gray" id="tasksClose">Close</button>
+</div></div>
+
+<!-- daily gift -->
+<div id="gift" class="screen hide"><div class="panel">
+  <h2>DAILY GIFT</h2>
+  <div class="sub">Come back every day for a bigger gift!</div>
+  <div id="giftGrid"></div>
+  <button class="big gold" id="giftClaim">CLAIM</button>
+  <button class="big gray" id="giftClose">Close</button>
+</div></div>
+
+<!-- field guide -->
+<div id="book" class="screen hide"><div class="panel">
+  <h2>FIELD GUIDE</h2>
+  <div class="sub">Every cryptid you meet gets a page.</div>
+  <div id="bookList"></div>
+  <button class="big gray" id="bookClose">Close</button>
+</div></div>
+
+<!-- settings -->
+<div id="settings" class="screen hide"><div class="panel">
+  <h2>Settings</h2>
+  <div class="set">🎵 Music <button id="setMusic">ON</button></div>
+  <div class="set">🔊 Sound <button id="setSound">ON</button></div>
+  <div class="set">📳 Vibration <button id="setVib">ON</button></div>
+  <div class="set">Cheat code <span><input id="cheatIn" maxlength="16" autocomplete="off"> <button id="cheatBtn">OK</button></span></div>
+  <div class="set">Erase progress <button id="resetBtn" style="background:#d02a2a">ERASE</button></div>
+  <button class="big gray" id="setClose">Close</button>
+  <p class="sub">Cryptid Patrol · drag left and right to steer · P pauses</p>
+</div></div>
+
+<script src="js/three.min.js"></script>
+<script src="js/models.js?v=1"></script>
+<script src="js/game.js?v=2"></script>
+</body>
+</html>

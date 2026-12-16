@@ -1,0 +1,8 @@
+{
+  "appId": "org.passionspathways.cryptidpatrol",
+  "appName": "Cryptid Patrol",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#0d1424"
+  }
+}
