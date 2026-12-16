@@ -5,13 +5,15 @@ A brick-built 3D action adventure in the style of the big brick-figure movie gam
 Open `index.html` in a browser. Nothing to install. Progress saves in the browser.
 
 ## Story (5 levels)
-| # | Level | Heroes | Boss |
+Each level has several areas, with cutscenes that play inside the level as the story moves along.
+
+| # | Level | What happens | Boss |
 |---|---|---|---|
-| 1 | **The League Assembles** (London) | Quatermain, Griffin, Nemo, Mina | Clockwork ambush in the Egyptian Hall |
-| 2 | **The House of Dorian Gray** (London) | + Dorian, Tom | Colonel Moran, the sharpshooter |
-| 3 | **The Beast of the Rue Morgue** (Paris) | Jekyll joins after | Mr. Hyde |
-| 4 | **The Nautilus Sails to Venice** | Dorian betrays the League at the end | The Clockwork Kraken |
-| 5 | **The Fortress in the Ice** (Mongolia) | Everyone (M is unmasked as Moriarty) | Moriarty's Clockwork Colossus |
+| 1 | **The League Assembles** | Quatermain alone in Kenya fights off the Phantom's men, then meets M, Nemo, Mina and Griffin in London and chases the thieves through the British Museum | Clockwork ambush in the Egyptian Hall |
+| 2 | **The House of Dorian Gray** | Tom saves Quatermain in a foggy garden, Dorian greets them from his burning house, Mina turns into bats, then the Nautilus rises out of the Thames | Colonel Moran, the sharpshooter |
+| 3 | **The Beast of the Rue Morgue** | Along the Seine by the Eiffel Tower, then across the rooftops after Hyde | Mr. Hyde (Jekyll joins after) |
+| 4 | **The Nautilus Sails to Venice** | Defuse the saboteur's bombs aboard the Nautilus, then Venice buildings topple like dominoes | The Clockwork Kraken (Dorian betrays the League) |
+| 5 | **The Fortress in the Ice** | Griffin rejoins on the frozen pass, free the kidnapped scientists, defeat Dorian with his own portrait, and M is unmasked as Moriarty | Moriarty's Clockwork Colossus |
 
 All dialogue is original. The heroes come from public-domain novels.
 
@@ -35,4 +37,4 @@ WASD / arrows move, Space jump (double jump), F or click hit (hold F or B near b
 - Club Shop: spend studs on extra hearts, a stud magnet, a stud doubler, and playable Moriarty, Moran and a Clockwork Constable
 
 ## Files
-`js/core.js` textures, bricks, sound and music · `js/figs.js` brick figures and portraits · `js/world.js` physics and puzzles · `js/bosses.js` bosses · `js/levels.js` levels and story · `js/main.js` game loop, HUD and menus.
+`js/core.js` textures, bricks, sound and music · `js/figs.js` brick figures and portraits · `js/world.js` physics and puzzles · `js/bosses.js` bosses · `js/levels.js` the main level areas · `js/story.js` opening and closing areas, in-level cutscenes and extra detail · `js/main.js` game loop, HUD and menus.

@@ -481,7 +481,7 @@ function updateHud(dt) {
       else h = `Come back in <b>Free Play</b> with <b>${c.name}</b>`;
     }
   }
-  W.hintZones.forEach(z => { if (!z.shown && a.pos.z < z.z) { z.shown = true; toast(z.text, 4.5); } });
+  W.hintZones.forEach(z => { if (!z.shown && a.pos.z < z.z && (z.zMin == null || a.pos.z > z.zMin)) { z.shown = true; toast(z.text, 4.5); } });
   hintBar(h);
   if (G.boss) { $('bossBar').classList.remove('hide'); $('bossName').textContent = G.boss.name; $('bossFill').style.width = (100 * Math.max(0, G.boss.hp) / G.boss.maxHp) + '%'; }
   else $('bossBar').classList.add('hide');
@@ -514,7 +514,12 @@ function cineNext() {
   $('cineName').textContent = who ? who.name : (L.narr ? '' : '');
   $('cineBox').classList.toggle('narr', !who);
   cine.text = L.text || L.narr || ''; cine.shown = 0; cine.typing = true;
-  if (who) { const m = G.party.find(p => p.form === L.who || p.id === L.who); if (m) { m.hop = 0.35; G.camFocus = m.pos; } }
+  if (L.cam) G.camFocus = new T.Vector3(L.cam[0], L.cam[1], L.cam[2]);
+  else if (who) {
+    const m = G.party.find(p => p.form === L.who || p.id === L.who);
+    if (m) { m.hop = 0.35; G.camFocus = m.pos; }
+    else { const n = W.npcs[L.who] || Object.values(W.npcs).find(n => n.id === L.who); if (n) { n.hop = 0.35; G.camFocus = n.pos; } }
+  }
 }
 function cineSkip() { if (!cine) return; cine.lines.slice(cine.i + 1).forEach(L => { if (L.fn) L.fn(); }); cineEnd(); }
 function cineEnd() {
@@ -531,6 +536,70 @@ function updateCine(dt) {
     $('cineText').innerHTML = cine.text.slice(0, Math.floor(cine.shown));
   } else $('cineText').innerHTML = cine.text;
   G.party.forEach(m => { if (m.hop > 0) { m.hop -= dt; m.f.body.position.y = Math.sin((0.35 - m.hop) / 0.35 * Math.PI) * 0.3; } });
+  Object.values(W.npcs).forEach(m => { if (m.hop > 0) { m.hop -= dt; m.f.body.position.y = Math.sin((0.35 - m.hop) / 0.35 * Math.PI) * 0.3; } });
+}
+
+/* ---------- story scenes inside a level ---------- */
+function fade(on) { $('fade').classList.toggle('on', !!on); }
+G.fade = fade;
+// replace the party (story only); the active hero stays if still in it
+G.setParty = function (ids, at) {
+  if (G.free) return;
+  const cur = G.activeActor();
+  const base = at ? new T.Vector3(at[0], at[1], at[2]) : cur.pos.clone();
+  const old = G.party;
+  G.party = ids.map((id, k) => {
+    let a = old.find(m => m.id === id);
+    if (!a) { a = makeActor(id); a.pos.set(base.x + (k % 4 - 1.5) * 1.1, base.y, base.z + 1 + Math.floor(k / 4) * 1.2); a.lastSafe.copy(a.pos); W.sparkle(new T.Vector3(a.pos.x, a.pos.y + 1, a.pos.z), 0xffffff, 10); }
+    return a;
+  });
+  old.forEach(m => { if (!G.party.includes(m)) { W.root.remove(m.f.root); W.sparkle(new T.Vector3(m.pos.x, m.pos.y + 1, m.pos.z), 0xffffff, 10); } });
+  G.party.forEach(m => m.isPlayer = false);
+  let i = G.party.indexOf(cur); if (i < 0) i = 0;
+  G.active = i; G.party[i].isPlayer = true;
+  updatePartyHud();
+};
+G.teleport = function (x, y, z) {
+  G.party.forEach((m, k) => {
+    const dx = m.isPlayer ? 0 : (k % 4 - 1.5) * 1.1, dz = m.isPlayer ? 0 : 1.2;
+    m.pos.set(x + dx, y, z + dz); m.vel.set(0, 0, 0); m.lastSafe.set(x, y, z); m.stuck = 0; m.dead = false; m.f.root.visible = true;
+  });
+  G.hook = null;
+  updateCamera(1, true);
+};
+G.applyTheme = (th) => applyTheme(th);
+function runScene(s) {
+  s.done = true;
+  if (s.padG) s.padG.visible = false;
+  if (s.pre) s.pre();
+  const finish = () => {
+    const after = () => {
+      if (s.to) G.teleport(s.to[0], s.to[1], s.to[2]);
+      if (s.theme) applyTheme(s.theme);
+      if (s.party) G.setParty(s.party);
+      if (s.post) s.post();
+      if (s.goal) toast(s.goal, 4);
+    };
+    if (s.to || s.theme) {
+      G.mode = 'cine'; fade(true);
+      setTimeout(() => { after(); setTimeout(() => { fade(false); if (G.mode === 'cine' && !cine) G.mode = 'play'; }, 250); }, 450);
+    } else after();
+  };
+  const lines = G.free ? (s.freeLines || []) : (s.lines || []);
+  if (lines.length) G.cine(lines.map(x => Object.assign({}, x)), finish); else finish();
+}
+G.runScene = runScene;
+function updateScenes(a) {
+  for (const s of W.scenes) {
+    if (s.done) continue;
+    if (s.needs && !W.isDone(s.needs)) { if (s.padG) s.padG.visible = false; continue; }
+    if (s.padG) { s.padG.visible = true; s.ring.rotation.z += 0.02; }
+    let hit;
+    if (s.pad) hit = Math.hypot(a.pos.x - s.pad[0], a.pos.z - s.pad[1]) < 1.4 && Math.abs(a.pos.y - (s.pad[2] || 0)) < 1.5;
+    else hit = a.pos.z < s.z && a.pos.z > (s.zMin == null ? -1e9 : s.zMin) && (s.xr == null || Math.abs(a.pos.x - (s.x || 0)) < s.xr);
+    if (hit && !a.dead) { runScene(s); return true; }
+  }
+  return false;
 }
 
 /* ---------- levels ---------- */
@@ -549,7 +618,7 @@ G.startLevel = function (i, free) {
   const cfg = L.build(W, G) || {};
   applyTheme(cfg.theme || {});
   G.party = [];
-  const ids = free ? heroesUnlocked() : L.party.slice();
+  const ids = free ? heroesUnlocked() : (L.startParty || L.party).slice();
   ids.forEach((id, k) => { const a = makeActor(id); a.pos.set((k % 4 - 1.5) * 1.1, (cfg.start && cfg.start[1]) || 0, ((cfg.start && cfg.start[2]) || 0) + Math.floor(k / 4) * 1.2); if (cfg.start) a.pos.x += cfg.start[0]; a.lastSafe.copy(a.pos); G.party.push(a); });
   G.active = 0; G.party[0].isPlayer = true;
   G.hp = G.maxHp = save.shop.hearts ? 5 : 4; G.inv = 0; G.levelStuds = 0; studShown = 0;
@@ -571,7 +640,7 @@ G.startBoss = function (b) { G.boss = b; X.music.stop(); X.music.start('boss'); 
 G.bossDefeated = function () {
   const b = G.boss; G.boss = null; X.sfx('win'); G.shake = 0.8;
   X.music.stop(); X.music.start('normal');
-  W.trigger('boss');
+  W.trigger((b && b.id) || 'boss');
   if (b && b.onDefeat) b.onDefeat();
 };
 G.collectArtifact = function (a) {
@@ -722,6 +791,7 @@ function tick(dt) {
     I.swapTo = -1;
     G.inv -= dt;
     if (!G.done) updatePlayer(a, dt); else animActor(a, dt);
+    if (!G.done && updateScenes(a)) return;
     let slot = 0;
     G.party.forEach(m => { if (m !== a) updateCompanion(m, dt, a, slot++); });
     W.updateEnemies(dt, a);
@@ -756,9 +826,10 @@ function tick(dt) {
       W.exit.g.visible = open; W.exit.ring.rotation.z += dt;
       if (open && !G.done && !a.dead && Math.hypot(a.pos.x - W.exit.pos.x, a.pos.z - W.exit.pos.z) < 1.4 && Math.abs(a.pos.y - W.exit.pos.y) < 1.5) finishLevel();
     }
-  } else animActor(a, dt);
+  } else { animActor(a, dt); if (G.mode === 'cine') W.updaters.forEach(f => f(dt, a)); }
   W.updateStuds(dt, G.party.filter(m => !m.dead), save.shop.magnet ? 4.5 : 2.4);
   W.updatePop(dt);
+  Object.values(W.npcs).forEach(n => X.animFig(n.f, n.anim, dt));
   W.doors.forEach(d => { const ty = d.open ? d.y - d.h - 0.1 : d.y; d.g.position.y += (ty - d.g.position.y) * Math.min(1, dt * 3); });
   W.breakables.forEach(b => { if (b.wob > 0) { b.wob -= dt; b.mesh.rotation.z = Math.sin(b.wob * 40) * b.wob * 0.5; } });
   W.hints.forEach(h => { if (h.on) { const y = h.base + Math.sin(G.t * 3) * 0.12; h.sp.position.y = y; h.ring.position.y = y; } });
