@@ -127,7 +127,7 @@ function readInput() {
       up: b(12) || ay < -0.5, down: b(13) || ay > 0.5, left: b(14) || ax < -0.5, right: b(15) || ax > 0.5 };
     if (Object.keys(now).some(k => now[k])) setPadMode(true);
     if (padMenu(now, padPrev)) { padPrev = now; continue; }
-    if (now.bk && !padPrev.bk && G.mode === 'cine') cineSkip();
+    if (G.mode === 'cine' && ((now.bk && !padPrev.bk) || (now.bb && !padPrev.bb))) { cineSkip(); padPrev = now; continue; }
     if (now.a && !padPrev.a) { edge.jump = true; X.audio.init(); if (G.mode === 'cine') cineNext(); }
     if (now.x && !padPrev.x) edge.attack = true;
     if (now.bb && !padPrev.bb) edge.special = true;

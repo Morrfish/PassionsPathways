@@ -39,7 +39,7 @@ Every level hides 3 roses. Some need heroes who aren't in that level's story, so
 | Power | E / right click | B |
 | Switch hero | Q / Tab / 1-9 | Y / RB |
 | Pause | Esc | Start |
-| Next line / skip cutscene | Space / Esc | A / Back |
+| Next line / skip cutscene | Space / Esc | A / B |
 | Menus | mouse | D-pad or stick to move, A to choose, B to go back |
 
 ## Files
