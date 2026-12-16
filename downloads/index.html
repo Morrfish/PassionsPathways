@@ -31,6 +31,7 @@
   .btn.win { background:var(--win); }
   .btn.and { background:var(--and); }
   .btn.web { background:#8b5cf6; }
+  .btn.htm { background:#0ea5e9; }
   .btn:hover { filter:brightness(1.12); }
   .empty { grid-column:1/-1; text-align:center; color:var(--muted); padding:40px; }
   footer { max-width:760px; margin:10px auto 50px; padding:0 20px; color:var(--muted); font-size:14px; line-height:1.6; }
@@ -40,7 +41,7 @@
 <body>
 <header>
   <h1>Mr. Morris' Programs</h1>
-  <p>Click a program's logo to download it. You get the version for your device: Android phones get the app, computers get the Windows installer.</p>
+  <p>Click a program's logo to download it. You get the version for your device: Android phones get the app, computers get the Windows installer. Programs marked “Use online” also run right in your browser.</p>
 </header>
 
 <div class="bar">
@@ -75,6 +76,8 @@ const PROGRAMS = [
     win:[["disc-rescue-windows","DiscRescue.exe","Windows",19]] },
   { name:"Disc-O-Matic", img:"disc-o-matic.webp", desc:"An all-in-one tool for copying video discs.",
     win:[["disc-o-matic-windows","Disc-O-Matic.zip","Windows .zip",395]] },
+  { name:"Drone Academy", img:"drone-academy.webp", web:"files/DroneAcademy.html", desc:"Learn to fly a drone: lessons and quizzes on safety and FAA rules, then practice flights in a 3D simulator.",
+    html:[[null,"files/DroneAcademy.html","HTML file",1.0]] },
   { name:"DVD Copier", img:"dvd-copier.svg", desc:"Copy a DVD to your computer.",
     win:[["dvd-copier-windows","DVDCopier.zip","Windows .zip",394]] },
   { name:"DVD to MP4", img:"dvd-to-mp4.svg", desc:"Save home-movie DVDs, even unfinished camcorder discs, as MP4 videos. Unzip it, put in the DVD and double-click Convert DVD to MP4.bat. Needs ffmpeg for the MP4 step.",
@@ -85,8 +88,12 @@ const PROGRAMS = [
     win:[["ink-dojo-windows","InkDojo-Setup.exe","Setup",287],["ink-dojo-windows","InkDojo-Portable.exe","Portable",286]] },
   { name:"Morrfish Studios", img:"morrfish-studios.webp", desc:"A multitrack audio editor: cut, fade, EQ, noise gate, captions, Remove Fillers for ums and uhs, and MP3/WAV export. Unzip it and double-click Launch Morrfish Studios.bat. Needs Python.",
     win:[[null,"files/MorrfishStudios.zip","Windows .zip",0.7]] },
+  { name:"MakerForge", img:"makerforge.webp", web:"files/MakerForge.html", desc:"Mr. Morris' maker workshop: design 3D parts, build and test circuits, program an Arduino with code blocks, and sketch.",
+    html:[[null,"files/MakerForge.html","HTML file",1.4]] },
   { name:"Morrfish Rush Studios", img:"morrfish-rush-studios.webp", desc:"Morrfish Rush Studios for Windows.",
     win:[["morrfish-rush-studios-windows","Morrfish.Rush.Studios.Setup.exe","Setup",7],["morrfish-rush-studios-windows","Morrfish.Rush.Studios.Portable.exe","Portable",15]] },
+  { name:"Olympian Productivity Suite", img:"olympian.webp", web:"files/OlympianProductivitySuite.html", desc:"An office suite of six apps: Apollo word processing, Athena presentations, Demeter spreadsheets, Hera notebooks, Poseidon databases and Aphrodite desktop publishing.",
+    html:[[null,"files/OlympianProductivitySuite.html","HTML file",5.9]] },
   { name:"Overlay Cam", img:"overlay-cam.webp", desc:"A camera app for your Android phone.",
     and:[["overlay-cam-apk","OverlayCam.apk","Android",9]] },
   { name:"Page Studio", img:"page-studio.webp", web:"../page-studio/", desc:"Make comics and picture books: lay out pages with panels, speech bubbles and pictures, then export a PDF, comic file, eBook, flipbook or webtoon strip. Unzip it and open index.html, or use it online.",
@@ -95,13 +102,15 @@ const PROGRAMS = [
     win:[["pathway-cad-windows","PathwayCAD-Setup.exe","Setup",88],["pathway-cad-windows","PathwayCAD-Portable.exe","Portable",87]] },
   { name:"Say It Back", img:"say-it-back.webp", desc:"A speaking app for your Android phone.",
     and:[["say-it-back-apk","SayItBack.apk","Android",12]] },
+  { name:"Windows Navigator", img:"windows-navigator.svg", web:"files/WindowsNavigator.html", desc:"Finding Your Way Around Windows: a follow-along classroom guide to the desktop, taskbar, Start menu, File Explorer and Settings, with a progress bar.",
+    html:[[null,"files/WindowsNavigator.html","HTML file",0.01]] },
 ];
 
 const isAndroid = /Android/i.test(navigator.userAgent);
 const url = f => f[0] ? REL + f[0] + "/" + f[1] : f[1];  // no release tag = a file hosted on this site
 const fmt = mb => mb >= 1000 ? (mb/1000).toFixed(1) + " GB" : mb < 0.1 ? Math.max(1, Math.round(mb*1000)) + " KB" : mb + " MB";
 // The logo downloads the best file for this device.
-const best = p => (isAndroid && p.and ? p.and[0] : (p.win || p.and)[0]);
+const best = p => (isAndroid && p.and ? p.and[0] : (p.win || p.and || p.html)[0]);
 
 const grid = document.getElementById("grid");
 let filter = "all";
@@ -116,7 +125,7 @@ function render() {
     const b = best(p);
     const card = document.createElement("div");
     card.className = "card";
-    const buttons = [...(p.win || []).map(f => ["win", f, "🪟"]), ...(p.and || []).map(f => ["and", f, "🤖"])]
+    const buttons = [...(p.win || []).map(f => ["win", f, "🪟"]), ...(p.and || []).map(f => ["and", f, "🤖"]), ...(p.html || []).map(f => ["htm", f, "📄"])]
       .map(([k, f, icon]) => `<a class="btn ${k}" href="${url(f)}" download>${icon} ${f[2]} <small>${fmt(f[3])}</small></a>`).join("") + (p.web ? `<a class="btn web" href="${p.web}" target="_blank" rel="noopener">🌐 Use online</a>` : "");
     card.innerHTML = `
       <a class="thumb" href="${url(b)}" download title="Download ${p.name} (${b[2]}, ${fmt(b[3])})">
