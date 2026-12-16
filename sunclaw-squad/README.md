@@ -1,0 +1,53 @@
+# Sunclaw Squad: Brick Heroes of the Drift
+
+An original, silly brick-built 3D action adventure in the style of an 80s Saturday-morning cartoon. The heroes are seven cat lighthouse keepers. They chase Captain Ratchet's sky-pirate rats and the light-hogging moth Countess Nocturna across the floating islands of the Drift, to win back the five Sunstones that keep the islands glowing and afloat.
+
+Every character, the story, the dialogue and the music ("Sunclaw March") are original to this game.
+
+Open `index.html` in a browser. Nothing to install. Progress saves in the browser. Works with keyboard and mouse, touch, or a game controller. Two players can play together on one screen.
+
+## Story (5 levels)
+| # | Level | What happens | Boss |
+|---|---|---|---|
+| 1 | **Lights Out in Whiskerwick** | Pirates raid the harbour. Granny Butterbean smashes the blocked alley, Ziggy gets stuck on a rock (again), and the Squad climbs to the lighthouse | Bosun Bristle, the politest pirate in the sky |
+| 2 | **Skyport Scramble** | Floating docks and airships. Captain Wren joins and sails over the gaps; Goldie swings down the drawbridge | Captain Ratchet on his airship's high deck |
+| 3 | **The Glimmerwood** | A forest of glowing mushrooms. Inkwell (who was there all along) sneaks past the moth lookout lamps, and Countess Nocturna is revealed as the villain | Nocturna's Gloom Moths and the Bilge Brute |
+| 4 | **Cinderpeak Forge** | A volcano island. Ember climbs out of her lava hot tub and walks through the wall of fire | Captain Ratchet, round two |
+| 5 | **The Gloom Spire** | Nocturna's tower: moth lamps, a fire hall, a sky gap and a cracked wall | Countess Nocturna |
+
+## The Squad
+| Hero | Animal | Power | Solves |
+|---|---|---|---|
+| Goldie Sunpaw | lioness, team leader | Lantern Chain | golden rings |
+| Tansy Thornpaw | ocelot scout | Acorn Slingshot | bullseye targets |
+| Granny Butterbean | Maine coon cook | Frying Pan | cracked bricks |
+| Ziggy Fizzwhisker | serval kid | Spring Paws (super jump) | high ledges |
+| Captain Wren Snowtuft | snow leopard sky-sailor | Kite Cape (hold Jump to sail) | wide gaps |
+| Inkwell | black cat | Shadow Fur | moth lookout lamps |
+| Ember Rustcoat | caracal blacksmith | Forge Fur (and hot cocoa for a heart) | fire |
+
+Every level hides 3 Golden Yarn Balls. Some need heroes who aren't in that level's story, so come back in **Free Play**. A Rat Deckhand, Bosun Bristle, Captain Ratchet and Countess Nocturna can be bought in Granny's Shop.
+
+## Controls
+| | Keyboard | Controller |
+|---|---|---|
+| Move | WASD / arrows | left stick / D-pad |
+| Jump (twice to double jump) | Space | A |
+| Hit (hold to build) | F / left click | X |
+| Power | E / right click | B |
+| Switch hero | Q / Tab / 1-9 | Y / RB |
+| Swing the camera | Z / C (V resets) | right stick or triggers |
+| Pause | Esc | Start |
+| Next line / skip cutscene | Space / Esc | A / B |
+
+Player 2 joins with **Start** on a second controller or **Enter** on the keyboard, and the screen splits in two.
+
+## Files
+- `js/core.js` textures, brick materials, sound effects and the "Sunclaw March" theme
+- `js/figs.js` the brick figures: cats with ears, whiskers and tails, rat pirates and moths
+- `js/world.js` level pieces, puzzles, enemies and physics
+- `js/bosses.js` the charging duel and the high-deck lantern fight
+- `js/levels.js` the five levels and all the cutscenes
+- `js/main.js` game loop, input, camera, split screen, HUD, menus and saving
+
+Built on the same engine as Star-Crossed Bricks. Uses [three.js](https://threejs.org) (MIT license, see `js/three.LICENSE.txt`). Not affiliated with any toy company or TV show.
