@@ -95,6 +95,7 @@ body.incine #touch{opacity:.2}
 #title{background:linear-gradient(#0000 40%,#000a)}
 .logo{font-family:var(--font);font-weight:bold;font-size:clamp(40px,8vw,92px);line-height:.95;margin:0;color:var(--gold);letter-spacing:1px;
   text-shadow:0 2px 0 #fff6,0 5px 0 #8a5a10,0 8px 0 #4a2a08,0 12px 24px #000}
+.logoImg{display:block;width:min(620px,86vw);max-height:38vh;object-fit:contain;margin:0 auto;filter:drop-shadow(0 8px 18px rgba(0,0,0,.6))}
 .logo small{display:block;font-size:.36em;color:var(--cream);letter-spacing:3px;margin-top:10px;text-shadow:0 3px 0 #000,0 0 14px #000}
 .tag{font-family:var(--font);font-style:italic;font-size:17px;max-width:620px;margin:10px auto 18px;text-shadow:0 2px 6px #000}
 .btn{display:inline-block;margin:6px;padding:12px 26px;border-radius:30px;font-weight:bold;font-size:18px;color:#2a1a08;background:linear-gradient(#ffe38a,#e0a836);border:3px solid #fff4c0;box-shadow:0 5px 0 #8a5a10,0 8px 16px #0008;transition:transform .08s}
@@ -195,7 +196,7 @@ body:not(.touch) #tCamL,body:not(.touch) #tCamR{display:none}
 </div>
 
 <div id="title" class="screen">
-  <h1 class="logo">Extraordinary Bricks<small>THE LEAGUE OF 1899</small></h1>
+  <h1 class="logo"><img class="logoImg" src="img/logo.webp" alt="A League of Extraordinary Bricks"><small>THE LEAGUE OF 1899</small></h1>
   <div class="tag">A hunter, a sea captain, a scientist, an invisible man, a gentleman who never ages, a doctor with a monstrous secret, and an American secret agent with a very big jump. Together they must stop the masked Phantom and his clockwork army before he starts a world war.</div>
   <div class="row"><button class="btn" id="bContinue">Start the Story</button></div>
   <div class="row"><button class="btn alt sm" id="bMap">Level Select</button><button class="btn alt sm" id="bHeroes">The League</button><button class="btn alt sm" id="bShop">Club Shop</button><button class="btn alt sm" id="bHow">How to Play</button></div>
@@ -264,13 +265,13 @@ body:not(.touch) #tCamL,body:not(.touch) #tCamR{display:none}
 </div>
 
 <script src="js/three.min.js"></script>
-<script src="js/core.js?v=5"></script>
-<script src="js/figs.js?v=5"></script>
-<script src="js/world.js?v=5"></script>
-<script src="js/bosses.js?v=5"></script>
-<script src="js/levels.js?v=5"></script>
-<script src="js/story.js?v=5"></script>
-<script src="js/expand.js?v=5"></script>
-<script src="js/main.js?v=5"></script>
+<script src="js/core.js?v=6"></script>
+<script src="js/figs.js?v=6"></script>
+<script src="js/world.js?v=6"></script>
+<script src="js/bosses.js?v=6"></script>
+<script src="js/levels.js?v=6"></script>
+<script src="js/story.js?v=6"></script>
+<script src="js/expand.js?v=6"></script>
+<script src="js/main.js?v=6"></script>
 </body>
 </html>
