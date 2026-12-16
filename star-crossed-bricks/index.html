@@ -98,6 +98,8 @@ body.incine #touch{opacity:.2}
 .logo{font-family:var(--font);font-weight:bold;font-size:clamp(40px,8vw,92px);line-height:.95;margin:0;color:var(--gold);letter-spacing:1px;
   text-shadow:0 2px 0 #fff6,0 5px 0 #8a5a10,0 8px 0 #4a2a08,0 12px 24px #000}
 .logo small{display:block;font-size:.36em;color:var(--cream);letter-spacing:3px;margin-top:10px;text-shadow:0 3px 0 #000,0 0 14px #000}
+.logoImg{display:block;margin:0 auto;width:min(560px,86vw);max-height:42vh;object-fit:contain;filter:drop-shadow(0 8px 18px #000a)}
+@media (max-height:520px){#title .tag{display:none}.logoImg{max-height:40vh}}
 .tag{font-family:var(--font);font-style:italic;font-size:17px;max-width:620px;margin:10px auto 18px;text-shadow:0 2px 6px #000}
 .btn{display:inline-block;margin:6px;padding:12px 26px;border-radius:30px;font-weight:bold;font-size:18px;color:#2a1a08;background:linear-gradient(#ffe38a,#e0a836);border:3px solid #fff4c0;box-shadow:0 5px 0 #8a5a10,0 8px 16px #0008;transition:transform .08s}
 .btn:hover{transform:translateY(-2px)}
@@ -193,7 +195,7 @@ body:not(.touch) #tCamL,body:not(.touch) #tCamR{display:none}
 </div>
 
 <div id="title" class="screen">
-  <h1 class="logo">Star-Crossed Bricks<small>ROMEO &amp; JULIET</small></h1>
+  <h1 class="logo"><img class="logoImg" src="img/logo.webp" alt="Star-Crossed Bricks: A Romeo and Juliet Bricks Adventure"></h1>
   <div class="tag">Two families. One old feud. A masked party, a balcony, a secret wedding, sword fights in the hot streets of Verona, and two young people who fall in love when they really, really shouldn't. Play the whole of Shakespeare's play, one act at a time.</div>
   <div class="row"><button class="btn" id="bContinue">Start the Story</button></div>
   <div class="row"><button class="btn alt sm" id="bMap">Level Select</button><button class="btn alt sm" id="bHeroes">The Players</button><button class="btn alt sm" id="bShop">Verona Market</button><button class="btn alt sm" id="bHow">How to Play</button></div>
@@ -264,12 +266,12 @@ body:not(.touch) #tCamL,body:not(.touch) #tCamR{display:none}
 </div>
 
 <script src="js/three.min.js"></script>
-<script src="js/core.js?v=2"></script>
-<script src="js/figs.js?v=2"></script>
-<script src="js/world.js?v=2"></script>
-<script src="js/bosses.js?v=2"></script>
-<script src="js/levels.js?v=2"></script>
-<script src="js/expand.js?v=2"></script>
-<script src="js/main.js?v=2"></script>
+<script src="js/core.js?v=3"></script>
+<script src="js/figs.js?v=3"></script>
+<script src="js/world.js?v=3"></script>
+<script src="js/bosses.js?v=3"></script>
+<script src="js/levels.js?v=3"></script>
+<script src="js/expand.js?v=3"></script>
+<script src="js/main.js?v=3"></script>
 </body>
 </html>
