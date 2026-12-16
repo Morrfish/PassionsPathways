@@ -66,6 +66,8 @@ const PROGRAMS = [
     win:[["anime-squad-windows","AnimeSquad.exe","Windows",76]], and:[["anime-squad-apk","AnimeSquad.apk","Android",10]] },
   { name:"Atelier Studio", img:"atelier-studio.webp", desc:"A fashion design studio: turn a drawing into an outfit with real fabrics and see it on a 3D mannequin.",
     win:[["atelier-studio-windows","AtelierStudio-Setup.exe","Setup",82],["atelier-studio-windows","AtelierStudio-Portable.exe","Portable",82]] },
+  { name:"Card Studio", img:"card-studio.webp", desc:"Design trading cards: open a Photoshop card, add text, pictures and shapes, save sets, and print sheets with cut lines. Unzip it, then double-click Open Card Studio.bat.",
+    win:[[null,"files/CardStudio.zip","Windows .zip",0.9]] },
   { name:"CD Ripper", img:"cd-ripper.webp", desc:"Copy the songs from a music CD onto your computer.",
     win:[["cd-ripper-windows","CDRipper.exe","Windows",19]] },
   { name:"Disc Rescue", img:"disc-rescue.webp", desc:"Save the files off a CD or DVD onto your computer.",
@@ -89,7 +91,7 @@ const PROGRAMS = [
 ];
 
 const isAndroid = /Android/i.test(navigator.userAgent);
-const url = f => REL + f[0] + "/" + f[1];
+const url = f => f[0] ? REL + f[0] + "/" + f[1] : f[1];  // no release tag = a file hosted on this site
 const fmt = mb => mb >= 1000 ? (mb/1000).toFixed(1) + " GB" : mb + " MB";
 // The logo downloads the best file for this device.
 const best = p => (isAndroid && p.and ? p.and[0] : (p.win || p.and)[0]);
