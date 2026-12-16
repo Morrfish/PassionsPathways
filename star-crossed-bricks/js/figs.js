@@ -7,12 +7,14 @@ const SKIN = '#f3c9a0';
 /* Characters from William Shakespeare's Romeo and Juliet (1597). Montagues wear blue, Capulets wear red. */
 const MON = '#2a4a9a', CAP = '#a01a2a', GOLD = '#d4a017';
 X.CHARS = {
-  romeo: { name: 'Romeo Montague', short: 'Romeo', torso: MON, legs: '#1a2448', skin: SKIN, hat: { type: 'hair', color: '#3a2414' }, trim: GOLD,
-    face: { brows: '#3a2414', mouth: 'smile' }, art: 'doublet', hand: null, ability: 'superjump', color: '#5a8ae8',
+  romeo: { name: 'Romeo Montague', short: 'Romeo', torso: '#1c2a5a', legs: '#1a2040', skin: SKIN, hat: { type: 'curls', color: '#6a3a1a' }, trim: GOLD,
+    sleeves: '#f2ede2', puff: '#f2ede2', cape: '#b01e28', capeLining: '#7a1018',
+    face: { brows: '#4a2a14', mouth: 'smile' }, art: 'romeo', hand: null, ability: 'superjump', color: '#5a8ae8',
     power: "Love's Light Wings", powerText: 'Leaps up onto high walls and balconies that nobody else can reach.',
     desc: 'A Montague and a hopeless romantic. He falls in love about once a week, but this time it is for real.', book: "“With love's light wings did I o'erperch these walls.” (Act 2, Scene 2)" },
-  juliet: { name: 'Juliet Capulet', short: 'Juliet', torso: '#c8304a', legs: '#8a1a30', skin: '#f6dcc6', skirt: true, hat: { type: 'long', color: '#6a3a1a' }, trim: GOLD,
-    face: { lips: '#c02040', lashes: true, brows: '#6a3a1a' }, art: 'gown', hand: null, ability: 'hook', color: '#e8506a',
+  juliet: { name: 'Juliet Capulet', short: 'Juliet', torso: '#a81c2c', legs: '#8a1424', skin: '#f6dcc6', skirt: true, hat: { type: 'wavy', color: '#5e3218' }, trim: GOLD,
+    sleeves: '#f4e4d0', puff: ['#f4e4d0', '#b01e2c'],
+    face: { lips: '#c02040', lashes: true, brows: '#5e3218', mouth: 'smile' }, art: 'juliet', hand: null, ability: 'hook', color: '#e8506a',
     power: 'Rope Ladder', powerText: 'Throws her rope ladder up to golden rings and pulls things down. It hits enemies too.',
     desc: 'A Capulet, almost fourteen. Clever, brave, and much quicker to make up her mind than Romeo.', book: '“My only love sprung from my only hate!” (Act 1, Scene 5)' },
   mercutio: { name: 'Mercutio', short: 'Mercutio', torso: '#e0a020', legs: '#6a2a7a', skin: SKIN, hat: { type: 'feather', color: '#6a2a7a', feather: '#f4f4f4' }, trim: '#6a2a7a',
@@ -115,7 +117,8 @@ function faceTexture(def) {
     // mouth
     g.lineCap = 'round';
     const m = f.mouth || 'smile';
-    if (f.lips) { g.fillStyle = f.lips; g.beginPath(); g.ellipse(cx, 49, 7, 3.2, 0, 0, 7); g.fill(); }
+    if (f.lips && f.mouth === 'smile') { g.fillStyle = f.lips; g.beginPath(); g.moveTo(cx - 9, 46); g.quadraticCurveTo(cx, 50, cx + 9, 46); g.quadraticCurveTo(cx, 55, cx - 9, 46); g.fill(); }
+    else if (f.lips) { g.fillStyle = f.lips; g.beginPath(); g.ellipse(cx, 49, 7, 3.2, 0, 0, 7); g.fill(); }
     else if (m === 'smile') { g.strokeStyle = '#111'; g.lineWidth = 3; g.beginPath(); g.arc(cx, 40, 11, 0.35, Math.PI - 0.35); g.stroke(); }
     else if (m === 'grin') { g.fillStyle = '#111'; g.beginPath(); g.arc(cx, 42, 12, 0.1, Math.PI - 0.1); g.fill(); g.fillStyle = '#fff'; g.fillRect(cx - 10, 43, 20, 4); }
     else if (m === 'smirk') { g.strokeStyle = '#111'; g.lineWidth = 3; g.beginPath(); g.moveTo(cx - 9, 49); g.quadraticCurveTo(cx + 4, 52, cx + 11, 45); g.stroke(); }
@@ -181,6 +184,35 @@ function torsoTexture(def) {
         gear(24, 26, 13); gear(44, 40, 9);
         g.fillStyle = '#3a2a10'; [[8, 8], [56, 8], [8, 56], [56, 56]].forEach(p => { g.beginPath(); g.arc(p[0], p[1], 2.5, 0, 7); g.fill(); });
         break;
+      case 'romeo': {
+        // navy doublet with gold embroidery, a white shirt at the neck and a brown belt with a gold buckle
+        const tr = def.trim || '#d4a017';
+        g.fillStyle = '#f2ede2'; g.beginPath(); g.moveTo(25, 0); g.lineTo(32, 10); g.lineTo(39, 0); g.fill();
+        g.strokeStyle = tr; g.lineWidth = 1.6;
+        g.beginPath(); g.moveTo(25, 0); g.lineTo(32, 10); g.lineTo(39, 0); g.stroke();
+        g.beginPath(); g.moveTo(32, 10); g.lineTo(32, 46); g.stroke();
+        for (let y = 14; y < 44; y += 8) [-1, 1].forEach(sd => { g.beginPath(); g.arc(32 + sd * 8, y, 4, sd > 0 ? Math.PI : 0, sd > 0 ? Math.PI * 2.6 : Math.PI * 1.6); g.stroke(); g.beginPath(); g.arc(32 + sd * 15, y + 3, 2.5, 0, 7); g.stroke(); });
+        g.fillStyle = tr; for (let y = 13; y < 46; y += 6) { g.beginPath(); g.arc(32, y, 1.3, 0, 7); g.fill(); }
+        g.fillRect(0, 0, 64, 2);
+        g.fillStyle = '#5a3418'; g.fillRect(0, 47, 64, 7);
+        g.fillStyle = tr; g.fillRect(27, 46, 10, 9); g.fillStyle = '#5a3418'; g.fillRect(30, 49, 4, 3);
+        g.fillStyle = dark; g.fillRect(0, 55, 64, 9);
+        break;
+      }
+      case 'juliet': {
+        // red gown with an embroidered gold bodice and a cream neckline
+        const tr = def.trim || '#d4a017';
+        g.fillStyle = '#f4e4d0'; g.fillRect(14, 0, 36, 10);
+        g.fillStyle = tr; g.fillRect(12, 9, 40, 3);
+        g.fillStyle = '#7a1420'; g.beginPath(); g.moveTo(20, 12); g.lineTo(44, 12); g.lineTo(36, 58); g.lineTo(28, 58); g.fill();
+        g.strokeStyle = tr; g.lineWidth = 1.5;
+        g.beginPath(); g.moveTo(20, 12); g.lineTo(28, 58); g.moveTo(44, 12); g.lineTo(36, 58); g.stroke();
+        for (let y = 18; y < 54; y += 7) { g.beginPath(); g.moveTo(32, y - 3); g.quadraticCurveTo(26, y, 32, y + 3); g.quadraticCurveTo(38, y, 32, y - 3); g.stroke(); }
+        g.fillStyle = tr; for (let y = 16; y < 56; y += 7) { g.beginPath(); g.arc(32, y, 1.2, 0, 7); g.fill(); }
+        for (let x = 16; x < 50; x += 4) { g.beginPath(); g.arc(x, 4, 1.1, 0, 7); g.fill(); }
+        g.fillStyle = light; g.fillRect(0, 12, 8, 52); g.fillRect(56, 12, 8, 52);
+        break;
+      }
       case 'doublet': {
         const tr = def.trim || '#d4a017';
         g.fillStyle = 'rgba(255,255,255,0.18)'; for (let x = 6; x < 60; x += 10) g.fillRect(x, 10, 3, 34);
@@ -275,6 +307,28 @@ function hatMesh(h, skin) {
     case 'tophat': add(new T.CylinderGeometry(0.24, 0.24, 0.02, 22), 0, 0.03, 0); add(new T.CylinderGeometry(0.15, 0.15, 0.32, 20), 0, 0.2, 0); add(new T.CylinderGeometry(0.152, 0.152, 0.05, 20), 0, 0.07, 0, X.mat('#7a1020')); break;
     case 'helmet': add(cap(0.18, 0.5), 0, 0.03, 0).scale.set(1, 1.7, 1.05); add(new T.CylinderGeometry(0.21, 0.21, 0.02, 20), 0, 0.03, 0); add(new T.SphereGeometry(0.035, 8, 8), 0, 0.34, 0); add(new T.CircleGeometry(0.045, 8), 0, 0.15, 0.17, X.mat('#e8c860', 'shiny')); break;
     case 'hair': add(cap(0.172, 0.5), 0, -0.01, 0); for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; add(new T.SphereGeometry(0.065, 8, 6), Math.cos(a) * 0.14, 0.05 + (i % 2) * 0.03, Math.sin(a) * 0.14 - 0.02); } add(new T.SphereGeometry(0.07, 8, 6), 0.04, 0.12, 0.1); break;
+    case 'curls': {
+      // shoulder-length curly hair, swept to one side at the front
+      add(cap(0.182, 0.56), 0, -0.012, -0.005).scale.set(1, 0.9, 1);
+      for (let i = 0; i < 12; i++) { const a = -0.25 + i / 11 * (Math.PI + 0.5); add(new T.SphereGeometry(0.062, 9, 7), Math.cos(a) * 0.168, 0.0 + Math.sin(i * 1.7) * 0.015, -Math.sin(a) * 0.15 + 0.02); }
+      for (let i = 0; i < 9; i++) { const a = Math.PI * 0.08 + i / 8 * Math.PI * 0.84; add(new T.SphereGeometry(0.064, 9, 7), Math.cos(a) * 0.165, -0.1 - (i % 2) * 0.04, -Math.sin(a) * 0.12 - 0.04); }
+      [-1, 1].forEach(sd => { add(new T.SphereGeometry(0.058, 8, 6), sd * 0.165, -0.06, 0.05); add(new T.SphereGeometry(0.055, 8, 6), sd * 0.17, -0.15, 0.01); });
+      const fr = add(new T.SphereGeometry(0.09, 10, 8), 0.04, 0.035, 0.12); fr.scale.set(1.5, 0.6, 0.7); fr.rotation.z = -0.25;
+      add(new T.SphereGeometry(0.05, 8, 6), -0.09, 0.03, 0.12);
+      break;
+    }
+    case 'wavy': {
+      // long wavy hair down the back, with a beaded gold headband
+      add(cap(0.176, 0.55), 0, -0.01, 0);
+      add(new T.BoxGeometry(0.34, 0.46, 0.11), 0, -0.22, -0.11);
+      for (let i = 0; i < 6; i++) add(new T.SphereGeometry(0.065, 9, 7), -0.15 + i * 0.06, -0.44 - (i % 2) * 0.03, -0.1);
+      for (let r = 0; r < 3; r++) for (let i = 0; i < 4; i++) add(new T.SphereGeometry(0.055, 8, 6), -0.12 + i * 0.08 + (r % 2) * 0.04, -0.06 - r * 0.12, -0.17);
+      [-1, 1].forEach(sd => { for (let k = 0; k < 4; k++) add(new T.SphereGeometry(0.062, 9, 7), sd * (0.16 + (k % 2) * 0.02), -0.04 - k * 0.1, 0.0 + (k % 2) * 0.03); });
+      for (let i = 0; i < 7; i++) { const a = Math.PI * 0.15 + i / 6 * Math.PI * 0.7; add(new T.SphereGeometry(0.06, 9, 7), Math.cos(a) * 0.16, 0.08, Math.sin(a) * -0.13 - 0.02); }
+      const gold = X.mat('#e8b830', 'shiny');
+      for (let i = 0; i < 16; i++) { const a = -0.3 + i / 15 * (Math.PI + 0.6); add(new T.SphereGeometry(0.02, 6, 5), Math.cos(a) * 0.178, 0.045, Math.sin(a) * 0.168, gold); }
+      break;
+    }
     case 'long': add(cap(0.17, 0.52), 0, -0.01, 0); add(new T.BoxGeometry(0.32, 0.42, 0.1), 0, -0.2, -0.12); add(new T.BoxGeometry(0.06, 0.3, 0.12), -0.15, -0.14, 0); add(new T.BoxGeometry(0.06, 0.3, 0.12), 0.15, -0.14, 0); { const c = add(new T.TorusGeometry(0.168, 0.012, 6, 24), 0, 0.03, 0, X.mat('#ffd040', 'shiny')); c.rotation.x = Math.PI / 2 - 0.15; } add(new T.SphereGeometry(0.025, 6, 4), 0, 0.06, 0.165, X.mat('#ffffff', 'shiny')); break;
     case 'beret': { const b = add(new T.CylinderGeometry(0.2, 0.19, 0.06, 20), 0.03, 0.07, 0); b.rotation.z = -0.18; add(cap(0.168, 0.35), 0, -0.01, 0, X.mat('#6a4a2a', 'shiny')); break; }
     case 'feather': { const b = add(new T.CylinderGeometry(0.21, 0.2, 0.07, 20), 0.02, 0.07, 0); b.rotation.z = -0.15; add(new T.TorusGeometry(0.19, 0.02, 6, 20), 0.02, 0.06, 0, X.mat('#d4a017', 'shiny')).rotation.x = Math.PI / 2; const f = add(new T.ConeGeometry(0.035, 0.4, 6), -0.15, 0.24, -0.05, X.mat(h.feather || '#ffffff', 'shiny')); f.rotation.z = 0.6; f.rotation.x = -0.3; add(cap(0.168, 0.35), 0, -0.01, 0, X.mat('#2a1a10', 'shiny')); break; }
@@ -339,7 +393,23 @@ X.makeFig = function (id, opts) {
   f.armL.position.set(-0.27, 1.06, 0); f.armR.position.set(0.27, 1.06, 0);
   f.armL.rotation.z = -0.12; f.armR.rotation.z = 0.12;
   body.add(f.armL, f.armR);
-  [f.armL, f.armR].forEach(a => { mesh(g0.arm, torsoM, a); mesh(g0.hand, skinM, a); });
+  const armM = def.sleeves ? M(def.sleeves) : torsoM;
+  [f.armL, f.armR].forEach(a => { mesh(g0.arm, armM, a); mesh(g0.hand, skinM, a); });
+  if (def.puff) {
+    // puffed sleeves at the shoulders, plain or striped
+    const pm = Array.isArray(def.puff) ? new T.MeshPhongMaterial({ shininess: 40, map: X.canvasTex(32, 16, g => { def.puff.forEach((c, i) => { g.fillStyle = c; for (let x = i * 4; x < 32; x += 4 * def.puff.length) g.fillRect(x, 0, 4, 16); }); }) }) : M(def.puff);
+    if (pm.map) mats.push(pm);
+    [f.armL, f.armR].forEach(a => { const p = mesh(new T.SphereGeometry(0.1, 12, 9), pm, a, 0, -0.02, 0); p.scale.set(1, 0.95, 1.05); });
+  }
+  if (def.cape) {
+    // a cape hanging from the shoulders, wider at the bottom
+    const cg = new T.BoxGeometry(0.5, 0.66, 0.035); const cp = cg.attributes.position;
+    for (let i = 0; i < cp.count; i++) if (cp.getY(i) < 0) cp.setX(i, cp.getX(i) * 1.3);
+    cg.computeVertexNormals(); cg.translate(0, -0.33, 0);
+    const capeM = M(def.cape), linM = M(def.capeLining || def.cape);
+    const cape = new T.Mesh(cg, [capeM, capeM, capeM, capeM, linM, capeM]); cape.position.set(0, 1.12, -0.15); cape.rotation.x = 0.14; cape.castShadow = true; body.add(cape); f.cape = cape;
+    [-1, 1].forEach(sd => { const c = mesh(new T.SphereGeometry(0.075, 10, 8), capeM, body, sd * 0.19, 1.1, -0.07); c.scale.set(1.2, 0.7, 1.3); });
+  }
   const item = itemMesh(def.hand); item.position.set(0, -0.37, 0.05); f.armR.add(item); f.item = item;
   // head
   mesh(g0.neck, skinM, body, 0, 1.15, 0);
@@ -383,6 +453,7 @@ X.animFig = function (f, s, dt) {
   f.armL.rotation.x += (aL - f.armL.rotation.x) * k; f.armR.rotation.x += (aR - f.armR.rotation.x) * k;
   f.armL.rotation.z += (-az - f.armL.rotation.z) * k; f.armR.rotation.z += (az - f.armR.rotation.z) * k;
   f.body.position.y = bob;
+  if (f.cape) { const flow = 0.14 + sp * 0.5 + (s.air ? 0.45 : 0) + (s.glide ? 0.3 : 0); f.cape.rotation.x += (flow + Math.sin(f.t * 9) * 0.04 * sp - f.cape.rotation.x) * k; }
   if (f.key) f.key.rotation.z += dt * 3;
 };
 
