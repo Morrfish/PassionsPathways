@@ -109,7 +109,39 @@ function setupTouch() {
   });
 }
 addEventListener('touchstart', () => { if (!touch.on) { touch.on = true; document.body.classList.add('touch'); } }, { once: false, passive: true });
-let padPrev = {};
+let padPrev = {}, padSeen = false;
+/* ---------- controller menus ---------- */
+const nav = { held: '', t: 0, focus: null };
+function menuScreen() { return [...document.querySelectorAll('.screen')].find(s => !s.classList.contains('hide')); }
+function menuItems(scr) { return [...scr.querySelectorAll('button')].filter(b => !b.disabled && !b.hasAttribute('data-nopad') && b.offsetParent !== null); }
+function setFocus(el) {
+  if (nav.focus) nav.focus.classList.remove('padfocus');
+  nav.focus = el;
+  if (el) { el.classList.add('padfocus'); el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+}
+function menuPad(dx, dy, press, back, start) {
+  const scr = menuScreen(); const items = menuItems(scr);
+  document.body.classList.add('padnav');
+  if (!items.length) return;
+  if (!nav.focus || !items.includes(nav.focus)) setFocus(items[0]);
+  const key = dx + ',' + dy, nowT = performance.now();
+  if ((dx || dy) && (key !== nav.held || nowT - nav.t > 260)) {
+    nav.held = key; nav.t = nowT;
+    const r0 = nav.focus.getBoundingClientRect(), c0 = [r0.left + r0.width / 2, r0.top + r0.height / 2];
+    let best = null, bs = Infinity;
+    items.forEach(b => {
+      if (b === nav.focus) return;
+      const r = b.getBoundingClientRect(), vx = r.left + r.width / 2 - c0[0], vy = r.top + r.height / 2 - c0[1];
+      const along = dx ? vx * dx : vy * dy, across = dx ? Math.abs(vy) : Math.abs(vx);
+      if (along <= 4) return;
+      const sc = along + across * 2.5; if (sc < bs) { bs = sc; best = b; }
+    });
+    if (best) { setFocus(best); X.sfx('clack'); }
+  } else if (!dx && !dy) nav.held = '';
+  if (press) { X.audio.init(); nav.focus.click(); setTimeout(() => { const s2 = menuScreen(); if (s2 && !menuItems(s2).includes(nav.focus)) setFocus(null); }, 0); }
+  else if (back) { const bk = scr.querySelector('[data-back]') || (scr.id === 'pause' && $('bResume')); if (bk) bk.click(); }
+  else if (start && scr.id === 'pause') $('bResume').click();
+}
 function readInput() {
   let mx = 0, mz = 0;
   if (keys.KeyA || keys.ArrowLeft) mx -= 1; if (keys.KeyD || keys.ArrowRight) mx += 1;
@@ -123,8 +155,24 @@ function readInput() {
     if (Math.abs(ax) > 0.2) mx += ax; if (Math.abs(ay) > 0.2) mz += ay;
     const b = i => p.buttons[i] && p.buttons[i].pressed;
     if (b(14)) mx -= 1; if (b(15)) mx += 1; if (b(12)) mz -= 1; if (b(13)) mz += 1;
-    const now = { a: b(0), x: b(2), bb: b(1), y: b(3), st: b(9), lb: b(4), rb: b(5) };
-    if (now.a && !padPrev.a) { edge.jump = true; X.audio.init(); if (G.mode === 'cine') cineNext(); }
+    const now = { a: b(0), x: b(2), bb: b(1), y: b(3), st: b(9), sel: b(8), lb: b(4), rb: b(5) };
+    padSeen = true;
+    // menus: the stick and D-pad move between buttons, A presses, B goes back
+    if (menuScreen()) {
+      const dx = (b(14) ? -1 : 0) + (b(15) ? 1 : 0) + (Math.abs(ax) > 0.5 ? Math.sign(ax) : 0);
+      const dy = (b(12) ? -1 : 0) + (b(13) ? 1 : 0) + (Math.abs(ay) > 0.5 ? Math.sign(ay) : 0);
+      menuPad(Math.sign(dx), Math.sign(dy), now.a && !padPrev.a, now.bb && !padPrev.bb, now.st && !padPrev.st);
+      padPrev = now; mx = 0; mz = 0;
+      continue;
+    }
+    // cutscenes: A shows the next line, B, Start or Back skips the whole scene
+    if (G.mode === 'cine' && cine) {
+      if (now.a && !padPrev.a) cineNext();
+      if ((now.bb && !padPrev.bb) || (now.st && !padPrev.st) || (now.sel && !padPrev.sel)) cineSkip();
+      padPrev = now; mx = 0; mz = 0;
+      continue;
+    }
+    if (now.a && !padPrev.a) { edge.jump = true; X.audio.init(); }
     if (now.x && !padPrev.x) edge.attack = true;
     if (now.bb && !padPrev.bb) edge.special = true;
     if ((now.y && !padPrev.y) || (now.rb && !padPrev.rb)) edge.swap = true;
@@ -132,6 +180,7 @@ function readInput() {
     jumpHeld = jumpHeld || now.a; attackHeld = attackHeld || now.x;
     padPrev = now;
   }
+  document.body.classList.toggle('padmenu', padSeen && !!menuScreen());
   const l = Math.hypot(mx, mz); if (l > 1) { mx /= l; mz /= l; }
   I.mx = mx; I.mz = mz; I.jumpHeld = jumpHeld; I.attackHeld = attackHeld; I.build = build;
   I.jump = edge.jump; I.attack = edge.attack; I.special = edge.special; I.swap = edge.swap; I.pause = edge.pause;

@@ -29,7 +29,9 @@ All dialogue is original. The heroes come from public-domain novels.
 | Tom Sawyer | Super Jump | high ledges |
 
 ## Controls
-WASD / arrows move, Space jump (double jump), F or click hit (hold F or B near bouncing bricks to build), E or right click power, Q / Tab / number keys switch hero, Esc pause, M sound. Gamepads and touch screens work too.
+WASD / arrows move, Space jump (double jump), F or click hit (hold F or B near bouncing bricks to build), E or right click power, Q / Tab / number keys switch hero, Esc pause, M sound. Touch screens work too.
+
+**Controller:** stick or D-pad move, A jump (and next cutscene line), X hit (hold to build), B power, Y or RB switch hero, Start pause. In menus the stick or D-pad chooses a button, A selects and B goes back. In cutscenes B, Start or Back skips the whole scene.
 
 ## Extras
 - Studs, an "Extraordinary" stud bar per level, 3 hidden artifacts per level

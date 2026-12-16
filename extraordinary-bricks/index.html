@@ -99,6 +99,10 @@ body.incine #touch{opacity:.2}
 .tag{font-family:var(--font);font-style:italic;font-size:17px;max-width:620px;margin:10px auto 18px;text-shadow:0 2px 6px #000}
 .btn{display:inline-block;margin:6px;padding:12px 26px;border-radius:30px;font-weight:bold;font-size:18px;color:#2a1a08;background:linear-gradient(#ffe38a,#e0a836);border:3px solid #fff4c0;box-shadow:0 5px 0 #8a5a10,0 8px 16px #0008;transition:transform .08s}
 .btn:hover{transform:translateY(-2px)}
+.padfocus{outline:4px solid #7ad8ff;outline-offset:3px;transform:scale(1.06)}
+#padHint{position:fixed;right:10px;top:10px;z-index:30;font-size:14px;background:#000a;border-radius:14px;padding:5px 14px;display:none;pointer-events:none}
+body.padmenu #padHint{display:block}
+body.padnav #cineSkip::after{content:' (B)'}
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #8a5a10}
 .btn.alt{background:linear-gradient(#9ad0ff,#3a7ad0);border-color:#d0ecff;box-shadow:0 5px 0 #1a3a7a,0 8px 16px #0008;color:#08142a}
 .btn.sm{font-size:14px;padding:8px 16px;margin:3px}
@@ -167,6 +171,7 @@ h2{font-family:var(--font);color:var(--gold);font-size:clamp(28px,5vw,46px);marg
   </div>
 </div>
 
+<div id="padHint">&#127918; Stick or D-pad: choose &middot; A: select &middot; B: back</div>
 <div id="fade"></div>
 <div id="cine" class="hide">
   <div class="bar top"></div><div class="bar bot"></div>
@@ -187,7 +192,7 @@ h2{font-family:var(--font);color:var(--gold);font-size:clamp(28px,5vw,46px);marg
   <h2>Level Select</h2>
   <div class="bank">Studs in the bank: <b id="bankNum">0</b></div>
   <div class="panel" id="levelList"></div>
-  <div class="row"><button class="btn sm" data-back>Back</button><button class="btn alt sm" id="bReset">Erase Progress</button></div>
+  <div class="row"><button class="btn sm" data-back>Back</button><button class="btn alt sm" id="bReset" data-nopad>Erase Progress</button></div>
 </div>
 
 <div id="heroes" class="screen dim hide">
@@ -241,12 +246,12 @@ h2{font-family:var(--font);color:var(--gold);font-size:clamp(28px,5vw,46px);marg
 </div>
 
 <script src="js/three.min.js"></script>
-<script src="js/core.js?v=2"></script>
-<script src="js/figs.js?v=2"></script>
-<script src="js/world.js?v=2"></script>
-<script src="js/bosses.js?v=2"></script>
-<script src="js/levels.js?v=2"></script>
-<script src="js/story.js?v=2"></script>
-<script src="js/main.js?v=2"></script>
+<script src="js/core.js?v=3"></script>
+<script src="js/figs.js?v=3"></script>
+<script src="js/world.js?v=3"></script>
+<script src="js/bosses.js?v=3"></script>
+<script src="js/levels.js?v=3"></script>
+<script src="js/story.js?v=3"></script>
+<script src="js/main.js?v=3"></script>
 </body>
 </html>
