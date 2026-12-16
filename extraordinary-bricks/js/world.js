@@ -28,10 +28,12 @@ W.box = function (x, y, z, w, h, d, color, o) {
   o = o || {};
   const m = new T.Mesh(X.brickGeo(w, h, d), X.brickMats(color, o.top, o.kind));
   m.position.set(x, y + h / 2, z);
+  m.userData.box = { x, y, z, w, h, d, color, o };
   m.castShadow = o.cast !== false && h > 0.3; m.receiveShadow = true;
   (o.parent || W.root).add(m);
   let s = null;
   if (o.solid !== false) s = W.addSolid(x - w / 2, y, z - d / 2, x + w / 2, y + h, z + d / 2, m);
+  m.userData.solid = s;
   return { mesh: m, solid: s };
 };
 // floor slab between two corners, top surface at `top`
@@ -40,8 +42,34 @@ W.slab = function (x1, z1, x2, z2, top, color, thick) {
   const w = Math.abs(x2 - x1), d = Math.abs(z2 - z1);
   return W.box((x1 + x2) / 2, (top || 0) - thick, (z1 + z2) / 2, w, thick, d, color, { cast: false });
 };
+// open a hole through walls and scenery: every brick box whose footprint overlaps the rectangle is cut around it.
+// Floors (boxes whose top is at or below yMin, default 0.05) are left alone.
+W.cut = function (x1, z1, x2, z2, yMin) {
+  yMin = yMin == null ? 0.05 : yMin;
+  const ax1 = Math.min(x1, x2), ax2 = Math.max(x1, x2), az1 = Math.min(z1, z2), az2 = Math.max(z1, z2);
+  W.root.children.slice().forEach(m => {
+    const b = m.userData && m.userData.box; if (!b) return;
+    if (b.y + b.h <= yMin + 0.001) return;
+    const bx1 = b.x - b.w / 2, bx2 = b.x + b.w / 2, bz1 = b.z - b.d / 2, bz2 = b.z + b.d / 2;
+    if (bx2 <= ax1 || bx1 >= ax2 || bz2 <= az1 || bz1 >= az2) return;
+    W.root.remove(m);
+    if (m.userData.solid) m.userData.solid.on = false;
+    const o = Object.assign({}, b.o);
+    const piece = (px1, px2, pz1, pz2) => { if (px2 - px1 > 0.05 && pz2 - pz1 > 0.05) W.box((px1 + px2) / 2, b.y, (pz1 + pz2) / 2, px2 - px1, b.h, pz2 - pz1, b.color, o); };
+    piece(bx1, Math.min(bx2, ax1), bz1, bz2);
+    piece(Math.max(bx1, ax2), bx2, bz1, bz2);
+    const mx1 = Math.max(bx1, ax1), mx2 = Math.min(bx2, ax2);
+    piece(mx1, mx2, bz1, Math.min(bz2, az1));
+    piece(mx1, mx2, Math.max(bz1, az2), bz2);
+  });
+  // windows and other small decorations floating inside the hole go too
+  W.root.children.slice().forEach(m => {
+    if (!m.isMesh || m.userData.box || !m.userData.deco) return;
+    const p = m.position; if (p.x > ax1 && p.x < ax2 && p.z > az1 && p.z < az2 && p.y > yMin) W.root.remove(m);
+  });
+};
 W.deco = function (geom, color, x, y, z, kind) {
-  const m = new T.Mesh(geom, X.mat(color, kind || 'shiny')); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; W.root.add(m); return m;
+  const m = new T.Mesh(geom, X.mat(color, kind || 'shiny')); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; m.userData.deco = true; W.root.add(m); return m;
 };
 
 /* ---------- physics ---------- */
@@ -703,11 +731,15 @@ W.killEnemy = function (e) {
   if (Math.random() < 0.12) W.heart(e.pos.x, e.pos.y + 1, e.pos.z);
   W.root.remove(e.f.root);
 };
-W.updateEnemies = function (dt, player) {
+W.updateEnemies = function (dt, players) {
   const G = X.G;
+  const list = Array.isArray(players) ? players : [players];
   for (let i = W.enemies.length - 1; i >= 0; i--) {
     const e = W.enemies[i];
     if (e.dead) { W.enemies.splice(i, 1); continue; }
+    // chase the nearest player who can be seen
+    let player = list[0], pd = Infinity;
+    for (const q of list) { if (q.dead || q.invisible) continue; const d = Math.hypot(q.pos.x - e.pos.x, q.pos.z - e.pos.z); if (d < pd) { pd = d; player = q; } }
     e.hurtT -= dt; e.cool -= dt;
     const dx = player.pos.x - e.pos.x, dz = player.pos.z - e.pos.z, dist = Math.hypot(dx, dz);
     const sees = !player.invisible && !player.dead && Math.abs(player.pos.y - e.pos.y) < 4;
@@ -723,7 +755,7 @@ W.updateEnemies = function (dt, player) {
         if (e.windup <= 0) {
           e.attackT = 0.3;
           if (e.ranged) W.shot(new T.Vector3(e.pos.x, e.pos.y + 1.1, e.pos.z), new T.Vector3(player.pos.x, player.pos.y + 0.8, player.pos.z), { owner: 'enemy', speed: 9, color: 0xff6a20 });
-          else if (dist < (e.big ? 2.4 : 1.7)) G.hurtPlayer(1, e.pos);
+          else if (dist < (e.big ? 2.4 : 1.7)) G.hurtPlayer(1, e.pos, player);
           X.sfx(e.ranged ? 'gun' : 'whoosh');
           e.cool = e.ranged ? rnd(2, 3) : rnd(1.1, 1.6);
         }
@@ -759,8 +791,9 @@ W.shot = function (from, to, o) {
   const s = { mesh: m, pos: m.position, vel: dir.multiplyScalar(o.speed || 25), owner: o.owner || 'player', kind: o.kind || 'bullet', dmg: o.dmg || 1, life: o.life || 1.6, trail: o.trail };
   W.shots.push(s); return s;
 };
-W.updateShots = function (dt, player) {
+W.updateShots = function (dt, players) {
   const G = X.G;
+  const list = Array.isArray(players) ? players : [players];
   for (let i = W.shots.length - 1; i >= 0; i--) {
     const s = W.shots[i];
     s.life -= dt;
@@ -776,8 +809,8 @@ W.updateShots = function (dt, player) {
         for (const b of W.breakables) if (Math.abs(s.pos.x - b.pos.x) < b.r && Math.abs(s.pos.z - b.pos.z) < b.r && s.pos.y > b.pos.y && s.pos.y < b.pos.y + b.h) { W.hitBreakable(b, 1); dead = true; break; }
         if (dead) break;
         if (G.boss && G.boss.hitShot && G.boss.hitShot(s)) { dead = true; break; }
-      } else if (!player.dead) {
-        if (Math.abs(s.pos.x - player.pos.x) < 0.45 && Math.abs(s.pos.z - player.pos.z) < 0.45 && s.pos.y > player.pos.y && s.pos.y < player.pos.y + player.h) { G.hurtPlayer(s.dmg, s.pos.clone().sub(s.vel)); dead = true; }
+      } else {
+        for (const player of list) if (!player.dead && Math.abs(s.pos.x - player.pos.x) < 0.45 && Math.abs(s.pos.z - player.pos.z) < 0.45 && s.pos.y > player.pos.y && s.pos.y < player.pos.y + player.h) { G.hurtPlayer(s.dmg, s.pos.clone().sub(s.vel), player); dead = true; break; }
       }
     }
     if (s.trail && Math.random() < 0.6) W.puff(s.pos.clone(), s.trail, 0.25, 0.3, new T.Vector3(0, 0.3, 0), true);

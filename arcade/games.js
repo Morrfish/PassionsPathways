@@ -1,0 +1,55 @@
+/* Morrfish Games Arcade: the list of games.
+   To add a game, copy one line and change it:
+     title  - the name on the cabinet
+     url    - the game's folder on this site (or a full https:// link)
+     shot   - a picture in arcade/shots/ (16:9 works best). Leave it out and the cabinet shows the title instead.
+     genre  - one of: Adventure, Action, Horror, Puzzle, Classroom
+     blurb  - one short sentence
+     isNew  - true puts a NEW badge on it
+     players- optional, e.g. '1-2 players' */
+window.ARCADE_GAMES = [
+  { title: 'A League of Extraordinary Bricks', url: '../extraordinary-bricks/', shot: 'shots/extraordinary-bricks.jpg', genre: 'Adventure', players: '1-2 players', isNew: true,
+    blurb: 'Seven brick-built heroes of 1899 team up against the masked Phantom and his clockwork army.' },
+  { title: 'Star-Crossed Bricks: Romeo & Juliet', url: '../star-crossed-bricks/', shot: 'shots/star-crossed-bricks.jpg', genre: 'Adventure', players: '1-2 players', isNew: true,
+    blurb: "Play all five acts of Shakespeare's Romeo and Juliet as brick-built heroes in fair Verona." },
+  { title: 'Pocket Rally', url: '../pocket-rally/', shot: 'shots/pocket-rally.jpg', genre: 'Adventure',
+    blurb: "Drive Pip the mouse's tiny toy buggy through a giant garden, house and playground." },
+  { title: 'Specimen Zero', url: '../specimen-zero/', shot: 'shots/specimen-zero.jpg', genre: 'Adventure', players: '1-2 players',
+    blurb: 'You are a tiny symbiote blob. Absorb creatures, grow, and become everything.' },
+  { title: 'Wildkin Outpost', url: '../wildkin-outpost/', shot: 'shots/wildkin-outpost.jpg', genre: 'Adventure',
+    blurb: 'Run a forest ranger camp: grow crops, catch cute critters and climb the Arena.' },
+  { title: 'Wild Tag', url: '../animal-tag/', shot: 'shots/animal-tag.jpg', genre: 'Action', players: 'Online multiplayer',
+    blurb: 'Play tag as 22 animals and 10 mythical creatures, each with its own power.' },
+  { title: 'Elephantman Destroys the World', url: '../elephantman/', shot: 'shots/elephantman.jpg', genre: 'Action',
+    blurb: 'You are a green giant with an elephant body. Smash everything.' },
+  { title: 'Xeno Swarm', url: '../xeno-swarm/game/', shot: 'shots/xeno-swarm.jpg', genre: 'Action',
+    blurb: 'Multiply the swarm and conquer 15 Mech worlds.' },
+  { title: 'Cryptid Patrol', url: '../cryptid-patrol/', shot: 'shots/cryptid-patrol.jpg', genre: 'Action',
+    blurb: 'Lead a squad of cryptid hunters down a haunted road.' },
+  { title: 'Monster Canyon', url: '../monster-canyon/', shot: 'shots/monster-canyon.jpg', genre: 'Action',
+    blurb: 'Hold the canyon pass against a monster horde.' },
+  { title: 'Hearthguard', url: '../hearthguard/', shot: 'shots/hearthguard.jpg', genre: 'Action',
+    blurb: 'Ride across five worlds, scoop up gold and build towers to hold your lodge.' },
+  { title: 'Starpipe: Hop the Void', url: '../starpipe/', shot: 'shots/starpipe.jpg', genre: 'Action',
+    blurb: 'Run through glowing tubes floating in deep space. Mind the gaps.' },
+  { title: 'Charlotte the Ostrich', url: '../charlotte-ostrich/', shot: 'shots/charlotte-ostrich.jpg', genre: 'Action',
+    blurb: 'Hop Charlotte across the clouds and dodge birds, planes, balloons and UFOs.' },
+  { title: 'The 12 Frights of Xmas', url: '../12-frights-of-xmas/', shot: 'shots/12-frights-of-xmas.jpg', genre: 'Horror',
+    blurb: 'A first-person Christmas horror escape. Survive twelve nights.' },
+  { title: 'Rotdolph the Dread-Nosed Reindeer', url: '../rotdolph/', shot: 'shots/rotdolph.jpg', genre: 'Horror',
+    blurb: "Escape the North Pole's reindeer stables before Rotdolph finds you." },
+  { title: "Sanity Claws' Workshop", url: '../sanity-claws/', shot: 'shots/sanity-claws.jpg', genre: 'Horror',
+    blurb: 'Creep through the North Pole workshop, and then face the big man in the red coat.' },
+  { title: 'Pixel Pour', url: '../pixel-pour/', shot: 'shots/pixel-pour.jpg', genre: 'Puzzle',
+    blurb: 'Slide the blocks under the sand picture and drain every color.' },
+  { title: 'Mind Reader 20', url: '../twenty-questions/', shot: 'shots/twenty-questions.jpg', genre: 'Puzzle',
+    blurb: "Think of a character. The Mind Reader will guess it in 20 questions or less." },
+  { title: 'Checkfire', url: '../checkfire/', shot: 'shots/checkfire.jpg', genre: 'Puzzle', players: '1-2 players',
+    blurb: 'Chess where every capture is a toy-blaster duel. Win the duel, take the square.' },
+  { title: 'Console History Arcade', url: '../console-history-games/', shot: 'shots/console-history-games.jpg', genre: 'Classroom',
+    blurb: 'New games for old consoles, pitched by Video Game History students.' },
+  { title: 'Robot Code Arcade', url: '../robot-arcade/', shot: 'shots/robot-arcade.jpg', genre: 'Classroom',
+    blurb: 'Program a claw machine, a construction crane and more.' },
+  { title: 'Bot Assembly Shop', url: '../bot-shop/', shot: 'shots/bot-shop.jpg', genre: 'Classroom',
+    blurb: 'Build a robot from parts, then test it on speed, strength and obstacle courses.' }
+];

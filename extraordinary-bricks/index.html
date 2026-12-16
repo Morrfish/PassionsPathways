@@ -95,6 +95,7 @@ body.incine #touch{opacity:.2}
 #title{background:linear-gradient(#0000 40%,#000a)}
 .logo{font-family:var(--font);font-weight:bold;font-size:clamp(40px,8vw,92px);line-height:.95;margin:0;color:var(--gold);letter-spacing:1px;
   text-shadow:0 2px 0 #fff6,0 5px 0 #8a5a10,0 8px 0 #4a2a08,0 12px 24px #000}
+.logoImg{display:block;width:min(620px,86vw);max-height:38vh;object-fit:contain;margin:0 auto;filter:drop-shadow(0 8px 18px rgba(0,0,0,.6))}
 .logo small{display:block;font-size:.36em;color:var(--cream);letter-spacing:3px;margin-top:10px;text-shadow:0 3px 0 #000,0 0 14px #000}
 .tag{font-family:var(--font);font-style:italic;font-size:17px;max-width:620px;margin:10px auto 18px;text-shadow:0 2px 6px #000}
 .btn{display:inline-block;margin:6px;padding:12px 26px;border-radius:30px;font-weight:bold;font-size:18px;color:#2a1a08;background:linear-gradient(#ffe38a,#e0a836);border:3px solid #fff4c0;box-shadow:0 5px 0 #8a5a10,0 8px 16px #0008;transition:transform .08s}
@@ -141,6 +142,18 @@ h2{font-family:var(--font);color:var(--gold);font-size:clamp(28px,5vw,46px);marg
 .how b{color:var(--gold)}
 @media (max-width:700px){.how{columns:1}#hudPortrait{width:62px;height:62px}#hudName{font-size:16px}#party{top:84px}.pbtn{width:42px;height:42px}#studNum{font-size:26px}#studBar{width:140px}#hint{font-size:13px;bottom:auto;top:58%;white-space:normal}}
 .credit{font-size:12px;opacity:.55;margin-top:16px}
+#p2hud{position:absolute;left:calc(50% + 14px);top:14px;display:flex;gap:10px;align-items:center;pointer-events:none}
+#p2hud img{width:64px;height:64px;border-radius:50%;border:4px solid #7ad8ff;background:radial-gradient(circle at 40% 35%,#ffffff33,#00000055);box-shadow:0 3px 0 #1a4a6a,0 6px 14px #0008}
+#p2hud .tag{font-size:12px;font-weight:bold;color:#7ad8ff;letter-spacing:1px}
+#p2Name{font-family:var(--font);font-weight:bold;font-size:17px;text-shadow:0 2px 3px #000}
+#p2Power{font-size:13px;opacity:.85;text-shadow:0 1px 2px #000}
+#splitLine{position:fixed;left:calc(50% - 2px);top:0;bottom:0;width:4px;background:#000;z-index:4;display:none;pointer-events:none}
+body.split #splitLine{display:block}
+body.split #studBox{right:calc(50% + 14px)}
+body.split #levelName{display:none}
+#tCamL,#tCamR{position:fixed;top:44%;width:52px;height:52px;border-radius:50%;font-size:24px;color:#fff;background:#0007;border:3px solid #fff8;z-index:6}
+#tCamL{left:10px}#tCamR{right:10px}
+body:not(.touch) #tCamL,body:not(.touch) #tCamR{display:none}
 </style>
 </head>
 <body>
@@ -156,8 +169,10 @@ h2{font-family:var(--font);color:var(--gold);font-size:clamp(28px,5vw,46px);marg
   <div id="buildBar" class="hide"><div id="buildFill"></div></div>
   <div id="toast"></div>
   <div id="hint"></div>
+  <div id="p2hud" class="hide"><img id="p2Portrait" alt=""><div><div class="tag">PLAYER 2</div><div id="p2Name"></div><div id="p2Power"></div></div></div>
   <button id="bPause" title="Pause (Esc)">&#10074;&#10074;</button>
 </div>
+<div id="splitLine"></div>
 
 <div id="touch">
   <div id="touchZone"></div>
@@ -169,6 +184,7 @@ h2{font-family:var(--font);color:var(--gold);font-size:clamp(28px,5vw,46px);marg
     <button id="tSwap" data-btn="swap">SWAP</button>
     <button id="tBuild" data-btn="build">BUILD</button>
   </div>
+  <button id="tCamL" data-btn="camL" title="Turn camera">&#10226;</button><button id="tCamR" data-btn="camR" title="Turn camera">&#10227;</button>
 </div>
 
 <div id="padHint">&#127918; Stick or D-pad: choose &middot; A: select &middot; B: back</div>
@@ -180,7 +196,7 @@ h2{font-family:var(--font);color:var(--gold);font-size:clamp(28px,5vw,46px);marg
 </div>
 
 <div id="title" class="screen">
-  <h1 class="logo">Extraordinary Bricks<small>THE LEAGUE OF 1899</small></h1>
+  <h1 class="logo"><img class="logoImg" src="img/logo.webp" alt="A League of Extraordinary Bricks"><small>THE LEAGUE OF 1899</small></h1>
   <div class="tag">A hunter, a sea captain, a scientist, an invisible man, a gentleman who never ages, a doctor with a monstrous secret, and an American secret agent with a very big jump. Together they must stop the masked Phantom and his clockwork army before he starts a world war.</div>
   <div class="row"><button class="btn" id="bContinue">Start the Story</button></div>
   <div class="row"><button class="btn alt sm" id="bMap">Level Select</button><button class="btn alt sm" id="bHeroes">The League</button><button class="btn alt sm" id="bShop">Club Shop</button><button class="btn alt sm" id="bHow">How to Play</button></div>
@@ -221,7 +237,10 @@ h2{font-family:var(--font);color:var(--gold);font-size:clamp(28px,5vw,46px);marg
     <p><b>Studs:</b> collect them for the stud bar. Fill it to be <b>Extraordinary</b>. Spend them in the Club Shop.</p>
     <p><b>Floating portraits</b> show which hero can solve a puzzle. If they aren't in your team, come back in <b>Free Play</b>.</p>
     <p><b>Quatermain</b> shoots bullseye targets. <b>Nemo</b> hooks golden rings. <b>Mina</b> glides over gaps (hold Jump). <b>Griffin</b> vanishes past Watcher Eyes. <b>Dorian</b> walks through fire. <b>Jekyll</b> turns into <b>Hyde</b> to smash cracked bricks. <b>Tom</b> Super Jumps to high ledges.</p>
-    <p><b>Gamepad:</b> A jump, X hit (hold to build), B power, Y switch, Start pause.</p>
+    <p><b>Camera:</b> Z and C turn the camera around your hero, V puts it back behind you. On a controller use the right stick (or the triggers), and click the right stick to reset. On a tablet use the arrow buttons at the sides.</p>
+    <p><b>Gamepad:</b> A jump, X hit (hold to build), B power, Y switch, Start pause. In cutscenes B skips.</p>
+    <p><b>Two players:</b> plug in a second controller and press Start, or press Enter on the keyboard. The screen splits in two. Player 2 on the keyboard uses the arrow keys to move, Enter to jump, Right Shift to hit, / for power, ' to switch hero, [ and ] to turn the camera and Backspace to leave. On a controller, Back leaves.</p>
+    <p><b>Mind the edges!</b> Fall off a roof, a pier or a cliff and you lose a heart and pop back where you last stood.</p>
     <p><b>Falling apart</b> is fine! You just lose a few studs and pop back together.</p>
   </div>
   <button class="btn sm" data-back>Back</button>
@@ -246,12 +265,13 @@ h2{font-family:var(--font);color:var(--gold);font-size:clamp(28px,5vw,46px);marg
 </div>
 
 <script src="js/three.min.js"></script>
-<script src="js/core.js?v=3"></script>
-<script src="js/figs.js?v=3"></script>
-<script src="js/world.js?v=3"></script>
-<script src="js/bosses.js?v=3"></script>
-<script src="js/levels.js?v=3"></script>
-<script src="js/story.js?v=3"></script>
-<script src="js/main.js?v=3"></script>
+<script src="js/core.js?v=6"></script>
+<script src="js/figs.js?v=6"></script>
+<script src="js/world.js?v=6"></script>
+<script src="js/bosses.js?v=6"></script>
+<script src="js/levels.js?v=6"></script>
+<script src="js/story.js?v=6"></script>
+<script src="js/expand.js?v=6"></script>
+<script src="js/main.js?v=6"></script>
 </body>
 </html>

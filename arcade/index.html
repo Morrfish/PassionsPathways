@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morrfish Games Arcade</title>
+<meta name="description" content="Morrfish Games Arcade: every Morrfish game in one place. Pick a cabinet and play free in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23170b2e'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle'%3E%F0%9F%90%9F%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#0c0618;--panel:#170b2e;--pink:#ff3fa4;--cyan:#33e6ff;--gold:#ffc83d;--text:#f3ecff;--dim:#a99bc7}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:"Trebuchet MS",system-ui,sans-serif}
+body{min-height:100vh;background:
+  radial-gradient(1200px 500px at 50% -120px,rgba(255,63,164,.28),transparent 70%),
+  radial-gradient(900px 600px at 100% 30%,rgba(51,230,255,.12),transparent 70%),
+  linear-gradient(transparent 60%,rgba(255,63,164,.06)),var(--bg)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);z-index:0}
+a{color:inherit}
+.wrap{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:22px 20px 60px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--dim)}
+.top a{text-decoration:none;color:var(--dim)} .top a:hover{color:var(--cyan)}
+/* marquee */
+.marquee{margin:18px auto 26px;text-align:center;padding:26px 16px 22px;border-radius:22px;border:3px solid var(--pink);
+  background:linear-gradient(#1d0d3a,#12082a);box-shadow:0 0 0 6px #22103f,0 0 34px rgba(255,63,164,.55),inset 0 0 40px rgba(255,63,164,.25);position:relative;overflow:hidden}
+.bulbs{position:absolute;left:0;right:0;height:10px;display:flex;justify-content:space-around}
+.bulbs.t{top:8px}.bulbs.b{bottom:8px}
+.bulbs i{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold);animation:blink 1.2s infinite}
+.bulbs i:nth-child(2n){animation-delay:.6s}
+@keyframes blink{50%{opacity:.25;box-shadow:none}}
+.brand{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
+.fish{width:86px;height:56px;filter:drop-shadow(0 0 10px var(--cyan))}
+.marquee h1{margin:0;font-family:Impact,"Arial Black",sans-serif;letter-spacing:3px;font-size:clamp(34px,7vw,74px);line-height:1;
+  color:#fff;text-shadow:0 0 6px #fff,0 0 18px var(--pink),0 0 36px var(--pink),0 4px 0 #7a0f4f}
+.marquee h1 span{display:block;font-size:.45em;letter-spacing:12px;color:var(--cyan);text-shadow:0 0 8px var(--cyan),0 0 22px var(--cyan)}
+.marquee p{margin:12px 0 0;color:var(--dim)}
+/* featured */
+.feat{display:grid;grid-template-columns:1.1fr 1fr;gap:22px;align-items:center;background:var(--panel);border-radius:20px;padding:18px;border:2px solid #2d1a55;margin-bottom:26px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.feat img.shot{width:100%;border-radius:14px;display:block;border:2px solid #3a2470}
+.feat .logo{max-width:100%;max-height:170px;display:block;margin:0 auto 6px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}
+.feat .label{color:var(--gold);letter-spacing:4px;font-size:13px;font-weight:bold;text-align:center}
+.feat p{color:var(--dim);text-align:center;margin:8px 0 14px}
+.feat .go{text-align:center}
+@media (max-width:760px){.feat{grid-template-columns:1fr}}
+/* controls */
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.chip{border:2px solid #3a2470;background:#1a0e33;color:var(--text);padding:8px 16px;border-radius:999px;font:inherit;font-weight:bold;cursor:pointer}
+.chip.on{border-color:var(--cyan);background:#0f2b3d;box-shadow:0 0 12px rgba(51,230,255,.45)}
+.chip:hover{border-color:var(--pink)}
+.search{margin-left:auto;flex:0 1 260px;padding:10px 14px;border-radius:999px;border:2px solid #3a2470;background:#120a26;color:var(--text);font:inherit}
+.search:focus{outline:none;border-color:var(--cyan)}
+.count{color:var(--dim);font-size:14px;margin:0 0 12px}
+/* cabinets */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:22px}
+.cab{position:relative;display:flex;flex-direction:column;text-decoration:none;border-radius:18px 18px 12px 12px;padding:12px 12px 14px;
+  background:linear-gradient(180deg,#2a1552,#1a0d35 40%,#140a2a);border:2px solid #3a2470;transition:transform .15s,box-shadow .15s,border-color .15s}
+.cab:hover,.cab:focus-visible{transform:translateY(-6px);border-color:var(--c,var(--pink));box-shadow:0 0 26px var(--c,var(--pink));outline:none}
+.cab .tag{position:absolute;top:-10px;left:14px;font-size:11px;font-weight:bold;letter-spacing:2px;padding:4px 10px;border-radius:999px;background:var(--c);color:#12082a}
+.cab .new{position:absolute;top:-10px;right:14px;font-size:11px;font-weight:bold;letter-spacing:2px;padding:4px 10px;border-radius:999px;background:var(--gold);color:#12082a;animation:blink 1.4s infinite}
+.screen{aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000;border:6px solid #0a0614;box-shadow:inset 0 0 0 1px #3a2470;position:relative}
+.screen img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
+.cab:hover .screen img{transform:scale(1.05)}
+.screen::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.14),transparent 40%);pointer-events:none}
+.screen .ph{height:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;font-family:Impact,sans-serif;font-size:26px;color:var(--c);text-shadow:0 0 12px var(--c)}
+.cab h3{margin:12px 2px 4px;font-size:18px;line-height:1.2}
+.cab p{margin:0 2px 10px;color:var(--dim);font-size:14px;line-height:1.35;flex:1}
+.cab .foot{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cab .pl{font-size:12px;color:var(--dim)}
+.play{display:inline-block;font-family:Impact,"Arial Black",sans-serif;letter-spacing:2px;font-size:17px;padding:7px 18px;border-radius:10px;background:var(--c,var(--pink));color:#12082a;box-shadow:0 4px 0 rgba(0,0,0,.45)}
+.btn{display:inline-block;text-decoration:none;font-family:Impact,"Arial Black",sans-serif;letter-spacing:3px;font-size:22px;padding:10px 30px;border-radius:12px;background:var(--gold);color:#2a1300;box-shadow:0 5px 0 #8a5a00,0 0 22px rgba(255,200,61,.5)}
+.btn:hover{filter:brightness(1.1)}
+.empty{color:var(--dim);text-align:center;padding:40px}
+footer{margin-top:40px;text-align:center;color:var(--dim);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="../index.html">&larr; Passions &amp; Pathways</a><span id="clock"></span></div>
+
+  <header class="marquee">
+    <div class="bulbs t"></div><div class="bulbs b"></div>
+    <div class="brand">
+      <svg class="fish" viewBox="0 0 120 76" fill="none" stroke="#33e6ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20 38c14-20 46-26 66-10l14-14v48L86 48C66 64 34 58 20 38z" fill="rgba(51,230,255,.12)"/>
+        <circle cx="34" cy="34" r="4" fill="#33e6ff"/>
+        <path d="M48 26v24M58 24v28M68 26v24M44 38h32" stroke="#ff3fa4"/>
+        <path d="M22 44l8-2"/>
+      </svg>
+      <h1>MORRFISH GAMES<span>ARCADE</span></h1>
+    </div>
+    <p>Pick a cabinet, press Play. Every game runs free in your browser.</p>
+  </header>
+
+  <section class="feat" id="feat"></section>
+
+  <div class="bar" id="bar">
+    <input class="search" id="q" type="search" placeholder="Search games..." aria-label="Search games">
+  </div>
+  <p class="count" id="count"></p>
+  <main class="grid" id="grid"></main>
+
+  <footer>Morrfish Games &middot; Made in Mr. Morris' classroom</footer>
+</div>
+
+<script src="games.js"></script>
+<script>
+(function () {
+  const games = window.ARCADE_GAMES || [];
+  const colors = { Adventure: '#ffc83d', Action: '#ff3fa4', Horror: '#ff5a3a', Puzzle: '#33e6ff', Classroom: '#7dff6a' };
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const col = g => colors[g.genre] || '#b48cff';
+
+  ['t', 'b'].forEach(k => { const el = document.querySelector('.bulbs.' + k); for (let i = 0; i < 24; i++) el.appendChild(document.createElement('i')); });
+
+  // the featured cabinet: the first game marked new, or else the first game
+  const f = games.find(g => g.isNew) || games[0];
+  if (f) {
+    const logo = f.url.indexOf('extraordinary-bricks') >= 0 ? '<img class="logo" src="../extraordinary-bricks/img/logo.webp" alt="' + esc(f.title) + '">' : '<h2 style="text-align:center;margin:0 0 6px">' + esc(f.title) + '</h2>';
+    document.getElementById('feat').innerHTML =
+      (f.shot ? '<a href="' + esc(f.url) + '"><img class="shot" src="' + esc(f.shot) + '" alt=""></a>' : '<div></div>') +
+      '<div><div class="label">&#9733; NOW PLAYING &#9733;</div>' + logo + '<p>' + esc(f.blurb) + '</p><div class="go"><a class="btn" href="' + esc(f.url) + '">PLAY</a></div></div>';
+  } else document.getElementById('feat').remove();
+
+  const genres = ['All'].concat(Object.keys(colors).filter(k => games.some(g => g.genre === k)));
+  games.forEach(g => { if (g.genre && genres.indexOf(g.genre) < 0) genres.push(g.genre); });
+  let genre = 'All';
+  const bar = document.getElementById('bar'), q = document.getElementById('q');
+  genres.forEach(name => {
+    const b = document.createElement('button'); b.className = 'chip' + (name === 'All' ? ' on' : ''); b.textContent = name;
+    b.onclick = () => { genre = name; bar.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b)); draw(); };
+    bar.insertBefore(b, q);
+  });
+  q.addEventListener('input', draw);
+
+  function draw() {
+    const t = q.value.trim().toLowerCase();
+    const list = games.filter(g => (genre === 'All' || g.genre === genre) && (!t || (g.title + ' ' + g.blurb + ' ' + g.genre).toLowerCase().indexOf(t) >= 0));
+    document.getElementById('count').textContent = list.length + (list.length === 1 ? ' game' : ' games');
+    document.getElementById('grid').innerHTML = list.length ? list.map(g =>
+      '<a class="cab" href="' + esc(g.url) + '" style="--c:' + col(g) + '">' +
+        '<span class="tag">' + esc((g.genre || 'Game').toUpperCase()) + '</span>' + (g.isNew ? '<span class="new">NEW</span>' : '') +
+        '<div class="screen">' + (g.shot ? '<img loading="lazy" src="' + esc(g.shot) + '" alt="">' : '<div class="ph">' + esc(g.title) + '</div>') + '</div>' +
+        '<h3>' + esc(g.title) + '</h3><p>' + esc(g.blurb) + '</p>' +
+        '<div class="foot"><span class="pl">' + esc(g.players || '1 player') + '</span><span class="play">PLAY &#9654;</span></div>' +
+      '</a>').join('') : '<div class="empty">No games match. Try another word.</div>';
+  }
+  draw();
+
+  const clock = document.getElementById('clock');
+  const tick = () => { clock.textContent = 'CREDITS: FREE PLAY · ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
+  tick(); setInterval(tick, 15000);
+})();
+</script>
+</body>
+</html>
