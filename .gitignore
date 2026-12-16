@@ -1,2 +1,5 @@
 # Taleborn lives in Morrfish/taleborn now (see taleborn/MOVED.md). Its art must not come back here.
 taleborn/assets/
+
+# Meshy source models are big and only needed to rebuild; keep them off the website (1 GB Pages limit)
+animal-tag/reference/meshy/*.glb
