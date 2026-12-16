@@ -13,7 +13,7 @@ W.reset = function (scene) {
   Object.assign(W, {
     solids: [], breakables: [], studs: [], doors: [], targets: [], rings: [], levers: [], eyes: [], flames: [], builds: [],
     artifacts: [], hearts: [], enemies: [], shots: [], debris_: [], cracks: [], hintZones: [], popping: [], fx: [], links: {}, checkpoints: [], hints: [], arenas: [],
-    updaters: [], exit: null, studTotal: 0, killY: -8, pads: [], water: null
+    updaters: [], scenes: [], npcs: {}, exit: null, studTotal: 0, killY: -8, pads: [], water: null
   });
 };
 
@@ -225,6 +225,11 @@ function propMesh(type, color) {
     case 'plant': add(new T.CylinderGeometry(0.3, 0.22, 0.5, 10), '#a0502a', 0, 0.25, 0); add(new T.SphereGeometry(0.45, 10, 8), '#2a7a2a', 0, 0.9, 0); r = 0.4; h = 1.3; cols = ['#a0502a', '#2a7a2a']; break;
     case 'painting': add(new T.BoxGeometry(1.4, 1.1, 0.1), '#c8a040', 0, 1.6, 0); add(new T.BoxGeometry(1.2, 0.9, 0.12), color || '#3a5a8a', 0, 1.6, 0.01); r = 0.7; h = 2.2; cols = ['#c8a040', color || '#3a5a8a']; break;
     case 'cart': add(X.brickGeo(1.4, 0.6, 0.9), X.brickMats(color || '#7a2a1a'), 0, 0.6, 0); add(new T.CylinderGeometry(0.3, 0.3, 0.1, 12), '#222', 0.6, 0.3, 0.5).rotation.x = Math.PI / 2; add(new T.CylinderGeometry(0.3, 0.3, 0.1, 12), '#222', -0.6, 0.3, 0.5).rotation.x = Math.PI / 2; add(new T.CylinderGeometry(0.3, 0.3, 0.1, 12), '#222', 0.6, 0.3, -0.5).rotation.x = Math.PI / 2; add(new T.CylinderGeometry(0.3, 0.3, 0.1, 12), '#222', -0.6, 0.3, -0.5).rotation.x = Math.PI / 2; r = 0.75; cols = [color || '#7a2a1a', '#222']; break;
+    case 'bomb': add(new T.SphereGeometry(0.45, 14, 10), '#1a1a1a', 0, 0.45, 0); add(new T.CylinderGeometry(0.06, 0.06, 0.3, 6), '#a08060', 0, 1, 0); add(new T.SphereGeometry(0.08, 6, 4), '#ff6a10', 0, 1.18, 0, 'glow'); r = 0.5; cols = ['#1a1a1a', '#ff6a10']; break;
+    case 'cage': for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; add(new T.CylinderGeometry(0.04, 0.04, 2, 6), '#555', Math.cos(a) * 0.7, 1, Math.sin(a) * 0.7); } add(new T.CylinderGeometry(0.8, 0.8, 0.15, 14), '#444', 0, 2, 0); add(new T.CylinderGeometry(0.8, 0.8, 0.15, 14), '#444', 0, 0.07, 0); r = 0.8; h = 2.1; cols = ['#555', '#444']; break;
+    case 'bar': add(X.brickGeo(2.4, 1.1, 0.8), X.brickMats('#5a3a1a'), 0, 0.55, 0); for (let i = 0; i < 5; i++) add(new T.CylinderGeometry(0.07, 0.07, 0.35, 8), X.pick(['#2a6a2a', '#8a2a1a', '#d4a017']), -0.8 + i * 0.4, 1.28, 0); r = 1.1; h = 1.4; cols = ['#5a3a1a', '#2a6a2a', '#d4a017']; break;
+    case 'trophy': add(new T.BoxGeometry(0.8, 0.6, 0.15), '#5a3a1a', 0, 2, 0); add(new T.ConeGeometry(0.08, 0.7, 6), '#f0e6d0', -0.25, 2.45, 0.1).rotation.z = 0.5; add(new T.ConeGeometry(0.08, 0.7, 6), '#f0e6d0', 0.25, 2.45, 0.1).rotation.z = -0.5; r = 0.45; h = 2.6; cols = ['#5a3a1a', '#f0e6d0']; break;
+    case 'mask': add(new T.CylinderGeometry(0.05, 0.05, 1.6, 6), '#5a3a1a', 0, 0.8, 0); add(new T.SphereGeometry(0.35, 12, 8), color || '#f0f0f0', 0, 1.8, 0).scale.set(1, 1.2, 0.4); add(new T.ConeGeometry(0.15, 0.5, 6), '#d4a017', 0.25, 2.2, 0).rotation.z = -0.4; r = 0.4; h = 2.3; cols = [color || '#f0f0f0', '#d4a017']; break;
     default: add(X.brickGeo(0.8, 0.8, 0.8), X.brickMats(color || '#888'), 0, 0.4, 0); r = 0.45; cols = [color || '#888'];
   }
   return { g, r, h, cols };
@@ -235,7 +240,7 @@ W.breakable = function (type, x, z, o) {
   const p = propMesh(type, o.color);
   p.g.position.set(x, y, z); if (o.rot) p.g.rotation.y = o.rot;
   W.root.add(p.g);
-  const b = { type, mesh: p.g, pos: p.g.position, r: p.r, h: p.h, hp: o.hp || (type === 'ice' ? 2 : 1), value: o.value || ({ crate: 60, barrel: 50, lamp: 80, shelf: 150, case: 200, statue: 120, sarcophagus: 250, painting: 120 }[type] || 60), cols: p.cols, heart: o.heart, wob: 0, solid: null, onBreak: o.onBreak };
+  const b = { type, mesh: p.g, pos: p.g.position, r: p.r, h: p.h, hp: o.hp || (type === 'ice' ? 2 : 1), value: o.value || ({ bomb: 300, cage: 400, bar: 250, trophy: 150, mask: 120, crate: 60, barrel: 50, lamp: 80, shelf: 150, case: 200, statue: 120, sarcophagus: 250, painting: 120 }[type] || 60), cols: p.cols, heart: o.heart, wob: 0, solid: null, onBreak: o.onBreak };
   if (o.solid) b.solid = W.addSolid(x - p.r, y, z - p.r, x + p.r, y + p.h, z + p.r, p.g);
   W.breakables.push(b);
   W.studTotal += b.value;
@@ -492,12 +497,137 @@ W.exitPad = function (x, z, o) {
 };
 
 W.checkpoint = function (z, x, y) { W.checkpoints.push({ z, x: x || 0, y: y || 0 }); W.checkpoints.sort((a, b) => b.z - a.z); };
-W.hintZone = function (z, text) { W.hintZones = W.hintZones || []; W.hintZones.push({ z, text, shown: false }); };
+W.hintZone = function (z, text, zMin) { W.hintZones = W.hintZones || []; W.hintZones.push({ z, text, zMin, shown: false }); };
 W.bounce = function (x, z, o) {
   o = o || {};
   const g = W.deco(new T.CylinderGeometry(0.8, 0.9, 0.3, 18), '#30a0ff', x, (o.y || 0) + 0.15, z);
   W.deco(new T.CylinderGeometry(0.6, 0.6, 0.05, 18), '#ffffff', x, (o.y || 0) + 0.32, z);
   W.pads.push({ x, z, y: o.y || 0, power: o.power || 17, mesh: g });
+};
+
+/* ---------- story: non-player figures and in-level cutscenes ---------- */
+W.npc = function (id, x, y, z, yaw, o) {
+  o = o || {};
+  W.removeNpc(o.key || id);
+  const f = X.makeFig(id);
+  f.root.position.set(x, y || 0, z); f.root.rotation.y = yaw || 0;
+  if (o.scale) f.root.scale.setScalar(o.scale);
+  W.root.add(f.root);
+  const n = { id, f, pos: f.root.position, anim: o.anim || {} };
+  W.npcs[o.key || id] = n; return n;
+};
+W.removeNpc = function (key, poof) {
+  const n = W.npcs[key]; if (!n) return;
+  if (poof) W.sparkle(new T.Vector3(n.pos.x, n.pos.y + 1, n.pos.z), 0xffffff, 10);
+  W.root.remove(n.f.root); delete W.npcs[key];
+};
+// a cutscene that plays when the player walks past z (or stands on a pad). o: {z, xr, pad:[x,z,y], needs, lines, to:[x,y,z], party, theme, pre, post, goal}
+W.cineZone = function (o) {
+  const s = Object.assign({ done: false }, o);
+  if (o.pad) {
+    const g = new T.Group(); g.position.set(o.pad[0], o.pad[2] || 0, o.pad[1]); W.root.add(g);
+    const pad = new T.Mesh(new T.CylinderGeometry(1.4, 1.5, 0.2, 28), X.mat('#2a2a2a', 'shiny')); pad.position.y = 0.1; g.add(pad);
+    const ring = new T.Mesh(new T.TorusGeometry(1.25, 0.08, 8, 28), X.mat('#7ad8ff', 'glow')); ring.rotation.x = Math.PI / 2; ring.position.y = 0.22; g.add(ring);
+    const beam = new T.Mesh(new T.CylinderGeometry(1.2, 1.2, 6, 24, 1, true), new T.MeshBasicMaterial({ color: 0x7ad8ff, transparent: true, opacity: 0.15, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending })); beam.position.y = 3; g.add(beam);
+    s.padG = g; s.ring = ring;
+  }
+  W.scenes.push(s); return s;
+};
+
+/* ---------- scenery (no collision) ---------- */
+W.lampPost = function (x, z, y) {
+  y = y || 0;
+  W.deco(new T.CylinderGeometry(0.07, 0.11, 2.8, 8), '#1a1a1a', x, y + 1.4, z);
+  W.deco(new T.BoxGeometry(0.42, 0.5, 0.42), '#222', x, y + 2.95, z);
+  W.deco(new T.BoxGeometry(0.32, 0.38, 0.32), '#ffd27a', x, y + 2.95, z, 'glow');
+};
+W.wallLamp = function (x, y, z, side) {
+  W.deco(new T.BoxGeometry(0.15, 0.4, 0.3), '#c8962a', x - side * 0.05, y, z);
+  W.deco(new T.SphereGeometry(0.16, 10, 8), '#ffe2a0', x - side * 0.22, y + 0.25, z, 'glow');
+};
+W.torch = function (x, y, z, side) {
+  W.deco(new T.CylinderGeometry(0.05, 0.07, 0.6, 6), '#5a3a1a', x - side * 0.1, y, z).rotation.z = side * 0.4;
+  W.deco(new T.ConeGeometry(0.14, 0.4, 6), '#ff9a20', x - side * 0.25, y + 0.42, z, 'add');
+};
+W.rug = function (x, z, w, d, color, border, y) {
+  W.box(x, y || 0, z, w, 0.04, d, border || '#c8962a', { solid: false, top: false, cast: false });
+  W.box(x, (y || 0) + 0.01, z, w - 0.4, 0.04, d - 0.4, color, { solid: false, top: false, cast: false });
+};
+W.palm = function (x, z, y, h) {
+  y = y || 0; h = h || 4;
+  for (let i = 0; i < 5; i++) W.deco(new T.CylinderGeometry(0.16, 0.2, h / 5, 8), i % 2 ? '#8a6a3a' : '#7a5a2a', x + i * 0.05, y + h / 10 + i * h / 5, z);
+  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; const l = W.deco(new T.BoxGeometry(0.4, 0.06, 2.2), '#3a8a3a', x + Math.cos(a) * 0.9, y + h, z + Math.sin(a) * 0.9); l.rotation.y = -a + Math.PI / 2; l.rotation.x = 0.35; }
+};
+W.tree = function (x, z, y, kind) {
+  y = y || 0;
+  W.deco(new T.CylinderGeometry(0.18, 0.25, 1.6, 8), '#5a3a1a', x, y + 0.8, z);
+  if (kind === 'pine') { [0, 0.8, 1.5].forEach((k, i) => W.deco(new T.ConeGeometry(1.2 - i * 0.3, 1.4, 8), i % 2 ? '#2a5a3a' : '#1f4a30', x, y + 2 + k, z)); W.deco(new T.ConeGeometry(0.5, 0.5, 8), '#f4f8fa', x, y + 3.8, z); }
+  else if (kind === 'acacia') { W.deco(new T.CylinderGeometry(1.8, 1.4, 0.5, 10), '#5a7a2a', x, y + 2.4, z); }
+  else W.deco(new T.SphereGeometry(1.1, 10, 8), '#2a6a2a', x, y + 2.3, z);
+};
+W.hut = function (x, z, r, color) {
+  W.box(x, 0, z, r * 2, 2, r * 2, color || '#c8a060', { solid: true });
+  W.deco(new T.ConeGeometry(r * 1.6, 1.8, 8), '#a8863a', x, 2.9, z);
+};
+W.chandelier = function (x, y, z, light) {
+  W.deco(new T.CylinderGeometry(0.03, 0.03, 2, 6), '#555', x, y + 1, z);
+  const r = W.deco(new T.TorusGeometry(0.7, 0.07, 6, 16), '#d4a017', x, y, z); r.rotation.x = Math.PI / 2;
+  for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; W.deco(new T.SphereGeometry(0.08, 6, 4), '#ffd080', x + Math.cos(a) * 0.7, y + 0.15, z + Math.sin(a) * 0.7, 'glow'); }
+  if (light) { const l = new T.PointLight(0xffc870, 0.9, 10); l.position.set(x, y - 0.5, z); W.root.add(l); }
+};
+W.banner = function (x, y, z, color, rotY, h) {
+  const b = W.deco(new T.BoxGeometry(1, h || 2, 0.05), color, x, y, z); b.rotation.y = rotY || 0;
+  W.deco(new T.BoxGeometry(1.2, 0.08, 0.08), '#d4a017', x, y + (h || 2) / 2, z).rotation.y = rotY || 0;
+};
+W.painting = function (x, y, z, rotY, color) {
+  const g = new T.Group(); g.position.set(x, y, z); g.rotation.y = rotY || 0; W.root.add(g);
+  const fr = new T.Mesh(new T.BoxGeometry(1.4, 1.1, 0.08), X.mat('#c8962a', 'shiny')); g.add(fr);
+  const pic = new T.Mesh(new T.BoxGeometry(1.15, 0.85, 0.1), X.mat(color || X.pick(['#3a5a8a', '#8a3a2a', '#4a6a3a', '#6a4a7a']), 'plain')); g.add(pic);
+  const sun = new T.Mesh(new T.CircleGeometry(0.12, 10), X.mat('#ffe080', 'glow')); sun.position.set(0.3, 0.2, 0.06); g.add(sun);
+  return g;
+};
+W.gondola = function (x, z, rotY) {
+  const g = new T.Group(); g.position.set(x, -1.1, z); g.rotation.y = rotY || 0; W.root.add(g);
+  const hull = new T.Mesh(new T.BoxGeometry(0.9, 0.4, 4), X.mat('#111', 'shiny')); g.add(hull);
+  const prow = new T.Mesh(new T.BoxGeometry(0.1, 0.8, 0.3), X.mat('#d4d4d4', 'shiny')); prow.position.set(0, 0.5, 2.1); g.add(prow);
+  const seat = new T.Mesh(new T.BoxGeometry(0.7, 0.2, 0.8), X.mat('#8a1a2a')); seat.position.set(0, 0.3, -0.3); g.add(seat);
+  W.updaters.push((dt) => { g.position.y = -1.1 + Math.sin(performance.now() / 700 + x) * 0.06; });
+  return g;
+};
+W.archFacade = function (x, z1, z2, h, color, side) {
+  // a row of Venetian arches painted on a building's front
+  const face = x - side * 0.02;
+  for (let z = z1 - 1.2; z > z2 + 0.6; z -= 2) {
+    W.deco(new T.BoxGeometry(0.06, 1.6, 0.9), '#2a1a14', face, 1.2, z);
+    W.deco(new T.CylinderGeometry(0.45, 0.45, 0.06, 12, 1, false, 0, Math.PI), '#2a1a14', face, 2, z).rotation.set(0, 0, Math.PI / 2);
+    W.deco(new T.BoxGeometry(0.08, 0.9, 0.6), '#ffd27a', face, 3.6, z, 'glow');
+    W.deco(new T.BoxGeometry(0.3, 0.08, 0.9), '#f0e6d0', face - side * 0.1, 3.05, z);
+  }
+  W.deco(new T.BoxGeometry(0.2, 0.25, Math.abs(z1 - z2)), '#f0e6d0', face - side * 0.05, h - 0.4, (z1 + z2) / 2);
+};
+W.bunting = function (x1, x2, y, z, n) {
+  n = n || 9;
+  for (let i = 0; i < n; i++) { const t = i / (n - 1); const f = W.deco(new T.ConeGeometry(0.18, 0.35, 3), X.pick(['#d02a2a', '#2a5ad0', '#f0c020', '#2a9a3a', '#ffffff']), X.lerp(x1, x2, t), y - Math.sin(t * Math.PI) * 0.6, z); f.rotation.x = Math.PI; }
+};
+W.organ = function (x, z, rotY) {
+  const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = rotY || 0; W.root.add(g);
+  const base = new T.Mesh(X.brickGeo(3, 1.2, 1.2), X.brickMats('#4a2a14')); base.position.y = 0.6; g.add(base);
+  for (let i = 0; i < 11; i++) { const h = 1.5 + Math.abs(5 - i) * -0.15 + 1.5; const p = new T.Mesh(new T.CylinderGeometry(0.1, 0.1, h, 8), X.mat('#d4a017', 'shiny')); p.position.set(-1.3 + i * 0.26, 1.2 + h / 2, -0.3); g.add(p); }
+  const keys = new T.Mesh(new T.BoxGeometry(2.4, 0.08, 0.4), X.mat('#f4f4f4')); keys.position.set(0, 1.22, 0.4); g.add(keys);
+};
+W.fallingBuilding = function (x, z, w, h, d, color, dir, delay) {
+  // a building that topples like a domino when its scene fires
+  const g = new T.Group(); g.position.set(x + dir * w / 2, 0, z); W.root.add(g);
+  const m = new T.Mesh(X.brickGeo(w, h, d), X.brickMats(color)); m.position.set(-dir * w / 2, h / 2, 0); m.castShadow = true; g.add(m);
+  const fb = { g, t: -(delay || 0), on: false, dir };
+  fb.go = () => { fb.on = true; };
+  W.updaters.push((dt) => {
+    if (!fb.on || fb.done) return;
+    fb.t += dt; if (fb.t < 0) return;
+    g.rotation.z = -dir * Math.min(Math.PI / 2, fb.t * fb.t * 1.6);
+    if (g.rotation.z * -dir >= Math.PI / 2 - 0.01) { fb.done = true; X.sfx('boom'); X.G.shake = 0.5; for (let i = 0; i < 10; i++) W.puff(new T.Vector3(x + dir * h * 0.6 + X.rnd(-2, 2), 0.5, z + X.rnd(-2, 2)), 0xd8c8b0, 1.6, 1.4); }
+  });
+  return fb;
 };
 
 /* ---------- arenas ---------- */

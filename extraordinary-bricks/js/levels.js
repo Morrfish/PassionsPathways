@@ -34,10 +34,12 @@ function bossZone(W, z, back, make) {
   let started = false;
   const door = back ? W.door(null, back[0], back[1], back[2], 3.5, { open: true, y: back[3] || 0, color: '#3a3a3a' }) : null;
   W.updaters.push((dt, p) => {
-    if (started || p.pos.z > z) return;
+    if (started || p.pos.z > z || p.pos.z < z - 40) return;
     started = true;
     if (door) door.closeDoor();
-    X.G.startBoss(make());
+    // a story scene can play first (set W.bossLines from the level's story extras)
+    const go = () => X.G.startBoss(make());
+    if (W.bossLines && !X.G.free) X.G.cine(W.bossLines.map(x => Object.assign({}, x)), go); else go();
   });
 }
 
