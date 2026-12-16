@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Cryptid Patrol</title>
 <link rel="icon" type="image/png" href="img/icon-192.png">
+<link rel="preload" as="image" href="img/logo.webp">
 <link rel="apple-touch-icon" href="img/icon.png">
 <meta name="theme-color" content="#0d1424">
 <meta name="description" content="Cryptid Patrol: lead a squad of cryptid hunters down a haunted road. Shoot gates to grow your squad, break crates for better guns, and take down Bigfoot, Mothman and more.">
@@ -75,11 +76,14 @@ h2{margin:0 0 10px;font-size:28px;color:var(--gold);text-shadow:0 3px 0 #000}
 #homeTop{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 #homeTop .pill{font-size:17px}
 #gearBtn{width:44px;height:44px;border-radius:12px;background:rgba(10,16,30,.8);border:2px solid rgba(255,255,255,.2);font-size:22px}
-#title{position:absolute;top:calc(64px + env(safe-area-inset-top));left:0;right:0;text-align:center;pointer-events:none}
+#title{position:absolute;top:calc(56px + env(safe-area-inset-top));left:0;right:0;text-align:center;pointer-events:none}
 #title h1{margin:0;font-size:clamp(44px,12vw,72px);line-height:.9;color:#d8ff6a;letter-spacing:2px;text-shadow:0 5px 0 #24420a,0 0 24px rgba(160,255,80,.45),0 10px 18px rgba(0,0,0,.7)}
 #title h1 span{display:block;color:#fff;text-shadow:0 5px 0 #6a1010,0 0 22px rgba(255,80,60,.5),0 10px 18px rgba(0,0,0,.7)}
+#logo{display:block;width:min(86vw,400px,48vh)}
+@media (min-aspect-ratio:1/1){#logo{width:min(400px,40vh)}}
+#logo{;margin:0 auto;filter:drop-shadow(0 8px 14px rgba(0,0,0,.6))}
 #title p{margin:8px 0 0;font-weight:800;letter-spacing:4px;font-size:13px;color:#b8d0ff;text-shadow:0 2px 0 #000}
-#side{position:absolute;left:10px;top:calc(36% + env(safe-area-inset-top));display:flex;flex-direction:column;gap:10px}
+#side{position:absolute;left:10px;top:calc(40% + env(safe-area-inset-top));display:flex;flex-direction:column;gap:10px}
 .sideBtn{position:relative;width:64px;height:64px;border-radius:16px;background:rgba(10,16,30,.85);border:2px solid #4a6a9a;font-size:28px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .sideBtn small{font-size:10px;font-weight:900;margin-top:3px;letter-spacing:.5px}
 .dot{position:absolute;top:-5px;right:-5px;width:16px;height:16px;border-radius:50%;background:var(--red);border:2px solid #fff;display:none}
@@ -151,7 +155,7 @@ h2{margin:0 0 10px;font-size:28px;color:var(--gold);text-shadow:0 3px 0 #000}
     <div class="pill" id="homeCoins">🪙 0</div>
     <button id="gearBtn" aria-label="Settings">⚙️</button>
   </div>
-  <div id="title"><h1>CRYPTID<span>PATROL</span></h1><p>HUNT THE UNKNOWN</p></div>
+  <div id="title"><img id="logo" src="img/logo.webp" alt="Cryptid Patrol"></div>
   <div id="side">
     <button class="sideBtn" id="giftBtn">🎁<small>GIFT</small><i class="dot" id="giftDot"></i></button>
     <button class="sideBtn" id="taskBtn">📋<small>TASKS</small><i class="dot" id="taskDot"></i></button>
@@ -247,6 +251,6 @@ h2{margin:0 0 10px;font-size:28px;color:var(--gold);text-shadow:0 3px 0 #000}
 
 <script src="js/three.min.js"></script>
 <script src="js/models.js?v=1"></script>
-<script src="js/game.js?v=1"></script>
+<script src="js/game.js?v=2"></script>
 </body>
 </html>

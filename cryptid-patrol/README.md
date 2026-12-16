@@ -31,6 +31,7 @@ It's built like the lane-runner squad shooters in the ads (soldiers vs. a zombie
 - **Finish line:** in levels without a boss, bonus walls (×1.2 up to ×6) multiply your coins. Shoot them or crash through them with your squad.
 - **Endless Mode** unlocks after level 6. Coins at 250, 500, 1000, 2000 and 4000 m.
 - **Field Guide** (home screen): a page for every cryptid and boss you've met.
+- The logo (`img/logo.webp`) is on the home screen, and the app icon and splash screen are made from it.
 - Music and sound effects are made in code (no audio files). Progress saves in the browser.
 
 Controls: drag (touch or mouse), or A/D or the arrow keys. P or Esc pauses.
