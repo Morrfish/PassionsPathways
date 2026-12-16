@@ -22,6 +22,7 @@ A third-person animal tag game in the browser. Open `index.html` (it has to be s
 ## 3D models from Meshy
 Animals listed in `MODEL_IDS` (`js/models.js`) use a Meshy model; the rest are built from simple shapes until their model arrives.
 1. Make the model in Meshy from the reference images (Image to 3D, about 15k triangles, 1K–2K texture) and upload it as `reference/meshy/<animal id>.glb`, e.g. `gorilla.glb`.
+   The original Meshy files for the first 10 animals were taken off the website to keep it under GitHub Pages' 1 GB limit (the game uses the finished models in `models/`). To rebuild one, get it back with `git checkout 2477c3631d22 -- animal-tag/reference/meshy/<animal id>.glb`, and don't commit it again.
 2. Add the animal to `ANIMALS` in `blender/prepare_meshy.py`: its height, the joint positions and which part of the body each bone moves, the wearable points, and its main / accent colors.
 3. Run `blender -b --factory-startup --python animal-tag/blender/prepare_meshy.py -- <animal id>`. It writes `models/<id>.glb` (about 1 MB, with a skeleton) and `models/<id>_mask.png` (where the game repaints patterns and colors).
 4. Add the id to `MODEL_IDS`.
