@@ -682,4 +682,6 @@ L.push({
 
 /* a narrator-style "everyone" voice for group shouts */
 X.CHARS.everyone = Object.assign({}, X.CHARS.goldie, { name: 'The Whole Squad', short: 'Everyone', ability: 'none', power: '', powerText: '', desc: '', book: '' });
+/* builders the open Drift hub (hub.js) shares */
+X.LevelKit = { secret, farIsland, mushroom, airship, sunstone, endWall };
 })(window.XB);

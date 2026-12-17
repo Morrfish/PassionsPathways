@@ -61,3 +61,11 @@ blender -b --python sunclaw-squad/tools/build_models.py
 ```
 
 Every character shares these parts. `js/figs.js` colors them, paints each face on, and adds the hats, capes, wings and gear.
+
+## Set dressing
+
+`js/decor.js` fills each level after it's built. It adds themed props along the walls, railings and island edges, plus ground textures (puddles, moss, leaves, scorch marks, glowing runes), wall pictures (ivy, posters, notices, windows, cobwebs, lanterns), far-off islands, birds and airships, and particles drifting around the heroes. Decorations are never solid, and they keep clear of the middle lane, puzzles, doors, levers, studs and characters. The still props are merged into one mesh per material, so the game stays quick.
+
+## The Drift (open hub world)
+
+`js/hub.js` is a free-roam hub. Whiskerwick Square sits in the middle, with bridges out to five islands: Lantern Rock, Skyport Docks, Glimmer Grove, Cinder Ledge and Gloom Landing. Each island has a glowing dock into its story level. Locked docks say which level to finish first. Bridges also loop between islands (Skyport to Gloom Landing to Glimmer Grove, and the long way round from Cinder Ledge), so there's always more than one route. Ten Drift Yarn Balls are hidden around the hub, behind hero powers, on a rooftop deck, on a mushroom-top perch, inside a crate fort and on an islet you can only glide to. Finding them is saved. After a level, press "Back to the Drift" to return to its dock. Studs picked up in the hub go into the bank.
