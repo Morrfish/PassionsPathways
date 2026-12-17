@@ -7,8 +7,11 @@
      genre  - one of: Adventure, Action, Horror, Puzzle, Classroom
      blurb  - one short sentence
      isNew  - true puts a NEW badge on it
+     logo   - optional: the game's logo, shown on the big NOW PLAYING cabinet
      players- optional, e.g. '1-2 players' */
 window.ARCADE_GAMES = [
+  { title: 'Starpipe', url: '../starpipe/', shot: 'shots/starpipe.jpg', logo: '../starpipe/img/logo.webp', genre: 'Action', isNew: true,
+    blurb: 'Run silhouette animals through glowing space tubes, flip onto the walls and jump the void across 60 sectors.' },
   { title: 'Sunclaw Squad', url: '../sunclaw-squad/', shot: 'shots/sunclaw-squad.jpg?v=2', cover: 'covers/sunclaw-squad.jpg', genre: 'Adventure', players: '1-2 players', isNew: true,
     blurb: 'Seven silly cat heroes chase sky-pirate rats and a light-hogging moth across floating islands.' },
   { title: 'Bethlehem Bricks', url: '../bricks-of-bethlehem/', shot: 'shots/bricks-of-bethlehem.jpg', cover: 'covers/bricks-of-bethlehem.jpg', genre: 'Adventure', players: '1-2 players', isNew: true,
@@ -35,8 +38,6 @@ window.ARCADE_GAMES = [
     blurb: 'Hold the canyon pass against a monster horde.' },
   { title: 'Hearthguard', url: '../hearthguard/', shot: 'shots/hearthguard.jpg', genre: 'Action',
     blurb: 'Ride across five worlds, scoop up gold and build towers to hold your lodge.' },
-  { title: 'Starpipe: Hop the Void', url: '../starpipe/', shot: 'shots/starpipe.jpg', genre: 'Action',
-    blurb: 'Run through glowing tubes floating in deep space. Mind the gaps.' },
   { title: 'Charlotte the Ostrich', url: '../charlotte-ostrich/', shot: 'shots/charlotte-ostrich.jpg', genre: 'Action',
     blurb: 'Hop Charlotte across the clouds and dodge birds, planes, balloons and UFOs.' },
   { title: 'The 12 Frights of Xmas', url: '../12-frights-of-xmas/', shot: 'shots/12-frights-of-xmas.jpg', genre: 'Horror',
