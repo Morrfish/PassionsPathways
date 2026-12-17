@@ -499,3 +499,12 @@ pre.code .c { color: #8f8bb0; font-style: italic } pre.code .s { color: #ffd37a 
 .mm-cell:hover { border-color: var(--brand) }
 .mm-cell.on { background: var(--brand); border-color: var(--brand) }
 .mm-cell.drum.on { background: var(--do); border-color: var(--do) }
+
+/* Teacher activity view and the hint helper */
+.act-bars { display: flex; align-items: flex-end; gap: 4px; height: 30px; margin-bottom: 12px; }
+.act-bar { position: relative; width: 12px; background: #7c4dff; border-radius: 3px 3px 0 0; }
+.act-bar i { position: absolute; bottom: -13px; left: 50%; transform: translateX(-50%); font-size: .6rem; font-style: normal; color: var(--muted, #888); }
+table.act td, table.act th { white-space: nowrap; padding: 6px 8px; vertical-align: middle; }
+table.act td:last-child { white-space: normal; min-width: 160px; }
+.hint-out { white-space: pre-wrap; background: #fffbe6; border: 1.5px solid #ffe08a; border-radius: 10px; padding: 10px 12px; min-height: 2.4em; line-height: 1.45; }
+.hint-out:empty { display: none; }

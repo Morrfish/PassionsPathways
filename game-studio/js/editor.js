@@ -4,7 +4,7 @@
   'use strict';
   const A = window.GS_ART, C = window.GS_CAT, E = window.GS_ENGINE, T = window.GS_TEMPLATES, ART = window.GS_ARTSTUDIO, ACC = window.GS_ACCOUNT;
   const QS = new URLSearchParams(location.search);
-  const VER = '19';
+  const VER = '20';
   const $ = (s, r) => (r || document).querySelector(s);
 
   // ---------- tiny DOM helper ----------
@@ -506,6 +506,7 @@
     if (!sizes.some(s => s[0] === cur)) sizes.push([cur, P.width + ' × ' + P.height]);
     return h('div', null,
       h('div', { class: 'prop-card' }, h('h2', null, '🎮 Game settings'),
+        P.remixOf ? h('p', { class: 'hint' }, '🔀 A remix of "' + P.remixOf.title + '" by ' + P.remixOf.by + '. Make it your own, and keep their name in the credits!') : null,
         h('label', { class: 'field' }, h('span', null, 'Game name'), h('input', { type: 'text', value: P.title, maxlength: 60, onchange: e => setTitle(e.target.value) })),
         h('label', { class: 'field' }, h('span', null, 'Screen size'), h('select', { onchange: e => change(() => {
           const [w, hh] = e.target.value.split('x').map(Number); P.width = w; P.height = hh;
@@ -2098,8 +2099,49 @@
   let meInfo = null, pollTimer = 0;
   async function refreshMe() {
     if (!ACC.signedIn()) return;
-    try { meInfo = await ACC.meInfo(); } catch (e) { if (e.signedOut) meInfo = null; }
+    const active = Date.now() - lastInput < 120000 && document.visibilityState === 'visible';
+    try { meInfo = await ACC.meInfo(active); } catch (e) { if (e.signedOut) meInfo = null; }
     renderAccount(); renderAnnouncement();
+  }
+  // Time in the studio: the minute ping says "active" only if the student clicked or typed lately.
+  let lastInput = Date.now();
+  ['pointerdown', 'keydown'].forEach(t => document.addEventListener(t, () => { lastInput = Date.now(); }, true));
+
+  // ---------- 💡 hint helper (students, when Mr. Morris turns it on) ----------
+  // A short plain description of the game, so Claude can explain what to click. It never changes the game.
+  function hintGame() {
+    if (!P) return '';
+    const ctx = C.context(P), lines = [];
+    lines.push('Title: ' + (P.title || '') + '. Levels: ' + P.levels.map(l => l.name).join(', ') + '.');
+    lines.push('Things:');
+    P.things.forEach(t => lines.push('- ' + t.name + ' (' + (t.kind || 'sprite') + (t.group ? ', group ' + t.group : '') + ')' + ((t.powers || []).length ? ': powers ' + t.powers.map(p => (C.POWER_BY[p.type] || { name: p.type }).name).join(', ') : ': no powers')));
+    lines.push('Counters: ' + ((P.counters || []).map(c => c.name + ' starts at ' + (c.start || 0)).join(', ') || 'none') + '.');
+    lines.push('Rules:');
+    (P.rules || []).forEach((r, i) => lines.push((i + 1) + '. ' + (r.off ? '(turned off) ' : '') + (r.code != null ? '[own code]' : C.describe(r, ctx))));
+    return lines.join('\n').slice(0, 30000);
+  }
+  function hintDialog() {
+    const hi = meInfo && meInfo.hints;
+    if (!hi) return;
+    const q = h('textarea', { rows: 3, maxlength: 600, style: { width: '100%' }, placeholder: 'Like: How do I make the coins add to my score?  or  Why does my game end right away?' });
+    const out = h('div', { class: 'hint-out' });
+    const left = h('p', { class: 'muted' }, hi.limit ? hi.left + ' of ' + hi.limit + ' hints left today.' : '');
+    const btn = h('button', { class: 'btn go', onclick: async () => {
+      if (q.value.trim().length < 3) { q.focus(); return; }
+      btn.disabled = true; out.textContent = '💭 Thinking…';
+      let got = null;
+      try {
+        got = await ACC.stream('/api/hint', { question: q.value.trim(), game: hintGame(), game_id: cloud ? cloud.meta.id : null }, ev => { if (ev.progress) out.textContent = '💭 Thinking' + '.'.repeat(1 + (ev.progress >> 6) % 3); });
+      } catch (e) { out.textContent = e.message; btn.disabled = false; return; }
+      btn.disabled = false;
+      if (got && got.error) { out.textContent = got.error; return; }
+      out.textContent = (got && got.answer) || 'No answer. Try asking a different way.';
+      if (hi.limit) { hi.left = Math.max(0, hi.left - 1); left.textContent = hi.left + ' of ' + hi.limit + ' hints left today.'; }
+    } }, '💡 Get a hint');
+    dialog('💡 Ask for a hint', h('div', null,
+      h('p', { class: 'muted' }, 'The hint helper tells you what to click so you can do it yourself. It does not change your game.'),
+      q, h('div', { class: 'row', style: { margin: '8px 0' } }, btn, h('span', { class: 'grow' }), left), out), [{ label: 'Close', cls: 'alt' }], { wide: false });
+    setTimeout(() => q.focus(), 30);
   }
   // When the top bar is too crowded (small screens, the teacher's extra buttons), show icons only.
   function fitTop() {
@@ -2116,6 +2158,7 @@
     if (!ACC.signedIn()) { box.append(h('button', { class: 'btn alt sm', onclick: () => signInDialog(false), title: 'Sign in' }, '👤', h('span', { class: 'lbl' }, ' Sign in'))); fitTop(); return; }
     const me = ACC.me, unread = meInfo ? meInfo.unread : 0;
     if (me.role === 'teacher') box.append(h('a', { class: 'btn alt sm', href: 'teacher.html', title: 'See every student, their games, questions and assignments' }, '🧑‍🏫', h('span', { class: 'lbl' }, ' Dashboard'), unread ? h('span', { class: 'badge' }, unread) : null));
+    if (me.role !== 'teacher' && meInfo && meInfo.hints) box.append(h('button', { class: 'btn alt sm', id: 'btnHint', onclick: () => hintDialog(), title: 'Stuck? Ask for a hint: it tells you what to click' }, '💡', h('span', { class: 'lbl' }, ' Hint')));
     else box.append(h('button', { class: 'btn alt sm', id: 'btnMail', onclick: () => mailbox(), title: 'Ask Mr. Morris a question, see messages and assignments' }, '✉️', h('span', { class: 'lbl' }, ' Mr. Morris'), unread ? h('span', { class: 'badge' }, unread) : null));
     box.append(h('button', { class: 'btn ghost sm who', title: 'Signed in. Click to sign out.', onclick: () => confirmBox('Sign out of ' + me.name + '? Your games stay saved in your account.', 'Sign out', () => {
       if (cloud && savedSeq < changeSeq) cloudSave();
@@ -2215,13 +2258,14 @@
       b.append(c); return b;
     }));
     const err = h('p', { style: { color: 'var(--bad)', fontWeight: '700' } });
+    const remix = h('input', { type: 'checkbox', checked: !shared || shared.remix !== false });
     const go = async btn => {
       err.textContent = ''; btn.disabled = true; btn.textContent = 'Sharing…';
       try {
         if (savedSeq < changeSeq) cloudSave();
         for (let i = 0; i < 50 && (cloudBusy || savedSeq < changeSeq); i++) await new Promise(r => setTimeout(r, 200));
         if (savedSeq < changeSeq) throw new Error('Your game is not saved yet. Wait for "✓ Saved" at the top, then try again.');
-        const r = await ACC.api('/api/show/share', { method: 'POST', body: { game_id: P.id, title: title.value.trim(), blurb: blurb.value.trim(), challenge_id: chal.value || null, thumb } });
+        const r = await ACC.api('/api/show/share', { method: 'POST', body: { game_id: P.id, title: title.value.trim(), blurb: blurb.value.trim(), challenge_id: chal.value || null, thumb, remix: remix.checked } });
         toast(r.status === 'shown' ? '🏆 Your game is in the Showroom!' : r.status === 'hidden' ? 'Updated (Mr. Morris has it hidden for now).' : '🏆 Shared! Mr. Morris will check it, then it shows in the Showroom.');
         done();
       } catch (e) { err.textContent = '⚠ ' + e.message; btn.disabled = false; btn.textContent = shared ? '🔄 Update it in the Showroom' : '🏆 Share it'; }
@@ -2240,6 +2284,7 @@
           h('label', { class: 'field' }, h('span', null, 'Name in the Showroom'), title),
           h('label', { class: 'field' }, h('span', null, 'About your game and how to play'), blurb),
           open.length ? h('label', { class: 'field' }, h('span', null, 'Enter a challenge'), chal) : null,
+          h('label', { class: 'check', title: 'A remix is a copy a classmate can change. Your name stays on it as the maker of the original.' }, remix, ' 🔀 Classmates may remix it (make their own copy to change)'),
           err, shareBtn)));
   }
   function renderTeacherBar() {

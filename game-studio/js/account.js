@@ -64,7 +64,7 @@
     async join(code, name, pin) { const r = await api('/api/join', { method: 'POST', body: { code, name, pin } }); setAuth(r); return r; },
     async teacherLogin(password) { const r = await api('/api/teacher-login', { method: 'POST', body: { password } }); setAuth(r); return r; },
     signOut() { setAuth(null); try { localStorage.removeItem('mmgs.lastCloud'); } catch (e) { /* ignore */ } },
-    meInfo: () => api('/api/me'),
+    meInfo: active => api('/api/me' + (active ? '?active=1' : '')),
 
     listGames: owner => api('/api/games' + (owner ? '?owner=' + encodeURIComponent(owner) : '')).then(r => r.games),
     async loadGame(id) {
