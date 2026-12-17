@@ -93,7 +93,7 @@ footer{margin-top:40px;text-align:center;color:var(--dim);font-size:13px}
   <footer>Morrfish Games &middot; Made in Mr. Morris' classroom</footer>
 </div>
 
-<script src="games.js?v=3"></script>
+<script src="games.js?v=4"></script>
 <script>
 (function () {
   const games = window.ARCADE_GAMES || [];
@@ -105,7 +105,8 @@ footer{margin-top:40px;text-align:center;color:var(--dim);font-size:13px}
   // the featured cabinet: the first game marked new, or else the first game
   const f = games.find(g => g.isNew) || games[0];
   if (f) {
-    const logo = f.url.indexOf('extraordinary-bricks') >= 0 ? '<img class="logo" src="../extraordinary-bricks/img/logo.webp" alt="' + esc(f.title) + '">' : '<h2 style="text-align:center;margin:0 0 6px">' + esc(f.title) + '</h2>';
+    const logoSrc = f.logo || (f.url.indexOf('extraordinary-bricks') >= 0 ? '../extraordinary-bricks/img/logo.webp' : '');
+    const logo = logoSrc ? '<img class="logo" src="' + esc(logoSrc) + '" alt="' + esc(f.title) + '">' : '<h2 style="text-align:center;margin:0 0 6px">' + esc(f.title) + '</h2>';
     document.getElementById('feat').innerHTML =
       (f.cover ? '<a class="casewrap" href="' + esc(f.url) + '"><img src="' + esc(f.cover) + '" alt="' + esc(f.title) + ' case"></a>' : f.shot ? '<a href="' + esc(f.url) + '"><img class="shot" src="' + esc(f.shot) + '" alt=""></a>' : '<div></div>') +
       '<div><div class="label">&#9733; NOW PLAYING &#9733;</div>' + logo + '<p>' + esc(f.blurb) + '</p><div class="go"><a class="btn" href="' + esc(f.url) + '">PLAY</a></div></div>';
