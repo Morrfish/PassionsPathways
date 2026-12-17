@@ -328,9 +328,9 @@ L.push({
       waves: [['guard', 'guard', 'archer'], ['guard', 'brute']], spawns: [[-4, -16], [4, -16], [0, -20], [-5, -10], [5, -10]] });
     W.npc('wren', 0, 0, -32, 0);
     W.cineZone({ z: -27, zMin: -30, needs: 'dock1', lines: [
-      { narr: 'At the end of the dock, a snow leopard in a sky-captain\'s coat is shaking her fist at the sky.' },
+      { narr: 'At the end of the dock, a leopard in a leather flying cap is shaking her fist at the sky.' },
       { who: 'wren', text: 'Those scurvy rats stole my ship\'s steering wheel! Who steals a steering wheel?!' },
-      { who: 'goldie', text: 'Captain Wren Snowtuft! We\'re chasing those pirates too. Join the Sunclaw Squad!' },
+      { who: 'goldie', text: 'Captain Wren Skytuft! We\'re chasing those pirates too. Join the Sunclaw Squad!' },
       { who: 'wren', text: 'Join a squad? That reminds me of the time I joined a flock of geese. Lovely birds. Terrible at cards. We flew south for...' },
       { who: 'tansy', text: 'Is that a yes?' },
       { who: 'wren', text: '...three whole weeks. Oh! Yes. Absolutely yes. Watch this: my kite cape can sail right over that gap.' }

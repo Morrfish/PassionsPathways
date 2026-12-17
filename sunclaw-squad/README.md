@@ -22,7 +22,7 @@ Open `index.html` in a browser. Nothing to install. Progress saves in the browse
 | Tansy Thornpaw | ocelot scout | Acorn Slingshot | bullseye targets |
 | Granny Butterbean | Maine coon cook | Frying Pan | cracked bricks |
 | Ziggy Fizzwhisker | serval kid | Spring Paws (super jump) | high ledges |
-| Captain Wren Snowtuft | snow leopard sky-sailor | Kite Cape (hold Jump to sail) | wide gaps |
+| Captain Wren Skytuft | leopard sky-sailor | Kite Cape (hold Jump to sail) | wide gaps |
 | Inkwell | black cat | Shadow Fur | moth lookout lamps |
 | Ember Rustcoat | caracal blacksmith | Forge Fur (and hot cocoa for a heart) | fire |
 
@@ -51,3 +51,13 @@ Player 2 joins with **Start** on a second controller or **Enter** on the keyboar
 - `js/main.js` game loop, input, camera, split screen, HUD, menus and saving
 
 Built on the same engine as Star-Crossed Bricks. Uses [three.js](https://threejs.org) (MIT license, see `js/three.LICENSE.txt`). Not affiliated with any toy company or TV show.
+
+## Figure models
+
+The heads (cheeks, muzzle and chin), ears, torso, arms, paw hands, legs and paw feet are sculpted in Blender and baked into `js/models.js`. To rebuild them after changing the shapes:
+
+```bash
+blender -b --python sunclaw-squad/tools/build_models.py
+```
+
+Every character shares these parts. `js/figs.js` colors them, paints each face on, and adds the hats, capes, wings and gear.
