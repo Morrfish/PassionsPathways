@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>TITAN WASTE LAND - an original PS4-style game by Evan F.</title>
+<style>
+  :root { --u: 1px; --cy: #5fe6ff; --acc: #ff5a3c; --gold: #ffd060; --panel: rgba(10,12,14,0.62); }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; color: #eef0f2; font-family: 'Segoe UI', 'Roboto Condensed', 'Arial Narrow', Arial, sans-serif; user-select: none; -webkit-user-select: none; touch-action: none; }
+  #game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .layer { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 20; }
+  button { font-family: inherit; }
+  kbd { display: inline-block; font: bold calc(var(--u)*11) Arial, sans-serif; color: #111; background: #e8e8e8; border-radius: calc(var(--u)*3); padding: 0 calc(var(--u)*5); margin: 0 calc(var(--u)*2); box-shadow: 0 calc(var(--u)*2) 0 #888; vertical-align: middle; }
+  /* PlayStation-style face button glyphs drawn with CSS */
+  .g { display: inline-block; width: calc(var(--u)*20); height: calc(var(--u)*20); border-radius: 50%; background: #1b1d20; border: calc(var(--u)*1.5) solid #555; vertical-align: middle; position: relative; margin-right: calc(var(--u)*4); }
+  .g::after { content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); }
+  .g.sq::after { width: calc(var(--u)*8); height: calc(var(--u)*8); border: calc(var(--u)*1.6) solid #f39ad9; }
+  .g.x::after { content: '✕'; color: #8fb6ff; font: bold calc(var(--u)*12) Arial; }
+  .g.o::after { width: calc(var(--u)*9); height: calc(var(--u)*9); border: calc(var(--u)*1.6) solid #ff6b6b; border-radius: 50%; }
+  .g.tr::after { width: 0; height: 0; border-left: calc(var(--u)*6) solid transparent; border-right: calc(var(--u)*6) solid transparent; border-bottom: calc(var(--u)*10) solid #5fe3a8; top: 45%; }
+
+  /* ---------- loading / boot ---------- */
+  #loading { display: flex; background: #000; z-index: 60; }
+  #loadText { font-size: 14px; letter-spacing: 4px; color: #8a9aa8; }
+  #boot { background: #000; z-index: 50; cursor: pointer; }
+  #boot .press { font-size: calc(var(--u)*18); letter-spacing: calc(var(--u)*8); color: #cfd8e0; animation: pulse 2s infinite; }
+  #boot .sm { margin-top: calc(var(--u)*18); color: #6d7a86; font-size: calc(var(--u)*12); letter-spacing: 2px; text-align: center; line-height: 1.8; }
+  #boot.go .press, #boot.go .sm { opacity: 0; transition: opacity 0.6s; }
+  #boot .wave { position: absolute; left: 0; right: 0; top: 50%; height: 30%; transform: translateY(-50%); opacity: 0; background: radial-gradient(ellipse at center, rgba(60,110,200,0.35), transparent 70%); }
+  #boot.go .wave { animation: bootwave 2.6s ease-out forwards; }
+  #boot .studio { position: absolute; opacity: 0; font-size: calc(var(--u)*14); letter-spacing: calc(var(--u)*10); color: #dfe8ef; }
+  #boot.go .studio { animation: fadeio 2.4s 0.3s forwards; }
+  @keyframes bootwave { 0% { opacity: 0; transform: translateY(-50%) scaleX(0.2); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(-50%) scaleX(1.4); } }
+  @keyframes fadeio { 0% { opacity: 0; } 30% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes pulse { 50% { opacity: 0.35; } }
+
+  /* ---------- title ---------- */
+  #title { align-items: flex-start; justify-content: center; padding-left: 7vw; box-sizing: border-box; background: linear-gradient(90deg, rgba(0,0,0,0.78), rgba(0,0,0,0.25) 45%, transparent 70%); }
+  .logo { line-height: 0.9; font-family: Impact, 'Arial Black', sans-serif; text-transform: uppercase; position: relative; }
+  .logo .l1 { font-size: calc(var(--u)*92); letter-spacing: calc(var(--u)*6); background: linear-gradient(180deg, #ffffff 0%, #d8d6d0 45%, #8a8680 52%, #c9c5be 70%, #f4f2ee 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 calc(var(--u)*4) calc(var(--u)*6) rgba(0,0,0,0.8)); }
+  .logo .l2 { font-size: calc(var(--u)*40); letter-spacing: calc(var(--u)*17); color: #e0dcd4; margin-top: calc(var(--u)*6); text-shadow: 0 calc(var(--u)*3) calc(var(--u)*8) #000; }
+  .logo .tri { position: absolute; right: calc(var(--u)*-62); top: calc(var(--u)*6); width: 0; height: 0; border-left: calc(var(--u)*26) solid transparent; border-right: calc(var(--u)*26) solid transparent; border-top: calc(var(--u)*46) solid var(--acc); filter: drop-shadow(0 0 calc(var(--u)*10) rgba(255,80,50,0.6)); }
+  .byline { margin-top: calc(var(--u)*16); font-size: calc(var(--u)*13); letter-spacing: calc(var(--u)*4); color: #b8c0c8; text-transform: uppercase; }
+  .byline b { color: var(--cy); font-weight: 600; }
+  .menu { display: flex; flex-direction: column; gap: calc(var(--u)*3); margin-top: calc(var(--u)*34); min-width: calc(var(--u)*330); }
+  .mi { display: flex; justify-content: space-between; align-items: center; gap: calc(var(--u)*20); background: transparent; border: none; color: #c8ced4; font-size: calc(var(--u)*19); letter-spacing: calc(var(--u)*3); padding: calc(var(--u)*7) calc(var(--u)*18); text-align: left; cursor: pointer; text-transform: uppercase; position: relative; border-left: calc(var(--u)*3) solid transparent; transition: background 0.12s, color 0.12s; }
+  .mi.sel { color: #fff; background: linear-gradient(90deg, rgba(95,230,255,0.28), rgba(95,230,255,0.04) 80%, transparent); border-left-color: var(--cy); text-shadow: 0 0 calc(var(--u)*12) rgba(95,230,255,0.6); }
+  .mi.big { font-size: calc(var(--u)*22); color: var(--gold); margin-top: calc(var(--u)*8); }
+  .mi.opt { font-size: calc(var(--u)*15); letter-spacing: calc(var(--u)*1.5); text-transform: none; }
+  .mi.opt b { font-weight: 600; color: var(--cy); white-space: nowrap; }
+  .mi.opt.locked b { color: #8a8a8a; }
+  .mi[disabled] { opacity: 0.35; }
+  #titleBest { margin-top: calc(var(--u)*20); font-size: calc(var(--u)*12); letter-spacing: 2px; color: var(--gold); min-height: 1em; }
+  .keysline { position: absolute; left: 7vw; right: 7vw; bottom: calc(var(--u)*22); font-size: calc(var(--u)*11.5); color: #c0c6cc; line-height: 2.1; }
+  .keysline .k { margin-right: calc(var(--u)*14); white-space: nowrap; }
+  .console { position: absolute; right: 3vw; top: calc(var(--u)*22); font-size: calc(var(--u)*11); letter-spacing: calc(var(--u)*3); color: #9aa4ae; text-align: right; line-height: 1.7; }
+
+  /* ---------- panels ---------- */
+  .panel { background: rgba(6,8,10,0.86); backdrop-filter: blur(6px); justify-content: flex-start; padding: calc(var(--u)*36) calc(var(--u)*50); box-sizing: border-box; overflow-y: auto; }
+  .panel h2, #pause h2 { font-family: Impact, 'Arial Black', sans-serif; font-weight: normal; letter-spacing: calc(var(--u)*6); font-size: calc(var(--u)*36); margin: 0; color: #f2f2f2; }
+  .panel .sub { color: #9aa6b0; font-size: calc(var(--u)*13); letter-spacing: 1px; margin: calc(var(--u)*6) 0 calc(var(--u)*14); }
+  .cols { display: flex; gap: calc(var(--u)*34); align-items: flex-start; justify-content: center; flex-wrap: wrap; }
+  table.keys { border-collapse: collapse; font-size: calc(var(--u)*12.5); }
+  table.keys td { padding: calc(var(--u)*3.5) calc(var(--u)*10); border-bottom: 1px solid rgba(255,255,255,0.07); }
+  table.keys td:first-child { color: var(--cy); white-space: nowrap; font-weight: 600; }
+  table.keys td:nth-child(2) { color: #e6c78a; white-space: nowrap; }
+  .panel h3 { margin: 0 0 calc(var(--u)*6); font-size: calc(var(--u)*13); letter-spacing: 3px; color: #c4ccd4; font-weight: 600; }
+  #pad svg { width: calc(var(--u)*430); height: auto; }
+  .facts { max-width: calc(var(--u)*640); font-size: calc(var(--u)*14); line-height: 1.6; color: #d8dde2; }
+  .facts li { margin-bottom: calc(var(--u)*8); }
+  .facts b { color: var(--cy); }
+  #settings .menu, #howto .menu, #about .menu { margin-top: calc(var(--u)*16); }
+  #setMenu { min-width: calc(var(--u)*520); }
+  #pause { background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); }
+  #resLabel { margin-top: calc(var(--u)*12); font-size: calc(var(--u)*12); color: #8a96a2; letter-spacing: 1px; }
+
+  /* ---------- garage ---------- */
+  #garage { align-items: flex-start; justify-content: center; padding-left: 4vw; background: linear-gradient(90deg, rgba(0,0,0,0.82), rgba(0,0,0,0.4) 40%, transparent 60%); }
+  #garMenu { min-width: calc(var(--u)*470); margin-top: calc(var(--u)*14); }
+  #garage h2 { font-family: Impact, sans-serif; font-weight: normal; letter-spacing: calc(var(--u)*6); font-size: calc(var(--u)*34); margin: 0; }
+  #garSub { color: #9fb0bc; font-size: calc(var(--u)*13); margin-top: calc(var(--u)*6); max-width: calc(var(--u)*460); }
+  .garhint { position: absolute; left: 4vw; bottom: calc(var(--u)*22); font-size: calc(var(--u)*12); color: #a8b0b8; }
+
+  /* ---------- end screens ---------- */
+  #dead { background: radial-gradient(ellipse at center, rgba(70,0,0,0.55), rgba(0,0,0,0.88)); }
+  #dead h1, #win h1 { font-family: Impact, 'Arial Black', sans-serif; font-weight: normal; font-size: calc(var(--u)*86); letter-spacing: calc(var(--u)*10); margin: 0; }
+  #dead h1 { color: #ff4a3a; text-shadow: 0 0 calc(var(--u)*30) rgba(255,40,20,0.5); }
+  #dead p, #win p { color: #c8ced4; font-size: calc(var(--u)*15); margin: calc(var(--u)*6) 0; text-align: center; max-width: calc(var(--u)*600); }
+  #win { background: radial-gradient(ellipse at center, rgba(0,30,40,0.5), rgba(0,0,0,0.85)); }
+  #win h1 { color: #fff; text-shadow: 0 0 calc(var(--u)*30) rgba(95,230,255,0.6); }
+  #winStats { border-collapse: collapse; margin: calc(var(--u)*14) 0; font-size: calc(var(--u)*15); min-width: calc(var(--u)*380); }
+  #winStats td { padding: calc(var(--u)*4) calc(var(--u)*10); border-bottom: 1px solid rgba(255,255,255,0.08); }
+  #winStats td:last-child { text-align: right; color: var(--cy); font-weight: 600; }
+  #winStats tr.tot td { font-size: calc(var(--u)*22); color: var(--gold); border-bottom: none; padding-top: calc(var(--u)*10); }
+  .best { font-size: calc(var(--u)*11); background: var(--acc); color: #fff; padding: 0 calc(var(--u)*6); border-radius: 2px; vertical-align: middle; }
+  #winUnlock b { color: var(--gold); }
+  #dead .menu, #win .menu, #pause .menu { align-items: stretch; }
+  #dead .mi, #win .mi, #pause .mi { justify-content: center; }
+
+  /* ---------- HUD ---------- */
+  #hud { position: absolute; inset: 0; display: none; pointer-events: none; z-index: 10; text-shadow: 0 1px 3px rgba(0,0,0,0.9); }
+  #minimapWrap { position: absolute; left: calc(var(--u)*26); top: calc(var(--u)*22); width: calc(var(--u)*170); }
+  #minimap { width: calc(var(--u)*170); height: calc(var(--u)*170); display: block; filter: drop-shadow(0 0 calc(var(--u)*6) rgba(0,0,0,0.7)); }
+  #parts { margin-top: calc(var(--u)*10); font-size: calc(var(--u)*11); letter-spacing: 2px; color: #cfe8ee; }
+  #partPips { display: flex; gap: calc(var(--u)*5); margin-top: calc(var(--u)*4); }
+  .pt { width: calc(var(--u)*24); height: calc(var(--u)*8); background: rgba(255,255,255,0.12); transform: skewX(-20deg); border: 1px solid rgba(95,230,255,0.35); }
+  .pt.got { background: var(--cy); box-shadow: 0 0 calc(var(--u)*8) rgba(95,230,255,0.8); }
+  #objective { position: absolute; top: calc(var(--u)*58); left: 50%; transform: translateX(-50%); text-align: center; }
+  #objTitle { font-size: calc(var(--u)*16); letter-spacing: calc(var(--u)*4); text-transform: uppercase; color: #fff; }
+  #objSub { font-size: calc(var(--u)*12); color: var(--gold); letter-spacing: 1px; margin-top: calc(var(--u)*3); }
+  #objective.flash #objTitle { animation: objflash 1.2s; }
+  @keyframes objflash { 0%, 40% { color: var(--gold); transform: scale(1.15); } 100% { color: #fff; transform: scale(1); } }
+  #compass { position: absolute; top: calc(var(--u)*16); left: 50%; width: calc(var(--u)*420); height: calc(var(--u)*30); transform: translateX(-50%); overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent); mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent); }
+  #compassStrip { position: absolute; top: 0; height: 100%; left: calc(50% - 540px); }
+  #compassStrip span { position: absolute; top: 2px; transform: translateX(-50%); font-size: 12px; color: #d8dde2; }
+  #compassStrip span.c { font-weight: 700; color: #fff; font-size: 14px; }
+  #compassStrip span.t { color: #6c7680; font-size: 10px; top: 5px; }
+  #compass::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 2px; height: calc(var(--u)*7); background: var(--cy); transform: translateX(-50%); }
+  #scoreBox { position: absolute; right: calc(var(--u)*28); top: calc(var(--u)*20); text-align: right; }
+  #scoreNum { font-size: calc(var(--u)*30); font-weight: 300; letter-spacing: 1px; }
+  #runLabel { font-size: calc(var(--u)*10.5); letter-spacing: 2px; color: #aab4be; }
+  #pops { margin-top: calc(var(--u)*6); display: flex; flex-direction: column; align-items: flex-end; gap: calc(var(--u)*2); }
+  .pop { font-size: calc(var(--u)*12); letter-spacing: 1px; color: #e8ecef; animation: popin 2.2s forwards; }
+  .pop b { color: var(--gold); }
+  @keyframes popin { 0% { opacity: 0; transform: translateX(20px); } 10%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  #status { position: absolute; left: calc(var(--u)*26); bottom: calc(var(--u)*26); width: calc(var(--u)*300); }
+  #hudName { font-size: calc(var(--u)*12); letter-spacing: calc(var(--u)*4); color: #dfe6ec; margin-bottom: calc(var(--u)*5); }
+  .bar { height: calc(var(--u)*9); background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.18); transform: skewX(-18deg); overflow: hidden; }
+  .bar i { display: block; height: 100%; transition: width 0.12s; }
+  #hpFill { background: linear-gradient(90deg, #e8ecef, #ffffff); }
+  #hpFill.low { background: linear-gradient(90deg, #ff3a2a, #ff7a5a); animation: pulse 0.8s infinite; }
+  #jetBar { height: calc(var(--u)*4); margin-top: calc(var(--u)*4); width: 70%; }
+  #jetFill { background: var(--cy); box-shadow: 0 0 6px var(--cy); }
+  #hullWrap { margin-top: calc(var(--u)*8); }
+  #hullWrap small { font-size: calc(var(--u)*10); letter-spacing: 2px; color: #c9b4ff; }
+  #hullFill { background: linear-gradient(90deg, #8a5cff, #c9a8ff); }
+  #weapon { position: absolute; right: calc(var(--u)*28); bottom: calc(var(--u)*24); text-align: right; }
+  #wName { font-size: calc(var(--u)*13); letter-spacing: calc(var(--u)*3); color: #dfe6ec; }
+  #ammoRow { display: flex; align-items: baseline; justify-content: flex-end; gap: calc(var(--u)*8); }
+  #mag { font-size: calc(var(--u)*44); font-weight: 300; line-height: 1; }
+  #mag.low { color: #ff5a3c; }
+  #reserve { font-size: calc(var(--u)*15); color: #9aa6b0; }
+  #grens { display: flex; justify-content: flex-end; gap: calc(var(--u)*14); margin-top: calc(var(--u)*4); font-size: calc(var(--u)*11); letter-spacing: 1px; color: #b0bac4; }
+  #grens span.sel { color: var(--gold); }
+  #grens i { display: inline-block; width: calc(var(--u)*9); height: calc(var(--u)*9); border-radius: 50%; margin-right: calc(var(--u)*4); vertical-align: middle; }
+  #held { display: flex; flex-direction: column; align-items: flex-end; gap: calc(var(--u)*2); margin-bottom: calc(var(--u)*8); }
+  #held .it { font-size: calc(var(--u)*10.5); letter-spacing: 1.5px; color: #7d8994; padding: 0 calc(var(--u)*6); }
+  #held .it.sel { color: #fff; border-right: calc(var(--u)*2) solid var(--cy); }
+  #cross { --s: 10px; position: absolute; left: 50%; top: 50%; width: 0; height: 0; transition: opacity 0.1s; }
+  #cross i { position: absolute; background: #fff; box-shadow: 0 0 2px #000; }
+  #cross i:nth-child(1) { width: 2px; height: 9px; left: -1px; top: calc(-1 * var(--s) - 9px); }
+  #cross i:nth-child(2) { width: 2px; height: 9px; left: -1px; top: var(--s); }
+  #cross i:nth-child(3) { width: 9px; height: 2px; top: -1px; left: calc(-1 * var(--s) - 9px); }
+  #cross i:nth-child(4) { width: 9px; height: 2px; top: -1px; left: var(--s); }
+  #cross i:nth-child(5) { width: 3px; height: 3px; left: -1.5px; top: -1.5px; border-radius: 50%; }
+  #cross.mech i:nth-child(-n+4) { background: var(--cy); }
+  #hitmark { position: absolute; left: 50%; top: 50%; width: 28px; height: 28px; transform: translate(-50%,-50%) rotate(45deg); opacity: 0; }
+  #hitmark::before, #hitmark::after { content: ''; position: absolute; background: #fff; }
+  #hitmark::before { left: 13px; top: 0; width: 2px; height: 28px; -webkit-mask: linear-gradient(#000 35%, transparent 35% 65%, #000 65%); mask: linear-gradient(#000 35%, transparent 35% 65%, #000 65%); }
+  #hitmark::after { top: 13px; left: 0; height: 2px; width: 28px; -webkit-mask: linear-gradient(90deg, #000 35%, transparent 35% 65%, #000 65%); mask: linear-gradient(90deg, #000 35%, transparent 35% 65%, #000 65%); }
+  #hitmark.head::before, #hitmark.head::after { background: var(--gold); }
+  #hitmark.kill::before, #hitmark.kill::after { background: #ff3a2a; }
+  #hitmark.show { animation: hm 0.3s; }
+  @keyframes hm { 0% { opacity: 1; transform: translate(-50%,-50%) rotate(45deg) scale(1.3); } 100% { opacity: 0; transform: translate(-50%,-50%) rotate(45deg) scale(1); } }
+  #prompt { position: absolute; left: 50%; top: 62%; transform: translateX(-50%); font-size: calc(var(--u)*15); letter-spacing: 1px; white-space: nowrap; }
+  #prompt b { color: var(--gold); font-weight: 600; }
+  #prompt .warn { color: #ffb050; } #prompt .dim { opacity: 0.6; font-size: 0.85em; }
+  #toast { position: absolute; left: 50%; top: 28%; transform: translateX(-50%); font-size: calc(var(--u)*15); letter-spacing: calc(var(--u)*3); color: #fff; background: linear-gradient(90deg, transparent, rgba(0,0,0,0.55), transparent); padding: calc(var(--u)*6) calc(var(--u)*60); opacity: 0; transition: opacity 0.25s; text-transform: uppercase; }
+  #toast.on { opacity: 1; }
+  #radio { position: absolute; left: 50%; bottom: calc(var(--u)*120); transform: translateX(-50%); max-width: calc(var(--u)*620); text-align: center; opacity: 0; transition: opacity 0.3s; font-size: calc(var(--u)*15); line-height: 1.4; }
+  #radio.on { opacity: 1; }
+  #radioWho { color: var(--cy); font-weight: 700; letter-spacing: 2px; margin-right: calc(var(--u)*6); }
+  #vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 45%, rgba(160,0,0,0.75) 100%); opacity: 0; }
+  #dmgDir { position: absolute; left: 50%; top: 50%; }
+  .dmgarc { position: absolute; left: 0; top: 0; width: calc(var(--u)*220); height: calc(var(--u)*220); border-radius: 50%; border-top: calc(var(--u)*5) solid rgba(255,40,20,0.85); animation: fadeout 0.9s forwards; -webkit-mask: radial-gradient(transparent 60%, #000 61%); }
+  @keyframes fadeout { to { opacity: 0; } }
+  #markers > div { position: absolute; left: 0; top: 0; text-align: center; margin-left: -30px; width: 60px; margin-top: -14px; }
+  #markers i { display: block; width: 12px; height: 12px; margin: 0 auto 2px; transform: rotate(45deg); border: 2px solid; }
+  #markers span { font-size: 11px; letter-spacing: 1px; white-space: nowrap; }
+  .mk.part i { border-color: var(--cy); background: rgba(95,230,255,0.3); } .mk.part span { color: var(--cy); }
+  .mk.build i, .mk.build span { border-color: var(--gold); color: var(--gold); }
+  .mk.mech i { border-color: #b890ff; background: rgba(160,120,255,0.35); } .mk.mech span { color: #c8a8ff; }
+  .mk.ex i { border-color: #50ff80; border-radius: 50%; } .mk.ex span { color: #50ff80; }
+  #extractBar { position: absolute; left: 50%; top: calc(var(--u)*100); width: calc(var(--u)*300); transform: translateX(-50%); display: none; }
+  #extractBar.on { display: block; }
+  #extractFill { background: #50ff80; box-shadow: 0 0 8px #50ff80; width: 0; }
+  #scope { display: none; position: absolute; inset: 0; background: radial-gradient(circle at center, transparent 0, transparent 34vh, rgba(0,0,0,0.97) 34.3vh); }
+  #scope::before { content: ''; position: absolute; left: 50%; top: 16vh; bottom: 16vh; width: 1px; background: rgba(0,0,0,0.85); }
+  #scope::after { content: ''; position: absolute; top: 50%; left: calc(50% - 34vh); width: 68vh; height: 1px; background: rgba(0,0,0,0.85); }
+  #chargeBar { display: none; position: absolute; left: 50%; top: calc(50% + 34px); width: 80px; transform: translateX(-50%); height: 4px; }
+  #chargeFill { background: #60f0ff; }
+  #fps { position: absolute; right: 8px; bottom: 4px; font: 11px monospace; color: #8f8; display: none; }
+  #saveIcon { position: absolute; right: calc(var(--u)*28); top: 50%; font-size: calc(var(--u)*11); letter-spacing: 2px; color: #cfe; opacity: 0; transition: opacity 0.4s; z-index: 40; pointer-events: none; }
+  #saveIcon.on { opacity: 0.9; animation: pulse 0.8s infinite; }
+  #bigmap { background: rgba(0,0,0,0.75); z-index: 15; }
+  #bigmap p { color: #aab; font-size: 13px; letter-spacing: 2px; }
+
+  /* ---------- touch ---------- */
+  #touch { position: absolute; inset: 0; z-index: 12; display: none; }
+  #touch:not(.show) { visibility: hidden; }
+  #tStick { position: absolute; left: 40px; bottom: 60px; width: 120px; height: 120px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.35); opacity: 0.4; }
+  #tKnob { position: absolute; left: 35px; top: 35px; width: 50px; height: 50px; border-radius: 50%; background: rgba(255,255,255,0.4); }
+  .tb { position: absolute; width: 58px; height: 58px; border-radius: 50%; background: rgba(20,20,24,0.55); border: 2px solid rgba(255,255,255,0.35); color: #fff; font: bold 13px Arial; display: flex; align-items: center; justify-content: center; }
+  .tb.on { background: rgba(95,230,255,0.45); }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- ======================= HUD ======================= -->
+<div id="hud">
+  <div id="vignette"></div>
+  <div id="scope"></div>
+  <div id="markers"></div>
+  <div id="minimapWrap">
+    <canvas id="minimap" width="200" height="200"></canvas>
+    <div id="parts">MECH PARTS <span id="partCount">0 / 5</span><div id="partPips"></div></div>
+  </div>
+  <div id="compass"><div id="compassStrip"></div></div>
+  <div id="objective"><div id="objTitle">Scavenge mech parts</div><div id="objSub"></div></div>
+  <div id="extractBar" class="bar"><i id="extractFill"></i></div>
+  <div id="scoreBox"><div id="scoreNum">0</div><div id="runLabel">RUN 1</div><div id="pops"></div></div>
+  <div id="status">
+    <div id="hudName">ZYRA</div>
+    <div class="bar"><i id="hpFill" style="width:100%"></i></div>
+    <div id="jetBar" class="bar"><i id="jetFill" style="width:100%"></i></div>
+    <div id="hullWrap"><small>TITAN HULL</small><div class="bar"><i id="hullFill" style="width:100%"></i></div></div>
+  </div>
+  <div id="weapon">
+    <div id="held"></div>
+    <div id="wName">CARBINE</div>
+    <div id="ammoRow"><span id="mag">30</span><span id="reserve">150</span></div>
+    <div id="grens"><span id="gImpW"><i style="background:#b060ff;box-shadow:0 0 6px #b060ff"></i>IMPLODER × <b id="gImp">2</b></span><span id="gBeeW"><i style="background:#ff8a30;box-shadow:0 0 6px #ff8a30"></i>BEE HIVE × <b id="gBee">1</b></span></div>
+  </div>
+  <div id="cross"><i></i><i></i><i></i><i></i><i></i></div>
+  <div id="hitmark"></div>
+  <div id="chargeBar" class="bar"><i id="chargeFill"></i></div>
+  <div id="dmgDir"></div>
+  <div id="prompt"></div>
+  <div id="toast"></div>
+  <div id="radio"><span id="radioWho">OLD MOTT</span><span id="radioText"></span></div>
+  <div id="fps"></div>
+</div>
+<div id="saveIcon">◌ SAVING</div>
+
+<!-- ======================= SCREENS ======================= -->
+<div id="loading" class="layer"><div id="loadText">LOADING...</div></div>
+
+<div id="boot" class="layer">
+  <div class="wave"></div>
+  <div class="studio">SCRAPLINE · PERIOD 6</div>
+  <div class="press">PRESS START</div>
+  <div class="sm">Enter / Space / click · or press ✕ / OPTIONS on a controller<br>Best with headphones · Mouse + keyboard or a gamepad</div>
+</div>
+
+<div id="title" class="layer">
+  <div class="console">PLAYSTATION 4 · 2013<br>EIGHTH GENERATION · <span id="resLabel"></span></div>
+  <div class="logo"><div class="l1">TITAN</div><div class="l2">WASTE LAND</div><div class="tri"></div></div>
+  <div class="byline">A game by <b>Evan F.</b> · Video Game History, Period 6</div>
+  <div class="menu">
+    <button class="mi" data-act="start" id="startBtn">START GAME</button>
+    <button class="mi" data-act="garage">GARAGE</button>
+    <button class="mi" data-act="howto">HOW TO PLAY</button>
+    <button class="mi" data-act="settings">SETTINGS</button>
+    <button class="mi" data-act="about">ABOUT THE PS4</button>
+  </div>
+  <div id="titleBest"></div>
+  <div class="keysline">
+    <span class="k"><kbd>W A S D</kbd>/<kbd>Arrows</kbd> move</span><span class="k"><kbd>Mouse</kbd> look</span><span class="k"><kbd>Shift</kbd> run (L3)</span><span class="k"><kbd>Space</kbd> jump · hold = jump pack (✕)</span><span class="k"><kbd>C</kbd> crouch · hold while running = slide (○)</span><span class="k"><kbd>Q</kbd> switch weapon (△)</span><span class="k"><kbd>E</kbd>/<kbd>R</kbd> pick up · reload · mech (□)</span><span class="k"><kbd>Right-click</kbd> aim (L2)</span><span class="k"><kbd>Left-click</kbd> fire · throw · stab (R2)</span><span class="k"><kbd>G</kbd> grenade (D-pad →)</span><span class="k"><kbd>M</kbd> map (Share)</span><span class="k"><kbd>Enter</kbd> pause (Options)</span>
+  </div>
+</div>
+
+<div id="garage" class="layer" data-back="1">
+  <h2 id="garTitle">GARAGE</h2>
+  <div id="garSub"></div>
+  <div class="menu" id="garMenu"></div>
+  <div class="garhint">◀ ▶ / click to change · 🔒 parts unlock by salvaging them in the wasteland</div>
+</div>
+
+<div id="howto" class="layer panel" data-back="1">
+  <h2>HOW TO PLAY</h2>
+  <div class="sub">Scavenge 5 mech parts guarded by raiders → build your Titan at camp → fight your way to the extract.</div>
+  <div class="cols">
+    <div id="pad">
+      <svg viewBox="0 0 440 300" font-family="Arial" font-size="10">
+        <defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3d44"/><stop offset="1" stop-color="#1b1d21"/></linearGradient></defs>
+        <path d="M120 70 Q220 52 320 70 Q360 74 372 110 L405 220 Q416 262 384 268 Q356 272 338 240 L312 196 Q220 186 128 196 L102 240 Q84 272 56 268 Q24 262 35 220 L68 110 Q80 74 120 70 Z" fill="url(#pg)" stroke="#555" stroke-width="2"/>
+        <rect x="170" y="74" width="100" height="52" rx="8" fill="#26282d" stroke="#555"/>
+        <text x="220" y="104" fill="#888" text-anchor="middle">touch pad</text>
+        <rect x="96" y="40" width="60" height="18" rx="6" fill="#2c2e33" stroke="#666"/><text x="126" y="53" fill="#ccc" text-anchor="middle">L2 · L1</text>
+        <rect x="284" y="40" width="60" height="18" rx="6" fill="#2c2e33" stroke="#666"/><text x="314" y="53" fill="#ccc" text-anchor="middle">R2 · R1</text>
+        <g transform="translate(110 122)" fill="#2c2e33" stroke="#666"><rect x="-8" y="-26" width="16" height="52" rx="3"/><rect x="-26" y="-8" width="52" height="16" rx="3"/></g>
+        <circle cx="330" cy="100" r="11" fill="#1b1d20" stroke="#5fe3a8"/><path d="M324 104 L330 94 L336 104 Z" fill="none" stroke="#5fe3a8" stroke-width="1.6"/>
+        <circle cx="330" cy="144" r="11" fill="#1b1d20" stroke="#8fb6ff"/><text x="330" y="148" fill="#8fb6ff" text-anchor="middle" font-size="12" font-weight="bold">✕</text>
+        <circle cx="308" cy="122" r="11" fill="#1b1d20" stroke="#f39ad9"/><rect x="303" y="117" width="10" height="10" fill="none" stroke="#f39ad9" stroke-width="1.6"/>
+        <circle cx="352" cy="122" r="11" fill="#1b1d20" stroke="#ff6b6b"/><circle cx="352" cy="122" r="5" fill="none" stroke="#ff6b6b" stroke-width="1.6"/>
+        <circle cx="168" cy="172" r="22" fill="#141518" stroke="#666"/><circle cx="168" cy="172" r="13" fill="#2c2e33"/>
+        <circle cx="272" cy="172" r="22" fill="#141518" stroke="#666"/><circle cx="272" cy="172" r="13" fill="#2c2e33"/>
+        <rect x="150" y="82" width="12" height="6" rx="2" fill="#666"/><text x="156" y="76" fill="#aaa" text-anchor="middle" font-size="8">SHARE</text>
+        <rect x="278" y="82" width="12" height="6" rx="2" fill="#666"/><text x="284" y="76" fill="#aaa" text-anchor="middle" font-size="8">OPTIONS</text>
+        <g fill="#e6e6e6">
+          <text x="4" y="30">L2 aim down sights · L1 quick grenade</text>
+          <text x="436" y="30" text-anchor="end">R2 fire / throw / stab · R1 quick melee</text>
+          <text x="2" y="126">D-pad → grenade</text>
+          <text x="438" y="98" text-anchor="end">△ switch</text>
+          <text x="438" y="126" text-anchor="end">○ crouch / slide</text>
+          <text x="438" y="152" text-anchor="end">✕ jump · jump pack</text>
+          <text x="236" y="124" text-anchor="end" fill="#f39ad9">□ pick up · reload · mech</text>
+          <text x="140" y="214" text-anchor="middle">L stick move · L3 run</text>
+          <text x="300" y="214" text-anchor="middle">R stick look</text>
+          <text x="220" y="290" text-anchor="middle" fill="#9aa">SHARE = map · OPTIONS = pause</text>
+        </g>
+      </svg>
+    </div>
+    <div>
+      <h3>KEYBOARD + MOUSE</h3>
+      <table class="keys">
+        <tr><td>W A S D / Arrows</td><td>Left stick</td><td>Move</td></tr>
+        <tr><td>Mouse (or I J K L)</td><td>Right stick</td><td>Look around</td></tr>
+        <tr><td>Shift</td><td>L3</td><td>Run</td></tr>
+        <tr><td>Space / Z</td><td>✕</td><td>Jump · hold in the air = jump pack</td></tr>
+        <tr><td>C / X</td><td>○</td><td>Crouch · hold while running = slide</td></tr>
+        <tr><td>Q / Tab / 1</td><td>△</td><td>Switch weapons</td></tr>
+        <tr><td>E / F / R</td><td>□</td><td>Pick up parts &amp; guns · reload · hop in / out of the Titan</td></tr>
+        <tr><td>Right mouse / H</td><td>L2</td><td>Aim down sights</td></tr>
+        <tr><td>Left mouse / U</td><td>R2</td><td>Fire · throw grenade · stab with the spork</td></tr>
+        <tr><td>G / 4</td><td>D-pad →</td><td>Swap to grenade (press again for the other type)</td></tr>
+        <tr><td>V</td><td>R1</td><td>Quick melee</td></tr>
+        <tr><td>T</td><td>L1</td><td>Quick-throw grenade</td></tr>
+        <tr><td>M (hold)</td><td>Share</td><td>Big map</td></tr>
+        <tr><td>Enter / Esc</td><td>Options</td><td>Pause</td></tr>
+      </table>
+      <h3 style="margin-top:14px">IN THE TITAN</h3>
+      <table class="keys">
+        <tr><td>R2</td><td colspan="2">Fire the selected arm · △ switch arms</td></tr>
+        <tr><td>✕ / ○</td><td colspan="2">Jump jets / dash · L3 boost</td></tr>
+        <tr><td>□</td><td colspan="2">Climb out · walk over raiders to crush them</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="menu"><button class="mi" data-act="back">BACK</button></div>
+</div>
+
+<div id="settings" class="layer panel" data-back="1">
+  <h2>SETTINGS</h2>
+  <div class="sub">The PS4 drew games at 1080p; the PS4 Pro (2016) could go up to 4K. Pick how sharp to render.</div>
+  <div class="menu" id="setMenu"></div>
+</div>
+
+<div id="about" class="layer panel" data-back="1">
+  <h2>ABOUT THE PLAYSTATION 4</h2>
+  <div class="sub">From Evan's console research</div>
+  <ul class="facts">
+    <li><b>Released in 2013 by Sony</b>, the PS4 was an <b>eighth-generation</b> console, up against the Xbox One and Wii U.</li>
+    <li>It drew games in full <b>3D at 1080p HD</b>, and the PS4 Pro (2016) pushed up to <b>4K (2160p)</b>, with <b>16.7 million colors</b>. This game renders at 1080p or higher, just like the real thing.</li>
+    <li>Its <b>DualShock 4</b> controller had two analog sticks, L2/R2 triggers, a <b>touch pad</b>, a light bar and a <b>Share button</b> for screenshots and video clips.</li>
+    <li>Games <b>saved automatically to the internal hard drive</b>. Titan Waste Land autosaves your garage, unlocks and best score the same way.</li>
+    <li>Turning it on gave a crisp, high-pitched <b>power-on beep</b> followed by a moody, low synth drone, and the cooling fan could roar like a jet engine in big games. The boot screen here copies that beep-then-drone idea with FM synth.</li>
+    <li>Famous PS4 games: <b>God of War</b>, <b>Spider-Man</b>, <b>Call of Duty</b>, Red Dead Redemption 2, Grand Theft Auto V and Persona 5 Royal.</li>
+    <li>The 3D models in this game were built in <b>Blender</b>, and the screen gets PS4-style bloom, filmic tone mapping and color grading.</li>
+  </ul>
+  <div class="menu"><button class="mi" data-act="back">BACK</button></div>
+</div>
+
+<div id="pause" class="layer">
+  <h2>PAUSED</h2>
+  <div class="menu">
+    <button class="mi" data-act="resume">RESUME</button>
+    <button class="mi" data-act="howto">CONTROLS</button>
+    <button class="mi" data-act="settings">SETTINGS</button>
+    <button class="mi" data-act="restart">RESTART LEVEL</button>
+    <button class="mi" data-act="quit">QUIT TO TITLE</button>
+  </div>
+</div>
+
+<div id="dead" class="layer">
+  <h1>ZYRA DOWN</h1>
+  <p>The raiders got you. Lives are unlimited: restart the level and try again.</p>
+  <p style="color:#ffd060">Score <span id="deadScore">0</span></p>
+  <p id="deadTip" style="font-size:13px;color:#9aa"></p>
+  <div class="menu">
+    <button class="mi" data-act="restart">RESTART LEVEL</button>
+    <button class="mi" data-act="quit">QUIT TO TITLE</button>
+  </div>
+</div>
+
+<div id="win" class="layer">
+  <h1>EXTRACTED</h1>
+  <p>Zyra and her Titan made it out of the Rust Flats.</p>
+  <table id="winStats"></table>
+  <p id="winUnlock"></p>
+  <p id="winNext" style="font-size:13px;color:#9aa"></p>
+  <p style="font-size:12px;color:#7a8690">Coming next: deeper wasteland, Brutus, Ivy and Buddy, and the Dominion ship.</p>
+  <div class="menu">
+    <button class="mi" data-act="nextrun">HEAD BACK OUT</button>
+    <button class="mi" data-act="garage">GARAGE</button>
+    <button class="mi" data-act="quit">TITLE SCREEN</button>
+  </div>
+</div>
+
+<div id="bigmap" class="layer"><canvas id="bigmapCanvas"></canvas><p>THE RUST FLATS · release Share / M to close</p></div>
+
+<div id="touch">
+  <div id="tStick"><div id="tKnob"></div></div>
+  <div class="tb" data-b="r2" style="right:110px;bottom:150px;width:70px;height:70px">R2</div>
+  <div class="tb" data-b="l2" style="right:200px;bottom:200px">L2</div>
+  <div class="tb" data-b="cross" style="right:40px;bottom:40px">✕</div>
+  <div class="tb" data-b="circle" style="right:110px;bottom:60px">○</div>
+  <div class="tb" data-b="square" style="right:40px;bottom:120px">□</div>
+  <div class="tb" data-b="triangle" style="right:40px;bottom:200px">△</div>
+  <div class="tb" data-b="right" style="right:190px;bottom:40px;font-size:11px">GREN</div>
+  <div class="tb" data-b="l3" style="left:190px;bottom:60px;font-size:11px">RUN</div>
+  <div class="tb" data-b="start" style="right:20px;top:20px;width:46px;height:46px;font-size:10px">II</div>
+</div>
+
+<script>
+// compass marks (N = the direction you face at the start)
+(function () {
+  var s = document.getElementById('compassStrip'), h = '', names = { 0: 'N', 45: 'NE', 90: 'E', 135: 'SE', 180: 'S', 225: 'SW', 270: 'W', 315: 'NW' };
+  for (var d = -180; d <= 540; d += 15) { var n = ((d % 360) + 360) % 360; h += '<span class="' + (names[n] ? (n % 90 ? '' : 'c') : 't') + '" style="left:' + ((d + 180) * 3) + 'px">' + (names[n] || '|') + '</span>'; }
+  s.innerHTML = h;
+})();
+</script>
+<script src="../lib/three.min.js"></script>
+<script src="../lib/GLTFLoader.js"></script>
+<script src="js/models-data.js?v=1"></script>
+<script src="js/tex.js?v=1"></script>
+<script src="js/models.js?v=1"></script>
+<script src="js/audio.js?v=1"></script>
+<script src="js/input.js?v=1"></script>
+<script src="js/world.js?v=1"></script>
+<script src="js/actors.js?v=1"></script>
+<script src="js/player.js?v=1"></script>
+<script src="js/post.js?v=1"></script>
+<script src="js/game.js?v=1"></script>
+</body>
+</html>
