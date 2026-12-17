@@ -8,7 +8,8 @@
      blurb  - one short sentence
      isNew  - true puts a NEW badge on it
      logo   - optional: the game's logo, shown on the big NOW PLAYING cabinet
-     players- optional, e.g. '1-2 players' */
+     players- optional, e.g. '1-2 players'
+   Then put  <script src="../arcade/back.js"></script>  before </body> in the game's page so it gets the "◀ Arcade" button. */
 window.ARCADE_GAMES = [
   { title: 'Starpipe', url: '../starpipe/', shot: 'shots/starpipe.jpg', logo: '../starpipe/img/logo.webp', genre: 'Action', isNew: true,
     blurb: 'Run silhouette animals through glowing space tubes, flip onto the walls and jump the void across 60 sectors.' },

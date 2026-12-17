@@ -5,7 +5,8 @@
 'use strict';
 const T = THREE;
 
-/* name, side (-1 left, +1 right), z where it starts (nearer the level start), z where it ends, challenge, treasure gate */
+/* name, side (-1 left, +1 right), z where it starts (nearer the level start), z where it ends, challenge, treasure gate.
+   xin (optional) moves the route's inner edge out past a thick wall; the doorway then becomes an arched tunnel through it. */
 const ROUTES = {
   0: [
     { name: "Hunter's Trail", sd: -1, z1: 300, z2: 287, kind: 'patrol' },
@@ -19,6 +20,9 @@ const ROUTES = {
     { name: 'Library Landing', sd: 1, z1: -55, z2: -67, kind: 'pit' }
   ],
   2: [
+    { name: 'Rue des Chats', sd: 1, z1: 3, z2: -19, kind: 'pit', xin: 14, gate: 'crack' },
+    { name: 'Bookstall Lane', sd: -1, z1: 3, z2: -10, kind: 'gap', xin: 14, gate: 'target' },
+    { name: 'Cafe Terrace', sd: 1, z1: -73, z2: -82, kind: 'patrol', gate: 'crack' },
     { name: 'Sewer Grate Alley', sd: -1, z1: -83, z2: -95, kind: 'gap', gate: 'target' }
   ],
   3: [
@@ -58,7 +62,7 @@ const hit = (W, x1, y1, z1, x2, y2, z2) => W.solids.some(s => s.on && s.max.x > 
 function branch(W, G, r, idx) {
   const sd = r.sd, gy = W.groundAt(sd * 5, r.z1 - 2, 50);
   if (!isFinite(gy) || Math.abs(W.groundAt(sd * 5, r.z2 + 2, 50) - gy) > 0.05) return false;
-  const xin = r.open ? 7.5 : 8.0, xout = 16.5;           // route floor spans |x| from xin to xout
+  const xin = r.xin || (r.open ? 7.5 : 8.0), xout = r.xout || xin + 8.5;   // route floor spans |x| from xin to xout
   const ax = Math.min(sd * xin, sd * xout), bx = Math.max(sd * xin, sd * xout), cx = (ax + bx) / 2, wid = xout - xin;
   if (hit(W, ax + 0.05, gy + 0.05, r.z2, bx - 0.05, gy + 6, r.z1)) return false;   // something is already there
   const fc = floorColor(W, sd * 5, gy, r.z1 - 2), wc = r.open ? '#d8ccb8' : wallColor(W, sd * 7.5, gy + 1, r.z1 - 2);
@@ -71,10 +75,20 @@ function branch(W, G, r, idx) {
     bal(r.z1, dA + 1.3); bal(dA - 1.3, dB + 1.3); bal(dB - 1.3, r.z2);
     for (let z = r.z1 - 0.5; z > r.z2; z -= 2.5) if (Math.abs(z - dA) > 1.6 && Math.abs(z - dB) > 1.6) W.deco(new T.SphereGeometry(0.22, 8, 6), '#e8e0d0', sd * 7.75, gy + 1.1, z, 'plain');
   } else {
-    W.cut(sd > 0 ? 6.8 : -8.6, dA - 1.25, sd > 0 ? 8.6 : -6.8, dA + 1.25, gy + 0.05);
-    W.cut(sd > 0 ? 6.8 : -8.6, dB - 1.25, sd > 0 ? 8.6 : -6.8, dB + 1.25, gy + 0.05);
-    // lintels over the doorways so they read as doors
-    [dA, dB].forEach(z => W.box(sd * 7.5, gy + 3.2, z, 1.2, 0.8, 2.9, '#e8e0d0', { solid: false }));
+    const xc = xin + 0.6;                                 // how far out the doorway is cut
+    [dA, dB].forEach(z => {
+      const top = W.groundAt(sd * 7.7, z, gy + 30);       // height of the wall being cut through
+      W.cut(sd > 0 ? 6.8 : -xc, z - 1.25, sd > 0 ? xc : -6.8, z + 1.25, gy + 0.05);
+      if (r.xin) {
+        // a thick wall: put the brickwork back above the opening so it reads as an arched tunnel
+        const h = Math.max(0.8, top - gy - 3.2), w = xc - 6.8;
+        W.slab(sd > 0 ? 6.8 : -xc, z - 1.25, sd > 0 ? xc : -6.8, z + 1.25, gy, fc, 1);   // the wall stood over nothing
+        W.box(sd * (6.8 + w / 2), gy + 3.2, z, w, h, 2.9, wc);
+        W.box(sd * 7.0, gy + 3.2, z, 0.5, 0.6, 2.9, '#e8e0d0', { solid: false });
+        W.box(sd * (xc - 0.2), gy + 3.2, z, 0.5, 0.6, 2.9, '#e8e0d0', { solid: false });
+        W.lampPost(sd * (xin + 0.5), z + (z === dA ? -1.6 : 1.6), gy);
+      } else W.box(sd * 7.5, gy + 3.2, z, 1.2, 0.8, 2.9, '#e8e0d0', { solid: false });   // a lintel so it reads as a door
+    });
   }
   // ---- floor (with the challenge cut into it) ----
   const slab = (za, zb) => { if (za - zb > 0.05) W.slab(ax, za, bx, zb, gy, fc, 1); };
