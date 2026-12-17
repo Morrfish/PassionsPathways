@@ -137,11 +137,46 @@ function collectCog(c) {
   G.addStuds(1000, new T.Vector3(c.x, c.y + 1, c.z));
   const n = cogCount(), tot = cogTotal();
   G.toast(`Golden Cog found! <b>${n} / ${tot}</b><br><small>${COGS[c.id]}</small>`, 3.5);
-  if (n === tot) setTimeout(() => { G.addStuds(25000); G.toast('<b>Every Golden Cog in London!</b> The League is truly extraordinary. +25,000 studs', 5); }, 3600);
+  if (n === 1) scene('cog1', [{ who: 'griffin', text: 'Our first Golden Cog! Only ' + (tot - 1) + ' more hiding somewhere in London.' }]);
+  else if (n === 10) scene('cog10', [{ who: 'mina', text: 'Ten Golden Cogs. Half of the city\'s secrets are ours.' }, { who: 'quatermain', text: 'And the other half are on rooftops, no doubt.' }]);
+  if (n === tot) setTimeout(() => { G.addStuds(25000); scene('allcogs', [{ narr: 'Every Golden Cog in London, found! The whole city seems to tick a little happier.' }, { who: 'nemo', text: 'Then London owes us a very large dinner.' }, { who: 'quatermain', text: 'With tea. Proper tea.' }], () => G.toast('<b>Every Golden Cog in London!</b> +25,000 studs', 5)); }, 3600);
   X.HUB.hud();
 }
 function cogCount() { return Object.keys(COGS).filter(k => save.hub.cogs[k]).length; }
 function cogTotal() { return Object.keys(COGS).length; }
+
+/* ---------------- cutscenes around town ---------------- */
+// plays once per save; if a scene is already running, it waits its turn
+let sceneQueue = [];
+function scene(id, lines, done) {
+  if (save.hub.scenes[id]) { if (done) done(); return; }
+  save.hub.scenes[id] = true; G.persist();
+  sceneQueue.push([lines, done]);
+}
+function runQueue() {
+  if (!sceneQueue.length || G.mode !== 'play') return;
+  const [lines, done] = sceneQueue.shift();
+  G.cine(lines.map(l => Object.assign({}, l)), () => { if (done) done(); });
+}
+const PLACE = { 0: "the Explorers' Club, at the north end of the avenue", 1: 'Gray House in Mayfair, west of the square', 2: 'Gaslight Station, south of the square', 3: 'the Nautilus, moored at the Thames Docks to the east', 4: 'the Polar Expedition Depot, up in the north-east' };
+const DISTRICTS = [
+  { id: 'club', x: 0, z: -52, r: 8, lines: [{ who: 'm', text: 'Ah, the League. The Club doors will take you back into the fight whenever you are ready.' }, { who: 'quatermain', text: 'Does the Club still serve tea?' }, { who: 'm', text: 'Only to people who save the world, Mr. Quatermain.' }] },
+  { id: 'museum', x: -39, z: -8, r: 9, lines: [{ who: 'mina', text: 'The Museum of Curiosities. The doors are sealed tight.', cam: [-39, 4, -15] }, { who: 'mina', text: 'But look at those three bullseyes up on the front.', cam: [-39, 8, -14] }, { who: 'quatermain', text: 'Leave that to me and my rifle.' }] },
+  { id: 'alley', x: -22, z: -12, r: 4, lines: [{ who: 'griffin', text: 'That wall is cracked right down the middle. Something big and angry could punch straight through.' }] },
+  { id: 'books', x: -38, z: -38, r: 6, lines: [{ who: 'nemo', text: 'Bookshop Lane. See that golden ring on the roof edge? A good harpoon hook could pull something down from up there.', cam: [-25, 6, -41.6] }] },
+  { id: 'depot', x: 30, z: -46, r: 9, lines: [{ who: 'quatermain', text: 'An expedition balloon, ready to fly north.', cam: [37, 7, -54] }, { who: 'nemo', text: 'A long way to go for a little snow.' }, { who: 'quatermain', text: 'Pack a warm coat, Captain.' }] },
+  { id: 'fire', x: 30, z: -6, r: 7, lines: [{ who: 'griffin', text: 'Is it just me, or is that warehouse on fire?', cam: [36.5, 2, -11] }, { who: 'mina', text: 'Only somebody fireproof could walk in there. Somebody like Dorian Gray.' }] },
+  { id: 'clocktower', x: 20, z: -14, r: 5, lines: [{ who: 'mina', text: 'Three levers around the old clock tower. I wonder what happens if we pull them all.', cam: [20, 3, -18] }] },
+  { id: 'bridge', x: 43, z: 0, r: 4, lines: [{ who: 'nemo', text: 'The bridge to Ravens\' Island has fallen in. Those bricks on the bank could patch it up.', cam: [52, 1, 0] }] },
+  { id: 'island', x: 60, z: 0, r: 4, lines: [{ who: 'griffin', text: 'Ravens\' Island. And a Watcher Eye, staring at something shiny.', cam: [63, 3, 0] }, { who: 'griffin', text: 'Lucky for us, nobody ever sees me coming.' }] },
+  { id: 'roofs', x: 20, z: 4, r: 5, lines: [{ who: 'quatermain', text: 'Those rooftops make a fine path, if someone builds us a way up.', cam: [28, 5, 20] }, { who: 'mina', text: 'And that chimney tower at the end is far too tall to jump. Unless your name is Tom Sawyer.' }] },
+  { id: 'docks', x: 34, z: 30, r: 9, lines: [{ who: 'nemo', text: 'My Nautilus. The finest ship on any sea, parked in the Thames like a cab.', cam: [60, 3, 34] }, { who: 'sailor', text: 'Help! Somebody get me down from this crane!' }, { who: 'nemo', text: 'Hold on, sailor. One harpoon hook, coming up.' }] },
+  { id: 'station', x: 0, z: 46, r: 8, lines: [{ who: 'mina', text: 'Gaslight Station. The boat train to Paris leaves from here.', cam: [0, 4, 60] }, { who: 'quatermain', text: 'Paris. Rooftops, cafes and, no doubt, more clockwork men.' }] },
+  { id: 'mayfair', x: -50, z: 0, r: 8, lines: [{ who: 'mina', text: 'Gray House. They say Mr. Gray has not aged a day in years.', cam: [-61, 4, 0] }, { who: 'messenger', text: 'Hello? Over here! I am locked in this cage!' }, { who: 'quatermain', text: 'Coming, old chap. Stand back from the bars.' }] },
+  { id: 'gardens', x: -40, z: 8, r: 8, lines: [{ who: 'griffin', text: 'A pond, a tiny island, and a Golden Cog sitting right on it. Naturally.', cam: [-43, 2, 26] }, { who: 'mina', text: 'Too far to jump. Not too far to glide.' }] },
+  { id: 'maze', x: -51, z: 41, r: 5, lines: [{ who: 'nemo', text: 'A hedge maze. Keep one hand on the hedge and you will reach the middle eventually.' }] },
+  { id: 'band', x: -20, z: 44, r: 5, lines: [{ who: 'quatermain', text: 'That drum pad by the bandstand looks springy. I bet it would throw you right up onto the roof.' }] }
+];
 
 /* ---------------- citizens in peril ---------------- */
 function citizen(key, who, x, y, z, yaw, cry) {
@@ -217,9 +252,11 @@ X.HUB = {
     el.innerHTML = `<span class="cogs">&#9881; ${cogCount()} / ${cogTotal()} Golden Cogs</span>`;
   },
   build(Wd, Gd) {
-    W = Wd; G = Gd; save = G.save; save.hub = save.hub || { cogs: {}, seen: false };
+    W = Wd; G = Gd; save = G.save; save.hub = save.hub || { cogs: {}, seen: false, scenes: {} };
     rng = seeded(1899);
-    portals = []; cogList = []; labels = []; X.HUB.patrolT = 6; X.HUB.spawned = 0;
+    portals = []; cogList = []; labels = []; sceneQueue = [];
+    save.hub.scenes = save.hub.scenes || {};
+    X.HUB.lastFrom = X.HUB.from; X.HUB.patrolT = 6; X.HUB.spawned = 0;
     for (const k in COGS) delete COGS[k];
     W.killY = -6;
     build();
@@ -240,7 +277,11 @@ X.HUB = {
       });
       const cam = G.views[0].cam.position;
       labels.forEach(sp => { if (sp.userData.hidden) return; const d = sp.position.distanceTo(cam); sp.material.opacity = Math.max(0, Math.min(1, (d - 9) / 6)); sp.visible = sp.material.opacity > 0.02; });
-      if (G.mode === 'play') patrol(dt, a);
+      if (G.mode === 'play') {
+        patrol(dt, a);
+        for (const d of DISTRICTS) if (!save.hub.scenes[d.id] && Math.hypot(a.pos.x - d.x, a.pos.z - d.z) < d.r && a.onGround) { scene(d.id, d.lines); break; }
+        runQueue();
+      }
     });
     return {
       start,
@@ -258,7 +299,16 @@ X.HUB = {
         { who: 'griffin', text: 'And I heard there are Golden Cogs hidden everywhere. On roofs, behind walls, in places only one of us can reach.' },
         { who: 'nemo', text: 'Then we search every street. And anyone in trouble, we help.' }
       ], () => G.toast(X.HUB.goal, 5));
-    } else G.toast('London, 1899: explore, find Golden Cogs, or walk into a doorway for a mission.', 4);
+    } else {
+      const i = X.HUB.lastFrom;
+      if (i != null && save.levels[i] && save.levels[i].done && i + 1 < X.LEVELS.length && !save.hub.scenes['next' + (i + 1)]) {
+        scene('next' + (i + 1), [
+          { who: 'quatermain', text: 'Back in London, and hardly a scratch on us. Well. A few scratches.' },
+          { who: 'mina', text: `Our next mission, ${X.LEVELS[i + 1].name}, starts at ${PLACE[i + 1]}.` },
+          { who: 'griffin', text: 'Or we could look for Golden Cogs first. I am only saying.' }
+        ]);
+      } else G.toast('London, 1899: explore, find Golden Cogs, or walk into a doorway for a mission.', 4);
+    }
   }
 };
 
@@ -280,12 +330,14 @@ function build() {
   overlay(-5, -64, 5, -14, '#9a9aa0', 'slate');           // north avenue
   overlay(-5, 14, 5, 60, '#9a9aa0', 'slate');             // south avenue
   // river and pond water
-  const water = (x1, z1, x2, z2, y) => { const m = new T.Mesh(new T.PlaneGeometry(Math.abs(x2 - x1), Math.abs(z2 - z1)), new T.MeshLambertMaterial({ color: 0x3a5a7a, transparent: true, opacity: 0.88 })); m.rotation.x = -PI / 2; m.position.set((x1 + x2) / 2, y, (z1 + z2) / 2); W.root.add(m); return m; };
+  const water = (x1, z1, x2, z2, y) => X.BACKDROP.sheet(W, x1, z1, x2, z2, y, X.BACKDROP.waterMat('#5a8aaa'), 6);
   const river = water(46, -90, 140, 90, -1.6);
   const pond = water(PX1, PZ1, PX2, PZ2, -1.2);
   W.updaters.push(() => { const t = G.t; river.position.y = -1.6 + Math.sin(t) * 0.05; pond.position.y = -1.2 + Math.sin(t * 1.3) * 0.04; });
-  // far bank silhouettes across the river
-  for (let z = -80; z < 80; z += 9) W.box(96 + rng() * 10, -2, z, 8, 8 + rng() * 14, 8, X.pick(['#4a4a5a', '#5a4a4a', '#3a3a4a']), { solid: false, cast: false });
+  // the far bank across the river: warehouses and wharves
+  for (let z = -84; z < 84; z += 9) { const h = 6 + rng() * 12; X.BACKDROP.sceneBlock(W, 96 + rng() * 8, -2, z, 8, h + 2, 8, X.pick(BRICK), 'ashlar', 'slate', '#3a3a46'); }
+  X.BACKDROP.sheet(W, 70, -90, 92, 90, -1.7, X.BACKDROP.surf('#6a6a72', 'cobble'), 1.5);
+  for (let z = -80; z < 80; z += 16) { const g = new T.Group(); g.position.set(78 + rng() * 6, -1.6, z); g.rotation.y = rng() * PI; W.root.add(g); const hl = new T.Mesh(X.brickGeo(1.6, 0.7, 5), X.brickMats(X.pick(['#1a1a1a', '#6a3a1a', '#2a4a6a']))); hl.position.y = 0.2; g.add(hl); }
 
   /* ---- Gaslight Square: fountain, statue, golden lamps ---- */
   label('Gaslight Square', 0, 7.5, -13, 4.5);
@@ -302,7 +354,7 @@ function build() {
   prop('flowerCart', -7, 11, 0); prop('newsStand', 8, -12, 0); prop('postbox', 12.5, 4, -PI / 2); prop('flowerCart', 11, -6, PI / 2);
   let lampsLeft = 6;
   const goldLamps = cog('lamps', 0, 0.2, -8.5, 'Smash all six golden lamps around Gaslight Square', { hidden: true });
-  [[-6, -6], [6, -6], [-8, 0], [8, 0], [-6, 6], [6, 6]].forEach(([x, z]) => W.breakable('lamp', x, z, { color: '#ffcf3a', value: 200, onBreak: () => { lampsLeft--; if (lampsLeft > 0) G.toast(`Golden lamp smashed: ${6 - lampsLeft} / 6`, 1.6); else { goldLamps.spawn(true); G.toast('All six golden lamps! A Golden Cog appears by the fountain.', 3); } } }));
+  [[-6, -6], [6, -6], [-8, 0], [8, 0], [-6, 6], [6, 6]].forEach(([x, z]) => W.breakable('lamp', x, z, { color: '#ffcf3a', value: 200, onBreak: () => { lampsLeft--; if (lampsLeft > 0) G.toast(`Golden lamp smashed: ${6 - lampsLeft} / 6`, 1.6); else { goldLamps.spawn(true); scene('lamps', [{ narr: 'The last golden lamp shatters. Something small and shiny rolls out of the fountain.', cam: [0, 1.5, -8.5] }]); } } }));
   W.studRing(0, 0, 5, 20, 0, 10);
 
   /* ---- North: the Explorers' Club (mission 1) ---- */
@@ -337,7 +389,7 @@ function build() {
   W.box(-39, 0, -13, 14, 0.3, 2, '#d8ccb8');
   W.door('museum', -39, -15.4, 6, 4.2, { style: 'solid', color: '#6b4420', needs: 3 });
   [[-48, 6, -13.2], [-39, 9.4, -13.2], [-30, 6, -13.2]].forEach(([x, y, z]) => W.target(x, y, z, 'museum'));
-  W.on('museum', () => G.toast('The museum doors swing open!', 2.5));
+  W.on('museum', () => scene('museumopen', [{ narr: 'Bullseye! With a grinding of old gears, the great doors of the museum swing open.', cam: [-39, 2.5, -16] }, { who: 'mina', text: 'After you, Allan. Mind the mummy.' }]));
   // inside: display cases, mummy, dinosaur bones
   ['case', 'case', 'statue', 'sarcophagus', 'urn', 'case', 'statue'].forEach((t, k) => W.breakable(t, -51 + k * 4, -29));
   [-50, -28].forEach(x => W.breakable('trophy', x, -20));
@@ -397,7 +449,7 @@ function build() {
   label("St. Gideon's Clock", 20, 7, -18, 4.5);
   W.lever(15, -17, 'clock'); W.lever(25, -17, 'clock'); W.lever(20, -28.5, 'clock');
   const clockCog = cog('clock', 20, 0, -16, "Pull all three levers around St. Gideon's Clock", { hidden: true });
-  W.on('clock', () => { clockCog.spawn(true); G.toast('BONG! The clock chimes and drops a Golden Cog.', 3); G.shake = 0.4; }, 3);
+  W.on('clock', () => { clockCog.spawn(true); G.shake = 0.4; scene('clock', [{ narr: 'BONG! BONG! BONG! St. Gideon\'s Clock chimes, and a little door opens at its base.', cam: [20, 4, -18] }]); }, 3);
   for (let x = 16; x <= 44; x += 7) { W.lampPost(x, -5.5); W.lampPost(x, 5.5); }
   prop('cafeTable', 30, -7, 0); prop('cafeTable', 33, -7.5, 0); prop('postbox', 26, 6.5, PI);
 
@@ -409,7 +461,7 @@ function build() {
   ['crate', 'crate', 'barrel', 'crate', 'barrel', 'gearbox'].forEach((t, k) => W.breakable(t, 31 + k * 2.4, -29));
   W.box(32, 0, -20, 2.4, 1.6, 2.4, '#8a5a2a');
   cog('warehouse', 32, 1.6, -20, 'Inside the burning warehouse (Dorian Gray walks through fire, then pulls the lever)');
-  W.on('warehouse', () => G.toast('The sprinklers hiss. The fire is out!', 2.5));
+  W.on('warehouse', () => scene('fireout', [{ narr: 'The sprinklers hiss and splutter. The fire is out!', cam: [36.5, 2, -12] }, { who: 'griffin', text: 'Well done. Now nobody mention that I suggested toasting crumpets on it.' }]));
 
   /* ---- The bridge to Ravens' Island (build it, then Griffin sneaks past the Watcher Eye) ---- */
   W.box(48, -0.6, 0, 4, 0.6, 6, '#8a6a4a'); W.box(56, -0.6, 0, 4, 0.6, 6, '#8a6a4a');
@@ -445,7 +497,7 @@ function build() {
   W.deco(new T.CylinderGeometry(0.1, 0.1, 2.5, 6), '#2a2a2a', 60, 5.4, 41, 'shiny');
   for (let k = 0; k < 4; k++) W.deco(new T.ConeGeometry(0.4, 1.4, 6), '#c8a040', 60, 1.6, 23.5 + k * 0.5, 'shiny').rotation.x = -PI / 2;
   label('The Nautilus', 60, 7.5, 34, 4);
-  portal(1, 60, 30, PI, 1.0);
+  portal(3, 60, 30, PI, 1.0);
   W.build(61.8, 44.5, () => { [2.0, 3.0, 4.1].forEach((h, k) => W.box(60, 0, 44.6 - k * 0.9, 1.6, h, 0.9, '#5a5a5a')); }, { value: 250, y: 1 });
   cog('nautilus', 60, 4.2, 40, 'On top of the Nautilus conning tower (build the steps on deck)');
   // the crane and the sailor in a cage (Nemo)
@@ -457,7 +509,7 @@ function build() {
   const sailorCog = cog('sailor', 42, 0, 47, 'Rescue the sailor hanging from the dock crane (Nemo hooks the ring)', { hidden: true });
   W.ring(40, 5, 44.8, null, { onPull: () => {
     W.root.remove(hanging); sailor.n.pos.set(44, 0, 46.5); sailor.bubble.position.set(44, 3.1, 46.5);
-    W.breakable('cage', 44, 46.5, { value: 300, onBreak: () => { sailor.free(); sailorCog.spawn(true); G.toast('"Thank you kindly! Here, I found this on the river bed."', 3); } });
+    W.breakable('cage', 44, 46.5, { value: 300, onBreak: () => { sailor.free(); sailorCog.spawn(true); scene('sailor', [{ who: 'sailor', text: 'Thank you kindly! I was up there since breakfast.' }, { who: 'sailor', text: 'Here, I fished this out of the river. Looks valuable.' }, { who: 'nemo', text: 'Stay off the cranes, sailor. Leave the climbing to us.' }]); } });
     G.toast('The crane swings the cage onto the dock. Smash it open!', 2.5);
   } });
   for (let k = 0; k < 8; k++) W.breakable(X.pick(['crate', 'barrel', 'crate']), 18 + k * 3, 40 + (k % 2) * 2);
@@ -490,14 +542,14 @@ function build() {
   bld(-76, -14, -62, 14, 9, '#5a5060', { roof: '#2a2a3a' });
   for (let z = -10; z <= 10; z += 4) W.deco(new T.CylinderGeometry(0.35, 0.4, 6, 12), '#efe6d6', -61.4, 3, z, 'plain');
   label('Gray House, Mayfair', -61, 8, 0, 5);
-  portal(3, -58.5, 0, PI / 2);
+  portal(1, -58.5, 0, PI / 2);
   W.box(-56, 0, -4.5, 0.4, 1.6, 0.4, '#1a1a1a', { solid: false }); W.box(-56, 0, 4.5, 0.4, 1.6, 0.4, '#1a1a1a', { solid: false });
   row(-40, 5, -14, 10, 5, 6, ['#d8ccb8', '#c8bca8']);
   for (let x = -54; x <= -18; x += 8) { W.lampPost(x, -4.5); W.lampPost(x, 4.5); }
   prop('planter', -50, -4.4, 0); prop('planter', -34, -4.4, 0); prop('cart', -44, 3.5, PI / 2);
   // a lady locked in the gardener's cage among the roses
-  const lady = citizen('lady', 'messenger', -48, 0, 8, 0, 'Locked in! Please!');
-  W.breakable('cage', -48, 8, { value: 300, onBreak: () => { lady.free(); ladyCog.spawn(true); G.toast('"Oh, thank goodness. Take this, it\'s far too heavy for my handbag."', 3); } });
+  const lady = citizen('lady', 'messenger', -48, 0, 8, 0, 'Locked in! Help!');
+  W.breakable('cage', -48, 8, { value: 300, onBreak: () => { lady.free(); ladyCog.spawn(true); scene('lady', [{ who: 'messenger', text: "Thank goodness! I came to London looking for the League, and the Phantom's men locked me in a gardener's cage." }, { who: 'messenger', text: 'Please, take this. I found it in the roses.' }, { who: 'quatermain', text: 'The Ministry does turn up in the oddest places.' }]); } });
   const ladyCog = cog('lady', -45, 0, 8, 'Free the gentleman locked in the cage on Mayfair Row', { hidden: true });
   for (let x = -60; x <= -36; x += 3) prop('bush', x, 9.3, 0);
 
@@ -554,6 +606,13 @@ function build() {
   W.box(-77, 0, 0, 1, 14, 156, '#3a3a46', { cast: false });
   W.box(-15, 0, -79, 124, 14, 1, '#3a3a46', { cast: false });
   W.box(-15, 0, 77, 124, 14, 1, '#3a3a46', { cast: false });
+  // the rest of London beyond the walls, and ground under everything so there is never empty colour
+  X.BACKDROP.sheet(W, -260, -260, 260, 260, -2.6, X.BACKDROP.surf('#5a5a62', 'cobble'), 1.5);
+  for (let z = -84; z <= 84; z += 8) X.BACKDROP.sceneBlock(W, -82 - rng() * 4, 0, z, 7, 12 + rng() * 10, 7.5, X.pick(BRICK), 'ashlar', 'slate', '#3a3a46');
+  for (let x = -84; x <= 44; x += 8) { X.BACKDROP.sceneBlock(W, x, 0, -84 - rng() * 4, 7.5, 12 + rng() * 10, 7, X.pick(BRICK), 'ashlar', 'slate', '#3a3a46'); X.BACKDROP.sceneBlock(W, x, 0, 84 + rng() * 4, 7.5, 12 + rng() * 10, 7, X.pick(BRICK), 'ashlar', 'slate', '#3a3a46'); }
+  // every plain block gets a texture (hedges look leafy, stone looks like stone)
+  X.BACKDROP.retexAll(W, () => ({ floor: 'cobble', wall: 'ashlar' }));
+  X.BACKDROP.animate(W);
 }
 
 })(window.XB);
