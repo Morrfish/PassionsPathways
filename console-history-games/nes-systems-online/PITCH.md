@@ -26,6 +26,8 @@ puzzles and slowly becomes less cold and more caring.
 - **Planned enemies:** Drone Unit Mk.28 and the fox-like Iron Maw, which hunts drones before it
   bothers the player.
 
+**Box art:** Wesley's NES case art (a moonlit waterfall in a pine forest) is `cover.jpg`, shown on the arcade card.
+
 ## How it plays (update 2: Wesley's change list)
 **Start-up:** a simple opening credit, "A HELIX INDUSTRIES PRODUCTION", then the title. Starting a game
 shows Delta's old computer booting: system checks, then **AUDIO SYSTEMS ONLINE** (sound only starts
