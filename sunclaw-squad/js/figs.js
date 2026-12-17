@@ -359,6 +359,19 @@ function torsoTexture(def) {
 const G = {};
 function geo() {
   if (G.leg) return G;
+  const FG = window.XB_FIGGEO;
+  if (FG) { // the Blender-modelled parts
+    const build = d => {
+      const g = new T.BufferGeometry();
+      g.setAttribute('position', new T.Float32BufferAttribute(d.p, 3));
+      g.setAttribute('normal', new T.Float32BufferAttribute(d.n, 3));
+      if (d.u) g.setAttribute('uv', new T.Float32BufferAttribute(d.u, 2));
+      g.setIndex(d.i); d.g.forEach(r => g.addGroup(r[0], r[1], r[2])); g.computeBoundingSphere();
+      return g;
+    };
+    ['leg', 'foot', 'hip', 'torso', 'arm', 'hand', 'neck', 'head', 'headStud', 'skirt'].forEach(k => { G[k] = build(FG[k]); });
+    return G;
+  }
   G.leg = new T.BoxGeometry(0.21, 0.42, 0.25); G.leg.translate(0, -0.21, 0);
   G.foot = new T.BoxGeometry(0.21, 0.1, 0.31); G.foot.translate(0, -0.47, 0.03);
   G.hip = new T.BoxGeometry(0.46, 0.12, 0.25);
