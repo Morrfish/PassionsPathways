@@ -273,9 +273,10 @@ function geo() {
     const part = (k, remap) => {
       const d = P[k]; if (!d) return null;
       const g = new T.BufferGeometry();
-      g.setAttribute('position', new T.Float32BufferAttribute(d.p, 3));
-      g.setAttribute('normal', new T.Float32BufferAttribute(d.n, 3));
-      g.setAttribute('uv', new T.Float32BufferAttribute(d.uv, 2));
+      const sc = (a, k) => Float32Array.from(a, v => v / k); // stored as whole numbers to keep the file small
+      g.setAttribute('position', new T.BufferAttribute(sc(d.p, 10000), 3));
+      g.setAttribute('normal', new T.BufferAttribute(sc(d.n, 100), 3));
+      g.setAttribute('uv', new T.BufferAttribute(d.uv ? sc(d.uv, 1000) : new Float32Array(d.p.length / 3 * 2), 2));
       g.setIndex(d.i);
       d.g.forEach(r => g.addGroup(r[0], r[1], remap ? remap[r[2]] : r[2]));
       g.computeBoundingSphere();
@@ -284,7 +285,7 @@ function geo() {
     const use = (k, remap) => { const g = part(k, remap); if (g) G[k] = g; };
     use('head'); use('torso', [0, 4]); use('hip'); use('arm'); use('hand'); use('skirt');
     const leg = part('leg'); if (leg) { G.leg = leg; G.foot = null; }
-    G.hats = {}; ['hair', 'long', 'veil', 'headcloth'].forEach(k => { const g = part(k); if (g) G.hats[k] = g; });
+    G.hats = {}; ['hair', 'long', 'veil', 'headcloth', 'crown', 'turban', 'roman', 'crest', 'tall', 'priest'].forEach(k => { const g = part(k); if (g) G.hats[k] = g; });
   }
   return G;
 }
@@ -296,8 +297,16 @@ function hatMesh(h, skin) {
   const cap = (r, len) => new T.SphereGeometry(r, 18, 10, 0, Math.PI * 2, 0, Math.PI * (len || 0.5));
   const bl = geo().hats && geo().hats[h.type];
   if (bl) { // a Blender-modeled hair piece or head covering
-    const hm = add(bl, 0, 0, 0, h.type === 'headcloth' ? [m, X.mat(h.band || '#5a3a1a', 'shiny')] : m);
-    hm.receiveShadow = true;
+    const gold = X.mat('#e8c040', 'shiny');
+    const mats = { // material slots of each modeled piece, in the order tools/figparts.py exports them
+      headcloth: [m, X.mat(h.band || '#5a3a1a', 'shiny')],
+      crown: [m, X.mat(h.hair || '#4a3a2a', 'shiny'), X.mat('#d02a2a', 'shiny'), X.mat('#2a9a5a', 'shiny')],
+      turban: [m, X.mat(h.gem || '#d0102a', 'shiny'), gold],
+      tall: [m, gold],
+      priest: [m, gold],
+    }[h.type] || m;
+    add(bl, 0, 0, 0, mats).receiveShadow = true;
+    if (h.type === 'roman' && geo().hats.crest) add(geo().hats.crest, 0, 0, 0, X.mat(h.crest || '#a0302a', 'shiny')).rotation.y = h.side ? Math.PI / 2 : 0;
     return g;
   }
   switch (h.type) {
