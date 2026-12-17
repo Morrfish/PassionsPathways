@@ -56,6 +56,7 @@ A second player joins by pressing **Start** on a second controller, or **Enter**
 - `js/bosses.js` Tybalt on the gallery, and the duels with Tybalt and Paris
 - `js/levels.js` the five levels and all the cutscenes
 - `js/expand.js` the side areas, raised tiers and open edges added to each level
+- `js/dress.js` set dressing: smashable props, wall decorations, flowers and textured floors added to every level after it is built
 - `js/main.js` game loop, input (including controllers and a second player), camera, split screen, HUD, menus and saving
 
 ## Rebuilding the figure parts
