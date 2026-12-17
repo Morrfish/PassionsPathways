@@ -847,6 +847,7 @@ G.startLevel = function (i, free) {
   G.camOffTarget.set(0, 8.2, 10.2); G.camOff.copy(G.camOffTarget);
   W.reset(scene);
   const cfg = L.build(W, G) || {};
+  W.dressed = null; try { if (W.dress) W.dress(i, cfg); } catch (e) { console.warn('dressing skipped', e); } // fill the level with props
   applyTheme(cfg.theme || {});
   G.party = [];
   const ids = free ? heroesUnlocked() : (L.startParty || L.party).slice();
