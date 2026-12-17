@@ -349,5 +349,5 @@ X.LEVELS.forEach((lv, i) => {
     return cfg;
   };
 });
-X.PROPS = PROPS; X.WALLPROPS = WALL;
+X.PROPS = PROPS; X.WALLPROPS = WALL; X.surface = surface;
 })(window.XB);
