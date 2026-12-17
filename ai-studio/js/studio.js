@@ -234,7 +234,9 @@ function paintWork() {
             <button class="btn alt sm" id="coachBtn" title="Claude gives tips on your prompt (uses a little credit)">Check my prompt</button>
           </div>
           <p class="err" id="buildErr" role="alert"></p>
-          ${c.stopped ? `<div class="coach" style="margin-top:8px"><b>Your last build stopped before it finished.</b> This happens if the page is closed or the build runs too long. It didn't cost you anything. <button type="button" class="btn alt sm" id="restoreBtn" style="margin-top:6px">Put my request back</button></div>` : ''}
+          ${c.stopped ? (c.stopped.saved_chars
+            ? `<div class="coach" style="margin-top:8px"><b>Your last build was cut off after ${Math.round(c.stopped.saved_chars / 1000)}k characters.</b> Everything Claude wrote is saved. Continue asks Claude to finish it from where it stopped (it only costs the new part). <div class="row" style="margin-top:6px"><button type="button" class="btn go sm" id="contBtn">Continue building</button><button type="button" class="btn alt sm" id="restoreBtn">Put my request back</button></div></div>`
+            : `<div class="coach" style="margin-top:8px"><b>Your last build stopped before it finished.</b> This happens if the page is closed or the build runs too long. It didn't cost you anything. <button type="button" class="btn alt sm" id="restoreBtn" style="margin-top:6px">Put my request back</button></div>`) : ''}
           ${st.coach ? `<div class="coach" style="margin-top:8px"><b>Prompt tips</b>\n${esc(st.coach)}</div>` : ''}
         </div>
         ${st.explain ? `<div class="explain"><b>About this code</b>\n${esc(st.explain)}</div>` : ''}
@@ -276,6 +278,7 @@ function paintWork() {
   $('copyBtn').onclick = makeCopy;
   if ($('restoreVer')) $('restoreVer').onclick = restoreVersion;
   $('connBtn').onclick = askConnection;
+  if ($('contBtn')) $('contBtn').onclick = () => { const u = c.stopped.id; c.stopped = null; runBuild(`/api/projects/${c.project.id}/continue`, { usage_id: u }); };
   if ($('restoreBtn')) $('restoreBtn').onclick = () => { $('prompt').value = c.stopped.prompt; c.stopped = null; repaintKeepingInput(); $('prompt').focus(); paintCost(); };
   $('copyBtn').hidden = !c.viewId;
   document.querySelectorAll('[data-dev]').forEach(b => b.onclick = () => { st.device = b.dataset.dev; paintWork(); });
@@ -426,6 +429,15 @@ async function build() {
   $('buildErr').textContent = '';
   if ((!first || t.id === 'free') && prompt.length < 5) { $('buildErr').textContent = first ? 'Describe your app first.' : 'Say what you want to change.'; $('prompt').focus(); return; }
 
+  const body = { project_id: c.project.id, model: st.model, prompt, base_version_id: c.viewId || undefined,
+    images: st.pics.map(p => ({ media_type: p.media_type, data: p.data, use: !!p.use })) };
+  if (first && t.id !== 'free') { body.template_id = t.id; body.fields = gatherFields(); }
+  return runBuild('/api/generate', body);
+}
+
+// Streams a build (or a Continue) into the code tab, then shows the app.
+async function runBuild(path, body) {
+  const c = st.cur;
   st.busy = true; lockControls();
   keepAwake(true);
   st.tab = 'code'; paintPane();
@@ -439,18 +451,17 @@ async function build() {
   pane.appendChild(over);
   let text = '';
   let shown = false;
+  let lastAt = Date.now(), cut = false, wait = 0;
   const busyMsg = t => { const m = document.getElementById('busyMsg'); if (m) m.textContent = t; };
 
-  const body = { project_id: c.project.id, model: st.model, prompt, base_version_id: c.viewId || undefined,
-    images: st.pics.map(p => ({ media_type: p.media_type, data: p.data, use: !!p.use })) };
-  if (first && t.id !== 'free') { body.template_id = t.id; body.fields = gatherFields(); }
-
   try {
-    await stream('/api/generate', body, {
-      start: () => busyMsg('Claude is reading your request…'),
+    await stream(path, body, {
+      ping: () => { lastAt = Date.now(); },
+      start: d => { lastAt = Date.now(); busyMsg(d.continuing ? 'Claude is picking up where it stopped…' : 'Claude is reading your request…'); },
       thinking: () => busyMsg('Claude is planning your app…'),
       retry: d => { text = ''; ta.value = ''; toast(d.message); },
       text: d => {
+        lastAt = Date.now();
         text += d.t;
         if (!shown && text.length > 40) { shown = true; over.remove(); }
         ta.value = text;
@@ -470,10 +481,13 @@ async function build() {
         if (st.pics.some(p => p.use)) c.reloadAssets = true;
         st.pics = [];
       },
-      fail: d => { throw new ApiError(400, { error: d.error }); },
+      fail: d => { throw new ApiError(400, d); },
     });
   } catch (e) {
-    toast(e.message, true);
+    cut = !!(e.cutOff || (e.data && e.data.can_continue));
+    // Cut off by the server: wait until it notices the heartbeat stopped. Out of room: it's saved already.
+    wait = e.cutOff ? Math.max(1000, 75_000 - (Date.now() - lastAt)) : 300;
+    toast(e.cutOff ? 'The build was cut off. Everything Claude wrote is saved: a Continue button will appear in a moment.' : e.message, true);
     st.tab = 'preview';
   } finally {
     st.busy = false;
@@ -482,6 +496,11 @@ async function build() {
     await refreshMe().catch(() => {});
     loadProjects();
     paintWork();
+  }
+  // A cut-off build: once the server sees its heartbeat has stopped (about 75 seconds), offer Continue.
+  if (cut) {
+    const pid = c.project.id;
+    setTimeout(() => { if (st.cur && st.cur.project.id === pid && !st.busy) openProject(pid); }, wait);
   }
 }
 

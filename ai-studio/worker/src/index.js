@@ -5,7 +5,7 @@ import {
   makeToken, readToken, verifyGoogle, teacherEmails, domainAllowed,
   randomSalt, hashPin, sameText, cleanName, studentKey, makeJoinCode, checkLock, noteFailure, clearFailures,
 } from './lib.js';
-import { MODELS, creditsFor, imageCredits, buildSystem, buildUserMessage, splitReply, applyEdits, streamBuild, quickAsk, COACH_SYSTEM, EXPLAIN_SYSTEM, useMock } from './ai.js';
+import { MODELS, creditsFor, imageCredits, buildSystem, buildUserMessage, continueMessage, joinContinued, splitReply, applyEdits, streamBuild, quickAsk, COACH_SYSTEM, EXPLAIN_SYSTEM, useMock } from './ai.js';
 import { renderTemplate, findTemplate } from '../../js/templates.js';
 import { showcaseAdmin, studentMessages, gallery } from './showcase.js';
 
@@ -132,8 +132,15 @@ async function route(req, env, ctx) {
       const last = versions.length ? await env.DB.prepare('SELECT html FROM versions WHERE id = ?').bind(versions[versions.length - 1].id).first() : null;
       // A build of this app that stopped before finishing (and nothing newer since), so the student can try again.
       await sweepStale(env);
-      const stopped = await env.DB.prepare("SELECT prompt, created_at FROM usage WHERE project_id = ? AND email = ? AND kind = 'build' AND status = 'stopped' AND created_at > ? ORDER BY created_at DESC LIMIT 1")
-        .bind(proj.id, me.email, versions.length ? versions[versions.length - 1].created_at : 0).first();
+      // A build still marked running but silent for 70 seconds counts too (its heartbeat stopped).
+      const stopped = await env.DB.prepare(`SELECT id, prompt, created_at, status FROM usage WHERE project_id = ? AND email = ? AND kind = 'build' AND created_at > ?
+          AND (status = 'stopped' OR (status = 'running' AND alive_at < ?) OR (status = 'error' AND EXISTS (SELECT 1 FROM partials WHERE usage_id = usage.id)))
+          ORDER BY created_at DESC LIMIT 1`)
+        .bind(proj.id, me.email, versions.length ? versions[versions.length - 1].created_at : 0, Date.now() - 70_000).first();
+      if (stopped) {
+        stopped.saved_chars = (await partialText(env, stopped.id)).length;
+        if (stopped.saved_chars < 200) stopped.saved_chars = 0;
+      }
       const conns = (await env.DB.prepare('SELECT id, host, reason, status, teacher_note, created_at FROM connections WHERE project_id = ? ORDER BY created_at').bind(proj.id).all()).results;
       return json({ project: proj, versions, requests, html: last ? last.html : '', stopped: stopped || null, connections: conns, net: await netFor(env, settings, proj.id) });
     }
@@ -209,6 +216,13 @@ async function route(req, env, ctx) {
     return json({ project: { id: pid, title, template_id: proj.template_id, created_at: now, updated_at: now, versions: 1 } });
   }
   if (p === '/api/generate' && m === 'POST') return generate(req, env, ctx, me, settings);
+  if ((mt = p.match(/^\/api\/projects\/([\w-]+)\/continue$/)) && m === 'POST') {
+    await ownProject(env, me, mt[1]);
+    const b = await body(req);
+    const row = await env.DB.prepare('SELECT project_id FROM usage WHERE id = ? AND email = ?').bind(String(b.usage_id || ''), me.email).first();
+    if (!row || row.project_id !== mt[1]) throw new HttpError(404, 'That build was not found.');
+    return continueBuild(String(b.usage_id), env, ctx, settings, me);
+  }
   if (p === '/api/coach' && m === 'POST') return coach(req, env, me, settings);
   if (p === '/api/explain' && m === 'POST') return explain(req, env, me, settings);
 
@@ -578,11 +592,11 @@ async function ownProject(env, me, pid) {
   return proj;
 }
 
-async function startUsage(env, me, s, kind, model, prompt, projectId) {
+async function startUsage(env, me, s, kind, model, prompt, projectId, extra = {}) {
   const uid = id('u'), now = Date.now();
   const { day, week } = dayAndWeek(now, s.timezone);
-  await env.DB.prepare('INSERT INTO usage (id, email, kind, project_id, model, prompt, status, day, week, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-    .bind(uid, me.email, kind, projectId || null, model, String(prompt).slice(0, 4000), 'running', day, week, now).run();
+  await env.DB.prepare('INSERT INTO usage (id, email, kind, project_id, model, prompt, status, day, week, created_at, alive_at, cont_of, base_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(uid, me.email, kind, projectId || null, model, String(prompt).slice(0, 4000), 'running', day, week, now, now, extra.cont_of || null, extra.base_id || null).run();
   return uid;
 }
 
@@ -618,10 +632,60 @@ function cleanImages(list) {
   });
 }
 
-// Builds still marked running after 25 minutes were cut off (page closed, or the server stopped them).
-// (A build allowed 100,000+ tokens can legitimately take 10-15 minutes.)
+// A running build sends a heartbeat (alive_at) every 30 seconds. One silent for 2 minutes was cut off
+// (page closed, or the server stopped it). Older rows without a heartbeat get 25 minutes.
 async function sweepStale(env) {
-  await env.DB.prepare("UPDATE usage SET status = 'stopped' WHERE status = 'running' AND created_at < ?").bind(Date.now() - 25 * 60_000).run();
+  const now = Date.now();
+  await env.DB.batch([
+    env.DB.prepare("UPDATE usage SET status = 'stopped' WHERE status = 'running' AND ((alive_at IS NULL AND created_at < ?) OR alive_at < ?)")
+      .bind(now - 25 * 60_000, now - 2 * 60_000),
+    env.DB.prepare('DELETE FROM partials WHERE created_at < ?').bind(now - 30 * 86400_000),
+  ]);
+}
+
+// ---------- Continue a build that was cut off ----------
+// The text saved so far for a build, following the chain of builds it continues.
+async function partialText(env, uid, depth = 0) {
+  const row = await env.DB.prepare('SELECT cont_of FROM usage WHERE id = ?').bind(uid).first();
+  const own = (await env.DB.prepare('SELECT text FROM partials WHERE usage_id = ? ORDER BY n').bind(uid).all()).results.map(r => r.text).join('');
+  if (!row || !row.cont_of || depth > 8) return own;
+  const prior = await partialText(env, row.cont_of, depth + 1);
+  return own ? joinContinued(prior, own) : prior;
+}
+async function chainIds(env, uid) {
+  const ids = [];
+  for (let u = uid; u && ids.length < 10; ) {
+    ids.push(u);
+    const r = await env.DB.prepare('SELECT cont_of FROM usage WHERE id = ?').bind(u).first();
+    u = r && r.cont_of;
+  }
+  return ids;
+}
+// A build that can be continued: stopped or failed (or still marked running but silent for 70 seconds),
+// with text saved. Returns the row and its text, or throws.
+async function continuable(env, usageId) {
+  await sweepStale(env);
+  const row = await env.DB.prepare('SELECT * FROM usage WHERE id = ?').bind(usageId).first();
+  if (!row || row.kind !== 'build') throw new HttpError(404, 'That build was not found.');
+  const silent = row.status === 'running' && (row.alive_at || row.created_at) < Date.now() - 70_000;
+  if (!['stopped', 'error'].includes(row.status) && !silent) throw new HttpError(400, row.status === 'running' ? 'That build is still going. Give it a minute.' : 'Only a build that was cut off can be continued.');
+  const prior = await partialText(env, row.id);
+  if (prior.length < 200) throw new HttpError(400, 'Nothing was saved from that build, so it has to be run again from the start.');
+  if (silent) await env.DB.prepare("UPDATE usage SET status = 'stopped' WHERE id = ?").bind(row.id).run();
+  return { row, prior };
+}
+async function continueBuild(usageId, env, ctx, s, me) {
+  const { row, prior } = await continuable(env, usageId);
+  const student = await env.DB.prepare('SELECT * FROM users WHERE email = ?').bind(row.email).first();
+  if (me && me.email !== row.email) throw new HttpError(404, 'That build was not found.');
+  const proj = row.project_id && await env.DB.prepare('SELECT * FROM projects WHERE id = ? AND deleted = 0').bind(row.project_id).first();
+  if (!student || !proj) throw new HttpError(404, "That app was not found (it may have been deleted).");
+  const nick = Object.keys(MODELS).find(k => MODELS[k].id === row.model) || 'haiku';
+  return generate(null, env, ctx, student, s, {
+    rerun: !me, // the teacher's Continue is charged to the teacher
+    cont: { from: row.id, prior, base_id: row.base_id },
+    body: { project_id: proj.id, prompt: row.prompt, model: nick, images: [] },
+  });
 }
 
 // A failed build that used (nearly) the whole writing allowance, and the allowance is no bigger now.
@@ -677,20 +741,26 @@ async function generate(req, env, ctx, me, s, opts = {}) {
   const nick = b.model || s.default_model;
   const proj = await ownProject(env, me, b.project_id);
   if (!opts.rerun) await gate(env, me, s, nick);
+  const cont = opts.cont || null;
 
   let base = null;
-  if (b.base_version_id) {
+  if (cont) {
+    // Finishing a cut-off build: always a whole file, from the version it started from (if any).
+    base = cont.base_id ? await env.DB.prepare('SELECT id, html FROM versions WHERE id = ?').bind(cont.base_id).first() : null;
+  } else if (b.base_version_id) {
     base = await env.DB.prepare('SELECT id, html FROM versions WHERE id = ? AND project_id = ?').bind(b.base_version_id, proj.id).first();
   } else {
     base = await env.DB.prepare('SELECT id, html FROM versions WHERE project_id = ? ORDER BY created_at DESC LIMIT 1').bind(proj.id).first();
   }
   const ask = String(b.prompt || '').trim();
   const images = cleanImages(b.images);
-  const cap = me.role === 'teacher' || opts.rerun ? 6000 : s.max_prompt_chars;
+  const cap = me.role === 'teacher' || opts.rerun || cont ? 6000 : s.max_prompt_chars;
   if (ask.length > cap) throw new HttpError(400, `Keep your request under ${cap} characters.`);
 
   let prompt;
-  if (!base && b.template_id && b.template_id !== 'free') {
+  if (cont) {
+    prompt = ask; // the original request, already checked when it first ran
+  } else if (!base && b.template_id && b.template_id !== 'free') {
     prompt = renderTemplate(b.template_id, b.fields);
     if (!prompt) throw new HttpError(400, 'That template does not exist.');
     if (ask) prompt += `\nAlso: ${ask}`;
@@ -699,7 +769,7 @@ async function generate(req, env, ctx, me, s, opts = {}) {
     if (ask.length < 5) throw new HttpError(400, 'Describe what you want Claude to build or change.');
     prompt = ask;
   }
-  if (base && base.html.length > MAX_HTML) throw new HttpError(400, 'This app has gotten too large to change with AI. Start a new project.');
+  if (base && base.html.length > MAX_HTML && !cont) throw new HttpError(400, 'This app has gotten too large to change with AI. Start a new project.');
   // Pictures the student wants inside the app are saved with it as photo1, photo2, ...
   const existing = (await env.DB.prepare('SELECT name FROM assets WHERE project_id = ? ORDER BY created_at').bind(proj.id).all()).results.map(r => r.name);
   const adding = images.filter(im => im.use);
@@ -714,7 +784,8 @@ async function generate(req, env, ctx, me, s, opts = {}) {
   const net = await netFor(env, s, proj.id); // maps and the websites approved for this app
 
   const modelId = MODELS[nick].id;
-  const uid = await startUsage(env, me, s, 'build', modelId, prompt, proj.id);
+  const uid = await startUsage(env, me, s, 'build', modelId, prompt, proj.id, cont ? { cont_of: cont.from, base_id: cont.base_id } : {});
+  if (cont) await env.DB.prepare("UPDATE usage SET status = 'continued' WHERE id = ?").bind(cont.from).run();
   if (images.length) {
     // Keep the pictures so the teacher can see them (90 days).
     await Promise.all(images.map((im, i) => env.EXPORTS.put(`img:${uid}:${i}`, Uint8Array.from(atob(im.data), c => c.charCodeAt(0)),
@@ -742,19 +813,42 @@ async function generate(req, env, ctx, me, s, opts = {}) {
     write(event, data);
   };
 
+  // Whole-file answers are saved in pieces while they stream, so if the build gets cut off
+  // (out of room, or the server stops it), Continue can finish it from there.
+  let usageId = uid, mode = cont ? 'continue' : base ? 'edit' : 'full';
+  let written = '', saved = 0, piece = 0, chain = Promise.resolve();
+  const savePart = force => {
+    if (mode === 'edit') return;
+    const t = written.slice(saved);
+    if (!t || (!force && t.length < 8000)) return;
+    saved = written.length;
+    const u = usageId, n = piece++, now = Date.now();
+    chain = chain.then(() => env.DB.batch([
+      env.DB.prepare('INSERT INTO partials (usage_id, n, text, created_at) VALUES (?, ?, ?, ?)').bind(u, n, t, now),
+      env.DB.prepare('UPDATE usage SET alive_at = ? WHERE id = ?').bind(now, u),
+    ])).catch(e => console.error('partial', e));
+  };
+  const beat = setInterval(() => {
+    write('ping', {});
+    env.DB.prepare('UPDATE usage SET alive_at = ? WHERE id = ?').bind(Date.now(), usageId).run().catch(() => {});
+  }, 30_000);
+
   const run = async () => {
     let result = { model: modelId, usage: {}, credits: 0 };
-    let usageId = uid;
     try {
-      send('start', { model: nick, prompt, mock: useMock(env), project_id: proj.id });
+      send('start', { model: nick, prompt, mock: useMock(env), project_id: proj.id, continuing: !!cont });
+      // So the student sees the whole app being written, show what was already there.
+      if (cont) send('text', { t: cont.prior });
       // Changes are asked for as small edits (cheaper). If the edits don't fit the code,
       // try once more as a full rewrite; the failed try isn't counted against the student.
-      let mode = base ? 'edit' : 'full';
       let html = '', note = '';
       for (let attempt = 1; attempt <= 2; attempt++) {
-        result = await streamBuild(env, nick, buildSystem(s, mode, net), buildUserMessage(prompt, base && base.html, images, assetNames),
+        written = ''; saved = 0; piece = 0;
+        const userText = cont ? continueMessage(prompt, cont.prior, assetNames, base && base.html)
+          : buildUserMessage(prompt, base && base.html, images, assetNames);
+        result = await streamBuild(env, nick, buildSystem(s, mode, net), userText,
           Math.min(Number(s.max_output_tokens) || 32000, 128000), await anonId(me.email),
-          text => send('text', { t: text }), () => send('thinking', {}), images);
+          text => { written += text; savePart(false); send('text', { t: text }); }, () => send('thinking', {}), images);
         result.credits = creditsFor(result.model === 'mock' ? modelId : result.model, result.usage);
         // Reading the reference pictures is on the teacher, not the student.
         result.covered = opts.rerun ? result.credits
@@ -768,24 +862,28 @@ async function generate(req, env, ctx, me, s, opts = {}) {
           const ed = applyEdits(base.html, result.text);
           if (ed.ok) { html = ed.html; note = ed.note; break; }
         }
-        ({ note, html } = splitReply(result.text));
+        ({ note, html } = splitReply(cont ? joinContinued(cont.prior, result.text) : result.text));
         // A whole-file answer that ran out of room is cut off mid-code: never save it.
         if (html && result.stop_reason === 'max_tokens' && !/<\/html>\s*$/i.test(html)) html = '';
-        if (html || mode === 'full' || attempt === 2) break;
+        if (html || mode !== 'edit' || attempt === 2) break;
         // The edits didn't fit: record this try as an error (not charged to the student) and rewrite in full.
         await finishUsage(env, usageId, 'error', result);
-        usageId = await startUsage(env, me, s, 'build', modelId, prompt, proj.id);
+        usageId = await startUsage(env, me, s, 'build', modelId, prompt, proj.id, { base_id: base && base.id });
         mode = 'full';
         send('retry', { message: "Claude's changes didn't fit your code, so it's rewriting the whole app instead." });
       }
       if (!html) {
-        await finishUsage(env, usageId, 'error', result);
         const tooBig = result.stop_reason === 'max_tokens';
+        if (tooBig) { savePart(true); await chain; }
+        await finishUsage(env, usageId, 'error', result);
+        const canGo = tooBig && mode !== 'edit' && (cont ? cont.prior.length : 0) + written.length >= 200;
         send('fail', {
-          error: tooBig
+          error: canGo
+            ? "Claude ran out of room before the app was finished. Everything it wrote is saved: press Continue to finish it. (These credits weren't counted against you.)"
+            : tooBig
             ? "That app was too big to finish in one build. Ask for a smaller first version (one screen, a few features), then add more with changes. These credits weren't counted against you."
             : "Claude didn't send back an app this time. Try again, or describe it a different way. These credits weren't counted against you.",
-          credits: 0,
+          credits: 0, can_continue: canGo, usage_id: usageId,
         });
         return;
       }
@@ -801,18 +899,24 @@ async function generate(req, env, ctx, me, s, opts = {}) {
         env.DB.prepare('UPDATE projects SET updated_at = ?, title = ? WHERE id = ?').bind(now, title, proj.id),
       ]);
       await finishUsage(env, usageId, 'done', result, vid);
+      await chain;
+      const done = await chainIds(env, usageId);
+      await env.DB.prepare(`DELETE FROM partials WHERE usage_id IN (${done.map(() => '?').join(',')})`).bind(...done).run();
       send('done', {
         version: { id: vid, kind: 'ai', prompt, note, model: result.model, credits: round(result.credits - (result.covered || 0)), created_at: now },
         html, truncated: result.stop_reason === 'max_tokens', spent: await spent(env, me.email, s), project_title: title,
       });
     } catch (e) {
       console.error(e);
+      savePart(true); await chain;
       await finishUsage(env, usageId, 'error', result).catch(() => {});
+      const canGo = mode !== 'edit' && (cont ? cont.prior.length : 0) + written.length >= 200;
       const msg = e && e.status === 429 ? 'Lots of people are building right now. Wait a minute and try again.'
         : e && e.status === 529 ? 'Claude is busy right now. Try again in a minute.'
         : 'Something went wrong while building. Try again.';
-      send('fail', { error: msg });
+      send('fail', { error: canGo ? msg.replace('Try again', 'Press Continue to pick up where it stopped, or try again') : msg, can_continue: canGo, usage_id: usageId });
     } finally {
+      clearInterval(beat);
       flush();
       open = false;
       writer.close().catch(() => {});
@@ -858,6 +962,7 @@ async function admin(p, m, req, url, env, s, ctx) {
   const { day, week } = dayAndWeek(Date.now(), s.timezone);
 
   if ((mt = p.match(/^\/api\/admin\/rerun\/([\w-]+)$/)) && m === 'POST') return rerun(mt[1], env, ctx, s);
+  if ((mt = p.match(/^\/api\/admin\/continue\/([\w-]+)$/)) && m === 'POST') return continueBuild(mt[1], env, ctx, s, null);
   if (p === '/api/admin/build-for' && m === 'POST') return buildFor(req, env, ctx, s);
   if (p === '/api/admin/overview' && m === 'GET') {
     const totals = await env.DB.prepare(
@@ -977,7 +1082,12 @@ async function admin(p, m, req, url, env, s, ctx) {
               g.project_id, g.version_id, p.title
        FROM usage g LEFT JOIN users u ON u.email = g.email LEFT JOIN projects p ON p.id = g.project_id
        WHERE (? = '' OR g.email = ?) ORDER BY g.created_at DESC LIMIT 300`).bind(email, email).all()).results;
-    for (const r of rows) r.too_big = r.kind === 'build' && tooBigNow(r, s);
+    const parts = new Map((await env.DB.prepare('SELECT usage_id, SUM(length(text)) AS chars FROM partials GROUP BY usage_id').all()).results.map(r => [r.usage_id, r.chars]));
+    for (const r of rows) {
+      r.too_big = r.kind === 'build' && tooBigNow(r, s);
+      r.saved_chars = ['stopped', 'error'].includes(r.status) ? parts.get(r.id) || 0 : 0;
+      if (r.saved_chars) r.too_big = false; // it can be continued instead
+    }
     return json({ activity: rows });
   }
   if ((mt = p.match(/^\/api\/admin\/usage\/([\w-]+)\/images\/([0-3])$/)) && m === 'GET') {

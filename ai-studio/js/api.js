@@ -44,23 +44,34 @@ export async function api(path, opts = {}) {
 }
 
 // POST that answers with server-sent events. handlers: { start, thinking, text, done, fail }
+// A build's server sends a heartbeat every 30 seconds. If nothing at all arrives for 80 seconds, or the
+// connection ends without a finish, the build was cut off: this throws an error with .cutOff = true.
+export class CutOff extends Error {
+  constructor() { super('The build was cut off before it finished.'); this.cutOff = true; }
+}
 export async function stream(path, json, handlers) {
   const res = await api(path, { json, raw: true });
   const reader = res.body.getReader();
   const dec = new TextDecoder();
-  let buf = '';
+  let buf = '', finished = false;
   for (;;) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    buf += dec.decode(value, { stream: true });
+    let timer;
+    const quiet = new Promise(r => { timer = setTimeout(() => r({ stalled: true }), 80_000); });
+    const got = await Promise.race([reader.read(), quiet]);
+    clearTimeout(timer);
+    if (got.stalled) { reader.cancel().catch(() => {}); throw new CutOff(); }
+    if (got.done) break;
+    buf += dec.decode(got.value, { stream: true });
     let i;
     while ((i = buf.indexOf('\n\n')) >= 0) {
       const chunk = buf.slice(0, i); buf = buf.slice(i + 2);
       const ev = (chunk.match(/^event: (.*)$/m) || [])[1];
       const data = (chunk.match(/^data: (.*)$/m) || [])[1];
+      if (ev === 'done' || ev === 'fail') finished = true;
       if (ev && handlers[ev]) handlers[ev](data ? JSON.parse(data) : {});
     }
   }
+  if (!finished) throw new CutOff();
 }
 
 export function requireSession(role) {
