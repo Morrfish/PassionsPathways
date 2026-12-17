@@ -370,19 +370,21 @@ function floors() {
 }
 
 /* ---------- dressing a level ---------- */
-D.dress = function (levelIdx) {
-  const th = THEMES[levelIdx]; if (!th) return;
+D.dress = function (levelIdx, zones) {
+  const th = THEMES[levelIdx === 'hub' ? 0 : levelIdx]; if (!th) return;
+  // in the open hub each island borrows the look of the level its dock leads to
+  const zoneTheme = b => { const z = (zones || []).find(z => Math.hypot(b.x - z.x, b.z - z.z) < z.r); return z ? THEMES[z.t] : th; };
   STATIC = new T.Group(); STATIC.name = 'decorStatic'; W.root.add(STATIC);
   const hot = hotspots();
   const decoPts = []; W.root.traverse(o => { if (o.isMesh && o.userData.deco) decoPts.push(o.position); });
   const placed = [];
   const free = (x, z, r) => placed.every(p => (p.x - x) ** 2 + (p.z - z) ** 2 > (p.r + r) ** 2);
-  const edgeList = weighted(th.edge), smallList = weighted(th.small);
   const fl = floors();
   const zStart = fl.reduce((m, b) => Math.max(m, b.z + b.d / 2), -Infinity);
   let zMin = Infinity, zMax = -Infinity, xMin = Infinity, xMax = -Infinity;
   fl.forEach(b => {
-    const top = b.y + b.h;
+    const top = b.y + b.h, ft = zoneTheme(b), edgeList = weighted(ft.edge), smallList = weighted(ft.small);
+    const narrow = Math.min(b.w, b.d) < 6; // bridges and walkways only get ground pictures
     zMin = Math.min(zMin, b.z - b.d / 2); zMax = Math.max(zMax, b.z + b.d / 2); xMin = Math.min(xMin, b.x - b.w / 2); xMax = Math.max(xMax, b.x + b.w / 2);
     for (let x = b.x - b.w / 2 + 0.6; x < b.x + b.w / 2 - 0.5; x += 1.1) {
       for (let z = b.z - b.d / 2 + 0.6; z < b.z + b.d / 2 - 0.5; z += 1.1) {
@@ -390,22 +392,22 @@ D.dress = function (levelIdx) {
         const roll = Math.random();
         // ground pictures go anywhere, even on the path
         if (roll < 0.045 && flatAt(px, pz, top, 0.6) && !blocked(px, top, pz, 0.3)) {
-          const d = add(grp(px, top + 0.012 + Math.random() * 0.004, pz, rnd(0, 7)), PLANE, DECALS[pick(th.floor)](), 0, 0, 0);
+          const d = add(grp(px, top + 0.012 + Math.random() * 0.004, pz, rnd(0, 7)), PLANE, DECALS[pick(ft.floor)](), 0, 0, 0);
           d.rotation.x = -PI / 2; const s = rnd(1.2, 2.6); d.scale.set(s, s, 1);
           continue;
         }
-        if (Math.abs(px) < 2.3) continue; // keep the middle lane open
+        if (narrow || (!zones && Math.abs(px) < 2.3)) continue; // keep the middle lane (and bridges) open
         const wall = wallNear(px, top, pz, 1.7);
         // nothing big against walls behind the camera, or right at the start where the camera sits
-        if (wall && roll < 0.42 && wall.nz >= 0 && pz < zStart - 3.5) {
+        if (wall && roll < 0.42 && (zones || (wall.nz >= 0 && pz < zStart - 3.5))) {
           const type = pick(edgeList), def = P[type];
           if (!def || !flatAt(px, pz, top, def.r * 0.7) || blocked(px, top, pz, def.r * 0.75) || nearHot(hot, px, pz, def.r) || !free(px, pz, def.r)) continue;
           const yaw = Math.atan2(wall.nx, wall.nz) + (def.wall ? 0 : rnd(-0.6, 0.6));
-          def.make(grp(px, top, pz, yaw, 1, def.live), th); placed.push({ x: px, z: pz, r: def.r });
+          def.make(grp(px, top, pz, yaw, 1, def.live), ft); placed.push({ x: px, z: pz, r: def.r });
         } else if (roll > 0.9 && smallList.length) {
           const type = pick(smallList), def = P[type];
           if (!flatAt(px, pz, top, 0.3) || blocked(px, top, pz, 0.3) || nearHot(hot, px, pz, 0.2) || !free(px, pz, 0.3)) continue;
-          def.make(grp(px, top, pz, rnd(0, 7)), th); placed.push({ x: px, z: pz, r: 0.35 });
+          def.make(grp(px, top, pz, rnd(0, 7)), ft); placed.push({ x: px, z: pz, r: 0.35 });
         }
       }
     }
