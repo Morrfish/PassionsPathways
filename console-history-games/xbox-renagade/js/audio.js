@@ -1,5 +1,5 @@
-// RENAGADE: all sound is made live with the Web Audio API: original effects and
-// an original minor-key soundtrack (explore, combat layer, boss theme). No music at night.
+// RENAGADE: sound effects are made live with the Web Audio API. The music is the game's
+// soundtrack in music/ (main menu, exploring, combat, boss theme). No music at night.
 'use strict';
 const AUDIO = (() => {
   let ctx = null, master, sfxBus, musicBus, muffle, noiseBuf;
@@ -173,83 +173,54 @@ const AUDIO = (() => {
   function setWind(v) { if (loops.wind) loops.wind.gain.setTargetAtTime(v, now(), 1); }
 
   // ---------- music ----------
-  // Three moods: 'explore' (slow, sad pads in A minor), 'combat' (adds drums and a pulsing bass),
-  // 'boss' (D minor, fast, heavy), 'menu', or 'none' (night: silence on purpose).
-  let mood = 'none', step = 0, nextT = 0, combat = 0;
-  const N = n => 440 * Math.pow(2, (n - 69) / 12);
-  const PROG = { // chords as MIDI notes
-    explore: [[57, 60, 64], [53, 57, 60], [50, 53, 57], [52, 56, 59]],      // Am F Dm E
-    menu: [[57, 60, 64], [55, 59, 62], [53, 57, 60], [52, 55, 59]],         // Am G F Em
-    boss: [[50, 53, 57], [46, 50, 53], [48, 52, 55], [49, 52, 57]],         // Dm Bb C A
-  };
-  function startMusic() { nextT = now() + 0.3; setInterval(schedule, 100); }
-  function pad(t, notes, dur, vol, bright) {
-    notes.forEach(n => {
-      for (const det of [-6, 6]) {
-        const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = N(n); o.detune.value = det;
-        const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = bright; f.Q.value = 0.5;
-        const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + dur * 0.35); g.gain.linearRampToValueAtTime(0.0001, t + dur);
-        o.connect(f); f.connect(g); g.connect(musicBus); o.start(t); o.stop(t + dur + 0.1);
-      }
-    });
+  // The game's soundtrack: four looping tracks in music/. Moods: 'menu', 'explore' (crossfades to
+  // the combat track while zombies chase you), 'boss', or 'none' (night: silence on purpose).
+  // Plain <audio> elements, so the music also plays when the game is opened from a file.
+  let mood = 'none', combat = 0;
+  const TRACKS = {}, vol = { menu: 0, explore: 0, combat: 0, boss: 0 };
+  for (const k of Object.keys(vol)) {
+    const a = new Audio(); a.src = 'music/' + k + '.mp3?v=1'; a.loop = true; a.preload = 'auto'; a.volume = 0;
+    TRACKS[k] = a;
   }
-  function pluck(t, n, vol, dur = 1.2) {
-    const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = N(n);
-    const g = ctx.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(musicBus); o.start(t); o.stop(t + dur + 0.05);
+  function startMusic() { setInterval(mixMusic, 50); }
+  function want(k) {
+    if (k === 'menu') return mood === 'menu' ? 1 : 0;
+    if (k === 'boss') return mood === 'boss' ? 1 : 0;
+    if (k === 'explore') return mood === 'explore' ? 1 - Math.min(1, combat * 1.6) : 0;
+    if (k === 'combat') return mood === 'explore' ? Math.min(1, combat * 1.6) : 0;
+    return 0;
   }
-  function drum(t, kind, vol) {
-    if (kind === 'kick') { const o = ctx.createOscillator(); o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.25); const g = ctx.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35); o.connect(g); g.connect(musicBus); o.start(t); o.stop(t + 0.4); }
-    if (kind === 'tom') { const o = ctx.createOscillator(); o.frequency.setValueAtTime(180, t); o.frequency.exponentialRampToValueAtTime(90, t + 0.3); const g = ctx.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35); o.connect(g); g.connect(musicBus); o.start(t); o.stop(t + 0.4); }
-    if (kind === 'snare') noise(musicBus, t, 0.2, 3000, 1500, 'bandpass', 0.8, vol);
-    if (kind === 'hat') noise(musicBus, t, 0.05, 9000, 7000, 'highpass', 1, vol * 0.5);
-  }
-  function bass(t, n, dur, vol) {
-    const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = N(n - 12);
-    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 350;
-    const g = ctx.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(f); f.connect(g); g.connect(musicBus); o.start(t); o.stop(t + dur + 0.05);
-  }
-  function schedule() {
+  function mixMusic() {
     if (!ctx) return;
-    const target = mood === 'none' ? 0 : settings.music * (mood === 'boss' ? 0.55 : 0.45);
-    musicBus.gain.setTargetAtTime(target, now(), mood === 'none' ? 1.5 : 2.5);
-    while (nextT < now() + 0.4) {
-      const t = nextT;
-      if (mood === 'boss') {
-        const beat = 0.2; // 150 bpm eighths... dramatic and escalating
-        const bar = Math.floor(step / 16) % 4, s = step % 16;
-        const ch = PROG.boss[bar];
-        if (s === 0) pad(t, ch.map(n => n + 12), beat * 16, 0.05, 1400);
-        bass(t, ch[0] + (s % 4 === 3 ? 12 : 0), beat * 0.9, 0.22);
-        if (s % 4 === 0) drum(t, 'kick', 0.9);
-        if (s % 8 === 4) drum(t, 'snare', 0.5);
-        if (s % 2 === 1) drum(t, 'hat', 0.3);
-        if (s === 14 || s === 15) drum(t, 'tom', 0.6);
-        if (s % 4 === 2) pluck(t, ch[(s / 2) % 3 | 0] + 24, 0.08, 0.3);
-        // brass-like stabs on the 1 and the "and of 2"
-        if (s === 0 || s === 6) ch.forEach(n => { const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = N(n + 12); const g = ctx.createGain(); g.gain.setValueAtTime(0.06, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4); const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1800; o.connect(f); f.connect(g); g.connect(musicBus); o.start(t); o.stop(t + 0.45); });
-        nextT += beat;
-      } else if (mood === 'explore' || mood === 'menu') {
-        const beat = 0.5;
-        const prog = PROG[mood], bar = Math.floor(step / 8) % 4, s = step % 8;
-        const ch = prog[bar];
-        if (s === 0) { pad(t, ch, beat * 8.4, 0.035, 700); bass(t, ch[0], beat * 7, 0.08); }
-        // a lonely piano-like line, sparse
-        if ((s === 2 || s === 5 || s === 7) && Math.random() < 0.7) pluck(t, ch[(Math.random() * 3) | 0] + 12 + (Math.random() < 0.3 ? 12 : 0), 0.06, 2);
-        if (combat > 0.3) {
-          bass(t, ch[0], beat * 0.45, 0.16); bass(t + beat / 2, ch[0], beat * 0.45, 0.12);
-          if (s % 2 === 0) drum(t, 'kick', 0.7 * combat);
-          if (s % 4 === 2) drum(t, 'snare', 0.35 * combat);
-          drum(t + beat / 2, 'hat', 0.25 * combat);
-          if (s === 7) { drum(t, 'tom', 0.5 * combat); drum(t + beat / 2, 'tom', 0.5 * combat); }
-        }
-        nextT += beat;
-      } else { nextT += 0.5; }
-      step++;
+    for (const k in TRACKS) {
+      const a = TRACKS[k], w = want(k);
+      // fade in over ~2 s, out over ~1.5 s (faster when night falls or the boss appears)
+      vol[k] += Math.max(-0.035, Math.min(0.025, w - vol[k]));
+      const v = Math.max(0, Math.min(1, vol[k] * settings.music));
+      a.volume = v;
+      const playing = !a.paused;
+      if (vol[k] > 0.001 && !playing) {
+        // the exploring and combat tracks run side by side so the crossfade stays in time
+        if (k === 'combat' && !TRACKS.explore.paused) a.currentTime = TRACKS.explore.currentTime % (a.duration || 1e9);
+        else if (k === 'explore' && !TRACKS.combat.paused) a.currentTime = TRACKS.combat.currentTime % (a.duration || 1e9);
+        else if (k === 'menu' || k === 'boss') a.currentTime = 0;
+        const pr = a.play(); if (pr && pr.catch) pr.catch(() => {});
+      } else if (vol[k] <= 0.001 && playing) {
+        // exploring + combat stop together (only once both are silent), so they stay in step
+        const pair = k === 'explore' || k === 'combat';
+        if (!pair) a.pause();
+        else if (mood !== 'explore' && vol.explore <= 0.001 && vol.combat <= 0.001) { TRACKS.explore.pause(); TRACKS.combat.pause(); }
+      }
     }
   }
-  function setMood(m) { if (m !== mood) { mood = m; step = 0; } }
+  function setMood(m) {
+    mood = m;
+    if (m === 'explore' && ctx && TRACKS.explore.paused && TRACKS.combat.paused) {
+      // start the exploring and combat tracks together, at the same spot
+      try { TRACKS.combat.currentTime = TRACKS.explore.currentTime; } catch (e) {}
+      for (const k of ['explore', 'combat']) { const pr = TRACKS[k].play(); if (pr && pr.catch) pr.catch(() => {}); }
+    }
+  }
   function setCombat(c) { combat = c; }
   function setVolumes(m, s) { settings.music = m; settings.sfx = s; if (sfxBus) sfxBus.gain.value = s; }
 
