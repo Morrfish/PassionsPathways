@@ -444,6 +444,10 @@
 
     const byName = {}, byId = {};
     (project.things || []).forEach(t => { byName[t.name] = t; byId[t.id] = t; });
+    // Groups: a rule can name a whole group ("@Enemies") instead of one thing.
+    const groups = {};
+    (project.things || []).forEach(t => { if (t.group) (groups[t.group] = groups[t.group] || []).push(t); });
+    const isNamed = (i, name) => name.charCodeAt(0) === 64 ? i.t.group === name.slice(1) : i.name === name;
     (project.things || []).forEach(t => {
       t._p = {};
       (t.powers || []).forEach(p => {
@@ -463,7 +467,7 @@
       if (!a || !b || a === b) return a;
       const k = a.id + '>' + b.id;
       if (asCache[k]) return asCache[k];
-      const m = Object.assign({}, b, { id: a.id, name: a.name, everyLevel: a.everyLevel, hidden: a.hidden, player: a.player, base: a, as: b });
+      const m = Object.assign({}, b, { id: a.id, name: a.name, group: a.group, vars: a.vars, everyLevel: a.everyLevel, hidden: a.hidden, player: a.player, base: a, as: b });
       m._p = Object.assign({}, a._p, b._p);
       m.powers = Object.values(m._p);
       if (a._p.fighter && b._p.fighter) m._p.fighter = Object.assign({}, b._p.fighter, { controls: a._p.fighter.controls, skill: a._p.fighter.skill });
@@ -605,6 +609,11 @@
 
     // ---------- helpers for powers and rules ----------
     function thingNamed(name) {
+      if (String(name).charCodeAt(0) === 64) {
+        const gl = groups[String(name).slice(1)];
+        if (!gl || !gl.length) throw new Error('There is no group called "' + String(name).slice(1) + '". Give some things that group (in their settings).');
+        return gl[Math.floor(Math.random() * gl.length)];
+      }
       const t = byName[name];
       if (!t) throw new Error('There is no thing called "' + name + '". Check the spelling (capital letters count).');
       return t;
@@ -612,9 +621,9 @@
     function sel(name) {
       if (pick[name]) return pick[name];
       thingNamed(name);
-      return inst.filter(i => i.name === name && !i.dead);
+      return inst.filter(i => isNamed(i, name) && !i.dead);
     }
-    const alive = name => inst.filter(i => i.name === name && !i.dead);
+    const alive = name => inst.filter(i => isNamed(i, name) && !i.dead);
     function narrow(name, list) { pick[name] = list; return list.length > 0; }
     function val(name) { return counters[name] || 0; }
     function fill(text) { return String(text == null ? '' : text).replace(/\{([^}]+)\}/g, (m, k) => (k in counters ? Math.round(counters[k] * 100) / 100 : m)); }
@@ -868,9 +877,11 @@
       leavesLevel: a => narrow(a, sel(a).filter(i => i.x + i.w < 0 || i.x > level.w || i.y > level.h || i.y + i.h < 0)),
       count: (a, op, num) => compare(sel(a).length, op, Number(num)),
       healthIs: (a, op, num) => narrow(a, sel(a).filter(i => compare(i.hp, op, Number(num)))),
+      // Values each thing keeps for itself (like each enemy's own Hits).
+      varIs: (a, k, op, num) => narrow(a, sel(a).filter(i => compare(Number((i.st.vars || {})[k]) || 0, op, Number(num)))),
       getsHurt: a => narrow(a, sel(a).filter(i => i.st.hurt)),
-      outOfHealth(a) { thingNamed(a); return narrow(a, inst.filter(i => i.name === a && i.st.out)); },
-      collected(a) { thingNamed(a); return narrow(a, collectedNow.filter(i => i.name === a)); },
+      outOfHealth(a) { thingNamed(a); return narrow(a, inst.filter(i => isNamed(i, a) && i.st.out)); },
+      collected(a) { thingNamed(a); return narrow(a, collectedNow.filter(i => isNamed(i, a))); },
       check: (c, op, num) => compare(val(c), op, Number(num)),
       counterIs: (a, op, b) => compare(val(a), op, val(b)),
       chance: pct => Math.random() * 100 < pct,
@@ -879,10 +890,10 @@
       itemUsed: name => { thingNamed(name); return usedNow.includes(name); },
       questStarted: q => quests.some(x => x.name === String(q) && !x.done),
       questDone: q => quests.some(x => x.name === String(q) && x.done),
-      beaten(a) { thingNamed(a); return narrow(a, beatenNow.filter(i => i.name === a)); },
-      caught(a) { thingNamed(a); return narrow(a, caughtNow.filter(i => i.name === a)); },
+      beaten(a) { thingNamed(a); return narrow(a, beatenNow.filter(i => isNamed(i, a))); },
+      caught(a) { thingNamed(a); return narrow(a, caughtNow.filter(i => isNamed(i, a))); },
       teamCount: (op, n) => compare(team.length, op, Number(n) || 0),
-      finishesRace(a) { thingNamed(a); return narrow(a, finishedNow.filter(i => i.name === a)); },
+      finishesRace(a) { thingNamed(a); return narrow(a, finishedNow.filter(i => isNamed(i, a))); },
       hasSave: () => !!savedData(),
       // actions
       remove(a) { sel(a).forEach(i => { i.dead = true; }); },
@@ -930,6 +941,10 @@
       heal(a, num) { sel(a).forEach(i => { i.hp = Math.min(i.maxhp, i.hp + (Number(num) || 1)); syncHealth(i); burst('hearts', center(i).x, i.y, 5); }); },
       setHealth(a, num) { sel(a).forEach(i => { i.hp = Number(num) || 0; if (i.hp > i.maxhp) i.maxhp = i.hp; i.st.outDone = i.hp <= 0; syncHealth(i); }); },
       add(c, num) { counters[c] = val(c) + (Number(num) || 0); },
+      setVar(a, k, num) { sel(a).forEach(i => { (i.st.vars = i.st.vars || {})[k] = Number(num) || 0; }); },
+      addVar(a, k, num) { sel(a).forEach(i => { const o = i.st.vars = i.st.vars || {}; o[k] = (Number(o[k]) || 0) + (Number(num) || 0); }); },
+      varOf(a, k) { const i = sel(a)[0]; return i ? Number((i.st.vars || {})[k]) || 0 : 0; },
+      varToCounter(a, k, c) { const i = sel(a)[0]; counters[c] = i ? Number((i.st.vars || {})[k]) || 0 : 0; },
       set(c, num) { counters[c] = Number(num) || 0; },
       addCounter(c, from, k) { counters[c] = val(c) + val(from) * (k == null ? 1 : Number(k) || 0); },
       multiply(c, k) { const v = val(c), r = v * (Number(k) || 0); counters[c] = Number.isInteger(v) ? Math.ceil(r - 1e-9) : r; },
@@ -1004,6 +1019,7 @@
       const n = { uid: ++uid, t, name: t.name, x, y, w: size.w, h: size.h, w0: size.w, h0: size.h, vx: 0, vy: 0, flip: false, hidden: !!t.hidden, ground: false, groundOn: null, angle: 0, sx: x, sy: y, face: { x: 1, y: 0 }, st: {}, dead: false, text: t.text || '', bob: Math.random() * 6, hp: 0, maxhp: 0, safeT: 0, born: clock };
       if (t.kind === 'text') { const s = A.textSize(t, fill(n.text)); n.w = s.w; n.h = s.h; }
       if (needPad(t) && !padIn(needPad(t))) { n.hidden = true; n.st.join = needPad(t); }
+      if (t.vars) n.st.vars = Object.assign({}, t.vars);
       const P = t._p;
       if (P.health) { n.hp = n.maxhp = Math.max(1, Number(P.health.max) || 3); }
       if (P.mover) {

@@ -4,7 +4,7 @@
   'use strict';
   const A = window.GS_ART, C = window.GS_CAT, E = window.GS_ENGINE, T = window.GS_TEMPLATES, ART = window.GS_ARTSTUDIO, ACC = window.GS_ACCOUNT;
   const QS = new URLSearchParams(location.search);
-  const VER = '18';
+  const VER = '19';
   const $ = (s, r) => (r || document).querySelector(s);
 
   // ---------- tiny DOM helper ----------
@@ -231,7 +231,10 @@
         })) }, '×')));
     });
   }
-  function cleanName(v) { return String(v || '').replace(/["\\{}]/g, '').trim().slice(0, 30); }
+  function cleanName(v) { return String(v || '').replace(/["\\{}]/g, '').trim().replace(/^@+/, '').slice(0, 30); }
+  // A thing blank can hold a thing id or a group ("g:Enemies").
+  const groupNames = () => [...new Set(P.things.map(t => t.group).filter(Boolean))].sort();
+  const thingOk = v => String(v || '').startsWith('g:') ? P.things.some(t => t.group === String(v).slice(2)) : !!thingById(v);
   function renameCounter(i, v) {
     const c = P.counters[i], old = c.name;
     v = cleanName(v);
@@ -529,7 +532,8 @@
   }
   function stepUses(s, id) {
     const def = C.WHEN_BY[s.type] || C.DO_BY[s.type];
-    return !!def && def.params.some(p => p.t === 'thing' && s[p.k] === id);
+    const t = thingById(id), g = t && t.group ? 'g:' + t.group : null;
+    return !!def && def.params.some(p => p.t === 'thing' && (s[p.k] === id || (g && s[p.k] === g)));
   }
 
   // The settings of a button, slider or on/off switch.
@@ -620,6 +624,7 @@
       h('label', { class: 'check', title: 'Put it in one level and it shows up in every level, at the same spot, keeping its health' }, h('input', { type: 'checkbox', checked: !!t.everyLevel, onchange: e => change(() => { t.everyLevel = e.target.checked; }) }), '⭐ Keep it on every level'),
       t.everyLevel ? h('p', { class: 'hint' }, 'It starts where you put it in the first level that has it. Put one in another level to give it a different start there.') : '');
 
+    card.append(groupField(t), varsField(t));
     const powers = h('div', { class: 'prop-card' }, h('h2', null, '⚡ Powers'),
       (t.powers || []).length ? null : h('p', { class: 'hint' }, 'No powers yet. Powers make things move, jump, shoot or block others.'));
     (t.powers || []).forEach((p, i) => powers.append(powerCard(t, p, i)));
@@ -643,6 +648,25 @@
       h('p', { class: 'hint' }, 'Used ' + uses.items + ' time' + (uses.items === 1 ? '' : 's') + ' in levels and ',
         uses.steps ? h('button', { class: 'link', title: 'Show those rules', onclick: () => showRulesAbout(t) }, uses.steps + ' time' + (uses.steps === 1 ? '' : 's') + ' in rules') : '0 times in rules', '.'));
     return h('div', null, card, powers, thingRules(t), actions);
+  }
+
+  // 👥 Group: rules can name a group to mean every thing in it.
+  function groupField(t) {
+    const id = 'grp-' + t.id;
+    return h('label', { class: 'field', title: 'Things in the same group can share rules: a rule about the group works for each of them' },
+      h('span', null, '👥 Group (like Enemies or Coins)'),
+      h('input', { type: 'text', list: id, value: t.group || '', maxlength: 24, placeholder: '(no group)', onchange: e => change(() => { const v = cleanName(e.target.value); if (v) t.group = v; else delete t.group; }) }),
+      h('datalist', { id }, groupNames().map(g => h('option', { value: g }))));
+  }
+  // 🏷️ Values each copy of this thing keeps for itself (its own Hits, Coins…).
+  function varsField(t) {
+    const box = h('div', { class: 'field vars' }, h('span', null, '🏷️ Values (each copy keeps its own)'));
+    Object.keys(t.vars || {}).forEach(k => box.append(h('div', { class: 'row' },
+      h('b', { class: 'vname' }, k),
+      h('input', { type: 'number', value: t.vars[k], title: 'Starts at', 'aria-label': k + ' starts at', onchange: e => change(() => { t.vars[k] = Number(e.target.value) || 0; }) }),
+      h('button', { class: 'icon-btn danger', title: 'Remove this value', onclick: () => change(() => { delete t.vars[k]; if (!Object.keys(t.vars).length) delete t.vars; }) }, '×'))));
+    box.append(h('button', { class: 'btn xs alt', type: 'button', onclick: () => ask('New value for ' + t.name, 'Name (like Hits, Coins or Speed)', '', v => { v = cleanName(v); if (!v) return; change(() => { t.vars = t.vars || {}; if (!(v in t.vars)) t.vars[v] = 0; }); }) }, '＋ Add a value'));
+    return box;
   }
 
   // Rules about this thing, and quick ways to start one.
@@ -944,7 +968,7 @@
 
   function stepBroken(s, def) {
     if (!def) return true;
-    return def.params.some(p => (p.t === 'thing' && !thingById(s[p.k])) || (p.t === 'level' && !P.levels.some(l => l.id === s[p.k])) || (p.t === 'counter' && !P.counters.some(c => c.name === s[p.k])));
+    return def.params.some(p => (p.t === 'thing' && !thingOk(s[p.k])) || (p.t === 'level' && !P.levels.some(l => l.id === s[p.k])) || (p.t === 'counter' && !P.counters.some(c => c.name === s[p.k])));
   }
   // A step as a sentence; every value in it is a clickable blank.
   function stepChip(s, def, ctx, onRemove) {
@@ -959,7 +983,7 @@
   }
   function blankText(s, p, ctx) { return C.sentence({ label: '{v}', params: [Object.assign({}, p, { k: 'v' })] }, { v: s[p.k] }, ctx); }
   function blank(s, p, ctx) {
-    const bad = (p.t === 'thing' && !thingById(s[p.k])) || (p.t === 'level' && !P.levels.some(l => l.id === s[p.k])) || (p.t === 'counter' && !P.counters.some(c => c.name === s[p.k]));
+    const bad = (p.t === 'thing' && !thingOk(s[p.k])) || (p.t === 'level' && !P.levels.some(l => l.id === s[p.k])) || (p.t === 'counter' && !P.counters.some(c => c.name === s[p.k]));
     const t = p.t === 'thing' ? thingById(s[p.k]) : null;
     const el = h('button', { class: 'blank b-' + p.t + (bad ? ' bad' : '') + (openAfter && openAfter.step === s && openAfter.k === p.k ? ' want' : ''), type: 'button',
       title: p.t === 'thing' ? 'Click to pick a thing (or drag one here from the Things list)' : 'Click to change',
@@ -1005,8 +1029,10 @@
     };
     if (p.t === 'thing') {
       if (!P.things.length) box.append(h('p', { class: 'hint' }, 'Make a thing first (＋ New thing on the left).'));
-      box.append(h('div', { class: 'opt-grid' }, P.things.map(t => h('button', { class: 'opt pic' + (s[p.k] === t.id ? ' on' : ''), type: 'button', title: t.name, onclick: () => set(t.id) }, thumb(t, 40), h('span', null, t.name)))),
-        h('p', { class: 'hint' }, 'Tip: you can also drag a thing from the list on the left onto the words.'));
+      box.append(h('div', { class: 'opt-grid' }, P.things.map(t => h('button', { class: 'opt pic' + (s[p.k] === t.id ? ' on' : ''), type: 'button', title: t.name, onclick: () => set(t.id) }, thumb(t, 40), h('span', null, t.name)))));
+      const gs = groupNames();
+      if (gs.length) box.append(h('div', { class: 'opt-groups' }, h('small', null, 'Or a whole group:'), gs.map(g => h('button', { class: 'opt' + (s[p.k] === 'g:' + g ? ' on' : ''), type: 'button', title: 'Every thing in the group ' + g + ': ' + P.things.filter(t => t.group === g).map(t => t.name).join(', '), onclick: () => set('g:' + g) }, '👥 ' + g))));
+      box.append(h('p', { class: 'hint' }, 'Tip: drag a thing from the list on the left onto the words. Put things in a 👥 group (in their settings) to make one rule work for all of them.'));
     } else if (p.t === 'counter') {
       box.append(h('div', { class: 'opt-list' }, P.counters.map(c => opt(c.name, c.name))),
         h('button', { class: 'btn sm alt', type: 'button', onclick: () => { closePop(); addCounter(name => change(() => { s[p.k] = name; })); } }, '＋ New counter'));
@@ -1030,6 +1056,11 @@
     } else if (p.t === 'num') {
       const inp = h('input', { type: 'number', step: 'any', value: s[p.k] == null ? '' : s[p.k] });
       box.append(okRow(inp, () => Number(inp.value) || 0));
+    } else if (p.t === 'name') {
+      const inp = h('input', { type: 'text', value: s[p.k] == null ? '' : s[p.k], maxlength: 20, style: { width: '200px' } });
+      const known = [...new Set(P.things.flatMap(t => Object.keys(t.vars || {})))];
+      box.append(okRow(inp, () => cleanName(inp.value) || 'Hits'), known.length ? h('div', { class: 'opt-list' }, known.map(k => opt(k, k))) : null,
+        h('p', { class: 'hint' }, 'A value each thing keeps for itself, like Hits or Coins. Give things a starting value in their settings (🏷️ Values).'));
     } else if (p.t === 'text') {
       const inp = h('input', { type: 'text', value: String(s[p.k] == null ? '' : s[p.k]).replace(/\n/g, '\\n'), style: { width: '320px' } });
       box.append(okRow(inp, () => inp.value.replace(/\\n/g, '\n')),
@@ -1332,7 +1363,8 @@
     let dlg, kind = 'sound';
     const name = h('input', { type: 'text', value: '', placeholder: 'Name (like Roar or Boss music)', maxlength: 30, style: { width: '100%' } });
     const status = h('p', { class: 'hint' });
-    const save = (src, fallback) => {
+    const save = (src, fallback, asKind) => {
+      if (asKind) kind = asKind;
       const n = cleanName(name.value) || fallback || (kind === 'music' ? 'My music' : 'My sound');
       let nm = n, k = 2; while (Object.values(P.sounds || {}).some(x => x.name === nm)) nm = n + ' ' + k++;
       change(() => { P.sounds = P.sounds || {}; P.sounds[uid('s')] = { name: nm, src, kind }; });
@@ -1370,8 +1402,84 @@
     drawKind();
     dlg = dialog('Add a sound', h('div', null, kindSel, h('label', { class: 'field' }, h('span', null, 'Name'), name),
       h('div', { class: 'row' }, fromFile, recBtn), status,
+      h('div', { class: 'row', style: { marginTop: '8px' } },
+        h('button', { class: 'btn alt', onclick: () => soundMaker(save) }, '🎛️ Make a sound'),
+        h('button', { class: 'btn alt', onclick: () => musicMaker(save) }, '🎹 Make music')),
       h('p', { class: 'hint' }, 'Sound files can be .mp3, .wav or .ogg, up to 1.4 MB. Recordings stop after 10 seconds. Only use sounds and music you made or are allowed to use.')),
       [], { narrow: true, onClose: () => { if (rec) rec.stop(); } });
+  }
+
+  // 🎛️ Sound maker: pick a kind of sound, change it with sliders, save it as one of the game's sounds.
+  function soundMaker(save) {
+    const S = window.GS_SYNTH;
+    let o = Object.assign({}, S.PRESETS.coin), dlg;
+    const name = h('input', { type: 'text', maxlength: 30, placeholder: 'Name (like Zap or Bonk)', style: { width: '100%' } });
+    const sliders = h('div', { class: 'sm-sliders' });
+    const hear = () => S.play(S.sfx(o));
+    const slider = (label, k, min, max, step, def) => {
+      const out = h('b', null, String(o[k] != null ? o[k] : def));
+      const inp = h('input', { type: 'range', min, max, step, value: o[k] != null ? o[k] : def, oninput: e => { o[k] = Number(e.target.value); out.textContent = e.target.value; }, onchange: hear });
+      return h('label', { class: 'sm-row' }, h('span', null, label), inp, out);
+    };
+    const draw = () => {
+      sliders.innerHTML = '';
+      sliders.append(
+        h('label', { class: 'sm-row' }, h('span', null, 'Kind of wave'), h('select', { onchange: e => { o.wave = e.target.value; hear(); } },
+          [['square', '⬛ Square (retro)'], ['triangle', '🔺 Triangle (soft)'], ['sine', '〰️ Smooth'], ['saw', '🪚 Buzzy'], ['noise', '💥 Noise (crash, hiss)']].map(([v, l]) => h('option', { value: v, selected: o.wave === v }, l)))),
+        slider('Starting pitch', 'freq', 40, 2400, 10, 440),
+        slider('Ending pitch', 'slide', 40, 2400, 10, o.freq),
+        slider('How long (seconds)', 'len', 0.03, 1.5, 0.01, 0.3),
+        slider('Wobble', 'vib', 0, 1, 0.05, 0),
+        slider('Wobble speed', 'vibSpeed', 1, 30, 1, 8),
+        slider('Jump in pitch (1 = none)', 'arp', 1, 2.5, 0.05, 1));
+    };
+    const presets = h('div', { class: 'chips' }, Object.keys(S.PRESETS).map(k => h('button', { class: 'btn sm alt', type: 'button', onclick: () => { o = Object.assign({}, S.PRESETS[k]); if (!name.value) name.placeholder = k[0].toUpperCase() + k.slice(1); draw(); hear(); } }, k)),
+      h('button', { class: 'btn sm', type: 'button', onclick: () => { o = S.random(); draw(); hear(); } }, '🎲 Surprise me'));
+    draw();
+    dlg = dialog('🎛️ Make a sound', h('div', null, h('p', { class: 'hint' }, 'Start from a kind of sound, then change it. Every change plays it.'), presets, sliders,
+      h('div', { class: 'row' }, h('button', { class: 'btn alt', type: 'button', onclick: hear }, '▶ Play it')),
+      h('label', { class: 'field' }, h('span', null, 'Name'), name)),
+    [{ label: 'Cancel', cls: 'alt' }, { label: 'Save sound', cls: 'go', onclick: () => { if (!name.value) name.value = name.placeholder.startsWith('Name') ? 'My sound' : name.placeholder; save(S.wav(S.sfx(o)), name.value, 'sound'); } }], { narrow: true });
+  }
+  // 🎹 Music maker: a 16-step grid of notes and drums that loops.
+  function musicMaker(save) {
+    const S = window.GS_SYNTH;
+    let song = S.emptySong(), playing = false, dlg;
+    const name = h('input', { type: 'text', maxlength: 30, placeholder: 'Name (like Boss music)', style: { width: '100%' } });
+    const grid = h('div', { class: 'mm-grid' });
+    const playBtn = h('button', { class: 'btn go', type: 'button' }, '▶ Play');
+    const restart = () => { if (playing) S.play(S.music(song), true); };
+    const rows = () => SCALE_ROWS().concat([['🥁 Kick', 'kick'], ['👏 Snare', 'snare'], ['🎩 Hi-hat', 'hat']]);
+    function SCALE_ROWS() { return S.SCALE.map(([n], i) => [n, i]); }
+    const cell = (on, flip, drum, s) => h('button', { class: 'mm-cell' + (on ? ' on' : '') + (drum ? ' drum' : '') + (s % 4 === 0 ? ' beat' : ''), type: 'button', onclick: e => { flip(); e.currentTarget.classList.toggle('on'); restart(); } });
+    const draw = () => {
+      grid.innerHTML = '';
+      rows().forEach(([label, key]) => {
+        const drum = typeof key === 'string';
+        const arr = drum ? song.drums[key] : song.notes[key];
+        grid.append(h('div', { class: 'mm-row' }, h('span', { class: 'mm-label' }, label),
+          arr.map((on, s) => cell(on, () => { arr[s] = !arr[s]; if (!drum && arr[s] && !playing) S.play(S.sfx({ wave: song.wave, freq: S.SCALE[key][1], slide: S.SCALE[key][1], len: 0.2, vol: 0.3 })); }, drum, s))));
+      });
+    };
+    playBtn.addEventListener('click', () => { playing = !playing; playBtn.textContent = playing ? '■ Stop' : '▶ Play'; if (playing) S.play(S.music(song), true); else S.stop(); });
+    const tempoOut = h('b', null, String(song.bpm));
+    const tempo = h('input', { type: 'range', min: 70, max: 180, step: 5, value: song.bpm, oninput: e => { song.bpm = Number(e.target.value); tempoOut.textContent = e.target.value; }, onchange: restart });
+    const inst = h('select', { onchange: e => { song.wave = e.target.value; restart(); } }, [['square', '⬛ Retro'], ['triangle', '🔺 Soft'], ['sine', '〰️ Smooth'], ['saw', '🪚 Buzzy']].map(([v, l]) => h('option', { value: v }, l)));
+    draw();
+    dlg = dialog('🎹 Make music', h('div', null,
+      h('p', { class: 'hint' }, 'Click the squares to add notes and drums. It plays round and round. Notes higher up sound higher.'),
+      grid,
+      h('div', { class: 'row', style: { gap: '10px', flexWrap: 'wrap', margin: '10px 0' } }, playBtn,
+        h('label', { class: 'sm-row', style: { flex: 1, minWidth: '200px' } }, h('span', null, 'Speed'), tempo, tempoOut),
+        h('label', null, 'Sound ', inst),
+        h('button', { class: 'btn alt', type: 'button', onclick: () => { song = S.randomSong(); tempo.value = song.bpm; tempoOut.textContent = song.bpm; inst.value = song.wave; draw(); restart(); } }, '🎲 Surprise me'),
+        h('button', { class: 'btn alt', type: 'button', onclick: () => { song = Object.assign(S.emptySong(), { bpm: song.bpm, wave: song.wave }); draw(); restart(); } }, 'Clear')),
+      h('label', { class: 'field' }, h('span', null, 'Name'), name)),
+    [{ label: 'Cancel', cls: 'alt' }, { label: 'Save music', cls: 'go', onclick: () => {
+      const any = song.notes.some(r => r.some(Boolean)) || Object.values(song.drums).some(r => r.some(Boolean));
+      if (!any) { alertBox('Add some notes or drums first.'); return false; }
+      save(S.wav(S.music(song)), name.value || 'My music', 'music');
+    } }], { wide: true, onClose: () => S.stop() });
   }
 
   // ---------- recipes: ready-made rules ----------
@@ -1400,6 +1508,10 @@
     { icon: '💥', name: 'Shots destroy enemies', desc: 'When a shot hits an enemy, both go away with an explosion and you score.',
       needs: [['shot', 'Shot', 'thing', /laser|fire|shot|ball/i], ['enemy', 'Enemy', 'thing', /rock|enemy|ufo|alien|bat|slime/i], ['score', 'Counter', 'counter', 'Score']],
       rules: v => [{ when: [W('touch', { a: v.shot, b: v.enemy })], do: [D('burst', { effect: 'explosion', a: v.enemy }), D('remove', { a: v.enemy }), D('remove', { a: v.shot }), D('add', { n: 1, counter: v.score }), D('sound', { sound: 'boom' })] }] },
+    { icon: '🎯', name: 'Enemies take 3 hits', desc: 'Each enemy counts its own hits (a value it keeps for itself). After 3 hits it goes.',
+      needs: [['shot', 'Shot', 'thing', /laser|fire|shot|ball|arrow/i], ['enemy', 'Enemy', 'thing', /rock|enemy|ufo|alien|bat|slime|ghost/i]],
+      rules: v => [{ when: [W('touch', { a: v.shot, b: v.enemy })], do: [D('remove', { a: v.shot }), D('addVar', { n: 1, key: 'Hits', a: v.enemy }), D('sound', { sound: 'hit' })] },
+        { when: [W('varIs', { key: 'Hits', a: v.enemy, op: '≥', n: 3 })], do: [D('burst', { effect: 'explosion', a: v.enemy }), D('remove', { a: v.enemy }), D('sound', { sound: 'boom' })] }] },
     { icon: '👟', name: 'Jump on enemies', desc: 'Landing on top of an enemy squashes it and bounces you up.',
       needs: [['player', 'Player', 'thing', /player|hero/i], ['enemy', 'Enemy', 'thing', /slime|enemy|bat/i], ['score', 'Counter', 'counter', 'Score']],
       rules: v => [{ when: [W('landsOn', { a: v.player, b: v.enemy })], do: [D('remove', { a: v.enemy }), D('jump', { a: v.player }), D('add', { n: 5, counter: v.score }), D('sound', { sound: 'pop' })] }] },

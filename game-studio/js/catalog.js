@@ -59,6 +59,7 @@
     { type: 'outOfHealth', cat: 'Health', icon: '💔', label: '{a} runs out of health', params: [{ k: 'a', t: 'thing' }], code: (p, c) => `outOfHealth(${c.thing(p.a)})` },
     { type: 'collected', cat: 'Things', icon: '🪙', label: '{a} is collected', params: [{ k: 'a', t: 'thing' }], code: (p, c) => `collected(${c.thing(p.a)})` },
     { type: 'checkCounter', cat: 'Counters', icon: '⚖️', label: '{counter} {op} the counter {other}', params: [{ k: 'counter', t: 'counter' }, { k: 'op', t: 'op', def: '≥' }, { k: 'other', t: 'counter' }], code: p => `counterIs(${q(p.counter)}, ${q(p.op)}, ${q(p.other)})` },
+    { type: 'varIs', cat: 'Values of each thing', icon: '🏷️', label: 'The value {key} of {a} {op} {n}', params: [{ k: 'key', t: 'name', def: 'Hits' }, { k: 'a', t: 'thing' }, { k: 'op', t: 'op', def: '≥' }, { k: 'n', t: 'num', def: 3 }], code: (p, c) => `varIs(${c.thing(p.a)}, ${q(p.key)}, ${q(p.op)}, ${n(p.n)})` },
     { type: 'check', cat: 'Counters', icon: '🔢', label: '{counter} {op} {n}', params: [{ k: 'counter', t: 'counter' }, { k: 'op', t: 'op', def: '≥' }, { k: 'n', t: 'num', def: 10 }], code: p => `check(${q(p.counter)}, ${q(p.op)}, ${n(p.n)})` },
     { type: 'chance', cat: 'Game', icon: '🎲', label: 'Random chance of {pct}%', params: [{ k: 'pct', t: 'num', def: 50 }], code: p => `chance(${n(p.pct)})` },
     { type: 'hasItem', cat: 'Bag and quests', icon: '🎒', label: 'The bag has at least {n} {a}', params: [{ k: 'n', t: 'num', def: 1 }, { k: 'a', t: 'thing' }], code: (p, c) => `hasItem(${c.thing(p.a)}, ${n(p.n)})` },
@@ -99,6 +100,9 @@
     { type: 'checkpointHere', cat: 'Health', icon: '🚩', label: 'Make the spot where {a} is now its new start', params: [{ k: 'a', t: 'thing' }], code: (p, c) => `saveSpot(${c.thing(p.a)});` },
     { type: 'add', cat: 'Counters', icon: '➕', label: 'Add {n} to {counter}', params: [{ k: 'n', t: 'num', def: 1 }, { k: 'counter', t: 'counter' }], code: p => `add(${q(p.counter)}, ${n(p.n)});` },
     { type: 'addCounter', cat: 'Counters', icon: '➕', label: 'Add {from} × {times} to {counter}', params: [{ k: 'from', t: 'counter' }, { k: 'times', t: 'num', def: 1 }, { k: 'counter', t: 'counter' }], code: p => `addCounter(${q(p.counter)}, ${q(p.from)}, ${n(p.times)});` },
+    { type: 'setVar', cat: 'Values of each thing', icon: '🏷️', label: 'Set the value {key} of {a} to {n}', params: [{ k: 'key', t: 'name', def: 'Hits' }, { k: 'a', t: 'thing' }, { k: 'n', t: 'num', def: 0 }], code: (p, c) => `setVar(${c.thing(p.a)}, ${q(p.key)}, ${n(p.n)});` },
+    { type: 'addVar', cat: 'Values of each thing', icon: '🏷️', label: 'Add {n} to the value {key} of {a}', params: [{ k: 'n', t: 'num', def: 1 }, { k: 'key', t: 'name', def: 'Hits' }, { k: 'a', t: 'thing' }], code: (p, c) => `addVar(${c.thing(p.a)}, ${q(p.key)}, ${n(p.n)});` },
+    { type: 'varToCounter', cat: 'Values of each thing', icon: '🏷️', label: 'Put the value {key} of {a} in {counter}', params: [{ k: 'key', t: 'name', def: 'Hits' }, { k: 'a', t: 'thing' }, { k: 'counter', t: 'counter' }], code: (p, c) => `varToCounter(${c.thing(p.a)}, ${q(p.key)}, ${q(p.counter)});` },
     { type: 'multiply', cat: 'Counters', icon: '✖️', label: 'Multiply {counter} by {n}', params: [{ k: 'counter', t: 'counter' }, { k: 'n', t: 'num', def: 1.15 }], code: p => `multiply(${q(p.counter)}, ${n(p.n)});` },
     { type: 'set', cat: 'Counters', icon: '🟰', label: 'Set {counter} to {n}', params: [{ k: 'counter', t: 'counter' }, { k: 'n', t: 'num', def: 0 }], code: p => `set(${q(p.counter)}, ${n(p.n)});` },
     { type: 'setRandom', cat: 'Counters', icon: '🎲', label: 'Set {counter} to a random number from {lo} to {hi}', params: [{ k: 'counter', t: 'counter' }, { k: 'lo', t: 'num', def: 1 }, { k: 'hi', t: 'num', def: 6 }], code: p => `set(${q(p.counter)}, random(${n(p.lo)}, ${n(p.hi)}));` },
@@ -345,6 +349,9 @@
       ['counterIs("Gems", "≥", "Cost")', 'compares two counters'],
       ['addCounter("Gems", "PerSec", 1)', 'adds one counter (times a number) to another'],
       ['multiply("Cost", 1.15)', 'multiplies a counter (whole numbers stay whole, rounded up)'],
+      ['addVar("Slime", "Hits", 1)', 'adds to a value each Slime keeps for itself (setVar sets it)'],
+      ['varIs("Slime", "Hits", ">=", 3)', 'true for the Slimes whose own Hits value is at least 3'],
+      ['touches("Player", "@Enemies")', 'a name starting with @ means every thing in that group'],
       ['mouseOver("Button")', 'true while the mouse is over it'],
       ['switchOn("Music switch")', 'true while an on/off switch is on'],
       ['chosen("Hero", "Knight")', 'true when Knight was chosen to play as Hero'],
@@ -428,10 +435,10 @@
 
   function context(project) {
     const things = {}, levels = {};
-    (project.things || []).forEach(t => { things[t.id] = t.name; });
+    (project.things || []).forEach(t => { things[t.id] = t.name; if (t.group) things['g:' + t.group] = '👥 ' + t.group; });
     (project.levels || []).forEach(l => { levels[l.id] = l.name; });
     return {
-      thing: id => q(things[id] != null ? things[id] : '(missing thing)'),
+      thing: id => q(String(id || '').startsWith('g:') ? '@' + String(id).slice(2) : things[id] != null ? things[id] : '(missing thing)'),
       level: id => q(levels[id] != null ? levels[id] : '(missing level)'),
       thingName: id => things[id] != null ? things[id] : '(missing thing)',
       levelName: id => levels[id] != null ? levels[id] : '(missing level)',

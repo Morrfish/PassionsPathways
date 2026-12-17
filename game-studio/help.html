@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How to · Mr. Morris's Game Studio</title>
   <link rel="icon" href="img/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/studio.css?v=18">
+  <link rel="stylesheet" href="css/studio.css?v=19">
   <style>
     body { overflow: auto; height: auto; background: var(--paper) }
     .help { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 22px; max-width: 1150px; margin: 0 auto; padding: 18px }
@@ -103,6 +103,15 @@
   <li>Let players turn the volume down with a <b>music slider</b> or <b>sound switch</b> (see <a href="#menus">Menus</a>). Their choice is remembered.</li>
   <li><b>Your own sounds:</b> in the <b>🔊 Sounds</b> box press <b>➕</b>, then pick a sound file (up to 1.4 MB) or <b>🎙️ record</b> up to 10 seconds with the microphone. Pick <i>Music</i> to make it loop.</li>
 </ul>
+</section>
+
+<section id="soundmaker"><h2>🎛️ Make your own sounds and music</h2>
+<p>Click <b>＋</b> next to Sounds (left), then:</p>
+<ul>
+  <li><b>🎛️ Make a sound</b>: start from a kind of sound (coin, jump, laser, explosion…) or <b>🎲 Surprise me</b>, then change the sliders. Every change plays it. Press <b>Save sound</b>.</li>
+  <li><b>🎹 Make music</b>: click squares to add notes (higher rows sound higher) and drums. It plays round and round. Pick the speed and the kind of sound, then <b>Save music</b>.</li>
+</ul>
+<p>Use them in a rule: <i>Play the … sound</i> or <i>Play the music …</i>, or in a level's 🌄 Background &amp; music.</p>
 </section>
 
 <section id="art"><h2>🎨 Art Studio</h2>
@@ -302,6 +311,20 @@
 <p><b>Escape the Study</b> is an escape room. Every clue is a <b>WHEN</b> <i>… is clicked</i> rule with a talk box. The safe uses <b>Ask</b> (the answer number goes in a counter), the key goes in the bag with <i>Put … in the bag</i>, and the door checks <i>The bag has at least 1 Gold key</i>. A Time counter counts down. Change the clues and the code to make your own room.</p>
 </section>
 
+<section id="groups"><h2>👥 Groups and 🏷️ values</h2>
+<h3>Groups</h3>
+<p>Give things the same <b>👥 Group</b> (in their settings), like <i>Enemies</i>. Then one rule can be about the whole group: when you click a blue thing word in a rule, pick <b>👥 Enemies</b> under <i>Or a whole group</i>.</p>
+<div class="rule"><b class="when">WHEN</b> Player touches 👥 Enemies<div class="d"><b class="do">DO</b> Add -1 to Lives</div></div>
+<p>Now every enemy (slimes, spikes, bats…) takes a life, with one rule instead of three. Like other rules, the DOs only change the ones that were touched.</p>
+<h3>Values each thing keeps for itself</h3>
+<p>A counter is one number for the whole game. A <b>🏷️ value</b> belongs to each copy of a thing, so every enemy can count its own hits. Add one in the thing's settings (<b>＋ Add a value</b>, like <i>Hits</i>), then use the steps in the <i>Values of each thing</i> group:</p>
+<ul>
+  <li><b>DO</b> Add 1 to the value Hits of Slime · Set the value … · Put the value … in a counter</li>
+  <li><b>WHEN</b> The value Hits of Slime is at least 3</li>
+</ul>
+<p>The recipe <b>🎯 Enemies take 3 hits</b> builds this for you.</p>
+</section>
+
 <section id="counters"><h2>🔢 Counters</h2>
 <ul>
   <li>Add one in the <b>Counters</b> box: give it a name (Score), a starting number and pick if it shows on the screen.</li>
@@ -408,8 +431,8 @@
 
     </article>
   </div>
-  <script src="js/art.js?v=18"></script>
-  <script src="js/catalog.js?v=18"></script>
+  <script src="js/art.js?v=19"></script>
+  <script src="js/catalog.js?v=19"></script>
   <script>
   (function () {
     'use strict';

@@ -481,3 +481,21 @@ pre.code .c { color: #8f8bb0; font-style: italic } pre.code .s { color: #ffd37a 
 .badges { display: flex; flex-wrap: wrap; gap: 6px }
 .badge { background: #fff6d6; border: 1.5px solid #e7b934; border-radius: 999px; padding: 4px 12px; font-weight: 700 }
 
+/* Phase 3: groups and values */
+.opt-groups { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-top: 8px }
+.opt-groups small { color: var(--muted); font-weight: 700; margin-right: 4px }
+.vars .row { gap: 6px; margin: 3px 0 }
+.vars .vname { flex: 1; font-size: .9rem }
+.vars input[type=number] { width: 80px }
+/* Sound maker and music maker */
+.sm-sliders { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 }
+.sm-row { display: grid; grid-template-columns: 150px 1fr 48px; align-items: center; gap: 8px; font-size: .9rem }
+.sm-row b { text-align: right; font-variant-numeric: tabular-nums }
+.mm-grid { display: flex; flex-direction: column; gap: 3px; overflow-x: auto }
+.mm-row { display: flex; gap: 3px; align-items: center }
+.mm-label { width: 76px; flex: none; font-size: .8rem; font-weight: 700; color: var(--muted) }
+.mm-cell { width: 30px; height: 24px; flex: none; border: 1.5px solid var(--line); border-radius: 5px; background: #fff; cursor: pointer; padding: 0 }
+.mm-cell.beat { border-left-color: #b9b0f0; border-left-width: 3px }
+.mm-cell:hover { border-color: var(--brand) }
+.mm-cell.on { background: var(--brand); border-color: var(--brand) }
+.mm-cell.drum.on { background: var(--do); border-color: var(--do) }
