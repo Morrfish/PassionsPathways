@@ -773,6 +773,7 @@ G.startLevel = function (i, free) {
   G.camOffTarget.set(0, 8.2, 10.2); G.camOff.copy(G.camOffTarget);
   W.reset(scene);
   const cfg = L.build(W, G) || {};
+  if (X.Decor) { try { X.Decor.dress(i); } catch (e) { console.warn('decor', e); } }
   applyTheme(cfg.theme || {});
   G.party = [];
   const ids = free ? heroesUnlocked() : (L.startParty || L.party).slice();

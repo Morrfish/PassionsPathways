@@ -61,3 +61,7 @@ blender -b --python sunclaw-squad/tools/build_models.py
 ```
 
 Every character shares these parts. `js/figs.js` colors them, paints each face on, and adds the hats, capes, wings and gear.
+
+## Set dressing
+
+`js/decor.js` fills each level after it's built. It adds themed props along the walls, railings and island edges, plus ground textures (puddles, moss, leaves, scorch marks, glowing runes), wall pictures (ivy, posters, notices, windows, cobwebs, lanterns), far-off islands, birds and airships, and particles drifting around the heroes. Decorations are never solid, and they keep clear of the middle lane, puzzles, doors, levers, studs and characters. The still props are merged into one mesh per material, so the game stays quick.
