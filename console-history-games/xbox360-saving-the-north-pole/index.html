@@ -1,0 +1,2191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Saving The North Pole · Xbox 360 (2005) · by Andrew H.</title>
+<!--
+  SAVING THE NORTH POLE
+  Game design: Andrew H. (7th period), Video Game History.
+  The 3D models and textures are built in Blender (blender/northpole.py) and packed into js/models-data.js.
+  An original adventure game imagined for the Xbox 360 (2005): HD 1920x1080 widescreen, 24-bit colour,
+  real-time 3D with shadows and bloom, CD-quality (44.1 kHz stereo) music, and only the Xbox 360
+  controller's buttons. Built with the class's shared three.js library; all art and music are made in code.
+
+  How the code is laid out (so enemies, levels and sound can be added next):
+    SAVE      high scores, settings, unlocked levels (autosave)
+    INPUT     one Xbox 360 pad fed by keyboard + mouse, any gamepad, and touch
+    AUDIO     sound effects + the music engine (songs with tempo changes)
+    ART       textures and 3D models built in code (elves, workshop, tree, lights...)
+    LEVELS    LEVELS[] list; each level has a build() and its enemies, clues and secret
+    ENEMIES   ENEMY_TYPES table + the difficulty curve
+    GAME      player, projectiles, HUD, screens, cutscene, main loop
+-->
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:"Segoe UI",Tahoma,Verdana,Arial,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:#000}
+#gl{position:absolute;left:0;top:0;width:1920px!important;height:1080px!important;display:block}
+.screen{position:absolute;left:0;top:0;width:1920px;height:1080px;display:none}
+.screen.on{display:block}
+.btn{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;font-weight:800;font-size:26px;color:#fff;
+  box-shadow:inset 0 -5px 0 rgba(0,0,0,.35),inset 0 4px 6px rgba(255,255,255,.45),0 2px 6px rgba(0,0,0,.6);vertical-align:middle;text-shadow:0 1px 2px rgba(0,0,0,.6);margin:0 6px}
+.btn.a{background:radial-gradient(circle at 40% 35%,#8ef06a,#2f9e1e 60%,#1b6510)}
+.btn.b{background:radial-gradient(circle at 40% 35%,#ff8a7a,#d8261b 60%,#8e1009)}
+.btn.x{background:radial-gradient(circle at 40% 35%,#86c3ff,#1f6fd6 60%,#0d3f86)}
+.btn.y{background:radial-gradient(circle at 40% 35%,#fff29a,#e3b712 60%,#8f6f04);color:#3b2b00;text-shadow:none}
+.btn.s{background:radial-gradient(circle at 40% 35%,#eee,#999 60%,#555);width:58px;border-radius:23px;font-size:16px;color:#222;text-shadow:none}
+.btn.sh{background:linear-gradient(#ddd,#888);width:62px;border-radius:12px;font-size:20px;color:#222;text-shadow:none}
+.btn.st{background:radial-gradient(circle at 40% 35%,#666,#222 70%);font-size:15px}
+.key{display:inline-block;min-width:34px;padding:2px 9px;border:2px solid #cfe;border-radius:7px;background:rgba(255,255,255,.12);font-size:22px;font-weight:700;margin:0 3px;text-align:center}
+/* ---------- title ---------- */
+#logo{position:absolute;left:50%;top:40px;transform:translateX(-50%);width:1300px;height:400px}
+#pressStart{position:absolute;left:0;right:0;top:640px;text-align:center;font-size:44px;font-weight:700;letter-spacing:4px;text-shadow:0 0 18px #7cff6a,0 3px 4px #000;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.menu{position:absolute;left:150px;top:470px;width:620px}
+.menu .item{font-size:40px;font-weight:600;padding:10px 30px;margin:6px 0;border-radius:6px;color:#e8f4ea;text-shadow:0 2px 4px #000;transition:all .12s;position:relative}
+.menu .item.sel{background:linear-gradient(90deg,rgba(110,230,70,.95),rgba(40,160,30,.75) 70%,rgba(40,160,30,0));color:#fff;padding-left:44px;box-shadow:0 0 30px rgba(120,255,80,.45)}
+.menu .item.locked{color:#8a9a90}
+.menu .item .val{position:absolute;right:30px;color:#ffe58a}
+#titleInfo{position:absolute;right:80px;bottom:120px;width:720px;text-align:right;font-size:24px;line-height:1.5;text-shadow:0 2px 4px #000;color:#eaf6ff}
+#titleInfo b{color:#ffe070}
+.footer{position:absolute;left:0;right:0;bottom:34px;text-align:center;font-size:26px;text-shadow:0 2px 3px #000}
+.panel{position:absolute;left:180px;top:110px;width:1560px;height:840px;background:linear-gradient(180deg,rgba(18,40,30,.92),rgba(8,18,26,.94));border:3px solid rgba(140,255,120,.55);border-radius:18px;box-shadow:0 0 60px rgba(0,0,0,.7),inset 0 0 40px rgba(100,255,120,.08);padding:40px 60px;box-sizing:border-box}
+.panel h1{margin:0 0 20px;font-size:58px;color:#ffe070;text-shadow:0 3px 0 #a3201c,0 0 20px rgba(255,200,80,.4)}
+.panel p,.panel li,.panel td{font-size:28px;line-height:1.45}
+.panel table{border-collapse:collapse}
+.panel td{padding:6px 14px;vertical-align:middle}
+.panel .cols{display:flex;gap:50px}
+.panel .how td{font-size:23px;padding:3px 10px;line-height:1.25}
+.panel .how p{font-size:23px;line-height:1.35;margin:10px 0}
+/* ---------- HUD ---------- */
+#hud{position:absolute;inset:0;pointer-events:none;display:none}
+#hud.on{display:block}
+.hbox{position:absolute;background:linear-gradient(180deg,rgba(10,25,40,.72),rgba(5,12,22,.72));border:2px solid rgba(190,230,255,.35);border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.4)}
+#hScore{left:40px;top:34px;padding:12px 26px;font-size:30px;font-weight:700;line-height:1.3}
+#hScore small{font-size:20px;color:#bcd;font-weight:600}
+#hLevel{left:50%;top:30px;transform:translateX(-50%);padding:10px 34px;text-align:center;font-size:26px;font-weight:700}
+#hLevel .t{font-size:34px;color:#ffe070}
+#hMap{right:40px;top:34px;width:280px;height:280px;padding:0;overflow:hidden;border-radius:50%;border:4px solid rgba(220,240,255,.6)}
+#hMapLbl{position:absolute;right:40px;top:322px;width:288px;text-align:center;font-size:20px;color:#cde;text-shadow:0 2px 2px #000}
+#hHealth{left:40px;bottom:40px;width:560px;height:118px}
+#hFace{position:absolute;left:8px;top:6px;width:104px;height:104px;border-radius:50%;background:#14301e;border:3px solid #8f8}
+#hHpBar{position:absolute;left:128px;top:44px;width:410px;height:34px;background:#300;border-radius:17px;overflow:hidden;border:2px solid #fff6}
+#hHpFill{height:100%;width:100%;background:linear-gradient(180deg,#9f6,#2c2 50%,#181);border-radius:15px;transition:width .15s}
+#hHpLbl{position:absolute;left:132px;top:8px;font-size:24px;font-weight:700}
+#hDust{position:absolute;left:128px;top:86px;width:410px;height:14px;background:#221;border-radius:7px;overflow:hidden}
+#hDustFill{height:100%;width:50%;background:linear-gradient(90deg,#ffd84a,#fff6b0);box-shadow:0 0 10px #ff0}
+#hItems{right:40px;bottom:40px;padding:14px 22px;font-size:27px;font-weight:700;line-height:1.5;min-width:330px}
+#hItems .ok{color:#8f8}
+#hItems .dim{opacity:.35}
+#hTut{left:40px;top:150px;padding:14px 20px;font-size:23px;line-height:1.75;width:470px}
+#hTut .done{color:#8f8;text-decoration:line-through;opacity:.7}
+#hTut h3{margin:0 0 4px;font-size:24px;color:#ffe070;letter-spacing:2px}
+#hTut .btn{width:34px;height:34px;font-size:18px;margin:0 4px}
+#hTut .btn.s{width:46px;font-size:12px}
+#cross{position:absolute;left:944px;top:524px;width:32px;height:32px}
+#hurt{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(255,0,0,0) 45%,rgba(200,0,0,.75));opacity:0;pointer-events:none}
+#toast{position:absolute;left:0;right:0;top:250px;text-align:center;font-size:46px;font-weight:800;text-shadow:0 0 16px #000,0 3px 3px #000;color:#fff;opacity:0;transition:opacity .3s}
+#toast small{display:block;font-size:28px;font-weight:600;color:#ffe9a8;margin-top:8px}
+.float{position:absolute;font-size:30px;font-weight:800;color:#ffe060;text-shadow:0 2px 3px #000,0 0 10px #a60;white-space:nowrap;transform:translate(-50%,-50%)}
+#ach{position:absolute;left:50%;bottom:-130px;transform:translateX(-50%);width:620px;height:96px;border-radius:48px;background:linear-gradient(180deg,#3a3a3a,#141414);border:2px solid #777;box-shadow:0 6px 30px #000;transition:bottom .4s;display:flex;align-items:center;z-index:5}
+#ach .ring{width:74px;height:74px;margin:0 22px 0 12px;border-radius:50%;background:radial-gradient(circle,#fff 0 18%,#5c5 20% 45%,#1a5 47% 60%,#9f9 62% 70%,#152 72%);box-shadow:0 0 20px #6f6}
+#ach .t1{font-size:22px;color:#ccc}
+#ach .t2{font-size:30px;font-weight:700}
+#saveIcon{position:absolute;right:60px;bottom:200px;font-size:22px;opacity:0;transition:opacity .3s;text-shadow:0 2px 3px #000}
+#saveIcon .sp{display:inline-block;width:22px;height:22px;border:4px solid #8f8;border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle;margin-right:10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* ---------- dialog ---------- */
+#dialog{position:absolute;left:260px;right:260px;bottom:60px;height:230px;background:linear-gradient(180deg,rgba(12,30,22,.93),rgba(6,14,20,.95));border:3px solid #ffe070;border-radius:20px;display:none;box-shadow:0 0 40px #000}
+#dialog canvas{position:absolute;left:24px;top:22px;width:186px;height:186px;border-radius:50%;background:#20402c}
+#dlgName{position:absolute;left:240px;top:18px;font-size:34px;font-weight:800;color:#ffe070}
+#dlgText{position:absolute;left:240px;top:66px;right:40px;font-size:36px;line-height:1.35}
+#dlgNext{position:absolute;right:30px;bottom:16px;font-size:22px;color:#cde}
+#caption{position:absolute;left:0;right:0;top:470px;text-align:center;font-size:56px;font-weight:700;letter-spacing:2px;text-shadow:0 3px 6px #000;opacity:0;transition:opacity .6s}
+#skip{position:absolute;right:50px;top:40px;font-size:24px;text-shadow:0 2px 3px #000;display:none}
+#fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .5s}
+/* ---------- touch ---------- */
+#touch{position:absolute;inset:0;display:none}
+#tStick{position:absolute;left:150px;top:720px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.12);border:3px solid rgba(255,255,255,.35);opacity:.5}
+#tKnob{position:absolute;left:60px;top:60px;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,.4)}
+.tb{position:absolute;width:120px;height:120px;border-radius:50%;font-size:46px;font-weight:800;display:flex;align-items:center;justify-content:center;opacity:.75;color:#fff}
+.tb.on{opacity:1;transform:scale(.92)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl"></canvas>
+  <div id="fade"></div>
+  <div id="loading" style="position:absolute;left:0;right:0;top:500px;text-align:center;font-size:44px;font-weight:700;letter-spacing:3px">LOADING THE NORTH POLE...</div>
+
+  <!-- TITLE -->
+  <div class="screen" id="sTitle">
+    <canvas id="logo" width="1300" height="400"></canvas>
+    <div id="pressStart">PRESS <span class="btn st">&#9654;</span> START</div>
+    <div class="menu" id="mainMenu"></div>
+    <div id="titleInfo"></div>
+    <div class="footer" id="titleFooter"></div>
+  </div>
+
+  <!-- PANELS (how to play, about, scores, levels, settings) -->
+  <div class="screen" id="sPanel"><div class="panel" id="panelBody"></div><div class="footer"><span class="btn a">A</span> Select &nbsp;&nbsp; <span class="btn b">B</span> Back &nbsp;&nbsp; <small>(keyboard: Z / Enter = A, X / Backspace = B)</small></div></div>
+
+  <!-- HUD -->
+  <div id="hud">
+    <svg id="cross" viewBox="-16 -16 32 32"><g stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".9"><line x1="0" y1="-12" x2="0" y2="12"/><line x1="-10.4" y1="-6" x2="10.4" y2="6"/><line x1="-10.4" y1="6" x2="10.4" y2="-6"/></g><circle r="2.6" fill="#ffe060"/></svg>
+    <div class="hbox" id="hScore"></div>
+    <div class="hbox" id="hLevel"></div>
+    <div class="hbox" id="hMap"><canvas id="mapc" width="280" height="280"></canvas></div>
+    <div id="hMapLbl">MAP · &#9650; = you</div>
+    <div class="hbox" id="hTut"></div>
+    <div class="hbox" id="hHealth"><canvas id="hFace" width="104" height="104"></canvas><div id="hHpLbl">SPIRIT</div><div id="hHpBar"><div id="hHpFill"></div></div><div id="hDust"><div id="hDustFill"></div></div></div>
+    <div class="hbox" id="hItems"></div>
+    <div id="hurt"></div>
+    <div id="toast"></div>
+    <div id="floats"></div>
+  </div>
+
+  <!-- GAME SCREENS -->
+  <div class="screen" id="sPause"><div class="panel" style="left:560px;width:800px;top:200px;height:640px"><h1 style="text-align:center">PAUSED</h1><div class="menu" id="pauseMenu" style="left:90px;top:160px"></div></div></div>
+  <div class="screen" id="sOver"><div class="panel" style="left:460px;width:1000px;top:170px;height:720px;text-align:center" id="overBody"></div></div>
+  <div class="screen" id="sClear"><div class="panel" style="left:360px;width:1200px;top:50px;height:980px;text-align:center" id="clearBody"></div></div>
+
+  <div id="dialog"><canvas id="dlgFace" width="186" height="186"></canvas><div id="dlgName"></div><div id="dlgText"></div><div id="dlgNext"><span class="btn a" style="width:34px;height:34px;font-size:18px">A</span> next &nbsp; <span class="btn st" style="width:34px;height:34px;font-size:12px">&#9654;</span> skip</div></div>
+  <div id="caption"></div>
+  <div id="skip"><span class="btn st" style="width:34px;height:34px;font-size:12px">&#9654;</span> Start = skip scene</div>
+  <div id="ach"><div class="ring"></div><div><div class="t1">Achievement unlocked</div><div class="t2" id="achText"></div></div></div>
+  <div id="saveIcon"><span class="sp"></span>Saving... don't turn off your console</div>
+
+  <div id="touch">
+    <div id="tStick"><div id="tKnob"></div></div>
+    <div class="tb btn a" data-b="a" style="left:1680px;top:820px">A</div>
+    <div class="tb btn b" data-b="b" style="left:1800px;top:690px">B</div>
+    <div class="tb btn x" data-b="x" style="left:1560px;top:690px">X</div>
+    <div class="tb btn y" data-b="y" style="left:1680px;top:560px">Y</div>
+    <div class="tb btn st" data-b="start" style="left:900px;top:40px;width:100px;height:70px;font-size:26px">&#9654;</div>
+  </div>
+</div>
+<script src="../lib/three.min.js"></script>
+<script src="../lib/GLTFLoader.js"></script>
+<script src="js/models-data.js?v=1"></script>
+<script src="../arcade/back.js" data-pos="bl"></script>
+<script>
+'use strict';
+THREE.ColorManagement.legacyMode = false;   // colours are real sRGB, like a modern HD game
+/* =====================================================================
+   SAVING THE NORTH POLE  ·  game design by Andrew H.  ·  Xbox 360 (2005)
+   ===================================================================== */
+const STAGE = document.getElementById('stage');
+const $ = id => document.getElementById(id);
+function fitStage() {
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  STAGE.style.transform = `translate(${(innerWidth - 1920 * s) / 2}px,${(innerHeight - 1080 * s) / 2}px) scale(${s})`;
+}
+addEventListener('resize', fitStage); fitStage();
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const rand = (a, b) => a + Math.random() * (b - a);
+function seeded(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+
+/* ============================ SAVE (autosave) ============================ */
+const Save = {
+  KEY: 'snp-xbox360-save-v1',
+  data: { unlocked: 1, scores: [], ach: {}, settings: { res: 1080, music: 0.7, sfx: 0.85, sens: 1, invert: false, bloom: true } },
+  load() {
+    try {
+      const d = JSON.parse(localStorage.getItem(this.KEY));
+      if (d) { Object.assign(this.data, d); this.data.settings = Object.assign({ res: 1080, music: 0.7, sfx: 0.85, sens: 1, invert: false, bloom: true }, d.settings || {}); }
+    } catch (e) { }
+  },
+  write() {
+    try { localStorage.setItem(this.KEY, JSON.stringify(this.data)); } catch (e) { }
+    const s = $('saveIcon'); s.style.opacity = 1; clearTimeout(this._t); this._t = setTimeout(() => s.style.opacity = 0, 1600);
+  },
+  high() { return this.data.scores.length ? this.data.scores[0].score : 0; },
+  addScore(score, level) {
+    if (score <= 0) return;
+    const d = new Date();
+    this.data.scores.push({ score, level, date: (d.getMonth() + 1) + '/' + d.getDate() });
+    this.data.scores.sort((a, b) => b.score - a.score); this.data.scores.length = Math.min(5, this.data.scores.length);
+    this.write();
+  }
+};
+Save.load();
+const SET = Save.data.settings;
+
+/* ============================ INPUT ============================
+   Everything becomes ONE Xbox 360 controller: A B X Y, LB RB, LT RT, Start,
+   the D-pad and two analog sticks (the only inputs the student allowed).
+   Standard gamepad mapping: 0 A, 1 B, 2 X, 3 Y, 4 LB, 5 RB, 6 LT, 7 RT, 9 Start, 12-15 D-pad. */
+const Input = (() => {
+  const B = ['a', 'b', 'x', 'y', 'lb', 'rb', 'lt', 'rt', 'back', 'start', 'ls', 'rs', 'up', 'down', 'left', 'right'];
+  const down = {}, prev = {}; let keys = {}, mouse = {}; const touchB = {};
+  const ax = { lx: 0, ly: 0, rx: 0, ry: 0, tlx: 0, tly: 0 };
+  const look = { dx: 0, dy: 0 };
+  let locked = false, usingPad = false, touchOn = false;
+  B.forEach(b => { down[b] = prev[b] = false; });
+  // Keyboard (the student's note: arrows = d-pad/stick, Z = A, X = B, Enter = Start)
+  const KEYS = {
+    a: ['KeyZ', 'Space'], b: ['KeyX', 'ShiftLeft', 'ShiftRight', 'Backspace'], x: ['KeyC'], y: ['KeyV'],
+    lb: ['KeyQ'], rb: ['KeyE'], lt: ['KeyF'], rt: ['KeyR'], start: ['Enter', 'Escape', 'KeyP'],
+    up: ['ArrowUp'], down: ['ArrowDown'], left: ['ArrowLeft'], right: ['ArrowRight']
+  };
+  const MENU = { up: ['ArrowUp', 'KeyW'], down: ['ArrowDown', 'KeyS'], left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'] };
+  const md = {}, mp = {};
+  addEventListener('keydown', e => {
+    if (/^(Arrow|Space|Tab|Backspace)/.test(e.code)) e.preventDefault();
+    keys[e.code] = true; usingPad = false; Audio.init();
+  });
+  addEventListener('keyup', e => { keys[e.code] = false; });
+  addEventListener('blur', () => { keys = {}; mouse = {}; });
+  addEventListener('mousedown', e => { if (locked) mouse[e.button] = true; Audio.init(); });
+  addEventListener('mouseup', e => { mouse[e.button] = false; });
+  addEventListener('contextmenu', e => e.preventDefault());
+  addEventListener('mousemove', e => { if (locked) { look.dx += e.movementX || 0; look.dy += e.movementY || 0; } });
+  document.addEventListener('pointerlockchange', () => { locked = !!document.pointerLockElement; if (!locked) mouse = {}; });
+
+  function setupTouch() {
+    if (!('ontouchstart' in window)) return;
+    const root = $('touch'), stick = $('tStick'), knob = $('tKnob');
+    touchOn = true; root.style.display = 'block';
+    const t = { sid: null, sx: 0, sy: 0, lid: null, lx: 0, ly: 0 };
+    const scale = () => 1920 / STAGE.getBoundingClientRect().width;
+    root.addEventListener('touchstart', e => {
+      Audio.init();
+      for (const tc of e.changedTouches) {
+        const el = tc.target;
+        if (el.dataset && el.dataset.b) { touchB[el.dataset.b] = tc.identifier; el.classList.add('on'); continue; }
+        if (tc.clientX < innerWidth * 0.4 && t.sid == null) { t.sid = tc.identifier; t.sx = tc.clientX; t.sy = tc.clientY; stick.style.opacity = 1; }
+        else if (t.lid == null) { t.lid = tc.identifier; t.lx = tc.clientX; t.ly = tc.clientY; }
+      }
+      e.preventDefault();
+    }, { passive: false });
+    root.addEventListener('touchmove', e => {
+      for (const tc of e.changedTouches) {
+        if (tc.identifier === t.sid) {
+          let dx = (tc.clientX - t.sx) * scale() / 80, dy = (tc.clientY - t.sy) * scale() / 80; const l = Math.hypot(dx, dy);
+          if (l > 1) { dx /= l; dy /= l; } ax.tlx = dx; ax.tly = dy; knob.style.transform = `translate(${dx * 60}px,${dy * 60}px)`;
+        } else if (tc.identifier === t.lid) {
+          look.dx += (tc.clientX - t.lx) * 2.2; look.dy += (tc.clientY - t.ly) * 2.2; t.lx = tc.clientX; t.ly = tc.clientY;
+        }
+      }
+      e.preventDefault();
+    }, { passive: false });
+    const end = e => {
+      for (const tc of e.changedTouches) {
+        if (tc.identifier === t.sid) { t.sid = null; ax.tlx = ax.tly = 0; knob.style.transform = ''; stick.style.opacity = .5; }
+        if (tc.identifier === t.lid) t.lid = null;
+        for (const b in touchB) if (touchB[b] === tc.identifier) { delete touchB[b]; const el = root.querySelector(`[data-b="${b}"]`); if (el) el.classList.remove('on'); }
+      }
+    };
+    root.addEventListener('touchend', end); root.addEventListener('touchcancel', end);
+  }
+  const dz = (v, d = 0.18) => Math.abs(v) < d ? 0 : (v - Math.sign(v) * d) / (1 - d);
+  function update() {
+    B.forEach(b => { prev[b] = down[b]; down[b] = false; });
+    for (const k in MENU) { mp[k] = md[k]; md[k] = false; }
+    let lx = 0, ly = 0, rx = 0, ry = 0;
+    for (const b in KEYS) for (const k of KEYS[b]) if (keys[k]) down[b] = true;
+    for (const m in MENU) for (const k of MENU[m]) if (keys[k]) md[m] = true;
+    if (keys.KeyW || keys.ArrowUp) ly -= 1; if (keys.KeyS || keys.ArrowDown) ly += 1;
+    if (keys.KeyA || keys.ArrowLeft) lx -= 1; if (keys.KeyD || keys.ArrowRight) lx += 1;
+    if (keys.KeyJ) rx -= 1; if (keys.KeyL) rx += 1; if (keys.KeyI) ry -= 1; if (keys.KeyK) ry += 1;
+    if (mouse[0]) down.x = true; if (mouse[2]) down.y = true;
+    for (const b in touchB) down[b] = true;
+    if (touchOn) { lx += ax.tlx; ly += ax.tly; }
+    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    for (const gp of pads) {
+      if (!gp) continue;
+      for (let i = 0; i < 16 && i < gp.buttons.length; i++) {
+        if (gp.buttons[i].pressed || gp.buttons[i].value > 0.35) { down[B[i]] = true; usingPad = true; }
+      }
+      const a0 = dz(gp.axes[0] || 0), a1 = dz(gp.axes[1] || 0), a2 = dz(gp.axes[2] || 0), a3 = dz(gp.axes[3] || 0);
+      if (a0 || a1 || a2 || a3) usingPad = true;
+      lx += a0; ly += a1; rx += a2; ry += a3;
+      if (a1 < -0.6) md.up = true; if (a1 > 0.6) md.down = true; if (a0 < -0.6) md.left = true; if (a0 > 0.6) md.right = true;
+      break;
+    }
+    if (down.up) { md.up = true; } if (down.down) { md.down = true; } if (down.left) md.left = true; if (down.right) md.right = true;
+    // D-pad also walks (arrow keys are already counted above)
+    if (!keys.ArrowUp && down.up) ly -= 1; if (!keys.ArrowDown && down.down) ly += 1;
+    if (!keys.ArrowLeft && down.left) lx -= 1; if (!keys.ArrowRight && down.right) lx += 1;
+    const l = Math.hypot(lx, ly); if (l > 1) { lx /= l; ly /= l; }
+    ax.lx = lx; ax.ly = ly; ax.rx = clamp(rx, -1, 1); ax.ry = clamp(ry, -1, 1);
+  }
+  return {
+    update, setupTouch, ax,
+    held: b => down[b], pressed: b => down[b] && !prev[b],
+    menu: k => md[k] && !mp[k],
+    takeLook() { const r = { dx: look.dx, dy: look.dy }; look.dx = look.dy = 0; return r; },
+    get locked() { return locked; }, get touch() { return touchOn; }, get pad() { return usingPad; },
+    clear() { keys = {}; mouse = {}; }
+  };
+})();
+
+/* ============================ AUDIO ============================
+   CD-quality: 44.1 kHz stereo, mixed in real time. Every note is synthesized:
+   glockenspiel / celesta bells, sleigh bells, pizzicato bass, strings, brass, drums,
+   all through a concert-hall reverb. Songs are lists of sections, and each section
+   has its own speed, so the music speeds up and slows down (the designer's request). */
+const Audio = (() => {
+  let ctx = null, master, musicBus, sfxBus, verb, musicLP, noise;
+  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+  function init() {
+    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    try { ctx = new AC({ sampleRate: 44100 }); } catch (e) { ctx = new AC(); }
+    master = ctx.createGain(); master.gain.value = 0.9;
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 3;
+    master.connect(comp); comp.connect(ctx.destination);
+    musicLP = ctx.createBiquadFilter(); musicLP.type = 'lowpass'; musicLP.frequency.value = 20000;
+    musicBus = ctx.createGain(); musicBus.connect(musicLP); musicLP.connect(master);
+    sfxBus = ctx.createGain(); sfxBus.connect(master);
+    // reverb impulse (a big snowy hall)
+    const len = ctx.sampleRate * 2.4, ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+    verb = ctx.createConvolver(); verb.buffer = ir;
+    const vg = ctx.createGain(); vg.gain.value = 0.32; verb.connect(vg); vg.connect(master);
+    noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const nd = noise.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    setVolumes();
+    Music._start();
+    const n = Music.name; Music.name = ''; if (n) Music.play(n);
+  }
+  function setVolumes() { if (!ctx) return; musicBus.gain.value = SET.music * 0.55; sfxBus.gain.value = SET.sfx; }
+  function out(dest, pan, wet) {
+    // returns a node to connect into; routes dry + reverb send
+    const g = ctx.createGain(); let n = g;
+    if (pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = clamp(pan, -1, 1); g.connect(p); n = p; }
+    n.connect(dest);
+    if (wet) { const s = ctx.createGain(); s.gain.value = wet; n.connect(s); s.connect(verb); }
+    return g;
+  }
+  function osc(type, f, t, dur, vol, dest, opt = {}) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (opt.to) o.frequency.exponentialRampToValueAtTime(Math.max(20, opt.to), t + (opt.glide || dur));
+    if (opt.detune) o.detune.value = opt.detune;
+    const a = opt.a || 0.005;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + a);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + 0.05);
+    return o;
+  }
+  function noiseHit(t, dur, vol, dest, type, freq, q, opt = {}) {
+    const s = ctx.createBufferSource(); s.buffer = noise; s.loop = true;
+    const f = ctx.createBiquadFilter(); f.type = type; f.frequency.setValueAtTime(freq, t); f.Q.value = q || 1;
+    if (opt.to) f.frequency.exponentialRampToValueAtTime(opt.to, t + dur);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + (opt.a || 0.003));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f); f.connect(g); g.connect(dest); s.start(t, Math.random()); s.stop(t + dur + 0.05);
+  }
+  // ---- instruments ----
+  const I = {
+    glock(m, t, dur, v, d) { // FM bell
+      const f = mtof(m), c = ctx.createOscillator(), mo = ctx.createOscillator(), mg = ctx.createGain(), g = ctx.createGain();
+      c.frequency.value = f; mo.frequency.value = f * 3.5; mg.gain.setValueAtTime(f * 1.6, t); mg.gain.exponentialRampToValueAtTime(f * 0.02, t + 0.6);
+      mo.connect(mg); mg.connect(c.frequency);
+      const L = Math.max(0.9, dur * 1.5);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + L);
+      c.connect(g); g.connect(d); c.start(t); mo.start(t); c.stop(t + L + 0.05); mo.stop(t + L + 0.05);
+    },
+    celesta(m, t, dur, v, d) {
+      const f = mtof(m), L = Math.max(1.2, dur * 1.6);
+      osc('sine', f, t, L, v, d); osc('sine', f * 2, t, L * 0.6, v * 0.35, d); osc('sine', f * 4.01, t, 0.25, v * 0.12, d);
+    },
+    pizz(m, t, dur, v, d) {
+      const f = mtof(m), lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(f * 6, t); lp.frequency.exponentialRampToValueAtTime(f * 1.5, t + 0.25); lp.connect(d);
+      osc('sawtooth', f, t, 0.32, v * 0.7, lp); osc('triangle', f, t, 0.4, v, lp);
+    },
+    bass(m, t, dur, v, d) {
+      const f = mtof(m), lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700; lp.connect(d);
+      osc('triangle', f, t, Math.min(dur, 0.9) + 0.15, v, lp); osc('sine', f / 2, t, Math.min(dur, 0.9) + 0.1, v * 0.6, lp);
+      osc('sawtooth', f, t, 0.12, v * 0.25, lp);
+    },
+    pad(notes, t, dur, v, d) {
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1500; lp.Q.value = 0.4;
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + Math.min(0.4, dur * 0.3));
+      g.gain.setValueAtTime(v, t + dur * 0.85); g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.3);
+      lp.connect(g); g.connect(d);
+      for (const m of notes) for (const dt of [-8, 8]) {
+        const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(m); o.detune.value = dt;
+        o.connect(lp); o.start(t); o.stop(t + dur + 0.4);
+      }
+    },
+    brass(notes, t, dur, v, d) {
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(300, t); lp.frequency.linearRampToValueAtTime(2600, t + 0.06); lp.frequency.exponentialRampToValueAtTime(900, t + dur);
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.03); g.gain.setValueAtTime(v * 0.8, t + dur * 0.7); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+      lp.connect(g); g.connect(d);
+      for (const m of notes) for (const dt of [-6, 6]) { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(m); o.detune.value = dt; o.connect(lp); o.start(t); o.stop(t + dur + 0.05); }
+    },
+    sleigh(t, v, d) { for (let i = 0; i < 3; i++) noiseHit(t + i * 0.011 + Math.random() * 0.004, 0.06, v * (1 - i * 0.25), d, 'bandpass', 8000 + Math.random() * 3000, 4); },
+    kick(t, v, d) { osc('sine', 150, t, 0.35, v, d, { to: 42, glide: 0.18 }); },
+    snare(t, v, d) { noiseHit(t, 0.18, v * 0.8, d, 'bandpass', 2200, 0.8); osc('triangle', 210, t, 0.09, v * 0.5, d, { to: 150 }); },
+    timp(m, t, v, d) { osc('sine', mtof(m), t, 1.2, v, d, { to: mtof(m) * 0.94, glide: 1 }); noiseHit(t, 0.1, v * 0.3, d, 'lowpass', 400, 1); },
+    cym(t, v, d) { noiseHit(t, 1.4, v, d, 'highpass', 6000, 0.5); }
+  };
+
+  /* --------------------------- MUSIC --------------------------- */
+  const CH = { C: [60, 64, 67], Dm: [62, 65, 69], Em: [64, 67, 71], F: [65, 69, 72], G: [67, 71, 74], Am: [57, 60, 64], E: [64, 68, 71], A: [57, 61, 64], Bb: [58, 62, 65], D: [62, 66, 69], G7: [67, 71, 77], Fm: [65, 68, 72], Ab: [56, 60, 63] };
+  const NN = { C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, Gb: 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11 };
+  const parseNote = s => { const m = /^([A-G][#b]?)(\d)$/.exec(s); return m ? NN[m[1]] + (+m[2] + 1) * 12 : null; };
+  const bars = arr => arr.map(b => b.trim().split(/\s+/));
+  // sections: bpm (toBpm = tempo glide across the section), chords per bar, melody per bar (8 eighth notes, '.' = hold, '-' = rest)
+  const SEC = {
+    myst: { bpm: 84, chords: ['Am', 'F', 'G', 'E'], lead: 'celesta', bass: 'long', pad: 0.05, arp: true,
+      mel: bars(['A4 . C5 E5 A5 . G5 E5', 'F5 . E5 C5 A4 . . .', 'G4 . B4 D5 G5 . F5 D5', 'E5 . . G#4 B4 . . .']) },
+    hero: { bpm: 120, chords: ['C', 'Am', 'F', 'G', 'C', 'F', 'G', 'C'], lead: 'glock', bass: 'oompah', pad: 0.045, drums: 'march', bells: 8, brass: true,
+      mel: bars(['C5 . E5 G5 C6 . B5 A5', 'A5 . G5 E5 C5 . E5 .', 'F5 . A5 C6 F5 . E5 D5', 'D5 . E5 F5 G5 . . .', 'C6 . B5 A5 G5 . E5 C5', 'F5 . G5 A5 A5 . G5 F5', 'E5 . D5 E5 G5 . D5 .', 'C5 . . . . . . .']) },
+    fast: { bpm: 156, chords: ['C', 'G', 'Am', 'F'], lead: 'glock', bass: 'walk', pad: 0.035, drums: 'gallop', bells: 16, brass: true,
+      mel: bars(['G5 G5 E5 G5 C6 . G5 .', 'B4 D5 G5 B5 D6 . B5 .', 'A5 A5 E5 A5 C6 . A5 .', 'F5 A5 C6 A5 F5 . E5 D5']) },
+    rit: { bpm: 156, toBpm: 74, chords: ['C', 'G', 'Am', 'F'], lead: 'glock', bass: 'long', pad: 0.05, drums: 'march', bells: 8, brass: true,
+      mel: bars(['C6 . . . G5 . . .', 'B5 . . . D5 . . .', 'A5 . . . E5 . . .', 'F5 . . . G5 . . .']) },
+    calmA: { bpm: 112, chords: ['C', 'Dm', 'Am', 'G'], lead: 'glock', bass: 'oompah', pad: 0.035, drums: 'light', bells: 8,
+      mel: bars(['E5 . G5 . A5 G5 E5 .', 'D5 . F5 . A5 . F5 D5', 'C5 E5 A5 C6 B5 A5 E5 .', 'D5 . G5 . B4 . . .']) },
+    calmB: { bpm: 112, chords: ['F', 'G', 'Em', 'Am'], lead: 'celesta', bass: 'oompah', pad: 0.04, drums: 'light', bells: 4, arp: true,
+      mel: bars(['A5 . F5 . C6 . A5 .', 'B5 . G5 . D6 . B5 .', 'G5 . E5 . B5 . G5 .', 'A5 . . E5 C5 . . .']) },
+    battleA: { bpm: 150, chords: ['Am', 'G', 'F', 'E'], lead: 'pizz', bass: 'drive', pad: 0.03, drums: 'battle', bells: 16, brass: true,
+      mel: bars(['A4 C5 E5 C5 A4 C5 E5 A5', 'G4 B4 D5 B4 G4 B4 D5 G5', 'F4 A4 C5 A4 F4 A4 C5 F5', 'E4 G#4 B4 E5 G#5 E5 B4 G#4']) },
+    battleB: { bpm: 150, chords: ['Dm', 'Am', 'E', 'Am'], lead: 'glock', bass: 'drive', pad: 0.03, drums: 'battle', bells: 16, brass: true,
+      mel: bars(['D5 F5 A5 F5 D6 . A5 .', 'C5 E5 A5 E5 C6 . A5 .', 'B4 E5 G#5 B5 E6 . B5 G#5', 'A5 . E5 . A4 . . .']) },
+    clear: { bpm: 124, chords: ['C', 'F', 'G', 'C'], lead: 'glock', bass: 'oompah', pad: 0.05, drums: 'march', bells: 8, brass: true,
+      mel: bars(['C5 E5 G5 C6 . . G5 C6', 'A5 . C6 . F5 . A5 .', 'B5 . D6 . G5 . B5 .', 'C6 . . . . . . .']) },
+    spooky: { bpm: 70, chords: ['Am', 'Fm', 'E', 'Am'], lead: 'celesta', bass: 'long', pad: 0.06, drums: 'heart',
+      mel: bars(['E5 . C5 . A4 . . .', 'F5 . C5 . Ab4 . . .', 'E5 . B4 . G#4 . . .', 'A4 . . . . . . .']) },
+    rush: { bpm: 138, chords: ['C', 'Dm', 'Am', 'G'], lead: 'glock', bass: 'walk', pad: 0.03, drums: 'gallop', bells: 16,
+      mel: bars(['E5 . G5 . A5 G5 E5 .', 'D5 . F5 . A5 . F5 D5', 'C5 E5 A5 C6 B5 A5 E5 .', 'D5 . G5 . B4 . . .']) },
+    over: { bpm: 66, toBpm: 52, chords: ['Am', 'Dm', 'E', 'Am'], lead: 'celesta', bass: 'long', pad: 0.05,
+      mel: bars(['E5 . D5 . C5 . . .', 'F5 . E5 . D5 . . .', 'B4 . . G#4 E4 . . .', 'A4 . . . . . . .']) }
+  };
+  const SONGS = {
+    title: { seq: ['myst', 'myst', 'hero', 'fast', 'rit'] },        // 84 -> 120 -> 156 -> slows down to 74 -> again
+    level: { dynamic: true },                                     // calm 112 <-> battle 150, glides between
+    morning: { seq: ['rush'] }, spooky: { seq: ['spooky'] },
+    clear: { seq: ['clear', 'hero'] }, over: { seq: ['over'], once: true }
+  };
+  const Music = {
+    song: null, name: '', secIdx: 0, bar: 0, step: 0, next: 0, bpm: 100, intensity: 0, cleared: false, speedMul: 1, timer: null, gain: null,
+    _start() { if (!this.timer) this.timer = setInterval(() => this.tick(), 25); },
+    play(name) {
+      if (this.name === name) return;
+      this.name = name; this.song = SONGS[name]; this.secIdx = 0; this.bar = 0; this.step = 0; this.group = 'calm'; this.gidx = 0;
+      if (!ctx) return;
+      if (this.gain) { const old = this.gain; old.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.15); setTimeout(() => old.disconnect(), 1200); }
+      this.gain = ctx.createGain(); this.gain.connect(musicBus);
+      this.next = ctx.currentTime + 0.08; const s = this.section(); this.bpm = s.bpm;
+    },
+    stop() { this.name = ''; this.song = null; if (this.gain && ctx) { this.gain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.2); } },
+    section() {
+      const s = this.song; if (!s) return null;
+      if (s.dynamic) return SEC[this.cleared ? 'clear' : this.group === 'battle' ? (this.gidx % 2 ? 'battleB' : 'battleA') : (this.gidx % 2 ? 'calmB' : 'calmA')];
+      return SEC[s.seq[this.secIdx % s.seq.length]];
+    },
+    muffle(on) { if (ctx) musicLP.frequency.setTargetAtTime(on ? 650 : 20000, ctx.currentTime, 0.1); },
+    tick() {
+      if (!ctx || !this.song || !this.gain) return;
+      while (this.next < ctx.currentTime + 0.15) {
+        const sec = this.section(); const nb = sec.chords.length;
+        let target = sec.bpm;
+        if (sec.toBpm) target = lerp(sec.bpm, sec.toBpm, (this.bar * 8 + this.step) / (nb * 8));
+        if (this.song.dynamic) target *= this.speedMul;
+        // glide toward the new speed so every tempo change is heard as speeding up / slowing down
+        this.bpm += (target - this.bpm) * (sec.toBpm ? 1 : 0.12);
+        const e8 = 30 / this.bpm;
+        this.playStep(sec, this.next, e8);
+        this.next += e8;
+        if (++this.step >= 8) {
+          this.step = 0;
+          if (++this.bar >= nb) {
+            this.bar = 0;
+            if (this.song.dynamic) {
+              const want = this.intensity > 0.5 ? 'battle' : 'calm';
+              if (want !== this.group) { this.group = want; this.gidx = 0; } else this.gidx++;
+            } else {
+              this.secIdx++;
+              if (this.song.once && this.secIdx >= this.song.seq.length) { this.song = null; return; }
+            }
+          }
+        }
+      }
+    },
+    playStep(sec, t, e8) {
+      const d = this.gain, s = this.step, chord = CH[sec.chords[this.bar]], root = chord[0] % 12 + 36;
+      const barDur = e8 * 8;
+      // melody
+      const row = sec.mel[this.bar % sec.mel.length], tok = row[s];
+      if (tok && tok !== '.' && tok !== '-') {
+        let len = 1; while (s + len < 8 && row[s + len] === '.') len++;
+        const m = parseNote(tok), dur = len * e8;
+        if (m) {
+          const L = I[sec.lead] ? sec.lead : 'glock';
+          const v = L === 'celesta' ? 0.14 : L === 'pizz' ? 0.13 : 0.12;
+          I[L](m, t, dur, v, out(d, 0.12, 0.35));
+          if (sec.brass && L !== 'pizz' && len >= 2) I.pizz(m - 12, t, dur, 0.05, out(d, -0.2, 0.2));
+        }
+      }
+      // countermelody arpeggio
+      if (sec.arp && s % 2 === 1) I.celesta(chord[(s >> 1) % 3] + 12, t, e8, 0.04, out(d, -0.35, 0.5));
+      // pad / strings
+      if (s === 0 && sec.pad) I.pad(chord.map(n => n - 12).concat([chord[0]]), t, barDur, sec.pad, out(d, 0, 0.45));
+      // bass
+      const fifth = root + 7;
+      if (sec.bass === 'long' && s === 0) I.bass(root, t, barDur * 0.9, 0.32, out(d, 0, 0.1));
+      if (sec.bass === 'oompah' && (s === 0 || s === 4)) I.bass(s === 0 ? root : fifth, t, e8 * 2, 0.3, out(d, 0, 0.1));
+      if (sec.bass === 'walk' && s % 2 === 0) I.bass([root, root + 4, fifth, root + 9][s >> 1], t, e8 * 1.5, 0.28, out(d, 0, 0.1));
+      if (sec.bass === 'drive') I.bass(s % 2 ? root + 12 : root, t, e8 * 0.9, 0.26, out(d, 0, 0.05));
+      // brass stabs
+      if (sec.brass && sec.drums === 'battle' && (s === 0 || s === 3)) I.brass(chord.map(n => n - 12), t, e8 * 1.4, 0.06, out(d, 0.25, 0.3));
+      if (sec.brass && sec.drums !== 'battle' && s === 0 && this.bar % 2 === 0) I.brass(chord, t, e8 * 3, 0.045, out(d, 0.25, 0.3));
+      // sleigh bells
+      if (sec.bells) {
+        const per = sec.bells === 16 ? 1 : sec.bells === 8 ? 1 : 2;
+        if (s % per === 0) { I.sleigh(t, 0.05, out(d, 0.4, 0.2)); if (sec.bells === 16) I.sleigh(t + e8 / 2, 0.035, out(d, 0.4, 0.2)); }
+      }
+      // drums
+      const dr = sec.drums;
+      if (dr === 'march') { if (s === 0 || s === 4) I.kick(t, 0.5, d); if (s === 2 || s === 6) I.snare(t, 0.22, out(d, 0, 0.2)); }
+      if (dr === 'light') { if (s === 0) I.kick(t, 0.35, d); if (s === 4) I.snare(t, 0.1, out(d, 0, 0.3)); }
+      if (dr === 'gallop') { if (s === 0 || s === 3 || s === 4) I.kick(t, 0.45, d); if (s === 2 || s === 6) I.snare(t, 0.22, out(d, 0, 0.2)); }
+      if (dr === 'battle') {
+        if (s === 0 || s === 3 || s === 4 || s === 6) I.kick(t, 0.5, d); if (s === 2 || s === 6) I.snare(t, 0.26, out(d, 0, 0.2));
+        if (s === 0 && this.bar === 0) { I.timp(root + 12, t, 0.45, out(d, 0, 0.4)); I.cym(t, 0.06, out(d, 0, 0.4)); }
+      }
+      if (dr === 'heart' && (s === 0 || s === 1)) I.kick(t, s ? 0.2 : 0.32, d);
+      if (s === 0 && this.bar === 0 && (dr === 'march' || dr === 'gallop')) I.cym(t, 0.035, out(d, 0, 0.4));
+    }
+  };
+
+  /* --------------------------- SOUND EFFECTS --------------------------- */
+  function sfx(name, pan = 0, vol = 1) {
+    if (!ctx) return; const t = ctx.currentTime, d = out(sfxBus, pan, 0.25); d.gain.value = vol;
+    switch (name) {
+      case 'ding': I.glock(96, t, 0.15, 0.22, d); I.glock(103, t + 0.07, 0.3, 0.18, d); break;         // tiny sparkle ding
+      case 'throw': noiseHit(t, 0.22, 0.35, d, 'bandpass', 1800, 1.5, { to: 5000 }); I.glock(91, t, 0.1, 0.06, d); break;
+      case 'toss': noiseHit(t, 0.35, 0.3, d, 'bandpass', 700, 1.2, { to: 2400 }); break;
+      case 'burst': noiseHit(t, 0.45, 0.5, d, 'lowpass', 3000, 0.7, { to: 300 }); for (let i = 0; i < 4; i++) I.glock(88 + i * 4, t + i * 0.03, 0.1, 0.08, d); break;
+      case 'hit': osc('square', 900, t, 0.08, 0.12, d, { to: 300 }); noiseHit(t, 0.12, 0.3, d, 'bandpass', 3000, 1); break;
+      case 'elfHurt': osc('square', 700, t, 0.12, 0.1, d, { to: 1300 }); osc('square', 1100, t + 0.08, 0.1, 0.08, d, { to: 600 }); break;
+      case 'good': [72, 76, 79, 84].forEach((m, i) => I.glock(m + 12, t + i * 0.07, 0.25, 0.14, d)); break;
+      case 'hurt': osc('sine', 220, t, 0.25, 0.4, d, { to: 90 }); noiseHit(t, 0.15, 0.4, d, 'lowpass', 900, 1); osc('square', 520, t + 0.02, 0.14, 0.06, d, { to: 330 }); break;
+      case 'enemyThrow': noiseHit(t, 0.25, 0.22, d, 'bandpass', 900, 2, { to: 2500 }); osc('sawtooth', 160, t, 0.2, 0.05, d, { to: 90 }); break;
+      case 'jump': osc('sine', 330, t, 0.18, 0.18, d, { to: 660 }); break;
+      case 'land': noiseHit(t, 0.1, 0.25, d, 'lowpass', 600, 1); break;
+      case 'dodge': noiseHit(t, 0.25, 0.35, d, 'bandpass', 1200, 0.8, { to: 400 }); break;
+      case 'step': noiseHit(t, 0.07, 0.08, d, 'bandpass', 1800 + Math.random() * 700, 2); break;
+      case 'clue': [79, 83, 86, 91, 95].forEach((m, i) => I.celesta(m, t + i * 0.09, 0.4, 0.13, d)); break;
+      case 'key': [84, 91, 96].forEach((m, i) => I.glock(m, t + i * 0.1, 0.5, 0.16, d)); break;
+      case 'pencil': [72, 76, 79, 84, 88, 91, 96].forEach((m, i) => I.glock(m, t + i * 0.06, 0.4, 0.13, d)); break;
+      case 'cookie': noiseHit(t, 0.08, 0.3, d, 'bandpass', 2500, 1); noiseHit(t + 0.1, 0.08, 0.3, d, 'bandpass', 2200, 1); I.glock(84, t + 0.2, 0.2, 0.1, d); break;
+      case 'select': I.glock(88, t, 0.1, 0.12, d); break;
+      case 'move': osc('sine', 1200, t, 0.05, 0.06, d); break;
+      case 'back': I.glock(76, t, 0.1, 0.1, d); break;
+      case 'empty': osc('square', 180, t, 0.1, 0.08, d); break;
+      case 'blip': osc('square', 600 + Math.random() * 300, t, 0.04, 0.03, d); break;
+      case 'blipEvil': osc('sawtooth', 160 + Math.random() * 60, t, 0.05, 0.05, d); break;
+      case 'alarm': for (let i = 0; i < 8; i++) { osc('square', 1760, t + i * 0.16, 0.07, 0.07, d); osc('square', 2093, t + i * 0.16 + 0.05, 0.06, 0.05, d); } break;
+      case 'door': osc('sawtooth', 70, t, 1.1, 0.2, d, { to: 45 }); noiseHit(t, 1, 0.15, d, 'lowpass', 400, 1); break;
+      case 'ach': [79, 84, 88].forEach((m, i) => I.celesta(m, t + i * 0.08, 0.6, 0.14, d)); break;
+      case 'locked': osc('square', 220, t, 0.12, 0.08, d); osc('square', 180, t + 0.12, 0.16, 0.08, d); break;
+      case 'shout': osc('sawtooth', 300, t, 0.3, 0.06, d, { to: 180 }); break;
+    }
+  }
+  return { init, sfx, Music, setVolumes, get ctx() { return ctx; } };
+})();
+const Music = Audio.Music;
+
+/* ============================ RENDERER + "XBOX 360 LOOK" ============================
+   Real-time HD: the scene is drawn into a high-dynamic-range buffer at 1920x1080 (or 720p,
+   the way most real Xbox 360 games ran before the console upscaled them), then the bright
+   parts BLOOM, the famous glow of 2005-2010 games, and a filmic tone curve finishes it. */
+const renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: false, powerPreference: 'high-performance' });
+renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+renderer.autoClear = false;
+function applyRes() { const h = SET.res === 720 ? 720 : 1080; renderer.setSize(h * 16 / 9, h, false); }
+applyRes();
+const MAXANISO = renderer.capabilities.getMaxAnisotropy();
+
+const Post = (() => {
+  let rtS, rA, rB, rC, rD, w = 0, h = 0, time = 0; const ok = renderer.capabilities.isWebGL2;
+  const qs = new THREE.Scene(), qc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); quad.frustumCulled = false; qs.add(quad);
+  const VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+  const sm = (fs, u) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: fs, uniforms: u, depthTest: false, depthWrite: false });
+  const bright = sm(`uniform sampler2D tex; varying vec2 vUv; void main(){ vec3 c = texture2D(tex, vUv).rgb; float l = dot(c, vec3(0.2126,0.7152,0.0722));
+    float k = clamp((l - 1.1) / (l + 0.0001), 0.0, 1.0); gl_FragColor = vec4(min(c * k, vec3(10.0)), 1.0); }`, { tex: { value: null } });
+  const blur = sm(`uniform sampler2D tex; uniform vec2 dir; varying vec2 vUv; void main(){ vec3 s = texture2D(tex, vUv).rgb * 0.227;
+    s += (texture2D(tex, vUv + dir * 1.385).rgb + texture2D(tex, vUv - dir * 1.385).rgb) * 0.316;
+    s += (texture2D(tex, vUv + dir * 3.231).rgb + texture2D(tex, vUv - dir * 3.231).rgb) * 0.0703; gl_FragColor = vec4(s, 1.0); }`, { tex: { value: null }, dir: { value: new THREE.Vector2() } });
+  const comp = sm(`uniform sampler2D tex, bA, bB; uniform float bloom, hurt, time, fade; varying vec2 vUv;
+    vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0.0, 1.0); }
+    void main(){ vec2 d = vUv - 0.5; float r2 = dot(d,d);
+      vec3 c = texture2D(tex, vUv).rgb; c += (texture2D(bA, vUv).rgb * 0.7 + texture2D(bB, vUv).rgb * 0.9) * bloom;
+      c = aces(c * 0.82);
+      float l = dot(c, vec3(0.299,0.587,0.114)); c = mix(vec3(l), c, 1.12);           // rich, saturated holiday colours
+      c *= 1.0 - smoothstep(0.2, 0.8, r2) * 0.45;                                      // vignette
+      c = mix(c, vec3(0.9, 0.05, 0.05), hurt * smoothstep(0.08, 0.5, r2) * 0.8);
+      c = pow(c, vec3(1.0/2.2)); c *= 1.0 - fade; gl_FragColor = vec4(c, 1.0); }`,
+    { tex: { value: null }, bA: { value: null }, bB: { value: null }, bloom: { value: 0.6 }, hurt: { value: 0 }, time: { value: 0 }, fade: { value: 0 } });
+  const mk = (W, H, ms) => { const t = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, depthBuffer: !!ms, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); if (ms) t.samples = 4; return t; };
+  function resize() {
+    const v = renderer.getDrawingBufferSize(new THREE.Vector2()); if (v.x === w && v.y === h) return; w = v.x; h = v.y;
+    [rtS, rA, rB, rC, rD].forEach(t => t && t.dispose());
+    rtS = mk(w, h, true); rA = mk(w >> 2, h >> 2); rB = mk(w >> 2, h >> 2); rC = mk(w >> 3, h >> 3); rD = mk(w >> 3, h >> 3);
+  }
+  const pass = (m, t) => { quad.material = m; renderer.setRenderTarget(t); renderer.render(qs, qc); };
+  function bl(src, tmp, W, H, r) { blur.uniforms.tex.value = src.texture; blur.uniforms.dir.value.set(r / W, 0); pass(blur, tmp); blur.uniforms.tex.value = tmp.texture; blur.uniforms.dir.value.set(0, r / H); pass(blur, src); }
+  function render(draw, dt, hurt) {
+    time += dt;
+    if (!ok || !SET.bloom) { renderer.setRenderTarget(null); renderer.clear(); draw(); return; }
+    resize(); renderer.setRenderTarget(rtS); renderer.clear(); draw();
+    bright.uniforms.tex.value = rtS.texture; pass(bright, rA);
+    bl(rA, rB, w >> 2, h >> 2, 1); bl(rA, rB, w >> 2, h >> 2, 2);
+    blur.uniforms.tex.value = rA.texture; blur.uniforms.dir.value.set(0, 0); pass(blur, rC);
+    bl(rC, rD, w >> 3, h >> 3, 1.5); bl(rC, rD, w >> 3, h >> 3, 3);
+    const u = comp.uniforms; u.tex.value = rtS.texture; u.bA.value = rA.texture; u.bB.value = rC.texture; u.hurt.value = hurt || 0;
+    pass(comp, null);
+  }
+  return { render };
+})();
+
+/* ============================ ART: textures drawn in code ============================ */
+function mkCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+function texOf(c, rx, ry, srgb = true) {
+  const t = new THREE.CanvasTexture(c); if (srgb) t.encoding = THREE.sRGBEncoding; t.anisotropy = MAXANISO;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx || 1, ry || 1); return t;
+}
+function rep(t, rx, ry) { const c = t.clone(); c.repeat.set(rx, ry); c.needsUpdate = true; return c; }
+const CAN = {};
+CAN.redWood = (() => {
+  const c = mkCanvas(512, 512), x = c.getContext('2d'), r = seeded(7);
+  for (let i = 0; i < 8; i++) {
+    const L = 30 + r() * 8; x.fillStyle = `hsl(${2 + r() * 4},72%,${L}%)`; x.fillRect(i * 64, 0, 64, 512);
+    for (let g = 0; g < 14; g++) { x.strokeStyle = `rgba(60,0,0,${0.08 + r() * 0.12})`; x.lineWidth = 1 + r() * 2; x.beginPath(); const gx = i * 64 + 6 + r() * 52; x.moveTo(gx, 0); x.bezierCurveTo(gx + r() * 8 - 4, 170, gx + r() * 8 - 4, 340, gx + r() * 6 - 3, 512); x.stroke(); }
+    for (let k = 0; k < 6; k++) { x.fillStyle = `rgba(120,70,40,${0.25 + r() * 0.3})`; x.beginPath(); x.ellipse(i * 64 + r() * 64, r() * 512, 2 + r() * 7, 2 + r() * 12, 0, 0, 7); x.fill(); }
+    x.fillStyle = 'rgba(255,255,255,0.06)'; x.fillRect(i * 64 + 2, 0, 5, 512);
+    x.fillStyle = '#2a0605'; x.fillRect(i * 64, 0, 3, 512);
+    x.fillStyle = '#555'; for (const ny of [40, 296]) { x.beginPath(); x.arc(i * 64 + 32, ny, 2.5, 0, 7); x.fill(); }
+  }
+  return c;
+})();
+CAN.wood = (() => {
+  const c = mkCanvas(256, 256), x = c.getContext('2d'), r = seeded(11);
+  for (let i = 0; i < 4; i++) { x.fillStyle = `hsl(28,${45 + r() * 15}%,${32 + r() * 10}%)`; x.fillRect(0, i * 64, 256, 64);
+    for (let g = 0; g < 10; g++) { x.strokeStyle = `rgba(40,20,5,${0.15 + r() * 0.2})`; x.beginPath(); const gy = i * 64 + r() * 64; x.moveTo(0, gy); x.bezierCurveTo(80, gy + r() * 6 - 3, 170, gy + r() * 6 - 3, 256, gy); x.stroke(); }
+    x.fillStyle = '#21110a'; x.fillRect(0, i * 64, 256, 3); }
+  x.strokeStyle = '#3b210f'; x.lineWidth = 16; x.strokeRect(8, 8, 240, 240); x.beginPath(); x.moveTo(16, 16); x.lineTo(240, 240); x.stroke();
+  return c;
+})();
+CAN.snow = (() => {
+  const c = mkCanvas(512, 512), x = c.getContext('2d'), r = seeded(3);
+  x.fillStyle = '#eef4fa'; x.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(${170 + r() * 40},${195 + r() * 30},${230},${0.05 + r() * 0.12})`; x.beginPath(); x.arc(r() * 512, r() * 512, 3 + r() * 26, 0, 7); x.fill(); }
+  for (let i = 0; i < 1400; i++) { x.fillStyle = 'rgba(255,255,255,0.9)'; x.fillRect(r() * 512, r() * 512, 1.5, 1.5); }
+  return c;
+})();
+CAN.cobble = (() => {
+  const c = mkCanvas(512, 512), x = c.getContext('2d'), r = seeded(5);
+  x.fillStyle = '#5d5f66'; x.fillRect(0, 0, 512, 512);
+  const rows = 8, h = 512 / rows;
+  for (let j = 0; j < rows; j++) { let px = (j % 2) * -30;
+    while (px < 512) { const w = 48 + r() * 40, l = 42 + r() * 16;
+      x.fillStyle = `hsl(${210 + r() * 30},${6 + r() * 8}%,${l}%)`; rr(x, px + 3, j * h + 3, w - 6, h - 6, 14); x.fill();
+      x.fillStyle = 'rgba(255,255,255,0.14)'; rr(x, px + 6, j * h + 5, w - 14, 8, 6); x.fill();
+      x.fillStyle = 'rgba(0,0,0,0.18)'; rr(x, px + 6, j * h + h - 14, w - 12, 8, 6); x.fill();
+      if (r() < 0.35) { x.fillStyle = 'rgba(240,246,255,0.75)'; x.beginPath(); x.ellipse(px + r() * w, j * h + r() * h, 6 + r() * 14, 3 + r() * 6, 0, 0, 7); x.fill(); }
+      px += w; } }
+  return c;
+  function rr(x, a, b, w, h, rad) { x.beginPath(); x.moveTo(a + rad, b); x.arcTo(a + w, b, a + w, b + h, rad); x.arcTo(a + w, b + h, a, b + h, rad); x.arcTo(a, b + h, a, b, rad); x.arcTo(a, b, a + w, b, rad); x.closePath(); }
+})();
+CAN.brick = (() => {
+  const c = mkCanvas(256, 256), x = c.getContext('2d'), r = seeded(9);
+  x.fillStyle = '#d9d2c8'; x.fillRect(0, 0, 256, 256);
+  for (let j = 0; j < 8; j++) for (let i = -1; i < 5; i++) { x.fillStyle = `hsl(${8 + r() * 10},${45 + r() * 20}%,${30 + r() * 12}%)`; x.fillRect(i * 64 + (j % 2) * 32 + 2, j * 32 + 2, 60, 28); }
+  return c;
+})();
+function stripeCanvas(a, b, n = 8, diag = false) {
+  const c = mkCanvas(256, 256), x = c.getContext('2d'); x.fillStyle = a; x.fillRect(0, 0, 256, 256); x.fillStyle = b;
+  if (!diag) for (let i = 0; i < n; i++) x.fillRect(0, i * 256 / n, 256, 128 / n);
+  else { const s = 256 / n; for (let i = -n; i < n * 2; i++) { x.beginPath(); x.moveTo(i * s, 0); x.lineTo(i * s + s / 2, 0); x.lineTo(i * s + s / 2 + 256, 256); x.lineTo(i * s + 256, 256); x.fill(); } }
+  return c;
+}
+function wrapCanvas(base, pat, ribbon, seed) {
+  const c = mkCanvas(256, 256), x = c.getContext('2d'), r = seeded(seed); x.fillStyle = base; x.fillRect(0, 0, 256, 256); x.fillStyle = pat;
+  const kind = Math.floor(r() * 3);
+  if (kind === 0) for (let i = 0; i < 40; i++) { x.beginPath(); x.arc(r() * 256, r() * 256, 6 + r() * 6, 0, 7); x.fill(); }
+  else if (kind === 1) for (let i = -8; i < 16; i++) { x.fillRect(i * 32, 0, 12, 256); }
+  else for (let i = 0; i < 25; i++) { const cx = r() * 256, cy = r() * 256; x.save(); x.translate(cx, cy); x.strokeStyle = pat; x.lineWidth = 3; for (let k = 0; k < 3; k++) { x.rotate(Math.PI / 3); x.beginPath(); x.moveTo(-10, 0); x.lineTo(10, 0); x.stroke(); } x.restore(); }
+  if (ribbon) { x.fillStyle = ribbon; x.fillRect(108, 0, 40, 256); x.fillRect(0, 108, 256, 40);
+  x.fillStyle = 'rgba(255,255,255,.25)'; x.fillRect(112, 0, 8, 256); x.fillRect(0, 112, 256, 8); }
+  return c;
+}
+const TEX = {
+  redWood: texOf(CAN.redWood), wood: texOf(CAN.wood), snow: texOf(CAN.snow, 60, 60), snowRough: texOf(CAN.snow, 60, 60, false),
+  cobble: texOf(CAN.cobble), brick: texOf(CAN.brick), cane: texOf(stripeCanvas('#fff', '#d0161b', 6, true)),
+  stockRG: texOf(stripeCanvas('#fff', '#d0161b', 6)), stockEvil: texOf(stripeCanvas('#222', '#b3121a', 6))
+};
+
+/* ---------- Blender models + baked textures (blender/northpole.py -> js/models-data.js) ---------- */
+const MODELS = {}, BTEX = {};
+function loadModels(done) {
+  const L = window.GLTFLoader || THREE.GLTFLoader;
+  if (!window.SNP_MODEL_DATA || !L) { console.warn('Blender models missing: using simple shapes'); done(); return; }
+  const bin = atob(window.SNP_MODEL_DATA), buf = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+  new L().parse(buf.buffer, '', g => {
+    for (const c of g.scene.children.slice()) {
+      if (c.name.startsWith('tex_') && c.isMesh) { const m = c.material; BTEX[c.name.slice(4)] = { map: m.map, normal: m.normalMap }; continue; }
+      MODELS[c.name] = c;
+    }
+    done();
+  }, e => { console.error('model load failed', e); done(); });
+}
+const BAKED = { redWood: 'redwood', cobble: 'cobble', snow: 'snow', brick: 'brick', wood: 'crate', fabric: 'fabric' };
+// material options for a tiling texture: Blender's baked colour + normal map when loaded, else the canvas one
+function tx(name, rx = 1, ry = 1, ns = 1) {
+  const b = BTEX[BAKED[name]];
+  if (b && b.map) { const o = { map: rep(b.map, rx, ry) }; if (b.normal) { o.normalMap = rep(b.normal, rx, ry); o.normalScale = new THREE.Vector2(ns, -ns); } return o; }
+  return TEX[name] ? { map: rep(TEX[name], rx, ry) } : {};
+}
+function model(name) { const src = MODELS[name]; if (!src) return null; const o = src.clone(true); o.position.set(0, 0, 0); return o; }
+function eachMesh(o, fn) { o.traverse(m => { if (m.isMesh) fn(m, m.material && m.material.name); }); }
+
+/* ---------- faces (shared by the 3D heads, dialog portraits and the HUD) ---------- */
+function drawFace(x, cx, cy, s, expr, evil, glowOnly) {
+  const E = (ex, ey, rx, ry) => { x.beginPath(); x.ellipse(ex, ey, rx, ry, 0, 0, 7); x.fill(); };
+  const ey = cy - 0.06 * s, ex = 0.2 * s;
+  if (glowOnly) { if (evil) { x.fillStyle = '#ff3020'; E(cx - ex, ey + .02 * s, .065 * s, .04 * s); E(cx + ex, ey + .02 * s, .065 * s, .04 * s); } return; }
+  if (!evil) { // rosy cheeks
+    for (const sx of [-1, 1]) { const g = x.createRadialGradient(cx + sx * .34 * s, cy + .12 * s, 0, cx + sx * .34 * s, cy + .12 * s, .14 * s); g.addColorStop(0, 'rgba(255,90,110,.75)'); g.addColorStop(1, 'rgba(255,90,110,0)'); x.fillStyle = g; x.fillRect(cx - s, cy - s, 2 * s, 2 * s); }
+  }
+  x.lineCap = 'round'; x.lineWidth = .035 * s; x.strokeStyle = '#3a1d10'; x.fillStyle = '#20120c';
+  if (evil) {
+    x.fillStyle = '#2a0a0a'; E(cx - ex, ey + .02 * s, .085 * s, .055 * s); E(cx + ex, ey + .02 * s, .085 * s, .055 * s);
+    x.fillStyle = '#ff3020'; E(cx - ex, ey + .02 * s, .055 * s, .035 * s); E(cx + ex, ey + .02 * s, .055 * s, .035 * s);
+    x.fillStyle = '#ffd040'; E(cx - ex, ey + .02 * s, .018 * s, .018 * s); E(cx + ex, ey + .02 * s, .018 * s, .018 * s);
+    x.lineWidth = .05 * s; x.strokeStyle = '#1a0a05';
+    x.beginPath(); x.moveTo(cx - ex - .1 * s, ey - .12 * s); x.lineTo(cx - ex + .09 * s, ey - .04 * s); x.stroke();
+    x.beginPath(); x.moveTo(cx + ex + .1 * s, ey - .12 * s); x.lineTo(cx + ex - .09 * s, ey - .04 * s); x.stroke();
+    // sneaky grin with pointy teeth
+    x.fillStyle = '#3a0505'; x.beginPath(); x.moveTo(cx - .2 * s, cy + .13 * s); x.quadraticCurveTo(cx, cy + .32 * s, cx + .22 * s, cy + .1 * s); x.quadraticCurveTo(cx, cy + .2 * s, cx - .2 * s, cy + .13 * s); x.fill();
+    x.fillStyle = '#fff'; for (let i = 0; i < 4; i++) { const tx = cx - .13 * s + i * .09 * s; x.beginPath(); x.moveTo(tx, cy + .15 * s); x.lineTo(tx + .04 * s, cy + .21 * s); x.lineTo(tx + .07 * s, cy + .145 * s); x.fill(); }
+    return;
+  }
+  const shine = (px, py, r) => { x.fillStyle = '#fff'; E(px, py, r, r); x.fillStyle = '#20120c'; };
+  switch (expr) {
+    case 'sleepy':
+      for (const sx of [-1, 1]) { x.beginPath(); x.arc(cx + sx * ex, ey, .06 * s, 0.1 * Math.PI, 0.9 * Math.PI); x.stroke(); }
+      x.fillStyle = '#7a2020'; E(cx + .02 * s, cy + .2 * s, .045 * s, .035 * s);
+      x.fillStyle = '#5af'; x.font = `bold ${.22 * s}px sans-serif`; x.fillText('z', cx + .3 * s, cy - .25 * s); break;
+    case 'shock': case 'scared':
+      for (const sx of [-1, 1]) { x.fillStyle = '#fff'; E(cx + sx * ex, ey, .085 * s, .11 * s); x.fillStyle = '#20120c'; E(cx + sx * ex, ey + .01 * s, .04 * s, .05 * s); shine(cx + sx * ex + .015 * s, ey - .02 * s, .012 * s); }
+      x.lineWidth = .03 * s;
+      if (expr === 'scared') {
+        for (const sx of [-1, 1]) { x.beginPath(); x.moveTo(cx + sx * (ex + .09 * s), ey - .14 * s); x.lineTo(cx + sx * (ex - .07 * s), ey - .2 * s); x.stroke(); }
+        x.beginPath(); x.moveTo(cx - .13 * s, cy + .2 * s); for (let i = 1; i <= 6; i++) x.lineTo(cx - .13 * s + i * .045 * s, cy + .2 * s + (i % 2 ? -.025 : .025) * s); x.stroke();
+        x.fillStyle = 'rgba(120,200,255,.9)'; x.beginPath(); x.moveTo(cx + .38 * s, ey - .12 * s); x.quadraticCurveTo(cx + .45 * s, ey, cx + .38 * s, ey + .02 * s); x.quadraticCurveTo(cx + .31 * s, ey, cx + .38 * s, ey - .12 * s); x.fill();
+      } else { x.fillStyle = '#5a1515'; E(cx, cy + .2 * s, .06 * s, .08 * s); }
+      break;
+    case 'think':
+      x.fillStyle = '#20120c'; E(cx - ex, ey, .05 * s, .075 * s); shine(cx - ex + .015 * s, ey - .025 * s, .015 * s);
+      x.beginPath(); x.moveTo(cx + ex - .06 * s, ey); x.lineTo(cx + ex + .06 * s, ey); x.stroke();
+      x.beginPath(); x.moveTo(cx + ex - .08 * s, ey - .13 * s); x.lineTo(cx + ex + .08 * s, ey - .1 * s); x.stroke();
+      x.beginPath(); x.moveTo(cx - .08 * s, cy + .2 * s); x.quadraticCurveTo(cx + .05 * s, cy + .18 * s, cx + .14 * s, cy + .14 * s); x.stroke(); break;
+    default: // happy
+      for (const sx of [-1, 1]) { x.fillStyle = '#20120c'; E(cx + sx * ex, ey, .055 * s, .085 * s); shine(cx + sx * ex + .018 * s, ey - .03 * s, .018 * s); }
+      x.fillStyle = '#7a1c1c'; x.beginPath(); x.moveTo(cx - .17 * s, cy + .12 * s); x.quadraticCurveTo(cx, cy + .38 * s, cx + .17 * s, cy + .12 * s); x.closePath(); x.fill();
+      x.fillStyle = '#ff7c8c'; E(cx, cy + .22 * s, .07 * s, .04 * s);
+  }
+}
+function drawPortrait(cv, expr, evil, good) {
+  const x = cv.getContext('2d'), W = cv.width, s = W / 186; x.clearRect(0, 0, W, W);
+  const bg = x.createRadialGradient(W / 2, W / 2, 10, W / 2, W / 2, W / 1.4); bg.addColorStop(0, evil ? '#5a1414' : '#2e6a3e'); bg.addColorStop(1, evil ? '#1a0505' : '#0c2414');
+  x.fillStyle = bg; x.fillRect(0, 0, W, W);
+  x.save(); x.scale(s, s);
+  const skin = evil ? '#e8c8b0' : '#ffd3b0';
+  x.fillStyle = skin; for (const sx of [-1, 1]) { x.beginPath(); x.moveTo(93 + sx * 50, 112); x.lineTo(93 + sx * 92, 80); x.lineTo(93 + sx * 56, 132); x.fill(); }
+  x.fillStyle = evil ? '#b3121a' : '#1f8a3a'; x.beginPath(); x.ellipse(93, 196, 70, 44, 0, Math.PI, 0); x.fill();
+  x.fillStyle = evil ? '#111' : '#d42a2a'; for (let i = 0; i < 6; i++) { x.beginPath(); x.moveTo(40 + i * 18, 160); x.lineTo(49 + i * 18, 176); x.lineTo(58 + i * 18, 160); x.fill(); }
+  x.fillStyle = skin; x.beginPath(); x.arc(93, 112, 58, 0, 7); x.fill();
+  x.fillStyle = '#ff9a90'; x.beginPath(); x.arc(93, 120, 7, 0, 7); x.fill();
+  drawFace(x, 93, 116, 120, expr, evil);
+  // hat
+  x.fillStyle = evil ? '#6a0a10' : '#1f8a3a'; x.beginPath(); x.moveTo(36, 70); x.quadraticCurveTo(80, -20, 160, 18); x.quadraticCurveTo(120, 30, 150, 70); x.fill();
+  x.fillStyle = evil ? '#111' : '#d42a2a'; x.beginPath(); x.ellipse(93, 68, 62, 14, 0, 0, 7); x.fill();
+  x.fillStyle = evil ? '#444' : '#fff'; x.beginPath(); x.arc(162, 20, 11, 0, 7); x.fill();
+  x.restore();
+  if (good) { x.fillStyle = '#ffe060'; x.font = 'bold 30px sans-serif'; x.fillText('★', 10, 34); }
+}
+const faceCache = {};
+function faceTex(expr, evil, glow) {
+  const k = expr + evil + !!glow; if (faceCache[k]) return faceCache[k];
+  const c = mkCanvas(512, 256), x = c.getContext('2d');
+  x.fillStyle = glow ? '#000' : (evil ? '#e8c8b0' : '#ffd3b0'); x.fillRect(0, 0, 512, 256);
+  drawFace(x, 128, 132, 120, expr, evil, glow);
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = MAXANISO; return faceCache[k] = t;
+}
+
+/* ============================ ART: 3D models ============================ */
+const SHARED = {};
+const STD = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.75 }, o));
+function shadowAll(o, cast = true, recv = true) { o.traverse(m => { if (m.isMesh) { m.castShadow = cast; m.receiveShadow = recv; } }); return o; }
+const PAL = {
+  spirit: { tunic: 0x1f8a3a, trim: 0xd42a2a, hat: 0x1f8a3a, brim: 0xd42a2a, pom: 0xffffff, boots: 0x6b3a1c, legs: 'stockRG', evil: false },
+  evil: { tunic: 0xa8121a, trim: 0x141414, hat: 0x5e0a10, brim: 0x141414, pom: 0x333333, boots: 0x1a1a1a, legs: 'stockEvil', evil: true },
+  boss: { tunic: 0x7a0a12, trim: 0xd4a017, hat: 0x3a0508, brim: 0xd4a017, pom: 0xd4a017, boots: 0x111111, legs: 'stockEvil', evil: true }
+};
+// A cute elf: ~1 m tall body, hat on top. Faces +Z. Returns group with userData parts for animation.
+function buildElf(pal, expr = 'happy') {
+  const src = model('elf');
+  if (src) {
+    const g = src, U = g.userData, fab = () => tx('fabric', 4, 4, 0.7);
+    const mats = { TUNIC: STD(pal.tunic, { roughness: 0.9, ...fab() }), TRIM: STD(pal.trim, { roughness: 0.9, ...fab() }), SKIN: STD(pal.evil ? 0xe8c8b0 : 0xffd3b0, { roughness: 0.55 }),
+      BOOTS: STD(pal.boots, { roughness: 0.45 }), GOLD: STD(0xffcc44, { metalness: 0.9, roughness: 0.25 }), HAT: STD(pal.hat, { roughness: 0.95, ...fab() }),
+      BRIM: STD(pal.brim, { roughness: 0.95, ...fab() }), POM: pal.evil ? STD(pal.pom) : STD(0xffcc44, { metalness: 0.9, roughness: 0.25 }),
+      LEGS: STD(0xffffff, { map: TEX[pal.legs], roughness: 0.8 }), BELT: STD(0x2a1a10, { roughness: 0.5 }), NOSE: STD(pal.evil ? 0xd08070 : 0xff9a90, { roughness: 0.5 }) };
+    eachMesh(g, (m, n) => { if (mats[n]) m.material = mats[n]; });
+    U.mats = { tunic: mats.TUNIC, trim: mats.TRIM, skin: mats.SKIN };
+    U.legs = [g.getObjectByName('elf_legL'), g.getObjectByName('elf_legR')];
+    U.arms = [g.getObjectByName('elf_armL'), g.getObjectByName('elf_armR')]; U.arms[0].rotation.z = -0.25; U.arms[1].rotation.z = 0.25;
+    U.head = g.getObjectByName('elf_head'); U.hat = g.getObjectByName('elf_hat');
+    const face = new THREE.Mesh(new THREE.SphereGeometry(0.19, 32, 24), new THREE.MeshStandardMaterial({ map: faceTex(expr, pal.evil), roughness: 0.55, emissive: pal.evil ? 0xffffff : 0x000000, emissiveIntensity: pal.evil ? 3 : 0, emissiveMap: pal.evil ? faceTex(expr, true, true) : null }));
+    U.head.add(face); U.face = face; U.skinMat = face.material;
+    shadowAll(g, true, false); return g;
+  }
+  const g = new THREE.Group(), U = g.userData;
+  const tunic = STD(pal.tunic, { roughness: 0.85 }), trim = STD(pal.trim), skin = STD(pal.evil ? 0xe8c8b0 : 0xffd3b0, { roughness: 0.55 }),
+    boots = STD(pal.boots, { roughness: 0.5 }), gold = STD(0xffcc44, { metalness: 0.9, roughness: 0.25 }), legM = STD(0xffffff, { map: TEX[pal.legs] });
+  U.mats = { tunic, trim, skin };
+  const add = (geo, mat, x, y, z, parent = g) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); parent.add(m); return m; };
+  U.legs = [];
+  for (const sx of [-1, 1]) {
+    const leg = new THREE.Group(); leg.position.set(sx * 0.085, 0.36, 0); g.add(leg); U.legs.push(leg);
+    add(new THREE.CylinderGeometry(0.065, 0.055, 0.3, 10), legM, 0, -0.15, 0, leg);
+    const shoe = add(new THREE.SphereGeometry(0.08, 12, 8), boots, 0, -0.31, 0.04, leg); shoe.scale.set(1, 0.7, 1.8);
+    const tip = add(new THREE.ConeGeometry(0.04, 0.14, 8), boots, 0, -0.27, 0.2, leg); tip.rotation.x = -0.6;
+    add(new THREE.SphereGeometry(0.025, 6, 6), gold, 0, -0.2, 0.25, leg);
+  }
+  add(new THREE.CylinderGeometry(0.16, 0.25, 0.4, 18), tunic, 0, 0.53, 0);
+  const hem = add(new THREE.ConeGeometry(0.29, 0.1, 9, 1, true), trim, 0, 0.35, 0); hem.rotation.x = Math.PI;
+  add(new THREE.CylinderGeometry(0.205, 0.215, 0.06, 18), STD(0x2a1a10), 0, 0.5, 0);
+  const buckle = add(new THREE.BoxGeometry(0.09, 0.07, 0.03), gold, 0, 0.5, 0.21);
+  const collar = add(new THREE.ConeGeometry(0.22, 0.1, 9), trim, 0, 0.74, 0); collar.rotation.x = Math.PI;
+  const head = new THREE.Group(); head.position.set(0, 0.9, 0); g.add(head); U.head = head;
+  const face = new THREE.Mesh(new THREE.SphereGeometry(0.19, 28, 20), new THREE.MeshStandardMaterial({ map: faceTex(expr, pal.evil), roughness: 0.55, emissive: pal.evil ? 0xffffff : 0x000000, emissiveIntensity: pal.evil ? 3 : 0, emissiveMap: pal.evil ? faceTex(expr, true, true) : null }));
+  head.add(face); U.face = face; U.skinMat = face.material;
+  add(new THREE.SphereGeometry(0.035, 10, 8), STD(0xff9a90, { roughness: 0.5 }), 0, -0.01, 0.19, head);
+  for (const sx of [-1, 1]) { const ear = add(new THREE.ConeGeometry(0.05, 0.17, 8), skin, sx * 0.2, 0.02, -0.01, head); ear.rotation.z = -sx * (Math.PI / 2 + 0.35); }
+  const hatG = new THREE.Group(); hatG.position.y = 0.12; head.add(hatG); U.hat = hatG;
+  add(new THREE.TorusGeometry(0.175, 0.04, 8, 20), STD(pal.brim), 0, 0, 0, hatG).rotation.x = Math.PI / 2;
+  const cone = add(new THREE.ConeGeometry(0.18, 0.46, 18), STD(pal.hat, { roughness: 0.9 }), 0, 0.22, -0.03, hatG); cone.rotation.x = -0.35;
+  add(new THREE.SphereGeometry(0.055, 10, 8), pal.evil ? STD(pal.pom) : gold, 0, 0.42, -0.16, hatG);
+  U.arms = [];
+  for (const sx of [-1, 1]) {
+    const arm = new THREE.Group(); arm.position.set(sx * 0.2, 0.7, 0); arm.rotation.z = sx * 0.25; g.add(arm); U.arms.push(arm);
+    add(new THREE.CylinderGeometry(0.05, 0.065, 0.27, 10), tunic, 0, -0.13, 0, arm);
+    add(new THREE.TorusGeometry(0.06, 0.022, 6, 12), trim, 0, -0.27, 0, arm).rotation.x = Math.PI / 2;
+    add(new THREE.SphereGeometry(0.05, 10, 8), skin, 0, -0.32, 0, arm);
+  }
+  shadowAll(g, true, false);
+  return g;
+}
+function animElf(e, t, speed, mode) {
+  const U = e.userData, sw = Math.sin(t * 11) * Math.min(1, speed / 2.5) * 0.7;
+  U.legs[0].rotation.x = sw; U.legs[1].rotation.x = -sw;
+  U.arms[0].rotation.x = -sw * 0.8; U.arms[1].rotation.x = sw * 0.8;
+  U.head.rotation.z = Math.sin(t * 2) * 0.05;
+  if (mode === 'cheer') { U.arms[0].rotation.x = U.arms[1].rotation.x = Math.PI * 0.9 + Math.sin(t * 14) * 0.25; }
+  if (mode === 'throw') { U.arms[1].rotation.x = -2.4; }
+  if (mode === 'wave') { U.arms[1].rotation.x = Math.PI * 0.85; U.arms[1].rotation.z = 0.4 + Math.sin(t * 8) * 0.4; }
+}
+function setElfGood(e) {
+  const U = e.userData; U.mats.tunic.color.set(0x1f8a3a); U.mats.trim.color.set(0xd42a2a);
+  U.face.material.map = faceTex('happy', false); U.face.material.emissiveIntensity = 0; U.face.material.color.set(0xffffff);
+  U.face.material.needsUpdate = true; U.mats.skin.color.set(0xffd3b0);
+}
+
+/* ---------- particles (sparkly dust, bursts, smoke) ---------- */
+class Particles {
+  constructor(max, additive = true) {
+    this.max = max; this.n = 0; this.p = [];
+    const g = new THREE.BufferGeometry();
+    this.pos = new Float32Array(max * 3); this.col = new Float32Array(max * 3); this.size = new Float32Array(max); this.alpha = new Float32Array(max);
+    g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute('pcolor', new THREE.BufferAttribute(this.col, 3).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute('psize', new THREE.BufferAttribute(this.size, 1).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute('palpha', new THREE.BufferAttribute(this.alpha, 1).setUsage(THREE.DynamicDrawUsage));
+    this.mat = new THREE.ShaderMaterial({
+      uniforms: { scale: { value: 1 } }, transparent: true, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
+      vertexShader: `attribute vec3 pcolor; attribute float psize; attribute float palpha; uniform float scale; varying vec3 vC; varying float vA;
+        void main(){ vC = pcolor; vA = palpha; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = psize * scale * 600.0 / max(0.1, -mv.z); gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: additive ? `varying vec3 vC; varying float vA; void main(){ vec2 d = gl_PointCoord - 0.5; float r = length(d); if (r > 0.5) discard;
+        float a = pow(1.0 - r * 2.0, 1.6); float star = max(0.0, 1.0 - abs(d.x) * 14.0) + max(0.0, 1.0 - abs(d.y) * 14.0); gl_FragColor = vec4(vC * (a + star * 0.35 * a) * vA, 1.0); }`
+        : `varying vec3 vC; varying float vA; void main(){ vec2 d = gl_PointCoord - 0.5; float r = length(d); if (r > 0.5) discard; gl_FragColor = vec4(vC, vA * smoothstep(0.5, 0.2, r)); }`
+    });
+    this.points = new THREE.Points(g, this.mat); this.points.frustumCulled = false; this.geo = g;
+  }
+  emit(x, y, z, vx, vy, vz, r, gg, b, size, life, grav = 0, drag = 0) {
+    if (this.p.length >= this.max) this.p.shift();
+    this.p.push({ x, y, z, vx, vy, vz, r, g: gg, b, size, life, max: life, grav, drag });
+  }
+  burst(pos, n, col, spd, size, life, grav = 0) {
+    for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, u = Math.random() * 2 - 1, s = spd * (0.3 + Math.random() * 0.7), q = Math.sqrt(1 - u * u);
+      this.emit(pos.x, pos.y, pos.z, Math.cos(a) * q * s, u * s, Math.sin(a) * q * s, col[0], col[1], col[2], size * (0.6 + Math.random() * 0.8), life * (0.6 + Math.random() * 0.6), grav, 2); }
+  }
+  update(dt) {
+    const p = this.p; let j = 0;
+    for (let i = 0; i < p.length; i++) {
+      const q = p[i]; q.life -= dt; if (q.life <= 0) continue;
+      q.vy -= q.grav * dt; const dr = Math.max(0, 1 - q.drag * dt); q.vx *= dr; q.vy *= dr; q.vz *= dr;
+      q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; p[j++] = q;
+    }
+    p.length = j;
+    for (let i = 0; i < j; i++) {
+      const q = p[i], k = q.life / q.max;
+      this.pos[i * 3] = q.x; this.pos[i * 3 + 1] = q.y; this.pos[i * 3 + 2] = q.z;
+      this.col[i * 3] = q.r; this.col[i * 3 + 1] = q.g; this.col[i * 3 + 2] = q.b; this.size[i] = q.size; this.alpha[i] = Math.min(1, k * 2.5);
+    }
+    this.geo.setDrawRange(0, j);
+    for (const n of ['position', 'pcolor', 'psize', 'palpha']) this.geo.attributes[n].needsUpdate = true;
+    this.mat.uniforms.scale.value = renderer.getDrawingBufferSize(new THREE.Vector2()).y / 1080;
+  }
+  clear() { this.p.length = 0; this.geo.setDrawRange(0, 0); }
+}
+
+/* ---------- Christmas lights (one instanced mesh for every bulb in the level) ---------- */
+const BULB_COLS = [[4, 0.12, 0.08], [0.15, 3.2, 0.25], [0.25, 0.6, 4.5], [4, 2.4, 0.2], [3, 3, 2.6]];
+function lightString(list, pts, spacing = 0.55, sag = 0.35, cable = null) {
+  for (let s = 0; s < pts.length - 1; s++) {
+    const a = pts[s], b = pts[s + 1], len = a.distanceTo(b), n = Math.max(2, Math.round(len / spacing));
+    const line = [];
+    for (let i = 0; i <= n; i++) { const t = i / n, p = a.clone().lerp(b, t); p.y -= Math.sin(Math.PI * t) * sag * Math.min(1, len / 6); line.push(p); if (i < n || s === pts.length - 2) list.push(p.clone().add(new THREE.Vector3(0, -0.08, 0))); }
+    if (cable) cable.push(line);
+  }
+}
+function buildLights(list, cables, scene) {
+  const geo = new THREE.SphereGeometry(0.055, 8, 6); geo.scale(1, 1.4, 1);
+  const mesh = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ color: 0xffffff }), list.length);
+  const m = new THREE.Matrix4(), c = new THREE.Color();
+  list.forEach((p, i) => { m.makeTranslation(p.x, p.y, p.z); mesh.setMatrixAt(i, m); const k = BULB_COLS[i % 5]; c.setRGB(k[0], k[1], k[2]); mesh.setColorAt(i, c); });
+  mesh.userData.base = list.map((p, i) => i % 5);
+  scene.add(mesh);
+  const cm = new THREE.LineBasicMaterial({ color: 0x0b2a12 });
+  for (const line of cables) scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(line), cm));
+  return mesh;
+}
+function twinkle(mesh, t) {
+  if (!mesh) return; const c = new THREE.Color(), n = mesh.count;
+  for (let k = 0; k < 30; k++) {
+    const i = Math.floor(Math.random() * n), b = BULB_COLS[mesh.userData.base[i]], f = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 3 + i * 1.7)) * (Math.random() < 0.1 ? 0.3 : 1);
+    c.setRGB(b[0] * f, b[1] * f, b[2] * f); mesh.setColorAt(i, c);
+  }
+  mesh.instanceColor.needsUpdate = true;
+}
+
+/* ---------- props ---------- */
+function signTexture(lines, bg = '#5a3a1e', fg = '#fff2c0', w = 512, h = 256, border = '#2d1a0b') {
+  const c = mkCanvas(w, h), x = c.getContext('2d'); x.fillStyle = bg; x.fillRect(0, 0, w, h);
+  for (let i = 0; i < 6; i++) { x.fillStyle = 'rgba(0,0,0,.08)'; x.fillRect(0, i * h / 6, w, 3); }
+  x.strokeStyle = border; x.lineWidth = 14; x.strokeRect(7, 7, w - 14, h - 14);
+  x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle';
+  lines.forEach((L, i) => { x.font = `${L.b ? 'bold ' : ''}${L.s}px "Segoe UI",Verdana,sans-serif`; x.fillText(L.t, w / 2, h * (i + 1) / (lines.length + 1)); });
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = MAXANISO; return t;
+}
+function photoTexture(kind) {
+  const c = mkCanvas(320, 256), x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, '#8fb9e3'); g.addColorStop(1, '#e9f1fa'); x.fillStyle = g; x.fillRect(0, 0, 320, 256);
+  if (kind === 'santa') {
+    // Santa with two elves (a happy staff photo)
+    x.fillStyle = '#c8161c'; x.beginPath(); x.ellipse(160, 250, 95, 80, 0, Math.PI, 0); x.fill();
+    x.fillStyle = '#ffd7bd'; x.beginPath(); x.arc(160, 120, 44, 0, 7); x.fill();
+    x.fillStyle = '#fff'; x.beginPath(); x.moveTo(112, 126); x.quadraticCurveTo(160, 230, 208, 126); x.quadraticCurveTo(160, 150, 112, 126); x.fill();
+    x.fillStyle = '#20120c'; x.beginPath(); x.arc(146, 112, 5, 0, 7); x.arc(174, 112, 5, 0, 7); x.fill();
+    x.fillStyle = '#c8161c'; x.beginPath(); x.moveTo(114, 96); x.quadraticCurveTo(160, 30, 222, 60); x.lineTo(204, 96); x.fill();
+    x.fillStyle = '#fff'; x.fillRect(112, 88, 96, 16); x.beginPath(); x.arc(222, 62, 11, 0, 7); x.fill();
+    for (const ex of [52, 268]) { const pc = mkCanvas(186, 186); drawPortrait(pc, 'happy', false); x.drawImage(pc, 20, 20, 146, 146, ex - 45, 150, 90, 90); }
+  } else { const pc = mkCanvas(186, 186); drawPortrait(pc, 'happy', false); x.drawImage(pc, 70, 30, 180, 180); x.fillStyle = '#c8161c'; x.font = 'bold 28px sans-serif'; x.textAlign = 'center'; x.fillText('ELF OF THE MONTH', 160, 34); }
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
+}
+function buildPresent(w, h, d, seed) {
+  const r = seeded(seed), cols = ['#c8161c', '#1f8a3a', '#1f5fd6', '#f2c230', '#8a2bd6', '#ffffff'], ribs = ['#ffd84a', '#ffffff', '#d42a2a', '#1f8a3a'];
+  const base = cols[Math.floor(r() * cols.length)]; let pat = cols[Math.floor(r() * cols.length)]; if (pat === base) pat = '#ffffff';
+  const ribC = ribs[Math.floor(r() * 4)];
+  const src = model('present');
+  if (src) {
+    const g = new THREE.Group(); g.add(src);
+    const box = src.getObjectByName('present_box'), rib = src.getObjectByName('present_ribbon'), bow = src.getObjectByName('present_bow');
+    box.scale.set(w, h, d); rib.scale.set(w, h, d); bow.position.y = h; bow.scale.setScalar(Math.min(w, d) * 0.85);
+    box.material = STD(0xffffff, { map: texOf(wrapCanvas(base, pat, null, seed)), roughness: 0.45 });
+    const rm = STD(new THREE.Color(ribC), { roughness: 0.3, metalness: 0.25 }); rib.material = rm; eachMesh(bow, m => m.material = rm);
+    return shadowAll(g);
+  }
+  const mat = STD(0xffffff, { map: texOf(wrapCanvas(base, pat, ribC, seed)), roughness: 0.45 });
+  const g = new THREE.Group(); const box = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); box.position.y = h / 2; g.add(box);
+  const bowM = STD(0xffd84a, { roughness: 0.35, metalness: 0.2 });
+  for (const s of [-1, 1]) { const loop = new THREE.Mesh(new THREE.TorusGeometry(Math.min(w, d) * 0.16, Math.min(w, d) * 0.05, 6, 12), bowM); loop.position.set(s * Math.min(w, d) * 0.14, h + Math.min(w, d) * 0.1, 0); loop.rotation.y = Math.PI / 2; loop.rotation.x = s * 0.5; g.add(loop); }
+  return shadowAll(g);
+}
+const SNOWMAT = () => STD(0xf4f8fd, { roughness: 0.9, ...tx('snow', 1, 1, 0.6) });
+function buildCrate(w, h, d) {
+  const src = model('crate');
+  if (src) { const g = new THREE.Group(); src.scale.set(w, h, d); g.add(src); const cm = STD(0xffffff, { ...tx('wood', 1, 1), roughness: 0.85 }), sm = SNOWMAT();
+    eachMesh(src, (m, n) => { m.material = n === 'SNOW' ? sm : cm; }); return shadowAll(g); }
+  const g = new THREE.Group(); const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), STD(0xffffff, { map: TEX.wood, roughness: 0.85 })); m.position.y = h / 2; g.add(m);
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(w * 0.96, 0.08, d * 0.96), STD(0xf4f8fc, { roughness: 0.9 })); cap.position.y = h + 0.04; g.add(cap); return shadowAll(g); }
+function buildTree(h, lights, cables, ornCount = 70) {
+  const g = new THREE.Group(), r = seeded(h * 100);
+  const src = model('tree');
+  if (src) {
+    src.scale.setScalar(h); g.add(src);
+    const nm = STD(0x1d5e2c, { roughness: 0.85, ...tx('fabric', 8, 3, 1.5) }), sm = SNOWMAT(), bm = STD(0x4a2c16, { roughness: 0.95 });
+    eachMesh(src, (m, n) => { m.material = n === 'NEEDLES' ? nm : n === 'SNOW' ? sm : bm; });
+  }
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(h * 0.04, h * 0.06, h * 0.2, 10), STD(0x4a2c16)); trunk.position.y = h * 0.1; if (!src) g.add(trunk);
+  const green = STD(0x0f4d22, { roughness: 0.9, flatShading: true }), snowy = STD(0xf0f6ff, { roughness: 0.9, flatShading: true });
+  const tiers = 5, cones = [];
+  for (let i = 0; i < tiers; i++) {
+    const t = i / tiers, rad = h * (0.36 - t * 0.27), ch = h * 0.32, y = h * 0.16 + i * h * 0.16;
+    cones.push({ rad, y, ch }); if (src) continue;
+    const c = new THREE.Mesh(new THREE.ConeGeometry(rad, ch, 14, 1), green); c.position.y = y + ch / 2; c.rotation.y = r() * 3; g.add(c);
+    const s = new THREE.Mesh(new THREE.ConeGeometry(rad * 0.5, ch * 0.32, 14, 1), snowy); s.position.y = y + ch * 0.84; g.add(s);
+  }
+  // ornaments
+  const oGeo = new THREE.SphereGeometry(h * 0.018, 12, 10), oMesh = new THREE.InstancedMesh(oGeo, STD(0xffffff, { metalness: 0.85, roughness: 0.18 }), ornCount);
+  const ocols = [0xd42a2a, 0xffd24a, 0x2a6fd4, 0xc0c0c0, 0x9a2ad4, 0x2ab04a], m = new THREE.Matrix4(), col = new THREE.Color();
+  for (let i = 0; i < ornCount; i++) {
+    const cn = cones[Math.floor(r() * tiers)], f = 0.15 + r() * 0.8, y = cn.y + cn.ch * f, rr = cn.rad * (1 - f) + 0.02 * h, a = r() * 6.283;
+    m.makeTranslation(Math.cos(a) * rr, y - h * 0.02, Math.sin(a) * rr); oMesh.setMatrixAt(i, m); oMesh.setColorAt(i, col.setHex(ocols[i % ocols.length]));
+  }
+  g.add(oMesh);
+  // star
+  const sh = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + Math.PI / 2, rr = i % 2 ? h * 0.03 : h * 0.07; const px = Math.cos(a) * rr, py = Math.sin(a) * rr; i ? sh.lineTo(px, py) : sh.moveTo(px, py); }
+  const star = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: h * 0.02, bevelEnabled: false }), new THREE.MeshBasicMaterial({ color: new THREE.Color(6, 4.5, 1.2) }));
+  star.position.set(0, h * 1.02, -h * 0.01); g.add(star); g.userData.star = star;
+  // spiral of lights (positions in tree space; caller offsets them)
+  if (lights) {
+    const pts = []; const turns = 5;
+    for (let i = 0; i <= 120; i++) { const t = i / 120, y = h * 0.2 + t * h * 0.76, rad = h * 0.34 * (1 - t) + 0.03 * h, a = t * turns * 6.283; pts.push(new THREE.Vector3(Math.cos(a) * rad * 1.02, y - h * 0.02, Math.sin(a) * rad * 1.02)); }
+    g.userData.lightPts = pts;
+  }
+  return shadowAll(g);
+}
+function buildLamp() {
+  const g = new THREE.Group();
+  const src = model('lamp');
+  if (src) {
+    g.add(src); const cm = STD(0xffffff, { map: rep(TEX.cane, 1, 1), roughness: 0.3 });
+    eachMesh(src, (m, n) => { if (n === 'CANE') m.material = cm; });
+    const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.3, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 1.8, 0.6) })); glass.position.set(0.6, 2.9, 0); g.add(glass);
+    return shadowAll(g, true, false);
+  }
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 3.2, 10), STD(0xffffff, { map: rep(TEX.cane, 1, 3), roughness: 0.35 })); post.position.y = 1.6; g.add(post);
+  const hook = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.07, 8, 16, Math.PI), STD(0xffffff, { map: rep(TEX.cane, 3, 1), roughness: 0.35 })); hook.position.set(0.3, 3.2, 0); g.add(hook);
+  const lantern = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.1, 0.32, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 1.8, 0.6) })); lantern.position.set(0.6, 2.9, 0); g.add(lantern);
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.15, 8), STD(0x1a4a22)); cap.position.set(0.6, 3.1, 0); g.add(cap);
+  return shadowAll(g, true, false);
+}
+function buildSnowman(evil) {
+  const src = model('snowman');
+  if (src) { const g = new THREE.Group(); g.add(src); const sm = STD(0xf6f9ff, { roughness: 0.9, ...tx('snow', 2, 2, 0.8) }); eachMesh(src, (m, n) => { if (n === 'SNOW') m.material = sm; }); return shadowAll(g); }
+  const g = new THREE.Group(), sn = STD(0xf6f9ff, { roughness: 0.9 });
+  [[0.55, 0.5], [0.4, 1.25], [0.28, 1.8]].forEach(([r, y]) => { const s = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 14), sn); s.position.y = y; g.add(s); });
+  const coal = STD(0x111111);
+  for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.04, 6, 6), coal); e.position.set(sx * 0.1, 1.88, 0.25); g.add(e); }
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.3, 8), STD(0xff7a1a)); nose.rotation.x = Math.PI / 2; nose.position.set(0, 1.8, 0.4); g.add(nose);
+  const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.34, 14), STD(0x161616)); hat.position.y = 2.18; g.add(hat);
+  const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.04, 14), STD(0x161616)); brim.position.y = 2.02; g.add(brim);
+  const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.07, 8, 16), STD(evil ? 0x7a0a12 : 0xd42a2a)); scarf.rotation.x = Math.PI / 2; scarf.position.y = 1.55; g.add(scarf);
+  return shadowAll(g);
+}
+function buildCottage() {
+  const g = new THREE.Group();
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(6, 3.2, 5), STD(0xffffff, { ...tx('redWood', 1.25, 0.7) })); wall.position.y = 1.6; g.add(wall);
+  const roofM = STD(0xf4f8fc, { roughness: 0.9 });
+  for (const s of [-1, 1]) { const r = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.35, 5.8), roofM); r.position.set(s * 1.6, 4.1, 0); r.rotation.z = -s * 0.6; g.add(r); }
+  const tri = new THREE.Shape([new THREE.Vector2(-3, 0), new THREE.Vector2(3, 0), new THREE.Vector2(0, 2.1)]);
+  for (const z of [-2.51, 2.51]) { const m = new THREE.Mesh(new THREE.ShapeGeometry(tri), STD(0xffffff, { ...tx('redWood', 0.21, 0.2), side: THREE.DoubleSide })); m.position.set(0, 3.2, z); g.add(m); }
+  const door = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2, 0.1), STD(0x1f8a3a)); door.position.set(0, 1, -2.53); g.add(door);
+  const win = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.9), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.2, 0.35) })); win.position.set(1.8, 1.9, -2.52); win.rotation.y = Math.PI; g.add(win);
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.6), new THREE.MeshStandardMaterial({ map: signTexture([{ t: "SPIRIT'S PLACE", s: 64, b: 1 }], '#1f6a32', '#fff6d0', 512, 170) }));
+  sign.position.set(0, 2.5, -2.56); sign.rotation.y = Math.PI; g.add(sign);
+  return shadowAll(g);
+}
+function buildPencil() {
+  const g = new THREE.Group();
+  const src = model('pencil');
+  if (src) { g.add(src); eachMesh(src, (m, n) => { if (n === 'PENCIL') { m.material = m.material.clone(); m.material.emissive = new THREE.Color(0.5, 0.3, 0.02); } }); g.rotation.z = 0.6; return g; }
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.8, 6), STD(0xffc81a, { metalness: 0.7, roughness: 0.25, emissive: 0x553300 })); g.add(body);
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.2, 6), STD(0xf1c58c)); tip.position.y = -0.5; tip.rotation.x = Math.PI; g.add(tip);
+  const lead = new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.07, 6), STD(0x222222)); lead.position.y = -0.58; lead.rotation.x = Math.PI; g.add(lead);
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.1, 12), STD(0xd0d0d0, { metalness: 1, roughness: 0.2 })); band.position.y = 0.45; g.add(band);
+  const er = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.12, 12), STD(0xff8aa0)); er.position.y = 0.56; g.add(er);
+  g.rotation.z = 0.6; return g;
+}
+function buildKey() {
+  const src = model('key');
+  if (src) { const g = new THREE.Group(); g.add(src); eachMesh(src, m => { m.material = STD(0xffcc33, { metalness: 1, roughness: 0.2, emissive: 0x442200 }); }); return g; }
+  const g = new THREE.Group(), m = STD(0xffcc33, { metalness: 1, roughness: 0.2, emissive: 0x442200 });
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.05, 8, 18), m); ring.position.y = 0.3; g.add(ring);
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.5, 8), m); g.add(shaft);
+  for (const y of [-0.15, -0.23]) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.05, 0.04), m); t.position.set(0.08, y, 0); g.add(t); }
+  return g;
+}
+function buildDustPile() {
+  const g = new THREE.Group();
+  const src = model('dustpile');
+  if (src) { g.add(src); const dm = new THREE.MeshStandardMaterial({ color: 0xffd34a, emissive: new THREE.Color(1.4, 0.9, 0.15), metalness: 0.6, roughness: 0.3 }), gm = new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 3.8, 0.9) });
+    eachMesh(src, (m, n) => { m.material = n === 'DUST' ? dm : gm; }); return g; }
+  const c = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.22, 12), new THREE.MeshStandardMaterial({ color: 0xffd34a, emissive: new THREE.Color(1.6, 1.1, 0.2), metalness: 0.6, roughness: 0.3 }));
+  c.position.y = 0.11; g.add(c); return g;
+}
+function buildCookies() {
+  const src = model('cookies');
+  if (src) { const g = new THREE.Group(); g.add(src); return shadowAll(g); }
+  const g = new THREE.Group();
+  const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.22, 0.04, 18), STD(0xffffff, { roughness: 0.3 })); plate.position.y = 0.02; g.add(plate);
+  for (let i = 0; i < 3; i++) { const ck = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.03, 12), STD(0xb9773a)); ck.position.set(Math.cos(i * 2.1) * 0.1, 0.06 + i * 0.02, Math.sin(i * 2.1) * 0.1); g.add(ck); }
+  const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.22, 12), STD(0xffffff, { roughness: 0.2 })); glass.position.set(0.15, 0.13, -0.1); g.add(glass);
+  return shadowAll(g);
+}
+
+/* ============================ ENEMIES ============================
+   Add new bad guys here. "future" ones are planned for the next versions. */
+const ENEMY_TYPES = {
+  evilElf: { name: 'Evil Elf', hp: 100, speed: 3.0, fire: [1.9, 2.9], dmg: 9, range: 17, alert: 15, scale: 1.0, pal: 'evil', points: 10, proj: 13, burst: 1 },
+  keyholder: { name: 'Keyholder Elf', hp: 180, speed: 2.7, fire: [1.4, 2.2], dmg: 11, range: 18, alert: 15, scale: 1.22, pal: 'evil', points: 10, proj: 14, burst: 3, dropsKey: true },
+  leaderElf: { name: 'Leader Elf', future: true, note: 'giant elf, shoots wrapping paper; beat him with your own wrapping paper gun (level 3)' },
+  sentaKlaws: { name: 'Senta Klaws', future: true, note: 'final boss: uses everything you collected; hit him once with everything to turn him good' }
+};
+// "The farther you go the harder it gets": every level is tougher, and every elf you beat makes the rest of them faster and meaner.
+function difficulty(levelNum, beaten) {
+  const L = levelNum - 1;
+  return { hp: 1 + 0.2 * L, speed: (1 + 0.07 * L) * (1 + 0.05 * beaten), fire: (1 + 0.1 * L) * (1 + 0.07 * beaten), dmg: (1 + 0.25 * L) * (1 + 0.08 * beaten) };
+}
+
+/* ============================ LEVELS ============================
+   Each level: name, where, what it teaches, start spot, build() for the scenery,
+   and the enemies, clues, special classroom object, pickups and exit door. */
+const LEVELS = [
+  {
+    id: 1, name: 'The Workshop Entrance', where: 'The North Pole', teaches: 'How to use Spirit', tutorial: true, music: 'level',
+    start: { x: 0, z: 61, yaw: 0 },
+    bounds: { minX: -29, maxX: 29, minZ: -26, maxZ: 66 },
+    build: buildWorkshopEntrance,
+    enemies: [
+      { type: 'evilElf', x: -6, z: 30 }, { type: 'evilElf', x: 7, z: 25 },
+      { type: 'evilElf', x: -11, z: 5 }, { type: 'evilElf', x: 12, z: 1 },
+      { type: 'evilElf', x: -5, z: -19 }, { type: 'keyholder', x: 3, z: -20 }
+    ],
+    clues: [
+      { x: -9, z: 41, kind: 'page', title: 'Clue 1 of 3: A torn page of the Nice List!', text: 'Someone ripped it right out of Santa\'s book. Every name is scribbled over in red crayon...' },
+      { x: 10, z: -3, kind: 'boots', title: 'Clue 2 of 3: GIANT boot prints!', text: 'Way too big for an elf... and they smell like burnt cookies. Who has feet THIS big?' },
+      { x: -19, z: -8, kind: 'globe', title: 'Clue 3 of 3: A piece of a giant snow globe!', text: 'Tiny shapes are painted inside it. They look like... Santa and the elves?!' }
+    ],
+    cluesDone: 'Someone HUGE took the Nice List and a giant snow globe... Spirit has to get inside the workshop!',
+    special: { x: 25.5, y: 4.2, z: -20, name: 'the Golden Pencil', text: 'The special classroom object! Santa writes the Nice List with it.' },
+    dust: [[2, 52], [-2, 44], [3, 34], [-13, 18], [14, 12], [0, 8], [-9, -6], [12, -12], [-22, -20], [0, -15]],
+    cookies: [[-14, 52], [16, 20], [-22, -2]],
+    door: { x: 0, z: -24 }
+  },
+  { id: 2, name: 'Inside the Workshop', where: 'In the workshop', teaches: 'A new villain is introduced', locked: true },
+  { id: 3, name: 'The Wrapping Station', where: 'In the workshop', teaches: 'Get the wrapping paper gun', locked: true },
+  { id: 15, name: 'Senta Klaws', where: "Santa's living room", teaches: 'The final boss', locked: true }
+];
+
+/* ---------- Level 1 scenery: the workshop entrance ---------- */
+function buildWorkshopEntrance(scene) {
+  const W = { boxes: [], bulbs: [], cables: [], spin: [], glow: [], smoke: [] };
+  const box = (minX, maxX, minZ, maxZ, top) => W.boxes.push({ minX, maxX, minZ, maxZ, top });
+  scene.background = new THREE.Color(0x9cc3e8);
+  scene.fog = new THREE.Fog(0xc6dbef, 70, 430);
+
+  // sky dome: a bright blue, snowy winter sky
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 16), new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: { sun: { value: new THREE.Vector3(0.45, 0.55, 0.7).normalize() } },
+    vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform vec3 sun; varying vec3 vD; void main(){ float h = max(vD.y, 0.0);
+      vec3 c = mix(vec3(0.80,0.88,0.96), vec3(0.18,0.42,0.80), pow(h, 0.55));
+      float s = max(dot(vD, sun), 0.0); c += vec3(1.0,0.9,0.7) * (pow(s, 600.0) * 6.0 + pow(s, 12.0) * 0.25);
+      gl_FragColor = vec4(c * 1.1, 1.0); }`
+  }));
+  sky.renderOrder = -1; scene.add(sky); W.sky = sky;
+
+  // lights: low winter sun, sky light, warm lamps
+  const sun = new THREE.DirectionalLight(0xfff0d8, 1.3); sun.position.set(45, 70, 55); sun.target.position.set(0, 0, 15);
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = -60; sc.right = 60; sc.top = 75; sc.bottom = -75; sc.near = 10; sc.far = 240;
+  sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03; scene.add(sun, sun.target);
+  scene.add(new THREE.HemisphereLight(0xbfd8ff, 0xdfe8f5, 0.5));
+  const doorLight = new THREE.PointLight(0xffb060, 2.2, 22, 2); doorLight.position.set(0, 5, -20); scene.add(doorLight);
+  const treeLight = new THREE.PointLight(0xff8a6a, 1.6, 18, 2); treeLight.position.set(-14, 4, -8); scene.add(treeLight); W.treeLight = treeLight;
+  const cotLight = new THREE.PointLight(0xffc070, 1.4, 14, 2); cotLight.position.set(0, 3, 67); scene.add(cotLight);
+
+  // snowy ground + paths
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(1200, 1200), STD(0xffffff, { ...tx('snow', 120, 120, 0.7), roughness: 0.95 }));
+  ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+  const pathM = STD(0xffffff, { ...tx('cobble', 2, 32, 0.6), roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -2 });
+  const path = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 70), pathM); path.rotation.x = -Math.PI / 2; path.position.set(0, 0.02, 31); path.receiveShadow = true; scene.add(path);
+  const plaza = new THREE.Mesh(new THREE.PlaneGeometry(32, 24), STD(0xffffff, { ...tx('cobble', 14.5, 11, 0.6), roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -3 }));
+  plaza.rotation.x = -Math.PI / 2; plaza.position.set(0, 0.025, -13.5); plaza.receiveShadow = true; scene.add(plaza);
+  // little snow drifts along the path
+  const driftM = STD(0xf6f9ff, { roughness: 0.95 }); const r = seeded(21);
+  for (let z = 64; z > 0; z -= 2.2) for (const s of [-1, 1]) { const d = new THREE.Mesh(new THREE.SphereGeometry(0.6 + r() * 0.5, 10, 6), driftM); d.scale.set(1.4, 0.35, 1); d.position.set(s * (2.6 + r() * 0.5), 0, z + r()); d.receiveShadow = true; scene.add(d); }
+
+  // ---------- the workshop: wooden, painted red, green & red trim ----------
+  const WS = new THREE.Group(); WS.position.set(0, 0, -40); scene.add(WS);
+  const side = STD(0xffffff, { ...tx('redWood', 6.2, 2.8), roughness: 0.7 }), front = STD(0xffffff, { ...tx('redWood', 8.3, 2.8), roughness: 0.7 }), plain = STD(0x6a1410);
+  const walls = new THREE.Mesh(new THREE.BoxGeometry(40, 14, 30), [side, side, plain, plain, front, front]); walls.position.y = 7; WS.add(walls);
+  const green = STD(0x17702e, { roughness: 0.6 }), red = STD(0xc0161b, { roughness: 0.6 }), gold = STD(0xffcc44, { metalness: 0.9, roughness: 0.25 });
+  const add = (geo, mat, x, y, z, parent = WS) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); parent.add(m); return m; };
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(new THREE.BoxGeometry(0.8, 14, 0.8), green, sx * 20, 7, sz * 15);
+  add(new THREE.BoxGeometry(40.6, 0.9, 30.6), green, 0, 0.45, 0);
+  add(new THREE.BoxGeometry(40.6, 0.6, 30.6), red, 0, 13.7, 0);
+  add(new THREE.BoxGeometry(40.4, 0.25, 30.4), STD(0xffffff), 0, 13.3, 0);
+  // gables
+  const tri = new THREE.Shape([new THREE.Vector2(-20.3, 0), new THREE.Vector2(20.3, 0), new THREE.Vector2(0, 10.15)]);
+  const gm = STD(0xffffff, { ...tx('redWood', 1 / 4.8, 1 / 5), roughness: 0.7, side: THREE.DoubleSide });
+  for (const z of [15.02, -15.02]) add(new THREE.ShapeGeometry(tri), gm, 0, 14, z);
+  // roof covered in thick snow, red under-edge
+  const a = Math.atan2(10, 20), L = 24.2, snowRoof = STD(0xf4f8fd, { roughness: 0.92 });
+  for (const s of [-1, 1]) {
+    const cx = s * Math.cos(a) * L / 2, cy = 24 - Math.sin(a) * L / 2;
+    const slab = add(new THREE.BoxGeometry(L, 1.1, 33), snowRoof, cx + s * Math.sin(a) * 0.55, cy + Math.cos(a) * 0.55, 0); slab.rotation.z = -s * a;
+    const edge = add(new THREE.BoxGeometry(L, 0.35, 33.2), red, cx, cy - 0.05, 0); edge.rotation.z = -s * a;
+    // icicles along the eaves
+    const icM = new THREE.MeshStandardMaterial({ color: 0xdff2ff, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.85 });
+    for (let z = -16; z <= 16; z += 0.9) { const ic = add(new THREE.ConeGeometry(0.12, 0.5 + r() * 0.9, 6), icM, s * 21.6, 13.0, z); ic.rotation.x = Math.PI; }
+  }
+  // ridge lights + front gable light string
+  lightString(W.bulbs, [new THREE.Vector3(-21.6, 13.2, -23.3), new THREE.Vector3(0, 24.0, -23.3), new THREE.Vector3(21.6, 13.2, -23.3)], 0.6, 0.15, W.cables);
+  lightString(W.bulbs, [new THREE.Vector3(-20, 12.9, -24.6), new THREE.Vector3(-10, 12.9, -24.6), new THREE.Vector3(0, 12.9, -24.6), new THREE.Vector3(10, 12.9, -24.6), new THREE.Vector3(20, 12.9, -24.6)], 0.55, 0.9, W.cables);
+  lightString(W.bulbs, [new THREE.Vector3(20.6, 12.9, -25), new THREE.Vector3(20.6, 12.9, -40), new THREE.Vector3(20.6, 12.9, -55)], 0.6, 0.9, W.cables);
+  lightString(W.bulbs, [new THREE.Vector3(-20.6, 12.9, -25), new THREE.Vector3(-20.6, 12.9, -40), new THREE.Vector3(-20.6, 12.9, -55)], 0.6, 0.9, W.cables);
+  // big front doors (shut tight, Senta's banner above)
+  add(new THREE.BoxGeometry(8, 10, 0.5), green, 0, 5, 15.1);
+  for (const sx of [-1, 1]) {
+    const leaf = add(new THREE.BoxGeometry(3.4, 8.8, 0.3), STD(0xffffff, { ...tx('redWood', 0.6, 1.6), color: 0x9a6a50 }), sx * 1.75, 4.4, 15.35);
+    add(new THREE.SphereGeometry(0.16, 10, 8), gold, sx * 0.45, 4.2, 15.6);
+    for (const y of [2, 6.8]) add(new THREE.BoxGeometry(3.2, 0.25, 0.1), STD(0x222222, { metalness: 0.7, roughness: 0.4 }), sx * 1.75, y, 15.52);
+  }
+  const wr = model('wreath');
+  if (wr) { wr.position.set(0, 11.6, 15.45); WS.add(wr); }
+  else { add(new THREE.TorusGeometry(1.3, 0.42, 10, 24), STD(0x0f5a24, { roughness: 0.9, flatShading: true }), 0, 11.6, 15.4);
+    for (let i = 0; i < 10; i++) add(new THREE.SphereGeometry(0.12, 8, 6), STD(0xd42a2a, { roughness: 0.3 }), Math.cos(i * 0.63) * 1.3, 11.6 + Math.sin(i * 0.63) * 1.3, 15.8);
+    add(new THREE.BoxGeometry(0.9, 0.6, 0.2), red, 0, 10.3, 15.8); }
+  lightString(W.bulbs, [new THREE.Vector3(-4.2, 0.4, -24.6), new THREE.Vector3(-4.2, 10.2, -24.6), new THREE.Vector3(4.2, 10.2, -24.6), new THREE.Vector3(4.2, 0.4, -24.6)], 0.45, 0.05, null);
+  const banner = add(new THREE.PlaneGeometry(14, 3.4), new THREE.MeshStandardMaterial({ map: signTexture([{ t: 'PROPERTY OF SENTA KLAWS', s: 62, b: 1 }, { t: '(good elves NOT allowed)', s: 40 }], '#3a0606', '#ff5a4a', 1024, 250, '#111'), roughness: 0.9, side: THREE.DoubleSide }), 0, 17, 15.08);
+  // windows: warm and cozy... except one glowing spooky purple
+  for (const wx of [-15, -9, 9, 15]) {
+    add(new THREE.BoxGeometry(3.6, 4.6, 0.35), green, wx, 7, 15.1);
+    const glass = add(new THREE.PlaneGeometry(3, 4), new THREE.MeshBasicMaterial({ color: wx === 9 ? new THREE.Color(1.6, 0.4, 3.2) : new THREE.Color(1.7, 0.75, 0.16) }), wx, 7, 15.29);
+    if (wx === 9) W.glow.push(glass);
+    add(new THREE.BoxGeometry(3, 0.18, 0.1), green, wx, 7, 15.33); add(new THREE.BoxGeometry(0.18, 4, 0.1), green, wx, 7, 15.33);
+    add(new THREE.BoxGeometry(3.9, 0.4, 0.7), STD(0xf4f8fd), wx, 4.75, 15.4);
+  }
+  const roundWin = add(new THREE.CircleGeometry(1.4, 24), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.8, 0.4, 3.5) }), 0, 20.6, 15.04); W.glow.push(roundWin);
+  add(new THREE.TorusGeometry(1.45, 0.2, 8, 24), green, 0, 20.6, 15.1);
+  // photos of Santa and the elves by the door
+  for (const [px, kind] of [[-6.2, 'santa'], [6.2, 'spirit']]) {
+    add(new THREE.BoxGeometry(2.9, 2.4, 0.15), STD(0xd4a017, { metalness: 0.6, roughness: 0.3 }), px, 5.6, 15.1);
+    add(new THREE.PlaneGeometry(2.5, 2.0), STD(0xffffff, { map: photoTexture(kind), roughness: 0.4 }), px, 5.6, 15.2);
+  }
+  // chimney puffing spooky purple smoke
+  const ch = add(new THREE.BoxGeometry(2.6, 7, 2.6), STD(0xffffff, { ...tx('brick', 1, 1) }), 9, 22, -5);
+  add(new THREE.BoxGeometry(3.0, 0.5, 3.0), STD(0xf4f8fd), 9, 25.7, -5);
+  W.smoke.push(new THREE.Vector3(9, 26.5, -45));
+  // right side door: the path to Santa's house starts here (later levels)
+  add(new THREE.BoxGeometry(0.4, 7, 4.6), green, 20.2, 3.5, 7); add(new THREE.BoxGeometry(0.3, 6.2, 3.8), STD(0x7a4a30), 20.35, 3.1, 7);
+  box(-20.4, 20.4, -55.4, -24.6, 40);
+  shadowAll(WS); banner.castShadow = false;
+  // sign to Santa's house
+  const sp = new THREE.Group(); sp.position.set(17, 0, -23.2); scene.add(sp);
+  add(new THREE.CylinderGeometry(0.1, 0.1, 2.6, 8), STD(0x5a3a1e), 0, 1.3, 0, sp);
+  const sg = add(new THREE.BoxGeometry(2.6, 0.8, 0.1), STD(0xffffff, { map: signTexture([{ t: "SANTA'S HOUSE  \u2192", s: 70, b: 1 }], '#6a4422', '#fff2c0', 512, 160) }), 0.6, 2.3, 0, sp);
+  shadowAll(sp); box(16.8, 17.2, -23.4, -23.0, 2.6);
+
+  // ---------- toy delivery shed (the secret is on its roof!) ----------
+  const shed = new THREE.Group(); shed.position.set(25, 0, -19.5); scene.add(shed);
+  add(new THREE.BoxGeometry(6, 4.2, 9), [side, side, plain, plain, front, front], 0, 2.1, 0, shed);
+  add(new THREE.BoxGeometry(6.6, 0.5, 9.6), STD(0xf4f8fd, { roughness: 0.92 }), 0, 4.45, 0, shed);
+  add(new THREE.BoxGeometry(6.2, 0.4, 9.2), green, 0, 4.05, 0, shed);
+  add(new THREE.PlaneGeometry(3.5, 1), STD(0xffffff, { map: signTexture([{ t: 'TOY DELIVERY', s: 72, b: 1 }], '#17702e', '#fff', 512, 150) }), 0, 3.3, 4.52, shed);
+  add(new THREE.BoxGeometry(3, 2.8, 0.1), STD(0x5a3a1e), 0, 1.4, 4.52, shed);
+  shadowAll(shed); box(22, 28, -24, -15, 4.7);
+  // crate steps up to the shed roof
+  for (const [x0, x1, z0, z1, top] of [[19.4, 20.8, -14.6, -13.2, 1.1], [21.2, 22.6, -14.6, -13.2, 2.1], [23.0, 24.4, -15.0, -13.6, 3.1]]) {
+    const c = buildCrate(x1 - x0, top, z1 - z0); c.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2); scene.add(c); box(x0, x1, z0, z1, top + 0.08);
+  }
+
+  // ---------- the big Christmas tree ----------
+  const tree = buildTree(11, true); tree.position.set(-14, 0, -12); scene.add(tree); box(-15.6, -12.4, -13.6, -10.4, 12);
+  for (const p of tree.userData.lightPts) W.bulbs.push(p.clone().add(tree.position));
+  W.spin.push(tree.userData.star);
+  const pr = seeded(5);
+  for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + 0.3, rad = 3.1 + pr() * 0.8, w = 0.6 + pr() * 0.7, h = 0.5 + pr() * 0.6;
+    const p = buildPresent(w, h, w * (0.8 + pr() * 0.4), 100 + i); p.position.set(-14 + Math.cos(a) * rad, 0, -12 + Math.sin(a) * rad); p.rotation.y = pr() * 3; scene.add(p); }
+
+  // ---------- candy-cane lamp posts with light strings along the stone path ----------
+  for (let z = 58; z >= 4; z -= 9) for (const s of [-1, 1]) {
+    const lp = buildLamp(); lp.position.set(s * 3.3, 0, z); lp.rotation.y = s < 0 ? 0 : Math.PI; scene.add(lp); box(s * 3.3 - 0.2, s * 3.3 + 0.2, z - 0.2, z + 0.2, 3.3);
+    if (z - 9 >= 4) lightString(W.bulbs, [new THREE.Vector3(s * 3.3, 3.1, z), new THREE.Vector3(s * 3.3, 3.1, z - 9)], 0.5, 0.7, W.cables);
+    if ((z - 4) % 18 === 0 && s > 0) lightString(W.bulbs, [new THREE.Vector3(-3.3, 3.25, z), new THREE.Vector3(3.3, 3.25, z)], 0.45, 0.6, W.cables);
+  }
+  for (const [lx, lz] of [[-15, -2], [15, -2], [-25, -23], [13, -23.5]]) { const lp = buildLamp(); lp.position.set(lx, 0, lz); lp.rotation.y = lx < 0 ? 0 : Math.PI; scene.add(lp); box(lx - 0.2, lx + 0.2, lz - 0.2, lz + 0.2, 3.3); }
+  lightString(W.bulbs, [new THREE.Vector3(-15, 3.1, -2), new THREE.Vector3(-3.3, 3.1, 4)], 0.5, 0.8, W.cables);
+  lightString(W.bulbs, [new THREE.Vector3(15, 3.1, -2), new THREE.Vector3(3.3, 3.1, 4)], 0.5, 0.8, W.cables);
+
+  // ---------- cover: crates, presents, snowmen ----------
+  const crates = [[6, -8, 1.4, 1.2, 1.4], [-7, -3, 1.2, 1.0, 1.2], [11, -16, 1.5, 1.3, 1.5], [-4, 18, 1.3, 1.1, 1.3], [6, 37, 1.2, 1.0, 1.2], [-20, 8, 1.4, 1.2, 1.4], [20, 28, 1.3, 1.1, 1.3]];
+  for (const [x, z, w, h, d] of crates) { const c = buildCrate(w, h, d); c.position.set(x, 0, z); scene.add(c); box(x - w / 2, x + w / 2, z - d / 2, z + d / 2, h + 0.08); }
+  const pres = [[8.2, -9.7, 1, 0.9, 1], [-8, 25, 1.2, 1.1, 0.9], [4.5, 11, 0.9, 0.8, 0.9], [-3, -12, 1.3, 1.2, 1.3], [-17, 30, 1.1, 0.9, 1.1], [15, 44, 1, 1, 1]];
+  pres.forEach(([x, z, w, h, d], i) => { const p = buildPresent(w, h, d, 40 + i); p.position.set(x, 0, z); scene.add(p); box(x - w / 2, x + w / 2, z - d / 2, z + d / 2, h); });
+  for (const [x, z, ry] of [[-8, 47, 0.5], [9, 53, -0.6], [-24, -10, 1.2]]) { const s = buildSnowman(false); s.position.set(x, 0, z); s.rotation.y = ry; scene.add(s); box(x - 0.5, x + 0.5, z - 0.5, z + 0.5, 2.3); }
+
+  // ---------- Spirit's cottage behind the start ----------
+  const cot = buildCottage(); cot.position.set(0, 0, 72.5); scene.add(cot);
+
+  // ---------- edge of the play area: snow banks + pine forest ----------
+  const bankM = STD(0xf6f9ff, { roughness: 0.95 });
+  const edge = (x, z) => { const b = new THREE.Mesh(new THREE.SphereGeometry(2.2 + r() * 1.5, 12, 8), bankM); b.scale.set(1.3, 0.55, 1.3); b.position.set(x, 0, z); b.receiveShadow = true; b.castShadow = true; scene.add(b); };
+  for (let z = -24; z <= 66; z += 3.2) { edge(-31.5, z); edge(31.5, z); }
+  for (let x = -30; x <= 30; x += 3.2) if (Math.abs(x) > 4) edge(x, 68);
+  const fN = 420, cone = new THREE.ConeGeometry(1, 1, 8), dark = STD(0x0d4220, { roughness: 0.9, flatShading: true }), capM = STD(0xf2f7ff, { roughness: 0.9, flatShading: true });
+  const trees = new THREE.InstancedMesh(cone, dark, fN), caps = new THREE.InstancedMesh(cone, capM, fN); const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sv = new THREE.Vector3(), pv = new THREE.Vector3();
+  let n = 0, tries = 0;
+  while (n < fN && tries++ < 5000) {
+    const x = (r() - 0.5) * 360, z = (r() - 0.5) * 360 - 20;
+    if (x > -35 && x < 35 && z > -60 && z < 78) continue;
+    if (x > 20 && x < 120 && z < -120 && z > -260) continue;
+    const h = 7 + r() * 9, w = h * 0.32;
+    pv.set(x, h / 2, z); sv.set(w, h, w); m4.compose(pv, q, sv); trees.setMatrixAt(n, m4);
+    pv.set(x, h * 0.84, z); sv.set(w * 0.45, h * 0.32, w * 0.45); m4.compose(pv, q, sv); caps.setMatrixAt(n, m4); n++;
+  }
+  trees.count = caps.count = n; trees.castShadow = true; scene.add(trees, caps);
+
+  // ---------- the mountain and Santa's house at the top of the path ----------
+  const rock = STD(0x7c8898, { roughness: 1, flatShading: true }), snowcap = STD(0xf6f9ff, { roughness: 0.9, flatShading: true });
+  for (const [x, z, h, rad] of [[-160, -330, 170, 130], [10, -380, 230, 160], [190, -340, 190, 140], [-300, -200, 130, 110], [320, -160, 150, 120], [-260, 120, 110, 100], [300, 150, 120, 110]]) {
+    const m = new THREE.Mesh(new THREE.ConeGeometry(rad, h, 9), rock); m.position.set(x, h / 2 - 2, z); scene.add(m);
+    const c = new THREE.Mesh(new THREE.ConeGeometry(rad * 0.42, h * 0.42, 9), snowcap); c.position.set(x, h * 0.79 - 2, z); scene.add(c);
+  }
+  const hill = new THREE.Mesh(new THREE.SphereGeometry(80, 32, 16), STD(0xffffff, { ...tx('snow', 12, 12), roughness: 0.95 })); hill.scale.set(1, 0.42, 1); hill.position.set(75, -2, -200); scene.add(hill);
+  const SH = buildSantaHouse(); SH.position.set(75, 31, -200); SH.rotation.y = -0.3; scene.add(SH);
+  SH.updateMatrixWorld(true); for (const p of SH.userData.lightPts) W.bulbs.push(p.clone().applyMatrix4(SH.matrixWorld));
+  // winding light path up the hill to Santa's house
+  const wpts = []; for (let i = 0; i <= 14; i++) { const t = i / 14; const x = 24 + t * 50 + Math.sin(t * 9) * 14, z = -30 - t * 160; const dx = x - 75, dz = z + 200, d = Math.sqrt(dx * dx + dz * dz); const y = d < 80 ? 33.6 * Math.sqrt(Math.max(0, 1 - (d / 80) ** 2)) - 2 : 0; wpts.push(new THREE.Vector3(x, y + 0.8, z)); }
+  lightString(W.bulbs, wpts, 1.6, 0.1, null);
+
+  W.lights = buildLights(W.bulbs, W.cables, scene);
+
+  // falling snow
+  const SN = 2600, sp2 = new Float32Array(SN * 3); for (let i = 0; i < SN; i++) { sp2[i * 3] = (r() - 0.5) * 60; sp2[i * 3 + 1] = r() * 25; sp2[i * 3 + 2] = (r() - 0.5) * 60; }
+  const sg2 = new THREE.BufferGeometry(); sg2.setAttribute('position', new THREE.BufferAttribute(sp2, 3));
+  const flake = mkCanvas(32, 32), fx = flake.getContext('2d'), fg = fx.createRadialGradient(16, 16, 0, 16, 16, 16); fg.addColorStop(0, 'rgba(255,255,255,1)'); fg.addColorStop(1, 'rgba(255,255,255,0)'); fx.fillStyle = fg; fx.fillRect(0, 0, 32, 32);
+  const snow = new THREE.Points(sg2, new THREE.PointsMaterial({ size: 0.13, map: new THREE.CanvasTexture(flake), transparent: true, depthWrite: false, color: 0xffffff }));
+  snow.frustumCulled = false; scene.add(snow); W.snow = snow;
+  return W;
+}
+function buildSantaHouse() {
+  const g = new THREE.Group(), U = g.userData; U.lightPts = [];
+  const wallM = STD(0xffffff, { ...tx('redWood', 3, 2), roughness: 0.7 }), green = STD(0x17702e), snowM = STD(0xf4f8fd, { roughness: 0.9 });
+  const b = new THREE.Mesh(new THREE.BoxGeometry(22, 14, 16), wallM); b.position.y = 7; g.add(b);
+  for (const s of [-1, 1]) { const r = new THREE.Mesh(new THREE.BoxGeometry(14.5, 0.8, 18), snowM); r.position.set(s * 5.6, 18.6, 0); r.rotation.z = -s * 0.72; g.add(r); }
+  const tri = new THREE.Shape([new THREE.Vector2(-11, 0), new THREE.Vector2(11, 0), new THREE.Vector2(0, 9.6)]);
+  for (const z of [8.01, -8.01]) { const m = new THREE.Mesh(new THREE.ShapeGeometry(tri), STD(0x17702e, { side: THREE.DoubleSide })); m.position.set(0, 14, z); g.add(m); }
+  const wm = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.2, 0.35) });
+  for (const [x, y] of [[-6, 4], [6, 4], [-6, 10], [6, 10], [0, 17.5]]) { const w = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), wm); w.position.set(x, y, 8.05); g.add(w); }
+  const chim = new THREE.Mesh(new THREE.BoxGeometry(2, 6, 2), STD(0xffffff, { ...tx('brick', 1, 1) })); chim.position.set(-5, 21, -2); g.add(chim);
+  for (const p of [[-11.5, 14, 8.2], [0, 23.7, 8.2], [11.5, 14, 8.2]]) U.lightPts.push(new THREE.Vector3(...p));
+  const tmp = [], out = []; lightString(tmp, [new THREE.Vector3(-11.5, 14, 8.3), new THREE.Vector3(0, 23.7, 8.3), new THREE.Vector3(11.5, 14, 8.3)], 0.9, 0.1, null);
+  lightString(tmp, [new THREE.Vector3(-11, 7.5, 8.3), new THREE.Vector3(11, 7.5, 8.3)], 0.9, 0.5, null);
+  g.updateMatrixWorld(); U.lightPts = tmp; U.localLights = true;
+  return shadowAll(g, false, true);
+}
+
+/* ============================ GAME ============================ */
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(72, 16 / 9, 0.05, 1500);
+camera.rotation.order = 'YXZ';
+const FX = new Particles(4000, true); scene.add(FX.points);
+const dyn = new THREE.Group(); scene.add(dyn);          // everything that resets with the level
+
+// first-person hands (drawn on top, like every console FPS)
+const handScene = new THREE.Scene(), handCam = new THREE.PerspectiveCamera(58, 16 / 9, 0.01, 10);
+handScene.add(new THREE.HemisphereLight(0xdfeeff, 0x8090a0, 1.1)); const hd = new THREE.DirectionalLight(0xfff0dd, 1.2); hd.position.set(1, 2, 1); handScene.add(hd);
+const HANDS = (() => {
+  const mk = (sx) => {
+    const g = new THREE.Group(); g.position.set(sx * 0.25, -0.3, -0.3);
+    const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.5, 14), STD(0x1f8a3a, { roughness: 0.85 })); sleeve.rotation.x = Math.PI / 2; sleeve.position.z = -0.25; g.add(sleeve);
+    const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.065, 0.026, 8, 18), STD(0xd42a2a)); cuff.position.z = -0.48; g.add(cuff);
+    const cuff2 = new THREE.Mesh(new THREE.TorusGeometry(0.062, 0.014, 6, 18), STD(0xffffff)); cuff2.position.z = -0.45; g.add(cuff2);
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.058, 14, 10), STD(0xffd3b0, { roughness: 0.55 })); hand.scale.set(1, 0.85, 1.2); hand.position.z = -0.55; g.add(hand);
+    const thumb = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 6), STD(0xffd3b0)); thumb.position.set(-sx * 0.05, 0.02, -0.55); g.add(thumb);
+    const dust = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 3.8, 0.8) })); dust.position.set(0, 0.05, -0.6); g.add(dust);
+    g.rotation.set(0.22, sx * -0.28, 0); g.userData = { dust, base: g.position.clone() };
+    handScene.add(g); return g;
+  };
+  return { R: mk(1), L: mk(-1) };
+})();
+
+/* ---------- world state ---------- */
+let WORLD = null, LV = null;
+const G = {
+  state: 'boot', levelIdx: 0, score: 0, startScore: 0, time: 0, hp: 100, dust: 50, clues: 0, pencil: false, key: false, beaten: 0, hits: 0,
+  enemies: [], shots: [], pickups: [], clueObjs: [], special: null, keyObj: null, msgT: 0, doorMsgT: 0, emptyT: 0, cluesShown: false, lowHp: 100
+};
+const P = { pos: new THREE.Vector3(), vy: 0, yaw: 0, pitch: 0, ground: true, dodgeT: 0, dodgeCd: 0, dvx: 0, dvz: 0, inv: 0, throwCd: 0, tossCd: 0, bob: 0, stepT: 0, throwA: 0, tossA: 0, shake: 0, hurtFx: 0, fovKick: 0, deadT: 0 };
+const EYE = 0.82, PR = 0.33;
+
+function loadLevelScenery(idx) {
+  // (only Level 1 exists in this first version; more levels plug in here)
+  if (WORLD && LV === LEVELS[idx]) return;
+  LV = LEVELS[idx]; WORLD = LV.build(scene);
+}
+
+/* ---------- collisions ---------- */
+function collide(pos, rad, h = 1.0) {
+  for (const b of WORLD.boxes) {
+    if (pos.y >= b.top - 0.05 || pos.y + h <= 0) continue;
+    const cx = clamp(pos.x, b.minX, b.maxX), cz = clamp(pos.z, b.minZ, b.maxZ), dx = pos.x - cx, dz = pos.z - cz, d2 = dx * dx + dz * dz;
+    if (d2 >= rad * rad) continue;
+    if (d2 > 1e-8) { const d = Math.sqrt(d2), k = (rad - d) / d; pos.x += dx * k; pos.z += dz * k; }
+    else { const pl = [pos.x - b.minX, b.maxX - pos.x, pos.z - b.minZ, b.maxZ - pos.z], m = Math.min(...pl);
+      if (m === pl[0]) pos.x = b.minX - rad; else if (m === pl[1]) pos.x = b.maxX + rad; else if (m === pl[2]) pos.z = b.minZ - rad; else pos.z = b.maxZ + rad; }
+  }
+  const B = LV.bounds; pos.x = clamp(pos.x, B.minX, B.maxX); pos.z = clamp(pos.z, B.minZ, B.maxZ);
+}
+function groundAt(pos, rad) {
+  let g = 0;
+  for (const b of WORLD.boxes) {
+    if (b.top > pos.y + 0.06) continue;
+    const cx = clamp(pos.x, b.minX, b.maxX), cz = clamp(pos.z, b.minZ, b.maxZ);
+    if ((pos.x - cx) ** 2 + (pos.z - cz) ** 2 < (rad * 0.7) ** 2 && b.top > g) g = b.top;
+  }
+  return g;
+}
+function pointInBox(p) { for (const b of WORLD.boxes) if (p.x > b.minX && p.x < b.maxX && p.z > b.minZ && p.z < b.maxZ && p.y < b.top && p.y > 0) return true; return false; }
+function lineClear(a, b) { const d = b.clone().sub(a), n = Math.ceil(d.length() / 0.5), p = new THREE.Vector3(); for (let i = 1; i < n; i++) { p.copy(a).addScaledVector(d, i / n); if (pointInBox(p)) return false; } return true; }
+
+/* ---------- HUD helpers ---------- */
+const hudCache = {};
+function setHTML(id, html) { if (hudCache[id] !== html) { hudCache[id] = html; $(id).innerHTML = html; } }
+function toast(big, small, t = 2.6) { $('toast').innerHTML = big + (small ? `<small>${small}</small>` : ''); $('toast').style.opacity = 1; G.msgT = t; }
+const floats = [];
+function floatText(text, pos, color) {
+  const el = document.createElement('div'); el.className = 'float'; el.textContent = text; if (color) el.style.color = color; $('floats').appendChild(el);
+  floats.push({ el, pos: pos.clone(), t: 0 });
+}
+function updateFloats(dt) {
+  const v = new THREE.Vector3();
+  for (let i = floats.length - 1; i >= 0; i--) {
+    const f = floats[i]; f.t += dt; f.pos.y += dt * 0.7;
+    v.copy(f.pos).project(camera);
+    if (f.t > 1.8 || v.z > 1) { f.el.remove(); floats.splice(i, 1); continue; }
+    f.el.style.left = ((v.x + 1) / 2 * 1920) + 'px'; f.el.style.top = ((1 - v.y) / 2 * 1080) + 'px'; f.el.style.opacity = Math.min(1, (1.8 - f.t) * 2);
+  }
+}
+function clearFloats() { floats.forEach(f => f.el.remove()); floats.length = 0; }
+// Xbox 360-style achievements with gamerscore
+const ACH = {
+  firstElf: ['Un-Naughtied', 10, 'Turn your first evil elf good'], detective: ['Elf Detective', 20, 'Find all 3 clues in a level'],
+  teacher: ["Teacher's Pet", 30, 'Find the Golden Pencil'], level1: ['Clocked In (Late)', 20, 'Clear The Workshop Entrance'],
+  snowProblem: ['Snow Problem', 50, 'Clear a level with more than half your health']
+};
+const achQ = []; let achBusy = false;
+function unlock(id) {
+  if (Save.data.ach[id]) return; Save.data.ach[id] = 1; Save.write(); achQ.push(id); if (!achBusy) nextAch();
+}
+function nextAch() {
+  const id = achQ.shift(); if (!id) { achBusy = false; return; } achBusy = true;
+  $('achText').textContent = `${ACH[id][1]}G - ${ACH[id][0]}`; $('ach').style.bottom = '40px'; Audio.sfx('ach');
+  setTimeout(() => { $('ach').style.bottom = '-130px'; setTimeout(nextAch, 500); }, 3600);
+}
+const faceCv = $('hFace'); let faceKey = '';
+function hudFace() {
+  const k = G.hp > 60 ? 'happy' : G.hp > 25 ? 'think' : 'scared';
+  if (P.hurtFx > 0.3 && k !== 'shock') { if (faceKey !== 'shock') { faceKey = 'shock'; drawPortrait(faceCv, 'shock', false); } return; }
+  if (k !== faceKey) { faceKey = k; drawPortrait(faceCv, k, false); }
+}
+
+/* ---------- tutorial ---------- */
+const TUT = [
+  { id: 'move', html: '<span class="btn st">L</span> Move <span class="key">&#8592;&#8593;&#8594;&#8595;</span>/<span class="key">WASD</span>' },
+  { id: 'look', html: '<span class="btn st">R</span> Look <span class="key">Mouse</span>/<span class="key">IJKL</span>' },
+  { id: 'jump', html: '<span class="btn a">A</span> Jump <span class="key">Z</span>' },
+  { id: 'dust', html: '&#10024; Grab a gold sparkly dust pile' },
+  { id: 'throw', html: '<span class="btn x">X</span> Throw magic dust <span class="key">C</span>' },
+  { id: 'toss', html: '<span class="btn y">Y</span> Toss a dust bomb <span class="key">V</span>' },
+  { id: 'dodge', html: '<span class="btn b">B</span> Dodge <span class="key">X</span>' }
+];
+let tutDone = {};
+function tick(id) { if (!LV.tutorial || tutDone[id]) return; tutDone[id] = true; Audio.sfx('select'); if (TUT.every(s => tutDone[s.id])) toast('Tutorial complete!', 'Now turn the evil elves good and find the 3 clues.'); }
+function hudTut() {
+  let h;
+  if (LV.tutorial && !TUT.every(s => tutDone[s.id])) h = '<h3>HOW TO PLAY</h3>' + TUT.map(s => `<div class="${tutDone[s.id] ? 'done' : ''}">${s.html}</div>`).join('');
+  else {
+    const ready = G.beaten >= G.enemies.length && G.clues >= LV.clues.length;
+    h = '<h3>GOALS</h3>' +
+      `<div class="${G.beaten >= G.enemies.length ? 'done' : ''}">Turn the evil elves good: ${G.beaten}/${G.enemies.length}</div>` +
+      `<div class="${G.clues >= LV.clues.length ? 'done' : ''}">Find the clues: ${G.clues}/${LV.clues.length}</div>` +
+      `<div class="${G.key ? 'done' : ''}">Get the workshop key</div>` +
+      `<div style="color:${ready && G.key ? '#ffe070' : '#9ab'}">Open the workshop door</div>` +
+      `<div style="font-size:19px;color:#bcd">Secret: ${G.pencil ? 'Golden Pencil found!' : 'something shiny is hidden up high...'}</div>`;
+  }
+  setHTML('hTut', h);
+}
+function fmtTime(t) { const m = Math.floor(t / 60), s = Math.floor(t % 60); return m + ':' + (s < 10 ? '0' : '') + s; }
+function updateHUD() {
+  setHTML('hScore', `SCORE ${String(G.score).padStart(6, '0')}<br><small>HIGH SCORE ${String(Math.max(Save.high(), G.score)).padStart(6, '0')}</small>`);
+  setHTML('hLevel', `<div>LEVEL ${LV.id}</div><div class="t">${LV.name}</div><div style="font-size:22px;color:#cde">&#9201; ${fmtTime(G.time)}</div>`);
+  $('hHpFill').style.width = Math.max(0, G.hp) + '%';
+  $('hHpFill').style.background = G.hp > 50 ? 'linear-gradient(180deg,#9f6,#2c2 50%,#181)' : G.hp > 25 ? 'linear-gradient(180deg,#ff6,#cc2 50%,#881)' : 'linear-gradient(180deg,#f88,#d22 50%,#811)';
+  $('hDustFill').style.width = G.dust + '%';
+  setHTML('hHpLbl', `SPIRIT <span style="font-size:18px;color:#cde">HEALTH ${Math.ceil(Math.max(0, G.hp))} &nbsp; &#10024; DUST ${Math.round(G.dust)}</span>`);
+  setHTML('hItems', `<div style="font-size:20px;color:#bcd;letter-spacing:2px">ITEMS HELD</div>` +
+    `<div>&#10024; Sparkly dust <span style="color:#ffe060">${Math.round(G.dust)}</span></div>` +
+    `<div class="${G.clues >= LV.clues.length ? 'ok' : ''}">&#128269; Clues ${G.clues}/${LV.clues.length}</div>` +
+    `<div class="${G.key ? 'ok' : 'dim'}">&#128273; Workshop key</div>` +
+    `<div class="${G.pencil ? 'ok' : 'dim'}">&#9999;&#65039; Golden Pencil</div>`);
+  hudTut(); hudFace();
+}
+const mapCtx = $('mapc').getContext('2d');
+function drawMap() {
+  const x = mapCtx, S = 3.0, cx = 140, cy = 140;
+  x.clearRect(0, 0, 280, 280); x.save(); x.beginPath(); x.arc(140, 140, 140, 0, 7); x.clip();
+  x.fillStyle = 'rgba(225,238,250,.9)'; x.fillRect(0, 0, 280, 280);
+  x.translate(cx, cy); x.rotate(P.yaw); x.translate(-P.pos.x * S, -P.pos.z * S);
+  x.fillStyle = '#9aa4b2'; x.fillRect(-2.2 * S, -2 * S, 4.4 * S, 68 * S); x.fillRect(-16 * S, -25.5 * S, 32 * S, 24 * S);
+  x.fillStyle = '#b3261e'; x.fillRect(-20 * S, -55 * S, 40 * S, 30 * S); x.fillRect(22 * S, -24 * S, 6 * S, 9 * S);
+  x.fillStyle = '#fff'; x.font = 'bold 22px sans-serif'; x.textAlign = 'center'; x.fillText('WORKSHOP', 0, -40 * S);
+  x.fillStyle = '#1a6a2a'; x.beginPath(); x.arc(-14 * S, -12 * S, 3 * S, 0, 7); x.fill();
+  x.strokeStyle = '#ffe060'; x.lineWidth = 4; x.strokeRect(-3 * S, -26 * S, 6 * S, 2 * S);
+  for (const b of WORLD.boxes) if (b.top < 5) { x.fillStyle = '#8a6a4a'; x.fillRect(b.minX * S, b.minZ * S, (b.maxX - b.minX) * S, (b.maxZ - b.minZ) * S); }
+  for (const c of G.clueObjs) if (!c.found) { x.fillStyle = '#ffc800'; x.beginPath(); x.arc(c.pos.x * S, c.pos.z * S, 7, 0, 7); x.fill(); x.fillStyle = '#000'; x.font = 'bold 12px sans-serif'; x.fillText('?', c.pos.x * S, c.pos.z * S + 4); }
+  if (G.keyObj && !G.key) { x.fillStyle = '#ff0'; x.beginPath(); x.arc(G.keyObj.pos.x * S, G.keyObj.pos.z * S, 7, 0, 7); x.fill(); }
+  for (const e of G.enemies) if (e.state !== 'good' && e.state !== 'gone') { x.fillStyle = e.def.dropsKey ? '#ff7a00' : '#e01818'; x.beginPath(); x.arc(e.pos.x * S, e.pos.z * S, e.def.dropsKey ? 7 : 5.5, 0, 7); x.fill(); }
+  x.restore();
+  x.fillStyle = '#1f8a3a'; x.strokeStyle = '#fff'; x.lineWidth = 2; x.beginPath(); x.moveTo(140, 128); x.lineTo(149, 150); x.lineTo(140, 145); x.lineTo(131, 150); x.closePath(); x.fill(); x.stroke();
+}
+
+/* ---------- level objects ---------- */
+function mkHpBar() {
+  const g = new THREE.Group();
+  const bg = new THREE.Sprite(new THREE.SpriteMaterial({ color: 0x220000, depthWrite: false })); bg.center.set(0, 0.5); bg.scale.set(0.8, 0.09, 1); bg.position.x = -0.4;
+  const fg = new THREE.Sprite(new THREE.SpriteMaterial({ color: 0xff3020, depthWrite: false })); fg.center.set(0, 0.5); fg.scale.set(0.8, 0.07, 1); fg.position.x = -0.4; fg.renderOrder = 2;
+  g.add(bg, fg); g.userData.fg = fg; g.visible = false; return g;
+}
+function spawnEnemy(sp) {
+  const def = ENEMY_TYPES[sp.type], mesh = buildElf(PAL[def.pal], 'evil'); mesh.scale.setScalar(def.scale);
+  mesh.position.set(sp.x, 0, sp.z); dyn.add(mesh);
+  const bar = mkHpBar(); bar.position.y = 1.5 * def.scale; mesh.add(bar);
+  const dif = difficulty(LV.id, 0);
+  return { def, mesh, bar, pos: mesh.position, home: new THREE.Vector3(sp.x, 0, sp.z), hp: def.hp * dif.hp, max: def.hp * dif.hp, state: 'idle', t: Math.random() * 10,
+    fireT: rand(1.5, 3), wander: new THREE.Vector3(sp.x, 0, sp.z), wanderT: 0, strafe: Math.random() < 0.5 ? 1 : -1, hurtT: 0, vy: 0, kx: 0, kz: 0, talkT: rand(3, 8), fade: 1 };
+}
+function resetLevel() {
+  while (dyn.children.length) dyn.remove(dyn.children[0]);
+  FX.clear(); clearFloats();
+  G.enemies = LV.enemies.map(spawnEnemy);
+  G.shots = []; G.pickups = []; G.clueObjs = []; G.keyObj = null;
+  G.score = G.startScore; G.time = 0; G.hp = 100; G.dust = 50; G.clues = 0; G.pencil = false; G.key = false; G.beaten = 0; G.hits = 0; G.cluesShown = false; G.lowHp = 100;
+  P.pos.set(LV.start.x, 0, LV.start.z); P.yaw = LV.start.yaw; P.pitch = -0.02; P.vy = 0; P.inv = 0; P.dodgeT = 0; P.hurtFx = 0; P.deadT = 0; P.shake = 0;
+  Music.cleared = false; Music.speedMul = 1; Music.intensity = 0;
+  for (const [x, z] of LV.dust) { const m = buildDustPile(); m.position.set(x, groundAt(new THREE.Vector3(x, 10, z), 0.3), z); dyn.add(m); G.pickups.push({ kind: 'dust', mesh: m, pos: m.position, on: true, t: 0 }); }
+  for (const [x, z] of LV.cookies) { const m = buildCookies(); m.position.set(x, 0, z); dyn.add(m); G.pickups.push({ kind: 'cookie', mesh: m, pos: m.position, on: true, t: 0 }); }
+  for (const c of LV.clues) {
+    const g = new THREE.Group(); g.position.set(c.x, 0, c.z); dyn.add(g);
+    if (c.kind === 'page') { const pg = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.8), new THREE.MeshStandardMaterial({ map: signTexture([{ t: 'NICE LIST', s: 60, b: 1 }, { t: '~~~~~~~', s: 50 }, { t: '~~~~~', s: 50 }], '#f4ecd2', '#c8161c', 256, 340, '#d8c8a0'), side: THREE.DoubleSide, emissive: 0x332200 })); pg.position.y = 0.7; g.add(pg); g.userData.spin = pg; }
+    if (c.kind === 'boots') { for (let i = 0; i < 4; i++) { const b = new THREE.Mesh(new THREE.CircleGeometry(1, 20), new THREE.MeshBasicMaterial({ color: 0x5a6a80, transparent: true, opacity: 0.55, depthWrite: false })); b.scale.set(0.55, 1.3, 1); b.rotation.x = -Math.PI / 2; b.position.set((i % 2 ? 0.7 : -0.7) - 2 + i * 1.3, 0.04, -i * 1.6 + 2); g.add(b); }
+      const tag = new THREE.Mesh(new THREE.OctahedronGeometry(0.18), new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 3, 0.5) })); tag.position.y = 0.8; g.add(tag); g.userData.spin = tag; }
+    if (c.kind === 'globe' && MODELS.globeshard) { const sh = model('globeshard'); eachMesh(sh, m => { m.material = new THREE.MeshStandardMaterial({ color: 0xbfe8ff, roughness: 0.05, metalness: 0.3, transparent: true, opacity: 0.65, side: THREE.DoubleSide, emissive: 0x224466 }); }); const pv = new THREE.Group(); pv.add(sh); sh.position.y = -0.45; pv.position.y = 0.45; g.add(pv); g.userData.spin = pv; }
+    else if (c.kind === 'globe') { const sh = new THREE.Mesh(new THREE.SphereGeometry(0.5, 16, 12, 0, 2, 0, 1.6), new THREE.MeshStandardMaterial({ color: 0xbfe8ff, roughness: 0.05, metalness: 0.3, transparent: true, opacity: 0.6, side: THREE.DoubleSide, emissive: 0x224466 })); sh.position.y = 0.45; g.add(sh); g.userData.spin = sh; }
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 6, 16, 1, true), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 1.2, 0.2), transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    beam.position.y = 3; g.add(beam);
+    G.clueObjs.push({ def: c, mesh: g, pos: g.position, found: false });
+  }
+  const sp = LV.special; const pen = buildPencil(); pen.position.set(sp.x, sp.y + 0.7, sp.z); dyn.add(pen); G.special = { mesh: pen, pos: pen.position, got: false };
+  tutDone = {}; if (!LV.tutorial) TUT.forEach(s => tutDone[s.id] = true);
+  for (const k in hudCache) delete hudCache[k];
+  updateHUD();
+}
+
+/* ---------- shooting ---------- */
+const shotGeo = new THREE.SphereGeometry(0.12, 10, 8);
+function fire(kind) {
+  const fwd = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(P.pitch, P.yaw, 0, 'YXZ'));
+  const right = new THREE.Vector3(Math.cos(P.yaw), 0, -Math.sin(P.yaw));
+  const start = P.pos.clone().add(new THREE.Vector3(0, EYE - 0.12, 0)).addScaledVector(fwd, 0.5).addScaledVector(right, kind === 'toss' ? -0.2 : 0.2);
+  let vel;
+  if (kind === 'dust') {
+    // gentle aim help (controllers have no mouse)
+    let best = null, bd = 0.1;
+    for (const e of G.enemies) { if (e.state === 'good' || e.state === 'gone') continue; const to = e.pos.clone().add(new THREE.Vector3(0, 0.6 * e.def.scale, 0)).sub(start); const d = to.length(); if (d > 30) continue; const ang = fwd.angleTo(to.normalize()); if (ang < bd) { bd = ang; best = to; } }
+    vel = (best ? fwd.clone().lerp(best, 0.7).normalize() : fwd).multiplyScalar(30);
+  } else vel = fwd.clone().multiplyScalar(13).add(new THREE.Vector3(0, 5.5, 0));
+  const mesh = new THREE.Mesh(shotGeo, new THREE.MeshBasicMaterial({ color: kind === 'dust' ? new THREE.Color(6, 4.4, 0.9) : new THREE.Color(7, 5, 1.2) }));
+  if (kind === 'toss') mesh.scale.setScalar(1.7);
+  mesh.position.copy(start); dyn.add(mesh);
+  G.shots.push({ kind, mesh, pos: mesh.position, vel, life: kind === 'dust' ? 1.4 : 3, enemy: false });
+  Audio.sfx(kind === 'dust' ? 'throw' : 'toss');
+}
+function enemyFire(e, dif) {
+  const from = e.pos.clone().add(new THREE.Vector3(0, 0.75 * e.def.scale, 0)), target = P.pos.clone().add(new THREE.Vector3(0, 0.55, 0));
+  for (let i = 0; i < e.def.burst; i++) {
+    const dir = target.clone().sub(from).normalize(); const spread = e.def.burst > 1 ? (i - 1) * 0.12 : 0;
+    dir.applyAxisAngle(new THREE.Vector3(0, 1, 0), spread + rand(-0.03, 0.03));
+    const mesh = new THREE.Mesh(shotGeo, new THREE.MeshBasicMaterial({ color: new THREE.Color(4.5, 0.3, 0.6) })); mesh.position.copy(from); dyn.add(mesh);
+    G.shots.push({ kind: 'evil', mesh, pos: mesh.position, vel: dir.multiplyScalar(e.def.proj * Math.min(1.4, dif.speed)), life: 2.5, enemy: true, dmg: e.def.dmg * dif.dmg });
+  }
+  Audio.sfx('enemyThrow', clamp((e.pos.x - P.pos.x) / 15, -1, 1), 0.8);
+}
+function damageEnemy(e, dmg, from) {
+  if (e.state === 'good' || e.state === 'gone') return;
+  e.hp -= dmg; e.state = 'alert'; e.hurtT = 0.25; e.bar.visible = true;
+  const away = e.pos.clone().sub(from).setY(0).normalize(); e.kx = away.x * 5; e.kz = away.z * 5; if (e.vy === 0 && e.pos.y <= 0.01) e.vy = 3;
+  Audio.sfx('elfHurt', 0, 0.8);
+  if (e.hp <= 0) {
+    e.state = 'good'; e.t = 0; e.bar.visible = false; setElfGood(e.mesh); G.beaten++; G.score += e.def.points;
+    floatText('+' + e.def.points, e.pos.clone().add(new THREE.Vector3(0, 1.6, 0)));
+    const lines = ["I feel... JOLLY!", "Thanks, Spirit!", "Why am I wearing RED?", "Free! Gotta go make toys!", "Whoa, what happened?!", "Sorry I was naughty!"];
+    setTimeout(() => floatText(lines[Math.floor(Math.random() * lines.length)], e.pos.clone().add(new THREE.Vector3(0, 1.9, 0)), '#9f9'), 300);
+    FX.burst(e.pos.clone().add(new THREE.Vector3(0, 0.6, 0)), 70, [3, 5, 1.2], 4, 0.18, 1.2, 2);
+    Audio.sfx('good'); unlock('firstElf');
+    if (e.def.dropsKey) { const k = buildKey(); k.position.copy(e.pos).setY(0.8); dyn.add(k); G.keyObj = { mesh: k, pos: k.position }; toast('The Keyholder dropped the WORKSHOP KEY!', 'Grab it!'); }
+    Music.speedMul = 1 + 0.035 * G.beaten;    // the music speeds up as the fight goes on
+    if (G.beaten >= G.enemies.length) { toast('All the evil elves are good again!', G.clues < LV.clues.length ? 'Now find the rest of the clues.' : 'Grab the key and open the workshop door!'); }
+  }
+}
+function hurtPlayer(dmg, from) {
+  if (P.inv > 0 || G.state !== 'play') return;
+  G.hp -= dmg; G.hits++; P.inv = 0.45; P.hurtFx = 1; P.shake = 0.35; Audio.sfx('hurt');
+  G.lowHp = Math.min(G.lowHp, G.hp);
+  if (G.hp <= 0) { G.hp = 0; die(); }
+}
+
+/* ---------- update: playing ---------- */
+const tmpV = new THREE.Vector3();
+function updatePlay(dt, t) {
+  G.time += dt;
+  const ax = Input.ax;
+  // look (right stick / mouse)
+  const lk = Input.takeLook(), inv = SET.invert ? -1 : 1, sens = SET.sens;
+  P.yaw -= (ax.rx * 2.6 * dt + lk.dx * 0.0022) * sens;
+  P.pitch -= (ax.ry * 2.0 * dt + lk.dy * 0.0022) * sens * inv;
+  P.pitch = clamp(P.pitch, -1.35, 1.35);
+  if (Math.abs(ax.rx) + Math.abs(ax.ry) > 0.3 || Math.abs(lk.dx) + Math.abs(lk.dy) > 25) tick('look');
+  if (Input.pressed('lb')) P.yaw += Math.PI / 4; if (Input.pressed('rb')) P.yaw -= Math.PI / 4;
+  // move (left stick / d-pad), medium speed
+  const fwd = tmpV.set(-Math.sin(P.yaw), 0, -Math.cos(P.yaw)), rx = Math.cos(P.yaw), rz = -Math.sin(P.yaw);
+  let mx = fwd.x * -ax.ly + rx * ax.lx, mz = fwd.z * -ax.ly + rz * ax.lx; const ml = Math.hypot(mx, mz);
+  if (ml > 0.2) tick('move');
+  const SPEED = 6.2;
+  let vx = mx * SPEED, vz = mz * SPEED;
+  // dodge (B)
+  P.dodgeCd -= dt;
+  if (Input.pressed('b') && P.dodgeCd <= 0) {
+    let dx = mx, dz = mz; if (ml < 0.2) { dx = -fwd.x; dz = -fwd.z; } const dl = Math.hypot(dx, dz);
+    P.dvx = dx / dl * 14; P.dvz = dz / dl * 14; P.dodgeT = 0.22; P.dodgeCd = 0.7; P.inv = Math.max(P.inv, 0.38); P.fovKick = 1; Audio.sfx('dodge'); tick('dodge');
+  }
+  if (P.dodgeT > 0) { P.dodgeT -= dt; vx = P.dvx; vz = P.dvz; FX.emit(P.pos.x, 0.3, P.pos.z, rand(-.5, .5), rand(.5, 1.5), rand(-.5, .5), 2, 2.4, 3, 0.12, 0.5, 2); }
+  P.pos.x += vx * dt; P.pos.z += vz * dt;
+  collide(P.pos, PR);
+  // jump (A) + gravity
+  const g0 = groundAt(P.pos, PR);
+  if (Input.pressed('a') && P.ground) { P.vy = 6.7; P.ground = false; Audio.sfx('jump'); tick('jump'); }
+  P.vy -= 17 * dt; P.pos.y += P.vy * dt;
+  if (P.pos.y <= g0) { if (!P.ground && P.vy < -4) { Audio.sfx('land'); P.shake = Math.max(P.shake, 0.08); } P.pos.y = g0; P.vy = 0; P.ground = true; } else if (P.pos.y > g0 + 0.05) P.ground = false;
+  // footsteps + head bob
+  const moving = ml > 0.2 && P.ground;
+  if (moving) { P.bob += dt * 11; P.stepT -= dt; if (P.stepT <= 0) { P.stepT = 0.33; Audio.sfx('step', 0, 0.7); } }
+  // throw (X / RT) and toss (Y / LT)
+  P.throwCd -= dt; P.tossCd -= dt;
+  if ((Input.held('x') || Input.held('rt')) && P.throwCd <= 0) {
+    if (G.dust >= 4) { fire('dust'); G.dust -= 4; P.throwCd = 0.24; P.throwA = 1; tick('throw'); }
+    else if (G.emptyT <= 0) { Audio.sfx('empty'); toast('Out of sparkly dust!', 'Grab the gold piles on the ground &#10024;', 1.6); G.emptyT = 1.5; P.throwCd = 0.3; }
+  }
+  if ((Input.pressed('y') || Input.pressed('lt')) && P.tossCd <= 0) {
+    if (G.dust >= 15) { fire('toss'); G.dust -= 15; P.tossCd = 0.6; P.tossA = 1; tick('toss'); }
+    else if (G.emptyT <= 0) { Audio.sfx('empty'); toast('Not enough dust for a dust bomb!', 'A dust bomb needs 15 dust', 1.6); G.emptyT = 1.5; }
+  }
+  G.emptyT -= dt;
+  if (Input.pressed('start')) { pause(); return; }
+  P.inv -= dt; P.hurtFx = Math.max(0, P.hurtFx - dt * 2); P.shake = Math.max(0, P.shake - dt); P.fovKick = Math.max(0, P.fovKick - dt * 4);
+
+  updateEnemies(dt, t);
+  updateShots(dt);
+  updatePickups(dt, t);
+  // door
+  const dd = Math.hypot(P.pos.x - LV.door.x, P.pos.z - LV.door.z);
+  G.doorMsgT -= dt;
+  if (dd < 2.6) {
+    const need = [];
+    if (G.beaten < G.enemies.length) need.push(`turn all the evil elves good (${G.beaten}/${G.enemies.length})`);
+    if (G.clues < LV.clues.length) need.push(`find all the clues (${G.clues}/${LV.clues.length})`);
+    if (!G.key) need.push('get the key');
+    if (!need.length) { levelClear(); return; }
+    if (G.doorMsgT <= 0) { Audio.sfx('locked'); toast('The door is locked tight!', 'You still need to ' + need.join(', ') + '.', 2.4); G.doorMsgT = 3; }
+  }
+  // music: battle when elves are chasing you
+  let near = 0; for (const e of G.enemies) if (e.state === 'alert' && e.pos.distanceTo(P.pos) < 22) near++;
+  Music.intensity = near ? 1 : 0;
+  Music.cleared = G.beaten >= G.enemies.length && G.clues >= LV.clues.length;
+  if (G.msgT > 0) { G.msgT -= dt; if (G.msgT <= 0) $('toast').style.opacity = 0; }
+}
+function updateEnemies(dt, t) {
+  const dif = difficulty(LV.id, G.beaten);
+  for (const e of G.enemies) {
+    e.t += dt;
+    if (e.state === 'gone') continue;
+    if (e.state === 'good') {
+      // freed elves cheer, then run home and fade away
+      if (e.t < 1.4) animElf(e.mesh, e.t, 0, 'cheer');
+      else { const dir = tmpV.set(e.pos.x - P.pos.x, 0, e.pos.z - P.pos.z).normalize(); e.pos.x += dir.x * 5 * dt; e.pos.z += dir.z * 5 * dt; e.mesh.rotation.y = Math.atan2(dir.x, dir.z); animElf(e.mesh, e.t, 5, 'run');
+        e.fade -= dt * 0.6; e.mesh.scale.setScalar(e.def.scale * Math.max(0.01, e.fade)); if (e.fade <= 0) { e.state = 'gone'; dyn.remove(e.mesh); }
+        if (Math.random() < 0.3) FX.emit(e.pos.x, 0.5, e.pos.z, rand(-.3, .3), 1, rand(-.3, .3), 2, 4, 1, 0.1, 0.8, 0); }
+      continue;
+    }
+    const toP = tmpV.set(P.pos.x - e.pos.x, 0, P.pos.z - e.pos.z), d = toP.length();
+    if (e.state === 'idle') {
+      e.wanderT -= dt; if (e.wanderT <= 0) { e.wanderT = rand(2, 4); e.wander.set(e.home.x + rand(-3, 3), 0, e.home.z + rand(-3, 3)); }
+      const w = e.wander.clone().sub(e.pos).setY(0); const wl = w.length();
+      if (wl > 0.3) { w.multiplyScalar(1.2 * dt / wl); e.pos.add(w); e.mesh.rotation.y = Math.atan2(w.x, w.z); animElf(e.mesh, e.t, 1.2); } else animElf(e.mesh, e.t, 0);
+      if (d < e.def.alert && lineClear(e.pos.clone().setY(0.8), P.pos.clone().setY(P.pos.y + 0.6))) { e.state = 'alert'; Audio.sfx('shout', 0, 0.6); floatText('!', e.pos.clone().add(new THREE.Vector3(0, 1.7 * e.def.scale, 0)), '#ff4030'); }
+    } else {
+      const spd = e.def.speed * dif.speed; let mvx = 0, mvz = 0; const nx = toP.x / (d || 1), nz = toP.z / (d || 1);
+      if (d > 11) { mvx = nx; mvz = nz; } else if (d < 6) { mvx = -nx; mvz = -nz; }
+      mvx += -nz * e.strafe * 0.8; mvz += nx * e.strafe * 0.8;
+      if (Math.random() < dt * 0.4) e.strafe *= -1;
+      if (e.hurtT > 0) { e.hurtT -= dt; mvx = mvz = 0; }
+      const ml = Math.hypot(mvx, mvz) || 1;
+      e.pos.x += (mvx / ml * spd + e.kx) * dt; e.pos.z += (mvz / ml * spd + e.kz) * dt; e.kx *= 0.9; e.kz *= 0.9;
+      e.mesh.rotation.y = Math.atan2(nx, nz);
+      e.fireT -= dt * dif.fire;
+      const throwing = e.fireT < 0.25;
+      animElf(e.mesh, e.t, e.hurtT > 0 ? 0 : spd, throwing ? 'throw' : 'run');
+      if (e.fireT <= 0) { e.fireT = rand(e.def.fire[0], e.def.fire[1]); if (d < e.def.range && lineClear(e.pos.clone().setY(0.8), P.pos.clone().setY(P.pos.y + 0.6))) enemyFire(e, dif); }
+      e.talkT -= dt;
+      if (e.talkT <= 0 && d < 16) { e.talkT = rand(6, 11); const L = ['Naughty list for YOU!', 'Senta says hi!', 'Coal for you!', 'Get the little green one!', 'No elves allowed!', 'Ha ha ha!'];
+        floatText(L[Math.floor(Math.random() * L.length)], e.pos.clone().add(new THREE.Vector3(0, 1.8 * e.def.scale, 0)), '#ff8070'); Audio.sfx('blipEvil', 0, 0.6); }
+      // touching an evil elf hurts too
+      if (d < 0.7 && Math.abs(P.pos.y - e.pos.y) < 0.9) hurtPlayer(6 * dif.dmg, e.pos);
+    }
+    e.vy -= 17 * dt; e.pos.y += e.vy * dt; const g = groundAt(e.pos, 0.4); if (e.pos.y < g) { e.pos.y = g; e.vy = 0; }
+    collide(e.pos, 0.42);
+    for (const o of G.enemies) if (o !== e && o.state !== 'gone' && o.state !== 'good') { const dx = e.pos.x - o.pos.x, dz = e.pos.z - o.pos.z, dd = Math.hypot(dx, dz); if (dd < 0.9 && dd > 0.001) { e.pos.x += dx / dd * (0.9 - dd) * 0.5; e.pos.z += dz / dd * (0.9 - dd) * 0.5; } }
+    if (e.bar.visible) e.bar.userData.fg.scale.x = 0.8 * Math.max(0, e.hp / e.max);
+  }
+}
+function explode(pos) {
+  Audio.sfx('burst'); FX.burst(pos, 120, [6, 4.2, 0.8], 7, 0.22, 0.9, 3); FX.burst(pos, 40, [6, 6, 6], 3, 0.12, 0.6, 0);
+  for (const e of G.enemies) { const d = e.pos.clone().setY(pos.y).distanceTo(pos); if (d < 3.4) damageEnemy(e, 80 * (1 - d / 5), pos); }
+}
+function updateShots(dt) {
+  for (let i = G.shots.length - 1; i >= 0; i--) {
+    const s = G.shots[i]; s.life -= dt;
+    if (s.kind === 'toss') s.vel.y -= 18 * dt; else if (s.kind === 'dust') s.vel.y -= 2 * dt;
+    s.pos.addScaledVector(s.vel, dt);
+    // sparkly trail
+    const c = s.enemy ? [3, 0.2, 0.6] : [5, 3.8, 0.8];
+    for (let k = 0; k < (s.kind === 'toss' ? 3 : 2); k++) FX.emit(s.pos.x, s.pos.y, s.pos.z, rand(-.4, .4), rand(-.4, .4), rand(-.4, .4), c[0], c[1], c[2], s.enemy ? 0.11 : 0.1, 0.45, 0, 1);
+    let dead = s.life <= 0 || s.pos.y <= 0.02 || pointInBox(s.pos);
+    if (!dead && !s.enemy) for (const e of G.enemies) {
+      if (e.state === 'good' || e.state === 'gone') continue;
+      const dx = s.pos.x - e.pos.x, dz = s.pos.z - e.pos.z, dy = s.pos.y - e.pos.y;
+      if (dx * dx + dz * dz < (0.42 * e.def.scale) ** 2 + 0.03 && dy > -0.1 && dy < 1.35 * e.def.scale) {
+        if (s.kind === 'dust') { damageEnemy(e, 34, P.pos); Audio.sfx('hit', 0, 0.7); FX.burst(s.pos, 18, [5, 3.8, 0.8], 2.5, 0.12, 0.5, 1); }
+        dead = true; break;
+      }
+    }
+    if (!dead && s.enemy) {
+      const dx = s.pos.x - P.pos.x, dz = s.pos.z - P.pos.z, dy = s.pos.y - P.pos.y;
+      if (dx * dx + dz * dz < 0.2 && dy > -0.1 && dy < 1.1) { if (P.inv <= 0) hurtPlayer(s.dmg, s.pos); dead = true; }
+    }
+    if (dead) {
+      if (s.kind === 'toss') explode(s.pos.clone().setY(Math.max(0.3, s.pos.y)));
+      else FX.burst(s.pos, 10, s.enemy ? [3, 0.2, 0.6] : [5, 3.8, 0.8], 2, 0.1, 0.4, 1);
+      dyn.remove(s.mesh); s.mesh.material.dispose(); G.shots.splice(i, 1);
+    }
+  }
+}
+function near(p, r) { return (P.pos.x - p.x) ** 2 + (P.pos.z - p.z) ** 2 < r * r && Math.abs(P.pos.y + 0.5 - p.y) < 1.8; }
+function updatePickups(dt, t) {
+  for (const p of G.pickups) {
+    if (!p.on) { p.t -= dt; if (p.t <= 0 && p.kind === 'dust') { p.on = true; p.mesh.visible = true; } continue; }
+    p.mesh.rotation.y += dt; if (p.kind === 'dust' && Math.random() < dt * 14) FX.emit(p.pos.x + rand(-.3, .3), p.pos.y + rand(0.1, 0.4), p.pos.z + rand(-.3, .3), 0, rand(.3, .9), 0, 5, 3.6, 0.6, rand(.05, .11), 0.9, 0);
+    if (near(p.pos, 0.9)) {
+      if (p.kind === 'dust' && G.dust < 100) { G.dust = Math.min(100, G.dust + 25); p.on = false; p.mesh.visible = false; p.t = 18; Audio.sfx('ding'); FX.burst(p.pos.clone().setY(p.pos.y + 0.3), 30, [5, 3.8, 0.8], 2.5, 0.12, 0.7, 0); floatText('+25 dust', p.pos.clone().setY(p.pos.y + 1)); tick('dust'); }
+      if (p.kind === 'cookie' && G.hp < 100) { G.hp = Math.min(100, G.hp + 30); p.on = false; p.mesh.visible = false; p.t = 1e9; Audio.sfx('cookie'); floatText('Cookies & milk! +30 health', p.pos.clone().setY(1), '#9f9'); }
+    }
+  }
+  for (const c of G.clueObjs) {
+    if (c.found) continue; if (c.mesh.userData.spin) { c.mesh.userData.spin.rotation.y += dt * 1.5; c.mesh.userData.spin.position.y = (c.def.kind === 'globe' ? 0.45 : 0.75) + Math.sin(t * 2) * 0.08; }
+    if (Math.random() < dt * 6) FX.emit(c.pos.x + rand(-.4, .4), rand(0.2, 1.4), c.pos.z + rand(-.4, .4), 0, 0.6, 0, 4, 3, 0.4, 0.09, 1, 0);
+    if (near(c.pos.clone().setY(0.5), c.def.kind === 'boots' ? 2.2 : 1.3)) {
+      c.found = true; dyn.remove(c.mesh); G.clues++; G.score += 20; Audio.sfx('clue'); floatText('+20 clue!', c.pos.clone().setY(1.5));
+      toast('&#128269; ' + c.def.title, c.def.text, 5.5);
+      if (G.clues >= LV.clues.length) { unlock('detective'); setTimeout(() => { if (G.state === 'play') toast('All 3 clues found!', LV.cluesDone, 5.5); }, 5800); }
+    }
+  }
+  const sp = G.special;
+  if (sp && !sp.got) {
+    sp.mesh.rotation.y += dt * 2; sp.mesh.position.y = LV.special.y + 0.7 + Math.sin(t * 2.5) * 0.1;
+    if (Math.random() < dt * 10) FX.emit(sp.pos.x + rand(-.3, .3), sp.pos.y + rand(-.3, .3), sp.pos.z + rand(-.3, .3), 0, .5, 0, 6, 4.5, 0.8, 0.12, 0.8, 0);
+    if (near(sp.pos, 1.2)) { sp.got = true; G.pencil = true; dyn.remove(sp.mesh); G.score += 50; Audio.sfx('pencil'); floatText('+50 GOLDEN PENCIL!', sp.pos.clone()); toast('&#9999;&#65039; You found ' + LV.special.name + '!', LV.special.text + ' (+50)', 4.5); unlock('teacher'); FX.burst(sp.pos, 90, [6, 4.5, 0.8], 5, 0.16, 1.2, 1); }
+  }
+  if (G.keyObj && !G.key) {
+    G.keyObj.mesh.rotation.y += dt * 2.5; G.keyObj.mesh.position.y = 0.8 + Math.sin(t * 3) * 0.1;
+    if (Math.random() < dt * 10) FX.emit(G.keyObj.pos.x, G.keyObj.pos.y, G.keyObj.pos.z, rand(-.5, .5), rand(0, .8), rand(-.5, .5), 6, 5, 1, 0.1, 0.7, 0);
+    if (near(G.keyObj.pos, 1.3)) { G.key = true; dyn.remove(G.keyObj.mesh); Audio.sfx('key'); toast('&#128273; Got the WORKSHOP KEY!', G.clues < LV.clues.length ? 'Find the rest of the clues, then open the big door.' : 'Now open the big workshop door!', 3.5); }
+  }
+}
+
+/* ---------- camera ---------- */
+function setPlayerCamera(t) {
+  const bob = P.ground ? Math.sin(P.bob) * 0.035 : 0;
+  camera.position.set(P.pos.x, P.pos.y + EYE + bob, P.pos.z);
+  if (P.shake > 0) camera.position.add(new THREE.Vector3(rand(-1, 1), rand(-1, 1), rand(-1, 1)).multiplyScalar(P.shake * 0.12));
+  camera.rotation.set(P.pitch, P.yaw, P.deadT > 0 ? Math.min(1.2, P.deadT) : 0);
+  if (P.deadT > 0) camera.position.y = Math.max(0.25, P.pos.y + EYE - P.deadT * 0.6);
+  camera.fov = 72 + P.fovKick * 8; camera.updateProjectionMatrix();
+  // hands
+  const sw = Math.sin(P.bob) * 0.012, R = HANDS.R, L = HANDS.L;
+  P.throwA = Math.max(0, P.throwA - 0.016 * 6); P.tossA = Math.max(0, P.tossA - 0.016 * 3.5);
+  R.position.copy(R.userData.base).add(new THREE.Vector3(sw, Math.abs(sw) * 0.7 - 0.002, -P.throwA * 0.22));
+  R.rotation.x = 0.12 + P.throwA * 0.5;
+  L.position.copy(L.userData.base).add(new THREE.Vector3(-sw, -0.25 + P.tossA * 0.32 + Math.abs(sw) * 0.7, -P.tossA * 0.1));
+  L.rotation.x = 0.12 - P.tossA * 0.6 + (1 - P.tossA) * -0.3;
+  R.userData.dust.visible = G.dust >= 4; L.userData.dust.visible = P.tossA > 0.2 && P.tossA < 0.75;
+  R.userData.dust.scale.setScalar(0.8 + Math.sin(t * 9) * 0.15);
+}
+
+/* ---------- screens ---------- */
+let menuSel = 0, menuItems = [], menuEl = null, panelBack = null;
+function showScreen(id) { for (const s of document.querySelectorAll('.screen')) s.classList.toggle('on', s.id === id); }
+function buildMenu(el, items, sel = 0) {
+  menuEl = el; menuItems = items; menuSel = sel; renderMenu();
+}
+function renderMenu() {
+  if (!menuEl) return;
+  menuEl.innerHTML = '';
+  menuItems.forEach((it, i) => {
+    const d = document.createElement('div'); d.className = 'item' + (i === menuSel ? ' sel' : '') + (it.locked ? ' locked' : '');
+    d.innerHTML = (typeof it.label === 'function' ? it.label() : it.label) + (it.val ? `<span class="val">&#9664; ${it.val()} &#9654;</span>` : '');
+    d.onmouseenter = () => { if (menuSel !== i) { menuSel = i; renderMenu(); } };
+    d.onclick = () => { Audio.init(); menuSel = i; act(); };
+    menuEl.appendChild(d);
+  });
+}
+function act() { const it = menuItems[menuSel]; if (!it) return; if (it.locked) { Audio.sfx('locked'); if (it.act) it.act(); return; } Audio.sfx('select'); if (it.act) it.act(); else if (it.right) { it.right(); renderMenu(); } }
+function menuInput() {
+  if (!menuItems.length) return;
+  if (Input.menu('up')) { menuSel = (menuSel + menuItems.length - 1) % menuItems.length; Audio.sfx('move'); renderMenu(); }
+  if (Input.menu('down')) { menuSel = (menuSel + 1) % menuItems.length; Audio.sfx('move'); renderMenu(); }
+  const it = menuItems[menuSel];
+  if (it && it.right && Input.menu('right')) { it.right(); Audio.sfx('move'); renderMenu(); }
+  if (it && it.left && Input.menu('left')) { it.left(); Audio.sfx('move'); renderMenu(); }
+  if (Input.pressed('a') || Input.pressed('start')) act();
+}
+
+/* title */
+function drawLogo() {
+  const cv = $('logo'), x = cv.getContext('2d'), W = cv.width; x.clearRect(0, 0, W, cv.height);
+  const lines = [{ t: 'Saving The', y: 140, s: 116 }, { t: 'North Pole', y: 320, s: 178 }];
+  const font = s => `900 ${s}px "Trebuchet MS","Segoe UI",Verdana,sans-serif`;
+  x.textAlign = 'center'; x.lineJoin = 'round';
+  x.save(); x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 30; x.shadowOffsetY = 10;
+  for (const L of lines) { x.font = font(L.s); x.lineWidth = 44; x.strokeStyle = '#0c3d18'; x.strokeText(L.t, W / 2, L.y); }
+  x.restore();
+  for (const L of lines) {
+    x.font = font(L.s);
+    const g = x.createLinearGradient(0, L.y - L.s, 0, L.y); g.addColorStop(0, '#5fd35a'); g.addColorStop(1, '#16702a');
+    x.lineWidth = 34; x.strokeStyle = g; x.strokeText(L.t, W / 2, L.y);                 // green outside
+    x.lineWidth = 9; x.strokeStyle = '#4a0606'; x.strokeText(L.t, W / 2, L.y);
+    const rg = x.createLinearGradient(0, L.y - L.s * 0.8, 0, L.y); rg.addColorStop(0, '#ff6b55'); rg.addColorStop(0.5, '#e3201b'); rg.addColorStop(1, '#8e0c08');
+    x.fillStyle = rg; x.fillText(L.t, W / 2, L.y);                                            // red inside
+  }
+  // snow resting on top of the letters
+  const sc = mkCanvas(W, cv.height), s = sc.getContext('2d'); s.textAlign = 'center'; s.lineJoin = 'round';
+  for (const L of lines) { s.font = font(L.s); s.lineWidth = 34; s.strokeStyle = '#fff'; s.fillStyle = '#fff'; s.strokeText(L.t, W / 2, L.y); s.fillText(L.t, W / 2, L.y); }
+  s.globalCompositeOperation = 'destination-in'; s.fillStyle = '#fff';
+  for (const L of lines) { const top = L.y - L.s * 0.95, cap = L.s * 0.42; s.beginPath(); s.moveTo(0, top - 30);
+    s.lineTo(W, top - 30); for (let px = W; px >= 0; px -= 10) s.lineTo(px, top + cap + Math.sin(px * 0.05) * 7 + (Math.sin(px * 0.31) > 0.93 ? 22 : 0)); s.closePath(); s.fill(); }
+  x.save(); x.shadowColor = 'rgba(120,170,230,.8)'; x.shadowBlur = 6; x.shadowOffsetY = 3; x.drawImage(sc, 0, 0); x.restore();
+  const r = seeded(4); for (let i = 0; i < 40; i++) { x.fillStyle = `rgba(255,255,255,${0.5 + r() * 0.5})`; x.beginPath(); x.arc(r() * W, r() * cv.height, 1 + r() * 3, 0, 7); x.fill(); }
+}
+drawLogo();
+const KEYS_HTML = 'Keyboard: <span class="key">&#8592;&#8593;&#8594;&#8595;</span> or <span class="key">WASD</span> move &middot; <span class="key">Mouse</span> look &middot; <span class="key">Z</span> = A jump &middot; <span class="key">X</span> = B dodge &middot; <span class="key">C</span> = X throw &middot; <span class="key">V</span> = Y toss &middot; <span class="key">Enter</span> = Start';
+function goTitle() {
+  G.state = 'title'; titleSub = 'attract'; showScreen('sTitle'); $('hud').classList.remove('on'); $('pressStart').style.display = 'block'; $('mainMenu').style.display = 'none';
+  menuItems = []; menuEl = null;
+  $('titleInfo').innerHTML = 'A game designed by <b>Andrew H.</b> &middot; 7th period<br>Made for the <b>Xbox 360</b> (Microsoft, 2005)<br>Players: 1 &nbsp;<span style="color:#9ab">(2&ndash;4 player co-op coming later)</span>';
+  $('titleFooter').innerHTML = KEYS_HTML;
+  Music.play('title'); Music.muffle(false);
+  if (document.pointerLockElement) document.exitPointerLock();
+  titleElf.visible = true;
+}
+let titleSub = 'attract';
+let titleElf = null;
+function openMainMenu(sel = 0) {
+  titleSub = 'menu'; $('pressStart').style.display = 'none'; $('mainMenu').style.display = 'block'; showScreen('sTitle');
+  $('titleFooter').innerHTML = '<span class="btn a">A</span> Select &nbsp; ' + KEYS_HTML;
+  buildMenu($('mainMenu'), [
+    { label: 'Start Game', act: () => startCutscene() },
+    { label: 'Level Select', act: () => panelLevels(goMenuBack(1)) },
+    { label: 'How to Play', act: () => panelHow(goMenuBack(2)) },
+    { label: 'High Scores', act: () => panelScores(goMenuBack(3)) },
+    { label: 'Settings', act: () => panelSettings(goMenuBack(4)) },
+    { label: 'About the Xbox 360', act: () => panelAbout(goMenuBack(5)) }
+  ], sel);
+}
+const goMenuBack = sel => () => { G.state = 'title'; openMainMenu(sel); };
+function openPanel(html, items, back) {
+  G.state = 'panel'; panelBack = back; showScreen('sPanel'); $('panelBody').innerHTML = html;
+  const m = $('panelMenu'); if (m && items) buildMenu(m, items); else { menuItems = []; menuEl = null; }
+}
+const CONTROLLER_SVG = `<svg viewBox="0 0 600 420" width="640" height="448">
+ <rect x="112" y="30" width="110" height="34" rx="14" fill="#bbb"/><text x="167" y="55" font-size="20" text-anchor="middle" fill="#222" font-weight="700">LT</text>
+ <rect x="378" y="30" width="110" height="34" rx="14" fill="#bbb"/><text x="433" y="55" font-size="20" text-anchor="middle" fill="#222" font-weight="700">RT</text>
+ <rect x="100" y="66" width="140" height="26" rx="12" fill="#ddd" stroke="#888"/><text x="170" y="86" font-size="18" text-anchor="middle" fill="#222" font-weight="700">LB</text>
+ <rect x="360" y="66" width="140" height="26" rx="12" fill="#ddd" stroke="#888"/><text x="430" y="86" font-size="18" text-anchor="middle" fill="#222" font-weight="700">RB</text>
+ <path d="M150 92 Q300 70 450 92 Q545 104 572 238 Q592 345 520 362 Q468 372 428 310 L172 310 Q132 372 80 362 Q8 345 28 238 Q55 104 150 92Z" fill="#eef1f3" stroke="#8a9096" stroke-width="5"/>
+ <circle cx="175" cy="168" r="38" fill="#555"/><circle cx="175" cy="168" r="26" fill="#333"/><text x="175" y="175" font-size="20" text-anchor="middle" fill="#fff" font-weight="700">L</text>
+ <circle cx="382" cy="250" r="38" fill="#555"/><circle cx="382" cy="250" r="26" fill="#333"/><text x="382" y="257" font-size="20" text-anchor="middle" fill="#fff" font-weight="700">R</text>
+ <path d="M228 222 h24 v24 h24 v24 h-24 v24 h-24 v-24 h-24 v-24 h24z" fill="#444"/>
+ <circle cx="300" cy="140" r="24" fill="#b9c0c6" stroke="#888"/>
+ <circle cx="352" cy="170" r="12" fill="#666"/><path d="M348 163 l10 7 l-10 7z" fill="#fff"/>
+ <circle cx="452" cy="208" r="20" fill="#2f9e1e"/><text x="452" y="215" font-size="20" text-anchor="middle" fill="#fff" font-weight="800">A</text>
+ <circle cx="492" cy="168" r="20" fill="#d8261b"/><text x="492" y="175" font-size="20" text-anchor="middle" fill="#fff" font-weight="800">B</text>
+ <circle cx="412" cy="168" r="20" fill="#1f6fd6"/><text x="412" y="175" font-size="20" text-anchor="middle" fill="#fff" font-weight="800">X</text>
+ <circle cx="452" cy="128" r="20" fill="#e3b712"/><text x="452" y="135" font-size="20" text-anchor="middle" fill="#3b2b00" font-weight="800">Y</text>
+</svg>`;
+function panelHow(back) {
+  openPanel(`<h1>How to Play</h1><div class="cols" style="gap:30px"><div>${CONTROLLER_SVG.replace('width="640" height="448"', 'width="560" height="392"')}<p style="font-size:22px;color:#bcd;max-width:560px">Works with an Xbox 360 controller (or any USB/Bluetooth gamepad), keyboard + mouse, or touch screens. Click the game to use the mouse for looking.</p></div>
+  <div class="how"><table>
+  <tr><td><span class="btn st">L</span></td><td>Left stick / D-pad</td><td>Move Spirit</td><td><span class="key">&#8592;&#8593;&#8594;&#8595;</span> <span class="key">WASD</span></td></tr>
+  <tr><td><span class="btn st">R</span></td><td>Right stick</td><td>Look around the room</td><td><span class="key">Mouse</span> <span class="key">IJKL</span></td></tr>
+  <tr><td><span class="btn a">A</span></td><td>A</td><td>Jump</td><td><span class="key">Z</span> <span class="key">Space</span></td></tr>
+  <tr><td><span class="btn x">X</span></td><td>X (or RT)</td><td>Throw magic dust</td><td><span class="key">C</span> <span class="key">Click</span></td></tr>
+  <tr><td><span class="btn y">Y</span></td><td>Y (or LT)</td><td>Toss a dust bomb</td><td><span class="key">V</span> <span class="key">Right&nbsp;click</span></td></tr>
+  <tr><td><span class="btn b">B</span></td><td>B</td><td>Dodge</td><td><span class="key">X</span> <span class="key">Shift</span></td></tr>
+  <tr><td><span class="btn sh">LB</span></td><td>LB / RB</td><td>Quick turn</td><td><span class="key">Q</span> <span class="key">E</span></td></tr>
+  <tr><td><span class="btn st">&#9654;</span></td><td>Start</td><td>Pause</td><td><span class="key">Enter</span> <span class="key">Esc</span></td></tr>
+  </table>
+  <p style="margin-top:18px"><b style="color:#ffe070">Goal:</b> turn every evil elf good with gold sparkly dust, find all the clues, grab the key and open the workshop door. Health at zero = start the level over.</p>
+  <p><b style="color:#ffe070">Points:</b> elf 10 &middot; clue 20 &middot; special classroom object 50 &middot; beat the level 100</p></div></div>`, null, back);
+}
+function panelAbout(back) {
+  openPanel(`<h1>About the Xbox 360</h1><div class="cols"><div style="flex:1">
+  <p>&#127918; <b>Made by Microsoft</b> and released in <b>November 2005</b>. Famous games: <b>Halo 3</b>, <b>Gears of War</b> and <b>Grand Theft Auto V</b>.</p>
+  <p>&#128250; <b>HD graphics:</b> widescreen up to <b>1920&times;1080</b> with <b>24-bit color</b> (16.7 million colors). Most games really drew 720p and the console stretched it to 1080p. Try both in Settings!</p>
+  <p>&#127925; <b>CD-quality sound:</b> music and effects at 44,100 samples a second, plus 5.1 surround. This game's music is made live, note by note.</p>
+  <p>&#127942; <b>Xbox Live</b> brought online play and <b>Achievements</b> with Gamerscore. This game has achievements too!</p>
+  <p>&#127918; <b>The controller:</b> two analog sticks, a D-pad, A B X Y, two bumpers, two analog triggers and Start. Those are the only buttons this game uses.</p>
+  <p style="color:#bcd;font-size:23px">Popular types of games on it: shooters, racing, party, rhythm, fighting, RPG, beat 'em up, adventure and survival.</p></div></div>`, null, back);
+}
+function panelScores(back) {
+  const sc = Save.data.scores; let rows = '';
+  for (let i = 0; i < 5; i++) { const s = sc[i]; rows += `<tr><td style="color:#ffe070;font-weight:800">${i + 1}.</td><td style="font-size:40px;font-weight:800;min-width:260px">${s ? String(s.score).padStart(6, '0') : '------'}</td><td>${s ? 'Level ' + s.level : ''}</td><td style="color:#9ab">${s ? s.date : ''}</td></tr>`; }
+  const g = Object.keys(Save.data.ach).reduce((a, k) => a + (ACH[k] ? ACH[k][1] : 0), 0);
+  openPanel(`<h1>High Scores</h1><table style="margin-left:40px">${rows}</table><h1 style="margin-top:30px;font-size:42px">Achievements &middot; ${g}G</h1><table>` +
+    Object.keys(ACH).map(k => `<tr style="opacity:${Save.data.ach[k] ? 1 : .4}"><td>${Save.data.ach[k] ? '&#127942;' : '&#128274;'}</td><td style="font-weight:700">${ACH[k][0]}</td><td>${ACH[k][1]}G</td><td style="color:#bcd">${ACH[k][2]}</td></tr>`).join('') + '</table><p style="color:#9ab;font-size:22px">Saved automatically on this computer.</p>', null, back);
+}
+function panelLevels(back) {
+  openPanel(`<h1>Level Select</h1><div class="menu" id="panelMenu" style="position:static;width:1400px"></div><p style="color:#9ab;font-size:22px;margin-top:20px">15 levels are planned, ending with the boss fight against Senta Klaws. This first version has Level 1.</p>`, [
+    { label: '1. The Workshop Entrance <span style="color:#9cd">&middot; The North Pole &middot; learn how to play</span>', act: () => startLevel(0, true) },
+    { label: () => `2. Inside the Workshop <span style="color:#9ab">&middot; ${Save.data.unlocked >= 2 ? 'UNLOCKED, coming in the next version' : 'LOCKED'}</span>`, locked: true, act: () => toastPanel() },
+    { label: '3. The Wrapping Station <span style="color:#9ab">&middot; LOCKED &middot; get the wrapping paper gun</span>', locked: true },
+    { label: '4 &ndash; 14. ??? <span style="color:#9ab">&middot; LOCKED &middot; the path up the mountain to Santa\'s house</span>', locked: true },
+    { label: '15. Senta Klaws <span style="color:#9ab">&middot; LOCKED &middot; boss</span>', locked: true }
+  ], back);
+}
+function toastPanel() { }
+function panelSettings(back) {
+  const v10 = k => () => Math.round(SET[k] * 10);
+  const chg = (k, d, min, max) => () => { SET[k] = clamp(Math.round((SET[k] + d) * 10) / 10, min, max); Audio.setVolumes(); Save.write(); };
+  let eraseArm = false;
+  openPanel(`<h1>Settings</h1><div class="menu" id="panelMenu" style="position:static;width:1300px"></div><p style="color:#9ab;font-size:22px;margin-top:20px">Use &#9664; &#9654; (left stick, D-pad or arrow keys) to change a setting. Settings save automatically.</p>`, [
+    { label: 'Screen resolution', val: () => SET.res === 1080 ? '1080p (full HD)' : '720p (like most 360 games)', left: () => { SET.res = SET.res === 1080 ? 720 : 1080; applyRes(); Save.write(); }, right: () => { SET.res = SET.res === 1080 ? 720 : 1080; applyRes(); Save.write(); } },
+    { label: 'Bloom glow', val: () => SET.bloom ? 'On' : 'Off', left: () => { SET.bloom = !SET.bloom; Save.write(); }, right: () => { SET.bloom = !SET.bloom; Save.write(); } },
+    { label: 'Music volume', val: v10('music'), left: chg('music', -0.1, 0, 1), right: chg('music', 0.1, 0, 1) },
+    { label: 'Sound effects volume', val: v10('sfx'), left: chg('sfx', -0.1, 0, 1), right: chg('sfx', 0.1, 0, 1) },
+    { label: 'Look speed', val: v10('sens'), left: chg('sens', -0.1, 0.3, 2.5), right: chg('sens', 0.1, 0.3, 2.5) },
+    { label: 'Invert look up/down', val: () => SET.invert ? 'On' : 'Off', left: () => { SET.invert = !SET.invert; Save.write(); }, right: () => { SET.invert = !SET.invert; Save.write(); } },
+    { label: () => eraseArm ? 'Press A again to ERASE scores' : 'Erase high scores & achievements', act: () => { if (!eraseArm) { eraseArm = true; renderMenu(); } else { Save.data.scores = []; Save.data.ach = {}; Save.data.unlocked = 1; Save.write(); eraseArm = false; renderMenu(); } } }
+  ], back);
+}
+
+/* pause / over / clear */
+function pause() {
+  G.state = 'pause'; showScreen('sPause'); Music.muffle(true); if (document.pointerLockElement) document.exitPointerLock();
+  buildMenu($('pauseMenu'), [
+    { label: 'Resume', act: resume },
+    { label: 'Restart Level', act: () => startLevel(G.levelIdx, false, true) },
+    { label: 'How to Play', act: () => panelHow(() => pause()) },
+    { label: 'Settings', act: () => panelSettings(() => pause()) },
+    { label: 'Quit to Title', act: () => { Save.addScore(G.score, LV.id); goTitle(); } }
+  ]);
+}
+function resume() { G.state = 'play'; showScreen(''); Music.muffle(false); Input.clear(); }
+function die() {
+  G.state = 'dying'; P.deadT = 0.001; Music.stop(); Audio.sfx('hurt'); updateHUD();
+  setTimeout(() => {
+    G.state = 'over'; showScreen('sOver'); Music.play('over'); if (document.pointerLockElement) document.exitPointerLock();
+    Save.addScore(G.score, LV.id);
+    $('overBody').innerHTML = `<h1 style="font-size:56px">SPIRIT GOT SNOWED UNDER!</h1><canvas id="overFace" width="186" height="186" style="border-radius:50%;width:160px;height:160px"></canvas>
+      <p style="font-size:34px">Score <b>${G.score}</b> &nbsp;&middot;&nbsp; High score <b>${Save.high()}</b></p><p style="color:#bcd">Your health bar hit zero, so the level starts over.</p><div class="menu" id="overMenu" style="position:static;width:600px;margin:10px auto;text-align:left"></div>`;
+    drawPortrait($('overFace'), 'scared', false);
+    buildMenu($('overMenu'), [{ label: 'Try the level again', act: () => startLevel(G.levelIdx, false, true) }, { label: 'Quit to title', act: goTitle }]);
+  }, 1700);
+}
+function levelClear() {
+  G.state = 'clear'; Audio.sfx('door'); Music.play('clear'); if (document.pointerLockElement) document.exitPointerLock();
+  const elfPts = G.beaten * 10, cluePts = G.clues * 20, penPts = G.pencil ? 50 : 0; G.score += 100;
+  unlock('level1'); if (G.lowHp > 50) unlock('snowProblem');
+  Save.data.unlocked = Math.max(Save.data.unlocked, LV.id + 1); Save.addScore(G.score, LV.id);
+  showScreen('sClear');
+  $('clearBody').innerHTML = `<h1 style="font-size:72px">LEVEL ${LV.id} COMPLETE!</h1><p style="font-size:30px;color:#cde;margin-top:-10px">${LV.name}</p>
+    <table style="margin:10px auto;font-size:32px">
+    <tr><td>Evil elves turned good (${G.beaten} &times; 10)</td><td style="text-align:right;color:#ffe070">${elfPts}</td></tr>
+    <tr><td>Clues found (${G.clues} &times; 20)</td><td style="text-align:right;color:#ffe070">${cluePts}</td></tr>
+    <tr><td>Special classroom object</td><td style="text-align:right;color:#ffe070">${penPts || '<span style="color:#9ab">missed!</span>'}</td></tr>
+    <tr><td>Beat the level</td><td style="text-align:right;color:#ffe070">100</td></tr>
+    <tr><td>Time</td><td style="text-align:right">${fmtTime(G.time)}</td></tr>
+    <tr><td style="font-size:40px;font-weight:800">SCORE</td><td style="text-align:right;font-size:40px;font-weight:800">${G.score}</td></tr></table>
+    <p style="font-size:28px">Spirit unlocks the door and slips inside the workshop...<br><b style="color:#ffe070">Next: Level 2, Inside the Workshop</b> <span style="color:#bcd">(a new villain is introduced). Coming in the next version!</span></p>
+    <div class="menu" id="clearMenu" style="position:static;width:640px;margin:0 auto;text-align:left"></div>`;
+  buildMenu($('clearMenu'), [{ label: 'Play Level 1 again', act: () => { G.startScore = 0; startLevel(0, false, true); } }, { label: 'Back to title', act: goTitle }]);
+}
+function startLevel(idx, fresh = true, retry = false) {
+  if (LEVELS[idx].locked) return;
+  G.levelIdx = idx; loadLevelScenery(idx);
+  if (fresh) G.startScore = 0;
+  resetLevel();
+  titleElf.visible = false; cut.cleanup();
+  G.state = 'play'; showScreen(''); $('hud').classList.add('on'); Music.play(LV.music); Music.muffle(false);
+  Input.clear(); Input.takeLook();
+  if (!retry && LV.tutorial) toast('LEVEL 1: ' + LV.name, 'Learn how to use Spirit! Follow the list on the left.', 4);
+  else toast('LEVEL ' + LV.id + ': ' + LV.name, 'Turn the evil elves good and find all the clues!', 3);
+  if (!Input.touch && !Input.pad) setTimeout(() => toast('Click the game to look with the mouse', 'or use I J K L to look and Q / E to turn', 3), 4200);
+  Save.write();
+}
+
+/* ---------- opening scene (the designer's script) ---------- */
+const cut = (() => {
+  let idx = 0, lineIdx = 0, typed = 0, full = '', st = 0, extras = [], spirit = null;
+  const dlgFace = $('dlgFace');
+  const scenes = [
+    { black: true, caption: "8:57 AM &middot; Spirit's tiny cottage", sfx: 'alarm', music: null,
+      lines: [['Spirit', 'sleepy', 'Zzz... five more minutes...'], ['Spirit', 'shock', "WAIT. 8:57?! I'm LATE for work!"]] },
+    { music: 'morning', lines: [['Spirit', 'happy', 'Hat? Check. Bell? Check. Sparkly dust? Check!'], ['Spirit', 'happy', 'Coming, Santa! Sorry, sorry, sorry!']],
+      cam: t => ({ pos: new THREE.Vector3(5 - t * 0.3, 2.2, 60 - t * 1.5), look: spirit.position.clone().add(new THREE.Vector3(0, 0.8, 0)) }),
+      spirit: t => { const z = Math.max(40, 69 - t * 4.2); spirit.position.set(0, 0, z); spirit.rotation.y = Math.PI; animElf(spirit, t, z > 40 ? 5 : 0, z > 40 ? 'run' : 'wave'); } },
+    { music: 'spooky', lines: [['Spirit', 'scared', 'What... what happened here?!'], ['Spirit', 'think', "Those elves have the key to the workshop. I'll go ask them what's going on."]],
+      cam: t => ({ pos: new THREE.Vector3(-1.3 + t * 0.1, 1.5, 6.8 - t * 0.2), look: new THREE.Vector3(0, 4 + Math.min(t, 4) * 0.4, -24) }),
+      spirit: t => { spirit.position.set(0, 0, 1.5); spirit.rotation.y = Math.PI; animElf(spirit, t, 0); } },
+    { lines: [['Spirit', 'happy', 'Um, excuse me! What happened here?'], ['Evil Elf', 'evil', 'Hey! How are YOU still free?!'], ['Spirit', 'shock', "Wait... red suits... grumpy faces... You're Senta's evil elves!"], ['Evil Elves', 'evil', 'STOP RIGHT THERE!'], ['Spirit', 'scared', 'Oh no... here we go.']],
+      cam: t => ({ pos: new THREE.Vector3(2.6, 1.3, -9.5), look: new THREE.Vector3(0.4, 1.0, -18) }),
+      spirit: t => { const z = Math.max(-13.5, 1.5 - t * 4); spirit.position.set(-0.8, 0, z); spirit.rotation.y = Math.PI; animElf(spirit, t, z > -13.5 ? 4 : 0, z > -13.5 ? 'run' : ''); } },
+    { black: true, caption: 'Spirit dashes back down the path to make a plan!', lines: [], time: 2.6 }
+  ];
+  function start() {
+    G.state = 'cutscene'; idx = -1; titleElf.visible = false; showScreen(''); $('hud').classList.remove('on'); $('skip').style.display = 'block';
+    loadLevelScenery(0); while (dyn.children.length) dyn.remove(dyn.children[0]);
+    spirit = buildElf(PAL.spirit, 'happy'); scene.add(spirit);
+    for (const [x, z, k] of [[-2, -18.5, 'evilElf'], [2.2, -18.8, 'keyholder'], [-4.6, -20, 'evilElf']]) { const e = buildElf(PAL.evil, 'evil'); e.scale.setScalar(ENEMY_TYPES[k].scale); e.position.set(x, 0, z); scene.add(e); extras.push(e); }
+    if (extras[1]) { const kk = buildKey(); kk.position.set(0.3, 0.45, 0.1); kk.scale.setScalar(0.7); extras[1].userData.arms[1].add(kk); }
+    next();
+  }
+  function next() {
+    idx++; if (idx >= scenes.length) { end(); return; }
+    const s = scenes[idx]; st = 0; lineIdx = -1;
+    Post.fade = s.black ? 1 : 0; $('caption').innerHTML = s.caption || ''; $('caption').style.opacity = s.caption ? 1 : 0;
+    if (s.sfx) Audio.sfx(s.sfx); if (s.music) Music.play(s.music); if (s.music === null) Music.stop();
+    nextLine();
+  }
+  function nextLine() {
+    const s = scenes[idx]; lineIdx++;
+    if (lineIdx >= s.lines.length) { $('dialog').style.display = 'none'; if (!s.time) next(); return; }
+    const [who, ex, text] = s.lines[lineIdx]; full = text; typed = 0;
+    $('dialog').style.display = 'block'; $('dlgName').textContent = who; $('dlgText').textContent = '';
+    drawPortrait(dlgFace, ex, who.startsWith('Evil'));
+    if (who === 'Evil Elves') { Audio.sfx('shout'); extras.forEach(e => e.userData.armUp = true); }
+  }
+  function update(dt) {
+    const s = scenes[idx]; if (!s) return; st += dt;
+    if (Input.pressed('start')) { end(); return; }
+    if (lineIdx < s.lines.length && lineIdx >= 0) {
+      if (typed < full.length) { const before = Math.floor(typed); typed = Math.min(full.length, typed + dt * 42); if (Math.floor(typed) > before && Math.floor(typed) % 2 === 0) Audio.sfx(s.lines[lineIdx][0].startsWith('Evil') ? 'blipEvil' : 'blip', 0, 0.6); $('dlgText').textContent = full.slice(0, Math.floor(typed)); }
+      if (Input.pressed('a') || Input.pressed('x')) { if (typed < full.length) { typed = full.length; $('dlgText').textContent = full; } else { Audio.sfx('move'); nextLine(); } }
+    } else if (s.time && st > s.time) next();
+    if (s.spirit) s.spirit(st);
+    extras.forEach((e, i) => { e.rotation.y = Math.atan2(spirit.position.x - e.position.x, spirit.position.z - e.position.z) * (idx >= 3 ? 1 : 0); animElf(e, st + i, 0, e.userData.armUp ? 'cheer' : ''); });
+    if (s.cam) { const c = s.cam(st); camera.position.copy(c.pos); camera.lookAt(c.look); }
+    camera.fov = 60; camera.updateProjectionMatrix();
+  }
+  function cleanup() {
+    if (spirit) { scene.remove(spirit); spirit = null; } extras.forEach(e => scene.remove(e)); extras = [];
+    $('dialog').style.display = 'none'; $('caption').style.opacity = 0; $('skip').style.display = 'none'; Post.fade = 0;
+  }
+  function end() { cleanup(); startLevel(0, true); }
+  return { start, update, cleanup };
+})();
+function startCutscene() { cut.start(); }
+
+/* ---------- main loop ---------- */
+let last = performance.now(), T = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; T += dt;
+  Input.update();
+  switch (G.state) {
+    case 'title':
+      if (titleSub === 'attract') { if (Input.pressed('start') || Input.pressed('a')) { Audio.init(); Audio.sfx('select'); openMainMenu(); } }
+      else { menuInput(); }
+      { const a = T * 0.08; camera.position.set(Math.sin(a) * 9, 2.4 + Math.sin(T * 0.3) * 0.3, -6 + Math.cos(a) * 9); camera.lookAt(0, 2.6, -12); camera.fov = 60; camera.updateProjectionMatrix();
+        titleElf.rotation.y = Math.atan2(camera.position.x, camera.position.z + 6); animElf(titleElf, T, 0, 'wave'); }
+      break;
+    case 'panel':
+      menuInput(); if (Input.pressed('b')) { Audio.sfx('back'); panelBack && panelBack(); }
+      if (!menuItems.length && Input.pressed('a')) { Audio.sfx('back'); panelBack && panelBack(); }
+      break;
+    case 'cutscene': cut.update(dt); break;
+    case 'play': updatePlay(dt, T); break;
+    case 'pause': menuInput(); if (Input.pressed('b')) resume(); break;
+    case 'dying': P.deadT += dt; break;
+    case 'over': case 'clear': menuInput(); break;
+  }
+  if (G.state === 'play' || G.state === 'pause' || G.state === 'dying' || G.state === 'over' || G.state === 'clear' || (G.state === 'panel' && $('hud').classList.contains('on'))) setPlayerCamera(T);
+  // world animation
+  if (WORLD) {
+    if (Math.floor(T * 10) !== Math.floor((T - dt) * 10)) twinkle(WORLD.lights, T);
+    for (const s of WORLD.spin) s.rotation.y += dt;
+    const pulse = 0.6 + 0.4 * Math.sin(T * 2.2); for (const gw of WORLD.glow) gw.material.color.setRGB(1.6 * pulse + 0.3, 0.35, 3.4 * pulse + 0.4);
+    if (WORLD.treeLight) WORLD.treeLight.color.setHSL((T * 0.1) % 1, 0.7, 0.6);
+    for (const s of WORLD.smoke) if (Math.random() < dt * 8) FX.emit(s.x + rand(-.5, .5), s.y, s.z + rand(-.5, .5), rand(-.2, .4), rand(1, 1.8), rand(-.2, .2), 0.5, 0.15, 0.8, rand(0.8, 1.6), 3.5, -0.1, 0.2);
+    const sp = WORLD.snow.geometry.attributes.position, a = sp.array; WORLD.snow.position.set(Math.round(camera.position.x / 60) * 60, 0, Math.round(camera.position.z / 60) * 60);
+    for (let i = 0; i < a.length; i += 3) { a[i + 1] -= dt * (1.2 + (i % 7) * 0.12); a[i] += Math.sin(T + i) * dt * 0.3; if (a[i + 1] < 0) a[i + 1] += 25; }
+    sp.needsUpdate = true; WORLD.sky.position.copy(camera.position);
+  }
+  FX.update(dt); updateFloats(dt);
+  if (G.state === 'play') { updateHUD(); drawMap(); $('hurt').style.opacity = P.hurtFx * 0.8 + (G.hp < 25 ? 0.25 + Math.sin(T * 6) * 0.1 : 0); }
+  const showHands = G.state === 'play' || G.state === 'pause' || (G.state === 'panel' && $('hud').classList.contains('on'));
+  Post.render(() => {
+    renderer.render(scene, camera);
+    if (showHands) { renderer.clearDepth(); renderer.render(handScene, handCam); }
+  }, dt, G.state === 'play' ? P.hurtFx * 0.6 : 0);
+}
+// Post fade property (used by the opening scene's black shots)
+Object.defineProperty(Post, 'fade', { set(v) { $('fade').style.opacity = v; }, get() { return +$('fade').style.opacity; } });
+
+// mouse look: click the game during play
+$('stage').addEventListener('click', () => { Audio.init(); if (G.state === 'play' && !Input.touch && !document.pointerLockElement) { const c = $('gl'); c.requestPointerLock && c.requestPointerLock(); } });
+Input.setupTouch();
+loadModels(() => {
+  loadLevelScenery(0);
+  titleElf = buildElf(PAL.spirit, 'happy'); titleElf.position.set(0, 0, -6); titleElf.scale.setScalar(1.25); scene.add(titleElf);
+  $('loading').remove(); goTitle(); requestAnimationFrame(frame);
+});
+window.SNP = { G, P, LV: () => LV, startLevel, Save, Music };   // handy for testing
+</script>
+</body>
+</html>
