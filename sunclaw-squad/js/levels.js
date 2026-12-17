@@ -59,13 +59,113 @@ function gateWall(W, z, h, color, id, o) {
   if (h > dh) W.box(0, dh, z, dw, h - dh, 1, color);
   return W.door(id, 0, z, dw, dh, { d: 1, style: o.style || 'gate', color: o.doorColor, needs: o.needs });
 }
-// the sea of clouds far below the islands (no collision: you fall right through it)
-function clouds(W, z, d) {
-  const m = W.deco(new T.PlaneGeometry(90, d), '#f4f6ff', 0, -5, z, 'plain'); m.rotation.x = -PI / 2; m.castShadow = false;
-  for (let i = 0; i < d / 6; i++) { const c = W.deco(new T.SphereGeometry(X.rnd(1.5, 3), 10, 8), '#ffffff', X.rnd(-30, 30), -4.6, z - d / 2 + i * 6 + X.rnd(-2, 2), 'plain'); c.scale.y = 0.4; c.castShadow = false; }
+/* ---------- textured "seas" below the islands, so nothing down there reads as a flat sheet of colour ---------- */
+// every texture tiles: each blob is drawn again across the edges it overlaps
+function tiled(g, n, x, y, r, f) { for (let dx = -n; dx <= n; dx += n) for (let dy = -n; dy <= n; dy += n) if (x + dx > -r && x + dx < n + r && y + dy > -r && y + dy < n + r) f(x + dx, y + dy); }
+function studGrid(g, n, k, dark, light) {
+  const c = n / k;
+  for (let i = 0; i < k; i++) for (let j = 0; j < k; j++) {
+    const x = (i + 0.5) * c, y = (j + 0.5) * c;
+    g.fillStyle = dark; g.beginPath(); g.arc(x + c * 0.06, y + c * 0.08, c * 0.3, 0, PI * 2); g.fill();
+    g.fillStyle = light; g.beginPath(); g.arc(x, y, c * 0.28, 0, PI * 2); g.fill();
+  }
 }
-// glowing lava far below the edges of the volcano paths
-function lava(W, z, d) { const m = W.deco(new T.PlaneGeometry(90, d), '#ff5a10', 0, -4, z, 'glow'); m.rotation.x = -PI / 2; m.castShadow = false; }
+const SEA = {};
+function seaTex(kind) {
+  if (SEA[kind]) return SEA[kind];
+  const n = 256, rnd = X.rnd;
+  const t = X.canvasTex(n, n, g => {
+    if (kind === 'cloud') {
+      g.fillStyle = '#aebedc'; g.fillRect(0, 0, n, n);
+      for (let i = 0; i < 46; i++) {
+        const x = rnd(0, n), y = rnd(0, n), r = rnd(14, 34);
+        tiled(g, n, x, y, r + 8, (a, b) => {
+          g.fillStyle = 'rgba(100,120,170,0.5)'; g.beginPath(); g.arc(a + 5, b + 7, r, 0, PI * 2); g.fill();
+          const gr = g.createRadialGradient(a - r * 0.35, b - r * 0.35, 2, a, b, r);
+          gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.6, '#eaeff9'); gr.addColorStop(1, '#c4d0e8');
+          g.fillStyle = gr; g.beginPath(); g.arc(a, b, r, 0, PI * 2); g.fill();
+        });
+      }
+    } else if (kind === 'glim') {
+      // a dark glowing bog of studded plates with spores and wisps of light
+      g.fillStyle = '#0a2226'; g.fillRect(0, 0, n, n);
+      g.fillStyle = 'rgba(0,0,0,0.35)'; for (let i = 0; i <= 4; i++) { g.fillRect(i * 64 - 1, 0, 2, n); g.fillRect(0, i * 64 - 1, n, 2); }
+      studGrid(g, n, 8, 'rgba(0,0,0,0.45)', '#123a3c');
+      for (let i = 0; i < 10; i++) {
+        const x = rnd(0, n), y = rnd(0, n), r = rnd(18, 40), c = X.pick(['58,255,200', '122,106,255', '255,106,208', '90,216,255']);
+        tiled(g, n, x, y, r, (a, b) => { const gr = g.createRadialGradient(a, b, 0, a, b, r); gr.addColorStop(0, 'rgba(' + c + ',0.45)'); gr.addColorStop(1, 'rgba(' + c + ',0)'); g.fillStyle = gr; g.fillRect(a - r, b - r, r * 2, r * 2); });
+      }
+      for (let i = 0; i < 70; i++) { const x = rnd(0, n), y = rnd(0, n); g.fillStyle = X.pick(['#8affe0', '#c8ff6a', '#ff9ae0', '#9ad8ff']); g.globalAlpha = rnd(0.5, 1); g.beginPath(); g.arc(x, y, rnd(1, 2.6), 0, PI * 2); g.fill(); }
+      g.globalAlpha = 1;
+    } else if (kind === 'lava') {
+      // bright molten rock under dark cooling crust plates
+      const gr = g.createLinearGradient(0, 0, n, n); gr.addColorStop(0, '#ff7a10'); gr.addColorStop(0.5, '#ffb030'); gr.addColorStop(1, '#ff7a10');
+      g.fillStyle = gr; g.fillRect(0, 0, n, n);
+      for (let i = 0; i < 26; i++) { const x = rnd(0, n), y = rnd(0, n), r = rnd(6, 16); tiled(g, n, x, y, r, (a, b) => { g.fillStyle = 'rgba(255,240,140,0.6)'; g.beginPath(); g.arc(a, b, r, 0, PI * 2); g.fill(); }); }
+      for (let i = 0; i < 22; i++) {
+        const x = rnd(0, n), y = rnd(0, n), r = rnd(14, 30), k = Math.floor(rnd(5, 8)), pts = [];
+        for (let j = 0; j < k; j++) { const a = j / k * PI * 2, rr = r * rnd(0.65, 1); pts.push([Math.cos(a) * rr, Math.sin(a) * rr]); }
+        tiled(g, n, x, y, r, (a, b) => {
+          g.fillStyle = '#5a1a08'; g.beginPath(); pts.forEach((p, j) => (j ? g.lineTo : g.moveTo).call(g, a + p[0], b + p[1])); g.closePath(); g.fill();
+          g.fillStyle = '#2a0e06'; g.beginPath(); pts.forEach((p, j) => (j ? g.lineTo : g.moveTo).call(g, a + p[0] * 0.8, b + p[1] * 0.8)); g.closePath(); g.fill();
+        });
+      }
+    } else if (kind === 'water') {
+      // a see-through studded plate over glowing water, with ripples
+      g.fillStyle = '#1aa898'; g.fillRect(0, 0, n, n);
+      for (let i = 0; i < 8; i++) { const x = rnd(0, n), y = rnd(0, n), r = rnd(30, 60); tiled(g, n, x, y, r, (a, b) => { const gr = g.createRadialGradient(a, b, 0, a, b, r); gr.addColorStop(0, 'rgba(120,255,230,0.5)'); gr.addColorStop(1, 'rgba(120,255,230,0)'); g.fillStyle = gr; g.fillRect(a - r, b - r, r * 2, r * 2); }); }
+      studGrid(g, n, 8, 'rgba(0,60,60,0.35)', 'rgba(150,255,235,0.45)');
+      g.strokeStyle = 'rgba(230,255,250,0.7)'; g.lineWidth = 2;
+      for (let i = 0; i < 14; i++) { const x = rnd(0, n), y = rnd(0, n), r = rnd(8, 22); tiled(g, n, x, y, r, (a, b) => { g.beginPath(); g.arc(a, b, r, PI * 1.1, PI * 1.6); g.stroke(); }); }
+    }
+  });
+  // unlit, so bright daylight can't wash the clouds out to plain white
+  const m = new T.MeshBasicMaterial({ map: t });
+  return (SEA[kind] = { tex: t, mat: m, speed: { cloud: [0.006, 0.002], glim: [0.004, 0.003], lava: [0.01, 0.006], water: [0.03, 0.02] }[kind] });
+}
+// the textures drift slowly; one ticker per level moves them all
+function seaTick(dt) { for (const k in SEA) { const s = SEA[k]; s.tex.offset.x = (s.tex.offset.x + dt * s.speed[0]) % 1; s.tex.offset.y = (s.tex.offset.y + dt * s.speed[1]) % 1; } }
+// a flat sheet of a sea texture, tiled every `tile` units
+function seaSheet(W, kind, w, d, x, y, z, tile) {
+  const geo = new T.PlaneGeometry(w, d), uv = geo.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / tile, uv.getY(i) * d / tile);
+  const m = new T.Mesh(geo, seaTex(kind).mat); m.rotation.x = -PI / 2; m.position.set(x, y, z); m.receiveShadow = kind === 'cloud';
+  W.root.add(m);
+  if (!W.updaters.includes(seaTick)) W.updaters.push(seaTick);
+  return m;
+}
+// a lumpy shape wearing a sea texture (cloud puffs, lava crust boulders)
+function seaLump(W, kind, geo, x, y, z) { const m = new T.Mesh(geo, seaTex(kind).mat); m.position.set(x, y, z); W.root.add(m); return m; }
+// a stud-topped brick, for things that float in the seas
+function brick(W, x, y, z, w, h, d, color) { const m = new T.Mesh(X.brickGeo(w, h, d), X.brickMats(color)); m.position.set(x, y + h / 2, z); m.castShadow = true; m.receiveShadow = true; W.root.add(m); return m; }
+// the sea far below the islands (no collision: you fall right through it). It is clouds, except in the
+// Glimmerwood, where it is a dark glowing bog with little mushroom bricks sticking out of it.
+function clouds(W, z, d) {
+  if (W.sea === 'glim') {
+    seaSheet(W, 'glim', 90, d, 0, -5, z, 12);
+    for (let i = 0; i < d / 4; i++) {
+      const x = X.rnd(-30, 30), zz = z - d / 2 + i * 4 + X.rnd(-1.5, 1.5); if (Math.abs(x) < 9) continue;
+      const h = X.rnd(0.6, 1.8), s = X.rnd(1, 2.4);
+      brick(W, x, -5.2, zz, s, h, s, X.pick(['#1a3a34', '#2a4a3a', '#24403a']));
+      const cap = W.deco(new T.SphereGeometry(s * 0.45, 12, 6, 0, PI * 2, 0, PI / 2), X.pick(['#3affc8', '#7a6aff', '#ff6ad0', '#5ad8ff']), x, -5.2 + h + 0.5, zz, 'glow');
+      W.deco(new T.CylinderGeometry(0.1, 0.14, 0.6, 6), '#e8e0c8', x, -5.2 + h + 0.25, zz); cap.castShadow = false;
+    }
+    return;
+  }
+  seaSheet(W, 'cloud', 90, d, 0, -5, z, 14);
+  for (let i = 0; i < d / 5; i++) {
+    const c = seaLump(W, 'cloud', new T.SphereGeometry(X.rnd(1.5, 3), 12, 8), X.rnd(-30, 30), -4.6, z - d / 2 + i * 5 + X.rnd(-2, 2)); c.scale.y = 0.45;
+  }
+}
+// molten lava far below the edges of the volcano paths, with crusty boulders floating in it
+function lava(W, z, d) {
+  seaSheet(W, 'lava', 90, d, 0, -4, z, 10);
+  for (let i = 0; i < d / 5; i++) {
+    const x = X.rnd(-32, 32); if (Math.abs(x) < 10) continue;
+    const r = seaLump(W, 'lava', new T.DodecahedronGeometry(X.rnd(0.8, 2), 0), x, -4, z - d / 2 + i * 5 + X.rnd(-2, 2));
+    r.material = X.mat('#3a1a12', 'crack'); r.scale.y = 0.5; r.rotation.y = X.rnd(0, 6);
+  }
+}
 // a floating island seen in the distance
 function farIsland(W, x, y, z, r) {
   W.deco(new T.CylinderGeometry(r, r * 0.25, r * 1.1, 9), '#7a6a5a', x, y, z);
@@ -124,6 +224,34 @@ function glideGap(W, zA, zB, lever, id) {
   const h = W.hintIcon(0, 2.6, zA + 1.5, 'wren');
   W.lever(lever[0], lever[1], id);
   W.on(id, () => { h.hide(); W.popIn(() => W.box(0, -0.6, (zA + zB) / 2, 4, 0.6, d + 0.3, '#a8743a')); });
+}
+// an optional side route: it leaves the main path through an opening in the wall (or railing) at z1, runs outside
+// along a narrow ledge, and comes back in at z2. Side routes always stay between two gates, so they never skip a
+// puzzle. They hold a stud trail, crates, a pirate or two, and a tall perch with a blue stud (bounce pad or Ziggy).
+// o: side (-1 left, 1 right), edge = |x| where the main floor ends, wall = [inner, outer] |x| of the wall,
+//    z1 > z2, color, stones (break the middle into stepping stones), enemy, hint
+function sideRoute(W, o) {
+  const s = o.side, out = o.wall[1], w = 4.5, xc = s * (out + w / 2), col = o.color;
+  [o.z1, o.z2].forEach(z => {
+    W.cut(s * (o.wall[0] + 0.02), z + 1.6, s * (out + 0.4), z - 1.6);
+    if (out > o.edge + 0.02) W.slab(s * o.edge, z + 1.6, s * out, z - 1.6, 0, col, 0.6);
+    // a little arch of posts so the way out is easy to spot
+    [1.75, -1.75].forEach(dz => { W.deco(new T.CylinderGeometry(0.12, 0.14, 2.6, 8), '#d4a017', s * (o.wall[0] + 0.1), 1.3, z + dz); W.deco(new T.SphereGeometry(0.2, 10, 8), '#ffe27a', s * (o.wall[0] + 0.1), 2.75, z + dz, 'glow'); });
+  });
+  const a = o.z1 + 1.6, b = o.z2 - 1.6;
+  if (o.stones) {
+    W.slab(s * out, a, s * (out + w), o.z1 - 2.6, 0, col, 0.6);
+    W.slab(s * out, o.z2 + 2.6, s * (out + w), b, 0, col, 0.6);
+    for (let z = o.z1 - 2.6 - 1.2; z > o.z2 + 2.6 + 0.6; z -= 3.4) W.slab(s * (out + 0.4), z, s * (out + w - 0.4), Math.max(z - 2.2, o.z2 + 2.6 + 1.2), 0, col, 0.6);
+  } else W.slab(s * out, a, s * (out + w), b, 0, col, 0.6);
+  const zm = (o.z1 + o.z2) / 2;
+  W.studLine(xc, o.z1 - 1, xc, o.z2 + 1, Math.max(5, Math.round((o.z1 - o.z2) / 2)), 0, 20);
+  W.box(s * (out + w + 1.2), -0.6, zm, 2.4, 4.8, 2.4, col);
+  W.stud(s * (out + w + 1.2), 4.9, zm, 1000);
+  W.bounce(xc, zm);
+  W.breakable(o.crate || 'crate', s * (out + w - 0.7), zm + 3.2); W.breakable(o.crate || 'barrel', s * (out + w - 0.7), zm - 3.2);
+  if (o.enemy) W.enemy(o.enemy, xc, zm - 2);
+  W.hintZone(o.z1 + 2.5, o.hint || 'A side path! It loops around outside and comes back in. Explore it for bonus studs.', o.z1 - 3);
 }
 // a narrow lane between two walls watched by moth lookout lamps; the lever past them opens the gate after
 function lookouts(W, z1, z2, id, o) {
@@ -233,6 +361,7 @@ L.push({
     W.box(5, 0, -36, 2.4, 4.2, 2.4, '#7a7a82');
     W.studLine(0, -27, 0, -50, 10);
     secret(W, 'ledge', -5, -40, 1, '#7a7a82');
+    sideRoute(W, { side: 1, edge: 7, wall: [7, 8], z1: -28, z2: -50, color: '#9a9aa0', stones: true, enemy: 'guard', hint: 'A gap in the cliff wall! A narrow ledge loops around outside. Mind your step!' });
     W.npc('ziggy', 5, 4.2, -36, 0);
     W.cineZone({ z: -27, zMin: -33, lines: [
       { narr: 'Up on top of a tall rock, a small serval is waving both arms.' },
@@ -347,6 +476,7 @@ L.push({
     W.box(-5, 0, -58, 3, 1.2, 3, '#8a5a2a');
     secret(W, 'fire', 4.6, -60, 1, '#a8743a');
     secret(W, 'ledge', 4.6, -47, 2, '#8a5a2a');
+    sideRoute(W, { side: -1, edge: 8, wall: [7.6, 8], z1: -54.25, z2: -67.75, color: '#a8743a', enemy: 'archer', hint: 'A gangplank over the side! It runs along the hull and comes back aboard.' });
     W.enemy('guard', -2, -52); W.enemy('archer', 2, -60); W.enemy('guard', 0, -64);
     W.studLine(0, -46, 0, -66, 10);
     // build a bounce pad to reach a high crate stack with a blue stud
@@ -411,7 +541,7 @@ L.push({
     { who: 'goldie', text: 'Then so are we! Sunclaw Squad, AWAY!' }
   ],
   build(W, G) {
-    W.killY = -6;
+    W.killY = -6; W.sea = 'glim';
     // ============ the mushroom path ============
     W.slab(-8, 6, 8, -30, 0, '#2a4a3a');
     walls(W, 6, -30, 6, '#1a3a34', 8);
@@ -422,6 +552,7 @@ L.push({
     W.studLine(0, 3, 0, -12, 7); W.studRing(0, -20, 3, 12);
     W.hintZone(4, CONTROLS, -2);
     secret(W, 'crack', -5, -15, 0, '#3a5a4a');
+    sideRoute(W, { side: 1, edge: 8, wall: [7.5, 8.5], z1: -5, z2: -20.5, color: '#2a4a3a', crate: 'plant', enemy: 'watch', hint: 'A hidden path through the mushrooms! It loops outside and comes back.' });
     W.enemy('watch', -2, -10); W.enemy('watch', 2, -12); W.enemy('guard', 0, -22);
     W.npc('inkwell', 0, 0, 1, PI);
     W.cineZone({ z: -24, zMin: -30, pre: () => { W.removeNpc('inkwell'); W.npc('inkwell', 0, 0, -21.5, PI); }, lines: [
@@ -445,9 +576,10 @@ L.push({
     // ============ the glowing lake shore ============
     W.slab(-8, -52, 8, -80, 0, '#2a4a3a');
     walls(W, -52, -80, 6, '#1a3a34', 8);
-    const pool = W.deco(new T.PlaneGeometry(5, 10), '#3affd0', 4.5, 0.03, -66, 'glow'); pool.rotation.x = -PI / 2;
+    seaSheet(W, 'water', 5, 10, 4.5, 0.03, -66, 5); [[4.5, -60.85, 5.3, 0.3], [4.5, -71.15, 5.3, 0.3], [1.85, -66, 0.3, 10.6], [7.15, -66, 0.3, 10.6]].forEach(r => brick(W, r[0], 0, r[1], r[2], 0.2, r[3], '#3a5a4a'));
     [[-6, -56], [6, -58], [-6, -72], [6.2, -76]].forEach(p => mushroom(W, p[0], p[1], X.rnd(2.5, 4.5)));
     secret(W, 'ledge', -5, -66, 1, '#3a5a4a');
+    sideRoute(W, { side: 1, edge: 8, wall: [7.5, 8.5], z1: -56, z2: -73, color: '#2a4a3a', stones: true, crate: 'plant', hint: 'Stepping stones along the lake! Hop around outside and come back in.' });
     W.enemy('watch', -2, -60); W.enemy('archer', 2, -70); W.enemy('watch', 0, -74);
     W.studLine(-2, -54, -2, -78, 10);
     W.checkpoint(-53);
@@ -518,7 +650,7 @@ L.push({
     W.checkpoint(4);
     // Ember in her lava hot tub
     W.box(-4.5, 0, -26, 3.4, 0.8, 3.4, '#3a2a24');
-    W.deco(new T.BoxGeometry(2.8, 0.1, 2.8), '#ff7a2a', -4.5, 0.82, -26, 'glow');
+    seaLump(W, 'lava', new T.BoxGeometry(2.8, 0.1, 2.8), -4.5, 0.82, -26);
     W.npc('ember', -4.5, 0.3, -26, 0.6);
     W.cineZone({ z: -21, zMin: -26, lines: [
       { narr: 'A caracal is relaxing in a tub of bubbling lava, reading a book called "Hammers and You".' },
@@ -545,11 +677,12 @@ L.push({
     W.slab(-8, -46, 8, -72, 0, '#4a3a34');
     walls(W, -46, -72, 7, '#3a2420', 8.5);
     for (let z = -50; z > -70; z -= 6) { W.torch(-7.9, 2.6, z, -1); W.torch(7.9, 2.6, z, 1); }
-    W.box(-5.5, 0, -52, 2.4, 1.2, 2, '#2a2a2e'); W.deco(new T.BoxGeometry(1.6, 0.8, 1.6), '#ff8a30', -5.5, 1.6, -52, 'glow');
+    W.box(-5.5, 0, -52, 2.4, 1.2, 2, '#2a2a2e'); seaLump(W, 'lava', new T.BoxGeometry(1.6, 0.8, 1.6), -5.5, 1.6, -52);
     W.box(5.5, 0, -60, 3, 1, 1.4, '#5a5a64');
     crates(W, [[-6.5, -58, 'barrel'], [6.5, -54, 'crate'], [-6.5, -66, 'gearbox'], [6.5, -68, 'barrel']]);
     secret(W, 'ledge', 5, -66, 1, '#4a2a24');
     secret(W, 'ring', -5, -62, 2, '#5a3a30');
+    sideRoute(W, { side: -1, edge: 8, wall: [8, 9], z1: -55.5, z2: -69, color: '#4a3a34', stones: true, enemy: 'guard', hint: 'A side tunnel out over the lava! Hop the stones and come back in.' });
     W.enemy('guard', -2, -56); W.enemy('guard', 2, -58); W.enemy('brute', 0, -64);
     W.studLine(0, -48, 0, -68, 10);
     gateWall(W, -72, 7, '#3a2420', 'forgeDoor', { hw: 8.5, style: 'wall', doorColor: '#5a5a64' });
@@ -562,7 +695,7 @@ L.push({
     W.box(-9.5, 0, -92.25, 1, 7, 39.5, '#3a2420'); W.box(9.5, 0, -92.25, 1, 7, 39.5, '#3a2420');
     W.box(-8.5, 0, -72, 2, 7, 1, '#3a2420'); W.box(8.5, 0, -72, 2, 7, 1, '#3a2420');
     endWall(W, -112.5, 7, '#3a2420', 20);
-    const glow = W.deco(new T.PlaneGeometry(14, 3), '#ff5a10', 0, 0.04, -110, 'glow'); glow.rotation.x = -PI / 2;
+    seaSheet(W, 'lava', 14, 3, 0, 0.04, -110, 3);
     W.checkpoint(-73);
     W.bossLines = [
       { narr: 'At the edge of the crater, Captain Ratchet is trying to stuff the Sunstone into a sack.' },
@@ -642,6 +775,7 @@ L.push({
     walls(W, -76, -92, 7, '#2a2040', 8);
     secret(W, 'fire', -5, -84, 1, '#5a5068');
     secret(W, 'ring', 5, -84, 2, '#5a5068');
+    sideRoute(W, { side: 1, edge: 8, wall: [7.5, 8.5], z1: -78.5, z2: -89.5, color: '#4a4058', enemy: 'watch', hint: 'A balcony around the outside of the spire! It comes back in further on.' });
     W.enemy('watch', 2, -82); W.enemy('guard', -1, -86);
     W.box(-5.75, 0, -92, 4.5, 7, 1, '#2a2040'); W.box(5.75, 0, -92, 4.5, 7, 1, '#2a2040'); W.box(0, 4, -92, 7, 3, 1, '#2a2040');
     W.cracked(0, 0, -92, 7, 4, 1, { value: 800, color: '#6a5a7a' });
@@ -682,4 +816,6 @@ L.push({
 
 /* a narrator-style "everyone" voice for group shouts */
 X.CHARS.everyone = Object.assign({}, X.CHARS.goldie, { name: 'The Whole Squad', short: 'Everyone', ability: 'none', power: '', powerText: '', desc: '', book: '' });
+/* builders the open Drift hub (hub.js) shares */
+X.LevelKit = { seaSheet, seaLump, secret, farIsland, mushroom, airship, sunstone, endWall };
 })(window.XB);

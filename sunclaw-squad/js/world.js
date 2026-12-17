@@ -13,7 +13,7 @@ W.reset = function (scene) {
   Object.assign(W, {
     solids: [], breakables: [], studs: [], doors: [], targets: [], rings: [], levers: [], eyes: [], flames: [], builds: [],
     artifacts: [], hearts: [], enemies: [], shots: [], debris_: [], cracks: [], hintZones: [], popping: [], fx: [], links: {}, checkpoints: [], hints: [], arenas: [],
-    updaters: [], scenes: [], npcs: {}, exit: null, studTotal: 0, killY: -8, pads: [], water: null
+    updaters: [], scenes: [], npcs: {}, exit: null, studTotal: 0, killY: -8, pads: [], water: null, sea: null
   });
 };
 

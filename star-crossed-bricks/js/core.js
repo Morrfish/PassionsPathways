@@ -31,13 +31,22 @@ X.studTex = canvasTex(64, 64, g => {
   g.fillStyle = gr; g.beginPath(); g.arc(32, 32, 18, 0, Math.PI * 2); g.fill();
   g.strokeStyle = 'rgba(0,0,0,0.16)'; g.lineWidth = 2; g.stroke();
 });
-// brick sides: two staggered rows, four studs long
-X.sideTex = canvasTex(128, 64, g => {
-  g.fillStyle = '#e4e4e4'; g.fillRect(0, 0, 128, 64);
-  g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(0, 0, 128, 2); g.fillRect(0, 32, 128, 2);
-  g.fillStyle = 'rgba(0,0,0,0.16)'; g.fillRect(0, 30, 128, 2); g.fillRect(0, 62, 128, 2);
-  g.fillRect(0, 0, 2, 32); g.fillRect(64, 32, 2, 32);
+// brick sides: 16 studs by 8 rows of staggered bricks, each a slightly different shade so long walls don't look flat
+X.sideTex = canvasTex(512, 256, g => {
+  g.fillStyle = '#e4e4e4'; g.fillRect(0, 0, 512, 256);
+  for (let row = 0; row < 8; row++) {
+    const y = row * 32, off = row % 2 ? 64 : 0;
+    for (let x = -off; x < 512; x += 128) {
+      const v = Math.round(228 * (0.93 + Math.random() * 0.1));
+      g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x + 2, y + 2, 126, 28);
+      if (Math.random() < 0.18) { g.fillStyle = 'rgba(0,0,0,0.12)'; g.fillRect(x + 64, y + 2, 2, 28); } // a 2-stud brick
+    }
+    g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(0, y, 512, 2);
+    g.fillStyle = 'rgba(0,0,0,0.16)'; g.fillRect(0, y + 30, 512, 2);
+    for (let x = -off; x < 512; x += 128) g.fillRect(x, y, 2, 32);
+  }
 });
+X.sideTex.repeat.set(0.25, 0.25);
 X.crackTex = canvasTex(128, 64, g => {
   g.fillStyle = '#e4e4e4'; g.fillRect(0, 0, 128, 64);
   g.fillStyle = 'rgba(0,0,0,0.16)'; g.fillRect(0, 30, 128, 2); g.fillRect(0, 62, 128, 2); g.fillRect(0, 0, 2, 32); g.fillRect(64, 32, 2, 32);
@@ -45,6 +54,56 @@ X.crackTex = canvasTex(128, 64, g => {
   const crack = (x, y, n) => { g.beginPath(); g.moveTo(x, y); for (let i = 0; i < n; i++) { x += X.rnd(-14, 14); y += X.rnd(4, 12); g.lineTo(x, y); } g.stroke(); };
   crack(30, 0, 6); crack(90, 4, 6); crack(64, 20, 4);
 });
+
+// floor tops: 8 x 8 studs, some of them covered by smooth tiles. Grey, so the brick colour tints them.
+function stud(g, x, y, v) {
+  g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x, y, 64, 64);
+  g.fillStyle = 'rgba(0,0,0,0.07)'; g.fillRect(x, y + 63, 64, 1); g.fillRect(x + 63, y, 1, 64);
+  g.fillStyle = 'rgba(0,0,0,0.28)'; g.beginPath(); g.arc(x + 36, y + 37, 19, 0, Math.PI * 2); g.fill();
+  const gr = g.createRadialGradient(x + 25, y + 24, 2, x + 32, y + 32, 20);
+  gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, `rgb(${v - 8},${v - 8},${v - 8})`);
+  g.fillStyle = gr; g.beginPath(); g.arc(x + 32, y + 32, 18, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = 'rgba(0,0,0,0.16)'; g.lineWidth = 2; g.stroke();
+}
+function tile(g, cx, cy, w, h, v, grain) {
+  const x = cx * 64, y = cy * 64, W_ = w * 64, H = h * 64;
+  g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x, y, W_, H);
+  if (grain) { g.strokeStyle = 'rgba(0,0,0,0.07)'; g.lineWidth = 1; for (let i = 0; i < 4; i++) { const yy = y + 8 + Math.random() * (H - 16); g.beginPath(); g.moveTo(x + 4, yy); g.bezierCurveTo(x + W_ * 0.3, yy + 4, x + W_ * 0.6, yy - 4, x + W_ - 4, yy); g.stroke(); } }
+  g.fillStyle = 'rgba(255,255,255,0.4)'; g.fillRect(x, y, W_, 3); g.fillRect(x, y, 3, H);
+  g.fillStyle = 'rgba(0,0,0,0.22)'; g.fillRect(x, y + H - 3, W_, 3); g.fillRect(x + W_ - 3, y, 3, H);
+}
+function floorTex(shapes, fill, o) {
+  o = o || {};
+  const t = canvasTex(512, 512, g => {
+    const used = [];
+    const free = (x, y, w, h) => { if (x + w > 8 || y + h > 8) return false; for (let i = x; i < x + w; i++) for (let j = y; j < y + h; j++) if (used[i * 8 + j]) return false; return true; };
+    let covered = 0, tries = 0;
+    while (covered < fill * 64 && tries++ < 4000) {
+      const [w, h] = shapes[Math.floor(Math.random() * shapes.length)], x = Math.floor(Math.random() * 8), y = Math.floor(Math.random() * 8);
+      if (!free(x, y, w, h)) continue;
+      for (let i = x; i < x + w; i++) for (let j = y; j < y + h; j++) used[i * 8 + j] = 1;
+      covered += w * h;
+      tile(g, x, y, w, h, Math.round(o.base * (o.lo + Math.random() * (1 - o.lo))), o.grain);
+    }
+    for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) if (!used[i * 8 + j]) stud(g, i * 64, j * 64, Math.round(214 * (o.studLo + Math.random() * (1 - o.studLo))));
+  });
+  t.repeat.set(1 / 8, 1 / 8);
+  return t;
+}
+X.floorTex = {
+  paved: floorTex([[2, 2], [2, 2], [1, 2], [2, 1], [1, 1], [2, 4], [4, 2]], 0.55, { base: 222, lo: 0.88, studLo: 0.95 }),
+  lawn: floorTex([[1, 1], [1, 2], [2, 1]], 0.12, { base: 200, lo: 0.85, studLo: 0.84 }),
+  plank: floorTex([[4, 1], [6, 1], [3, 1], [8, 1], [2, 1]], 0.9, { base: 220, lo: 0.82, studLo: 0.95, grain: true }),
+  flag: floorTex([[2, 2], [2, 3], [3, 2], [1, 2], [2, 1], [3, 3]], 0.75, { base: 214, lo: 0.78, studLo: 0.9 }),
+  marble: canvasTex(512, 512, g => {
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
+      tile(g, i * 2, j * 2, 2, 2, (i + j) % 2 ? 150 : 236);
+      g.strokeStyle = (i + j) % 2 ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.06)'; g.lineWidth = 2;
+      g.beginPath(); let x = i * 128 + Math.random() * 128, y = j * 128; g.moveTo(x, y); for (let k = 0; k < 5; k++) { x += Math.random() * 30 - 15; y += 25; g.lineTo(x, y); } g.stroke();
+    }
+  })
+};
+X.floorTex.marble.repeat.set(1 / 8, 1 / 8);
 
 /* ---------- materials and brick boxes ---------- */
 const matCache = {};
@@ -55,6 +114,7 @@ X.mat = (color, kind) => {
   let m;
   if (kind === 'top') m = new T.MeshLambertMaterial({ color, map: X.studTex });
   else if (kind === 'side') m = new T.MeshLambertMaterial({ color, map: X.sideTex });
+  else if (X.floorTex[kind]) m = new T.MeshLambertMaterial({ color, map: X.floorTex[kind] });
   else if (kind === 'crack') m = new T.MeshLambertMaterial({ color, map: X.crackTex });
   else if (kind === 'glass') m = new T.MeshLambertMaterial({ color, transparent: true, opacity: 0.42, depthWrite: false });
   else if (kind === 'glow') m = new T.MeshBasicMaterial({ color });

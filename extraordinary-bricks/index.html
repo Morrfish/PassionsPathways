@@ -43,6 +43,8 @@ button{font:inherit;cursor:pointer;color:inherit;border:0;background:none}
 #arts{font-size:26px;margin-top:4px}
 #arts i{font-style:normal;color:#0006;text-shadow:0 0 2px #fff6;margin-left:3px}
 #arts i.got{color:var(--gold);text-shadow:0 2px 0 #6a4a10,0 0 10px #ffd060}
+#arts .cogs{font-size:14px;color:#ffd860;white-space:nowrap}
+#porBody p{margin:6px 0}
 #levelName{position:absolute;left:50%;top:12px;transform:translateX(-50%);font-family:var(--font);font-size:15px;opacity:.7;text-shadow:0 1px 0 #000}
 #bPause{position:absolute;right:16px;bottom:14px;width:44px;height:44px;border-radius:50%;background:#0007;border:2px solid #fff8;font-size:18px}
 #toast{position:absolute;left:50%;top:22%;transform:translate(-50%,-10px);max-width:min(640px,90vw);text-align:center;background:linear-gradient(#2a1e30ee,#140e18ee);border:3px solid var(--gold);border-radius:14px;padding:10px 18px;font-size:17px;opacity:0;transition:all .25s;box-shadow:0 6px 20px #000a}
@@ -198,7 +200,7 @@ body:not(.touch) #tCamL,body:not(.touch) #tCamR{display:none}
 <div id="title" class="screen">
   <h1 class="logo"><img class="logoImg" src="img/logo.webp" alt="A League of Extraordinary Bricks"><small>THE LEAGUE OF 1899</small></h1>
   <div class="tag">A hunter, a sea captain, a scientist, an invisible man, a gentleman who never ages, a doctor with a monstrous secret, and an American secret agent with a very big jump. Together they must stop the masked Phantom and his clockwork army before he starts a world war.</div>
-  <div class="row"><button class="btn" id="bContinue">Start the Story</button></div>
+  <div class="row"><button class="btn" id="bContinue">Start the Story</button><button class="btn" id="bHub">Explore London</button></div>
   <div class="row"><button class="btn alt sm" id="bMap">Level Select</button><button class="btn alt sm" id="bHeroes">The League</button><button class="btn alt sm" id="bShop">Club Shop</button><button class="btn alt sm" id="bHow">How to Play</button></div>
   <div class="row"><button class="btn alt sm" id="bSound"></button><button class="btn alt sm" id="bMusic"></button></div>
   <div class="credit">A brick-built adventure inspired by the story of the League. All the heroes come from public-domain novels by Haggard, Verne, Stoker, Wells, Wilde, Stevenson, Twain and Conan Doyle. Not affiliated with any toy company or film studio.</div>
@@ -208,7 +210,7 @@ body:not(.touch) #tCamL,body:not(.touch) #tCamR{display:none}
   <h2>Level Select</h2>
   <div class="bank">Studs in the bank: <b id="bankNum">0</b></div>
   <div class="panel" id="levelList"></div>
-  <div class="row"><button class="btn sm" data-back>Back</button><button class="btn alt sm" id="bReset" data-nopad>Erase Progress</button></div>
+  <div class="row"><button class="btn sm" data-back>Back</button><button class="btn alt sm" id="bMapHub">Explore London</button><button class="btn alt sm" id="bReset" data-nopad>Erase Progress</button></div>
 </div>
 
 <div id="heroes" class="screen dim hide">
@@ -234,6 +236,8 @@ body:not(.touch) #tCamL,body:not(.touch) #tCamR{display:none}
     <p><b>Switch hero:</b> Q or Tab, the number keys, or click a portrait.</p>
     <p><b>Build:</b> stand next to a pile of bouncing bricks and hold F (or B) to build something useful.</p>
     <p><b>Levers:</b> walk up and hit them.</p>
+    <p><b>Explore London:</b> the city is an open world you can roam between missions. Walk into a glowing doorway to start a mission. Hunt for 20 <b>Golden Cogs</b> on rooftops, behind cracked walls, past Watcher Eyes and fires, and by rescuing citizens in trouble. Many need a particular hero, so come back once more of the League has joined.</p>
+    <p><b>Side routes:</b> look for signposted doorways in the walls. They lead to side paths with their own challenges and a treasure at the end, then rejoin the main route.</p>
     <p><b>Studs:</b> collect them for the stud bar. Fill it to be <b>Extraordinary</b>. Spend them in the Club Shop.</p>
     <p><b>Floating portraits</b> show which hero can solve a puzzle. If they aren't in your team, come back in <b>Free Play</b>.</p>
     <p><b>Quatermain</b> shoots bullseye targets. <b>Nemo</b> hooks golden rings. <b>Mina</b> glides over gaps (hold Jump). <b>Griffin</b> vanishes past Watcher Eyes. <b>Dorian</b> walks through fire. <b>Jekyll</b> turns into <b>Hyde</b> to smash cracked bricks. <b>Tom</b> Super Jumps to high ledges.</p>
@@ -249,13 +253,19 @@ body:not(.touch) #tCamL,body:not(.touch) #tCamR{display:none}
 <div id="pause" class="screen dim hide">
   <h2>Paused</h2>
   <div class="row"><button class="btn" id="bResume">Resume</button></div>
-  <div class="row"><button class="btn alt sm" id="bRestart">Restart Level</button><button class="btn alt sm" id="bQuit">Quit to Level Select</button></div>
+  <div class="row"><button class="btn alt sm" id="bRestart">Restart Level</button><button class="btn alt sm" id="bQuitHub">Back to London</button><button class="btn alt sm" id="bQuit">Quit to Level Select</button></div>
 </div>
 
 <div id="results" class="screen dim hide">
   <h2 id="resTitle">Level Complete!</h2>
   <div class="panel" id="resBody" style="max-width:520px"></div>
-  <div class="row"><button class="btn" id="bResNext">Next Level</button><button class="btn alt" id="bResMap">Level Select</button></div>
+  <div class="row"><button class="btn" id="bResHub">Back to London</button><button class="btn alt" id="bResNext">Next Level</button><button class="btn alt" id="bResMap">Level Select</button></div>
+</div>
+
+<div id="portal" class="screen dim hide">
+  <h2 id="porTitle"></h2>
+  <div class="panel" id="porBody" style="max-width:520px"></div>
+  <div class="row"><button class="btn" id="bPorStory">Play Story</button><button class="btn alt" id="bPorFree">Free Play</button><button class="btn alt" id="bPorStay">Stay in London</button></div>
 </div>
 
 <div id="ending" class="screen dim hide">
@@ -266,12 +276,16 @@ body:not(.touch) #tCamL,body:not(.touch) #tCamR{display:none}
 
 <script src="js/three.min.js"></script>
 <script src="js/core.js?v=6"></script>
-<script src="js/figs.js?v=6"></script>
+<script src="js/figgeo.js?v=7"></script>
+<script src="js/figs.js?v=7"></script>
 <script src="js/world.js?v=6"></script>
 <script src="js/bosses.js?v=6"></script>
 <script src="js/levels.js?v=6"></script>
 <script src="js/story.js?v=6"></script>
 <script src="js/expand.js?v=6"></script>
+<script src="js/branch.js?v=1"></script>
+<script src="js/props.js?v=2"></script>
+<script src="js/hub.js?v=1"></script>
 <script src="js/main.js?v=6"></script>
 </body>
 </html>

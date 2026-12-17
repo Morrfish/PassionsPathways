@@ -10,7 +10,7 @@ const SAVE_KEY = 'sunclaw-v1';
 let save;
 try { save = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) {}
 if (!save || typeof save !== 'object') save = {};
-save.levels = save.levels || {}; save.bank = save.bank || 0; save.shop = save.shop || {}; save.unlocked = save.unlocked || 1;
+save.levels = save.levels || {}; save.hub = save.hub || { arts: [], seen: false }; save.bank = save.bank || 0; save.shop = save.shop || {}; save.unlocked = save.unlocked || 1;
 G.save = save;
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
 function heroesUnlocked() {
@@ -284,6 +284,12 @@ function canSolve(a, charId) { return a.id === charId || ability(a) === NEEDS[ch
 /* ---------- messages ---------- */
 let toastT = 0;
 function toast(text, time) { const el = $('toast'); el.innerHTML = padText(text); el.classList.add('on'); toastT = time || 2.6; }
+G.toastMsg = (t, s) => toast(t, s);
+// the level being played: a story level, or the open Drift hub
+const curL = () => (G.level === 'hub' ? X.HUB : X.LEVELS[G.level]);
+// studs picked up while roaming the hub go straight into the bank when you leave it
+function bankHub() { if (G.level === 'hub' && G.levelStuds > 0) { save.bank += G.levelStuds; G.levelStuds = 0; persist(); } }
+G.bankHub = bankHub;
 G.toast = toast;
 G.message = toast;
 function hintBar(text) { text = padText(text); const el = $('hint'); if (el._t !== text) { el._t = text; el.innerHTML = text || ''; el.classList.toggle('on', !!text); } }
@@ -645,7 +651,7 @@ function updateHud(dt) {
 }
 function artHud() {
   const st = G.arts;
-  $('arts').innerHTML = st.map((g, i) => `<i class="${g ? 'got' : ''}" title="${X.LEVELS[G.level].artifacts[i]}">&#9679;</i>`).join('');
+  $('arts').innerHTML = st.map((g, i) => `<i class="${g ? 'got' : ''}" title="${curL().artifacts[i]}">&#9679;</i>`).join('');
 }
 
 /* ---------- cutscenes ---------- */
@@ -768,11 +774,15 @@ function applyTheme(th) {
   setWeather(th.weather || null);
 }
 G.startLevel = function (i, free) {
-  const L = X.LEVELS[i];
+  bankHub();
+  const hub = i === 'hub';
+  const L = hub ? X.HUB : X.LEVELS[i];
+  if (hub) free = true;
   G.level = i; G.free = !!free; G.boss = null; G.hook = null; G.camFocus = null;
   G.camOffTarget.set(0, 8.2, 10.2); G.camOff.copy(G.camOffTarget);
   W.reset(scene);
   const cfg = L.build(W, G) || {};
+  if (X.Decor) { try { X.Decor.dress(i, L.zones); } catch (e) { console.warn('decor', e); } }
   applyTheme(cfg.theme || {});
   G.party = [];
   const ids = free ? heroesUnlocked() : (L.startParty || L.party).slice();
@@ -781,7 +791,7 @@ G.startLevel = function (i, free) {
   views.forEach(v => { v.yaw = 0; v.yawT = null; v.dist = 1; });
   if (G.p2) { const pad = G.p2.pad; G.p2 = null; if (G.party.length > 1) p2Join(pad); } p2Hud();
   G.hp = G.maxHp = save.shop.hearts ? 5 : 4; G.inv = 0; G.levelStuds = 0; studShown = 0;
-  const rec = save.levels[i] || {};
+  const rec = hub ? { arts: X.HUB.artifacts.map((_, k) => !!save.hub.arts[k]) } : (save.levels[i] || {});
   G.arts = (rec.arts || [false, false, false]).slice();
   W.artifacts.forEach(a => { if (G.arts[a.idx]) { a.g.children.forEach(c => { if (c.material) { c.material = c.material.clone(); c.material.transparent = true; c.material.opacity = 0.35; } }); a.ghost = true; } });
   G.studTarget = Math.max(5000, Math.round(W.studTotal * 0.55 / 1000) * 1000);
@@ -792,7 +802,9 @@ G.startLevel = function (i, free) {
   updateCamera(1, true);
   X.music.stop(); X.music.start('normal');
   G.mode = 'play';
-  if (!free && L.intro) G.cine(L.intro.map(x => Object.assign({}, x)), () => toast(L.goal || '', 4));
+  if (hub && !save.hub.seen) { save.hub.seen = true; persist(); G.cine(L.intro.map(x => Object.assign({}, x)), () => toast(L.goal, 5)); }
+  else if (hub) toast(L.goal, 4);
+  else if (!free && L.intro) G.cine(L.intro.map(x => Object.assign({}, x)), () => toast(L.goal || '', 4));
   else toast((free ? 'Free Play: ' : '') + (L.goal || ''), 4);
 };
 G.startBoss = function (b) { G.boss = b; X.music.stop(); X.music.start('boss'); toast(`<b>${b.name}</b>`, 2.5); };
@@ -805,8 +817,12 @@ G.bossDefeated = function () {
 G.collectArtifact = function (a) {
   if (a.got) return; a.got = true; W.root.remove(a.g);
   X.sfx('artifact'); W.sparkle(a.pos, 0xffd060, 18);
-  const name = X.LEVELS[G.level].artifacts[a.idx];
-  if (!G.arts[a.idx]) { G.arts[a.idx] = true; toast(`Golden Yarn Ball found: <b>${name}</b>`, 3.5); }
+  const name = curL().artifacts[a.idx];
+  if (!G.arts[a.idx]) {
+    G.arts[a.idx] = true;
+    if (G.level === 'hub') { save.hub.arts[a.idx] = true; persist(); toast(`Drift Yarn Ball found: <b>${name}</b> (${G.arts.filter(Boolean).length} of ${G.arts.length})`, 3.5); }
+    else toast(`Golden Yarn Ball found: <b>${name}</b>`, 3.5);
+  }
   else { G.addStuds(1000, a.pos); toast(`${name} (already found): +1,000 studs`); }
   artHud();
 };
@@ -837,6 +853,7 @@ function finishLevel() {
       <div class="resrow"><span>Studs in the bank</span><b>${save.bank.toLocaleString()}</b></div>`;
     $('bResNext').classList.toggle('hide', i + 1 >= X.LEVELS.length || G.free);
     $('bResNext').onclick = () => G.startLevel(i + 1, false);
+    $('bResHub').onclick = () => { G.hubFrom = i; G.startLevel('hub'); };
     if (i + 1 >= X.LEVELS.length && !G.free && first) { showScreen('ending'); return; }
     showScreen('results');
   };
@@ -898,12 +915,13 @@ function buildHeroes() {
   });
 }
 G.toTitle = function () {
+  bankHub();
   G.mode = 'title'; G.boss = null; G.p2 = null; p2Hud();
   $('hud').classList.add('hide');
   titleScene();
   showScreen('title');
   const next = Math.min(save.unlocked, X.LEVELS.length) - 1;
-  $('bContinue').textContent = save.levels[0] && save.levels[0].done ? `Continue Story (Level ${next + 1})` : 'Start the Story';
+  $('bContinue').textContent = save.levels[0] && save.levels[0].done ? 'Explore the Drift' : 'Start the Story';
 };
 function titleScene() {
   W.reset(scene);
@@ -1083,7 +1101,8 @@ function resume() { showScreen(null); G.mode = 'play'; }
 /* ---------- buttons ---------- */
 function wire() {
   const on = (id, fn) => { const el = $(id); if (el) el.onclick = () => { X.audio.init(); X.sfx('switch'); fn(); }; };
-  on('bContinue', () => { const n = Math.min(save.unlocked, X.LEVELS.length) - 1; G.startLevel(save.levels[0] && save.levels[0].done ? n : 0, false); });
+  on('bContinue', () => { X.audio.init(); if (save.levels[0] && save.levels[0].done) G.startLevel('hub'); else G.startLevel(0, false); });
+  on('bDrift', () => { X.audio.init(); G.startLevel('hub'); });
   on('bMap', () => { buildMap(); showScreen('map'); });
   on('bHeroes', () => { buildHeroes(); showScreen('heroes'); });
   on('bShop', () => { buildShop(); showScreen('shop'); });

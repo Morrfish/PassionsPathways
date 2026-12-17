@@ -13,7 +13,7 @@ W.reset = function (scene) {
   Object.assign(W, {
     solids: [], breakables: [], studs: [], doors: [], targets: [], rings: [], levers: [], eyes: [], flames: [], builds: [],
     artifacts: [], hearts: [], enemies: [], shots: [], debris_: [], cracks: [], hintZones: [], popping: [], fx: [], links: {}, checkpoints: [], hints: [], arenas: [],
-    updaters: [], scenes: [], npcs: {}, exit: null, studTotal: 0, killY: -8, pads: [], water: null
+    updaters: [], scenes: [], npcs: {}, batchList: {}, keepOut: [], exit: null, studTotal: 0, killY: -8, pads: [], water: null
   });
 };
 
@@ -62,6 +62,8 @@ W.cut = function (x1, z1, x2, z2, yMin) {
     piece(mx1, mx2, bz1, Math.min(bz2, az1));
     piece(mx1, mx2, Math.max(bz1, az2), bz2);
   });
+  // batched scenery inside the hole goes too
+  Object.values(W.batchList).forEach(b => { b.items = b.items.filter(it => { const e = it.m.elements; return !(e[12] > ax1 && e[12] < ax2 && e[14] > az1 && e[14] < az2 && e[13] > yMin); }); });
   // windows and other small decorations floating inside the hole go too
   W.root.children.slice().forEach(m => {
     if (!m.isMesh || m.userData.box || !m.userData.deco) return;
@@ -70,6 +72,44 @@ W.cut = function (x1, z1, x2, z2, yMin) {
 };
 W.deco = function (geom, color, x, y, z, kind) {
   const m = new T.Mesh(geom, X.mat(color, kind || 'shiny')); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; m.userData.deco = true; W.root.add(m); return m;
+};
+
+/* ---------- batched scenery: many small decorations merged into a few meshes, so they cost little to draw ---------- */
+const _q = new T.Quaternion(), _e = new T.Euler(0, 0, 0, 'YXZ'), _p = new T.Vector3(), _s = new T.Vector3();
+W.bAdd = function (geom, color, kind, x, y, z, ry, sx, sy, sz, rx, rz) {
+  kind = kind || 'plain';
+  const key = color + '|' + kind + '|' + Math.floor(z / 40);
+  _e.set(rx || 0, ry || 0, rz || 0); _q.setFromEuler(_e); _p.set(x, y, z); _s.set(sx || 1, sy || sx || 1, sz || sx || 1);
+  (W.batchList[key] = W.batchList[key] || { color, kind, items: [] }).items.push({ geom, m: new T.Matrix4().compose(_p, _q, _s) });
+};
+// a little builder for one object made of several parts, placed at x,y,z and turned by ry
+W.kit = function (x, y, z, ry) {
+  const c = Math.cos(ry || 0), sn = Math.sin(ry || 0);
+  return { add(geom, color, kind, lx, ly, lz, lry, sx, sy, sz, lrx, lrz) { W.bAdd(geom, color, kind, x + lx * c + lz * sn, y + ly, z - lx * sn + lz * c, (ry || 0) + (lry || 0), sx, sy, sz, lrx, lrz); return this; } };
+};
+W.flushBatch = function () {
+  Object.values(W.batchList).forEach(b => {
+    let n = 0;
+    const parts = b.items.map(it => {
+      const src = it.geom.userData.ni || (it.geom.userData.ni = it.geom.index ? it.geom.toNonIndexed() : it.geom);
+      const g = src.clone(); g.applyMatrix4(it.m); n += g.attributes.position.count; return g;
+    });
+    const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2);
+    let o = 0;
+    parts.forEach(g => {
+      const c = g.attributes.position.count;
+      pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3);
+      if (g.attributes.uv) uv.set(g.attributes.uv.array, o * 2);
+      o += c; g.dispose();
+    });
+    const geo = new T.BufferGeometry();
+    geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('normal', new T.BufferAttribute(nor, 3)); geo.setAttribute('uv', new T.BufferAttribute(uv, 2));
+    geo.computeBoundingSphere();
+    const m = new T.Mesh(geo, X.mat(b.color, b.kind));
+    m.castShadow = b.kind !== 'glow' && b.kind !== 'add' && b.kind !== 'glass'; m.receiveShadow = true;
+    W.root.add(m);
+  });
+  W.batchList = {};
 };
 
 /* ---------- physics ---------- */
@@ -233,6 +273,7 @@ W.updateFx = function (dt, cam) {
 };
 
 /* ---------- breakable props ---------- */
+const PI2 = Math.PI / 2;
 function propMesh(type, color) {
   const g = new T.Group();
   const add = (geom, c, x, y, z, kind) => { const m = new T.Mesh(geom, Array.isArray(c) ? c : X.mat(c, kind || 'shiny')); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
@@ -263,6 +304,17 @@ function propMesh(type, color) {
     case 'cake': add(new T.CylinderGeometry(0.45, 0.45, 0.3, 16), '#f4e8d8', 0, 0.85, 0); add(new T.CylinderGeometry(0.32, 0.32, 0.25, 16), '#f0c8d0', 0, 1.12, 0); add(new T.SphereGeometry(0.08, 8, 6), '#d01a2a', 0, 1.3, 0); add(new T.BoxGeometry(1, 0.7, 1), color || '#6a3a1a', 0, 0.35, 0); r = 0.55; h = 1.4; cols = ['#f4e8d8', '#f0c8d0', '#d01a2a']; break;
     case 'candles': add(new T.CylinderGeometry(0.08, 0.2, 1.4, 8), '#d4a017', 0, 0.7, 0); for (let i = 0; i < 3; i++) { add(new T.CylinderGeometry(0.05, 0.05, 0.3, 6), '#f8f4e8', -0.3 + i * 0.3, 1.55, 0); add(new T.ConeGeometry(0.05, 0.12, 6), '#ffb030', -0.3 + i * 0.3, 1.78, 0, 'glow'); } add(new T.BoxGeometry(0.7, 0.05, 0.08), '#d4a017', 0, 1.4, 0); r = 0.35; h = 1.9; cols = ['#d4a017', '#f8f4e8']; break;
     case 'flowerpot': add(new T.CylinderGeometry(0.35, 0.25, 0.5, 10), '#c86a3a', 0, 0.25, 0); for (let i = 0; i < 6; i++) add(new T.SphereGeometry(0.12, 8, 6), color || X.pick(['#e8304a', '#f4f4f4', '#f0a0c0']), X.rnd(-0.2, 0.2), X.rnd(0.6, 0.85), X.rnd(-0.2, 0.2)); add(new T.SphereGeometry(0.3, 8, 6), '#2a7a2a', 0, 0.6, 0); r = 0.38; h = 0.9; cols = ['#c86a3a', '#2a7a2a', color || '#e8304a']; break;
+    case 'sack': { const sk = add(new T.SphereGeometry(0.38, 12, 8), color || '#c8aa78', 0, 0.34, 0); sk.scale.set(1, 0.95, 0.8); add(new T.CylinderGeometry(0.1, 0.16, 0.22, 8), color || '#c8aa78', 0, 0.74, 0); add(new T.TorusGeometry(0.11, 0.03, 5, 10), '#6a4a2a', 0, 0.7, 0).rotation.x = PI2; r = 0.4; h = 0.9; cols = [color || '#c8aa78', '#6a4a2a']; break; }
+    case 'crates': add(X.brickGeo(1, 1, 1), X.brickMats(color || '#a0703a'), 0, 0.5, 0); add(X.brickGeo(0.8, 0.8, 0.8), X.brickMats('#b8844a'), 0.05, 1.4, 0.05).rotation.y = 0.35; add(new T.BoxGeometry(1.02, 0.12, 1.02), '#6b4420', 0, 0.5, 0); r = 0.55; h = 1.8; cols = [color || '#a0703a', '#b8844a', '#6b4420']; break;
+    case 'amphora': add(new T.SphereGeometry(0.32, 12, 10), color || '#c06a3a', 0, 0.5, 0).scale.set(1, 1.35, 1); add(new T.CylinderGeometry(0.1, 0.14, 0.3, 10), color || '#c06a3a', 0, 1.0, 0); add(new T.CylinderGeometry(0.14, 0.14, 0.05, 10), '#8a4a2a', 0, 1.16, 0); add(new T.TorusGeometry(0.12, 0.03, 5, 10, Math.PI), color || '#c06a3a', 0.16, 0.95, 0).rotation.z = -1.2; add(new T.TorusGeometry(0.12, 0.03, 5, 10, Math.PI), color || '#c06a3a', -0.16, 0.95, 0).rotation.z = 1.2 + Math.PI; add(new T.CylinderGeometry(0.14, 0.1, 0.12, 10), color || '#c06a3a', 0, 0.06, 0); r = 0.38; h = 1.2; cols = [color || '#c06a3a', '#8a4a2a']; break;
+    case 'bush': [[0, 0.5, 0, 0.55], [0.35, 0.4, 0.1, 0.38], [-0.32, 0.42, -0.05, 0.4], [0.05, 0.85, 0, 0.36]].forEach(b => add(new T.SphereGeometry(b[3], 10, 8), color || '#2f7a32', b[0], b[1], b[2])); for (let i = 0; i < 5; i++) add(new T.SphereGeometry(0.07, 6, 4), X.pick(['#e8304a', '#f4f4f4', '#f0c020']), X.rnd(-0.5, 0.5), X.rnd(0.5, 1.0), 0.35); r = 0.6; h = 1.2; cols = [color || '#2f7a32', '#1f5a22', '#e8304a']; break;
+    case 'lemon': add(new T.CylinderGeometry(0.32, 0.24, 0.5, 10), '#c86a3a', 0, 0.25, 0); add(new T.CylinderGeometry(0.33, 0.33, 0.06, 10), '#a8542a', 0, 0.5, 0); add(new T.CylinderGeometry(0.05, 0.07, 0.8, 6), '#5a3a1a', 0, 0.9, 0); add(new T.SphereGeometry(0.5, 10, 8), color || '#2f7a32', 0, 1.55, 0); for (let i = 0; i < 6; i++) { const a = i * 1.05; add(new T.SphereGeometry(0.08, 6, 4), '#f4d020', Math.cos(a) * 0.42, 1.5 + (i % 2) * 0.2, Math.sin(a) * 0.42); } r = 0.45; h = 2.1; cols = ['#c86a3a', color || '#2f7a32', '#f4d020']; break;
+    case 'pot': add(new T.CylinderGeometry(0.45, 0.35, 0.55, 14), '#2a2a2a', 0, 0.42, 0); add(new T.TorusGeometry(0.45, 0.05, 6, 16), '#3a3a3a', 0, 0.7, 0).rotation.x = PI2; [0, 2.1, 4.2].forEach(a => add(new T.CylinderGeometry(0.04, 0.04, 0.2, 5), '#2a2a2a', Math.cos(a) * 0.3, 0.07, Math.sin(a) * 0.3)); add(new T.CylinderGeometry(0.4, 0.4, 0.04, 14), color || '#c87a3a', 0, 0.66, 0); r = 0.5; h = 0.8; cols = ['#2a2a2a', color || '#c87a3a']; break;
+    case 'books': for (let i = 0; i < 4; i++) add(new T.BoxGeometry(0.6 - i * 0.05, 0.14, 0.45 - i * 0.03), ['#8a1a1a', '#1a4a8a', '#2a6a2a', '#8a6a1a'][i], X.rnd(-0.05, 0.05), 0.07 + i * 0.14, 0).rotation.y = X.rnd(-0.3, 0.3); add(new T.CylinderGeometry(0.05, 0.05, 0.25, 6), '#f8f4e8', 0.1, 0.7, 0); add(new T.ConeGeometry(0.04, 0.1, 6), '#ffb030', 0.1, 0.87, 0, 'glow'); r = 0.35; h = 0.9; cols = ['#8a1a1a', '#1a4a8a', '#f8f4e8']; break;
+    case 'chest': add(X.brickGeo(1.1, 0.6, 0.7), X.brickMats(color || '#7a4a22'), 0, 0.3, 0); add(new T.CylinderGeometry(0.35, 0.35, 1.1, 12, 1, false, 0, Math.PI), color || '#7a4a22', 0, 0.6, 0).rotation.z = PI2; [-0.4, 0.4].forEach(x => add(new T.BoxGeometry(0.08, 0.62, 0.74), '#d4a017', x, 0.32, 0)); add(new T.BoxGeometry(0.16, 0.16, 0.06), '#d4a017', 0, 0.55, 0.36); r = 0.6; h = 1; cols = [color || '#7a4a22', '#d4a017']; break;
+    case 'hay': add(X.brickGeo(1.2, 0.7, 0.8), X.brickMats(color || '#e0c060', false), 0, 0.35, 0); [-0.3, 0.3].forEach(x => add(new T.BoxGeometry(0.05, 0.72, 0.82), '#8a6a2a', x, 0.35, 0)); r = 0.6; h = 0.7; cols = [color || '#e0c060', '#c8a040']; break;
+    case 'wine': [-0.35, 0.35].forEach(x => add(new T.BoxGeometry(0.12, 0.35, 0.9), '#5a3a1a', x, 0.17, 0)); add(new T.CylinderGeometry(0.42, 0.42, 1.0, 14), color || '#8a5a2a', 0, 0.72, 0).rotation.z = PI2; [-0.3, 0.3].forEach(x => add(new T.CylinderGeometry(0.44, 0.44, 0.06, 14), '#444', x, 0.72, 0).rotation.z = PI2); add(new T.CylinderGeometry(0.05, 0.05, 0.1, 6), '#3a2a1a', 0.51, 0.72, 0).rotation.z = PI2; r = 0.55; h = 1.15; cols = [color || '#8a5a2a', '#444']; break;
+    case 'jars': add(X.brickGeo(1.2, 0.7, 0.6), X.brickMats('#6a4a2a'), 0, 0.35, 0); ['#7aa04a', '#c8a040', '#a0402a', '#6a8ac8'].forEach((c, i) => { add(new T.CylinderGeometry(0.11, 0.11, 0.28, 8), '#d8e8e0', -0.42 + i * 0.28, 0.84, 0, 'glass'); add(new T.CylinderGeometry(0.09, 0.09, 0.18, 8), c, -0.42 + i * 0.28, 0.8, 0); add(new T.CylinderGeometry(0.08, 0.08, 0.06, 8), '#8a5a2a', -0.42 + i * 0.28, 1.0, 0); }); r = 0.6; h = 1.05; cols = ['#6a4a2a', '#7aa04a', '#c8a040']; break;
     default: add(X.brickGeo(0.8, 0.8, 0.8), X.brickMats(color || '#888'), 0, 0.4, 0); r = 0.45; cols = [color || '#888'];
   }
   return { g, r, h, cols };
@@ -273,7 +325,7 @@ W.breakable = function (type, x, z, o) {
   const p = propMesh(type, o.color);
   p.g.position.set(x, y, z); if (o.rot) p.g.rotation.y = o.rot;
   W.root.add(p.g);
-  const b = { type, mesh: p.g, pos: p.g.position, r: p.r, h: p.h, hp: o.hp || (type === 'ice' ? 2 : 1), value: o.value || ({ stall: 160, basket: 50, cake: 120, candles: 90, flowerpot: 50, bomb: 300, cage: 400, bar: 250, trophy: 150, mask: 120, crate: 60, barrel: 50, lamp: 80, shelf: 150, case: 200, statue: 120, sarcophagus: 250, painting: 120 }[type] || 60), cols: p.cols, heart: o.heart, wob: 0, solid: null, onBreak: o.onBreak };
+  const b = { type, mesh: p.g, pos: p.g.position, r: p.r, h: p.h, hp: o.hp || (type === 'ice' ? 2 : 1), value: o.value || ({ stall: 160, basket: 50, sack: 40, crates: 90, amphora: 70, bush: 60, lemon: 80, pot: 70, books: 60, chest: 200, hay: 40, wine: 90, jars: 90, cake: 120, candles: 90, flowerpot: 50, bomb: 300, cage: 400, bar: 250, trophy: 150, mask: 120, crate: 60, barrel: 50, lamp: 80, shelf: 150, case: 200, statue: 120, sarcophagus: 250, painting: 120 }[type] || 60), cols: p.cols, heart: o.heart, wob: 0, solid: null, onBreak: o.onBreak };
   if (o.solid) b.solid = W.addSolid(x - p.r, y, z - p.r, x + p.r, y + p.h, z + p.r, p.g);
   W.breakables.push(b);
   W.studTotal += b.value;
