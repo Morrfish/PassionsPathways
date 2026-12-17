@@ -4,7 +4,7 @@
   'use strict';
   const A = window.GS_ART, C = window.GS_CAT, E = window.GS_ENGINE, T = window.GS_TEMPLATES, ART = window.GS_ARTSTUDIO, ACC = window.GS_ACCOUNT;
   const QS = new URLSearchParams(location.search);
-  const VER = '17';
+  const VER = '18';
   const $ = (s, r) => (r || document).querySelector(s);
 
   // ---------- tiny DOM helper ----------
@@ -121,7 +121,7 @@
     $('#gameTitle').value = P.title || 'My Game';
     if (cloud) { try { localStorage.setItem('mmgs.lastCloud', P.id); } catch (e) { /* ignore */ } setSaved(savedText()); }
     else saveNow();
-    renderAll(); updateUndo(); renderTeacherBar();
+    renderAll(); updateUndo(); renderTeacherBar(); resumeLesson();
     A.preload(P).then(() => { if (P === game) { renderThings(); drawLevel(); } });
     requestAnimationFrame(() => { const st = $('#stage'); st.scrollLeft = 0; st.scrollTop = 0; });
   }
@@ -166,6 +166,7 @@
     renderLevels(); renderThings(); renderCounters(); renderSounds();
     renderTabs(); renderProps(); updateUndo();
     $('#ruleCount').textContent = P.rules.length || '';
+    if (lesson) setTimeout(lessonTick, 0);
   }
 
   // Levels list
@@ -273,6 +274,7 @@
     if (tab === 'art') ART.hide();
     tab = t; renderTabs();
     if (t === 'art') ART.show();
+    lessonTick(); placeLesson();
   }
 
   // ---------- level editor ----------
@@ -822,7 +824,7 @@
         h('p', null, 'Each rule says ', h('b', { style: { color: 'var(--when)' } }, 'WHEN'), ' something happens, ', h('b', { style: { color: 'var(--do)' } }, 'DO'), ' these things. Click the coloured words to change them.')),
       h('div', { class: 'row' },
         h('button', { class: 'btn go', onclick: () => newRule() }, '＋ New rule'),
-        h('button', { class: 'btn', onclick: recipesDialog, title: 'Ready-made rules' }, '✨ Recipes'),
+        h('button', { class: 'btn', onclick: recipesDialog, title: 'Quick changes and ready-made rules' }, '✨ Recipes & quick changes'),
         h('button', { class: 'btn alt', title: 'Write a rule in JavaScript', onclick: () => change(() => { P.rules.push({ id: uid('r'), code: '// Your own JavaScript runs here, about 60 times a second.\n// Look at the Code tab for words you can use. Example:\n// if (keyPressed("M")) message("Hello!", 1);\n' }); }) }, '</> New code rule'))));
     if (!P.rules.length) { pane.append(h('div', { class: 'empty', style: { padding: '24px' } }, 'No rules yet. Click ＋ New rule to make your first one, or ✨ Recipes for ready-made ones.')); return; }
 
@@ -1110,7 +1112,7 @@
     });
     search.addEventListener('keydown', e => { if (e.key === 'Enter') { const b = btns.find(x => !x.hidden); if (b) b.click(); } });
     dlg = dialog(kind === 'when' ? 'Pick a WHEN: what has to happen?' : 'Pick a DO: what should happen?', body, [], { wide: true });
-    setTimeout(() => search.focus(), 30);
+    search.focus();
   }
   // Add a step with sensible guesses: the thing in focus first, then other things.
   function addStep(kind, r, d, focus) {
@@ -1499,10 +1501,16 @@
   }
   function recipesDialog() {
     let dlg;
-    const body = h('div', null, h('p', { class: 'hint' }, 'Pick a recipe and it writes the rules for you. Then open them up and change anything you like.'),
+    const body = h('div', null,
+      h('h3', { style: { marginTop: 0 } }, '🪄 Quick changes'),
+      h('p', { class: 'hint' }, 'One click changes your game. Undo takes it back.'),
+      h('div', { class: 'pick-list quick' }, QUICK.map(q => h('button', { class: 'pick', onclick: () => { dlg.close(); q.run(); } },
+        h('span', { style: { fontSize: '1.3rem' } }, q.icon), h('span', null, h('b', null, q.name), h('small', null, q.desc))))),
+      h('h3', null, '✨ Recipes'),
+      h('p', { class: 'hint' }, 'Pick a recipe and it writes the rules for you. Then open them up and change anything you like.'),
       h('div', { class: 'pick-list' }, RECIPES.map(rc => h('button', { class: 'pick', onclick: () => { dlg.close(); if (rc.custom) rc.custom(); else recipeForm(rc); } },
         h('span', { style: { fontSize: '1.3rem' } }, rc.icon), h('span', null, h('b', null, rc.name), h('small', null, rc.desc))))));
-    dlg = dialog('✨ Recipes: ready-made rules', body, [], { wide: true });
+    dlg = dialog('✨ Quick changes and recipes', body, [], { wide: true });
   }
   function recipeForm(rc) {
     const v = {}, body = h('div', null, h('p', null, rc.desc));
@@ -1531,6 +1539,216 @@
       });
       setTab('rules'); toast('Added: ' + rc.name);
     } }], { narrow: true });
+  }
+
+  // ---------- quick changes ----------
+  // One-click changes for the things students ask for most ("make the enemy faster", "add a power-up").
+  const MOVERS = ['platformer', 'topdown', 'runner', 'flap', 'spaceship', 'car', 'grid', 'mover', 'patrol', 'moving', 'bounce', 'wander', 'orbit', 'hop', 'zigzag', 'chase', 'flee', 'follow', 'homing', 'aiRacer'];
+  const PLAYER_POWERS = ['platformer', 'topdown', 'runner', 'flap', 'spaceship', 'car', 'grid', 'mouse', 'fighter', 'fps3d'];
+  const isPlayerT = t => (t.powers || []).some(p => PLAYER_POWERS.includes(p.type));
+  const mainPlayer = () => P.things.find(isPlayerT) || null;
+  const QUICK = [
+    { icon: '🏃', name: 'Faster or slower', desc: 'Make an enemy, the player or anything that moves faster or slower.', run: () => {
+      const movers = P.things.filter(t => (t.powers || []).some(p => MOVERS.includes(p.type) && p.speed != null));
+      if (!movers.length) { alertBox('Nothing in this game moves by itself yet. Give a thing a power like Patrol back and forth or Chase first.'); return; }
+      let pick = (movers.find(t => !isPlayerT(t)) || movers[0]).id, d;
+      const go = k => { const t = thingById(pick); d.close(); change(() => { t.powers.forEach(p => { if (MOVERS.includes(p.type) && p.speed != null) p.speed = Math.max(5, Math.round(Number(p.speed) * k)); }); }); toast(t.name + ' is now ' + (k > 1 ? 'faster' : 'slower') + '. Press ▶ Play to try it.'); };
+      d = dialog('🏃 Faster or slower', h('div', null, h('label', { class: 'field' }, h('span', null, 'Which thing?'),
+        h('select', { onchange: e => { pick = e.target.value; } }, movers.map(t => h('option', { value: t.id, selected: t.id === pick }, t.name))))),
+      [{ label: '🐢 Slower', cls: 'alt', onclick: () => go(0.67), keep: true }, { label: '🐇 Faster', cls: 'go', onclick: () => go(1.5), keep: true }], { narrow: true });
+    } },
+    { icon: '🦘', name: 'Jump higher', desc: 'The player jumps higher, or can jump again in the air.', run: () => {
+      const ps = P.things.filter(t => (t.powers || []).some(p => p.type === 'platformer'));
+      if (!ps.length) { alertBox('This game has no jumping player (the power Player: run and jump).'); return; }
+      let pick = ps[0].id, d;
+      const go = how => { const t = thingById(pick), p = t.powers.find(x => x.type === 'platformer'); d.close(); change(() => { if (how === 'double') p.extraJumps = Math.max(1, Number(p.extraJumps) || 0); else p.jump = Math.round((Number(p.jump) || 560) * 1.2); }); toast(how === 'double' ? t.name + ' can now jump again in the air.' : t.name + ' jumps higher now.'); };
+      d = dialog('🦘 Jump higher', h('div', null, ps.length > 1 ? h('label', { class: 'field' }, h('span', null, 'Which player?'), h('select', { onchange: e => { pick = e.target.value; } }, ps.map(t => h('option', { value: t.id }, t.name)))) : h('p', null, 'For ' + ps[0].name + '.')),
+        [{ label: '⬆ Jump higher', cls: 'go', onclick: () => go('high'), keep: true }, { label: '✌ Double jump', cls: 'go', onclick: () => go('double'), keep: true }], { narrow: true });
+    } },
+    { icon: '❤️', name: 'More lives', desc: 'Start with 2 more lives (for games with a Lives counter).', run: () => {
+      const c = P.counters.find(x => /live|heart/i.test(x.name));
+      if (!c) { alertBox('This game has no Lives counter. Use the recipe 💔 Enemies take a life to add lives.'); return; }
+      change(() => { c.start = (Number(c.start) || 0) + 2; });
+      toast(c.name + ' now starts at ' + c.start + '.');
+    } },
+    { icon: '⭐', name: 'Add a power-up', desc: 'A star that makes the player super fast for a few seconds. Puts 3 in this level.', run: () => {
+      const pl = mainPlayer();
+      if (!pl) { alertBox('Make a player first (a thing with a power like Player: run and jump).'); return; }
+      const L = level(), it = L.items.find(i => i.thing === pl.id);
+      change(() => {
+        const t = { id: uid('t'), name: uniqueThingName('Power Star'), kind: 'sprite', art: 'star', w: 36, h: 36, tile: false, layer: 1, powers: [Object.assign(C.newPower(C.POWER_BY.speedPad), { who: pl.id, times: 1.8, sec: 4, used: true })] };
+        P.things.push(t);
+        const x0 = it ? it.x + 160 : 200, y0 = it ? it.y : 200;
+        for (let k = 0; k < 3; k++) L.items.push({ id: uid('i'), thing: t.id, x: Math.min(L.w - 40, x0 + k * 140), y: Math.max(0, y0 - 40), w: t.w, h: t.h });
+        sel = { item: null, thing: t.id };
+      });
+      toast('Added 3 Power Stars to ' + L.name + '. Move them where you like, then press ▶ Play.');
+    } },
+    { icon: '👾', name: 'Enemies keep coming', desc: 'A new enemy appears every few seconds.', run: () => {
+      const pl = mainPlayer();
+      const foes = P.things.filter(t => t !== pl && (t.powers || []).some(p => ['hurts', 'chase', 'patrol', 'wander', 'mover', 'bounce', 'hop', 'zigzag', 'stomp'].includes(p.type)));
+      if (!foes.length) { alertBox('This game has no enemies yet. Give a thing the power Hurts or Chase first.'); return; }
+      let pick = foes[0].id, sec = 3, d;
+      d = dialog('👾 Enemies keep coming', h('div', null,
+        h('label', { class: 'field' }, h('span', null, 'Which enemy?'), h('select', { onchange: e => { pick = e.target.value; } }, foes.map(t => h('option', { value: t.id }, t.name)))),
+        h('label', { class: 'field' }, h('span', null, 'Every how many seconds?'), h('input', { type: 'number', value: sec, min: 0.5, step: 0.5, oninput: e => { sec = Math.max(0.5, Number(e.target.value) || 3); } }))),
+      [{ label: 'Cancel', cls: 'alt' }, { label: 'Add it', cls: 'go', onclick: () => {
+        const t = thingById(pick), top = P.things.some(x => (x.powers || []).some(p => p.type === 'platformer'));
+        change(() => { P.rules.push({ id: uid('r'), note: 'More ' + t.name, when: [{ type: 'every', sec }], do: [{ type: 'createEdge', a: t.id, edge: top ? 'top' : 'anywhere' }] }); });
+        toast('A new ' + t.name + ' appears every ' + sec + ' seconds (see the Rules tab).');
+      } }], { narrow: true });
+    } },
+    { icon: '🛡️', name: 'Player has health', desc: 'The player can take 3 hits before losing, with a health bar.', run: () => {
+      const pl = mainPlayer();
+      if (!pl) { alertBox('Make a player first (a thing with a power like Player: run and jump).'); return; }
+      if ((pl.powers || []).some(p => p.type === 'health')) { alertBox(pl.name + ' already has health. Change it in its Has health power.'); return; }
+      change(() => { pl.powers.push(Object.assign(C.newPower(C.POWER_BY.health), { max: 3 })); sel = { item: null, thing: pl.id }; });
+      toast(pl.name + ' now has 3 health. Things with Hurts take some away.');
+    } },
+  ];
+
+  // ---------- lessons ----------
+  // Short guided lessons, MakeCode-style: one step at a time, each step checks itself, a badge at the end.
+  const said = r => r.do.find(s => s.type === 'say');
+  const thingNamed = re => P.things.find(t => re.test(t.name));
+  const LESSONS = [
+    { id: 'first-rule', icon: '👋', name: 'Your first rule', badge: '👋 First rule', tpl: 'platformer', desc: 'Make the player say hi when you press H.', steps: [
+      { text: 'Open the ⚡ Rules tab at the top.', show: '.tab[data-tab="rules"]', check: () => tab === 'rules' },
+      { text: 'Click ＋ New rule.', show: () => byText('#paneRules button', '＋ New rule'), check: L => P.rules.length > L.base.rules },
+      { text: 'In your new rule, click ＋ When… and type key. Pick "The Space key is pressed".', show: () => lastIn('.rule-col.when .add-step'), check: () => P.rules.some(r => r.when && r.when.some(s => s.type === 'keyPressed')) && P.rules.length },
+      { text: 'Click the blue word Space, then press H on your keyboard.', show: () => lastIn('.rule-col.when .blank.b-key'), check: () => P.rules.some(r => r.when && r.when.some(s => s.type === 'keyPressed' && s.key === 'H')) },
+      { text: 'In the same rule, click ＋ Do… and type says. Pick "… says … for … seconds".', show: () => lastIn('.rule-col.do .add-step'), check: () => P.rules.some(r => r.when && r.when.some(s => s.type === 'keyPressed' && s.key === 'H') && said(r)) },
+      { text: 'Click the orange words in quotes and type what the player says, like Hi!', show: () => lastIn('.rule-col.do .blank.b-text'), check: () => P.rules.some(r => r.when && r.when.some(s => s.type === 'keyPressed' && s.key === 'H') && said(r) && said(r).text && said(r).text !== (C.DO_BY.say.params.find(p => p.k === 'text') || {}).def) },
+      { text: 'Press ▶ Play, then press H. Watch your rule light up on the right!', show: '#btnPlay', check: () => P.rules.some(r => r.when && r.when.some(s => s.type === 'keyPressed' && s.key === 'H') && liveSeen.has(r.id)) },
+    ] },
+    { id: 'tweak', icon: '⚡', name: 'Change how things move', badge: '⚡ Tweaker', tpl: 'platformer', desc: 'Make the slime faster and the player jump higher.', steps: [
+      { text: 'Click the Slime in the Things list on the left.', show: () => byText('#things .thing-tile', 'Slime'), check: () => { const t = thingById(sel.thing); return !!t && /slime/i.test(t.name); } },
+      { text: 'On the right, find the power Patrol back and forth. Change its Speed to 150 or more.', show: '#props', check: () => { const t = thingNamed(/slime/i); return !!t && t.powers.some(p => p.type === 'patrol' && Number(p.speed) >= 150); } },
+      { text: 'Now click the Player and change its Jump power to 700 or more.', show: () => byText('#things .thing-tile', 'Player'), check: () => { const t = thingNamed(/^player/i); return !!t && t.powers.some(p => p.type === 'platformer' && Number(p.jump) >= 700); } },
+      { text: 'Press ▶ Play and try it. Too hard? Change the numbers and play again!', show: '#btnPlay', check: L => plays > L.plays },
+    ] },
+    { id: 'powerup', icon: '⭐', name: 'Make a power-up', badge: '⭐ Power-up maker', tpl: 'platformer', desc: 'A star that makes the player super fast.', steps: [
+      { text: 'Click ＋ New thing (left) and pick a star, or any picture you like.', show: '#addThing', check: L => P.things.some(t => !L.base.things.includes(t.id)) },
+      { text: 'With your new thing picked, click ＋ Give it a power and pick ⚡ Speed boost.', show: () => byText('#props button', '＋ Give it a power'), check: L => P.things.some(t => !L.base.things.includes(t.id) && t.powers && t.powers.some(p => p.type === 'speedPad')) },
+      { text: 'In Speed boost, set "Who it speeds up" to Player and tick "Disappears after one use".', show: '#props', check: L => P.things.some(t => !L.base.things.includes(t.id) && t.powers && t.powers.some(p => p.type === 'speedPad' && p.used && thingById(p.who))) },
+      { text: 'Drag your power-up from the Things list into the level. Put in 2 or more.', show: '#stage', check: L => P.levels.some(l => l.items.filter(i => !L.base.things.includes(i.thing)).length >= 2) },
+      { text: 'Press ▶ Play and grab one!', show: '#btnPlay', check: L => plays > L.plays },
+    ] },
+    { id: 'clock', icon: '⏱️', name: 'Beat the clock', badge: '⏱️ Timekeeper', tpl: 'maze', desc: 'Add a timer that counts down. At 0, game over.', steps: [
+      { text: 'Click ＋ next to Counters (left) and make a counter called Time.', show: '#addCounter', check: () => P.counters.some(c => /time/i.test(c.name)) },
+      { text: 'Set Time to start at 30 (the number box next to its name).', show: '#counters', check: () => P.counters.some(c => /time/i.test(c.name) && Number(c.start) >= 10) },
+      { text: 'Click ⏱ next to Time until it shows ⏬. Now it counts down 1 every second.', show: '#counters', check: () => P.counters.some(c => /time/i.test(c.name) && c.tick < 0) },
+      { text: 'Make a rule: WHEN Time is at most 0 (search counter), DO Game over (search game over).', show: '.tab[data-tab="rules"]', check: () => P.rules.some(r => r.when && r.when.some(s => s.type === 'check' && /time/i.test(s.counter || '') && Number(s.n) <= 0 && ['≤', '<', '='].includes(s.op)) && r.do.some(s => s.type === 'gameOver')) },
+      { text: 'Press ▶ Play. Can you get every gem before the time runs out?', show: '#btnPlay', check: L => plays > L.plays },
+    ] },
+    { id: 'artist', icon: '🎨', name: 'Draw your hero', badge: '🎨 Artist', tpl: 'platformer', desc: 'Change how the player looks in the Art Studio.', steps: [
+      { text: 'Click the Player in the Things list.', show: () => byText('#things .thing-tile', 'Player'), check: () => { const t = thingById(sel.thing); return !!t && /^player/i.test(t.name); } },
+      { text: 'On the right, click 🖌️ Edit in Art Studio.', show: () => byText('#props button', 'Edit in Art Studio'), check: () => tab === 'art' },
+      { text: 'Draw on your hero: change the colours, add a hat, anything! Then press Save.', show: '#paneArt', check: () => { const t = thingNamed(/^player/i); return !!t && String(t.art || '').startsWith('c:'); } },
+      { text: 'Go back to the 🎨 Level tab and press ▶ Play to see your hero.', show: '#btnPlay', check: L => plays > L.plays },
+    ] },
+  ];
+  let plays = 0, lesson = null;
+  const liveSeen = new Set();
+  const badgeKey = () => 'mmgs.badges.' + ((ACC.me && (ACC.me.key || ACC.me.name)) || 'local');
+  function myBadges() { try { return JSON.parse(localStorage.getItem(badgeKey()) || '[]'); } catch (e) { return []; } }
+  function byText(sel2, text) { return [...document.querySelectorAll(sel2)].find(e => e.textContent.includes(text)) || null; }
+  function lastIn(sel2) { const all = document.querySelectorAll(sel2); return all[all.length - 1] || null; }
+  function lessonsDialog() {
+    const got = myBadges();
+    let dlg;
+    const body = h('div', null,
+      h('p', null, 'Short lessons that show you how, one step at a time. Each lesson makes its own copy of a starter game, so your games are safe. Finish one to earn a badge!'),
+      h('div', { class: 'pick-list lessons' }, LESSONS.map(ls => h('button', { class: 'pick' + (got.includes(ls.id) ? ' done' : ''), onclick: () => { dlg.close(); startLesson(ls); } },
+        h('span', { style: { fontSize: '1.4rem' } }, ls.icon), h('span', null, h('b', null, ls.name), h('small', null, ls.desc + ' (' + ls.steps.length + ' steps)'), got.includes(ls.id) ? h('small', { class: 'got' }, '✓ Done: ' + ls.badge) : null)))),
+      h('h3', null, '🏅 My badges'),
+      got.length ? h('div', { class: 'badges' }, LESSONS.filter(ls => got.includes(ls.id)).map(ls => h('span', { class: 'badge' }, ls.badge))) : h('p', { class: 'hint' }, 'No badges yet. Pick a lesson above!'));
+    dlg = dialog('🎓 Lessons', body, [], { wide: true });
+  }
+  function startLesson(ls) {
+    const tp = T.LIST.find(t => t.key === ls.tpl) || T.LIST[0];
+    const g = tp.make(); g.title = 'Lesson: ' + ls.name;
+    if (P) saveNow();
+    const begin = () => {
+      lesson = { def: ls, step: 0, gameId: P.id, plays, base: { rules: P.rules.length, things: P.things.map(t => t.id) } };
+      liveSeen.clear(); saveLesson(); setTab('level'); renderLesson();
+    };
+    if (ACC.signedIn()) newCloudGame(g).then(() => { if (P && P.title === g.title) begin(); }); else { openGame(g); begin(); }
+  }
+  function saveLesson() {
+    try { if (lesson) localStorage.setItem('mmgs.lesson', JSON.stringify({ id: lesson.def.id, step: lesson.step, gameId: lesson.gameId, base: lesson.base })); else localStorage.removeItem('mmgs.lesson'); } catch (e) { /* ignore */ }
+  }
+  // Pick a lesson back up after a reload, if its game is the one open.
+  function resumeLesson() {
+    if (lesson && P && lesson.gameId === P.id) { renderLesson(); return; }
+    if (lesson && P && lesson.gameId !== P.id) { hideLesson(); return; }
+    let s = null; try { s = JSON.parse(localStorage.getItem('mmgs.lesson') || 'null'); } catch (e) { /* ignore */ }
+    const def = s && LESSONS.find(l => l.id === s.id);
+    if (def && P && s.gameId === P.id) { lesson = { def, step: s.step || 0, gameId: s.gameId, plays, base: s.base }; renderLesson(); }
+  }
+  function hideLesson() { const el = document.getElementById('lessonCard'); if (el) el.remove(); $('#props').style.paddingTop = ''; }
+  // The lesson card sits at the top of the right-hand panel (it pushes that panel down), or
+  // floats at the bottom left when that panel is hidden (Art Studio, small screens).
+  function placeLesson() {
+    const card = document.getElementById('lessonCard'), pr = $('#props');
+    if (!card) return;
+    const r = pr.getBoundingClientRect();
+    if (r.width > 200 && r.height > 200 && tab !== 'art') {
+      Object.assign(card.style, { left: (r.left + 8) + 'px', top: (r.top + 8) + 'px', width: (r.width - 16) + 'px', bottom: 'auto' });
+      pr.style.paddingTop = (card.offsetHeight + 16) + 'px';
+    } else {
+      Object.assign(card.style, { left: '', top: '', width: '', bottom: '' });
+      pr.style.paddingTop = '';
+    }
+  }
+  function lessonTick() {
+    if (!lesson || !P || lesson.gameId !== P.id) return;
+    let moved = false;
+    while (lesson.step < lesson.def.steps.length && lesson.def.steps[lesson.step].check(lesson)) { lesson.step++; lesson.plays = plays; moved = true; }
+    if (moved) { saveLesson(); renderLesson(true); }
+  }
+  function renderLesson(advanced) {
+    hideLesson();
+    if (!lesson) return;
+    const ls = lesson.def, n = ls.steps.length, done = lesson.step >= n;
+    const quit = () => { lesson = null; saveLesson(); hideLesson(); };
+    const card = h('div', { class: 'lesson-card' + (done ? ' finished' : '') + (advanced ? ' bump' : ''), id: 'lessonCard', role: 'status' },
+      h('div', { class: 'lc-head' }, h('b', null, ls.icon + ' ' + ls.name), h('span', { class: 'dots' }, ls.steps.map((s, i) => h('i', { class: i < lesson.step ? 'on' : i === lesson.step ? 'now' : '' }))),
+        h('button', { class: 'icon-btn', title: 'Make it small', onclick: () => { card.classList.toggle('mini'); placeLesson(); } }, '–'),
+        h('button', { class: 'icon-btn', title: 'Stop the lesson', onclick: () => confirmBox('Stop this lesson? Your game stays as it is.', 'Stop', quit) }, '✕')));
+    if (done) {
+      const got = myBadges();
+      if (!got.includes(ls.id)) { got.push(ls.id); try { localStorage.setItem(badgeKey(), JSON.stringify(got)); } catch (e) { /* ignore */ } }
+      card.append(h('div', { class: 'lc-body' }, h('div', { class: 'big-badge' }, ls.badge), h('p', null, 'You did it! You earned the badge ' + ls.badge + '. Keep changing this game, or try another lesson.')),
+        h('div', { class: 'row' }, h('button', { class: 'btn sm go', onclick: () => { quit(); lessonsDialog(); } }, '🎓 More lessons'), h('button', { class: 'btn sm alt', onclick: quit }, 'Close')));
+    } else {
+      const st = ls.steps[lesson.step];
+      card.append(h('div', { class: 'lc-body' }, h('small', null, 'Step ' + (lesson.step + 1) + ' of ' + n), h('p', null, st.text)),
+        h('div', { class: 'row' }, h('button', { class: 'btn sm alt', onclick: () => showMe(st) }, '👀 Show me'),
+          lesson.step > 0 ? h('button', { class: 'btn sm ghost', onclick: () => { lesson.step--; saveLesson(); renderLesson(); } }, '← Back') : null,
+          h('button', { class: 'btn sm ghost', title: 'Skip this step', onclick: () => { lesson.step++; lesson.plays = plays; saveLesson(); renderLesson(); } }, 'Skip →')));
+    }
+    document.body.append(card);
+    placeLesson();
+  }
+  function showMe(st) {
+    const el = typeof st.show === 'function' ? st.show() : st.show && document.querySelector(st.show);
+    if (!el) { toast('Look for it on the screen, or press Skip.'); return; }
+    el.scrollIntoView({ block: 'center', inline: 'nearest' });
+    el.classList.remove('lesson-hi'); void el.offsetWidth; el.classList.add('lesson-hi');
+    setTimeout(() => el.classList.remove('lesson-hi'), 3200);
+  }
+
+  // A starter game: try it first, then name it.
+  function starterDialog(tp, make) {
+    const input = h('input', { type: 'text', maxlength: 40, placeholder: tp.name, style: { width: '100%' } });
+    const body = h('div', { class: 'starter' },
+      h('div', { class: 'starter-head' }, h('span', { class: 'ic' }, tp.icon), h('div', null, h('b', null, tp.name), h('p', { class: 'hint' }, tp.desc))),
+      h('button', { class: 'btn alt', type: 'button', onclick: () => play(null, tp.make()) }, '▶ Try it first'),
+      h('label', { class: 'field' }, h('span', null, 'Name your game (you can change it later)'), input));
+    const d = dialog('New game: ' + tp.name, body, [{ label: 'Cancel', cls: 'alt' }, { label: 'Make my game', cls: 'go', onclick: () => make(input.value) }], { narrow: true });
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') { d.close(); make(input.value); } });
+    setTimeout(() => input.focus(), 30);
   }
 
   // ---------- dialogs ----------
@@ -2181,7 +2399,7 @@
         dlg.close(); if (P) saveNow();
         if (signed) newCloudGame(g); else openGame(g);
       };
-      ask('Name your new game', 'What will you call it? (You can change it later.)', '', go);
+      starterDialog(tp, go);
     };
     const grid = () => h('div', { class: 'templates' }, T.LIST.map(tp => h('button', { class: 'tpl', onclick: () => startNew(tp) },
       h('div', { class: 'ic' }, tp.icon), h('b', null, tp.name), h('small', null, tp.desc))));
@@ -2237,8 +2455,9 @@
       first ? h('img', { src: 'img/logo.png', alt: "Mr. Morris's Game Studio", class: 'welcome-logo' }) : null,
       mine,
       h('div', { class: 'open-file' },
+        h('button', { class: 'btn alt', onclick: () => { dlg.close(); lessonsDialog(); } }, '🎓 Lessons'),
         h('button', { class: 'btn alt', onclick: () => openFilePicker() }, '📂 Open a game file'),
-        h('span', { class: 'hint' }, 'A project file (.mmgs.json) someone gave you or you downloaded. You can also drag one onto the studio.')),
+        h('span', { class: 'hint' }, 'New here? A lesson shows you how, step by step. Or open a project file (.mmgs.json) someone gave you.')),
       newSec,
       h('p', { class: 'hint', style: { marginTop: '14px' } }, signed ? 'Games in your account open on any computer when you sign in.' : 'Games are saved in this browser on this computer. Sign in (top right) to keep them in your account.'));
     if (signed) {
@@ -2252,43 +2471,47 @@
   // The play page is built by js/player.js (the Showroom uses the same one).
   const sources = () => window.GS_PLAYER.sources(VER);
   const playerHTML = (project, opts, src) => window.GS_PLAYER.html(project, opts, src);
-  async function play(startLevel) {
-    if (tab === 'art' && ART.doc && ART.doc.dirty) ART.save();
+  async function play(startLevel, proj) {
+    // proj: try a starter game without making it (from the new game box).
+    const G = proj || P, trying = !!proj;
+    if (!trying && tab === 'art' && ART.doc && ART.doc.dirty) ART.save();
+    if (!trying) plays++;
     let src;
     try { src = await sources(); } catch (e) { alertBox('The game player could not load. Check your internet connection and try again.'); return; }
-    const saveKey = 'mmgs.save.' + (P.id || P.title || 'game');
-    let saved = null; try { saved = localStorage.getItem(saveKey); } catch (e) { /* private mode */ }
-    const setKey = 'mmgs.settings.' + (P.id || P.title || 'game');
+    const saveKey = 'mmgs.save.' + (trying ? 'try' : (G.id || G.title || 'game'));
+    let saved = null; try { if (!trying) saved = localStorage.getItem(saveKey); } catch (e) { /* private mode */ }
+    const setKey = 'mmgs.settings.' + (G.id || G.title || 'game');
     let settings = null; try { settings = localStorage.getItem(setKey); } catch (e) { /* private mode */ }
     const opts = { startLevel: startLevel || 0, title: startLevel == null, saved, settings, live: true };
     const frame = h('iframe', { class: 'play-frame', sandbox: 'allow-scripts allow-pointer-lock', allow: 'fullscreen; gamepad', allowfullscreen: true, title: 'Your game' });
     const problem = h('div', { class: 'problem', hidden: true });
     const close = () => { back.remove(); window.removeEventListener('message', onMsg); document.removeEventListener('keydown', onKey, true); };
-    const restart = () => { problem.hidden = true; frame.srcdoc = playerHTML(P, opts, src); setTimeout(() => frame.focus(), 100); };
+    const restart = () => { problem.hidden = true; frame.srcdoc = playerHTML(G, opts, src); setTimeout(() => frame.focus(), 100); };
     // Side panel: the counters right now, and each rule lights up when it fires.
     let sideOn = true; try { sideOn = localStorage.getItem('mmgs.liveRules') !== 'off'; } catch (e) { /* private mode */ }
-    const ctx = C.context(P);
+    const ctx = C.context(G);
     const liveCounters = h('div', { class: 'live-counters' });
     const liveLevel = h('div', { class: 'live-level' });
-    const liveRows = P.rules.map((r, i) => h('button', { class: 'live-rule' + (r.off ? ' off' : ''), title: 'Stop and open rule ' + (i + 1), onclick: () => { close(); goToRule(i + 1); } },
+    const liveRows = G.rules.map((r, i) => h('button', { class: 'live-rule' + (r.off ? ' off' : ''), title: 'Stop and open rule ' + (i + 1), onclick: () => { if (trying) return; close(); goToRule(i + 1); } },
       h('span', { class: 'num' }, i + 1), h('span', { class: 'tx' }, r.note ? r.note + ': ' : '', r.code != null ? '</> my own code' : C.describe(r, ctx))));
     const side = h('div', { class: 'play-side', hidden: !sideOn },
       h('h3', null, '🔢 Counters'), liveCounters, liveLevel,
       h('h3', null, '⚡ Rules', h('small', null, ' light up when they happen')),
-      P.rules.length ? h('div', { class: 'live-rules' }, liveRows) : h('p', { class: 'hint' }, 'No rules yet.'));
+      G.rules.length ? h('div', { class: 'live-rules' }, liveRows) : h('p', { class: 'hint' }, 'No rules yet.'));
     const sideBtn = h('button', { class: 'btn sm alt', title: 'Show or hide the rules and counters while you play', onclick: () => {
       sideOn = !sideOn; side.hidden = !sideOn; sideBtn.textContent = sideOn ? '⚡ Hide rules' : '⚡ Show rules';
       try { localStorage.setItem('mmgs.liveRules', sideOn ? 'on' : 'off'); } catch (e) { /* private mode */ }
       setTimeout(() => frame.focus(), 50);
     } }, sideOn ? '⚡ Hide rules' : '⚡ Show rules');
     const back = h('div', { class: 'play-back' },
-      h('div', { class: 'play-bar' }, h('b', null, '▶ ' + (P.title || 'My Game') + (startLevel != null ? ' (from ' + P.levels[startLevel].name + ')' : '')),
+      h('div', { class: 'play-bar' }, h('b', null, (trying ? '👀 Trying: ' : '▶ ') + (G.title || 'My Game') + (startLevel != null ? ' (from ' + G.levels[startLevel].name + ')' : '')),
         h('span', { class: 'hint', style: { color: '#b9b3e6', margin: 0 } }, 'Esc to stop'),
         sideBtn,
         h('button', { class: 'btn sm alt', onclick: restart }, '↻ Start over'),
         h('button', { class: 'btn sm go', onclick: close }, '■ Stop and edit')),
       problem, h('div', { class: 'play-main' }, frame, side));
     function onLive(d) {
+      if (!trying && lesson) { (d.fired || []).forEach(n => { if (G.rules[n - 1]) liveSeen.add(G.rules[n - 1].id); }); lessonTick(); }
       if (side.hidden) return;
       liveCounters.innerHTML = '';
       Object.keys(d.counters || {}).forEach(k => liveCounters.append(h('div', { class: 'lc' }, h('span', null, k), h('b', null, String(d.counters[k])))));
@@ -2318,7 +2541,7 @@
       const n = e.data.rule;
       problem.innerHTML = '';
       problem.append(h('span', { style: { flex: 1 } }, '⚠ ' + (n ? 'Problem in rule ' + n + ': ' : 'Problem: ') + e.data.message));
-      if (n) problem.append(h('button', { class: 'btn sm', onclick: () => { close(); goToRule(n); } }, 'Show me rule ' + n));
+      if (n && !trying) problem.append(h('button', { class: 'btn sm', onclick: () => { close(); goToRule(n); } }, 'Show me rule ' + n));
       problem.hidden = false;
     }
     function onKey(e) { if (e.key === 'Escape') { e.preventDefault(); close(); } }
@@ -2326,6 +2549,7 @@
     document.addEventListener('keydown', onKey, true);
     document.body.append(back);
     restart();
+    if (!trying) lessonTick();
   }
   function goToRule(n) {
     setTab('rules');
@@ -2537,6 +2761,10 @@
     });
     document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
     $('#btnGames').addEventListener('click', () => gamesDialog());
+    $('#btnLessons').addEventListener('click', () => lessonsDialog());
+    window.addEventListener('resize', placeLesson);
+    // Some lesson steps finish on a click that changes nothing (like picking a thing).
+    document.addEventListener('click', () => { if (lesson) setTimeout(lessonTick, 0); }, true);
     $('#gameTitle').addEventListener('change', e => setTitle(e.target.value));
     $('#gameTitle').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
     $('#btnUndo').addEventListener('click', () => restore(undo, redo));

@@ -455,3 +455,29 @@ pre.code .c { color: #8f8bb0; font-style: italic } pre.code .s { color: #ffd37a 
 .live-rule.fire { animation: fire .9s ease-out }
 @keyframes fire { 0% { background: #ffd34d; color: #2a1d00; border-color: #ffd34d } 100% { background: #1f1a4d } }
 @media (max-width: 900px) { .play-side { width: 220px } }
+/* Phase 2: try a starter, lessons, badges, quick changes */
+.starter-head { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 10px }
+.starter-head .ic { font-size: 2.2rem }
+.starter-head p { margin: 2px 0 0 }
+.starter > .btn { margin-bottom: 12px }
+.lesson-card { position: fixed; left: 12px; bottom: 14px; width: 320px; z-index: 90; background: #fff; border: 2px solid var(--brand); border-radius: 14px; box-shadow: 0 10px 30px rgba(30, 20, 80, .25); padding: 10px 12px }
+.lesson-card.bump { animation: bump .5s }
+@keyframes bump { 40% { transform: scale(1.04) } }
+.lesson-card .lc-head { display: flex; align-items: center; gap: 6px }
+.lesson-card .lc-head b { flex: 1; font-family: var(--head) }
+.lesson-card .dots { display: flex; gap: 3px }
+.lesson-card .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line) }
+.lesson-card .dots i.on { background: var(--go, #1fae6f) }
+.lesson-card .dots i.now { background: var(--brand) }
+.lesson-card .lc-body p { margin: 4px 0 8px; font-size: .95rem }
+.lesson-card .lc-body small { color: var(--muted); font-weight: 700 }
+.lesson-card.mini .lc-body, .lesson-card.mini .row { display: none }
+.lesson-card.finished { border-color: #e7b934; background: #fffbea }
+.big-badge { font-size: 1.5rem; font-family: var(--head); text-align: center; margin: 8px 0 }
+.lesson-hi { animation: lessonhi 1s 3; position: relative; z-index: 5 }
+@keyframes lessonhi { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 196, 0, 0) } 50% { box-shadow: 0 0 0 6px rgba(255, 196, 0, .95) } }
+.pick.done { border-color: #e7b934; background: #fffbea }
+.pick small.got { color: #8a6200; font-weight: 700 }
+.badges { display: flex; flex-wrap: wrap; gap: 6px }
+.badge { background: #fff6d6; border: 1.5px solid #e7b934; border-radius: 999px; padding: 4px 12px; font-weight: 700 }
+

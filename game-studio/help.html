@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How to · Mr. Morris's Game Studio</title>
   <link rel="icon" href="img/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/studio.css?v=17">
+  <link rel="stylesheet" href="css/studio.css?v=18">
   <style>
     body { overflow: auto; height: auto; background: var(--paper) }
     .help { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 22px; max-width: 1150px; margin: 0 auto; padding: 18px }
@@ -45,7 +45,8 @@
 <section id="start"><h2>🚀 Getting started</h2>
 <ol class="steps">
   <li><b>Sign in.</b> The first time, pick <b>✨ Make my account</b>, type the <b>class code</b> Mr. Morris gives you, your name (first name and last initial, like <i>Ava M.</i>) and a <b>PIN</b> of 4 to 8 numbers. After that, use <b>👤 Sign in</b> with your name and PIN on any computer.</li>
-  <li><b>Pick a starter game</b> and give it a name. Starting from a game that already works is the fastest way to learn.</li>
+  <li><b>Pick a starter game</b>. Press <b>▶ Try it first</b> to play it, then give it a name and press <b>Make my game</b>. Starting from a game that already works is the fastest way to learn.</li>
+  <li><b>New here?</b> Press <b>🎓 Lessons</b> (top bar or welcome box). A lesson shows you how, one step at a time, and checks each step for you. Finish one to earn a badge.</li>
   <li><b>Coming back?</b> Your games are at the top of the welcome box and <b>📁 My games</b>. Click the big <b>▶ Keep going</b> card to carry on with your newest game. Only use <b>＋ Start a brand-new game</b> when you want a new one.</li>
   <li>Press <b>▶ Play</b> to try it. Press <kbd>Esc</kbd> to stop.</li>
   <li>Change one thing, then play again. Repeat! Your game saves by itself (look for <b>✓ Saved</b> at the top).</li>
@@ -235,6 +236,29 @@
 <div id="powerList"></div>
 </section>
 
+<section id="lessons"><h2>🎓 Lessons and badges</h2>
+<p>Press <b>🎓 Lessons</b> at the top. Each lesson makes its own copy of a starter game (called <i>Lesson: …</i>), so your own games are safe.</p>
+<ul>
+  <li>A card on the right tells you the next step. When you do it, the card moves on by itself.</li>
+  <li><b>👀 Show me</b> makes the button or box you need flash yellow. <b>Skip →</b> jumps a step; <b>–</b> makes the card small.</li>
+  <li>Lessons: 👋 Your first rule, ⚡ Change how things move, ⭐ Make a power-up, ⏱️ Beat the clock, 🎨 Draw your hero.</li>
+  <li>Your badges are listed in the Lessons box.</li>
+</ul>
+</section>
+
+<section id="quick"><h2>🪄 Quick changes</h2>
+<p>In the Rules tab, press <b>✨ Recipes &amp; quick changes</b>. The quick changes at the top change your game in one click:</p>
+<ul>
+  <li><b>🏃 Faster or slower</b>: pick an enemy (or anything that moves) and press Faster or Slower.</li>
+  <li><b>🦘 Jump higher</b>: higher jumps, or a double jump.</li>
+  <li><b>❤️ More lives</b>: Lives starts 2 higher.</li>
+  <li><b>⭐ Add a power-up</b>: 3 Power Stars that make the player super fast for a few seconds.</li>
+  <li><b>👾 Enemies keep coming</b>: a new enemy every few seconds (it adds a rule you can change).</li>
+  <li><b>🛡️ Player has health</b>: the player can take 3 hits, with a health bar.</li>
+</ul>
+<p>Don't like it? Press <b>↶ Undo</b>.</p>
+</section>
+
 <section id="rules"><h2>📜 Rules: WHEN and DO</h2>
 <p>A rule says: <span class="when">WHEN</span> this happens, <span class="do">DO</span> that. Make one in the <b>Rules</b> tab with <b>➕ New rule</b>.</p>
 <div class="rule"><b class="when">WHEN</b> Player touches Coin<div class="d"><b class="do">DO</b> Delete Coin · Add 1 to Score · Play sound coin</div></div>
@@ -314,6 +338,7 @@
 <h3>…make a title screen, a menu or a settings screen?</h3><p>Start from <b>Title Screen and Menus</b>. See <a href="#menus">Menus, buttons and settings</a>.</p>
 <h3>…add a pause menu or a volume slider?</h3><p>Tick <b>⏸️ Pause menu</b> in the Game settings, or see <a href="#menus">Menus, buttons and settings</a>.</p>
 <h3>…let players pick their character or car?</h3><p>Use <b>✨ Recipes ▸ 🎭 Character or car select screen</b>. See <a href="#choose">Character and car select screens</a>.</p>
+<h3>…make an enemy faster or add a power-up?</h3><p>Use <b>✨ Recipes &amp; quick changes</b> in the Rules tab. See <a href="#quick">Quick changes</a>.</p>
 <h3>…add a timer?</h3><p>Use <b>✨ Recipes ▸ Countdown timer</b>.</p>
 <h3>…make enemies keep appearing?</h3><p>Give a thing the <i>Makes copies</i> power, or write <b>WHEN</b> Every 2 seconds → <b>DO</b> Make a new Enemy at a random spot.</p>
 <h3>…make my game work on a tablet or phone?</h3><p>In the Game settings, set <b>📱 Touch buttons</b> to <i>On</i> (or <i>Auto</i>). A d-pad and A/B buttons appear.</p>
@@ -383,8 +408,8 @@
 
     </article>
   </div>
-  <script src="js/art.js?v=17"></script>
-  <script src="js/catalog.js?v=17"></script>
+  <script src="js/art.js?v=18"></script>
+  <script src="js/catalog.js?v=18"></script>
   <script>
   (function () {
     'use strict';
