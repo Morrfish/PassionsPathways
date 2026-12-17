@@ -13,6 +13,9 @@ if (!save || typeof save !== 'object') save = {};
 save.levels = save.levels || {}; save.bank = save.bank || 0; save.shop = save.shop || {}; save.unlocked = save.unlocked || 1;
 G.save = save;
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
+function curL() { return G.level === 'hub' ? X.HUB : X.LEVELS[G.level]; }
+// studs picked up in London go straight to the bank when you leave
+function bankHub() { if (G.level === 'hub' && G.levelStuds > 0) { save.bank += G.levelStuds; G.levelStuds = 0; persist(); } }
 function heroesUnlocked() {
   const s = new Set();
   X.LEVELS.forEach((L, i) => { if (i === 0 || save.levels[i - 1] && save.levels[i - 1].done) (L.party || []).forEach(p => s.add(p)); if (save.levels[i] && save.levels[i].done) (L.joins || []).forEach(p => s.add(p)); });
@@ -637,8 +640,9 @@ function updateHud(dt) {
   if (G.nearBuild) $('buildFill').style.width = (G.nearBuild.progress * 100) + '%';
 }
 function artHud() {
+  if (G.level === 'hub') { X.HUB.hud(); return; }
   const st = G.arts;
-  $('arts').innerHTML = st.map((g, i) => `<i class="${g ? 'got' : ''}" title="${X.LEVELS[G.level].artifacts[i]}">&#9881;</i>`).join('');
+  $('arts').innerHTML = st.map((g, i) => `<i class="${g ? 'got' : ''}" title="${curL().artifacts[i]}">&#9881;</i>`).join('');
 }
 
 /* ---------- cutscenes ---------- */
@@ -761,23 +765,25 @@ function applyTheme(th) {
   setWeather(th.weather || null);
 }
 G.startLevel = function (i, free) {
-  const L = X.LEVELS[i];
+  bankHub();
+  const hub = i === 'hub';
+  const L = hub ? X.HUB : X.LEVELS[i];
   G.level = i; G.free = !!free; G.boss = null; G.hook = null; G.camFocus = null;
   G.camOffTarget.set(0, 8.2, 10.2); G.camOff.copy(G.camOffTarget);
   W.reset(scene);
   const cfg = L.build(W, G) || {};
   applyTheme(cfg.theme || {});
   G.party = [];
-  const ids = free ? heroesUnlocked() : (L.startParty || L.party).slice();
+  const ids = free || hub ? heroesUnlocked() : (L.startParty || L.party).slice();
   ids.forEach((id, k) => { const a = makeActor(id); a.pos.set((k % 4 - 1.5) * 1.1, (cfg.start && cfg.start[1]) || 0, ((cfg.start && cfg.start[2]) || 0) + Math.floor(k / 4) * 1.2); if (cfg.start) a.pos.x += cfg.start[0]; a.lastSafe.copy(a.pos); G.party.push(a); });
   G.active = 0; G.party[0].isPlayer = true;
   views.forEach(v => { v.yaw = 0; v.yawT = null; v.dist = 1; });
   if (G.p2) { const pad = G.p2.pad; G.p2 = null; if (G.party.length > 1) p2Join(pad); } p2Hud();
   G.hp = G.maxHp = save.shop.hearts ? 5 : 4; G.inv = 0; G.levelStuds = 0; studShown = 0;
-  const rec = save.levels[i] || {};
+  const rec = (!hub && save.levels[i]) || {};
   G.arts = (rec.arts || [false, false, false]).slice();
   W.artifacts.forEach(a => { if (G.arts[a.idx]) { a.g.children.forEach(c => { if (c.material) { c.material = c.material.clone(); c.material.transparent = true; c.material.opacity = 0.35; } }); a.ghost = true; } });
-  G.studTarget = Math.max(5000, Math.round(W.studTotal * 0.55 / 1000) * 1000);
+  G.studTarget = hub ? 50000 : Math.max(5000, Math.round(W.studTotal * 0.55 / 1000) * 1000);
   G.done = false; toastT = 0; $('toast').classList.remove('on');
   $('levelName').textContent = L.name;
   updateHearts(); updatePartyHud(); artHud();
@@ -785,6 +791,9 @@ G.startLevel = function (i, free) {
   updateCamera(1, true);
   X.music.stop(); X.music.start('normal');
   G.mode = 'play';
+  $('bRestart').classList.toggle('hide', hub); $('bQuitHub').classList.toggle('hide', hub);
+  $('studLabel').textContent = hub ? 'Studs you find in London go straight to the bank' : 'Fill the bar to be EXTRAORDINARY';
+  if (hub) { X.HUB.onStart(); return; }
   if (!free && L.intro) G.cine(L.intro.map(x => Object.assign({}, x)), () => toast(L.goal || '', 4));
   else toast((free ? 'Free Play: ' : '') + (L.goal || ''), 4);
 };
@@ -798,7 +807,7 @@ G.bossDefeated = function () {
 G.collectArtifact = function (a) {
   if (a.got) return; a.got = true; W.root.remove(a.g);
   X.sfx('artifact'); W.sparkle(a.pos, 0xffd060, 18);
-  const name = X.LEVELS[G.level].artifacts[a.idx];
+  const name = curL().artifacts[a.idx];
   if (!G.arts[a.idx]) { G.arts[a.idx] = true; toast(`Extraordinary Artifact found: <b>${name}</b>`, 3.5); }
   else { G.addStuds(1000, a.pos); toast(`${name} (already found): +1,000 studs`); }
   artHud();
@@ -841,6 +850,7 @@ function showScreen(id) {
   if (id) $(id).classList.remove('hide');
 }
 G.showScreen = showScreen;
+G.save = save; G.persist = persist; G.toast = (t, s) => toast(t, s);
 function buildMap() {
   $('bankNum').textContent = save.bank.toLocaleString();
   const list = $('levelList'); list.innerHTML = '';
@@ -890,6 +900,7 @@ function buildHeroes() {
   });
 }
 G.toTitle = function () {
+  bankHub();
   G.mode = 'title'; G.boss = null; G.p2 = null; p2Hud();
   $('hud').classList.add('hide');
   titleScene();
@@ -1069,6 +1080,10 @@ function wire() {
   const on = (id, fn) => { const el = $(id); if (el) el.onclick = () => { X.audio.init(); X.sfx('switch'); fn(); }; };
   on('bContinue', () => { const n = Math.min(save.unlocked, X.LEVELS.length) - 1; G.startLevel(save.levels[0] && save.levels[0].done ? n : 0, false); });
   on('bMap', () => { buildMap(); showScreen('map'); });
+  on('bHub', () => G.startLevel('hub'));
+  on('bMapHub', () => G.startLevel('hub'));
+  on('bQuitHub', () => { X.HUB.from = G.level; G.startLevel('hub'); });
+  on('bResHub', () => { X.HUB.from = G.level; G.startLevel('hub'); });
   on('bHeroes', () => { buildHeroes(); showScreen('heroes'); });
   on('bShop', () => { buildShop(); showScreen('shop'); });
   on('bHow', () => showScreen('how'));
