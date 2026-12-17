@@ -24,7 +24,7 @@
       '<script>(function(){var P=' + json + ';var O=' + JSON.stringify(opts || {}) + ';var cv=document.getElementById("game");' +
       'function fit(){var w=P.width||800,h=P.height||450,s=Math.min(innerWidth/w,innerHeight/h);cv.style.width=w*s+"px";cv.style.height=h*s+"px";}addEventListener("resize",fit);fit();' +
       'function tell(m){try{parent.postMessage(m,"*")}catch(e){}}' +
-      'O.onError=function(i){tell({mmgs:"error",message:i.message,rule:i.rule||0})};O.onSave=function(d){tell({mmgs:"save",data:d})};O.onSettings=function(d){tell({mmgs:"settings",data:d})};' +
+      'O.onError=function(i){tell({mmgs:"error",message:i.message,rule:i.rule||0})};O.onSave=function(d){tell({mmgs:"save",data:d})};O.onSettings=function(d){tell({mmgs:"settings",data:d})};if(O.live)O.onLive=function(d){tell({mmgs:"live",fired:d.fired,counters:d.counters,level:d.level})};' +
       'addEventListener("error",function(e){tell({mmgs:"error",message:e.message,rule:0})});' +
       'addEventListener("keydown",function(e){if(e.key==="Escape")tell({mmgs:"esc"})});' +
       'GS_ART.preload(P).then(function(){window.game=GS_ENGINE.start(P,cv,O);});})();<\/script></body></html>';

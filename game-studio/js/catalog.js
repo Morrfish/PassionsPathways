@@ -461,7 +461,8 @@
 
   function describe(rule, ctx) {
     if (rule.code != null) return 'my own code';
-    const w = (rule.when || []).map(s => WHEN_BY[s.type] ? sentence(WHEN_BY[s.type], s, ctx) : '?');
+    // "When the level starts" (not "When The level starts"); a thing's own name keeps its capital.
+    const w = (rule.when || []).map(s => { const d = WHEN_BY[s.type]; if (!d) return '?'; const t = sentence(d, s, ctx); return d.label[0] === '{' ? t : t[0].toLowerCase() + t.slice(1); });
     const d = (rule.do || []).map(s => DO_BY[s.type] ? sentence(DO_BY[s.type], s, ctx) : '?');
     return 'When ' + (w.length ? w.join(' and ') : 'always') + ', ' + (d.length ? d.join(', ') : 'do nothing');
   }

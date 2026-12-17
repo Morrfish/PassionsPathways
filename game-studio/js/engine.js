@@ -818,7 +818,7 @@
     const api = {
       rule(num, cond, act) {
         curRule = num; pick = {};
-        try { if (cond()) act(); } catch (e) { if (!e.rule) e.rule = num; throw e; }
+        try { if (cond()) { if (liveFired) liveFired[num] = 1; act(); } } catch (e) { if (!e.rule) e.rule = num; throw e; }
       },
       // checks
       start: () => firstFrame,
@@ -3181,6 +3181,18 @@
     window.addEventListener('pointerup', onUp);
     window.addEventListener('pointercancel', onUp);
 
+    // ---------- live view for the editor ----------
+    // The editor can show which rules fire and what the counters are while the game plays.
+    let liveFired = opts.onLive ? {} : null, liveT = 0;
+    function liveTick(now) {
+      if (!liveFired || now - liveT < 120) return;
+      liveT = now;
+      const c = {};
+      (project.counters || []).forEach(k => { c[k.name] = Math.round(val(k.name) * 100) / 100; });
+      try { opts.onLive({ fired: Object.keys(liveFired).map(Number), counters: c, level: level ? level.name : '' }); } catch (e) { /* ignore */ }
+      liveFired = {};
+    }
+
     // ---------- main loop ----------
     restartGame();
     let last = performance.now(), raf = 0;
@@ -3200,6 +3212,7 @@
       const cur = hand ? 'pointer' : '';
       if (canvas.style.cursor !== cur) canvas.style.cursor = cur;
       render();
+      liveTick(now);
     }
     raf = requestAnimationFrame(frame);
 

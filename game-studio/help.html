@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How to · Mr. Morris's Game Studio</title>
   <link rel="icon" href="img/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/studio.css?v=16">
+  <link rel="stylesheet" href="css/studio.css?v=17">
   <style>
     body { overflow: auto; height: auto; background: var(--paper) }
     .help { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 22px; max-width: 1150px; margin: 0 auto; padding: 18px }
@@ -45,7 +45,8 @@
 <section id="start"><h2>🚀 Getting started</h2>
 <ol class="steps">
   <li><b>Sign in.</b> The first time, pick <b>✨ Make my account</b>, type the <b>class code</b> Mr. Morris gives you, your name (first name and last initial, like <i>Ava M.</i>) and a <b>PIN</b> of 4 to 8 numbers. After that, use <b>👤 Sign in</b> with your name and PIN on any computer.</li>
-  <li><b>Pick a starter game</b> from <b>📁 My games</b>: Jump and Run, Gem Maze, Space Blaster, Bat Clicker or Empty. Starting from a game that already works is the fastest way to learn.</li>
+  <li><b>Pick a starter game</b> and give it a name. Starting from a game that already works is the fastest way to learn.</li>
+  <li><b>Coming back?</b> Your games are at the top of the welcome box and <b>📁 My games</b>. Click the big <b>▶ Keep going</b> card to carry on with your newest game. Only use <b>＋ Start a brand-new game</b> when you want a new one.</li>
   <li>Press <b>▶ Play</b> to try it. Press <kbd>Esc</kbd> to stop.</li>
   <li>Change one thing, then play again. Repeat! Your game saves by itself (look for <b>✓ Saved</b> at the top).</li>
 </ol>
@@ -240,9 +241,28 @@
 <ul>
   <li>Put several WHENs in one rule and they <i>all</i> have to be true.</li>
   <li>When a WHEN names a thing, the DOs only change <b>those</b> things. In the rule above, only the coin you touched gets deleted, not all of them.</li>
-  <li>Click a step to change it. Drag rules to reorder them. Turn a rule off with its switch to test without it.</li>
+  <li><b>Click the coloured words</b> in a step to change them (which thing, which key, what number). For a thing you can also <b>drag it from the Things list</b> onto the words.</li>
+  <li><b>＋ When…</b> and <b>＋ Do…</b> open a list with a search box: type a word like <i>touch</i>, <i>key</i>, <i>score</i> or <i>sound</i> and press <kbd>Enter</kbd>. The steps your game uses most are at the top.</li>
+  <li>Move a rule with ↑ ↓. Turn a rule off with its <b>On</b> box to test without it.</li>
   <li><b>✨ Recipes</b> add ready-made rules, like a countdown timer, lives, or shooting.</li>
 </ul>
+<h3>Lots of rules?</h3>
+<ul>
+  <li><b>☰ Short</b> shows one line per rule. Click a line to open that rule; ▴ folds it again. <b>▤ Full</b> shows them all open.</li>
+  <li><b>🔎 Find a rule</b> searches the words in your rules. <b>About…</b> shows only the rules about one thing. <b>This level</b> shows only rules about things in the level you are looking at.</li>
+  <li>Click a thing to see <b>📜 Rules about</b> it on the right, with quick buttons like <b>＋ When Player touches…</b>.</li>
+</ul>
+<h3>Mistake checks</h3>
+<p>A rule with a yellow <b>⚠</b> may not work the way you think. The studio checks for:</p>
+<ul>
+  <li>A rule with <b>no WHEN</b>: it happens all the time, from the very start. (A "Win the game" with no WHEN wins straight away!)</li>
+  <li>A rule with a WHEN but <b>no DO</b>: it does nothing.</li>
+  <li>A rule that ends the game as soon as it starts, like <i>Lives is at most 0 → Game over</i> when Lives <b>starts at 0</b>.</li>
+  <li>Red words: a thing, level or counter that was deleted.</li>
+</ul>
+<p>Most have a button that fixes it. <b>⚠ … to check</b> above the rules shows only those rules.</p>
+<h3>Watch your rules while you play</h3>
+<p>When you press <b>▶ Play</b>, the panel on the right shows your <b>counters</b> as they change, and each rule <b>lights up yellow</b> when it happens. If a rule never lights up, its WHEN is never true. Click a rule there to stop and open it. <b>⚡ Hide rules</b> gives the game the whole screen.</p>
 <h3>Every <span class="when">WHEN</span></h3><div id="whenList" class="grid"></div>
 <h3>Every <span class="do">DO</span></h3><div id="doList" class="grid"></div>
 </section>
@@ -363,8 +383,8 @@
 
     </article>
   </div>
-  <script src="js/art.js?v=16"></script>
-  <script src="js/catalog.js?v=16"></script>
+  <script src="js/art.js?v=17"></script>
+  <script src="js/catalog.js?v=17"></script>
   <script>
   (function () {
     'use strict';
