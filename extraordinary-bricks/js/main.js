@@ -1000,7 +1000,7 @@ function tick(dt) {
       }
     }
     // checkpoints, artifacts, hearts, exit
-    W.artifacts.forEach(ar => { ar.g.rotation.y += dt * 2; ar.g.position.y += Math.sin(G.t * 3) * 0.004; if (!ar.got && G.party.some(m => m.isPlayer && !m.dead && m.pos.distanceTo(ar.pos) < 1.3 + (m.form === 'hyde' ? 0.6 : 0))) G.collectArtifact(ar); });
+    W.artifacts.forEach(ar => { ar.g.rotation.y += dt * 2; if (ar.baseY == null) ar.baseY = ar.g.position.y; ar.g.position.y = ar.baseY + Math.sin(G.t * 3) * 0.12; if (!ar.got && G.party.some(m => m.isPlayer && !m.dead && m.pos.distanceTo(ar.pos) < 1.3 + (m.form === 'hyde' ? 0.6 : 0))) G.collectArtifact(ar); });
     for (let i = W.hearts.length - 1; i >= 0; i--) {
       const h = W.hearts[i]; h.age += dt; h.mesh.rotation.y += dt * 3;
       if (h.vel) { h.vel.y -= 20 * dt; h.pos.addScaledVector(h.vel, dt); const gy = W.groundAt(h.pos.x, h.pos.z, h.pos.y + 0.3); if (h.pos.y < gy + 0.4) { h.pos.y = gy + 0.4; h.vel = null; } }

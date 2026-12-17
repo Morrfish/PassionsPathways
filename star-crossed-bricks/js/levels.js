@@ -21,8 +21,8 @@ const DAY = { sky: '#9ccaf0', fog: '#cfe2f0', fogNear: 35, fogFar: 100, hemi: 0.
 const HOT = { sky: '#f0d890', fog: '#f0dca8', fogNear: 35, fogFar: 95, hemi: 1.0, hemiSky: '#fff0c0', hemiGround: '#9a7a4a', sun: '#fff0b0', sunI: 1.3 };
 const NIGHT = { sky: '#141a3a', fog: '#1a2244', fogNear: 25, fogFar: 80, hemi: 0.8, hemiSky: '#b8c4ff', hemiGround: '#3a3040', sun: '#c8d0ff', sunI: 0.75 };
 const DAWN = { sky: '#f0b8a0', fog: '#e8c0a8', fogNear: 30, fogFar: 90, hemi: 0.9, hemiSky: '#ffe0d0', hemiGround: '#6a5a4a', sun: '#ffd0a0', sunI: 1.0 };
-const INDOOR = { sky: '#1a0e0a', fog: '#2a1a10', fogNear: 30, fogFar: 85, hemi: 0.95, hemiSky: '#ffd8b0', hemiGround: '#4a2a14', sun: '#ffc890', sunI: 0.9 };
-const TOMB = { sky: '#0a0c16', fog: '#0e1220', fogNear: 20, fogFar: 65, hemi: 0.7, hemiSky: '#8a9ac8', hemiGround: '#2a2a30', sun: '#a8b8e8', sunI: 0.6 };
+const INDOOR = { dome: 'indoor', sky: '#1a0e0a', fog: '#2a1a10', fogNear: 30, fogFar: 85, hemi: 0.95, hemiSky: '#ffd8b0', hemiGround: '#4a2a14', sun: '#ffc890', sunI: 0.9 };
+const TOMB = { dome: 'tomb', sky: '#0a0c16', fog: '#0e1220', fogNear: 20, fogFar: 65, hemi: 0.7, hemiSky: '#8a9ac8', hemiGround: '#2a2a30', sun: '#a8b8e8', sunI: 0.6 };
 const CONTROLS = 'Move: <b>WASD</b> / left stick &middot; Jump: <b>Space</b> / <b>A</b> (twice to double jump) &middot; Hit: <b>F</b> / <b>X</b> &middot; Power: <b>E</b> / <b>B</b> &middot; Switch hero: <b>Q</b> / <b>Y</b> &middot; Camera: <b>Z</b> <b>C</b> / right stick';
 
 /* ---------- shared builders ---------- */
@@ -115,7 +115,7 @@ function facade(W, z, h, color, w) {
   for (let x = -w / 2 + 2; x < w / 2 - 1; x += 3.5) for (let y = 1.8; y < h - 1.5; y += 3.2) if (Math.abs(x) > 3) W.deco(new T.BoxGeometry(1.1, 1.5, 0.08), '#ffcf70', x, y + 0.75, z + 0.55, 'glow');
 }
 function moon(W, x, y, z) { W.deco(new T.SphereGeometry(2, 16, 12), '#fff4d0', x, y, z, 'glow'); }
-function water(W, z, d) { const m = W.deco(new T.PlaneGeometry(60, d), '#2a6a8a', 0, -1.3, z, 'plain'); m.rotation.x = -PI / 2; m.castShadow = false; return m; }
+function water(W, z, d) { return X.waterPlane(W, 60, d, '#3a7a9a', 0, -1.3, z); }
 function hideWhenGot(W, hint, art) { W.updaters.push(() => { if (art.got && hint.on) hint.hide(); }); }
 // a lever on top of a tall block: only Romeo can leap up to it
 function ledgeLever(W, x, z, id, color) {

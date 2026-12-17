@@ -271,8 +271,8 @@ function build(W, G) {
   W.slab(-66, -66, 66, 44, 0, PAVE);
   W.slab(-66, 54, 66, 64, 0, '#7a9a4a');
   W.slab(-16, -14, 16, 14, 0.06, PIAZZA);
-  const river = W.deco(new T.PlaneGeometry(140, 10), '#2a7aa8', 0, -1.2, 49, 'plain'); river.rotation.x = -PI / 2; river.castShadow = false;
-  W.deco(new T.PlaneGeometry(140, 30), '#3a5a2a', 0, -3, 49, 'plain').rotation.x = -PI / 2;
+  X.waterPlane(W, 140, 10, '#3a8ab8', 0, -1.2, 49);
+  X.texPlane(W, 140, 30, '#3a5a2a', 0, -3, 49, 'lawn');
   // bridges over the river (the middle one has low walls), and the island
   W.slab(-4, 43.5, 4, 54.5, 0.4, '#c8b090', 1.4); wall(-4, 44, -4, 54, 1.2, '#b8a080', 0.4); wall(4, 44, 4, 54, 1.2, '#b8a080', 0.4);
   W.slab(36, 43.5, 41, 54.5, 0.3, '#8a6a4a', 0.6);

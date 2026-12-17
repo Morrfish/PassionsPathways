@@ -37,12 +37,12 @@ X.sideTex = canvasTex(512, 256, g => {
   for (let row = 0; row < 8; row++) {
     const y = row * 32, off = row % 2 ? 64 : 0;
     for (let x = -off; x < 512; x += 128) {
-      const v = Math.round(228 * (0.93 + Math.random() * 0.1));
+      const v = Math.round(232 * (0.82 + Math.random() * 0.18));
       g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x + 2, y + 2, 126, 28);
       if (Math.random() < 0.18) { g.fillStyle = 'rgba(0,0,0,0.12)'; g.fillRect(x + 64, y + 2, 2, 28); } // a 2-stud brick
     }
-    g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(0, y, 512, 2);
-    g.fillStyle = 'rgba(0,0,0,0.16)'; g.fillRect(0, y + 30, 512, 2);
+    g.fillStyle = 'rgba(255,255,255,0.45)'; g.fillRect(0, y, 512, 3);
+    g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(0, y + 29, 512, 3);
     for (let x = -off; x < 512; x += 128) g.fillRect(x, y, 2, 32);
   }
 });
@@ -69,8 +69,8 @@ function tile(g, cx, cy, w, h, v, grain) {
   const x = cx * 64, y = cy * 64, W_ = w * 64, H = h * 64;
   g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x, y, W_, H);
   if (grain) { g.strokeStyle = 'rgba(0,0,0,0.07)'; g.lineWidth = 1; for (let i = 0; i < 4; i++) { const yy = y + 8 + Math.random() * (H - 16); g.beginPath(); g.moveTo(x + 4, yy); g.bezierCurveTo(x + W_ * 0.3, yy + 4, x + W_ * 0.6, yy - 4, x + W_ - 4, yy); g.stroke(); } }
-  g.fillStyle = 'rgba(255,255,255,0.4)'; g.fillRect(x, y, W_, 3); g.fillRect(x, y, 3, H);
-  g.fillStyle = 'rgba(0,0,0,0.22)'; g.fillRect(x, y + H - 3, W_, 3); g.fillRect(x + W_ - 3, y, 3, H);
+  g.fillStyle = 'rgba(255,255,255,0.5)'; g.fillRect(x, y, W_, 4); g.fillRect(x, y, 4, H);
+  g.fillStyle = 'rgba(0,0,0,0.32)'; g.fillRect(x, y + H - 4, W_, 4); g.fillRect(x + W_ - 4, y, 4, H);
 }
 function floorTex(shapes, fill, o) {
   o = o || {};
@@ -91,10 +91,10 @@ function floorTex(shapes, fill, o) {
   return t;
 }
 X.floorTex = {
-  paved: floorTex([[2, 2], [2, 2], [1, 2], [2, 1], [1, 1], [2, 4], [4, 2]], 0.55, { base: 222, lo: 0.88, studLo: 0.95 }),
-  lawn: floorTex([[1, 1], [1, 2], [2, 1]], 0.12, { base: 200, lo: 0.85, studLo: 0.84 }),
-  plank: floorTex([[4, 1], [6, 1], [3, 1], [8, 1], [2, 1]], 0.9, { base: 220, lo: 0.82, studLo: 0.95, grain: true }),
-  flag: floorTex([[2, 2], [2, 3], [3, 2], [1, 2], [2, 1], [3, 3]], 0.75, { base: 214, lo: 0.78, studLo: 0.9 }),
+  paved: floorTex([[2, 2], [2, 2], [1, 2], [2, 1], [1, 1], [2, 4], [4, 2]], 0.5, { base: 226, lo: 0.74, studLo: 0.84 }),
+  lawn: floorTex([[1, 1], [1, 2], [2, 1]], 0.12, { base: 200, lo: 0.75, studLo: 0.74 }),
+  plank: floorTex([[4, 1], [6, 1], [3, 1], [8, 1], [2, 1]], 0.9, { base: 224, lo: 0.7, studLo: 0.9, grain: true }),
+  flag: floorTex([[2, 2], [2, 3], [3, 2], [1, 2], [2, 1], [3, 3]], 0.75, { base: 220, lo: 0.68, studLo: 0.84 }),
   marble: canvasTex(512, 512, g => {
     for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
       tile(g, i * 2, j * 2, 2, 2, (i + j) % 2 ? 150 : 236);
@@ -104,6 +104,38 @@ X.floorTex = {
   })
 };
 X.floorTex.marble.repeat.set(1 / 8, 1 / 8);
+// hedges and bushes: little leaf pieces over brick rows, grey so the brick colour tints them
+X.leafTex = canvasTex(256, 256, g => {
+  g.fillStyle = '#b8b8b8'; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 260; i++) {
+    const v = Math.round(150 + Math.random() * 105), x = Math.random() * 256, y = Math.random() * 256, r = 7 + Math.random() * 9, a = Math.random() * Math.PI;
+    g.fillStyle = `rgb(${v},${v},${v})`; g.beginPath(); g.ellipse(x, y, r, r * 0.55, a, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = 'rgba(0,0,0,0.18)'; g.lineWidth = 1.5; g.stroke();
+    g.beginPath(); g.moveTo(x - Math.cos(a) * r * 0.8, y - Math.sin(a) * r * 0.8); g.lineTo(x + Math.cos(a) * r * 0.8, y + Math.sin(a) * r * 0.8); g.stroke();
+  }
+});
+X.leafTex.repeat.set(0.5, 0.5);
+// water: rows of glossy 1x2 and 1x4 plates with ripple lines
+X.waterTex = canvasTex(256, 256, g => {
+  g.fillStyle = '#c8c8c8'; g.fillRect(0, 0, 256, 256);
+  for (let row = 0; row < 8; row++) for (let x = (row % 2) * -32; x < 256; ) {
+    const w = [64, 128][Math.floor(Math.random() * 2)], v = Math.round(185 + Math.random() * 60);
+    g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x + 1, row * 32 + 1, w - 2, 30);
+    g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(x + 1, row * 32 + 1, w - 2, 3);
+    g.fillStyle = 'rgba(0,0,0,0.18)'; g.fillRect(x + 1, row * 32 + 28, w - 2, 3);
+    if (Math.random() < 0.5) { g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 2; const yy = row * 32 + 14; g.beginPath(); g.moveTo(x + 10, yy); g.quadraticCurveTo(x + w / 4, yy - 5, x + w / 2, yy); g.quadraticCurveTo(x + w * 0.75, yy + 5, x + w - 10, yy); g.stroke(); }
+    x += w;
+  }
+});
+X.waterTex.repeat.set(1 / 8, 1 / 8);
+// a flat water surface: texture repeats every 8 units, whatever its size
+X.texPlane = (W, w, d, color, x, y, z, kind) => {
+  const g = new T.PlaneGeometry(w, d), uv = g.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w, uv.getY(i) * d);
+  const m = W.deco(g, color, x, y, z, kind); m.rotation.x = -Math.PI / 2; m.castShadow = false; m.receiveShadow = true; return m;
+};
+X.waterPlane = (W, w, d, color, x, y, z) => X.texPlane(W, w, d, color, x, y, z, 'water');
+X.isLeafy = color => { const c = new T.Color(color), hsl = {}; c.getHSL(hsl); return hsl.h > 0.2 && hsl.h < 0.45 && hsl.s > 0.25 && hsl.l < 0.55; };
 
 /* ---------- materials and brick boxes ---------- */
 const matCache = {};
@@ -115,6 +147,8 @@ X.mat = (color, kind) => {
   if (kind === 'top') m = new T.MeshLambertMaterial({ color, map: X.studTex });
   else if (kind === 'side') m = new T.MeshLambertMaterial({ color, map: X.sideTex });
   else if (X.floorTex[kind]) m = new T.MeshLambertMaterial({ color, map: X.floorTex[kind] });
+  else if (kind === 'leaf') m = new T.MeshLambertMaterial({ color, map: X.leafTex });
+  else if (kind === 'water') m = new T.MeshPhongMaterial({ color, map: X.waterTex, shininess: 90, specular: 0x88aacc, transparent: true, opacity: 0.92 });
   else if (kind === 'crack') m = new T.MeshLambertMaterial({ color, map: X.crackTex });
   else if (kind === 'glass') m = new T.MeshLambertMaterial({ color, transparent: true, opacity: 0.42, depthWrite: false });
   else if (kind === 'glow') m = new T.MeshBasicMaterial({ color });
@@ -132,7 +166,7 @@ X.brickGeo = (w, h, d) => {
   return g;
 };
 X.brickMats = (color, top, kind) => {
-  const s = X.mat(color, kind || 'side');
+  const s = X.mat(color, kind || (X.isLeafy(color) ? 'leaf' : 'side'));
   const t = top === false ? s : X.mat(color, 'top');
   return [s, s, t, s, s, s];
 };
