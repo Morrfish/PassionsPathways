@@ -5,7 +5,14 @@
    B. Mary's house: Gabriel. Then out of the back door along the ridge road, with open cliff edges, a rest stop and a lower ledge.
    C. The ravine (glide), the camel pass, and Elizabeth and Zechariah's village up in the hill country.
    D. Back in Nazareth at night: Joseph's dream in his workshop.
-   E. Dawn: the Big Moment "Get Ready for the Wedding": six bunches of flowers all over the town, then the canopy. */
+   E. Dawn: the Big Moment "Get Ready for the Wedding": six bunches of flowers all over the town, then the canopy.
+   Branching routes (all optional, the plain walk always works):
+   1. Up to Mary's house: the market stairs, the courtyard steps, or climb the crates and run over two rooftops and a
+      high rail-less plank onto the top terrace (studs, a heart pot).
+   2. The ridge road splits: the high road with open edges, or steps down to the olive terraces below, a hop to the
+      lower ledge and the steps back up to the rest stop (studs, pots, a heart pot).
+   3. Up to Elizabeth's village: wake the camel in the pass, or take the goat track along the east cliff (rising
+      shelves, a gap jump and a plank; studs and a heart pot). */
 (function (X) {
 'use strict';
 const T = THREE, PI = Math.PI;
@@ -82,6 +89,17 @@ X.LEVELS[0] = {
     W.house(14, 6, 5, 5, 3.2, '#d8c4a0', { face: 'z', plant: false });
     W.build(9, 2.5, () => W.steps(8, 6, 11.5, 6, 0, 3.2, 1.8, '#c8a878'), { value: 400 });
     W.artifact(14, 3.2, 5.5, 0);
+    // BRANCH 1: the rooftop way up to the top terrace. Two crates -> a low roof (3.6) -> a taller roof on the east edge (4.4)
+    // -> a rail-less plank high over the drop to the upper terrace (4.8). The stairs and the courtyard steps still work.
+    W.box(19.5, 0, 2.8, 1.4, 1.2, 1.4, '#8a6a40'); W.box(19.5, 0, 1.3, 1.4, 2.4, 1.4, '#9a7a4a');
+    W.house(20.5, -1.5, 4, 4, 3.6, '#e0cca8', { face: 'z', plant: false });
+    W.house(26.25, -3, 3.5, 5, 4.5, '#d8c09a', { face: -1, plant: false });
+    W.plank(26.25, -5.5, 26.25, -12.2, 4.8, 1.5);
+    W.banner(27.6, 5.4, -1, '#3a6ab8', PI / 2, 1.6);
+    W.studLine(19.5, 2.8, 19.5, 1.3, 2, 2.6); W.studLine(19, -1.5, 22, -1.5, 3, 3.6); W.studLine(25, -3, 27.5, -3, 2, 4.5, 25);
+    W.studLine(26.25, -6.5, 26.25, -11.5, 5, 4.8, 25);
+    W.breakable('pot', 21.6, -2.6, { y: 3.6 }); W.breakable('amphora', 27.2, -4.6, { y: 4.5, heart: true });
+    W.hintZone({ at: [18, 3, 3.5] }, 'Three ways up to Mary\'s house: the <b>market stairs</b>, the <b>courtyard steps</b>, or climb the crates and run over the <b>rooftops</b>!');
     // Joseph's workshop (west end of the courtyard): empty in the day
     wall(-26.6, 1, -26.6, 11, 0, 3.2, '#7a5a3a'); wall(-26.6, 1, -20, 1, 0, 3.2, '#7a5a3a');
     W.box(-23.3, 3.2, 6, 7, 0.3, 10.4, '#a8885a');
@@ -182,6 +200,18 @@ X.LEVELS[0] = {
       { who: 'gabriel', text: 'Leave that to me. Jump off the edge, then <b>hold {jump}</b> to glide.' }
     ] });
     W.checkpoint(-56, 36, HY);
+    // BRANCH 2: the road splits at the corner. Stay up on the high ridge, or take the steps down to the olive terraces,
+    // hop the stone onto the lower ledge, and climb its steps back up to the rest stop.
+    W.steps(20, -52, 20, -56.2, HY, 2.2, 2.4, '#b09870');
+    W.cliff(15, -56, 30, -61, 2.2, SAND2, { grass: 12 });
+    W.stones([[29, -63.5, 0.9]], 2.2);
+    W.olive(17, -59.5, 2.2, 0.8); W.olive(24.5, -60, 2.2, 0.7); W.bush(28.6, -56.8, 2.2);
+    pots([['basketp', 16.4, -57.2], ['pot', 22, -60.2], ['sack', 26.4, -57]], 2.2);
+    W.breakable('amphora', 15.8, -60.4, { y: 2.2, heart: true });
+    W.studLine(21.5, -58.5, 28, -58.5, 6, 2.2); W.studLine(29, -62.4, 29, -64, 2, 2.2, 25);
+    W.checkpoint(-58, 22, 2.2);
+    W.palm(23.6, -50.6, HY, 3.6);
+    W.hintZone({ at: [20, -50, 3], y: HY }, 'The road splits! Stay up on the <b>high ridge</b>, or take the steps down to the <b>olive terraces</b> and come back up at the rest stop.');
     // a lower ledge below the rest stop, with a moving platform out to a lonely rock
     W.cliff(30, -62, 44, -74, 2.2, SAND2, { grass: 8 });
     W.steps(41.5, -62, 41.5, -68, HY, 2.2, 2.2, '#b09870');
@@ -218,6 +248,18 @@ X.LEVELS[0] = {
       G.message('The camel grumbles, stretches, and wanders off to find some shade.', 2.6);
     } });
     W.studLine(71, -75, 71, -83, 4, PY);
+    // BRANCH 3: the goat track along the east cliff, next to the camel pass: a narrow shelf, steps up, a gap jump,
+    // and a plank up into the village. Anyone can take it; the camel pass is still there for everyone.
+    W.cliff(80, -44, 83.5, -58, HY, ROCK);
+    W.steps(81.75, -58, 81.75, -62.2, HY, 6.0, 2.2, '#b09870');
+    W.cliff(80.5, -62, 84, -70, 6.0, ROCK);
+    W.cliff(81, -72.4, 85, -79, 6.6, ROCK);
+    W.plank(83, -79, 83, -84.4, PY, 1.6);
+    W.olive(82.6, -45.5, HY, 0.6); W.bush(83, -66, 6.0);
+    W.studLine(81.75, -46, 81.75, -56, 5, HY); W.studLine(82.2, -63, 82.2, -69, 4, 6.0);
+    W.studLine(82.5, -70.4, 83, -72.2, 2, 7.4, 50); W.studLine(83, -79.5, 83, -83.5, 3, PY, 25);
+    W.breakable('pot', 84, -74, { y: 6.6 }); W.breakable('basketp', 82, -77.6, { y: 6.6, heart: true });
+    W.hintZone({ at: [76, -55, 4.5], y: HY }, 'Two ways up to the hill country: wake the <b>camel</b> in the pass, or take the <b>goat track</b> along the cliff edge to the east.');
     // Elizabeth and Zechariah's village, high in the hill country
     W.cliff(54, -84, 92, -112, PY, SAND, { grass: 18 });
     W.checkpoint(-86, 71, PY);

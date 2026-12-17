@@ -2,7 +2,14 @@
    The hill country road (cliff ledges, a river ford, switchback terraces) -> crowded Bethlehem: the census, three inns
    (any order), the stable below the town -> the birth of Jesus -> the shepherds' fields at night (the angels, Big Moment:
    gather the scattered flock on hills, ledges and islands) -> the shepherds visit the baby in the manger.
-   Map (y is height): hill country x -18..80, z 10..-80. Bethlehem x -48..24, z -50..-128. Fields x -160..-90, z 0..-90. */
+   Map (y is height): hill country x -18..80, z 10..-80. Bethlehem x -48..24, z -50..-128. Fields x -160..-90, z 0..-90.
+   Branching routes (all optional, the plain walk always works):
+   1. The cliff road: the road itself (calm the donkey) or the upper path over it (pots, a high rock with studs).
+   2. The river: Joseph's new bridge, or hop the stepping stones past the treasure rock to the east bank.
+   3. On to Bethlehem: up the switchback terraces and over the high plank, or the gully trail below it (a stone hop,
+      the gully floor, and steps up to the overlook; studs, pots, a heart pot).
+   4. Into town: down the steps and through the streets, or along a high plank onto the rooftops of the south row,
+      roof to roof, and a plank onto the Olive Tree inn's terrace (studs, pots, a heart pot). */
 (function (X) {
 'use strict';
 const T = THREE, PI = Math.PI;
@@ -115,6 +122,10 @@ X.LEVELS[1] = {
     W.cliff(51.2, -30.8, 53.2, -32.8, 0.8, '#b0a080', { side: ROCK });
     W.artifact(52.2, 0.8, -31.8, 0);
     W.studLine(48, -24, 56, -24, 5, -1.6, 50);
+    // BRANCH: the stones go on past the treasure rock to the east bank, a hop-across way over next to Joseph's bridge
+    W.stones([[55.3, -31.8, 0.8]], 0.4);
+    W.studLine(54.4, -31.8, 57.6, -31.8, 3, 0.6, 50);
+    W.hintZone({ at: [45, -23, 3.5] }, 'Two ways over the river: <b>Joseph\'s bridge</b>, or hop the <b>stepping stones</b> past the treasure rock.');
     // the east bank
     W.campfire(62, -18); W.tent(63.5, -24, '#c8784a', -PI / 2, 0.9);
     W.breakable('sack', 59, -3); W.breakable('pot', 60, -32); W.breakable('amphora', 64.5, -34); W.breakable('basketp', 59.5, -36);
@@ -144,6 +155,17 @@ X.LEVELS[1] = {
     W.studRing(78, -72, 1.1, 6, 7.8, 100);
     W.checkpoint(-46, 68, 0); W.checkpoint(-56, 70, 2); W.checkpoint(-68, 66, 4);
     W.hintZone({ at: [64, -68, 4], y: 4 }, 'There it is: <b>Bethlehem</b>, over the gully to the west! Cross the plank bridge.');
+    // BRANCH: the gully trail. From the bottom terrace a ledge runs west, a stone hop drops into the gully below the
+    // plank bridge, and steps climb up to the overlook. (The terraces and the plank are still the main way.)
+    W.cliff(50, -44, 57, -49, 0, GRASS, { side: ROCK, grass: 6 });
+    W.stones([[48.4, -50.6, 0.9]], -0.4);
+    W.cliff(44, -52, 50, -74, -0.8, '#9a9a6a', { side: ROCK, grass: 10 });
+    W.steps(49.4, -71.2, 44.1, -71.2, -0.8, 4, 2.4, '#a88f66');
+    W.palm(55.5, -45.2, 0, 3.6); W.rock(45, -55, 0.9, { y: -0.8, solid: true }); W.bush(49, -62, -0.8);
+    W.breakable('pot', 45.2, -60, { y: -0.8 }); W.breakable('basketp', 48.8, -57, { y: -0.8 }); W.breakable('amphora', 45, -66, { y: -0.8, heart: true });
+    W.studLine(56, -46.5, 51, -46.5, 4); W.studLine(47, -53.5, 47, -68, 7, -0.8, 25);
+    W.checkpoint(-60, 47, -0.8);
+    W.hintZone({ at: [60, -47, 4] }, 'Two ways on to Bethlehem: up the <b>terraces</b> and over the high plank, or the <b>gully trail</b> down below it.');
 
     /* =============== A5. Over the gully to the Bethlehem overlook (x 24..57, z -62..-74) =============== */
     W.plank(57, -68, 44, -68, 4, 1.8);
@@ -152,6 +174,12 @@ X.LEVELS[1] = {
     W.olive(37, -64, 4, 0.9); W.bush(42, -72, 4); W.breakable('pot', 36, -72, { y: 4 }); W.breakable('amphora', 41, -63.5, { y: 4 });
     W.studLine(55, -68, 34, -68, 9, 4, 50);
     W.checkpoint(-68, 38, 4);
+    // BRANCH: the rooftop way into town. A high plank from the overlook to a tall house, then roof to roof along the
+    // south row of houses (built below), and a plank down onto the Olive Tree inn's terrace.
+    W.plank(32.2, -63.25, 23.4, -63.25, 4, 1.6);
+    W.house(21, -63.25, 5, 3.5, 4, '#d8c4a0', { face: -1, plant: false });
+    W.studLine(31, -63.25, 24, -63.25, 5, 4, 25);
+    W.hintZone({ at: [35, -64, 3.5], y: 4 }, 'Two ways into town: down the <b>steps</b> and through the streets, or along the <b>plank</b> and over the rooftops!');
 
     /* =============== B. Bethlehem (x -30..24, z -50..-110), the census, three inns =============== */
     W.cliff(-30, -50, 24, -110, 0, TOWN, { side: '#b8a07a' });
@@ -161,6 +189,12 @@ X.LEVELS[1] = {
     // houses along the south side and around the square
     [[-24, -54, 6, 6, 4.2], [-15, -53.5, 7, 5, 3.4], [-6, -54, 6, 6, 5], [3, -53.5, 6, 5, 3.6], [12, -54, 6, 6, 4.4]].forEach(h => W.house(h[0], h[1], h[2], h[3], h[4], null, { face: 'z', awning: Math.random() < 0.5 ? X.pick(['#c84a3a', '#3a6ab8', '#e8c040']) : null }));
     W.house(20, -58, 5, 5, 3.2, '#d8c09a', { face: -1 });
+    // the rooftop route over the south row (roof tops: 4, 3.2, 4.4, 3.6 with a crate, 5, 3.4, 4.2), then a plank to the inn terrace
+    W.box(0.75, 3.6, -53.5, 1.4, 0.8, 1.4, '#8a6a40');
+    W.plank(-24, -57, -24, -66.2, 4.2, 1.6);
+    W.studLine(20, -59, 20, -56, 2, 3.2, 25); W.studLine(14, -54, 10, -54, 3, 4.4, 25); W.studLine(5, -53.5, 2.5, -53.5, 2, 3.6, 25);
+    W.studLine(-4, -54, -8, -54, 3, 5, 25); W.studLine(-12.5, -53.5, -17.5, -53.5, 3, 3.4, 25); W.studLine(-24, -58, -24, -65, 5, 4.2, 25);
+    W.breakable('pot', 13.8, -55.8, { y: 4.4 }); W.breakable('basketp', -7.8, -52.6, { y: 5 }); W.breakable('amphora', -25.6, -55.6, { y: 4.2, heart: true });
     W.house(16, -102, 6, 7, 3.6, '#c8b090', { face: -1, awning: '#5a9a4a', stairs: true });
     W.well(-2, -86); W.olive(2.5, -76, 0, 0.9); W.olive(-12, -100, 0, 0.8); W.palm(10, -88);
     W.stall(-14, -64, '#c84a3a', 0); W.stall(-6, -64, '#3a6ab8', 0); W.stall(6, -66, '#e8c040', 0);

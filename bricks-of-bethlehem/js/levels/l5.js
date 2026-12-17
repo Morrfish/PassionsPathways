@@ -4,7 +4,15 @@
    C. Cana's harbor: the boat, the storm, "Quiet! Be still!"
    D. The hillside by Bethsaida: five loaves and two fish, then twelve baskets of leftovers spread over four terraces and a ravine
    E. Night on the lake: Jesus walks on the water to the boat; Peter steps out
-   F. Gennesaret at dawn: the exit. */
+   F. Gennesaret at dawn: the exit.
+   Branching routes (every one rejoins the main path; the plain walk always works):
+     1. Beach up to town: the stone steps, or hop across the fish-shed rooftops.
+     2. Over the gorge north of town: Andrew's rope bridge, the long gully path down past the low ledge (anyone),
+        or a climb across rising rock pillars to the high road (jumps, 100-stud line, a pot with a heart).
+     3. Up to the wedding courtyard in Cana: the main stairs, the rooftop route (built stairs, plank, cellar roof,
+        plank), or the garden ledges round the west side over an open drop.
+     4. Down to Cana's harbor: the stone stairs or the cliff ledges east of the courtyard; then out to the boat
+        along the pier or across the stepping stones (Jesus can just walk on the water). */
 (function (X) {
 'use strict';
 const T = THREE, PI = Math.PI;
@@ -115,6 +123,10 @@ X.LEVELS[4] = {
     W.studLine(16, -2, 38, -2, 10, 3); W.studRing(28, -7, 2.4, 10, 3);
     W.npc('villager', 30, 3, -10, PI * 0.7, { key: 'townA' }); W.npc('villager3', 20, 3, -12, -0.4, { key: 'townB' });
     W.checkpoint(-4, 24, 3);
+    // BRANCH 1: the fish sheds by the town wall: hop over their roofs instead of taking the steps
+    W.house(11.5, -17.5, 3, 3, 1.4, '#b89a70', { face: -1, plant: false });
+    W.house(12.5, -21.5, 3, 3, 2.3, '#a88a60', { face: -1, plant: false });
+    W.studLine(11.5, -16.5, 12.5, -22, 4, 1.4); W.studLine(15, -22, 19, -23, 3, 3, 100);
     // a crowd at the north edge of town is waiting to hear Jesus (blocks the hill road until the fishermen have joined)
     const crowd = [];
     [[17, -27], [20, -28], [23, -27.5], [26, -28.2], [29, -27.4], [32, -28], [35, -27.6], [38, -28.3]].forEach((p, i) => crowd.push(W.npc(X.pick(['villager', 'villager2', 'villager3', 'child']), p[0], 3, p[1], PI, { key: 'crowd' + i })));
@@ -172,6 +184,16 @@ X.LEVELS[4] = {
     W.olive(20, -55, 3, 0.9); W.bush(34, -42, 3); W.rock(19.5, -44, 0.8, { y: 3, solid: true });
     props([[22, -48], [33, -56, 'basketp']], 3);
     W.studLine(28, -42, 28, -52, 5, 3);
+    // BRANCH 2a (anyone): down the gully steps west of the bridge, over a narrow plank, onto the low ledge, and up its steps
+    W.steps(16, -30, 16, -35, 3, 0.6, 2.4, ROCK);
+    W.cliff(13, -35, 19, -39, 0.6, GRASS, { base: -12, grass: 5, side: '#a89070' });
+    W.plank(16, -39, 16, -45, 0.6, 1.4);
+    W.palm(13.8, -37.6, 0.6, 3.2); W.studLine(16, -36, 16, -44, 5, 0.6); W.breakable('basketp', 18.2, -35.8, { y: 0.6 });
+    // BRANCH 2b (a climb): rising rock pillars from the corner of town up to the high road (lands before the boulder)
+    W.stones([[39.5, -32.6, 0.9, 0], [40.5, -35.8, 0.9, 0.7], [39.5, -39, 0.9, 1.4], [40.5, -42.4, 1.3, 2]], 3.6, ROCK);
+    W.cliff(39.1, -44.7, 40.9, -46.5, 5.2, ROCK, { base: -12 });
+    W.studLine(39.5, -32.6, 40.5, -42.4, 4, 4.6, 100); W.breakable('pot', 40.9, -42.8, { y: 5.6, heart: true });
+    W.on('called', () => W.hintZone({ at: [28, -24, 7], y: 3 }, 'Three ways over the gorge: <b>Andrew</b>\'s rope bridge, the long way down the gully on the left, or climb the rock pillars on the right.'));
     // a lower ledge off the side of the road, with extra studs
     W.cliff(8, -45, 18, -57, 0.6, GRASS, { base: -12, grass: 8 });
     W.steps(11, -51, 18, -51, 0.6, 3, 2.6, ROCK);
@@ -238,6 +260,17 @@ X.LEVELS[4] = {
     W.cliff(70, -76, 98, -98, 7.5, '#e0cca8', { side: '#b09a78' });
     W.steps(84, -69, 84, -76, 4.5, 7.5, 3.2, STONE);
     W.checkpoint(-78, 84, 7.5);
+    // BRANCH 3a: the rooftop route: built stairs up to the roof, a plank to the cellar roof, a plank down to the courtyard
+    W.plank(68, -65, 72.5, -65, 7.9, 1.6);
+    W.plank(75, -72.6, 75, -76, 7.9, 1.6);
+    W.studLine(69.5, -65, 75, -71, 4, 7.9, 100);
+    // BRANCH 3b: garden ledges round the west side of the courtyard, over an open drop
+    W.cliff(63, -77, 68, -81, 5.6, GRASS, { base: -12, grass: 5, side: '#a89070' });
+    W.cliff(61, -83, 66, -87.5, 6.6, GRASS, { base: -12, grass: 5, side: '#a89070' });
+    W.stones([[67.6, -89.6, 0.9, 0]], 7.2, ROCK);
+    W.palm(62, -86.6, 6.6, 3.4); W.breakable('fruit', 64.6, -84, { y: 6.6, heart: true });
+    W.studLine(65.5, -79, 63.5, -85, 3, 5.6); W.studLine(67.6, -89.6, 71.5, -89.6, 3, 7.5, 100);
+    W.hintZone({ at: [76, -72, 5], y: 4.5 }, 'The wedding is up top. Take the main stairs, go over the <b>rooftops</b> (build the stairs by the house), or climb the <b>garden ledges</b> round the west side.');
     W.rugMat(84, -84, 6, 5, '#a83a3a', 7.5);
     [[-3, -2], [3, -2], [-3, 2], [3, 2]].forEach(p => W.deco(new T.CylinderGeometry(0.08, 0.08, 3, 8), '#e8dcc0', 84 + p[0], 9, -84 + p[1]));
     W.deco(new T.BoxGeometry(6.6, 0.08, 4.6), '#f6f2ff', 84, 10.5, -84);
@@ -286,6 +319,15 @@ X.LEVELS[4] = {
     props([[62, -112], [90, -113], [96, -117, 'basketp'], [86, -110, 'woodpile']], 0.5);
     W.studLine(80, -112, 70, -119, 5, 0.5); W.studLine(70, -121, 70, -129, 5, 0.5);
     W.checkpoint(-112, 80, 0.5);
+    // BRANCH 4a: cliff ledges dropping down east of the courtyard to the beach (the stairs are the other way)
+    W.cliff(90, -98, 96, -101.5, 6.2, '#e0cca8', { base: -12, side: '#b09a78' });
+    W.cliff(98, -101, 102.5, -104.5, 4.6, ROCK, { base: -12, side: '#9a8a6a' });
+    W.stones([[100.4, -106.4, 0.9, 0]], 3.1, ROCK);
+    W.studLine(92, -99.8, 101, -103, 5, 6.2, 100); W.breakable('basketp', 101.4, -103.6, { y: 4.6, heart: true });
+    // BRANCH 4b: stepping stones out to the boat beside the pier
+    W.stones([[79, -122.6, 0.9, 0], [76.4, -125.6, 0.9, 0.2], [73.9, -128.6, 0.9, 0.1]], 0.6, ROCK);
+    W.studLine(79, -122.6, 73.9, -128.6, 3, 0.8, 100);
+    W.on('canaDone', () => W.hintZone({ at: [84, -96, 5], y: 7.5 }, 'Down to the harbor: the stone stairs, or drop down the <b>cliff ledges</b> to the east. Then the pier or the <b>stepping stones</b> out to the boat.'));
     W.cineZone({ pad: [70, -134, 0.5], needs: 'canaDone', pre: () => {
       G.applyTheme(STORM); lakeC.rough = 0.45;
       G.setParty(['peter', 'andrew', 'james', 'john'], [70, 0.5, -132]);

@@ -13,6 +13,12 @@ if (!save || typeof save !== 'object') save = {};
 save.levels = save.levels || {}; save.bank = save.bank || 0; save.shop = save.shop || {}; save.unlocked = save.unlocked || 1;
 G.save = save;
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
+G.persist = persist;
+// the level being played: a story chapter, or the hub town
+function curL() { return G.level === 'hub' ? X.HUB : X.LEVELS[G.level]; }
+// studs picked up in a hub town go straight to the bank
+function bankHub() { if (G.level === 'hub' && G.levelStuds > 0) { save.bank += G.levelStuds; G.levelStuds = 0; studShown = 0; persist(); } }
+window.addEventListener('pagehide', () => bankHub());
 function heroesUnlocked() {
   const s = new Set();
   X.LEVELS.forEach((L, i) => { if (i === 0 || save.levels[i - 1] && save.levels[i - 1].done) (L.party || []).forEach(p => s.add(p)); if (save.levels[i] && save.levels[i].done) (L.joins || []).forEach(p => s.add(p)); });
@@ -718,6 +724,7 @@ function updateHud(dt) {
   if (G.nearBuild) $('buildFill').style.width = (G.nearBuild.progress * 100) + '%';
 }
 function artHud() {
+  if (G.level === 'hub') { X.HUB.hud(); return; }
   const st = G.arts;
   $('arts').innerHTML = st.map((g, i) => `<i class="${g ? 'got' : ''}" title="${X.LEVELS[G.level].artifacts[i]}">&#10022;</i>`).join('');
 }
@@ -842,11 +849,15 @@ function applyTheme(th) {
   setWeather(th.weather || null);
 }
 G.startLevel = function (i, free) {
-  const L = X.LEVELS[i];
+  bankHub();
+  const hub = i === 'hub';
+  if (hub) free = true;
+  const L = hub ? X.HUB : X.LEVELS[i];
   G.level = i; G.free = !!free; G.boss = null; G.hook = null; G.camFocus = null;
   G.camOffTarget.set(0, 8.2, 10.2); G.camOff.copy(G.camOffTarget);
   W.reset(scene);
   const cfg = L.build(W, G) || {};
+  W.dressed = null; try { if (W.dress) W.dress(hub ? 100 + Object.keys(X.HUB.towns).indexOf(X.HUB.town) : i, cfg); } catch (e) { console.warn('dressing skipped', e); } // fill the level with props
   applyTheme(cfg.theme || {});
   G.party = [];
   const ids = free ? heroesUnlocked() : (L.startParty || L.party).slice();
@@ -855,10 +866,11 @@ G.startLevel = function (i, free) {
   G.camYaw = G.camYawT = (cfg.camYaw || 0); G.camDistT = G.camDist = 1;
   if (G.p2) { G.p2.idx = -1; pickP2(); }
   G.hp = G.maxHp = save.shop.hearts ? 5 : 4; G.inv = 0; G.levelStuds = 0; studShown = 0;
-  const rec = save.levels[i] || {};
+  const rec = (!hub && save.levels[i]) || {};
   G.arts = (rec.arts || [false, false, false]).slice();
   W.artifacts.forEach(a => { if (G.arts[a.idx]) { a.g.children.forEach(c => { if (c.material) { c.material = c.material.clone(); c.material.transparent = true; c.material.opacity = 0.35; } }); a.ghost = true; } });
-  G.studTarget = Math.max(5000, Math.round(W.studTotal * 0.55 / 1000) * 1000);
+  G.studTarget = hub ? 50000 : Math.max(5000, Math.round(W.studTotal * 0.55 / 1000) * 1000);
+  if (hub) G.arts = [];
   G.done = false; toastT = 0; $('toast').classList.remove('on');
   $('levelName').textContent = L.name;
   updateHearts(); updatePartyHud(); artHud();
@@ -866,6 +878,10 @@ G.startLevel = function (i, free) {
   updateCamera(1, true);
   X.music.stop(); X.music.start('normal');
   G.mode = 'play';
+  $('bRestart').classList.toggle('hide', hub); $('bQuitHub').classList.toggle('hide', hub);
+  $('studLabel').textContent = hub ? 'Studs found in town go to the bank' : 'Fill the bar to be FAITHFUL';
+  $('bQuit').textContent = hub ? 'Quit to Title' : 'Quit to Level Select';
+  if (hub) { X.HUB.onStart(); return; }
   if (!free && L.intro) G.cine(L.intro.map(x => Object.assign({}, x)), () => toast(L.goal || '', 4));
   else toast((free ? 'Free Play: ' : '') + (L.goal || ''), 4);
 };
@@ -880,7 +896,7 @@ G.bossDefeated = function () {
 G.collectArtifact = function (a) {
   if (a.got) return; a.got = true; W.root.remove(a.g);
   X.sfx('artifact'); W.sparkle(a.pos, 0xffd060, 18);
-  const name = X.LEVELS[G.level].artifacts[a.idx];
+  const name = curL().artifacts[a.idx];
   if (!G.arts[a.idx]) { G.arts[a.idx] = true; toast(`Treasure found: <b>${name}</b>`, 3.5); }
   else { G.addStuds(1000, a.pos); toast(`${name} (already found): +1,000 studs`); }
   artHud();
@@ -973,6 +989,7 @@ function buildHeroes() {
   });
 }
 G.toTitle = function () {
+  bankHub();
   G.mode = 'title'; G.boss = null;
   $('hud').classList.add('hide');
   titleScene();
@@ -1098,6 +1115,11 @@ function resume() { showScreen(null); G.mode = 'play'; }
 function wire() {
   const on = (id, fn) => { const el = $(id); if (el) el.onclick = () => { X.audio.init(); X.sfx('switch'); fn(); }; };
   on('bContinue', () => { const n = Math.min(save.unlocked, X.LEVELS.length) - 1; G.startLevel(save.levels[0] && save.levels[0].done ? n : 0, false); });
+  // explore the open world: start in the town of the next chapter you haven't finished
+  on('bExplore', () => { let n = X.LEVELS.findIndex((L, k) => !(save.levels[k] && save.levels[k].done)); if (n < 0) n = X.LEVELS.length - 1; n = Math.min(n, save.unlocked - 1); X.HUB.go(X.HUB.townOf(n)); });
+  on('bResHub', () => { const i = G.level; X.HUB.from = i; X.HUB.go(X.HUB.townOf(i)); });
+  on('bQuitHub', () => { const i = G.level; X.HUB.from = i; X.HUB.go(X.HUB.townOf(i)); });
+  on('bEndHub', () => { X.HUB.go('jerusalem'); });
   on('bMap', () => { buildMap(); showScreen('map'); G.menuFocusFirst(); });
   on('bHeroes', () => { buildHeroes(); showScreen('heroes'); G.menuFocusFirst(); });
   on('bShop', () => { buildShop(); showScreen('shop'); G.menuFocusFirst(); });
@@ -1108,7 +1130,7 @@ function wire() {
   on('bP2Keys', () => { if (G.p2) G.leaveP2(); G.joinP2('keys'); resume(); });
   on('bP2Leave', () => { G.leaveP2(); resume(); });
   on('bRestart', () => G.startLevel(G.level, G.free));
-  on('bQuit', () => { G.toTitle(); buildMap(); showScreen('map'); G.menuFocusFirst(); });
+  on('bQuit', () => { const h = G.level === 'hub'; G.toTitle(); if (!h) { buildMap(); showScreen('map'); G.menuFocusFirst(); } });
   on('bResMap', () => { G.toTitle(); buildMap(); showScreen('map'); G.menuFocusFirst(); });
   on('bEndMap', () => { G.toTitle(); buildMap(); showScreen('map'); G.menuFocusFirst(); });
   on('bPause', () => { if (G.mode === 'play') pause(); });

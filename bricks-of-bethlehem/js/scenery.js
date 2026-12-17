@@ -63,12 +63,19 @@ W.rock = function (x, z, s, o) {
   return m;
 };
 // soft rolling hills in the background
+// a background hill built like a stepped brick mound: stacked layers of bricks, each smaller than the one below (no collision)
+W.brickHill = function (x, y, z, r, h, color) {
+  const n = Math.max(3, Math.min(6, Math.round(h / 1.2))), lh = h / n;
+  for (let k = 0; k < n; k++) {
+    const f = Math.cos((k / n) * PI / 2), w = 2 * r * f * rnd(0.9, 1.05), d = 2 * r * f * rnd(0.85, 1.05);
+    W.box(x + rnd(-0.4, 0.4) * k, y + k * lh, z + rnd(-0.4, 0.4) * k, w, lh + 0.01, d, color, { solid: false, cast: false });
+  }
+};
 W.hills = function (z1, z2, color, o) {
   o = o || {};
   for (let z = z1; z > z2; z -= 9) [-1, 1].forEach(s => {
     const r = rnd(7, 13);
-    const m = W.deco(new T.SphereGeometry(r, 12, 8, 0, PI * 2, 0, PI / 2), color || X.pick(['#9aa86a', '#a8a070', '#8a9a5a']), s * rnd(17, 26), -0.5, z - rnd(0, 5));
-    m.scale.y = rnd(0.25, 0.45); m.castShadow = false;
+    W.brickHill(s * rnd(17, 26), -0.5, z - rnd(0, 5), r, r * rnd(0.25, 0.45), color || X.pick(['#9aa86a', '#a8a070', '#8a9a5a']));
     if (o.trees && Math.random() < 0.6) W.olive(s * rnd(15, 20), z, 0, 0.8);
   });
 };
@@ -390,14 +397,13 @@ W.ringScenery = function (cx, cz, rx, rz, o) {
   for (let i = 0; i < n; i++) {
     const a = i / n * PI * 2 + rnd(-0.08, 0.08), r = 1 + rnd(0, 0.15);
     const x = cx + Math.cos(a) * rx * r, z = cz + Math.sin(a) * rz * r, rr = rnd(9, 16);
-    const m = W.deco(new T.SphereGeometry(rr, 12, 8, 0, PI * 2, 0, PI / 2), o.color || X.pick(o.colors || ['#9aa86a', '#a8a070', '#8a9a5a', '#b0a078']), x, (o.y == null ? -6 : o.y), z);
-    m.scale.y = rnd(0.35, 0.6); m.castShadow = false;
+    W.brickHill(x, (o.y == null ? -6 : o.y), z, rr, rr * rnd(0.35, 0.6), o.color || X.pick(o.colors || ['#9aa86a', '#a8a070', '#8a9a5a', '#b0a078']));
     if (o.trees !== false && Math.random() < 0.5) W.olive(cx + Math.cos(a) * (rx * 0.92), cz + Math.sin(a) * (rz * 0.92), (o.y == null ? -6 : o.y) + rr * 0.3, 1.2);
   }
 };
 // a hazy valley floor far below the level, so open edges look like a long drop (no collision)
 W.valley = function (x1, z1, x2, z2, y, color) {
-  const m = new T.Mesh(new T.PlaneGeometry(Math.abs(x2 - x1), Math.abs(z2 - z1)), X.mat(color || '#8a9a6a', 'matte'));
+  const m = new T.Mesh(new T.PlaneGeometry(Math.abs(x2 - x1), Math.abs(z2 - z1)), X.basePlate(color || '#8a9a6a', Math.abs(x2 - x1), Math.abs(z2 - z1)));
   m.rotation.x = -PI / 2; m.position.set((x1 + x2) / 2, y == null ? -13 : y, (z1 + z2) / 2); m.receiveShadow = false; W.root.add(m);
   return m;
 };
