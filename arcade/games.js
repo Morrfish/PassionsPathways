@@ -2,19 +2,20 @@
    To add a game, copy one line and change it:
      title  - the name on the cabinet
      url    - the game's folder on this site (or a full https:// link)
+     cover  - optional: the game's case art in arcade/covers/ (shown instead of the shot)
      shot   - a picture in arcade/shots/ (16:9 works best). Leave it out and the cabinet shows the title instead.
      genre  - one of: Adventure, Action, Horror, Puzzle, Classroom
      blurb  - one short sentence
      isNew  - true puts a NEW badge on it
      players- optional, e.g. '1-2 players' */
 window.ARCADE_GAMES = [
-  { title: 'Sunclaw Squad', url: '../sunclaw-squad/', shot: 'shots/sunclaw-squad.jpg?v=2', genre: 'Adventure', players: '1-2 players', isNew: true,
+  { title: 'Sunclaw Squad', url: '../sunclaw-squad/', shot: 'shots/sunclaw-squad.jpg?v=2', cover: 'covers/sunclaw-squad.jpg', genre: 'Adventure', players: '1-2 players', isNew: true,
     blurb: 'Seven silly cat heroes chase sky-pirate rats and a light-hogging moth across floating islands.' },
-  { title: 'Bethlehem Bricks', url: '../bricks-of-bethlehem/', shot: 'shots/bricks-of-bethlehem.jpg', genre: 'Adventure', players: '1-2 players', isNew: true,
+  { title: 'Bethlehem Bricks', url: '../bricks-of-bethlehem/', shot: 'shots/bricks-of-bethlehem.jpg', cover: 'covers/bricks-of-bethlehem.jpg', genre: 'Adventure', players: '1-2 players', isNew: true,
     blurb: 'Follow the story of Jesus in bricks, from the manger to the empty tomb. Puzzles, no fighting.' },
-  { title: 'A League of Extraordinary Bricks', url: '../extraordinary-bricks/', shot: 'shots/extraordinary-bricks.jpg', genre: 'Adventure', players: '1-2 players', isNew: true,
+  { title: 'A League of Extraordinary Bricks', url: '../extraordinary-bricks/', shot: 'shots/extraordinary-bricks.jpg', cover: 'covers/extraordinary-bricks.jpg', genre: 'Adventure', players: '1-2 players', isNew: true,
     blurb: 'Seven brick-built heroes of 1899 team up against the masked Phantom and his clockwork army.' },
-  { title: 'Star-Crossed Bricks: Romeo & Juliet', url: '../star-crossed-bricks/', shot: 'shots/star-crossed-bricks.jpg', genre: 'Adventure', players: '1-2 players', isNew: true,
+  { title: 'Star-Crossed Bricks: Romeo & Juliet', url: '../star-crossed-bricks/', shot: 'shots/star-crossed-bricks.jpg', cover: 'covers/star-crossed-bricks.jpg', genre: 'Adventure', players: '1-2 players', isNew: true,
     blurb: "Play all five acts of Shakespeare's Romeo and Juliet as brick-built heroes in fair Verona." },
   { title: 'Pocket Rally', url: '../pocket-rally/', shot: 'shots/pocket-rally.jpg', genre: 'Adventure',
     blurb: "Drive Pip the mouse's tiny toy buggy through a giant garden, house and playground." },
