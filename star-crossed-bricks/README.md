@@ -50,11 +50,21 @@ A second player joins by pressing **Start** on a second controller, or **Enter**
 
 ## Files
 - `js/core.js` textures, brick materials, sound effects and music ("Greensleeves")
-- `js/figs.js` the brick figures and their faces, hats and props
+- `js/figparts.js` the figure body parts (rounded head, tapered torso, C-shaped hands, folded robes), modelled in Blender
+- `js/figs.js` the brick figures: costumes, faces, hair, hats, capes and props
 - `js/world.js` level pieces, puzzles, enemies and physics
 - `js/bosses.js` Tybalt on the gallery, and the duels with Tybalt and Paris
 - `js/levels.js` the five levels and all the cutscenes
 - `js/expand.js` the side areas, raised tiers and open edges added to each level
 - `js/main.js` game loop, input (including controllers and a second player), camera, split screen, HUD, menus and saving
+
+## Rebuilding the figure parts
+The body parts are made by a Blender script. After changing it, run:
+
+```
+blender -b -P star-crossed-bricks/tools/figparts.py
+```
+
+It rewrites `js/figparts.js`. If that file is missing, the game falls back to simple box shapes.
 
 Based on *Romeo and Juliet* by William Shakespeare (1597), which is in the public domain. Uses [three.js](https://threejs.org) (MIT license, see `js/three.LICENSE.txt`). Not affiliated with any toy company.

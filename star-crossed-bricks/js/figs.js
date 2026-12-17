@@ -70,6 +70,25 @@ X.CHARS = {
   watch: { name: 'The Watch', short: 'Watchman', torso: '#4a4a5a', legs: '#2a2a2a', skin: SKIN, hat: { type: 'morion', color: '#9aa0aa' },
     face: { angry: true, brows: '#3a2414', mustache: '#3a2414', mouth: 'flat' }, art: 'tunic', trim: '#c8c8c8', hand: 'spear', ability: 'none', color: '#6a6a7a', power: '', powerText: '', desc: 'The city guard of Verona and Mantua.', book: '' }
 };
+/* the rest of the cast, dressed in the same style as Romeo and Juliet on the box art:
+   puffed and slashed sleeves, embroidered doublets, capes for the nobles, two-colour livery for the servants */
+const dress = (id, o) => Object.assign(X.CHARS[id], o);
+dress('mercutio', { art: 'embroid', sleeves: '#6a2a7a', puff: ['#e0a020', '#6a2a7a'], cape: '#6a2a7a', capeLining: '#e0a020' });
+['benvolio', 'benvolioM'].forEach(id => dress(id, { art: 'embroid', torso: '#2f5a9a', sleeves: '#e4ecf6', puff: ['#2f5a9a', '#e4ecf6'] }));
+dress('tybalt', { art: 'embroid', sleeves: '#1c1c1c', puff: ['#7a0a1a', '#1c1c1c'], cape: '#161616', capeLining: '#9a0a1e' });
+dress('paris', { art: 'embroid', sleeves: '#f4eedc', puff: ['#ece4cc', '#d4a017'], cape: '#5a8ac8', capeLining: '#d4a017' });
+dress('balthasar', { sleeves: '#e8dcc0', puff: ['#4a5a9a', '#e8dcc0'] });
+dress('friar', { cape: '#5e4228', capeLining: '#4a3420' });
+dress('nurse', { sleeves: '#f4f0e8', puff: ['#6a7a8a', '#f4f0e8'] });
+dress('prince', { sleeves: '#d4a017', puff: ['#5a1a6a', '#d4a017'], cape: '#3a0a4a', capeLining: '#d4a017' });
+dress('capulet', { sleeves: '#5a0a14', puff: ['#8a1a2a', '#d4a017'], cape: '#5a0a14', capeLining: '#d4a017' });
+dress('montague', { sleeves: '#0e1e4a', puff: ['#1a3a7a', '#c8c8d0'], cape: '#0e1e4a', capeLining: '#c8c8d0' });
+dress('ladycap', { sleeves: '#f4e4d0', puff: ['#9a1a3a', '#d4a017'] });
+dress('apothecary', { cape: '#24241e' });
+['peter', 'guard', 'brute'].forEach(id => dress(id, { puff: ['#a01a2a', '#e0b020'] }));
+dress('archer', { puff: ['#7a1424', '#3a2a1a'] });
+dress('watch', { puff: '#9aa0aa' });
+
 X.HEROES = ['romeo', 'benvolio', 'balthasar', 'mercutio', 'juliet', 'nurse', 'friar'];
 
 /* ---------- faces ---------- */
@@ -184,7 +203,7 @@ function torsoTexture(def) {
         gear(24, 26, 13); gear(44, 40, 9);
         g.fillStyle = '#3a2a10'; [[8, 8], [56, 8], [8, 56], [56, 56]].forEach(p => { g.beginPath(); g.arc(p[0], p[1], 2.5, 0, 7); g.fill(); });
         break;
-      case 'romeo': {
+      case 'romeo': case 'embroid': {
         // navy doublet with gold embroidery, a white shirt at the neck and a brown belt with a gold buckle
         const tr = def.trim || '#d4a017';
         g.fillStyle = '#f2ede2'; g.beginPath(); g.moveTo(25, 0); g.lineTo(32, 10); g.lineTo(39, 0); g.fill();
@@ -273,8 +292,26 @@ function torsoTexture(def) {
 
 /* ---------- shared figure geometry ---------- */
 const G = {};
+// a part modelled in Blender (js/figparts.js), as a three.js geometry with its material groups
+function part(name) {
+  const d = X.FIGPARTS && X.FIGPARTS[name]; if (!d) return null;
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(d.p, 3));
+  g.setAttribute('normal', new T.Float32BufferAttribute(d.n, 3));
+  g.setAttribute('uv', new T.Float32BufferAttribute(d.uv, 2));
+  g.setIndex(d.i);
+  d.g.forEach(gr => g.addGroup(gr[0], gr[1], gr[2]));
+  g.computeBoundingSphere();
+  return g;
+}
 function geo() {
   if (G.leg) return G;
+  if (X.FIGPARTS) {
+    G.leg = part('leg'); G.foot = new T.BufferGeometry();
+    G.hip = part('hip'); G.torso = part('torso'); G.arm = part('arm'); G.hand = part('hand');
+    G.neck = part('neck'); G.head = part('head'); G.headStud = part('headStud'); G.skirt = part('skirt');
+    return G;
+  }
   G.leg = new T.BoxGeometry(0.21, 0.42, 0.25); G.leg.translate(0, -0.21, 0);
   G.foot = new T.BoxGeometry(0.21, 0.1, 0.31); G.foot.translate(0, -0.47, 0.03);
   G.hip = new T.BoxGeometry(0.46, 0.12, 0.25);
@@ -369,7 +406,7 @@ X.makeFig = function (id, opts) {
   const root = new T.Group();
   const body = new T.Group(); root.add(body);
   const mats = [];
-  const M = (c, kind) => { const m = X.mat(c, kind || 'shiny').clone(); mats.push(m); return m; };
+  const M = (c, kind) => { const m = X.mat(c, kind || 'shiny').clone(); if (m.shininess > 40) { m.shininess = 40; m.specular && m.specular.setHex(0x444444); } mats.push(m); return m; };
   const legM = M(def.legs), torsoM = M(def.torso), skinM = M(def.skin), hipM = M(def.legs);
   const mesh = (geom, mat, parent, x, y, z) => { const me = new T.Mesh(geom, mat); me.position.set(x || 0, y || 0, z || 0); me.castShadow = true; (parent || body).add(me); return me; };
   const f = { def, id: typeof id === 'string' ? id : def.id, root, body, mats };

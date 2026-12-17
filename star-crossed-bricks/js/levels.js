@@ -12,6 +12,7 @@ const L = X.LEVELS;
 /* a few extra story characters */
 X.CHARS.chorus = { name: 'The Chorus', short: 'Chorus', torso: '#1a1a22', legs: '#121218', skin: '#f2c9a0', skirt: true, hat: { type: 'hood', color: '#121218' }, trim: '#c8a040',
   face: { brows: '#3a3a3a', mouth: 'flat' }, art: 'robe', hand: null, ability: 'none', color: '#c8a040', power: '', powerText: '', desc: 'The storyteller.', book: '' };
+X.CHARS.chorus.cape = '#121218'; X.CHARS.chorus.capeLining = '#c8a040';
 X.CHARS.sampson = Object.assign({}, X.CHARS.guard, { name: 'Sampson', short: 'Sampson', face: { brows: '#3a2414', mouth: 'grin' }, hand: null });
 X.CHARS.gregory = Object.assign({}, X.CHARS.guard, { name: 'Gregory', short: 'Gregory', face: { brows: '#3a2414', mustache: '#3a2414', mouth: 'smirk' }, hand: null });
 
