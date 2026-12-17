@@ -2,7 +2,15 @@
    A. The desert mesas at dusk (a hub: read the stars from three high places)  ->  B. the canyon road (ledges, a rockslide, a dark
    bridge)  ->  C. Jerusalem and Herod's palace at night (sneak through the garden for a secret meeting)  ->  the ridge road  ->
    D. Bethlehem (a hub: find the three camels with the gifts, then worship the child)  ->  E. the flight to Egypt (Joseph and Mary).
-   Coordinates: y is up. The level wanders over x as much as z; every big area is a plateau with real drop-offs. */
+   Coordinates: y is up. The level wanders over x as much as z; every big area is a plateau with real drop-offs.
+   Branching routes (all rejoin, the plain walk is always there):
+   1. the canyon road: the narrow ledge past the rockslide (Balthazar) or down the steps along the lower canyon floor (anyone);
+   2. up to Jerusalem: the road stairs to the gate, or over the high rock by the oasis, up stepping stones and along the
+      top of the city wall (anyone, jumps; studs and pots up there);
+   3. Herod's garden: past the guards and the lookout, or Balthazar breaks a cracked stone at the west end of the garden wall
+      and takes the servants' path behind the palms, up the back stair to the terrace (and a jump to the treasure tower);
+   4. the dunes in the flight to Egypt: calm the donkey in the narrow pass (Mary), or climb the east dune and walk the top of
+      the rocks (anyone). */
 (function (X) {
 'use strict';
 const T = THREE, PI = Math.PI;
@@ -115,6 +123,14 @@ X.LEVELS[2] = {
     W.animal('camel', -46, -70, { rot: 1.2 });
     ['pot', 'sack', 'basketp'].forEach((t, i) => W.breakable(t, -48.5, -66 - i * 1.3));
     W.studLine(-24, -59, -40, -59, 8); W.studRing(-42, -68, 2.2, 9);
+    // BRANCH 1: the lower canyon floor (anyone): down the steps off the landing, along the floor, up into the plateau
+    W.steps(-17, -62, -17, -66.5, 0, -2, 2.4, SAND2);
+    W.cliff(-30, -66, -12, -75, -2, '#bc9460', { side: ROCK2 });
+    W.steps(-30, -73.5, -34.2, -73.5, -2, 0, 2.4, SAND2);
+    W.palm(-13.5, -60.5, 0, 3.6); W.palm(-13, -73.5, -2, 4);
+    W.studLine(-17, -63, -17, -66, 3, -1); W.studLine(-18, -70, -29, -70, 8, -2, 25);
+    W.breakable('pot', -14, -67.5, { y: -2 }); W.breakable('sack', -14, -72.5, { y: -2 }); W.breakable('amphora', -26, -74, { y: -2, heart: true });
+    W.hintZone({ at: [-17, -56, 3.5] }, 'Two ways on: along the <b>narrow ledge</b> past the rockslide, or down the steps through the <b>lower canyon</b>.');
     W.checkpoint(-66, -42, 0);
     // the dark crossing: light the two braziers on the far side and you can see the old bridge
     W.cliff(-52, -83, -30, -98, 0, SAND2, { side: ROCK });
@@ -134,6 +150,13 @@ X.LEVELS[2] = {
     W.cliff(-26, -86, -20, -94, 3.5, '#c89a68', { side: ROCK2 });
     W.steps(-30, -90, -26, -90, 0, 3.5, 2, '#c89a68');
     W.studRing(-23, -90, 1.8, 10, 3.5, 100); W.breakable('pot', -23, -90, { y: 3.5 });
+    // BRANCH 2: from the high rock, stepping stones climb to the top of the city wall (anyone, a few jumps)
+    W.stones([[-23, -96.5, 0.8, 0.7], [-22, -99.5, 0.8, 1.5], [-22.5, -102.6, 0.8, 1.9]], 3.5, '#c89a68');
+    W.box(-22.75, 4.6, -106.75, 21.5, 0.4, 1.5, STONE);          // the rampart walk inside the wall (people pass under it)
+    W.palm(-21, -87.2, 3.5, 3.4);
+    W.studLine(-23, -96.5, -22.5, -102.6, 3, 5.8, 25); W.studLine(-14, -106.2, -32, -106.2, 10, 5, 25);
+    W.breakable('pot', -12.5, -106.5, { y: 5 }); W.breakable('amphora', -32.8, -106.5, { y: 5, heart: true });
+    W.hintZone({ at: [-38, -95, 4] }, 'Two ways up to Jerusalem: the <b>road stairs</b> to the gate, or climb the <b>high rock</b> to the east and walk along the top of the city wall.');
     // up to Jerusalem
     W.steps(-41, -98, -41, -104, 0, 2, 3, STONE);
 
@@ -162,7 +185,15 @@ X.LEVELS[2] = {
       { fn: () => W.removeNpc('servant', true), who: 'caspar', text: 'Sneaking is my specialty. Switch to me and I can slip past the guards in the shadows.' }
     ], theme: NIGHT, goal: 'Sneak through the garden to King Herod\'s balcony. <b>Caspar</b> can hide: press <b>{power}</b> to slip into the shadows.' });
     // garden wall with a gap in the middle
-    W.box(-55, 2, -124, 26, 3.5, 1, STONE); W.box(-24, 2, -124, 28, 3.5, 1, STONE);
+    W.box(-53.5, 2, -124, 23, 3.5, 1, STONE); W.box(-24, 2, -124, 28, 3.5, 1, STONE);
+    // BRANCH 3: the servants' path. Balthazar breaks the cracked stone at the west end of the wall, then a quiet strip behind
+    // the palms leads up a back stair to the terrace, away from the garden guards and the lookout
+    W.cracked(-66.5, 2, -124, 3, 3.5, 1, { who: 'balthazar', value: 500 });
+    W.steps(-66, -140, -66, -147, 2, 5, 2.2, STONE);
+    W.cliff(-67, -147, -58, -151, 5, '#d8c8a8', { side: '#b8a888' });
+    W.studLine(-66.5, -126, -66.5, -139, 7, 2, 25); W.studLine(-66, -148.5, -60, -148.5, 4, 5);
+    W.breakable('basketp', -67, -129, { y: 2 }); W.breakable('amphora', -67.2, -136.5, { y: 2, heart: true });
+    W.hintZone({ at: [-64, -122, 3], y: 2 }, 'A cracked old stone at the end of the garden wall. <b>Balthazar</b> could open a <b>servants\' path</b> round the west side, away from the guards.');
     W.checkpoint(-127, -40, 2);
     // hedges, a pond, a fountain
     [[-52, -130, 10, 1], [-28, -130, 10, 1], [-56, -140, 1, 10], [-24, -140, 1, 10], [-46, -145, 8, 1], [-34, -145, 8, 1], [-62, -134, 4, 1], [-18, -134, 4, 1]].forEach(h => W.box(h[0], 2, h[1], h[2], 1.5, h[3], HEDGE));
@@ -322,6 +353,11 @@ X.LEVELS[2] = {
     W.steps(-6, -268, -10, -268, 0, 1.5, 2, '#c89a68');
     W.studLine(-16, -266, -12, -270, 4, 1.5); W.breakable('pot', -14, -268, { y: 1.5 });
     W.animal('camel', 22, -278, { rot: 2.5 });
+    // BRANCH 4: over the top: from the east dune a narrow ridge climbs to the top of the rocks by the pass (anyone)
+    W.cliff(14.5, -274, 17.5, -282, 3.3, '#c89a68', { side: ROCK2 });
+    W.studLine(16, -275, 16, -281, 4, 3.3); W.studLine(14, -283, 4, -283, 6, 4, 25);
+    W.breakable('pot', 22.5, -283, { y: 4 }); W.breakable('basketp', 3, -283, { y: 4, heart: true });
+    W.hintZone({ at: [9, -277, 4] }, 'Two ways on: calm the donkey in the <b>narrow pass</b>, or climb the east dune and walk along the <b>top of the rocks</b>.');
     // a narrow pass between rocks, and a donkey that won't move
     W.box(-11, 0, -283, 18, 4, 2, ROCK); W.box(13, 0, -283, 22, 4, 2, ROCK);
     const don = W.animal('donkey', 0, -283, { rot: PI / 2 });

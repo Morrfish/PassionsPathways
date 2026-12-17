@@ -5,7 +5,13 @@
      B. The Crossroads (around 0, -75): a high plateau with drops all around. A Big Moment: visit Jericho AND the hill village, in any order.
      C. Jericho (west, around -58, -78), down in the valley: Zacchaeus and the sycamore tree, the four money bags, blind Bartimaeus.
      D. The hill village (east, around 45, -78): Jesus tells parables. The lost coin (light the lamps) and the lost lamb (high rocky ridges).
-     E. Bethany (north, around 0, -116), then up a rocky hillside in three terraces to the tomb of Lazarus. */
+     E. Bethany (north, around 0, -116), then up a rocky hillside in three terraces to the tomb of Lazarus.
+   Branching routes (each rejoins the main path; the plain walk is always there):
+     1. Up to the Crossroads: the steps on the road, or the cliff path to the west (plank, outcrop, stones; heart pot).
+     2. Crossroads to Jericho: the steps down by the west signpost, or a high route across stones and flat roofs
+        (lands on the roof with one of Zacchaeus's money bags).
+     3. Crossroads to the hill village: the plank, a moving ledge to the north, or stepping stones dipping low to the south.
+     4. Bethany's hillside: the moving ledge and Peter's boulder, or climb the rock stack from terrace 1 straight up to the tomb. */
 (function (X) {
 'use strict';
 const T = THREE, PI = Math.PI;
@@ -157,6 +163,13 @@ X.LEVELS[5] = {
     W.steps(14, -47, 14, -55.5, 0, 2, 3, '#b8a080');
     W.cliff(10.5, -55, 17.5, -57.5, 2, ROCK);
     W.studLine(14, -42, 14, -55, 6);
+    // BRANCH 1: a cliff path west of the road: a narrow plank, a rocky outcrop, then stones up onto the Crossroads
+    W.plank(10.5, -49.5, 4.5, -49.5, 0, 1.4);
+    W.cliff(-6, -47.5, 4.5, -53, 0.3, ROCK, { base: -12, side: '#9a8a68' });
+    W.stones([[-3.5, -54.8, 0.8, 0.7], [0.5, -55.6, 0.7, 1.3]], 0, '#b0a080');
+    W.olive(-4.5, -49, 0.3, 0.8); W.breakable('pot', 2.6, -48.6, { y: 0.3, heart: true }); W.breakable('sack', -5, -52, { y: 0.3 });
+    W.studLine(9.5, -49.5, -2, -50.5, 6, 0.3); W.studLine(-3.5, -54.8, 0.5, -55.6, 2, 1.3, 100);
+    W.hintZone({ at: [13, -46, 3] }, 'Two ways up to the Crossroads: the steps ahead, or the <b>cliff path</b> along the plank to the west.');
 
     /* =============== B. The Crossroads (x -20..20, z -57..-93, top 2) =============== */
     const HY = 2;
@@ -196,6 +209,12 @@ X.LEVELS[5] = {
     W.cliff(-37, -72.5, -31, -78, 0, ROCK);
     W.steps(-31, -75.2, -36.6, -75.2, HY, 0, 3.6, '#b8a080');
     W.studLine(-21, -75.2, -30, -75.2, 5, HY);
+    // BRANCH 2: the high road into Jericho: a plank off the north-west corner, stones, then across the flat roofs
+    W.plank(-20, -63, -27, -63, HY, 1.4);
+    W.stones([[-29, -63.4, 0.8, 0.6], [-32, -62.8, 0.8, 1.2], [-35, -63.3, 0.8, 1.6]], HY, '#b0a080');
+    W.house(-40, -63, 5, 5, 3.8, '#d8c09a', { face: 'z', plant: false });
+    W.studLine(-21, -63, -35, -63.3, 7, HY + 0.6, 100); W.breakable('fruit', -40, -64, { y: 3.8 });
+    W.hintZone({ at: [-15, -68, 4], y: HY }, 'Two ways down to <b>Jericho</b>: the steps by the signpost, or the high road over the stones and the <b>rooftops</b>.');
     W.cliff(-82, -54, -37, -100, 0, '#d0b890', { side: '#a8906a' });
     W.ringScenery(-60, -77, 34, 32, { y: -9, trees: false, n: 14, colors: ['#b0a078', '#a89068'] });
     [[-44, -58], [-70, -58], [-78, -96], [-40, -97], [-62, -100]].forEach(p => W.palm(p[0], p[1], 0, X.rnd(4, 5.5)));
@@ -285,6 +304,11 @@ X.LEVELS[5] = {
     /* =============== D. The hill village (east) =============== */
     W.plank(20, -75, 30, -75, HY, 1.8);
     W.studLine(21, -75, 29, -75, 5, HY);
+    // BRANCH 3: two more ways east: a moving ledge to the north, and stepping stones dipping low to the south
+    W.mover(21.5, -64, 28.5, -64, HY, 3, 3, { period: 6, color: '#a88a5a' });
+    W.stones([[22.6, -86, 0.7, -0.7], [25, -87.4, 0.7, -1.2], [27.4, -86, 0.7, -0.6]], HY, '#b0a080');
+    W.studLine(22.6, -86, 27.4, -86, 3, HY - 0.6, 100);
+    W.hintZone({ at: [16, -72, 4], y: HY }, 'Three ways to the hill village: the plank, the <b>moving ledge</b> to the north, or the <b>stepping stones</b> to the south.');
     W.cliff(30, -58, 58, -98, HY, '#b8a878', { side: ROCK, grass: 30 });
     W.ringScenery(60, -80, 40, 36, { y: -8, n: 14 });
     W.olive(34, -62, HY); W.olive(54, -60, HY); W.olive(33, -95, HY, 0.9);
@@ -386,6 +410,10 @@ X.LEVELS[5] = {
     W.cliff(-22, -128, -6, -142, 4, '#b8a878', { side: ROCK });
     W.olive(-18, -138, 4, 0.8); W.rock(-12, -140, 0.9, { y: 4 });
     W.studLine(-14, -130, -7, -137, 5, 4);
+    // BRANCH 4: a rock stack climbing from terrace 1 straight up to the tomb terrace (skips the ledge and the boulder)
+    W.stones([[-14, -144.6, 0.9, 1.1], [-13, -148, 0.9, 2.2], [-12.2, -151.6, 0.9, 3.3]], 4, '#b0a080');
+    W.studLine(-14, -144.6, -12.2, -151.6, 3, 6.2, 100);
+    W.hintZone({ at: [-14, -131, 3], y: 4 }, 'Ride the moving ledge round the hill, or climb the <b>rock stack</b> straight up to the tomb.');
     // a moving ledge carries you across and up to terrace 2 (east, top 6)
     W.mover(-4.4, -137, 4.4, -137, 4, 3, 3, { period: 6, y2: 6, color: '#a88a5a' });
     W.cliff(6, -132, 22, -146, 6, '#b8a878', { side: ROCK });

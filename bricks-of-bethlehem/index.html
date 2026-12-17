@@ -50,6 +50,8 @@ button{font:inherit;cursor:pointer;color:inherit;border:0;background:none}
 #studLabel{font-size:11px;opacity:.75;margin-top:2px}
 #arts{font-size:26px;margin-top:4px}
 #arts i{font-style:normal;color:#0006;text-shadow:0 0 2px #fff6;margin-left:3px}
+#arts .hubstars{font-size:17px;font-weight:bold;color:var(--gold);text-shadow:0 2px 0 #6a4a10}
+#porBtns .btn small{display:block;font-size:12px;font-weight:normal;opacity:.85}
 #arts i.got{color:var(--gold);text-shadow:0 2px 0 #6a4a10,0 0 10px #ffd060}
 #levelName{position:absolute;left:50%;top:12px;transform:translateX(-50%);font-family:var(--font);font-size:15px;opacity:.7;text-shadow:0 1px 0 #000}
 #bPause{position:absolute;right:16px;bottom:14px;width:44px;height:44px;border-radius:50%;background:#0007;border:2px solid #fff8;font-size:18px}
@@ -196,7 +198,7 @@ h2{font-family:var(--font);color:var(--gold);font-size:clamp(28px,5vw,46px);marg
 <div id="title" class="screen">
   <h1 class="logo"><img src="img/logo.webp?v=4" alt="Bethlehem Bricks: The Story of Jesus Christ, Birth to Resurrection"></h1>
   <div class="tag">An angel visits a young woman named Mary. A baby is born in a stable. Shepherds, wise men, fishermen and friends follow him, from the manger to the cross to the empty tomb. Build, explore and solve puzzles through the greatest story ever told.</div>
-  <div class="row"><button class="btn" id="bContinue">Start the Story</button></div>
+  <div class="row"><button class="btn" id="bContinue">Start the Story</button><button class="btn" id="bExplore">Explore the Holy Land</button></div>
   <div class="row"><button class="btn alt sm" id="bMap">Level Select</button><button class="btn alt sm" id="bHeroes">Characters</button><button class="btn alt sm" id="bShop">Market</button><button class="btn alt sm" id="bHow">How to Play</button></div>
   <div class="row"><button class="btn alt sm" id="bSound"></button><button class="btn alt sm" id="bMusic"></button></div>
   <div id="padNote">Controller ready: D-pad or stick to choose, <span class="pb pa">A</span> to select, <span class="pb pbb">B</span> to go back.</div>
@@ -247,6 +249,7 @@ h2{font-family:var(--font);color:var(--gold);font-size:clamp(28px,5vw,46px);marg
     <p><b>Guards</b> carry lamps. If one sees you, he walks you back. Stay out of the lamplight, or hide.</p>
     <p><b>Watch your step!</b> Some paths have open edges. Fall off and you lose a heart and pop back where you were.</p>
     <p><b>Big Moments</b> have a bar at the top: gather the sheep, calm the storm, find the lost coin...</p>
+    <p><b>Explore the Holy Land:</b> roam the towns of Nazareth, Bethlehem, Jerusalem and Capernaum by the Sea of Galilee. Walk into a <b>glowing doorway</b> to play a story chapter, or visit the <b>Caravan Post</b> to travel. Talk to people, help them, and find <b>Golden Stars</b> hidden behind every hero's power. More towns open as the story goes on.</p>
     <p><b>Studs:</b> fill the bar to be <b>Faithful</b>. Find <b>3 treasures</b> in every level. Spend studs at the Market. Replay levels in <b>Free Play</b> with everyone you've unlocked.</p>
   </div>
   <button class="btn sm" data-back>Back</button>
@@ -255,7 +258,7 @@ h2{font-family:var(--font);color:var(--gold);font-size:clamp(28px,5vw,46px);marg
 <div id="pause" class="screen dim hide">
   <h2>Paused</h2>
   <div class="row"><button class="btn" id="bResume">Resume</button></div>
-  <div class="row"><button class="btn alt sm" id="bRestart">Restart Level</button><button class="btn alt sm" id="bQuit">Quit to Level Select</button></div>
+  <div class="row"><button class="btn alt sm" id="bRestart">Restart Level</button><button class="btn alt sm" id="bQuitHub">Back to Town</button><button class="btn alt sm" id="bQuit">Quit to Level Select</button></div>
   <h3 style="font-family:var(--font);color:var(--gold);margin:16px 0 4px">2 Players</h3>
   <div class="row"><button class="btn alt sm" id="bP2Pad">Player 2: Controller</button><button class="btn alt sm" id="bP2Keys">Player 2: Keyboard</button><button class="btn alt sm hide" id="bP2Leave">Player 2: Leave</button></div>
   <div style="font-size:13px;opacity:.75;max-width:560px">Player 2 can also jump in any time by pressing <b>Start</b> on a second controller, or <b>I</b> on the keyboard (arrows move, I jump, O use, P power, U switch). With only one controller, "Player 2: Controller" gives the controller to Player 2 and Player 1 uses the keyboard.</div>
@@ -264,31 +267,38 @@ h2{font-family:var(--font);color:var(--gold);font-size:clamp(28px,5vw,46px);marg
 <div id="results" class="screen dim hide">
   <h2 id="resTitle">Level Complete!</h2>
   <div class="panel" id="resBody" style="max-width:520px"></div>
-  <div class="row"><button class="btn" id="bResNext">Next Level</button><button class="btn alt" id="bResMap">Level Select</button></div>
+  <div class="row"><button class="btn" id="bResNext">Next Level</button><button class="btn alt" id="bResHub">Back to Town</button><button class="btn alt" id="bResMap">Level Select</button></div>
 </div>
 
 <div id="ending" class="screen dim hide">
   <h1 class="logo">He Is Risen!<small>THE END, AND THE BEGINNING</small></h1>
   <div class="tag">"For God so loved the world that he gave his one and only Son, that whoever believes in him shall not perish but have eternal life." (John 3:16)<br><br>Go back to any level in <b>Free Play</b> with Jesus and all your friends to find every treasure and fill every stud bar. The <b>Risen Jesus</b> can now be played in Free Play too.</div>
-  <button class="btn" id="bEndMap">Level Select</button>
+  <div class="row"><button class="btn" id="bEndHub">Explore the Holy Land</button><button class="btn alt" id="bEndMap">Level Select</button></div>
+</div>
+
+<div id="portal" class="screen dim hide">
+  <h2 id="porTitle"></h2>
+  <div class="panel" id="porBody" style="max-width:520px"></div>
+  <div class="row" id="porBtns"></div>
 </div>
 
 <script src="js/three.min.js"></script>
-<script src="js/core.js?v=5"></script>
+<script src="js/core.js?v=6"></script>
 <script src="js/figmodels.js?v=6"></script>
 <script src="js/figs.js?v=6"></script>
 <script src="js/world.js?v=5"></script>
-<script src="js/scenery.js?v=5"></script>
-<script src="js/props.js?v=7"></script>
+<script src="js/scenery.js?v=6"></script>
+<script src="js/props.js?v=8"></script>
+<script src="js/hub.js?v=1"></script>
 <script>window.XB.LEVELS = [];</script>
-<script src="js/levels/l1.js?v=5"></script>
-<script src="js/levels/l2.js?v=5"></script>
-<script src="js/levels/l3.js?v=5"></script>
-<script src="js/levels/l4.js?v=5"></script>
-<script src="js/levels/l5.js?v=5"></script>
-<script src="js/levels/l6.js?v=5"></script>
-<script src="js/levels/l7.js?v=5"></script>
-<script src="js/levels/l8.js?v=5"></script>
-<script src="js/main.js?v=7"></script>
+<script src="js/levels/l1.js?v=6"></script>
+<script src="js/levels/l2.js?v=6"></script>
+<script src="js/levels/l3.js?v=6"></script>
+<script src="js/levels/l4.js?v=6"></script>
+<script src="js/levels/l5.js?v=6"></script>
+<script src="js/levels/l6.js?v=6"></script>
+<script src="js/levels/l7.js?v=6"></script>
+<script src="js/levels/l8.js?v=6"></script>
+<script src="js/main.js?v=8"></script>
 </body>
 </html>

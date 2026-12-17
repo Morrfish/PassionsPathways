@@ -6,7 +6,13 @@
    C. The road to Emmaus (Sunday)         x 186..282,  z 12..-100   a winding hill road, broken bridge, lower meadow; Big Moment: supper
    D. Jerusalem rooftops (night)          x -230..-150, z 12..-50   rooftops at different heights; find Thomas
    E. The Sea of Galilee (morning)        x -34..58,   z -276..-370 beach, headland, dock, boats, islands; Big Moment: the catch
-   F. The Mount of Olives                 x 160..250,  z -280..-376 a switchback climb to the summit: the ascension */
+   F. The Mount of Olives                 x 160..250,  z -280..-376 a switchback climb to the summit: the ascension
+   Quiet branching paths (all optional; the plain way is always there, and each one rejoins it):
+   A. Past the treasure ledge, a few rocks step gently down the hillside to the lower ledge (another way round the donkey).
+   B. Up to the tomb: the stone steps through the garden, or over the plank bridge to the island and up the east garden path.
+   C. From the high rock, a cliff-top path joins the upper road (no need to go back down);
+      and after the bridge: the ridge road to Emmaus, or down the steps through the sheep meadow.
+   F. The switchback road, or the long quiet path from the olive grove up the west terraces to the summit. */
 (function (X) {
 'use strict';
 const T = THREE, PI = Math.PI;
@@ -147,6 +153,12 @@ X.LEVELS[7] = {
     W.cliff(38, -7, 44, -15, -2.5, '#a89878', { side: CLIFFSIDE });
     W.artifact(41, -2.5, -11, 0);
     W.studLine(33, -11, 37.5, -11, 4, -2.5, 50);
+    // a quiet way down: rocks step gently down the hillside from the treasure ledge to the lower ledge
+    W.lampStand(42.6, -14, -2.5);
+    W.stones([[41.5, -17.5, 0.9, -0.7], [40.5, -20.8, 0.9, -1.4], [39.5, -24.1, 0.9, -2.1]], -2.5, ROCK);
+    W.studLine(41.5, -17.5, 41.5, -17.5, 1, -3.2, 50); W.studLine(40.5, -20.8, 40.5, -20.8, 1, -3.9, 50); W.studLine(39.5, -24.1, 39.5, -24.1, 1, -4.6, 50);
+    W.breakable('basketp', 34.2, -27, { y: -5, heart: true });
+    W.hintZone({ at: [41, -13.5, 2.5], y: -2.5 }, 'A quiet way down: step down the rocks to the lower ledge, then take the steps back up.');
     // a lower ledge with stuff to find, and steps back up
     W.cliff(33, -26, 41, -36, -5, '#a89878', { side: CLIFFSIDE });
     W.breakable('amphora', 39, -28, { y: -5 }); W.breakable('pot', 35, -34, { y: -5 }); W.studRing(37, -31, 1.5, 8, -5, 50);
@@ -187,6 +199,13 @@ X.LEVELS[7] = {
     W.plank(30, -75, 36, -75, 0, 1.4);
     W.cliff(36, -70, 46, -80, 0, '#7a9a5a', { side: CLIFFSIDE, grass: 8 });
     W.olive(42, -78, 0, 0.8);
+    // the east garden path: from the island, steps climb to a flowered ledge that joins the tomb terrace
+    W.steps(38.5, -80, 38.5, -84.4, 0, 2.5, 2.2, '#c8b898');
+    W.cliff(30, -84.4, 44, -93, 2.5, '#7a9a5a', { side: CLIFFSIDE, grass: 10 });
+    [[42, -86], [35, -91.5], [43, -91]].forEach(p => W.bush(p[0], p[1], 2.5, X.pick(['#e88aa0', '#f0e070', '#f2efe6'])));
+    W.studLine(39, -86.5, 32, -88.5, 5, 2.5, 50);
+    W.breakable('basketp', 42.5, -88.5, { y: 2.5, heart: true });
+    W.hintZone({ at: [28, -75, 3], y: 0 }, 'Two ways up to the tomb: the stone steps through the garden, or over the little bridge and up the quiet east path.');
     // treasure 2: up the stepping stones to a pillar of rock
     W.stones([[33, -96, 0.9, 0], [36.4, -98.5, 0.9, 0.7]], 2.5, ROCK);
     W.cliff(39, -99, 43, -103, 4.5, ROCK, { side: CLIFFSIDE });
@@ -275,13 +294,22 @@ X.LEVELS[7] = {
     W.bounce(270, -13, { y: 1, power: 15 });
     W.cliff(276, -10, 282, -16, 3.2, ROCK, { side: CLIFFSIDE });
     W.studRing(279, -13, 1.2, 6, 3.2, 50);
+    // from the high rock, a cliff-top path along stepping rocks to the upper road
+    W.stones([[279, -18, 1.2, 0.1], [277.8, -21.4, 1.2, 0.2]], 3.2, ROCK);
+    W.cliff(272, -24, 280, -34, 3.5, ROAD, { side: CLIFFSIDE });
+    W.studLine(276, -26, 273, -32, 4, 3.5, 50);
+    W.breakable('basketp', 278.4, -32.6, { y: 3.5, heart: true });
+    W.hintZone({ at: [279, -15.5, 2], y: 3.2 }, 'The cliff path goes on from here, rock to rock, up to the high road.');
     // the low meadow east of the north road, an island with a sliding stone, and steps up to the village
     W.cliff(214, -46, 238, -68, 0.5, GRASS, { side: CLIFFSIDE, grass: 30 });
     W.animal('sheep', 224, -52, { y: 0.5, wander: 2 }); W.animal('sheep', 230, -60, { y: 0.5, wander: 2 }); W.olive(218, -62, 0.5, 1);
     W.mover(239.5, -56, 244.5, -56, 0.5, 3, 3, { period: 4, color: '#9a8a6a' });
     W.cliff(246, -52, 252, -60, 0.5, GRASS, { side: CLIFFSIDE });
-    W.steps(226, -66, 226, -72.2, 0.5, 3.5, 2.4, '#c8b898');
+    W.steps(226, -63.8, 226, -70.05, 0.5, 3.5, 2.4, '#c8b898'); // (ends at the village edge, so no jump is needed at the top)
     W.studLine(218, -50, 234, -50, 7, 0.5);
+    // a fork after the bridge: the ridge road, or down these steps and through the sheep meadow
+    W.steps(230, -42, 230, -46.2, 3.5, 0.5, 2.4, '#c8b898');
+    W.hintZone({ at: [230, -38, 3.5], y: 3.5 }, 'Two ways on to Emmaus: along the ridge road, or down the steps through the sheep meadow.');
     // Emmaus: a small village
     W.house(192, -76, 6, 6, 3.4, null, { y: 3.5, face: 1 }); W.house(226, -78, 6, 7, 3.2, null, { y: 3.5, face: -1 });
     W.house(194, -94, 7, 6, 4, null, { y: 3.5, face: 'z' }); W.house(224, -95, 7, 6, 3.6, null, { y: 3.5, face: 'z', awning: '#c84a3a' });
@@ -446,6 +474,14 @@ X.LEVELS[7] = {
     for (let i = 0; i < 9; i++) W.olive(X.rnd(162, 178), X.rnd(-292, -328), 2, X.rnd(0.9, 1.2));
     W.studLine(170, -290, 170, -326, 12, 2); W.animal('dove', 170, -310, { fly: true, y: 6 });
     W.breakable('basketp', 164, -296, { y: 2 }); W.breakable('pot', 176, -322, { y: 2 }); W.breakable('woodpile', 166, -318, { y: 2 });
+    // the long quiet path: from the end of the olive grove up a west terrace to the high meadow below the summit
+    W.steps(170, -330, 170, -336.2, 2, 4.5, 2.4, '#c8b898');
+    W.cliff(162, -336, 178, -348, 4.5, '#7a9a5a', { side: CLIFFSIDE, grass: 12 });
+    W.steps(178, -342, 186.2, -342, 4.5, 7.5, 2.4, '#c8b898');
+    W.olive(165, -346, 4.5, 1); W.bush(176, -346, 4.5, '#f0e070'); W.animal('dove', 168, -340, { fly: true, y: 8 });
+    W.studLine(171, -338, 176, -342, 4, 4.5, 50);
+    W.breakable('basketp', 163.6, -338, { y: 4.5, heart: true });
+    W.hintZone({ at: [170, -326, 4], y: 2 }, 'Two ways up the mountain: the switchback road, or this long, quiet path through the olive trees.');
     [[184, -284, 0], [216, -292, 0], [248, -288, 1.5], [246, -312, 3.5], [230, -332, 5.5], [190, -340, 7.5], [212, -370, 9.5], [186, -372, 9.5]].forEach(p => W.olive(p[0], p[1], p[2], 1));
     W.studLine(186, -288, 212, -288, 10); W.studLine(224, -292, 246, -292, 8, 1.5); W.studLine(243, -306, 243, -324, 7, 3.5); W.studLine(204, -326, 232, -326, 10, 5.5);
     W.breakable('pot', 248, -296, { y: 1.5 }); W.breakable('basketp', 238, -324, { y: 3.5 }); W.breakable('sack', 188, -350, { y: 7.5 });

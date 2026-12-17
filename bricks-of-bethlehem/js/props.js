@@ -235,7 +235,7 @@ W.dress = function (levelIdx, cfg) {
   let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
   solids.forEach(s => { if (s.max.x - s.min.x > 300 || s.max.z - s.min.z > 300) return; x0 = Math.min(x0, s.min.x); x1 = Math.max(x1, s.max.x); z0 = Math.min(z0, s.min.z); z1 = Math.max(z1, s.max.z); });
   if (!isFinite(x0)) return;
-  const mixName = LEVEL_MIX[levelIdx] || 'village';
+  const mixName = (cfg && cfg.mix) || LEVEL_MIX[levelIdx] || 'village';
   const placed = []; // [prop, x, y, z, ry]
   const tiles = [];  // [x, y, z, w, d, colour]
   const used = new Map(); const usedKey = (x, z) => Math.round(x / 1.2) * 100003 + Math.round(z / 1.2);

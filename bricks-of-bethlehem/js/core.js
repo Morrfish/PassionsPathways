@@ -38,6 +38,36 @@ X.sideTex = canvasTex(128, 64, g => {
   g.fillStyle = 'rgba(0,0,0,0.16)'; g.fillRect(0, 30, 128, 2); g.fillRect(0, 62, 128, 2);
   g.fillRect(0, 0, 2, 32); g.fillRect(64, 32, 2, 32);
 });
+// cliffs and big walls: a stacked wall of bricks of mixed lengths and slightly different shades, so big faces never look like flat colour.
+// One tile covers 4 m by 4.8 m (8 rows of bricks); the material sets repeat so it lines up with the normal brick rows.
+X.rockTex = (() => {
+  const t = canvasTex(256, 256, g => {
+    let seed = 7; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    g.fillStyle = '#d8d8d8'; g.fillRect(0, 0, 256, 256);
+    for (let row = 0; row < 8; row++) {
+      const y = row * 32; let x = -((row * 37) % 64);
+      while (x < 256) {
+        const len = r() < 0.6 ? 128 : 64; // 1x4 or 1x2 bricks
+        const v = 200 + Math.floor(r() * 50);
+        const draw = (xx) => {
+          g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(xx, y, len, 32);
+          g.fillStyle = 'rgba(255,255,255,0.32)'; g.fillRect(xx, y, len, 3);
+          g.fillStyle = 'rgba(0,0,0,0.22)'; g.fillRect(xx, y + 29, len, 3); g.fillRect(xx + len - 2, y, 2, 32);
+          g.fillStyle = 'rgba(255,255,255,0.14)'; g.fillRect(xx, y, 2, 32);
+        };
+        draw(x); if (x + len > 256) draw(x - 256); // wrap so the tile repeats cleanly
+        x += len;
+      }
+    }
+  });
+  t.repeat.set(0.5, 0.25);
+  return t;
+})();
+// a big baseplate: studs tiled over the low ground far below the levels
+X.basePlate = (color, w, d) => {
+  const t = X.studTex.clone(); t.needsUpdate = true; t.repeat.set(w / 0.5, d / 0.5);
+  return new T.MeshLambertMaterial({ color, map: t });
+};
 X.crackTex = canvasTex(128, 64, g => {
   g.fillStyle = '#e4e4e4'; g.fillRect(0, 0, 128, 64);
   g.fillStyle = 'rgba(0,0,0,0.16)'; g.fillRect(0, 30, 128, 2); g.fillRect(0, 62, 128, 2); g.fillRect(0, 0, 2, 32); g.fillRect(64, 32, 2, 32);
@@ -55,6 +85,7 @@ X.mat = (color, kind) => {
   let m;
   if (kind === 'top') m = new T.MeshLambertMaterial({ color, map: X.studTex });
   else if (kind === 'side') m = new T.MeshLambertMaterial({ color, map: X.sideTex });
+  else if (kind === 'matte' || kind === 'rock') m = new T.MeshLambertMaterial({ color, map: X.rockTex });
   else if (kind === 'crack') m = new T.MeshLambertMaterial({ color, map: X.crackTex });
   else if (kind === 'glass') m = new T.MeshLambertMaterial({ color, transparent: true, opacity: 0.42, depthWrite: false });
   else if (kind === 'glow') m = new T.MeshBasicMaterial({ color });
