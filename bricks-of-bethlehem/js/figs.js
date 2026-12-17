@@ -255,19 +255,6 @@ function rndI(a, b) { return a + Math.random() * (b - a); }
 const G = {};
 function geo() {
   if (G.leg) return G;
-  const FG = window.XB_FIGGEO;
-  if (FG) { // the Blender-modelled parts
-    const build = d => {
-      const g = new T.BufferGeometry();
-      g.setAttribute('position', new T.Float32BufferAttribute(d.p, 3));
-      g.setAttribute('normal', new T.Float32BufferAttribute(d.n, 3));
-      if (d.u) g.setAttribute('uv', new T.Float32BufferAttribute(d.u, 2));
-      g.setIndex(d.i); d.g.forEach(r => g.addGroup(r[0], r[1], r[2])); g.computeBoundingSphere();
-      return g;
-    };
-    ['leg', 'foot', 'hip', 'torso', 'arm', 'hand', 'neck', 'head', 'headStud', 'skirt'].forEach(k => { G[k] = build(FG[k]); });
-    return G;
-  }
   G.leg = new T.BoxGeometry(0.21, 0.42, 0.25); G.leg.translate(0, -0.21, 0);
   G.foot = new T.BoxGeometry(0.21, 0.1, 0.31); G.foot.translate(0, -0.47, 0.03);
   G.hip = new T.BoxGeometry(0.46, 0.12, 0.25);
@@ -280,6 +267,25 @@ function geo() {
   G.head = new T.CylinderGeometry(0.155, 0.155, 0.27, 24);
   G.headStud = new T.CylinderGeometry(0.085, 0.085, 0.05, 14);
   G.skirt = new T.CylinderGeometry(0.2, 0.31, 0.58, 10);
+  // the smoother, rounder parts modeled in Blender (js/figmodels.js); the boxes above are the fallback
+  const P = X.FIGPARTS;
+  if (P) {
+    const part = (k, remap) => {
+      const d = P[k]; if (!d) return null;
+      const g = new T.BufferGeometry();
+      g.setAttribute('position', new T.Float32BufferAttribute(d.p, 3));
+      g.setAttribute('normal', new T.Float32BufferAttribute(d.n, 3));
+      g.setAttribute('uv', new T.Float32BufferAttribute(d.uv, 2));
+      g.setIndex(d.i);
+      d.g.forEach(r => g.addGroup(r[0], r[1], remap ? remap[r[2]] : r[2]));
+      g.computeBoundingSphere();
+      return g;
+    };
+    const use = (k, remap) => { const g = part(k, remap); if (g) G[k] = g; };
+    use('head'); use('torso', [0, 4]); use('hip'); use('arm'); use('hand'); use('skirt');
+    const leg = part('leg'); if (leg) { G.leg = leg; G.foot = null; }
+    G.hats = {}; ['hair', 'long', 'veil', 'headcloth'].forEach(k => { const g = part(k); if (g) G.hats[k] = g; });
+  }
   return G;
 }
 
@@ -288,6 +294,12 @@ function hatMesh(h, skin) {
   const m = X.mat(h.color, 'shiny');
   const add = (geom, x, y, z, mat) => { const me = new T.Mesh(geom, mat || m); me.position.set(x || 0, y || 0, z || 0); me.castShadow = true; g.add(me); return me; };
   const cap = (r, len) => new T.SphereGeometry(r, 18, 10, 0, Math.PI * 2, 0, Math.PI * (len || 0.5));
+  const bl = geo().hats && geo().hats[h.type];
+  if (bl) { // a Blender-modeled hair piece or head covering
+    const hm = add(bl, 0, 0, 0, h.type === 'headcloth' ? [m, X.mat(h.band || '#5a3a1a', 'shiny')] : m);
+    hm.receiveShadow = true;
+    return g;
+  }
   switch (h.type) {
     case 'veil': // a head covering draped down the back and sides
       add(cap(0.18, 0.55), 0, -0.01, 0).scale.set(1, 1.05, 1.05);
@@ -379,7 +391,7 @@ X.makeFig = function (id, opts) {
     mesh(g0.skirt, legM, body, 0, 0.29, 0);
   } else {
     body.add(f.legL, f.legR);
-    [f.legL, f.legR].forEach(l => { mesh(g0.leg, legM, l); mesh(g0.foot, legM, l); });
+    [f.legL, f.legR].forEach(l => { mesh(g0.leg, legM, l); if (g0.foot) mesh(g0.foot, legM, l); });
   }
   mesh(g0.hip, hipM, body, 0, 0.57, 0);
   // torso with its print on the front
@@ -399,9 +411,9 @@ X.makeFig = function (id, opts) {
   f.head = new T.Group(); f.head.position.y = 1.32; body.add(f.head);
   const faceM = new T.MeshPhongMaterial({ map: faceTexture(def), shininess: 30 }); mats.push(faceM);
   const hm = new T.Mesh(g0.head, [faceM, skinM, skinM]); hm.rotation.y = Math.PI; hm.castShadow = true; f.head.add(hm);
-  mesh(g0.headStud, skinM, f.head, 0, 0.16, 0);
+  if (!(g0.hats && def.hat && g0.hats[def.hat.type])) mesh(g0.headStud, skinM, f.head, 0, 0.16, 0); // modeled hair covers the stud
   const hat = hatMesh(def.hat, def.skin); hat.position.y = 0.13; f.head.add(hat);
-  hat.traverse(o => { if (o.material) { o.material = o.material.clone(); mats.push(o.material); } });
+  hat.traverse(o => { if (!o.material) return; if (Array.isArray(o.material)) { o.material = o.material.map(m => m.clone()); mats.push(...o.material); } else { o.material = o.material.clone(); mats.push(o.material); } });
   item.traverse(o => { if (o.material) { o.material = o.material.clone(); mats.push(o.material); } });
   if (f.key) f.key.traverse(o => { if (o.material && mats.indexOf(o.material) < 0) mats.push(o.material); });
   if (def.wings) { const w = wingsMesh(); body.add(w); f.wings = w; }

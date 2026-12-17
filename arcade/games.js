@@ -9,7 +9,7 @@
      isNew  - true puts a NEW badge on it
      players- optional, e.g. '1-2 players' */
 window.ARCADE_GAMES = [
-  { title: 'Sunclaw Squad', url: '../sunclaw-squad/', shot: 'shots/sunclaw-squad.jpg', cover: 'covers/sunclaw-squad.jpg', genre: 'Adventure', players: '1-2 players', isNew: true,
+  { title: 'Sunclaw Squad', url: '../sunclaw-squad/', shot: 'shots/sunclaw-squad.jpg?v=2', cover: 'covers/sunclaw-squad.jpg', genre: 'Adventure', players: '1-2 players', isNew: true,
     blurb: 'Seven silly cat heroes chase sky-pirate rats and a light-hogging moth across floating islands.' },
   { title: 'Bethlehem Bricks', url: '../bricks-of-bethlehem/', shot: 'shots/bricks-of-bethlehem.jpg', cover: 'covers/bricks-of-bethlehem.jpg', genre: 'Adventure', players: '1-2 players', isNew: true,
     blurb: 'Follow the story of Jesus in bricks, from the manger to the empty tomb. Puzzles, no fighting.' },

@@ -7,9 +7,10 @@ const SKIN = '#e8b45a';
 /* Every character here is original to Sunclaw Squad. Heroes wear teal and gold; sky-pirates wear stripes. */
 const GOLD = '#f2c84b';
 X.CHARS = {
-  goldie: { name: 'Goldie Sunpaw', short: 'Goldie', torso: '#1f7a7a', legs: '#24364a', skin: '#e8b45a', hat: { type: 'tuft', color: '#c8862a' }, trim: GOLD,
-    cat: { ears: '#e8b45a', inner: '#f2a8a0', tail: '#e8b45a', tip: '#8a5a2a' },
-    face: { muzzle: '#f8e6c0', nose: '#d06a6a', whiskers: true, brows: '#8a5a2a', mouth: 'cat' }, art: 'keeper', hand: 'lantern', ability: 'hook', color: GOLD,
+  goldie: { name: 'Goldie Sunpaw', short: 'Goldie', torso: '#d8a83a', legs: '#7a5230', skin: '#f2b83e', hat: { type: 'mane', color: '#d8902a', goggles: true }, trim: '#7a4a24',
+    cape: '#c8282a', capeLining: '#8a1a1a',
+    cat: { ears: '#f2b83e', inner: '#f2a8a0', tail: '#f2b83e', tip: '#a8641e' },
+    face: { muzzle: '#fbe6b8', nose: '#c8604a', whiskers: true, brows: '#8a4a1a', mouth: 'cat' }, art: 'adventurer', hand: 'lantern', ability: 'hook', color: GOLD,
     power: 'Lantern Chain', powerText: 'Swings her lighthouse lantern on a long chain to grab golden rings. Bonks rats too.',
     desc: 'Leader of the Sunclaw Squad and keeper of Lantern Rock. She has practised her heroic pose 4,000 times. She still falls over sometimes.', book: '"Sunclaw Squad... ASSEMBLE! Wait, can we do that again? Ziggy blinked."' },
   tansy: { name: 'Tansy Thornpaw', short: 'Tansy', torso: '#3a6a2a', legs: '#5a4a2a', skin: '#dcae62', hat: { type: 'cap', color: '#2a5a2a' }, trim: '#a0c040',
@@ -17,30 +18,30 @@ X.CHARS = {
     face: { muzzle: '#f6e8c8', nose: '#c06050', whiskers: true, spots: '#4a3018', brows: '#3a2414', mouth: 'smile' }, art: 'scout', hand: 'sling', ability: 'rifle', color: '#9ad050',
     power: 'Acorn Slingshot', powerText: 'Flings acorns a very long way. Hits faraway rats and bullseye targets.',
     desc: 'An ocelot scout who has never missed a shot. She keeps score of everything, out loud.', book: '"That\'s 312 bullseyes. Not that I\'m counting. 313."' },
-  butterbean: { name: 'Granny Butterbean', short: 'Granny', torso: '#c86a8a', legs: '#7a3a5a', skin: '#e8944a', skirt: true, hat: { type: 'bun', color: '#f4eee6' },
-    cat: { ears: '#e8944a', inner: '#f4b0a0', tail: '#e8944a', tip: '#f4eee6', rings: '#b8662a', fluffy: true },
-    face: { muzzle: '#fbecd8', nose: '#d07070', whiskers: true, stripes: '#b8662a', glasses: true, blush: true, brows: '#f4eee6', mouth: 'grin' }, art: 'apron', hand: 'pan', ability: 'smash', color: '#f08aa8',
+  butterbean: { name: 'Granny Butterbean', short: 'Granny', torso: '#7a2a3a', legs: '#5a1e2a', skin: '#f4f0ea', skirt: true, hat: { type: 'bun', color: '#ffffff' }, trim: '#f4ead8',
+    cat: { ears: '#f4f0ea', inner: '#f0b8b0', tail: '#f4f0ea', tip: '#ffffff', fluffy: true },
+    face: { muzzle: '#ffffff', nose: '#d07070', whiskers: true, glasses: true, blush: true, brows: '#d8d4cc', mouth: 'grin' }, art: 'granny', hand: 'pan', ability: 'smash', color: '#f08aa8',
     power: 'Frying Pan', powerText: 'Smashes cracked bricks with one clang. Power spins her pan round and round.',
-    desc: 'The Squad\'s cook, and the toughest cat on any island. Always carries snacks. Always.', book: '"Nobody sinks MY island before supper."' },
+    desc: 'The Squad\'s cook, and the toughest cat on any island. Always carries cinnamon buns. Always.', book: '"Nobody sinks MY island before supper."' },
   ziggy: { name: 'Ziggy Fizzwhisker', short: 'Ziggy', torso: '#e8702a', legs: '#2a2a4a', skin: '#ecc072', hat: { type: 'spiky', color: '#d8a040' },
     cat: { ears: '#ecc072', inner: '#f4b0a0', tail: '#ecc072', tip: '#2a1a10', rings: '#2a1a10', big: true },
     face: { muzzle: '#fbf0d6', nose: '#d06060', whiskers: true, spots: '#2a1a10', brows: '#5a3a1a', mouth: 'grin' }, art: 'zig', hand: null, ability: 'superjump', color: '#ff9a3a',
     power: 'Spring Paws', powerText: 'Bounces way, way up to high ledges that nobody else can reach.',
     desc: 'A serval kid with enormous ears and even bigger jumps. Narrates his own moves with sound effects.', book: '"BOING! ...Did I say that out loud again?"' },
-  wren: { name: 'Captain Wren Snowtuft', short: 'Wren', torso: '#2a4a8a', legs: '#e8e4da', skin: '#ecebee', hat: { type: 'aviator', color: '#6a4a2a' }, trim: '#d4a017',
-    cape: '#3a8ad8', capeLining: '#f2f2f2',
-    cat: { ears: '#ecebee', inner: '#e8b8c0', tail: '#ecebee', tip: '#3a3a40', rings: '#6a6a70', fluffy: true },
-    face: { muzzle: '#ffffff', nose: '#b06070', whiskers: true, spots: '#6a6a70', brows: '#6a6a70', mouth: 'smile' }, art: 'sky', hand: 'spyglass', ability: 'glide', color: '#6ab8ff',
+  wren: { name: 'Captain Wren Skytuft', short: 'Wren', torso: '#6a4528', legs: '#4a3a2a', skin: '#ecb24e', hat: { type: 'aviator', color: '#6a4224' }, trim: '#d4a017',
+    cape: '#c8a060', capeLining: '#8a6a3a',
+    cat: { ears: '#ecb24e', inner: '#f0b0a0', tail: '#ecb24e', tip: '#2a1a10', rings: '#3a2414' },
+    face: { muzzle: '#fbecc8', nose: '#b06050', whiskers: true, spots: '#3a2414', brows: '#5a3a1a', mouth: 'smile' }, art: 'sky', hand: 'spyglass', ability: 'glide', color: '#6ab8ff',
     power: 'Kite Cape', powerText: 'Hold Jump in the air to sail across wide gaps. Power whips up a gust of wind.',
-    desc: 'A snow leopard sky-sailor with a ship, a spyglass and a story for every occasion. Every. Occasion.', book: '"That reminds me of the time I sailed through a cloud shaped like a sandwich..."' },
-  inkwell: { name: 'Inkwell', short: 'Inkwell', torso: '#2a2440', legs: '#18161e', skin: '#2c2a34', hat: { type: 'none' },
-    cat: { ears: '#2c2a34', inner: '#6a4a6a', tail: '#2c2a34', tip: '#2c2a34' },
-    face: { eyes: '#f2e040', nose: '#8a5a7a', whiskers: '#c8c8d0', brows: '#5a5a66', mouth: 'flat' }, art: 'scarf', hand: null, ability: 'invisible', color: '#a080e0',
+    desc: 'A leopard sky-sailor with a leather flying cap, a spyglass and a story for every occasion. Every. Occasion.', book: '"That reminds me of the time I sailed through a cloud shaped like a sandwich..."' },
+  inkwell: { name: 'Inkwell', short: 'Inkwell', torso: '#1e1c26', legs: '#141218', skin: '#24222c', hat: { type: 'cowl', color: '#18161e' }, cape: '#18161e', capeLining: '#3a2a4a',
+    cat: { ears: '#24222c', inner: '#5a3a5a', tail: '#24222c', tip: '#24222c' },
+    face: { eyes: '#ffd420', nose: '#6a4a5a', whiskers: '#b8b8c0', brows: '#4a4a56', mouth: 'flat' }, art: 'scarf', hand: null, ability: 'invisible', color: '#a080e0',
     power: 'Shadow Fur', powerText: 'Melts into the shadows. Moth lookouts can\'t see her.',
-    desc: 'A black cat of very few words. Usually standing right behind you. How long has she been there?', book: '"..."' },
-  ember: { name: 'Ember Rustcoat', short: 'Ember', torso: '#6a3a1a', legs: '#3a2a20', skin: '#c8784a', hat: { type: 'goggles', color: '#4a3020' },
-    cat: { ears: '#c8784a', inner: '#e8a890', tail: '#c8784a', tip: '#c8784a', tufts: '#1a1210', big: true },
-    face: { muzzle: '#f2dcc6', nose: '#8a3a2a', whiskers: true, brows: '#2a1a10', freckles: true, mouth: 'smirk' }, art: 'smith', hand: 'hammer', ability: 'fireproof', color: '#ff6a2a',
+    desc: 'A black cat in a shadowy cloak, of very few words. Usually standing right behind you. How long has she been there?', book: '"..."' },
+  ember: { name: 'Ember Rustcoat', short: 'Ember', torso: '#4a4448', legs: '#2a2628', skin: '#eea040', hat: { type: 'aviator', color: '#3a3438' },
+    cat: { ears: '#eea040', inner: '#f0b090', tail: '#eea040', tip: '#eea040', tufts: '#1a1210', big: true },
+    face: { muzzle: '#fbe2c0', nose: '#a04a2a', whiskers: true, brows: '#5a2a10', mouth: 'grin' }, art: 'smith', hand: 'hammer', ability: 'fireproof', color: '#ff6a2a',
     power: 'Forge Fur', powerText: 'Walks right through fire and lava. Power: a mug of hot cocoa for an extra heart.',
     desc: 'A caracal blacksmith who lives inside a volcano "for the cosy feeling". Can fix anything with a hammer.', book: '"Too hot? There\'s no such thing as too hot."' },
   // ---------- story characters ----------
@@ -52,32 +53,34 @@ X.CHARS = {
     cat: { ears: '#f4f0ea', inner: '#f0c0c8', tail: '#f4f0ea', tip: '#f4f0ea', fluffy: true },
     face: { muzzle: '#ffffff', nose: '#e08a9a', whiskers: true, brows: '#d8d4cc', mouth: 'flat' }, art: 'royal', hand: null, ability: 'none', color: '#a070c0', power: '', powerText: '',
     desc: 'The very fluffy mayor of Whiskerwick. Panics professionally.', book: '' },
-  nocturna: { name: 'Countess Nocturna', short: 'Nocturna', torso: '#3a2a5a', legs: '#241a3a', skin: '#d8cfe8', skirt: true, hat: { type: 'antennae', color: '#4a3a6a' }, trim: '#c8a0e0',
-    cape: '#6a5a8a', capeLining: '#c8a0e0',
-    face: { lips: '#6a2a8a', lashes: true, brows: '#4a3a6a', eyes: '#c040ff', mouth: 'smirk' }, art: 'moth', hand: 'wand', ability: 'glide', color: '#a060e0',
+  nocturna: { name: 'Countess Nocturna', short: 'Nocturna', torso: '#5a3a7a', legs: '#3a2458', skin: '#f0eaf6', skirt: true, hat: { type: 'mothcrown', color: '#3a2a5a' }, trim: '#e0b0ff',
+    wings: { color: '#8a5ab8', edge: '#4a2a6a', spot: '#e080ff' }, ruff: '#ffffff',
+    cat: { ears: '#f0eaf6', inner: '#e0b0e8', tail: null },
+    face: { eyes: '#ff40d0', muzzle: '#ffffff', nose: '#c070c0', lashes: true, brows: '#6a4a8a', mouth: 'smirk' }, art: 'moth', hand: 'wand', ability: 'glide', color: '#a060e0',
     power: 'Dusty Wings', powerText: 'Flutters across wide gaps. Hold Jump in the air.',
-    desc: 'A moth sorceress who loves lights so much she wants to keep ALL of them. In her house. Forever.', book: '"Bring me every light in the Drift! Mwa-ha-ha! ...Someone write down that laugh."' },
-  ratchet: { name: 'Captain Gnashley Ratchet', short: 'Ratchet', torso: '#6a1a1a', legs: '#1a1a1a', skin: '#8e8e96', hat: { type: 'tricorn', color: '#1e1a1a' }, trim: GOLD,
-    rat: { ears: '#8e8e96', inner: '#e8a0a8', tail: '#d8a0a8' },
-    face: { snout: '#a8a8b0', nose: '#2a1a1a', whiskers: '#d0d0d0', patch: true, buck: true, brows: '#2a2a2a', angry: true, mouth: 'smirk' }, art: 'coat', hand: 'sword', ability: 'superjump', color: '#c03a3a',
+    desc: 'A fluffy moth sorceress who loves lights so much she wants to keep ALL of them. In her house. Forever.', book: '"Bring me every light in the Drift! Mwa-ha-ha! ...Someone write down that laugh."' },
+  ratchet: { name: 'Captain Gnashley Ratchet', short: 'Ratchet', torso: '#2a2838', legs: '#1a1a22', skin: '#9a9aa2', hat: { type: 'tricorn', color: '#1e1a1a', feather: '#d8302a' }, trim: GOLD,
+    cape: '#3a1a1a', capeLining: '#8a1a1a',
+    rat: { ears: '#9a9aa2', inner: '#e8a0a8', tail: '#d8a0a8' },
+    face: { snout: '#b8b8c0', nose: '#2a1a1a', whiskers: '#f0f0f0', beard: '#e8e8ee', monocle: true, buck: true, brows: '#f0f0f0', angry: true, mouth: 'grin' }, art: 'captain', hand: 'sword', ability: 'superjump', color: '#c03a3a',
     power: 'Peg-Leg Pounce', powerText: 'Pounces up to high ledges. Shouts "YARR" every time.',
     desc: 'The rattiest sky-pirate in the Drift. Mixes up every word he says, but very confidently.', book: '"Hand over the Sunstones, or face my... wrath? Rath? Rash! Face my RASH!"' },
-  bristle: { name: 'Bosun Bristle', short: 'Bristle', torso: '#e8e4dc', legs: '#2a3a6a', skin: '#7a5a4a', hat: { type: 'bandana', color: '#c82a2a' },
-    rat: { ears: '#7a5a4a', inner: '#e8a0a8', tail: '#d8a0a8' },
-    face: { snout: '#9a7a6a', nose: '#2a1a1a', whiskers: '#d0c0b0', buck: true, brows: '#2a1a10', mouth: 'grin' }, art: 'pirate', hand: 'anchor', ability: 'smash', color: '#c82a2a',
+  bristle: { name: 'Bosun Bristle', short: 'Bristle', torso: '#3a2a24', legs: '#2a2020', skin: '#8a8a92', hat: { type: 'tricorn', color: '#1a1616' },
+    rat: { ears: '#8a8a92', inner: '#e8a0a8', tail: '#d8a0a8' },
+    face: { snout: '#a8a8b0', nose: '#2a1a1a', whiskers: '#d0d0d0', eyes: '#ffd040', buck: true, brows: '#2a2a2a', mouth: 'grin' }, art: 'coat', hand: 'anchor', ability: 'smash', color: '#c82a2a',
     power: 'Anchor Swing', powerText: 'Smashes cracked bricks with a ship\'s anchor. Says "pardon me" first.',
     desc: 'The biggest, politest pirate in the sky. Apologises to everything he breaks.', book: '' },
   guard: { name: 'Rat Deckhand', short: 'Deckhand', torso: '#e8e4dc', legs: '#3a3a3a', skin: '#9a9aa0', hat: { type: 'bandana', color: '#c82a2a' },
     rat: { ears: '#9a9aa0', inner: '#e8a0a8', tail: '#d8a0a8' },
     face: { snout: '#b0b0b6', nose: '#2a1a1a', whiskers: '#d0d0d0', buck: true, angry: true, brows: '#3a3a3a', mouth: 'smirk' }, art: 'pirate', hand: 'sword', ability: 'none', color: '#c82a2a',
     power: 'Rusty Cutlass', powerText: 'Just hits things. Says "yarr" a lot.', desc: 'One of Captain Ratchet\'s sky-pirate crew.', book: '' },
-  archer: { name: 'Rat Gunner', short: 'Gunner', torso: '#e8e4dc', legs: '#3a3a3a', skin: '#a09a90', hat: { type: 'bandana', color: '#2a5ac8' },
+  archer: { name: 'Rat Gunner', short: 'Gunner', torso: '#e8e4dc', legs: '#3a3a3a', skin: '#a09a90', hat: { type: 'goggles', color: '#4a3020' },
     rat: { ears: '#a09a90', inner: '#e8a0a8', tail: '#d8a0a8' },
     face: { snout: '#b8b2a8', nose: '#2a1a1a', whiskers: '#d0d0d0', buck: true, angry: true, brows: '#3a3a3a', mouth: 'flat' }, art: 'pirate', hand: 'rifle', ability: 'none', color: '#2a5ac8', power: '', powerText: '', desc: '', book: '' },
   brute: { name: 'Bilge Brute', short: 'Brute', torso: '#e8e4dc', legs: '#3a2a1a', skin: '#6e6a60', hat: { type: 'none' },
     rat: { ears: '#6e6a60', inner: '#e8a0a8', tail: '#d8a0a8' },
     face: { snout: '#8a867c', nose: '#1a1a1a', whiskers: '#c0c0c0', buck: true, angry: true, brows: '#2a2a2a', mouth: 'teeth' }, art: 'pirate', hand: null, big: 1.7, ability: 'none', color: '#6e6a60', power: '', powerText: '', desc: '', book: '' },
-  watch: { name: 'Gloom Moth', short: 'Gloom Moth', torso: '#5a4a7a', legs: '#3a2a5a', skin: '#c8bcd8', hat: { type: 'antennae', color: '#3a2a5a' }, cape: '#8a7aa8', capeLining: '#b8a0d8',
+  watch: { name: 'Gloom Moth', short: 'Gloom Moth', torso: '#5a4a7a', legs: '#3a2a5a', skin: '#c8bcd8', hat: { type: 'antennae', color: '#3a2a5a' }, wings: { color: '#6a5a8a', edge: '#3a2a5a', spot: '#c060ff' }, ruff: '#d8d0e8',
     face: { eyes: '#c040ff', angry: true, brows: '#3a2a5a', mouth: 'flat' }, art: 'moth', hand: null, ability: 'none', color: '#8a6ab8', power: '', powerText: '', desc: 'Countess Nocturna\'s fluttery guards.', book: '' }
 };
 X.HEROES = ['goldie', 'tansy', 'butterbean', 'ziggy', 'wren', 'inkwell', 'ember'];
@@ -300,6 +303,31 @@ function torsoTexture(def) {
         g.fillStyle = GOLD; [16, 26, 36].forEach(y => { g.beginPath(); g.arc(42, y, 2, 0, 7); g.fill(); });
         break;
       }
+      case 'adventurer':
+        // mustard explorer's tunic with a brown cross-strap, buckled belt and a pouch
+        g.fillStyle = '#f0d8a0'; g.beginPath(); g.moveTo(24, 0); g.lineTo(32, 10); g.lineTo(40, 0); g.fill();
+        g.fillStyle = dark; g.fillRect(31, 10, 2, 36);
+        g.fillStyle = '#6a3e1e'; g.save(); g.translate(32, 26); g.rotate(-0.8); g.fillRect(-44, -4, 88, 8); g.restore();
+        g.fillStyle = '#d4a017'; g.fillRect(20, 30, 6, 6);
+        g.fillStyle = '#5a3418'; g.fillRect(0, 46, 64, 7); g.fillStyle = '#e8c048'; g.fillRect(27, 45, 10, 9); g.fillStyle = '#5a3418'; g.fillRect(30, 48, 4, 3);
+        g.fillStyle = '#7a4a24'; g.fillRect(44, 52, 10, 10);
+        break;
+      case 'granny':
+        // maroon cardigan with fluffy cream trim over a cream apron with a paw print
+        g.fillStyle = '#f4ead8'; g.fillRect(16, 6, 32, 58); g.fillRect(0, 0, 64, 4);
+        g.fillStyle = '#f4ead8'; g.fillRect(10, 0, 5, 64); g.fillRect(49, 0, 5, 64);
+        g.fillStyle = '#7a2a3a'; g.beginPath(); g.arc(32, 38, 5, 0, 7); g.fill();
+        [[25, 30], [29, 27], [35, 27], [39, 30]].forEach(p => { g.beginPath(); g.arc(p[0], p[1], 2.2, 0, 7); g.fill(); });
+        g.fillStyle = '#e8dcc4'; g.fillRect(16, 50, 32, 2);
+        break;
+      case 'captain':
+        // dark captain's coat with gold buttons, gold edging and a red sash
+        g.fillStyle = '#f4f0e8'; g.beginPath(); g.moveTo(24, 0); g.lineTo(32, 14); g.lineTo(40, 0); g.fill();
+        g.strokeStyle = '#d4a017'; g.lineWidth = 2; g.beginPath(); g.moveTo(20, 0); g.lineTo(28, 64); g.moveTo(44, 0); g.lineTo(36, 64); g.stroke();
+        g.fillStyle = '#d4a017'; [18, 28, 38].forEach(y => { g.beginPath(); g.arc(22, y, 2, 0, 7); g.arc(42, y, 2, 0, 7); g.fill(); });
+        g.fillStyle = '#b8282a'; g.fillRect(0, 44, 64, 7);
+        g.fillStyle = '#d4a017'; g.fillRect(0, 0, 10, 4); g.fillRect(54, 0, 10, 4);
+        break;
       case 'scout':
         g.fillStyle = '#e8dcb0'; g.beginPath(); g.moveTo(22, 0); g.lineTo(32, 14); g.lineTo(42, 0); g.fill();
         g.fillStyle = '#6a4a2a'; g.save(); g.translate(32, 32); g.rotate(0.75); g.fillRect(-42, -3, 84, 6); g.restore();
@@ -355,23 +383,55 @@ function torsoTexture(def) {
   }, false);
 }
 
+/* ---------- sculpted parts from Blender (js/models.js, built by tools/build_models.py) ---------- */
+function b64(s, Type) { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Type(u.buffer); }
+function partGeo(name) {
+  const m = X.MODELS && X.MODELS[name];
+  if (!m) return null;
+  const p = b64(m.p, Int16Array), n = b64(m.n, Int8Array), g = new T.BufferGeometry();
+  const pos = new Float32Array(p.length), nor = new Float32Array(n.length);
+  for (let i = 0; i < p.length; i++) pos[i] = p[i] / 32767;
+  for (let i = 0; i < n.length; i++) nor[i] = n[i] / 127;
+  g.setAttribute('position', new T.BufferAttribute(pos, 3));
+  g.setAttribute('normal', new T.BufferAttribute(nor, 3));
+  g.setIndex(new T.BufferAttribute(b64(m.i, m.w ? Uint32Array : Uint16Array), 1));
+  return g;
+}
+// the face is painted on a band that wraps the head, the same layout as the old round head
+function headGeo() {
+  const g = partGeo('head').toNonIndexed(), p = g.attributes.position, uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i++) { uv[i * 2] = 0.5 + Math.atan2(p.getX(i), p.getZ(i)) / (Math.PI * 2); uv[i * 2 + 1] = (p.getY(i) + 0.135) / 0.27; }
+  for (let t = 0; t < p.count; t += 3) {
+    const us = [uv[t * 2], uv[t * 2 + 2], uv[t * 2 + 4]];
+    if (Math.max(...us) - Math.min(...us) > 0.5) for (let k = 0; k < 3; k++) if (us[k] > 0.5) uv[(t + k) * 2] -= 1;
+  }
+  g.setAttribute('uv', new T.BufferAttribute(uv, 2));
+  return g;
+}
+// the torso: the print goes on the front, the sides and back stay plain
+function torsoGeo() {
+  const src = partGeo('torso').toNonIndexed(), p = src.attributes.position, nr = src.attributes.normal;
+  const back = [], front = [];
+  const a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3();
+  for (let t = 0; t < p.count; t += 3) {
+    a.fromBufferAttribute(p, t); b.fromBufferAttribute(p, t + 1); c.fromBufferAttribute(p, t + 2);
+    const nz = b.clone().sub(a).cross(c.clone().sub(a)).normalize().z;
+    (nz > 0.55 ? front : back).push(t);
+  }
+  const order = back.concat(front), n = p.count;
+  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2);
+  order.forEach((t, j) => { for (let k = 0; k < 3; k++) { const i = t + k, o = j * 3 + k, y = p.getY(i), w = 0.46 * (1 - 0.2 * (y + 0.25) / 0.5);
+    pos.set([p.getX(i), y, p.getZ(i)], o * 3); nor.set([nr.getX(i), nr.getY(i), nr.getZ(i)], o * 3); uv.set([0.5 + p.getX(i) / w, (y + 0.25) / 0.5], o * 2); } });
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 3)); g.setAttribute('uv', new T.BufferAttribute(uv, 2));
+  g.addGroup(0, back.length * 3, 0); g.addGroup(back.length * 3, front.length * 3, 1);
+  return g;
+}
+
 /* ---------- shared figure geometry ---------- */
 const G = {};
 function geo() {
   if (G.leg) return G;
-  const FG = window.XB_FIGGEO;
-  if (FG) { // the Blender-modelled parts
-    const build = d => {
-      const g = new T.BufferGeometry();
-      g.setAttribute('position', new T.Float32BufferAttribute(d.p, 3));
-      g.setAttribute('normal', new T.Float32BufferAttribute(d.n, 3));
-      if (d.u) g.setAttribute('uv', new T.Float32BufferAttribute(d.u, 2));
-      g.setIndex(d.i); d.g.forEach(r => g.addGroup(r[0], r[1], r[2])); g.computeBoundingSphere();
-      return g;
-    };
-    ['leg', 'foot', 'hip', 'torso', 'arm', 'hand', 'neck', 'head', 'headStud', 'skirt'].forEach(k => { G[k] = build(FG[k]); });
-    return G;
-  }
   G.leg = new T.BoxGeometry(0.21, 0.42, 0.25); G.leg.translate(0, -0.21, 0);
   G.foot = new T.BoxGeometry(0.21, 0.1, 0.31); G.foot.translate(0, -0.47, 0.03);
   G.hip = new T.BoxGeometry(0.46, 0.12, 0.25);
@@ -384,6 +444,11 @@ function geo() {
   G.head = new T.CylinderGeometry(0.155, 0.155, 0.27, 24);
   G.headStud = new T.CylinderGeometry(0.085, 0.085, 0.05, 14);
   G.skirt = new T.CylinderGeometry(0.2, 0.31, 0.58, 10);
+  G.sculpted = !!(X.MODELS && X.MODELS.head);
+  if (G.sculpted) {
+    ['leg', 'foot', 'hip', 'arm', 'hand', 'ear', 'earIn', 'ratEar'].forEach(k => { G['m_' + k] = partGeo(k); });
+    G.m_head = headGeo(); G.m_torso = torsoGeo();
+  }
   return G;
 }
 
@@ -395,10 +460,10 @@ function hatMesh(h, skin) {
   switch (h.type) {
     case 'pith': add(cap(0.2), 0, 0.04, 0).scale.set(1, 0.85, 1.1); add(new T.CylinderGeometry(0.27, 0.27, 0.025, 20), 0, 0.04, 0.01).scale.set(1, 1, 1.12); add(new T.CylinderGeometry(0.2, 0.2, 0.04, 20), 0, 0.07, 0, X.mat('#5a3a1a')); break;
     case 'turban': add(cap(0.19, 0.55), 0, 0.0, 0).scale.set(1, 1.1, 1); add(new T.TorusGeometry(0.16, 0.05, 8, 20), 0, 0.03, 0).rotation.x = Math.PI / 2; add(new T.SphereGeometry(0.035, 8, 8), 0, 0.1, 0.18, X.mat('#d0102a', 'shiny')); break;
-    case 'bun': add(cap(0.168, 0.55), 0, -0.02, 0); add(new T.BoxGeometry(0.3, 0.2, 0.08), 0, -0.1, -0.12); add(new T.SphereGeometry(0.085, 12, 10), 0, 0.08, -0.15); break;
+    case 'bun': add(cap(0.168, 0.55), 0, -0.02, 0); add(new T.SphereGeometry(0.16, 16, 10), 0, -0.06, -0.07).scale.set(1.02, 0.72, 0.62); add(new T.SphereGeometry(0.085, 12, 10), 0, 0.08, -0.15); break;
     case 'bowler': add(cap(0.175), 0, 0.03, 0).scale.set(1, 0.9, 1); add(new T.CylinderGeometry(0.235, 0.235, 0.02, 20), 0, 0.03, 0); break;
     case 'slick': add(cap(0.167, 0.48), 0, -0.01, 0); add(new T.BoxGeometry(0.29, 0.16, 0.07), 0, -0.08, -0.12); add(new T.SphereGeometry(0.06, 10, 8), 0.05, 0.12, 0.1).scale.set(1.6, 0.6, 1); break;
-    case 'side': add(cap(0.167, 0.45), 0, -0.01, 0); add(new T.BoxGeometry(0.29, 0.14, 0.07), 0, -0.07, -0.12); break;
+    case 'side': add(cap(0.167, 0.45), 0, -0.01, 0); add(new T.SphereGeometry(0.155, 16, 10), 0, -0.05, -0.07).scale.set(1, 0.6, 0.6); break;
     case 'wild': add(cap(0.172, 0.55), 0, -0.02, 0); for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; const c = add(new T.ConeGeometry(0.05, 0.16, 6), Math.cos(a) * 0.11, 0.09, Math.sin(a) * 0.11 - 0.02); c.rotation.set(Math.sin(a) * 0.7, 0, -Math.cos(a) * 0.7); } break;
     case 'cowboy': add(new T.CylinderGeometry(0.3, 0.3, 0.025, 22), 0, 0.03, 0).scale.set(1, 1, 0.9); add(new T.CylinderGeometry(0.14, 0.165, 0.16, 18), 0, 0.12, 0); add(new T.CylinderGeometry(0.168, 0.168, 0.03, 18), 0, 0.06, 0, X.mat('#3a2010')); break;
     case 'tophat': add(new T.CylinderGeometry(0.24, 0.24, 0.02, 22), 0, 0.03, 0); add(new T.CylinderGeometry(0.15, 0.15, 0.32, 20), 0, 0.2, 0); add(new T.CylinderGeometry(0.152, 0.152, 0.05, 20), 0, 0.07, 0, X.mat('#7a1020')); break;
@@ -435,14 +500,34 @@ function hatMesh(h, skin) {
     case 'headdress': add(cap(0.172, 0.52), 0, -0.01, 0); { const t = add(new T.TorusGeometry(0.18, 0.04, 6, 20, Math.PI), 0, 0.02, 0.02, X.mat('#d4a017', 'shiny')); t.rotation.x = -0.4; } add(new T.BoxGeometry(0.34, 0.36, 0.08), 0, -0.14, -0.13); break;
     case 'hood': add(cap(0.21, 0.6), 0, -0.04, -0.01).scale.set(1, 1.15, 1.1); add(new T.BoxGeometry(0.36, 0.3, 0.12), 0, -0.14, -0.13); break;
     case 'morion': add(cap(0.18, 0.5), 0, 0.03, 0).scale.set(1, 1.1, 1.1); add(new T.CylinderGeometry(0.27, 0.27, 0.02, 20), 0, 0.04, 0).scale.set(0.8, 1, 1.25); add(new T.BoxGeometry(0.03, 0.1, 0.34), 0, 0.22, 0); break;
+    case 'mane': {
+      // a big wavy golden mane that falls past the shoulders, with flying goggles pushed up on top
+      add(cap(0.185, 0.56), 0, -0.01, -0.005).scale.set(1.05, 0.95, 1.05);
+      for (let r = 0; r < 3; r++) for (let i = 0; i < 9; i++) { const a = Math.PI * 0.05 + i / 8 * Math.PI * 0.9; add(new T.SphereGeometry(0.075 - r * 0.005, 9, 7), Math.cos(a) * (0.2 + r * 0.02), 0.02 - r * 0.13, -Math.sin(a) * 0.15 - 0.03 - r * 0.02); }
+      [-1, 1].forEach(sd => { for (let k = 0; k < 4; k++) add(new T.SphereGeometry(0.07, 9, 7), sd * (0.19 + (k % 2) * 0.03), -0.04 - k * 0.1, 0.03 - k * 0.02); });
+      for (let i = 0; i < 5; i++) { const fr = add(new T.SphereGeometry(0.06, 8, 6), -0.12 + i * 0.06, 0.06 + Math.sin(i) * 0.015, 0.14); fr.scale.set(1.1, 0.7, 0.8); }
+      if (h.goggles) { const gm = X.mat('#7ac8ff', 'glass'); const band = add(new T.TorusGeometry(0.19, 0.018, 6, 22, Math.PI), 0, 0.09, 0, X.mat('#5a3418', 'shiny')); band.rotation.set(-1.2, 0, 0);
+        [-1, 1].forEach(sd => { const r = add(new T.TorusGeometry(0.05, 0.016, 6, 14), sd * 0.065, 0.16, 0.12, X.mat('#d4a017', 'shiny')); r.rotation.x = -0.9; add(new T.CircleGeometry(0.045, 12), sd * 0.065, 0.162, 0.122, gm).rotation.x = -0.9; }); }
+      break;
+    }
+    case 'cowl': { const hm = X.mat(h.color, 'shiny').clone(); hm.side = T.DoubleSide; add(new T.SphereGeometry(0.205, 18, 10, Math.PI * 0.82, Math.PI * 1.36, 0, Math.PI * 0.62), 0, -0.04, -0.02, hm).scale.set(1.05, 1.15, 1.1); add(new T.SphereGeometry(0.2, 16, 10), 0, -0.13, -0.09).scale.set(1, 0.95, 0.6); break; }
+    case 'mothcrown': {
+      // fluffy white hair, a little gold tiara and two feathery antennae
+      add(cap(0.18, 0.5), 0, -0.01, 0, X.mat('#ffffff', 'shiny')).scale.set(1.05, 0.95, 1.05);
+      for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; add(new T.SphereGeometry(0.06, 8, 6), Math.cos(a) * 0.16, 0.04, Math.sin(a) * 0.16, X.mat('#ffffff', 'shiny')); }
+      const gold = X.mat('#e8c048', 'shiny'); add(new T.CylinderGeometry(0.12, 0.13, 0.05, 16, 1, true), 0, 0.1, 0.02, gold);
+      add(new T.OctahedronGeometry(0.035), 0, 0.15, 0.13, X.mat('#ff60e0', 'glow'));
+      [-1, 1].forEach(sd => { const a = add(new T.CylinderGeometry(0.012, 0.012, 0.32, 5), sd * 0.07, 0.25, 0.02); a.rotation.z = -sd * 0.5; const f = add(new T.SphereGeometry(0.06, 8, 6), sd * 0.16, 0.39, 0.02); f.scale.set(1.6, 0.6, 0.4); });
+      break;
+    }
     case 'tuft': add(cap(0.172, 0.42), 0, -0.005, 0).scale.set(1, 0.8, 1); { const t = add(new T.ConeGeometry(0.06, 0.16, 6), 0.02, 0.14, 0.06); t.rotation.set(0.5, 0, -0.3); } add(new T.SphereGeometry(0.06, 8, 6), 0, -0.04, -0.17); add(new T.CylinderGeometry(0.035, 0.02, 0.26, 6), 0, -0.2, -0.19); break;
     case 'spiky': add(cap(0.17, 0.4), 0, -0.01, 0).scale.set(1, 0.75, 1); for (let i = 0; i < 5; i++) { const c = add(new T.ConeGeometry(0.04, 0.13, 5), -0.08 + i * 0.04, 0.09, 0.06 - Math.abs(i - 2) * 0.02); c.rotation.x = 0.3; } break;
     case 'aviator': { add(cap(0.18, 0.5), 0, -0.01, 0).scale.set(1, 0.9, 1.05); [-1, 1].forEach(sd => add(new T.BoxGeometry(0.04, 0.16, 0.1), sd * 0.17, -0.1, 0)); const gm = X.mat('#9ad0ff', 'glass'); [-1, 1].forEach(sd => { const r = add(new T.TorusGeometry(0.045, 0.014, 6, 14), sd * 0.06, 0.06, 0.15, X.mat('#d4a017', 'shiny')); r.rotation.x = -0.4; add(new T.CircleGeometry(0.04, 12), sd * 0.06, 0.06, 0.155, gm).rotation.x = -0.4; }); break; }
     case 'goggles': { const b = add(new T.TorusGeometry(0.163, 0.02, 6, 24), 0, 0.02, 0); b.rotation.x = Math.PI / 2; [-1, 1].forEach(sd => { add(new T.CylinderGeometry(0.05, 0.05, 0.05, 12), sd * 0.065, 0.04, 0.16, X.mat('#d4a017', 'shiny')).rotation.x = Math.PI / 2; add(new T.CircleGeometry(0.038, 12), sd * 0.065, 0.04, 0.187, X.mat('#ff9a3a', 'glow')); }); break; }
     case 'antennae': [-1, 1].forEach(sd => { const a = add(new T.CylinderGeometry(0.012, 0.012, 0.3, 5), sd * 0.07, 0.15, 0.02); a.rotation.z = -sd * 0.45; const f = add(new T.SphereGeometry(0.05, 8, 6), sd * 0.14, 0.29, 0.02); f.scale.set(1.5, 0.7, 0.5); }); add(cap(0.168, 0.35), 0, -0.01, 0); break;
-    case 'tricorn': { add(new T.CylinderGeometry(0.2, 0.2, 0.06, 3), 0, 0.06, 0).rotation.y = Math.PI; add(new T.CylinderGeometry(0.13, 0.16, 0.12, 14), 0, 0.12, 0); add(new T.BoxGeometry(0.08, 0.06, 0.02), 0, 0.13, 0.14, X.mat('#f4f4f4', 'shiny')); break; }
+    case 'tricorn': { add(new T.CylinderGeometry(0.2, 0.2, 0.06, 3), 0, 0.06, 0).rotation.y = Math.PI; add(new T.CylinderGeometry(0.13, 0.16, 0.12, 14), 0, 0.12, 0); add(new T.BoxGeometry(0.08, 0.06, 0.02), 0, 0.13, 0.14, X.mat('#f4f4f4', 'shiny')); if (h.feather) { const f = add(new T.ConeGeometry(0.05, 0.34, 6), -0.12, 0.24, -0.04, X.mat(h.feather, 'shiny')); f.rotation.z = 0.7; f.scale.z = 0.4; } break; }
     case 'bandana': add(cap(0.172, 0.42), 0, -0.005, 0).scale.set(1, 0.8, 1); add(new T.SphereGeometry(0.04, 6, 6), 0.06, -0.02, -0.17); { const k = add(new T.BoxGeometry(0.03, 0.12, 0.05), 0.09, -0.08, -0.18); k.rotation.z = 0.3; } break;
-    case 'cap': add(cap(0.172, 0.4), 0, 0.02, 0).scale.set(1, 0.7, 1.05); add(new T.BoxGeometry(0.24, 0.02, 0.12), 0, 0.03, 0.18); break;
+    case 'cap': add(cap(0.178, 0.5), 0, -0.01, 0).scale.set(1, 0.72, 1.05); { const br = add(new T.CylinderGeometry(0.13, 0.13, 0.018, 18, 1, false, -Math.PI / 2, Math.PI), 0, -0.005, 0.14); br.scale.set(1, 1, 0.75); br.rotation.x = 0.12; } add(new T.SphereGeometry(0.02, 6, 5), 0, 0.12, 0); break;
   }
   return g;
 }
@@ -490,13 +575,13 @@ X.makeFig = function (id, opts) {
     mesh(g0.skirt, legM, body, 0, 0.29, 0);
   } else {
     body.add(f.legL, f.legR);
-    [f.legL, f.legR].forEach(l => { mesh(g0.leg, legM, l); mesh(g0.foot, legM, l); });
+    [f.legL, f.legR].forEach(l => { mesh(g0.sculpted ? g0.m_leg : g0.leg, legM, l); mesh(g0.sculpted ? g0.m_foot : g0.foot, legM, l); });
   }
-  mesh(g0.hip, hipM, body, 0, 0.57, 0);
+  mesh(g0.sculpted ? g0.m_hip : g0.hip, hipM, body, 0, 0.57, 0);
   // torso with its print on the front
   const tt = torsoTexture(def);
   const front = new T.MeshPhongMaterial({ map: tt, shininess: 40 }); mats.push(front);
-  f.torso = new T.Mesh(g0.torso, [torsoM, torsoM, torsoM, torsoM, front, torsoM]); f.torso.position.y = 0.88; f.torso.castShadow = true; body.add(f.torso);
+  f.torso = g0.sculpted ? new T.Mesh(g0.m_torso, [torsoM, front]) : new T.Mesh(g0.torso, [torsoM, torsoM, torsoM, torsoM, front, torsoM]); f.torso.position.y = 0.88; f.torso.castShadow = true; body.add(f.torso);
   if (def.key) { const k = new T.Group(); const km = M('#e8c860'); mesh(new T.CylinderGeometry(0.025, 0.025, 0.18, 8), km, k, 0, 0, -0.09).rotation.x = Math.PI / 2; mesh(new T.TorusGeometry(0.08, 0.025, 6, 12), km, k, 0, 0, -0.2); k.position.set(0, 0.92, -0.12); body.add(k); f.key = k; }
   // arms
   f.armL = new T.Group(); f.armR = new T.Group();
@@ -504,7 +589,7 @@ X.makeFig = function (id, opts) {
   f.armL.rotation.z = -0.12; f.armR.rotation.z = 0.12;
   body.add(f.armL, f.armR);
   const armM = def.sleeves ? M(def.sleeves) : torsoM;
-  [f.armL, f.armR].forEach(a => { mesh(g0.arm, armM, a); mesh(g0.hand, skinM, a); });
+  [f.armL, f.armR].forEach(a => { mesh(g0.sculpted ? g0.m_arm : g0.arm, armM, a); mesh(g0.sculpted ? g0.m_hand : g0.hand, skinM, a); });
   if (def.puff) {
     // puffed sleeves at the shoulders, plain or striped
     const pm = Array.isArray(def.puff) ? new T.MeshPhongMaterial({ shininess: 40, map: X.canvasTex(32, 16, g => { def.puff.forEach((c, i) => { g.fillStyle = c; for (let x = i * 4; x < 32; x += 4 * def.puff.length) g.fillRect(x, 0, 4, 16); }); }) }) : M(def.puff);
@@ -520,31 +605,56 @@ X.makeFig = function (id, opts) {
     const cape = new T.Mesh(cg, [capeM, capeM, capeM, capeM, linM, capeM]); cape.position.set(0, 1.12, -0.15); cape.rotation.x = 0.14; cape.castShadow = true; body.add(cape); f.cape = cape;
     [-1, 1].forEach(sd => { const c = mesh(new T.SphereGeometry(0.075, 10, 8), capeM, body, sd * 0.19, 1.1, -0.07); c.scale.set(1.2, 0.7, 1.3); });
   }
+  if (def.wings) {
+    // two big moth wings with eye spots, flapping from the shoulders
+    const w = def.wings;
+    const tex = X.canvasTex(128, 128, g => {
+      g.fillStyle = w.edge; g.beginPath(); g.ellipse(64, 44, 60, 42, -0.25, 0, 7); g.fill(); g.beginPath(); g.ellipse(60, 98, 44, 28, 0.35, 0, 7); g.fill();
+      g.fillStyle = w.color; g.beginPath(); g.ellipse(64, 44, 52, 34, -0.25, 0, 7); g.fill(); g.beginPath(); g.ellipse(60, 98, 36, 21, 0.35, 0, 7); g.fill();
+      [[72, 40, 15], [58, 98, 9]].forEach(e => { g.fillStyle = '#f8e8ff'; g.beginPath(); g.arc(e[0], e[1], e[2], 0, 7); g.fill(); g.fillStyle = w.spot; g.beginPath(); g.arc(e[0], e[1], e[2] * 0.7, 0, 7); g.fill(); g.fillStyle = '#1a0a2a'; g.beginPath(); g.arc(e[0], e[1], e[2] * 0.35, 0, 7); g.fill(); });
+    }, false);
+    const wm = new T.MeshPhongMaterial({ map: tex, transparent: true, alphaTest: 0.4, side: T.DoubleSide, shininess: 20 }); mats.push(wm);
+    f.wings = [-1, 1].map(sd => {
+      const pv = new T.Group(); pv.position.set(sd * 0.05, 1.0, -0.15); body.add(pv);
+      const pl = new T.Mesh(new T.PlaneGeometry(0.85, 0.85), wm); pl.position.set(sd * 0.42, 0.05, 0); pl.scale.x = sd; pv.add(pl);
+      pv.userData.sd = sd; return pv;
+    });
+  }
+  if (def.ruff) { const rm = M(def.ruff); for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; mesh(new T.SphereGeometry(0.07, 8, 6), rm, body, Math.cos(a) * 0.17, 1.13, Math.sin(a) * 0.12); } }
   const item = itemMesh(def.hand); item.position.set(0, -0.37, 0.05); f.armR.add(item); f.item = item;
   // head
   mesh(g0.neck, skinM, body, 0, 1.15, 0);
   f.head = new T.Group(); f.head.position.y = 1.32; body.add(f.head);
   const faceM = new T.MeshPhongMaterial({ map: faceTexture(def), shininess: 30 }); mats.push(faceM);
-  const hm = new T.Mesh(g0.head, [faceM, skinM, skinM]); hm.rotation.y = Math.PI; hm.castShadow = true; f.head.add(hm);
-  mesh(g0.headStud, skinM, f.head, 0, 0.16, 0);
-  const hat = hatMesh(def.hat, def.skin); hat.position.y = 0.13; f.head.add(hat);
+  if (g0.sculpted) { const hm = new T.Mesh(g0.m_head, faceM); hm.castShadow = true; f.head.add(hm); }
+  else { const hm = new T.Mesh(g0.head, [faceM, skinM, skinM]); hm.rotation.y = Math.PI; hm.castShadow = true; f.head.add(hm); mesh(g0.headStud, skinM, f.head, 0, 0.16, 0); }
+  const hat = hatMesh(def.hat, def.skin); hat.position.y = g0.sculpted ? 0.1 : 0.13; if (g0.sculpted) hat.scale.set(1.08, 1, 1.08); f.head.add(hat);
   if (def.cat || def.rat) {
     const c = def.cat || def.rat, em = M(c.ears), im = M(c.inner || c.ears);
     [-1, 1].forEach(sd => {
       if (def.cat) {
         const big = c.big ? 1.3 : 1, up = def.hat && def.hat.type !== 'none' && def.hat.type !== 'goggles' && def.hat.type !== 'spiky' ? 0.06 : 0, wx = up ? 0.115 : 0.1;
-        const e = mesh(new T.ConeGeometry(0.075 * big, 0.15 * big, 4), em, f.head, sd * wx, 0.2 + up + (big - 1) * 0.05, -0.01); e.rotation.set(0, Math.PI / 4, -sd * 0.28);
-        const n = mesh(new T.ConeGeometry(0.045 * big, 0.1 * big, 3), im, f.head, sd * wx, 0.19 + up + (big - 1) * 0.05, 0.035); n.rotation.z = -sd * 0.28;
+        if (g0.sculpted) {
+          [[g0.m_ear, em], [g0.m_earIn, im]].forEach(([gg, mm], q) => { const e = mesh(gg, mm, f.head, sd * (wx + 0.005), 0.105 + up * 0.9, -0.005 + q * 0.004); e.rotation.set(-0.12, -sd * 0.3, -sd * 0.3); e.scale.setScalar(big); });
+        } else {
+          const e = mesh(new T.ConeGeometry(0.075 * big, 0.15 * big, 4), em, f.head, sd * wx, 0.2 + up + (big - 1) * 0.05, -0.01); e.rotation.set(0, Math.PI / 4, -sd * 0.28);
+          const n = mesh(new T.ConeGeometry(0.045 * big, 0.1 * big, 3), im, f.head, sd * wx, 0.19 + up + (big - 1) * 0.05, 0.035); n.rotation.z = -sd * 0.28;
+        }
         if (c.tufts) { const t = mesh(new T.ConeGeometry(0.018, 0.09, 4), M(c.tufts), f.head, sd * (wx + 0.04), 0.31 + up, -0.01); t.rotation.z = -sd * 0.28; }
       } else {
-        const e = mesh(new T.CylinderGeometry(0.085, 0.085, 0.03, 14), em, f.head, sd * 0.13, 0.19, -0.01); e.rotation.set(Math.PI / 2, 0, -sd * 0.4);
-        const n = mesh(new T.CylinderGeometry(0.055, 0.055, 0.032, 12), im, f.head, sd * 0.13, 0.19, 0.0); n.rotation.set(Math.PI / 2, 0, -sd * 0.4);
+        if (g0.sculpted) {
+          const e = mesh(g0.m_ratEar, em, f.head, sd * 0.14, 0.17, -0.02); e.rotation.set(-0.15, -sd * 0.35, -sd * 0.4);
+          const n = mesh(g0.m_ratEar, im, f.head, sd * 0.142, 0.168, -0.004); n.rotation.copy(e.rotation); n.scale.set(0.66, 0.66, 0.6);
+        } else {
+          const e = mesh(new T.CylinderGeometry(0.085, 0.085, 0.03, 14), em, f.head, sd * 0.13, 0.19, -0.01); e.rotation.set(Math.PI / 2, 0, -sd * 0.4);
+          const n = mesh(new T.CylinderGeometry(0.055, 0.055, 0.032, 12), im, f.head, sd * 0.13, 0.19, 0.0); n.rotation.set(Math.PI / 2, 0, -sd * 0.4);
+        }
       }
     });
     // the tail: a tube curling out from the back of the hips
     const pts = def.cat ? [[0, 0, 0], [0, -0.06, -0.16], [0.02, 0.06, -0.32], [0.05, 0.3, -0.38], [0.08, 0.46, -0.3]] : [[0, 0, 0], [0, -0.18, -0.2], [0, -0.42, -0.32], [0.1, -0.5, -0.6], [0.22, -0.5, -0.8]];
     const curve = new T.CatmullRomCurve3(pts.map(p => new T.Vector3(p[0], p[1], p[2])));
-    const tail = new T.Group(); tail.position.set(0, 0.6, -0.12); body.add(tail);
+    const tail = new T.Group(); tail.position.set(0, 0.6, -0.12); if (c.tail) body.add(tail);
     const tw = def.cat ? (c.fluffy ? 0.055 : 0.04) : 0.022;
     mesh(new T.TubeGeometry(curve, 16, tw, 7), M(c.tail), tail);
     if (def.cat) {
@@ -588,6 +698,7 @@ X.animFig = function (f, s, dt) {
   f.armL.rotation.x += (aL - f.armL.rotation.x) * k; f.armR.rotation.x += (aR - f.armR.rotation.x) * k;
   f.armL.rotation.z += (-az - f.armL.rotation.z) * k; f.armR.rotation.z += (az - f.armR.rotation.z) * k;
   f.body.position.y = bob;
+  if (f.wings) { const fl = s.glide || s.air ? Math.sin(f.t * 16) * 0.6 : Math.sin(f.t * 3) * 0.25; f.wings.forEach(w => { w.rotation.y = w.userData.sd * (0.35 + fl); }); }
   if (f.tail) f.tail.rotation.y = Math.sin(f.t * (sp > 0.1 ? 9 : 2.4)) * (sp > 0.1 ? 0.25 : 0.35);
   if (f.cape) { const flow = 0.14 + sp * 0.5 + (s.air ? 0.45 : 0) + (s.glide ? 0.3 : 0); f.cape.rotation.x += (flow + Math.sin(f.t * 9) * 0.04 * sp - f.cape.rotation.x) * k; }
   if (f.key) f.key.rotation.z += dt * 3;
