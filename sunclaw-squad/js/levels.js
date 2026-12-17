@@ -125,6 +125,34 @@ function glideGap(W, zA, zB, lever, id) {
   W.lever(lever[0], lever[1], id);
   W.on(id, () => { h.hide(); W.popIn(() => W.box(0, -0.6, (zA + zB) / 2, 4, 0.6, d + 0.3, '#a8743a')); });
 }
+// an optional side route: it leaves the main path through an opening in the wall (or railing) at z1, runs outside
+// along a narrow ledge, and comes back in at z2. Side routes always stay between two gates, so they never skip a
+// puzzle. They hold a stud trail, crates, a pirate or two, and a tall perch with a blue stud (bounce pad or Ziggy).
+// o: side (-1 left, 1 right), edge = |x| where the main floor ends, wall = [inner, outer] |x| of the wall,
+//    z1 > z2, color, stones (break the middle into stepping stones), enemy, hint
+function sideRoute(W, o) {
+  const s = o.side, out = o.wall[1], w = 4.5, xc = s * (out + w / 2), col = o.color;
+  [o.z1, o.z2].forEach(z => {
+    W.cut(s * (o.wall[0] + 0.02), z + 1.6, s * (out + 0.4), z - 1.6);
+    if (out > o.edge + 0.02) W.slab(s * o.edge, z + 1.6, s * out, z - 1.6, 0, col, 0.6);
+    // a little arch of posts so the way out is easy to spot
+    [1.75, -1.75].forEach(dz => { W.deco(new T.CylinderGeometry(0.12, 0.14, 2.6, 8), '#d4a017', s * (o.wall[0] + 0.1), 1.3, z + dz); W.deco(new T.SphereGeometry(0.2, 10, 8), '#ffe27a', s * (o.wall[0] + 0.1), 2.75, z + dz, 'glow'); });
+  });
+  const a = o.z1 + 1.6, b = o.z2 - 1.6;
+  if (o.stones) {
+    W.slab(s * out, a, s * (out + w), o.z1 - 2.6, 0, col, 0.6);
+    W.slab(s * out, o.z2 + 2.6, s * (out + w), b, 0, col, 0.6);
+    for (let z = o.z1 - 2.6 - 1.2; z > o.z2 + 2.6 + 0.6; z -= 3.4) W.slab(s * (out + 0.4), z, s * (out + w - 0.4), Math.max(z - 2.2, o.z2 + 2.6 + 1.2), 0, col, 0.6);
+  } else W.slab(s * out, a, s * (out + w), b, 0, col, 0.6);
+  const zm = (o.z1 + o.z2) / 2;
+  W.studLine(xc, o.z1 - 1, xc, o.z2 + 1, Math.max(5, Math.round((o.z1 - o.z2) / 2)), 0, 20);
+  W.box(s * (out + w + 1.2), -0.6, zm, 2.4, 4.8, 2.4, col);
+  W.stud(s * (out + w + 1.2), 4.9, zm, 1000);
+  W.bounce(xc, zm);
+  W.breakable(o.crate || 'crate', s * (out + w - 0.7), zm + 3.2); W.breakable(o.crate || 'barrel', s * (out + w - 0.7), zm - 3.2);
+  if (o.enemy) W.enemy(o.enemy, xc, zm - 2);
+  W.hintZone(o.z1 + 2.5, o.hint || 'A side path! It loops around outside and comes back in. Explore it for bonus studs.', o.z1 - 3);
+}
 // a narrow lane between two walls watched by moth lookout lamps; the lever past them opens the gate after
 function lookouts(W, z1, z2, id, o) {
   o = o || {};
@@ -233,6 +261,7 @@ L.push({
     W.box(5, 0, -36, 2.4, 4.2, 2.4, '#7a7a82');
     W.studLine(0, -27, 0, -50, 10);
     secret(W, 'ledge', -5, -40, 1, '#7a7a82');
+    sideRoute(W, { side: 1, edge: 7, wall: [7, 8], z1: -28, z2: -50, color: '#9a9aa0', stones: true, enemy: 'guard', hint: 'A gap in the cliff wall! A narrow ledge loops around outside. Mind your step!' });
     W.npc('ziggy', 5, 4.2, -36, 0);
     W.cineZone({ z: -27, zMin: -33, lines: [
       { narr: 'Up on top of a tall rock, a small serval is waving both arms.' },
@@ -347,6 +376,7 @@ L.push({
     W.box(-5, 0, -58, 3, 1.2, 3, '#8a5a2a');
     secret(W, 'fire', 4.6, -60, 1, '#a8743a');
     secret(W, 'ledge', 4.6, -47, 2, '#8a5a2a');
+    sideRoute(W, { side: -1, edge: 8, wall: [7.6, 8], z1: -54.25, z2: -67.75, color: '#a8743a', enemy: 'archer', hint: 'A gangplank over the side! It runs along the hull and comes back aboard.' });
     W.enemy('guard', -2, -52); W.enemy('archer', 2, -60); W.enemy('guard', 0, -64);
     W.studLine(0, -46, 0, -66, 10);
     // build a bounce pad to reach a high crate stack with a blue stud
@@ -422,6 +452,7 @@ L.push({
     W.studLine(0, 3, 0, -12, 7); W.studRing(0, -20, 3, 12);
     W.hintZone(4, CONTROLS, -2);
     secret(W, 'crack', -5, -15, 0, '#3a5a4a');
+    sideRoute(W, { side: 1, edge: 8, wall: [7.5, 8.5], z1: -5, z2: -20.5, color: '#2a4a3a', crate: 'plant', enemy: 'watch', hint: 'A hidden path through the mushrooms! It loops outside and comes back.' });
     W.enemy('watch', -2, -10); W.enemy('watch', 2, -12); W.enemy('guard', 0, -22);
     W.npc('inkwell', 0, 0, 1, PI);
     W.cineZone({ z: -24, zMin: -30, pre: () => { W.removeNpc('inkwell'); W.npc('inkwell', 0, 0, -21.5, PI); }, lines: [
@@ -448,6 +479,7 @@ L.push({
     const pool = W.deco(new T.PlaneGeometry(5, 10), '#3affd0', 4.5, 0.03, -66, 'glow'); pool.rotation.x = -PI / 2;
     [[-6, -56], [6, -58], [-6, -72], [6.2, -76]].forEach(p => mushroom(W, p[0], p[1], X.rnd(2.5, 4.5)));
     secret(W, 'ledge', -5, -66, 1, '#3a5a4a');
+    sideRoute(W, { side: 1, edge: 8, wall: [7.5, 8.5], z1: -56, z2: -73, color: '#2a4a3a', stones: true, crate: 'plant', hint: 'Stepping stones along the lake! Hop around outside and come back in.' });
     W.enemy('watch', -2, -60); W.enemy('archer', 2, -70); W.enemy('watch', 0, -74);
     W.studLine(-2, -54, -2, -78, 10);
     W.checkpoint(-53);
@@ -550,6 +582,7 @@ L.push({
     crates(W, [[-6.5, -58, 'barrel'], [6.5, -54, 'crate'], [-6.5, -66, 'gearbox'], [6.5, -68, 'barrel']]);
     secret(W, 'ledge', 5, -66, 1, '#4a2a24');
     secret(W, 'ring', -5, -62, 2, '#5a3a30');
+    sideRoute(W, { side: -1, edge: 8, wall: [8, 9], z1: -55.5, z2: -69, color: '#4a3a34', stones: true, enemy: 'guard', hint: 'A side tunnel out over the lava! Hop the stones and come back in.' });
     W.enemy('guard', -2, -56); W.enemy('guard', 2, -58); W.enemy('brute', 0, -64);
     W.studLine(0, -48, 0, -68, 10);
     gateWall(W, -72, 7, '#3a2420', 'forgeDoor', { hw: 8.5, style: 'wall', doorColor: '#5a5a64' });
@@ -642,6 +675,7 @@ L.push({
     walls(W, -76, -92, 7, '#2a2040', 8);
     secret(W, 'fire', -5, -84, 1, '#5a5068');
     secret(W, 'ring', 5, -84, 2, '#5a5068');
+    sideRoute(W, { side: 1, edge: 8, wall: [7.5, 8.5], z1: -78.5, z2: -89.5, color: '#4a4058', enemy: 'watch', hint: 'A balcony around the outside of the spire! It comes back in further on.' });
     W.enemy('watch', 2, -82); W.enemy('guard', -1, -86);
     W.box(-5.75, 0, -92, 4.5, 7, 1, '#2a2040'); W.box(5.75, 0, -92, 4.5, 7, 1, '#2a2040'); W.box(0, 4, -92, 7, 3, 1, '#2a2040');
     W.cracked(0, 0, -92, 7, 4, 1, { value: 800, color: '#6a5a7a' });
