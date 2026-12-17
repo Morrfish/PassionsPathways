@@ -5,7 +5,13 @@
    C. The temple courts: Big Moment "A House of Prayer" (tables turned over, doves and sheep set free).
    D. The upper city at sunset: follow the man with the water jar, climb to the upper room, Big Moment "Get the Passover Ready", the Last Supper.
    E. The Garden of Gethsemane at night: Big Moment "Keep Watch".
-   F. The high priest's courtyard: sneak past the guards to the fire; Peter's denial; the rooster crows. */
+   F. The high priest's courtyard: sneak past the guards to the fire; Peter's denial; the rooster crows.
+   Branching routes (each one optional; the plain walk is always there, and every branch rejoins the main path):
+   1. Down from Bethphage: the stone steps by the village, or the goat path along the east ridge (rock-to-rock jumps, studs, a heart).
+   2. Terrace 1 down to terrace 3: the steps through the middle terrace, or the shepherds' cliff path down the west side (a rail-less plank, a lower ledge, pots and a heart).
+   3. Temple courts to the upper city: the old stone bridge, or along the top of the city wall from the Royal Porch onto the rooftops (studs, banners, a heart).
+   4. Gethsemane: the steps up to the high garden, or over the tall lamp rock and along a narrow plank (after building its steps; studs, a heart).
+   (The courtyard in F already splits: sneak along the ground, or take the high walkway on the wall.) */
 (function (X) {
 'use strict';
 const T = THREE, PI = Math.PI;
@@ -109,6 +115,16 @@ X.LEVELS[6] = {
     W.cracked(27.2, 8, 1, 2.4, 3.6, 8, { who: 'peter' });
     W.studLine(29, 3.5, 33, -2, 6, 8, 100); W.studRing(31, 1, 1.2, 6, 8, 100);
     W.breakable('basketp', 32.5, 3.6, { y: 8 }); W.breakable('pot', 32.6, -1.5, { y: 8 });
+    // BRANCH 1: two ways down the mountain. The stone steps (west), or the goat path along the east ridge:
+    // a rocky shelf, two stepping rocks and a ledge that joins the east end of terrace 1.
+    W.palm(22.5, -20.6, 8, 3.4);
+    W.cliff(15, -22, 21, -27, 7.2, '#b8a878', { grass: 4 });
+    W.stones([[19.5, -29.6, 0.9, 0], [16.8, -32.3, 0.9, -0.4]], 6.6, '#b0a080');
+    W.cliff(11.5, -34, 17.5, -40, 5.5, '#b8a878', { grass: 6 });
+    W.studLine(18, -23.2, 18, -26.4, 3, 7.2, 50); W.studLine(19.5, -29.6, 19.5, -29.6, 1, 6.6, 100); W.studLine(16.8, -32.3, 16.8, -32.3, 1, 6.2, 100);
+    W.studLine(15.5, -35, 13, -38.5, 4, 5.5, 50);
+    W.breakable('basketp', 16, -38.6, { y: 5.5, heart: true });
+    W.hintZone({ at: [18, -20, 4], y: 8 }, 'Two ways down the mountain: the stone steps by the village, or the goat path along this ridge. Jump from rock to rock!');
 
     /* ======================= B. Down the Mount of Olives: three terraces ======================= */
     // terrace 1 (top 5.5)
@@ -124,6 +140,15 @@ X.LEVELS[6] = {
     W.stones([[-36.6, -36], [-40.2, -38.6], [-43.6, -41.4]], 5.5);
     W.cliff(-52, -42, -42, -51, 5.5, '#b8a878', { grass: 10 }); W.olive(-49, -49, 5.5, 0.8);
     W.studLine(-36.6, -36, -43.6, -41.4, 4, 6.5, 100);
+    // BRANCH 2: the shepherds' cliff path down the west side: a narrow plank with no rails, a lower ledge,
+    // then steps straight down to terrace 3 (skipping the middle terrace and its steps)
+    W.palm(-31, -38.6, 5.5, 3.4);
+    W.plank(-27, -40, -27, -46.5, 5.5, 1.3);
+    W.cliff(-31, -46.5, -23, -53, 4.2, '#b0a070', { grass: 6 });
+    W.steps(-27, -53, -27, -58.2, 4.2, 0.5, 2.4, '#c8b898');
+    W.studLine(-27, -41, -27, -46, 4, 5.5, 50);
+    W.breakable('basketp', -30, -52, { y: 4.2, heart: true }); W.breakable('pot', -24, -47.6, { y: 4.2 }); W.breakable('sack', -24.2, -52.2, { y: 4.2 });
+    W.hintZone({ at: [-27, -37.5, 3.5], y: 5.5 }, 'Two ways down: the stone steps through the middle terrace, or the narrow shepherds\' path down the west cliff.');
     // terrace 2 (top 3)
     W.cliff(-12, -40, 20, -58, 3, '#b0a070', { grass: 40 });
     W.steps(6, -40, 6, -48, 5.5, 3, 3.2, '#c8b898');
@@ -216,6 +241,16 @@ X.LEVELS[6] = {
     W.plank(-32, -118, -46, -118, 3.5, 1.2);
     W.cliff(-49.5, -116, -46, -120, 3.5, '#d8ccb0');
     W.artifact(-47.8, 3.5, -118, 1);
+    // BRANCH 3: along the top of the city wall, from the south end of the Royal Porch over to the rooftops of the
+    // upper city (the other way is the old stone bridge below)
+    W.box(-43.5, -12, -126.5, 23, 15.5, 2.2, '#cfc0a0');
+    W.box(-54.4, 3.5, -126.5, 1.2, 0.3, 2.2, '#cfc0a0');
+    for (let x = -34; x >= -52; x -= 3) W.box(x, 3.5, -125.55, 1, 0.6, 0.3, '#bfb090', { solid: false });
+    W.banner(-38, 2.2, -127.65, '#c84a3a', 0, 2); W.banner(-46, 2.2, -127.65, '#3a6ab8', 0, 2);
+    W.studLine(-34, -126.5, -53, -126.5, 10, 3.5, 50);
+    W.breakable('amphora', -51.5, -126.8, { y: 3.5, heart: true });
+    W.hintZone({ at: [-28, -132, 4], y: 3.5 }, 'Two ways to the upper city: the old stone bridge below, or along the top of the city wall to the rooftops!');
+    W.hintZone({ at: [-23, -140, 3] }, 'The bridge goes over to the upper city. (There is a high way too: along the city wall from the Royal Porch.)');
     // the temple itself, up on its platform
     W.cliff(-18, -146, 18, -182, 2, '#dccca8');
     W.steps(0, -140, 0, -146, 0.5, 2, 8, STONE);
@@ -395,6 +430,7 @@ X.LEVELS[6] = {
     W.checkpoint(-40, 76, 2.5);
     W.cliff(64, -56, 100, -82, 5.5, '#5a6a4a', { grass: 30 });
     W.steps(60, -51, 60, -56, 2.5, 5.5, 2.6, '#7a7a6a');
+    W.cliff(58.7, -56, 64.2, -60, 5.5, '#5a6a4a', { grass: 4 }); // a landing at the top of the steps, joining the upper ledge
     W.checkpoint(-60, 70, 5.5);
     [[62, -20], [82, -22], [64, -32], [60, -44], [70, -50], [88, -44], [84, -52], [68, -66], [96, -62], [74, -78], [94, -78]].forEach((p, i) => W.olive(p[0], p[1], p[1] > -36 ? 1 : p[1] > -56 ? 2.5 : 5.5, 1 + (i % 3) * 0.15));
     for (let i = 0; i < 6; i++) W.rock(rnd(62, 98), rnd(-60, -80), rnd(0.5, 0.9), { y: 5.5 });
@@ -416,6 +452,12 @@ X.LEVELS[6] = {
     W.task(70, 6.7, -44, 'john', { id: WATCH, label: 'Press <b>{power}</b> to light the lamp on the high rock', value: 400, fn: () => lampOn(70, 6.7, -44.6) });
     W.build(75, -41, () => W.steps(77.2, -44, 71.2, -44, 2.5, 6.7, 1.8, '#7a7a6a'), { y: 2.5, value: 400 });
     W.hintZone({ at: [72, -40, 4] }, 'A lamp up on the tall rock! Hold <b>{use}</b> on the loose bricks to build some steps up to it.');
+    // BRANCH 4: from the top of the tall rock, a narrow plank runs up over the middle garden to the high ledge
+    // (the other way up is the steps on the west side)
+    W.plank(70.6, -45.2, 70.6, -57.6, 6.7, 1.2, '#6a5a3a');
+    W.studLine(70.6, -47, 70.6, -56, 6, 6.7, 50);
+    W.breakable('pot', 72.5, -58.4, { y: 5.5, heart: true });
+    W.hintZone({ at: [70, -44, 1.6], y: 6.7 }, 'Two ways up to the high garden: the steps on the west side, or this narrow plank. Careful in the dark!');
     moment({ at: [72, -24, 7], y: 1, name: 'Keep Watch', id: WATCH, needs: 3,
       msg: 'The garden is dark. Help <b>John</b> light <b>3 lamps</b> while Jesus prays. (Who can reach them?)',
       onStart: () => { W.npc('jesus', 82, 6.2, -76, PI, { key: 'jesusPray', anim: { kneel: true, pray: true } }); },

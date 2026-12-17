@@ -7,7 +7,15 @@
    C. The Jordan River (z -150 .. -260): high west bank, low beaches, stepping stones, a reed terrace. Big Moment: prepare the way,
       then the baptism of Jesus (Jesus joins).
    D. The wilderness (x -42 .. -128): rocky plateaus over deep drops, a plank, a moving platform, the three temptations
-      (the Temple pinnacle is a small separate place at x 130) and a climb to the mountain top. */
+      (the Temple pinnacle is a small separate place at x 130) and a climb to the mountain top.
+   Branching routes (all rejoin; the plain way is always there):
+   1. the pool: hop the stepping stones, or walk the old aqueduct beam high over the water from the lower city (anyone);
+   2. the Royal Porch tower: ride the moving platform, or walk the porch roof and down the old stair (anyone);
+   3. the Jordan: the stepping stones, a high rope bridge from the east terrace to the high west bank (anyone), or Andrew
+      hooks the ring to pull the old ford bridge across at the south end;
+   4. the gorge: glide straight across, or hop the low stepping stones to the south;
+   5. to the stony plateau: the plank past the cracked rock, or a mighty leap onto the tall rock and a high plank;
+   6. the mountain: the rising platform and a mighty leap, or the goat trail round the north face. */
 (function (X) {
 'use strict';
 const T = THREE, PI = Math.PI;
@@ -178,6 +186,12 @@ X.LEVELS[3] = {
       { who: 'joseph', text: 'His Father\'s house? Mary... that\'s the third clue.' }
     ], post: () => W.trigger(CLUES) });
     W.checkpoint(-33, 25, -4);
+    // BRANCH 1: the old aqueduct beam, high over the pool from the lower city to the far side (anyone, no rails)
+    W.plank(36.6, -30.2, 36.6, -46.2, -2, 1.3, '#b8a47c');
+    [-38, -44].forEach(z => W.box(36.6, -7, z, 0.7, 4.7, 0.7, '#a89470', { solid: false }));
+    W.studLine(36.6, -31.5, 36.6, -45, 7, -1.6, 25);
+    W.breakable('amphora', 37, -50.5, { y: -4, heart: true });
+    W.hintZone({ at: [34, -28.5, 3], y: -2 }, 'Two ways to the old pool: walk the <b>aqueduct beam</b> right over the water, or go down and hop the <b>stepping stones</b>.');
     W.hintZone({ at: [25, -34, 3], y: -4 }, 'Hop across the <b>stepping stones</b>. Falling in the pool costs a heart!');
 
     /* =================================================================================
@@ -213,6 +227,11 @@ X.LEVELS[3] = {
     W.cliff(-42, -43, -36, -51, 5, '#e2d6b6', { side: '#b8a888' });
     W.mover(-27.2, -47, -34.8, -47, 5, 2.4, 2.4, { period: 6, color: '#c8a060' });
     W.lampStand(-41, -44, 5); W.lampStand(-41, -50, 5);
+    // BRANCH 2: along the porch roof and down an old stair to the tower (anyone), north of the moving platform's path
+    W.plank(-22, -44.55, -31, -44.55, 10, 1.2, '#c8a060');
+    W.steps(-31, -44.55, -36.1, -44.55, 10, 5, 1.2, '#e2d6b6');
+    W.studLine(-24, -44.55, -30, -44.55, 5, 10.3, 25);
+    W.hintZone({ at: [-12, -47, 3], y: 10 }, 'Two ways to the <b>Royal Porch tower</b>: ride the moving platform below, or walk the porch roof and take the <b>old stair</b> down.');
     // money tables and sacrifice sellers in the outer court
     W.breakable('moneytable', 6, -46, { y: 5 }); W.breakable('moneytable', 10, -48, { y: 5 });
     [[-8, -55], [-4, -76], [4, -78], [20, -45], [22, -80], [-10, -85], [-20, -88], [16, -88]].forEach(p => W.breakable(pickPot(), p[0], p[1], { y: 5 }));
@@ -303,6 +322,21 @@ X.LEVELS[3] = {
       G.message('A rope ladder drops down the bank! Now anyone can climb up.', 2.6);
       W.trigger(PREP);
     };
+    // BRANCH 3a: Andrew can hook the ring on the far post to pull the old ford bridge across the south end of the river
+    W.box(-4.9, 0, -250, 0.4, 1.4, 0.4, '#7a5a36', { solid: false });
+    let ford = false;
+    W.ring(-4.9, 1.8, -250, 'fordBridge', { who: 'andrew', onPull: () => {
+      if (ford) return; ford = true;
+      W.popIn(() => W.plank(4.2, -250, -4.2, -250, 0, 1.6));
+      G.message('The old ford bridge slides across the river!', 2.4);
+    } });
+    W.studLine(3, -250, -3, -250, 4, 0.4, 25);
+    // BRANCH 3b: a high rope bridge from the east terrace to the high west bank (anyone, no rails)
+    W.steps(25, -156, 19.5, -156, 2.6, 3.5, 1.6, '#b8b078');
+    W.plank(19.5, -156, -8.2, -156, 3.5, 1.4);
+    W.studLine(16, -156, -6, -156, 10, 3.9, 25);
+    W.breakable('basketp', -12, -154, { y: 3.5 }); W.breakable('amphora', -14, -152, { y: 3.5, heart: true });
+    W.hintZone({ at: [9, -180, 3] }, 'Ways across the river: the <b>stepping stones</b>, the high <b>rope bridge</b> from the terrace up north, or <b>Andrew</b> can hook the old ford bridge down south.');
     // 2: the thorn fire up on the high bank, with a family waiting behind it
     const fire = W.flame(-25.5, -204, -10.5, -208, { y: 3.5, back: [-18, -201] });
     const out = fire.out;
@@ -347,11 +381,23 @@ X.LEVELS[3] = {
     hillLine(W, -160, -150, -160, -260, 8, SAND); hillLine(W, -140, -150, -45, -158, 7, SAND); hillLine(W, -140, -258, -45, -256, 7, SAND);
     W.hintIcon(-30, 6, -205, 'jesus');
     W.hintZone({ at: [-26, -205, 5], y: 3.5 }, 'A deep gorge! <b>Jesus</b> can jump and <b>hold {jump}</b> to glide across.');
+    // BRANCH 4: the low way over the gorge on stepping stones, to the south
+    W.stones([[-32.5, -226, 0.9, -0.9], [-35.6, -225.2, 0.9, -1.3], [-38.8, -226, 0.9, -1.1]], 3.5, '#b8906a');
+    W.palm(-28, -228, 3.5, 4);
+    W.studLine(-32.5, -226, -38.8, -226, 3, 2.9, 25);
+    W.hintZone({ at: [-23, -222, 4], y: 3.5 }, 'Two ways over the gorge: <b>glide</b> straight across, or hop the low <b>stepping stones</b> to the south.');
     // W1: rocky flats (top 3)
     W.cliff(-62, -182, -42, -230, 3, ROCK, { side: ROCKS });
     for (let i = 0; i < 12; i++) W.rock(X.rnd(-60, -44), X.rnd(-228, -184), X.rnd(0.6, 1.3), { y: 3, solid: i % 3 === 0 });
     for (let i = 0; i < 10; i++) W.bush(X.rnd(-60, -44), X.rnd(-228, -184), 3, '#8a8a4a');
     W.studLine(-44, -205, -60, -205, 8, 3.4); W.studRing(-52, -190, 2, 8, 3);
+    // BRANCH 5: a tall rock (a mighty leap up) with a high plank over to the stony plateau
+    W.cliff(-62, -183, -56, -191, 6.5, '#c09068', { side: ROCKS });
+    W.plank(-62, -189, -70, -189, 6.5, 1.4);
+    W.steps(-70, -189, -74, -189, 6.5, 4.5, 1.4, ROCK);
+    W.studRing(-59, -186, 1.5, 6, 6.5, 25); W.studLine(-63, -189, -69, -189, 4, 6.8, 25);
+    W.breakable('pot', -60.5, -184.5, { y: 6.5, heart: true });
+    W.hintZone({ at: [-53, -186, 3.5], y: 3 }, 'A tall rock! Press <b>{power}</b> with <b>Jesus</b> for a mighty leap up, then take the <b>high plank</b>. Or go round by the plank to the west.');
     W.checkpoint(-205, -48, 3);
     // a cracked rock wall at the plank: Jesus can move it
     W.cracked(-61.2, 3, -205, 1.4, 2.6, 3, { color: '#b89068', hp: 3, value: 400 });
@@ -395,6 +441,13 @@ X.LEVELS[3] = {
     for (let i = 0; i < 8; i++) W.rock(X.rnd(-126, -102), X.rnd(-224, -212), X.rnd(0.5, 1.1), { y: 4.5 });
     W.studLine(-100, -205, -126, -220, 10, 4.9); W.studLine(-113, -192, -126, -208, 6, 7.9); W.studLine(-119, -192, -127, -198, 4, 11.4, 50);
     W.checkpoint(-205, -104, 4.5); W.checkpoint(-200, -120, 7.5);
+    // BRANCH 6: the goat trail round the north face, from the shelf to the summit (no leap needed)
+    W.steps(-114, -190, -114, -185.5, 7.5, 10, 2, '#c09068');
+    W.cliff(-121, -180, -110, -186, 10, '#b88860', { side: ROCKS });
+    W.steps(-117, -183, -121.1, -183, 10, 14, 2.4, '#b08058');
+    W.studLine(-114, -189, -114, -186, 3, 8.6); W.studLine(-111.5, -184, -116.5, -184, 4, 10.4, 25);
+    W.breakable('basketp', -111, -181, { y: 10, heart: true });
+    W.hintZone({ at: [-113, -192, 2.5], y: 7.5 }, 'Two ways to the top: the <b>rising platform</b> and a mighty leap, or the <b>goat trail</b> round the north side.');
     // treasure 3: out over the drop on stepping stones
     W.stones([[-108, -213.6, 0.9], [-104.5, -217.5, 0.9], [-101, -221, 0.9, 0.5]], 7.5, '#b89068');
     W.deco(new T.ConeGeometry(0.2, 0.5, 6), '#f6f0ff', -101, 8.3, -221);
