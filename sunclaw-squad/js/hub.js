@@ -70,8 +70,8 @@ X.HUB = {
     W.killY = -6;
     let n = 0;
     // the sea of clouds below everything
-    const sea = W.deco(new T.PlaneGeometry(260, 260), '#f4f6ff', 0, -5, -15, 'plain'); sea.rotation.x = -PI / 2; sea.castShadow = false;
-    for (let i = 0; i < 60; i++) { const c = W.deco(new T.SphereGeometry(X.rnd(2, 4), 10, 8), '#ffffff', X.rnd(-90, 90), -4.4, X.rnd(-100, 70), 'plain'); c.scale.y = 0.4; c.castShadow = false; }
+    K.seaSheet(W, 'cloud', 260, 260, 0, -5, -15, 14);
+    for (let i = 0; i < 60; i++) K.seaLump(W, 'cloud', new T.SphereGeometry(X.rnd(2, 4), 12, 8), X.rnd(-90, 90), -4.4, X.rnd(-100, 70)).scale.y = 0.45;
 
     // ============ Whiskerwick Square, in the middle ============
     W.slab(-13, 13, 13, -13, 0, '#c8b8a0');
@@ -80,7 +80,7 @@ X.HUB = {
     [[-6, 6], [6, 6], [-6, -6], [6, -6]].forEach(p => W.lampPost(p[0], p[1]));
     // the fountain, ringed by the five Sunstones; each one lights up when its level is won back
     W.box(0, 0, -3, 4, 0.8, 4, '#b8b0a0');
-    const water = W.deco(new T.BoxGeometry(3.4, 0.05, 3.4), '#5ab8e8', 0, 0.82, -3, 'shiny'); water.castShadow = false;
+    K.seaSheet(W, 'water', 3.4, 3.4, 0, 0.82, -3, 3.4);
     W.deco(new T.CylinderGeometry(0.25, 0.35, 2, 10), '#d8d0c0', 0, 1.8, -3);
     W.updaters.push(() => { if (Math.random() < 0.3) W.puff(new T.Vector3(X.rnd(-0.2, 0.2), 2.8, -3 + X.rnd(-0.2, 0.2)), 0x9ad8ff, 0.3, 0.7, new T.Vector3(X.rnd(-1, 1), X.rnd(1, 2), X.rnd(-1, 1))); });
     for (let i = 0; i < 5; i++) {
