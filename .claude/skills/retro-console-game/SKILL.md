@@ -23,6 +23,9 @@ console-history-games/
     blender/                     optional Blender scripts that build models into js/models.js
     PITCH.md                     the student's pitch, cleaned up, + what you built
     cover.jpg                    optional: the student's box art (about 600 px wide, any shape), shown on the arcade card
+    about.html                   the game's page: story, how to play, controls, console facts, PLAY button
+  game-page.css                  shared style for every about.html
+  music/                         Soundtracks page: every game's songs as MP3 downloads + a zip of them all
 ```
 
 Everything must work as plain static files on GitHub Pages (no server, no build step at load
@@ -96,6 +99,13 @@ deviceScaleFactor 2, check the console for errors, and look at the screenshot. F
 before you tell the teacher it's done. Send the screenshot to the teacher.
 
 ## 4. Add it to the arcade
-Add a card to `console-history-games/index.html` and a line to `console-history-games/README.md`
-(game, student first name, console, one-line pitch). Commit, push to the session branch and open a
+Add a card to `console-history-games/index.html` that links to `<game>/about.html`, and a line to
+`console-history-games/README.md` (game, student first name, console, one-line pitch).
+
+Make `<game>/about.html` by copying another game's `about.html` and rewriting it for this game in
+plain words a student can read: a one-line hook, **The Story** (from the pitch), **How You Play**,
+**Controls** (keyboard), **About the <console>** (the limits you kept), and PLAY buttons that link
+to `./`. If the game has music, add its songs to the Soundtracks page (`music/`, record each song
+as an MP3, add a `<section class="game" id="<game>">` and rebuild the download-all zip) and give the
+about page a Soundtrack button to `../music/#<game>`. Commit, push to the session branch and open a
 draft pull request; the site publishes from GitHub Pages after the teacher says "merge it".
