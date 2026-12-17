@@ -11,7 +11,8 @@ const VIEW = 34;        // rows drawn ahead
 const GRAV = 24;
 const PI = Math.PI, TAU = PI * 2;
 // tile codes
-const EMPTY = 0, SOLID = 1, CRACK = 2, FINISH = 4;
+const EMPTY = 0, SOLID = 1, CRACK = 2, PAD = 3, FINISH = 4;
+const PAD_LAUNCH = 10;   // launch pads throw you this hard
 
 const WORLDS = [
   { name: 'Nebula Run',   sub: 'A square tube through pink gas clouds', sides: 4, crack: 0,
@@ -44,8 +45,31 @@ const WORLDS = [
   { name: 'Star Core',    sub: 'The twelve-sided heart of the galaxy. The final run.', sides: 12, crack: 1.5,
     bg: [30, 24, 10], a: [255, 250, 220], b: [255, 200, 80], cr: [255, 160, 120], neb: ['#6a5418', '#120e02'], planet: '#fff6c8',
     names: ['Bright Lights', 'Golden Halls', 'Twelve Faces', 'Supernova', 'Heart of Light', 'The Core'] },
+  // Worlds 11-15 each add a new twist: darkness, a tube that spins by itself, and launch pads
+  { name: 'Shadow Hollow', sub: 'A dark six-sided tube. You can only see a little way ahead', sides: 6, crack: .8, dark: true,
+    tip: 'It is dark in here. Watch closely!',
+    bg: [6, 4, 14], a: [130, 110, 255], b: [70, 200, 190], cr: [200, 180, 255], neb: ['#140c30', '#020106'], planet: '#8a7aff',
+    names: ['Lights Out', 'Blind Corner', 'Whisper Run', 'Night Crawl', 'Pitch Black', 'Shadow Gate'] },
+  { name: 'Spin Cycle',    sub: 'An eight-sided tube that turns all by itself', sides: 8, crack: .6, drift: 1.1,
+    tip: 'The tube spins on its own. Steer against it!',
+    bg: [0, 26, 40], a: [80, 220, 255], b: [255, 255, 255], cr: [255, 220, 120], neb: ['#06506e', '#00121c'], planet: '#a8f0ff',
+    names: ['Rinse', 'Whirl', 'Tumble', 'Side Step', 'Dizzy', 'Spin Gate'] },
+  { name: 'Bounce Belt',   sub: 'Six sides of launch pads that fling you across huge gaps', sides: 6, crack: .6, pads: true,
+    tip: 'Land on the green pads to launch over big gaps!',
+    bg: [10, 30, 4], a: [170, 255, 60], b: [60, 190, 90], cr: [255, 240, 120], neb: ['#2a5a0a', '#061402'], planet: '#c8ff6a',
+    names: ['Boing', 'Springboard', 'Sky Hop', 'Trampoline', 'Big Air', 'Bounce Gate'] },
+  { name: 'Twister Galaxy', sub: 'A spinning seven-sided tube full of launch pads', sides: 7, crack: 1, drift: 1.2, pads: true,
+    tip: 'Spinning tube AND launch pads. Hold on!',
+    bg: [36, 6, 30], a: [255, 90, 200], b: [255, 200, 60], cr: [200, 255, 255], neb: ['#6a0e56', '#14020f'], planet: '#ff8ae0',
+    names: ['Swirl Start', 'Corkscrew', 'Pinwheel', 'Vortex', 'Cyclone', 'Twister Gate'] },
+  { name: 'Void Heart',    sub: 'The deepest, darkest tube of all. Eleven sides of everything', sides: 11, crack: 1.6, dark: true, pads: true,
+    tip: 'Darkness, launch pads and cracks. The final test!',
+    bg: [4, 0, 6], a: [255, 255, 255], b: [255, 60, 120], cr: [255, 160, 60], neb: ['#1a0020', '#000000'], planet: '#ffffff',
+    names: ['Into the Dark', 'Heartbeat', 'Deep Pulse', 'Lost Signal', 'Final Leap', 'The Heart'] },
 ];
 const LAST = WORLDS.length * 6 - 1;
+const CLASSIC_LAST = 59;   // sectors 1-60 keep their original layout and speed
+const PLAIN_WORLDS = WORLDS.filter(w => !w.dark && !w.drift && !w.pads);  // Endless cycles these
 
 // Silhouette animals. Every one can clear every sector; the power just helps in its own way.
 const RUNNERS = [
@@ -86,6 +110,7 @@ const SAVE_KEY = 'starpipe_v1';
 let save = { unlocked: 0, done: [], cells: 0, owned: ['elephant'], runner: 'elephant', best: 0 };
 try { Object.assign(save, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch (e) {}
 save.owned = save.owned.filter(id => RUNNERS.some(r => r.id === id));
+if (save.done.length) save.unlocked = Math.min(LAST, Math.max(save.unlocked, Math.max(...save.done) + 1));
 if (!save.owned.includes('elephant')) save.owned.unshift('elephant');
 if (!save.owned.includes(save.runner)) save.runner = 'elephant';
 const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
@@ -125,6 +150,7 @@ const sfx = {
   fall: () => tone(500, .9, 'sawtooth', .06, -440),
   win:  () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .22, 'triangle', .07, 0, i * .1)),
   crack: () => tone(160, .12, 'square', .03, -80),
+  pad: () => { tone(220, .35, 'triangle', .07, 700); tone(440, .25, 'square', .03, 900, .03); },
 };
 // little space arpeggio loop
 const SCALE = [0, 3, 5, 7, 10, 12, 15];
@@ -146,12 +172,14 @@ function startMusic() { if (!audio()) return; musicNext = actx.currentTime + .05
 
 // ---------- level generation ----------
 function makeLevel(opts) {
-  const { sides: S, seed, d, speed, length, crack } = opts;
+  const { sides: S, seed, d, speed, length, crack, drift = 0, pads = false } = opts;
+  const latEff = 5.2 - drift;   // slowest steering, minus the spin pushing against you
   const N = S * C, rnd = rng32(seed);
   const rows = [], cells = [];
   let path = Math.floor(C / 2);              // unwrapped column the safe path follows
   const maxGap = Math.max(1, Math.floor(speed * (2 * 7.1 / GRAV) * .72 / ROW));
-  const shiftEvery = Math.max(1, Math.ceil(TW / 5.2 * speed / ROW));
+  const shiftEvery = Math.max(1, Math.ceil(TW / latEff * speed / ROW));
+  const launchGap = Math.max(maxGap + 1, Math.floor(speed * (2 * PAD_LAUNCH / GRAV) * .7 / ROW));
   const m = c => ((c % N) + N) % N;
   const full = (v = SOLID) => new Uint8Array(N).fill(v);
   const push = (r, cell = -1) => { rows.push(r); cells.push(cell); };
@@ -185,7 +213,7 @@ function makeLevel(opts) {
     },
     panel(k) { // only one or two walls are solid
       const cur = Math.floor(path / C), q = cur + (rnd() < .5 ? -1 : 1);
-      const target = q * C + 1, lead = Math.ceil(Math.abs(target - path) * TW / 5.2 * speed / ROW) + 2;
+      const target = q * C + 1, lead = Math.ceil(Math.abs(target - path) * TW / latEff * speed / ROW) + 2;
       for (let i = 0; i < lead; i++) push(full());
       path = target;
       const opp = rnd() < .5 && S >= 6;
@@ -197,12 +225,18 @@ function makeLevel(opts) {
       }
       push(full());
     },
+    launch() {   // a row of launch pads, then a gap too long to jump
+      push(full()); push(full()); push(full(PAD));
+      const g = maxGap + 1 + Math.floor(rnd() * (launchGap - maxGap));
+      for (let i = 0; i < g; i++) push(full(EMPTY), i === Math.floor(g / 2) ? m(path) : -1);
+      push(full()); push(full()); push(full());
+    },
     cracked(k) {
       for (let i = 0; i < k; i++) { const r = full(CRACK); for (let c = 0; c < N; c++) if (rnd() < .18 * d) r[c] = EMPTY;
         r[m(path)] = r[m(path + 1)] = CRACK; if (i % shiftEvery === 0 && rnd() < .4) path += rnd() < .5 ? -1 : 1; push(r, maybeCell()); }
     },
   };
-  const weights = [['open', 3 - 2 * d], ['holes', 3], ['gap', 1 + 2 * d], ['spin', .6 + 2 * d], ['panel', .8 + d], ['cracked', crack]];
+  const weights = [['open', 3 - 2 * d], ['holes', 3], ['gap', 1 + 2 * d], ['spin', .6 + 2 * d], ['panel', .8 + d], ['cracked', crack], ['launch', pads ? 1.6 : 0]];
   const total = weights.reduce((s, w) => s + Math.max(0, w[1]), 0);
   function pattern() {
     let x = rnd() * total;
@@ -252,7 +286,8 @@ let geo = null; // tube geometry
 let p = null;   // player
 let roll = 0, camY = 0, camX = 0, time = 0, runCells = 0, crumbles = new Map(), deadT = 0, winT = 0;
 const keys = { l: false, r: false, j: false, jh: false };
-let roarT = -9; // time of the last T-Rex roar, for the on-screen flash
+let roarT = -9;
+let driftNow = 0;   // how hard the tube spins you sideways (Spin Cycle, Twister Galaxy) // time of the last T-Rex roar, for the on-screen flash
 let jumpBuf = 0;
 
 function buildGeo(S) {
@@ -268,10 +303,13 @@ function startRun(m, idx) {
   runner = RUNNERS.find(r => r.id === save.runner) || RUNNERS[0];
   if (mode === 'level') {
     world = WORLDS[Math.floor(levelIdx / 6)];
-    const d = levelIdx / LAST, sub = levelIdx % 6;
-    level = makeLevel({ sides: world.sides, seed: 9001 + levelIdx * 7919, d, speed: 12.5 + d * 10.5, length: 110 + sub * 18 + Math.floor(levelIdx / 6) * 12, crack: world.crack });
+    const d = Math.min(levelIdx, CLASSIC_LAST) / CLASSIC_LAST, sub = levelIdx % 6, extra = Math.max(0, levelIdx - CLASSIC_LAST);
+    level = makeLevel({ sides: world.sides, seed: 9001 + levelIdx * 7919, d, speed: 12.5 + d * 10.5 + extra * .04,
+      length: 110 + sub * 18 + Math.floor(levelIdx / 6) * 12, crack: world.crack,
+      drift: world.drift || 0, pads: !!world.pads });
+    driftNow = (world.drift || 0) * (sub % 2 ? -1 : 1);
   } else {
-    world = WORLDS[0];
+    world = WORLDS[0]; driftNow = 0;
     level = makeLevel({ sides: 6, seed: (Math.random() * 1e9) | 0, d: .25, speed: 13, length: 0, crack: .8 });
   }
   geo = buildGeo(level.S);
@@ -304,12 +342,12 @@ function update(dt) {
 
   if (mode === 'endless') {
     p.speed = Math.min(27, 13 + p.z / 160);
-    const zone = Math.floor(p.z / ROW / 260) % WORLDS.length;
-    world = WORLDS[zone];
+    const zone = Math.floor(p.z / ROW / 260) % PLAIN_WORLDS.length;
+    world = PLAIN_WORLDS[zone];
   }
   const dir = (keys.r ? 1 : 0) - (keys.l ? 1 : 0);
   steer += (dir - steer) * Math.min(1, dt * 10);
-  p.u += dir * runner.lat * dt;
+  p.u += (dir * runner.lat + driftNow) * dt;
   p.z += p.speed * dt;
   p.run += dt * p.speed;
 
@@ -322,7 +360,7 @@ function update(dt) {
   p.flying = !!(runner.fly && keys.jh && !p.grounded && !p.falling && p.fuel > 0 && p.vh < 3.5);
   if (p.flying) { p.vh = Math.min(3.5, p.vh + 55 * dt); p.fuel -= dt; }
   p.h += p.vh * dt;
-  const maxH = Math.min(runner.fly ? 1.5 : 9, (geo.Ra + geo.Rv) * .7);
+  const maxH = Math.min(p.flying ? 1.5 : 9, (geo.Ra + geo.Rv) * .7);
   if (p.h > maxH) { p.h = maxH; if (p.vh > 0) p.vh = 0; }
 
   const r = Math.floor(p.z / ROW), half = .24 * runner.size;
@@ -335,11 +373,14 @@ function update(dt) {
   if (p.h <= 0 && p.h > -.4 && p.vh <= 0 && support) {
     p.h = 0; p.vh = 0; p.grounded = true; p.coyote = .09; p.airJumps = runner.airJumps || 0; p.fuel = runner.fly || 0;
     for (const c of [cA, cB]) if (level.tile(r, c) === CRACK) { const k = r * 1000 + modN(c); if (!crumbles.has(k)) { crumbles.set(k, time); sfx.crack(); } }
+    if (level.tile(r, cA) === PAD || level.tile(r, cB) === PAD) {   // launch pad: fling up and over
+      p.vh = PAD_LAUNCH; p.grounded = false; p.coyote = 0; jumpBuf = 0; sfx.pad();
+    }
   } else {
     p.grounded = false; p.coyote -= dt;
     if (p.h < -.4) p.falling = true;
   }
-  if (runner.autoHop && p.grounded) {
+  if (runner.autoHop && p.grounded && level.tile(r, cA) !== PAD) {
     const ra = Math.floor((p.z + .9) / ROW);
     if (ra > r && !solidAt(ra, cA) && !solidAt(ra, cB)) jumpBuf = .1;
   }
@@ -420,7 +461,8 @@ function render() {
     return [cx + f * (xv - camX) / dz, cy - f * (yv - camY) / dz];
   };
   const S = geo.S, rp = Math.floor(p.z / ROW), r0 = Math.max(Math.floor((camZ + .2) / ROW), rp - 3);
-  const view = runner.nightVision ? 52 : VIEW, maxD = view * ROW * (runner.nightVision ? 1.6 : 1);
+  const dark = world.dark && mode === 'level';
+  const view = runner.nightVision ? (dark ? 30 : 52) : (dark ? 13 : VIEW), maxD = view * ROW * (runner.nightVision && !dark ? 1.6 : 1);
 
   function drawRow(r) {
     const z0 = Math.max(r * ROW + .08, camZ + .25), z1 = r * ROW + ROW - .08;
@@ -446,7 +488,8 @@ function render() {
           const t0 = crumbles.get(r * 1000 + c);
           if (t0 !== undefined) { const e = time - t0; if (e > crackDelay()) { fallOff = .5 * 14 * (e - crackDelay()) * (e - crackDelay()); if (fallOff > 6) continue; } }
           col = world.cr;
-        } else if (t === FINISH) col = (Math.floor(time * 6) + j + r) % 2 ? [255, 255, 255] : [255, 216, 74];
+        } else if (t === PAD) col = (Math.floor(time * 8) + r) % 2 ? [120, 255, 120] : [230, 255, 200];
+        else if (t === FINISH) col = (Math.floor(time * 6) + j + r) % 2 ? [255, 255, 255] : [255, 216, 74];
         else col = (r + c) % 2 ? world.a : world.b;
         const s0 = (j * TW + .05) / SIDE, s1 = ((j + 1) * TW - .05) / SIDE;
         const ox = Math.cos(geo.centers[k]) * fallOff, oy = Math.sin(geo.centers[k]) * fallOff;
@@ -458,6 +501,12 @@ function render() {
         ctx.beginPath(); ctx.moveTo(q1[0], q1[1]); ctx.lineTo(q2[0], q2[1]); ctx.lineTo(q3[0], q3[1]); ctx.lineTo(q4[0], q4[1]); ctx.closePath(); ctx.fill();
         ctx.strokeStyle = rgb(col, Math.min(1.2, k2 * 1.15), bg, fogF);
         ctx.lineWidth = Math.max(.6, 2.2 * fog); ctx.stroke();
+        if (t === PAD && fog > .25) {   // chevron pointing up the tube
+          const mx = (q1[0] + q2[0]) / 2, my = (q1[1] + q2[1]) / 2, tx = (q3[0] + q4[0]) / 2, ty = (q3[1] + q4[1]) / 2;
+          const lx = (q1[0] + q4[0]) / 2, ly = (q1[1] + q4[1]) / 2, rx = (q2[0] + q3[0]) / 2, ry = (q2[1] + q3[1]) / 2;
+          ctx.strokeStyle = `rgba(20,80,20,${fog})`; ctx.lineWidth = Math.max(1, 3 * fog);
+          ctx.beginPath(); ctx.moveTo((lx + mx) / 2, (ly + my) / 2); ctx.lineTo(tx, ty); ctx.lineTo((rx + mx) / 2, (ry + my) / 2); ctx.stroke();
+        }
         if (t === CRACK && fog > .4) {
           ctx.beginPath(); ctx.moveTo((q1[0] + q2[0]) / 2, (q1[1] + q2[1]) / 2); ctx.lineTo((q1[0] + q3[0]) / 2, (q1[1] + q3[1]) / 2);
           ctx.lineTo((q3[0] + q4[0]) / 2, (q3[1] + q4[1]) / 2); ctx.stroke();
@@ -757,6 +806,11 @@ function drawHUD() {
     ctx.fillText(`${Math.floor(levelIdx / 6) + 1}-${levelIdx % 6 + 1}  ${world.names[levelIdx % 6]}`, W / 2, 14);
     ctx.fillStyle = 'rgba(255,255,255,.15)'; ctx.fillRect(bx, 42, bw, 8);
     ctx.fillStyle = rgb(world.a); ctx.fillRect(bx, 42, bw * prog, 8);
+    if (world.tip && time < 4) {   // explain a new world's twist at the start
+      ctx.globalAlpha = Math.min(1, 4 - time); ctx.font = '900 22px Trebuchet MS, sans-serif';
+      ctx.shadowColor = rgb(world.a); ctx.shadowBlur = 14; ctx.fillStyle = '#fff'; ctx.fillText(world.tip, W / 2, H * .2);
+      ctx.globalAlpha = 1; ctx.font = '900 18px Trebuchet MS, sans-serif';
+    }
   } else {
     ctx.shadowColor = rgb(world.a); ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
     ctx.fillText(`${Math.floor(p.z)} m   ·   best ${save.best} m`, W / 2, 14);
@@ -910,5 +964,5 @@ show('sTitle');
 requestAnimationFrame(frame);
 
 // test hook
-window.__starpipe = { get p() { return p; }, get state() { return state; }, get level() { return level; }, keys, startRun };
+window.__starpipe = { get p() { return p; }, get drift() { return driftNow; }, get state() { return state; }, get level() { return level; }, keys, startRun };
 })();
