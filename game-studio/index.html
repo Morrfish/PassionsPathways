@@ -6,17 +6,18 @@
   <title>Mr. Morris's Game Studio</title>
   <meta name="description" content="Make your own video games: drag things into a level, give them powers, and write rules. See the real code behind every rule.">
   <link rel="icon" href="img/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/studio.css?v=16">
+  <link rel="stylesheet" href="css/studio.css?v=20">
 </head>
 <body class="app">
   <header class="top">
     <a class="brand" href="./" title="Mr. Morris's Game Studio">
       <img src="img/logo-small.png" alt="Mr. Morris's Game Studio" class="logo" width="120" height="46">
     </a>
-    <button class="btn alt sm" id="btnGames" title="Open, start or copy a game">📁<span class="lbl minor"> My games</span></button>
+    <button class="btn alt sm" id="btnGames" title="Open, start or copy a game">📁<span class="lbl"> My games</span></button>
     <input id="gameTitle" class="title-input" aria-label="Game name" maxlength="60">
     <span id="saved" class="saved" aria-live="polite"></span>
     <span class="spacer"></span>
+    <button class="btn ghost" id="btnLessons" title="Step-by-step lessons and badges">🎓<span class="lbl minor"> Lessons</span></button>
     <a class="btn ghost" id="btnHelp" href="help.html" target="_blank" rel="noopener" title="The big how-to guide">❓<span class="lbl minor"> How to</span></a>
     <span id="account" class="account"></span>
     <button class="btn ghost" id="btnUndo" title="Undo (Ctrl+Z)" aria-label="Undo">↶<span class="lbl minor"> Undo</span></button>
@@ -80,13 +81,14 @@
   <input type="file" id="fileOpen" accept=".json,.mmgs,application/json" hidden>
   <input type="file" id="fileImage" accept="image/*" hidden>
 
-  <script src="js/art.js?v=16"></script>
-  <script src="js/catalog.js?v=16"></script>
-  <script src="js/engine.js?v=16"></script>
-  <script src="js/templates.js?v=16"></script>
-  <script src="js/artstudio.js?v=16"></script>
-  <script src="js/player.js?v=16"></script>
-  <script src="js/account.js?v=16"></script>
-  <script src="js/editor.js?v=16"></script>
+  <script src="js/art.js?v=20"></script>
+  <script src="js/catalog.js?v=20"></script>
+  <script src="js/engine.js?v=20"></script>
+  <script src="js/templates.js?v=20"></script>
+  <script src="js/artstudio.js?v=20"></script>
+  <script src="js/player.js?v=20"></script>
+  <script src="js/synth.js?v=20"></script>
+  <script src="js/account.js?v=20"></script>
+  <script src="js/editor.js?v=20"></script>
 </body>
 </html>

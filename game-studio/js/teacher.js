@@ -72,7 +72,7 @@
   }
 
   // ---------- layout ----------
-  const TABS = [['inbox', '📥 Inbox'], ['students', '👥 Students & games'], ['assignments', '📋 Assignments'], ['showroom', '🏆 Showroom'], ['messages', '✉️ Send a message'], ['settings', '⚙️ Class settings']];
+  const TABS = [['inbox', '📥 Inbox'], ['students', '👥 Students & games'], ['activity', '📈 Activity'], ['assignments', '📋 Assignments'], ['showroom', '🏆 Showroom'], ['messages', '✉️ Send a message'], ['settings', '⚙️ Class settings']];
   let tab = (location.hash || '#inbox').slice(1), counts = {};
   function render() {
     if (!TABS.some(t => t[0] === tab)) tab = 'inbox';
@@ -81,7 +81,7 @@
     TABS.forEach(([k, l]) => nav.append(h('button', { class: k === tab ? 'on' : '', onclick: () => { tab = k; location.hash = k; render(); } }, l, k === 'inbox' && counts.open ? h('span', { class: 'badge' }, counts.open) : null)));
     const main = h('div');
     dash.append(nav, main);
-    ({ inbox, students, assignments, showroom, messages, settings })[tab](main);
+    ({ inbox, students, activity, assignments, showroom, messages, settings })[tab](main);
   }
   const playLink = id => h('a', { class: 'btn sm alt', href: ACC.playURL(id), target: '_blank', rel: 'noopener', title: 'Play it in a new tab' }, '▶ Play');
   const claudeLink = (id, noteId) => h('a', { class: 'btn sm alt', href: ACC.editURL(id) + '&claude=' + (noteId || '1'), target: '_blank', rel: 'noopener', title: 'Open the game with Claude ready to change or fix it for you' }, '🤖 Fix it with Claude');
@@ -186,6 +186,42 @@
     } }], { narrow: true });
   }
 
+  // ---------- activity ----------
+  // Minutes in the studio (counted only while a student clicks or types), and what is in their games.
+  let actSort = 'name';
+  async function activity(el) {
+    const wrap = h('div', null, h('p', { class: 'muted' }, 'Loading…'));
+    el.append(wrap);
+    let r;
+    try { r = await ACC.api('/api/admin/activity'); } catch (e) { wrap.innerHTML = ''; wrap.append(h('div', { class: 'card empty' }, 'Activity needs the newest class server. Update the server (npx wrangler deploy) and it shows up here.')); return; }
+    wrap.innerHTML = '';
+    const list = r.students.slice();
+    const by = { name: (a, b) => a.name.localeCompare(b.name), today: (a, b) => b.minutes_today - a.minutes_today, week: (a, b) => b.minutes_week - a.minutes_week, rules: (a, b) => b.rules - a.rules, quiet: (a, b) => (a.last_edit || 0) - (b.last_edit || 0) };
+    list.sort(by[actSort] || by.name);
+    const sorts = h('div', { class: 'filters' }, h('span', { class: 'muted' }, 'Sort: '),
+      [['name', 'Name'], ['today', 'Most minutes today'], ['week', 'Most this week'], ['rules', 'Most rules'], ['quiet', 'Quiet longest']].map(([k, l]) => h('button', { class: 'btn sm ' + (k === actSort ? 'go' : 'alt'), onclick: () => { actSort = k; render(); } }, l)));
+    const max = Math.max(10, ...list.map(s => Math.max(...s.by_day)));
+    const dayName = d => ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'][new Date(d + 'T12:00:00Z').getUTCDay()];
+    const bars = s => h('div', { class: 'act-bars', title: r.days.map((d, i) => dayName(d) + ' ' + s.by_day[i] + ' min').join('  ·  ') },
+      s.by_day.map((m, i) => h('span', { class: 'act-bar', style: { height: Math.max(2, Math.round(28 * m / max)) + 'px', opacity: m ? 1 : 0.25 } }, h('i', null, dayName(r.days[i])))));
+    const tb = h('table', { class: 'list act' }, h('tr', null, h('th', null, 'Student'), h('th', null, 'Today'), h('th', null, 'Last 7 days'), h('th', null, ''), h('th', null, 'Games'), h('th', null, 'Rules'), h('th', null, 'Things'), h('th', null, 'Levels'), h('th', null, 'Own pictures'), h('th', null, 'Sounds'), h('th', null, '💡'), h('th', null, 'Last change'), h('th', null, 'Worked on this week')));
+    list.forEach(s => tb.append(h('tr', null, h('td', null, h('b', null, s.name), s.status === 'blocked' ? ' ⛔' : ''),
+      h('td', null, s.minutes_today ? s.minutes_today + ' min' : h('span', { class: 'muted' }, '—')),
+      h('td', null, s.minutes_week ? s.minutes_week + ' min' : h('span', { class: 'muted' }, '—')), h('td', null, bars(s)),
+      h('td', null, s.games), h('td', null, s.rules), h('td', null, s.things), h('td', null, s.levels), h('td', null, s.pictures), h('td', null, s.sounds), h('td', { title: 'Hints asked in the last 7 days' }, s.hints_week || ''),
+      h('td', null, s.last_edit ? when(s.last_edit) : h('span', { class: 'muted' }, 'never')),
+      h('td', null, h('small', null, s.worked_on.join(', '))))));
+    wrap.append(h('div', { class: 'card' }, h('h3', null, '📈 Who is working on what'),
+      h('p', { class: 'muted' }, 'Minutes count only while a student is clicking or typing in the studio (checked once a minute). Rules, things, levels, pictures and sounds are totals across all their games.'),
+      sorts, list.length ? h('div', { style: { overflowX: 'auto' } }, tb) : h('p', { class: 'muted' }, 'No students yet.')));
+    try {
+      const hr = await ACC.api('/api/admin/hints');
+      if (hr.hints.length) wrap.append(h('div', { class: 'card' }, h('h3', null, '💡 Latest hints students asked for'),
+        h('table', { class: 'list' }, hr.hints.slice(0, 30).map(x => h('tr', null, h('td', null, h('b', null, x.student_name || x.student), h('br'), h('small', { class: 'muted' }, when(x.created_at))),
+          h('td', { class: 'note-text' }, h('div', null, '❓ ' + x.question), h('div', { class: 'muted' }, x.answer || '')))))));
+    } catch (e) { /* older server */ }
+  }
+
   // ---------- assignments ----------
   async function assignments(el) {
     el.append(h('div', { class: 'row', style: { marginBottom: '10px' } }, h('button', { class: 'btn go', onclick: () => assignmentDialog() }, '➕ New assignment')));
@@ -205,6 +241,21 @@
         h('button', { class: 'btn sm alt', onclick: async () => { await call('/api/admin/assignments/' + a.id, { method: 'PATCH', body: { status: a.status === 'open' ? 'closed' : 'open' } }); render(); } }, a.status === 'open' ? '🔒 Close it' : '🔓 Open it'),
         h('button', { class: 'btn sm ghost', onclick: () => confirmBox('Delete "' + a.title + '"? Students keep their games.', 'Delete', async () => { await call('/api/admin/assignments/' + a.id, { method: 'DELETE' }); render(); }) }, '🗑')))));
   }
+  // Ready-made weekly challenges: pick one to fill in the title, what to do and a due date (next Friday).
+  const CHALLENGES = [
+    ['🪙 Coin hunt', 'Coin hunt', '1. Put at least 10 coins in a level.\n2. Make a Score counter that goes up by 1 for each coin.\n3. Make the game say YOU WIN when Score reaches 10.', 'platformer'],
+    ['👾 Smarter enemy', 'A smarter enemy', '1. Give an enemy a moving power (Wanders, Chases or Patrols).\n2. Make the player lose a life when they touch it.\n3. Give the player a way to beat it (jump on it, or shoot it).', 'platformer'],
+    ['⏱️ Beat the clock', 'Beat the clock', '1. Add a Time counter that counts down from 60.\n2. Show it on the screen.\n3. You lose when Time reaches 0, and you win if you reach the goal first.', 'maze'],
+    ['🗺️ Second level', 'Make a second level', '1. Add a new level that is harder than the first.\n2. Add a door or flag that takes the player to it.\n3. Use at least one new thing on the new level.', 'platformer'],
+    ['🎨 Draw your hero', 'Draw your own hero', '1. In the Art Studio, draw your own player (at least 2 frames so it animates).\n2. Give it to your player thing.\n3. Draw one more thing: an enemy, a coin or a background tile.', 'platformer'],
+    ['🔊 Sound it out', 'Sound it out', '1. Use 🎛️ Make a sound to make your own jump or coin sound.\n2. Use 🎹 Make music to make a song for your level.\n3. Add rules so your sounds play at the right moments.', 'shooter'],
+    ['🔀 Remix challenge', 'Remix challenge', '1. In the Showroom, pick a classmate\'s game and press 🔀 Remix it.\n2. Change at least 3 things: a new level, a new power or a new rule.\n3. Share your remix and say what you changed.', 'blank'],
+    ['❤️ Health and power-ups', 'Health and power-ups', '1. Give your player a Health counter (start at 3).\n2. Add a power-up that gives health back or makes the player faster.\n3. Show Health on the screen.', 'platformer'],
+  ];
+  function nextFriday() {
+    const d = new Date(); const add = (5 - d.getDay() + 7) % 7 || 7; d.setDate(d.getDate() + add);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
   async function assignmentDialog(a) {
     const mine = await call('/api/games');
     const title = h('input', { type: 'text', value: a ? a.title : '', placeholder: 'Like: Make a maze with 3 levels', maxlength: 100, style: { width: '100%' } });
@@ -215,7 +266,12 @@
       mine.games.length ? h('optgroup', { label: 'One of my games (each student gets a copy)' }, mine.games.map(g => h('option', { value: 'g:' + g.id }, '🎮 ' + g.title))) : null);
     start.value = a ? (a.starter_game ? 'g:' + a.starter_game : 't:' + (a.template || 'blank')) : 't:platformer';
     const announce = h('input', { type: 'checkbox', checked: true });
-    const body = h('div', null, h('label', { class: 'field' }, h('span', null, 'Title'), title), h('label', { class: 'field' }, h('span', null, 'What to do'), details),
+    const quick = a ? null : h('div', { class: 'field' }, h('span', null, '⚡ Quick weekly challenge (fills everything in; change anything you like)'),
+      h('div', { class: 'row', style: { flexWrap: 'wrap', gap: '6px' } }, CHALLENGES.map(([label, t, d, tpl]) => h('button', { class: 'btn sm alt', type: 'button', onclick: () => {
+        title.value = t; details.value = d; due.value = nextFriday();
+        if ([...start.options].some(o => o.value === 't:' + tpl)) start.value = 't:' + tpl;
+      } }, label))));
+    const body = h('div', null, quick, h('label', { class: 'field' }, h('span', null, 'Title'), title), h('label', { class: 'field' }, h('span', null, 'What to do'), details),
       h('div', { class: 'row' }, h('label', { class: 'field' }, h('span', null, 'Due (optional)'), due), h('label', { class: 'field' }, h('span', null, 'Students start from'), start)),
       a ? null : h('label', { class: 'check' }, announce, 'Send the class a message about it'));
     dialog(a ? 'Edit assignment' : '➕ New assignment', body, [{ label: 'Cancel', cls: 'alt' }, { label: a ? 'Save' : 'Give it to the class', cls: 'go', onclick: async () => {
@@ -278,9 +334,24 @@
         h('div', { class: 'row' }, code, h('button', { class: 'btn sm go', onclick: () => save({ join_code: code.value }, 'Class code changed') }, 'Save code'), h('button', { class: 'btn sm alt', onclick: () => save({ new_join_code: true }, 'New class code made') }, '🎲 Make a new random code'))),
       h('div', { class: 'card' }, h('h3', null, '📣 Announcement'), ann, h('div', { class: 'row', style: { marginTop: '6px' } }, h('button', { class: 'btn sm go', onclick: () => save({ announcement: ann.value }, 'Announcement saved') }, 'Save announcement'), h('button', { class: 'btn sm ghost', onclick: () => save({ announcement: '' }, 'Announcement removed') }, 'Remove it'))),
       claudeCard(ai, save),
+      s.hints_on != null ? hintCard(s, ai, save) : null,
       exportCard(s, save),
       h('div', { class: 'card' }, h('h3', null, '🔒 Teacher password'), h('p', { class: 'muted' }, s.custom_password ? 'You set your own password.' : 'You are using the starting password. You can change it here.'),
         h('div', { class: 'row' }, pw, h('button', { class: 'btn sm go', onclick: () => { if (pw.value.length < 8) { alertBox('Use at least 8 characters.'); return; } save({ password: pw.value }, 'Password changed'); } }, 'Change password'))));
+  }
+
+  function hintCard(s, ai, save) {
+    const on = h('input', { type: 'checkbox', checked: !!s.hints_on });
+    const lim = h('input', { type: 'number', min: 0, max: 100, value: s.hint_limit == null ? 10 : s.hint_limit, style: { width: '70px' } });
+    const model = h('select', null, (ai.models || []).map(m => h('option', { value: m.key, selected: (s.hint_model || 'opus') === m.key }, m.label)));
+    return h('div', { class: 'card' }, h('h3', null, '💡 Hint helper for students'),
+      h('p', { class: 'muted' }, 'When it is on, students get a 💡 Hint button in the studio. They type what they are stuck on and Claude tells them what to click, in a few short steps, so they do it themselves. It never changes their game and never builds it for them. It uses the same Claude key and monthly limit as above. You can read every hint in 📈 Activity.'),
+      ai.ready ? null : h('p', null, '⚠ Add a Claude key above first.'),
+      h('label', { class: 'check' }, on, ' Turn the hint helper on'),
+      h('div', { class: 'row', style: { marginTop: '6px' } }, h('span', null, 'Hints per student per day'), lim, h('small', { class: 'muted' }, '(0 = no limit)'),
+        h('span', null, 'Model'), model),
+      h('div', { class: 'row', style: { marginTop: '8px' } }, h('button', { class: 'btn sm go', onclick: () => save({ hints_on: on.checked, hint_limit: Number(lim.value), hint_model: model.value }, on.checked ? 'Hint helper is on' : 'Hint helper is off') }, 'Save')),
+      h('p', { class: 'muted' }, 'A hint sends a short description of the student\'s game, not the whole game, so it costs much less than a fix. Sonnet and Haiku cost less again.'));
   }
 
   function claudeCard(ai, save) {

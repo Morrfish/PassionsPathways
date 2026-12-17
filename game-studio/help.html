@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How to · Mr. Morris's Game Studio</title>
   <link rel="icon" href="img/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/studio.css?v=16">
+  <link rel="stylesheet" href="css/studio.css?v=20">
   <style>
     body { overflow: auto; height: auto; background: var(--paper) }
     .help { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 22px; max-width: 1150px; margin: 0 auto; padding: 18px }
@@ -45,7 +45,9 @@
 <section id="start"><h2>🚀 Getting started</h2>
 <ol class="steps">
   <li><b>Sign in.</b> The first time, pick <b>✨ Make my account</b>, type the <b>class code</b> Mr. Morris gives you, your name (first name and last initial, like <i>Ava M.</i>) and a <b>PIN</b> of 4 to 8 numbers. After that, use <b>👤 Sign in</b> with your name and PIN on any computer.</li>
-  <li><b>Pick a starter game</b> from <b>📁 My games</b>: Jump and Run, Gem Maze, Space Blaster, Bat Clicker or Empty. Starting from a game that already works is the fastest way to learn.</li>
+  <li><b>Pick a starter game</b>. Press <b>▶ Try it first</b> to play it, then give it a name and press <b>Make my game</b>. Starting from a game that already works is the fastest way to learn.</li>
+  <li><b>New here?</b> Press <b>🎓 Lessons</b> (top bar or welcome box). A lesson shows you how, one step at a time, and checks each step for you. Finish one to earn a badge.</li>
+  <li><b>Coming back?</b> Your games are at the top of the welcome box and <b>📁 My games</b>. Click the big <b>▶ Keep going</b> card to carry on with your newest game. Only use <b>＋ Start a brand-new game</b> when you want a new one.</li>
   <li>Press <b>▶ Play</b> to try it. Press <kbd>Esc</kbd> to stop.</li>
   <li>Change one thing, then play again. Repeat! Your game saves by itself (look for <b>✓ Saved</b> at the top).</li>
 </ol>
@@ -101,6 +103,15 @@
   <li>Let players turn the volume down with a <b>music slider</b> or <b>sound switch</b> (see <a href="#menus">Menus</a>). Their choice is remembered.</li>
   <li><b>Your own sounds:</b> in the <b>🔊 Sounds</b> box press <b>➕</b>, then pick a sound file (up to 1.4 MB) or <b>🎙️ record</b> up to 10 seconds with the microphone. Pick <i>Music</i> to make it loop.</li>
 </ul>
+</section>
+
+<section id="soundmaker"><h2>🎛️ Make your own sounds and music</h2>
+<p>Click <b>＋</b> next to Sounds (left), then:</p>
+<ul>
+  <li><b>🎛️ Make a sound</b>: start from a kind of sound (coin, jump, laser, explosion…) or <b>🎲 Surprise me</b>, then change the sliders. Every change plays it. Press <b>Save sound</b>.</li>
+  <li><b>🎹 Make music</b>: click squares to add notes (higher rows sound higher) and drums. It plays round and round. Pick the speed and the kind of sound, then <b>Save music</b>.</li>
+</ul>
+<p>Use them in a rule: <i>Play the … sound</i> or <i>Play the music …</i>, or in a level's 🌄 Background &amp; music.</p>
 </section>
 
 <section id="art"><h2>🎨 Art Studio</h2>
@@ -234,15 +245,57 @@
 <div id="powerList"></div>
 </section>
 
+<section id="lessons"><h2>🎓 Lessons and badges</h2>
+<p>Press <b>🎓 Lessons</b> at the top. Each lesson makes its own copy of a starter game (called <i>Lesson: …</i>), so your own games are safe.</p>
+<ul>
+  <li>A card on the right tells you the next step. When you do it, the card moves on by itself.</li>
+  <li><b>👀 Show me</b> makes the button or box you need flash yellow. <b>Skip →</b> jumps a step; <b>–</b> makes the card small.</li>
+  <li>Lessons: 👋 Your first rule, ⚡ Change how things move, ⭐ Make a power-up, ⏱️ Beat the clock, 🎨 Draw your hero.</li>
+  <li>Your badges are listed in the Lessons box.</li>
+</ul>
+</section>
+
+<section id="quick"><h2>🪄 Quick changes</h2>
+<p>In the Rules tab, press <b>✨ Recipes &amp; quick changes</b>. The quick changes at the top change your game in one click:</p>
+<ul>
+  <li><b>🏃 Faster or slower</b>: pick an enemy (or anything that moves) and press Faster or Slower.</li>
+  <li><b>🦘 Jump higher</b>: higher jumps, or a double jump.</li>
+  <li><b>❤️ More lives</b>: Lives starts 2 higher.</li>
+  <li><b>⭐ Add a power-up</b>: 3 Power Stars that make the player super fast for a few seconds.</li>
+  <li><b>👾 Enemies keep coming</b>: a new enemy every few seconds (it adds a rule you can change).</li>
+  <li><b>🛡️ Player has health</b>: the player can take 3 hits, with a health bar.</li>
+</ul>
+<p>Don't like it? Press <b>↶ Undo</b>.</p>
+</section>
+
 <section id="rules"><h2>📜 Rules: WHEN and DO</h2>
 <p>A rule says: <span class="when">WHEN</span> this happens, <span class="do">DO</span> that. Make one in the <b>Rules</b> tab with <b>➕ New rule</b>.</p>
 <div class="rule"><b class="when">WHEN</b> Player touches Coin<div class="d"><b class="do">DO</b> Delete Coin · Add 1 to Score · Play sound coin</div></div>
 <ul>
   <li>Put several WHENs in one rule and they <i>all</i> have to be true.</li>
   <li>When a WHEN names a thing, the DOs only change <b>those</b> things. In the rule above, only the coin you touched gets deleted, not all of them.</li>
-  <li>Click a step to change it. Drag rules to reorder them. Turn a rule off with its switch to test without it.</li>
+  <li><b>Click the coloured words</b> in a step to change them (which thing, which key, what number). For a thing you can also <b>drag it from the Things list</b> onto the words.</li>
+  <li><b>＋ When…</b> and <b>＋ Do…</b> open a list with a search box: type a word like <i>touch</i>, <i>key</i>, <i>score</i> or <i>sound</i> and press <kbd>Enter</kbd>. The steps your game uses most are at the top.</li>
+  <li>Move a rule with ↑ ↓. Turn a rule off with its <b>On</b> box to test without it.</li>
   <li><b>✨ Recipes</b> add ready-made rules, like a countdown timer, lives, or shooting.</li>
 </ul>
+<h3>Lots of rules?</h3>
+<ul>
+  <li><b>☰ Short</b> shows one line per rule. Click a line to open that rule; ▴ folds it again. <b>▤ Full</b> shows them all open.</li>
+  <li><b>🔎 Find a rule</b> searches the words in your rules. <b>About…</b> shows only the rules about one thing. <b>This level</b> shows only rules about things in the level you are looking at.</li>
+  <li>Click a thing to see <b>📜 Rules about</b> it on the right, with quick buttons like <b>＋ When Player touches…</b>.</li>
+</ul>
+<h3>Mistake checks</h3>
+<p>A rule with a yellow <b>⚠</b> may not work the way you think. The studio checks for:</p>
+<ul>
+  <li>A rule with <b>no WHEN</b>: it happens all the time, from the very start. (A "Win the game" with no WHEN wins straight away!)</li>
+  <li>A rule with a WHEN but <b>no DO</b>: it does nothing.</li>
+  <li>A rule that ends the game as soon as it starts, like <i>Lives is at most 0 → Game over</i> when Lives <b>starts at 0</b>.</li>
+  <li>Red words: a thing, level or counter that was deleted.</li>
+</ul>
+<p>Most have a button that fixes it. <b>⚠ … to check</b> above the rules shows only those rules.</p>
+<h3>Watch your rules while you play</h3>
+<p>When you press <b>▶ Play</b>, the panel on the right shows your <b>counters</b> as they change, and each rule <b>lights up yellow</b> when it happens. If a rule never lights up, its WHEN is never true. Click a rule there to stop and open it. <b>⚡ Hide rules</b> gives the game the whole screen.</p>
 <h3>Every <span class="when">WHEN</span></h3><div id="whenList" class="grid"></div>
 <h3>Every <span class="do">DO</span></h3><div id="doList" class="grid"></div>
 </section>
@@ -256,6 +309,20 @@
   <li>Buttons are <i>Colour box</i> things with words on top. You can also use real buttons from <b>＋ New thing ▸ 🔘 Buttons and menus</b>. <b>WHEN</b> <i>… is clicked</i> works on anything.</li>
 </ul>
 <p><b>Escape the Study</b> is an escape room. Every clue is a <b>WHEN</b> <i>… is clicked</i> rule with a talk box. The safe uses <b>Ask</b> (the answer number goes in a counter), the key goes in the bag with <i>Put … in the bag</i>, and the door checks <i>The bag has at least 1 Gold key</i>. A Time counter counts down. Change the clues and the code to make your own room.</p>
+</section>
+
+<section id="groups"><h2>👥 Groups and 🏷️ values</h2>
+<h3>Groups</h3>
+<p>Give things the same <b>👥 Group</b> (in their settings), like <i>Enemies</i>. Then one rule can be about the whole group: when you click a blue thing word in a rule, pick <b>👥 Enemies</b> under <i>Or a whole group</i>.</p>
+<div class="rule"><b class="when">WHEN</b> Player touches 👥 Enemies<div class="d"><b class="do">DO</b> Add -1 to Lives</div></div>
+<p>Now every enemy (slimes, spikes, bats…) takes a life, with one rule instead of three. Like other rules, the DOs only change the ones that were touched.</p>
+<h3>Values each thing keeps for itself</h3>
+<p>A counter is one number for the whole game. A <b>🏷️ value</b> belongs to each copy of a thing, so every enemy can count its own hits. Add one in the thing's settings (<b>＋ Add a value</b>, like <i>Hits</i>), then use the steps in the <i>Values of each thing</i> group:</p>
+<ul>
+  <li><b>DO</b> Add 1 to the value Hits of Slime · Set the value … · Put the value … in a counter</li>
+  <li><b>WHEN</b> The value Hits of Slime is at least 3</li>
+</ul>
+<p>The recipe <b>🎯 Enemies take 3 hits</b> builds this for you.</p>
 </section>
 
 <section id="counters"><h2>🔢 Counters</h2>
@@ -294,6 +361,7 @@
 <h3>…make a title screen, a menu or a settings screen?</h3><p>Start from <b>Title Screen and Menus</b>. See <a href="#menus">Menus, buttons and settings</a>.</p>
 <h3>…add a pause menu or a volume slider?</h3><p>Tick <b>⏸️ Pause menu</b> in the Game settings, or see <a href="#menus">Menus, buttons and settings</a>.</p>
 <h3>…let players pick their character or car?</h3><p>Use <b>✨ Recipes ▸ 🎭 Character or car select screen</b>. See <a href="#choose">Character and car select screens</a>.</p>
+<h3>…make an enemy faster or add a power-up?</h3><p>Use <b>✨ Recipes &amp; quick changes</b> in the Rules tab. See <a href="#quick">Quick changes</a>.</p>
 <h3>…add a timer?</h3><p>Use <b>✨ Recipes ▸ Countdown timer</b>.</p>
 <h3>…make enemies keep appearing?</h3><p>Give a thing the <i>Makes copies</i> power, or write <b>WHEN</b> Every 2 seconds → <b>DO</b> Make a new Enemy at a random spot.</p>
 <h3>…make my game work on a tablet or phone?</h3><p>In the Game settings, set <b>📱 Touch buttons</b> to <i>On</i> (or <i>Auto</i>). A d-pad and A/B buttons appear.</p>
@@ -308,6 +376,8 @@
   <li><b>🛠️ Ask for help with my game</b>: tell Mr. Morris what is not working or what you want added. Tick the box so he can open your game. He can fix it or add to it, and it saves right into your game.</li>
   <li><b>💬 Messages</b>: his answers, tips and messages to the class. A red number means something is new.</li>
 </ul>
+<h3 id="hints">💡 The hint helper</h3>
+<p>If Mr. Morris turned it on, you have a <b>💡 Hint</b> button at the top. Type what you are stuck on (like <i>How do I make coins add to my score?</i> or <i>Why does my game end right away?</i>) and press <b>💡 Get a hint</b>. It tells you what to click, step by step, so you can do it yourself. It does not change your game, and you get a few hints a day.</p>
 <div class="tip">💡 If Mr. Morris changed your game while you had it open, the studio tells you. Pick <b>Open the newest copy</b> to get his changes.</div>
 </section>
 
@@ -334,6 +404,7 @@
   <li>In the Showroom you can play any game, give it a ❤️, and sort by newest, most played or most liked.</li>
   <li><b>Challenges:</b> when voting starts, press <b>🗳️ Vote</b> on your favourite (not your own game). You get one vote per challenge and can change it until voting ends. Winners show when Mr. Morris ends voting.</li>
   <li>Family and other classes can play too, with the Showroom code.</li>
+  <li><b>🔀 Remix it:</b> make your own copy of a classmate's game to change. It goes into your games as "… (remix)", and 🎮 Game settings shows who made the original. Keep their name in your credits! When you share your own game, untick <b>🔀 Classmates may remix it</b> if you don't want copies.</li>
 </ul>
 </section>
 
@@ -355,6 +426,9 @@
   <li><b>📋 Assignments</b>: give one from a starter game or one of your own games, see who started and turned in, and send feedback and grades.</li>
   <li><b>🤖 Claude</b>: add your Claude API key in <b>⚙️ Class settings</b>. Then press <b>🤖 Fix it with Claude</b> on a student's request (or <b>🤖 Ask Claude</b> in the yellow bar when you have any game open), say what to change, and Claude changes the game. Play it to test, keep it, or press Undo. Then <b>✉️ Tell</b> the student. Students can't use Claude. Set a monthly spending limit in settings.</li>
   <li><b>🤖 Claude in the Art Studio</b>: open a student's game, go to 🎨 Art Studio, open a picture and press <b>🤖 Ask Claude to fix this picture</b> (pictures up to 64 × 64 pixels, up to 16 frames). Claude can clean up a drawing, add shading or an outline, fix a jittery animation, or make new frames. Keep it, or press Undo.</li>
+  <li><b>📈 Activity</b>: minutes each student spent in the studio today and over the last 7 days (counted only while they click or type), and how many games, rules, things, levels, their own pictures and sounds they have, what they worked on this week, and the latest hints they asked for. Sort by minutes, rules or "quiet longest" to see who needs a nudge.</li>
+  <li><b>💡 Hint helper</b>: turn it on in <b>⚙️ Class settings</b>. Students get a 💡 Hint button that explains what to click (it never changes or builds their game). Set hints per student per day and the model. It uses the same Claude key and monthly limit.</li>
+  <li><b>⚡ Quick weekly challenges</b>: in <b>📋 Assignments ▸ ➕ New assignment</b>, press a ready-made challenge (Coin hunt, Beat the clock, Draw your hero, Remix challenge…) to fill in the title, steps, starter and next Friday's due date. Change anything before you send it.</li>
   <li><b>✉️ Send a message</b> to one student or the whole class. <b>⚙️ Class settings</b>: class code, announcement and password.</li>
   <li><b>🏆 Showroom</b> tab: the Showroom code and link (for visitors; students signed in get in without it), whether games wait for you before they show, challenges (start voting, end voting, results), and every shared game: <b>✓ Show it</b>, <b>🙈 Hide</b>, play it, open their game or take it out.</li>
   <li><b>📦 App exports</b>: in <b>⚙️ Class settings ▸ App exports</b> paste a GitHub token once (github.com ▸ Settings ▸ Developer settings ▸ Fine-grained tokens; repository Morrfish/PassionsPathways only; permission Actions: Read and write). Then open any game (or press <b>📦 Export</b> next to it in Students &amp; games), choose <b>💾 Save ▸ 📦 Export</b> and press <b>🔨 Build</b>. Builds take about 3 to 10 minutes on GitHub; the download shows in the same window and is kept for 14 days. Windows may say "unknown publisher": More info ▸ Run anyway. Android: allow "install unknown apps". For Steam, upload the folder for each computer from the zip with Steamworks (the zip's README has the steps).</li>
@@ -363,8 +437,8 @@
 
     </article>
   </div>
-  <script src="js/art.js?v=16"></script>
-  <script src="js/catalog.js?v=16"></script>
+  <script src="js/art.js?v=20"></script>
+  <script src="js/catalog.js?v=20"></script>
   <script>
   (function () {
     'use strict';

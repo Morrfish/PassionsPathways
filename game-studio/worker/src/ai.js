@@ -52,11 +52,11 @@ export async function askClaude(env, key, nick, userContent, onProgress, opts) {
   if (env.MOCK_AI === 'true') return (opts.mock || mock)(userContent, onProgress, m.id);
   const p = {
     model: m.id,
-    max_tokens: 64000,
+    max_tokens: opts.max_tokens || 64000,
     system: opts.system || SYSTEM,
     messages: [{ role: 'user', content: userContent }],
-    metadata: { user_id: 'teacher' },
-    output_config: { effort: m.effort },
+    metadata: { user_id: opts.user || 'teacher' },
+    output_config: { effort: opts.effort || m.effort },
   };
   if (m.fallback) { p.betas = ['server-side-fallback-2026-07-01']; p.fallbacks = 'default'; }
   const api = client(env, key);
@@ -173,4 +173,22 @@ export async function mockArt(content, onProgress, model) {
     text: 'Test mode (no real Claude): I put a yellow border around every frame.\n\n```json\n' + JSON.stringify({ w, h, fps: 8, palette, frames: out }) + '\n```',
     model, usage: { input_tokens: 2500, output_tokens: 900 }, stop_reason: 'end_turn',
   };
+}
+
+
+// The hint helper for students: explains, never builds. The student does every step themselves.
+export const HINT_SYSTEM = `You are the hint helper in "Mr. Morris's Game Studio", a drag-and-drop game maker used by high school students. A student is stuck and asks you a question. You see a short description of their game.
+
+Your job is to help them learn to do it themselves:
+- Explain in 2 to 5 short numbered steps what to click in the studio, using the studio's words: Things (objects), Powers (behaviours a thing has), Rules made of WHEN and DO steps, Counters (numbers like Score or Lives), Levels, the Art Studio, Recipes.
+- If something in their game is wrong (for example a rule that can never happen, a counter that starts at 0 so they lose at once, a thing missing a power), point to it by name and say what to check.
+- Name the exact power or step to use when you know it (for example: the "Platformer" power, a rule "WHEN Player touches Coin / DO delete Coin, add 1 to Score").
+- Do not write code and do not offer to make the change. Never give a whole finished game. If they ask you to just do it, give the first step and encourage them.
+- Keep it under 120 words, friendly and plain. No markdown headings; numbered steps are fine.
+- Only help with their game and the studio. If the question is about anything else, or is not school-appropriate, say kindly that you can only help with their game and suggest asking Mr. Morris.`;
+
+export async function mockHint(content, onProgress) {
+  const text = '1. Click the Rules tab and press ＋ New rule.\n2. For WHEN, pick "touches" and click the blanks to choose your player and the coin.\n3. For DO, pick "delete" (the coin) and "add to counter" (Score, 1).\n4. Press ▶ Play and watch the rule light up when it happens!\n(Test mode: this is a sample hint.)';
+  onProgress(text.length);
+  return { text, model: 'mock', usage: { input_tokens: 0, output_tokens: 0 }, stop_reason: 'end_turn' };
 }

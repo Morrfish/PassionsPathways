@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   const ACC = window.GS_ACCOUNT, PLAYER = window.GS_PLAYER;
-  const VER = '16';
+  const VER = '20';
   const $ = s => document.querySelector(s);
   function h(tag, attrs) {
     const el = document.createElement(tag);
@@ -140,8 +140,23 @@
           h('button', { class: 'btn sm go', onclick: () => play(e) }, '▶ Play'), likeButton(e),
           h('span', { class: 'grow' }),
           e.votes != null ? h('span', { class: 'by' }, '🗳️ ' + e.votes) : null,
+          e.remixes ? h('span', { class: 'by', title: 'Times remixed' }, '🔀 ' + e.remixes) : null,
           h('span', { class: 'by', title: 'Times played' }, '🎮 ' + e.plays)),
+        remixButton(e),
         voting && student() && !e.mine ? h('button', { class: 'btn sm vote' + (myVote ? ' on' : ''), onclick: () => vote(c, e) }, myVote ? '✓ My vote' : '🗳️ Vote for this one') : null));
+  }
+  // Remix: a signed-in student gets their own copy of the game to change; the maker's name stays on it.
+  function remixButton(e) {
+    if (!ACC.signedIn() || e.mine || e.remix !== true) return null;  // older servers don't send remix
+    return h('button', { class: 'btn sm alt', style: { marginTop: '6px' }, title: 'Make your own copy of this game to change. ' + (e.owner_name || 'The maker') + ' stays credited as the maker of the original.', onclick: ev => { ev.stopPropagation(); remix(e); } }, '🔀 Remix it');
+  }
+  async function remix(e) {
+    if (!confirm('Make your own copy of "' + e.title + '" to change? It goes into your games as "' + e.title + ' (remix)". ' + (e.owner_name || 'The maker') + ' stays credited.')) return;
+    try {
+      const r = await ACC.api('/api/show/' + encodeURIComponent(e.id) + '/remix', { method: 'POST', body: {} });
+      e.remixes = (e.remixes || 0) + 1;
+      location.href = 'index.html?game=' + encodeURIComponent(r.game_id);
+    } catch (err) { toast('⚠ ' + err.message); }
   }
   async function like(e) {
     try {
@@ -177,7 +192,7 @@
     const restart = () => { frame.srcdoc = PLAYER.html(project, opts, src); setTimeout(() => frame.focus(), 100); };
     const back = h('div', { class: 'play-back' },
       h('div', { class: 'play-bar' }, h('b', null, '▶ ' + e.title + '  ', h('small', { style: { fontWeight: 400, color: '#c9c0ff' } }, 'by ' + e.owner_name)),
-        likeSlot, h('span', { class: 'hint', style: { color: '#b9b3e6', margin: 0 } }, 'Esc to leave'),
+        likeSlot, remixButton(e), h('span', { class: 'hint', style: { color: '#b9b3e6', margin: 0 } }, 'Esc to leave'),
         h('button', { class: 'btn sm alt', onclick: restart }, '↻ Start over'),
         h('button', { class: 'btn sm go', onclick: close }, '✕ Back to the Showroom')),
       frame);

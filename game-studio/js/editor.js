@@ -4,7 +4,7 @@
   'use strict';
   const A = window.GS_ART, C = window.GS_CAT, E = window.GS_ENGINE, T = window.GS_TEMPLATES, ART = window.GS_ARTSTUDIO, ACC = window.GS_ACCOUNT;
   const QS = new URLSearchParams(location.search);
-  const VER = '16';
+  const VER = '20';
   const $ = (s, r) => (r || document).querySelector(s);
 
   // ---------- tiny DOM helper ----------
@@ -121,7 +121,7 @@
     $('#gameTitle').value = P.title || 'My Game';
     if (cloud) { try { localStorage.setItem('mmgs.lastCloud', P.id); } catch (e) { /* ignore */ } setSaved(savedText()); }
     else saveNow();
-    renderAll(); updateUndo(); renderTeacherBar();
+    renderAll(); updateUndo(); renderTeacherBar(); resumeLesson();
     A.preload(P).then(() => { if (P === game) { renderThings(); drawLevel(); } });
     requestAnimationFrame(() => { const st = $('#stage'); st.scrollLeft = 0; st.scrollTop = 0; });
   }
@@ -166,6 +166,7 @@
     renderLevels(); renderThings(); renderCounters(); renderSounds();
     renderTabs(); renderProps(); updateUndo();
     $('#ruleCount').textContent = P.rules.length || '';
+    if (lesson) setTimeout(lessonTick, 0);
   }
 
   // Levels list
@@ -230,7 +231,10 @@
         })) }, '×')));
     });
   }
-  function cleanName(v) { return String(v || '').replace(/["\\{}]/g, '').trim().slice(0, 30); }
+  function cleanName(v) { return String(v || '').replace(/["\\{}]/g, '').trim().replace(/^@+/, '').slice(0, 30); }
+  // A thing blank can hold a thing id or a group ("g:Enemies").
+  const groupNames = () => [...new Set(P.things.map(t => t.group).filter(Boolean))].sort();
+  const thingOk = v => String(v || '').startsWith('g:') ? P.things.some(t => t.group === String(v).slice(2)) : !!thingById(v);
   function renameCounter(i, v) {
     const c = P.counters[i], old = c.name;
     v = cleanName(v);
@@ -273,6 +277,7 @@
     if (tab === 'art') ART.hide();
     tab = t; renderTabs();
     if (t === 'art') ART.show();
+    lessonTick(); placeLesson();
   }
 
   // ---------- level editor ----------
@@ -501,6 +506,7 @@
     if (!sizes.some(s => s[0] === cur)) sizes.push([cur, P.width + ' × ' + P.height]);
     return h('div', null,
       h('div', { class: 'prop-card' }, h('h2', null, '🎮 Game settings'),
+        P.remixOf ? h('p', { class: 'hint' }, '🔀 A remix of "' + P.remixOf.title + '" by ' + P.remixOf.by + '. Make it your own, and keep their name in the credits!') : null,
         h('label', { class: 'field' }, h('span', null, 'Game name'), h('input', { type: 'text', value: P.title, maxlength: 60, onchange: e => setTitle(e.target.value) })),
         h('label', { class: 'field' }, h('span', null, 'Screen size'), h('select', { onchange: e => change(() => {
           const [w, hh] = e.target.value.split('x').map(Number); P.width = w; P.height = hh;
@@ -527,7 +533,8 @@
   }
   function stepUses(s, id) {
     const def = C.WHEN_BY[s.type] || C.DO_BY[s.type];
-    return !!def && def.params.some(p => p.t === 'thing' && s[p.k] === id);
+    const t = thingById(id), g = t && t.group ? 'g:' + t.group : null;
+    return !!def && def.params.some(p => p.t === 'thing' && (s[p.k] === id || (g && s[p.k] === g)));
   }
 
   // The settings of a button, slider or on/off switch.
@@ -618,6 +625,7 @@
       h('label', { class: 'check', title: 'Put it in one level and it shows up in every level, at the same spot, keeping its health' }, h('input', { type: 'checkbox', checked: !!t.everyLevel, onchange: e => change(() => { t.everyLevel = e.target.checked; }) }), '⭐ Keep it on every level'),
       t.everyLevel ? h('p', { class: 'hint' }, 'It starts where you put it in the first level that has it. Put one in another level to give it a different start there.') : '');
 
+    card.append(groupField(t), varsField(t));
     const powers = h('div', { class: 'prop-card' }, h('h2', null, '⚡ Powers'),
       (t.powers || []).length ? null : h('p', { class: 'hint' }, 'No powers yet. Powers make things move, jump, shoot or block others.'));
     (t.powers || []).forEach((p, i) => powers.append(powerCard(t, p, i)));
@@ -638,8 +646,59 @@
       h('button', { class: 'btn alt', onclick: () => placeInView(t) }, '＋ Put one in the level'),
       h('button', { class: 'btn alt', onclick: () => duplicateThing(t) }, '⧉ Make a copy of this thing'),
       h('button', { class: 'btn bad', onclick: () => deleteThing(t) }, '🗑 Delete this thing'),
-      h('p', { class: 'hint' }, 'Used ' + uses.items + ' time' + (uses.items === 1 ? '' : 's') + ' in levels and ' + uses.steps + ' time' + (uses.steps === 1 ? '' : 's') + ' in rules.'));
-    return h('div', null, card, powers, actions);
+      h('p', { class: 'hint' }, 'Used ' + uses.items + ' time' + (uses.items === 1 ? '' : 's') + ' in levels and ',
+        uses.steps ? h('button', { class: 'link', title: 'Show those rules', onclick: () => showRulesAbout(t) }, uses.steps + ' time' + (uses.steps === 1 ? '' : 's') + ' in rules') : '0 times in rules', '.'));
+    return h('div', null, card, powers, thingRules(t), actions);
+  }
+
+  // 👥 Group: rules can name a group to mean every thing in it.
+  function groupField(t) {
+    const id = 'grp-' + t.id;
+    return h('label', { class: 'field', title: 'Things in the same group can share rules: a rule about the group works for each of them' },
+      h('span', null, '👥 Group (like Enemies or Coins)'),
+      h('input', { type: 'text', list: id, value: t.group || '', maxlength: 24, placeholder: '(no group)', onchange: e => change(() => { const v = cleanName(e.target.value); if (v) t.group = v; else delete t.group; }) }),
+      h('datalist', { id }, groupNames().map(g => h('option', { value: g }))));
+  }
+  // 🏷️ Values each copy of this thing keeps for itself (its own Hits, Coins…).
+  function varsField(t) {
+    const box = h('div', { class: 'field vars' }, h('span', null, '🏷️ Values (each copy keeps its own)'));
+    Object.keys(t.vars || {}).forEach(k => box.append(h('div', { class: 'row' },
+      h('b', { class: 'vname' }, k),
+      h('input', { type: 'number', value: t.vars[k], title: 'Starts at', 'aria-label': k + ' starts at', onchange: e => change(() => { t.vars[k] = Number(e.target.value) || 0; }) }),
+      h('button', { class: 'icon-btn danger', title: 'Remove this value', onclick: () => change(() => { delete t.vars[k]; if (!Object.keys(t.vars).length) delete t.vars; }) }, '×'))));
+    box.append(h('button', { class: 'btn xs alt', type: 'button', onclick: () => ask('New value for ' + t.name, 'Name (like Hits, Coins or Speed)', '', v => { v = cleanName(v); if (!v) return; change(() => { t.vars = t.vars || {}; if (!(v in t.vars)) t.vars[v] = 0; }); }) }, '＋ Add a value'));
+    return box;
+  }
+
+  // Rules about this thing, and quick ways to start one.
+  function showRulesAbout(t, r) {
+    RV.thing = t.id; RV.q = ''; RV.warn = false; RV.here = false;
+    if (r) RV.open.add(r.id);
+    if (tab === 'rules') renderRules(); else setTab('rules');
+    if (r) { const el = document.getElementById('rule-' + r.id); if (el) { el.scrollIntoView({ block: 'center' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1500); } }
+  }
+  function thingRules(t) {
+    const ctx = C.context(P);
+    const mine = P.rules.map((r, i) => ({ r, i })).filter(x => ruleUsesThing(x.r, t.id));
+    const box = h('div', { class: 'prop-card' }, h('h2', null, '📜 Rules about ' + t.name + (mine.length ? ' (' + mine.length + ')' : '')));
+    if (!mine.length) box.append(h('p', { class: 'hint' }, 'No rules use ' + t.name + ' yet.'));
+    const shown = mine.slice(0, 6);
+    shown.forEach(({ r, i }) => box.append(h('button', { class: 'rule-mini' + (r.off ? ' off' : ''), title: 'Open rule ' + (i + 1), onclick: () => showRulesAbout(t, r) },
+      h('span', { class: 'cl' }, h('b', null, (i + 1) + '.'), ' ', r.note ? r.note + ': ' : '', r.code != null ? '</> my own code' : C.describe(r, ctx)))));
+    if (mine.length > shown.length) box.append(h('button', { class: 'link', onclick: () => showRulesAbout(t) }, 'See all ' + mine.length + ' rules about ' + t.name));
+    const start = (step, then) => {
+      const r = newRule(step);
+      RV.thing = ''; RV.q = ''; RV.warn = false; RV.here = false;
+      if (then === 'pick') openAfter = { step, k: 'b' }; else openAfter = { picker: 'do', rule: r };
+      if (tab === 'rules') renderRules(); else setTab('rules');
+    };
+    const other = P.things.find(x => x.id !== t.id && x.kind !== 'text' && !UI_KINDS[x.kind]) || t;
+    box.append(h('div', { class: 'quick-rules' },
+      h('button', { class: 'btn xs alt', onclick: () => start({ type: 'touch', a: t.id, b: other.id }, 'pick') }, '＋ When ' + t.name + ' touches…'),
+      h('button', { class: 'btn xs alt', onclick: () => start({ type: 'clicked', a: t.id }) }, '＋ When ' + t.name + ' is clicked'),
+      (t.powers || []).some(p => p.type === 'health') ? h('button', { class: 'btn xs alt', onclick: () => start({ type: 'outOfHealth', a: t.id }) }, '＋ When ' + t.name + ' runs out of health') : null,
+      h('button', { class: 'btn xs alt', onclick: () => { const r = newRule(); RV.thing = ''; openAfter = { picker: 'when', rule: r }; if (tab === 'rules') renderRules(); else setTab('rules'); sel.thing = t.id; } }, '＋ Another rule with ' + t.name)));
+    return box;
   }
 
   const PLAYER_CHOICES = [[0, 'Anyone (all keys and controllers)'], [1, 'Player 1 (WASD, F or Space, G, or controller 1)'], [2, 'Player 2 (arrows, K or Enter, L, or controller 2)'], [3, 'Player 3 (controller 3)'], [4, 'Player 4 (controller 4)']];
@@ -740,32 +799,146 @@
   }
 
   // ---------- rules ----------
+  // How the Rules tab looks: full cards or one line per rule, plus filters. Kept between visits.
+  const RV = { compact: false, q: '', thing: '', here: false, warn: false, open: new Set() };
+  try { RV.compact = localStorage.getItem('mmgs.rulesView') === 'compact'; } catch (e) { /* private mode */ }
+  let justAdded = null, openAfter = null, addTips = 0, scrollTo = null;
+  const ENDERS = { win: 1, gameOver: 1, next: 1, goLevel: 1, restart: 1 };
+  const cmpOp = (a, op, b) => op === '=' ? a === b : op === '≠' ? a !== b : op === '>' ? a > b : op === '<' ? a < b : op === '≥' ? a >= b : op === '≤' ? a <= b : false;
+  function ruleUsesThing(r, id) {
+    if (r.code != null) { const t = thingById(id); return !!t && r.code.includes('"' + t.name + '"'); }
+    return (r.when || []).concat(r.do || []).some(s => stepUses(s, id));
+  }
+  function ruleHere(r) {
+    const L = level(), ids = new Set(L.items.map(i => i.thing));
+    if (r.code != null) return P.things.some(t => ids.has(t.id) && r.code.includes('"' + t.name + '"'));
+    return (r.when || []).concat(r.do || []).some(s => s.level === L.id || P.things.some(t => ids.has(t.id) && stepUses(s, t.id)));
+  }
+  // Common mistakes, each with a one-click fix where there is an obvious one.
+  function ruleProblems(r) {
+    if (r.code != null || r.off) return [];
+    const out = [];
+    const enders = r.do.filter(s => ENDERS[s.type]);
+    const endWords = enders.length ? (C.DO_BY[enders[0].type] || {}).label.split(':')[0].replace(/\{\w+\}/g, '').trim().toLowerCase() : '';
+    const addWhen = { label: '＋ Add a WHEN', fn: () => stepPicker('when', r) };
+    if (!r.when.length && r.do.length) {
+      out.push(enders.length
+        ? { msg: 'This rule has no WHEN, so it happens the moment the game starts: "' + endWords + '" right away.', fixes: [addWhen] }
+        : { msg: 'This rule has no WHEN, so it happens all the time (60 times a second).', fixes: [addWhen, { label: 'Only when the level starts', fn: () => change(() => { r.when.push({ type: 'start' }); }) }] });
+    }
+    if (r.when.length && !r.do.length) out.push({ msg: 'This rule checks something but does not do anything yet.', fixes: [{ label: '＋ Add a DO', fn: () => stepPicker('do', r) }] });
+    if (enders.length && r.when.length && r.when.every(s => s.type === 'start' || s.type === 'always' || s.type === 'once')) out.push({ msg: 'This rule ends the level as soon as it starts ("' + endWords + '").', fixes: [addWhen] });
+    if (enders.length && r.when.length === 1 && r.when[0].type === 'check') {
+      const s = r.when[0], c = P.counters.find(x => x.name === s.counter);
+      if (c && !c.tick && cmpOp(Number(c.start) || 0, s.op, Number(s.n) || 0)) {
+        const tries = (/live|heart|health|hp/i.test(c.name) ? [3, 5, 1] : [0, 1, 3]).concat([(Number(s.n) || 0) + 1, (Number(s.n) || 0) - 1]);
+        const good = tries.find(x => !cmpOp(x, s.op, Number(s.n) || 0));
+        out.push({ msg: c.name + ' starts at ' + (Number(c.start) || 0) + ', so this rule is true the moment the game starts ("' + endWords + '").', fixes: good == null ? [] : [{ label: 'Start ' + c.name + ' at ' + good, fn: () => change(() => { c.start = good; }) }] });
+      }
+    }
+    if (r.when.concat(r.do).some(s => stepBroken(s, (C.WHEN_BY[s.type] || C.DO_BY[s.type])))) out.push({ msg: 'A step points to something that is not there any more (in red). Click the red words to pick again.', fixes: [] });
+    return out;
+  }
+
   function renderRules() {
+    closePop();
     const pane = $('#paneRules'); pane.innerHTML = '';
     const ctx = C.context(P);
     pane.append(h('div', { class: 'rules-intro' },
       h('div', null, h('h2', null, '⚡ Rules'),
-        h('p', null, 'Rules make your game work. Each rule says ', h('b', { style: { color: 'var(--when)' } }, 'WHEN'), ' something happens, ', h('b', { style: { color: 'var(--do)' } }, 'DO'), ' these things. The game checks every rule, top to bottom, about 60 times a second.')),
+        h('p', null, 'Each rule says ', h('b', { style: { color: 'var(--when)' } }, 'WHEN'), ' something happens, ', h('b', { style: { color: 'var(--do)' } }, 'DO'), ' these things. Click the coloured words to change them.')),
       h('div', { class: 'row' },
-        h('button', { class: 'btn go', onclick: () => change(() => { P.rules.push({ id: uid('r'), when: [], do: [] }); }) }, '＋ New rule'),
-        h('button', { class: 'btn', onclick: recipesDialog, title: 'Ready-made rules' }, '✨ Recipes'),
+        h('button', { class: 'btn go', onclick: () => newRule() }, '＋ New rule'),
+        h('button', { class: 'btn', onclick: recipesDialog, title: 'Quick changes and ready-made rules' }, '✨ Recipes & quick changes'),
         h('button', { class: 'btn alt', title: 'Write a rule in JavaScript', onclick: () => change(() => { P.rules.push({ id: uid('r'), code: '// Your own JavaScript runs here, about 60 times a second.\n// Look at the Code tab for words you can use. Example:\n// if (keyPressed("M")) message("Hello!", 1);\n' }); }) }, '</> New code rule'))));
-    if (!P.rules.length) pane.append(h('div', { class: 'empty', style: { padding: '24px' } }, 'No rules yet. Click ＋ New rule to make your first one.'));
-    P.rules.forEach((r, i) => pane.append(ruleCard(r, i, ctx)));
+    if (!P.rules.length) { pane.append(h('div', { class: 'empty', style: { padding: '24px' } }, 'No rules yet. Click ＋ New rule to make your first one, or ✨ Recipes for ready-made ones.')); return; }
+
+    // Filters and view
+    const probs = P.rules.map(ruleProblems);
+    const nWarn = probs.filter(p => p.length).length;
+    if (RV.thing && !thingById(RV.thing)) RV.thing = '';
+    const search = h('input', { type: 'search', class: 'rule-search', placeholder: '🔎 Find a rule…', value: RV.q, 'aria-label': 'Find a rule',
+      oninput: e => { RV.q = e.target.value; drawList(); } });
+    const bar = h('div', { class: 'rules-bar' },
+      search,
+      h('select', { title: 'Only rules about this thing', 'aria-label': 'Only rules about', onchange: e => { RV.thing = e.target.value; renderRules(); } },
+        h('option', { value: '' }, 'All things'), P.things.map(t => h('option', { value: t.id, selected: RV.thing === t.id }, 'About ' + t.name))),
+      h('label', { class: 'check', title: 'Only rules about things in the level you are looking at (' + level().name + ')' }, h('input', { type: 'checkbox', checked: RV.here, onchange: e => { RV.here = e.target.checked; drawList(); } }), 'This level'),
+      nWarn ? h('button', { class: 'btn sm ' + (RV.warn ? 'warn' : 'alt'), title: 'Show only rules that may have a mistake', onclick: () => { RV.warn = !RV.warn; renderRules(); } }, '⚠ ' + nWarn + ' to check') : null,
+      h('span', { style: { flex: 1 } }),
+      h('div', { class: 'seg', role: 'group', 'aria-label': 'How rules look' },
+        h('button', { class: RV.compact ? '' : 'on', title: 'Show every rule in full', onclick: () => setCompact(false) }, '▤ Full'),
+        h('button', { class: RV.compact ? 'on' : '', title: 'One line per rule. Click a rule to open it.', onclick: () => setCompact(true) }, '☰ Short')));
+    pane.append(bar);
+    const list = h('div', { class: 'rule-list' + (RV.compact ? ' compact' : '') });
+    const info = h('div', { class: 'rules-info' });
+    pane.append(info, list);
+    function drawList() {
+      list.innerHTML = '';
+      const q = RV.q.trim().toLowerCase();
+      let shown = 0;
+      P.rules.forEach((r, i) => {
+        if (RV.thing && !ruleUsesThing(r, RV.thing)) return;
+        if (RV.here && !ruleHere(r)) return;
+        if (RV.warn && !probs[i].length) return;
+        if (q && !((r.note || '') + ' ' + (r.code != null ? r.code : C.describe(r, ctx)) + ' rule ' + (i + 1)).toLowerCase().includes(q)) return;
+        shown++;
+        list.append(RV.compact && !RV.open.has(r.id) ? ruleLine(r, i, ctx, probs[i]) : ruleCard(r, i, ctx, probs[i]));
+      });
+      info.innerHTML = '';
+      if (shown < P.rules.length) info.append(h('span', null, 'Showing ' + shown + ' of ' + P.rules.length + ' rules. '),
+        h('button', { class: 'link', onclick: () => { RV.q = ''; RV.thing = ''; RV.here = false; RV.warn = false; renderRules(); } }, 'Show all'));
+      if (!shown) list.append(h('div', { class: 'empty', style: { padding: '16px' } }, 'No rules match.'));
+    }
+    drawList();
+    if (scrollTo) { const el = document.getElementById('rule-' + scrollTo); if (el) el.scrollIntoView({ block: 'nearest' }); scrollTo = null; }
+    if (justAdded) {
+      const el = list.querySelector('.chip.new');
+      if (el) { el.scrollIntoView({ block: 'nearest' }); }
+      justAdded = null;
+    }
+    if (openAfter) {
+      const o = openAfter; openAfter = null;
+      requestAnimationFrame(() => { const el = list.querySelector('.blank.want'); if (el) { el.scrollIntoView({ block: 'center' }); el.click(); } else if (o.picker) stepPicker(o.picker, o.rule); });
+    }
+  }
+  function setCompact(on) {
+    RV.compact = on; RV.open.clear();
+    try { localStorage.setItem('mmgs.rulesView', on ? 'compact' : 'full'); } catch (e) { /* private mode */ }
+    renderRules();
+  }
+  function newRule(when) {
+    const r = { id: uid('r'), when: when ? [when] : [], do: [] };
+    scrollTo = r.id;
+    change(() => { P.rules.push(r); RV.open.add(r.id); });
+    return r;
   }
 
-  function ruleCard(r, i, ctx) {
+  // One line per rule (the Short view). Click it to open it.
+  function ruleLine(r, i, ctx, probs) {
+    const txt = r.code != null ? '</> my own code' : C.describe(r, ctx);
+    return h('div', { class: 'rule-line' + (r.off ? ' off' : '') + (probs.length ? ' warn' : ''), id: 'rule-' + r.id, 'data-num': i + 1, tabindex: 0, title: 'Click to open this rule',
+      onclick: () => { RV.open.add(r.id); renderRules(); },
+      onkeydown: e => { if (e.key === 'Enter') { RV.open.add(r.id); renderRules(); } } },
+      h('span', { class: 'num' }, i + 1),
+      h('input', { type: 'checkbox', checked: !r.off, title: 'Turn this rule on or off', onclick: e => e.stopPropagation(), onchange: e => change(() => { r.off = !e.target.checked; }) }),
+      probs.length ? h('span', { class: 'warn-dot', title: probs[0].msg }, '⚠') : null,
+      h('span', { class: 'tx' }, r.note ? h('b', null, r.note + ': ') : null, txt));
+  }
+
+  function ruleCard(r, i, ctx, probs) {
     const move = d => change(() => { const [x] = P.rules.splice(i, 1); P.rules.splice(i + d, 0, x); });
     const head = h('div', { class: 'rule-head' },
+      RV.compact ? h('button', { class: 'icon-btn', title: 'Fold this rule back to one line', onclick: () => { RV.open.delete(r.id); renderRules(); } }, '▴') : null,
       h('span', { class: 'num' }, 'Rule ' + (i + 1)),
       h('input', { class: 'note', type: 'text', value: r.note || '', placeholder: 'Add a note about this rule…', onchange: e => change(() => { r.note = e.target.value; }) }),
       h('label', { class: 'check', title: 'Turn this rule on or off' }, h('input', { type: 'checkbox', checked: !r.off, onchange: e => change(() => { r.off = !e.target.checked; }) }), 'On'),
       h('button', { class: 'icon-btn', title: 'Move up', disabled: i === 0, onclick: () => move(-1) }, '↑'),
       h('button', { class: 'icon-btn', title: 'Move down', disabled: i === P.rules.length - 1, onclick: () => move(1) }, '↓'),
-      h('button', { class: 'icon-btn', title: 'Copy this rule', onclick: () => change(() => { const c = JSON.parse(JSON.stringify(r)); c.id = uid('r'); P.rules.splice(i + 1, 0, c); }) }, '⧉'),
+      h('button', { class: 'icon-btn', title: 'Copy this rule', onclick: () => change(() => { const c = JSON.parse(JSON.stringify(r)); c.id = uid('r'); P.rules.splice(i + 1, 0, c); RV.open.add(c.id); }) }, '⧉'),
       r.code == null ? h('button', { class: 'icon-btn', title: 'Turn this rule into JavaScript code', onclick: () => toCode(r) }, '</>') : null,
       h('button', { class: 'icon-btn danger', title: 'Delete this rule', onclick: () => confirmBox('Delete rule ' + (i + 1) + '?', 'Delete', () => change(() => { P.rules.splice(i, 1); })) }, '🗑'));
-    const card = h('div', { class: 'rule' + (r.off ? ' off' : ''), id: 'rule-' + r.id, 'data-num': i + 1 }, head);
+    const card = h('div', { class: 'rule' + (r.off ? ' off' : '') + (probs.length ? ' warn' : ''), id: 'rule-' + r.id, 'data-num': i + 1 }, head);
     if (r.code != null) {
       const status = h('div', { class: 'code-status' });
       const ta = h('textarea', { spellcheck: 'false', rows: Math.max(4, r.code.split('\n').length + 1), 'aria-label': 'Code for rule ' + (i + 1) }, r.code);
@@ -779,29 +952,130 @@
       return card;
     }
     const when = h('div', { class: 'rule-col when' }, h('div', { class: 'col-title' }, 'WHEN'));
-    if (!r.when.length) when.append(h('div', { class: 'always' }, 'Always (add a When to choose when)'));
+    if (!r.when.length) when.append(h('div', { class: 'always' }, r.do.length ? 'Always (all the time)' : 'Pick what has to happen'));
     r.when.forEach((s, k) => {
       if (k) when.append(h('div', { class: 'chip-and' }, 'AND'));
-      when.append(stepChip(s, C.WHEN_BY[s.type], ctx, () => editStep('when', r, k), () => change(() => { r.when.splice(k, 1); })));
+      when.append(stepChip(s, C.WHEN_BY[s.type], ctx, () => change(() => { r.when.splice(k, 1); })));
     });
     when.append(h('button', { class: 'add-step', onclick: () => stepPicker('when', r) }, '＋ When…'));
     const doCol = h('div', { class: 'rule-col do' }, h('div', { class: 'col-title' }, 'DO'));
-    r.do.forEach((s, k) => doCol.append(stepChip(s, C.DO_BY[s.type], ctx, () => editStep('do', r, k), () => change(() => { r.do.splice(k, 1); }))));
+    r.do.forEach(s => doCol.append(stepChip(s, C.DO_BY[s.type], ctx, () => change(() => { r.do.splice(r.do.indexOf(s), 1); }))));
     doCol.append(h('button', { class: 'add-step', onclick: () => stepPicker('do', r) }, '＋ Do…'));
     card.append(h('div', { class: 'rule-body' }, when, doCol));
+    probs.forEach(pb => card.append(h('div', { class: 'rule-warn' }, h('span', { class: 'm' }, '⚠ ' + pb.msg),
+      pb.fixes.map(f => h('button', { class: 'btn xs', onclick: f.fn }, f.label)))));
     return card;
   }
 
   function stepBroken(s, def) {
     if (!def) return true;
-    return def.params.some(p => (p.t === 'thing' && !thingById(s[p.k])) || (p.t === 'level' && !P.levels.some(l => l.id === s[p.k])) || (p.t === 'counter' && !P.counters.some(c => c.name === s[p.k])));
+    return def.params.some(p => (p.t === 'thing' && !thingOk(s[p.k])) || (p.t === 'level' && !P.levels.some(l => l.id === s[p.k])) || (p.t === 'counter' && !P.counters.some(c => c.name === s[p.k])));
   }
-  function stepChip(s, def, ctx, onEdit, onRemove) {
-    if (!def) return h('div', { class: 'chip bad' }, 'Unknown step');
-    const html = C.sentence(def, s, ctx, v => '<b>' + esc(v) + '</b>');
-    return h('div', { class: 'chip' + (stepBroken(s, def) ? ' bad' : ''), onclick: onEdit, title: 'Click to change' },
-      h('span', null, def.icon), h('span', { class: 'tx', html }),
-      h('button', { class: 'icon-btn danger x', title: 'Remove', onclick: e => { e.stopPropagation(); onRemove(); } }, '×'));
+  // A step as a sentence; every value in it is a clickable blank.
+  function stepChip(s, def, ctx, onRemove) {
+    const x = h('button', { class: 'icon-btn danger x', title: 'Remove this step', onclick: e => { e.stopPropagation(); onRemove(); } }, '×');
+    if (!def) return h('div', { class: 'chip bad' }, h('span', { class: 'tx' }, 'Unknown step'), x);
+    const tx = h('span', { class: 'tx' });
+    def.label.split(/(\{\w+\})/).forEach(part => {
+      const m = /^\{(\w+)\}$/.exec(part), p = m && def.params.find(q => q.k === m[1]);
+      if (p) tx.append(blank(s, p, ctx)); else if (part) tx.append(part);
+    });
+    return h('div', { class: 'chip' + (stepBroken(s, def) ? ' bad' : '') + (s === justAdded ? ' new' : '') }, h('span', { class: 'ic' }, def.icon), tx, x);
+  }
+  function blankText(s, p, ctx) { return C.sentence({ label: '{v}', params: [Object.assign({}, p, { k: 'v' })] }, { v: s[p.k] }, ctx); }
+  function blank(s, p, ctx) {
+    const bad = (p.t === 'thing' && !thingOk(s[p.k])) || (p.t === 'level' && !P.levels.some(l => l.id === s[p.k])) || (p.t === 'counter' && !P.counters.some(c => c.name === s[p.k]));
+    const t = p.t === 'thing' ? thingById(s[p.k]) : null;
+    const el = h('button', { class: 'blank b-' + p.t + (bad ? ' bad' : '') + (openAfter && openAfter.step === s && openAfter.k === p.k ? ' want' : ''), type: 'button',
+      title: p.t === 'thing' ? 'Click to pick a thing (or drag one here from the Things list)' : 'Click to change',
+      onclick: e => { e.stopPropagation(); editBlank(el, s, p); } },
+      t ? thumb(t, 18) : null, bad ? (p.t === 'thing' ? '(pick a thing)' : '(pick)') : blankText(s, p, ctx));
+    if (p.t === 'thing') {
+      el.addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('text/plain')) { e.preventDefault(); el.classList.add('drop'); } });
+      el.addEventListener('dragleave', () => el.classList.remove('drop'));
+      el.addEventListener('drop', e => {
+        const d = e.dataTransfer.getData('text/plain') || '';
+        if (!d.startsWith('thing:')) return;
+        e.preventDefault(); e.stopPropagation();
+        const id = d.slice(6); if (thingById(id)) change(() => { s[p.k] = id; });
+      });
+    }
+    return el;
+  }
+
+  // The little pop-up next to a blank.
+  let pop = null;
+  function closePop() { if (!pop) return; pop.remove(); pop = null; document.removeEventListener('pointerdown', popAway, true); }
+  function popAway(e) { if (pop && !pop.contains(e.target)) closePop(); }
+  function openPop(anchor, content) {
+    closePop();
+    pop = h('div', { class: 'blank-pop', role: 'dialog' }, content);
+    document.body.append(pop);
+    const r = anchor.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
+    let x = Math.min(r.left, innerWidth - pw - 8), y = r.bottom + 6;
+    if (y + ph > innerHeight - 8) y = r.top - ph - 6;
+    y = Math.max(8, Math.min(y, innerHeight - ph - 8));
+    pop.style.left = Math.max(8, x) + 'px'; pop.style.top = y + 'px';
+    setTimeout(() => document.addEventListener('pointerdown', popAway, true), 0);
+    const f = pop.querySelector('input, select, .opt.on, .opt'); if (f) f.focus();
+  }
+  function editBlank(el, s, p) {
+    const set = v => { closePop(); if (s[p.k] === v) return; change(() => { s[p.k] = v; }); };
+    const opt = (label, v, extra) => h('button', { class: 'opt' + (s[p.k] === v ? ' on' : ''), type: 'button', onclick: () => set(v) }, extra || null, label);
+    const box = h('div', null);
+    const okRow = (input, read) => {
+      const ok = () => set(read());
+      input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ok(); } if (e.key === 'Escape') closePop(); });
+      return h('div', { class: 'row' }, input, h('button', { class: 'btn sm go', type: 'button', onclick: ok }, 'OK'));
+    };
+    if (p.t === 'thing') {
+      if (!P.things.length) box.append(h('p', { class: 'hint' }, 'Make a thing first (＋ New thing on the left).'));
+      box.append(h('div', { class: 'opt-grid' }, P.things.map(t => h('button', { class: 'opt pic' + (s[p.k] === t.id ? ' on' : ''), type: 'button', title: t.name, onclick: () => set(t.id) }, thumb(t, 40), h('span', null, t.name)))));
+      const gs = groupNames();
+      if (gs.length) box.append(h('div', { class: 'opt-groups' }, h('small', null, 'Or a whole group:'), gs.map(g => h('button', { class: 'opt' + (s[p.k] === 'g:' + g ? ' on' : ''), type: 'button', title: 'Every thing in the group ' + g + ': ' + P.things.filter(t => t.group === g).map(t => t.name).join(', '), onclick: () => set('g:' + g) }, '👥 ' + g))));
+      box.append(h('p', { class: 'hint' }, 'Tip: drag a thing from the list on the left onto the words. Put things in a 👥 group (in their settings) to make one rule work for all of them.'));
+    } else if (p.t === 'counter') {
+      box.append(h('div', { class: 'opt-list' }, P.counters.map(c => opt(c.name, c.name))),
+        h('button', { class: 'btn sm alt', type: 'button', onclick: () => { closePop(); addCounter(name => change(() => { s[p.k] = name; })); } }, '＋ New counter'));
+    } else if (p.t === 'level') {
+      box.append(h('div', { class: 'opt-list' }, P.levels.map(l => opt(l.name, l.id))));
+    } else if (p.t === 'op') {
+      box.append(h('div', { class: 'opt-list' }, C.OPS.map(o => opt(o[1] + '  (' + o[0] + ')', o[0]))));
+    } else if (p.t === 'select' || p.t === 'pick' || p.t === 'edge' || p.t === 'effect') {
+      const opts = p.t === 'edge' ? C.EDGES : p.t === 'effect' ? C.EFFECTS : p.options;
+      box.append(h('div', { class: 'opt-list' }, opts.map(o => opt(p.t === 'edge' ? (o === 'anywhere' ? 'anywhere in the level' : 'along the ' + o + ' of the screen') : o, o))));
+    } else if (p.t === 'key') {
+      const cap = h('input', { type: 'text', class: 'key-catch', placeholder: 'Press a key on the keyboard…', readonly: true });
+      cap.addEventListener('keydown', e => {
+        if (e.key === 'Escape') { closePop(); return; }
+        e.preventDefault();
+        const map = { ' ': 'Space', ArrowLeft: 'Left', ArrowRight: 'Right', ArrowUp: 'Up', ArrowDown: 'Down', Enter: 'Enter', Shift: 'Shift' };
+        const k = map[e.key] || (e.key.length === 1 ? e.key.toUpperCase() : null);
+        if (k && C.KEYS.includes(k)) set(k);
+      });
+      box.append(cap, h('div', { class: 'opt-keys' }, C.KEYS.map(k => opt(k, k))));
+    } else if (p.t === 'num') {
+      const inp = h('input', { type: 'number', step: 'any', value: s[p.k] == null ? '' : s[p.k] });
+      box.append(okRow(inp, () => Number(inp.value) || 0));
+    } else if (p.t === 'name') {
+      const inp = h('input', { type: 'text', value: s[p.k] == null ? '' : s[p.k], maxlength: 20, style: { width: '200px' } });
+      const known = [...new Set(P.things.flatMap(t => Object.keys(t.vars || {})))];
+      box.append(okRow(inp, () => cleanName(inp.value) || 'Hits'), known.length ? h('div', { class: 'opt-list' }, known.map(k => opt(k, k))) : null,
+        h('p', { class: 'hint' }, 'A value each thing keeps for itself, like Hits or Coins. Give things a starting value in their settings (🏷️ Values).'));
+    } else if (p.t === 'text') {
+      const inp = h('input', { type: 'text', value: String(s[p.k] == null ? '' : s[p.k]).replace(/\n/g, '\\n'), style: { width: '320px' } });
+      box.append(okRow(inp, () => inp.value.replace(/\\n/g, '\n')),
+        h('p', { class: 'hint' }, 'Write {Score} (any counter name in curly brackets) to show its number. \\n starts a new line; in a talk box | starts a new page.'));
+    } else if (p.t === 'sound' || p.t === 'music') {
+      box.append(soundSelect(s[p.k], set, p.t));
+    } else if (p.t === 'art') {
+      artPicker(key => change(() => { s[p.k] = key; }));
+      return;
+    } else if (p.t === 'color') {
+      const inp = h('input', { type: 'color', value: s[p.k] || '#ffffff' });
+      box.append(okRow(inp, () => inp.value));
+    } else return;
+    openPop(el, box);
   }
 
   function syntaxError(code) {
@@ -820,70 +1094,79 @@
     }));
   }
 
-  // Picking a When or Do step
-  function stepPicker(kind, r) {
-    const list = kind === 'when' ? C.WHEN : C.DO;
+  // Picking a When or Do step: search, most used, then every step by group. Picking adds it
+  // straight away with good guesses filled in; the student changes the blanks in place.
+  const POPULAR = { when: ['touch', 'keyPressed', 'clicked', 'start', 'every', 'check', 'collected', 'outOfHealth'], do: ['remove', 'add', 'sound', 'message', 'createAt', 'next', 'win', 'gameOver'] };
+  function stepPicker(kind, r, opts) {
+    opts = opts || {};
+    const list = kind === 'when' ? C.WHEN : C.DO, by = kind === 'when' ? C.WHEN_BY : C.DO_BY;
+    const ctx = C.context(P);
+    const focus = opts.thing || RV.thing || sel.thing || null, ft = focus && thingById(focus);
+    const label = d => C.sentence(d, C.newStep(d), ctx, (v, p) => p.t === 'thing' ? (ft ? ft.name : '(thing)') : p.t === 'counter' ? '(counter)' : p.t === 'level' ? '(level)' : p.t === 'art' ? '(picture)' : v);
+    let dlg;
+    const btns = [];
+    const pickBtn = d => {
+      const b = h('button', { class: 'pick', 'data-text': (d.cat + ' ' + label(d) + ' ' + d.type).toLowerCase(), onclick: () => { dlg.close(); addStep(kind, r, d, focus); } },
+        h('span', null, d.icon), h('span', null, label(d)));
+      btns.push(b);
+      return b;
+    };
+    const used = {};
+    P.rules.forEach(x => (x[kind] || []).forEach(s => { if (by[s.type]) used[s.type] = (used[s.type] || 0) + 1; }));
+    let top = Object.keys(used).sort((a, b) => used[b] - used[a]).slice(0, 8);
+    const topTitle = top.length >= 3 ? '⭐ Used most in this game' : '⭐ Most used';
+    if (top.length < 3) top = POPULAR[kind];
+    const search = h('input', { type: 'search', class: 'pick-search', placeholder: '🔎 Type to find one (like touch, key, score, sound)…', 'aria-label': 'Find a step' });
+    const body = h('div', null, search);
+    const groups = [];
+    const addGroup = (title, defs) => {
+      const g = h('div', { class: 'pick-group' }, h('h3', null, title), h('div', { class: 'pick-list' }, defs.map(pickBtn)));
+      groups.push(g); body.append(g);
+    };
+    addGroup(topTitle, top.map(t => by[t]).filter(Boolean));
+    if (ft) addGroup('🧩 With ' + ft.name, list.filter(d => d.params.some(p => p.t === 'thing') && !top.includes(d.type)).slice(0, 12));
     const cats = [];
     list.forEach(d => { if (!cats.includes(d.cat)) cats.push(d.cat); });
-    const ctx = C.context(P);
-    const body = h('div', null);
-    let dlg;
-    cats.forEach(cat => {
-      body.append(h('div', { class: 'pick-group' }, h('h3', null, cat), h('div', { class: 'pick-list' }, list.filter(d => d.cat === cat).map(d =>
-        h('button', { class: 'pick', onclick: () => {
-          dlg.close();
-          const step = C.newStep(d);
-          if (d.params.some(p => p.t === 'thing')) { const first = P.things[0]; d.params.filter(p => p.t === 'thing').forEach((p, n) => { step[p.k] = (P.things[n] || first || {}).id; }); }
-          d.params.filter(p => p.t === 'counter').forEach((p, n) => { step[p.k] = (P.counters[n] || P.counters[0] || {}).name; });
-          if (d.params.some(p => p.t === 'level')) step.level = level().id;
-          if (!d.params.length) { change(() => { r[kind].push(step); }); return; }
-          stepForm(kind, d, step, s => change(() => { r[kind].push(s); }));
-        } }, h('span', null, d.icon), h('span', null, C.sentence(d, {}, ctx, (v, p) => '…'.replace('…', p.t === 'thing' ? '(thing)' : p.t === 'counter' ? '(counter)' : '…'))))))));
+    cats.forEach(cat => addGroup(cat, list.filter(d => d.cat === cat)));
+    const none = h('p', { class: 'hint', hidden: true }, 'Nothing found. Try another word.');
+    body.append(none);
+    search.addEventListener('input', () => {
+      const q = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      const seen = new Set();
+      btns.forEach(b => {
+        const t = b.dataset.text, ok = q.every(w => t.includes(w));
+        // While searching, show each step once.
+        b.hidden = !ok || (q.length > 0 && seen.has(t));
+        if (ok) seen.add(t);
+      });
+      groups.forEach(g => { g.hidden = ![...g.querySelectorAll('.pick')].some(b => !b.hidden); });
+      none.hidden = btns.some(b => !b.hidden);
     });
+    search.addEventListener('keydown', e => { if (e.key === 'Enter') { const b = btns.find(x => !x.hidden); if (b) b.click(); } });
     dlg = dialog(kind === 'when' ? 'Pick a WHEN: what has to happen?' : 'Pick a DO: what should happen?', body, [], { wide: true });
+    search.focus();
   }
-  function editStep(kind, r, k) {
-    const s = r[kind][k], def = (kind === 'when' ? C.WHEN_BY : C.DO_BY)[s.type];
-    if (!def || !def.params.length) return;
-    stepForm(kind, def, JSON.parse(JSON.stringify(s)), ns => change(() => { r[kind][k] = ns; }));
-  }
-  function stepForm(kind, def, step, onSave) {
-    const ctx = () => C.context(P);
-    const preview = h('div', { class: 'preview-line' });
-    const upd = () => { preview.innerHTML = (kind === 'when' ? 'When ' : 'Do: ') + C.sentence(def, step, ctx(), v => '<b>' + esc(v) + '</b>'); };
-    const body = h('div', null);
-    def.params.forEach(p => {
-      const set = v => { step[p.k] = v; upd(); };
-      let input;
-      if (p.t === 'thing') {
-        input = P.things.length ? thingSelect(step[p.k], set) : h('div', { class: 'hint' }, 'You need to make a thing first (＋ New thing).');
-      } else if (p.t === 'key') input = keySelect(step[p.k], set);
-      else if (p.t === 'num') input = h('input', { type: 'number', step: 'any', value: step[p.k], oninput: e => set(Number(e.target.value) || 0) });
-      else if (p.t === 'text') input = h('input', { type: 'text', value: step[p.k] || '', oninput: e => set(e.target.value), style: { width: '100%' } });
-      else if (p.t === 'op') input = h('select', { onchange: e => set(e.target.value) }, C.OPS.map(o => h('option', { value: o[0], selected: o[0] === step[p.k] }, o[0] + '  (' + o[1] + ')')));
-      else if (p.t === 'level') input = h('select', { onchange: e => set(e.target.value) }, P.levels.map(l => h('option', { value: l.id, selected: l.id === step[p.k] }, l.name)));
-      else if (p.t === 'edge') input = h('select', { onchange: e => set(e.target.value) }, C.EDGES.map(o => h('option', { value: o, selected: o === step[p.k] }, o === 'anywhere' ? 'anywhere in the level' : 'along the ' + o + ' of the screen')));
-      else if (p.t === 'sound') input = soundSelect(step[p.k], set, 'sound');
-      else if (p.t === 'music') input = soundSelect(step[p.k], set, 'music');
-      else if (p.t === 'effect') input = h('select', { onchange: e => set(e.target.value) }, C.EFFECTS.map(o => h('option', { value: o, selected: o === step[p.k] }, o)));
-      else if (p.t === 'color') input = h('input', { type: 'color', value: step[p.k] || '#ffffff', oninput: e => set(e.target.value) });
-      else if (p.t === 'art') input = artSelect(step[p.k], set);
-      else if (p.t === 'pick') { if (step[p.k] == null) step[p.k] = p.def; input = h('select', { onchange: e => set(e.target.value) }, p.options.map(o => h('option', { value: o, selected: o === step[p.k] }, o))); }
-      else if (p.t === 'counter') {
-        input = h('div', { class: 'row' }, h('select', { onchange: e => set(e.target.value) }, P.counters.map(c => h('option', { value: c.name, selected: c.name === step[p.k] }, c.name))),
-          h('button', { class: 'btn sm alt', type: 'button', onclick: () => addCounter(name => { set(name); dlg.close(); stepForm(kind, def, step, onSave); }) }, '＋ New counter'));
-      }
-      const labels = { a: 'Thing', b: 'Other thing', key: 'Key', sec: 'Seconds', counter: 'Counter', op: 'Compare', n: 'Number', pct: 'Percent', level: 'Level', art: 'Picture', sound: 'Sound', text: 'Words', x: 'X (across)', y: 'Y (down)', dist: 'Pixels', edge: 'Where', vx: 'Speed across (minus = left)', vy: 'Speed down (minus = up)', music: 'Music', effect: 'Kind of burst', color: 'Colour', deg: 'Degrees', lo: 'From', hi: 'To', name: 'Who is talking', choices: 'Answers (split them with |)', from: 'Counter to add', times: 'Times', other: 'Other counter', which: 'Which', how: 'How' };
-      body.append(h('label', { class: 'field' }, h('span', null, labels[p.k] || p.k), input));
-      if (p.t === 'text' && p.k === 'text') body.append(h('p', { class: 'hint' }, 'Tip: write {Score} (any counter name in curly brackets) to show its number. For a new line type \\n. In a talk box, | starts a new page.'));
-    });
-    body.append(preview); upd();
-    const dlg = dialog(def.icon + ' ' + (kind === 'when' ? 'When' : 'Do'), body, [
-      { label: 'Cancel', cls: 'alt' },
-      { label: 'Save', cls: 'go', onclick: () => {
-        if (step.text != null) step.text = String(step.text).replace(/\\n/g, '\n');
-        onSave(step);
-      } }], { narrow: true });
+  // Add a step with sensible guesses: the thing in focus first, then other things.
+  function addStep(kind, r, d, focus) {
+    const step = C.newStep(d);
+    const tparams = d.params.filter(p => p.t === 'thing');
+    if (tparams.length) {
+      const usedIds = [];
+      const player = P.things.find(t => (t.powers || []).some(q => ['platformer', 'topdown', 'runner', 'flap', 'spaceship', 'car', 'grid', 'mouse', 'fighter', 'fps3d'].includes(q.type)));
+      tparams.forEach((p, n) => {
+        let id = n === 0 ? (focus && thingById(focus) ? focus : player ? player.id : null) : null;
+        if (!id) { const t = P.things.find(x => !usedIds.includes(x.id) && x.kind !== 'text' && !UI_KINDS[x.kind]) || P.things.find(x => !usedIds.includes(x.id)) || P.things[0]; id = t ? t.id : null; }
+        step[p.k] = id; usedIds.push(id);
+      });
+    }
+    d.params.filter(p => p.t === 'counter').forEach((p, n) => { step[p.k] = (P.counters[n] || P.counters[0] || {}).name; });
+    if (d.params.some(p => p.t === 'level')) step.level = level().id;
+    justAdded = step;
+    // The second thing in a step (like "touches ___") is the one to choose next.
+    if (tparams.length > 1) openAfter = { step, k: tparams[1].k };
+    else if (d.params.some(p => p.t === 'counter') && !P.counters.length) openAfter = { step, k: d.params.find(p => p.t === 'counter').k };
+    change(() => { r[kind].push(step); RV.open.add(r.id); });
+    if (addTips < 2 && d.params.length && !openAfter) { addTips++; toast('Added! Click the coloured words to change them.'); }
   }
 
   // ---------- code view ----------
@@ -1081,7 +1364,8 @@
     let dlg, kind = 'sound';
     const name = h('input', { type: 'text', value: '', placeholder: 'Name (like Roar or Boss music)', maxlength: 30, style: { width: '100%' } });
     const status = h('p', { class: 'hint' });
-    const save = (src, fallback) => {
+    const save = (src, fallback, asKind) => {
+      if (asKind) kind = asKind;
       const n = cleanName(name.value) || fallback || (kind === 'music' ? 'My music' : 'My sound');
       let nm = n, k = 2; while (Object.values(P.sounds || {}).some(x => x.name === nm)) nm = n + ' ' + k++;
       change(() => { P.sounds = P.sounds || {}; P.sounds[uid('s')] = { name: nm, src, kind }; });
@@ -1119,8 +1403,84 @@
     drawKind();
     dlg = dialog('Add a sound', h('div', null, kindSel, h('label', { class: 'field' }, h('span', null, 'Name'), name),
       h('div', { class: 'row' }, fromFile, recBtn), status,
+      h('div', { class: 'row', style: { marginTop: '8px' } },
+        h('button', { class: 'btn alt', onclick: () => soundMaker(save) }, '🎛️ Make a sound'),
+        h('button', { class: 'btn alt', onclick: () => musicMaker(save) }, '🎹 Make music')),
       h('p', { class: 'hint' }, 'Sound files can be .mp3, .wav or .ogg, up to 1.4 MB. Recordings stop after 10 seconds. Only use sounds and music you made or are allowed to use.')),
       [], { narrow: true, onClose: () => { if (rec) rec.stop(); } });
+  }
+
+  // 🎛️ Sound maker: pick a kind of sound, change it with sliders, save it as one of the game's sounds.
+  function soundMaker(save) {
+    const S = window.GS_SYNTH;
+    let o = Object.assign({}, S.PRESETS.coin), dlg;
+    const name = h('input', { type: 'text', maxlength: 30, placeholder: 'Name (like Zap or Bonk)', style: { width: '100%' } });
+    const sliders = h('div', { class: 'sm-sliders' });
+    const hear = () => S.play(S.sfx(o));
+    const slider = (label, k, min, max, step, def) => {
+      const out = h('b', null, String(o[k] != null ? o[k] : def));
+      const inp = h('input', { type: 'range', min, max, step, value: o[k] != null ? o[k] : def, oninput: e => { o[k] = Number(e.target.value); out.textContent = e.target.value; }, onchange: hear });
+      return h('label', { class: 'sm-row' }, h('span', null, label), inp, out);
+    };
+    const draw = () => {
+      sliders.innerHTML = '';
+      sliders.append(
+        h('label', { class: 'sm-row' }, h('span', null, 'Kind of wave'), h('select', { onchange: e => { o.wave = e.target.value; hear(); } },
+          [['square', '⬛ Square (retro)'], ['triangle', '🔺 Triangle (soft)'], ['sine', '〰️ Smooth'], ['saw', '🪚 Buzzy'], ['noise', '💥 Noise (crash, hiss)']].map(([v, l]) => h('option', { value: v, selected: o.wave === v }, l)))),
+        slider('Starting pitch', 'freq', 40, 2400, 10, 440),
+        slider('Ending pitch', 'slide', 40, 2400, 10, o.freq),
+        slider('How long (seconds)', 'len', 0.03, 1.5, 0.01, 0.3),
+        slider('Wobble', 'vib', 0, 1, 0.05, 0),
+        slider('Wobble speed', 'vibSpeed', 1, 30, 1, 8),
+        slider('Jump in pitch (1 = none)', 'arp', 1, 2.5, 0.05, 1));
+    };
+    const presets = h('div', { class: 'chips' }, Object.keys(S.PRESETS).map(k => h('button', { class: 'btn sm alt', type: 'button', onclick: () => { o = Object.assign({}, S.PRESETS[k]); if (!name.value) name.placeholder = k[0].toUpperCase() + k.slice(1); draw(); hear(); } }, k)),
+      h('button', { class: 'btn sm', type: 'button', onclick: () => { o = S.random(); draw(); hear(); } }, '🎲 Surprise me'));
+    draw();
+    dlg = dialog('🎛️ Make a sound', h('div', null, h('p', { class: 'hint' }, 'Start from a kind of sound, then change it. Every change plays it.'), presets, sliders,
+      h('div', { class: 'row' }, h('button', { class: 'btn alt', type: 'button', onclick: hear }, '▶ Play it')),
+      h('label', { class: 'field' }, h('span', null, 'Name'), name)),
+    [{ label: 'Cancel', cls: 'alt' }, { label: 'Save sound', cls: 'go', onclick: () => { if (!name.value) name.value = name.placeholder.startsWith('Name') ? 'My sound' : name.placeholder; save(S.wav(S.sfx(o)), name.value, 'sound'); } }], { narrow: true });
+  }
+  // 🎹 Music maker: a 16-step grid of notes and drums that loops.
+  function musicMaker(save) {
+    const S = window.GS_SYNTH;
+    let song = S.emptySong(), playing = false, dlg;
+    const name = h('input', { type: 'text', maxlength: 30, placeholder: 'Name (like Boss music)', style: { width: '100%' } });
+    const grid = h('div', { class: 'mm-grid' });
+    const playBtn = h('button', { class: 'btn go', type: 'button' }, '▶ Play');
+    const restart = () => { if (playing) S.play(S.music(song), true); };
+    const rows = () => SCALE_ROWS().concat([['🥁 Kick', 'kick'], ['👏 Snare', 'snare'], ['🎩 Hi-hat', 'hat']]);
+    function SCALE_ROWS() { return S.SCALE.map(([n], i) => [n, i]); }
+    const cell = (on, flip, drum, s) => h('button', { class: 'mm-cell' + (on ? ' on' : '') + (drum ? ' drum' : '') + (s % 4 === 0 ? ' beat' : ''), type: 'button', onclick: e => { flip(); e.currentTarget.classList.toggle('on'); restart(); } });
+    const draw = () => {
+      grid.innerHTML = '';
+      rows().forEach(([label, key]) => {
+        const drum = typeof key === 'string';
+        const arr = drum ? song.drums[key] : song.notes[key];
+        grid.append(h('div', { class: 'mm-row' }, h('span', { class: 'mm-label' }, label),
+          arr.map((on, s) => cell(on, () => { arr[s] = !arr[s]; if (!drum && arr[s] && !playing) S.play(S.sfx({ wave: song.wave, freq: S.SCALE[key][1], slide: S.SCALE[key][1], len: 0.2, vol: 0.3 })); }, drum, s))));
+      });
+    };
+    playBtn.addEventListener('click', () => { playing = !playing; playBtn.textContent = playing ? '■ Stop' : '▶ Play'; if (playing) S.play(S.music(song), true); else S.stop(); });
+    const tempoOut = h('b', null, String(song.bpm));
+    const tempo = h('input', { type: 'range', min: 70, max: 180, step: 5, value: song.bpm, oninput: e => { song.bpm = Number(e.target.value); tempoOut.textContent = e.target.value; }, onchange: restart });
+    const inst = h('select', { onchange: e => { song.wave = e.target.value; restart(); } }, [['square', '⬛ Retro'], ['triangle', '🔺 Soft'], ['sine', '〰️ Smooth'], ['saw', '🪚 Buzzy']].map(([v, l]) => h('option', { value: v }, l)));
+    draw();
+    dlg = dialog('🎹 Make music', h('div', null,
+      h('p', { class: 'hint' }, 'Click the squares to add notes and drums. It plays round and round. Notes higher up sound higher.'),
+      grid,
+      h('div', { class: 'row', style: { gap: '10px', flexWrap: 'wrap', margin: '10px 0' } }, playBtn,
+        h('label', { class: 'sm-row', style: { flex: 1, minWidth: '200px' } }, h('span', null, 'Speed'), tempo, tempoOut),
+        h('label', null, 'Sound ', inst),
+        h('button', { class: 'btn alt', type: 'button', onclick: () => { song = S.randomSong(); tempo.value = song.bpm; tempoOut.textContent = song.bpm; inst.value = song.wave; draw(); restart(); } }, '🎲 Surprise me'),
+        h('button', { class: 'btn alt', type: 'button', onclick: () => { song = Object.assign(S.emptySong(), { bpm: song.bpm, wave: song.wave }); draw(); restart(); } }, 'Clear')),
+      h('label', { class: 'field' }, h('span', null, 'Name'), name)),
+    [{ label: 'Cancel', cls: 'alt' }, { label: 'Save music', cls: 'go', onclick: () => {
+      const any = song.notes.some(r => r.some(Boolean)) || Object.values(song.drums).some(r => r.some(Boolean));
+      if (!any) { alertBox('Add some notes or drums first.'); return false; }
+      save(S.wav(S.music(song)), name.value || 'My music', 'music');
+    } }], { wide: true, onClose: () => S.stop() });
   }
 
   // ---------- recipes: ready-made rules ----------
@@ -1149,6 +1509,10 @@
     { icon: '💥', name: 'Shots destroy enemies', desc: 'When a shot hits an enemy, both go away with an explosion and you score.',
       needs: [['shot', 'Shot', 'thing', /laser|fire|shot|ball/i], ['enemy', 'Enemy', 'thing', /rock|enemy|ufo|alien|bat|slime/i], ['score', 'Counter', 'counter', 'Score']],
       rules: v => [{ when: [W('touch', { a: v.shot, b: v.enemy })], do: [D('burst', { effect: 'explosion', a: v.enemy }), D('remove', { a: v.enemy }), D('remove', { a: v.shot }), D('add', { n: 1, counter: v.score }), D('sound', { sound: 'boom' })] }] },
+    { icon: '🎯', name: 'Enemies take 3 hits', desc: 'Each enemy counts its own hits (a value it keeps for itself). After 3 hits it goes.',
+      needs: [['shot', 'Shot', 'thing', /laser|fire|shot|ball|arrow/i], ['enemy', 'Enemy', 'thing', /rock|enemy|ufo|alien|bat|slime|ghost/i]],
+      rules: v => [{ when: [W('touch', { a: v.shot, b: v.enemy })], do: [D('remove', { a: v.shot }), D('addVar', { n: 1, key: 'Hits', a: v.enemy }), D('sound', { sound: 'hit' })] },
+        { when: [W('varIs', { key: 'Hits', a: v.enemy, op: '≥', n: 3 })], do: [D('burst', { effect: 'explosion', a: v.enemy }), D('remove', { a: v.enemy }), D('sound', { sound: 'boom' })] }] },
     { icon: '👟', name: 'Jump on enemies', desc: 'Landing on top of an enemy squashes it and bounces you up.',
       needs: [['player', 'Player', 'thing', /player|hero/i], ['enemy', 'Enemy', 'thing', /slime|enemy|bat/i], ['score', 'Counter', 'counter', 'Score']],
       rules: v => [{ when: [W('landsOn', { a: v.player, b: v.enemy })], do: [D('remove', { a: v.enemy }), D('jump', { a: v.player }), D('add', { n: 5, counter: v.score }), D('sound', { sound: 'pop' })] }] },
@@ -1250,10 +1614,16 @@
   }
   function recipesDialog() {
     let dlg;
-    const body = h('div', null, h('p', { class: 'hint' }, 'Pick a recipe and it writes the rules for you. Then open them up and change anything you like.'),
+    const body = h('div', null,
+      h('h3', { style: { marginTop: 0 } }, '🪄 Quick changes'),
+      h('p', { class: 'hint' }, 'One click changes your game. Undo takes it back.'),
+      h('div', { class: 'pick-list quick' }, QUICK.map(q => h('button', { class: 'pick', onclick: () => { dlg.close(); q.run(); } },
+        h('span', { style: { fontSize: '1.3rem' } }, q.icon), h('span', null, h('b', null, q.name), h('small', null, q.desc))))),
+      h('h3', null, '✨ Recipes'),
+      h('p', { class: 'hint' }, 'Pick a recipe and it writes the rules for you. Then open them up and change anything you like.'),
       h('div', { class: 'pick-list' }, RECIPES.map(rc => h('button', { class: 'pick', onclick: () => { dlg.close(); if (rc.custom) rc.custom(); else recipeForm(rc); } },
         h('span', { style: { fontSize: '1.3rem' } }, rc.icon), h('span', null, h('b', null, rc.name), h('small', null, rc.desc))))));
-    dlg = dialog('✨ Recipes: ready-made rules', body, [], { wide: true });
+    dlg = dialog('✨ Quick changes and recipes', body, [], { wide: true });
   }
   function recipeForm(rc) {
     const v = {}, body = h('div', null, h('p', null, rc.desc));
@@ -1282,6 +1652,216 @@
       });
       setTab('rules'); toast('Added: ' + rc.name);
     } }], { narrow: true });
+  }
+
+  // ---------- quick changes ----------
+  // One-click changes for the things students ask for most ("make the enemy faster", "add a power-up").
+  const MOVERS = ['platformer', 'topdown', 'runner', 'flap', 'spaceship', 'car', 'grid', 'mover', 'patrol', 'moving', 'bounce', 'wander', 'orbit', 'hop', 'zigzag', 'chase', 'flee', 'follow', 'homing', 'aiRacer'];
+  const PLAYER_POWERS = ['platformer', 'topdown', 'runner', 'flap', 'spaceship', 'car', 'grid', 'mouse', 'fighter', 'fps3d'];
+  const isPlayerT = t => (t.powers || []).some(p => PLAYER_POWERS.includes(p.type));
+  const mainPlayer = () => P.things.find(isPlayerT) || null;
+  const QUICK = [
+    { icon: '🏃', name: 'Faster or slower', desc: 'Make an enemy, the player or anything that moves faster or slower.', run: () => {
+      const movers = P.things.filter(t => (t.powers || []).some(p => MOVERS.includes(p.type) && p.speed != null));
+      if (!movers.length) { alertBox('Nothing in this game moves by itself yet. Give a thing a power like Patrol back and forth or Chase first.'); return; }
+      let pick = (movers.find(t => !isPlayerT(t)) || movers[0]).id, d;
+      const go = k => { const t = thingById(pick); d.close(); change(() => { t.powers.forEach(p => { if (MOVERS.includes(p.type) && p.speed != null) p.speed = Math.max(5, Math.round(Number(p.speed) * k)); }); }); toast(t.name + ' is now ' + (k > 1 ? 'faster' : 'slower') + '. Press ▶ Play to try it.'); };
+      d = dialog('🏃 Faster or slower', h('div', null, h('label', { class: 'field' }, h('span', null, 'Which thing?'),
+        h('select', { onchange: e => { pick = e.target.value; } }, movers.map(t => h('option', { value: t.id, selected: t.id === pick }, t.name))))),
+      [{ label: '🐢 Slower', cls: 'alt', onclick: () => go(0.67), keep: true }, { label: '🐇 Faster', cls: 'go', onclick: () => go(1.5), keep: true }], { narrow: true });
+    } },
+    { icon: '🦘', name: 'Jump higher', desc: 'The player jumps higher, or can jump again in the air.', run: () => {
+      const ps = P.things.filter(t => (t.powers || []).some(p => p.type === 'platformer'));
+      if (!ps.length) { alertBox('This game has no jumping player (the power Player: run and jump).'); return; }
+      let pick = ps[0].id, d;
+      const go = how => { const t = thingById(pick), p = t.powers.find(x => x.type === 'platformer'); d.close(); change(() => { if (how === 'double') p.extraJumps = Math.max(1, Number(p.extraJumps) || 0); else p.jump = Math.round((Number(p.jump) || 560) * 1.2); }); toast(how === 'double' ? t.name + ' can now jump again in the air.' : t.name + ' jumps higher now.'); };
+      d = dialog('🦘 Jump higher', h('div', null, ps.length > 1 ? h('label', { class: 'field' }, h('span', null, 'Which player?'), h('select', { onchange: e => { pick = e.target.value; } }, ps.map(t => h('option', { value: t.id }, t.name)))) : h('p', null, 'For ' + ps[0].name + '.')),
+        [{ label: '⬆ Jump higher', cls: 'go', onclick: () => go('high'), keep: true }, { label: '✌ Double jump', cls: 'go', onclick: () => go('double'), keep: true }], { narrow: true });
+    } },
+    { icon: '❤️', name: 'More lives', desc: 'Start with 2 more lives (for games with a Lives counter).', run: () => {
+      const c = P.counters.find(x => /live|heart/i.test(x.name));
+      if (!c) { alertBox('This game has no Lives counter. Use the recipe 💔 Enemies take a life to add lives.'); return; }
+      change(() => { c.start = (Number(c.start) || 0) + 2; });
+      toast(c.name + ' now starts at ' + c.start + '.');
+    } },
+    { icon: '⭐', name: 'Add a power-up', desc: 'A star that makes the player super fast for a few seconds. Puts 3 in this level.', run: () => {
+      const pl = mainPlayer();
+      if (!pl) { alertBox('Make a player first (a thing with a power like Player: run and jump).'); return; }
+      const L = level(), it = L.items.find(i => i.thing === pl.id);
+      change(() => {
+        const t = { id: uid('t'), name: uniqueThingName('Power Star'), kind: 'sprite', art: 'star', w: 36, h: 36, tile: false, layer: 1, powers: [Object.assign(C.newPower(C.POWER_BY.speedPad), { who: pl.id, times: 1.8, sec: 4, used: true })] };
+        P.things.push(t);
+        const x0 = it ? it.x + 160 : 200, y0 = it ? it.y : 200;
+        for (let k = 0; k < 3; k++) L.items.push({ id: uid('i'), thing: t.id, x: Math.min(L.w - 40, x0 + k * 140), y: Math.max(0, y0 - 40), w: t.w, h: t.h });
+        sel = { item: null, thing: t.id };
+      });
+      toast('Added 3 Power Stars to ' + L.name + '. Move them where you like, then press ▶ Play.');
+    } },
+    { icon: '👾', name: 'Enemies keep coming', desc: 'A new enemy appears every few seconds.', run: () => {
+      const pl = mainPlayer();
+      const foes = P.things.filter(t => t !== pl && (t.powers || []).some(p => ['hurts', 'chase', 'patrol', 'wander', 'mover', 'bounce', 'hop', 'zigzag', 'stomp'].includes(p.type)));
+      if (!foes.length) { alertBox('This game has no enemies yet. Give a thing the power Hurts or Chase first.'); return; }
+      let pick = foes[0].id, sec = 3, d;
+      d = dialog('👾 Enemies keep coming', h('div', null,
+        h('label', { class: 'field' }, h('span', null, 'Which enemy?'), h('select', { onchange: e => { pick = e.target.value; } }, foes.map(t => h('option', { value: t.id }, t.name)))),
+        h('label', { class: 'field' }, h('span', null, 'Every how many seconds?'), h('input', { type: 'number', value: sec, min: 0.5, step: 0.5, oninput: e => { sec = Math.max(0.5, Number(e.target.value) || 3); } }))),
+      [{ label: 'Cancel', cls: 'alt' }, { label: 'Add it', cls: 'go', onclick: () => {
+        const t = thingById(pick), top = P.things.some(x => (x.powers || []).some(p => p.type === 'platformer'));
+        change(() => { P.rules.push({ id: uid('r'), note: 'More ' + t.name, when: [{ type: 'every', sec }], do: [{ type: 'createEdge', a: t.id, edge: top ? 'top' : 'anywhere' }] }); });
+        toast('A new ' + t.name + ' appears every ' + sec + ' seconds (see the Rules tab).');
+      } }], { narrow: true });
+    } },
+    { icon: '🛡️', name: 'Player has health', desc: 'The player can take 3 hits before losing, with a health bar.', run: () => {
+      const pl = mainPlayer();
+      if (!pl) { alertBox('Make a player first (a thing with a power like Player: run and jump).'); return; }
+      if ((pl.powers || []).some(p => p.type === 'health')) { alertBox(pl.name + ' already has health. Change it in its Has health power.'); return; }
+      change(() => { pl.powers.push(Object.assign(C.newPower(C.POWER_BY.health), { max: 3 })); sel = { item: null, thing: pl.id }; });
+      toast(pl.name + ' now has 3 health. Things with Hurts take some away.');
+    } },
+  ];
+
+  // ---------- lessons ----------
+  // Short guided lessons, MakeCode-style: one step at a time, each step checks itself, a badge at the end.
+  const said = r => r.do.find(s => s.type === 'say');
+  const thingNamed = re => P.things.find(t => re.test(t.name));
+  const LESSONS = [
+    { id: 'first-rule', icon: '👋', name: 'Your first rule', badge: '👋 First rule', tpl: 'platformer', desc: 'Make the player say hi when you press H.', steps: [
+      { text: 'Open the ⚡ Rules tab at the top.', show: '.tab[data-tab="rules"]', check: () => tab === 'rules' },
+      { text: 'Click ＋ New rule.', show: () => byText('#paneRules button', '＋ New rule'), check: L => P.rules.length > L.base.rules },
+      { text: 'In your new rule, click ＋ When… and type key. Pick "The Space key is pressed".', show: () => lastIn('.rule-col.when .add-step'), check: () => P.rules.some(r => r.when && r.when.some(s => s.type === 'keyPressed')) && P.rules.length },
+      { text: 'Click the blue word Space, then press H on your keyboard.', show: () => lastIn('.rule-col.when .blank.b-key'), check: () => P.rules.some(r => r.when && r.when.some(s => s.type === 'keyPressed' && s.key === 'H')) },
+      { text: 'In the same rule, click ＋ Do… and type says. Pick "… says … for … seconds".', show: () => lastIn('.rule-col.do .add-step'), check: () => P.rules.some(r => r.when && r.when.some(s => s.type === 'keyPressed' && s.key === 'H') && said(r)) },
+      { text: 'Click the orange words in quotes and type what the player says, like Hi!', show: () => lastIn('.rule-col.do .blank.b-text'), check: () => P.rules.some(r => r.when && r.when.some(s => s.type === 'keyPressed' && s.key === 'H') && said(r) && said(r).text && said(r).text !== (C.DO_BY.say.params.find(p => p.k === 'text') || {}).def) },
+      { text: 'Press ▶ Play, then press H. Watch your rule light up on the right!', show: '#btnPlay', check: () => P.rules.some(r => r.when && r.when.some(s => s.type === 'keyPressed' && s.key === 'H') && liveSeen.has(r.id)) },
+    ] },
+    { id: 'tweak', icon: '⚡', name: 'Change how things move', badge: '⚡ Tweaker', tpl: 'platformer', desc: 'Make the slime faster and the player jump higher.', steps: [
+      { text: 'Click the Slime in the Things list on the left.', show: () => byText('#things .thing-tile', 'Slime'), check: () => { const t = thingById(sel.thing); return !!t && /slime/i.test(t.name); } },
+      { text: 'On the right, find the power Patrol back and forth. Change its Speed to 150 or more.', show: '#props', check: () => { const t = thingNamed(/slime/i); return !!t && t.powers.some(p => p.type === 'patrol' && Number(p.speed) >= 150); } },
+      { text: 'Now click the Player and change its Jump power to 700 or more.', show: () => byText('#things .thing-tile', 'Player'), check: () => { const t = thingNamed(/^player/i); return !!t && t.powers.some(p => p.type === 'platformer' && Number(p.jump) >= 700); } },
+      { text: 'Press ▶ Play and try it. Too hard? Change the numbers and play again!', show: '#btnPlay', check: L => plays > L.plays },
+    ] },
+    { id: 'powerup', icon: '⭐', name: 'Make a power-up', badge: '⭐ Power-up maker', tpl: 'platformer', desc: 'A star that makes the player super fast.', steps: [
+      { text: 'Click ＋ New thing (left) and pick a star, or any picture you like.', show: '#addThing', check: L => P.things.some(t => !L.base.things.includes(t.id)) },
+      { text: 'With your new thing picked, click ＋ Give it a power and pick ⚡ Speed boost.', show: () => byText('#props button', '＋ Give it a power'), check: L => P.things.some(t => !L.base.things.includes(t.id) && t.powers && t.powers.some(p => p.type === 'speedPad')) },
+      { text: 'In Speed boost, set "Who it speeds up" to Player and tick "Disappears after one use".', show: '#props', check: L => P.things.some(t => !L.base.things.includes(t.id) && t.powers && t.powers.some(p => p.type === 'speedPad' && p.used && thingById(p.who))) },
+      { text: 'Drag your power-up from the Things list into the level. Put in 2 or more.', show: '#stage', check: L => P.levels.some(l => l.items.filter(i => !L.base.things.includes(i.thing)).length >= 2) },
+      { text: 'Press ▶ Play and grab one!', show: '#btnPlay', check: L => plays > L.plays },
+    ] },
+    { id: 'clock', icon: '⏱️', name: 'Beat the clock', badge: '⏱️ Timekeeper', tpl: 'maze', desc: 'Add a timer that counts down. At 0, game over.', steps: [
+      { text: 'Click ＋ next to Counters (left) and make a counter called Time.', show: '#addCounter', check: () => P.counters.some(c => /time/i.test(c.name)) },
+      { text: 'Set Time to start at 30 (the number box next to its name).', show: '#counters', check: () => P.counters.some(c => /time/i.test(c.name) && Number(c.start) >= 10) },
+      { text: 'Click ⏱ next to Time until it shows ⏬. Now it counts down 1 every second.', show: '#counters', check: () => P.counters.some(c => /time/i.test(c.name) && c.tick < 0) },
+      { text: 'Make a rule: WHEN Time is at most 0 (search counter), DO Game over (search game over).', show: '.tab[data-tab="rules"]', check: () => P.rules.some(r => r.when && r.when.some(s => s.type === 'check' && /time/i.test(s.counter || '') && Number(s.n) <= 0 && ['≤', '<', '='].includes(s.op)) && r.do.some(s => s.type === 'gameOver')) },
+      { text: 'Press ▶ Play. Can you get every gem before the time runs out?', show: '#btnPlay', check: L => plays > L.plays },
+    ] },
+    { id: 'artist', icon: '🎨', name: 'Draw your hero', badge: '🎨 Artist', tpl: 'platformer', desc: 'Change how the player looks in the Art Studio.', steps: [
+      { text: 'Click the Player in the Things list.', show: () => byText('#things .thing-tile', 'Player'), check: () => { const t = thingById(sel.thing); return !!t && /^player/i.test(t.name); } },
+      { text: 'On the right, click 🖌️ Edit in Art Studio.', show: () => byText('#props button', 'Edit in Art Studio'), check: () => tab === 'art' },
+      { text: 'Draw on your hero: change the colours, add a hat, anything! Then press Save.', show: '#paneArt', check: () => { const t = thingNamed(/^player/i); return !!t && String(t.art || '').startsWith('c:'); } },
+      { text: 'Go back to the 🎨 Level tab and press ▶ Play to see your hero.', show: '#btnPlay', check: L => plays > L.plays },
+    ] },
+  ];
+  let plays = 0, lesson = null;
+  const liveSeen = new Set();
+  const badgeKey = () => 'mmgs.badges.' + ((ACC.me && (ACC.me.key || ACC.me.name)) || 'local');
+  function myBadges() { try { return JSON.parse(localStorage.getItem(badgeKey()) || '[]'); } catch (e) { return []; } }
+  function byText(sel2, text) { return [...document.querySelectorAll(sel2)].find(e => e.textContent.includes(text)) || null; }
+  function lastIn(sel2) { const all = document.querySelectorAll(sel2); return all[all.length - 1] || null; }
+  function lessonsDialog() {
+    const got = myBadges();
+    let dlg;
+    const body = h('div', null,
+      h('p', null, 'Short lessons that show you how, one step at a time. Each lesson makes its own copy of a starter game, so your games are safe. Finish one to earn a badge!'),
+      h('div', { class: 'pick-list lessons' }, LESSONS.map(ls => h('button', { class: 'pick' + (got.includes(ls.id) ? ' done' : ''), onclick: () => { dlg.close(); startLesson(ls); } },
+        h('span', { style: { fontSize: '1.4rem' } }, ls.icon), h('span', null, h('b', null, ls.name), h('small', null, ls.desc + ' (' + ls.steps.length + ' steps)'), got.includes(ls.id) ? h('small', { class: 'got' }, '✓ Done: ' + ls.badge) : null)))),
+      h('h3', null, '🏅 My badges'),
+      got.length ? h('div', { class: 'badges' }, LESSONS.filter(ls => got.includes(ls.id)).map(ls => h('span', { class: 'badge' }, ls.badge))) : h('p', { class: 'hint' }, 'No badges yet. Pick a lesson above!'));
+    dlg = dialog('🎓 Lessons', body, [], { wide: true });
+  }
+  function startLesson(ls) {
+    const tp = T.LIST.find(t => t.key === ls.tpl) || T.LIST[0];
+    const g = tp.make(); g.title = 'Lesson: ' + ls.name;
+    if (P) saveNow();
+    const begin = () => {
+      lesson = { def: ls, step: 0, gameId: P.id, plays, base: { rules: P.rules.length, things: P.things.map(t => t.id) } };
+      liveSeen.clear(); saveLesson(); setTab('level'); renderLesson();
+    };
+    if (ACC.signedIn()) newCloudGame(g).then(() => { if (P && P.title === g.title) begin(); }); else { openGame(g); begin(); }
+  }
+  function saveLesson() {
+    try { if (lesson) localStorage.setItem('mmgs.lesson', JSON.stringify({ id: lesson.def.id, step: lesson.step, gameId: lesson.gameId, base: lesson.base })); else localStorage.removeItem('mmgs.lesson'); } catch (e) { /* ignore */ }
+  }
+  // Pick a lesson back up after a reload, if its game is the one open.
+  function resumeLesson() {
+    if (lesson && P && lesson.gameId === P.id) { renderLesson(); return; }
+    if (lesson && P && lesson.gameId !== P.id) { hideLesson(); return; }
+    let s = null; try { s = JSON.parse(localStorage.getItem('mmgs.lesson') || 'null'); } catch (e) { /* ignore */ }
+    const def = s && LESSONS.find(l => l.id === s.id);
+    if (def && P && s.gameId === P.id) { lesson = { def, step: s.step || 0, gameId: s.gameId, plays, base: s.base }; renderLesson(); }
+  }
+  function hideLesson() { const el = document.getElementById('lessonCard'); if (el) el.remove(); $('#props').style.paddingTop = ''; }
+  // The lesson card sits at the top of the right-hand panel (it pushes that panel down), or
+  // floats at the bottom left when that panel is hidden (Art Studio, small screens).
+  function placeLesson() {
+    const card = document.getElementById('lessonCard'), pr = $('#props');
+    if (!card) return;
+    const r = pr.getBoundingClientRect();
+    if (r.width > 200 && r.height > 200 && tab !== 'art') {
+      Object.assign(card.style, { left: (r.left + 8) + 'px', top: (r.top + 8) + 'px', width: (r.width - 16) + 'px', bottom: 'auto' });
+      pr.style.paddingTop = (card.offsetHeight + 16) + 'px';
+    } else {
+      Object.assign(card.style, { left: '', top: '', width: '', bottom: '' });
+      pr.style.paddingTop = '';
+    }
+  }
+  function lessonTick() {
+    if (!lesson || !P || lesson.gameId !== P.id) return;
+    let moved = false;
+    while (lesson.step < lesson.def.steps.length && lesson.def.steps[lesson.step].check(lesson)) { lesson.step++; lesson.plays = plays; moved = true; }
+    if (moved) { saveLesson(); renderLesson(true); }
+  }
+  function renderLesson(advanced) {
+    hideLesson();
+    if (!lesson) return;
+    const ls = lesson.def, n = ls.steps.length, done = lesson.step >= n;
+    const quit = () => { lesson = null; saveLesson(); hideLesson(); };
+    const card = h('div', { class: 'lesson-card' + (done ? ' finished' : '') + (advanced ? ' bump' : ''), id: 'lessonCard', role: 'status' },
+      h('div', { class: 'lc-head' }, h('b', null, ls.icon + ' ' + ls.name), h('span', { class: 'dots' }, ls.steps.map((s, i) => h('i', { class: i < lesson.step ? 'on' : i === lesson.step ? 'now' : '' }))),
+        h('button', { class: 'icon-btn', title: 'Make it small', onclick: () => { card.classList.toggle('mini'); placeLesson(); } }, '–'),
+        h('button', { class: 'icon-btn', title: 'Stop the lesson', onclick: () => confirmBox('Stop this lesson? Your game stays as it is.', 'Stop', quit) }, '✕')));
+    if (done) {
+      const got = myBadges();
+      if (!got.includes(ls.id)) { got.push(ls.id); try { localStorage.setItem(badgeKey(), JSON.stringify(got)); } catch (e) { /* ignore */ } }
+      card.append(h('div', { class: 'lc-body' }, h('div', { class: 'big-badge' }, ls.badge), h('p', null, 'You did it! You earned the badge ' + ls.badge + '. Keep changing this game, or try another lesson.')),
+        h('div', { class: 'row' }, h('button', { class: 'btn sm go', onclick: () => { quit(); lessonsDialog(); } }, '🎓 More lessons'), h('button', { class: 'btn sm alt', onclick: quit }, 'Close')));
+    } else {
+      const st = ls.steps[lesson.step];
+      card.append(h('div', { class: 'lc-body' }, h('small', null, 'Step ' + (lesson.step + 1) + ' of ' + n), h('p', null, st.text)),
+        h('div', { class: 'row' }, h('button', { class: 'btn sm alt', onclick: () => showMe(st) }, '👀 Show me'),
+          lesson.step > 0 ? h('button', { class: 'btn sm ghost', onclick: () => { lesson.step--; saveLesson(); renderLesson(); } }, '← Back') : null,
+          h('button', { class: 'btn sm ghost', title: 'Skip this step', onclick: () => { lesson.step++; lesson.plays = plays; saveLesson(); renderLesson(); } }, 'Skip →')));
+    }
+    document.body.append(card);
+    placeLesson();
+  }
+  function showMe(st) {
+    const el = typeof st.show === 'function' ? st.show() : st.show && document.querySelector(st.show);
+    if (!el) { toast('Look for it on the screen, or press Skip.'); return; }
+    el.scrollIntoView({ block: 'center', inline: 'nearest' });
+    el.classList.remove('lesson-hi'); void el.offsetWidth; el.classList.add('lesson-hi');
+    setTimeout(() => el.classList.remove('lesson-hi'), 3200);
+  }
+
+  // A starter game: try it first, then name it.
+  function starterDialog(tp, make) {
+    const input = h('input', { type: 'text', maxlength: 40, placeholder: tp.name, style: { width: '100%' } });
+    const body = h('div', { class: 'starter' },
+      h('div', { class: 'starter-head' }, h('span', { class: 'ic' }, tp.icon), h('div', null, h('b', null, tp.name), h('p', { class: 'hint' }, tp.desc))),
+      h('button', { class: 'btn alt', type: 'button', onclick: () => play(null, tp.make()) }, '▶ Try it first'),
+      h('label', { class: 'field' }, h('span', null, 'Name your game (you can change it later)'), input));
+    const d = dialog('New game: ' + tp.name, body, [{ label: 'Cancel', cls: 'alt' }, { label: 'Make my game', cls: 'go', onclick: () => make(input.value) }], { narrow: true });
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') { d.close(); make(input.value); } });
+    setTimeout(() => input.focus(), 30);
   }
 
   // ---------- dialogs ----------
@@ -1519,8 +2099,49 @@
   let meInfo = null, pollTimer = 0;
   async function refreshMe() {
     if (!ACC.signedIn()) return;
-    try { meInfo = await ACC.meInfo(); } catch (e) { if (e.signedOut) meInfo = null; }
+    const active = Date.now() - lastInput < 120000 && document.visibilityState === 'visible';
+    try { meInfo = await ACC.meInfo(active); } catch (e) { if (e.signedOut) meInfo = null; }
     renderAccount(); renderAnnouncement();
+  }
+  // Time in the studio: the minute ping says "active" only if the student clicked or typed lately.
+  let lastInput = Date.now();
+  ['pointerdown', 'keydown'].forEach(t => document.addEventListener(t, () => { lastInput = Date.now(); }, true));
+
+  // ---------- 💡 hint helper (students, when Mr. Morris turns it on) ----------
+  // A short plain description of the game, so Claude can explain what to click. It never changes the game.
+  function hintGame() {
+    if (!P) return '';
+    const ctx = C.context(P), lines = [];
+    lines.push('Title: ' + (P.title || '') + '. Levels: ' + P.levels.map(l => l.name).join(', ') + '.');
+    lines.push('Things:');
+    P.things.forEach(t => lines.push('- ' + t.name + ' (' + (t.kind || 'sprite') + (t.group ? ', group ' + t.group : '') + ')' + ((t.powers || []).length ? ': powers ' + t.powers.map(p => (C.POWER_BY[p.type] || { name: p.type }).name).join(', ') : ': no powers')));
+    lines.push('Counters: ' + ((P.counters || []).map(c => c.name + ' starts at ' + (c.start || 0)).join(', ') || 'none') + '.');
+    lines.push('Rules:');
+    (P.rules || []).forEach((r, i) => lines.push((i + 1) + '. ' + (r.off ? '(turned off) ' : '') + (r.code != null ? '[own code]' : C.describe(r, ctx))));
+    return lines.join('\n').slice(0, 30000);
+  }
+  function hintDialog() {
+    const hi = meInfo && meInfo.hints;
+    if (!hi) return;
+    const q = h('textarea', { rows: 3, maxlength: 600, style: { width: '100%' }, placeholder: 'Like: How do I make the coins add to my score?  or  Why does my game end right away?' });
+    const out = h('div', { class: 'hint-out' });
+    const left = h('p', { class: 'muted' }, hi.limit ? hi.left + ' of ' + hi.limit + ' hints left today.' : '');
+    const btn = h('button', { class: 'btn go', onclick: async () => {
+      if (q.value.trim().length < 3) { q.focus(); return; }
+      btn.disabled = true; out.textContent = '💭 Thinking…';
+      let got = null;
+      try {
+        got = await ACC.stream('/api/hint', { question: q.value.trim(), game: hintGame(), game_id: cloud ? cloud.meta.id : null }, ev => { if (ev.progress) out.textContent = '💭 Thinking' + '.'.repeat(1 + (ev.progress >> 6) % 3); });
+      } catch (e) { out.textContent = e.message; btn.disabled = false; return; }
+      btn.disabled = false;
+      if (got && got.error) { out.textContent = got.error; return; }
+      out.textContent = (got && got.answer) || 'No answer. Try asking a different way.';
+      if (hi.limit) { hi.left = Math.max(0, hi.left - 1); left.textContent = hi.left + ' of ' + hi.limit + ' hints left today.'; }
+    } }, '💡 Get a hint');
+    dialog('💡 Ask for a hint', h('div', null,
+      h('p', { class: 'muted' }, 'The hint helper tells you what to click so you can do it yourself. It does not change your game.'),
+      q, h('div', { class: 'row', style: { margin: '8px 0' } }, btn, h('span', { class: 'grow' }), left), out), [{ label: 'Close', cls: 'alt' }], { wide: false });
+    setTimeout(() => q.focus(), 30);
   }
   // When the top bar is too crowded (small screens, the teacher's extra buttons), show icons only.
   function fitTop() {
@@ -1537,6 +2158,7 @@
     if (!ACC.signedIn()) { box.append(h('button', { class: 'btn alt sm', onclick: () => signInDialog(false), title: 'Sign in' }, '👤', h('span', { class: 'lbl' }, ' Sign in'))); fitTop(); return; }
     const me = ACC.me, unread = meInfo ? meInfo.unread : 0;
     if (me.role === 'teacher') box.append(h('a', { class: 'btn alt sm', href: 'teacher.html', title: 'See every student, their games, questions and assignments' }, '🧑‍🏫', h('span', { class: 'lbl' }, ' Dashboard'), unread ? h('span', { class: 'badge' }, unread) : null));
+    if (me.role !== 'teacher' && meInfo && meInfo.hints) box.append(h('button', { class: 'btn alt sm', id: 'btnHint', onclick: () => hintDialog(), title: 'Stuck? Ask for a hint: it tells you what to click' }, '💡', h('span', { class: 'lbl' }, ' Hint')));
     else box.append(h('button', { class: 'btn alt sm', id: 'btnMail', onclick: () => mailbox(), title: 'Ask Mr. Morris a question, see messages and assignments' }, '✉️', h('span', { class: 'lbl' }, ' Mr. Morris'), unread ? h('span', { class: 'badge' }, unread) : null));
     box.append(h('button', { class: 'btn ghost sm who', title: 'Signed in. Click to sign out.', onclick: () => confirmBox('Sign out of ' + me.name + '? Your games stay saved in your account.', 'Sign out', () => {
       if (cloud && savedSeq < changeSeq) cloudSave();
@@ -1636,13 +2258,14 @@
       b.append(c); return b;
     }));
     const err = h('p', { style: { color: 'var(--bad)', fontWeight: '700' } });
+    const remix = h('input', { type: 'checkbox', checked: !shared || shared.remix !== false });
     const go = async btn => {
       err.textContent = ''; btn.disabled = true; btn.textContent = 'Sharing…';
       try {
         if (savedSeq < changeSeq) cloudSave();
         for (let i = 0; i < 50 && (cloudBusy || savedSeq < changeSeq); i++) await new Promise(r => setTimeout(r, 200));
         if (savedSeq < changeSeq) throw new Error('Your game is not saved yet. Wait for "✓ Saved" at the top, then try again.');
-        const r = await ACC.api('/api/show/share', { method: 'POST', body: { game_id: P.id, title: title.value.trim(), blurb: blurb.value.trim(), challenge_id: chal.value || null, thumb } });
+        const r = await ACC.api('/api/show/share', { method: 'POST', body: { game_id: P.id, title: title.value.trim(), blurb: blurb.value.trim(), challenge_id: chal.value || null, thumb, remix: remix.checked } });
         toast(r.status === 'shown' ? '🏆 Your game is in the Showroom!' : r.status === 'hidden' ? 'Updated (Mr. Morris has it hidden for now).' : '🏆 Shared! Mr. Morris will check it, then it shows in the Showroom.');
         done();
       } catch (e) { err.textContent = '⚠ ' + e.message; btn.disabled = false; btn.textContent = shared ? '🔄 Update it in the Showroom' : '🏆 Share it'; }
@@ -1661,6 +2284,7 @@
           h('label', { class: 'field' }, h('span', null, 'Name in the Showroom'), title),
           h('label', { class: 'field' }, h('span', null, 'About your game and how to play'), blurb),
           open.length ? h('label', { class: 'field' }, h('span', null, 'Enter a challenge'), chal) : null,
+          h('label', { class: 'check', title: 'A remix is a copy a classmate can change. Your name stays on it as the maker of the original.' }, remix, ' 🔀 Classmates may remix it (make their own copy to change)'),
           err, shareBtn)));
   }
   function renderTeacherBar() {
@@ -1909,54 +2533,94 @@
   }
 
   // ---------- my games ----------
+  // A student's own games come first (big "keep going" cards); new games from a starter come after,
+  // folded away when they already have games so nobody makes a new game by mistake.
+  function ago(t) {
+    const m = Math.round((Date.now() - new Date(t).getTime()) / 60000);
+    if (!(m >= 0)) return '';
+    if (m < 1) return 'just now';
+    if (m < 60) return m + ' min ago';
+    if (m < 60 * 24) return Math.round(m / 60) + ' h ago';
+    if (m < 60 * 24 * 7) return Math.round(m / 1440) + ' day' + (Math.round(m / 1440) === 1 ? '' : 's') + ' ago';
+    return new Date(t).toLocaleDateString();
+  }
   function gamesDialog(first) {
     let dlg;
-    const body = h('div', null,
-      first ? h('img', { src: 'img/logo.png', alt: "Mr. Morris's Game Studio", class: 'welcome-logo' }) : null,
-      first ? h('p', null, 'Welcome! Pick a starter game to pull apart and change, or start from nothing.') : null,
-      h('div', { class: 'open-file' },
-        h('button', { class: 'btn alt', onclick: () => openFilePicker() }, '📂 Open a game file'),
-        h('span', { class: 'hint' }, 'A project file (.mmgs.json) someone gave you or you downloaded. You can also drag one onto the studio.')),
-      h('h3', null, 'Start a new game'),
-      h('div', { class: 'templates' }, T.LIST.map(tp => h('button', { class: 'tpl', onclick: () => { dlg.close(); if (P) saveNow(); if (ACC.signedIn()) newCloudGame(tp.make()); else openGame(tp.make()); } },
-        h('div', { class: 'ic' }, tp.icon), h('b', null, tp.name), h('small', null, tp.desc)))));
-    if (ACC.signedIn()) {
-      const cl = h('div', { class: 'game-list' }, h('p', { class: 'hint' }, 'Loading your games…'));
-      body.append(h('h3', null, ACC.isTeacher() ? 'My games (Mr. Morris)' : 'My games (in my account)'), cl);
-      ACC.listGames().then(list => {
-        cl.innerHTML = '';
-        if (!list.length) cl.append(h('p', { class: 'hint' }, 'No games in your account yet. Pick a starter game above.'));
-        list.forEach(gm => cl.append(h('div', { class: 'game-row' + (P && gm.id === P.id ? ' on' : '') },
-          h('span', { class: 't' }, gm.title || 'My Game', gm.assignment_id ? ' 📋' : '', ' ', h('small', null, new Date(gm.updated_at).toLocaleString())),
-          h('button', { class: 'btn sm go', onclick: () => { dlg.close(); if (P && cloud && savedSeq < changeSeq) cloudSave(); openCloud(gm.id); } }, 'Open'),
-          h('button', { class: 'btn sm alt', onclick: async () => { try { const r = await ACC.copyGame(gm.id); dlg.close(); openCloud(r.id); } catch (e) { alertBox(e.message); } } }, 'Copy'),
-          h('button', { class: 'btn sm bad', onclick: () => confirmBox('Delete "' + (gm.title || 'My Game') + '" from your account?', 'Delete', async () => {
+    const signed = ACC.signedIn();
+    const mine = h('div', { class: 'my-games' });
+    const newSec = h('div', { class: 'new-games' });
+    const startNew = tp => {
+      const go = title => {
+        const g = tp.make();
+        if (title && title.trim()) g.title = title.trim().slice(0, 40);
+        dlg.close(); if (P) saveNow();
+        if (signed) newCloudGame(g); else openGame(g);
+      };
+      starterDialog(tp, go);
+    };
+    const grid = () => h('div', { class: 'templates' }, T.LIST.map(tp => h('button', { class: 'tpl', onclick: () => startNew(tp) },
+      h('div', { class: 'ic' }, tp.icon), h('b', null, tp.name), h('small', null, tp.desc))));
+    const drawNew = hasGames => {
+      newSec.innerHTML = '';
+      if (!hasGames) { newSec.append(h('h3', null, 'Start a new game'), h('p', { class: 'hint' }, 'Pick a starter game to pull apart and change, or start from nothing.'), grid()); return; }
+      const box = h('div', { hidden: true }, h('p', { class: 'warn-new' }, '⚠ This makes a brand-new game. To keep working on a game you already made, open it above.'), grid());
+      const btn = h('button', { class: 'btn alt new-toggle', onclick: () => { box.hidden = !box.hidden; btn.textContent = box.hidden ? '＋ Start a brand-new game…' : '− Hide the starter games'; } }, '＋ Start a brand-new game…');
+      newSec.append(h('h3', null, 'Or start something new'), btn, box);
+    };
+    // One card per game; the newest one is the big "Keep going" card.
+    const card = (g, big) => h('div', { class: 'gcard' + (big ? ' big' : '') + (P && g.id === P.id ? ' on' : '') },
+      h('button', { class: 'gopen', title: 'Open ' + (g.title || 'My Game'), onclick: g.open },
+        h('span', { class: 'gic' }, big ? '▶' : '🎮'),
+        h('span', { class: 'gtx' }, big ? h('small', null, P && g.id === P.id ? 'Open now' : 'Keep going on') : null, h('b', null, g.title || 'My Game'), h('small', null, (g.where || '') + ago(g.when)))),
+      h('div', { class: 'gtools' }, g.tools));
+    const fill = (cloudList, err) => {
+      const local = listGames();
+      const all = [];
+      (cloudList || []).forEach(gm => all.push({ id: gm.id, title: (gm.title || 'My Game') + (gm.assignment_id ? ' 📋' : ''), when: gm.updated_at,
+        open: () => { dlg.close(); if (P && cloud && savedSeq < changeSeq) cloudSave(); openCloud(gm.id); },
+        tools: [
+          h('button', { class: 'btn sm alt', title: 'Make a copy of this game', onclick: async () => { try { const r = await ACC.copyGame(gm.id); dlg.close(); openCloud(r.id); } catch (e) { alertBox(e.message); } } }, 'Copy'),
+          h('button', { class: 'btn sm bad', title: 'Delete', onclick: () => confirmBox('Delete "' + (gm.title || 'My Game') + '" from your account?', 'Delete', async () => {
             try { await ACC.deleteGame(gm.id); } catch (e) { alertBox(e.message); return; }
             dlg.close();
             if (P && gm.id === P.id) { P = null; cloud = null; }
             gamesDialog(!P);
-          }) }, '🗑'))));
-      }).catch(e => { cl.innerHTML = ''; cl.append(h('p', null, '⚠ ' + e.message)); });
-    }
-    const games = listGames();
-    if (games.length) {
-      body.append(h('h3', null, ACC.signedIn() ? 'Games saved only on this computer' : 'My games on this computer'));
-      const list = h('div', { class: 'game-list' });
-      games.forEach(gm => list.append(h('div', { class: 'game-row' + (P && gm.id === P.id ? ' on' : '') },
-        h('span', { class: 't' }, gm.title || 'My Game', ' ', h('small', null, new Date(gm.updated).toLocaleString())),
-        h('button', { class: 'btn sm go', onclick: () => { const gg = loadGame(gm.id); if (!gg) { alertBox('That game could not be opened.'); return; } dlg.close(); if (P) saveNow(); openGame(gg); } }, 'Open'),
-        ACC.signedIn() ? h('button', { class: 'btn sm alt', title: 'Copy it into your account', onclick: () => { const gg = loadGame(gm.id); if (!gg) return; dlg.close(); newCloudGame(gg); } }, '☁️ Put in my account') : null,
-        h('button', { class: 'btn sm alt', onclick: () => { const gg = loadGame(gm.id); if (!gg) return; gg.id = uid('g'); gg.title = (gg.title || 'My Game') + ' copy'; dlg.close(); if (P) saveNow(); openGame(gg); } }, 'Copy'),
-        h('button', { class: 'btn sm bad', onclick: () => confirmBox('Delete "' + (gm.title || 'My Game') + '" from this computer? This cannot be undone.', 'Delete', () => {
-          localStorage.removeItem(KEY(gm.id));
-          localStorage.setItem(IDX, JSON.stringify(listGames().filter(x => x.id !== gm.id)));
-          dlg.close();
-          if (P && gm.id === P.id) { const rest = listGames(); if (rest.length) openGame(loadGame(rest[0].id)); else { P = null; gamesDialog(true); return; } }
-          gamesDialog();
-        }) }, '🗑'))));
-      body.append(list);
-    }
-    body.append(h('p', { class: 'hint', style: { marginTop: '14px' } }, ACC.signedIn() ? 'Games in your account open on any computer when you sign in.' : 'Games are saved in this browser on this computer. Sign in (top right) to keep them in your account.'));
+          }) }, '🗑')] }));
+      local.forEach(gm => all.push({ id: gm.id, title: gm.title, when: gm.updated, where: signed ? 'On this computer only · ' : '',
+        open: () => { const gg = loadGame(gm.id); if (!gg) { alertBox('That game could not be opened.'); return; } dlg.close(); if (P) saveNow(); openGame(gg); },
+        tools: [
+          signed ? h('button', { class: 'btn sm alt', title: 'Copy it into your account', onclick: () => { const gg = loadGame(gm.id); if (!gg) return; dlg.close(); newCloudGame(gg); } }, '☁️ To my account') : null,
+          h('button', { class: 'btn sm alt', title: 'Make a copy of this game', onclick: () => { const gg = loadGame(gm.id); if (!gg) return; gg.id = uid('g'); gg.title = (gg.title || 'My Game') + ' copy'; dlg.close(); if (P) saveNow(); openGame(gg); } }, 'Copy'),
+          h('button', { class: 'btn sm bad', title: 'Delete', onclick: () => confirmBox('Delete "' + (gm.title || 'My Game') + '" from this computer? This cannot be undone.', 'Delete', () => {
+            localStorage.removeItem(KEY(gm.id));
+            localStorage.setItem(IDX, JSON.stringify(listGames().filter(x => x.id !== gm.id)));
+            dlg.close();
+            if (P && gm.id === P.id) { const rest = listGames(); if (rest.length) openGame(loadGame(rest[0].id)); else { P = null; gamesDialog(true); return; } }
+            gamesDialog(!P);
+          }) }, '🗑')] }));
+      all.sort((x, y) => new Date(y.when) - new Date(x.when));
+      mine.innerHTML = '';
+      if (err) mine.append(h('p', null, '⚠ ' + err));
+      if (all.length) {
+        mine.append(h('h3', null, ACC.isTeacher() ? 'My games (Mr. Morris)' : 'My games'));
+        mine.append(card(all[0], true));
+        if (all.length > 1) mine.append(h('div', { class: 'gcards' }, all.slice(1).map(g => card(g, false))));
+      }
+      drawNew(all.length > 0);
+    };
+    const body = h('div', null,
+      first ? h('img', { src: 'img/logo.png', alt: "Mr. Morris's Game Studio", class: 'welcome-logo' }) : null,
+      mine,
+      h('div', { class: 'open-file' },
+        h('button', { class: 'btn alt', onclick: () => { dlg.close(); lessonsDialog(); } }, '🎓 Lessons'),
+        h('button', { class: 'btn alt', onclick: () => openFilePicker() }, '📂 Open a game file'),
+        h('span', { class: 'hint' }, 'New here? A lesson shows you how, step by step. Or open a project file (.mmgs.json) someone gave you.')),
+      newSec,
+      h('p', { class: 'hint', style: { marginTop: '14px' } }, signed ? 'Games in your account open on any computer when you sign in.' : 'Games are saved in this browser on this computer. Sign in (top right) to keep them in your account.'));
+    if (signed) {
+      mine.append(h('p', { class: 'hint' }, 'Loading your games…'));
+      ACC.listGames().then(list => fill(list), e => fill([], e.message));
+    } else fill(null);
     dlg = dialog(first ? '🎮 Welcome to Mr. Morris\'s Game Studio' : '📁 My games', body, [], { wide: true, noClose: !P });
   }
 
@@ -1964,28 +2628,62 @@
   // The play page is built by js/player.js (the Showroom uses the same one).
   const sources = () => window.GS_PLAYER.sources(VER);
   const playerHTML = (project, opts, src) => window.GS_PLAYER.html(project, opts, src);
-  async function play(startLevel) {
-    if (tab === 'art' && ART.doc && ART.doc.dirty) ART.save();
+  async function play(startLevel, proj) {
+    // proj: try a starter game without making it (from the new game box).
+    const G = proj || P, trying = !!proj;
+    if (!trying && tab === 'art' && ART.doc && ART.doc.dirty) ART.save();
+    if (!trying) plays++;
     let src;
     try { src = await sources(); } catch (e) { alertBox('The game player could not load. Check your internet connection and try again.'); return; }
-    const saveKey = 'mmgs.save.' + (P.id || P.title || 'game');
-    let saved = null; try { saved = localStorage.getItem(saveKey); } catch (e) { /* private mode */ }
-    const setKey = 'mmgs.settings.' + (P.id || P.title || 'game');
+    const saveKey = 'mmgs.save.' + (trying ? 'try' : (G.id || G.title || 'game'));
+    let saved = null; try { if (!trying) saved = localStorage.getItem(saveKey); } catch (e) { /* private mode */ }
+    const setKey = 'mmgs.settings.' + (G.id || G.title || 'game');
     let settings = null; try { settings = localStorage.getItem(setKey); } catch (e) { /* private mode */ }
-    const opts = { startLevel: startLevel || 0, title: startLevel == null, saved, settings };
+    const opts = { startLevel: startLevel || 0, title: startLevel == null, saved, settings, live: true };
     const frame = h('iframe', { class: 'play-frame', sandbox: 'allow-scripts allow-pointer-lock', allow: 'fullscreen; gamepad', allowfullscreen: true, title: 'Your game' });
     const problem = h('div', { class: 'problem', hidden: true });
     const close = () => { back.remove(); window.removeEventListener('message', onMsg); document.removeEventListener('keydown', onKey, true); };
-    const restart = () => { problem.hidden = true; frame.srcdoc = playerHTML(P, opts, src); setTimeout(() => frame.focus(), 100); };
+    const restart = () => { problem.hidden = true; frame.srcdoc = playerHTML(G, opts, src); setTimeout(() => frame.focus(), 100); };
+    // Side panel: the counters right now, and each rule lights up when it fires.
+    let sideOn = true; try { sideOn = localStorage.getItem('mmgs.liveRules') !== 'off'; } catch (e) { /* private mode */ }
+    const ctx = C.context(G);
+    const liveCounters = h('div', { class: 'live-counters' });
+    const liveLevel = h('div', { class: 'live-level' });
+    const liveRows = G.rules.map((r, i) => h('button', { class: 'live-rule' + (r.off ? ' off' : ''), title: 'Stop and open rule ' + (i + 1), onclick: () => { if (trying) return; close(); goToRule(i + 1); } },
+      h('span', { class: 'num' }, i + 1), h('span', { class: 'tx' }, r.note ? r.note + ': ' : '', r.code != null ? '</> my own code' : C.describe(r, ctx))));
+    const side = h('div', { class: 'play-side', hidden: !sideOn },
+      h('h3', null, '🔢 Counters'), liveCounters, liveLevel,
+      h('h3', null, '⚡ Rules', h('small', null, ' light up when they happen')),
+      G.rules.length ? h('div', { class: 'live-rules' }, liveRows) : h('p', { class: 'hint' }, 'No rules yet.'));
+    const sideBtn = h('button', { class: 'btn sm alt', title: 'Show or hide the rules and counters while you play', onclick: () => {
+      sideOn = !sideOn; side.hidden = !sideOn; sideBtn.textContent = sideOn ? '⚡ Hide rules' : '⚡ Show rules';
+      try { localStorage.setItem('mmgs.liveRules', sideOn ? 'on' : 'off'); } catch (e) { /* private mode */ }
+      setTimeout(() => frame.focus(), 50);
+    } }, sideOn ? '⚡ Hide rules' : '⚡ Show rules');
     const back = h('div', { class: 'play-back' },
-      h('div', { class: 'play-bar' }, h('b', null, '▶ ' + (P.title || 'My Game') + (startLevel != null ? ' (from ' + P.levels[startLevel].name + ')' : '')),
+      h('div', { class: 'play-bar' }, h('b', null, (trying ? '👀 Trying: ' : '▶ ') + (G.title || 'My Game') + (startLevel != null ? ' (from ' + G.levels[startLevel].name + ')' : '')),
         h('span', { class: 'hint', style: { color: '#b9b3e6', margin: 0 } }, 'Esc to stop'),
+        sideBtn,
         h('button', { class: 'btn sm alt', onclick: restart }, '↻ Start over'),
         h('button', { class: 'btn sm go', onclick: close }, '■ Stop and edit')),
-      problem, frame);
+      problem, h('div', { class: 'play-main' }, frame, side));
+    function onLive(d) {
+      if (!trying && lesson) { (d.fired || []).forEach(n => { if (G.rules[n - 1]) liveSeen.add(G.rules[n - 1].id); }); lessonTick(); }
+      if (side.hidden) return;
+      liveCounters.innerHTML = '';
+      Object.keys(d.counters || {}).forEach(k => liveCounters.append(h('div', { class: 'lc' }, h('span', null, k), h('b', null, String(d.counters[k])))));
+      if (!Object.keys(d.counters || {}).length) liveCounters.append(h('p', { class: 'hint' }, 'No counters.'));
+      liveLevel.textContent = d.level ? '🗺️ Level: ' + d.level : '';
+      (d.fired || []).forEach(n => {
+        const el = liveRows[n - 1]; if (!el) return;
+        el.classList.remove('fire'); void el.offsetWidth; el.classList.add('fire');
+        el.dataset.count = String((Number(el.dataset.count) || 0) + 1);
+      });
+    }
     function onMsg(e) {
       if (e.source !== frame.contentWindow || !e.data) return;
       if (e.data.mmgs === 'esc') { close(); return; }
+      if (e.data.mmgs === 'live') { onLive(e.data); return; }
       if (e.data.mmgs === 'settings') {
         if (typeof e.data.data === 'string' && e.data.data.length < 2000) { opts.settings = e.data.data; try { localStorage.setItem(setKey, e.data.data); } catch (err) { /* storage full */ } }
         return;
@@ -2000,7 +2698,7 @@
       const n = e.data.rule;
       problem.innerHTML = '';
       problem.append(h('span', { style: { flex: 1 } }, '⚠ ' + (n ? 'Problem in rule ' + n + ': ' : 'Problem: ') + e.data.message));
-      if (n) problem.append(h('button', { class: 'btn sm', onclick: () => { close(); goToRule(n); } }, 'Show me rule ' + n));
+      if (n && !trying) problem.append(h('button', { class: 'btn sm', onclick: () => { close(); goToRule(n); } }, 'Show me rule ' + n));
       problem.hidden = false;
     }
     function onKey(e) { if (e.key === 'Escape') { e.preventDefault(); close(); } }
@@ -2008,6 +2706,7 @@
     document.addEventListener('keydown', onKey, true);
     document.body.append(back);
     restart();
+    if (!trying) lessonTick();
   }
   function goToRule(n) {
     setTab('rules');
@@ -2219,6 +2918,10 @@
     });
     document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
     $('#btnGames').addEventListener('click', () => gamesDialog());
+    $('#btnLessons').addEventListener('click', () => lessonsDialog());
+    window.addEventListener('resize', placeLesson);
+    // Some lesson steps finish on a click that changes nothing (like picking a thing).
+    document.addEventListener('click', () => { if (lesson) setTimeout(lessonTick, 0); }, true);
     $('#gameTitle').addEventListener('change', e => setTitle(e.target.value));
     $('#gameTitle').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
     $('#btnUndo').addEventListener('click', () => restore(undo, redo));
@@ -2258,6 +2961,7 @@
       placeThing(t, Math.max(0, Math.min(L.w, p.x)), Math.max(0, Math.min(L.h, p.y)));
     });
     document.addEventListener('keydown', e => {
+      if (pop && e.key === 'Escape') { closePop(); return; }
       if (openDialogs.length) {
         if (e.key === 'Escape') { const d = openDialogs[openDialogs.length - 1]; if (!d.noClose) d.close(); }
         return;

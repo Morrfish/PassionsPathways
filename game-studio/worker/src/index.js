@@ -1,9 +1,9 @@
 // Mr. Morris's Game Studio server (Cloudflare Worker). Its own sign-ins, PINs, database and
 // storage: nothing here is shared with AI Studio. It keeps students' games, the questions they
 // ask Mr. Morris, his answers and messages, assignments, and background videos.
-import { MODELS, askClaude, buildUserText, readReply, costOf, ART_SYSTEM, buildArtContent, readArtReply, mockArt } from './ai.js';
+import { MODELS, askClaude, buildUserText, readReply, costOf, ART_SYSTEM, buildArtContent, readArtReply, mockArt, HINT_SYSTEM, mockHint } from './ai.js';
 
-const DEFAULTS = { join_code: '', announcement: '', ai_key: '', ai_cap: 10, gh_token: '', show_code: '', show_approve: true, show_open: true };
+const DEFAULTS = { join_code: '', announcement: '', ai_key: '', ai_cap: 10, gh_token: '', show_code: '', show_approve: true, show_open: true, hints_on: false, hint_limit: 10, hint_model: 'opus' };
 const MAX_JSON = 1_900_000;           // one D1 row holds up to 2 MB
 const MAX_VIDEO = 10 * 1024 * 1024;   // background videos
 const enc = new TextEncoder();
@@ -33,6 +33,22 @@ function rid(prefix) {
 }
 async function body(req) { try { return await req.json(); } catch { throw new HttpError(400, 'The request was not valid JSON.'); } }
 const text = (v, max) => String(v == null ? '' : v).trim().slice(0, max);
+
+// ---------- newer tables ----------
+// Tables added after the first release are made here (once per Worker instance), so an old database
+// needs no manual update.
+let schemaReady = null;
+function ensureSchema(env) {
+  if (!schemaReady) schemaReady = env.DB.batch([
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS activity (student TEXT NOT NULL, day TEXT NOT NULL, minutes INTEGER NOT NULL, last INTEGER NOT NULL, PRIMARY KEY (student, day))'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS hint_log (id TEXT PRIMARY KEY, student TEXT NOT NULL, game_id TEXT, question TEXT, answer TEXT, cost REAL, created_at INTEGER NOT NULL)'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS hint_log_student ON hint_log (student, created_at)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS show_remixes (id TEXT PRIMARY KEY, entry_id TEXT NOT NULL, student TEXT NOT NULL, game_id TEXT NOT NULL, created_at INTEGER NOT NULL)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS show_remix_off (entry_id TEXT PRIMARY KEY)'),
+  ]).catch(e => { schemaReady = null; throw e; });
+  return schemaReady;
+}
+function today(t) { return new Date(t || Date.now()).toISOString().slice(0, 10); }
 
 // ---------- settings ----------
 async function getSettings(env) {
@@ -414,6 +430,8 @@ async function admin(p, m, req, url, env, me) {
       stmts.push(env.DB.prepare('DELETE FROM show_likes WHERE voter = ?').bind(key), env.DB.prepare('DELETE FROM show_votes WHERE voter = ?').bind(key), env.DB.prepare('DELETE FROM show_entries WHERE owner = ?').bind(key));
       stmts.push(env.DB.prepare('DELETE FROM notes WHERE student = ?').bind(key), env.DB.prepare('DELETE FROM note_reads WHERE student = ?').bind(key),
         env.DB.prepare('DELETE FROM submissions WHERE student = ?').bind(key), env.DB.prepare('DELETE FROM students WHERE key = ?').bind(key));
+      await ensureSchema(env);
+      stmts.push(env.DB.prepare('DELETE FROM activity WHERE student = ?').bind(key), env.DB.prepare('DELETE FROM hint_log WHERE student = ?').bind(key), env.DB.prepare('DELETE FROM show_remixes WHERE student = ?').bind(key));
       for (let i = 0; i < stmts.length; i += 40) await env.DB.batch(stmts.slice(i, i + 40));
       return json({ ok: true });
     }
@@ -515,12 +533,21 @@ async function admin(p, m, req, url, env, me) {
       s.gh_token = k;
     }
     if (b.gh_token_clear) s.gh_token = '';
+    if (b.hints_on != null) s.hints_on = !!b.hints_on;
+    if (b.hint_limit != null) { const c = Math.round(Number(b.hint_limit)); if (!(c >= 0 && c <= 100)) throw new HttpError(400, 'Pick from 0 to 100 hints a day.'); s.hint_limit = c; }
+    if (b.hint_model != null) { if (!MODELS[b.hint_model]) throw new HttpError(400, 'Pick one of the models.'); s.hint_model = b.hint_model; }
     if (b.ai_cap != null) { const c = Number(b.ai_cap); if (!(c >= 0 && c <= 1000)) throw new HttpError(400, 'Pick a monthly limit from 0 to 1000 dollars.'); s.ai_cap = c; }
     await saveSettings(env, s);
     return json({ ok: true, settings: publicSettings(s), ai: await aiStatus(env, s) });
   }
   if (p.startsWith('/api/admin/export')) { const r = await adminExport(p, m, req, url, env); if (r) return r; }
   if (p.startsWith('/api/admin/show')) { const r = await adminShow(p, m, req, env); if (r) return r; }
+  if (p === '/api/admin/activity' && m === 'GET') return json(await adminActivity(env));
+  if (p === '/api/admin/hints' && m === 'GET') {
+    await ensureSchema(env);
+    const rows = (await env.DB.prepare('SELECT h.id, h.student, s.name AS student_name, h.question, h.answer, h.cost, h.created_at FROM hint_log h LEFT JOIN students s ON s.key = h.student ORDER BY h.created_at DESC LIMIT 100').all()).results;
+    return json({ hints: rows });
+  }
   if (p === '/api/admin/ai' && m === 'GET') return json(await aiStatus(env, await getSettings(env)));
   if (p === '/api/admin/ai/fix' && m === 'POST') return aiFix(req, env);
   if (p === '/api/admin/ai/art' && m === 'POST') return aiArt(req, env);
@@ -528,7 +555,7 @@ async function admin(p, m, req, url, env, me) {
 }
 
 // ---------- Claude helps the teacher ----------
-function publicSettings(s) { return { join_code: s.join_code, announcement: s.announcement, custom_password: !!s.pw_hash, show_code: s.show_code, show_approve: s.show_approve !== false, show_open: s.show_open !== false, gh_token_end: s.gh_token ? s.gh_token.slice(-4) : '' }; }
+function publicSettings(s) { return { join_code: s.join_code, announcement: s.announcement, custom_password: !!s.pw_hash, show_code: s.show_code, show_approve: s.show_approve !== false, show_open: s.show_open !== false, gh_token_end: s.gh_token ? s.gh_token.slice(-4) : '', hints_on: !!s.hints_on, hint_limit: Number(s.hint_limit) || 0, hint_model: s.hint_model || 'opus' }; }
 function aiKey(env, s) { return env.ANTHROPIC_API_KEY || s.ai_key || ''; }
 function monthStart() { const d = new Date(); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1); }
 async function aiStatus(env, s) {
@@ -562,7 +589,7 @@ function aiRun(env, key, nick, content, opts, logInfo, finish) {
         .bind(rid('ai'), logInfo.game_id || null, logInfo.request, r.model, r.usage.input_tokens || 0, r.usage.output_tokens || 0, cost, Date.now()).run();
       if (r.stop_reason === 'refusal') { send({ error: 'Claude would not make that change. Try asking a different way.', cost }); return; }
       if (r.stop_reason === 'max_tokens') { send({ error: 'Claude ran out of room before finishing. Ask for a smaller change.', cost }); return; }
-      send(Object.assign({ done: true, cost, model: r.model }, finish(r)));
+      send(Object.assign({ done: true, cost, model: r.model }, await finish(r)));
     } catch (e) {
       console.error(e);
       const msg = e && e.status === 401 ? 'The Claude API key did not work. Check it in ⚙️ Class settings.'
@@ -613,6 +640,73 @@ async function aiArt(req, env) {
   });
 }
 
+// ---------- time in the studio ----------
+// The editor asks /api/me every minute, adding ?active=1 when the student clicked or typed lately.
+// Each such call counts as one minute (at most one per 50 seconds).
+async function noteActive(env, key) {
+  const now = Date.now(), day = today(now);
+  await env.DB.prepare('INSERT INTO activity (student, day, minutes, last) VALUES (?, ?, 1, ?) ON CONFLICT(student, day) DO UPDATE SET minutes = minutes + (CASE WHEN ? - last >= 50000 THEN 1 ELSE 0 END), last = CASE WHEN ? - last >= 50000 THEN excluded.last ELSE last END')
+    .bind(key, day, now, now, now).run();
+}
+async function adminActivity(env) {
+  await ensureSchema(env);
+  const now = Date.now(), d0 = today(now), d7 = today(now - 6 * 86400000);
+  const students = (await env.DB.prepare("SELECT key, name, last_seen, status FROM students ORDER BY name COLLATE NOCASE").all()).results;
+  const mins = {};
+  (await env.DB.prepare('SELECT student, day, minutes FROM activity WHERE day >= ?').bind(d7).all()).results.forEach(r => {
+    const m = mins[r.student] = mins[r.student] || { today: 0, week: 0, days: {} };
+    m.week += r.minutes; m.days[r.day] = r.minutes; if (r.day === d0) m.today += r.minutes;
+  });
+  const games = {};
+  (await env.DB.prepare("SELECT owner, COUNT(*) AS games, MAX(updated_at) AS last_edit, SUM(COALESCE(json_array_length(json, '$.rules'), 0)) AS rules, SUM(COALESCE(json_array_length(json, '$.things'), 0)) AS things, SUM(COALESCE(json_array_length(json, '$.levels'), 0)) AS levels FROM games WHERE deleted = 0 AND substr(owner, 1, 1) != char(126) GROUP BY owner").all()).results.forEach(r => { games[r.owner] = r; });
+  const assets = {};
+  (await env.DB.prepare("SELECT g.owner, SUM(CASE WHEN a.key LIKE 'a:%' THEN 1 ELSE 0 END) AS pictures, SUM(CASE WHEN a.key LIKE 's:%' THEN 1 ELSE 0 END) AS sounds FROM game_assets a JOIN games g ON g.id = a.game_id WHERE g.deleted = 0 AND substr(g.owner, 1, 1) != char(126) GROUP BY g.owner").all()).results.forEach(r => { assets[r.owner] = r; });
+  const hints = {};
+  (await env.DB.prepare('SELECT student, COUNT(*) AS n FROM hint_log WHERE created_at >= ? GROUP BY student').bind(now - 7 * 86400000).all()).results.forEach(r => { hints[r.student] = r.n; });
+  const recent = {};
+  (await env.DB.prepare("SELECT owner, title, updated_at FROM games WHERE deleted = 0 AND updated_at >= ? AND substr(owner, 1, 1) != char(126) ORDER BY updated_at DESC").bind(now - 7 * 86400000).all()).results.forEach(r => { (recent[r.owner] = recent[r.owner] || []).push(r.title); });
+  const days = [];
+  for (let i = 6; i >= 0; i--) days.push(today(now - i * 86400000));
+  return { days, students: students.map(s => {
+    const g = games[s.key] || {}, a = assets[s.key] || {}, m = mins[s.key] || { today: 0, week: 0, days: {} };
+    return { key: s.key, name: s.name, status: s.status, last_seen: s.last_seen, minutes_today: m.today, minutes_week: m.week, by_day: days.map(d => m.days[d] || 0),
+      games: g.games || 0, last_edit: g.last_edit || 0, rules: g.rules || 0, things: g.things || 0, levels: g.levels || 0, pictures: a.pictures || 0, sounds: a.sounds || 0,
+      hints_week: hints[s.key] || 0, worked_on: [...new Set(recent[s.key] || [])].slice(0, 4) };
+  }) };
+}
+
+// ---------- hint helper for students ----------
+// Mr. Morris turns it on in Class settings. It explains how to do something in the studio, in steps
+// the student does themselves; it never changes their game. Uses the same key, monthly limit and log.
+async function hintsToday(env, key) {
+  const d = new Date(); const start = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+  const r = await env.DB.prepare('SELECT COUNT(*) AS n FROM hint_log WHERE student = ? AND created_at >= ?').bind(key, start).first();
+  return r ? r.n : 0;
+}
+async function studentHint(req, env, me) {
+  await ensureSchema(env);
+  const s = await getSettings(env);
+  if (isTeacher(me)) throw new HttpError(400, 'The hint helper is for students. You have 🤖 Ask Claude.');
+  if (!s.hints_on) throw new HttpError(403, 'Mr. Morris has the hint helper turned off right now.');
+  const limit = Number(s.hint_limit) || 0;
+  if (limit > 0 && await hintsToday(env, me.key) >= limit) throw new HttpError(429, 'You used all ' + limit + ' hints for today. Try the How-to, or ask Mr. Morris!');
+  const key = await aiReady(env);
+  const b = await body(req);
+  const question = text(b.question, 600);
+  if (question.length < 3) throw new HttpError(400, 'Type what you want to do or what is going wrong.');
+  const game = text(b.game, 30000);
+  const nick = MODELS[s.hint_model] ? s.hint_model : 'opus';
+  const content = 'The student\'s game right now:\n' + (game || '(empty)') + '\n\nThe student asks:\n' + question;
+  const id = rid('h');
+  return aiRun(env, key, nick, content, { system: HINT_SYSTEM, mock: mockHint, max_tokens: 6000, effort: 'low', user: 'student' },
+    { game_id: text(b.game_id, 40), request: '💡 ' + me.name + ': ' + question }, async r => {
+      const answer = r.text.trim().slice(0, 4000);
+      await env.DB.prepare('INSERT INTO hint_log (id, student, game_id, question, answer, cost, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
+        .bind(id, me.key, text(b.game_id, 40) || null, question, answer, costOf(r.model, r.usage), Date.now()).run().catch(e => console.error(e));
+      return { answer };
+    });
+}
+
 // ---------- the Showroom ----------
 // Anyone with the Showroom code (or anyone signed in) can see and play the shown games.
 // Signed-in students can share their games, like games and vote in challenges.
@@ -646,6 +740,9 @@ async function showroom(p, m, req, url, env) {
     if (p === '/api/show/mine' && m === 'GET') {
       const rows = (await env.DB.prepare("SELECT e.id, e.game_id, e.title, e.blurb, e.thumb, e.challenge_id, e.status, e.plays, e.updated_at, (SELECT COUNT(*) FROM show_likes l WHERE l.entry_id = e.id) AS likes FROM show_entries e WHERE e.owner = ? ORDER BY e.updated_at DESC").bind(me.key).all()).results;
       const ch = (await env.DB.prepare("SELECT id, title, details, status FROM show_challenges WHERE status != 'closed' ORDER BY created_at DESC").all()).results;
+      await ensureSchema(env);
+      const off = new Set((await env.DB.prepare('SELECT entry_id FROM show_remix_off').all()).results.map(r => r.entry_id));
+      rows.forEach(r => { r.remix = !off.has(r.id); });
       return json({ entries: rows, challenges: ch });
     }
     if (p === '/api/show/share' && m === 'POST') {
@@ -658,16 +755,19 @@ async function showroom(p, m, req, url, env) {
       const old = await env.DB.prepare('SELECT * FROM show_entries WHERE owner = ? AND game_id = ?').bind(row.owner, row.id).first();
       if (!old) { const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM show_entries WHERE owner = ?').bind(row.owner).first(); if (n.n >= 12 && !isTeacher(me)) throw new HttpError(429, 'You can have up to 12 games in the Showroom. Take one out first.'); }
       const snap = await copyGame(env, me, row, '~show', { title });
+      await ensureSchema(env);
       const now = Date.now(), status = isTeacher(me) || s.show_approve === false ? 'shown' : 'pending';
       if (old) {
         await env.DB.batch([
           env.DB.prepare('UPDATE show_entries SET snap_id = ?, title = ?, blurb = ?, thumb = ?, challenge_id = ?, status = ?, updated_at = ? WHERE id = ?').bind(snap.id, title, blurb, thumb, challenge, old.status === 'hidden' ? 'hidden' : status, now, old.id),
           env.DB.prepare('DELETE FROM game_assets WHERE game_id = ?').bind(old.snap_id), env.DB.prepare('DELETE FROM games WHERE id = ?').bind(old.snap_id)]);
+        await setRemix(env, old.id, b.remix);
         return json({ id: old.id, status: old.status === 'hidden' ? 'hidden' : status, updated: true });
       }
       const id = rid('sh');
       await env.DB.prepare('INSERT INTO show_entries (id, owner, game_id, snap_id, title, blurb, thumb, challenge_id, status, plays, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)')
         .bind(id, row.owner, row.id, snap.id, title, blurb, thumb, challenge, status, now, now).run();
+      await setRemix(env, id, b.remix);
       return json({ id, status });
     }
     if ((mt = p.match(/^\/api\/show\/mine\/([\w-]+)$/)) && m === 'DELETE') {
@@ -677,6 +777,25 @@ async function showroom(p, m, req, url, env) {
       return json({ ok: true });
     }
     throw new HttpError(404, 'Not found.');
+  }
+  // Remix: a student gets their own copy of a shown game (unless its maker turned remixing off).
+  if ((mt = p.match(/^\/api\/show\/([\w-]+)\/remix$/)) && m === 'POST') {
+    const me = await auth(req, env);
+    await ensureSchema(env);
+    const e = await env.DB.prepare("SELECT e.*, COALESCE(s.name, CASE WHEN e.owner = 'teacher' THEN 'Mr. Morris' END) AS owner_name FROM show_entries e LEFT JOIN students s ON s.key = e.owner WHERE e.id = ? AND e.status = 'shown'").bind(mt[1]).first();
+    if (!e) throw new HttpError(404, 'That game is not in the Showroom.');
+    if (e.owner !== me.key && !isTeacher(me) && await env.DB.prepare('SELECT 1 FROM show_remix_off WHERE entry_id = ?').bind(e.id).first()) throw new HttpError(403, 'The maker of this game asked for it not to be remixed. You can still play it!');
+    const row = await env.DB.prepare('SELECT * FROM games WHERE id = ?').bind(e.snap_id).first();
+    if (!row) throw new HttpError(404, 'That game could not be found.');
+    const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM games WHERE owner = ? AND deleted = 0').bind(me.key).first();
+    if (n.n >= 200) throw new HttpError(429, 'You have a lot of games! Delete some old ones first.');
+    const copy = await copyGame(env, me, row, me.key, { title: (e.title + ' (remix)').slice(0, 60) });
+    // Keep who made the original inside the game, so the credit travels with it.
+    const g = await env.DB.prepare('SELECT json FROM games WHERE id = ?').bind(copy.id).first();
+    const proj = JSON.parse(g.json); proj.remixOf = { title: e.title, by: e.owner_name || 'a classmate', entry: e.id };
+    await env.DB.prepare('UPDATE games SET json = ? WHERE id = ?').bind(JSON.stringify(proj), copy.id).run();
+    await env.DB.prepare('INSERT INTO show_remixes (id, entry_id, student, game_id, created_at) VALUES (?, ?, ?, ?, ?)').bind(rid('rx'), e.id, me.key, copy.id, Date.now()).run();
+    return json({ game_id: copy.id, title: copy.title });
   }
   // Likes and votes need a student account.
   if ((mt = p.match(/^\/api\/show\/([\w-]+)\/like$/)) && m === 'POST') {
@@ -715,7 +834,11 @@ async function showroom(p, m, req, url, env) {
       liked = (await env.DB.prepare('SELECT entry_id FROM show_likes WHERE voter = ?').bind(me.key).all()).results.map(r => r.entry_id);
       (await env.DB.prepare('SELECT challenge_id, entry_id FROM show_votes WHERE voter = ?').bind(me.key).all()).results.forEach(r => { myVotes[r.challenge_id] = r.entry_id; });
     }
-    entries.forEach(e => { e.mine = !!(me && e.owner === me.key); delete e.owner; if (votes[e.id] != null) e.votes = votes[e.id]; });
+    await ensureSchema(env);
+    const off = new Set((await env.DB.prepare('SELECT entry_id FROM show_remix_off').all()).results.map(r => r.entry_id));
+    const rx = {};
+    (await env.DB.prepare('SELECT entry_id, COUNT(*) AS n FROM show_remixes GROUP BY entry_id').all()).results.forEach(r => { rx[r.entry_id] = r.n; });
+    entries.forEach(e => { e.mine = !!(me && e.owner === me.key); delete e.owner; if (votes[e.id] != null) e.votes = votes[e.id]; e.remix = !off.has(e.id); e.remixes = rx[e.id] || 0; });
     return json({ entries, challenges, liked, my_votes: myVotes, me: me ? { name: me.name, role: me.role } : null });
   }
   if ((mt = p.match(/^\/api\/show\/([\w-]+)\/game$/)) && m === 'GET') {
@@ -733,11 +856,17 @@ async function showroom(p, m, req, url, env) {
   }
   throw new HttpError(404, 'Not found.');
 }
+async function setRemix(env, id, on) {
+  if (on === false) await env.DB.prepare('INSERT OR IGNORE INTO show_remix_off (entry_id) VALUES (?)').bind(id).run();
+  else await env.DB.prepare('DELETE FROM show_remix_off WHERE entry_id = ?').bind(id).run();
+}
 async function removeEntry(env, e) {
   await env.DB.batch([
     env.DB.prepare('DELETE FROM show_likes WHERE entry_id = ?').bind(e.id), env.DB.prepare('DELETE FROM show_votes WHERE entry_id = ?').bind(e.id),
     env.DB.prepare('DELETE FROM show_entries WHERE id = ?').bind(e.id),
     env.DB.prepare('DELETE FROM game_assets WHERE game_id = ?').bind(e.snap_id), env.DB.prepare('DELETE FROM games WHERE id = ?').bind(e.snap_id)]);
+  await ensureSchema(env);
+  await env.DB.prepare('DELETE FROM show_remix_off WHERE entry_id = ?').bind(e.id).run();
 }
 // The teacher's side: approve, hide or remove games; challenges and their votes.
 async function adminShow(p, m, req, env) {
@@ -917,8 +1046,12 @@ async function route(req, env) {
   const me = await auth(req, env);
   if (p === '/api/me' && m === 'GET') {
     const s = await getSettings(env);
-    return json({ role: me.role, key: me.key, name: me.name, announcement: s.announcement, unread: await unreadFor(env, me) });
+    await ensureSchema(env);
+    if (url.searchParams.get('active') === '1' && !isTeacher(me)) await noteActive(env, me.key);
+    const hints = s.hints_on && !isTeacher(me) ? { left: Math.max(0, (Number(s.hint_limit) || 0) - await hintsToday(env, me.key)), limit: Number(s.hint_limit) || 0 } : null;
+    return json({ role: me.role, key: me.key, name: me.name, announcement: s.announcement, unread: await unreadFor(env, me), hints });
   }
+  if (p === '/api/hint' && m === 'POST') return studentHint(req, env, me);
   if (p.startsWith('/api/admin/')) {
     if (!isTeacher(me)) throw new HttpError(403, 'Only Mr. Morris can open this.');
     const r = await admin(p, m, req, url, env, me);
