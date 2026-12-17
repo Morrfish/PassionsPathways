@@ -28,7 +28,7 @@ const AREAS = [
   [[250, 310, 'hall'], [-29, 6, 'street'], [-52, -29, 'cell'], [-110, -52, 'street'], [-164, -110, 'grave'], [-200, -164, 'tomb']]
 ];
 function hsl(hex) { const c = new T.Color(hex), o = {}; c.getHSL(o); return o; }
-function themeAt(lv, x, z, color) {
+function themeAtLv(lv, x, z, color) {
   let th = 'street';
   for (const a of AREAS[lv] || []) if (z >= a[0] && z <= a[1]) { th = a[2]; break; }
   const c = hsl(color), rgb = new T.Color(color);
@@ -182,6 +182,7 @@ function makeIndex() {
 }
 
 function dress(W, lv, cfg) {
+  const themeAt = cfg && cfg.themeAt ? (l, x, z, c) => cfg.themeAt(x, z, c) : themeAtLv;
   seed = 1000 + lv * 7919;
   const solids = makeIndex(), others = makeIndex(), keep = makeIndex();
   // solid things

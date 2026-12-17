@@ -645,6 +645,7 @@ function updateHud(dt) {
   if (G.nearBuild) $('buildFill').style.width = (G.nearBuild.progress * 100) + '%';
 }
 function artHud() {
+  if (G.hub) { X.HUB.hud(); return; }
   const st = G.arts;
   $('arts').innerHTML = st.map((g, i) => `<i class="${g ? 'got' : ''}" title="${X.LEVELS[G.level].artifacts[i]}">&#10047;</i>`).join('');
 }
@@ -768,9 +769,14 @@ function applyTheme(th) {
   sun.color.set(th.sun || '#fff2dd'); sun.intensity = th.sunI || 1.0;
   setWeather(th.weather || null);
 }
+function bankHub() { if (G.hub && G.levelStuds > 0) { save.bank += G.levelStuds; G.levelStuds = 0; persist(); } }
+G.startHub = function (from) { X.HUB.from = from == null ? null : from; G.startLevel('hub', true); };
 G.startLevel = function (i, free) {
-  const L = X.LEVELS[i];
-  G.level = i; G.free = !!free; G.boss = null; G.hook = null; G.camFocus = null;
+  bankHub();
+  const hub = i === 'hub';
+  const L = hub ? X.HUB : X.LEVELS[i];
+  G.hub = hub; document.body.classList.toggle('inhub', hub); $('minimap').classList.add('hide');
+  G.level = hub ? -1 : i; G.free = hub || !!free; G.boss = null; G.hook = null; G.camFocus = null;
   G.camOffTarget.set(0, 8.2, 10.2); G.camOff.copy(G.camOffTarget);
   W.reset(scene);
   const cfg = L.build(W, G) || {};
@@ -782,8 +788,8 @@ G.startLevel = function (i, free) {
   views.forEach(v => { v.yaw = 0; v.yawT = null; v.dist = 1; });
   if (G.p2) { const pad = G.p2.pad; G.p2 = null; if (G.party.length > 1) p2Join(pad); } p2Hud();
   G.hp = G.maxHp = save.shop.hearts ? 5 : 4; G.inv = 0; G.levelStuds = 0; studShown = 0;
-  const rec = save.levels[i] || {};
-  G.arts = (rec.arts || [false, false, false]).slice();
+  const rec = (!hub && save.levels[i]) || {};
+  G.arts = hub ? [] : (rec.arts || [false, false, false]).slice();
   W.artifacts.forEach(a => { if (G.arts[a.idx]) { a.g.children.forEach(c => { if (c.material) { c.material = c.material.clone(); c.material.transparent = true; c.material.opacity = 0.35; } }); a.ghost = true; } });
   G.studTarget = Math.max(5000, Math.round(W.studTotal * 0.55 / 1000) * 1000);
   G.done = false; toastT = 0; $('toast').classList.remove('on');
@@ -793,7 +799,8 @@ G.startLevel = function (i, free) {
   updateCamera(1, true);
   X.music.stop(); X.music.start('normal');
   G.mode = 'play';
-  if (!free && L.intro) G.cine(L.intro.map(x => Object.assign({}, x)), () => toast(L.goal || '', 4));
+  if (hub) { const intro = X.HUB.intro(); if (intro) G.cine(intro, () => toast('Find the glowing gate to start <b>Act 1</b>.', 4)); else toast('<b>Verona</b>: walk anywhere. Gates start the acts.', 3); }
+  else if (!free && L.intro) G.cine(L.intro.map(x => Object.assign({}, x)), () => toast(L.goal || '', 4));
   else toast((free ? 'Free Play: ' : '') + (L.goal || ''), 4);
 };
 G.startBoss = function (b) { G.boss = b; X.music.stop(); X.music.start('boss'); toast(`<b>${b.name}</b>`, 2.5); };
@@ -899,11 +906,12 @@ function buildHeroes() {
 }
 G.toTitle = function () {
   G.mode = 'title'; G.boss = null; G.p2 = null; p2Hud();
+  bankHub(); G.hub = false; document.body.classList.remove('inhub'); $('minimap').classList.add('hide');
   $('hud').classList.add('hide');
   titleScene();
   showScreen('title');
   const next = Math.min(save.unlocked, X.LEVELS.length) - 1;
-  $('bContinue').textContent = save.levels[0] && save.levels[0].done ? `Continue Story (Level ${next + 1})` : 'Start the Story';
+  $('bContinue').textContent = save.hub ? 'Explore Verona' : 'Start the Story';
 };
 function titleScene() {
   W.reset(scene);
@@ -1006,7 +1014,7 @@ function tick(dt) {
       }
     }
     // checkpoints, artifacts, hearts, exit
-    W.artifacts.forEach(ar => { ar.g.rotation.y += dt * 2; ar.g.position.y += Math.sin(G.t * 3) * 0.004; if (!ar.got && G.party.some(m => m.isPlayer && !m.dead && m.pos.distanceTo(ar.pos) < 1.3 + (m.form === 'hyde' ? 0.6 : 0))) G.collectArtifact(ar); });
+    W.artifacts.forEach(ar => { ar.g.rotation.y += dt * 2; if (ar.baseY == null) ar.baseY = ar.g.position.y; ar.g.position.y = ar.baseY + Math.sin(G.t * 3) * 0.12; if (!ar.got && G.party.some(m => m.isPlayer && !m.dead && m.pos.distanceTo(ar.pos) < 1.3 + (m.form === 'hyde' ? 0.6 : 0))) G.collectArtifact(ar); });
     for (let i = W.hearts.length - 1; i >= 0; i--) {
       const h = W.hearts[i]; h.age += dt; h.mesh.rotation.y += dt * 3;
       if (h.vel) { h.vel.y -= 20 * dt; h.pos.addScaledVector(h.vel, dt); const gy = W.groundAt(h.pos.x, h.pos.z, h.pos.y + 0.3); if (h.pos.y < gy + 0.4) { h.pos.y = gy + 0.4; h.vel = null; } }
@@ -1078,23 +1086,23 @@ function p2Hud() {
   $('p2Name').textContent = G.p2.actor.def.name;
   $('p2Power').textContent = G.p2.actor.def.power;
 }
-function pause() { G.mode = 'pause'; showScreen('pause'); }
+function pause() { G.mode = 'pause'; $('bRestart').textContent = G.hub ? 'Back to the Piazza' : 'Restart Level'; $('bQuit').textContent = G.hub ? 'Quit to Title' : 'Back to Verona'; showScreen('pause'); }
 function resume() { showScreen(null); G.mode = 'play'; }
 
 /* ---------- buttons ---------- */
 function wire() {
   const on = (id, fn) => { const el = $(id); if (el) el.onclick = () => { X.audio.init(); X.sfx('switch'); fn(); }; };
-  on('bContinue', () => { const n = Math.min(save.unlocked, X.LEVELS.length) - 1; G.startLevel(save.levels[0] && save.levels[0].done ? n : 0, false); });
+  on('bContinue', () => G.startHub());
   on('bMap', () => { buildMap(); showScreen('map'); });
   on('bHeroes', () => { buildHeroes(); showScreen('heroes'); });
   on('bShop', () => { buildShop(); showScreen('shop'); });
   on('bHow', () => showScreen('how'));
   document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => { X.sfx('switch'); if (G.mode === 'title') showScreen('title'); else G.toTitle(); });
   on('bResume', resume);
-  on('bRestart', () => G.startLevel(G.level, G.free));
-  on('bQuit', () => { G.toTitle(); buildMap(); showScreen('map'); });
-  on('bResMap', () => { G.toTitle(); buildMap(); showScreen('map'); });
-  on('bEndMap', () => { G.toTitle(); buildMap(); showScreen('map'); });
+  on('bRestart', () => G.hub ? G.startHub() : G.startLevel(G.level, G.free));
+  on('bQuit', () => { if (G.hub) G.toTitle(); else G.startHub(G.level); });
+  on('bResMap', () => G.startHub(G.level));
+  on('bEndMap', () => G.startHub(4));
   on('bPause', () => { if (G.mode === 'play') pause(); });
   on('cineSkip', cineSkip);
   $('cine').addEventListener('click', e => { if (e.target.id !== 'cineSkip') cineNext(); });
@@ -1113,5 +1121,5 @@ wire();
 G.toTitle();
 requestAnimationFrame(frame);
 // for automated testing
-X.debug = { I, keys, edge, save, G, step(sec) { for (let t = 0; t < sec; t += 1 / 30) { readInput(); if (G.mode === 'play' || G.mode === 'cine') tick(1 / 30); W.updateFx(1 / 30, camera); } } };
+X.debug = { I, keys, edge, save, G, bankHub, step(sec) { for (let t = 0; t < sec; t += 1 / 30) { readInput(); if (G.mode === 'play' || G.mode === 'cine') tick(1 / 30); W.updateFx(1 / 30, camera); } } };
 })(window.XB);

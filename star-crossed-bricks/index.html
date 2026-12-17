@@ -43,6 +43,13 @@ button{font:inherit;cursor:pointer;color:inherit;border:0;background:none}
 #studBar.full{border-color:var(--gold);box-shadow:0 0 10px var(--gold)}
 #studLabel{font-size:11px;opacity:.75;margin-top:2px}
 #arts{font-size:26px;margin-top:4px}
+#minimap{position:absolute;right:14px;top:118px;width:160px;height:160px;filter:drop-shadow(0 3px 6px #000a)}
+@media (max-width:700px),(max-height:520px){#minimap{width:110px;height:110px;top:96px}}
+#hubTimer{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#2a1e30dd;border:3px solid var(--gold);border-radius:12px;padding:6px 16px;font-size:20px;font-weight:bold}
+body.inhub #studBar,body.inhub #studLabel{display:none}
+.gbricks{color:var(--gold);font-size:22px;text-shadow:0 2px 0 #6a4a10}
+#gateBody .lparty{display:flex;gap:6px;justify-content:center;margin-bottom:8px}
+#gateBody .lparty img{width:44px;height:44px;border-radius:50%;border:2px solid var(--gold)}
 #arts i{font-style:normal;color:#0006;text-shadow:0 0 2px #fff6;margin-left:3px}
 #arts i.got{color:var(--gold);text-shadow:0 2px 0 #6a4a10,0 0 10px #ffd060}
 #levelName{position:absolute;left:50%;top:12px;transform:translateX(-50%);font-family:var(--font);font-size:15px;opacity:.7;text-shadow:0 1px 0 #000}
@@ -161,6 +168,7 @@ body:not(.touch) #tCamL,body:not(.touch) #tCamR{display:none}
 <div id="flash"></div>
 
 <div id="hud" class="hide">
+  <canvas id="minimap" class="hide" width="160" height="160"></canvas><div id="hubTimer" class="hide"></div>
   <div id="hudChar"><img id="hudPortrait" alt=""><div><div id="hudName"></div><div id="hudPower"></div><div id="hearts"></div></div></div>
   <div id="party"></div>
   <div id="levelName"></div>
@@ -250,30 +258,38 @@ body:not(.touch) #tCamL,body:not(.touch) #tCamR{display:none}
 <div id="pause" class="screen dim hide">
   <h2>Paused</h2>
   <div class="row"><button class="btn" id="bResume">Resume</button></div>
-  <div class="row"><button class="btn alt sm" id="bRestart">Restart Level</button><button class="btn alt sm" id="bQuit">Quit to Level Select</button></div>
+  <div class="row"><button class="btn alt sm" id="bRestart">Restart Level</button><button class="btn alt sm" id="bQuit">Back to Verona</button></div>
 </div>
 
+<div id="gate" class="screen dim hide">
+  <h2 id="gateTitle">Act gate</h2>
+  <p id="gatePlace"></p>
+  <div class="panel" id="gateBody" style="max-width:520px"></div>
+  <div class="row"><button class="btn" id="gStory">Play the Story</button><button class="btn alt" id="gFree">Free Play</button><button class="btn alt sm" id="gStay">Not Now</button></div>
+</div>
 <div id="results" class="screen dim hide">
   <h2 id="resTitle">Level Complete!</h2>
   <div class="panel" id="resBody" style="max-width:520px"></div>
-  <div class="row"><button class="btn" id="bResNext">Next Level</button><button class="btn alt" id="bResMap">Level Select</button></div>
+  <div class="row"><button class="btn" id="bResNext">Next Level</button><button class="btn alt" id="bResMap">Back to Verona</button></div>
 </div>
 
 <div id="ending" class="screen dim hide">
   <h1 class="logo">The Feud Is Over<small>TWO HOUSES, BOTH ALIKE IN DIGNITY</small></h1>
   <div class="tag">The Montagues and the Capulets have finally made peace, and two golden statues stand in Verona so that nobody forgets what the feud cost. Go back to any level in <b>Free Play</b> with the whole cast to find every hidden rose, and fill every bar for <b>True Love</b>.</div>
-  <button class="btn" id="bEndMap">Level Select</button>
+  <button class="btn" id="bEndMap">Back to Verona</button>
 </div>
 
 <script src="js/three.min.js"></script>
-<script src="js/core.js?v=6"></script>
-<script src="js/figparts.js?v=6"></script>
-<script src="js/figs.js?v=6"></script>
-<script src="js/world.js?v=6"></script>
-<script src="js/bosses.js?v=6"></script>
-<script src="js/levels.js?v=6"></script>
-<script src="js/expand.js?v=6"></script>
-<script src="js/dress.js?v=6"></script>
-<script src="js/main.js?v=6"></script>
+<script src="js/core.js?v=7"></script>
+<script src="js/figparts.js?v=7"></script>
+<script src="js/figs.js?v=7"></script>
+<script src="js/world.js?v=7"></script>
+<script src="js/bosses.js?v=7"></script>
+<script src="js/levels.js?v=7"></script>
+<script src="js/expand.js?v=7"></script>
+<script src="js/routes.js?v=7"></script>
+<script src="js/dress.js?v=7"></script>
+<script src="js/hub.js?v=7"></script>
+<script src="js/main.js?v=7"></script>
 </body>
 </html>
