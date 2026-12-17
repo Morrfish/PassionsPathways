@@ -30,7 +30,11 @@ function wall(W, x1, z1, x2, z2, h, color) {
 }
 // what you see far below an open edge (no collision: you fall straight through it)
 function below(W, x, z, w, d, y, color) {
-  const m = W.deco(new T.PlaneGeometry(w, d), color, x, y, z, 'plain'); m.rotation.x = -PI / 2; m.castShadow = false; return m;
+  const hsl = {}; new T.Color(color).getHSL(hsl);
+  // blue is water; green is grass; anything else is paving far below
+  const kind = hsl.h > 0.5 && hsl.h < 0.62 && hsl.s > 0.35 ? 'water' : hsl.h > 0.2 && hsl.h < 0.45 && hsl.s > 0.15 ? 'lawn' : 'flag';
+  if (kind === 'water') { const c = new T.Color(color); c.offsetHSL(0, 0, 0.06); color = '#' + c.getHexString(); }
+  return X.texPlane(W, w, d, color, x, y, z, kind);
 }
 function chimney(W, x, z, top, color) {
   blk(W, x - 0.6, z - 0.6, x + 0.6, z + 0.6, top, color || '#8a4a3a');

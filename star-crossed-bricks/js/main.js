@@ -768,6 +768,7 @@ function applyTheme(th) {
   hemi.color.set(th.hemiSky || '#dde6ff'); hemi.groundColor.set(th.hemiGround || '#5a4a3a'); hemi.intensity = th.hemi || 0.9;
   sun.color.set(th.sun || '#fff2dd'); sun.intensity = th.sunI || 1.0;
   setWeather(th.weather || null);
+  if (X.backdrop) X.backdrop(W, th);
 }
 function bankHub() { if (G.hub && G.levelStuds > 0) { save.bank += G.levelStuds; G.levelStuds = 0; persist(); } }
 G.startHub = function (from) { X.HUB.from = from == null ? null : from; G.startLevel('hub', true); };
@@ -1014,6 +1015,7 @@ function tick(dt) {
       }
     }
     // checkpoints, artifacts, hearts, exit
+    X.waterTex.offset.set((G.t * 0.03) % 1, Math.sin(G.t * 0.6) * 0.02);
     W.artifacts.forEach(ar => { ar.g.rotation.y += dt * 2; if (ar.baseY == null) ar.baseY = ar.g.position.y; ar.g.position.y = ar.baseY + Math.sin(G.t * 3) * 0.12; if (!ar.got && G.party.some(m => m.isPlayer && !m.dead && m.pos.distanceTo(ar.pos) < 1.3 + (m.form === 'hyde' ? 0.6 : 0))) G.collectArtifact(ar); });
     for (let i = W.hearts.length - 1; i >= 0; i--) {
       const h = W.hearts[i]; h.age += dt; h.mesh.rotation.y += dt * 3;
