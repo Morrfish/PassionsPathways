@@ -69,3 +69,7 @@ Every character shares these parts. `js/figs.js` colors them, paints each face o
 ## The Drift (open hub world)
 
 `js/hub.js` is a free-roam hub. Whiskerwick Square sits in the middle, with bridges out to five islands: Lantern Rock, Skyport Docks, Glimmer Grove, Cinder Ledge and Gloom Landing. Each island has a glowing dock into its story level. Locked docks say which level to finish first. Bridges also loop between islands (Skyport to Gloom Landing to Glimmer Grove, and the long way round from Cinder Ledge), so there's always more than one route. Ten Drift Yarn Balls are hidden around the hub, behind hero powers, on a rooftop deck, on a mushroom-top perch, inside a crate fort and on an islet you can only glide to. Finding them is saved. After a level, press "Back to the Drift" to return to its dock. Studs picked up in the hub go into the bank.
+
+## Side routes
+
+Every story level has at least one optional side route (`sideRoute()` in `js/levels.js`). An opening marked with glowing gold posts leads out through the wall or railing onto a ledge, a gangplank or stepping stones outside. The route loops around and comes back in further on, with a stud trail, crates, a pirate or moth guard, and a tall perch with a blue 1,000 stud reached by a bounce pad or Ziggy. Routes always start and end between the same two gates, so they never skip a puzzle. They are on the cliff path (level 1), the cargo dock (level 2), the mushroom path and lake shore (level 3), the forge hall (level 4) and the spire's last stretch (level 5).
