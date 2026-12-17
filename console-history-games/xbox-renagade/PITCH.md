@@ -71,8 +71,9 @@ Phones and tablets get on-screen buttons.
 - **Route:** the world is Pennsylvania → countryside → farm → night roads → Fort Hope → river →
   Boston → Harbor Plaza. The time of day changes as you travel, so there is a real night with no
   music.
-- **Music** changes with the time of day: dreary music by day, silence at night (as Wyatt
-  asked), and boss music in the boss fight.
+- **Music:** the game uses its own four-track soundtrack (in `music/`): Main Menu on the title
+  screen, Exploring by day, Combat (it crossfades in while zombies chase you), and Boss Theme in
+  the boss fight. Night and the game-over screen are silent, as Wyatt asked.
 - **Vehicles:** all five are here. The semi truck is the only vehicle that can smash the
   river barricade, so every vehicle has a job. A school bus wreck is also used as scenery.
 - **Health:** health does not come back on its own. Use med kits or let Rosa heal you.
