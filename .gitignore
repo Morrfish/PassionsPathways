@@ -3,3 +3,6 @@ taleborn/assets/
 
 # Meshy source models are big and only needed to rebuild; keep them off the website (1 GB Pages limit)
 animal-tag/reference/meshy/*.glb
+
+# Atomic Knockout: textures the Blender scripts make while building (already packed inside the .glb files)
+atomic-knockout/models/tex/
