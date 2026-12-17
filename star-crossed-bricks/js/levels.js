@@ -28,17 +28,40 @@ const CONTROLS = 'Move: <b>WASD</b> / left stick &middot; Jump: <b>Space</b> / <
 /* ---------- shared builders ---------- */
 const STONE = ['#e8c8a0', '#d8a878', '#c8785a', '#e0b890', '#d89a6a', '#f0d8b0', '#b86a4a', '#e8d0b8'];
 // a row of Verona houses along one side of a street; side = -1 (left) or 1 (right); x = distance of the house centre
+const HG = { box: new T.BoxGeometry(1, 1, 1), cyl: new T.CylinderGeometry(0.5, 0.5, 1, 12), sph: new T.SphereGeometry(0.5, 8, 6) };
+const HFLOWERS = ['#e8304a', '#f4f4f4', '#f0a0c0', '#f0c020', '#c050d0'];
 function houses(W, z1, z2, side, x, colors) {
-  x = x || 10; const w = 6, face = side * (x - w / 2) - side * 0.05;
+  x = x || 10; const w = 6, face = side * (x - w / 2) - side * 0.05, ry = -side * PI / 2;
   let z = z1;
   while (z > z2 + 0.5) {
     const len = Math.min(z - z2, 7 + Math.floor(Math.random() * 5)), zc = z - len / 2, h = 7 + Math.floor(Math.random() * 5);
-    W.box(side * x, 0, zc, w, h, len, X.pick(colors || STONE));
+    const col = X.pick(colors || STONE), trim = Math.random() < 0.5 ? '#f0e6d0' : '#e0c8a0', shut = X.pick(['#3a6a3a', '#2a5a6a', '#6a3a2a', '#3a6a3a']);
+    W.box(side * x, 0, zc, w, h, len, col);
     W.box(side * x, h, zc, w + 0.5, 0.45, len + 0.3, '#a8482a', { solid: false });
+    // trim along the top, a darker plinth at the bottom, and a chimney
+    W.kit(face, 0, zc, ry).add(HG.box, trim, 'plain', 0, h - 0.5, 0.1, 0, len, 0.3, 0.22).add(HG.box, '#9a8a78', 'plain', 0, 0.3, 0.04, 0, len, 0.6, 0.1);
+    if (Math.random() < 0.6) { const cz = zc + X.rnd(-len / 3, len / 3); W.kit(side * (x + X.rnd(-1, 1)), h + 0.45, cz, 0).add(HG.box, '#8a4a3a', 'plain', 0, 0.6, 0, 0, 0.7, 1.2, 0.7).add(HG.box, '#5a3a2a', 'plain', 0, 1.25, 0, 0, 0.85, 0.12, 0.85); }
+    // a front door in the middle of the ground floor
+    const door = len >= 7;
+    if (door) {
+      W.kit(face, 0, zc, ry).add(HG.box, trim, 'plain', 0, 1.25, 0.03, 0, 1.6, 2.5, 0.08).add(HG.box, '#5a3418', 'plain', 0, 1.05, 0.08, 0, 1.15, 2.1, 0.06)
+        .add(HG.cyl, '#5a3418', 'plain', 0, 2.1, 0.08, 0, 1.15, 0.06, 1.15, PI / 2).add(HG.box, '#3a2210', 'plain', 0, 1.05, 0.12, 0, 0.05, 2.1, 0.03)
+        .add(HG.sph, '#d4a017', 'shiny', 0.3, 1.1, 0.14, 0, 0.1, 0.1, 0.06).add(HG.box, '#9a948a', 'plain', 0, 0.06, 0.35, 0, 1.6, 0.12, 0.6);
+      W.keepOut.push({ x: face, z: zc, r: 1.4 });
+    }
     for (let y = 1.6; y < h - 1.2; y += 2.6) for (let k = zc - len / 2 + 1.3; k < zc + len / 2 - 1; k += 2.6) {
-      W.deco(new T.BoxGeometry(0.08, 1.1, 0.7), Math.random() < 0.5 ? '#ffd27a' : '#3a2a2a', face, y + 0.55, k, 'glow');
-      W.deco(new T.BoxGeometry(0.1, 1.2, 0.3), '#3a6a3a', face, y + 0.55, k - 0.55);
-      W.deco(new T.BoxGeometry(0.1, 1.2, 0.3), '#3a6a3a', face, y + 0.55, k + 0.55);
+      if (door && y < 2 && Math.abs(k - zc) < 1.5) continue;
+      const lit = Math.random() < 0.5, K = W.kit(face, 0, k, ry);
+      K.add(HG.box, trim, 'plain', 0, y + 0.55, 0.0, 0, 0.9, 1.3, 0.06).add(HG.box, lit ? '#ffd27a' : '#3a2a2a', lit ? 'glow' : 'plain', 0, y + 0.55, 0.02, 0, 0.7, 1.1, 0.06)
+        .add(HG.box, shut, 'plain', -0.55, y + 0.55, 0.03, 0, 0.3, 1.2, 0.08).add(HG.box, shut, 'plain', 0.55, y + 0.55, 0.03, 0, 0.3, 1.2, 0.08);
+      if (y > 2 && Math.random() < 0.18) { // a little balcony
+        K.add(HG.box, trim, 'plain', 0, y - 0.05, 0.4, 0, 1.5, 0.14, 0.8);
+        for (let b = -0.6; b <= 0.61; b += 0.3) K.add(HG.cyl, '#2a2a2a', 'shiny', b, y + 0.3, 0.75, 0, 0.05, 0.6, 0.05);
+        K.add(HG.box, '#2a2a2a', 'shiny', 0, y + 0.6, 0.75, 0, 1.5, 0.05, 0.05);
+      } else if (Math.random() < 0.4) { // a window box of flowers
+        K.add(HG.box, '#8a4a2a', 'plain', 0, y - 0.12, 0.14, 0, 0.9, 0.22, 0.28);
+        for (let f = -0.36; f <= 0.37; f += 0.18) K.add(HG.sph, '#2f7a32', 'plain', f, y + 0.04, 0.14, 0, 0.18, 0.14, 0.18).add(HG.sph, X.pick(HFLOWERS), 'plain', f, y + 0.12, 0.18, 0, 0.11, 0.1, 0.11);
+      }
     }
     z -= len;
   }
