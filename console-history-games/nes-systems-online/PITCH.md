@@ -93,6 +93,39 @@ and runs off when something is thrown at it. **Chase music** plays while somethi
 **Injured sprites:** Delta's armor cracks at 3 HP, loses pieces and its chimney at 2 HP, and at 1 HP
 an arm hangs loose, the visor flickers and sparks fly.
 
+## Update 3: Wesley's second change list
+- **Iron Maws, redrawn:** round little iron pups with big eyes, a muzzle, perky ears, pink inner ears
+  and a glowing ember on the tail tip. They sit, sleep curled up, slink low when stalking and run with
+  their ears back.
+- **Maws hunt in packs.** One maw attacks while the rest circle at a distance. Before a pounce the maw
+  crouches and wiggles its rear for about two-thirds of a second, sizing up the shot, so you can jump
+  out of the way. Hit one and every maw that can see it runs off too.
+- **Thrown things lock on to Iron Maws.** Hold ^ as you throw to toss straight up instead (for
+  releases hanging overhead).
+- **Swing:** with a brick or pipe in hand, Z swings it. Swings knock down drones, pull levers, hit low
+  latches and scare maws. X still throws.
+- **Maws vs. drones:** maws hunt drones first. Armored drones shrug off bricks, so the puzzles use
+  kennels to let maws loose on them. One armored drone carries the red keycard and drops it when a
+  maw brings it down.
+- **Drones and hiding spots in every puzzle.** Doorways in the background are now hiding spots too.
+  Delta peeks out of dumpsters and leans out of doorways every few seconds.
+- **The city (level 2) was rebuilt** as 18 blocks plus a finale. Many blocks have buildings you go
+  inside: a corner store, a hotel, a laundromat basement, offices with a lift, a gym, a warehouse, a
+  tower, two apartment buildings and a storeroom. Every block was played through start to finish by
+  a test bot to make sure it can be completed.
+- **The Warden:** just before the end of level 2, Delta stops at a loud BANG from the vent over the
+  doorway. Two more bangs, the vent cover falls off its hinges, and a giant steel leopard (the
+  building's security hound) jumps out. A short chase down the hallway ends in the safe room: the
+  door slams, a tall shelf falls against it, and the Warden keeps banging on the other side.
+- **Plant fuel:** dry weeds and planters can be pulled and burned for fuel (less than coal).
+- **Critter onesie:** little black dot eyes, fully covered arms and legs, an axolotl paddle tail,
+  axolotl frill whiskers on the hood, a black face with only the glowing W, and its color follows your
+  flame color. Delta moves a little more like an animal in it: bounding runs, pouncing jumps, a low
+  crouch.
+- **Delta:** wider arms and legs, and the little glowing antenna is gone.
+- **No more pop-in:** the player and enemies are never dropped by the flicker limit (only small
+  particles are), and big objects like the billboard no longer vanish at the screen edge.
+
 ## Console limits we kept
 - **256 × 240 screen**, drawn pixel by pixel and scaled up by whole numbers so pixels stay sharp.
 - **Only the designer's 16 colors** (well under the NES's ~25 on screen).
@@ -127,3 +160,6 @@ an arm hangs loose, the visor flickers and sparks fly.
   "The Forest: coming next" screen until level 3 is built.
 - Cosmetics you find stay unlocked (saved in the browser), and you can change them from the title
   screen or the pause menu.
+- A wrong lever on the mural tower resets all three, so the order really matters.
+- Levels that had dead ends were fixed: the apartment buildings and the storeroom were missing a way
+  out, and climbing down a tall ladder used to count as a fall.
