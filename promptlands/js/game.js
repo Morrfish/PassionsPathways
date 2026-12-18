@@ -171,17 +171,17 @@
     }
     const hv = hotbar[sel], m = hv >= ITEM ? gearOf(hv) : hv >= MOB ? Mobs.kinds[hv - MOB] : mats[hv], h = $('held'); h.textContent = m ? (hv >= ITEM ? '⚔️ ' : hv >= MOB ? '🐾 ' : '') + m.name : 'Empty hand'; h.style.opacity = 1; clearTimeout(heldT); heldT = setTimeout(() => { h.style.opacity = 0; }, 2200);
   }
-  function show(id) { ['title', 'forge', 'bag', 'pause', 'room', 'pick', 'craft'].forEach(s => $(s).classList.toggle('hide', s !== id)); }
+  function show(id) { ['title', 'forge', 'bag', 'pause', 'room', 'pick', 'craft', 'watch'].forEach(s => $(s).classList.toggle('hide', s !== id)); }
   let touch = false;                                     // true once the player touches the screen: tablet controls
   function lock() { if (NOLOCK || touch) return; const r = canvas.requestPointerLock && canvas.requestPointerLock(); if (r && r.catch) r.catch(() => { }); }
   function play() { fp.refresh(); state = 'play'; show(null); $('hud').classList.remove('hide'); lock(); audio(); for (const k in keys) keys[k] = false; }
   function openPanel(id) {
     if (state === 'title') return;
-    state = id; show(id); if (document.pointerLockElement) document.exitPointerLock();
+    $(id).classList.toggle('rise', state === 'play'); state = id; show(id); if (document.pointerLockElement) document.exitPointerLock();
     for (const k in keys) keys[k] = false;
-    if (id === 'forge') openForge(); else { editId = 0; } if (id === 'bag') drawBag(); if (id === 'craft') openCraft(); if (id === 'pause') { $('view').value = PL.viewDist; save(); }
+    if (id === 'forge') openForge(); else { editId = 0; } if (id === 'bag') drawBag(); if (id === 'craft') openCraft(); if (id === 'watch') drawWatch(); if (id === 'pause') { $('view').value = PL.viewDist; save(); }
   }
-  document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && state === 'play' && !NOLOCK && !touch) openPanel('pause'); });
+  document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && state === 'play' && !NOLOCK && !touch) openPanel('watch'); });
   document.querySelectorAll('[data-close]').forEach(b => { b.onclick = play; });
 
   /* ---------- the Forge screen: blocks and creatures ---------- */
@@ -496,7 +496,7 @@
   }
 
 
-  /* ---------- the Crafting Table: mix two blocks into something new ---------- */
+  /* ---------- the Mixer: mix two blocks into something new ---------- */
   const RECIPES = [['sand', 'coal', 'glass'], ['log', 'log', 'planks'], ['stone', 'stone', 'brick'], ['log', 'coal', 'lamp'], ['planks', 'coal', 'lamp'], ['leaves', 'leaves', 'ladder'], ['sand', 'sand', 'sandstone'], ['snow', 'water', 'ice'], ['stone', 'gem', 'pframe'], ['crystal', 'gem', 'portal']];
   const WTYPES = ['sword', 'pickaxe', 'axe', 'hammer', 'spear', 'dagger', 'bow', 'wand'];
   let cSlot = [0, 0], cAt = 0, cOut = 'block', cVar = 0, cRes = null, cNamed = false;
@@ -583,6 +583,31 @@
     };
   })();
 
+
+  /* ---------- the watch on your wrist: every tool lives in it ---------- */
+  let wrist = 'left'; try { wrist = localStorage.getItem('promptlands.wrist') === 'right' ? 'right' : 'left'; } catch (e) { }
+  const setWrist = w => { wrist = w; try { localStorage.setItem('promptlands.wrist', w); } catch (e) { } document.body.classList.toggle('wr', w === 'right'); $('wLeft').classList.toggle('on', w === 'left'); $('wRight').classList.toggle('on', w === 'right'); };
+  const clock = () => { const h = (((time - .05) * 24 + 6) % 24 + 24) % 24, hh = Math.floor(h), mm = Math.floor((h - hh) * 60); return (hh % 12 || 12) + ':' + (mm < 10 ? '0' : '') + mm + (hh < 12 ? ' am' : ' pm'); };
+  function drawWatch() {
+    $('wClock').textContent = clock();
+    $('wInfo').textContent = (PL.gen >= 2 ? (PL.BIOME_NAMES[PL.biomeAt(P.x, P.z)] || '') + '  ·  ' : '') + (surv ? '❤️ ' + hp + '  ✨ ' + sparks : '🎨 Creative') + (Net.online ? '  ·  👥 ' + (others.size + 1) : '');
+    const apps = $('wApps'); apps.innerHTML = '';
+    const app = (icon, name, fn, hot) => { const b = document.createElement('button'); b.className = 'wapp' + (hot ? ' hot' : ''); b.innerHTML = '<i>' + icon + '</i><span>' + name + '</span>'; b.onclick = () => { sfx.click(); fn(); }; apps.appendChild(b); };
+    const forge = m => () => { mode = m; openPanel('forge'); };
+    app('🧱', 'Make a block', forge('block'), !madeOne); app('🐾', 'Make a creature', forge('creature')); app('⚔️', 'Make a weapon', forge('weapon'));
+    app('🔨', 'Mix blocks', () => openPanel('craft')); app('🎒', 'My stuff', () => openPanel('bag'));
+    app('⌨️', 'Commands', () => { play(); openCmd(); }); app('👥', 'Friends', () => openRoom('play'));
+    app(time > .05 && time < .55 ? '🌙' : '☀️', time > .05 && time < .55 ? 'Make it night' : 'Make it day', () => { flipTime(); play(); });
+    app('🏠', 'Go home', () => { play(); goHome(true); });
+    if (!surv) app('🕊️', P.fly ? 'Stop flying' : 'Fly', () => { P.fly = !P.fly; P.vy = 0; play(); toggleFly(); });
+    app('⚙️', 'Settings', () => openPanel('pause'));
+    setWrist(wrist);
+  }
+  $('wLeft').onclick = () => { setWrist('left'); sfx.click(); }; $('wRight').onclick = () => { setWrist('right'); sfx.click(); };
+  ['forge', 'bag', 'craft', 'pause'].forEach(id => { const b = document.createElement('button'); b.className = 'wback'; b.textContent = '⌚'; b.title = 'Back to your watch'; b.onclick = () => { sfx.click(); openPanel('watch'); }; const card = $(id).querySelector('.card'); card.insertBefore(b, card.firstChild); });
+  ['forge', 'bag', 'craft', 'pause', 'watch'].forEach(id => $(id).classList.add('w'));
+  setInterval(() => { if (state === 'watch') $('wClock').textContent = clock(); }, 1000);
+
   /* ---------- pause menu ---------- */
   $('bResume').onclick = play;
   $('view').oninput = e => { PL.viewDist = +e.target.value; };
@@ -604,8 +629,8 @@
     r.onload = () => { try { const s = JSON.parse(r.result); if (!s || s.v !== 1 || typeof s.seed !== 'number') throw 0; restore(s); hasSave = true; save(); play(); toast('World opened!'); } catch (err) { alert('That file is not a Promptlands world.'); } };
     r.readAsText(f); e.target.value = '';
   };
-  $('bForge').onclick = () => openPanel('forge'); $('bBag').onclick = () => openPanel('bag'); $('bMenu').onclick = () => openPanel('pause'); $('bagForge').onclick = () => openPanel('forge'); $('bCraft').onclick = () => openPanel('craft'); $('bagCraft').onclick = () => openPanel('craft');
-  $('bPlay').onclick = () => { if (!hasSave) { hasSave = true; save(); } play(); if (!madeOne) toast(touch ? 'Welcome! Tap ✨ Forge to invent your first block or creature.' : 'Welcome! Press F to open the Forge and invent your first block or creature.', 6); };
+  $('bForge').onclick = () => openPanel('watch'); $('bMenu').onclick = () => openPanel('pause'); $('bagForge').onclick = () => openPanel('forge'); $('bagCraft').onclick = () => openPanel('craft');
+  $('bPlay').onclick = () => { if (!hasSave) { hasSave = true; save(); } play(); if (!madeOne) toast(touch ? 'Welcome! Tap ⌚ Watch: everything you can make is inside it.' : 'Welcome! Press Tab to look at your watch: everything you can make is inside it.', 6); };
   $('bNew').onclick = () => openPick('title');
 
   /* ---------- looking at blocks ---------- */
@@ -703,6 +728,7 @@
       if (k.startsWith('Digit')) { const n = +k.slice(5); if (n >= 1 && n <= 9) { sel = n - 1; drawBar(); } }
       else if (k === 'KeyF') { e.preventDefault(); openPanel('forge'); }
       else if (k === 'KeyE') openPanel('bag');
+      else if (k === 'Tab') openPanel('watch');
       else if (k === 'KeyK') openPanel('craft');
       else if (k === 'KeyG') { if (surv) toast('No flying in Survival. Try riding a flying creature!', 3); else { P.fly = !P.fly; P.vy = 0; toggleFly(); } }
       else if (k === 'Slash' || k === 'Enter') { e.preventDefault(); openCmd(); }
@@ -714,7 +740,8 @@
       else if (k === 'KeyZ') { breakBlock(); held = 1; repeat = .28; }
       else if (k === 'KeyX') { placeBlock(); held = 2; repeat = .28; }
       else if (k === 'KeyP' || (k === 'Escape' && NOLOCK)) openPanel('pause');
-    } else if (k === 'Escape' || (k === 'KeyE' && state === 'bag')) { if (state === 'room') $('rBack').click(); else if (state !== 'title') play(); }
+    } else if (k === 'Tab' && ['forge', 'bag', 'craft', 'pause'].indexOf(state) >= 0) { e.preventDefault(); openPanel('watch'); }
+    else if (k === 'Escape' || (k === 'Tab' && state === 'watch') || (k === 'KeyE' && state === 'bag')) { e.preventDefault(); if (state === 'room') $('rBack').click(); else if (state !== 'title') play(); }
   });
   addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'KeyZ' || e.code === 'KeyX') held = 0; });
   addEventListener('blur', () => { for (const k in keys) keys[k] = false; held = 0; });
@@ -1319,13 +1346,13 @@
       keys.PadJump = b(0); keys.PadDown = b(1); keys.PadRun = b(10);
       if (b(7)) { if (pad.wasHeld !== 7) { breakBlock(); held = 1; repeat = .28; pad.wasHeld = 7; } } else if (b(6)) { if (pad.wasHeld !== 6) { placeBlock(); held = 2; repeat = .28; pad.wasHeld = 6; } } else if (pad.wasHeld) { held = 0; pad.wasHeld = 0; }
       if (hit(4)) { sel = (sel + 8) % 9; drawBar(); } if (hit(5)) { sel = (sel + 1) % 9; drawBar(); }
-      if (hit(2)) openPanel('bag'); if (hit(3)) openPanel('forge'); if (hit(9)) openPanel('pause'); if (hit(8)) $('help').classList.toggle('hide');
+      if (hit(2)) openPanel('bag'); if (hit(3)) openPanel('watch'); if (hit(9)) openPanel('pause'); if (hit(8)) $('help').classList.toggle('hide');
       if (hit(12)) { if (surv) toast('No flying in Survival.'); else { P.fly = !P.fly; P.vy = 0; toggleFly(); } } if (hit(13)) flipTime(); if (hit(14)) getOff(); if (hit(15)) goHome(true); if (hit(11)) copyBlock();
       return;
     }
     pad.x = pad.y = 0; [7, 6, 4, 5, 3, 8, 11, 12, 13, 14, 15].forEach(i => { pad.was[i] = b(i); });
     // in a menu: the stick or D-pad moves between buttons, A presses, B goes back
-    const scr = ['title', 'forge', 'bag', 'pause', 'room', 'pick', 'craft'].map($).find(s => s && !s.classList.contains('hide')); if (!scr) return;
+    const scr = ['title', 'forge', 'bag', 'pause', 'room', 'pick', 'craft', 'watch'].map($).find(s => s && !s.classList.contains('hide')); if (!scr) return;
     const items = [...scr.querySelectorAll('button, input, textarea, .cell')].filter(el => el.offsetParent && !el.disabled);
     pad.navT -= dt; const vx = dz(ax[0] || 0) + (b(15) ? 1 : 0) - (b(14) ? 1 : 0), vy = dz(ax[1] || 0) + (b(13) ? 1 : 0) - (b(12) ? 1 : 0);
     if ((Math.abs(vx) > .5 || Math.abs(vy) > .5) && pad.navT <= 0 && items.length) {
@@ -1355,6 +1382,13 @@
       return g;
     }
     const armR = makeArm(), armL = makeArm(), item = new THREE.Group(); rig.add(armR, armL, item);
+    const bandM = L(0x20203a), caseM = L(0x3d3d66), faceM = new THREE.MeshBasicMaterial({ color: 0x7af0ff }), dotM = new THREE.MeshBasicMaterial({ color: 0xffb938 });
+    (function () {                     // the watch: a band round the wrist, a case, and a screen that glows
+      const box = (w, h, d, m, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); armL.add(b); return b; };
+      box(.25, .1, .25, bandM, 0, -.23, 0); box(.04, .2, .2, caseM, -.13, -.23, 0); box(.012, .16, .16, faceM, -.153, -.23, 0);
+      box(.014, .03, .1, dotM, -.155, -.2, 0); box(.014, .03, .06, dotM, -.155, -.26, -.02); box(.03, .04, .04, caseM, -.115, -.23, .115);
+    })();
+    let raise = 0;
     const up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), v2 = new THREE.Vector3();
     const aim = (arm, hand, shoulder) => { arm.position.copy(hand); arm.quaternion.setFromUnitVectors(up, v.copy(hand).sub(shoulder).normalize()); };
     // a weapon: every dot of its picture becomes a little block, so it has real thickness
@@ -1418,8 +1452,11 @@
           hand.copy(item.position); hand.y -= kind === 'card' ? .2 : .18; hand.x += .04; hand.z += .04;
         } else { hand.set(.48 * wide, -.34 - sw * .05, -.86 - sw * .35 - pk * .25); item.position.copy(hand); }
         aim(armR, hand, v2.set(hand.x + .42, hand.y - .62, hand.z + .55)); armR.rotateY(-.5);
-        armL.visible = two;
-        if (two) { handL.set(0, -.3, 0).applyEuler(item.rotation).add(item.position); aim(armL, handL, v2.set(handL.x - .55, handL.y - .9, handL.z + .5)); armL.rotateY(.6); }
+        const want = state !== 'play' && state !== 'cmd' ? 1 : 0; raise += (want - raise) * Math.min(1, dt * 9); const e = raise * raise * (3 - 2 * raise);
+        {                       // the watch arm rests at the side, and comes up in front of you when you look at the watch
+          handL.set((-.46 + e * .4) * wide, -.16 + e * .42, -.86 + e * .3); aim(armL, handL, v2.set(handL.x - .26 + e * .1, handL.y - .7, handL.z + .36 - e * .2)); armL.rotateY(.8);
+        }
+        rig.scale.x = wrist === 'right' ? -1 : 1; faceM.color.setHSL(.52, .9, .62 + Math.sin(t * 3) * .06);
         amb.intensity = ambL.intensity * .7 + .12; sun.intensity = sunL.intensity * .75;
         renderer.autoClear = false; renderer.clearDepth(); renderer.render(sc, cam); renderer.autoClear = true;
       }
