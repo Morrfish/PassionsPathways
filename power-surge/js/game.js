@@ -8,6 +8,7 @@
   const ENEMY_KEYS = { 2: { A: 'blockhead', B: 'hopper', C: 'wingbird' }, 3: { A: 'slime', B: 'skeleton', C: 'bat', Z: 'knight' }, 4: { A: 'zombie', B: 'hound', C: 'eye' }, 5: { A: 'trooper', B: 'brute', C: 'drone', R: 'reactor' }, 6: { A: 'rival' } };
   const SUMMON = [['invader', 'chomper'], ['blockhead', 'wingbird'], ['slime', 'bat'], ['hound', 'eye'], ['trooper', 'drone'], ['rival'], ['beatcube', 'firewall']];
   const STYLE = ['flat', 'pix', 'pix', 'poly', 'hd', 'toon', 'neon'];
+  const CARDS = { 1: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1 };   // eras that have a painted title picture in img/
   const TAGS = ['xX_Blip_Xx', 'NoScopeNana', 'LagLord99', 'SweatySocks', 'Pizza4Ever', 'TurboTurtle', 'CtrlAltDefeat', 'MomSaidNo', 'BigCheese', 'WiFiWizard', 'ToastGhost', 'Sir_Respawn'];
 
   /* ---------- save ---------- */
@@ -27,7 +28,7 @@
     scene = new T.Scene(); vm = $('vm'); vctx = vm.getContext('2d');
     window.addEventListener('resize', resize); resize();
     bindInput(); bindMenus(); AU.setVol(save.vol, save.mvol);
-    requestAnimationFrame(frame); menuBg();
+    requestAnimationFrame(frame); menuBg(); CUT.preload();
   }
   function resize() {
     const w = innerWidth, h = innerHeight, era = Wd ? Wd.era : null, cvs = renderer.domElement;
@@ -406,6 +407,7 @@
     show(null); $('hud').classList.remove('hide'); G.state = 'play'; AU.music(era.id);
     hudHp(); hudWeapons(); hudScore(); $('goal').textContent = era.goal; Wd.goalText = '';
     $('cardYear').textContent = era.year; $('cardName').textContent = era.name; $('cardGenre').textContent = 'LEVEL ' + era.id + ' OF 7  \u2022  ' + era.genre.toUpperCase();
+    const ci = $('cardImg'); if (CARDS[era.id]) { ci.src = 'img/card' + era.id + '.jpg'; ci.style.display = ''; } else ci.style.display = 'none';
     const c = $('card'); c.classList.remove('hide'); c.classList.remove('go'); void c.offsetWidth; c.classList.add('go');
     setTimeout(() => { if (G.state === 'play' && Wd.era === era) msg('PIP: ' + era.tip, 5); }, 2800);
     $('touch').classList.toggle('hide', !touch); lock();
@@ -431,7 +433,7 @@
   }
   function levelSelect() {
     const b = $('lvList'); b.innerHTML = '';
-    PS.ERAS.forEach((e, i) => { const d = document.createElement('button'); const ok = i < save.reached; d.className = 'lv' + (ok ? '' : ' no'); d.innerHTML = '<b>' + e.year + '</b><i>' + (ok ? e.name : '? ? ?') + '</i><small>' + (ok ? e.genre + ' \u2022 ' + PS.WEAPONS[i].name : 'Beat the level before it') + '</small>'; if (ok) d.onclick = () => { AU.init(); G.score = 0; G.p = null; for (let k = 1; k <= i; k++) if (save.weapons.indexOf(k) < 0) save.weapons.push(k); startLevel(i); }; b.appendChild(d); });
+    PS.ERAS.forEach((e, i) => { const d = document.createElement('button'); const ok = i < save.reached; d.className = 'lv' + (ok ? '' : ' no'); if (ok && CARDS[e.id]) d.style.backgroundImage = 'linear-gradient(rgba(10,5,30,.25),rgba(10,5,30,.85)),url(img/card' + e.id + '.jpg)'; d.innerHTML = '<b>' + e.year + '</b><i>' + (ok ? e.name : '? ? ?') + '</i><small>' + (ok ? e.genre + ' \u2022 ' + PS.WEAPONS[i].name : 'Beat the level before it') + '</small>'; if (ok) d.onclick = () => { AU.init(); G.score = 0; G.p = null; for (let k = 1; k <= i; k++) if (save.weapons.indexOf(k) < 0) save.weapons.push(k); startLevel(i); }; b.appendChild(d); });
     show('levels');
   }
 

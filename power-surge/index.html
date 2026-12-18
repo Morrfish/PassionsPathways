@@ -51,7 +51,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 #card{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0}
 #card.go{animation:card 2.8s ease-out}
 @keyframes card{0%{opacity:0;background:#000}8%,70%{opacity:1;background:rgba(0,0,0,.82)}100%{opacity:0;background:rgba(0,0,0,0)}}
-#cardYear{font-size:clamp(60px,14vw,170px);line-height:.9;color:var(--c);letter-spacing:6px}
+#cardImg{width:min(88vw,900px);aspect-ratio:3/1;object-fit:cover;border:4px solid var(--c);margin-bottom:12px}
+#cardYear{font-size:clamp(50px,11vw,130px);line-height:.9;color:var(--c);letter-spacing:6px}
 #cardName{font-size:clamp(20px,4vw,48px);margin-top:10px}#cardGenre{font-size:clamp(12px,1.8vw,20px);margin-top:10px;opacity:.85}
 body{--c:#fff}
 .era1{--c:#5cff5c}.era1 #hud{font-size:120%;letter-spacing:2px}.era1 .bar{border-radius:0;border-width:3px}.era1 .bar i{background:#5cff5c}
@@ -75,8 +76,9 @@ body{--c:#fff}
 
 /* menus */
 .screen{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(3,2,10,.9);padding:16px;overflow-y:auto;text-align:center}
-#menu{background:#05030d}
-#menuBg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}
+#menu{background:linear-gradient(rgba(5,3,13,.55),rgba(5,3,13,.88)),url(img/sucked-in.jpg) center/cover #05030d}
+#menuBg{position:absolute;left:0;right:0;bottom:0;width:100%;height:30%;image-rendering:pixelated;z-index:-1;opacity:.8}
+.cast{width:min(92vw,640px);border:3px solid #fff}
 .logo{font-family:Impact,'Arial Black',sans-serif;font-size:clamp(54px,13vw,150px);line-height:.9;letter-spacing:4px;color:#fff06a;text-shadow:0 0 30px #ff4df0,5px 5px 0 #ff4df0,10px 10px 0 #3bd0ff;transform:skewX(-7deg)}
 .logo span{color:#fff}
 .sub{font-size:clamp(13px,2vw,22px);letter-spacing:4px;color:#3bd0ff;margin-bottom:10px}
@@ -87,8 +89,8 @@ h2{font-size:clamp(24px,4vw,44px);margin:0;color:#fff06a;letter-spacing:3px}
 .panel{max-width:760px;text-align:left;font-size:clamp(13px,1.7vw,18px);line-height:1.6;background:#12092a;border:3px solid #fff;padding:14px 20px}
 .panel kbd{background:#fff;color:#000;padding:0 6px;border-radius:3px;font-weight:700}
 #lvList{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;width:min(94vw,960px)}
-.lv{border:3px solid #fff;background:#12092a;padding:10px;text-align:left;display:flex;flex-direction:column;gap:2px}
-.lv:hover{background:#2a1860}.lv b{font-size:30px;color:#fff06a}.lv i{font-style:normal;font-weight:700}.lv small{color:#9cf;font-size:12px}.lv.no{opacity:.4;cursor:default}
+.lv{border:3px solid #fff;background:#12092a center/cover;padding:10px;min-height:110px;justify-content:flex-end;text-shadow:2px 2px 0 #000,0 0 8px #000;text-align:left;display:flex;flex-direction:column;gap:2px}
+.lv:hover{border-color:#fff06a}.lv b{font-size:30px;color:#fff06a}.lv i{font-style:normal;font-weight:700}.lv small{color:#9cf;font-size:12px}.lv.no{opacity:.4;cursor:default}
 .opt{display:flex;gap:14px;align-items:center;justify-content:space-between;width:min(90vw,420px);font-size:18px}
 #dead h2{color:#ff3b5c;font-size:clamp(34px,7vw,84px)}
 .foot{position:absolute;bottom:8px;font-size:11px;color:#778}
@@ -108,7 +110,7 @@ h2{font-size:clamp(24px,4vw,44px);margin:0;color:#fff06a;letter-spacing:3px}
   <div id="msg"></div>
   <div id="bl"><div id="hpRow"><small>HEALTH</small><span id="hpNum">100</span></div><div class="bar"><i id="hpFill"></i></div><div class="bar" id="shield"><i id="shFill"></i></div></div>
   <div id="br"><div id="ammo">&infin;</div><div id="wname"></div><div id="wbar"></div></div>
-  <div id="card"><div id="cardYear"></div><div id="cardName"></div><div id="cardGenre"></div></div>
+  <div id="card"><img id="cardImg" alt=""><div id="cardYear"></div><div id="cardName"></div><div id="cardGenre"></div></div>
 </div>
 <div id="touch" class="hide"><b data-b="fire">FIRE</b><b data-b="jump">JUMP</b><b data-b="swap">GUN</b><b data-b="pause">II</b></div>
 
@@ -129,6 +131,7 @@ h2{font-size:clamp(24px,4vw,44px);margin:0;color:#fff06a;letter-spacing:3px}
 <div id="levels" class="screen hide"><h2>LEVEL SELECT</h2><div id="lvList"></div><button class="btn small back">BACK</button></div>
 
 <div id="how" class="screen hide"><h2>HOW TO PLAY</h2>
+  <img class="cast" src="img/cast.jpg" alt="Dex, Pip and the Glitch King" loading="lazy">
   <div class="panel">
     <div><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move &nbsp; <kbd>MOUSE</kbd> look &nbsp; <kbd>CLICK</kbd> shoot</div>
     <div><kbd>SPACE</kbd> jump &nbsp; <kbd>SHIFT</kbd> run &nbsp; <kbd>1</kbd>-<kbd>7</kbd> or mouse wheel: change weapon &nbsp; <kbd>Q</kbd> last weapon</div>
@@ -151,11 +154,11 @@ h2{font-size:clamp(24px,4vw,44px);margin:0;color:#fff06a;letter-spacing:3px}
   <button class="btn" id="btnRetry">TRY AGAIN</button><button class="btn" id="btnDeadMenu">QUIT TO MENU</button></div>
 
 <script src="js/three.min.js"></script>
-<script src="js/levels.js?v=1"></script>
-<script src="js/art.js?v=1"></script>
-<script src="js/audio.js?v=1"></script>
-<script src="js/cutscenes.js?v=1"></script>
-<script src="js/game.js?v=1"></script>
+<script src="js/levels.js?v=2"></script>
+<script src="js/art.js?v=2"></script>
+<script src="js/audio.js?v=2"></script>
+<script src="js/cutscenes.js?v=2"></script>
+<script src="js/game.js?v=2"></script>
 <script src="../arcade/back.js" data-pos="tl"></script>
 </body>
 </html>

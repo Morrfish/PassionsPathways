@@ -92,6 +92,15 @@
     lightning(x, cx - 30 * s, cy, cx - 60 * s, cy + 30 * s, Math.floor(t * 10)); lightning(x, cx + 30 * s, cy, cx + 60 * s, cy + 30 * s, Math.floor(t * 10) + 5);
   }
 
+  /* painted pictures (img/ folder) that some scenes use */
+  const PICS = {};
+  function pic(x, name, t, zoom) {
+    let im = PICS[name]; if (!im) { im = PICS[name] = new Image(); im.src = 'img/' + name + '.jpg'; }
+    if (!im.complete || !im.naturalWidth) { R(x, '#000', 0, 0, W, H); return; }
+    const z = 1 + (zoom || 0) * Math.min(1, t / 6), w = W * z, h = H * z; x.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
+  }
+  CS.preload = function () { pic({ fillRect() { }, drawImage() { } }, 'sucked-in', 0); pic({ fillRect() { }, drawImage() { } }, 'glitch-king', 0); };
+
   /* ---- the script ---- */
   const S = CS.SCRIPTS = {
     intro: [
@@ -99,9 +108,9 @@
       { d: (x, t) => { room(x, t); dex(x, 160, 152, 1.5, { back: 1, sit: 1, arms: 'pad' }); }, text: 'Dex did not care. Dex had EVERY game console ever made, and all of them were plugged into one TV.' },
       { d: (x, t) => { room(x, t); dex(x, 160, 152, 1.5, { back: 1, sit: 1, arms: 'pad' }); R(x, '#ddd', 150, 132, 22, 5); R(x, 'rgba(255,120,0,' + (0.4 + Math.sin(t * 10) * 0.3) + ')', 146, 128, 30, 12); }, text: 'One power strip. Nine consoles. "That thing is going to catch fire," Mom always said. Mom was almost right.' },
       { d: (x, t) => { const f = t < 0.5 || (t > 1 && t < 1.3); if (f) { house(x, t, true); } else { room(x, t, { glow: Math.min(1.4, t * 0.5), dark: 1 }); dex(x, 160, 152, 1.5, { back: 1, sit: 1, arms: 'up' }); } }, sfx: 'zap', text: 'KRA-KOOOM! Lightning hit the antenna, ran down the wire and jumped into all nine consoles at once.' },
-      { d: (x, t) => { room(x, t, { glow: 1.5, dark: 1 }); const k = Math.min(1, t / 3.5), a = t * 7; dex(x, 160 + Math.cos(a) * 30 * (1 - k) - 7 * k, 150 - 90 * k + Math.sin(a) * 12 * (1 - k), 1.5 * (1 - k * 0.85), { scared: 1, arms: 'up' }); for (let i = 0; i < 24; i++) { const r = ((i * 13 + t * 60) % 80), an = i * 0.8 + t * 3; R(x, ['#f3d', '#3df', '#ff6', '#fff'][i % 4], 153 + Math.cos(an) * r, 59 + Math.sin(an) * r * 0.7, 3, 3); } }, sfx: 'portal', text: 'The screen went white. Then it PULLED. Dex, his socks and his snack were sucked right into the TV!' },
+      { d: (x, t) => { pic(x, 'sucked-in', t, 0.12); if (t < 0.25) R(x, 'rgba(255,255,255,' + (1 - t * 4) + ')', 0, 0, W, H); }, sfx: 'portal', text: 'The screen went white. Then it PULLED. Dex, his socks and his snack were sucked right into the TV!' },
       { d: (x, t) => { R(x, '#000', 0, 0, W, H); if (t > 1) pip(x, 160, 90, t, 1); }, text: 'Darkness. Then one tiny square of light. "Hi! I am Pip. I am the very first pixel. You are inside the games now."' },
-      { d: (x, t) => { R(x, '#000', 0, 0, W, H); pip(x, 110, 90, t, 1); glitchKing(x, t, 220, 80, 0.9); }, sfx: 'zap', text: '"That lightning woke up something bad: the GLITCH KING. He lives in the newest console. To get home you must beat him."' },
+      { d: (x, t) => { R(x, '#02153c', 0, 0, W, H); const im = PICS['glitch-king']; if (im && im.naturalWidth) x.drawImage(im, 150, 4 + Math.sin(t * 2) * 3, 150, 171); else glitchKing(x, t, 220, 80, 0.9); pip(x, 80, 90, t, 1); }, sfx: 'zap', text: '"That lightning woke up something bad: the GLITCH KING. He lives in the newest console. To get home you must beat him."' },
       { d: (x, t) => { R(x, '#000', 0, 0, W, H); pip(x, 160, 70, t, 1); for (let i = 0; i < 7; i++) { R(x, i === 0 ? '#5cff5c' : '#333', 62 + i * 30, 120, 22, 12); } R(x, '#fff', 62 + ((t * 2) % 7 | 0) * 30, 136, 22, 2); }, text: '"The only way there is THROUGH every console, oldest to newest. Grab a blaster. We start in 1977!"' }
     ],
     after1: [
@@ -143,7 +152,7 @@
     el = document.getElementById('cut'); can = document.getElementById('cutCanvas'); txt = document.getElementById('cutText'); hint = document.getElementById('cutHint');
     ctx = can.getContext('2d'); low = low || document.createElement('canvas'); lctx = low.getContext('2d');
     cur = { list: S[name], i: -1, t: 0, shown: 0, done: done, last: performance.now() };
-    el.classList.remove('hide'); PS.audio.music(0); next(); requestAnimationFrame(loop);
+    el.classList.remove('hide'); PS.audio.music(0); CS.preload(); next(); requestAnimationFrame(loop);
   };
   function next() {
     cur.i++; if (cur.i >= cur.list.length) { const d = cur.done; cur = null; el.classList.add('hide'); if (d) d(); return; }
