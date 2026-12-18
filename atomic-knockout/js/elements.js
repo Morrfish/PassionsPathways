@@ -215,7 +215,7 @@ ROWS.forEach((row) => {
   };
   const mv = (spec, slot) => {
     const [tpl, name] = spec.split(':');
-    const o = Object.assign({}, T[tpl], { name });
+    const o = Object.assign({}, T[tpl], { name, tpl });
     if (o.type === 'proj' || o.type === 'burst' || o.type === 'cloud') o.color = glow;
     if (o.type === 'burst' && slot === 'd' && cat === 'alkali') { o.dmg += Math.round((ex.pow || 0) * 40); o.r += (ex.pow || 0) * 3; }
     return o;
@@ -230,4 +230,49 @@ ROWS.forEach((row) => {
   D.ROSTER.push(el);
 });
 D.ROSTER.sort((a, b) => a.z - b.z);
+
+/* ULTIMATES: one for every element, fired when the power meter is full.
+   type picks what happens; the name and color are the element's own. */
+D.ULT_INFO = {
+  nova: 'a giant explosion all around you', beam: 'a huge beam across the whole stage', storm: 'lightning strikes every opponent',
+  meteor: 'a shower of falling chunks', freeze: 'freezes everyone in place', toxic: 'a poison cloud over the whole stage',
+  magnet: 'drags everyone in, then slams', meltdown: 'a charged-up mega blast', quake: 'an earthquake that launches anyone on the ground',
+  tsunami: 'a wave that sweeps the stage', rush: 'an unstoppable charge across the stage', blackhole: 'sucks everyone into a black hole'
+};
+const ULT_WORD = { nova: 'Supernova', beam: 'Mega Beam', storm: 'Lightning Storm', meteor: 'Meteor Shower', freeze: 'Deep Freeze',
+  toxic: 'Toxic Fog', magnet: 'Magnet Storm', meltdown: 'Meltdown', quake: 'Earthquake', tsunami: 'Tidal Wave', rush: 'Atomic Rush', blackhole: 'Black Hole' };
+const ULT_STARTER = {
+  H: ['nova', 'Fusion Star', '#ffd43b'], He: ['freeze', 'Liquid Helium', '#99e9f2'], Li: ['storm', 'Megawatt Storm', '#fff36b'], C: ['rush', 'Diamond Drill', '#66d9e8'],
+  N: ['freeze', 'Absolute Zero', '#74c0fc'], O: ['meteor', 'Oxygen Firestorm', '#ff6b35'], F: ['rush', 'Fluoro Frenzy', '#94d82d'], Ne: ['beam', 'Neon Mega Sign', '#ff3d1f'],
+  Na: ['tsunami', 'Sodium Splashdown', '#4dabf7'], Cl: ['toxic', 'Chlorine Gas Attack', '#a9e34b'], Ca: ['quake', 'Fossil Stampede', '#ffd8a8'], Fe: ['magnet', 'Iron Core', '#ff6b6b'],
+  Cu: ['storm', 'Lightning Grid', '#4dabf7'], Au: ['meteor', 'Gold Rush', '#ffd43b'], Hg: ['tsunami', 'Quicksilver Flood', '#ced4da'], U: ['meltdown', 'Chain Reaction', '#2ee86b']
+};
+const ULT_NAME = {
+  K: 'Banana Tsunami', Cs: 'Cesium Kaboom Wave', Fr: 'Francium Flood', Mg: 'Magnesium Supernova', Sr: 'Red Firework Finale', Ba: 'Green Firework Finale',
+  B: 'Slime Avalanche', Si: 'Silicon Valley Storm', P: 'White Phosphorus Flare', S: 'Volcano Stink Storm', Ar: 'Argon Arc Beam', Ti: 'Titanium Rocket Rush',
+  Cr: 'Chrome Laser', Co: 'Cobalt Magnetar', Ni: 'Nickel Magnetar', Zn: 'Galvanized Rush', Ga: 'Gallium Melt Flood', As: 'Arsenic Fog', Br: 'Bromine Red Tide',
+  Kr: 'Krypton Flash Beam', Ag: 'Silver Dollar Shower', Sn: 'Tin Soldier March', I: 'Purple Haze', Xe: 'Xenon Ion Cannon', Nd: 'Supermagnet Storm',
+  Gd: 'Gadolinium Cold Snap', Er: 'Fiber Optic Laser', W: 'Tungsten Crusher', Os: 'Osmium Earthquake', Ir: 'Dinosaur Extinction', Pt: 'Platinum Hits',
+  Pb: 'Lead Avalanche', Bi: 'Rainbow Crystal Rush', Po: 'Polonium Meltdown', Rn: 'Radon Basement Fog', Pu: 'Critical Mass', Es: 'E = mc²',
+  Md: 'Periodic Table Slam', Og: 'Oganesson Black Hole', Ts: 'Tennessine Twister'
+};
+function pickUlt(e) {
+  if (e.z >= 104) return 'blackhole';
+  if (e.cat === 'alkali') return 'tsunami';
+  const d = e.sp.d.tpl, n = e.sp.n.tpl;
+  const by = { magnet: 'magnet', melt: 'meltdown', decay: 'meltdown', fog: 'toxic', frost: 'freeze', puddle: 'tsunami', pound: 'quake', armor: 'rush',
+    blast: 'nova', flash: 'beam', mirror: 'beam', static: 'storm', counter: 'meteor', buff: 'nova' };
+  if (n === 'magnet') return 'magnet';
+  if (n === 'bolt' && (d === 'static' || d === 'blast')) return 'storm';
+  if (n === 'beam' && d !== 'decay' && d !== 'melt') return 'beam';
+  if ((n === 'lob' || n === 'coin' || n === 'multi') && d !== 'pound') return 'meteor';
+  return by[d] || 'nova';
+}
+D.ROSTER.forEach((e) => {
+  const st = ULT_STARTER[e.sym];
+  const type = st ? st[0] : e.sym === 'Ir' ? 'meteor' : pickUlt(e);
+  const name = st ? st[1] : ULT_NAME[e.sym] || (e.name + ' ' + ULT_WORD[type]);
+  const color = st ? st[2] : e.sty.glow;
+  e.ult = { type, name, color };
+});
 })();

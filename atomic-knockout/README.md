@@ -14,6 +14,15 @@ rainbow metal, liquid, crystal, gas, glowing, radioactive, lab-made), colors, a 
 specials picked from move templates. Stats come from atomic mass (heavier = harder to launch, slower).
 `styleOf()` in `js/game.js` turns the look into a material and aura.
 
+### Ultimate attacks and the ULT meter
+Every fighter has 3 specials (neutral, side, up) plus one **Ultimate**. Each player card has a ULT bar.
+It fills when you land hits, and a little when you take them. When the bar is full it glows, and you
+can press **R** (Keys 1), **'** (Keys 2), **Y** on a controller, or Attack + Special together to fire it.
+Ultimates go through shields. There are 12 kinds: nova, beam, storm, meteor shower, freeze, toxic cloud,
+magnet, meltdown, quake, tsunami, rush and black hole. Each element has its own named version and color,
+for example Neon Mega Sign, Gold Rush, Banana Tsunami (K) and Oganesson Black Hole. The names live in
+`js/elements.js` (`ULT_STARTER`, `ULT_NAME`), and the attacks themselves are in `doUlt()` in `js/game.js`.
+
 ### Unlocking
 Progress is saved in the browser (`localStorage` key `ak_prog`). A locked element opens when you:
 - win a match (against at least one other fighter) as the element next to it on the table

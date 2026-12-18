@@ -93,6 +93,21 @@ button{font:inherit;cursor:pointer;color:inherit;border:0;background:none}
 .card .pct small{font-size:.5em}
 .card .stocks{display:flex;gap:3px;margin-top:2px} .card .stocks b{width:10px;height:10px;border-radius:50%;border:1px solid rgba(0,0,0,.5)}
 .card.out{opacity:.35}
+.card .meter{position:relative;height:9px;width:118px;margin-top:4px;background:#0b1026;border-radius:5px;overflow:hidden;border:1px solid rgba(255,255,255,.25)}
+.card .meter b{display:block;height:100%;width:0;background:linear-gradient(90deg,#5c7cfa,var(--c,#ffd43b));transition:width .15s}
+.card .meter span{position:absolute;right:3px;top:-3px;font-size:9px;font-weight:700;color:rgba(255,255,255,.55)}
+.card .meter.full{box-shadow:0 0 10px var(--c,#ffd43b);animation:mfull .4s ease-in-out infinite alternate}
+.card .meter.full b{background:linear-gradient(90deg,#fff,var(--c,#ffd43b),#fff)}
+.card .meter.full span{color:#111}
+@keyframes mfull{to{box-shadow:0 0 18px var(--c,#ffd43b),0 0 4px #fff}}
+#flash{position:fixed;inset:0;z-index:6;pointer-events:none;opacity:0}
+#flash.go{animation:flash .5s ease-out}
+@keyframes flash{0%{opacity:.75}100%{opacity:0}}
+#ultBanner{position:fixed;left:0;right:0;top:22%;z-index:7;pointer-events:none;text-align:center;background:linear-gradient(90deg,transparent,rgba(5,8,25,.85) 20%,rgba(5,8,25,.85) 80%,transparent);padding:10px 0;border-top:3px solid var(--c);border-bottom:3px solid var(--c)}
+#ultBanner .who{font-size:18px;font-weight:700;letter-spacing:3px}
+#ultBanner .nm{font-size:min(9vw,72px);font-weight:700;color:#fff;line-height:1.05}
+#ultBanner.go{animation:ultin .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes ultin{from{transform:translateX(-60%) skewX(-20deg);opacity:0}to{transform:none;opacity:1}}
 #banner{position:fixed;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:min(16vw,140px);font-weight:700;color:#fff;text-shadow:0 6px 0 #a33,0 0 30px rgba(255,120,60,.8)}
 #pause,#results,#help{background:rgba(5,8,25,.82);justify-content:center;gap:16px;z-index:20}
 .panel{background:var(--panel);border:3px solid var(--line);border-radius:18px;padding:18px 24px;max-width:720px;width:calc(100% - 30px);text-align:center}
@@ -132,10 +147,11 @@ table.st{margin:8px auto;border-collapse:collapse;font-size:15px} table.st td,ta
     <p style="margin:0 0 10px;color:#d7ddff">Hits raise your <b>%</b>. The higher it gets, the farther you fly. Fly past the edge of the screen and you lose a life. Last element standing wins!</p>
     <p style="margin:0 0 10px;color:#d7ddff">You start with 16 elements. <b>Unlock the other 102</b> by winning as an element next to them on the table, beating a <b>challenger</b> when one shows up after a match, and scoring KOs (every 15 KOs opens a new one).</p>
     <div class="ctl">
-      <div><b>Keys 1</b><br>Move <kbd>A</kbd><kbd>D</kbd> &nbsp; Jump <kbd>W</kbd>/<kbd>Space</kbd><br>Down <kbd>S</kbd> (fall fast / drop through)<br>Attack <kbd>F</kbd> &nbsp; Special <kbd>G</kbd> &nbsp; Shield <kbd>H</kbd></div>
-      <div><b>Keys 2</b><br>Move <kbd>←</kbd><kbd>→</kbd> &nbsp; Jump <kbd>↑</kbd><br>Down <kbd>↓</kbd><br>Attack <kbd>K</kbd> or <kbd>.</kbd> &nbsp; Special <kbd>L</kbd> or <kbd>/</kbd> &nbsp; Shield <kbd>;</kbd></div>
-      <div><b>Gamepad</b><br>Move: stick / d-pad &nbsp; Jump: <kbd>X</kbd>/<kbd>Y</kbd><br>Attack <kbd>A</kbd> &nbsp; Special <kbd>B</kbd> &nbsp; Shield: bumpers / triggers</div>
+      <div><b>Keys 1</b><br>Move <kbd>A</kbd><kbd>D</kbd> &nbsp; Jump <kbd>W</kbd>/<kbd>Space</kbd><br>Down <kbd>S</kbd> (fall fast / drop through)<br>Attack <kbd>F</kbd> &nbsp; Special <kbd>G</kbd> &nbsp; Shield <kbd>H</kbd><br>Ultimate <kbd>R</kbd></div>
+      <div><b>Keys 2</b><br>Move <kbd>←</kbd><kbd>→</kbd> &nbsp; Jump <kbd>↑</kbd><br>Down <kbd>↓</kbd><br>Attack <kbd>K</kbd> or <kbd>.</kbd> &nbsp; Special <kbd>L</kbd> or <kbd>/</kbd> &nbsp; Shield <kbd>;</kbd><br>Ultimate <kbd>'</kbd></div>
+      <div><b>Gamepad</b><br>Move: stick / d-pad &nbsp; Jump: <kbd>X</kbd>/<kbd>Y</kbd><br>Attack <kbd>A</kbd> &nbsp; Special <kbd>B</kbd> &nbsp; Shield: bumpers / triggers<br>Ultimate <kbd>Y</kbd></div>
       <div><b>Moves</b><br>Attack + a direction = different attacks.<br>Special alone, <b>up</b> (recovery jump) or <b>down</b> = 3 element powers.<br>Hang on a ledge, then press up to climb.</div>
+      <div style="grid-column:1/3"><b>★ Ultimate</b><br>Landing hits fills your <b>ULT meter</b> (getting hit fills it a little too). When it glows, press the Ultimate button (or Attack + Special together) for your element's ultimate attack: every element has its own, and it breaks through shields!</div>
     </div>
     <p style="color:var(--dim);font-size:14px">Pause with <kbd>Esc</kbd>, <kbd>P</kbd> or the controller's <kbd>Start</kbd>. On the menus a controller uses <kbd>A</kbd> to choose and <kbd>B</kbd> to go back.</p>
     <button class="btn" id="btnHelpBack">GOT IT</button>
@@ -164,6 +180,8 @@ table.st{margin:8px auto;border-collapse:collapse;font-size:15px} table.st td,ta
 
 <div id="hud" class="hide"></div>
 <div id="banner" class="hide"></div>
+<div id="flash"></div>
+<div id="ultBanner" class="hide"></div>
 
 <div id="pause" class="screen hide">
   <div class="panel"><h2>Paused</h2>
@@ -186,14 +204,15 @@ table.st{margin:8px auto;border-collapse:collapse;font-size:15px} table.st td,ta
   <div class="tb" data-k="a" style="right:20px;bottom:70px">HIT</div>
   <div class="tb" data-k="j" style="right:96px;bottom:24px">JUMP</div>
   <div class="tb" data-k="h" style="right:20px;bottom:150px">SHLD</div>
+  <div class="tb" data-k="x" style="right:96px;bottom:196px;background:rgba(255,212,59,.25)">ULT</div>
 </div>
 
 <script src="js/three.min.js"></script>
 <script src="js/GLTFLoader.js"></script>
 <script src="js/data.js?v=3"></script>
-<script src="js/elements.js?v=1"></script>
+<script src="js/elements.js?v=2"></script>
 <script src="js/stages.js?v=2"></script>
-<script src="js/game.js?v=4"></script>
+<script src="js/game.js?v=5"></script>
 <script src="../arcade/back.js" data-pos="tl"></script>
 </body>
 </html>

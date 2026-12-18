@@ -214,11 +214,11 @@ addEventListener('keyup', (e) => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 
 const SCHEMES = {
-  k1: { l: ['KeyA'], r: ['KeyD'], u: ['KeyW'], d: ['KeyS'], j: ['KeyW', 'Space'], a: ['KeyF'], s: ['KeyG'], h: ['KeyH', 'ShiftLeft'] },
-  k2: { l: ['ArrowLeft'], r: ['ArrowRight'], u: ['ArrowUp'], d: ['ArrowDown'], j: ['ArrowUp'], a: ['KeyK', 'Period', 'Numpad1'], s: ['KeyL', 'Slash', 'Numpad2'], h: ['Semicolon', 'ShiftRight', 'Numpad3'] }
+  k1: { l: ['KeyA'], r: ['KeyD'], u: ['KeyW'], d: ['KeyS'], j: ['KeyW', 'Space'], a: ['KeyF'], s: ['KeyG'], h: ['KeyH', 'ShiftLeft'], x: ['KeyR'] },
+  k2: { l: ['ArrowLeft'], r: ['ArrowRight'], u: ['ArrowUp'], d: ['ArrowDown'], j: ['ArrowUp'], a: ['KeyK', 'Period', 'Numpad1'], s: ['KeyL', 'Slash', 'Numpad2'], h: ['Semicolon', 'ShiftRight', 'Numpad3'], x: ['Quote', 'Numpad0'] }
 };
 const touch = { l: false, r: false, u: false, d: false, j: false, a: false, s: false, h: false };
-function blank() { return { l: false, r: false, u: false, d: false, j: false, a: false, s: false, h: false }; }
+function blank() { return { l: false, r: false, u: false, d: false, j: false, a: false, s: false, h: false, x: false }; }
 function readRaw(src) {
   const o = blank();
   if (src === 'k1' || src === 'k2') {
@@ -230,7 +230,7 @@ function readRaw(src) {
     if (gp) {
       const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0, b = (i) => gp.buttons[i] && gp.buttons[i].pressed;
       o.l = ax < -0.45 || b(14); o.r = ax > 0.45 || b(15); o.u = ay < -0.5 || b(12); o.d = ay > 0.5 || b(13);
-      o.a = b(0); o.s = b(1); o.j = b(2) || b(3); o.h = b(4) || b(5) || b(6) || b(7);
+      o.a = b(0); o.s = b(1); o.j = b(2) || b(3); o.h = b(4) || b(5) || b(6) || b(7); o.x = b(3);
       if (b(9) && !padStartPrev[src] && (gameState === 'battle' || gameState === 'paused')) togglePause();
       padStartPrev[src] = b(9);
     }
@@ -245,7 +245,7 @@ class Controller {
     this.cur = raw || readRaw(this.src);
     const c = this.cur, p = this.prev;
     c.jP = c.j && !p.j; c.aP = c.a && !p.a; c.sP = c.s && !p.s; c.dP = c.d && !p.d; c.hP = c.h && !p.h;
-    c.uP = c.u && !p.u;
+    c.uP = c.u && !p.u; c.xP = c.x && !p.x;
     return c;
   }
 }
@@ -657,7 +657,7 @@ class Fighter {
     this.m.marker.material.needsUpdate = true;
     scene.add(this.m.root);
     this.stocks = stocks; this.damage = 0;
-    this.kos = 0; this.falls = 0; this.dealt = 0;
+    this.kos = 0; this.falls = 0; this.dealt = 0; this.meter = 0;
     this.cd = { n: 0, u: 0, d: 0 };
     this.ai = { t: 0, inp: blank(), think: 0 };
     this.spawn(true);
@@ -685,6 +685,9 @@ class Fighter {
 
   update(inp) {
     if (this.out) return;
+    // remember an ultimate press for a moment, so it still works if pressed during a hit pause
+    if (inp.xP || (inp.a && inp.s && (inp.aP || inp.sP))) this.ultBuf = 12;
+    else if (this.ultBuf > 0) this.ultBuf--;
     if (this.dead) {
       if (--this.respawnT <= 0) { if (this.stocks > 0) this.spawn(false); else this.out = true; }
       return;
@@ -744,6 +747,8 @@ class Fighter {
   control(inp) {
     const st = this.st;
     const dir = (inp.r ? 1 : 0) - (inp.l ? 1 : 0);
+    // ultimate: the ULT button (R / ' / gamepad Y), or Attack + Special together
+    if (this.ultBuf > 0 && this.meter >= 100 && !ultCine) { this.ultBuf = 0; if (dir) this.face = dir; this.startUlt(); return; }
     if (this.landLag > 0) { this.vx *= 0.8; return; }
     // shield
     if (inp.h && this.onGround && this.state === 'normal') {
@@ -820,6 +825,16 @@ class Fighter {
     this.invuln = Math.max(this.invuln, 20);
   }
 
+  startUlt() {
+    const u = this.el.ult;
+    this.meter = 0; this.ultBuf = 0;
+    const dur = { nova: 80, meltdown: 110, beam: 100, storm: 85, meteor: 55, freeze: 60, toxic: 60, magnet: 110, blackhole: 115, quake: 80, tsunami: 110, rush: 85 }[u.type] || 90;
+    this.startAction({ name: u.name, ult: true, sp: u, dur, pose: u.type === 'rush' ? 'dash' : 'charge', hits: [] });
+    this.invuln = Math.max(this.invuln, 45);
+    ultCine = { f: this, t: 40 };
+    showUlt(this);
+  }
+
   startAction(m) {
     this.state = 'action';
     this.act = { m, f: 0, hit: new Set(), data: {} };
@@ -838,7 +853,8 @@ class Fighter {
     a.f++;
     const f = a.f;
     if (m.lunge && f === m.lunge[0]) this.vx = this.face * m.lunge[1] * 2;
-    if (m.special) this.doSpecial(a, inp);
+    if (m.ult) this.doUlt(a, inp);
+    else if (m.special) this.doSpecial(a, inp);
     else if (!this.onGround) {
       const dir = (inp.r ? 1 : 0) - (inp.l ? 1 : 0);
       if (dir) this.vx = clamp(this.vx + dir * this.st.air * 0.08, -this.st.air, this.st.air);
@@ -850,6 +866,170 @@ class Fighter {
   emitHit(h, a, opt) {
     hitboxes.push({ owner: this, act: a, x: this.x + (h.ox || 0) * this.face, y: this.y + (h.oy || 0), r: h.r, h, face: this.face, opt: opt || {} });
     if (frame % 2 === 0) spark(this.x + (h.ox || 0) * this.face, this.y + (h.oy || 0), new THREE.Color(this.el.color).lerp(new THREE.Color(1, 1, 1), 0.4), 1, 0.03, h.r * 1.2, 8);
+  }
+
+  // ---- ultimates (see ULT in elements.js)
+  doUlt(a, inp) {
+    const u = a.m.sp, f = a.f, W = 40, me = this;
+    const col = new THREE.Color(u.color);
+    const H = (o) => Object.assign({ ox: 0, oy: 0.9, ult: true }, o);
+    const foes = () => fighters.filter((o) => o !== me && o.alive && o.state !== 'respawn' && !o.hidden && o.invuln <= 0);
+    const strike = (o, h, effect) => applyHit({ owner: me, x: o.x, y: o.y + 0.9, r: 1, face: sgn(o.x - me.x) || me.face, h: Object.assign({ ult: true, out: true }, h), opt: { effect } }, o, false);
+    const pk = (sc) => this.pow() * sc;
+    if (f <= W) {
+      // wind up: hang in the air while the power gathers
+      this.vx = 0; this.vy = 0;
+      this.invuln = Math.max(this.invuln, 4);
+      if (f % 2 === 0) { const an = Math.random() * TAU; puff(this.x + Math.cos(an) * 2.2, this.y + 1 + Math.sin(an) * 2.2, 0.5, -Math.cos(an) * 0.09, -Math.sin(an) * 0.09, col, 0.35, 22, {}); }
+      if (f % 8 === 0) tone(160 + f * 12, 0.12, 'sawtooth', 0.05);
+      if (f === W) { flashScreen(u.color); SFX.boom(); shake = Math.max(shake, 0.6); }
+      return;
+    }
+    const k = f - W - 1;   // 0 on the first frame after the wind-up
+    this.invuln = Math.max(this.invuln, 2);
+    switch (u.type) {
+      case 'nova':
+      case 'meltdown': {
+        const at = u.type === 'meltdown' ? 30 : 0, r = u.type === 'meltdown' ? 7.5 : 5.5;
+        if (k < at) { this.armor = true; this.vx = 0; this.vy = 0; if (k % 2 === 0) spark(this.x + rand(-2, 2), this.y + rand(0, 3), col, 2, 0.03, 0.8, 20); if (k % 6 === 0) tone(300 + k * 20, 0.1, 'square', 0.05); }
+        if (k === at) {
+          this.armor = false;
+          for (let i = 0; i < 3; i++) ringBurst(this.x, this.y + 1, i ? 0xffffff : col, r * (1 - i * 0.25), 30 + i * 6);
+          spark(this.x, this.y + 1, col, 60, 0.6, 1.2, 40); spark(this.x, this.y + 1, 0xffffff, 30, 0.4, 0.8, 30);
+          SFX.ko(); shake = Math.max(shake, 1.4); flashScreen('#ffffff');
+          if (u.type === 'meltdown') this.damage += 8;
+        }
+        if (k >= at && k < at + 5) this.emitHit(H({ r, dmg: u.type === 'meltdown' ? 32 : 27, kb: 8.5, kg: 1.3, ang: 50, out: true }), a);
+        break;
+      }
+      case 'beam': {
+        if (k === 0) {
+          const L = 34;
+          const g = new THREE.Group();
+          const core = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, L, 20, 1, true), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffffff).lerp(col, 0.35), transparent: true, opacity: 1, depthWrite: false, toneMapped: false }));
+          const glow = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, L, 20, 1, true), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.8, depthWrite: false, toneMapped: false }));
+          const glow2 = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, L, 20, 1, true), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.3, depthWrite: false, toneMapped: false }));
+          const muzzle = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+          muzzle.scale.set(4, 4, 1); muzzle.position.y = -L / 2;
+          g.add(core, glow, glow2, muzzle);
+          g.rotation.z = Math.PI / 2;
+          g.position.set(this.x + this.face * (L / 2 + 0.8), this.y + 1.1, 0.5);
+          addUltObj(g, 52, (o, t) => { const s = t < 8 ? t / 8 : t > 44 ? (52 - t) / 8 : 1 + Math.sin(t * 0.8) * 0.08; o.scale.set(s, 1, s); });
+          SFX.ko();
+        }
+        if (k < 50) {
+          if (k % 10 === 0) a.hit = new Set();
+          for (let i = 0; i < 26; i++) hitboxes.push({ owner: me, act: a, x: this.x + this.face * (1.2 + i * 1.3), y: this.y + 1.1, r: 1.4, face: this.face,
+            h: k < 40 ? { dmg: 5, kb: 1.5, kg: 0.05, ang: 20, ult: true } : { dmg: 12, kb: 8, kg: 1.25, ang: 28, ult: true }, opt: {} });
+          if (k % 3 === 0) spark(this.x + this.face * rand(1, 30), this.y + 1.1, col, 2, 0.1, 0.7, 16);
+          shake = Math.max(shake, 0.25);
+        }
+        break;
+      }
+      case 'storm':
+        if (k === 0 || k === 15 || k === 30) {
+          const last = k === 30;
+          for (const o of foes()) {
+            bolt(o.x, o.y, u.color);
+            strike(o, last ? { dmg: 14, kb: 7.5, kg: 1.25, ang: 80 } : { dmg: 7, kb: 1.5, kg: 0.05, ang: 85 }, last ? null : 'stun');
+          }
+          SFX.boom(); shake = Math.max(shake, 0.8); flashScreen(u.color);
+        }
+        break;
+      case 'meteor':
+        if (k === 0) rains.push({ owner: me, t: 0, until: 80, color: u.color, coin: me.el.sym === 'Au' });
+        break;
+      case 'freeze':
+        if (k === 0) {
+          for (const o of foes()) {
+            strike(o, { dmg: 16, kb: 1, kg: 0, ang: 90 });
+            o.freezeT = 170;
+            ringBurst(o.x, o.y + 1, 0xd0ebff, 1.6, 24); spark(o.x, o.y + 1, 0xe7f5ff, 16, 0.2, 0.6, 26);
+          }
+          for (let i = 0; i < 40; i++) puff(rand(stage.main.x1 - 4, stage.main.x2 + 4), rand(0, 9), 1, rand(-0.02, 0.02), -rand(0.01, 0.04), 0xe7f5ff, rand(0.2, 0.5), 60, { twinkle: true });
+          flashScreen('#d0ebff');
+        }
+        break;
+      case 'toxic':
+        if (k === 0) {
+          const cx = (stage.main.x1 + stage.main.x2) / 2;
+          spawnHazard('cloud', me, { r: 8, life: 420, tick: 18, dmg: 3, effect: 'poison', color: u.color }, cx, 3.5);
+          for (const o of foes()) strike(o, { dmg: 8, kb: 3, kg: 0.3, ang: 70 }, 'poison');
+          flashScreen(u.color);
+        }
+        break;
+      case 'magnet':
+      case 'blackhole': {
+        const bh = u.type === 'blackhole';
+        const px = bh ? this.x + this.face * 4 : this.x, py = this.y + (bh ? 2.4 : 1);
+        if (k === 0 && bh) {
+          const ball = new THREE.Group();
+          const rim = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+          rim.scale.set(4.6, 4.6, 1); rim.position.z = -0.3;
+          const core = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), new THREE.MeshBasicMaterial({ color: 0x07000f }));
+          const disk = new THREE.Mesh(new THREE.TorusGeometry(1.7, 0.18, 8, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffffff).lerp(col, 0.5), transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
+          disk.rotation.x = 1.25;
+          ball.add(rim, core, disk);
+          ball.position.set(px, py, 0.6);
+          addUltObj(ball, 60, (o, t) => { const s = 0.2 + Math.min(1, t / 20) * 0.9 + (t > 50 ? (t - 50) * 0.25 : 0); o.scale.setScalar(s); disk.rotation.z = t * 0.25; });
+        }
+        if (k < 45) {
+          for (const o of foes()) {
+            const dx = px - o.x, dy = py - 0.9 - o.y, d = Math.hypot(dx, dy);
+            const pull = Math.min(bh ? 0.32 : 0.24, Math.max(0, d - 1));
+            if (d > 0.01) { o.x += dx / d * pull; o.y += dy / d * pull; }
+            o.vx = 0; o.vy = 0; o.onGround = false; o.plat = null;
+            if (o.state !== 'hitstun') { o.state = 'hitstun'; o.hitstun = 10; } else o.hitstun = Math.max(o.hitstun, 4);
+          }
+          if (k % 3 === 0) { const an = Math.random() * TAU; puff(px + Math.cos(an) * 5, py + Math.sin(an) * 5, 0.5, -Math.cos(an) * 0.18, -Math.sin(an) * 0.18, col, 0.4, 26, {}); }
+          if (k % 8 === 0) ringBurst(px, py, col, 1.2, 14);
+        }
+        if (k === 45) { ringBurst(px, py, 0xffffff, 3.5, 26); ringBurst(px, py, col, 4.5, 32); spark(px, py, col, 40, 0.5, 1, 34); SFX.ko(); shake = Math.max(shake, 1.2); flashScreen(u.color); }
+        if (k >= 45 && k < 50) hitboxes.push({ owner: me, act: a, x: px, y: py, r: 3.4, face: this.face, h: { dmg: bh ? 30 : 27, kb: 8.5, kg: 1.3, ang: 55, out: true, ult: true }, opt: {} });
+        break;
+      }
+      case 'quake':
+        if (k === 0 || k === 12 || k === 24) {
+          const last = k === 24;
+          for (let x = stage.main.x1; x <= stage.main.x2; x += 2.5) { ringBurst(x, stage.main.y + 0.2, u.color, 1.4, 18); spark(x, stage.main.y + 0.1, u.color, 3, 0.2, 0.6, 20); }
+          for (const o of foes()) if (o.onGround || o.y - (o.plat ? o.plat.y : stage.main.y) < 1.2) strike(o, last ? { dmg: 16, kb: 8, kg: 1.25, ang: 85 } : { dmg: 6, kb: 2.5, kg: 0.1, ang: 88 });
+          SFX.boom(); shake = Math.max(shake, 1.3);
+        }
+        break;
+      case 'tsunami': {
+        if (k === 0) {
+          a.data.wx = this.x - this.face * 1.5;
+          const wave = new THREE.Group();
+          for (let i = 0; i < 14; i++) {
+            const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: i % 3 ? col : new THREE.Color(0xffffff), transparent: true, opacity: 0.85, depthWrite: false }));
+            const s = rand(1.6, 2.8); sp.scale.set(s, s, 1);
+            sp.position.set(rand(-0.6, 0.6), i * 0.32, rand(-0.5, 0.5));
+            wave.add(sp);
+          }
+          wave.position.set(a.data.wx, this.y, 0.6);
+          a.data.wave = wave;
+          addUltObj(wave, 70, (o, t) => { o.children.forEach((c, i) => { c.position.x = Math.sin(t * 0.4 + i) * 0.4; }); });
+          SFX.boom();
+        }
+        if (k < 70) {
+          a.data.wx += this.face * 0.48;
+          if (a.data.wave) a.data.wave.position.x = a.data.wx;
+          hitboxes.push({ owner: me, act: a, x: a.data.wx, y: this.y + 1.5, r: 2.6, face: this.face, h: { dmg: 24, kb: 7.8, kg: 1.2, ang: 35, ult: true }, opt: {} });
+          if (k % 2 === 0) spark(a.data.wx, this.y + rand(0, 4), col, 2, 0.12, 0.6, 18);
+        }
+        break;
+      }
+      case 'rush':
+        if (k < 40) {
+          const mn = stage.main;
+          if ((this.x > mn.x2 - 0.6 && this.face > 0) || (this.x < mn.x1 + 0.6 && this.face < 0)) { this.face = -this.face; a.hit = new Set(); }   // turn around at the edges
+          this.vx = this.face * 0.75; this.vy = 0;
+          this.emitHit(H({ ox: 0.6, r: 1.4, dmg: 24, kb: 8.5, kg: 1.25, ang: 35 }), a);
+          spark(this.x - this.face * 0.6, this.y + 1, col, 3, 0.05, 1.0, 18);
+          if (k % 4 === 0) ringBurst(this.x, this.y + 1, col, 1.2, 10);
+        } else { this.vx *= 0.85; }
+        break;
+    }
   }
 
   // ---- the element powers
@@ -1021,6 +1201,7 @@ class Fighter {
       const g = st.g;
       let maxFall = this.fastFall ? st.fall * 1.6 : st.fall;
       if (this.state === 'action' && this.act && this.act.m.special && ['zip', 'teleport'].includes(this.act.m.sp.type) && this.act.f <= (this.act.m.sp.frames || 20)) { /* no gravity */ }
+      else if (this.state === 'action' && this.act && this.act.m.ult && (this.act.f <= 40 || this.act.m.sp.type === 'rush' && this.act.f <= 80 || ['magnet', 'meltdown', 'blackhole', 'beam'].includes(this.act.m.sp.type) && this.act.f <= 90)) { this.vy = 0; }
       else {
         this.vy -= g;
         if (this.state === 'hitstun') { this.vx *= 0.985; this.vy = Math.max(this.vy, -st.fall * 2); }
@@ -1168,7 +1349,7 @@ function updateProjectiles() {
       }
       if (o.invuln > 0) continue;
       p.hit.add(o);
-      const hb = { owner: p.owner, x: p.x, y: p.y, r: p.r, face: sgn(p.vx), h: { dmg: sp.dmg, kb: sp.kb, kg: sp.kg, ang: sp.ang }, opt: { effect: sp.effect, proj: true } };
+      const hb = { owner: p.owner, x: p.x, y: p.y, r: p.r, face: sgn(p.vx), h: { dmg: sp.dmg, kb: sp.kb, kg: sp.kg, ang: sp.ang, ult: sp.ult }, opt: { effect: sp.effect, proj: true } };
       resolveHit(hb, o);
       if (!sp.pierce) { p.life = 0; break; }
     }
@@ -1243,6 +1424,67 @@ function updateHazards() {
 
 // ------------------------------------------------------------------ hit resolution
 let hitboxes = [];
+let ultCine = null;   // {f: caster, t: frames left}: everyone else freezes while an ultimate starts
+let rains = [];       // meteor showers from ultimates
+let ultObjs = [];     // beams, waves and black holes
+function addUltObj(mesh, life, upd) { scene.add(mesh); ultObjs.push({ mesh, life, t: 0, upd }); }
+function updateUlts() {
+  if (ultCine && --ultCine.t <= 0) ultCine = null;
+  if (ultCine) for (const o of fighters) if (o !== ultCine.f && o.alive) o.hitlag = Math.max(o.hitlag, 1);
+  for (let i = ultObjs.length - 1; i >= 0; i--) {
+    const u = ultObjs[i];
+    u.t++;
+    if (u.upd) u.upd(u.mesh, u.t);
+    if (u.t >= u.life) { scene.remove(u.mesh); ultObjs.splice(i, 1); }
+  }
+  for (let i = rains.length - 1; i >= 0; i--) {
+    const r = rains[i];
+    r.t++;
+    if (r.t % 4 === 0 && r.owner.alive) {
+      const mn = stage.main;
+      const fake = { face: 1, x: rand(mn.x1 - 3, mn.x2 + 3), y: 15, alive: true };
+      const sp = { type: 'proj', speed: 0, r: 0.45, dmg: 9, kb: 5.5, kg: 0.95, ang: 60, life: 90, color: r.color, shape: r.coin ? 'coin' : null, ult: true, grav: 0.004 };
+      const p = { owner: r.owner, sp, x: fake.x, y: fake.y, vx: rand(-0.03, 0.03), vy: -0.32, life: 90, hit: new Set(), r: sp.r, mesh: projMesh(sp), age: 0, face: 1 };
+      p.mesh.position.set(p.x, p.y, 0.3); scene.add(p.mesh); projectiles.push(p);
+    }
+    if (r.t >= r.until) rains.splice(i, 1);
+  }
+  // a full meter glows
+  for (const f of fighters) if (f.alive && f.meter >= 100 && frame % 24 === f.slot * 6) ringBurst(f.x, f.y + 1, f.el.ult.color, 1.1, 18);
+}
+function bolt(x, y, color) {
+  const g = new THREE.Group();
+  let px = x, py = y + 16;
+  const mat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const gm = new THREE.MeshBasicMaterial({ color: new THREE.Color(color), transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false });
+  for (let i = 0; i < 8; i++) {
+    const nx = x + (i === 7 ? 0 : rand(-0.9, 0.9)), ny = y + 16 - (i + 1) * 2;
+    const L = Math.hypot(nx - px, ny - py);
+    for (const [m, r] of [[mat, 0.09], [gm, 0.32]]) {
+      const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, L, 6), m);
+      c.position.set((px + nx) / 2, (py + ny) / 2, 0.7);
+      c.rotation.z = Math.atan2(-(nx - px), ny - py);
+      g.add(c);
+    }
+    px = nx; py = ny;
+  }
+  addUltObj(g, 14, (o, t) => { o.visible = t % 4 < 3; });
+  ringBurst(x, y + 0.5, color, 1.6, 18);
+  spark(x, y + 0.5, color, 14, 0.25, 0.6, 20);
+}
+function flashScreen(color) {
+  const fl = $('#flash');
+  fl.style.background = color;
+  fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go');
+}
+function showUlt(f) {
+  const u = f.el.ult, b = $('#ultBanner');
+  b.innerHTML = '<div class="who" style="color:' + PCOLORS[f.slot] + '">P' + (f.slot + 1) + ' · ' + f.el.name.toUpperCase() + ' ULTIMATE</div><div class="nm" style="text-shadow:0 0 24px ' + u.color + ',0 5px 0 rgba(0,0,0,.6)">' + u.name + '</div>';
+  b.style.setProperty('--c', u.color);
+  b.classList.remove('hide', 'go'); void b.offsetWidth; b.classList.add('go');
+  clearTimeout(showUlt.t); showUlt.t = setTimeout(() => b.classList.add('hide'), 1500);
+  tone(220, 0.5, 'sawtooth', 0.07, 3); setTimeout(() => tone(660, 0.4, 'square', 0.05, 1.5), 200);
+}
 function touches(x, y, r, o) {
   // fighter = vertical capsule from y+0.35 to y+1.45, radius 0.5
   const cy = clamp(y, o.y + 0.35, o.y + 1.45);
@@ -1257,6 +1499,7 @@ function applyEffect(o, effect, scale) {
 }
 function resolveHit(hb, o) {
   const src = hb.owner, h = hb.h;
+  if (h.ult) { applyHit(hb, o, false); return; }
   if (o.counterOn && !hb.opt.proj) {
     // Gold's Gleam Counter
     o.counterOn = false;
@@ -1285,6 +1528,8 @@ function applyHit(hb, o, raw) {
   const dmg = raw ? h.dmg : h.dmg * (src ? src.pow() : 1);
   o.damage = Math.min(999, o.damage + dmg);
   if (src) { src.dealt += dmg; o.lastHit = src; o.lastHitT = frame; }
+  // the power meter fills from hitting (and a little from getting hit)
+  if (!h.ult) { if (src) src.meter = Math.min(100, src.meter + dmg * 1.0); o.meter = Math.min(100, o.meter + dmg * 0.45); }
   const lag = Math.floor(3 + dmg * 0.35);
   o.hitlag = lag; if (src && !hb.opt.proj) src.hitlag = lag;
   spark(hb.x * 0.5 + o.x * 0.5, hb.y * 0.5 + (o.y + 0.9) * 0.5, 0xffffff, 5 + dmg | 0, 0.12 + dmg * 0.01, 0.6, 16);
@@ -1356,6 +1601,7 @@ function cpuInput(f) {
     const d = Math.hypot(o.x - f.x, o.y - f.y);
     if (d < best) { best = d; tgt = o; }
   }
+  if (f.meter >= 100 && tgt && best < 7 && f.state === 'normal' && Math.random() < 0.04 + cpuLevel * 0.03) { out.x = true; return out; }
   if (--ai.think > 0) { Object.assign(out, ai.inp); out.j = ai.inp.j && ai.hold-- > 0; out.a = false; out.s = false; return out; }
   ai.think = L.think + Math.floor(Math.random() * 6);
   if (!tgt) return out;
@@ -1396,8 +1642,8 @@ function buildHud() {
   hud.innerHTML = fighters.map((f) =>
     '<div class="card" id="card' + f.slot + '" style="border-color:' + PCOLORS[f.slot] + '">' + miniTile(f.el) +
     '<div><div class="who" style="color:' + PCOLORS[f.slot] + '">P' + (f.slot + 1) + (f.cpu ? ' CPU' : '') + ' · ' + f.el.name + '</div>' +
-    '<div class="pct">0<small>%</small></div><div class="stocks"></div></div></div>').join('');
-  fighters.forEach((f) => { f.hud = { card: $('#card' + f.slot), pct: $('#card' + f.slot + ' .pct'), st: $('#card' + f.slot + ' .stocks'), lastD: -1, lastS: -1 }; });
+    '<div class="pct">0<small>%</small></div><div class="stocks"></div><div class="meter"><b></b><span>ULT</span></div></div></div>').join('');
+  fighters.forEach((f) => { f.hud = { card: $('#card' + f.slot), pct: $('#card' + f.slot + ' .pct'), st: $('#card' + f.slot + ' .stocks'), mt: $('#card' + f.slot + ' .meter'), lastD: -1, lastS: -1, lastM: -1 }; f.hud.mt.style.setProperty('--c', f.el.ult.color); });
 }
 function updateHud() {
   for (const f of fighters) {
@@ -1409,6 +1655,12 @@ function updateHud() {
       f.hud.pct.style.color = 'rgb(255,' + Math.round(255 - t * 200) + ',' + Math.round(255 - t * 230) + ')';
       f.hud.pct.style.transform = 'scale(1.15)';
       setTimeout(() => { f.hud.pct.style.transform = ''; }, 90);
+    }
+    const mv = Math.floor(f.meter);
+    if (mv !== f.hud.lastM) {
+      f.hud.lastM = mv;
+      f.hud.mt.firstChild.style.width = mv + '%';
+      f.hud.mt.classList.toggle('full', mv >= 100);
     }
     if (f.stocks !== f.hud.lastS) {
       f.hud.lastS = f.stocks;
@@ -1536,8 +1788,9 @@ function updateCamera(snap) {
   const w = (x2 - x1) + 8, h = (y2 - y1) + 6;
   const vf = camera.fov * Math.PI / 180;
   const dist = clamp(Math.max(h / (2 * Math.tan(vf / 2)), w / (2 * Math.tan(vf / 2) * camera.aspect)), 16, 46);
-  const tp = new THREE.Vector3(cx * 0.9, cy + 2.2 + dist * 0.06, dist);
-  const tl = new THREE.Vector3(cx * 0.9, cy + 0.6, 0);
+  let tp = new THREE.Vector3(cx * 0.9, cy + 2.2 + dist * 0.06, dist);
+  let tl = new THREE.Vector3(cx * 0.9, cy + 0.6, 0);
+  if (ultCine) { const c = ultCine.f; tp = new THREE.Vector3(c.x, c.y + 2.2, 10); tl = new THREE.Vector3(c.x, c.y + 1.1, 0); }
   const k = snap ? 1 : 0.07;
   camPos.lerp(tp, k); camLook.lerp(tl, k);
   camera.position.copy(camPos);
@@ -1559,7 +1812,8 @@ function clearBattle() {
   projectiles.forEach((p) => scene.remove(p.mesh));
   hazards.forEach((h) => scene.remove(h.mesh));
   fx.forEach((f) => scene.remove(f.s));
-  fighters = []; projectiles = []; hazards = []; fx.length = 0; hitboxes = [];
+  ultObjs.forEach((u) => scene.remove(u.mesh));
+  fighters = []; projectiles = []; hazards = []; fx.length = 0; hitboxes = []; ultObjs = []; rains = []; ultCine = null;
   menuFighters.forEach((m) => scene.remove(m.root));
   menuFighters = [];
   if (stage) scene.remove(stage.root);
@@ -1613,6 +1867,7 @@ function stepBattle() {
     f.lastInp = inp;
     f.update(inp);
   }
+  updateUlts();
   resolveHitboxes();
   updateProjectiles();
   updateHazards();
@@ -1825,6 +2080,7 @@ function renderInfo() {
     (locked ? '<div class="lock">' + unlockHint(el.sym) + '</div>' : '') + (locked ? '' :
     bar('Weight', (st.w - 0.5) / 1.1) + bar('Speed', (st.spd - 0.09) / 0.12) + bar('Jumps', st.jumps / 4) + bar('Power', (st.pow - 0.8) / 0.5) +
     '<div class="moves"><b>Special:</b> ' + el.sp.n.name + eff(el.sp.n) + '<br><b>Up + Special:</b> ' + el.sp.u.name + '<br><b>Down + Special:</b> ' + el.sp.d.name + eff(el.sp.d) +
+    '<br><b style="color:' + el.ult.color + '">★ Ultimate:</b> ' + el.ult.name + ' <span style="color:#99e9f2">(' + D.ULT_INFO[el.ult.type] + ')</span>' +
     '<br><b>' + (home.el === el.sym ? 'Home stage' : 'Plays at') + ':</b> ' + home.name + '</div>');
 }
 function renderSelect() {
@@ -2079,7 +2335,7 @@ function loop(now) {
   if (dt > 250) dt = 250;
   const t = now / 1000;
   if (gameState === 'battle') {
-    acc += dt;
+    acc += window.AK && window.AK.hold ? 0 : dt;
     let steps = 0;
     while (gameState === 'battle' && acc >= STEP && steps < 5) { stepBattle(); updateStage(1 / 60); updateFx(); acc -= STEP; steps++; }
     if (gameState === 'battle' || gameState === 'results') { fighters.forEach((f) => animateFighter(f, t)); updateHud(); updateCamera(false); }
@@ -2108,7 +2364,7 @@ setMenuScene();
 requestAnimationFrame(loop);
 
 // for testing in the browser console
-window.AK = { cam: null, get prog() { return prog; }, afterMatch, get fighters() { return fighters; }, get stage() { return stage; }, startBattle, sel, get state() { return gameState; },
+window.AK = { cam: null, hold: false, snap() { fighters.forEach((f) => animateFighter(f, performance.now() / 1000)); updateHud(); updateCamera(true); }, get prog() { return prog; }, afterMatch, get fighters() { return fighters; }, get stage() { return stage; }, startBattle, sel, get state() { return gameState; },
   preview(list) { setMenuScene.lineup = list; return setMenuScene(); },
   step(n) { for (let i = 0; i < n && gameState === 'battle'; i++) { stepBattle(); updateStage(1 / 60); updateFx(); } } };
 })();
