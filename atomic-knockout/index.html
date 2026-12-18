@@ -54,6 +54,8 @@ button{font:inherit;cursor:pointer;color:inherit;border:0;background:none}
 #challenger{background:rgba(40,0,0,.86);justify-content:center;gap:16px;z-index:20}
 #challenger .warn{font-size:min(8vw,64px);font-weight:700;color:#fff;text-align:center;line-height:1;text-shadow:0 5px 0 #a33,0 0 30px rgba(255,80,40,.9);animation:pulse .6s ease-in-out infinite alternate}
 @keyframes pulse{to{transform:scale(1.06)}}
+.cell.hasCur{opacity:1;filter:none;transform:scale(1.15);z-index:3}
+.cell .cur em{position:absolute;border:3px solid;border-radius:7px;pointer-events:none;box-shadow:0 0 10px rgba(255,255,255,.6);animation:fresh .5s ease-in-out infinite alternate;z-index:3}
 .cell .pick{position:absolute;bottom:-2px;right:-2px;display:flex;gap:1px}
 .cell .pick b{font-size:9px;padding:0 3px;border-radius:4px;color:#fff;line-height:13px}
 #info{flex:0 1 320px;font-size:14px;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px 14px;min-height:300px}
@@ -135,7 +137,7 @@ table.st{margin:8px auto;border-collapse:collapse;font-size:15px} table.st td,ta
       <div><b>Gamepad</b><br>Move: stick / d-pad &nbsp; Jump: <kbd>X</kbd>/<kbd>Y</kbd><br>Attack <kbd>A</kbd> &nbsp; Special <kbd>B</kbd> &nbsp; Shield: bumpers / triggers</div>
       <div><b>Moves</b><br>Attack + a direction = different attacks.<br>Special alone, <b>up</b> (recovery jump) or <b>down</b> = 3 element powers.<br>Hang on a ledge, then press up to climb.</div>
     </div>
-    <p style="color:var(--dim);font-size:14px">Pause with <kbd>Esc</kbd> or <kbd>P</kbd>.</p>
+    <p style="color:var(--dim);font-size:14px">Pause with <kbd>Esc</kbd>, <kbd>P</kbd> or the controller's <kbd>Start</kbd>. On the menus a controller uses <kbd>A</kbd> to choose and <kbd>B</kbd> to go back.</p>
     <button class="btn" id="btnHelpBack">GOT IT</button>
   </div>
 </div>
@@ -157,7 +159,7 @@ table.st{margin:8px auto;border-collapse:collapse;font-size:15px} table.st td,ta
     <button class="btn small" id="btnRandom">Random</button>
     <button class="btn" id="btnFight">FIGHT!</button>
   </div>
-  <div class="hint">Locked elements (🔒) open up as you play: win as a neighbor on the table, beat challengers, and rack up KOs. Click a player box, then click an element. Click the control name under a box to change who plays it.</div>
+  <div class="hint">Locked elements (🔒) open up as you play: win as a neighbor on the table, beat challengers, and rack up KOs. <b>Controller:</b> press A to join, move with the stick or d-pad, A to pick, Y for random, LB/RB for stage, Start to fight. With a mouse: click a player box, then click an element. Click the control name under a box to change who plays it.</div>
 </div>
 
 <div id="hud" class="hide"></div>
@@ -191,7 +193,7 @@ table.st{margin:8px auto;border-collapse:collapse;font-size:15px} table.st td,ta
 <script src="js/data.js?v=3"></script>
 <script src="js/elements.js?v=1"></script>
 <script src="js/stages.js?v=2"></script>
-<script src="js/game.js?v=3"></script>
+<script src="js/game.js?v=4"></script>
 <script src="../arcade/back.js" data-pos="tl"></script>
 </body>
 </html>

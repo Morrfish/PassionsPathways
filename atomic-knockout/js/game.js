@@ -202,8 +202,11 @@ const SFX = {
 // ------------------------------------------------------------------ input
 const keys = {};
 let gameState = 'title';
+let kbUsed = false; // has anyone used the keyboard on the select screen
+
 addEventListener('keydown', (e) => {
   keys[e.code] = true;
+  if (gameState === 'select' && !e.repeat) kbUsed = true;
   if (gameState === 'battle' && /^(Arrow|Space|Slash|Quote|Semicolon)/.test(e.code)) e.preventDefault();
   if ((e.code === 'Escape' || e.code === 'KeyP') && (gameState === 'battle' || gameState === 'paused')) togglePause();
 });
@@ -1563,6 +1566,8 @@ function clearBattle() {
   stage = null;
 }
 async function startBattle(cfg) {
+  // a Start button still held from the menu should not pause the new match
+  for (let i = 0; i < 4; i++) padStartPrev['pad' + i] = true;
   clearBattle();
   showScreen(null);
   showBanner('LOADING...', 0);
@@ -1785,7 +1790,7 @@ function buildTable() {
     const sym = D.SYMBOLS[z - 1];
     const cat = D.catOf(z);
     const play = isOpen(sym);
-    html += '<div class="cell' + (play ? ' play' : ' locked') + (prog.fresh.indexOf(sym) >= 0 ? ' fresh' : '') + '" data-sym="' + sym + '" style="grid-row:' + row + ';grid-column:' + col + ';background:' + D.CAT[cat].color + '"><i>' + z + '</i>' + sym + '<span class="pick"></span></div>';
+    html += '<div class="cell' + (play ? ' play' : ' locked') + (prog.fresh.indexOf(sym) >= 0 ? ' fresh' : '') + '" data-sym="' + sym + '" style="grid-row:' + row + ';grid-column:' + col + ';background:' + D.CAT[cat].color + '"><i>' + z + '</i>' + sym + '<span class="pick"></span><span class="cur"></span></div>';
   }
   t.innerHTML = html;
   t.querySelectorAll('.cell.locked').forEach((c) => {
@@ -1862,10 +1867,12 @@ function renderSelect() {
 function toSelect() {
   clearBattle();
   buildTable();
+  kbUsed = false;
   gameState = 'select';
   showScreen('select');
   renderSelect();
   setMenuScene();
+  renderCursors();
 }
 function fight() {
   const on = sel.slots.filter((s) => s.type !== 'off');
@@ -1878,6 +1885,124 @@ function fight() {
     stageId = (Math.random() < 0.7 && homes.length ? homes[Math.floor(Math.random() * homes.length)] : D.STAGES[Math.floor(Math.random() * D.STAGES.length)]).id;
   }
   startBattle({ slots: sel.slots.map((s) => Object.assign({}, s)), stocks: sel.stocks, stage: stageId });
+}
+
+// ------------------------------------------------------------------ controllers on the menus
+/* Each gamepad gets its own cursor on the periodic table. A = join / pick, B = let go / back,
+   Y = random element, LB/RB = stage, Start = FIGHT!. On the other screens A and B press the buttons. */
+const padMenu = {}; // pad index -> {prev buttons, held direction, repeat timer, cursor element}
+function moveCursor(sym, dx, dy) {
+  const [r0, c0] = D.cellOf(BY_SYM[sym].z);
+  // the closest cell that way, preferring one in the same row or column
+  let best = null, bd = 1e9;
+  ROSTER.forEach((e) => {
+    const [r, c] = D.cellOf(e.z);
+    const ddx = c - c0, ddy = r - r0;
+    if (dx && Math.sign(ddx) !== dx) return;
+    if (dy && Math.sign(ddy) !== dy) return;
+    const along = dx ? Math.abs(ddx) : Math.abs(ddy);
+    const side = dx ? Math.abs(ddy) : Math.abs(ddx);
+    const d = along + side * 3;
+    if (d < bd) { bd = d; best = e.sym; }
+  });
+  return best || sym;
+}
+function padSlot(i) { return sel.slots.findIndex((s) => s.type === 'pad' + i); }
+function renderCursors() {
+  document.querySelectorAll('#ptable .cur').forEach((c) => { c.innerHTML = ''; c.parentNode.classList.remove('hasCur'); });
+  if (gameState !== 'select') return;
+  let k = 0;
+  for (const i in padMenu) {
+    const pm = padMenu[i];
+    if (!pm.cur) continue;
+    const si = padSlot(i);
+    const color = si >= 0 ? PCOLORS[si] : '#ffffff';
+    const c = document.querySelector('#ptable .cell[data-sym="' + pm.cur + '"] .cur');
+    if (c) c.parentNode.classList.add('hasCur');
+    if (c) c.innerHTML += '<em style="border-color:' + color + ';inset:' + (-3 - k * 3) + 'px"></em>';
+    k++;
+  }
+}
+function pressBtn(id) { const b = $('#' + id); if (b && !b.closest('.hide')) b.click(); }
+function padSelect(i, pm, ev) {
+  let si = padSlot(i);
+  if (!pm.cur) pm.cur = sel.slots[Math.max(0, si)].el;
+  if (si < 0 && (ev.a || ev.start)) {
+    // join: take Player 1 if nobody used the keyboard, else the first CPU or empty spot
+    si = sel.slots[0].type.startsWith('k') && !kbUsed ? 0 : sel.slots.findIndex((s, k) => k > 0 && (s.type === 'cpu' || s.type === 'off'));
+    if (si < 0) return;
+    pm.was = sel.slots[si].type;
+    sel.slots[si].type = 'pad' + i;
+    sel.active = si;
+    pm.cur = sel.slots[si].el;
+    SFX.click(); renderSelect(); renderCursors();
+    return;
+  }
+  if (ev.dx || ev.dy) {
+    pm.cur = moveCursor(pm.cur, ev.dx, ev.dy);
+    sel.hover = pm.cur; renderInfo(); renderCursors();
+    tone(880, 0.03, 'square', 0.02);
+  }
+  if (si >= 0 && ev.a) {
+    if (!isOpen(pm.cur)) { tone(150, 0.08, 'square', 0.04); sel.hover = pm.cur; renderInfo(); return; }
+    SFX.click();
+    sel.slots[si].el = pm.cur;
+    prog.fresh = prog.fresh.filter((x) => x !== pm.cur); saveProg();
+    const fc = document.querySelector('#ptable .cell[data-sym="' + pm.cur + '"]'); if (fc) fc.classList.remove('fresh');
+    sel.active = si; sel.hover = pm.cur;
+    renderSelect(); renderCursors();
+  }
+  if (si >= 0 && ev.y) {
+    SFX.click();
+    sel.slots[si].el = prog.u[Math.floor(Math.random() * prog.u.length)];
+    pm.cur = sel.slots[si].el; sel.hover = pm.cur;
+    renderSelect(); renderCursors();
+  }
+  if (ev.lb || ev.rb) {
+    const ids = ['random'].concat(D.STAGES.map((st) => st.id));
+    sel.stage = ids[(ids.indexOf(sel.stage) + (ev.rb ? 1 : ids.length - 1)) % ids.length];
+    SFX.click(); renderSelect(); renderCursors();
+  }
+  if (ev.start && si >= 0) { fight(); return; }
+  if (ev.b) {
+    // first B lets go of the controller's spot, a second B goes back to the title
+    if (si >= 0) { sel.slots[si].type = pm.was || (si === 0 ? 'k1' : 'off'); pm.was = null; SFX.click(); renderSelect(); renderCursors(); }
+    else pressBtn('btnBack');
+  }
+}
+function pollMenuPads() {
+  const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+  for (let i = 0; i < pads.length; i++) {
+    const gp = pads[i];
+    if (!gp) continue;
+    const pm = padMenu[i] || (padMenu[i] = { prev: {}, hold: '', t: 0, cur: null });
+    const b = (k) => !!(gp.buttons[k] && gp.buttons[k].pressed);
+    const now = { a: b(0), b: b(1), y: b(3), lb: b(4), rb: b(5), start: b(9) };
+    const ev = {};
+    for (const k in now) ev[k] = now[k] && !pm.prev[k];
+    pm.prev = now;
+    const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
+    const dir = (ax < -0.5 || b(14)) ? 'l' : (ax > 0.5 || b(15)) ? 'r' : (ay < -0.5 || b(12)) ? 'u' : (ay > 0.5 || b(13)) ? 'd' : '';
+    ev.dx = 0; ev.dy = 0;
+    if (dir && (dir !== pm.hold || --pm.t <= 0)) {
+      pm.t = dir !== pm.hold ? 16 : 6;   // move once, then repeat while held
+      ev.dx = dir === 'l' ? -1 : dir === 'r' ? 1 : 0;
+      ev.dy = dir === 'u' ? -1 : dir === 'd' ? 1 : 0;
+    }
+    pm.hold = dir;
+    if (gameState === 'battle' || gameState === 'loading') continue;
+    if (!(ev.a || ev.b || ev.y || ev.lb || ev.rb || ev.start || ev.dx || ev.dy)) continue;
+    ac();
+    if (gameState === 'title') { if (ev.a || ev.start) pressBtn('btnPlay'); else if (ev.y) pressBtn('btnHelp'); }
+    else if (gameState === 'help') { if (ev.a || ev.b) pressBtn('btnHelpBack'); }
+    else if (gameState === 'select') padSelect(i, pm, ev);
+    else if (gameState === 'paused') { if (ev.a || ev.start) pressBtn('btnResume'); else if (ev.b) pressBtn('btnQuit'); }
+    else if (gameState === 'results') {
+      if (!$('#challenger').classList.contains('hide')) { if (ev.a || ev.start) pressBtn('btnChFight'); else if (ev.b) pressBtn('btnChLater'); }
+      else if (ev.a || ev.start) { if ($('#btnNext')) pressBtn('btnNext'); else pressBtn('btnRematch'); }
+      else if (ev.b) pressBtn('btnToSelect');
+    }
+  }
 }
 
 // a slowly turning display on the menus
@@ -1949,6 +2074,7 @@ let last = performance.now(), acc = 0;
 const STEP = 1000 / 60;
 function loop(now) {
   requestAnimationFrame(loop);
+  pollMenuPads();
   let dt = now - last; last = now;
   if (dt > 250) dt = 250;
   const t = now / 1000;
