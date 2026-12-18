@@ -215,7 +215,7 @@ ROWS.forEach((row) => {
   };
   const mv = (spec, slot) => {
     const [tpl, name] = spec.split(':');
-    const o = Object.assign({}, T[tpl], { name });
+    const o = Object.assign({}, T[tpl], { name, tpl });
     if (o.type === 'proj' || o.type === 'burst' || o.type === 'cloud') o.color = glow;
     if (o.type === 'burst' && slot === 'd' && cat === 'alkali') { o.dmg += Math.round((ex.pow || 0) * 40); o.r += (ex.pow || 0) * 3; }
     return o;
@@ -230,4 +230,76 @@ ROWS.forEach((row) => {
   D.ROSTER.push(el);
 });
 D.ROSTER.sort((a, b) => a.z - b.z);
+
+/* ULTIMATES: one for every element, fired when the power meter is full.
+   Each one is an OPENER (how it reaches you) + a FINISHER (the knockout blow) + a SHAPE (what flies at you).
+   No two elements share the same opener + finisher, so every ultimate plays differently.
+   'sym|name|opener|finisher|shape' */
+D.ULT_OPEN = {
+  rain: 'rains SHAPEs from the sky', fan: 'blasts rings of SHAPEs outward', spiral: 'spins out a spiral of SHAPEs',
+  homing: 'fires SHAPEs that chase every opponent', orbit: 'circles with SHAPEs, then fires them', rush: 'charges back and forth across the stage',
+  blink: 'teleports to each opponent', pull: 'drags everyone in like a magnet', wave: 'sends a wall rushing across the stage',
+  sweep: 'sweeps a laser across the sky', bolts: 'zaps everyone with lightning', geyser: 'erupts geysers under everyone',
+  cloud: 'fills the stage with a poison cloud', freeze: 'freezes everyone solid', bounce: 'bounces SHAPEs along the floor',
+  cyclone: 'spins into a tornado', barrage: 'lobs exploding SHAPEs', grow: 'grows giant and stomps'
+};
+D.ULT_FIN = {
+  nova: 'a giant explosion', pillar: 'pillars of light that launch upward', meteor: 'one giant falling SHAPE', cannon: 'a huge beam cannon',
+  implode: 'a black hole', quake: 'an earthquake', dive: 'a diving slam from the sky', roller: 'a giant rolling SHAPE',
+  thunder: 'one giant thunderbolt', shatter: 'a crystal prison that shatters', shock: 'a shockwave ring across the stage',
+  uppercut: 'a rising uppercut', tidal: 'a tidal wave', overload: 'a charged-up meltdown blast'
+};
+const ULT_ROWS = [
+'H|Fusion Star|spiral|nova|star', 'He|Liquid Helium|freeze|shatter|bubble', 'Li|Megawatt Storm|bolts|thunder|battery', 'Be|Beryl Gem Barrage|barrage|shock|crystal',
+'B|Slime Avalanche|bounce|roller|drop', 'C|Diamond Drill|rush|shatter|crystal', 'N|Absolute Zero|freeze|quake|flake', 'O|Oxygen Firestorm|rain|nova|flame',
+'F|Fluoro Frenzy|blink|uppercut|shard', 'Ne|Neon Mega Sign|sweep|cannon|bulb', 'Na|Sodium Splashdown|geyser|tidal|drop', 'Mg|Magnesium Supernova|fan|nova|flame',
+'Al|Soda Can Avalanche|barrage|meteor|can', 'Si|Silicon Valley Storm|homing|thunder|cube', 'P|White Phosphorus Flare|spiral|pillar|flame', 'S|Volcano Stink Storm|cloud|meteor|rock',
+'Cl|Chlorine Gas Attack|cloud|implode|bubble', 'Ar|Argon Arc Beam|bolts|cannon|bulb', 'K|Banana Tsunami|wave|roller|banana', 'Ca|Fossil Stampede|rush|quake|bone',
+'Sc|Scandium Space Shuttle|orbit|dive|star', 'Ti|Titanium Rocket Rush|rush|dive|bar', 'V|Vanadium Steel Spinner|cyclone|shock|gear', 'Cr|Chrome Laser Show|sweep|thunder|ring',
+'Mn|Manganese Battery Blast|barrage|nova|battery', 'Fe|Iron Core|pull|quake|magnet', 'Co|Cobalt Magnetar|pull|implode|ring', 'Ni|Nickel Coin Magnet|pull|meteor|coin',
+'Cu|Lightning Grid|bolts|shock|bolt', 'Zn|Galvanized Rush|rush|nova|cube', 'Ga|Gallium Melt Flood|bounce|tidal|drop', 'Ge|Germanium Circuit Surge|homing|shock|atom',
+'As|Arsenic Fog|cloud|shock|drop', 'Se|Selenium Solar Flare|sweep|nova|orb', 'Br|Bromine Red Tide|wave|tidal|drop', 'Kr|Krypton Flash Beam|blink|cannon|bulb',
+'Rb|Rubidium Splash Bomb|barrage|tidal|drop', 'Sr|Red Firework Finale|fan|pillar|star', 'Y|Yttrium Laser Light|sweep|pillar|crystal', 'Zr|Zirconium Fake Diamond|homing|shatter|crystal',
+'Nb|Niobium Hyperloop|rush|uppercut|ring', 'Mo|Molybdenum Drill|cyclone|dive|gear', 'Tc|Technetium Scanner|blink|overload|atom', 'Ru|Ruthenium Hard Drive|orbit|cannon|cube',
+'Rh|Rhodium Mirror Shine|orbit|shatter|bar', 'Pd|Palladium Catalyst|spiral|roller|coin', 'Ag|Silver Dollar Shower|rain|meteor|coin', 'Cd|Cadmium Paint Splat|barrage|roller|orb',
+'In|Indium Touchscreen Tap|blink|shock|cube', 'Sn|Tin Soldier March|bounce|quake|bar', 'Sb|Antimony Fire Wall|wave|nova|rock', 'Te|Tellurium Solar Panel|sweep|overload|cube',
+'I|Purple Haze|cloud|thunder|bubble', 'Xe|Xenon Ion Cannon|pull|cannon|bulb', 'Cs|Cesium Kaboom|geyser|nova|drop', 'Ba|Green Firework Finale|fan|thunder|star',
+'La|Lanthanum Lens Flare|sweep|uppercut|ring', 'Ce|Cerium Spark Shower|fan|shock|flame', 'Pr|Praseodymium Green Glass|homing|pillar|crystal', 'Nd|Supermagnet Storm|pull|thunder|magnet',
+'Pm|Promethium Glow Watch|spiral|overload|atom', 'Sm|Samarium Speaker Blast|fan|cannon|ring', 'Eu|Europium Banknote Glow|rain|pillar|star', 'Gd|Gadolinium Cold Snap|freeze|thunder|flake',
+'Tb|Terbium Green Glow|spiral|shatter|crystal', 'Dy|Dysprosium Turbine|cyclone|thunder|gear', 'Ho|Holmium Super Magnet|pull|shock|magnet', 'Er|Fiber Optic Laser|sweep|implode|ring',
+'Tm|Thulium Laser Scalpel|blink|pillar|shard', 'Yb|Ytterbium Atomic Clock|orbit|thunder|gear', 'Lu|Lutetium Last Lantern|spiral|cannon|bulb', 'Hf|Hafnium Control Rod|geyser|cannon|bar',
+'Ta|Tantalum Phone Power|homing|nova|battery', 'W|Tungsten Crusher|grow|quake|rock', 'Re|Rhenium Jet Engine|rush|cannon|flame', 'Os|Osmium Heavyweight|grow|meteor|rock',
+'Ir|Dinosaur Extinction|geyser|meteor|rock', 'Pt|Platinum Hits|spiral|uppercut|ring', 'Au|Gold Rush|rain|roller|coin', 'Hg|Quicksilver Flood|wave|shatter|drop',
+'Tl|Thallium Poison Pen|cloud|uppercut|drop', 'Pb|Lead Avalanche|grow|roller|bar', 'Bi|Rainbow Crystal Rush|rush|pillar|crystal', 'Po|Polonium Meltdown|pull|overload|atom',
+'At|Astatine Vanishing Act|blink|implode|shard', 'Rn|Radon Basement Fog|cloud|nova|atom', 'Fr|Francium Flood|wave|overload|drop', 'Ra|Radium Glow Paint|homing|overload|star',
+'Ac|Actinium Blue Glow|geyser|shatter|orb', 'Th|Thorium Lantern|grow|nova|flame', 'Pa|Protactinium Decay Chain|bounce|overload|atom', 'U|Chain Reaction|fan|overload|atom',
+'Np|Neptunium Ice Giant|freeze|meteor|orb', 'Pu|Critical Mass|pull|nova|atom', 'Am|Smoke Alarm Siren|bolts|pillar|bulb', 'Cm|Curium Mars Rover|bounce|cannon|gear',
+'Bk|Berkeley Lab Blast|orbit|nova|atom', 'Cf|Californium Neutron Burst|fan|implode|atom', 'Es|E = mc\u00b2|orbit|overload|star', 'Fm|Fermium Fast Neutrons|homing|implode|atom',
+'Md|Periodic Table Slam|grow|dive|cube', 'No|Nobel Prize Medal|rain|shock|coin', 'Lr|Lawrencium Cyclotron|cyclone|implode|ring', 'Rf|Rutherford Gold Foil|barrage|implode|coin',
+'Db|Dubnium Doom Drop|blink|meteor|cube', 'Sg|Seaborgium Element Hunt|homing|dive|atom', 'Bh|Bohrium Quantum Leap|blink|dive|orb', 'Hs|Hassium Heavy Hammer|grow|uppercut|rock',
+'Mt|Meitnerium Fission Split|orbit|implode|atom', 'Ds|Darmstadtium Cosmic Crush|cyclone|meteor|rock', 'Rg|Roentgenium X-Ray Vision|sweep|dive|bulb', 'Cn|Copernicium Solar System|orbit|meteor|orb',
+'Nh|Nihonium Rising Sun|geyser|pillar|star', 'Fl|Flerovium Island Hop|bounce|shock|orb', 'Mc|Moscovium Comet Rush|rush|implode|star', 'Lv|Livermorium Laser Fusion|bolts|nova|orb',
+'Ts|Tennessine Twister|cyclone|uppercut|flame', 'Og|Oganesson Black Hole|spiral|implode|orb'
+];
+const ULT_COLOR = {
+  H: '#ffd43b', He: '#99e9f2', Li: '#fff36b', C: '#66d9e8', N: '#74c0fc', O: '#ff6b35', F: '#94d82d', Ne: '#ff3d1f', Na: '#4dabf7', Cl: '#a9e34b',
+  Ca: '#ffd8a8', Fe: '#ff6b6b', Cu: '#4dabf7', Au: '#ffd43b', Hg: '#ced4da', U: '#2ee86b', K: '#ffe066', Ag: '#e9ecef', Sr: '#ff4d4d', Ba: '#69db7c', Br: '#e03131'
+};
+const SHAPE_WORD = { star: 'stars', bubble: 'bubbles', battery: 'batteries', crystal: 'crystals', drop: 'droplets', flake: 'snowflakes', flame: 'fireballs', shard: 'shards',
+  bulb: 'light bulbs', cube: 'chips', rock: 'rocks', banana: 'bananas', bone: 'bones', bar: 'bars', gear: 'gears', ring: 'rings', magnet: 'magnets', coin: 'coins',
+  bolt: 'sparks', atom: 'atoms', orb: 'orbs', can: 'soda cans' };
+D.ULT_SHAPES = SHAPE_WORD;
+const SHAPE_ONE = { flake: 'snowflake', drop: 'droplet', flame: 'fireball', bulb: 'light bulb', cube: 'chip', bolt: 'spark', can: 'soda can' };
+const seen = {};
+ULT_ROWS.forEach((row) => {
+  const [sym, name, op, fin, shape] = row.split('|');
+  const e = D.ROSTER.find((x) => x.sym === sym);
+  if (!e) return;
+  if (seen[op + fin]) console.warn('ultimate repeated', sym, seen[op + fin]);
+  seen[op + fin] = sym;
+  const w = SHAPE_WORD[shape];
+  const one = SHAPE_ONE[shape] || shape;
+  const desc = D.ULT_OPEN[op].replace('SHAPEs', w) + ', then ' + D.ULT_FIN[fin].replace('SHAPE', one);
+  e.ult = { name: JSON.parse('"' + name + '"'), op, fin, shape, color: ULT_COLOR[sym] || e.sty.glow, desc };
+});
 })();
