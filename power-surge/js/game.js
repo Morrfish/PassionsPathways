@@ -9,7 +9,7 @@
   const SUMMON = [['invader', 'chomper'], ['blockhead', 'wingbird'], ['slime', 'bat'], ['hound', 'eye'], ['trooper', 'drone'], ['rival'], ['beatcube', 'firewall']];
   const STYLE = ['flat', 'pix', 'pix', 'poly', 'hd', 'toon', 'neon'];
   const CARDS = { 1: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1 };   // eras that have a painted title picture in img/
-  const TAGS = ['xX_Blip_Xx', 'NoScopeNana', 'LagLord99', 'SweatySocks', 'Pizza4Ever', 'TurboTurtle', 'CtrlAltDefeat', 'MomSaidNo', 'BigCheese', 'WiFiWizard', 'ToastGhost', 'Sir_Respawn'];
+  const TAGS = ['xX_Blip_Xx', 'NoScopeNana', 'LagLord99', 'SweatySocks', 'Pizza4Ever', 'TurboTurtle', 'CtrlAltDefeat', 'MomSaidNo', 'BigCheese', 'WiFiWizard', 'ToastGhost', 'Sir_Respawn', 'CouchPotato', 'GG_Grandma', 'Captain_AFK', 'NoodleArms', 'PingOf999', 'SnackAttack', 'LootGoblin', 'ButtonMasher'];
 
   /* ---------- save ---------- */
   let save = { reached: 1, weapons: [1], sens: 1, vol: 0.7, mvol: 0.5, best: 0 };
@@ -28,7 +28,7 @@
     scene = new T.Scene(); vm = $('vm'); vctx = vm.getContext('2d');
     window.addEventListener('resize', resize); resize();
     bindInput(); bindMenus(); AU.setVol(save.vol, save.mvol);
-    requestAnimationFrame(frame); menuBg(); CUT.preload();
+    requestAnimationFrame(frame); menuBg(); CUT.preload(); A.loadModels();
   }
   function resize() {
     const w = innerWidth, h = innerHeight, era = Wd ? Wd.era : null, cvs = renderer.domElement;
@@ -59,7 +59,7 @@
     if (era.fog) scene.fog = new T.Fog(era.fogc, 2, era.fog);
     scene.add(new T.AmbientLight(0xffffff, era.style === 'hd' ? 0.42 : 0.75));
     const sun = new T.DirectionalLight(0xffffff, era.style === 'hd' ? 0.25 : 0.6); sun.position.set(0.5, 1, 0.3); scene.add(sun);
-    Wd = { w: g.w, h: g.h, H: new Float32Array(g.w * g.h), era: era, def: def, n: n, enemies: [], shots: [], picks: [], fx: [], doors: [], marks: [], wave: -1, waveT: 2.5, got: 0, time: 0, exit: null, feedT: 12, style: era.style, anims: [] };
+    Wd = { w: g.w, h: g.h, H: new Float32Array(g.w * g.h), era: era, def: def, n: n, enemies: [], shots: [], picks: [], fx: [], doors: [], marks: [], lamps: [], lampPool: [], wave: -1, waveT: 2.5, got: 0, time: 0, exit: null, feedT: 12, style: era.style, anims: [] };
     for (let z = 0; z < g.h; z++) for (let x = 0; x < g.w; x++) { const c = g.g[z][x]; Wd.H[z * g.w + x] = c === '#' || c === 'Y' ? WALL : c === '~' ? -8 : c === '.' ? 0 : (+c) * 0.6; }
     const mats = A.world(era); for (const k in mats) if (mats[k]) mats[k].side = T.DoubleSide;
     const B = { floor: { p: [], u: [], n: [] }, wall: { p: [], u: [], n: [] }, block: { p: [], u: [], n: [] } };
@@ -79,7 +79,7 @@
     if (era.ceil && mats.ceil) { mats.ceil.map.repeat.set(g.w, g.h); const c = new T.Mesh(new T.PlaneGeometry(g.w * CS, g.h * CS), mats.ceil); c.rotation.x = Math.PI / 2; c.position.set(g.w, WALL, g.h); scene.add(c); }
     decorate(era, g);
     // the player
-    const sv = G.p, p = G.p = { x: 0, y: 0, z: 0, vy: 0, yaw: 0, pitch: 0, hp: 100, shield: era.shield ? 50 : 0, cd: 0, key: false, safe: [0, 0, 0], hurtT: 9, bob: 0, recoil: 0, fireT: 9, cur: sv ? sv.cur : 1, last: 1, ammo: {} };
+    const sv = G.p, p = G.p = { x: 0, y: 0, z: 0, vy: 0, yaw: 0, pitch: 0, hp: 100, shield: era.shield ? 50 : 0, cd: 0, key: 0, safe: [0, 0, 0], hurtT: 9, bob: 0, recoil: 0, fireT: 9, cur: sv ? sv.cur : 1, last: 1, ammo: {} };
     for (const w of PS.WEAPONS) p.ammo[w.id] = w.ammo;
     if (save.weapons.indexOf(p.cur) < 0) p.cur = 1;
     let lights = 0;
@@ -90,7 +90,7 @@
       else if (ek) spawn(ek, x, z);
       else if (e.c === 'X') makeExit(x, z);
       else if (e.c === 'D') { Wd.H[e.z * g.w + e.x] = WALL; const m = new T.Mesh(new T.BoxGeometry(CS, 5, CS), new T.MeshBasicMaterial({ map: A.sprite('door', era.id)[0] })); m.position.set(x, 2.5, z); scene.add(m); Wd.doors.push({ x: x, z: z, cx: e.x, cz: e.z, mesh: m }); }
-      else if (e.c === 'T') { if (era.style === 'hd') { if (lights++ < 9) { const l = new T.PointLight(0x9fdcff, 1.5, 20); l.position.set(x, 4.2, z); scene.add(l); } } else addPick('torch', x, z, h, true); }
+      else if (e.c === 'T') { if (era.style === 'hd') { if (lights++ < 9) { Wd.lamps.push([x, z]); if (Wd.lampPool.length < 4) { const l = new T.PointLight(0x9fdcff, 1.6, 22); scene.add(l); Wd.lampPool.push(l); } const bulb = new T.Mesh(new T.BoxGeometry(1.2, 0.08, 1.2), new T.MeshBasicMaterial({ color: 0xcfeeff })); bulb.position.set(x, WALL - 0.05, z); scene.add(bulb); if (false) { const l = new T.PointLight(0x9fdcff, 1.5, 20); l.position.set(x, 4.2, z); scene.add(l); } } } else addPick('torch', x, z, h, true); }
       else if (e.c === 't') { const tr = new T.Group(), tk = new T.Mesh(new T.CylinderGeometry(0.35, 0.45, 3, 7), new T.MeshLambertMaterial({ color: 0x7a4a1a })), lf = new T.Mesh(new T.ConeGeometry(2.1, 4.6, 8), new T.MeshLambertMaterial({ color: 0x2e9d4a })); tk.position.y = 1.5; lf.position.y = 4.6; tr.add(tk, lf); tr.position.set(x, 0, z); scene.add(tr); }
       else { const kind = { W: 'weapon', h: 'health', m: 'ammo', k: 'key', c: 'coin', s: 'star', q: 'chest' }[e.c]; if (kind) addPick(kind, x, z, h); }
     }
@@ -236,6 +236,7 @@
     if (l > 0.1 && on) p.bob += dt * sp * 1.4;
     camera.position.set(p.x, p.y + EYE + (on ? Math.sin(p.bob) * 0.05 : 0), p.z); camera.rotation.set(p.pitch, p.yaw, 0);
     if (Wd.torch) Wd.torch.position.copy(camera.position);
+    if (Wd.lampPool.length) { Wd.lampT = (Wd.lampT || 0) - dt; if (Wd.lampT <= 0) { Wd.lampT = 0.3; const near = Wd.lamps.slice().sort((a, b) => Math.hypot(a[0] - p.x, a[1] - p.z) - Math.hypot(b[0] - p.x, b[1] - p.z)); Wd.lampPool.forEach((l, i) => { if (near[i]) l.position.set(near[i][0], 4.2, near[i][1]); }); } }
     // weapon
     p.cd -= dt; p.recoil = Math.max(0, p.recoil - dt * 6);
     if (mouse.down || keys.KeyF || keys.Enter || pad.fire) fire();
@@ -250,6 +251,7 @@
   function updEnemy(e, dt) {
     const d = e.def, p = G.p; e.t += dt; e.cd -= dt;
     let dx = p.x - e.x, dz = p.z - e.z; const dist = Math.hypot(dx, dz) || 0.001, nx = dx / dist, nz = dz / dist;
+    const far = Wd.era.fog && dist > Wd.era.fog + 6; e.o.visible = !far; if (far && !e.awake) return;   // too far to see or matter
     e.losT -= dt; if (e.losT <= 0) { e.losT = 0.25; e.see = dist < 60 && los(e.x, e.y + d.h * 0.7, e.z, p.x, p.y + EYE, p.z); }
     if (!e.awake && dist < (d.aggro || 17) && e.see) e.awake = true;
     let mx = 0, mz = 0, moving = false;
@@ -283,7 +285,7 @@
     }
     if (d.mesh === 'glitch') glitchAI(e, dt);
     // looks
-    if (e.flash > 0) { e.flash -= dt; const on = e.flash > 0; if (e.isSprite) e.o.material.color.setHex(on ? 0xff5555 : 0xffffff); else e.o.scale.setScalar(on ? 1.12 : 1); }
+    if (e.flash > 0) { e.flash -= dt; const on = e.flash > 0; if (e.isSprite) e.o.material.color.setHex(on ? 0xff5555 : 0xffffff); else e.o.scale.setScalar((e.o.userData.baseScale || 1) * (on ? 1.12 : 1)); }
     if (e.isSprite) e.o.material.map = e.o.userData.fr[Math.floor(e.t * (moving ? 5 : 2)) % 2];
     else {
       const q = e.o.userData.parts; if (!d.still) e.o.rotation.y = Math.atan2(dx, dz);
@@ -291,7 +293,8 @@
       if (q.legL) { q.legL.rotation.x = sw; q.legR.rotation.x = -sw; if (q.armL) q.armL.rotation.x = q.armL.userData.base - sw * 0.5; if (q.armR && d.mesh !== 'glitch') q.armR.rotation.x = q.armR.userData.base + sw * (q.armR.userData.base ? 0.1 : 0.5); }
       if (q.spin) { q.spin.rotation.y += dt * 2; q.spin.rotation.x += dt * 1.3; } if (q.edge) q.edge.rotation.copy(q.spin.rotation);
       if (q.core) q.core.scale.setScalar(1 + Math.sin(e.t * 5) * 0.08);
-      if (d.mesh === 'glitch') { q.armL.rotation.z = Math.sin(e.t * 3) * 0.6 - 0.5; q.armR.rotation.z = -Math.sin(e.t * 3) * 0.6 + 0.5; }
+      if (q.rotor) q.rotor.rotation.y += dt * (d.mesh === 'glitch' ? 1.2 : 24); if (q.crown) q.crown.position.y += Math.sin(e.t * 3) * 0.004;
+      if (d.mesh === 'glitch' && q.armL && !q.rotor) { q.armL.rotation.z = Math.sin(e.t * 3) * 0.6 - 0.5; q.armR.rotation.z = -Math.sin(e.t * 3) * 0.6 + 0.5; }
     }
     placeEnemy(e);
   }
@@ -341,12 +344,12 @@
       else if (k.kind === 'ammo') { giveAmmo(); AU.sfx('pick'); msg('AMMO'); }
       else if (k.kind === 'coin') { G.score += 50; AU.sfx('coin'); hudScore(); }
       else if (k.kind === 'star') { Wd.got++; G.score += 500; AU.sfx('weapon'); msg('POLY STAR ' + Wd.got + ' / ' + Wd.def.need); hudScore(); }
-      else if (k.kind === 'key') { p.key = true; AU.sfx('weapon'); msg('You got the KEY! Find the big door.'); }
+      else if (k.kind === 'key') { p.key++; AU.sfx('weapon'); msg('You got the KEY! Find the big door.'); }
       else if (k.kind === 'chest') { giveAmmo(); p.hp = Math.min(100, p.hp + 25); AU.sfx('weapon'); msg('CHEST: ammo and health!'); hudHp(); }
       else if (k.kind === 'weapon') { const id = Wd.era.id, w = PS.WEAPONS[id - 1]; if (save.weapons.indexOf(id) < 0) { save.weapons.push(id); store(); } p.ammo[id] = w.ammo; p.last = p.cur; p.cur = id; AU.sfx('weapon'); msg('NEW WEAPON: ' + w.name, 3.2); hudWeapons(); }
       if (take) { scene.remove(k.o); Wd.picks.splice(i, 1); }
     }
-    for (const d of Wd.doors) { if (d.open) continue; if (Math.hypot(p.x - d.x, p.z - d.z) < 3.4) { if (p.key) { d.open = true; Wd.H[d.cz * Wd.w + d.cx] = 0; scene.remove(d.mesh); AU.sfx('door'); msg('The door grinds open...'); } else if (!d.told || Wd.time - d.told > 4) { d.told = Wd.time; msg('LOCKED. Find the key!'); } } }
+    for (const d of Wd.doors) { if (d.open) continue; if (Math.hypot(p.x - d.x, p.z - d.z) < 3.4) { if (p.key > 0) { p.key--; d.open = true; Wd.H[d.cz * Wd.w + d.cx] = 0; scene.remove(d.mesh); AU.sfx('door'); msg('The door grinds open...'); } else if (!d.told || Wd.time - d.told > 4) { d.told = Wd.time; msg('LOCKED. Find the key!'); } } }
     if (Wd.exit && Math.hypot(p.x - Wd.exit.x, p.z - Wd.exit.z) < 1.5) finishLevel();
   }
 
@@ -359,14 +362,14 @@
     if (def.waves) {
       if (Wd.wave < def.waves.length && Wd.enemies.length === 0 && !Wd.bossDead) {
         Wd.waveT -= dt;
-        if (Wd.waveT <= 0) { Wd.wave++; Wd.waveT = 2.5; if (Wd.wave < def.waves.length) { for (const w of def.waves[Wd.wave]) for (let i = 0; i < w[1]; i++) { const s = w[1] === 1 ? [Wd.w, 8] : freeSpot(def.spawnZ[0], def.spawnZ[1]); spawn(w[0], s[0], s[1]); } const boss = def.waves[Wd.wave][0][0] === 'glitch'; msg(boss ? 'THE GLITCH KING!' : era.id === 1 && Wd.wave === 2 ? 'MOTHERSHIP!' : 'WAVE ' + (Wd.wave + 1), 2.5); AU.sfx(boss ? 'thunder' : 'weapon'); } }
+        if (Wd.waveT <= 0) { Wd.wave++; Wd.waveT = 2.5; if (Wd.wave < def.waves.length) { for (const w of def.waves[Wd.wave]) for (let i = 0; i < w[1]; i++) { const s = PS.ENEMIES[w[0]].big && w[1] === 1 ? [Wd.w, 10] : freeSpot(def.spawnZ[0], def.spawnZ[1]); spawn(w[0], s[0], s[1]); } const boss = def.waves[Wd.wave][0][0] === 'glitch'; if (Wd.wave > 0) { for (const k of ['health', 'ammo']) { const s = freeSpot(Wd.h - 12, Wd.h - 3); addPick(k, s[0], s[1], 0); } } msg(boss ? 'THE GLITCH KING!' : def.waves[Wd.wave][0][0] === 'mothership' ? 'MOTHERSHIP!' : 'WAVE ' + (Wd.wave + 1) + ' OF ' + def.waves.length, 2.5); AU.sfx(boss ? 'thunder' : 'weapon'); } }
       }
       done = Wd.wave >= def.waves.length; text = done ? 'Go to the exit!' : 'WAVE ' + Math.min(def.waves.length, Math.max(1, Wd.wave + 1)) + ' / ' + def.waves.length + '   enemies: ' + Wd.enemies.length;
       target = near(Wd.enemies);
     } else if (era.id === 2) { target = Wd.exit; text = 'Reach the flag!'; }
-    else if (era.id === 3) { done = must.length === 0; const door = Wd.doors[0]; text = done ? 'The Dark Knight is beaten! Take the portal.' : !p.key ? 'Find the KEY' : !door.open ? 'Open the big door' : 'Defeat the Dark Knight'; target = done ? null : !p.key ? near(Wd.picks.filter(k => k.kind === 'key')) : !door.open ? door : near(must); }
+    else if (era.id === 3) { done = must.length === 0; const door = Wd.doors.find(d => !d.open), key = Wd.picks.find(k => k.kind === 'key'); text = done ? 'The Dark Knight is beaten! Take the portal.' : door && p.key ? 'Open the big door' : door ? 'Find a KEY (' + Wd.doors.filter(d => !d.open).length + ' locked door' + (Wd.doors.filter(d => !d.open).length > 1 ? 's' : '') + ' left)' : 'Defeat the Dark Knight'; target = done ? null : door && p.key ? door : door ? key : near(must); }
     else if (era.id === 4) { done = Wd.got >= def.need; text = done ? 'All stars found! Take the portal.' : 'Poly Stars: ' + Wd.got + ' / ' + def.need; target = near(Wd.picks.filter(k => k.kind === 'star')); }
-    else if (era.id === 5) { done = must.length === 0; text = done ? 'Cores destroyed! Get back to the airlock!' : 'Reactor cores left: ' + must.length; target = near(must); }
+    else if (era.id === 5) { done = must.length === 0; text = done ? 'Cores destroyed! Run to the escape pod!' : 'Reactor cores left: ' + must.length; target = near(must); }
     else if (era.id === 6) {
       done = must.length === 0; text = done ? '#1 VICTORY! Take the portal.' : 'Rivals left: ' + must.length + ' / ' + Wd.rivals0; target = near(must);
       const st = Wd.storm, sd = def.storm; st.r = Math.max(sd.r1, sd.r0 - (sd.r0 - sd.r1) * Wd.time / sd.time); st.mesh.scale.set(st.r, 1, st.r);
