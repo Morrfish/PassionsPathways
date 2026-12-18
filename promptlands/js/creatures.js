@@ -51,6 +51,17 @@
   const MOVES = { fly: ['flying', 'flies', 'fly', 'floating', 'floats', 'hovering', 'soaring'], swim: ['swimming', 'swims', 'swim', 'underwater'], hop: ['hopping', 'hops', 'hop', 'jumping', 'jumps', 'jumpy', 'bouncing', 'bouncy', 'leaping'], walk: ['walking', 'walks'] };
   const ACTS = { follow: ['friendly', 'loyal', 'pet', 'tame', 'follows', 'following', 'follow', 'buddy', 'cuddly', 'loving', 'helper', 'best'], flee: ['shy', 'scared', 'timid', 'wild', 'nervous', 'skittish', 'sneaky'], dance: ['dancing', 'dances', 'dance', 'spinning', 'spins', 'dizzy', 'silly', 'crazy'], lazy: ['lazy', 'sleepy', 'calm', 'chill', 'tired'] };
   const SPEEDS = { fast: 1.8, speedy: 1.9, quick: 1.7, zooming: 2.2, racing: 2, turbo: 2.4, slow: .45, sluggish: .4 };
+  /* skills: special things a creature can do */
+  const SKILLS = {
+    ride: ['rideable', 'ridable', 'ride', 'riding', 'rides', 'mount', 'steed', 'taxi', 'saddle', 'saddled'], dig: ['digging', 'digger', 'digs', 'dig', 'miner', 'mining', 'drilling', 'burrowing', 'tunneling'],
+    sing: ['singing', 'sings', 'singer', 'musical', 'noisy', 'loud', 'chirping', 'howling'], fire: ['firebreathing', 'flamethrower'], blink: ['teleporting', 'teleports', 'teleporter', 'blinking', 'warping'],
+    babies: ['layseggs', 'mama', 'mommy', 'mother', 'multiplying'], superjump: ['springy', 'pogo', 'superjumping'], grows: ['growing', 'grows', 'hungry'], rainbow: ['rainbowtrail'], lovetrail: ['hearttrail']
+  };
+  const SKILL_INFO = PL.SKILL_INFO = {
+    ride: ['🐎', 'You can ride it', 'Rideable'], dig: ['⛏️', 'Digs through blocks in its way', 'Digger'], sing: ['🎵', 'Sings little tunes', 'Singer'], fire: ['🔥', 'Breathes fire (just for show)', 'Fire breath'],
+    blink: ['🌀', 'Blinks from place to place', 'Teleports'], babies: ['🥚', 'Sometimes has a baby', 'Has babies'], superjump: ['🦘', 'Jumps really high', 'Super jump'], grows: ['🌱', 'Grows a little each time you pet it', 'Grows'],
+    rainbow: ['🌈', 'Leaves a rainbow trail', 'Rainbow trail'], lovetrail: ['💕', 'Gives off little hearts', 'Heart trail']
+  };
   const GENERIC = new Set('creature animal pet beast critter mob friend thing being'.split(' '));
   const find = (table, w) => { for (const k in table) if (table[k].indexOf(w) >= 0) return k; return null; };
   const PLAN_TEXT = { quad: 'Walks on four legs', biped: 'Walks on two legs', bird: 'A bird body with a beak', fish: 'A fish body with fins', snake: 'A long wiggly body', spider: 'Eight legs', blob: 'A wobbly cube', ghost: 'A floating body' };
@@ -60,9 +71,9 @@
     const raw = String(text || '').toLowerCase().replace(/[^a-z0-9\s'-]/g, ' ').replace(/['-]/g, '');
     let words = raw.split(/\s+/).filter(Boolean).slice(0, 40);
     // "long ears", "three eyes", "one eye", "long neck": read the pair as one idea
-    const pairs = { 'long ears': 'longeared', 'big ears': 'bigeared', 'huge ears': 'bigeared', 'three eyes': 'threeeyed', 'one eye': 'oneeyed', 'four eyes': 'foureyed', 'many eyes': 'manyeyed', 'long neck': 'longneck', 'long tail': 'longtail', 'fluffy tail': 'fluffytail', 'long legs': 'leggy', 'short legs': 'stubby', 'no tail': 'notail' };
+    const pairs = { 'long ears': 'longeared', 'big ears': 'bigeared', 'huge ears': 'bigeared', 'three eyes': 'threeeyed', 'one eye': 'oneeyed', 'four eyes': 'foureyed', 'many eyes': 'manyeyed', 'long neck': 'longneck', 'long tail': 'longtail', 'fluffy tail': 'fluffytail', 'long legs': 'leggy', 'short legs': 'stubby', 'no tail': 'notail', 'fire breathing': 'firebreathing', 'breathes fire': 'firebreathing', 'breathing fire': 'firebreathing', 'lays eggs': 'layseggs', 'has babies': 'layseggs', 'rainbow trail': 'rainbowtrail', 'heart trail': 'hearttrail', 'super jump': 'superjumping', 'super jumping': 'superjumping' };
     for (let i = 0; i < words.length - 1; i++) { const p = pairs[words[i] + ' ' + words[i + 1]]; if (p) { words.splice(i, 2, p); } }
-    const understood = [], skip = new Set(), f = {};
+    const understood = [], skip = new Set(), f = {}, skills = {};
     let animal = null, animalWord = '', size = null, sizeWord = '', move = null, act = null, speed = 1;
     const note = (w, what) => { understood.push({ word: w, what }); skip.add(w); };
     words.forEach(function (w0) {
@@ -72,6 +83,7 @@
         if (GENERIC.has(w)) { skip.add(w0); return; }
       }
       const w = w0;
+      const sk = find(SKILLS, w); if (sk) { skills[sk] = true; if (w.startsWith('saddle')) f.shell = true; note(w, 'skill'); return; }
       if (SIZES[w]) { size = SIZES[w]; sizeWord = w; note(w, 'size'); return; }
       if (SHAPES[w]) { f[SHAPES[w][0]] = SHAPES[w][1]; note(w, 'body'); return; }
       if (SPEEDS[w]) { speed = SPEEDS[w]; note(w, 'acts'); return; }
@@ -102,7 +114,15 @@
     spec.act = act || base.act || 'wander';
     spec.speed = speed * (base.speed || 1);
     if (variant) { spec.fat *= .85 + r() * .4; spec.legs *= .8 + r() * .5; spec.head = .85 + r() * .4; if (variant % 2 && !f.tail) spec.tail = ['long', 'short', 'fluffy', 'none'][Math.floor(r() * 4)]; if (variant % 3 === 2 && !f.ears) spec.ears = ['pointy', 'round', 'long', 'floppy'][Math.floor(r() * 4)]; }
-    const traits = [];
+    spec.skills = skills;
+    const unknown = skinR.unknown;
+    const keep = words.filter(w => !/^(a|an|the|with|and|that|of|who|is|has|very|you|can|it|to|i)$/.test(w)).slice(0, 4).map(w => ({ longeared: 'long-eared', threeeyed: 'three-eyed', oneeyed: 'one-eyed', longneck: 'long-neck', bigeared: 'big-eared', firebreathing: 'fire-breathing', layseggs: 'egg-laying', rainbowtrail: 'rainbow', hearttrail: 'heart', superjumping: 'super-jumping' }[w] || w));
+    let name = ''; for (const w of keep) { const n = (name ? name + ' ' : '') + w[0].toUpperCase() + w.slice(1); if (n.length > 26 && name) break; name = n; }
+    return { spec, name: name || 'Mystery Creature', understood, unknown, traits: PL.creatureTraits(spec), mystery };
+  };
+  /* what a creature is like, in words, for the Forge */
+  PL.creatureTraits = function (spec) {
+    const traits = [], skin = spec.skin;
     traits.push(['🐾', PLAN_TEXT[spec.plan]]);
     traits.push(['📏', spec.size < .5 ? 'Tiny' : spec.size < .8 ? 'Small' : spec.size < 1.45 ? 'Medium sized' : spec.size < 2.2 ? 'Big' : 'Giant']);
     traits.push({ walk: ['🚶', 'Walks around'], hop: ['🦘', 'Hops around'], fly: ['🕊️', 'Flies'], swim: ['🌊', 'Swims in water (and flops on land)'] }[spec.move]);
@@ -110,24 +130,36 @@
     if (spec.speed > 1.3) traits.push(['⚡', 'Fast']); if (spec.speed < .7) traits.push(['🐢', 'Slow']);
     if (skin.props.glow) traits.push(['💡', 'Glows in the dark']);
     if (skin.props.sparkle) traits.push(['✨', 'Leaves sparkles']);
-    const unknown = skinR.unknown;
-    const keep = words.filter(w => !/^(a|an|the|with|and|that|of|who|is|has|very)$/.test(w)).slice(0, 4).map(w => ({ longeared: 'long-eared', threeeyed: 'three-eyed', oneeyed: 'one-eyed', longneck: 'long-neck', bigeared: 'big-eared' }[w] || w));
-    let name = ''; for (const w of keep) { const n = (name ? name + ' ' : '') + w[0].toUpperCase() + w.slice(1); if (n.length > 26 && name) break; name = n; }
-    return { spec, name: name || 'Mystery Creature', understood, unknown, traits, mystery };
+    const sk = spec.skills || {}; for (const k in sk) if (sk[k] && SKILL_INFO[k]) traits.push([SKILL_INFO[k][0], SKILL_INFO[k][1]]);
+    return traits;
   };
-  PL.CREATURE_IDEAS = ['friendly purple dragon', 'tiny glowing rabbit', 'giant striped cat with wings', 'rainbow unicorn', 'shy robot', 'flying pink pig', 'three-eyed alien', 'sparkly ghost', 'lava spider', 'fast blue chicken', 'dancing green dinosaur', 'fluffy golden dog'];
+  /* ---------- the designer: choices the player clicked, laid over what the words said ---------- */
+  const TW_FIELDS = ['plan', 'ears', 'tail', 'snout', 'horns', 'eyes', 'wings', 'spikes', 'mane', 'shell', 'antennae', 'size', 'fat', 'len', 'legs', 'head', 'move', 'act', 'speed'];
+  PL.PLANS = Object.keys(PLAN_TEXT);
+  PL.applyCreatureTweak = function (spec, tw) {
+    if (!tw) return spec;
+    TW_FIELDS.forEach(k => { if (tw[k] != null) spec[k] = tw[k]; });
+    if (tw.plan && tw.move == null) { const fits = { fish: 'swim', ghost: 'fly', blob: 'hop' }[tw.plan]; if (fits) spec.move = fits; else if (spec.move === 'swim') spec.move = 'walk'; }
+    if (spec.move === 'fly' && spec.plan !== 'ghost' && spec.plan !== 'bird' && tw.wings == null) spec.wings = true;
+    spec.size = U.clamp(+spec.size || 1, .25, 3.4); spec.speed = U.clamp(+spec.speed || 1, .3, 2.6);
+    spec.skills = Object.assign({}, spec.skills); if (tw.skills) for (const k in tw.skills) { if (!SKILL_INFO[k]) continue; if (tw.skills[k]) spec.skills[k] = true; else delete spec.skills[k]; }
+    if (tw.skin) { PL.applyTweak(spec.skin, tw.skin); if (spec.skin.alpha < .6) spec.skin.alpha = .6; delete spec.skin.faces; delete spec.skin.cap; }
+    return spec;
+  };
+  PL.CREATURE_IDEAS = ['friendly purple dragon', 'tiny glowing rabbit', 'giant striped cat with wings', 'rainbow unicorn', 'shy robot', 'flying pink pig', 'three-eyed alien', 'sparkly ghost', 'lava spider', 'fast blue chicken', 'dancing green dinosaur', 'fluffy golden dog', 'rideable giant horse', 'fire breathing red dragon', 'digging brown mole', 'singing yellow bird', 'teleporting purple alien', 'rainbow trail unicorn you can ride'];
   PL.CREATURE_HINTS = {
     'An animal': ['dog', 'cat', 'dragon', 'bird', 'fish', 'rabbit', 'spider', 'robot', 'dinosaur', 'ghost'],
     'A body part': ['wings', 'horns', 'spikes', 'long tail', 'mane', 'shell', 'long ears', 'three eyes'],
-    'How it acts': ['friendly', 'shy', 'flying', 'hopping', 'dancing', 'fast', 'giant', 'tiny']
+    'How it acts': ['friendly', 'shy', 'flying', 'hopping', 'dancing', 'fast', 'giant', 'tiny'],
+    'A skill': ['rideable', 'digging', 'singing', 'fire breathing', 'teleporting', 'lays eggs', 'super jump', 'growing', 'rainbow trail', 'heart trail']
   };
 
   /* ---------- building the body out of boxes ---------- */
   const WHITE = new THREE.MeshBasicMaterial({ color: 0xffffff }), BLACK = new THREE.MeshBasicMaterial({ color: 0x15151c });
   PL.buildCreature = function (S) {
     const g = new THREE.Group(), parts = { legs: [], arms: [], wings: [], segs: [], tail: null, head: null, body: null };
-    const px = PL.renderTile(S.skin, 'side', 0), cv = document.createElement('canvas'); cv.width = cv.height = 16;
-    cv.getContext('2d').putImageData(new ImageData(px, 16, 16), 0, 0);
+    const px = PL.renderTileHi(S.skin, 'side', 0), cv = document.createElement('canvas'); cv.width = cv.height = 32;
+    cv.getContext('2d').putImageData(new ImageData(px, 32, 32), 0, 0);
     const tex = new THREE.CanvasTexture(cv); tex.magFilter = tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false;
     const glow = !!S.skin.props.glow, clear = S.skin.alpha < 1 || S.plan === 'ghost';
     const Mat = glow ? THREE.MeshBasicMaterial : THREE.MeshLambertMaterial;
@@ -282,19 +314,30 @@
   const Mobs = PL.Mobs = { kinds: [null], list: [], hooks: {}, MAX: 70 };
   let scene = null;
   Mobs.init = function (sc) { scene = sc; };
-  Mobs.addKind = function (def) { const id = def.id || Mobs.kinds.length; while (Mobs.kinds.length < id) Mobs.kinds.push(null); const k = { id, name: def.name, prompt: def.prompt || '', variant: def.variant || 0, spec: def.spec }; k.icon = PL.creatureIcon(k.spec, 64); Mobs.kinds[id] = k; return k; };
+  Mobs.addKind = function (def) {
+    const id = def.id || Mobs.kinds.length; while (Mobs.kinds.length < id) Mobs.kinds.push(null);
+    const k = { id, name: def.name, prompt: def.prompt || '', variant: def.variant || 0, spec: def.spec, tweak: def.tweak || null }; if (!k.spec.skills) k.spec.skills = {};
+    k.icon = PL.creatureIcon(k.spec, 64); const old = Mobs.kinds[id]; Mobs.kinds[id] = k;
+    if (old) Mobs.list.forEach(function (e) {             // this kind was changed in the Forge: give the ones already alive their new body
+      if (e.kind !== old) return; scene.remove(e.g); PL.disposeCreature(e.g);
+      e.kind = k; e.S = k.spec; e.g = PL.buildCreature(k.spec); scene.add(e.g); Mobs.setScale(e, e.sc);
+    });
+    return k;
+  };
+  Mobs.setScale = function (e, sc) { e.sc = U.clamp(+sc || 1, .3, 3); e.g.scale.setScalar(e.S.size * e.sc); e.h = e.g.userData.h * e.sc; e.r = Math.min(e.g.userData.r * e.sc, .95); };
   Mobs.removeKind = function (id) { Mobs.list.filter(e => e.kind.id === id).forEach(Mobs.remove); Mobs.kinds[id] = null; };
   Mobs.nid = 0; Mobs.puppet = false;          // puppet: a guest in a friend's world only shows what the host's creatures do
-  Mobs.spawn = function (kid, x, y, z, yaw, nid) {
+  Mobs.spawn = function (kid, x, y, z, yaw, nid, sc) {
     const k = Mobs.kinds[kid]; if (!k || Mobs.list.length >= Mobs.MAX) return null;
     const g = PL.buildCreature(k.spec); scene.add(g);
-    const e = { nid: nid || ++Mobs.nid, kind: k, S: k.spec, g, x, y, z, vx: 0, vy: 0, vz: 0, yaw: yaw == null ? Math.random() * 6.283 : yaw, dir: Math.random() * 6.283, want: 0, timer: Math.random() * 2, t: Math.random() * 10, ground: false, stuck: 0, hopT: 0, alt: 2.5 + Math.random() * 3, h: g.userData.h, r: Math.min(g.userData.r, .95), happy: 0 };
+    const e = { nid: nid || ++Mobs.nid, kind: k, S: k.spec, g, x, y, z, vx: 0, vy: 0, vz: 0, yaw: yaw == null ? Math.random() * 6.283 : yaw, dir: Math.random() * 6.283, want: 0, timer: Math.random() * 2, t: Math.random() * 10, ground: false, stuck: 0, hopT: 0, alt: 2.5 + Math.random() * 3, h: g.userData.h, r: Math.min(g.userData.r, .95), happy: 0, sc: 1, rider: null, moving: 0 };
+    if (sc && sc !== 1) Mobs.setScale(e, sc);
     Mobs.list.push(e); PL.changed = true; return e;
   };
   Mobs.remove = function (e) { const i = Mobs.list.indexOf(e); if (i < 0) return; Mobs.list.splice(i, 1); scene.remove(e.g); PL.disposeCreature(e.g); PL.changed = true; };
   Mobs.clear = function () { Mobs.list.slice().forEach(Mobs.remove); Mobs.kinds = [null]; Mobs.puppet = false; };
-  Mobs.exportAll = function () { return { kinds: Mobs.kinds.filter(Boolean).map(k => ({ id: k.id, name: k.name, prompt: k.prompt, variant: k.variant, spec: k.spec })), next: Mobs.kinds.length, ents: Mobs.list.map(e => [e.kind.id, +e.x.toFixed(2), +e.y.toFixed(2), +e.z.toFixed(2), +e.yaw.toFixed(2)]) }; };
-  Mobs.importAll = function (o) { Mobs.clear(); if (!o) return; (o.kinds || []).forEach(Mobs.addKind); while (Mobs.kinds.length < (o.next || 0)) Mobs.kinds.push(null); (o.ents || []).forEach(a => Mobs.spawn(a[0], a[1], a[2], a[3], a[4])); };
+  Mobs.exportAll = function () { return { kinds: Mobs.kinds.filter(Boolean).map(k => ({ id: k.id, name: k.name, prompt: k.prompt, variant: k.variant, spec: k.spec, tweak: k.tweak || undefined })), next: Mobs.kinds.length, ents: Mobs.list.map(e => [e.kind.id, +e.x.toFixed(2), +e.y.toFixed(2), +e.z.toFixed(2), +e.yaw.toFixed(2), +e.sc.toFixed(2)]) }; };
+  Mobs.importAll = function (o) { Mobs.clear(); if (!o) return; (o.kinds || []).forEach(Mobs.addKind); while (Mobs.kinds.length < (o.next || 0)) Mobs.kinds.push(null); (o.ents || []).forEach(a => Mobs.spawn(a[0], a[1], a[2], a[3], a[4], 0, a[5])); };
 
   function hits(x, y, z, r, h) {
     const x0 = Math.floor(x - r), x1 = Math.floor(x + r), y0 = Math.floor(y), y1 = Math.floor(y + h - .01), z0 = Math.floor(z - r), z1 = Math.floor(z + r);
@@ -302,21 +345,38 @@
     return false;
   }
   const matAt = (x, y, z) => PL.mats[PL.getBlock(Math.floor(x), Math.floor(y), Math.floor(z))];
+  /* things every player sees a creature do: trails, fire breath, songs */
+  function showOff(e, dt) {
+    const S = e.S, sk = S.skills || {}, H = Mobs.hooks;
+    if (S.skin.props.sparkle && H.spark && Math.random() < dt * 5) H.spark(e);
+    if (!H.puff) return;
+    if (sk.rainbow && e.moving > .2 && Math.random() < dt * 16) H.puff(e, 'rainbow');
+    if (sk.lovetrail && Math.random() < dt * 2.2) H.puff(e, 'heart');
+    if (sk.fire) { e.fireT = (e.fireT == null ? -Math.random() * 4 : e.fireT) - dt; if (e.fireT < -4) e.fireT = 1.1; if (e.fireT > 0 && Math.random() < dt * 45) H.puff(e, 'fire'); }
+    if (sk.sing && H.sing) { e.singT = (e.singT == null ? 2 + Math.random() * 6 : e.singT) - dt; if (e.singT <= 0) { e.singT = 6 + Math.random() * 9; H.sing(e); } }
+  }
+  /* a creature somebody is riding goes where its rider goes */
+  function carried(e, dt) {
+    const R = e.rider; e.x = R.x; e.y = R.y; e.z = R.z; e.yaw = R.yaw + Math.PI; e.vx = e.vy = e.vz = 0; e.t += dt; if (e.happy > 0) e.happy -= dt;
+    e.moving = R.moving || 0; e.air = !!R.air || e.S.move === 'fly'; e.g.visible = true; e.g.position.set(e.x, e.y, e.z); e.g.rotation.y = e.yaw;
+    PL.animateCreature(e.g, e.t, e.moving, e.air, e.S); showOff(e, dt);
+  }
   Mobs.update = function (dt, P0, others) {
     const list = Mobs.list;
     if (Mobs.puppet) {
       const k = Math.min(1, 10 * dt);
       list.forEach(function (e) {
-        e.t += dt; if (e.happy > 0) e.happy -= dt;
+        if (e.rider) { carried(e, dt); return; }
+        e.t += dt; if (e.happy > 0) e.happy -= dt; e.moving = e.tmove || 0;
         if (e.tx != null) { e.x += (e.tx - e.x) * k; e.y += (e.ty - e.y) * k; e.z += (e.tz - e.z) * k; let d = e.tyaw - e.yaw; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283; e.yaw += d * k; }
         e.g.visible = true; e.g.position.set(e.x, e.y + (e.happy > 0 ? Math.abs(Math.sin(e.t * 14)) * .15 : 0), e.z); e.g.rotation.y = e.yaw;
-        PL.animateCreature(e.g, e.t, e.tmove || 0, !!e.tair, e.S);
-        if (e.S.skin.props.sparkle && Mobs.hooks.spark && Math.random() < dt * 5) Mobs.hooks.spark(e);
+        PL.animateCreature(e.g, e.t, e.tmove || 0, !!e.tair, e.S); showOff(e, dt);
       });
       return;
     }
     for (let n = list.length - 1; n >= 0; n--) {
-      const e = list[n], S = e.S;
+      const e = list[n], S = e.S, sk = S.skills || {}, H = Mobs.hooks;
+      if (e.rider) { carried(e, dt); continue; }
       let P = P0;                              // creatures care about whichever player is nearest
       if (others) { let bd = (P0.x - e.x) * (P0.x - e.x) + (P0.z - e.z) * (P0.z - e.z); for (const o of others) { const d = (o.tx - e.x) * (o.tx - e.x) + (o.tz - e.z) * (o.tz - e.z); if (d < bd) { bd = d; P = { x: o.tx, y: o.ty, z: o.tz }; } } }
       const dxp = P.x - e.x, dzp = P.z - e.z, dp = Math.hypot(dxp, dzp);
@@ -331,7 +391,23 @@
         if (e.want || (lazy && Math.random() < .7)) { e.want = 0; e.timer = (lazy ? 4 : 1) + Math.random() * (lazy ? 6 : 3); }
         else { e.want = 1; e.dir = Math.random() * 6.283; e.timer = 1.5 + Math.random() * 4; if (dance) e.timer = 1; }
       }
+      // tasty blocks pull creatures in, scary blocks push them away
+      e.scanT = (e.scanT || 0) - dt; if (e.scanT <= 0) { e.scanT = .6 + Math.random() * .4; e.fear = PL.nearSpot(3, e.x, e.y, e.z, 7); e.lure = e.fear ? null : PL.nearSpot(2, e.x, e.y, e.z, 15); }
+      if (e.fear) { e.dir = Math.atan2(e.x - e.fear[0] - .5, e.z - e.fear[2] - .5); e.want = 1; sp *= 1.7; }
+      else if (e.lure && !(S.act === 'flee' && dp < 6)) {
+        const lx = e.lure[0] + .5 - e.x, lz = e.lure[2] + .5 - e.z, ld = Math.hypot(lx, lz); e.dir = Math.atan2(lx, lz); e.want = ld > 1.3 + e.r ? 1 : 0;
+        if (!e.want && H.puff && Math.random() < dt * .9) { H.puff(e, 'nom'); e.happy = .5; }
+      }
       if (S.act === 'dance' && !e.want) e.yaw += dt * 5;
+      if (e.baby && e.sc < 1) { e.growT = (e.growT || 0) + dt; if (e.growT > 8) { e.growT = 0; Mobs.setScale(e, Math.min(1, e.sc + .1)); if (H.scale) H.scale(e); if (e.sc >= 1) e.baby = false; } }
+      if (sk.babies && H.baby && !e.baby) { e.babyT = (e.babyT == null ? 25 + Math.random() * 50 : e.babyT) - dt; if (e.babyT <= 0) { e.babyT = 50 + Math.random() * 70; let n2 = 0; list.forEach(o => { if (o.kind === e.kind) n2++; }); if (n2 < 6 && list.length < Mobs.MAX - 4) H.baby(e); } }
+      if (sk.blink) {
+        e.blinkT = (e.blinkT == null ? 3 + Math.random() * 5 : e.blinkT) - dt;
+        if (e.blinkT <= 0) {
+          e.blinkT = 4 + Math.random() * 6; const nx = e.x + (Math.random() - .5) * 12, nz = e.z + (Math.random() - .5) * 12;
+          for (let ny = Math.floor(e.y) + 5; ny > Math.max(1, e.y - 6); ny--) if (PL.SOLID[PL.getBlock(Math.floor(nx), ny - 1, Math.floor(nz))] && !hits(nx, ny, nz, e.r, e.h)) { if (H.puff) H.puff(e, 'blink'); e.x = nx; e.y = ny; e.z = nz; e.vx = e.vy = e.vz = 0; if (H.puff) H.puff(e, 'blink'); break; }
+        }
+      }
       const body = matAt(e.x, e.y + e.h * .4, e.z), inLiq = body && body.liquid;
       const dx = Math.sin(e.dir), dz = Math.cos(e.dir);
       let tvx = dx * sp * e.want, tvz = dz * sp * e.want, air = false;
@@ -351,7 +427,7 @@
         e.vy -= 24 * dt; if (e.vy < -40) e.vy = -40;
         if (S.move === 'hop' || S.move === 'swim') {
           e.hopT -= dt;
-          if (e.ground) { tvx = tvz = 0; if ((e.want || S.move === 'swim') && e.hopT <= 0) { e.vy = S.move === 'swim' ? 4 : 5.5 + Math.sqrt(S.size) * 1.5; e.ground = false; e.hopT = .25 + Math.random() * .5; e.vx = dx * sp * 1.6; e.vz = dz * sp * 1.6; } }
+          if (e.ground) { tvx = tvz = 0; if ((e.want || S.move === 'swim') && e.hopT <= 0) { e.vy = S.move === 'swim' ? 4 : (5.5 + Math.sqrt(S.size) * 1.5) * (sk.superjump ? 2 : 1); e.ground = false; e.hopT = .25 + Math.random() * .5; e.vx = dx * sp * 1.6; e.vz = dz * sp * 1.6; } }
           else { tvx = e.vx; tvz = e.vz; }
         }
       }
@@ -366,8 +442,13 @@
         if (vy <= 0) { e.y = Math.floor(e.y + .001) ; if (hits(e.x, e.y, e.z, e.r, e.h)) e.y += 1; e.ground = true; const gm = matAt(e.x, e.y - .5, e.z); e.vy = gm && gm.props.bouncy && vy < -3 ? Math.min(16, -vy * .85) : 0; if (e.vy) e.ground = false; }
         else e.vy = 0;
       }
+      if (sk.superjump && e.ground && e.want && S.move === 'walk' && Math.random() < dt * .7) { e.vy = 13 + Math.sqrt(S.size) * 2; e.ground = false; }
       if (blocked) {
         if (air) e.dir += 1.5 + Math.random() * 2;
+        else if (sk.dig && e.want && H.dig && e.y > 2) {            // chew through whatever is in the way
+          e.digT = (e.digT || 0) - dt;
+          if (e.digT <= 0) { e.digT = .45; const bx = Math.floor(e.x + dx * (e.r + .7)), bz = Math.floor(e.z + dz * (e.r + .7)), top = Math.floor(e.y + Math.max(e.h, 1) - .01); for (let by = Math.floor(e.y + .05); by <= top; by++) if (PL.SOLID[PL.getBlock(bx, by, bz)]) H.dig(e, bx, by, bz); }
+        }
         else if (e.ground && e.want && S.move === 'walk') { e.vy = 7.4 + Math.sqrt(S.size); e.ground = false; }
         e.stuck += dt; if (e.stuck > 1.2) { e.stuck = 0; if (S.act !== 'follow') e.dir = Math.random() * 6.283; }
       } else e.stuck = Math.max(0, e.stuck - dt * .5);
@@ -377,15 +458,14 @@
       else if (S.act === 'follow' && dp < 18 && S.act !== 'dance') { let d = e.dir - e.yaw; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283; e.yaw += d * Math.min(1, 5 * dt); }
       e.g.position.set(e.x, e.y + (e.happy > 0 ? Math.abs(Math.sin(e.t * 14)) * .15 : 0), e.z); e.g.rotation.y = e.yaw;
       e.moving = moving; e.air = air || !e.ground;
-      PL.animateCreature(e.g, e.t, moving, air || !e.ground, S);
-      if (S.skin.props.sparkle && Mobs.hooks.spark && Math.random() < dt * 5) Mobs.hooks.spark(e);
+      PL.animateCreature(e.g, e.t, moving, air || !e.ground, S); showOff(e, dt);
     }
   };
   /* which creature is the player pointing at? */
   Mobs.raycast = function (ox, oy, oz, dx, dy, dz, max) {
     let best = null, bt = max;
     Mobs.list.forEach(function (e) {
-      if (!e.g.visible) return;
+      if (!e.g.visible || e.rider === Mobs.me) return;
       const r = Math.max(e.r, .22), lo = [e.x - r, e.y, e.z - r], hi = [e.x + r, e.y + Math.max(e.h, .35), e.z + r], o = [ox, oy, oz], d = [dx, dy, dz];
       let t0 = 0, t1 = bt;
       for (let i = 0; i < 3; i++) { const inv = 1 / (d[i] || 1e-9); let a = (lo[i] - o[i]) * inv, b = (hi[i] - o[i]) * inv; if (a > b) { const s = a; a = b; b = s; } t0 = Math.max(t0, a); t1 = Math.min(t1, b); if (t0 > t1) return; }

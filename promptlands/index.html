@@ -95,6 +95,18 @@ button.chip:hover{background:#4a44a0}
 #tabs{display:flex;gap:6px;margin:8px 0 6px}
 #tabs button{padding:7px 14px;border-radius:11px 11px 4px 4px;background:#262068;font-weight:800;border-bottom:3px solid transparent}
 #tabs button.on{background:#3b3590;border-bottom-color:#ffb938}
+.chip.skill{background:#8a2e6a}
+#designer{max-height:min(46vh,430px);overflow-y:auto;padding-right:6px;margin-top:8px}
+#designer .seg{margin-bottom:2px}
+#designer .seg button{padding:4px 8px;font-size:.8rem}
+#designer .seg.pats button{padding:2px;line-height:0}
+#designer .seg.pats canvas{width:30px;height:30px;image-rendering:pixelated;border-radius:5px}
+#designer .row{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:.84rem;font-weight:700}
+#designer .row label{display:flex;gap:6px;align-items:center}
+#designer input[type=range]{width:120px}
+#designer input[type=color]{width:38px;height:28px;padding:0;border:0;background:none}
+#designer .note{font-size:.82rem;background:#3a3a55;border-radius:8px;padding:6px 9px;margin-top:6px}
+#bOff{position:absolute;left:50%;top:14px;transform:translateX(-50%);padding:7px 14px;border-radius:999px;background:rgba(18,14,50,.8);font-weight:800;pointer-events:auto;border:2px solid #ffb938}
 .chip.animal{background:#2a6a52}.chip.body{background:#6a3a9a}.chip.acts{background:#8a5a12}.chip.size{background:#2e5a8a}
 #cpv{width:190px;height:190px}
 #paintRow{display:flex;gap:12px;flex-wrap:wrap}
@@ -175,9 +187,11 @@ body.touch #tools button{padding:10px 14px}
     <b>Move</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> &nbsp;<b>Jump</b> <kbd>Space</kbd> &nbsp;<b>Run</b> <kbd>Shift</kbd><br>
     <b>Break</b> left click or <kbd>Z</kbd> &nbsp;<b>Place</b> right click or <kbd>X</kbd><br>
     <b>Copy a block</b> <kbd>C</kbd> &nbsp;<b>Fly</b> <kbd>G</kbd> &nbsp;<b>Day/Night</b> <kbd>T</kbd><br>
-    <b>Creatures</b> right click to pet, left click sends it home<br>
+    <b>Creatures</b> right click to pet or ride, left click sends it home<br>
+    <b>Hop off</b> <kbd>Q</kbd> &nbsp;<b>Back to checkpoint</b> <kbd>R</kbd><br>
     <b>Hide this</b> <kbd>H</kbd>
   </div>
+  <button id="bOff" class="hide">⬇ Hop off</button>
   <div id="look"></div>
   <div id="held"></div>
   <div id="bar"></div>
@@ -217,16 +231,18 @@ body.touch #tools button{padding:10px 14px}
           <div class="lbl">Need an idea?</div>
           <div class="chips" id="ideas"></div>
         </div>
+        <div id="designer" class="hide"></div>
         <div id="painter" class="hide">
-          <div class="lbl">Paint your block</div>
+          <div class="lbl" id="paintLbl">Paint your block</div>
           <div id="paintRow">
             <canvas id="paintCv" width="256" height="256"></canvas>
             <div id="ptools">
-              <div class="seg"><button data-face="all" class="on">All sides</button><button data-face="top">Top</button><button data-face="side">Sides</button><button data-face="bottom">Bottom</button></div>
+              <div class="seg" id="pFaces"><button data-face="all" class="on">All sides</button><button data-face="top">Top</button><button data-face="side">Sides</button><button data-face="bottom">Bottom</button></div>
               <div class="seg"><button data-tool="draw" title="Draw">✏️ Draw</button><button data-tool="fill" title="Fill an area">🪣 Fill</button><button data-tool="pick" title="Pick up a color from the block">💧 Pick</button><button data-tool="erase" title="Erase to make holes you can see through">🧽 Erase</button></div>
               <div id="swatches"></div>
               <label class="mix">Mix any color <input type="color" id="pcolor"></label>
-              <div class="seg"><button id="pUndo">↩ Undo</button><button id="pReset">Start over</button></div>
+              <div class="seg"><button id="pPic" title="Put one of your own pictures on it">🖼️ Add a picture</button><button id="pUndo">↩ Undo</button><button id="pReset">Start over</button></div>
+              <input type="file" id="pImg" accept="image/*" class="hide">
             </div>
           </div>
         </div>
@@ -234,13 +250,14 @@ body.touch #tools button{padding:10px 14px}
       <div>
         <div id="pvBox">
           <canvas id="pv" width="170" height="170"></canvas><canvas id="cpv" width="220" height="220" class="hide"></canvas>
-          <div id="pvFaces"><canvas id="pvTop" width="16" height="16" title="Top"></canvas><canvas id="pvSide" width="16" height="16" title="Side"></canvas></div>
+          <div id="pvFaces"><canvas id="pvTop" width="32" height="32" title="Top"></canvas><canvas id="pvSide" width="32" height="32" title="Side"></canvas></div>
           <input id="mname" maxlength="28" placeholder="Name your block" spellcheck="false">
         </div>
         <ul id="powers"></ul>
       </div>
     </div>
     <div id="forgeBtns">
+      <button class="btn alt" id="bDesign">🎛️ Design it</button>
       <button class="btn alt" id="bPaint">🎨 Paint it yourself</button>
       <button class="btn alt" id="bAgain">🔁 Try another look</button>
       <button class="btn" id="bAdd">✅ Add to my blocks</button>
@@ -252,7 +269,7 @@ body.touch #tools button{padding:10px 14px}
   <div class="card">
     <button class="x" data-close>✕</button>
     <h2>🎒 My Blocks and Creatures</h2>
-    <p class="sub">Click one to put it in your hand. Use ✏️ to change or paint a block you made. <button class="chip" id="bagForge">✨ Make a new one</button></p>
+    <p class="sub">Click one to put it in your hand. Use ✏️ to change, design or paint a block or creature you made. <button class="chip" id="bagForge">✨ Make a new one</button></p>
     <div id="bagGrid"></div>
     <div id="bagInfo"></div>
   </div>
@@ -299,12 +316,12 @@ body.touch #tools button{padding:10px 14px}
 </div>
 
 <script src="js/three.min.js"></script>
-<script src="js/materials.js?v=4"></script>
-<script src="js/world.js?v=4"></script>
+<script src="js/materials.js?v=5"></script>
+<script src="js/world.js?v=5"></script>
 <script src="js/peerjs.min.js"></script>
-<script src="js/net.js?v=4"></script>
-<script src="js/creatures.js?v=4"></script>
-<script src="js/game.js?v=4"></script>
+<script src="js/net.js?v=5"></script>
+<script src="js/creatures.js?v=5"></script>
+<script src="js/game.js?v=5"></script>
 <script src="../arcade/back.js" data-pos="tl"></script>
 </body>
 </html>

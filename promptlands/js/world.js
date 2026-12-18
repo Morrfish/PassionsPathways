@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const PL = window.PL, U = PL.util;
-  const CS = 16, CH = 64, SEA = 20, TILE = 16, COLS = 32, SHEET = TILE * COLS;
+  const CS = 16, CH = 64, SEA = 20, TILE = 32, COLS = 32, SHEET = TILE * COLS;
   PL.CS = CS; PL.CH = CH; PL.SEA = SEA;
 
   /* ================= materials ================= */
@@ -34,12 +34,14 @@
     m.solid = !p.liquid && !p.ghost;
     m.opaque = !m.blended && !cutout;
     m.glow = p.glow ? (spec.glowColor || spec.c1).map(v => v / 255) : null;
-    m.fx = p.sparkle ? 1 : p.smoke ? 2 : p.bubbles ? 3 : 0;
+    m.fx = p.flames ? 7 : p.confetti ? 4 : p.hearts ? 5 : p.sparkle ? 1 : p.smoke ? 2 : p.bubbles ? 3 : p.drip ? 6 : p.fan ? 8 : 0;
+    m.spot = p.teleport ? 1 : p.tasty ? 2 : p.scary ? 3 : p.grow ? 4 : 0;        // blocks the game needs to be able to find
+    m.tweak = def.tweak || null;
     m.animated = !!p.animated;
     m.unbreakable = !!def.unbreakable;
     const nFrames = m.animated ? 4 : 1;
     m.frames = [];
-    for (let fr = 0; fr < nFrames; fr++) m.frames.push(FACES.map(f => new ImageData(PL.renderTile(spec, f, fr), TILE, TILE)));
+    for (let fr = 0; fr < nFrames; fr++) m.frames.push(FACES.map(f => new ImageData(PL.renderTileHi(spec, f, fr), TILE, TILE)));
     let holes = false; m.frames[0].forEach(img => { for (let i = 3; i < img.data.length; i += 4) if (img.data[i] < 128) { holes = true; break; } });
     if (holes && !m.blended) m.opaque = false;            // erased spots (from the paint editor) can be seen through
     const avg = [0, 0, 0], d = m.frames[0][1].data; let n = 0;
@@ -115,7 +117,7 @@
 
   function Chunk(cx, cz) {
     this.cx = cx; this.cz = cz; this.data = new Uint16Array(CS * CS * CH); this.hm = new Uint8Array(CS * CS);
-    this.mesh = null; this.meshT = null; this.dirty = true; this.emitters = []; this.fx = []; this.scanDirty = true;
+    this.mesh = null; this.meshT = null; this.dirty = true; this.emitters = []; this.fx = []; this.spots = []; this.scanDirty = true;
   }
   const chunks = PL.chunks = new Map();
   let edits = new Map();                         // "cx,cz" -> Map(index -> id): only the blocks the player changed
@@ -211,15 +213,44 @@
   const LW = CS + 2, light = new Float32Array(LW * LW * CH * 3);
 
   function scan(c) {             // find this chunk's glowing blocks and the ones that give off sparkles or smoke
-    c.emitters.length = 0; c.fx.length = 0; const d = c.data;
+    c.emitters.length = 0; c.fx.length = 0; c.spots.length = 0; const d = c.data;
     for (let i = 0; i < d.length; i++) {
-      const id = d[i]; if (!id) continue; const m = mats[id]; if (!m || (!m.glow && !m.fx)) continue;
+      const id = d[i]; if (!id) continue; const m = mats[id]; if (!m || (!m.glow && !m.fx && !m.spot)) continue;
       const x = i & 15, z = (i >> 4) & 15, y = i >> 8;
       if (m.glow) c.emitters.push(x, y, z, id);
-      if (m.fx && c.fx.length < 240 && (y + 1 >= CH || !OPAQUE[d[i + 256]])) c.fx.push(x, y, z, m.fx, id);
+      if (m.fx && c.fx.length < 240 && (m.fx === 6 ? (y > 0 && !d[i - 256]) : (y + 1 >= CH || !OPAQUE[d[i + 256]]))) c.fx.push(x, y, z, m.fx, id);
+      if (m.spot && c.spots.length < 600) c.spots.push(x, y, z, m.spot);
     }
     c.scanDirty = false;
   }
+  /* the nearest special block of one kind (1 teleport, 2 tasty, 3 scary, 4 grows) within r blocks. skip: a spot not to count */
+  PL.nearSpot = function (kind, x, y, z, r, skip, matId) {
+    let best = null, bd = r * r;
+    const c0 = Math.floor((x - r) / CS), c1 = Math.floor((x + r) / CS), d0 = Math.floor((z - r) / CS), d1 = Math.floor((z + r) / CS);
+    for (let cz = d0; cz <= d1; cz++) for (let cx = c0; cx <= c1; cx++) {
+      const c = chunks.get(cx + ',' + cz); if (!c) continue; if (c.scanDirty) scan(c);
+      const sp = c.spots;
+      for (let i = 0; i < sp.length; i += 4) {
+        if (sp[i + 3] !== kind) continue;
+        const sx = cx * CS + sp[i], sy = sp[i + 1], sz = cz * CS + sp[i + 2];
+        if (skip && sx === skip[0] && sy === skip[1] && sz === skip[2]) continue;
+        if (matId && c.data[sp[i] + sp[i + 2] * 16 + sy * 256] !== matId) continue;
+        const dd = (sx + .5 - x) * (sx + .5 - x) + (sy + .5 - y) * (sy + .5 - y) + (sz + .5 - z) * (sz + .5 - z);
+        if (dd < bd) { bd = dd; best = [sx, sy, sz]; }
+      }
+    }
+    return best;
+  };
+  /* a random special block of one kind near x,z */
+  PL.randomSpot = function (kind, x, z) {
+    const found = [], pcx = Math.floor(x / CS), pcz = Math.floor(z / CS);
+    for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+      const c = chunks.get((pcx + dx) + ',' + (pcz + dz)); if (!c) continue; if (c.scanDirty) scan(c);
+      const sp = c.spots; for (let i = 0; i < sp.length; i += 4) if (sp[i + 3] === kind) found.push(c.cx * CS + sp[i], sp[i + 1], c.cz * CS + sp[i + 2]);
+    }
+    if (!found.length) return null; const i = Math.floor(Math.random() * (found.length / 3)) * 3;
+    return [found[i], found[i + 1], found[i + 2]];
+  };
   function buildLight(c) {
     light.fill(0); let count = 0;
     for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
