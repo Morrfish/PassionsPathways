@@ -157,7 +157,8 @@
     const hv = hotbar[sel], m = hv >= MOB ? Mobs.kinds[hv - MOB] : mats[hv], h = $('held'); h.textContent = m ? (hv >= MOB ? '🐾 ' : '') + m.name : 'Empty hand'; h.style.opacity = 1; clearTimeout(heldT); heldT = setTimeout(() => { h.style.opacity = 0; }, 2200);
   }
   function show(id) { ['title', 'forge', 'bag', 'pause'].forEach(s => $(s).classList.toggle('hide', s !== id)); }
-  function lock() { if (NOLOCK) return; const r = canvas.requestPointerLock && canvas.requestPointerLock(); if (r && r.catch) r.catch(() => { }); }
+  let touch = false;                                     // true once the player touches the screen: tablet controls
+  function lock() { if (NOLOCK || touch) return; const r = canvas.requestPointerLock && canvas.requestPointerLock(); if (r && r.catch) r.catch(() => { }); }
   function play() { state = 'play'; show(null); $('hud').classList.remove('hide'); lock(); audio(); for (const k in keys) keys[k] = false; }
   function openPanel(id) {
     if (state === 'title') return;
@@ -165,7 +166,7 @@
     for (const k in keys) keys[k] = false;
     if (id === 'forge') openForge(); else { editId = 0; } if (id === 'bag') drawBag(); if (id === 'pause') { $('view').value = PL.viewDist; save(); }
   }
-  document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && state === 'play' && !NOLOCK) openPanel('pause'); });
+  document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && state === 'play' && !NOLOCK && !touch) openPanel('pause'); });
   document.querySelectorAll('[data-close]').forEach(b => { b.onclick = play; });
 
   /* ---------- the Forge screen: blocks and creatures ---------- */
@@ -302,7 +303,7 @@
         if (Mobs.kinds.filter(Boolean).length >= 60) { toast('You have a lot of creatures! Delete one in My Blocks first.'); return; }
         const k = Mobs.addKind({ name, prompt, variant, spec: cur.spec });
         hotbar[sel] = MOB + k.id; drawBar(); $('prompt').value = ''; sfx.forge(); save(); play();
-        toast('New creature: ' + name + '! Right click the ground to bring one to life.', 5); return;
+        toast('New creature: ' + name + (touch ? '! Tap the ground to bring one to life.' : '! Right click the ground to bring one to life.'), 5); return;
       }
       const m = PL.addMaterial({ id: editId || undefined, name, prompt, variant, spec: cur.spec });
       if (!m) { toast('Your block shelf is full! Delete a block you made in My Blocks first.'); return; }
@@ -310,7 +311,7 @@
       const was = editId; editId = 0; paint = null;
       drawBar(); madeOne = true; $('bForge').classList.remove('pulse');
       $('prompt').value = ''; sfx.forge(); save(); play();
-      toast(was ? name + ' is updated everywhere in your world.' : 'New block: ' + name + '! Right click to place it.');
+      toast(was ? name + ' is updated everywhere in your world.' : 'New block: ' + name + (touch ? '! Tap the world to place it.' : '! Right click to place it.'));
     };
     setInterval(() => { pvFrame++; if (state === 'forge' && mode === 'block' && cur && cur.spec.props.animated) drawPreview(); }, 260);
     setInterval(() => {            // the creature turns around and walks on the spot
@@ -361,13 +362,13 @@
     r.readAsText(f); e.target.value = '';
   };
   $('bForge').onclick = () => openPanel('forge'); $('bBag').onclick = () => openPanel('bag'); $('bMenu').onclick = () => openPanel('pause'); $('bagForge').onclick = () => openPanel('forge');
-  $('bPlay').onclick = () => { if (!hasSave) { hasSave = true; save(); } play(); if (!madeOne) toast('Welcome! Press F to open the Forge and invent your first block or creature.', 6); };
+  $('bPlay').onclick = () => { if (!hasSave) { hasSave = true; save(); } play(); if (!madeOne) toast(touch ? 'Welcome! Tap ✨ Forge to invent your first block or creature.' : 'Welcome! Press F to open the Forge and invent your first block or creature.', 6); };
   $('bNew').onclick = () => { if (confirm('Start a brand new world? Your saved world will be replaced. The blocks you invented come with you.')) { freshWorld(true); play(); } };
 
   /* ---------- looking at blocks ---------- */
   let target = null, ctarget = null;
-  function raycast() {
-    const cp = Math.cos(P.pitch), dx = -Math.sin(P.yaw) * cp, dy = Math.sin(P.pitch), dz = -Math.cos(P.yaw) * cp;
+  function raycast(dir) {             // dir: where a finger tapped; without it, the middle of the screen
+    const cp = Math.cos(P.pitch), dx = dir ? dir.x || 1e-9 : -Math.sin(P.yaw) * cp, dy = dir ? dir.y || 1e-9 : Math.sin(P.pitch), dz = dir ? dir.z || 1e-9 : -Math.cos(P.yaw) * cp;
     const ox = P.x, oy = P.y + 1.62, oz = P.z;
     let x = Math.floor(ox), y = Math.floor(oy), z = Math.floor(oz);
     const sx = dx > 0 ? 1 : -1, sy = dy > 0 ? 1 : -1, sz = dz > 0 ? 1 : -1;
@@ -411,7 +412,7 @@
     if (d < 7) { const f = (7 - d) * 2.4 / (d + .1); P.vx += ddx * f; P.vy += ddy * f + 4; P.vz += ddz * f; }
   }
   function breakBlock() {
-    if (ctarget) { const e = ctarget; burst(e.x - .5, e.y, e.z - .5, [1, 1, 1], 14, 4); tone(500, 200, .18, 'sine', .1); Mobs.remove(e); ctarget = null; toast(e.kind.name + ' went home. Right click the ground to bring another.', 2.5); return; }
+    if (ctarget) { const e = ctarget; burst(e.x - .5, e.y, e.z - .5, [1, 1, 1], 14, 4); tone(500, 200, .18, 'sine', .1); Mobs.remove(e); ctarget = null; toast(e.kind.name + ' went home.', 2.5); return; }
     if (!target) return; const m = mats[target.id];
     if (m.unbreakable) { toast('Bedrock is the bottom of the world. It will not break.'); return; }
     PL.setBlock(target.x, target.y, target.z, 0); burst(target.x, target.y, target.z, m.color, 10, 5); sfx.brk();
@@ -424,7 +425,7 @@
     if (hotbar[sel] >= MOB) {
       const k = Mobs.kinds[hotbar[sel] - MOB]; if (!k) return;
       if (Mobs.list.length >= Mobs.MAX) { toast('Your world is full of creatures! Left click one to send it home first.'); return; }
-      const e = Mobs.spawn(k.id, target.px + .5, target.py + .02, target.pz + .5, P.yaw + Math.PI); if (e) { burst(target.px, target.py, target.pz, [1, 1, .8], 10, 3); sfx.forge(); if (Mobs.list.length === 1) toast('Right click a creature to pet it. Left click sends it home.', 5); }
+      const e = Mobs.spawn(k.id, target.px + .5, target.py + .02, target.pz + .5, P.yaw + Math.PI); if (e) { burst(target.px, target.py, target.pz, [1, 1, .8], 10, 3); sfx.forge(); if (Mobs.list.length === 1) toast(touch ? 'Tap a creature to pet it. Hold your finger on it to send it home.' : 'Right click a creature to pet it. Left click sends it home.', 5); }
       return;
     }
     const id = hotbar[sel], m = mats[id];
@@ -449,7 +450,7 @@
       if (k.startsWith('Digit')) { const n = +k.slice(5); if (n >= 1 && n <= 9) { sel = n - 1; drawBar(); } }
       else if (k === 'KeyF') { e.preventDefault(); openPanel('forge'); }
       else if (k === 'KeyE') openPanel('bag');
-      else if (k === 'KeyG') { P.fly = !P.fly; P.vy = 0; toast(P.fly ? 'Flying! Space goes up, Shift goes down.' : 'Walking again.', 2); }
+      else if (k === 'KeyG') { P.fly = !P.fly; P.vy = 0; toggleFly(); }
       else if (k === 'KeyT') { timeTarget = (time > .1 && time < .6) ? .8 : .3; }
       else if (k === 'KeyH') $('help').classList.toggle('hide');
       else if (k === 'KeyC') copyBlock();
@@ -462,6 +463,7 @@
   addEventListener('blur', () => { for (const k in keys) keys[k] = false; held = 0; });
   canvas.addEventListener('mousedown', e => {
     if (state !== 'play') return;
+    if (touch) return;
     if (!document.pointerLockElement && !NOLOCK) { lock(); return; }
     if (e.button === 0) { breakBlock(); held = 1; repeat = .28; } else if (e.button === 2) { placeBlock(); held = 2; repeat = .28; } else if (e.button === 1) { e.preventDefault(); copyBlock(); }
   });
@@ -474,6 +476,57 @@
   addEventListener('wheel', e => { if (state !== 'play') return; sel = (sel + (e.deltaY > 0 ? 1 : 8)) % 9; drawBar(); }, { passive: true });
   addEventListener('beforeunload', () => { if (hasSave) save(); });
   setInterval(() => { if (PL.changed && state !== 'title') save(); }, 15000);
+
+  /* ---------- touch controls for tablets ---------- */
+  const joy = { x: 0, y: 0 };
+  function toggleFly() { toast(P.fly ? (touch ? 'Flying! Use ⤒ and ⤓ to go up and down.' : 'Flying! Space goes up, Shift goes down.') : 'Walking again.', 2); }
+  (function touchControls() {
+    function begin() {
+      if (touch) return; touch = true; document.body.classList.add('touch');
+      if (document.pointerLockElement) document.exitPointerLock();
+    }
+    addEventListener('touchstart', begin, { capture: true, passive: true });
+    // the stick: slide a thumb to walk
+    const pad = $('joy'), knob = $('knob'); let jid = null;
+    const jmove = t => { const r = pad.getBoundingClientRect(), R = r.width / 2; let x = (t.clientX - r.left - R) / R, y = (t.clientY - r.top - R) / R; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } joy.x = x; joy.y = y; knob.style.transform = 'translate(' + x * R * .6 + 'px,' + y * R * .6 + 'px)'; };
+    const jend = () => { jid = null; joy.x = joy.y = 0; knob.style.transform = ''; };
+    pad.addEventListener('touchstart', e => { e.preventDefault(); const t = e.changedTouches[0]; jid = t.identifier; jmove(t); }, { passive: false });
+    pad.addEventListener('touchmove', e => { e.preventDefault(); for (const t of e.changedTouches) if (t.identifier === jid) jmove(t); }, { passive: false });
+    pad.addEventListener('touchend', e => { for (const t of e.changedTouches) if (t.identifier === jid) jend(); });
+    pad.addEventListener('touchcancel', jend);
+    // buttons you hold down
+    const hold = (id, on, off) => { const b = $(id); b.addEventListener('touchstart', e => { e.preventDefault(); b.classList.add('on'); on(); }, { passive: false }); const up = e => { e.preventDefault(); b.classList.remove('on'); off(); }; b.addEventListener('touchend', up, { passive: false }); b.addEventListener('touchcancel', up, { passive: false }); };
+    hold('tJump', () => { keys.Space = true; }, () => { keys.Space = false; });
+    hold('tDown', () => { keys.ShiftLeft = true; }, () => { keys.ShiftLeft = false; });
+    hold('tBreak', () => { target = raycast(); breakBlock(); held = 1; repeat = .3; }, () => { held = 0; });
+    hold('tPlace', () => { target = raycast(); placeBlock(); }, () => { });
+    hold('tFly', () => { P.fly = !P.fly; P.vy = 0; toggleFly(); }, () => { });
+    hold('tTime', () => { timeTarget = (time > .1 && time < .6) ? .8 : .3; }, () => { });
+    // the world: drag to look around, tap to place, hold a finger still to break
+    let lid = null, lx = 0, ly = 0, sx0 = 0, sy0 = 0, moved = 0, t0 = 0, pressT = 0, pressing = false;
+    const aim = (cx, cy) => { camera.updateMatrixWorld(); const v = new THREE.Vector3(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1, .5).unproject(camera).sub(camera.position).normalize(); target = raycast(v); };
+    function pressBreak() { if (lid === null || state !== 'play') return; pressing = true; aim(sx0, sy0); breakBlock(); pressT = setTimeout(pressBreak, 260); }
+    canvas.addEventListener('touchstart', e => {
+      e.preventDefault(); if (state !== 'play' || lid !== null) return;
+      const t = e.changedTouches[0]; lid = t.identifier; lx = sx0 = t.clientX; ly = sy0 = t.clientY; moved = 0; t0 = performance.now(); pressing = false;
+      clearTimeout(pressT); pressT = setTimeout(pressBreak, 420); audio();
+    }, { passive: false });
+    canvas.addEventListener('touchmove', e => {
+      e.preventDefault();
+      for (const t of e.changedTouches) if (t.identifier === lid) {
+        const dx = t.clientX - lx, dy = t.clientY - ly; lx = t.clientX; ly = t.clientY; moved += Math.abs(dx) + Math.abs(dy);
+        if (moved > 14) { clearTimeout(pressT); if (!pressing) { P.yaw -= dx * .0052; P.pitch = U.clamp(P.pitch - dy * .0052, -1.55, 1.55); } }
+      }
+    }, { passive: false });
+    const lend = e => {
+      for (const t of e.changedTouches) if (t.identifier === lid) {
+        clearTimeout(pressT); lid = null;
+        if (!pressing && moved <= 14 && performance.now() - t0 < 400 && state === 'play') { aim(t.clientX, t.clientY); placeBlock(); }
+        pressing = false;
+      }
+    };
+    canvas.addEventListener('touchend', lend); canvas.addEventListener('touchcancel', lend);
+  })();
 
   /* ---------- moving the player ---------- */
   function boxHits(x, y, z) {
@@ -488,14 +541,14 @@
     return SOLID[id] ? mats[id] : null;
   }
   function physics(dt) {
-    const fw = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0), st = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
+    const fw = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) - joy.y, st = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + joy.x;
     const run = keys.ShiftLeft || keys.ShiftRight, jump = keys.Space;
     const body = mats[PL.getBlock(Math.floor(P.x), Math.floor(P.y + .5), Math.floor(P.z))], inLiq = body && body.liquid ? body : null;
     const g = P.ground ? groundMat() : null, gp = g ? g.props : {};
     let speed = P.fly ? 11 : run ? 7 : 4.6;
     if (!P.fly) { if (gp.speedy) speed *= 2.3; if (gp.sticky) speed *= .38; if (inLiq) speed *= inLiq.props.sticky ? .3 : .6; }
     let wx = -Math.sin(P.yaw) * fw + Math.cos(P.yaw) * st, wz = -Math.cos(P.yaw) * fw - Math.sin(P.yaw) * st;
-    const len = Math.hypot(wx, wz); if (len > 0) { wx *= speed / len; wz *= speed / len; }
+    const len = Math.hypot(wx, wz), push = Math.min(1, Math.hypot(fw, st)); if (len > 0) { wx *= speed * push / len; wz *= speed * push / len; }
     const grip = P.fly ? 10 : !P.ground ? (inLiq ? 6 : 2.6) : gp.slippery ? .9 : 14, k = Math.min(1, grip * dt);
     P.vx += (wx - P.vx) * k; P.vz += (wz - P.vz) * k;
     if (P.fly) { P.vy += (((jump ? 1 : 0) - (run ? 1 : 0)) * 9 - P.vy) * Math.min(1, 10 * dt); }
@@ -548,7 +601,7 @@
       if (held && target && !ctarget && (held === 1 || hotbar[sel] < MOB)) { repeat -= dt; if (repeat <= 0) { repeat = .17; if (held === 1) breakBlock(); else placeBlock(); target = raycast(); } }
       camera.position.set(P.x, P.y + 1.62, P.z); camera.rotation.set(P.pitch, P.yaw, 0);
       if (shake > 0) { shake -= dt; camera.position.x += (Math.random() - .5) * shake * .5; camera.position.y += (Math.random() - .5) * shake * .5; }
-      $('mode').textContent = P.fly ? '🕊️ Flying' : '';
+      $('mode').textContent = P.fly ? '🕊️ Flying' : ''; if (touch) $('tDown').classList.toggle('hide', !P.fly);
     } else if (state === 'title') {              // slowly circle over the land behind the title
       orbit += dt * .12; const cx = P.x, cz = P.z;
       camera.position.set(cx + Math.cos(orbit) * 26, P.y + 16, cz + Math.sin(orbit) * 26); camera.lookAt(cx, P.y + 2, cz);
