@@ -28,3 +28,11 @@ Every weapon stays with you for the rest of the game.
 - `img/`: painted pictures for the menu, title cards and cutscenes
 
 Sound and the older eras' art are made in code. When you change a script, bump its `?v=` number in `index.html`.
+
+## Quests, rounds and full-quality graphics
+
+- Every era now draws at full resolution with smooth textures and sprites; the era still sets the art style, not the blur.
+- Levels 1 and 7 are played in **rounds**: the same room is rebuilt into a different arena each round (`rounds` in `js/levels.js`, `startRound` in `js/game.js`).
+- Levels 2 to 6 have a **quest list** (`QUESTS` in `js/game.js`), shown at the top left.
+- **Blocks** (`BLOCKS`) can be broken, mined or built: bricks, bonus crates, cracked walls, cages, trees, stone, ore, bridge planks.
+- **Things you use with E** (`addUse` / `useIt`): the Elder, the shop, terminals, crew pods, the crafting table, bridge spots, the golden chest, beacons and pylons.

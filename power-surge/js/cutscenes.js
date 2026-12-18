@@ -94,55 +94,57 @@
 
   /* painted pictures (img/ folder) that some scenes use */
   const PICS = {};
-  function pic(x, name, t, zoom) {
-    let im = PICS[name]; if (!im) { im = PICS[name] = new Image(); im.src = 'img/' + name + '.jpg'; }
-    if (!im.complete || !im.naturalWidth) { R(x, '#000', 0, 0, W, H); return; }
-    const z = 1 + (zoom || 0) * Math.min(1, t / 6), w = W * z, h = H * z; x.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
+  /* zoom: how much it creeps in over 6 seconds. z0: starting zoom. fx, fy: the spot (0-1) the zoom holds on. */
+  function pic(x, name, t, zoom, z0, fx, fy) {
+    let im = PICS[name]; if (!im) { im = PICS[name] = new Image(); im.src = 'img/' + name + '.jpg?v=1'; }
+    if (!im.complete || !im.naturalWidth) { R(x, '#000', 0, 0, W, H); return false; }
+    const z = (z0 || 1) + (zoom || 0) * Math.min(1, t / 6), w = W * z, h = H * z; x.drawImage(im, -(w - W) * (fx === undefined ? 0.5 : fx), -(h - H) * (fy === undefined ? 0.5 : fy), w, h); return true;
   }
-  CS.preload = function () { pic({ fillRect() { }, drawImage() { } }, 'sucked-in', 0); pic({ fillRect() { }, drawImage() { } }, 'glitch-king', 0); };
+  const flash = (x, a) => { if (a > 0) R(x, 'rgba(255,255,255,' + Math.min(1, a) + ')', 0, 0, W, H); };
+  CS.preload = function () { const no = { fillRect() { }, drawImage() { } }; for (const n of ['intro-house', 'intro-playing', 'intro-strike', 'intro-pulled', 'intro-pip', 'intro-king', 'intro-portals', 'after1-a', 'after1-b']) pic(no, n, 0); };
 
   /* ---- the script ---- */
   const S = CS.SCRIPTS = {
     intro: [
-      { d: (x, t) => house(x, t, (t % 2.6) > 2.4), sfx: 'thunder', text: 'It was the stormiest night of the whole summer.' },
-      { d: (x, t) => { room(x, t); dex(x, 160, 152, 1.5, { back: 1, sit: 1, arms: 'pad' }); }, text: 'Dex did not care. Dex had EVERY game console ever made, and all of them were plugged into one TV.' },
-      { d: (x, t) => { room(x, t); dex(x, 160, 152, 1.5, { back: 1, sit: 1, arms: 'pad' }); R(x, '#ddd', 150, 132, 22, 5); R(x, 'rgba(255,120,0,' + (0.4 + Math.sin(t * 10) * 0.3) + ')', 146, 128, 30, 12); }, text: 'One power strip. Nine consoles. "That thing is going to catch fire," Mom always said. Mom was almost right.' },
-      { d: (x, t) => { const f = t < 0.5 || (t > 1 && t < 1.3); if (f) { house(x, t, true); } else { room(x, t, { glow: Math.min(1.4, t * 0.5), dark: 1 }); dex(x, 160, 152, 1.5, { back: 1, sit: 1, arms: 'up' }); } }, sfx: 'zap', text: 'KRA-KOOOM! Lightning hit the antenna, ran down the wire and jumped into all nine consoles at once.' },
-      { d: (x, t) => { pic(x, 'sucked-in', t, 0.12); if (t < 0.25) R(x, 'rgba(255,255,255,' + (1 - t * 4) + ')', 0, 0, W, H); }, sfx: 'portal', text: 'The screen went white. Then it PULLED. Dex, his socks and his snack were sucked right into the TV!' },
-      { d: (x, t) => { R(x, '#000', 0, 0, W, H); if (t > 1) pip(x, 160, 90, t, 1); }, text: 'Darkness. Then one tiny square of light. "Hi! I am Pip. I am the very first pixel. You are inside the games now."' },
-      { d: (x, t) => { R(x, '#02153c', 0, 0, W, H); const im = PICS['glitch-king']; if (im && im.naturalWidth) x.drawImage(im, 150, 4 + Math.sin(t * 2) * 3, 150, 171); else glitchKing(x, t, 220, 80, 0.9); pip(x, 80, 90, t, 1); }, sfx: 'zap', text: '"That lightning woke up something bad: the GLITCH KING. He lives in the newest console. To get home you must beat him."' },
-      { d: (x, t) => { R(x, '#000', 0, 0, W, H); pip(x, 160, 70, t, 1); for (let i = 0; i < 7; i++) { R(x, i === 0 ? '#5cff5c' : '#333', 62 + i * 30, 120, 22, 12); } R(x, '#fff', 62 + ((t * 2) % 7 | 0) * 30, 136, 22, 2); }, text: '"The only way there is THROUGH every console, oldest to newest. Grab a blaster. We start in 1977!"' }
+      { d: (x, t) => { if (!pic(x, 'intro-house', t, 0.1, 1, 0.6, 0.3)) house(x, t, false); flash(x, (t % 3.1) > 2.95 ? 0.6 : 0); }, sfx: 'thunder', text: 'It was the stormiest night of the whole summer.' },
+      { d: (x, t) => { if (!pic(x, 'intro-playing', t, 0.25, 1.15, 0.42, 0.1)) room(x, t); }, text: 'Dex did not care. Dex had EVERY game console ever made, and all of them were plugged into one TV.' },
+      { d: (x, t) => { if (!pic(x, 'intro-playing', t, 0.3, 1.3, 0.85, 0.95)) room(x, t); R(x, 'rgba(255,90,0,' + (0.1 + Math.sin(t * 10) * 0.08) + ')', 0, 0, W, H); }, text: 'One power strip. Nine consoles. "That thing is going to catch fire," Mom always said. Mom was almost right.' },
+      { d: (x, t) => { if (!pic(x, 'intro-strike', t, 0.12, 1, 0.7, 0.3)) room(x, t, { glow: 1.2, dark: 1 }); flash(x, t < 0.4 ? 1 - t * 2.5 : (t > 1.2 && t < 1.4) ? 0.7 : 0); }, sfx: 'zap', text: 'KRA-KOOOM! Lightning hit the antenna, ran down the wire and jumped into all nine consoles at once.' },
+      { d: (x, t) => { if (!pic(x, 'intro-pulled', t, 0.15, 1, 0.65, 0.2)) room(x, t, { glow: 1.5, dark: 1 }); flash(x, 1 - t * 4); }, sfx: 'portal', text: 'The screen went white. Then it PULLED. Dex, his socks and his snack were sucked right into the TV!' },
+      { d: (x, t) => { if (!pic(x, 'intro-pip', t, 0.25, 1, 0.5, 0.52)) { R(x, '#000', 0, 0, W, H); pip(x, 160, 90, t, 1); } R(x, 'rgba(0,0,0,' + Math.max(0, 1 - t) + ')', 0, 0, W, H); }, text: 'Darkness. Then one tiny square of light. "Hi! I am Pip. I am the very first pixel. You are inside the games now."' },
+      { d: (x, t) => { if (!pic(x, 'intro-king', t, 0.12, 1, 0.65, 0.3)) { R(x, '#000', 0, 0, W, H); glitchKing(x, t, 220, 80, 0.9); } flash(x, t < 0.3 ? 0.8 - t * 2.6 : 0); }, sfx: 'zap', text: '"That lightning woke up something bad: the GLITCH KING. He lives in the newest console. To get home you must beat him."' },
+      { d: (x, t) => { if (!pic(x, 'intro-portals', t, 0.14, 1, 0.2, 0.5)) { R(x, '#000', 0, 0, W, H); pip(x, 160, 70, t, 1); } }, text: '"The only way there is THROUGH every console, oldest to newest. Grab a blaster. We start in 1977!"' }
     ],
     after1: [
-      { era: 1, d: (x, t) => { inside(x, t, 1); dex(x, 120, 150, 1.4, { arms: 'up' }); pip(x, 190, 100, t, 1); }, text: '"You cleared the screen! Back then, that was the whole game. One screen, forever, just getting faster."' },
-      { era: 2, d: (x, t) => { inside(x, t, 2); dex(x, 110, 140, 1.4); pip(x, 180, 96, t, 2); }, text: '"Whoa, I have EYES now! Welcome to 8 bits. Games learned to scroll sideways, so everybody started jumping."' }
+      { d: (x, t) => { if (!pic(x, 'after1-a', t, 0.08, 1, 0.5, 0.5)) { inside(x, t, 1); dex(x, 120, 150, 1.4); pip(x, 190, 100, t, 1); } }, text: '"You cleared the screen! Back then, that was the whole game. One screen, forever, just getting faster."' },
+      { d: (x, t) => { if (!pic(x, 'after1-b', t, 0.12, 1, 0.3, 0.6)) { inside(x, t, 2); dex(x, 120, 150, 1.4); pip(x, 190, 100, t, 2); } }, text: '"Whoa, I have EYES now! Welcome to 8 bits. Games learned to scroll sideways, so everybody started jumping."' }
     ],
     after2: [
-      { era: 2, d: (x, t) => { inside(x, t, 2); dex(x, 110, 140, 1.4, { arms: 'up' }); pip(x, 180, 96, t, 2); R(x, '#eee', 260, 60, 4, 80); P(x, '#ff3b3b', [264, 62, 296, 70, 264, 80]); }, text: '"You hit the flag! Keep that Ember Flinger. Everything you find comes with you. The Glitch King hates that."' },
-      { era: 3, d: (x, t) => { inside(x, t, 3); dex(x, 120, 150, 1.4); pip(x, 190, 100, t, 3); }, text: '"16 bits! More colours, bigger worlds, and stories that took forty hours. Look for a key and a very large door."' }
+      { d: (x, t) => { if (!pic(x, 'after2-a', t, 0.12, 1, 0.55, 0.4)) { inside(x, t, 2); dex(x, 120, 150, 1.4); pip(x, 190, 100, t, 2); } }, text: '"You hit the flag! Keep that Ember Flinger. Everything you find comes with you. The Glitch King hates that."' },
+      { d: (x, t) => { if (!pic(x, 'after2-b', t, 0.14, 1, 0.6, 0.5)) { inside(x, t, 3); dex(x, 120, 150, 1.4); pip(x, 190, 100, t, 3); } }, text: '"16 bits! More colours, bigger worlds, and stories that took forty hours. Look for two keys and two very large doors."' }
     ],
     after3: [
-      { era: 3, d: (x, t) => { inside(x, t, 3); dex(x, 120, 150, 1.4, { arms: 'up' }); pip(x, 190, 100, t, 3); glitchKing(x, t, 260, 60, 0.5); }, sfx: 'zap', text: 'The Dark Knight fell. On the dungeon wall a face flickered. "CUTE," buzzed the Glitch King. "BUT FLAT. TRY A THIRD DIMENSION."' },
-      { era: 4, d: (x, t) => { inside(x, t, 4); dex(x, 120, 156, 1.4, { scared: 1 }); pip(x, 195, 104, t, 4); }, text: '"Polygons! Real 3D! Also fog, because the console cannot draw very far. Collect the five Poly Stars and mind the zombies."' }
+      { d: (x, t) => { if (!pic(x, 'after3-a', t, 0.12, 1, 0.6, 0.4)) { inside(x, t, 3); dex(x, 120, 150, 1.4); pip(x, 190, 100, t, 3); } }, sfx: 'zap', text: 'The Dark Knight fell. On the dungeon wall a face flickered. "CUTE," buzzed the Glitch King. "BUT FLAT. TRY A THIRD DIMENSION."' },
+      { d: (x, t) => { if (!pic(x, 'after3-b', t, 0.12, 1, 0.6, 0.4)) { inside(x, t, 4); dex(x, 120, 150, 1.4); pip(x, 190, 100, t, 4); } }, text: '"Polygons! Real 3D! Also fog, because the console cannot draw very far. Collect the eight Poly Stars and mind the zombies."' }
     ],
     after4: [
-      { era: 4, d: (x, t) => { inside(x, t, 4); dex(x, 120, 156, 1.4, { arms: 'up' }); pip(x, 195, 104, t, 4); }, text: '"Five stars! I have ARMS now, look!" Pip waved. The fog pulled back and everything turned sharp and shiny.' },
-      { era: 5, d: (x, t) => { inside(x, t, 5); dex(x, 110, 156, 1.4); pip(x, 60, 100, t, 5); }, text: '"High definition. Space marines, big guns and a shield that grows back if you hide. Three reactor cores power this place. Break them."' }
+      { d: (x, t) => { if (!pic(x, 'after4-a', t, 0.12, 1, 0.5, 0.4)) { inside(x, t, 4); dex(x, 120, 150, 1.4); pip(x, 190, 100, t, 4); } }, text: '"Eight stars! I have ARMS now, look!" Pip waved. The fog pulled back and everything turned sharp and shiny.' },
+      { d: (x, t) => { if (!pic(x, 'after4-b', t, 0.12, 1, 0.7, 0.5)) { inside(x, t, 5); dex(x, 120, 150, 1.4); pip(x, 190, 100, t, 5); } }, text: '"High definition. Space marines, big guns and a shield that grows back if you hide. Five reactor cores power this place. Break them."' }
     ],
     after5: [
-      { era: 5, d: (x, t) => { inside(x, t, 5); R(x, 'rgba(255,80,40,' + (0.3 + Math.sin(t * 8) * 0.2) + ')', 0, 0, W, H); dex(x, 110, 156, 1.4, { scared: 1, arms: 'up' }); pip(x, 60, 100, t, 5); }, sfx: 'boom', text: 'The last core blew. Alarms howled. "JUMP!" yelled Pip, and they dived out of the airlock into open sky.' },
-      { era: 6, d: (x, t) => { inside(x, t, 6); dex(x, 150, 40 + Math.min(90, t * 26), 1.2, { arms: 'up', scared: 1 }); pip(x, 200, 30 + Math.min(80, t * 24), t, 6); }, text: '"The online era! Eleven other players just landed on this island and a storm is closing in. Last one standing wins."' }
+      { d: (x, t) => { if (!pic(x, 'after5-a', t, 0.14, 1, 0.4, 0.5)) { inside(x, t, 5); dex(x, 120, 150, 1.4); pip(x, 190, 100, t, 5); } }, sfx: 'boom', text: 'The last core blew. Alarms howled. "JUMP!" yelled Pip, and they dived out of the airlock into open sky.' },
+      { d: (x, t) => { if (!pic(x, 'after5-b', t, 0.14, 1, 0.5, 0.5)) { inside(x, t, 6); dex(x, 120, 150, 1.4); pip(x, 190, 100, t, 6); } }, text: '"The online era! Nineteen other players just landed on this island and a storm is closing in. Last one standing wins."' }
     ],
     after6: [
-      { era: 6, d: (x, t) => { inside(x, t, 6); dex(x, 150, 150, 1.5, { arms: 'up' }); pip(x, 210, 96, t, 6); x.fillStyle = '#fff06a'; x.font = 'bold 26px sans-serif'; x.textAlign = 'center'; x.fillText('#1', 160, 50); }, sfx: 'win', text: 'Number one! Confetti fell. Then the whole island folded up like paper and the sky filled with glowing lines.' },
-      { era: 7, d: (x, t) => { inside(x, t, 7); dex(x, 130, 160, 1.4); pip(x, 200, 110, t, 7); glitchKing(x, t, 160, 50, 0.7); }, sfx: 'zap', text: '"This is it. The newest machine. Virtual reality." A giant TV with a crown turned around. "WELCOME TO MY THRONE ROOM, PLAYER ONE."' }
+      { d: (x, t) => { if (!pic(x, 'after6-a', t, 0.12, 1, 0.6, 0.3)) { inside(x, t, 6); dex(x, 120, 150, 1.4); pip(x, 190, 100, t, 6); } }, sfx: 'win', text: 'Number one! Confetti fell. Then the whole island folded up like paper and the sky filled with glowing lines.' },
+      { d: (x, t) => { if (!pic(x, 'after6-b', t, 0.14, 1, 0.6, 0.25)) { inside(x, t, 7); dex(x, 120, 150, 1.4); pip(x, 190, 100, t, 7); } }, sfx: 'zap', text: '"This is it. The newest machine. Virtual reality." A giant TV with a crown turned around. "WELCOME TO MY THRONE ROOM, PLAYER ONE."' }
     ],
     ending: [
-      { era: 7, d: (x, t) => { inside(x, t, 7); glitchKing(x, t, 160 + Math.sin(t * 30) * 4, 70, 1.1 - Math.min(0.9, t * 0.2)); dex(x, 130, 160, 1.4, { arms: 'up' }); pip(x, 200, 110, t, 7); for (let i = 0; i < 30; i++) R(x, ['#f3d', '#3df', '#ff6'][i % 3], 160 + Math.cos(i * 2.4) * t * 30, 70 + Math.sin(i * 2.4) * t * 22, 3, 3); }, sfx: 'boom', text: '"NO! I HAD INFINITE LIVES!" The Glitch King crackled, shrank, and popped like an old TV being switched off.' },
-      { era: 7, d: (x, t) => { inside(x, t, 7); dex(x, 130, 160, 1.4); pip(x, 180, 120, t, 7); E(x, 'rgba(255,255,255,' + Math.min(1, t * 0.25) + ')', 160, 90, t * 30, t * 30); }, sfx: 'portal', text: '"The way home is open," said Pip. "Go on. I belong in here. But look for me. I am in every game you will ever play."' },
-      { d: (x, t) => { room(x, t, { glow: Math.max(0, 1.4 - t * 0.5) }); const k = Math.min(1, t / 2); dex(x, 153 + 7 * k, 60 + 92 * k, 0.3 + 1.2 * k, { arms: 'up' }); }, text: 'FWOOMP. Dex landed on his bedroom carpet. The storm was over. All nine consoles were humming, good as new.' },
-      { d: (x, t) => { room(x, t, { screen: (c, tt) => { R(c, '#103', 124, 36, 58, 46); pip(c, 153, 59, tt, 3); } }); dex(x, 160, 152, 1.5, { back: 1, sit: 1 }); }, text: '"Dex! Dinner!" called Mom. "One sec!" On the TV, one tiny yellow pixel blinked at him. Twice. Like a wink.' },
-      { d: (x, t) => { R(x, '#000', 0, 0, W, H); pip(x, 160, 70, t, 7); x.fillStyle = '#fff'; x.font = 'bold 22px monospace'; x.textAlign = 'center'; x.fillText('THE END', 160, 120); x.font = '9px monospace'; x.fillStyle = '#9cf'; x.fillText('Thanks for playing POWER SURGE', 160, 140); }, sfx: 'win', text: 'You beat every era of video games, from 1977 to tomorrow. Game over. You win!' }
+      { d: (x, t) => { if (!pic(x, 'ending-1', t, 0.12, 1, 0.5, 0.6)) { inside(x, t, 7); dex(x, 120, 150, 1.4); pip(x, 190, 100, t, 7); } }, sfx: 'boom', text: '"NO! I HAD INFINITE LIVES!" The Glitch King crackled, shrank, and popped like an old TV being switched off.' },
+      { d: (x, t) => { if (!pic(x, 'ending-2', t, 0.12, 1, 0.75, 0.4)) { inside(x, t, 7); dex(x, 120, 150, 1.4); pip(x, 190, 100, t, 7); } }, sfx: 'portal', text: '"The way home is open," said Pip. "Go on. I belong in here. But look for me. I am in every game you will ever play."' },
+      { d: (x, t) => { if (!pic(x, 'ending-3', t, 0.1, 1, 0.5, 0.6)) { room(x, t); } }, text: 'FWOOMP. Dex landed on his bedroom carpet. The storm was over. All nine consoles were humming, good as new.' },
+      { d: (x, t) => { if (!pic(x, 'ending-4', t, 0.16, 1, 0.9, 0.3)) { room(x, t); } }, text: '"Dex! Dinner!" called Mom. "One sec!" On the TV, one tiny yellow pixel blinked at him. Twice. Like a wink.' },
+      { d: (x, t) => { if (!pic(x, 'ending-5', t, 0.04, 1, 0.5, 0.4)) { inside(x, t, 7); dex(x, 120, 150, 1.4); pip(x, 190, 100, t, 7); } x.fillStyle = '#fff'; x.font = 'bold 22px monospace'; x.textAlign = 'center'; x.fillText('THE END', 160, 122); x.font = '9px monospace'; x.fillStyle = '#9cf'; x.fillText('Thanks for playing POWER SURGE', 160, 142); }, sfx: 'win', text: 'You beat every era of video games, from 1977 to tomorrow. Game over. You win!' }
     ]
   };
 
@@ -152,7 +154,7 @@
     el = document.getElementById('cut'); can = document.getElementById('cutCanvas'); txt = document.getElementById('cutText'); hint = document.getElementById('cutHint');
     ctx = can.getContext('2d'); low = low || document.createElement('canvas'); lctx = low.getContext('2d');
     cur = { list: S[name], i: -1, t: 0, shown: 0, done: done, last: performance.now() };
-    el.classList.remove('hide'); PS.audio.music(0); CS.preload(); next(); requestAnimationFrame(loop);
+    el.classList.remove('hide'); PS.audio.music(name === 'ending' ? 'ending' : 'story'); CS.preload(); if (name !== 'intro') { const no = { fillRect() { }, drawImage() { } }, pre = name === 'ending' ? 'ending-' : name + '-'; for (const k of name === 'ending' ? [1, 2, 3, 4, 5] : ['a', 'b']) pic(no, pre + k, 0); } next(); requestAnimationFrame(loop);
   };
   function next() {
     cur.i++; if (cur.i >= cur.list.length) { const d = cur.done; cur = null; el.classList.add('hide'); if (d) d(); return; }

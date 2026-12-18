@@ -29,6 +29,11 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 #arrow{display:inline-block;font-size:26px;line-height:1;color:var(--c)}
 #dist{font-size:13px;opacity:.9}
 #goal{font-size:clamp(13px,1.6vw,19px);margin-top:2px;color:var(--c)}
+#quests{position:absolute;left:14px;top:52px;max-width:min(40vw,430px);white-space:pre-line;font-size:clamp(11px,1.25vw,15px);line-height:1.45;background:rgba(0,0,0,.5);padding:6px 10px;border-radius:6px;border-left:3px solid var(--c);color:#fff;font-family:system-ui,sans-serif}
+#quests:empty{display:none}
+#inv{position:absolute;left:14px;bottom:86px;font-size:clamp(12px,1.4vw,16px);color:#fff06a;background:rgba(0,0,0,.5);padding:3px 9px;border-radius:5px;font-family:system-ui,sans-serif}
+#inv:empty{display:none}
+#prompt{position:absolute;left:0;right:0;top:60%;text-align:center;font-size:clamp(15px,2vw,24px);color:#fff06a;text-shadow:0 0 6px #000,0 2px 0 #000;display:none}
 #score{position:absolute;top:10px;right:14px;font-size:clamp(18px,2.4vw,30px);letter-spacing:2px;color:var(--c)}
 #score:before{content:"SCORE ";font-size:.55em}
 #bl{position:absolute;left:14px;bottom:14px;width:min(34vw,300px)}
@@ -65,6 +70,8 @@ body{--c:#fff}
 
 /* touch */
 #touch{position:fixed;inset:0;z-index:6}
+#touch .u,#touch.use .g{display:none}#touch.use .u{display:inline}#touch.use b[data-b=swap]{background:rgba(255,240,106,.5)}
+#touch span{pointer-events:none}
 #touch b{position:absolute;width:74px;height:74px;border-radius:50%;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;font-size:13px}
 #touch b[data-b=fire]{right:22px;bottom:120px;width:92px;height:92px}#touch b[data-b=jump]{right:128px;bottom:60px}#touch b[data-b=swap]{right:22px;bottom:230px;width:58px;height:58px}#touch b[data-b=pause]{right:12px;top:48px;width:44px;height:44px}
 
@@ -76,7 +83,12 @@ body{--c:#fff}
 
 /* menus */
 .screen{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(3,2,10,.9);padding:16px;overflow-y:auto;text-align:center}
-#menu{background:linear-gradient(rgba(5,3,13,.55),rgba(5,3,13,.88)),url(img/sucked-in.jpg) center/cover #05030d}
+#menu{background:linear-gradient(rgba(5,3,13,0) 62%,rgba(5,3,13,.8)),url(img/title.jpg?v=1) center top/cover #05030d;justify-content:flex-end;padding-bottom:34px}
+#menu .logo,#menu .sub{position:absolute;left:-9999px}
+#menu #menuBg{display:none}
+@media (max-aspect-ratio:13/10){#menu{background-size:auto,100% auto;background-repeat:no-repeat;justify-content:flex-start;padding-top:calc(56vw + 24px)}}
+#menu .mrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:980px}
+#menu .btn{min-width:200px;background:rgba(18,9,42,.88)}
 #menuBg{position:absolute;left:0;right:0;bottom:0;width:100%;height:30%;image-rendering:pixelated;z-index:-1;opacity:.8}
 .cast{width:min(92vw,640px);border:3px solid #fff}
 .logo{font-family:Impact,'Arial Black',sans-serif;font-size:clamp(54px,13vw,150px);line-height:.9;letter-spacing:4px;color:#fff06a;text-shadow:0 0 30px #ff4df0,5px 5px 0 #ff4df0,10px 10px 0 #3bd0ff;transform:skewX(-7deg)}
@@ -108,11 +120,12 @@ h2{font-size:clamp(24px,4vw,44px);margin:0;color:#fff06a;letter-spacing:3px}
   <div id="boss"><span id="bossName"></span><div class="bar"><i id="bossFill"></i></div></div>
   <div id="feed"></div>
   <div id="msg"></div>
+  <div id="quests"></div><div id="inv"></div><div id="prompt"></div>
   <div id="bl"><div id="hpRow"><small>HEALTH</small><span id="hpNum">100</span></div><div class="bar"><i id="hpFill"></i></div><div class="bar" id="shield"><i id="shFill"></i></div></div>
   <div id="br"><div id="ammo">&infin;</div><div id="wname"></div><div id="wbar"></div></div>
   <div id="card"><img id="cardImg" alt=""><div id="cardYear"></div><div id="cardName"></div><div id="cardGenre"></div></div>
 </div>
-<div id="touch" class="hide"><b data-b="fire">FIRE</b><b data-b="jump">JUMP</b><b data-b="swap">GUN</b><b data-b="pause">II</b></div>
+<div id="touch" class="hide"><b data-b="fire">FIRE</b><b data-b="jump">JUMP</b><b data-b="swap"><span class="g">GUN</span><span class="u">USE</span></b><b data-b="pause">II</b></div>
 
 <div id="cut" class="hide"><canvas id="cutCanvas" width="960" height="540"></canvas><div id="cutText"></div><div id="cutHint"></div></div>
 
@@ -120,12 +133,14 @@ h2{font-size:clamp(24px,4vw,44px);margin:0;color:#fff06a;letter-spacing:3px}
   <canvas id="menuBg" width="320" height="180"></canvas>
   <div class="logo">POWER <span>SURGE</span></div>
   <div class="sub">SUCKED INTO THE SCREEN</div>
+  <div class="mrow">
   <button class="btn" id="btnNew">NEW GAME</button>
   <button class="btn hide" id="btnContinue">CONTINUE</button>
   <button class="btn" id="btnLevels">LEVEL SELECT</button>
   <button class="btn" id="btnHow">HOW TO PLAY</button>
   <button class="btn" id="btnOpts">OPTIONS</button>
-  <div class="foot">A Morrfish game &bull; seven eras, seven weapons, one very angry television</div>
+  </div>
+  <div class="foot" id="sndHint">Click anywhere to turn the music on &bull; A Morrfish game &bull; seven eras, seven weapons, one very angry television</div>
 </div>
 
 <div id="levels" class="screen hide"><h2>LEVEL SELECT</h2><div id="lvList"></div><button class="btn small back">BACK</button></div>
@@ -136,8 +151,8 @@ h2{font-size:clamp(24px,4vw,44px);margin:0;color:#fff06a;letter-spacing:3px}
     <div><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move &nbsp; <kbd>MOUSE</kbd> look &nbsp; <kbd>CLICK</kbd> shoot</div>
     <div><kbd>SPACE</kbd> jump &nbsp; <kbd>SHIFT</kbd> run &nbsp; <kbd>1</kbd>-<kbd>7</kbd> or mouse wheel: change weapon &nbsp; <kbd>Q</kbd> last weapon</div>
     <div>No mouse? <kbd>ARROWS</kbd> look around and <kbd>F</kbd> shoots. A game controller works too.</div>
-    <div><kbd>ESC</kbd> pause</div>
-    <div style="margin-top:8px">Every level is a different console era with its own kind of game. Each era hides a <b>new weapon</b> near the start, and you keep every weapon you find. The arrow at the top of the screen points to your goal.</div>
+    <div><kbd>E</kbd> use things: talk, hack, craft and build (when nothing is near, E swaps weapon) &nbsp; <kbd>ESC</kbd> pause</div>
+    <div style="margin-top:8px">Every level is a different console era with its own kind of game. Each era hides a <b>new weapon</b> near the start, and you keep every weapon you find. Your <b>quests</b> are listed at the top left, and the arrow at the top of the screen points to the next one. Shooting can <b>break</b> crates, cracked walls, trees and rocks.</div>
   </div>
   <button class="btn small back">BACK</button></div>
 
@@ -155,11 +170,11 @@ h2{font-size:clamp(24px,4vw,44px);margin:0;color:#fff06a;letter-spacing:3px}
 
 <script src="js/three.min.js"></script>
 <script src="js/GLTFLoader.js"></script>
-<script src="js/levels.js?v=3"></script>
-<script src="js/art.js?v=4"></script>
-<script src="js/audio.js?v=2"></script>
-<script src="js/cutscenes.js?v=2"></script>
-<script src="js/game.js?v=4"></script>
+<script src="js/levels.js?v=4"></script>
+<script src="js/art.js?v=6"></script>
+<script src="js/audio.js?v=3"></script>
+<script src="js/cutscenes.js?v=5"></script>
+<script src="js/game.js?v=6"></script>
 <script src="../arcade/back.js" data-pos="tl"></script>
 </body>
 </html>
