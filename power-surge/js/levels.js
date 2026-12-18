@@ -109,6 +109,10 @@
           for (let z = 5; z <= 19; z += 2) for (let x = 3; x <= 23; x += 2) { g.set(x, z, '3'); const d = R(); if (d < 0.4) g.set(x + 1, z, '3'); else if (d < 0.7 && z < 19) g.set(x, z + 1, '3'); }
           const seen = {}, q = [[13, 22]]; seen[13 + ',' + 22] = 1; const ok = [];
           while (q.length) { const c = q.shift(); for (const d of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = c[0] + d[0], z = c[1] + d[1], k = x + ',' + z; if (seen[k] || g.g[z][x] !== '.') continue; seen[k] = 1; q.push([x, z]); if (z < 20 && z > 3 && (x + z) % 2 === 0) ok.push([x, z]); } }
+          for (const cn of [[1, 4], [25, 4], [1, 18], [25, 18]]) {        // four big power orbs, one near each corner
+            let bi = -1, bd = 1e9; ok.forEach((c, i) => { const d = Math.abs(c[0] - cn[0]) + Math.abs(c[1] - cn[1]); if (d < bd) { bd = d; bi = i; } });
+            if (bi >= 0) { const c = ok.splice(bi, 1)[0]; g.put('p', c[0], c[1]); }
+          }
           for (let i = 0; i < 28 && ok.length; i++) { const c = ok.splice(Math.floor(R() * ok.length), 1)[0]; g.put('d', c[0], c[1]); }
         } },
       { name: 'ROCK FIELD', goal: 'Blast the space rocks (they split!)', foes: [['rock', 6], ['invader', 3]],

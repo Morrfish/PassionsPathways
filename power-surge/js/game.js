@@ -93,7 +93,7 @@
       else if (e.c === 'D') { Wd.H[e.z * g.w + e.x] = WALL; const m = new T.Mesh(new T.BoxGeometry(CS, 5, CS), new T.MeshBasicMaterial({ map: A.sprite('door')[0] })); m.position.set(x, 2.5, z); scene.add(m); Wd.doors.push({ x: x, z: z, cx: e.x, cz: e.z, mesh: m }); }
       else if (e.c === 'T') { if (era.style === 'hd') { if (lights++ < 9) { Wd.lamps.push([x, z]); if (Wd.lampPool.length < 4) { const l = new T.PointLight(0x9fdcff, 1.6, 22); scene.add(l); Wd.lampPool.push(l); } const bulb = new T.Mesh(new T.BoxGeometry(1.2, 0.08, 1.2), new T.MeshBasicMaterial({ color: 0xcfeeff })); bulb.position.set(x, WALL - 0.05, z); scene.add(bulb); } } else addPick('torch', x, z, h, true); }
       else if (e.c === 'W') { if (first || save.weapons.indexOf(era.id) < 0) addPick('weapon', x, z, h); }
-      else { const kind = { h: 'health', m: 'ammo', k: 'key', c: 'coin', s: 'star', q: 'chest', S: 'shard', G: 'gem', d: 'dot', o: 'cup' }[e.c]; if (kind) addPick(kind, x, z, h); }
+      else { const kind = { h: 'health', m: 'ammo', k: 'key', c: 'coin', s: 'star', q: 'chest', S: 'shard', G: 'gem', d: 'dot', o: 'cup', p: 'power' }[e.c]; if (kind) addPick(kind, x, z, h); }
     }
   }
   function buildLevel(n) {
@@ -107,7 +107,7 @@
     setGrid(g); meshTerrain(A.world(era, def.rounds ? def.rounds[0].pal : null));
     decorate(era, g);
     // the player
-    const sv = G.p, p = G.p = { x: 0, y: 0, z: 0, vy: 0, yaw: 0, pitch: 0, hp: 100, shield: era.shield ? 50 : 0, cd: 0, key: 0, safe: [0, 0, 0], hurtT: 9, bob: 0, recoil: 0, fireT: 9, boost: 0, cur: sv ? sv.cur : 1, last: 1, ammo: {} };
+    const sv = G.p, p = G.p = { x: 0, y: 0, z: 0, vy: 0, yaw: 0, pitch: 0, hp: 100, shield: era.shield ? 50 : 0, cd: 0, key: 0, safe: [0, 0, 0], hurtT: 9, bob: 0, recoil: 0, fireT: 9, boost: 0, inv: 0, cur: sv ? sv.cur : 1, last: 1, ammo: {} };
     for (const w of PS.WEAPONS) p.ammo[w.id] = w.ammo;
     if (save.weapons.indexOf(p.cur) < 0) p.cur = 1;
     placeEnts(g, true);
@@ -115,7 +115,7 @@
     Wd.rivals0 = Wd.enemies.filter(e => e.type === 'rival').length;
     if (st === 'hd') { Wd.torch = new T.PointLight(0xffffff, 0.9, 16); scene.add(Wd.torch); }
     if (era.id === 3) { Wd.torch = new T.PointLight(0xffc890, 0.9, 22); scene.add(Wd.torch); }
-    document.body.className = 'era' + era.id; resize(); hudInv(); $('prompt').style.display = 'none';
+    document.body.className = 'era' + era.id; resize(); hudInv(); $('prompt').style.display = 'none'; $('power').style.display = 'none';
   }
   /* a new round in the same room: the whole arena is rebuilt as a different game */
   function clearThings() {
@@ -131,7 +131,7 @@
     for (const w of r.foes || []) for (let i = 0; i < w[1]; i++) { const s = PS.ENEMIES[w[0]].big && w[1] === 1 ? [Wd.w, 10] : freeSpot(zz[0], zz[1]); spawn(w[0], s[0], s[1]); }
   }
   function startRound(i) {
-    const def = Wd.def, r = def.rounds[i], p = G.p; Wd.round = i; Wd.roundDone = false; Wd.cnt = {};
+    const def = Wd.def, r = def.rounds[i], p = G.p; Wd.round = i; Wd.roundDone = false; Wd.cnt = {}; p.inv = 0; $('power').style.display = 'none';
     clearThings();
     const g = new PS.Grid(def.grid.w, def.grid.h).border(); r.build(g);
     setGrid(g); meshTerrain(A.world(Wd.era, r.pal)); placeEnts(g, false); spawnFoes(r);
@@ -159,8 +159,8 @@
   function sprite(name, size) { const fr = A.sprite(name), sp = new T.Sprite(new T.SpriteMaterial({ map: fr[0], alphaTest: 0.2 })); sp.scale.set(size * fr[0].image.width / fr[0].image.height, size, 1); sp.userData.fr = fr; return sp; }
   function addPick(kind, x, z, h, decor) {
     const era = Wd.era; let o;
-    const spr = { health: 'heart', ammo: 'ammo', key: 'key', coin: 'coin', weapon: 'crate', torch: 'torch', chest: 'crate', star: 'coin', gem: 'gem', shard: 'shard', dot: 'dot', cup: 'cup' }[kind];
-    if (era.id <= 3 || kind === 'torch') { o = sprite(spr, kind === 'torch' ? 1.6 : 1.0); o.position.set(x, h + (kind === 'torch' ? 0.8 : 0.8), z); }
+    const spr = { health: 'heart', ammo: 'ammo', key: 'key', coin: 'coin', weapon: 'crate', torch: 'torch', chest: 'crate', star: 'coin', gem: 'gem', shard: 'shard', dot: 'dot', cup: 'cup', power: 'dot' }[kind];
+    if (era.id <= 3 || kind === 'torch') { o = sprite(spr, kind === 'torch' ? 1.6 : kind === 'power' ? 2.2 : 1.0); o.position.set(x, h + (kind === 'torch' ? 0.8 : 0.8), z); }
     else {
       const st = era.style, mk = (c) => A.mat(st, c, { glow: 1, solid: 1 });
       o = new T.Group();
@@ -256,7 +256,7 @@
     hudScore();
   }
   function hurt(d) {
-    const p = G.p; if (G.god || G.state !== 'play') return; p.hurtT = 0;
+    const p = G.p; if (G.god || p.inv > 0 || G.state !== 'play') return; p.hurtT = 0;
     if (p.shield > 0) { const s = Math.min(p.shield, d); p.shield -= s; d -= s; }
     p.hp -= d; AU.sfx('hurt'); $('hurt').style.opacity = 0.7;
     if (p.hp <= 0) { p.hp = 0; die(); } hudHp();
@@ -333,6 +333,7 @@
       if (e.y > gr + 0.02 || e.vy > 0) { e.vy -= GRAV * dt; e.y += e.vy * dt; if (e.y < gr) { e.y = gr; e.vy = 0; } } else { e.y = gr; if (d.hop && e.awake) { e.hopT -= dt; if (e.hopT <= 0) { e.vy = 7; e.y += 0.03; e.hopT = 1 + Math.random(); } } }
     }
     // attacks
+    if (p.inv > 0 && !d.big && d.hp < 1e6 && dist < d.r + PR + 0.6 && p.y < e.y + d.h + 0.4 && p.y + EYE + 0.2 > e.y) { kill(e, true); return; }   // powered up: just run them over
     if (e.awake && d.melee && e.cd <= 0 && dist < d.r + PR + 0.55 && p.y < e.y + d.h + 0.4 && p.y + EYE + 0.2 > e.y) { hurt(d.melee); e.cd = 0.9; if (d.kamikaze) { kill(e, false); return; } }
     if (e.awake && d.shot) {
       e.sc -= dt;
@@ -401,6 +402,7 @@
       else if (k.kind === 'coin') { count('coin'); G.score += 50; AU.sfx('coin'); hudScore(); }
       else if (k.kind === 'star') { Wd.got++; count('star'); G.score += 500; AU.sfx('weapon'); msg('POLY STAR ' + Wd.got + ' / ' + Wd.def.need); hudScore(); }
       else if (k.kind === 'gem' || k.kind === 'shard' || k.kind === 'dot' || k.kind === 'cup') { count(k.kind); G.score += 100; AU.sfx('coin'); hudScore(); if (k.kind === 'shard') msg('CRYSTAL SHARD ' + C('shard') + ' / 3'); }
+      else if (k.kind === 'power') { p.inv = 8; G.score += 200; AU.sfx('shield'); hudScore(); msg('POWER ORB! You cannot be hurt. Run the imps over!', 2.5); }
       else if (k.kind === 'key') { p.key++; AU.sfx('weapon'); msg('You got the KEY! Find the big door.'); }
       else if (k.kind === 'chest') { giveAmmo(); p.hp = Math.min(100, p.hp + 25); AU.sfx('weapon'); msg('CHEST: ammo and health!'); hudHp(); }
       else if (k.kind === 'weapon') { const id = Wd.era.id, w = PS.WEAPONS[id - 1]; if (save.weapons.indexOf(id) < 0) { save.weapons.push(id); store(); } p.ammo[id] = w.ammo; p.last = p.cur; p.cur = id; AU.sfx('weapon'); msg('NEW WEAPON: ' + w.name, 3.2); hudWeapons(); }
@@ -487,6 +489,7 @@
     let nu = null, nd = 3.4; for (const u of Wd.uses) { if (u.used) continue; const d = Math.hypot(u.x - p.x, u.z - p.z); if (d < nd && Math.abs(u.y - p.y) < 2.6) { nd = d; nu = u; } }
     if (nu !== Wd.near) { Wd.near = nu; const e = $('prompt'); e.style.display = nu ? 'block' : 'none'; if (nu) e.textContent = (touch ? 'Tap USE to ' : padSeen ? 'Press Y or E to ' : 'Press E to ') + LABEL[nu.t]; $('touch').classList.toggle('use', !!nu); }
     if (p.boost > 0) p.boost -= dt;
+    if (p.inv > 0) { p.inv -= dt; const e = $('power'), s = Math.ceil(p.inv); if (p.inv <= 0) { e.style.display = 'none'; AU.sfx('hurt'); msg('Power orb worn off!', 1.5); } else if (e.dataset.s !== '' + s) { e.dataset.s = s; e.style.display = 'block'; e.textContent = 'INVINCIBLE ' + s; e.classList.toggle('low', s <= 2); } }
     for (const d of Wd.pads) if (Math.abs(p.x - d.x) < 1 && Math.abs(p.z - d.z) < 1 && Math.abs(p.y - d.y) < 0.3) { if (d.t === 'jump') { p.vy = 13.5; p.y += 0.05; AU.sfx('jump'); } else if (p.boost <= 0) { AU.sfx('shield'); msg('SPEED BOOST!', 1.2); } if (d.t === 'dash') p.boost = 4; }
     for (const r of Wd.rings) {
       const on = r.i === C('ring') && !C('race'); r.o.material.color.setHex(on ? 0xfff06a : r.i < C('ring') || C('race') ? 0x5cff5c : 0x556070); r.o.rotation.y += dt * (on ? 2.5 : 0.5);
