@@ -13,7 +13,7 @@
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(75, 1, .08, 400);
   camera.rotation.order = 'YXZ';
-  function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+  function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); if (PL.fpCam) { PL.fpCam.aspect = camera.aspect; PL.fpCam.updateProjectionMatrix(); } }
   addEventListener('resize', resize); resize();
   PL.setupBuiltins();
   PL.initRender(scene);
@@ -171,17 +171,17 @@
     }
     const hv = hotbar[sel], m = hv >= ITEM ? gearOf(hv) : hv >= MOB ? Mobs.kinds[hv - MOB] : mats[hv], h = $('held'); h.textContent = m ? (hv >= ITEM ? '⚔️ ' : hv >= MOB ? '🐾 ' : '') + m.name : 'Empty hand'; h.style.opacity = 1; clearTimeout(heldT); heldT = setTimeout(() => { h.style.opacity = 0; }, 2200);
   }
-  function show(id) { ['title', 'forge', 'bag', 'pause', 'room', 'pick', 'craft'].forEach(s => $(s).classList.toggle('hide', s !== id)); }
+  function show(id) { ['title', 'forge', 'bag', 'pause', 'room', 'pick', 'craft', 'watch'].forEach(s => $(s).classList.toggle('hide', s !== id)); }
   let touch = false;                                     // true once the player touches the screen: tablet controls
   function lock() { if (NOLOCK || touch) return; const r = canvas.requestPointerLock && canvas.requestPointerLock(); if (r && r.catch) r.catch(() => { }); }
-  function play() { state = 'play'; show(null); $('hud').classList.remove('hide'); lock(); audio(); for (const k in keys) keys[k] = false; }
+  function play() { fp.refresh(); state = 'play'; show(null); $('hud').classList.remove('hide'); lock(); audio(); for (const k in keys) keys[k] = false; }
   function openPanel(id) {
     if (state === 'title') return;
-    state = id; show(id); if (document.pointerLockElement) document.exitPointerLock();
+    $(id).classList.toggle('rise', state === 'play'); state = id; show(id); if (document.pointerLockElement) document.exitPointerLock();
     for (const k in keys) keys[k] = false;
-    if (id === 'forge') openForge(); else { editId = 0; } if (id === 'bag') drawBag(); if (id === 'craft') openCraft(); if (id === 'pause') { $('view').value = PL.viewDist; save(); }
+    if (id === 'forge') openForge(); else { editId = 0; } if (id === 'bag') drawBag(); if (id === 'craft') openCraft(); if (id === 'watch') drawWatch(); if (id === 'pause') { $('view').value = PL.viewDist; save(); }
   }
-  document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && state === 'play' && !NOLOCK && !touch) openPanel('pause'); });
+  document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && state === 'play' && !NOLOCK && !touch) openPanel('watch'); });
   document.querySelectorAll('[data-close]').forEach(b => { b.onclick = play; });
 
   /* ---------- the Forge screen: blocks and creatures ---------- */
@@ -213,7 +213,7 @@
     $('bAdd').disabled = !text.trim();
     const g = $('pv').getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 170, 170); g.imageSmoothingEnabled = false;
     if (cur.spec.el) { const c = PL.elementColor(cur.spec.el).map(v => Math.round(v * 255)), gr = g.createRadialGradient(85, 85, 15, 85, 85, 85); gr.addColorStop(0, 'rgba(' + c.join(',') + ',.5)'); gr.addColorStop(1, 'rgba(' + c.join(',') + ',0)'); g.fillStyle = gr; g.fillRect(0, 0, 170, 170); }
-    g.drawImage(PL.weaponIcon(cur.spec, 16), 13, 13, 144, 144);
+    g.drawImage(PL.weaponIcon(cur.spec, 32), 5, 5, 160, 160);
   }
   function refreshForge() {
     if (mode === 'weapon') return refreshWeapon();
@@ -496,7 +496,7 @@
   }
 
 
-  /* ---------- the Crafting Table: mix two blocks into something new ---------- */
+  /* ---------- the Mixer: mix two blocks into something new ---------- */
   const RECIPES = [['sand', 'coal', 'glass'], ['log', 'log', 'planks'], ['stone', 'stone', 'brick'], ['log', 'coal', 'lamp'], ['planks', 'coal', 'lamp'], ['leaves', 'leaves', 'ladder'], ['sand', 'sand', 'sandstone'], ['snow', 'water', 'ice'], ['stone', 'gem', 'pframe'], ['crystal', 'gem', 'portal']];
   const WTYPES = ['sword', 'pickaxe', 'axe', 'hammer', 'spear', 'dagger', 'bow', 'wand'];
   let cSlot = [0, 0], cAt = 0, cOut = 'block', cVar = 0, cRes = null, cNamed = false;
@@ -520,7 +520,7 @@
     const a = mats[cSlot[0]], b = mats[cSlot[1]]; if (!a || !b) return null;
     const need = {}; const per = cOut === 'weapon' ? 2 : 1; need[a.id] = (need[a.id] || 0) + per; need[b.id] = (need[b.id] || 0) + per;
     const short = surv ? Object.keys(need).filter(id => (inv[id] || 0) < need[id]).map(id => mats[id].name) : [];
-    if (cOut === 'weapon') { const pw = PL.parseWeapon(mixName(a, b) + ' ' + WTYPES[cVar % WTYPES.length], 0); return { kind: 'weapon', name: pw.name, pw, need, short }; }
+    if (cOut === 'weapon') { const pw = PL.craftWeapon(a, b, WTYPES[cVar % WTYPES.length]); return { kind: 'weapon', name: pw.name, pw, need, short }; }
     const rid = recipeFor(a.id, b.id); if (rid && !cVar) return { kind: 'recipe', id: rid, name: mats[rid].name, spec: mats[rid].spec, need, short, n: 4 };
     if (a.id === b.id) return { kind: 'same', name: a.name, need, short };
     const lo = Math.min(a.id, b.id), hi = Math.max(a.id, b.id), v = ((rid ? cVar - 1 : cVar) % 4) ^ (a.id === lo ? 0 : 1), key = lo + '+' + hi + '.' + v, old = mats.find(m => m && m.mix === key);
@@ -544,7 +544,7 @@
     $('cName').classList.toggle('hide', !r || r.kind === 'recipe' || r.kind === 'old' || r.kind === 'same');
     if (!r) { $('cTitle').textContent = 'Pick two blocks to mix'; li('Any two blocks make something. The new block gets the look of one and the color and powers of both.'); }
     else if (r.kind === 'same') { $('cTitle').textContent = 'Two of the same'; li('Mixing ' + r.name + ' with itself just makes ' + r.name + '. Try two different blocks' + (cOut === 'block' ? ', or make a weapon from it.' : '.')); }
-    else if (r.kind === 'weapon') { $('cTitle').textContent = r.name; g.imageSmoothingEnabled = false; g.drawImage(PL.weaponIcon(r.pw.spec, 16), 12, 12, cv.width - 24, cv.height - 24); r.pw.traits.forEach(t => li(t[0] + ' ' + t[1])); }
+    else if (r.kind === 'weapon') { $('cTitle').textContent = r.name; g.imageSmoothingEnabled = false; g.drawImage(PL.weaponIcon(r.pw.spec, 32), 4, 4, cv.width - 8, cv.height - 8); r.pw.traits.forEach(t => li(t[0] + ' ' + t[1])); }
     else { $('cTitle').textContent = (r.n > 1 ? r.n + ' × ' : '') + r.name; drawCube(cv, r.spec); if (r.kind === 'recipe') li('📖 A recipe! These two always make ' + r.name + '.'); if (r.kind === 'old') li('📖 You have made this mix before.'); Object.keys(r.spec.props).forEach(p => { const info = PL.PROP_INFO[p]; if (info) li(info.icon + ' ' + info.text); }); if (!pw.children.length) li('A plain building block.'); }
     if (r && r.kind !== 'same' && !cNamed) $('cName').value = r.name;
     if (r && surv) li(r.short.length ? '⛔ You need more ' + r.short.join(' and ') + ' (uses ' + (cOut === 'weapon' ? 2 : 1) + ' of each).' : '🎒 Uses ' + Object.keys(r.need).map(id => r.need[id] + ' ' + mats[id].name).join(' and ') + '.');
@@ -583,6 +583,31 @@
     };
   })();
 
+
+  /* ---------- the watch on your wrist: every tool lives in it ---------- */
+  let wrist = 'left'; try { wrist = localStorage.getItem('promptlands.wrist') === 'right' ? 'right' : 'left'; } catch (e) { }
+  const setWrist = w => { wrist = w; try { localStorage.setItem('promptlands.wrist', w); } catch (e) { } document.body.classList.toggle('wr', w === 'right'); $('wLeft').classList.toggle('on', w === 'left'); $('wRight').classList.toggle('on', w === 'right'); };
+  const clock = () => { const h = (((time - .05) * 24 + 6) % 24 + 24) % 24, hh = Math.floor(h), mm = Math.floor((h - hh) * 60); return (hh % 12 || 12) + ':' + (mm < 10 ? '0' : '') + mm + (hh < 12 ? ' am' : ' pm'); };
+  function drawWatch() {
+    $('wClock').textContent = clock();
+    $('wInfo').textContent = (PL.gen >= 2 ? (PL.BIOME_NAMES[PL.biomeAt(P.x, P.z)] || '') + '  ·  ' : '') + (surv ? '❤️ ' + hp + '  ✨ ' + sparks : '🎨 Creative') + (Net.online ? '  ·  👥 ' + (others.size + 1) : '');
+    const apps = $('wApps'); apps.innerHTML = '';
+    const app = (icon, name, fn, hot) => { const b = document.createElement('button'); b.className = 'wapp' + (hot ? ' hot' : ''); b.innerHTML = '<i>' + icon + '</i><span>' + name + '</span>'; b.onclick = () => { sfx.click(); fn(); }; apps.appendChild(b); };
+    const forge = m => () => { mode = m; openPanel('forge'); };
+    app('🧱', 'Make a block', forge('block'), !madeOne); app('🐾', 'Make a creature', forge('creature')); app('⚔️', 'Make a weapon', forge('weapon'));
+    app('🔨', 'Mix blocks', () => openPanel('craft')); app('🎒', 'My stuff', () => openPanel('bag'));
+    app('⌨️', 'Commands', () => { play(); openCmd(); }); app('👥', 'Friends', () => openRoom('play'));
+    app(time > .05 && time < .55 ? '🌙' : '☀️', time > .05 && time < .55 ? 'Make it night' : 'Make it day', () => { flipTime(); play(); });
+    app('🏠', 'Go home', () => { play(); goHome(true); });
+    if (!surv) app('🕊️', P.fly ? 'Stop flying' : 'Fly', () => { P.fly = !P.fly; P.vy = 0; play(); toggleFly(); });
+    app('⚙️', 'Settings', () => openPanel('pause'));
+    setWrist(wrist);
+  }
+  $('wLeft').onclick = () => { setWrist('left'); sfx.click(); }; $('wRight').onclick = () => { setWrist('right'); sfx.click(); };
+  ['forge', 'bag', 'craft', 'pause'].forEach(id => { const b = document.createElement('button'); b.className = 'wback'; b.textContent = '⌚'; b.title = 'Back to your watch'; b.onclick = () => { sfx.click(); openPanel('watch'); }; const card = $(id).querySelector('.card'); card.insertBefore(b, card.firstChild); });
+  ['forge', 'bag', 'craft', 'pause', 'watch'].forEach(id => $(id).classList.add('w'));
+  setInterval(() => { if (state === 'watch') $('wClock').textContent = clock(); }, 1000);
+
   /* ---------- pause menu ---------- */
   $('bResume').onclick = play;
   $('view').oninput = e => { PL.viewDist = +e.target.value; };
@@ -604,8 +629,8 @@
     r.onload = () => { try { const s = JSON.parse(r.result); if (!s || s.v !== 1 || typeof s.seed !== 'number') throw 0; restore(s); hasSave = true; save(); play(); toast('World opened!'); } catch (err) { alert('That file is not a Promptlands world.'); } };
     r.readAsText(f); e.target.value = '';
   };
-  $('bForge').onclick = () => openPanel('forge'); $('bBag').onclick = () => openPanel('bag'); $('bMenu').onclick = () => openPanel('pause'); $('bagForge').onclick = () => openPanel('forge'); $('bCraft').onclick = () => openPanel('craft'); $('bagCraft').onclick = () => openPanel('craft');
-  $('bPlay').onclick = () => { if (!hasSave) { hasSave = true; save(); } play(); if (!madeOne) toast(touch ? 'Welcome! Tap ✨ Forge to invent your first block or creature.' : 'Welcome! Press F to open the Forge and invent your first block or creature.', 6); };
+  $('bForge').onclick = () => openPanel('watch'); $('bMenu').onclick = () => openPanel('pause'); $('bagForge').onclick = () => openPanel('forge'); $('bagCraft').onclick = () => openPanel('craft');
+  $('bPlay').onclick = () => { if (!hasSave) { hasSave = true; save(); } play(); if (!madeOne) toast(touch ? 'Welcome! Tap ⌚ Watch: everything you can make is inside it.' : 'Welcome! Press Tab to look at your watch: everything you can make is inside it.', 6); };
   $('bNew').onclick = () => openPick('title');
 
   /* ---------- looking at blocks ---------- */
@@ -655,7 +680,7 @@
     if (d < 7) { const f = (7 - d) * 2.4 / (d + .1); P.vx += ddx * f; P.vy += ddy * f + 4; P.vz += ddz * f; if (d < 5) damage(Math.round(8 - d), 'an explosion'); }
   }
   function breakBlock() {
-    const w = wep(); if (w && useWeapon(w)) return;
+    const w = wep(); if (w && useWeapon(w)) return; fp.swing();
     if (ctarget && surv && ctarget.wild) { if (atkT <= 0) { atkT = .4; strike(ctarget, null); } return; }
     if (ctarget) { const e = ctarget; burst(e.x - .5, e.y, e.z - .5, [1, 1, 1], 14, 4); tone(500, 200, .18, 'sine', .1); removeMob(e); ctarget = null; toast(e.kind.name + ' went home.', 2.5); return; }
     if (!target) return; const m = mats[target.id];
@@ -667,6 +692,7 @@
     settleAbove(target.x, target.y + 1, target.z);
   }
   function placeBlock() {
+    fp.poke();
     if (ctarget && (ctarget.S.skills || {}).ride && !ctarget.rider && !riding) { getOn(ctarget); return; }
     if (ctarget) { const e = ctarget; pet(e); out({ t: 'pet', nid: e.nid }); const f = U.clamp(700 / e.S.size, 180, 1600); tone(f, f * 1.5, .14, 'triangle', .12); setTimeout(() => tone(f * 1.3, f * 1.8, .14, 'triangle', .1), 130); return; }
     if (!target) return;
@@ -702,6 +728,7 @@
       if (k.startsWith('Digit')) { const n = +k.slice(5); if (n >= 1 && n <= 9) { sel = n - 1; drawBar(); } }
       else if (k === 'KeyF') { e.preventDefault(); openPanel('forge'); }
       else if (k === 'KeyE') openPanel('bag');
+      else if (k === 'Tab') openPanel('watch');
       else if (k === 'KeyK') openPanel('craft');
       else if (k === 'KeyG') { if (surv) toast('No flying in Survival. Try riding a flying creature!', 3); else { P.fly = !P.fly; P.vy = 0; toggleFly(); } }
       else if (k === 'Slash' || k === 'Enter') { e.preventDefault(); openCmd(); }
@@ -713,7 +740,8 @@
       else if (k === 'KeyZ') { breakBlock(); held = 1; repeat = .28; }
       else if (k === 'KeyX') { placeBlock(); held = 2; repeat = .28; }
       else if (k === 'KeyP' || (k === 'Escape' && NOLOCK)) openPanel('pause');
-    } else if (k === 'Escape' || (k === 'KeyE' && state === 'bag')) { if (state === 'room') $('rBack').click(); else if (state !== 'title') play(); }
+    } else if (k === 'Tab' && ['forge', 'bag', 'craft', 'pause'].indexOf(state) >= 0) { e.preventDefault(); openPanel('watch'); }
+    else if (k === 'Escape' || (k === 'Tab' && state === 'watch') || (k === 'KeyE' && state === 'bag')) { e.preventDefault(); if (state === 'room') $('rBack').click(); else if (state !== 'title') play(); }
   });
   addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'KeyZ' || e.code === 'KeyX') held = 0; });
   addEventListener('blur', () => { for (const k in keys) keys[k] = false; held = 0; });
@@ -1169,7 +1197,7 @@
     const S = w ? w.spec : { dmg: 1, knock: 1, el: '' }, k = 5 * S.knock, kx = -Math.sin(P.yaw) * k, kz = -Math.cos(P.yaw) * k;
     if (guest) { hitFx(e, S.el); Net.send({ t: 'hit', nid: e.nid, d: S.dmg, kx, kz, el: S.el }); } else hurtMob(e, S.dmg, kx, kz, S.el, null);
   }
-  function swing() { const h = $('hand'); h.classList.remove('swing'); void h.offsetWidth; h.classList.add('swing'); }
+  function swing() { fp.swing(); }
   /* left click with a weapon in your hand. Returns true when the weapon did something. */
   function useWeapon(w) {
     const S = w.spec; if (atkT > 0) return true;
@@ -1244,7 +1272,6 @@
     if (surv && state === 'play') { regenT += dt; if (regenT > 6 && hp < 20) { regenT = 3.5; hp = Math.min(20, hp + 1); hud(); } }
     bioT += dt;
     if (bioT > 1 && state === 'play' && PL.gen >= 2) { bioT = 0; const b = PL.biomeAt(P.x, P.z); if (b !== lastBiome) { lastBiome = b; const el = $('biome'); el.textContent = PL.BIOME_NAMES[b] || ''; el.style.opacity = 1; clearTimeout(el._t); el._t = setTimeout(() => { el.style.opacity = 0; }, 3500); } }
-    const w = wep(), hand = $('hand'); if ((w ? w.id : 0) !== (hand._w || 0)) { hand._w = w ? w.id : 0; hand.classList.toggle('hide', !w); if (w) { const g = hand.getContext('2d'); g.clearRect(0, 0, 96, 96); g.imageSmoothingEnabled = false; g.drawImage(PL.weaponIcon(w.spec, 96), 0, 0); } }
   }
   Mobs.hooks.bonk = (e, T) => { const d = Math.round(1 + e.S.size * e.sc); if (T === P) hurtMe(d, e.x, e.z, 'a ' + e.kind.name); else if (T.id) Net.sendTo(T.id, { t: 'hurt', d, x: e.x, z: e.z, n: e.kind.name }); };
 
@@ -1319,13 +1346,13 @@
       keys.PadJump = b(0); keys.PadDown = b(1); keys.PadRun = b(10);
       if (b(7)) { if (pad.wasHeld !== 7) { breakBlock(); held = 1; repeat = .28; pad.wasHeld = 7; } } else if (b(6)) { if (pad.wasHeld !== 6) { placeBlock(); held = 2; repeat = .28; pad.wasHeld = 6; } } else if (pad.wasHeld) { held = 0; pad.wasHeld = 0; }
       if (hit(4)) { sel = (sel + 8) % 9; drawBar(); } if (hit(5)) { sel = (sel + 1) % 9; drawBar(); }
-      if (hit(2)) openPanel('bag'); if (hit(3)) openPanel('forge'); if (hit(9)) openPanel('pause'); if (hit(8)) $('help').classList.toggle('hide');
+      if (hit(2)) openPanel('bag'); if (hit(3)) openPanel('watch'); if (hit(9)) openPanel('pause'); if (hit(8)) $('help').classList.toggle('hide');
       if (hit(12)) { if (surv) toast('No flying in Survival.'); else { P.fly = !P.fly; P.vy = 0; toggleFly(); } } if (hit(13)) flipTime(); if (hit(14)) getOff(); if (hit(15)) goHome(true); if (hit(11)) copyBlock();
       return;
     }
     pad.x = pad.y = 0; [7, 6, 4, 5, 3, 8, 11, 12, 13, 14, 15].forEach(i => { pad.was[i] = b(i); });
     // in a menu: the stick or D-pad moves between buttons, A presses, B goes back
-    const scr = ['title', 'forge', 'bag', 'pause', 'room', 'pick', 'craft'].map($).find(s => s && !s.classList.contains('hide')); if (!scr) return;
+    const scr = ['title', 'forge', 'bag', 'pause', 'room', 'pick', 'craft', 'watch'].map($).find(s => s && !s.classList.contains('hide')); if (!scr) return;
     const items = [...scr.querySelectorAll('button, input, textarea, .cell')].filter(el => el.offsetParent && !el.disabled);
     pad.navT -= dt; const vx = dz(ax[0] || 0) + (b(15) ? 1 : 0) - (b(14) ? 1 : 0), vy = dz(ax[1] || 0) + (b(13) ? 1 : 0) - (b(12) ? 1 : 0);
     if ((Math.abs(vx) > .5 || Math.abs(vy) > .5) && pad.navT <= 0 && items.length) {
@@ -1340,6 +1367,101 @@
     if (hit(1) || hit(9)) { if (state === 'room') $('rBack').click(); else if (state === 'pick') $('pickX').click(); else if (state !== 'title') play(); }
     if (hit(2) && state === 'bag') play();
   }
+
+
+  /* ---------- your own arm, and the thing it is holding ---------- */
+  const fp = (function () {
+    const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, .02, 12); PL.fpCam = cam;
+    const amb = new THREE.AmbientLight(0xffffff, .75), sun = new THREE.DirectionalLight(0xffffff, .55); sun.position.set(-.5, 1, .8); sc.add(amb, sun);
+    const rig = new THREE.Group(); sc.add(rig);
+    const L = c => new THREE.MeshLambertMaterial({ color: c }), hue = () => (U.hashStr('me' + myName) % 360) / 360;
+    const sleeveM = L(0x3aa0e0), cuffM = L(0xffffff), gloveM = L(0xf3e2c0), palmM = L(0xd9a25a);
+    function makeArm() {               // a sleeve, a bright cuff and a builder's glove. The hand is at the top (0,0,0), the arm hangs below it
+      const g = new THREE.Group(), box = (w, h, d, m, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(0, y, z || 0); g.add(b); return b; };
+      box(.2, 1.1, .2, sleeveM, -.8); box(.23, .09, .23, cuffM, -.21); box(.22, .2, .22, gloveM, -.07); box(.24, .08, .1, palmM, -.03, .09);
+      return g;
+    }
+    const armR = makeArm(), armL = makeArm(), item = new THREE.Group(); rig.add(armR, armL, item);
+    const bandM = L(0x20203a), caseM = L(0x3d3d66), faceM = new THREE.MeshBasicMaterial({ color: 0x7af0ff }), dotM = new THREE.MeshBasicMaterial({ color: 0xffb938 });
+    (function () {                     // the watch: a band round the wrist, a case, and a screen that glows
+      const box = (w, h, d, m, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); armL.add(b); return b; };
+      box(.25, .1, .25, bandM, 0, -.23, 0); box(.04, .2, .2, caseM, -.13, -.23, 0); box(.012, .16, .16, faceM, -.153, -.23, 0);
+      box(.014, .03, .1, dotM, -.155, -.2, 0); box(.014, .03, .06, dotM, -.155, -.26, -.02); box(.03, .04, .04, caseM, -.115, -.23, .115);
+    })();
+    let raise = 0;
+    const up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), v2 = new THREE.Vector3();
+    const aim = (arm, hand, shoulder) => { arm.position.copy(hand); arm.quaternion.setFromUnitVectors(up, v.copy(hand).sub(shoulder).normalize()); };
+    // a weapon: every dot of its picture becomes a little block, so it has real thickness
+    function weaponMesh(S) {
+      const N = 32, px = PL.weaponPixels(S), pos = [], nor = [], col = [], hz = S.type === 'hammer' ? 2.4 : 1.1, on = (x, y) => x >= 0 && y >= 0 && x < N && y < N && px[(x + y * N) * 4 + 3] > 0;
+      const quad = (a, b, c, d, n, r, g, bl) => { [a, b, c, a, c, d].forEach(q => { pos.push(q[0], q[1], q[2]); nor.push(n[0], n[1], n[2]); col.push(r, g, bl); }); };
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        if (!on(x, y)) continue; const i = (x + y * N) * 4, r = px[i] / 255, g = px[i + 1] / 255, b = px[i + 2] / 255, x0 = x, x1 = x + 1, y1 = N - y, y0 = y1 - 1, z = (S.type === 'hammer' && px[i + 3] === 255 && isHead(x, y)) ? hz : 1.1;
+        quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z], [0, 0, 1], r, g, b); quad([x1, y0, -z], [x0, y0, -z], [x0, y1, -z], [x1, y1, -z], [0, 0, -1], r * .8, g * .8, b * .8);
+        if (!on(x - 1, y)) quad([x0, y0, -z], [x0, y0, z], [x0, y1, z], [x0, y1, -z], [-1, 0, 0], r * .7, g * .7, b * .7);
+        if (!on(x + 1, y)) quad([x1, y0, z], [x1, y0, -z], [x1, y1, -z], [x1, y1, z], [1, 0, 0], r * .9, g * .9, b * .9);
+        if (!on(x, y - 1)) quad([x0, y1, z], [x1, y1, z], [x1, y1, -z], [x0, y1, -z], [0, 1, 0], r, g, b);
+        if (!on(x, y + 1)) quad([x0, y0, -z], [x1, y0, -z], [x1, y0, z], [x0, y0, z], [0, -1, 0], r * .65, g * .65, b * .65);
+      }
+      function isHead(x, y) { const ax = x + .5 - 4, ay = y + .5 - 28, t = (ax - ay) * Math.SQRT1_2; return t > 22; }
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+      const grip = PL.WEAPON_GRIP[S.type] || 6, gx = 4 + grip * Math.SQRT1_2, u = .022 * (S.big || 1);
+      geo.translate(-gx, -gx, 0); geo.rotateZ(Math.PI / 4); geo.scale(u, u, u);            // now the weapon points straight up from the hand
+      const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true })); m.userData.u = u; return m;
+    }
+    const tex = cv => { const t = new THREE.CanvasTexture(cv); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; return t; };
+    function blockMesh(m) {
+      const tile = f => { const c = document.createElement('canvas'); c.width = c.height = 32; drawFace(c, m.spec, f, 0); return tex(c); }, see = m.blended || m.spec.pattern === 'leaves' || (m.spec.overlays || []).indexOf('holey') >= 0 || !!m.spec.paint;
+      const mk = (t, k) => new (m.props.glow ? THREE.MeshBasicMaterial : THREE.MeshLambertMaterial)({ map: t, transparent: see, alphaTest: see && !m.blended ? .5 : 0, opacity: m.blended ? .8 : 1, color: new THREE.Color(k, k, k) });
+      const top = tile('top'), side = tile('side'), bot = tile('bottom');
+      return new THREE.Mesh(new THREE.BoxGeometry(.27, .27, .27), [mk(side, .9), mk(side, .82), mk(top, 1), mk(bot, .6), mk(side, 1), mk(side, .8)]);
+    }
+    function cardMesh(cv) { const m = new THREE.Mesh(new THREE.PlaneGeometry(.36, .36), new THREE.MeshBasicMaterial({ map: tex(cv), transparent: true, alphaTest: .3, side: THREE.DoubleSide })); return m; }
+    let shown = -1, kind = '', two = false, swingT = 0, pokeT = 0, equip = 1, ph = 0, wType = '';
+    const hand = new THREE.Vector3(), handL = new THREE.Vector3();
+    function setItem(v) {
+      shown = v; while (item.children.length) { const o = item.children[0]; item.remove(o); if (o.geometry) o.geometry.dispose(); [].concat(o.material || []).forEach(m => { if (m.map) m.map.dispose(); m.dispose(); }); }
+      const w = gearOf(v); two = false; wType = '';
+      if (w) { kind = 'weapon'; wType = w.spec.type; item.add(weaponMesh(w.spec)); two = wType === 'hammer' || wType === 'spear'; }
+      else if (v >= MOB && v < ITEM && Mobs.kinds[v - MOB]) { kind = 'card'; item.add(cardMesh(Mobs.kinds[v - MOB].icon)); }
+      else if (v && mats[v]) { kind = 'block'; item.add(blockMesh(mats[v])); }
+      else kind = '';
+      sleeveM.color.setHSL(hue(), .65, .5); cuffM.color.setHSL(hue(), .7, .78); equip = 1;
+    }
+    return {
+      swing() { if (swingT <= 0 || swingT > .6) swingT = .0001; }, poke() { if (pokeT <= 0) pokeT = .0001; }, refresh() { shown = -1; },
+      draw(dt) {
+        if (state === 'title' || $('hud').classList.contains('hide')) return;
+        const v0 = hotbar[sel] || 0; if (v0 !== shown) setItem(v0);
+        if (swingT > 0) { swingT += dt / (wType === 'hammer' ? .42 : wType === 'dagger' ? .2 : .3); if (swingT >= 1) swingT = 0; }
+        if (pokeT > 0) { pokeT += dt / .22; if (pokeT >= 1) pokeT = 0; }
+        equip = Math.max(0, equip - dt * 4.5);
+        const moving = state === 'play' && P.ground && !P.fly ? Math.min(1, Math.hypot(P.vx, P.vz) / 4.3) : 0; ph += dt * (6 + moving * 5) * (moving > .05 ? 1 : 0);
+        const t = performance.now() / 1000, bx = Math.sin(ph) * .022 * moving, by = -Math.abs(Math.cos(ph)) * .024 * moving + Math.sin(t * 1.7) * .006;
+        const sw = swingT > 0 ? Math.sin(Math.min(1, swingT) * Math.PI) : 0, pk = pokeT > 0 ? Math.sin(pokeT * Math.PI) : 0, wide = cam.aspect < 1 ? .62 : 1;
+        rig.position.set(bx, by - equip * .7, 0); rig.rotation.set(0, 0, 0);
+        const ranged = wType === 'bow' || wType === 'wand';
+        if (kind === 'weapon') {
+          hand.set(.5 * wide, wType === 'bow' ? -.14 : -.38, -.86); item.position.copy(hand);
+          if (ranged) { item.rotation.set(wType === 'bow' ? -.2 - sw * .25 : -.45 - sw * .3, .3, .3, 'YXZ'); item.position.z += sw * .12; item.position.y += sw * .04; }
+          else if (wType === 'spear') { item.rotation.set(-.75 + sw * .1, .25, .35, 'YXZ'); item.position.z -= sw * .5; item.position.x -= sw * .12; }
+          else { item.rotation.set(-.3 - sw * 1.2, .25 + sw * .5, .3 + sw * .35, 'YXZ'); item.position.x -= sw * .22; item.position.y -= sw * .12; item.position.z -= sw * .16; }
+          hand.copy(item.position);
+        } else if (kind) {
+          item.position.set(.5 * wide, -.22 - sw * .1 + pk * .03, -.85 - sw * .22 - pk * .2); item.rotation.set(.1 - sw * .9, kind === 'card' ? -.35 : .62, 0, 'YXZ'); if (kind === 'card') item.position.y += .05;
+          hand.copy(item.position); hand.y -= kind === 'card' ? .2 : .18; hand.x += .04; hand.z += .04;
+        } else { hand.set(.48 * wide, -.34 - sw * .05, -.86 - sw * .35 - pk * .25); item.position.copy(hand); }
+        aim(armR, hand, v2.set(hand.x + .42, hand.y - .62, hand.z + .55)); armR.rotateY(-.5);
+        const want = state !== 'play' && state !== 'cmd' ? 1 : 0; raise += (want - raise) * Math.min(1, dt * 9); const e = raise * raise * (3 - 2 * raise);
+        {                       // the watch arm rests at the side, and comes up in front of you when you look at the watch
+          handL.set((-.46 + e * .4) * wide, -.16 + e * .42, -.86 + e * .3); aim(armL, handL, v2.set(handL.x - .26 + e * .1, handL.y - .7, handL.z + .36 - e * .2)); armL.rotateY(.8);
+        }
+        rig.scale.x = wrist === 'right' ? -1 : 1; faceM.color.setHSL(.52, .9, .62 + Math.sin(t * 3) * .06);
+        amb.intensity = ambL.intensity * .7 + .12; sun.intensity = sunL.intensity * .75;
+        renderer.autoClear = false; renderer.clearDepth(); renderer.render(sc, cam); renderer.autoClear = true;
+      }
+    };
+  })();
 
   /* ---------- the main loop ---------- */
   let last = performance.now(), animT = 0, orbit = 0;
@@ -1367,6 +1489,7 @@
     if (state === 'play' || state === 'title' || Net.online) { ambientFx(dt); stepParticles(dt); Mobs.update(dt, P, Net.online && others.size ? [...others.values()] : null); stepOthers(dt); }
     skyStep(state === 'play' || state === 'title' || Net.online ? dt : 0);
     renderer.render(scene, camera);
+    fp.draw(dt);
   }
 
   /* ---------- start ---------- */
@@ -1387,6 +1510,6 @@
     else if (kind === 'fire') { const fx = Math.sin(e.yaw), fz = Math.cos(e.yaw), d = e.r + .25; spawn(e.x + fx * d, e.y + e.h * .72, e.z + fz * d, fx * (3 + Math.random() * 2) + (Math.random() - .5), (Math.random() - .3) * 1.2, fz * (3 + Math.random() * 2) + (Math.random() - .5), [1, .3 + Math.random() * .6, .08], .35 + Math.random() * .3, 1); }
   };
   Mobs.hooks.spark = e => spawn(e.x + (Math.random() - .5) * e.r * 2, e.y + Math.random() * e.h, e.z + (Math.random() - .5) * e.r * 2, 0, .4, 0, [1, 1, .8], .8, 1);
-  PL.game = { get surv() { return surv; }, get hp() { return hp; }, get sparks() { return sparks; }, get inv() { return inv; }, get gear() { return gear; }, runCommand, freshWorld, hurtMob, damage, pad, key(k, on) { keys[k] = on; }, getOn, getOff, get riding() { return riding; }, P, Mobs, others, get guest() { return guest; }, get time() { return time; }, play, openPanel, toast, save, breakBlock, placeBlock, explode, get target() { return target; }, get hotbar() { return hotbar; }, setSel(i) { sel = i; drawBar(); }, setTime(t) { time = t; } };
+  PL.game = { addGear, get surv() { return surv; }, get hp() { return hp; }, get sparks() { return sparks; }, get inv() { return inv; }, get gear() { return gear; }, runCommand, freshWorld, hurtMob, damage, pad, key(k, on) { keys[k] = on; }, getOn, getOff, get riding() { return riding; }, P, Mobs, others, get guest() { return guest; }, get time() { return time; }, play, openPanel, toast, save, breakBlock, placeBlock, explode, get target() { return target; }, get hotbar() { return hotbar; }, setSel(i) { sel = i; drawBar(); }, setTime(t) { time = t; } };
   requestAnimationFrame(frame);
 })();

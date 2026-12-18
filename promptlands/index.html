@@ -46,6 +46,26 @@ kbd{display:inline-block;min-width:1.5em;padding:1px 6px;border-radius:5px;backg
 .card{width:min(940px,100%);background:#1b1750;border:3px solid #3b3590;border-radius:22px;padding:18px 22px;box-shadow:0 18px 60px rgba(0,0,0,.5);user-select:text;-webkit-user-select:text}
 .card h2{margin:0 0 4px;font-size:1.7rem;letter-spacing:.3px}
 .card p.sub{margin:0 0 14px;color:#c9c3f5}
+.screen.w .card{position:relative;border:10px solid #0c0a20;outline:3px solid #4a44a0;border-radius:44px;background:radial-gradient(120% 90% at 50% 0%,#262070,#15113f 70%);box-shadow:0 0 0 2px #7af0ff33,0 18px 60px rgba(0,0,0,.6),inset 0 0 40px rgba(122,240,255,.07);margin:46px 0}
+.screen.w .card::before,.screen.w .card::after{content:"";position:absolute;left:27%;right:27%;height:50px;background:repeating-linear-gradient(90deg,#1b1838 0 14px,#232048 14px 28px);border:3px solid #0c0a20;z-index:-1}
+.screen.w .card::before{top:-58px;border-radius:14px 14px 0 0}
+.screen.w .card::after{bottom:-58px;border-radius:0 0 14px 14px}
+.screen.w.rise:not(.hide) .card{animation:wrise .34s cubic-bezier(.2,.9,.3,1.12);transform-origin:8% 110%}
+body.wr .screen.w.rise:not(.hide) .card{transform-origin:92% 110%}
+@keyframes wrise{0%{transform:scale(.08) rotate(-14deg);opacity:.2}100%{transform:none;opacity:1}}
+#watch .card{width:min(620px,100%)}
+#wTop{text-align:center;margin-bottom:12px}
+#wClock{font:800 3rem system-ui;letter-spacing:1px;color:#7af0ff;text-shadow:0 0 18px rgba(122,240,255,.5)}
+#wInfo{color:#c9c3f5;font-weight:700}
+#wApps{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.wapp{background:#262068;border:2px solid transparent;border-radius:20px;padding:12px 6px 10px;text-align:center}
+.wapp:hover,.wapp:focus{border-color:#ffb938;outline:none}
+.wapp.hot{border-color:#ffb938;animation:pulse 1.2s infinite}
+.wapp i{display:block;font-style:normal;font-size:2rem;line-height:1.2}
+.wapp span{display:block;font-size:.82rem;font-weight:800;margin-top:2px}
+#wFoot{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:14px;color:#c9c3f5;font-size:.86rem;flex-wrap:wrap}
+.wback{float:right;font-size:1.2rem;width:38px;height:38px;border-radius:50%;background:#332d85;margin-left:6px}
+.wback:hover{background:#4a44a0}
 .x{float:right;font-size:1.3rem;width:38px;height:38px;border-radius:50%;background:#332d85}
 .x:hover{background:#4a44a0}
 
@@ -119,9 +139,6 @@ button.chip:hover{background:#4a44a0}
 @media(max-width:640px){#hud.surv #held{bottom:92px}}
 #biome{position:absolute;left:50%;top:58px;transform:translateX(-50%);padding:5px 14px;border-radius:999px;background:rgba(18,14,50,.7);font-weight:800;opacity:0;transition:opacity .6s;white-space:nowrap}
 #hurt{position:absolute;inset:0;background:radial-gradient(transparent 40%,rgba(220,20,30,.85));opacity:0;pointer-events:none}
-#hand{position:absolute;right:16%;bottom:70px;width:190px;height:190px;image-rendering:pixelated;transform-origin:80% 90%;transform:rotate(8deg);pointer-events:none}
-#hand.swing{animation:swing .25s ease-out}
-@keyframes swing{0%{transform:rotate(8deg)}40%{transform:rotate(-55deg) translate(-30px,10px)}100%{transform:rotate(8deg)}}
 #cmd{position:absolute;left:50%;bottom:130px;transform:translateX(-50%);width:min(640px,94vw);pointer-events:auto}
 #cmdOut{background:rgba(12,10,40,.88);border-radius:10px 10px 0 0;padding:8px 12px;font-size:.88rem;font-weight:600;line-height:1.4}
 #cmdRow{display:flex}
@@ -130,7 +147,7 @@ button.chip:hover{background:#4a44a0}
 .slot b{position:absolute;right:2px;bottom:0;font-size:.68rem;font-weight:800;text-shadow:0 1px 2px #000,0 0 3px #000}
 .slot.out canvas{opacity:.35}
 body.pad :focus{outline:3px solid #ffb938;outline-offset:2px}
-@media(max-width:640px){#vitals{bottom:64px;font-size:.8rem}#hand{width:120px;height:120px;right:30%;bottom:120px}#cmd{bottom:110px}}
+@media(max-width:640px){#vitals{bottom:64px;font-size:.8rem}#cmd{bottom:110px}}
 #designer{max-height:min(46vh,430px);overflow-y:auto;padding-right:6px;margin-top:8px}
 #designer .seg{margin-bottom:2px}
 #designer .seg button{padding:4px 8px;font-size:.8rem}
@@ -205,9 +222,7 @@ body.touch #tools button{padding:10px 14px}
   <div id="mode"></div>
   <div id="netBadge"></div>
   <div id="tools">
-    <button id="bForge" class="pulse">✨ Forge <kbd>F</kbd></button>
-    <button id="bBag">🎒 My Blocks <kbd>E</kbd></button>
-    <button id="bCraft">🔨 Craft <kbd>K</kbd></button>
+    <button id="bForge" class="pulse">⌚ Watch <kbd>Tab</kbd></button>
     <button id="bMenu">☰</button>
   </div>
   <div id="thelp">Drag to look · Tap to place · Hold to break</div>
@@ -225,7 +240,7 @@ body.touch #tools button{padding:10px 14px}
     <b>Copy a block</b> <kbd>C</kbd> &nbsp;<b>Fly</b> <kbd>G</kbd> &nbsp;<b>Day/Night</b> <kbd>T</kbd><br>
     <b>Creatures</b> right click to pet or ride, left click sends it home<br>
     <b>Hop off</b> <kbd>Q</kbd> &nbsp;<b>Back to checkpoint</b> <kbd>R</kbd><br>
-    <b>Craft</b> <kbd>K</kbd> mix two blocks into a new one<br>
+    <b>Watch</b> <kbd>Tab</kbd> forge, mix and everything you own<br>
     <b>Commands</b> <kbd>/</kbd> then type, like <i>/fill stone</i><br>
     <b>Weapons</b> left click to hit or shoot<br>
     <b>Hide this</b> <kbd>H</kbd>
@@ -234,7 +249,6 @@ body.touch #tools button{padding:10px 14px}
   <div id="vitals" class="hide"><span id="hearts"></span><span id="sparks"></span></div>
   <div id="biome"></div>
   <div id="hurt"></div>
-  <canvas id="hand" width="96" height="96" class="hide"></canvas>
   <div id="cmd" class="hide"><div id="cmdOut"></div><div id="cmdRow"><input id="cmdIn" maxlength="80" spellcheck="false" autocomplete="off"><button id="cmdX">✕</button></div></div>
   <div id="look"></div>
   <div id="held"></div>
@@ -322,7 +336,7 @@ body.touch #tools button{padding:10px 14px}
 <div id="craft" class="screen hide">
   <div class="card">
     <button class="x" data-close>✕</button>
-    <h2>🔨 The Crafting Table</h2>
+    <h2>🔨 The Mixer</h2>
     <p class="sub">Pick two blocks and mix them into something new: a block with the powers of both, or a weapon made out of them.</p>
     <div id="craftRow">
       <button id="cS0" class="cslot"></button><b>+</b><button id="cS1" class="cslot"></button><b>=</b>
@@ -343,6 +357,15 @@ body.touch #tools button{padding:10px 14px}
     <div id="cGrid"></div>
     <div class="lbl">Recipes to try</div>
     <div class="chips" id="cRecipes"></div>
+  </div>
+</div>
+
+<div id="watch" class="screen hide">
+  <div class="card">
+    <button class="x" data-close>✕</button>
+    <div id="wTop"><div id="wClock">12:00</div><div id="wInfo"></div></div>
+    <div id="wApps"></div>
+    <div id="wFoot"><span>Wear your watch on your</span><div class="seg"><button id="wLeft" class="on">Left wrist</button><button id="wRight">Right wrist</button></div></div>
   </div>
 </div>
 
@@ -383,7 +406,7 @@ body.touch #tools button{padding:10px 14px}
 </div>
 <div id="pause" class="screen hide">
   <div class="card">
-    <h2>Paused</h2>
+    <h2>⚙️ Settings</h2>
     <div class="col">
       <button class="btn big" id="bResume">▶ Keep building</button>
       <label>How far you can see <input type="range" id="view" min="3" max="8" step="1"></label>
@@ -399,13 +422,13 @@ body.touch #tools button{padding:10px 14px}
 </div>
 
 <script src="js/three.min.js"></script>
-<script src="js/materials.js?v=7"></script>
-<script src="js/world.js?v=7"></script>
+<script src="js/materials.js?v=9"></script>
+<script src="js/world.js?v=9"></script>
 <script src="js/peerjs.min.js"></script>
-<script src="js/net.js?v=7"></script>
-<script src="js/weapons.js?v=7"></script>
-<script src="js/creatures.js?v=7"></script>
-<script src="js/game.js?v=7"></script>
+<script src="js/net.js?v=9"></script>
+<script src="js/weapons.js?v=9"></script>
+<script src="js/creatures.js?v=9"></script>
+<script src="js/game.js?v=9"></script>
 <script src="../arcade/back.js" data-pos="tl"></script>
 </body>
 </html>

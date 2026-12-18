@@ -30,6 +30,12 @@ Creative has every block and no danger. Survival gives hearts, sparks (the money
 ## Crafting
 The Crafting Table (K) mixes two blocks. A few pairs are recipes (`RECIPES` in `js/game.js`): sand + coal = glass, log + log = planks, and so on. Any other pair makes a brand new block with the look of the first, the color of the second and the powers of both; "Try another" swaps them around. Two blocks can also be made into a weapon. In Survival a craft uses 1 of each block and gives 4 (a weapon uses 2 of each). A mixed block remembers what it was made from (`mix`), so the same pair always gives the same block.
 
+## Weapons from blocks, and your arm
+A weapon crafted from two blocks takes its strength, speed, power and colors from them (`PL.blockPower` and `PL.craftWeapon` in `js/weapons.js`): leaves and dirt are weak, stone is solid, iron is strong, Spark Ore is the best; lava gives fire, ice gives ice, and a block's own powers count too (explosive, prickly, bouncy, speedy). The weapon picture is 32x32 (`PL.weaponPixels`). In the world you see your own arm holding the weapon, block or creature (`fp` in `js/game.js`); the weapon is built in 3D from its picture and swings when you hit.
+
+## The watch
+Everything a player can make is inside the smartwatch on their wrist: press Tab (or the ⌚ button, or Y on a controller) and the arm comes up. Its apps are Make a block, Make a creature, Make a weapon, Mix blocks, My stuff, Commands, Friends, day/night, Go home, Fly and Settings. Each app opens in the watch frame and has a ⌚ button to go back. The watch can be worn on the left or right wrist; the weapon hand swaps to the other side. F, E and K still jump straight to the Forge, My stuff and the Mixer.
+
 ## Commands
 Press `/` and type. `/pos1` and `/pos2` mark two corners; then `/fill name`, `/hollow name`, `/walls name`, `/floor name`, `/replace a with b`, `/clear`. Also `/ball name size`, `/undo`, `/time day`, `/tp x y z`, `/home`, `/fly`, `/summon name 3`, `/give name`, `/heal`, `/seed`, `/mode survival`, `/help`. Building commands are for Creative.
 
