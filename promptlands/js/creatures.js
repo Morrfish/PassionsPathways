@@ -284,14 +284,15 @@
   Mobs.init = function (sc) { scene = sc; };
   Mobs.addKind = function (def) { const id = def.id || Mobs.kinds.length; while (Mobs.kinds.length < id) Mobs.kinds.push(null); const k = { id, name: def.name, prompt: def.prompt || '', variant: def.variant || 0, spec: def.spec }; k.icon = PL.creatureIcon(k.spec, 64); Mobs.kinds[id] = k; return k; };
   Mobs.removeKind = function (id) { Mobs.list.filter(e => e.kind.id === id).forEach(Mobs.remove); Mobs.kinds[id] = null; };
-  Mobs.spawn = function (kid, x, y, z, yaw) {
+  Mobs.nid = 0; Mobs.puppet = false;          // puppet: a guest in a friend's world only shows what the host's creatures do
+  Mobs.spawn = function (kid, x, y, z, yaw, nid) {
     const k = Mobs.kinds[kid]; if (!k || Mobs.list.length >= Mobs.MAX) return null;
     const g = PL.buildCreature(k.spec); scene.add(g);
-    const e = { kind: k, S: k.spec, g, x, y, z, vx: 0, vy: 0, vz: 0, yaw: yaw == null ? Math.random() * 6.283 : yaw, dir: Math.random() * 6.283, want: 0, timer: Math.random() * 2, t: Math.random() * 10, ground: false, stuck: 0, hopT: 0, alt: 2.5 + Math.random() * 3, h: g.userData.h, r: Math.min(g.userData.r, .95), happy: 0 };
+    const e = { nid: nid || ++Mobs.nid, kind: k, S: k.spec, g, x, y, z, vx: 0, vy: 0, vz: 0, yaw: yaw == null ? Math.random() * 6.283 : yaw, dir: Math.random() * 6.283, want: 0, timer: Math.random() * 2, t: Math.random() * 10, ground: false, stuck: 0, hopT: 0, alt: 2.5 + Math.random() * 3, h: g.userData.h, r: Math.min(g.userData.r, .95), happy: 0 };
     Mobs.list.push(e); PL.changed = true; return e;
   };
   Mobs.remove = function (e) { const i = Mobs.list.indexOf(e); if (i < 0) return; Mobs.list.splice(i, 1); scene.remove(e.g); PL.disposeCreature(e.g); PL.changed = true; };
-  Mobs.clear = function () { Mobs.list.slice().forEach(Mobs.remove); Mobs.kinds = [null]; };
+  Mobs.clear = function () { Mobs.list.slice().forEach(Mobs.remove); Mobs.kinds = [null]; Mobs.puppet = false; };
   Mobs.exportAll = function () { return { kinds: Mobs.kinds.filter(Boolean).map(k => ({ id: k.id, name: k.name, prompt: k.prompt, variant: k.variant, spec: k.spec })), next: Mobs.kinds.length, ents: Mobs.list.map(e => [e.kind.id, +e.x.toFixed(2), +e.y.toFixed(2), +e.z.toFixed(2), +e.yaw.toFixed(2)]) }; };
   Mobs.importAll = function (o) { Mobs.clear(); if (!o) return; (o.kinds || []).forEach(Mobs.addKind); while (Mobs.kinds.length < (o.next || 0)) Mobs.kinds.push(null); (o.ents || []).forEach(a => Mobs.spawn(a[0], a[1], a[2], a[3], a[4])); };
 
@@ -301,11 +302,25 @@
     return false;
   }
   const matAt = (x, y, z) => PL.mats[PL.getBlock(Math.floor(x), Math.floor(y), Math.floor(z))];
-  Mobs.update = function (dt, P, sky) {
+  Mobs.update = function (dt, P0, others) {
     const list = Mobs.list;
+    if (Mobs.puppet) {
+      const k = Math.min(1, 10 * dt);
+      list.forEach(function (e) {
+        e.t += dt; if (e.happy > 0) e.happy -= dt;
+        if (e.tx != null) { e.x += (e.tx - e.x) * k; e.y += (e.ty - e.y) * k; e.z += (e.tz - e.z) * k; let d = e.tyaw - e.yaw; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283; e.yaw += d * k; }
+        e.g.visible = true; e.g.position.set(e.x, e.y + (e.happy > 0 ? Math.abs(Math.sin(e.t * 14)) * .15 : 0), e.z); e.g.rotation.y = e.yaw;
+        PL.animateCreature(e.g, e.t, e.tmove || 0, !!e.tair, e.S);
+        if (e.S.skin.props.sparkle && Mobs.hooks.spark && Math.random() < dt * 5) Mobs.hooks.spark(e);
+      });
+      return;
+    }
     for (let n = list.length - 1; n >= 0; n--) {
-      const e = list[n], S = e.S, dxp = P.x - e.x, dzp = P.z - e.z, dp = Math.hypot(dxp, dzp);
-      if (dp > 70 || !PL.chunks.has((Math.floor(e.x) >> 4) + ',' + (Math.floor(e.z) >> 4))) { e.g.visible = false; continue; }
+      const e = list[n], S = e.S;
+      let P = P0;                              // creatures care about whichever player is nearest
+      if (others) { let bd = (P0.x - e.x) * (P0.x - e.x) + (P0.z - e.z) * (P0.z - e.z); for (const o of others) { const d = (o.tx - e.x) * (o.tx - e.x) + (o.tz - e.z) * (o.tz - e.z); if (d < bd) { bd = d; P = { x: o.tx, y: o.ty, z: o.tz }; } } }
+      const dxp = P.x - e.x, dzp = P.z - e.z, dp = Math.hypot(dxp, dzp);
+      if (dp > 70 || (P === P0 && !PL.chunks.has((Math.floor(e.x) >> 4) + ',' + (Math.floor(e.z) >> 4)))) { e.g.visible = false; continue; }
       e.g.visible = true; e.t += dt; e.timer -= dt; if (e.happy > 0) e.happy -= dt;
       // what does it want to do?
       let sp = 1.5 * Math.sqrt(S.size) * S.speed;
@@ -361,6 +376,7 @@
       if (moving > .1) { let d = Math.atan2(e.vx, e.vz) - e.yaw; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283; e.yaw += d * Math.min(1, 8 * dt); }
       else if (S.act === 'follow' && dp < 18 && S.act !== 'dance') { let d = e.dir - e.yaw; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283; e.yaw += d * Math.min(1, 5 * dt); }
       e.g.position.set(e.x, e.y + (e.happy > 0 ? Math.abs(Math.sin(e.t * 14)) * .15 : 0), e.z); e.g.rotation.y = e.yaw;
+      e.moving = moving; e.air = air || !e.ground;
       PL.animateCreature(e.g, e.t, moving, air || !e.ground, S);
       if (S.skin.props.sparkle && Mobs.hooks.spark && Math.random() < dt * 5) Mobs.hooks.spark(e);
     }

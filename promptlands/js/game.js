@@ -117,7 +117,7 @@
     return { v: 1, seed: PL.seed, edits: PL.exportEdits(), mats: customs().map(m => ({ id: m.id, name: m.name, prompt: m.prompt, variant: m.variant, spec: m.spec })), nextId: mats.length, player: [P.x, P.y, P.z, P.yaw, P.pitch, P.fly ? 1 : 0], hotbar, sel, time, view: PL.viewDist, mobs: Mobs.exportAll() };
   }
   function save() {
-    if (state === 'title' && !hasSave) return;
+    if (guest || (state === 'title' && !hasSave)) return;       // a guest never saves a friend's world over their own
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot())); PL.changed = false; }
     catch (e) { toast('This world is too big to save in the browser. Use ☰ and "Save to a file" instead.'); }
   }
@@ -156,7 +156,7 @@
     }
     const hv = hotbar[sel], m = hv >= MOB ? Mobs.kinds[hv - MOB] : mats[hv], h = $('held'); h.textContent = m ? (hv >= MOB ? '🐾 ' : '') + m.name : 'Empty hand'; h.style.opacity = 1; clearTimeout(heldT); heldT = setTimeout(() => { h.style.opacity = 0; }, 2200);
   }
-  function show(id) { ['title', 'forge', 'bag', 'pause'].forEach(s => $(s).classList.toggle('hide', s !== id)); }
+  function show(id) { ['title', 'forge', 'bag', 'pause', 'room'].forEach(s => $(s).classList.toggle('hide', s !== id)); }
   let touch = false;                                     // true once the player touches the screen: tablet controls
   function lock() { if (NOLOCK || touch) return; const r = canvas.requestPointerLock && canvas.requestPointerLock(); if (r && r.catch) r.catch(() => { }); }
   function play() { state = 'play'; show(null); $('hud').classList.remove('hide'); lock(); audio(); for (const k in keys) keys[k] = false; }
@@ -301,11 +301,14 @@
       const name = ($('mname').value.trim() || cur.name).slice(0, 28), prompt = $('prompt').value.trim();
       if (mode === 'creature') {
         if (Mobs.kinds.filter(Boolean).length >= 60) { toast('You have a lot of creatures! Delete one in My Blocks first.'); return; }
-        const k = Mobs.addKind({ name, prompt, variant, spec: cur.spec });
+        if (guest) { Net.send({ t: 'newkind', def: { name, prompt, variant, spec: cur.spec } }); $('prompt').value = ''; play(); toast('Sending your creature to the world…', 2); return; }
+        const k = Mobs.addKind({ name, prompt, variant, spec: cur.spec }); if (Net.online) Net.broadcast({ t: 'kind', def: defOf(k) });
         hotbar[sel] = MOB + k.id; drawBar(); $('prompt').value = ''; sfx.forge(); save(); play();
         toast('New creature: ' + name + (touch ? '! Tap the ground to bring one to life.' : '! Right click the ground to bring one to life.'), 5); return;
       }
+      if (guest && !editId) { Net.send({ t: 'newmat', def: { name, prompt, variant, spec: cur.spec } }); paint = null; $('prompt').value = ''; play(); toast('Sending your block to the world…', 2); return; }
       const m = PL.addMaterial({ id: editId || undefined, name, prompt, variant, spec: cur.spec });
+      if (m && Net.online) out(guest ? { t: 'editmat', def: defOf(m) } : { t: 'mat', def: defOf(m), edit: editId ? 1 : 0 });
       if (!m) { toast('Your block shelf is full! Delete a block you made in My Blocks first.'); return; }
       if (editId) PL.chunks.forEach(c => { c.dirty = true; c.scanDirty = true; }); else hotbar[sel] = m.id;
       const was = editId; editId = 0; paint = null;
@@ -333,11 +336,11 @@
       grid.appendChild(c);
     };
     Mobs.kinds.filter(Boolean).reverse().forEach(k => cell(k.icon.cloneNode ? copyCanvas(k.icon) : k.icon, '🐾 ' + k.name, k.name + ' · a creature made from "' + k.prompt + '"', () => { hotbar[sel] = MOB + k.id; },
-      () => { if (confirm('Delete "' + k.name + '"? Every one of these in your world will disappear.')) { Mobs.removeKind(k.id); hotbar = hotbar.map(h => h === MOB + k.id ? 0 : h); drawBar(); save(); drawBag(); } }));
+      () => { if (guest) { toast('Only the friend who opened this world can delete things.'); return; } if (confirm('Delete "' + k.name + '"? Every one of these in your world will disappear.')) { if (Net.online) Net.broadcast({ t: 'delkind', id: k.id }); Mobs.removeKind(k.id); hotbar = hotbar.map(h => h === MOB + k.id ? 0 : h); drawBar(); save(); drawBag(); } }));
     customs().reverse().concat(mats.filter(m => m && m.builtin && !m.unbreakable)).forEach(m => {
       const ps = Object.keys(m.props).map(p => PL.PROP_INFO[p] ? PL.PROP_INFO[p].icon : '').join(' ');
       cell(PL.iconFor(m.id, 48), m.name, m.name + (m.builtin ? ' (starter block)' : ' · made from "' + m.prompt + '"') + (ps ? '  ' + ps : ''), () => { hotbar[sel] = m.id; },
-        m.builtin ? null : () => { if (confirm('Delete "' + m.name + '"? Every one of these in your world will disappear.')) { removeMaterial(m.id); drawBag(); } },
+        m.builtin ? null : () => { if (guest) { toast('Only the friend who opened this world can delete things.'); return; } if (confirm('Delete "' + m.name + '"? Every one of these in your world will disappear.')) { if (Net.online) Net.broadcast({ t: 'delmat', id: m.id }); removeMaterial(m.id); drawBag(); } },
         m.builtin ? null : () => { state = 'forge'; show('forge'); openForge(m); });
     });
   }
@@ -353,9 +356,10 @@
   /* ---------- pause menu ---------- */
   $('bResume').onclick = play;
   $('view').oninput = e => { PL.viewDist = +e.target.value; };
-  $('bReset').onclick = () => { if (confirm('Start a brand new world? Your current world will be replaced. The blocks you invented come with you.')) { freshWorld(true); play(); toast('A new world! Press F to forge a new block or creature.'); } };
+  const busy = () => { if (Net.online) { toast(guest ? 'Leave your friend\'s world first (☰, then Build with friends).' : 'Close your room first (Build with friends).', 4); play(); return true; } return false; };
+  $('bReset').onclick = () => { if (busy()) return; if (confirm('Start a brand new world? Your current world will be replaced. The blocks you invented come with you.')) { freshWorld(true); play(); toast('A new world! Press F to forge a new block or creature.'); } };
   $('bSave').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(snapshot())], { type: 'application/json' })); a.download = 'my-promptlands-world.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
-  $('bLoad').onclick = () => $('file').click();
+  $('bLoad').onclick = () => { if (!busy()) $('file').click(); };
   $('file').onchange = e => {
     const f = e.target.files[0]; if (!f) return; const r = new FileReader();
     r.onload = () => { try { const s = JSON.parse(r.result); if (!s || s.v !== 1 || typeof s.seed !== 'number') throw 0; restore(s); hasSave = true; save(); play(); toast('World opened!'); } catch (err) { alert('That file is not a Promptlands world.'); } };
@@ -412,7 +416,7 @@
     if (d < 7) { const f = (7 - d) * 2.4 / (d + .1); P.vx += ddx * f; P.vy += ddy * f + 4; P.vz += ddz * f; }
   }
   function breakBlock() {
-    if (ctarget) { const e = ctarget; burst(e.x - .5, e.y, e.z - .5, [1, 1, 1], 14, 4); tone(500, 200, .18, 'sine', .1); Mobs.remove(e); ctarget = null; toast(e.kind.name + ' went home.', 2.5); return; }
+    if (ctarget) { const e = ctarget; burst(e.x - .5, e.y, e.z - .5, [1, 1, 1], 14, 4); tone(500, 200, .18, 'sine', .1); removeMob(e); ctarget = null; toast(e.kind.name + ' went home.', 2.5); return; }
     if (!target) return; const m = mats[target.id];
     if (m.unbreakable) { toast('Bedrock is the bottom of the world. It will not break.'); return; }
     PL.setBlock(target.x, target.y, target.z, 0); burst(target.x, target.y, target.z, m.color, 10, 5); sfx.brk();
@@ -420,12 +424,12 @@
     settleAbove(target.x, target.y + 1, target.z);
   }
   function placeBlock() {
-    if (ctarget) { const e = ctarget; e.happy = 1.2; for (let i = 0; i < 6; i++) spawn(e.x + (Math.random() - .5) * .6, e.y + e.h + Math.random() * .3, e.z + (Math.random() - .5) * .6, (Math.random() - .5) * .4, .8 + Math.random() * .5, (Math.random() - .5) * .4, [1, .35, .55], 1, 1); const f = U.clamp(700 / e.S.size, 180, 1600); tone(f, f * 1.5, .14, 'triangle', .12); setTimeout(() => tone(f * 1.3, f * 1.8, .14, 'triangle', .1), 130); return; }
+    if (ctarget) { const e = ctarget; hearts(e); out({ t: 'pet', nid: e.nid }); const f = U.clamp(700 / e.S.size, 180, 1600); tone(f, f * 1.5, .14, 'triangle', .12); setTimeout(() => tone(f * 1.3, f * 1.8, .14, 'triangle', .1), 130); return; }
     if (!target) return;
     if (hotbar[sel] >= MOB) {
       const k = Mobs.kinds[hotbar[sel] - MOB]; if (!k) return;
       if (Mobs.list.length >= Mobs.MAX) { toast('Your world is full of creatures! Left click one to send it home first.'); return; }
-      const e = Mobs.spawn(k.id, target.px + .5, target.py + .02, target.pz + .5, P.yaw + Math.PI); if (e) { burst(target.px, target.py, target.pz, [1, 1, .8], 10, 3); sfx.forge(); if (Mobs.list.length === 1) toast(touch ? 'Tap a creature to pet it. Hold your finger on it to send it home.' : 'Right click a creature to pet it. Left click sends it home.', 5); }
+      const e = spawnMob(k.id, target.px + .5, target.py + .02, target.pz + .5, P.yaw + Math.PI); if (e) { burst(target.px, target.py, target.pz, [1, 1, .8], 10, 3); sfx.forge(); if (Mobs.list.length === 1) toast(touch ? 'Tap a creature to pet it. Hold your finger on it to send it home.' : 'Right click a creature to pet it. Left click sends it home.', 5); }
       return;
     }
     const id = hotbar[sel], m = mats[id];
@@ -441,7 +445,7 @@
   /* ---------- controls ---------- */
   let repeat = 0, held = 0;       // held: 1 = breaking, 2 = placing
   addEventListener('keydown', e => {
-    if (e.target && (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT')) { if (e.key === 'Escape') play(); return; }
+    if (e.target && (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT')) { if (e.key === 'Escape') { if (state === 'room') $('rBack').click(); else play(); } return; }
     const k = e.code;
     if (state === 'play') {
       if (k === 'Tab' || k === 'Space') e.preventDefault();
@@ -451,13 +455,13 @@
       else if (k === 'KeyF') { e.preventDefault(); openPanel('forge'); }
       else if (k === 'KeyE') openPanel('bag');
       else if (k === 'KeyG') { P.fly = !P.fly; P.vy = 0; toggleFly(); }
-      else if (k === 'KeyT') { timeTarget = (time > .1 && time < .6) ? .8 : .3; }
+      else if (k === 'KeyT') flipTime();
       else if (k === 'KeyH') $('help').classList.toggle('hide');
       else if (k === 'KeyC') copyBlock();
       else if (k === 'KeyZ') { breakBlock(); held = 1; repeat = .28; }
       else if (k === 'KeyX') { placeBlock(); held = 2; repeat = .28; }
       else if (k === 'KeyP' || (k === 'Escape' && NOLOCK)) openPanel('pause');
-    } else if (k === 'Escape' || (k === 'KeyE' && state === 'bag')) { if (state !== 'title') play(); }
+    } else if (k === 'Escape' || (k === 'KeyE' && state === 'bag')) { if (state === 'room') $('rBack').click(); else if (state !== 'title') play(); }
   });
   addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'KeyZ' || e.code === 'KeyX') held = 0; });
   addEventListener('blur', () => { for (const k in keys) keys[k] = false; held = 0; });
@@ -501,7 +505,7 @@
     hold('tBreak', () => { target = raycast(); breakBlock(); held = 1; repeat = .3; }, () => { held = 0; });
     hold('tPlace', () => { target = raycast(); placeBlock(); }, () => { });
     hold('tFly', () => { P.fly = !P.fly; P.vy = 0; toggleFly(); }, () => { });
-    hold('tTime', () => { timeTarget = (time > .1 && time < .6) ? .8 : .3; }, () => { });
+    hold('tTime', () => { flipTime(); }, () => { });
     // the world: drag to look around, tap to place, hold a finger still to break
     let lid = null, lx = 0, ly = 0, sx0 = 0, sy0 = 0, moved = 0, t0 = 0, pressT = 0, pressing = false;
     const aim = (cx, cy) => { camera.updateMatrixWorld(); const v = new THREE.Vector3(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1, .5).unproject(camera).sub(camera.position).normalize(); target = raycast(v); };
@@ -589,6 +593,172 @@
     moon.position.set(camera.position.x - Math.cos(a) * 320, camera.position.y - Math.sin(a) * 320, camera.position.z - 60); moon.lookAt(camera.position);
   }
 
+  /* ---------- building together ---------- */
+  const Net = PL.Net, others = new Map(), names = {};     // others: the other players we can see
+  let guest = false, hostName = '', myName = '', remote = false, outBlocks = [], initBuf = [], roomFrom = 'play', tick = 0;
+  try { myName = localStorage.getItem('promptlands.name') || ''; } catch (e) { }
+  const cleanName = n => String(n || '').replace(/[^\w \-]/g, '').trim().slice(0, 12) || 'Builder';
+  const rawSet = PL.setBlock;
+  PL.setBlock = function (x, y, z, id) { const ok = rawSet(x, y, z, id); if (ok && Net.online && !remote) outBlocks.push(x, y, z, id); return ok; };
+  const out = msg => { if (!Net.online) return; if (Net.isHost) Net.broadcast(msg); else Net.send(msg); };
+  const defOf = m => ({ id: m.id, name: m.name, prompt: m.prompt, variant: m.variant, spec: m.spec });
+  const cleanDef = d => ({ id: d.id | 0, name: String(d.name || 'Block').slice(0, 28), prompt: String(d.prompt || '').slice(0, 120), variant: d.variant | 0, spec: d.spec });
+  const dirtyAll = () => PL.chunks.forEach(c => { c.dirty = true; c.scanDirty = true; });
+  const byNid = nid => Mobs.list.find(e => e.nid === nid);
+  function flipTime() { if (guest) Net.send({ t: 'tt' }); else timeTarget = (time > .1 && time < .6) ? .8 : .3; }
+  function spawnMob(kid, x, y, z, yaw) {
+    if (guest) { Net.send({ t: 'spawn', d: [kid, x, y, z, yaw] }); return true; }
+    const e = Mobs.spawn(kid, x, y, z, yaw); if (e && Net.online) Net.broadcast({ t: 'ms', d: [e.nid, kid, x, y, z, yaw] }); return e;
+  }
+  function removeMob(e) { if (guest) Net.send({ t: 'mr', nid: e.nid }); else { Mobs.remove(e); if (Net.online) Net.broadcast({ t: 'mr', nid: e.nid }); } }
+  function hearts(e) { e.happy = 1.2; for (let i = 0; i < 6; i++) spawn(e.x + (Math.random() - .5) * .6, e.y + e.h + Math.random() * .3, e.z + (Math.random() - .5) * .6, (Math.random() - .5) * .4, .8 + Math.random() * .5, (Math.random() - .5) * .4, [1, .35, .55], 1, 1); }
+
+  /* the other players: a simple blocky person with their name above */
+  function makeAvatar(id, name) {
+    const g = new THREE.Group(), hue = (U.hashStr(id + name) % 360) / 360, L = c => new THREE.MeshLambertMaterial({ color: c });
+    const shirt = L(new THREE.Color().setHSL(hue, .65, .5)), pants = L(new THREE.Color().setHSL((hue + .5) % 1, .35, .3)), skin = L(0xe8b890), dark = new THREE.MeshBasicMaterial({ color: 0x15151c });
+    const box = (p, w, h, d, m, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); p.add(b); return b; };
+    const piv = (x, y, z) => { const p = new THREE.Group(); p.position.set(x, y, z); g.add(p); return p; };
+    box(g, .5, .65, .26, shirt, 0, 1.03, 0);
+    const legs = [-1, 1].map(s => { const p = piv(s * .13, .7, 0); box(p, .23, .7, .24, pants, 0, -.35, 0); return p; });
+    const arms = [-1, 1].map(s => { const p = piv(s * .34, 1.32, 0); box(p, .17, .62, .2, shirt, 0, -.27, 0); box(p, .17, .12, .2, skin, 0, -.62, 0); return p; });
+    const head = piv(0, 1.36, 0); box(head, .42, .42, .42, skin, 0, .21, 0); box(head, .44, .14, .44, pants, 0, .37, 0);
+    [-1, 1].forEach(s => box(head, .08, .08, .03, dark, s * .1, .22, -.215));
+    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64; const c = cv.getContext('2d');
+    c.font = '800 34px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; const w = Math.min(250, c.measureText(name).width + 30);
+    c.fillStyle = 'rgba(18,14,50,.75)'; c.beginPath(); c.roundRect ? c.roundRect(128 - w / 2, 8, w, 48, 22) : c.rect(128 - w / 2, 8, w, 48); c.fill(); c.fillStyle = '#fff'; c.fillText(name, 128, 34);
+    const tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false, transparent: true })); tag.scale.set(1.5, .375, 1); tag.position.y = 2.2; tag.renderOrder = 5; g.add(tag);
+    scene.add(g);
+    return { id, name, g, legs, arms, head, x: 0, y: -99, z: 0, yaw: 0, pitch: 0, tx: 0, ty: -99, tz: 0, tyaw: 0, tpitch: 0, walk: 0 };
+  }
+  function setOther(id, name, d) {
+    let o = others.get(id);
+    if (!o || o.name !== name) { if (o) dropOther(id); o = makeAvatar(id, name); o.x = d[0]; o.y = d[1]; o.z = d[2]; others.set(id, o); badge(); }
+    o.tx = +d[0] || 0; o.ty = +d[1] || 0; o.tz = +d[2] || 0; o.tyaw = +d[3] || 0; o.tpitch = +d[4] || 0;
+  }
+  function dropOther(id) { const o = others.get(id); if (!o) return; scene.remove(o.g); o.g.traverse(m => { if (m.geometry) m.geometry.dispose(); }); others.delete(id); badge(); }
+  function stepOthers(dt) {
+    const k = Math.min(1, 12 * dt);
+    others.forEach(o => {
+      const px = o.x, pz = o.z; o.x += (o.tx - o.x) * k; o.y += (o.ty - o.y) * k; o.z += (o.tz - o.z) * k;
+      let d = o.tyaw - o.yaw; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283; o.yaw += d * k; o.pitch += (o.tpitch - o.pitch) * k;
+      const sp = Math.hypot(o.x - px, o.z - pz) / Math.max(dt, .001); o.walk += dt * Math.min(sp, 8) * 2.2; const sw = Math.sin(o.walk) * Math.min(1, sp / 3) * .8;
+      o.g.position.set(o.x, o.y, o.z); o.g.rotation.y = o.yaw; o.head.rotation.x = -o.pitch * .8;
+      o.legs[0].rotation.x = sw; o.legs[1].rotation.x = -sw; o.arms[0].rotation.x = -sw; o.arms[1].rotation.x = sw;
+    });
+  }
+  function badge() {
+    const b = $('netBadge'); b.textContent = Net.online ? '👥 ' + (guest ? hostName + "'s world" : 'Code ' + Net.code) + ' · ' + (others.size + 1) + (others.size ? ' builders' : ' builder') : '';
+    if (state === 'room') drawRoom();
+  }
+  function worldPacket() {
+    const s = snapshot(); delete s.player; delete s.hotbar; s.mobs.ents = [];
+    s.ents = Mobs.list.map(e => [e.nid, e.kind.id, +e.x.toFixed(2), +e.y.toFixed(2), +e.z.toFixed(2), +e.yaw.toFixed(2)]); s.spawn = [P.x, P.y, P.z]; s.host = myName;
+    return s;
+  }
+  function enterWorld(s) {                    // a guest steps into the host's world
+    guest = true; hostName = cleanName(s.host);
+    restore({ v: 1, seed: s.seed, edits: s.edits, mats: s.mats, nextId: s.nextId, mobs: s.mobs, time: s.time, view: PL.viewDist });
+    Mobs.puppet = true; (s.ents || []).forEach(a => Mobs.spawn(a[1], a[2], a[3], a[4], a[5], a[0]));
+    P.x = s.spawn[0] + 1.2; P.y = s.spawn[1] + .2; P.z = s.spawn[2] + 1.2; P.fly = false; P.vx = P.vy = P.vz = 0;
+    for (let i = 0; i < 30 && boxHits(P.x, P.y, P.z); i++) P.y++;
+    hotbar = defaultHotbar(); customs().slice(-3).forEach((m, i) => { hotbar[8 - i] = m.id; }); Mobs.kinds.filter(Boolean).slice(-2).forEach((k, i) => { hotbar[5 - i] = MOB + k.id; });
+    sel = 0; drawBar(); madeOne = true; $('bForge').classList.remove('pulse'); badge(); play();
+    toast("You are in " + hostName + "'s world! Everything you build here, everyone sees.", 5);
+  }
+  Net.onJoin = () => { };
+  Net.onLeave = id => { if (names[id]) toast(names[id] + ' left.', 2.5); delete names[id]; dropOther(id); };
+  Net.onStatus = (s, msg) => {
+    if (s === 'error') { $('rMsg').textContent = msg; $('rGo').disabled = $('rOpen').disabled = false; }
+    else if (s === 'connecting') $('rMsg').textContent = 'Connecting…';
+    else if (s === 'closed') { state = 'room'; show('room'); $('roomBody').innerHTML = ''; $('rMsg').textContent = msg + ' Taking you back to your own world…'; ['rOff', 'rOn'].forEach(i => $(i).classList.add('hide')); setTimeout(() => location.reload(), 2600); }
+  };
+  Net.onMessage = function (from, m) {
+    if (!m || typeof m !== 'object') return;
+    const host = Net.isHost;
+    try {
+      switch (m.t) {
+        case 'hello': if (host) {
+          names[from] = cleanName(m.name);
+          const str = JSON.stringify(worldPacket()), n = Math.ceil(str.length / 48000);
+          for (let i = 0; i < n; i++) Net.sendTo(from, { t: 'init', i, n, s: str.slice(i * 48000, (i + 1) * 48000) });
+          setOther(from, names[from], [P.x, P.y, P.z, 0, 0]); toast(names[from] + ' joined your world!', 3); sfx.forge();
+        } break;
+        case 'init': if (!host) { if (m.i === 0) initBuf = []; initBuf.push(m.s); if (initBuf.length === m.n) { const s = JSON.parse(initBuf.join('')); initBuf = []; enterWorld(s); } } break;
+        case 'b': {
+          const d = m.d; if (!Array.isArray(d)) break; remote = true;
+          for (let i = 0; i + 3 < d.length; i += 4) { const id = d[i + 3] | 0; if (id === 0 || mats[id]) rawSet(d[i] | 0, d[i + 1] | 0, d[i + 2] | 0, id); }
+          remote = false; if (host) Net.broadcast(m, from);
+        } break;
+        case 'p': if (host && names[from] && Array.isArray(m.d)) setOther(from, names[from], m.d); break;
+        case 'ps': if (!host) {
+          if (timeTarget == null && typeof m.time === 'number') time = m.time;
+          const seen = new Set(); m.a.forEach(a => { if (a[0] === Net.myId) return; seen.add(a[0]); setOther(a[0], cleanName(a[1]), a.slice(2)); });
+          others.forEach((o, id) => { if (!seen.has(id)) { toast(o.name + ' left.', 2.5); dropOther(id); } });
+        } break;
+        case 'newmat': if (host) { const d = cleanDef(m.def); delete d.id; const mt = PL.addMaterial(d); if (mt) { Net.broadcast({ t: 'mat', def: defOf(mt) }); Net.sendTo(from, { t: 'mine', id: mt.id }); PL.changed = true; } } break;
+        case 'editmat': if (host) { const d = cleanDef(m.def); if (mats[d.id] && !mats[d.id].builtin) { PL.addMaterial(d); dirtyAll(); drawBar(); Net.broadcast({ t: 'mat', def: d, edit: 1 }, from); PL.changed = true; } } break;
+        case 'mat': if (!host) { const d = cleanDef(m.def); if (d.id >= PL.firstCustomId) { while (mats.length < d.id) mats.push(null); PL.addMaterial(d); if (m.edit) { dirtyAll(); drawBar(); } } } break;
+        case 'mine': if (!host) { hotbar[sel] = m.id | 0; drawBar(); sfx.forge(); toast('Your new block is ready! ' + (touch ? 'Tap the world to place it.' : 'Right click to place it.')); } break;
+        case 'newkind': if (host) { const d = cleanDef(m.def); delete d.id; if (Mobs.kinds.filter(Boolean).length < 60) { const k = Mobs.addKind(d); Net.broadcast({ t: 'kind', def: defOf(k) }); Net.sendTo(from, { t: 'minek', id: k.id }); PL.changed = true; } } break;
+        case 'kind': if (!host) Mobs.addKind(cleanDef(m.def)); break;
+        case 'minek': if (!host) { hotbar[sel] = MOB + (m.id | 0); drawBar(); sfx.forge(); toast('Your new creature is ready! ' + (touch ? 'Tap the ground to bring one to life.' : 'Right click the ground to bring one to life.'), 5); } break;
+        case 'spawn': if (host) { const d = m.d, e = Mobs.spawn(d[0] | 0, +d[1], +d[2], +d[3], +d[4]); if (e) Net.broadcast({ t: 'ms', d: [e.nid, e.kind.id, e.x, e.y, e.z, e.yaw] }); } break;
+        case 'ms': if (!host) { const d = m.d, e = Mobs.spawn(d[1], d[2], d[3], d[4], d[5], d[0]); if (e) burst(e.x - .5, e.y, e.z - .5, [1, 1, .8], 10, 3); } break;
+        case 'mr': { const e = byNid(m.nid); if (e) { burst(e.x - .5, e.y, e.z - .5, [1, 1, 1], 14, 4); Mobs.remove(e); } if (host) Net.broadcast({ t: 'mr', nid: m.nid }); } break;
+        case 'm': if (!host) {
+          const a = m.a, seen = new Set();
+          for (let i = 0; i + 6 < a.length; i += 7) { seen.add(a[i]); const e = byNid(a[i]); if (e) { e.tx = a[i + 1]; e.ty = a[i + 2]; e.tz = a[i + 3]; e.tyaw = a[i + 4]; e.tmove = a[i + 5]; e.tair = a[i + 6]; } }
+          Mobs.list.slice().forEach(e => { if (!seen.has(e.nid)) Mobs.remove(e); });
+        } break;
+        case 'pet': { const e = byNid(m.nid); if (e) hearts(e); if (host) Net.broadcast(m, from); } break;
+        case 'tt': if (host) flipTime(); break;
+        case 'delmat': if (!host) removeMaterial(m.id | 0); break;
+        case 'delkind': if (!host) { Mobs.removeKind(m.id | 0); hotbar = hotbar.map(h => h === MOB + (m.id | 0) ? 0 : h); drawBar(); } break;
+      }
+    } catch (err) { remote = false; if (window.console) console.warn('net message problem', m.t, err); }
+  };
+  setInterval(function () {                 // ten times a second: send what changed
+    if (!Net.online) return; tick++;
+    while (outBlocks.length) out({ t: 'b', d: outBlocks.splice(0, 4000) });
+    const me = [+P.x.toFixed(2), +P.y.toFixed(2), +P.z.toFixed(2), +P.yaw.toFixed(2), +P.pitch.toFixed(2)];
+    if (Net.isHost) {
+      if (!Net.count()) return;
+      const a = [['host', myName].concat(me)]; others.forEach(o => a.push([o.id, o.name, +o.tx.toFixed(2), +o.ty.toFixed(2), +o.tz.toFixed(2), +o.tyaw.toFixed(2), +o.tpitch.toFixed(2)]));
+      Net.broadcast({ t: 'ps', time: +time.toFixed(4), a });
+      if (tick % 2 === 0) { const ma = []; Mobs.list.forEach(e => ma.push(e.nid, +e.x.toFixed(2), +e.y.toFixed(2), +e.z.toFixed(2), +e.yaw.toFixed(2), +(e.moving || 0).toFixed(1), e.air ? 1 : 0)); Net.broadcast({ t: 'm', a: ma }); }
+    } else if (guest) Net.send({ t: 'p', d: me });
+  }, 100);
+  /* the "Build with friends" card */
+  function drawRoom() {
+    const on = Net.online; $('rOff').classList.toggle('hide', on); $('rOn').classList.toggle('hide', !on);
+    if (!on) { $('rName').value = myName; return; }
+    $('rTitle').textContent = guest ? "You are building in " + hostName + "'s world" : 'Your world is open! Tell your friends this code:';
+    $('rCode').textContent = guest ? '' : Net.code; $('rCode').classList.toggle('hide', guest);
+    const list = $('rList'); list.innerHTML = '';
+    [myName + ' (you)'].concat([...others.values()].map(o => o.name)).forEach(n => { const li = document.createElement('li'); li.textContent = '🧑 ' + n; list.appendChild(li); });
+    $('rNote').textContent = guest ? 'Blocks and creatures you invent here stay in this world. Your own world is safe and waiting for you.' : 'Keep this tab open while friends are building. Up to ' + Net.MAX + ' friends can join. When you close the room, everything they built stays in your world.';
+    $('rLeave').textContent = guest ? '🚪 Leave and go back to my world' : '🚪 Close the room';
+  }
+  function openRoom(from) { roomFrom = from; state = 'room'; show('room'); $('rMsg').textContent = ''; $('rGo').disabled = $('rOpen').disabled = false; if (document.pointerLockElement) document.exitPointerLock(); drawRoom(); }
+  function takeName() { myName = cleanName($('rName').value); try { localStorage.setItem('promptlands.name', myName); } catch (e) { } }
+  $('rOpen').onclick = () => {
+    takeName(); $('rOpen').disabled = true; if (!hasSave) { hasSave = true; }
+    Net.host(() => { guest = false; badge(); drawRoom(); save(); });
+  };
+  $('rGo').onclick = () => {
+    const code = $('rCode2').value.trim().toUpperCase(); if (code.length < 4) { $('rMsg').textContent = 'Type the code your friend gave you.'; return; }
+    takeName(); $('rGo').disabled = true; if (hasSave && state !== 'title') save();
+    Net.join(code, () => { $('rMsg').textContent = 'Found it! Loading the world…'; Net.send({ t: 'hello', name: myName }); });
+  };
+  $('rLeave').onclick = () => {
+    if (guest) { Net.leave(true); location.reload(); return; }
+    Net.leave(true); [...others.keys()].forEach(dropOther); for (const k in names) delete names[k]; badge(); drawRoom(); toast('Room closed.', 2);
+  };
+  $('rBack').onclick = () => { if (roomFrom === 'title') { state = 'title'; show('title'); } else play(); };
+  $('bJoin').onclick = () => openRoom('title'); $('bRoom').onclick = () => openRoom('play');
+  $('rCode2').addEventListener('keydown', e => { if (e.key === 'Enter') $('rGo').click(); });
+
   /* ---------- the main loop ---------- */
   let last = performance.now(), animT = 0, orbit = 0;
   PL.frameNo = 0;
@@ -610,8 +780,8 @@
     pick.visible = state === 'play' && !!target && !ctarget; if (target) pick.position.set(target.x + .5, target.y + .5, target.z + .5);
     PL.updateChunks(P.x, P.z, state === 'title' ? 14 : 7);
     animT += dt; if (animT > .22) { animT = 0; PL.tickAnimation(); }
-    if (state === 'play' || state === 'title') { ambientFx(dt); stepParticles(dt); Mobs.update(dt, P); }
-    skyStep(state === 'play' || state === 'title' ? dt : 0);
+    if (state === 'play' || state === 'title' || Net.online) { ambientFx(dt); stepParticles(dt); Mobs.update(dt, P, Net.online && others.size ? [...others.values()] : null); stepOthers(dt); }
+    skyStep(state === 'play' || state === 'title' || Net.online ? dt : 0);
     renderer.render(scene, camera);
   }
 
@@ -620,6 +790,6 @@
   if (loadSaved()) { $('bNew').classList.remove('hide'); $('bPlay').textContent = '▶ Keep building'; if (madeOne) $('bForge').classList.remove('pulse'); }
   else { PL.newWorld((Math.random() * 2147483647) | 0); findSpawn(); drawBar(); }
   Mobs.hooks.spark = e => spawn(e.x + (Math.random() - .5) * e.r * 2, e.y + Math.random() * e.h, e.z + (Math.random() - .5) * e.r * 2, 0, .4, 0, [1, 1, .8], .8, 1);
-  PL.game = { P, Mobs, play, openPanel, toast, save, breakBlock, placeBlock, explode, get target() { return target; }, get hotbar() { return hotbar; }, setSel(i) { sel = i; drawBar(); }, setTime(t) { time = t; } };
+  PL.game = { P, Mobs, others, get guest() { return guest; }, get time() { return time; }, play, openPanel, toast, save, breakBlock, placeBlock, explode, get target() { return target; }, get hotbar() { return hotbar; }, setSel(i) { sel = i; drawBar(); }, setTime(t) { time = t; } };
   requestAnimationFrame(frame);
 })();

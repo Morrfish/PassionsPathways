@@ -21,6 +21,9 @@ glow, bouncy, slippery, sticky, speedy, liquid, see-through, ghost (walk through
 ## Saving
 The world saves in `localStorage` (`promptlands.v1`): the seed, only the blocks the player changed, and every invented material's spec. The pause menu can save to and open a `.json` file to move a world between computers.
 
+## Building together
+`js/net.js` connects players with room codes over PeerJS (peer-to-peer, the same way Animal Tag does), so there is no server to run. One player opens their world from the pause menu and shares a 5-letter code; up to 8 friends join from "Play with friends". The host's browser holds the world: block changes, new blocks and creatures, creature movement and the time of day all pass through it. Guests never save a friend's world over their own. There is no chat. Add `?fakenet` to test with two tabs of one browser and no internet.
+
 ## Testing
 Tablets and phones get touch controls the first time the screen is touched: a walk stick, drag to look, tap to place, hold to break, and buttons for jump, fly, break and place.
 

@@ -11,7 +11,7 @@
      players- optional, e.g. '1-2 players'
    Then put  <script src="../arcade/back.js"></script>  before </body> in the game's page so it gets the "◀ Arcade" button. */
 window.ARCADE_GAMES = [
-  { title: 'Promptlands', url: '../promptlands/', shot: 'shots/promptlands.jpg', genre: 'Adventure', isNew: true,
+  { title: 'Promptlands', url: '../promptlands/', shot: 'shots/promptlands.jpg', genre: 'Adventure', players: '1-9 players', isNew: true,
     blurb: 'Invent blocks and creatures with words. Type "glowing purple crystal" or "friendly dragon with wings", paint your blocks, and build a world.' },
   { title: 'Power Surge', url: '../power-surge/', shot: 'shots/power-surge.jpg', genre: 'Action', isNew: true,
     blurb: 'Lightning pulls Dex into his TV. Blast through seven eras of video games, from 1977 to VR, with a weapon from each.' },

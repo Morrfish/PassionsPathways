@@ -116,6 +116,20 @@ button.chip:hover{background:#4a44a0}
 #pause .col{display:grid;gap:10px;margin-top:14px}
 #pause label{display:flex;gap:10px;align-items:center;justify-content:center;font-weight:700}
 #pause small{color:#a9a2e8}
+#room .card{width:min(640px,100%)}
+.rl{display:flex;gap:10px;align-items:center;font-weight:700;margin-bottom:12px}
+#room input{border-radius:10px;border:2px solid #5a52c8;background:#0f0c36;color:#fff;font:800 1.1rem system-ui;padding:8px 10px;outline:none;min-width:0}
+#rChoices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#rChoices>div{background:#262068;border-radius:14px;padding:12px 14px}
+#rChoices p{margin:4px 0 10px;color:#c9c3f5;font-size:.92rem}
+#rCode2{width:6.5em;text-transform:uppercase;letter-spacing:3px;text-align:center;margin-right:8px}
+#rCode{font:900 3.4rem ui-monospace,monospace;letter-spacing:10px;text-align:center;color:#ffb938;background:#0f0c36;border-radius:14px;padding:8px;margin:6px 0 10px;user-select:all;-webkit-user-select:all}
+#rList{list-style:none;padding:0;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:6px}
+#rList li{background:#262068;border-radius:999px;padding:4px 12px;font-weight:700}
+#rMsg{min-height:1.4em;color:#ffcf73;font-weight:700;margin:10px 0 0}
+#netBadge{position:absolute;left:10px;top:70px;font-size:13px;font-weight:700;background:rgba(18,14,50,.62);padding:4px 10px;border-radius:999px}
+#netBadge:empty{display:none}
+@media(max-width:560px){#rChoices{grid-template-columns:1fr}}
 /* tablets and phones */
 #game{touch-action:none}
 #touchUI{display:none}
@@ -142,6 +156,7 @@ body.touch #tools button{padding:10px 14px}
   <div id="cross"></div>
   <div id="toast"></div>
   <div id="mode"></div>
+  <div id="netBadge"></div>
   <div id="tools">
     <button id="bForge" class="pulse">✨ Forge <kbd>F</kbd></button>
     <button id="bBag">🎒 My Blocks <kbd>E</kbd></button>
@@ -175,6 +190,7 @@ body.touch #tools button{padding:10px 14px}
     <div class="row">
       <button class="btn big" id="bPlay">▶ Play</button>
       <button class="btn alt big hide" id="bNew">New World</button>
+      <button class="btn alt big" id="bJoin">👥 Play with friends</button>
     </div>
     <div id="how">
       <div><b>1. Describe it</b>Open the Forge and type what you want, like <i>glowing purple crystal that bounces</i> or <i>friendly dragon with wings</i>.</div>
@@ -242,12 +258,37 @@ body.touch #tools button{padding:10px 14px}
   </div>
 </div>
 
+<div id="room" class="screen hide">
+  <div class="card">
+    <button class="x" id="rBack">✕</button>
+    <h2>👥 Build with friends</h2>
+    <div id="rOff">
+      <p class="sub">Build in the same world at the same time. One person opens their world, and friends join with a code.</p>
+      <label class="rl">Your first name <input id="rName" maxlength="12" placeholder="Builder" spellcheck="false" autocomplete="off"></label>
+      <div id="rChoices">
+        <div><b>Invite friends to my world</b><p>You get a code to share. Friends build in your world with you.</p><button class="btn" id="rOpen">🌍 Open my world</button></div>
+        <div><b>Join a friend's world</b><p>Type the code your friend gives you.</p><input id="rCode2" maxlength="5" placeholder="CODE" spellcheck="false" autocomplete="off"><button class="btn" id="rGo">🚀 Join</button></div>
+      </div>
+    </div>
+    <div id="rOn" class="hide">
+      <p class="sub" id="rTitle"></p>
+      <div id="rCode"></div>
+      <ul id="rList"></ul>
+      <p class="sub" id="rNote"></p>
+      <button class="btn alt" id="rLeave"></button>
+    </div>
+    <div id="roomBody"></div>
+    <p id="rMsg"></p>
+  </div>
+</div>
+
 <div id="pause" class="screen hide">
   <div class="card">
     <h2>Paused</h2>
     <div class="col">
       <button class="btn big" id="bResume">▶ Keep building</button>
       <label>How far you can see <input type="range" id="view" min="3" max="8" step="1"></label>
+      <button class="btn alt" id="bRoom">👥 Build with friends</button>
       <button class="btn alt" id="bSave">💾 Save to a file</button>
       <button class="btn alt" id="bLoad">📂 Open a saved file</button>
       <button class="btn alt" id="bReset">🌍 Start a new world</button>
@@ -258,10 +299,12 @@ body.touch #tools button{padding:10px 14px}
 </div>
 
 <script src="js/three.min.js"></script>
-<script src="js/materials.js?v=3"></script>
-<script src="js/world.js?v=3"></script>
-<script src="js/creatures.js?v=3"></script>
-<script src="js/game.js?v=3"></script>
+<script src="js/materials.js?v=4"></script>
+<script src="js/world.js?v=4"></script>
+<script src="js/peerjs.min.js"></script>
+<script src="js/net.js?v=4"></script>
+<script src="js/creatures.js?v=4"></script>
+<script src="js/game.js?v=4"></script>
 <script src="../arcade/back.js" data-pos="tl"></script>
 </body>
 </html>
