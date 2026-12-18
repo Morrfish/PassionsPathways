@@ -10,6 +10,11 @@ Everything runs in the browser. No accounts, no server and no AI service: the Fo
 - `js/world.js` – materials list and texture sheet, land generation, chunks, chunk meshes, colored light from glowing blocks.
 - `js/game.js` – player, building, the Forge and My Blocks screens, particles, sound, saving.
 
+- `js/creatures.js` – the creature Forge. `PL.parseCreature(text, variant)` reads a prompt into a body plan (four legs, two legs, bird, fish, snake, spider, blob, ghost), parts (wings, horns, tail...), a skin made by the material reader, and how it moves and acts. `PL.buildCreature` builds it from boxes; `PL.Mobs` runs the creatures in the world. Add animals in `ANIMALS`.
+
+## Painting
+Any block can be painted by hand in the Forge (Paint it yourself): draw, fill, pick and erase on each side. Painted sides are stored in the block's `spec.paint`. Blocks you made can be changed later from My Blocks (the pencil).
+
 ## Powers a block can have
 glow, bouncy, slippery, sticky, speedy, liquid, see-through, ghost (walk through), falls, explosive, sparkle, smoke, bubbles, animated.
 

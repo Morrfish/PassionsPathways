@@ -40,11 +40,13 @@
     const nFrames = m.animated ? 4 : 1;
     m.frames = [];
     for (let fr = 0; fr < nFrames; fr++) m.frames.push(FACES.map(f => new ImageData(PL.renderTile(spec, f, fr), TILE, TILE)));
+    let holes = false; m.frames[0].forEach(img => { for (let i = 3; i < img.data.length; i += 4) if (img.data[i] < 128) { holes = true; break; } });
+    if (holes && !m.blended) m.opaque = false;            // erased spots (from the paint editor) can be seen through
     const avg = [0, 0, 0], d = m.frames[0][1].data; let n = 0;
     for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 20) { avg[0] += d[i]; avg[1] += d[i + 1]; avg[2] += d[i + 2]; n++; }
     m.color = n ? avg.map(v => v / n / 255) : [1, 1, 1];
     mats[id] = m;
-    OPAQUE[id] = m.opaque ? 1 : 0; SOLID[id] = m.solid ? 1 : 0; BLOCKSKY[id] = (m.opaque || cutout) ? 1 : 0;
+    OPAQUE[id] = m.opaque ? 1 : 0; SOLID[id] = m.solid ? 1 : 0; BLOCKSKY[id] = (m.opaque || cutout || (holes && !m.blended)) ? 1 : 0;
     drawMat(m, 0);
     if (texture) texture.needsUpdate = true;
     return m;

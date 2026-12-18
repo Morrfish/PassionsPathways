@@ -1,7 +1,7 @@
 /* Promptlands: the game. Player, building, the Forge screen, particles, sound and saving. */
 (function () {
   'use strict';
-  const PL = window.PL, U = PL.util, mats = PL.mats, SOLID = PL.SOLID, B = PL.B;
+  const PL = window.PL, U = PL.util, mats = PL.mats, SOLID = PL.SOLID, B = PL.B, Mobs = PL.Mobs, MOB = 10000;   // hotbar numbers from MOB up are creatures
   const $ = id => document.getElementById(id);
   const SAVE_KEY = 'promptlands.v1';
   const NOLOCK = /[?&]nolock/.test(location.search);       // for testing without a captured mouse
@@ -17,6 +17,8 @@
   addEventListener('resize', resize); resize();
   PL.setupBuiltins();
   PL.initRender(scene);
+  const ambL = new THREE.AmbientLight(0xffffff, .7), sunL = new THREE.DirectionalLight(0xffffff, .6); sunL.position.set(.4, 1, .6); scene.add(ambL, sunL);   // light for the creatures
+  Mobs.init(scene);
 
   // the box around the block you're pointing at
   const pick = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.005, 1.005, 1.005)), new THREE.LineBasicMaterial({ color: 0x111111, transparent: true, opacity: .8 }));
@@ -112,7 +114,7 @@
 
   /* ---------- saving ---------- */
   function snapshot() {
-    return { v: 1, seed: PL.seed, edits: PL.exportEdits(), mats: customs().map(m => ({ id: m.id, name: m.name, prompt: m.prompt, variant: m.variant, spec: m.spec })), nextId: mats.length, player: [P.x, P.y, P.z, P.yaw, P.pitch, P.fly ? 1 : 0], hotbar, sel, time, view: PL.viewDist };
+    return { v: 1, seed: PL.seed, edits: PL.exportEdits(), mats: customs().map(m => ({ id: m.id, name: m.name, prompt: m.prompt, variant: m.variant, spec: m.spec })), nextId: mats.length, player: [P.x, P.y, P.z, P.yaw, P.pitch, P.fly ? 1 : 0], hotbar, sel, time, view: PL.viewDist, mobs: Mobs.exportAll() };
   }
   function save() {
     if (state === 'title' && !hasSave) return;
@@ -123,16 +125,16 @@
     for (let i = mats.length - 1; i >= PL.firstCustomId; i--) { mats.pop(); PL.OPAQUE[i] = 0; SOLID[i] = 0; }
     (s.mats || []).forEach(d => { while (mats.length < d.id) mats.push(null); PL.addMaterial(d); });
     while (mats.length < (s.nextId || 0)) mats.push(null);      // never reuse the number of a deleted block
-    PL.newWorld(s.seed); PL.importEdits(s.edits || {});
+    PL.newWorld(s.seed); PL.importEdits(s.edits || {}); Mobs.importAll(s.mobs);
     const p = s.player; if (p) { P.x = p[0]; P.y = p[1]; P.z = p[2]; P.yaw = p[3]; P.pitch = p[4]; P.fly = !!p[5]; P.vx = P.vy = P.vz = 0; } else findSpawn();
-    hotbar = (s.hotbar || defaultHotbar()).map(id => mats[id] ? id : 0); sel = s.sel || 0; time = s.time == null ? .3 : s.time;
+    hotbar = (s.hotbar || defaultHotbar()).map(id => (id >= MOB ? Mobs.kinds[id - MOB] : mats[id]) ? id : 0); sel = s.sel || 0; time = s.time == null ? .3 : s.time;
     PL.viewDist = U.clamp(s.view || 5, 3, 8); madeOne = customs().length > 0;
     drawBar();
   }
   function freshWorld(keepMats) {
-    const keep = keepMats ? snapshot().mats : [], next = mats.length;
-    restore({ seed: (Math.random() * 2147483647) | 0, mats: keep, nextId: keepMats ? next : 0, view: PL.viewDist });
-    hotbar = defaultHotbar(); customs().slice(-3).forEach((m, i) => { hotbar[8 - i] = m.id; }); drawBar();
+    const keep = keepMats ? snapshot().mats : [], next = mats.length, mobs = Mobs.exportAll(); mobs.ents = [];
+    restore({ seed: (Math.random() * 2147483647) | 0, mats: keep, nextId: keepMats ? next : 0, view: PL.viewDist, mobs: keepMats ? mobs : null });
+    hotbar = defaultHotbar(); customs().slice(-3).forEach((m, i) => { hotbar[8 - i] = m.id; }); Mobs.kinds.filter(Boolean).slice(-2).forEach((k, i) => { hotbar[5 - i] = MOB + k.id; }); drawBar();
     hasSave = true; save();
   }
   function loadSaved() {
@@ -148,11 +150,11 @@
     const bar = $('bar'); bar.innerHTML = '';
     for (let i = 0; i < 9; i++) {
       const d = document.createElement('div'); d.className = 'slot' + (i === sel ? ' on' : ''); d.innerHTML = '<i>' + (i + 1) + '</i>';
-      if (hotbar[i] && mats[hotbar[i]]) d.appendChild(PL.iconFor(hotbar[i], 40));
+      const v = hotbar[i]; if (v >= MOB && Mobs.kinds[v - MOB]) d.appendChild(copyCanvas(Mobs.kinds[v - MOB].icon)); else if (v && mats[v]) d.appendChild(PL.iconFor(v, 40));
       d.onclick = () => { sel = i; drawBar(); };
       bar.appendChild(d);
     }
-    const m = mats[hotbar[sel]], h = $('held'); h.textContent = m ? m.name : 'Empty hand'; h.style.opacity = 1; clearTimeout(heldT); heldT = setTimeout(() => { h.style.opacity = 0; }, 2200);
+    const hv = hotbar[sel], m = hv >= MOB ? Mobs.kinds[hv - MOB] : mats[hv], h = $('held'); h.textContent = m ? (hv >= MOB ? '🐾 ' : '') + m.name : 'Empty hand'; h.style.opacity = 1; clearTimeout(heldT); heldT = setTimeout(() => { h.style.opacity = 0; }, 2200);
   }
   function show(id) { ['title', 'forge', 'bag', 'pause'].forEach(s => $(s).classList.toggle('hide', s !== id)); }
   function lock() { if (NOLOCK) return; const r = canvas.requestPointerLock && canvas.requestPointerLock(); if (r && r.catch) r.catch(() => { }); }
@@ -161,16 +163,16 @@
     if (state === 'title') return;
     state = id; show(id); if (document.pointerLockElement) document.exitPointerLock();
     for (const k in keys) keys[k] = false;
-    if (id === 'forge') openForge(); if (id === 'bag') drawBag(); if (id === 'pause') { $('view').value = PL.viewDist; save(); }
+    if (id === 'forge') openForge(); else { editId = 0; } if (id === 'bag') drawBag(); if (id === 'pause') { $('view').value = PL.viewDist; save(); }
   }
   document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && state === 'play' && !NOLOCK) openPanel('pause'); });
   document.querySelectorAll('[data-close]').forEach(b => { b.onclick = play; });
 
-  /* ---------- the Forge screen ---------- */
-  let cur = null, variant = 0, pvFrame = 0, nameEdited = false;
+  /* ---------- the Forge screen: blocks and creatures ---------- */
+  let cur = null, variant = 0, pvFrame = 0, nameEdited = false, mode = 'block', editId = 0;
   function drawFace(cv, spec, face, frame) { cv.getContext('2d').putImageData(new ImageData(PL.renderTile(spec, face, frame), 16, 16), 0, 0); }
   function drawPreview() {
-    if (!cur) return;
+    if (!cur || mode !== 'block') return;
     const spec = cur.spec, fr = spec.props.animated ? pvFrame % 4 : 0;
     drawFace($('pvTop'), spec, 'top', fr); drawFace($('pvSide'), spec, 'side', fr);
     const g = $('pv').getContext('2d'), s = 170, h = s / 2, q = s / 4; g.imageSmoothingEnabled = false;
@@ -184,63 +186,161 @@
     g.setTransform(1, 0, 0, 1, 0, 0);
   }
   function refreshForge() {
-    const text = $('prompt').value;
-    cur = PL.parsePrompt(text, variant);
+    const text = $('prompt').value, isBlock = mode === 'block';
+    cur = isBlock ? PL.parsePrompt(text, variant) : PL.parseCreature(text, variant);
+    if (isBlock && paint) { cur.spec.paint = { top: PL.encodePaint(paint.top), side: PL.encodePaint(paint.side), bottom: PL.encodePaint(paint.bottom) }; delete cur.spec.props.animated; }
     if (!nameEdited) $('mname').value = text.trim() ? cur.name : '';
     const used = $('used'); used.innerHTML = '';
-    if (!text.trim()) used.innerHTML = '<span class="chip new">Start typing and watch your block change</span>';
+    if (!text.trim()) used.innerHTML = '<span class="chip new">Start typing and watch your ' + (isBlock ? 'block' : 'creature') + ' change</span>';
     cur.understood.forEach(u => { const c = document.createElement('span'); c.className = 'chip ' + u.what; c.textContent = u.word + ' · ' + u.what; used.appendChild(c); });
-    if (cur.unknown.length) { const c = document.createElement('span'); c.className = 'chip new'; c.textContent = 'new to me: ' + cur.unknown.slice(0, 5).join(', ') + ' (used to make your block one of a kind)'; used.appendChild(c); }
+    if (!isBlock && cur.mystery && text.trim()) { const c = document.createElement('span'); c.className = 'chip new'; c.textContent = 'no animal I know, so I invented a body. Try adding one, like dog or dragon'; used.appendChild(c); }
+    else if (cur.unknown.length) { const c = document.createElement('span'); c.className = 'chip new'; c.textContent = 'new to me: ' + cur.unknown.slice(0, 5).join(', ') + ' (used to make it one of a kind)'; used.appendChild(c); }
     const pw = $('powers'); pw.innerHTML = '';
-    const ps = Object.keys(cur.spec.props);
-    ps.forEach(p => { const info = PL.PROP_INFO[p]; if (!info) return; const li = document.createElement('li'); li.textContent = info.icon + ' ' + info.text; pw.appendChild(li); });
-    if (!ps.length) pw.innerHTML = '<li class="none">A plain building block. Add a power word like <b>glowing</b> or <b>bouncy</b> to make it do something.</li>';
+    if (isBlock) {
+      const ps = Object.keys(cur.spec.props);
+      ps.forEach(p => { const info = PL.PROP_INFO[p]; if (!info) return; const li = document.createElement('li'); li.textContent = info.icon + ' ' + info.text; pw.appendChild(li); });
+      if (!ps.length) pw.innerHTML = '<li class="none">A plain building block. Add a power word like <b>glowing</b> or <b>bouncy</b> to make it do something.</li>';
+      if (paint) { const li = document.createElement('li'); li.textContent = '🎨 Painted by hand'; pw.appendChild(li); }
+    } else cur.traits.forEach(t => { if (!t) return; const li = document.createElement('li'); li.textContent = t[0] + ' ' + t[1]; pw.appendChild(li); });
     $('bAdd').disabled = !text.trim();
     drawPreview();
   }
+  function setPrompt(t) { $('prompt').value = t; variant = 0; nameEdited = false; if (paint) { paint = null; showPainter(false); } refreshForge(); sfx.click(); }
   function addWord(w) { const p = $('prompt'); p.value = (p.value.trim() + ' ' + w).trim().slice(0, 120); variant = 0; refreshForge(); p.focus(); sfx.click(); }
-  function openForge() { variant = 0; nameEdited = false; refreshForge(); setTimeout(() => $('prompt').focus(), 30); }
+  function setMode(m) {
+    mode = m; const isBlock = m === 'block';
+    $('tabBlock').classList.toggle('on', isBlock); $('tabCreature').classList.toggle('on', !isBlock);
+    $('pv').classList.toggle('hide', !isBlock); $('pvFaces').classList.toggle('hide', !isBlock); $('cpv').classList.toggle('hide', isBlock); $('bPaint').classList.toggle('hide', !isBlock);
+    $('prompt').placeholder = isBlock ? 'glowing purple crystal that bounces' : 'friendly purple dragon with wings';
+    $('mname').placeholder = isBlock ? 'Name your block' : 'Name your creature';
+    $('forgeSub').textContent = isBlock ? 'Describe a block. The words you choose decide how it looks and what it does.' : 'Describe a creature. The words you choose decide its body, its skin and how it acts.';
+    $('bAdd').textContent = editId ? '💾 Save changes' : isBlock ? '✅ Add to my blocks' : '✅ Bring it to life';
+    const ideas = $('ideas'); ideas.innerHTML = '';
+    const list = isBlock ? PL.IDEAS : PL.CREATURE_IDEAS;
+    const dice = document.createElement('button'); dice.className = 'chip'; dice.textContent = '🎲 Surprise me'; dice.onclick = () => setPrompt(list[Math.floor(Math.random() * list.length)]); ideas.appendChild(dice);
+    list.slice(0, 4).forEach(t => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = t; b.onclick = () => setPrompt(t); ideas.appendChild(b); });
+    const hints = $('hints'), H = isBlock ? PL.HINTS : PL.CREATURE_HINTS; hints.innerHTML = '';
+    for (const group in H) { const row = document.createElement('div'); row.className = 'chips'; row.innerHTML = '<span>' + group + ':</span>'; H[group].forEach(w => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = '+ ' + w; b.onclick = () => addWord(w); row.appendChild(b); }); hints.appendChild(row); }
+    showPainter(false); variant = 0; refreshForge();
+  }
+  function openForge(preset) {
+    variant = 0; nameEdited = false; paint = null; editId = 0;
+    if (preset) {          // changing a block that already exists
+      editId = preset.id; $('prompt').value = preset.prompt; variant = preset.variant; $('mname').value = preset.name; nameEdited = true;
+      if (preset.spec.paint) paint = { top: PL.decodePaint(preset.spec.paint.top), side: PL.decodePaint(preset.spec.paint.side), bottom: PL.decodePaint(preset.spec.paint.bottom) };
+      const v = variant; setMode('block'); variant = v; refreshForge();
+    } else setMode(mode);
+    setTimeout(() => $('prompt').focus(), 30);
+  }
+
+  /* ---------- painting a block by hand ---------- */
+  let paint = null, pFace = 'all', pTool = 'draw', pColor = [240, 80, 80], pUndo = [], pDown = false;
+  const SWATCHES = ['#1b1b20', '#5f6b7a', '#c2c8d0', '#f2f2f2', '#7a1f2b', '#d83a34', '#f08a24', '#f4d03f', '#a4de02', '#4caf50', '#1f8a8a', '#22c9d6', '#3a78e0', '#1c2f6b', '#8e44c9', '#f277b4', '#8b5a2b', '#dcc9a3'];
+  const shownFace = () => pFace === 'all' ? 'side' : pFace;
+  function drawPainter() {
+    const g = $('paintCv').getContext('2d'), px = paint[shownFace()];
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      const i = (x + y * 16) * 4;
+      g.fillStyle = (x + y) % 2 ? '#3a3670' : '#2b2760'; g.fillRect(x * 16, y * 16, 16, 16);
+      if (px[i + 3] > 0) { g.fillStyle = 'rgba(' + px[i] + ',' + px[i + 1] + ',' + px[i + 2] + ',' + (px[i + 3] / 255) + ')'; g.fillRect(x * 16, y * 16, 16, 16); }
+    }
+    g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 1; g.beginPath(); for (let i = 1; i < 16; i++) { g.moveTo(i * 16 + .5, 0); g.lineTo(i * 16 + .5, 256); g.moveTo(0, i * 16 + .5); g.lineTo(256, i * 16 + .5); } g.stroke();
+  }
+  function showPainter(on) {
+    if (on && !paint) { paint = {}; ['top', 'side', 'bottom'].forEach(f => { paint[f] = PL.renderTile(cur.spec, f, 0); }); pUndo = []; }
+    $('painter').classList.toggle('hide', !on); $('assist').classList.toggle('hide', on);
+    $('bPaint').textContent = on ? '✔ Done painting' : paint ? '🎨 Keep painting' : '🎨 Paint it yourself';
+    if (on) { drawPainter(); refreshForge(); }
+  }
+  function paintAt(ev, first) {
+    const r = $('paintCv').getBoundingClientRect(), x = Math.floor((ev.clientX - r.left) / r.width * 16), y = Math.floor((ev.clientY - r.top) / r.height * 16);
+    if (x < 0 || y < 0 || x > 15 || y > 15) return;
+    const i = (x + y * 16) * 4, faces = pFace === 'all' ? ['top', 'side', 'bottom'] : [pFace];
+    if (pTool === 'pick') { const px = paint[shownFace()]; if (px[i + 3] > 0) { pColor = [px[i], px[i + 1], px[i + 2]]; syncColor(); } setTool('draw'); return; }
+    if (first) { pUndo.push({ top: paint.top.slice(), side: paint.side.slice(), bottom: paint.bottom.slice() }); if (pUndo.length > 30) pUndo.shift(); }
+    faces.forEach(f => {
+      const px = paint[f];
+      if (pTool === 'fill') {
+        if (!first) return; const t = [px[i], px[i + 1], px[i + 2], px[i + 3]], stack = [[x, y]], seen = new Uint8Array(256);
+        while (stack.length) { const [cx, cy] = stack.pop(); if (cx < 0 || cy < 0 || cx > 15 || cy > 15 || seen[cx + cy * 16]) continue; const k = (cx + cy * 16) * 4; if (px[k] !== t[0] || px[k + 1] !== t[1] || px[k + 2] !== t[2] || px[k + 3] !== t[3]) continue; seen[cx + cy * 16] = 1; px[k] = pColor[0]; px[k + 1] = pColor[1]; px[k + 2] = pColor[2]; px[k + 3] = 255; stack.push([cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]); }
+      } else if (pTool === 'erase') px[i + 3] = 0;
+      else { px[i] = pColor[0]; px[i + 1] = pColor[1]; px[i + 2] = pColor[2]; px[i + 3] = 255; }
+    });
+    drawPainter(); refreshForge();
+  }
+  function setTool(t) { pTool = t; document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === t)); }
+  function syncColor() { $('pcolor').value = U.rgbHex(pColor); document.querySelectorAll('#swatches button').forEach(b => b.classList.toggle('on', b.dataset.c === U.rgbHex(pColor))); }
+  (function buildPainter() {
+    const sw = $('swatches');
+    SWATCHES.forEach(c => { const b = document.createElement('button'); b.style.background = c; b.dataset.c = c; b.title = c; b.onclick = () => { pColor = U.hexRgb(c); syncColor(); if (pTool === 'erase' || pTool === 'pick') setTool('draw'); }; sw.appendChild(b); });
+    $('pcolor').oninput = e => { pColor = U.hexRgb(e.target.value); syncColor(); if (pTool === 'erase') setTool('draw'); };
+    document.querySelectorAll('[data-tool]').forEach(b => { b.onclick = () => setTool(b.dataset.tool); });
+    document.querySelectorAll('[data-face]').forEach(b => { b.onclick = () => { pFace = b.dataset.face; document.querySelectorAll('[data-face]').forEach(o => o.classList.toggle('on', o === b)); drawPainter(); }; });
+    const cv = $('paintCv');
+    cv.addEventListener('mousedown', e => { pDown = true; paintAt(e, true); e.preventDefault(); });
+    cv.addEventListener('mousemove', e => { if (pDown && pTool !== 'fill') paintAt(e, false); });
+    addEventListener('mouseup', () => { pDown = false; });
+    cv.addEventListener('touchstart', e => { paintAt(e.touches[0], true); e.preventDefault(); }, { passive: false });
+    cv.addEventListener('touchmove', e => { if (pTool !== 'fill') paintAt(e.touches[0], false); e.preventDefault(); }, { passive: false });
+    $('pUndo').onclick = () => { const u = pUndo.pop(); if (u) { paint = u; drawPainter(); refreshForge(); } };
+    $('pReset').onclick = () => { paint = null; showPainter(false); refreshForge(); showPainter(true); };
+    $('bPaint').onclick = () => showPainter($('painter').classList.contains('hide'));
+    syncColor(); setTool('draw');
+  })();
+
   (function buildForge() {
-    const ideas = $('ideas');
-    const dice = document.createElement('button'); dice.className = 'chip'; dice.textContent = '🎲 Surprise me';
-    dice.onclick = () => { $('prompt').value = PL.IDEAS[Math.floor(Math.random() * PL.IDEAS.length)]; variant = 0; nameEdited = false; refreshForge(); sfx.click(); };
-    ideas.appendChild(dice);
-    PL.IDEAS.slice(0, 4).forEach(t => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = t; b.onclick = () => { $('prompt').value = t; variant = 0; nameEdited = false; refreshForge(); sfx.click(); }; ideas.appendChild(b); });
-    const hints = $('hints');
-    for (const group in PL.HINTS) { const row = document.createElement('div'); row.className = 'chips'; row.innerHTML = '<span>' + group + ':</span>'; PL.HINTS[group].forEach(w => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = '+ ' + w; b.onclick = () => addWord(w); row.appendChild(b); }); hints.appendChild(row); }
+    $('tabBlock').onclick = () => { if (!editId) { setMode('block'); sfx.click(); } };
+    $('tabCreature').onclick = () => { if (!editId) { paint = null; setMode('creature'); sfx.click(); } };
     $('prompt').addEventListener('input', () => { variant = 0; refreshForge(); });
     $('prompt').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('bAdd').click(); } });
     $('mname').addEventListener('input', () => { nameEdited = true; });
     $('bAgain').onclick = () => { variant++; refreshForge(); sfx.click(); };
     $('bAdd').onclick = () => {
       if (!cur || !$('prompt').value.trim()) return;
-      const name = ($('mname').value.trim() || cur.name).slice(0, 28);
-      const m = PL.addMaterial({ name, prompt: $('prompt').value.trim(), variant, spec: cur.spec });
+      const name = ($('mname').value.trim() || cur.name).slice(0, 28), prompt = $('prompt').value.trim();
+      if (mode === 'creature') {
+        if (Mobs.kinds.filter(Boolean).length >= 60) { toast('You have a lot of creatures! Delete one in My Blocks first.'); return; }
+        const k = Mobs.addKind({ name, prompt, variant, spec: cur.spec });
+        hotbar[sel] = MOB + k.id; drawBar(); $('prompt').value = ''; sfx.forge(); save(); play();
+        toast('New creature: ' + name + '! Right click the ground to bring one to life.', 5); return;
+      }
+      const m = PL.addMaterial({ id: editId || undefined, name, prompt, variant, spec: cur.spec });
       if (!m) { toast('Your block shelf is full! Delete a block you made in My Blocks first.'); return; }
-      hotbar[sel] = m.id; drawBar(); madeOne = true; $('bForge').classList.remove('pulse');
+      if (editId) PL.chunks.forEach(c => { c.dirty = true; c.scanDirty = true; }); else hotbar[sel] = m.id;
+      const was = editId; editId = 0; paint = null;
+      drawBar(); madeOne = true; $('bForge').classList.remove('pulse');
       $('prompt').value = ''; sfx.forge(); save(); play();
-      toast('New block: ' + name + '! Right click to place it.');
+      toast(was ? name + ' is updated everywhere in your world.' : 'New block: ' + name + '! Right click to place it.');
     };
-    setInterval(() => { pvFrame++; if (state === 'forge' && cur && cur.spec.props.animated) drawPreview(); }, 260);
+    setInterval(() => { pvFrame++; if (state === 'forge' && mode === 'block' && cur && cur.spec.props.animated) drawPreview(); }, 260);
+    setInterval(() => {            // the creature turns around and walks on the spot
+      if (state !== 'forge' || mode !== 'creature' || !cur) return;
+      const t = performance.now() / 1000, g = $('cpv').getContext('2d'); g.clearRect(0, 0, 220, 220); g.drawImage(PL.creaturePreview(cur.spec, t * .7, t), 0, 0);
+    }, 50);
   })();
 
   /* ---------- My Blocks ---------- */
   function drawBag() {
     const grid = $('bagGrid'); grid.innerHTML = ''; $('bagInfo').textContent = '';
-    const list = customs().reverse().concat(mats.filter(m => m && m.builtin && !m.unbreakable));
-    list.forEach(m => {
-      const c = document.createElement('button'); c.className = 'cell'; c.appendChild(PL.iconFor(m.id, 48));
-      const s = document.createElement('span'); s.textContent = m.name; c.appendChild(s);
-      c.onmouseenter = () => { const ps = Object.keys(m.props).map(p => PL.PROP_INFO[p] ? PL.PROP_INFO[p].icon : '').join(' '); $('bagInfo').textContent = m.name + (m.builtin ? ' (starter block)' : ' · made from "' + m.prompt + '"') + (ps ? '  ' + ps : ''); };
-      c.onclick = () => { hotbar[sel] = m.id; drawBar(); sfx.click(); play(); };
-      if (!m.builtin) {
-        const d = document.createElement('span'); d.className = 'del'; d.textContent = '✕'; d.title = 'Delete this block';
-        d.onclick = e => { e.stopPropagation(); if (confirm('Delete "' + m.name + '"? Every one of these in your world will disappear.')) { removeMaterial(m.id); drawBag(); } };
-        c.appendChild(d);
-      }
+    const cell = (icon, name, info, pickFn, delFn, editFn) => {
+      const c = document.createElement('button'); c.className = 'cell'; c.appendChild(icon);
+      const s = document.createElement('span'); s.textContent = name; c.appendChild(s);
+      c.onmouseenter = () => { $('bagInfo').textContent = info; };
+      c.onclick = () => { pickFn(); drawBar(); sfx.click(); play(); };
+      if (delFn) { const d = document.createElement('span'); d.className = 'del'; d.textContent = '✕'; d.title = 'Delete'; d.onclick = e => { e.stopPropagation(); delFn(); }; c.appendChild(d); }
+      if (editFn) { const d = document.createElement('span'); d.className = 'edit'; d.textContent = '✏️'; d.title = 'Change or paint this block'; d.onclick = e => { e.stopPropagation(); editFn(); }; c.appendChild(d); }
       grid.appendChild(c);
+    };
+    Mobs.kinds.filter(Boolean).reverse().forEach(k => cell(k.icon.cloneNode ? copyCanvas(k.icon) : k.icon, '🐾 ' + k.name, k.name + ' · a creature made from "' + k.prompt + '"', () => { hotbar[sel] = MOB + k.id; },
+      () => { if (confirm('Delete "' + k.name + '"? Every one of these in your world will disappear.')) { Mobs.removeKind(k.id); hotbar = hotbar.map(h => h === MOB + k.id ? 0 : h); drawBar(); save(); drawBag(); } }));
+    customs().reverse().concat(mats.filter(m => m && m.builtin && !m.unbreakable)).forEach(m => {
+      const ps = Object.keys(m.props).map(p => PL.PROP_INFO[p] ? PL.PROP_INFO[p].icon : '').join(' ');
+      cell(PL.iconFor(m.id, 48), m.name, m.name + (m.builtin ? ' (starter block)' : ' · made from "' + m.prompt + '"') + (ps ? '  ' + ps : ''), () => { hotbar[sel] = m.id; },
+        m.builtin ? null : () => { if (confirm('Delete "' + m.name + '"? Every one of these in your world will disappear.')) { removeMaterial(m.id); drawBag(); } },
+        m.builtin ? null : () => { state = 'forge'; show('forge'); openForge(m); });
     });
   }
+  function copyCanvas(src) { const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; c.getContext('2d').drawImage(src, 0, 0); return c; }
   function removeMaterial(id) {
     mats[id] = null; PL.OPAQUE[id] = 0; SOLID[id] = 0;
     PL.chunks.forEach(c => { let hit = false; const d = c.data; for (let i = 0; i < d.length; i++) if (d[i] === id) { d[i] = 0; hit = true; } if (hit) { c.dirty = true; c.scanDirty = true; } });
@@ -252,7 +352,7 @@
   /* ---------- pause menu ---------- */
   $('bResume').onclick = play;
   $('view').oninput = e => { PL.viewDist = +e.target.value; };
-  $('bReset').onclick = () => { if (confirm('Start a brand new world? Your current world will be replaced. The blocks you invented come with you.')) { freshWorld(true); play(); toast('A new world! Press F to forge a new block.'); } };
+  $('bReset').onclick = () => { if (confirm('Start a brand new world? Your current world will be replaced. The blocks you invented come with you.')) { freshWorld(true); play(); toast('A new world! Press F to forge a new block or creature.'); } };
   $('bSave').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(snapshot())], { type: 'application/json' })); a.download = 'my-promptlands-world.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
   $('bLoad').onclick = () => $('file').click();
   $('file').onchange = e => {
@@ -261,11 +361,11 @@
     r.readAsText(f); e.target.value = '';
   };
   $('bForge').onclick = () => openPanel('forge'); $('bBag').onclick = () => openPanel('bag'); $('bMenu').onclick = () => openPanel('pause'); $('bagForge').onclick = () => openPanel('forge');
-  $('bPlay').onclick = () => { if (!hasSave) { hasSave = true; save(); } play(); if (!madeOne) toast('Welcome! Press F to open the Forge and invent your first block.', 6); };
+  $('bPlay').onclick = () => { if (!hasSave) { hasSave = true; save(); } play(); if (!madeOne) toast('Welcome! Press F to open the Forge and invent your first block or creature.', 6); };
   $('bNew').onclick = () => { if (confirm('Start a brand new world? Your saved world will be replaced. The blocks you invented come with you.')) { freshWorld(true); play(); } };
 
   /* ---------- looking at blocks ---------- */
-  let target = null;
+  let target = null, ctarget = null;
   function raycast() {
     const cp = Math.cos(P.pitch), dx = -Math.sin(P.yaw) * cp, dy = Math.sin(P.pitch), dz = -Math.cos(P.yaw) * cp;
     const ox = P.x, oy = P.y + 1.62, oz = P.z;
@@ -273,16 +373,17 @@
     const sx = dx > 0 ? 1 : -1, sy = dy > 0 ? 1 : -1, sz = dz > 0 ? 1 : -1;
     const tdx = Math.abs(1 / dx), tdy = Math.abs(1 / dy), tdz = Math.abs(1 / dz);
     let tx = (dx > 0 ? x + 1 - ox : ox - x) * tdx, ty = (dy > 0 ? y + 1 - oy : oy - y) * tdy, tz = (dz > 0 ? z + 1 - oz : oz - z) * tdz;
-    let px = x, py = y, pz = z;
+    let px = x, py = y, pz = z, hit = null, tt = 0;
     for (let i = 0; i < 40; i++) {
       const id = PL.getBlock(x, y, z);
-      if (id && mats[id] && !mats[id].liquid && y < PL.CH) return { x, y, z, px, py, pz, id };
+      if (id && mats[id] && !mats[id].liquid && y < PL.CH) { hit = { x, y, z, px, py, pz, id }; break; }
       px = x; py = y; pz = z;
       let t;
       if (tx < ty && tx < tz) { t = tx; x += sx; tx += tdx; } else if (ty < tz) { t = ty; y += sy; ty += tdy; } else { t = tz; z += sz; tz += tdz; }
-      if (t > 6.5) break;
+      if (t > 6.5) break; tt = t;
     }
-    return null;
+    const c = Mobs.raycast(ox, oy, oz, dx, dy, dz, hit ? tt : 6.5); ctarget = c ? c.e : null;
+    return hit;
   }
   const hitsPlayer = (x, y, z) => x + 1 > P.x - .3 && x < P.x + .3 && z + 1 > P.z - .3 && z < P.z + .3 && y + 1 > P.y && y < P.y + 1.8;
   function settle(x, y, z) {          // loose blocks drop until something holds them up
@@ -310,6 +411,7 @@
     if (d < 7) { const f = (7 - d) * 2.4 / (d + .1); P.vx += ddx * f; P.vy += ddy * f + 4; P.vz += ddz * f; }
   }
   function breakBlock() {
+    if (ctarget) { const e = ctarget; burst(e.x - .5, e.y, e.z - .5, [1, 1, 1], 14, 4); tone(500, 200, .18, 'sine', .1); Mobs.remove(e); ctarget = null; toast(e.kind.name + ' went home. Right click the ground to bring another.', 2.5); return; }
     if (!target) return; const m = mats[target.id];
     if (m.unbreakable) { toast('Bedrock is the bottom of the world. It will not break.'); return; }
     PL.setBlock(target.x, target.y, target.z, 0); burst(target.x, target.y, target.z, m.color, 10, 5); sfx.brk();
@@ -317,15 +419,23 @@
     settleAbove(target.x, target.y + 1, target.z);
   }
   function placeBlock() {
-    if (!target) return; const id = hotbar[sel], m = mats[id];
-    if (!m) { toast('Your hand is empty. Press E to pick a block, or F to invent one.'); return; }
+    if (ctarget) { const e = ctarget; e.happy = 1.2; for (let i = 0; i < 6; i++) spawn(e.x + (Math.random() - .5) * .6, e.y + e.h + Math.random() * .3, e.z + (Math.random() - .5) * .6, (Math.random() - .5) * .4, .8 + Math.random() * .5, (Math.random() - .5) * .4, [1, .35, .55], 1, 1); const f = U.clamp(700 / e.S.size, 180, 1600); tone(f, f * 1.5, .14, 'triangle', .12); setTimeout(() => tone(f * 1.3, f * 1.8, .14, 'triangle', .1), 130); return; }
+    if (!target) return;
+    if (hotbar[sel] >= MOB) {
+      const k = Mobs.kinds[hotbar[sel] - MOB]; if (!k) return;
+      if (Mobs.list.length >= Mobs.MAX) { toast('Your world is full of creatures! Left click one to send it home first.'); return; }
+      const e = Mobs.spawn(k.id, target.px + .5, target.py + .02, target.pz + .5, P.yaw + Math.PI); if (e) { burst(target.px, target.py, target.pz, [1, 1, .8], 10, 3); sfx.forge(); if (Mobs.list.length === 1) toast('Right click a creature to pet it. Left click sends it home.', 5); }
+      return;
+    }
+    const id = hotbar[sel], m = mats[id];
+    if (!m) { toast('Your hand is empty. Press E to pick a block or creature, or F to invent one.'); return; }
     const { px: x, py: y, pz: z } = target;
     if (y < 1 || y >= PL.CH) { if (y >= PL.CH) toast('That is as high as the sky goes!'); return; }
     const there = PL.getBlock(x, y, z); if (there && !(mats[there] && mats[there].liquid)) return;
     if (m.solid && hitsPlayer(x, y, z)) return;
     PL.setBlock(x, y, z, id); sfx.place(m); settle(x, y, z);
   }
-  function copyBlock() { if (!target) return; const i = hotbar.indexOf(target.id); if (i >= 0) sel = i; else hotbar[sel] = target.id; drawBar(); }
+  function copyBlock() { if (ctarget) { const v = MOB + ctarget.kind.id, i = hotbar.indexOf(v); if (i >= 0) sel = i; else hotbar[sel] = v; drawBar(); return; } if (!target) return; const i = hotbar.indexOf(target.id); if (i >= 0) sel = i; else hotbar[sel] = target.id; drawBar(); }
 
   /* ---------- controls ---------- */
   let repeat = 0, held = 0;       // held: 1 = breaking, 2 = placing
@@ -419,7 +529,7 @@
     const head = mats[PL.getBlock(Math.floor(P.x), Math.floor(P.y + 1.62), Math.floor(P.z))], tint = $('tint');
     if (head && head.liquid) { const c = head.color; fogC.setRGB(c[0] * .7, c[1] * .7, c[2] * .7); u.uFogNear.value = .5; u.uFogFar.value = 13; tint.style.background = 'rgb(' + c.map(v => Math.round(v * 255)).join(',') + ')'; tint.style.opacity = .3; }
     else { const far = PL.viewDist * 16; u.uFogNear.value = far * .55; u.uFogFar.value = far - 4; tint.style.opacity = 0; }
-    u.uFog.value.copy(fogC); renderer.setClearColor(fogC);
+    u.uFog.value.copy(fogC); renderer.setClearColor(fogC); ambL.intensity = .22 + .5 * day; sunL.intensity = .08 + .55 * day;
     stars.material.opacity = (1 - day) * .9; stars.position.copy(camera.position);
     const a = (time - .05) * 6.283;
     sun.position.set(camera.position.x + Math.cos(a) * 320, camera.position.y + Math.sin(a) * 320, camera.position.z + 60); sun.lookAt(camera.position);
@@ -435,7 +545,7 @@
     if (state === 'play') {
       let left = dt; while (left > 0) { const h = Math.min(left, 1 / 90); physics(h); left -= h; }
       target = raycast();
-      if (held && target) { repeat -= dt; if (repeat <= 0) { repeat = .17; if (held === 1) breakBlock(); else placeBlock(); target = raycast(); } }
+      if (held && target && !ctarget && (held === 1 || hotbar[sel] < MOB)) { repeat -= dt; if (repeat <= 0) { repeat = .17; if (held === 1) breakBlock(); else placeBlock(); target = raycast(); } }
       camera.position.set(P.x, P.y + 1.62, P.z); camera.rotation.set(P.pitch, P.yaw, 0);
       if (shake > 0) { shake -= dt; camera.position.x += (Math.random() - .5) * shake * .5; camera.position.y += (Math.random() - .5) * shake * .5; }
       $('mode').textContent = P.fly ? '🕊️ Flying' : '';
@@ -443,10 +553,11 @@
       orbit += dt * .12; const cx = P.x, cz = P.z;
       camera.position.set(cx + Math.cos(orbit) * 26, P.y + 16, cz + Math.sin(orbit) * 26); camera.lookAt(cx, P.y + 2, cz);
     }
-    pick.visible = state === 'play' && !!target; if (target) pick.position.set(target.x + .5, target.y + .5, target.z + .5);
+    $('look').textContent = state === 'play' && ctarget ? '🐾 ' + ctarget.kind.name : '';
+    pick.visible = state === 'play' && !!target && !ctarget; if (target) pick.position.set(target.x + .5, target.y + .5, target.z + .5);
     PL.updateChunks(P.x, P.z, state === 'title' ? 14 : 7);
     animT += dt; if (animT > .22) { animT = 0; PL.tickAnimation(); }
-    if (state === 'play' || state === 'title') { ambientFx(dt); stepParticles(dt); }
+    if (state === 'play' || state === 'title') { ambientFx(dt); stepParticles(dt); Mobs.update(dt, P); }
     skyStep(state === 'play' || state === 'title' ? dt : 0);
     renderer.render(scene, camera);
   }
@@ -455,6 +566,7 @@
   hotbar = defaultHotbar();
   if (loadSaved()) { $('bNew').classList.remove('hide'); $('bPlay').textContent = '▶ Keep building'; if (madeOne) $('bForge').classList.remove('pulse'); }
   else { PL.newWorld((Math.random() * 2147483647) | 0); findSpawn(); drawBar(); }
-  PL.game = { P, play, openPanel, toast, save, breakBlock, placeBlock, explode, get target() { return target; }, get hotbar() { return hotbar; }, setSel(i) { sel = i; drawBar(); }, setTime(t) { time = t; } };
+  Mobs.hooks.spark = e => spawn(e.x + (Math.random() - .5) * e.r * 2, e.y + Math.random() * e.h, e.z + (Math.random() - .5) * e.r * 2, 0, .4, 0, [1, 1, .8], .8, 1);
+  PL.game = { P, Mobs, play, openPanel, toast, save, breakBlock, placeBlock, explode, get target() { return target; }, get hotbar() { return hotbar; }, setSel(i) { sel = i; drawBar(); }, setTime(t) { time = t; } };
   requestAnimationFrame(frame);
 })();

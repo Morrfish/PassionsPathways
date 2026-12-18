@@ -12,7 +12,7 @@
    Then put  <script src="../arcade/back.js"></script>  before </body> in the game's page so it gets the "◀ Arcade" button. */
 window.ARCADE_GAMES = [
   { title: 'Promptlands', url: '../promptlands/', shot: 'shots/promptlands.jpg', genre: 'Adventure', isNew: true,
-    blurb: 'Build a world out of blocks you invent with words. Type "glowing purple crystal that bounces" and build with it.' },
+    blurb: 'Invent blocks and creatures with words. Type "glowing purple crystal" or "friendly dragon with wings", paint your blocks, and build a world.' },
   { title: 'Power Surge', url: '../power-surge/', shot: 'shots/power-surge.jpg', genre: 'Action', isNew: true,
     blurb: 'Lightning pulls Dex into his TV. Blast through seven eras of video games, from 1977 to VR, with a weapon from each.' },
   { title: 'Atomic Knockout', url: '../atomic-knockout/', shot: 'shots/atomic-knockout.jpg', logo: '../atomic-knockout/img/logo.webp', genre: 'Action', players: '1-4 players', isNew: true,

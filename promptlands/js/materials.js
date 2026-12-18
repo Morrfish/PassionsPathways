@@ -155,7 +155,10 @@
   PL.patterns = Object.keys(PAT);
 
   /* ---------- drawing one face of a material ---------- */
+  PL.encodePaint = function (px) { let b = ''; for (let i = 0; i < px.length; i++) b += String.fromCharCode(px[i]); return btoa(b); };
+  PL.decodePaint = function (str) { const b = atob(str), out = new Uint8ClampedArray(T * T * 4); for (let i = 0; i < out.length && i < b.length; i++) out[i] = b.charCodeAt(i); return out; };
   PL.renderTile = function (spec, face, frame) {
+    if (spec.paint && spec.paint[face]) return PL.decodePaint(spec.paint[face]);      // the player painted this side by hand
     const out = new Uint8ClampedArray(T * T * 4), f = frame | 0;
     const ctx = { s: spec.seed | 0, f, ph: f / 4 };
     const c1 = spec.c1, c2 = spec.c2, ov = spec.overlays || [];
@@ -328,28 +331,33 @@
   const findIn = (table, w) => { for (const k in table) if (table[k].indexOf(w) >= 0) return k; return null; };
 
   /* ---------- reading a prompt ---------- */
-  PL.parsePrompt = function (text, variant) {
-    variant = variant | 0;
+  PL.parsePrompt = function (text, variant, opts) {
+    variant = variant | 0; opts = opts || {};
     const raw = String(text || '').toLowerCase().replace(/[^a-z0-9\s'-]/g, ' ').replace(/['-]/g, '');
     const words = raw.split(/\s+/).filter(Boolean).slice(0, 40);
     const understood = [], unknown = [];
-    const colors = [], things = [], props = {}, overlays = [], tones = [];
+    const colors = [], baseColors = [], things = [], props = {}, overlays = [], tones = [];
     let stamp = null;
-    words.forEach(function (w0) {
-      if (SKIP.has(w0) || /^\d+$/.test(w0)) return;
+    const take = function (w0, isBase) {
+      if (SKIP.has(w0) || /^\d+$/.test(w0) || (!isBase && opts.skip && opts.skip.has(w0))) return;
       let hit = false, shown = false;
-      const note = (what) => { if (!shown) { understood.push({ word: w0, what }); shown = true; } };
+      const note = (what) => { if (!shown && !isBase) { understood.push({ word: w0, what }); shown = true; } };
       for (const w of stem(w0)) {
         if (TONES[w] && !hit) { tones.push(w); note('shade'); hit = true; }
-        if (COLORS[w]) { colors.push({ w, c: hexRgb(COLORS[w]) }); note('color'); hit = true; }
+        if (COLORS[w]) { (isBase ? baseColors : colors).push({ w, c: hexRgb(COLORS[w]) }); note('color'); hit = true; }
         if (THINGS[w]) { things.push({ w, t: THINGS[w] }); note('look'); hit = true; }
         const p = findIn(PROPS, w); if (p) { props[p] = true; note('power'); hit = true; }
         const o = findIn(OVERLAYS, w); if (o) { if (overlays.indexOf(o) < 0) overlays.push(o); note('detail'); hit = true; }
         const s = findIn(STAMP_WORDS, w); if (s) { stamp = s; note('picture'); hit = true; }
         if (hit) break;
       }
-      if (!hit && w0.length > 1) unknown.push(w0);
-    });
+      if (!hit && !isBase && w0.length > 1) unknown.push(w0);
+    };
+    // a starting look (a cow is white with black spots) that the player's own words can change
+    if (opts.base) opts.base.split(' ').forEach(w => take(w, true));
+    words.forEach(w => take(w, false));
+    const userColors = colors.length;
+    (userColors ? baseColors.slice(1) : baseColors).forEach(c => colors.push(c));      // "purple cow": purple with the cow's black spots
     const seed = (hashStr(words.join(' ')) + variant * 7919) >>> 0, r = rng(seed);
     // the last "thing" word is the main look ("glowing purple BRICK"); earlier ones add their powers
     // "disco FLOOR" should look like disco, and "checkered TILE" like a checkerboard, so place words and pattern words rank lower
@@ -384,6 +392,7 @@
     // patterns that are the whole block shouldn't also be layered on top of themselves
     const ov = overlays.filter(o => !((o === 'striped' && pattern === 'stripes') || (o === 'spotted' && pattern === 'dots')));
     if (!stamp && main && main.stamp) stamp = main.stamp;
+    if (opts.noStamp) stamp = null;
     let alpha = main && main.alpha != null ? main.alpha : 1;
     if (props.clear && pattern !== 'glass') alpha = Math.min(alpha, .5);
     if (props.liquid) alpha = Math.min(alpha, main && main.alpha != null ? main.alpha : .68);
@@ -399,7 +408,7 @@
     if (main && main.cap) spec.cap = hexRgb(main.cap);
     if (ov.indexOf('frosty') >= 0 && !spec.cap && words.some(w => /snow|frost|icing/.test(w))) spec.cap = [240, 248, 255];
     if (props.glow) { const g = main && main.glowColor ? hexRgb(main.glowColor) : c1; const h = rgbHsl(g); spec.glowColor = hslRgb(h[0], Math.min(1, h[1] + .1), clamp(Math.max(h[2], .58), 0, .8)).map(Math.round); }
-    return { spec, name: PL.nameFor(words, understood, unknown), understood, unknown, empty: !understood.length && !unknown.length };
+    return { spec, name: PL.nameFor(words, understood, unknown), understood, unknown, userColors, empty: !understood.length && !unknown.length };
   };
 
   PL.nameFor = function (words, understood, unknown) {

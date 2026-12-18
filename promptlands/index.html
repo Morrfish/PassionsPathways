@@ -92,6 +92,26 @@ button.chip:hover{background:#4a44a0}
 .cell:hover .del{display:block}
 #bagInfo{min-height:2.6em;margin-top:10px;color:#c9c3f5;font-size:.92rem}
 
+#tabs{display:flex;gap:6px;margin:8px 0 6px}
+#tabs button{padding:7px 14px;border-radius:11px 11px 4px 4px;background:#262068;font-weight:800;border-bottom:3px solid transparent}
+#tabs button.on{background:#3b3590;border-bottom-color:#ffb938}
+.chip.animal{background:#2a6a52}.chip.body{background:#6a3a9a}.chip.acts{background:#8a5a12}.chip.size{background:#2e5a8a}
+#cpv{width:190px;height:190px}
+#paintRow{display:flex;gap:12px;flex-wrap:wrap}
+#paintCv{width:256px;height:256px;border-radius:8px;border:3px solid #5a52c8;cursor:crosshair;image-rendering:pixelated;touch-action:none}
+#ptools{flex:1;min-width:170px;display:grid;gap:8px;align-content:start}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{padding:5px 9px;border-radius:8px;background:#2e2878;font-size:.84rem;font-weight:700;border:2px solid transparent}
+.seg button.on{border-color:#ffb938;background:#4a44a0}
+#swatches{display:grid;grid-template-columns:repeat(9,1fr);gap:3px}
+#swatches button{aspect-ratio:1;border-radius:5px;border:2px solid rgba(255,255,255,.15)}
+#swatches button.on{border-color:#fff;transform:scale(1.15)}
+.mix{font-size:.84rem;font-weight:700;display:flex;gap:8px;align-items:center}
+#pcolor{width:44px;height:28px;padding:0;border:0;background:none}
+.cell .edit{position:absolute;left:2px;top:2px;width:22px;height:20px;border-radius:8px;background:#2e5a8a;font-size:.7rem;display:none}
+.cell:hover .edit{display:block}
+#look{position:absolute;left:50%;top:calc(50% + 26px);transform:translateX(-50%);padding:3px 10px;border-radius:999px;background:rgba(18,14,50,.75);font-weight:700;font-size:.9rem;white-space:nowrap}
+#look:empty{display:none}
 #pause .card{width:min(460px,100%);text-align:center}
 #pause .col{display:grid;gap:10px;margin-top:14px}
 #pause label{display:flex;gap:10px;align-items:center;justify-content:center;font-weight:700}
@@ -115,8 +135,10 @@ button.chip:hover{background:#4a44a0}
     <b>Move</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> &nbsp;<b>Jump</b> <kbd>Space</kbd> &nbsp;<b>Run</b> <kbd>Shift</kbd><br>
     <b>Break</b> left click or <kbd>Z</kbd> &nbsp;<b>Place</b> right click or <kbd>X</kbd><br>
     <b>Copy a block</b> <kbd>C</kbd> &nbsp;<b>Fly</b> <kbd>G</kbd> &nbsp;<b>Day/Night</b> <kbd>T</kbd><br>
+    <b>Creatures</b> right click to pet, left click sends it home<br>
     <b>Hide this</b> <kbd>H</kbd>
   </div>
+  <div id="look"></div>
   <div id="held"></div>
   <div id="bar"></div>
 </div>
@@ -124,15 +146,15 @@ button.chip:hover{background:#4a44a0}
 <div id="title" class="screen">
   <div class="card">
     <div id="logo">Prompt<span>lands</span></div>
-    <div id="tag">Build a world out of blocks you invent with words.</div>
+    <div id="tag">Build a world out of blocks and creatures you invent with words.</div>
     <div class="row">
       <button class="btn big" id="bPlay">▶ Play</button>
       <button class="btn alt big hide" id="bNew">New World</button>
     </div>
     <div id="how">
-      <div><b>1. Describe it</b>Open the Forge and type what you want, like <i>glowing purple crystal that bounces</i>.</div>
-      <div><b>2. Forge it</b>Your words become a brand new block with its own look and powers.</div>
-      <div><b>3. Build with it</b>Place it, stack it, walk on it. Your world saves in this browser.</div>
+      <div><b>1. Describe it</b>Open the Forge and type what you want, like <i>glowing purple crystal that bounces</i> or <i>friendly dragon with wings</i>.</div>
+      <div><b>2. Forge it</b>Your words become a brand new block or creature. You can paint your blocks by hand too.</div>
+      <div><b>3. Build with it</b>Place blocks, bring creatures to life, and watch them explore. Your world saves in this browser.</div>
     </div>
   </div>
 </div>
@@ -140,21 +162,37 @@ button.chip:hover{background:#4a44a0}
 <div id="forge" class="screen hide">
   <div class="card">
     <button class="x" data-close>✕</button>
-    <h2>✨ Material Forge</h2>
-    <p class="sub">Describe a block. The words you choose decide how it looks and what it does.</p>
+    <h2>✨ The Forge</h2>
+    <div id="tabs"><button id="tabBlock" class="on">🧱 Make a block</button><button id="tabCreature">🐾 Make a creature</button></div>
+    <p class="sub" id="forgeSub"></p>
     <div id="forgeGrid">
       <div>
         <textarea id="prompt" maxlength="120" placeholder="glowing purple crystal that bounces" spellcheck="false"></textarea>
         <div class="lbl">Words the Forge used</div>
         <div class="chips" id="used"></div>
-        <div class="lbl">Try adding</div>
-        <div id="hints"></div>
-        <div class="lbl">Need an idea?</div>
-        <div class="chips" id="ideas"></div>
+        <div id="assist">
+          <div class="lbl">Try adding</div>
+          <div id="hints"></div>
+          <div class="lbl">Need an idea?</div>
+          <div class="chips" id="ideas"></div>
+        </div>
+        <div id="painter" class="hide">
+          <div class="lbl">Paint your block</div>
+          <div id="paintRow">
+            <canvas id="paintCv" width="256" height="256"></canvas>
+            <div id="ptools">
+              <div class="seg"><button data-face="all" class="on">All sides</button><button data-face="top">Top</button><button data-face="side">Sides</button><button data-face="bottom">Bottom</button></div>
+              <div class="seg"><button data-tool="draw" title="Draw">✏️ Draw</button><button data-tool="fill" title="Fill an area">🪣 Fill</button><button data-tool="pick" title="Pick up a color from the block">💧 Pick</button><button data-tool="erase" title="Erase to make holes you can see through">🧽 Erase</button></div>
+              <div id="swatches"></div>
+              <label class="mix">Mix any color <input type="color" id="pcolor"></label>
+              <div class="seg"><button id="pUndo">↩ Undo</button><button id="pReset">Start over</button></div>
+            </div>
+          </div>
+        </div>
       </div>
       <div>
         <div id="pvBox">
-          <canvas id="pv" width="170" height="170"></canvas>
+          <canvas id="pv" width="170" height="170"></canvas><canvas id="cpv" width="220" height="220" class="hide"></canvas>
           <div id="pvFaces"><canvas id="pvTop" width="16" height="16" title="Top"></canvas><canvas id="pvSide" width="16" height="16" title="Side"></canvas></div>
           <input id="mname" maxlength="28" placeholder="Name your block" spellcheck="false">
         </div>
@@ -162,6 +200,7 @@ button.chip:hover{background:#4a44a0}
       </div>
     </div>
     <div id="forgeBtns">
+      <button class="btn alt" id="bPaint">🎨 Paint it yourself</button>
       <button class="btn alt" id="bAgain">🔁 Try another look</button>
       <button class="btn" id="bAdd">✅ Add to my blocks</button>
     </div>
@@ -171,8 +210,8 @@ button.chip:hover{background:#4a44a0}
 <div id="bag" class="screen hide">
   <div class="card">
     <button class="x" data-close>✕</button>
-    <h2>🎒 My Blocks</h2>
-    <p class="sub">Click a block to put it in your hand. <button class="chip" id="bagForge">✨ Make a new one</button></p>
+    <h2>🎒 My Blocks and Creatures</h2>
+    <p class="sub">Click one to put it in your hand. Use ✏️ to change or paint a block you made. <button class="chip" id="bagForge">✨ Make a new one</button></p>
     <div id="bagGrid"></div>
     <div id="bagInfo"></div>
   </div>
@@ -194,9 +233,10 @@ button.chip:hover{background:#4a44a0}
 </div>
 
 <script src="js/three.min.js"></script>
-<script src="js/materials.js?v=1"></script>
-<script src="js/world.js?v=1"></script>
-<script src="js/game.js?v=1"></script>
+<script src="js/materials.js?v=2"></script>
+<script src="js/world.js?v=2"></script>
+<script src="js/creatures.js?v=2"></script>
+<script src="js/game.js?v=2"></script>
 <script src="../arcade/back.js" data-pos="tl"></script>
 </body>
 </html>
