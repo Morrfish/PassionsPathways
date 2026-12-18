@@ -213,6 +213,11 @@ const SND = {
       case 'yelp': n('p1', 900, t, 0.15, 0.08, {duty:0.25, slide:1600}); break;
       case 'scrape': n('noi', 0.6, t, 0.12, 0.07, {decay:1}); break;
       case 'tick': n('p2', 1760, t, 0.02, 0.05, {duty:0.125}); break;
+      case 'growl': n('noi', 0.22 + rnd() * 0.05, t, 0.12, 0.12, {decay:1}); n('p1', 82, t, 0.12, 0.05, {duty:0.5, slide:70}); break;
+      case 'alarm': for (let i = 0; i < 4; i++) { n('p1', 1200, t + i * 0.2, 0.1, 0.08, {duty:0.5}); n('p1', 800, t + i * 0.2 + 0.1, 0.1, 0.08, {duty:0.5}); } break;
+      case 'bang': n('noi', 0.18, t, 0.5, 0.35, {decay:1, slide:0.1}); n('noi', 1.2, t, 0.15, 0.25, {metal:1, decay:1}); n('tri', 70, t, 0.3, 0.2, {slide:35}); break;
+      case 'roar': n('noi', 0.3, t, 0.7, 0.28, {decay:1, slide:0.12}); n('p1', 140, t, 0.6, 0.09, {duty:0.5, slide:55}); n('p2', 210, t + 0.05, 0.5, 0.06, {duty:0.25, slide:70}); break;
+      case 'crash': n('noi', 0.5, t, 0.6, 0.3, {decay:1, slide:0.2}); for (let i = 0; i < 4; i++) n('noi', 1 + rnd(), t + 0.1 + i * 0.09, 0.08, 0.15, {metal:1, decay:1}); break;
       case 'gameover': // engine sputtering out, then systems powering down
         for (let i = 0; i < 9; i++) n('noi', 0.5 - i * 0.03, t + i * (0.1 + i * 0.03), 0.08, 0.3 - i * 0.025, {decay:1});
         n('p1', 440, t + 1.6, 1.4, 0.1, {duty:0.25, slide:40}); n('tri', 220, t + 1.6, 1.6, 0.15, {slide:30});
@@ -354,7 +359,7 @@ const D_TORSO_BACK = ['aabbbbbbaa', 'abbbbbbbba', '.abcbbcba.', '.abcbbcba.', '.
 const D_DOWN = ['................', '.........aaaa...', '..aaaaa.abbbba..', '.abbbbbaabbacab.', 'abbaccabbabacab.', 'aabbbbbbaaabbaa.', '.aa.aa..aaaaaa..'];
 const deltaCache = new Map();
 
-function deltaJoints(pose, ph, dmg) {
+function deltaJoints(pose, ph, dmg, animal) {
   const T = ph / 8 * Math.PI * 2, s = Math.sin(T), c = Math.cos(T);
   const j = { hy:1, hx:0, aB:[0.25, 0.2], aF:[-0.12, 0.25], fB:[5, 23], fF:[10, 23] };
   switch (pose) {
@@ -368,17 +373,31 @@ function deltaJoints(pose, ph, dmg) {
     case 'fall': j.fF = [10, 23]; j.fB = [5, 21]; j.aF = [1.6 + 0.15 * s, 0.2]; j.aB = [-1.5 - 0.15 * s, 0.2]; break;
     case 'crouch': j.hy = 7; j.fF = [12, 23]; j.fB = [4, 23]; j.aF = [0.6, 0.7]; j.aB = [0.3, 0.6]; break;
     case 'throw': j.aF = [-2.6, 0.3]; j.aB = [0.7, 0.3]; j.fF = [11, 23]; j.fB = [4, 23]; break;
+    case 'swing': j.aF = [2.2, -0.4]; j.aB = [-0.6, 0.4]; j.fF = [12, 23]; j.fB = [4, 23]; j.hx = 1; break;
     case 'reach': j.aF = [1.55, 0.05]; j.aB = [0.3, 0.3]; j.fF = [10, 23]; j.fB = [5, 23]; break;
     case 'sit': j.hy = 7; j.fF = [15, 23]; j.fB = [13, 23]; j.aF = [0.4, 0.5]; j.aB = [0.2, 0.4]; break;
   }
-  if (dmg >= 3 && !['jump', 'fall', 'throw', 'reach', 'sit'].includes(pose)) { j.aF = [0.05 + 0.06 * s, 0]; j.hy += 1; j.hx += 1; }   // slumped, arm hanging
+  // In the critter onesie Delta moves a little more like an animal: leaning in, paws out front, bounding runs.
+  if (animal) switch (pose) {
+    case 'idle': j.hx = ph === 5 || ph === 6 ? 1 : 0; j.aF = [0.75, 0.9]; j.aB = [0.6, 0.9]; break;
+    case 'walk': j.hx = 1; j.hy = Math.abs(s) > 0.5 ? 2 : 1; j.aF = [0.7 - 0.55 * s, 0.75]; j.aB = [0.7 + 0.55 * s, 0.75]; break;
+    case 'run': j.hx = 1; j.hy = 1 + Math.round(1 + s); j.aF = j.aB = [1.3 + 0.7 * c, 0.6];
+      j.fF = [9.5 + 4 * c, 23 - Math.max(0, s) * 3]; j.fB = [7 + 4 * c, 23 - Math.max(0, s) * 3]; break;
+    case 'jump': j.hx = 1; j.aF = [2.1, -0.15]; j.aB = [1.9, -0.05]; j.fF = [5, 21]; j.fB = [3, 20]; break;
+    case 'fall': j.aF = [1.2, 0.5]; j.aB = [1.0, 0.6]; break;
+    case 'crouch': j.aF = [0.25, 0.15]; j.aB = [0.15, 0.15]; break;
+  }
+  if (dmg >= 3 && !['jump', 'fall', 'throw', 'swing', 'reach', 'sit'].includes(pose)) { j.aF = [0.05 + 0.06 * s, 0]; j.hy += 1; j.hx += 1; }   // slumped, arm hanging
   return j;
 }
-// o: pose, ph (0-7), dmg (0-3), glow, flip, face ('grate'|'w'), flick, outfit ('none'|'coat'|'onesie'), scarf, pal
+// The onesie takes its colors from Delta's flame: [main, light, shade]
+const SUIT = { orange:['orange', 'amber', 'dred'], amber:['amber', 'cream', 'orange'], cyan:['cyan', 'white', 'teal'], green:['green', 'cream', 'olive'],
+  purple:['purple', 'pink', 'blue'], red:['red', 'pink', 'dred'], white:['white', 'pink', 'lgray'] };
+// o: pose, ph (0-7), dmg (0-3), glow, flip, face ('grate'|'w'), flick, outfit ('none'|'coat'|'onesie'), scarf, pal, suit, peek
 function deltaFrame(o) {
-  const key = [o.pose, o.ph | 0, o.dmg | 0, o.glow, !!o.flip, o.face, !!o.flick, o.outfit, !!o.scarf, o.pal].join('|');
+  const key = [o.pose, o.ph | 0, o.dmg | 0, o.glow, !!o.flip, o.face, !!o.flick, o.outfit, !!o.scarf, o.pal, o.suit].join('|');
   let f = deltaCache.get(key); if (f) return f;
-  const Wd = 16, Hd = 24, flip = !!o.flip;
+  const Wd = 16, Hd = 24, flip = !!o.flip, animal = o.outfit === 'onesie';
   const mkL = () => new Uint8Array(Wd * Hd);
   const B = mkL(), CO = mkL(), SC = mkL(), ON = mkL();
   const setter = A => (x, y, v) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < Wd && y < Hd) A[y * Wd + x] = v; };
@@ -389,26 +408,39 @@ function deltaFrame(o) {
   };
   const stamp = (set, rows, ox, oy) => rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) { const v = 'xabc'.indexOf(r[x]); if (v > 0) set(ox + x, oy + y, v); } });
   const b = setter(B), bl = liner(b), co = setter(CO), col = liner(co), sc = setter(SC), on = setter(ON), onl = liner(on);
+  const poly = (ln, pts, v, ox = 0, oy = 0) => { for (let i = 0; i < pts.length - 1; i++) ln(pts[i][0] + ox, pts[i][1] + oy, pts[i + 1][0] + ox, pts[i + 1][1] + oy, v); };
+  // a 3-pixel-wide limb: edge color around a center line
+  const thick = (ln, pts, edge, mid) => { for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) poly(ln, pts, edge, dx, dy); poly(ln, pts, mid); };
   const T = (o.ph | 0) / 8 * Math.PI * 2;
   let hand = [12, 16];
+  const sway = animal && o.pose === 'idle' ? Math.round(Math.sin(T * 2) * 1.2) : Math.round(Math.sin(T));
 
   if (o.pose === 'down') {
     D_DOWN.forEach((r, y) => { for (let x = 0; x < 16; x++) { const v = 'xabc'.indexOf(r[x]); if (v > 0) b(x, 17 + y, v === 3 ? 3 : v); } });
+    if (animal) D_DOWN.forEach((r, y) => { for (let x = 0; x < 16; x++) if (r[x] === 'b') on(x, 17 + y, x > 8 ? 1 : 3); });
   } else if (o.pose === 'climb') {
     const st = (o.ph | 0) % 2, hy = 1;
     const hL = [3, hy + (st ? 0 : 3)], hR = [12, hy + (st ? 3 : 0)];
-    bl(5, hy + 9, hL[0], hL[1], 1); bl(4, hy + 9, hL[0] - 1, hL[1], 1);
-    bl(10, hy + 9, hR[0], hR[1], 2); bl(11, hy + 9, hR[0] + 1, hR[1], 1);
+    const armL = [[5, hy + 9], hL], armR = [[10, hy + 9], hR];
     const fL = [5, 23 - (st ? 2 : 0)], fR = [10, 23 - (st ? 0 : 2)];
-    bl(6, hy + 15, fL[0], fL[1], 1); bl(7, hy + 15, fL[0] + 1, fL[1], 2);
-    bl(9, hy + 15, fR[0], fR[1], 1); bl(8, hy + 15, fR[0] - 1, fR[1], 2);
+    const legL = [[6, hy + 15], fL], legR = [[9, hy + 15], fR];
+    thick(bl, armL, 1, 1); thick(bl, armR, 1, 2); thick(bl, legL, 1, 1); thick(bl, legR, 1, 2);
+    bl(fL[0] - 1, fL[1], fL[0] + 1, fL[1], 1); bl(fR[0] - 1, fR[1], fR[0] + 1, fR[1], 1);
     stamp(b, D_TORSO_BACK, 3, hy + 8); stamp(b, D_HEAD_BACK, 4, hy);
     b(hL[0], hL[1], 1); b(hR[0], hR[1], 1);
-    if (o.outfit === 'coat') { for (let y = hy + 8; y < hy + 18; y++) for (let x = 3; x <= 12; x++) co(x, y, x === 3 || x === 12 || y === hy + 17 ? 3 : 1); for (let x = 4; x < 12; x++) co(x, hy + 7, 2); col(5, hy + 9, hL[0], hL[1] + 1, 1); col(10, hy + 9, hR[0], hR[1] + 1, 1); }
-    if (o.outfit === 'onesie') { for (let y = hy + 8; y < hy + 16; y++) for (let x = 4; x <= 11; x++) on(x, y, 1); for (let x = 4; x < 12; x++) { on(x, hy, 1); on(x, hy + 1, 1); } on(4, hy - 1, 1); on(11, hy - 1, 1); [[8, hy + 16], [8, hy + 17], [9, hy + 18], [10, hy + 18], [11, hy + 17]].forEach(([x, y]) => on(x, y, 1)); on(11, hy + 16, 2); }
+    if (o.outfit === 'coat') { for (let y = hy + 8; y < hy + 18; y++) for (let x = 3; x <= 12; x++) co(x, y, x === 3 || x === 12 || y === hy + 17 ? 3 : 1); for (let x = 4; x < 12; x++) co(x, hy + 7, 2); thick(col, armL, 1, 1); thick(col, armR, 1, 1); co(hL[0], hL[1], 0); co(hR[0], hR[1], 0); }
+    if (animal) {
+      D_TORSO_BACK.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (r[x] === 'b' || r[x] === 'c') on(3 + x, hy + 8 + y, 1); });
+      D_HEAD_BACK.forEach((r, y) => { for (let x = 0; x < 8; x++) if (r[x] === 'b' || r[x] === 'a' && y > 0 && y < 7 && x > 0 && x < 7) on(4 + x, hy + y, 1); });
+      on(5, hy - 1, 1); on(10, hy - 1, 1); on(5, hy, 2); on(10, hy, 2);
+      for (const [x0, s2] of [[3, -1], [12, 1]]) { on(x0, hy + 2, 1); on(x0 + s2, hy + 1, 2); on(x0, hy + 3, 1); on(x0 + s2, hy + 3, 2); on(x0, hy + 4, 1); on(x0 + s2, hy + 5, 2); }   // frills
+      for (const L2 of [armL, armR, legL, legR]) { for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) poly(onl, L2, 0, dx, dy); poly(onl, L2, 1); poly(onl, L2, 1, -1); }
+      on(hL[0], hL[1], 2); on(hR[0], hR[1], 2); onl(fL[0] - 1, fL[1], fL[0] + 1, fL[1], 2); onl(fR[0] - 1, fR[1], fR[0] + 1, fR[1], 2);
+      for (let i = 0; i < 6; i++) { on(7 + (i > 2 ? sway : 0), hy + 16 + i, i > 3 ? 2 : 1); on(8 + (i > 2 ? sway : 0), hy + 16 + i, 2); }   // tail hangs down
+    }
     if (o.scarf) { for (let x = 4; x < 12; x++) { sc(x, hy + 7, 1); sc(x, hy + 8, x % 2 ? 1 : 2); } for (let i = 0; i < 5; i++) { sc(7 + Math.round(Math.sin(T + i) * 0.6), hy + 9 + i, 1); sc(8, hy + 9 + i, 2); } }
   } else {
-    const j = deltaJoints(o.pose, o.ph | 0, o.dmg | 0), hy = j.hy, hx = j.hx;
+    const j = deltaJoints(o.pose, o.ph | 0, o.dmg | 0, animal), hy = j.hy, hx = j.hx;
     const SB = [5 + hx, hy + 9], SF = [10 + hx, hy + 9], HB = [6, hy + 15], HF = [9, hy + 15];
     const arm = (S, ae) => { const [a, e] = ae, E = [S[0] + 3 * Math.sin(a), S[1] + 3 * Math.cos(a)]; return [S, E, [E[0] + 3 * Math.sin(a + e), E[1] + 3 * Math.cos(a + e)]]; };
     const leg = (Hp, F) => {   // 2-bone IK, knee bends forward
@@ -417,16 +449,14 @@ function deltaFrame(o) {
       return [Hp, [Hp[0] + 4 * Math.sin(base + ph2), Hp[1] + 4 * Math.cos(base + ph2)], [Hp[0] + d * Math.sin(base), Hp[1] + d * Math.cos(base)]];
     };
     const aB = arm(SB, j.aB), aF = arm(SF, j.aF), lB = leg(HB, j.fB), lF = leg(HF, j.fF);
-    const poly = (ln, pts, v, ox = 0) => { for (let i = 0; i < pts.length - 1; i++) ln(pts[i][0] + ox, pts[i][1], pts[i + 1][0] + ox, pts[i + 1][1], v); };
-    // back limbs (shadow color)
-    poly(bl, aB, 1); poly(bl, aB, 1, -1);
-    poly(bl, lB, 1); poly(bl, lB, 1, 1); bl(lB[2][0] - 1, lB[2][1], lB[2][0] + 1, lB[2][1], 1);
+    const foot = (set, L, v) => liner(set)(L[2][0] - 1, L[2][1], L[2][0] + 2, L[2][1], v);
+    // back limbs (shadow color), 3 pixels wide
+    thick(bl, aB, 1, 1); thick(bl, lB, 1, 1); foot(b, lB, 1);
     stamp(b, D_TORSO, 3 + hx, hy + 8);
     stamp(b, o.face === 'w' ? D_HEAD_W : D_HEAD, 4 + hx, hy);
-    if ((o.dmg | 0) < 2 && o.outfit !== 'onesie') { b(7 + hx, hy - 1, 3); b(8 + hx, hy - 1, 1); }   // furnace chimney on the helmet
     // front limbs
-    poly(bl, lF, 1, 1); poly(bl, lF, 2); bl(lF[2][0], lF[2][1], lF[2][0] + 2, lF[2][1], 1);
-    poly(bl, aF, 1, -1); poly(bl, aF, 2);
+    thick(bl, lF, 1, 2); foot(b, lF, 1);
+    thick(bl, aF, 1, 2);
     b(aB[2][0], aB[2][1], 1); b(aF[2][0], aF[2][1], 1); b(aF[2][0] + 1, aF[2][1], 1);
     hand = aF[2];
     // battle damage
@@ -437,25 +467,40 @@ function deltaFrame(o) {
     if (o.flick) for (let i = 0; i < B.length; i++) if (B[i] === 3) B[i] = 1;
     // ---- outfits ----
     if (o.outfit === 'coat') {
-      poly(col, [aB[0], aB[1]], 1); col(aB[1][0], aB[1][1], aB[2][0], aB[2][1], 1);
+      thick(col, [aB[0], aB[1]], 1, 1);
       for (let y = hy + 8; y < hy + 18; y++) for (let x = 3 + hx; x <= 12 + hx; x++) {
         if ((x === 7 + hx || x === 8 + hx) && y >= hy + 10) continue;          // open front: the furnace glows through
         co(x, y, (x === 3 + hx || x === 12 + hx || y === hy + 17) ? 3 : 1);
       }
-      for (let x = 4 + hx; x < 12 + hx; x++) co(x, hy + 7, (x % 2) ? 2 : 2); co(3 + hx, hy + 6, 2); co(3 + hx, hy + 5, 2); co(2 + hx, hy + 6, 1);
-      col(aF[0][0], aF[0][1], aF[1][0], aF[1][1], 1); col(aF[1][0], aF[1][1], (aF[1][0] + aF[2][0]) / 2, (aF[1][1] + aF[2][1]) / 2, 1);
-      co((aF[1][0] + aF[2][0]) / 2, (aF[1][1] + aF[2][1]) / 2, 2);
+      for (let x = 4 + hx; x < 12 + hx; x++) co(x, hy + 7, 2); co(3 + hx, hy + 6, 2); co(3 + hx, hy + 5, 2); co(2 + hx, hy + 6, 1);
+      const cuff = [(aF[1][0] + aF[2][0]) / 2, (aF[1][1] + aF[2][1]) / 2];
+      thick(col, [aF[0], aF[1], cuff], 1, 1); co(cuff[0], cuff[1], 2);
       co(aF[2][0], aF[2][1], 0); co(aF[2][0] + 1, aF[2][1], 0);
     }
-    if (o.outfit === 'onesie') {
-      for (let x = 4 + hx; x < 12 + hx; x++) { on(x, hy, 1); on(x, hy + 1, 1); }
-      on(3 + hx, hy + 2, 1); on(3 + hx, hy + 3, 1); on(3 + hx, hy + 4, 1); on(4 + hx, hy + 5, 1); on(4 + hx, hy + 6, 1); on(5 + hx, hy + 7, 1); on(10 + hx, hy + 7, 1);
-      on(4 + hx, hy - 1, 1); on(5 + hx, hy - 1, 2); on(10 + hx, hy - 1, 2); on(11 + hx, hy - 1, 1);           // little fox-cat ears
-      on(12 + hx, hy + 4, 3); on(12 + hx, hy + 6, 3);                                                        // whiskers
-      for (let y = hy + 8; y < hy + 16; y++) for (let x = 4 + hx; x <= 11 + hx; x++) on(x, y, (x >= 6 + hx && x <= 9 + hx && y >= hy + 10 && y <= hy + 13) ? 2 : 1);
-      onl(aF[0][0], aF[0][1], aF[1][0], aF[1][1], 1); onl(lF[0][0], lF[0][1], lF[1][0], lF[1][1], 1);
-      const sw = Math.round(Math.sin(T) * 1);
-      [[3, hy + 14], [2, hy + 14], [1, hy + 13], [1 + sw, hy + 12], [1 + sw, hy + 11], [2 + sw, hy + 10]].forEach(([x, y], i) => on(x + hx, y, i === 5 ? 2 : 1));   // tail
+    if (animal) {
+      // body: the torso's outline is left open, so the dark base shows through as an outline
+      D_TORSO.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (r[x] === 'b' || r[x] === 'c') on(3 + hx + x, hy + 8 + y, (x >= 3 && x <= 6 && y >= 2 && y <= 5) ? 2 : 1); });
+      // limbs: fully covered, back ones in the shade color, paws in the light color
+      thick(onl, aB, 3, 3); thick(onl, lB, 3, 3); foot(on, lB, 2); on(aB[2][0], aB[2][1], 2);
+      for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { poly(onl, lF, 0, dx, dy); poly(onl, aF, 0, dx, dy); }   // dark rim around the front limbs
+      poly(onl, lF, 1); poly(onl, lF, 1, -1); foot(on, lF, 2);
+      poly(onl, aF, 1); poly(onl, aF, 1, -1); on(aF[2][0], aF[2][1], 2); on(aF[2][0] + 1, aF[2][1], 2);
+      // hood: ears, little black dot eyes, an open black face with the glowing W
+      D_HEAD.forEach((r, y) => { for (let x = 0; x < 8; x++) {
+        if (r[x] !== 'b' && r[x] !== 'c') continue;
+        if (y >= 3 && y <= 5 && x >= 1 && x <= 6) continue;            // face opening
+        if (y === 1 && (x === 2 || x === 5)) continue;                 // eyes (the dark base shows)
+        on(4 + hx + x, hy + y, 1);
+      } });
+      for (let x = 2; x <= 5; x++) on(4 + hx + x, hy, 1);
+      on(5 + hx, hy - 1, 1); on(10 + hx, hy - 1, 1); on(5 + hx, hy, 2); on(10 + hx, hy, 2);           // ears
+      // axolotl frills: three little prongs on each side of the head
+      for (const [x0, s2] of [[4 + hx - 1, -1], [4 + hx + 8, 1]]) { on(x0, hy + 2, 1); on(x0 + s2, hy + 1, 2); on(x0, hy + 3, 1); on(x0 + s2, hy + 3, 2); on(x0, hy + 4, 1); on(x0 + s2, hy + 5, 2); }
+      // a flat, finned axolotl tail behind the hips
+      const tx = 2 + hx, tw = sway;
+      for (let y = 11; y <= 14; y++) on(tx, hy + y, 1);
+      for (let y = 11; y <= 16; y++) on(tx - 1, hy + y + (y > 13 ? tw : 0), y === 11 || y === 16 ? 2 : 1);
+      for (let y = 12; y <= 17; y++) on(Math.max(0, tx - 2), hy + y + tw, 2);
     }
     if (o.scarf) {
       for (let x = 4 + hx; x < 12 + hx; x++) { sc(x, hy + 7, 1); sc(x, hy + 8, x % 3 ? 1 : 2); }
@@ -463,15 +508,15 @@ function deltaFrame(o) {
       for (let i = 1; i <= 6; i++) { const x = 4 + hx - i, y = hy + 8 + Math.round(Math.sin(T + i * 0.9) * wind * i / 5) + (wind < 1 ? Math.floor(i / 2) : 0); sc(x, y, 1); sc(x, y + 1, i % 2 ? 2 : 1); }
     }
   }
-  const pal = o.pal || ['gray', 'lgray', o.glow];
+  const pal = o.pal || (animal ? ['navy', 'navy', o.glow] : ['gray', 'lgray', o.glow]);
   const render = (A, cols) => { let any = false; for (let i = 0; i < A.length; i++) if (A[i]) { any = true; break; } if (!any) return null;
     const [c, g] = mk(Wd, Hd); for (let y = 0; y < Hd; y++) for (let x = 0; x < Wd; x++) { const v = A[y * Wd + x]; if (v) { g.fillStyle = C[cols[v - 1]]; g.fillRect(flip ? Wd - 1 - x : x, y, 1, 1); } } return c; };
-  f = { imgs:[render(B, pal), render(CO, ['blue', 'white', 'navy']), render(ON, ['white', 'pink', 'navy']), render(SC, ['red', 'dred', 'pink'])].filter(Boolean),
+  f = { imgs:[render(B, pal), render(CO, ['blue', 'white', 'navy']), render(ON, SUIT[o.suit] || SUIT.white), render(SC, ['red', 'dred', 'pink'])].filter(Boolean),
         hand:[flip ? 15 - hand[0] : hand[0], hand[1]] };
   deltaCache.set(key, f); return f;
 }
 function drawDeltaAt(o, x, y, s = 1) { const f = deltaFrame(o); for (const im of f.imgs) cx.drawImage(im, Math.round(x), Math.round(y), 16 * s, 24 * s); return f; }
-function deltaLook(extra = {}) { return Object.assign({ glow:FLAMES[SAVE.flame].c, outfit:SAVE.outfit || 'none', scarf:!!SAVE.scarf, face:SAVE.outfit === 'onesie' ? 'w' : 'grate' }, extra); }
+function deltaLook(extra = {}) { return Object.assign({ glow:FLAMES[SAVE.flame].c, suit:FLAMES[SAVE.flame].c, outfit:SAVE.outfit || 'none', scarf:!!SAVE.scarf, face:SAVE.outfit === 'onesie' ? 'w' : 'grate' }, extra); }
 
 // Items are 8x8 sprites.
 const ITEMS = {
@@ -487,14 +532,17 @@ const ITEMS = {
   bluecard:{ name:'BLUE KEYCARD',cols:['blue','white','navy'],rows:['........','aaaaaaaa','abbbbbba','accaaaaa','accabbba','aaaaaaaa','........','........'] },
   critter: { name:'CRITTER PLUSH', cols:['white','pink','navy'], rows:['a......a','aa....aa','aaaaaaaa','acaaaaca','aaacbaaa','.aaaaaa.','.aa..aa.','......aa'] },
   coat:    { name:'BLUE COAT', cols:['blue','white','navy'], rows:['...cc...','..cbbc..','.aaaaaa.','aaaaaaaa','aa.aa.aa','aa.aa.aa','.aaaaaa.','.aa..aa.'] },
-  scarf:   { name:'RED SCARF', cols:['red','dred','pink'],  rows:['...cc...','..cbbc..','.aaaaaa.','.abababa','......aa','......ab','......aa','......ab'] }
+  scarf:   { name:'RED SCARF', cols:['red','dred','pink'],  rows:['...cc...','..cbbc..','.aaaaaa.','.abababa','......aa','......ab','......aa','......ab'] },
+  plant:   { name:'DRY PLANTS', cols:['olive','green','amber'], rows:['.b..b.b.','..b.bb..','b.bab.b.','.baaab..','..aca...','..aca...','.aacaa..','..a.a...'] }
 };
 const itemSprite = (k, flip = false) => spr('I' + k, ITEMS[k].rows, ITEMS[k].cols, flip);
 
 // ---- NES sprite limit: only 8 hardware sprites (8 px wide each) per scanline. ----
 // Extra sprites on a busy line are dropped, and the draw order rotates each frame, so they flicker.
+// Characters, enemies and items always get their slots first (like a game that "reserves" sprites);
+// only the little particle dots past the limit flicker, so nothing important blinks out of view.
 const spriteQ = [];
-function qSprite(img, x, y, prio = false) { spriteQ.push({ img, x:Math.round(x), y:Math.round(y), w:img.width, h:img.height, prio }); }
+function qSprite(img, x, y, prio = true) { spriteQ.push({ img, x:Math.round(x), y:Math.round(y), w:img.width, h:img.height, prio }); }
 function qDot(x, y, col, s = 1) { spriteQ.push({ dot:col, x:Math.round(x), y:Math.round(y), w:s, h:s, prio:false }); }
 function flushSprites() {
   const lines = new Uint8Array(H);
@@ -505,7 +553,7 @@ function flushSprites() {
     const hw = Math.ceil(s.w / 8);
     for (let r = 0; r < s.h; r++) {
       const sy = s.y + r; if (sy < HUD || sy >= H) continue;
-      if (lines[sy] + hw > 8) continue;           // this row of the sprite is lost: flicker!
+      if (!s.prio && lines[sy] + hw > 8) continue;    // this row of the dot is lost: flicker!
       lines[sy] += hw;
       if (s.dot) { cx.fillStyle = C[s.dot]; cx.fillRect(s.x, sy, s.w, 1); }
       else cx.drawImage(s.img, 0, r, s.w, 1, s.x, sy, s.w, 1);
@@ -527,7 +575,7 @@ function Buf(w, h) {
 // 'T' cracked tile floor  'W' wire-covered floor  'g' grass floor  'C' crate   'B' city brick  'A' street
 // 'H' handholds  'L' ladder  '|' cable  'V' vine   (climbable)    '~' molten metal  'w' water   (hazards)
 // The top of a handhold column or ladder can be walked on. Crouch (|) there to climb down.
-const SOLID = new Set(['#', '%', '=', 'T', 'W', 'g', 'C', 'B', 'A']);
+const SOLID = new Set(['#', '%', '=', 'T', 'W', 'g', 'C', 'B', 'A', 'P']);
 const CLIMB = new Set(['H', '|', 'V', 'L']);
 let BAKE_CITY = false;
 
@@ -636,6 +684,14 @@ function drawTileInto(put, map, ch, tx, ty) {
     case '%': concrete(true); break;
     case 'F': if (BAKE_CITY) brick(true); else concrete(true); break;
     case 'B': brick(false); break;
+    case 'P':   // wooden floorboards inside buildings
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+        let c = (oy + y) % 4 === 3 ? 'navy' : ((ox + x + ((oy + y) >> 2) * 5) % 12 === 0 ? 'navy' : (hash((ox + x) >> 3, (oy + y) >> 2, 65) < 0.3 ? 'olive' : 'amber'));
+        if (top && y === 0) c = 'cream'; if (y > 7) c = (x + y) % 2 ? 'navy' : (y === 8 ? 'olive' : 'navy');
+        if (y > 7 && x % 8 === 0) c = 'olive';
+        put(ox + x, oy + y, c);
+      }
+      break;
     case 'A':
       for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
         let c = (hash(ox + x, oy + y, 61) < 0.08) ? 'navy' : 'gray';
@@ -794,14 +850,14 @@ function buildFactory() {
     { t:'scrap', x:8, y:19, w:3 },
     ...[12, 13, 14, 16, 17, 18, 19].map((x, i) => ({ t:'unit', x, y:19, flip:i % 3 === 1, rust:i % 2 })),
     { t:'term', x:15, y:19, lore:true, text:['CARGO MANIFEST 7-B', '40 CONSTRUCTS, MODEL D. STATUS: AWAITING SHIPMENT.', 'SHIPMENT DATE: ####. LAST OPERATOR LOGIN: 214 YEARS, 3 DAYS AGO.'] },
-    { t:'term', x:24, y:19, text:['FURNACE CARE FOR NEW UNITS', 'YOUR CORE BURNS FUEL. WHEN THE FUEL BAR IS LOW, TAKE COAL FROM A BIN (Z) AND BURN IT (Z AGAIN).', 'IF YOUR FLAME STAYS OUT TOO LONG, YOU SHUT DOWN.', 'DAMAGED? USE A REPAIR BENCH (Z). BENCHES ALSO SAVE YOUR SPOT.'] },
+    { t:'term', x:24, y:19, text:['FURNACE CARE FOR NEW UNITS', 'YOUR CORE BURNS FUEL. WHEN THE FUEL BAR IS LOW, TAKE COAL FROM A BIN (Z) AND BURN IT (Z AGAIN). DRY PLANTS BURN TOO, JUST FASTER.', 'IF YOUR FLAME STAYS OUT TOO LONG, YOU SHUT DOWN.', 'DAMAGED? USE A REPAIR BENCH (Z). BENCHES ALSO SAVE YOUR SPOT.'] },
     { t:'coalbin', x:26, y:19 },
     { t:'bench', x:29, y:19 },
     { t:'sign', x:31, y:19, text:['HANDHOLDS: STAND AT THE WALL AND PRESS Z TO GRAB. ^ AND | TO CLIMB.', 'YOUR HANDS MUST BE EMPTY TO CLIMB. FALLING FROM HIGH UP HURTS.'] },
     { t:'sign', x:37, y:10, text:['CABLES: JUMP AND PRESS Z TO GRAB.', 'TO LEAP OFF, HOLD { OR } AND PRESS Z. PRESS Z ALONE TO LET GO.'] },
     { t:'bench', x:55, y:13 },
     { t:'term', x:56, y:13, lore:true, text:['FOUNDRY LOG', 'THE CRUCIBLES WERE NEVER SHUT OFF. NOBODY CAME BACK TO DO IT.', 'THE METAL HAS BEEN BOILING FOR A VERY LONG TIME.'] },
-    { t:'sign', x:57, y:13, text:['TAP X TO THROW WHAT YOU HOLD.', 'HOLD X TO STORE IT ON YOUR BACK. HOLD X AGAIN TO DRAW IT.', '| DROPS IT.'] },
+    { t:'sign', x:57, y:13, text:['TAP X TO THROW WHAT YOU HOLD. A PIPE OR BRICK CAN ALSO BE SWUNG WITH Z.', 'HOLD X TO STORE IT ON YOUR BACK. HOLD X AGAIN TO DRAW IT.', '| DROPS IT.'] },
     { t:'coalbin', x:74, y:13 },
     { t:'target', x:75, y:11, target:'shutter', chain:9 },
     { t:'door', id:'shutter', kind:'shutter', x:77, y:11, h:3 },
@@ -812,7 +868,7 @@ function buildFactory() {
     { t:'coalbin', x:83, y:21 },
     { t:'sign', x:91, y:21, text:['COOLANT TANK. KEEP OUT!', 'WATER WILL PUT YOUR FURNACE OUT FOR GOOD.'] },
     { t:'door', id:'power', kind:'power', x:100, y:10, h:4 },
-    { t:'coalbin', x:102, y:13 },
+    { t:'coalbin', x:102, y:13 }, { t:'shrub', x:106, y:13 },
     { t:'term', x:103, y:13, id:'sec', power:true, code:1, opens:'case', text:['SECURITY TERMINAL ONLINE.', 'ACCESS CODE 1 OF 5 RECOVERED: 7-1-3-8.', 'JANITOR KEYCARD CASE: UNLOCKED.'] },
     { t:'case', x:108, y:7, id:'case', item:'keycard' },
     { t:'note', x:110, y:13, lore:true, text:['A FADED NOTE:', 'THE CITY WENT QUIET IN ONE NIGHT. WE LOCKED THE UNITS IN AND WENT HOME TO OUR FAMILIES.', 'IF YOU ARE READING THIS... I AM SORRY WE LEFT YOU.'] },
@@ -837,229 +893,358 @@ function buildFactory() {
 }
 
 // ------------------------------------------------------------------
-// LEVEL 2: THE CITY. 18 puzzles in a row, each harder than the last.
-// Every block ends in a wall with a gate; solving the block opens it.
+// LEVEL 2: THE CITY. 18 city blocks, each one a harder puzzle than the last, then the Security Office.
+// Every block ends in a wall with a gate; solving the block opens it. Many blocks happen INSIDE buildings
+// (walk in through the doorway). Drones patrol most blocks, so there is always somewhere to hide:
+// dumpsters, and dark doorways along the walls.
 // ------------------------------------------------------------------
 function buildCity() {
-  const w = 538, h = 30, m = grid(w, h), R = painter(m);
+  const w = 656, h = 30, m = grid(w, h), R = painter(m);
   const objs = [], items = [], enemies = [], dark = [];
   R(0, 26, w - 1, 29, 'A');
   R(0, 0, 0, 25, 'B');
   let X = 0, n = 0;
   const seg = (width, fn) => { const x0 = X; n++; fn(x0, (x1, y0, x2, y1, ch) => R(x0 + x1, y0, x0 + x2, y1, ch), (o) => { o.x += x0; objs.push(o); return o; }, (k, x, y, extra = {}) => items.push(Object.assign({ k, x:x0 + x, y }, extra)), (e) => { e.x += x0; if (e.x1 !== undefined) { e.x0 += x0; e.x1 += x0; } enemies.push(e); return e; }); X += width; };
   const gateWall = (r, add, xr, id, kind = 'gate', y = 22, card) => { r(xr, 0, xr, y - 1, 'B'); r(xr, y + 4, xr, 25, 'B'); add({ t:'door', id, kind, card, x:xr, y, h:4 }); };
-  const bricks = (it, ...xs) => xs.forEach(x => it('brick', x, 25));
+  const bricks = (it, ...xs) => xs.forEach(x => it('brick', x, 25, { respawn:true }));
+  const doorway = (add, x, y = 23) => add({ t:'hide', kind:'doorway', x, y, w:1, h:3 });
+  const dumpster = (add, x, y = 24) => add({ t:'hide', kind:'dumpster', x, y, w:2 });
+  // a building shell: walls, a roof, and 3-tall doorways cut into the walls
+  const bldg = (r, x1, x2, roof, doorsL = [23], doorsR = [23]) => {
+    r(x1, roof, x2, roof, 'B'); r(x1, roof, x1, 25, 'B'); r(x2, roof, x2, 25, 'B');
+    for (const y of doorsL) r(x1, y, x1, y + 2, ' ');
+    for (const y of doorsR) r(x2, y, x2, y + 2, ' ');
+  };
 
-  // 1. A simple lever
-  seg(14, (x0, r, add, it) => {
-    add({ t:'bench', x:3, y:25 }); add({ t:'coalbin', x:5, y:25 });
-    add({ t:'note', x:7, y:25, lore:true, text:['CITY NEWSLETTER, LAST ISSUE:', 'THE NIGHT SHIFT MACHINES WILL KEEP THE CITY CLEAN. RESIDENTS ARE ASKED TO STAY INDOORS.'] });
-    add({ t:'sign', x:9, y:25, text:['EACH CITY BLOCK ENDS IN A GATE. FIND WHAT OPENS IT.', 'PULL LEVERS WITH Z.'] });
-    add({ t:'lever', x:11, y:25, target:'g1' });
-    gateWall(r, add, 13, 'g1');
-  });
-  // 2. A high target: jump, then throw at the top of the jump
+  // 1. THE CORNER STORE: walk inside. The gate lever is behind the counter.
   seg(18, (x0, r, add, it) => {
+    add({ t:'bench', x:1, y:25 }); add({ t:'shrub', x:3, y:25 });
+    add({ t:'note', x:4, y:25, lore:true, text:['CITY NEWSLETTER, LAST ISSUE:', 'THE NIGHT SHIFT MACHINES WILL KEEP THE CITY CLEAN. RESIDENTS ARE ASKED TO STAY INDOORS.'] });
+    add({ t:'sign', x:5, y:25, text:['EACH CITY BLOCK ENDS IN A GATE. FIND WHAT OPENS IT.', 'SOME ANSWERS ARE INSIDE THE BUILDINGS. WALK IN THROUGH THE DOORWAYS.', 'DRY PLANTS (LIKE THESE WEEDS) ARE FUEL TOO. PULL THEM WITH Z.'] });
+    bldg(r, 7, 15, 19);
+    add({ t:'awning', x:6, y:21, w:4, name:'CORNER STORE', col:'green' });
+    add({ t:'counter', x:10, y:25, w:2 }); add({ t:'shelfdeco', x:8, y:23, h:3 });
+    add({ t:'lever', x:13, y:25, target:'g1' });
+    add({ t:'sign', x:12, y:25, text:['STAFF ONLY: GATE RELEASE.', 'PULL LEVERS WITH Z.'] });
+    gateWall(r, add, 17, 'g1');
+  });
+  // 2. THE TALL RELEASE: one release up high (jump + throw straight up), one rusted latch down low (swing at it).
+  seg(20, (x0, r, add, it) => {
     bricks(it, 2, 3);
+    add({ t:'sign', x:1, y:25, text:['TWO RELEASES OPEN THIS GATE.', 'THE HIGH ONE: JUMP, AND THROW (X) AT THE TOP OF YOUR JUMP. HOLD ^ TO TOSS IT STRAIGHT UP.', 'THE LOW ONE: WALK UP WITH A BRICK AND SWING IT (Z).'] });
     r(5, 26, 7, 26, ' '); r(5, 27, 7, 29, 'w');
     r(10, 14, 14, 14, '=');
-    add({ t:'target', x:12, y:19, target:'g2', chain:15 });
-    add({ t:'sign', x:1, y:25, text:['THE GATE RELEASE IS UP HIGH.', 'JUMP, AND THROW (X) AT THE TOP OF YOUR JUMP. KEEP HOLDING ^ TO TOSS IT STRAIGHT UP.'] });
-    gateWall(r, add, 17, 'g2');
+    add({ t:'target', x:12, y:19, target:'g2', group:'p2', chain:15 });
+    r(15, 22, 17, 22, 'B'); add({ t:'target', x:16, y:24, target:'g2', group:'p2', chain:23, low:true });
+    gateWall(r, add, 19, 'g2');
   });
-  // 3. Push a crate off a ledge, onto a pressure plate
-  seg(20, (x0, r, add, it) => {
-    r(2, 23, 6, 25, 'B');
-    add({ t:'crate', x:4, y:22 });
-    add({ t:'plate', x:14, y:25, target:'g3' });
-    add({ t:'sign', x:9, y:25, text:['PRESSURE PLATE: THE GATE ONLY STAYS OPEN WHILE SOMETHING HEAVY SITS ON IT.', 'WALK INTO A CRATE TO PUSH IT.'] });
-    gateWall(r, add, 19, 'g3');
+  // 3. MOVING DAY: a crate upstairs in a house. Push it out the window, then onto the plate.
+  seg(24, (x0, r, add, it) => {
+    add({ t:'coalbin', x:1, y:25 });
+    bldg(r, 3, 16, 17, [23], []); r(16, 18, 16, 20, ' ');           // the window upstairs
+    r(4, 21, 15, 21, 'P'); r(5, 21, 5, 25, 'L');
+    add({ t:'awning', x:2, y:21, w:3, name:'FOR SALE', col:'red' });
+    add({ t:'crate', x:12, y:20 });
+    add({ t:'shelfdeco', x:9, y:23, h:3 });
+    add({ t:'sign', x:7, y:25, text:['MOVING BOXES GO UPSTAIRS. LADDERS: Z TO GRAB, OR | ON TOP TO CLIMB DOWN.'] });
+    add({ t:'plate', x:20, y:25, target:'g3' }); r(21, 25, 21, 25, 'B');   // a curb stops the crate on the plate
+    add({ t:'sign', x:18, y:25, text:['PRESSURE PLATE: THE GATE STAYS OPEN ONLY WHILE SOMETHING HEAVY SITS ON IT.', 'WALK INTO A CRATE TO PUSH IT.'] });
+    gateWall(r, add, 23, 'g3');
   });
-  // 4. A code on a billboard, up a ladder
-  seg(22, (x0, r, add, it) => {
-    r(5, 19, 5, 25, 'L'); r(3, 19, 11, 19, '-'); r(5, 19, 5, 19, 'L');
-    add({ t:'billboard', x:6, y:16, w:7, text:['PIZZA PLAZA', 'CALL 5-1-7-3'] });
-    add({ t:'sign', x:8, y:18, text:['PIZZA PLAZA - OPEN ALL NIGHT!', 'CALL 5-1-7-3 FOR DELIVERY.'] });
-    add({ t:'coalbin', x:14, y:25 });
-    add({ t:'keypad', x:19, y:24, code:'5173', target:'g4' });
-    add({ t:'sign', x:17, y:25, text:['KEYPAD LOCK. ENTER THE 4-DIGIT CODE.', 'MAYBE SOMEONE WROTE IT DOWN NEARBY.'] });
-    gateWall(r, add, 21, 'g4');
-  });
-  // 5. Two fuses: one up a wall, one up a vine. Carry one on your back while you climb.
-  seg(26, (x0, r, add, it) => {
-    add({ t:'bench', x:1, y:25 });
-    r(3, 16, 3, 25, 'H'); r(4, 16, 10, 16, 'B'); r(4, 11, 10, 11, 'B'); r(10, 12, 10, 15, 'B');
-    it('fuse', 8, 15);
-    r(14, 10, 14, 25, 'V'); r(15, 10, 18, 10, '='); it('fuse', 17, 9);
-    r(19, 10, 19, 17, 'L');
-    add({ t:'breaker', x:23, y:24, need:2, target:'g5' });
-    add({ t:'sign', x:21, y:25, text:['GATE BREAKER: 2 FUSES NEEDED.', 'YOUR HANDS MUST BE EMPTY TO CLIMB. HOLD X TO PUT A FUSE ON YOUR BACK FIRST.'] });
-    gateWall(r, add, 25, 'g5');
-  });
-  // 6. First drone. Hide or stay right under it.
+  // 4. PIZZA PLAZA: climb up through the hotel to read the code on the rooftop billboard. A drone guards the roof.
   seg(30, (x0, r, add, it, en) => {
-    bricks(it, 1, 5);
-    add({ t:'hide', x:2, y:24, w:2, kind:'dumpster' }); add({ t:'hide', x:11, y:24, w:2, kind:'dumpster' });
-    add({ t:'hide', x:18, y:24, w:2, kind:'dumpster' }); add({ t:'hide', x:23, y:24, w:2, kind:'dumpster' });
-    add({ t:'trigger', x:5, y:18, w:1, h:8, cut:'drone1' });
-    en({ type:'drone', id:'d6', x:29, y:21, x0:7, x1:26, hidden:true });
-    add({ t:'lever', x:27, y:25, target:'g6' });
-    gateWall(r, add, 29, 'g6');
+    add({ t:'bench', x:1, y:25 });
+    bldg(r, 4, 14, 12, [23], []); r(5, 19, 13, 19, 'P'); r(6, 19, 6, 25, 'L'); r(12, 12, 12, 18, 'L');
+    add({ t:'awning', x:3, y:21, w:3, name:'HOTEL', col:'purple' });
+    add({ t:'shelfdeco', x:9, y:23, h:3 }); add({ t:'shrub', x:9, y:18 });
+    r(15, 12, 15, 25, 'L');                                          // fire escape down the outside
+    add({ t:'billboard', x:7, y:7, w:7, text:['PIZZA PLAZA', 'CALL 5-1-7-3'] });
+    add({ t:'hide', kind:'doorway', x:5, y:9, w:1, h:3, hut:true });
+    add({ t:'trigger', x:10, y:8, w:1, h:4, cut:'drone1' });
+    en({ type:'drone', id:'d4', x:4, y:8, x0:1, x1:14, hidden:true });
+    dumpster(add, 18);
+    add({ t:'keypad', x:23, y:24, code:'5173', target:'g4' });
+    add({ t:'sign', x:21, y:25, text:['KEYPAD LOCK. ENTER THE 4-DIGIT CODE.', 'THE PIZZA PLACE ADVERTISES UP ON THE HOTEL ROOF.'] });
+    doorway(add, 26);
+    gateWall(r, add, 29, 'g4');
   });
-  // 7. Fix the wiring to power the lift. Ride up, pull the lever, climb down.
-  seg(26, (x0, r, add, it) => {
-    add({ t:'coalbin', x:2, y:25 });
-    add({ t:'wire', x:6, y:24, n:3, target:'e7' });
-    add({ t:'elevator', id:'e7', x:10, w:2, top:12, bottom:26 });
-    r(12, 12, 22, 12, 'B');
+  // 5. FUSE RUN: one fuse in the dark laundromat basement, one on a balcony up a vine. A drone patrols the street.
+  seg(30, (x0, r, add, it, en) => {
+    add({ t:'coalbin', x:1, y:25 });
+    bldg(r, 3, 11, 18, [23], [23]);
+    add({ t:'awning', x:2, y:21, w:3, name:'LAUNDRY', col:'cyan' });
+    add({ t:'washer', x:5, y:25 }); add({ t:'washer', x:6, y:25 });
+    r(4, 26, 9, 28, ' '); r(9, 26, 9, 28, 'L'); dark.push({ x0:x0 + 4, y0:26, x1:x0 + 9, y1:29, active:true });
+    add({ t:'sign', x:8, y:25, text:['BASEMENT: SPARE FUSES. MIND THE DARK.'] });
+    it('fuse', 5, 28, { respawn:true });
+    dumpster(add, 13);
+    r(17, 14, 17, 25, 'V'); r(18, 14, 22, 14, 'B'); it('fuse', 21, 13, { respawn:true });
+    en({ type:'drone', id:'d5', x:20, y:21, x0:12, x1:26 });
+    doorway(add, 24);
+    add({ t:'breaker', x:27, y:24, need:2, target:'g5' });
+    add({ t:'sign', x:26, y:25, text:['GATE BREAKER: 2 FUSES NEEDED.', 'YOUR HANDS MUST BE EMPTY TO CLIMB. HOLD X TO PUT A FUSE ON YOUR BACK FIRST.'] });
+    gateWall(r, add, 29, 'g5');
+  });
+  // 6. THE KENNEL: an armored drone guards the lever. Bricks bounce off it... but an Iron Maw can bite through.
+  seg(34, (x0, r, add, it, en) => {
+    add({ t:'bench', x:1, y:25 }); bricks(it, 3);
+    add({ t:'trigger', x:5, y:18, w:1, h:8, cut:'maw1' });
+    add({ t:'lever', x:7, y:25, target:'k6' });
+    add({ t:'kennel', id:'k6', x:9, y:24, w:2 });
+    en({ type:'maw', id:'m6', x:9, y:25, x0:4, x1:30, kennel:'k6' });
+    en({ type:'drone', id:'d6', x:22, y:20, x0:14, x1:30, armor:true });
+    doorway(add, 15); dumpster(add, 20);
+    add({ t:'sign', x:12, y:25, text:['WARNING: ARMORED PATROL DRONE.', 'THROWN THINGS JUST BOUNCE OFF ITS PLATING.'] });
+    add({ t:'lever', x:29, y:25, target:'g6' });
+    gateWall(r, add, 33, 'g6');
+  });
+  // 7. SERVICE LIFT: fix the wires in the lobby, ride the lift up, get past the drone upstairs, climb down the fire escape.
+  seg(30, (x0, r, add, it, en) => {
+    add({ t:'coalbin', x:1, y:25 });
+    bldg(r, 3, 20, 8, [23], [9]);
+    add({ t:'awning', x:2, y:21, w:3, name:'OFFICES', col:'amber' });
+    add({ t:'wire', x:5, y:24, n:3, target:'e7' });
+    add({ t:'sign', x:6, y:25, text:['LIFT OFFLINE: WIRES CROSSED.', 'SWAP THE WIRES ON THE RIGHT SO EVERY COLOR MATCHES.'] });
+    add({ t:'elevator', id:'e7', x:8, w:2, top:12, bottom:26 });
+    r(10, 12, 19, 12, 'P'); r(4, 12, 7, 12, 'P');
+    add({ t:'shrub', x:11, y:25 });
+    en({ type:'drone', id:'d7', x:16, y:9, x0:11, x1:19 });
+    doorway(add, 11, 9); doorway(add, 15, 9); add({ t:'shelfdeco', x:5, y:11, h:2 });
     add({ t:'lever', x:18, y:11, target:'g7' });
-    r(23, 12, 23, 17, 'L');
-    add({ t:'sign', x:4, y:25, text:['LIFT OFFLINE: WIRES CROSSED.', 'SWAP THE WIRES ON THE RIGHT SO EVERY COLOR MATCHES.'] });
-    gateWall(r, add, 25, 'g7');
+    r(21, 12, 21, 25, 'L');
+    gateWall(r, add, 29, 'g7');
   });
-  // 8. Push the crate to the wall, stand on it, double jump to the high ledge
-  seg(26, (x0, r, add, it) => {
-    add({ t:'crate', x:3, y:25 });
-    r(18, 20, 24, 25, 'B');
-    add({ t:'lever', x:21, y:19, target:'g8' });
-    add({ t:'sign', x:7, y:25, text:['TOO HIGH TO JUMP FROM THE GROUND...', '...BUT NOT FROM ON TOP OF SOMETHING.'] });
-    gateWall(r, add, 25, 'g8', 'gate', 16);
-  });
-  // 9. First Iron Maw. It hunts drones before it bothers you.
+  // 8. THE GYM: push the crate to the ledge and double jump up... without waking the pack of Iron Maws asleep inside.
   seg(32, (x0, r, add, it, en) => {
-    add({ t:'bench', x:1, y:25 }); bricks(it, 3, 4);
-    add({ t:'trigger', x:4, y:18, w:1, h:8, cut:'maw1' });
-    add({ t:'ventdeco', x:12, y:20 });
-    en({ type:'maw', id:'m9', x:12, y:21, x0:6, x1:22, hidden:true });
-    en({ type:'drone', id:'d9', x:24, y:22, x0:14, x1:29 });
-    add({ t:'hide', x:8, y:24, w:2, kind:'dumpster' });
-    it('redcard', 27, 25);
-    gateWall(r, add, 31, 'g9', 'key', 22, 'redcard');
+    add({ t:'bench', x:1, y:25 });
+    bldg(r, 3, 26, 14, [23], [17]);
+    add({ t:'awning', x:2, y:21, w:3, name:'GYM', col:'red' });
+    bricks(it, 5, 6);
+    add({ t:'crate', x:8, y:25 });
+    en({ type:'maw', id:'m8a', x:14, y:25, x0:4, x1:18, sleep:true, pack:'p8', dir:-1 });
+    en({ type:'maw', id:'m8b', x:17, y:25, x0:4, x1:18, sleep:true, pack:'p8' });
+    r(20, 20, 25, 25, 'B');
+    add({ t:'lever', x:23, y:19, target:'g8' });
+    add({ t:'sign', x:4, y:25, text:['SHHH. A PACK OF IRON MAWS IS ASLEEP IN HERE. PUSHING A CRATE IS NOISY!', 'HIT ONE WITH SOMETHING AND EVERY MAW THAT SEES IT RUNS AWAY.'] });
+    gateWall(r, add, 31, 'g8');
   });
-  // 10. A timed gate: pull the lever and sprint
-  seg(34, (x0, r, add, it) => {
-    add({ t:'bench', x:2, y:25 });
-    add({ t:'lever', x:4, y:25, target:'g10', mode:'timed', dur:330 });
-    add({ t:'sign', x:6, y:25, text:['TIMED GATE.', 'DOUBLE-TAP { OR } TO RUN. YOU CAN ONLY RUN WITH MORE THAN 2 HP.'] });
-    r(12, 24, 12, 25, 'B'); r(22, 24, 22, 25, 'B');
-    gateWall(r, add, 33, 'g10');
+  // 9. ALARM STREET: the lever opens the gate... but if any drone spots you, the gate slams shut again.
+  seg(36, (x0, r, add, it, en) => {
+    add({ t:'coalbin', x:1, y:25 });
+    add({ t:'lever', x:3, y:25, target:'g9' });
+    add({ t:'sign', x:4, y:25, text:['SECURITY STREET.', 'THESE DRONES ARE WIRED TO THE GATE. IF ONE SPOTS YOU, IT SOUNDS THE ALARM AND THE GATE SHUTS.', 'HIDE IN THE DOORWAYS. OR TAKE THEM DOWN FIRST.'] });
+    bricks(it, 2);
+    r(7, 18, 33, 18, 'B');
+    for (const x of [8, 14, 22, 28]) doorway(add, x);
+    dumpster(add, 18);
+    en({ type:'drone', id:'d9a', x:14, y:21, x0:11, x1:21, alarm:'g9' });
+    en({ type:'drone', id:'d9b', x:28, y:21, x0:17, x1:32, alarm:'g9' });
+    gateWall(r, add, 35, 'g9');
   });
-  // 11. The dark warehouse: water pits, a blue keycard somewhere in the back
-  seg(34, (x0, r, add, it) => {
-    r(1, 17, 32, 17, 'B');
-    dark.push({ x0:x0 + 1, y0:0, x1:x0 + 32, y1:29, active:true });
-    add({ t:'coalbin', x:4, y:25 });
+  // 10. THE SPRINT: a timed gate, hurdles, a water pit, and an Iron Maw in the way.
+  seg(36, (x0, r, add, it, en) => {
+    add({ t:'bench', x:1, y:25 }); bricks(it, 2);
+    add({ t:'lever', x:4, y:25, target:'g10', mode:'timed', dur:420 });
+    add({ t:'sign', x:5, y:25, text:['TIMED GATE.', 'DOUBLE-TAP { OR } TO RUN. YOU CAN ONLY RUN WITH MORE THAN 2 HP.', 'IF THE IRON MAW CROUCHES AND WIGGLES, IT IS ABOUT TO POUNCE. JUMP!'] });
+    r(10, 24, 10, 25, 'B'); r(13, 26, 15, 26, ' '); r(13, 27, 15, 29, 'w'); r(19, 24, 19, 25, 'B'); r(27, 24, 27, 25, 'B');
+    en({ type:'maw', id:'m10', x:23, y:25, x0:20, x1:32 });
+    gateWall(r, add, 35, 'g10');
+  });
+  // 11. THE DARK WAREHOUSE: water pits, two Iron Maws whose eyes glow in the dark, and a blue keycard at the back.
+  seg(36, (x0, r, add, it, en) => {
+    add({ t:'coalbin', x:1, y:25 });
+    bldg(r, 2, 33, 17, [23], [23]);
+    add({ t:'awning', x:1, y:21, w:3, name:'STORAGE', col:'olive' });
+    dark.push({ x0:x0 + 3, y0:18, x1:x0 + 32, y1:29, active:true });
+    add({ t:'shrub', x:4, y:25 }); bricks(it, 6, 7);
     r(9, 26, 11, 26, ' '); r(9, 27, 11, 29, 'w');
     r(15, 24, 15, 25, 'C');
     r(19, 26, 22, 26, ' '); r(19, 27, 22, 29, 'w');
     add({ t:'spark', x:12, y:18 }); add({ t:'spark', x:25, y:18 });
-    it('bluecard', 29, 25);
-    gateWall(r, add, 33, 'g11', 'key', 22, 'bluecard');
+    en({ type:'maw', id:'m11a', x:25, y:25, x0:23, x1:32, pack:'p11' });
+    en({ type:'maw', id:'m11b', x:29, y:25, x0:23, x1:32, pack:'p11' });
+    it('bluecard', 31, 25);
+    gateWall(r, add, 35, 'g11', 'key', 22, 'bluecard');
   });
-  // 12. Three levers, in the order the mural shows
-  seg(30, (x0, r, add, it, en) => {
-    bricks(it, 1, 2);
-    add({ t:'mural', x:3, y:23, order:['green', 'red', 'blue'] });
-    add({ t:'sign', x:5, y:25, text:['THE MURAL SHOWS THREE COLORS, LEFT TO RIGHT.', 'PULL THE LEVERS IN THAT ORDER. A WRONG LEVER RESETS THEM ALL.'] });
-    add({ t:'lever', x:9, y:25, mode:'seq', group:'s12', idx:1, count:3, color:'red', target:'g12' });
-    add({ t:'lever', x:15, y:25, mode:'seq', group:'s12', idx:2, count:3, color:'blue', target:'g12' });
-    add({ t:'lever', x:21, y:25, mode:'seq', group:'s12', idx:0, count:3, color:'green', target:'g12' });
-    en({ type:'maw', id:'m12', x:18, y:25, x0:6, x1:26 });
-    gateWall(r, add, 29, 'g12');
-  });
-  // 13. Two high targets, both hit within 4 seconds
-  seg(30, (x0, r, add, it) => {
-    add({ t:'bench', x:1, y:25 }); bricks(it, 14, 15, 16);
-    r(8, 14, 12, 14, '='); r(20, 14, 24, 14, '=');
-    add({ t:'target', x:10, y:17, target:'g13', pair:'p13', chain:15 });
-    add({ t:'target', x:22, y:17, target:'g13', pair:'p13', chain:15 });
-    add({ t:'sign', x:4, y:25, text:['BOTH RELEASES MUST BE HIT WITHIN 4 SECONDS OF EACH OTHER.', 'CARRY TWO BRICKS: ONE IN HAND, ONE ON YOUR BACK. DOUBLE JUMP AND HOLD ^ AS YOU THROW.'] });
-    gateWall(r, add, 29, 'g13');
-  });
-  // 14. Half a code in each apartment (and a secret behind a cracked wall)
+  // 12. THE CARRIER: an armored drone flies off with the red keycard. Let the Iron Maws out of their kennel to fetch it.
   seg(36, (x0, r, add, it, en) => {
-    add({ t:'coalbin', x:2, y:25 });
-    r(5, 18, 5, 25, 'L'); r(6, 18, 12, 18, 'B'); r(6, 13, 12, 13, 'B'); r(12, 14, 12, 17, 'B');
-    add({ t:'note', x:10, y:17, lore:true, text:['A NOTE ON THE FRIDGE:', 'NEW DOOR CODE FOR THE YARD. FIRST HALF: 8-2. MY NEIGHBOR HAS THE OTHER HALF.'] });
-    r(20, 13, 20, 25, 'H'); r(21, 13, 30, 13, 'B'); r(21, 8, 30, 8, 'B'); r(30, 9, 30, 12, 'B'); r(27, 9, 27, 12, 'F');
-    add({ t:'note', x:24, y:12, lore:true, text:['A NOTE BY THE DOOR:', 'SECOND HALF OF THE YARD CODE: 6-0. DO NOT LOSE IT AGAIN!'] });
-    it('critter', 29, 12);
-    en({ type:'drone', id:'d14', x:18, y:21, x0:7, x1:31 });
-    add({ t:'hide', x:15, y:24, w:2, kind:'dumpster' });
-    add({ t:'keypad', x:33, y:24, code:'8260', target:'g14' });
-    gateWall(r, add, 35, 'g14');
-  });
-  // 15. Route the power: the lift OR the bridge, never both
-  seg(34, (x0, r, add, it) => {
-    add({ t:'lever', x:3, y:25, mode:'swap', group:'r15', targets:['e15', 'b15'] });
-    add({ t:'sign', x:5, y:25, text:['ONE GENERATOR, TWO MACHINES.', 'POWER SWITCHES SEND POWER TO THE LIFT OR TO THE BRIDGE.'] });
-    add({ t:'elevator', id:'e15', x:7, w:2, top:12, bottom:26 });
-    r(9, 12, 16, 12, 'B');
-    add({ t:'lever', x:14, y:11, mode:'swap', group:'r15', targets:['e15', 'b15'] });
-    r(17, 9, 26, 9, 'B');
-    add({ t:'bridge', id:'b15', x:17, y:12, w:10 });
-    r(27, 12, 31, 12, 'B');
-    add({ t:'lever', x:29, y:11, target:'g15' });
-    r(32, 12, 32, 17, 'L');
-    gateWall(r, add, 33, 'g15');
-  });
-  // 16. Push a crate the length of a street patrolled by two drones
-  seg(38, (x0, r, add, it, en) => {
-    add({ t:'bench', x:1, y:25 }); bricks(it, 2, 6);
-    add({ t:'crate', x:4, y:25 });
-    add({ t:'hide', x:9, y:24, w:2, kind:'dumpster' }); add({ t:'hide', x:17, y:24, w:2, kind:'dumpster' }); add({ t:'hide', x:25, y:24, w:2, kind:'dumpster' });
-    en({ type:'drone', id:'d16a', x:20, y:22, x0:6, x1:34 });
-    en({ type:'drone', id:'d16b', x:12, y:19, x0:10, x1:30 });
-    add({ t:'plate', x:32, y:25, target:'g16' });
-    gateWall(r, add, 37, 'g16');
-  });
-  // 17. Four-wire panel, a locked storeroom, and a den of Iron Maws
-  seg(40, (x0, r, add, it, en) => {
-    add({ t:'coalbin', x:1, y:25 }); bricks(it, 7, 8, 17);
-    add({ t:'wire', x:4, y:24, n:4, target:'d17' });
-    r(10, 18, 16, 18, 'B'); r(10, 19, 10, 21, 'B'); r(16, 19, 16, 25, 'B');
-    add({ t:'door', id:'d17', kind:'power', x:10, y:22, h:4 });
-    it('redcard', 13, 25);
-    en({ type:'maw', id:'m17a', x:24, y:25, x0:18, x1:30 });
-    en({ type:'maw', id:'m17b', x:30, y:25, x0:22, x1:36 });
-    en({ type:'drone', id:'d17', x:28, y:21, x0:18, x1:37 });
-    add({ t:'hide', x:20, y:24, w:2, kind:'dumpster' }); add({ t:'hide', x:33, y:24, w:2, kind:'dumpster' });
-    gateWall(r, add, 39, 'g17', 'key', 22, 'redcard');
-  });
-  // 18. Up to the rooftops and the security office
-  seg(48, (x0, r, add, it, en) => {
     add({ t:'bench', x:1, y:25 });
+    r(3, 19, 3, 25, 'L'); r(4, 19, 9, 19, 'B');
+    add({ t:'lever', x:8, y:18, target:'k12' });
+    add({ t:'sign', x:5, y:18, text:['KENNEL RELEASE.'] });
+    add({ t:'kennel', id:'k12', x:13, y:24, w:2 });
+    en({ type:'maw', id:'m12a', x:13, y:25, x0:4, x1:32, kennel:'k12', pack:'p12' });
+    en({ type:'maw', id:'m12b', x:14, y:25, x0:4, x1:32, kennel:'k12', pack:'p12' });
+    en({ type:'drone', id:'d12', x:24, y:20, x0:11, x1:31, armor:true, carry:'redcard' });
+    bricks(it, 17, 18);
+    doorway(add, 22); dumpster(add, 26);
+    add({ t:'sign', x:16, y:25, text:['THE DRONE IS CARRYING THE GATE KEYCARD.', 'IT IS ARMORED. NOTHING YOU THROW CAN STOP IT.'] });
+    gateWall(r, add, 35, 'g12', 'key', 22, 'redcard');
+  });
+  // 13. MURAL TOWER: three levers on three floors, pulled in the order the mural shows. A drone patrols the
+  //     middle floor, and an Iron Maw is asleep next to the top lever (levers are noisy).
+  seg(34, (x0, r, add, it, en) => {
+    add({ t:'mural', x:1, y:23, order:['blue', 'green', 'red'] });
+    add({ t:'sign', x:4, y:25, text:['THE MURAL SHOWS THREE COLORS, LEFT TO RIGHT.', 'PULL THE LEVERS IN THE TOWER IN THAT ORDER. A WRONG LEVER RESETS THEM ALL.'] });
+    bldg(r, 6, 25, 9, [23], [23]);
+    add({ t:'awning', x:5, y:21, w:3, name:'TOWER', col:'blue' });
+    r(7, 21, 24, 21, 'P'); r(7, 15, 24, 15, 'P');
+    r(8, 21, 8, 25, 'L'); r(23, 15, 23, 20, 'L');
+    add({ t:'lever', x:19, y:25, mode:'seq', group:'s13', idx:2, count:3, color:'red', target:'g13' });
+    add({ t:'lever', x:11, y:20, mode:'seq', group:'s13', idx:0, count:3, color:'blue', target:'g13' });
+    add({ t:'lever', x:17, y:14, mode:'seq', group:'s13', idx:1, count:3, color:'green', target:'g13' });
+    en({ type:'drone', id:'d13', x:12, y:17, x0:9, x1:22 });
+    doorway(add, 14, 18); doorway(add, 20, 18);
+    en({ type:'maw', id:'m13', x:13, y:14, x0:8, x1:22, sleep:true });
+    bricks(it, 3); it('brick', 10, 14, { respawn:true });
+    gateWall(r, add, 33, 'g13');
+  });
+  // 14. TWIN RELEASES: two releases, hit within 5 seconds of each other, with a pack of Iron Maws in between.
+  seg(32, (x0, r, add, it, en) => {
+    add({ t:'bench', x:1, y:25 }); bricks(it, 3, 4, 5);
+    r(8, 14, 12, 14, '='); r(20, 14, 24, 14, '=');
+    add({ t:'target', x:10, y:22, target:'g14', pair:'p14', chain:15 });
+    add({ t:'target', x:22, y:22, target:'g14', pair:'p14', chain:15 });
+    r(15, 26, 17, 26, ' '); r(15, 27, 17, 29, 'w');
+    en({ type:'maw', id:'m14a', x:13, y:25, x0:7, x1:27, pack:'p14' });
+    en({ type:'maw', id:'m14b', x:24, y:25, x0:7, x1:27, pack:'p14' });
+    add({ t:'sign', x:6, y:25, text:['BOTH RELEASES MUST BE HIT WITHIN 5 SECONDS OF EACH OTHER.', 'THROWN THINGS LOCK ON TO IRON MAWS. HOLD ^ AS YOU THROW TO TOSS STRAIGHT UP INSTEAD.'] });
+    gateWall(r, add, 31, 'g14');
+  });
+  // 15. THE APARTMENTS: half a door code in each apartment (and a secret behind a cracked wall). Street drone.
+  seg(38, (x0, r, add, it, en) => {
+    add({ t:'coalbin', x:1, y:25 });
+    bldg(r, 4, 13, 12, [23], [23]); r(5, 18, 12, 18, 'P'); r(6, 18, 6, 25, 'L');
+    add({ t:'awning', x:3, y:21, w:3, name:'APT A', col:'teal' });
+    add({ t:'note', x:11, y:17, lore:true, text:['A NOTE ON THE FRIDGE:', 'NEW DOOR CODE FOR THE YARD. FIRST HALF: 8-2. MY NEIGHBOR HAS THE OTHER HALF.'] });
+    add({ t:'shelfdeco', x:9, y:23, h:3 });
+    doorway(add, 15); dumpster(add, 16);
+    bldg(r, 18, 31, 7, [23], [23]); r(19, 13, 30, 13, 'P'); r(20, 13, 20, 25, 'H');
+    add({ t:'awning', x:17, y:21, w:3, name:'APT B', col:'teal' });
+    add({ t:'note', x:24, y:12, lore:true, text:['A NOTE BY THE DOOR:', 'SECOND HALF OF THE YARD CODE: 6-0. DO NOT LOSE IT AGAIN!'] });
+    r(27, 8, 27, 12, 'F'); it('critter', 29, 12);
+    en({ type:'drone', id:'d15', x:30, y:21, x0:14, x1:36 });
+    en({ type:'drone', id:'d15b', x:24, y:9, x0:21, x1:26 });
+    doorway(add, 22, 10);
+    doorway(add, 33);
+    add({ t:'keypad', x:35, y:24, code:'8260', target:'g15' });
+    gateWall(r, add, 37, 'g15');
+  });
+  // 16. POWER ROUTE: one generator, two machines. Send power to the lift OR the bridge, never both.
+  seg(36, (x0, r, add, it, en) => {
+    add({ t:'bench', x:1, y:25 });
+    add({ t:'lever', x:3, y:25, mode:'swap', group:'r16', targets:['e16', 'b16'] });
+    add({ t:'sign', x:5, y:25, text:['ONE GENERATOR, TWO MACHINES.', 'POWER SWITCHES SEND POWER TO THE LIFT OR TO THE BRIDGE.'] });
+    add({ t:'elevator', id:'e16', x:7, w:2, top:12, bottom:26 });
+    r(9, 12, 16, 12, 'B');
+    add({ t:'lever', x:14, y:11, mode:'swap', group:'r16', targets:['e16', 'b16'] });
+    dumpster(add, 10, 10);
+    r(17, 8, 26, 8, 'B');
+    add({ t:'bridge', id:'b16', x:17, y:12, w:10 });
+    r(27, 12, 31, 12, 'B');
+    doorway(add, 28, 9);
+    en({ type:'drone', id:'d16', x:20, y:9, x0:10, x1:31 });
+    add({ t:'lever', x:30, y:11, target:'g16' });
+    r(32, 12, 32, 25, 'L');
+    gateWall(r, add, 35, 'g16');
+  });
+  // 17. CRATE CONVOY: push a crate down a street watched by two drones. The crate blocks their view.
+  seg(40, (x0, r, add, it, en) => {
+    add({ t:'coalbin', x:1, y:25 }); bricks(it, 2, 31);
+    add({ t:'crate', x:5, y:25 });
+    add({ t:'sign', x:3, y:25, text:['THE PLATE AT THE END OF THE STREET OPENS THE GATE.', 'DRONES CANNOT SEE THROUGH A CRATE. KEEP IT BETWEEN YOU AND THEM.'] });
+    add({ t:'lever', x:7, y:25, target:'k17' }); add({ t:'kennel', id:'k17', x:9, y:24, w:2 });
+    en({ type:'maw', id:'m17', x:9, y:25, x0:6, x1:36, kennel:'k17' });
+    r(12, 17, 34, 17, 'B');
+    for (const x of [13, 21, 29]) doorway(add, x);
+    dumpster(add, 17); dumpster(add, 25);
+    en({ type:'drone', id:'d17a', x:24, y:21, x0:12, x1:34 });
+    en({ type:'drone', id:'d17b', x:16, y:20, x0:14, x1:33 });
+    add({ t:'plate', x:36, y:25, target:'g17' }); r(37, 25, 37, 25, 'B');
+    gateWall(r, add, 39, 'g17');
+  });
+  // 18. THE DEN: a four-wire panel powers the storeroom. Past it: a den of three Iron Maws and an armored drone.
+  seg(44, (x0, r, add, it, en) => {
+    add({ t:'bench', x:1, y:25 }); add({ t:'shrub', x:3, y:25 }); bricks(it, 7, 8);
+    add({ t:'wire', x:5, y:24, n:4, target:'d18' });
+    r(10, 18, 16, 18, 'B'); r(10, 19, 10, 21, 'B'); r(16, 19, 16, 22, 'B');   // storeroom: power door in, doorway out the back
+    add({ t:'door', id:'d18', kind:'power', x:10, y:22, h:4 });
+    add({ t:'shelfdeco', x:12, y:23, h:3 });
+    it('redcard', 14, 25);
+    en({ type:'maw', id:'m18a', x:22, y:25, x0:18, x1:41, pack:'p18', sleep:true });
+    en({ type:'maw', id:'m18b', x:27, y:25, x0:18, x1:41, pack:'p18' });
+    en({ type:'maw', id:'m18c', x:33, y:25, x0:18, x1:41, pack:'p18', sleep:true });
+    en({ type:'drone', id:'d18', x:30, y:20, x0:18, x1:41, armor:true });
+    dumpster(add, 19); doorway(add, 36); doorway(add, 25);
+    add({ t:'sign', x:17, y:25, text:['DANGER: IRON MAW DEN.', 'THEY HUNT DRONES FIRST. LET THEM.'] });
+    gateWall(r, add, 43, 'g18', 'key', 22, 'redcard');
+  });
+  // FINALE: up to the rooftops, into the Security Office... and something in the vents.
+  seg(70, (x0, r, add, it, en) => {
+    add({ t:'bench', x:1, y:25 }); add({ t:'coalbin', x:6, y:25 });
     r(3, 20, 3, 25, 'L'); r(2, 20, 8, 20, '-'); r(3, 20, 3, 20, 'L');
     r(8, 14, 8, 19, 'H'); r(9, 14, 12, 14, 'B');
-    it('brick', 11, 13); add({ t:'hide', x:20, y:7, w:2, kind:'dumpster' });
+    it('brick', 11, 13, { respawn:true }); add({ t:'hide', kind:'dumpster', x:20, y:7, w:2 });
     r(13, 3, 20, 3, '='); r(15, 4, 15, 12, '|');
     r(17, 9, 25, 25, 'B');
     r(26, 9, 26, 25, 'L');
     r(29, 9, 33, 25, 'B');
-    en({ type:'drone', id:'d18', x:24, y:6, x0:18, x1:33 });
-    r(35, 4, 46, 4, 'B'); r(35, 9, 47, 25, 'B'); r(47, 0, 47, 8, 'B');
-    add({ t:'coalbin', x:36, y:8 });
-    add({ t:'term', x:38, y:8, id:'sec2', code:2, opens:'kd18', text:['CITY SECURITY OFFICE.', 'ACCESS CODE 2 OF 5 RECOVERED: 4-4-0-9.', 'MAINTENANCE CLOSET: UNLOCKED. THE VENTS LEAD OUT OF THE CITY CENTER.'] });
-    add({ t:'note', x:39, y:8, lore:true, text:['SECURITY LOG, LAST ENTRY:', 'THE DRONES STOPPED TAKING ORDERS. THEY STILL PATROL. THEY STILL THINK SOMEONE IS OUT THERE.'] });
-    r(41, 5, 41, 5, 'B');
-    add({ t:'door', id:'kd18', kind:'gate', x:41, y:6, h:3 });
-    add({ t:'safe', x:42, y:5, w:5, h:4 });
-    add({ t:'vent', x:46, y:6 });
+    en({ type:'drone', id:'d19', x:24, y:6, x0:18, x1:33 });
+    // the Security Office building
+    r(35, 4, 69, 4, 'B'); r(35, 9, 69, 25, 'B'); r(69, 0, 69, 8, 'B');
+    add({ t:'shrub', x:36, y:8 }); add({ t:'bench', x:37, y:8 });
+    add({ t:'term', x:39, y:8, id:'sec2', code:2, opens:'off', text:['CITY SECURITY OFFICE.', 'ACCESS CODE 2 OF 5 RECOVERED: 4-4-0-9.', 'HALLWAY DOOR: UNLOCKED. MAINTENANCE CLOSET AT THE END. THE VENTS LEAD OUT OF THE CITY.'] });
+    add({ t:'note', x:41, y:8, lore:true, text:['SECURITY LOG, LAST ENTRY:', 'THE DRONES STOPPED TAKING ORDERS. THEY STILL PATROL.', 'WE LEFT THE WARDEN IN THE DUCTS. NOBODY WANTED TO BE THE ONE TO SWITCH IT OFF.'] });
+    add({ t:'shelfdeco', x:44, y:6, h:3 });
+    r(47, 5, 47, 5, 'B'); add({ t:'door', id:'off', kind:'gate', x:47, y:6, h:3 });
+    add({ t:'dogvent', id:'dv', x:48, y:5 });
+    add({ t:'trigger', x:52, y:5, w:1, h:4, cut:'warden' });
+    en({ type:'dog', id:'warden', x:48, y:6, hidden:true });
+    r(55, 8, 55, 8, 'B'); add({ t:'desk', x:55, y:7 });
+    r(59, 7, 59, 8, 'B'); add({ t:'cabinet', x:59, y:6 });
+    r(64, 5, 64, 5, 'B'); add({ t:'door', id:'safedoor', kind:'power', x:64, y:6, h:3, startOpen:true });
+    add({ t:'trigger', x:66, y:5, w:1, h:4, cut:'slam' });
+    add({ t:'bigshelf', id:'shelf', x:65, y:6 });
+    add({ t:'safe', x:67, y:5, w:2, h:4 });
+    add({ t:'vent', x:68, y:6 });
   });
 
+  const A = id => objs.find(o => o.id === id);
   const cuts = {
     drone1: [
       { k:'sound', s:'drone' }, { k:'bubble', ch:'!', t:40 }, { k:'face', dir:-1 },
-      { k:'walk', to:(objs.find(o => o.t === 'hide').x + 1) * 16, speed:2.4 }, { k:'hide', on:true },
-      { k:'reveal', id:'d6', dir:-1 }, { k:'cam', id:'d6', t:200 },
-      { k:'caption', text:['DRONE UNIT MK.28', 'STAY RIGHT UNDER IT, OR HIDE.'], t:200 },
-      { k:'wait', t:60 }, { k:'hide', on:false }
+      { k:'walk', to:(objs.find(o => o.hut).x) * 16 + 8, speed:2.4 }, { k:'hide', on:true },
+      { k:'reveal', id:'d4', dir:1 }, { k:'cam', id:'d4', t:200 },
+      { k:'caption', text:['DRONE UNIT MK.28', 'IT SHOOTS WHAT IT SEES. HIDE, OR STAY RIGHT UNDER IT.'], t:200 },
+      { k:'wait', t:30 }, { k:'fn', f:() => toast('STAY HIDDEN UNTIL IT FLIES PAST. Z TO STEP OUT.', 160) }
     ],
     maw1: [
-      { k:'sound', s:'rustle' }, { k:'bubble', ch:'?', t:60 }, { k:'walk', dx:30, speed:0.5 },
-      { k:'sound', s:'rustle' }, { k:'reveal', id:'m9', state:'drop' }, { k:'cam', id:'m9', t:170 },
-      { k:'caption', text:['IRON MAW', 'IT HUNTS DRONES FIRST. A THROWN ITEM SCARES IT OFF.'], t:200 },
-      { k:'wait', t:30 }
+      { k:'sound', s:'rustle' }, { k:'bubble', ch:'?', t:60 }, { k:'walk', dx:22, speed:0.5 },
+      { k:'sound', s:'growl' }, { k:'cam', id:'m6', t:170 },
+      { k:'caption', text:['IRON MAW', 'IT HUNTS DRONES FIRST. BEFORE IT POUNCES IT CROUCHES AND WIGGLES. THROWN THINGS LOCK ON TO IT AND SCARE IT OFF.'], t:240 },
+      { k:'wait', t:20 }
+    ],
+    // right before the end: BANG... BANG... the vent cover falls and the Warden jumps out.
+    warden: [
+      { k:'fn', f:() => { SND.stop(); SND.sfx('bang'); L.shake = 12; const v = A('dv'); v.rattle = 24; } },
+      { k:'bubble', ch:'!', t:44 }, { k:'face', dir:-1 },
+      { k:'cam', id:'warden', t:230 },
+      { k:'wait', t:36 }, { k:'fn', f:() => { SND.sfx('bang'); L.shake = 14; A('dv').rattle = 24; } },
+      { k:'wait', t:40 }, { k:'fn', f:() => { SND.sfx('bang'); SND.sfx('crash'); L.shake = 18; const v = A('dv'); if (!v.broken) { v.broken = true; L.ventCover = { x:v.x * 16 + 2, y:v.y * 16, vy:-1, vx:1.2, rot:0, land:false }; } } },
+      { k:'wait', t:24 },
+      { k:'fn', f:() => { const d = L.enemies.find(q => q.id === 'warden'); d.hidden = false; d.state = 'emerge'; d.t = 0; d.x = A('dv').x * 16 + 14; d.y = A('dv').y * 16 + 22; d.vy = -1; d.vx = 1.4; d.dir = 1; } },
+      { k:'wait', t:40 }, { k:'fn', f:() => { SND.sfx('roar'); L.shake = 20; } },
+      { k:'caption', text:['THE WARDEN', 'HELIX SECURITY HOUND. IT STILL GUARDS THE BUILDING. RUN FOR THE CLOSET!'], t:200 },
+      { k:'fn', f:() => { const d = L.enemies.find(q => q.id === 'warden'); d.state = 'chase'; d.cool = 30; P.face = 1; L.camHold = null; } }
+    ],
+    slam: [
+      { k:'fn', f:() => { signal('safedoor', false); const d = L.enemies.find(q => q.id === 'warden'); if (d && !d.hidden) d.x = Math.min(d.x, A('safedoor').x * 16 - 13); } },
+      { k:'wait', t:30 },
+      { k:'fn', f:() => { const s2 = A('shelf'); s2.falling = true; SND.sfx('crash'); L.shake = 16; } },
+      { k:'wait', t:30 },
+      { k:'fn', f:() => { const d = L.enemies.find(q => q.id === 'warden'); if (d && !d.hidden) { d.state = 'bang'; d.t = 0; d.vx = 0; d.x = (A('safedoor').x) * 16 - 13; } L.dogLocked = true; } },
+      { k:'bubble', ch:'!', t:50 },
+      { k:'caption', text:['SAFE... FOR NOW', 'THE SHELF IS JAMMED AGAINST THE DOOR. THE WARDEN CAN BANG ALL IT WANTS.'], t:200 }
     ]
   };
   return {
@@ -1076,19 +1261,139 @@ const DRONE = {
   a:['bbbbb......bbbbb', '......aaaa......', '...aaaaaaaaaa...', '..aabaaaaaaccaa.', '.aaaaaaaaaaaaaa.', '..bbbbbbbbbbbb..', '....a......a....', '....c......c....'],
   b:['..bb........bb..', '......aaaa......', '...aaaaaaaaaa...', '..aabaaaaaaccaa.', '.aaaaaaaaaaaaaa.', '..bbbbbbbbbbbb..', '....a......a....', '...c........c...']
 };
-const MAW_TOP = ['................', '................', '................', '...........b..b.', '..........bbbbb.', 'bb........bbcbbb', 'bbb.......bbbbbb', '.bbb.aaaaabbbbc.', '..bbaaaaaaabbb..', '...aaaaaaaaaab..', '...aaaaaaaaaa...', '...aaaaaaaaaa...'];
-const MAW = {
-  walk1: [...MAW_TOP, '...aa.a....aa...', '...a..a....a.a..', '...a..a....a.a..', '..cc.cc...cc.cc.'],
-  walk2: [...MAW_TOP, '....aa.aa.aa....', '....a..a..a.a...', '...a...a..a..a..', '..cc..cc.cc..cc.'],
-  lunge: [...MAW_TOP.slice(0, 11), '.aaaaaaaaaaaa...', '.aa.........aa..', 'aa...........aa.', 'c.............c.', '................'],
-  sit:   ['................', '................', ...MAW_TOP.slice(2), '...aaaaaaaaaa...', '..aaaaaaaaaaaa..', '..cc.cc..cc.cc..', '................']
-};
-const mawSprite = (f, flip) => spr('M' + f, MAW[f].map(r => r.padEnd(16, '.')), ['amber', 'lgray', 'navy'], flip);
-const droneSprite = (f, flip, alert) => spr('Dr' + f + alert, DRONE[f], ['white', 'blue', alert ? 'red' : 'navy'], flip);
+const droneSprite = (f, flip, alert, armor) => spr('Dr' + f + alert + !!armor, DRONE[f], armor ? ['lgray', 'gray', alert ? 'red' : 'amber'] : ['white', 'blue', alert ? 'red' : 'navy'], flip);
+
+// Procedural creature sprites: a shape mask gets a dark outline and a light top rim automatically,
+// then eyes, mouth and details go on a second sprite layer with its own 3 colors (2 hardware palettes).
+function creature(Wd, Hd, build, pal1, pal2, flip) {
+  const M = new Uint8Array(Wd * Hd), A = new Uint8Array(Wd * Hd), E = new Uint8Array(Wd * Hd);
+  const inb = (x, y) => x >= 0 && y >= 0 && x < Wd && y < Hd;
+  const g = {
+    m(x, y) { x = Math.round(x); y = Math.round(y); if (inb(x, y)) M[y * Wd + x] = 1; },
+    ell(cx0, cy0, rx, ry) { for (let y = Math.floor(cy0 - ry); y <= Math.ceil(cy0 + ry); y++) for (let x = Math.floor(cx0 - rx); x <= Math.ceil(cx0 + rx); x++) { const dx = (x - cx0) / rx, dy = (y - cy0) / ry; if (dx * dx + dy * dy <= 1.05) g.m(x, y); } },
+    line(x0, y0, x1, y1, w = 1) { const n = Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) * 2) + 1; for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n, y = y0 + (y1 - y0) * i / n; for (let k = 0; k < w; k++) g.m(x + (k % 2), y + (k >> 1)); } },
+    a(x, y, v) { x = Math.round(x); y = Math.round(y); if (inb(x, y)) { A[y * Wd + x] = v; if (v === 3) E[y * Wd + x] = 0; } },
+    e(x, y, v) { x = Math.round(x); y = Math.round(y); if (inb(x, y)) E[y * Wd + x] = v; },
+    shade() {   // outline + rim light from the mask
+      for (let y = 0; y < Hd; y++) for (let x = 0; x < Wd; x++) {
+        if (!M[y * Wd + x]) continue;
+        const out = (xx, yy) => !inb(xx, yy) || !M[yy * Wd + xx];
+        A[y * Wd + x] = (out(x - 1, y) || out(x + 1, y) || out(x, y - 1) || out(x, y + 1)) ? 3 : (out(x, y - 2) ? 2 : 1);
+      }
+    }
+  };
+  build(g);
+  const render = (L2, cols) => { const [c, gg] = mk(Wd, Hd); for (let y = 0; y < Hd; y++) for (let x = 0; x < Wd; x++) { const v = L2[y * Wd + x]; if (v) { gg.fillStyle = C[cols[v - 1]]; gg.fillRect(flip ? Wd - 1 - x : x, y, 1, 1); } } return c; };
+  return [render(A, pal1), render(E, pal2)];
+}
+
+// Iron Maw: a round little iron critter with big eyes, a muzzle, perky ears and a glowing tail tip.
+const mawCache = new Map();
+function mawFrame(f, ph, flip) {
+  const key = f + ph + flip; let r = mawCache.get(key); if (r) return r;
+  r = creature(24, 16, g => {
+    const s = Math.sin(ph / 4 * Math.PI * 2);
+    let bx = 10, by = 10, brx = 6.5, bry = 3.6, hx = 17, hy = 7, hr = 4.3, legs = [], tail = [[2.5, 7], [2, 4.5], [3.5, 3]], ears = 'up', mouth = 'smile', eyes = 'open', rear = 0;
+    switch (f) {
+      case 'walk': legs = [[15 + s * 1.5, 15], [13 - s * 1.5, 15], [7 - s * 1.5, 15], [5 + s * 1.5, 15]]; hy = 7 + (Math.abs(s) > 0.7 ? 1 : 0); tail = [[2.5, 7], [1.5, 5 - s], [3, 3 - s]]; break;
+      case 'sit': bx = 9; by = 11; brx = 5.5; bry = 4; hx = 15; hy = 6; legs = [[13, 15], [14.5, 15], [5, 15], [7, 15]]; tail = [[4, 13], [2, 14.5], [0.5, 13]]; break;
+      case 'stalk': by = 11; bry = 3.2; hx = 18; hy = 9; legs = [[16 + s, 15], [14 - s, 15], [7 - s, 15], [5 + s, 15]]; ears = 'back'; tail = [[2.5, 9], [1, 9], [0, 8]]; break;
+      case 'windup': by = 12; brx = 7; bry = 3; hx = 18; hy = 10; hr = 4.1; rear = 2 + (ph % 2); legs = [[16, 15], [14, 15], [6, 15], [4, 15]]; mouth = 'open'; ears = 'back';
+        tail = [[2.5, 9 - rear], [1, 7 - rear + (ph % 2)], [0.5, 5 - rear]]; break;
+      case 'pounce': bx = 11; by = 8; brx = 8; bry = 3.1; hx = 19; hy = 6.5; legs = [[22, 10], [21, 12.5], [2.5, 11], [3, 13]]; mouth = 'open'; ears = 'back'; tail = [[2.5, 8], [1, 7], [0, 6]]; break;
+      case 'flee': legs = [[15 + s * 3, 15], [13 - s * 3, 15], [7 - s * 3, 15], [5 + s * 3, 15]]; hy = 8; ears = 'back'; mouth = 'o'; eyes = 'squint'; tail = [[2.5, 10], [1, 11], [0, 12]]; break;
+      case 'sleep': bx = 11; by = 12; brx = 7.5; bry = 3.5; hx = 17; hy = 11.5; hr = 3.8; eyes = 'closed'; mouth = 'none'; ears = 'flop'; tail = [[3.5, 14], [6, 15.2], [11, 15.4]]; break;
+    }
+    // body (the back end lifts up during a windup: butt wiggle!)
+    if (rear) { g.ell(bx - 3, by - rear, 3.8, 3); g.ell(bx + 2, by, 4.6, bry); } else g.ell(bx, by, brx, bry);
+    for (const [i, L2] of legs.entries()) { const top = [i < 2 ? bx + 3.5 + (i ? -1.5 : 0) : bx - 3.5 + (i === 3 ? -1.5 : 0), by + 1.5 - (i > 1 ? rear : 0)]; g.line(top[0], top[1], L2[0], L2[1], 2); g.m(L2[0] + 1.5, L2[1]); }
+    let px = bx - (rear ? 5.5 : brx) + 0.5, py = by - 1 - rear; for (const [tx, ty] of tail) { g.line(px, py, tx, ty, 1); px = tx; py = ty; }
+    g.ell(hx, hy, hr, hr * 0.92);
+    g.ell(hx + 3.2, hy + 1.6, 1.9, 1.5);                                       // muzzle
+    const ey = hy - hr + 0.5;
+    if (ears === 'up') { for (const ex of [hx - 3, hx + 1]) { g.m(ex, ey); g.m(ex + 1, ey); g.m(ex, ey - 1); g.m(ex + 1, ey - 1); g.m(ex, ey - 2); } }
+    else if (ears === 'back') { for (const ex of [hx - 3, hx]) { g.m(ex, ey + 0.5); g.m(ex - 1, ey + 0.5); g.m(ex - 2, ey + 1.5); } }
+    else { g.m(hx - 3, ey + 1); g.m(hx - 4, ey + 2); }
+    g.shade();
+    // plating seam
+    for (let y = Math.round(by - bry + 2); y < by + bry - 1; y++) g.a(bx - 1, y, 3);
+    // inner ears glow pink
+    if (ears === 'up') { g.e(hx - 3, ey, 3); g.e(hx + 1, ey, 3); }
+    // big eyes
+    const eyeY = Math.round(hy - 2), eyeX = [Math.round(hx - 1.5), Math.round(hx + 1.5)];
+    for (const ex of eyeX) {
+      if (eyes === 'open') { for (let y = 0; y < 3; y++) for (let x = 0; x < 2; x++) g.e(ex + x, eyeY + y, 1); g.a(ex + 1, eyeY + 1, 3); g.a(ex + 1, eyeY + 2, 3); }
+      else if (eyes === 'squint') { g.a(ex, eyeY + 1, 3); g.a(ex + 1, eyeY, 3); g.a(ex + 1, eyeY + 2, 3); }
+      else { g.a(ex, eyeY + 2, 3); g.a(ex + 1, eyeY + 2, 3); }
+    }
+    g.e(hx - 2.5, hy + 1.5, 3); g.e(hx - 3.2, hy + 1.5, 3);                     // blush
+    g.a(hx + 4.6, hy + 1, 3);                                                    // little nose
+    if (mouth === 'smile') { g.a(hx + 2.5, hy + 2.6, 3); g.a(hx + 3.5, hy + 3.2, 3); g.a(hx + 4.4, hy + 2.6, 3); }
+    else if (mouth === 'open') { for (let x = 2; x <= 4; x++) for (let y = 2; y <= 3; y++) g.e(hx + x, hy + y, 2); g.e(hx + 2, hy + 2, 1); g.e(hx + 4, hy + 2, 1); }
+    else if (mouth === 'o') { g.e(hx + 3, hy + 2.5, 2); g.e(hx + 3, hy + 3.4, 2); }
+    // the tail tip glows like a little ember
+    const tt = tail[tail.length - 1]; g.e(tt[0], tt[1], 2);
+  }, ['amber', 'cream', 'navy'], ['white', 'red', 'pink'], flip);
+  mawCache.set(key, r); return r;
+}
+
+// WARDEN: Helix Industries' security hound. A big steel leopard with gray rosettes and red eyes.
+const dogCache = new Map();
+function dogFrame(f, ph, flip) {
+  const key = f + ph + flip; let r = dogCache.get(key); if (r) return r;
+  r = creature(40, 24, g => {
+    const a = ph / 6 * Math.PI * 2, s = Math.sin(a), c = Math.cos(a);
+    let bx = 19, by = 11, brx = 11, bry = 4.3, hx = 33, hy = 7.5, sh = [27, 13], hp = [12, 13], fl = [[29, 23], [26, 23]], bl = [[14, 23], [10, 23]], tail = [[5, 8], [1.5, 7], [0.5, 10], [2, 12]], mouth = 'shut';
+    switch (f) {
+      case 'run': by = 11 + Math.round(s); hy = 8 + Math.round(s);
+        fl = [[29 + 6 * c, 23 - Math.max(0, s) * 4], [27 - 6 * c, 23 - Math.max(0, -s) * 3]]; bl = [[13 + 6 * c, 23 - Math.max(0, -s) * 4], [11 - 6 * c, 23 - Math.max(0, s) * 3]];
+        tail = [[5, 9], [1, 8 + s], [0, 5 + s * 2]]; mouth = 'open'; break;
+      case 'crouch': by = 14; bry = 3.6; hx = 34; hy = 12; sh = [27, 16]; hp = [12, 15]; fl = [[31, 23], [29, 23]]; bl = [[10, 23], [8, 23]]; mouth = 'open'; tail = [[5, 12], [2, 10 + (ph % 2)], [0, 7 + (ph % 2) * 2]]; break;
+      case 'leap': by = 9; brx = 12.5; bry = 3.8; hx = 35; hy = 6.5; sh = [28, 11]; hp = [11, 11]; fl = [[38, 9], [37, 12]]; bl = [[1, 14], [2, 17]]; mouth = 'open'; tail = [[5, 9], [1, 8], [0, 7]]; break;
+      case 'rear': bx = 18; by = 13; brx = 9; bry = 4.5; hx = 30; hy = 4; sh = [25, 10]; hp = [13, 15]; fl = [[33, 6 + (ph % 2) * 2], [34, 9]]; bl = [[16, 23], [12, 23]]; mouth = 'open'; tail = [[8, 13], [3, 15], [1, 19]]; break;
+      case 'stand': fl = [[28, 23], [26, 23]]; bl = [[13, 23], [11, 23]]; break;
+    }
+    if (f === 'rear') { g.ell(bx, by, brx, bry); g.ell(24, 9, 4.5, 5.5); } else { g.ell(bx, by, brx, bry); g.ell(bx + 8, by - 0.5, 4.5, bry + 0.8); }
+    const leg = (top, ft, w) => { const mid = [(top[0] + ft[0]) / 2 + (ft[0] < top[0] ? -1.5 : 1.5), (top[1] + ft[1]) / 2]; g.line(top[0], top[1], mid[0], mid[1], w); g.line(mid[0], mid[1], ft[0], ft[1], 2); g.m(ft[0] + 1.5, ft[1]); g.m(ft[0] + 2.5, ft[1]); };
+    leg(hp, bl[1], 3); leg(sh, fl[1], 3); leg([hp[0] + 2, hp[1]], bl[0], 3); leg([sh[0] + 1, sh[1]], fl[0], 3);
+    let px = bx - brx + 1, py = by - 2; for (const [tx, ty] of tail) { g.line(px, py, tx, ty, 2); px = tx; py = ty; }
+    g.line(sh[0] + 2, by - 3, hx - 2, hy + 1, 3);    // neck
+    g.ell(hx, hy, 3.8, 3.2); g.ell(hx + 3.3, hy + 1.2, 2.2, 1.6);
+    g.m(hx - 2, hy - 3.6); g.m(hx - 1, hy - 3.6); g.m(hx - 2, hy - 4.6); g.m(hx + 1, hy - 3.6); g.m(hx + 1, hy - 4.6);   // pointed ears
+    g.shade();
+    // rosettes (spots) and plating seams
+    for (const [sx, sy] of [[12, by - 2], [16, by + 1], [20, by - 2], [24, by + 1], [9, by], [27, by - 2]]) { g.e(sx, sy, 3); g.e(sx + 1, sy, 3); g.a(sx, sy + 1, 3); }
+    for (let y = Math.round(by - 2); y < by + 3; y++) { g.a(17, y, 3); g.a(23, y, 3); }
+    g.e(hx + 0.5, hy - 1, 1); g.e(hx + 1.5, hy - 1, 1); g.e(hx + 1.5, hy, 2);   // glaring red eye
+    g.a(hx - 0.5, hy - 2, 3); g.a(hx + 2.5, hy - 1.8, 3);                      // brow
+    if (mouth === 'open') { for (let x = 2; x <= 5; x++) g.e(hx + x, hy + 2.5, 2); g.e(hx + 2, hy + 2, 2); g.e(hx + 3, hy + 3.4, 1); g.e(hx + 5, hy + 3.4, 1); }
+    else for (let x = 2; x <= 5; x++) g.a(hx + x, hy + 2.6, 3);
+  }, ['lgray', 'white', 'navy'], ['red', 'amber', 'gray'], flip);
+  dogCache.set(key, r); return r;
+}
 
 // ============================== ENEMIES =============================
 // Drone Unit Mk.28: patrols a set path, shoots what it sees. Blind spot: right underneath it.
-// Iron Maw: wanders; hunts drones first, only goes for Delta when no drone is around.
+//   carry: a drone can carry an item (it drops it when it goes down). alarm: if it spots Delta, that gate slams shut.
+// Iron Maw: hunts drones first. Goes for Delta only when no drone is around. Packs take turns: one sizes
+//   up the pounce (a short windup you can dodge) while the others circle. Hit one, and every maw that sees it runs.
+// Warden: the building's security hound. It only shows up once.
+function clearLine(x0, y0, x1, y1) {
+  const steps = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 8);
+  for (let i = 1; i < steps; i++) { const x = x0 + (x1 - x0) * i / steps, y = y0 + (y1 - y0) * i / steps; if (solidTile(Math.floor(x / 16), Math.floor(y / 16))) return false; }
+  return true;
+}
+const MAW_WIND = 42;   // frames a maw spends sizing up its pounce
+function scareMaw(e, msg) {
+  if (e.state === 'caged' || e.hidden) return;
+  const run = m => { m.state = 'flee'; m.t = 0; m.dir = Math.sign(m.x - P.x) || 1; m.vy = onGround(m) ? -3 : m.vy; m.fear = 300; m.bubble = 0; };
+  run(e); SND.sfx('yelp');
+  let more = 0;
+  for (const m of L.enemies) if (m !== e && m.type === 'maw' && !m.hidden && m.state !== 'caged' && m.state !== 'flee' &&
+    Math.abs(m.x - e.x) < 160 && Math.abs(m.y - e.y) < 64 && clearLine(m.x, m.y - 8, e.x, e.y - 8)) { run(m); more++; }
+  if (more) setTimeout(() => SND.sfx('yelp'), 120);
+  toast(more ? 'THE WHOLE PACK SAW IT AND RAN OFF!' : (msg || 'THE IRON MAW RUNS OFF!'), 100);
+}
 const ENEMY_TYPES = {
   drone: {
     init(e) { Object.assign(e, { hw:5, h:8, dir:-1, state:'patrol', t:0, cool:60, lost:0, bob:rnd() * 6, y0:e.y * 16 + 8 }); e.x = e.x * 16 + 8; e.y = e.y0; e.x0 = e.x0 * 16 + 8; e.x1 = e.x1 * 16 + 8; },
@@ -1098,9 +1403,12 @@ const ENEMY_TYPES = {
       e.y = e.y0 + Math.sin((frame + e.bob * 20) / 18) * 2;
       const see = canSee(e);
       if (e.state === 'patrol') {
-        e.x += e.dir * 0.6;
+        e.x += e.dir * (e.speed || 0.6);
         if (e.x <= e.x0) { e.x = e.x0; e.dir = 1; } if (e.x >= e.x1) { e.x = e.x1; e.dir = -1; }
-        if (see) { e.state = 'alert'; e.cool = 45; e.lost = 0; SND.sfx('alert'); e.bubble = 40; }
+        if (see) {
+          e.state = 'alert'; e.cool = 45; e.lost = 0; SND.sfx('alert'); e.bubble = 40;
+          if (e.alarm) soundAlarm(e.alarm);
+        }
       } else if (e.state === 'alert') {
         const want = P.x - Math.sign(P.x - e.x || 1) * 44;
         e.x += clamp(want - e.x, -0.9, 0.9); e.x = clamp(e.x, e.x0 - 32, e.x1 + 32);
@@ -1115,57 +1423,165 @@ const ENEMY_TYPES = {
       if (frame % 50 === 0 && Math.abs(e.x - P.x) < 160) SND.sfx('hum');
     },
     draw(e, sx, sy) {
-      if (e.state === 'dead') { qSprite(droneSprite('a', e.dir < 0, 0), sx - 8, sy - 4); return; }
-      qSprite(droneSprite((frame >> 2) % 2 ? 'a' : 'b', e.dir < 0, e.state === 'alert' && (frame >> 3) % 2), sx - 8, sy - 4);
+      if (e.state === 'dead') { qSprite(droneSprite('a', e.dir < 0, 0, e.armor), sx - 8, sy - 4); return; }
+      qSprite(droneSprite((frame >> 2) % 2 ? 'a' : 'b', e.dir < 0, e.state === 'alert' && (frame >> 3) % 2, e.armor), sx - 8, sy - 4);
+      if (e.armor) { rect(sx - 6, sy - 4, 12, 1, 'gray'); rect(sx - 4, sy - 5, 8, 1, 'lgray'); }
+      if (e.carry) { rect(sx - 1, sy + 4, 1, 3, 'gray'); qSprite(itemSprite(e.carry), sx - 4, sy + 6); }
+      if (e.alarm && e.state === 'patrol' && (frame >> 3) % 4 === 0) qDot(sx, sy - 5, 'red', 2);
       if (e.state === 'patrol' && (frame >> 4) % 4 === 0) for (let i = 0; i < 4; i++) qDot(sx + e.dir * (6 + i * 5), sy + 4 + i * 4, 'cyan');   // scanning beam
     }
   },
   maw: {
-    init(e) { Object.assign(e, { hw:6, h:11, vx:0, vy:0, dir:1, state:'wander', t:0, cool:0, walkF:0, target:null }); e.x = e.x * 16 + 8; e.y = (e.y + 1) * 16; e.x0 *= 16; e.x1 = e.x1 * 16 + 16; },
+    init(e) {
+      Object.assign(e, { hw:7, h:12, vx:0, vy:0, dir:e.dir || 1, state:e.kennel ? 'caged' : e.sleep ? 'sleep' : 'wander', t:0, cool:0, walkF:0, fear:0, wphase:rnd() * 120 | 0 });
+      e.x = e.x * 16 + 8; e.y = (e.y + 1) * 16; e.x0 *= 16; e.x1 = e.x1 * 16 + 16;
+    },
     update(e) {
-      e.t++; if (e.cool > 0) e.cool--;
+      e.t++; if (e.cool > 0) e.cool--; if (e.fear > 0) e.fear--;
       const ground = onGround(e);
-      // pick a target: drones first
+      const pdx = P.x - e.x;
+      const seesP = !P.hidden && !P.dead && !L.cutscene && Math.abs(pdx) < 112 && Math.abs(P.y - e.y) < 40 && clearLine(e.x, e.y - 8, P.x, P.y - 12);
       let drone = null, bd = 150;
-      for (const d of L.enemies) if (d.type === 'drone' && d.state !== 'dead' && !d.hidden) { const dd = Math.abs(d.x - e.x); if (dd < bd && Math.abs(d.y - e.y) < 110) { bd = dd; drone = d; } }
-      const pdx = P.x - e.x, pVisible = !P.hidden && !P.dead && Math.abs(pdx) < 96 && Math.abs(P.y - e.y) < 40 && !L.cutscene;
-      if (e.state === 'drop') { if (ground) { e.state = 'idle'; e.t = 0; SND.sfx('land'); } }
-      else if (e.state === 'flee') { e.vx = e.dir * 1.8; if (e.t > 220) { e.state = 'wander'; e.t = 0; } }
-      else if (e.state === 'retreat') { if (ground && e.t > 10) { e.state = 'wander'; e.cool = 100; e.t = 0; } }
-      else if (e.state === 'lunge') { if (ground && e.t > 6) { e.state = 'wander'; e.cool = 60; } }
-      else if (drone && e.cool === 0) {
-        e.state = 'hunt'; e.dir = Math.sign(drone.x - e.x) || 1; e.vx = e.dir * 1.6;
-        if (Math.abs(drone.x - e.x) < 26 && ground) { e.vy = -6.2; e.vx = e.dir * 1.2; SND.sfx('maw'); }
-        if (overlap(e.x - 8, e.y - 14, 16, 14, drone.x - 5, drone.y - 4, 10, 10)) { killDrone(drone, 'CRUNCH! THE IRON MAW TOOK DOWN THE DRONE.'); e.cool = 150; e.state = 'idle'; e.t = 0; }
+      if (e.state !== 'caged' && e.state !== 'flee' && e.state !== 'sleep') for (const d of L.enemies) if (d.type === 'drone' && d.state !== 'dead' && !d.hidden) { const dd = Math.abs(d.x - e.x); if (dd < bd && Math.abs(d.y - e.y) < 110 && clearLine(e.x, e.y - 8, d.x, d.y)) { bd = dd; drone = d; } }
+      const pack = e.pack ? L.enemies.filter(m => m.pack === e.pack && m.type === 'maw' && !m.hidden) : [e];
+      switch (e.state) {
+        case 'caged': {
+          e.vx = 0; const k = L.objs.find(o => o.id === e.kennel);
+          if (k && k.open > 0.7) { e.state = 'wander'; e.t = 0; e.cool = 30; e.bubble = 0; SND.sfx('maw'); }
+          break; }
+        case 'drop': if (ground) { e.state = 'idle'; e.t = 0; SND.sfx('land'); } break;
+        case 'sleep':
+          e.vx = 0;
+          if ((!P.hidden && Math.abs(pdx) < 44 && Math.abs(P.y - e.y) < 30) || (L.noise && Math.abs(L.noise.x - e.x) < L.noise.r)) {
+            e.state = 'stalk'; e.t = 0; e.cool = 30; e.bubble = 50; SND.sfx('maw');
+            for (const m of pack) if (m.state === 'sleep') { m.state = 'stalk'; m.t = 0; m.cool = 40; m.bubble = 50; }
+          }
+          break;
+        case 'flee': e.vx = e.dir * 2; if (e.t > 200) { e.state = 'wander'; e.t = 0; } break;
+        case 'pounce': if (ground && e.t > 4) { e.state = 'recover'; e.t = 0; e.vx = 0; } break;
+        case 'leap': if (ground && e.t > 4) { e.state = 'wander'; e.t = 0; e.cool = 40; } break;
+        case 'recover': e.vx = 0; if (e.t > 50) { e.state = 'wander'; e.t = 0; e.cool = 60; } break;
+        case 'eat': e.vx = 0; if (e.t > 120) { e.state = 'wander'; e.t = 0; } break;
+        case 'windup':
+          e.vx = 0; e.dir = Math.sign(e.lockX - e.x) || e.dir;
+          if (e.t % 10 === 0) SND.sfx('growl');
+          if (e.t >= MAW_WIND) {   // pounce at where Delta WAS when it started sizing up the shot
+            e.state = 'pounce'; e.t = 0; e.vy = -3.4; e.vx = clamp((e.lockX - e.x) / 24, -3.3, 3.3); SND.sfx('maw');
+          }
+          break;
+        default: {
+          if (drone && e.cool === 0) {
+            e.state = 'hunt'; e.dir = Math.sign(drone.x - e.x) || 1; e.vx = e.dir * 1.6;
+            if (Math.abs(drone.x - e.x) < 30 && ground) { e.state = 'leap'; e.t = 0; e.vy = -6.6; e.vx = e.dir * 1.2; SND.sfx('maw'); }
+          } else if (seesP && e.fear === 0 && e.cool === 0) {
+            // pack hunting: one attacker at a time, the rest circle and wait their turn
+            for (const m of pack) if (m !== e && ['wander', 'idle', 'sleep'].includes(m.state) && Math.abs(m.x - e.x) < 200 && m.fear === 0) { m.state = 'stalk'; m.t = 0; if (m.cool < 20) m.cool = 20; }
+            let atk = pack.find(m => m.attacker && ['stalk', 'windup', 'pounce', 'recover'].includes(m.state));
+            if (!atk) { for (const m of pack) m.attacker = false; atk = pack.filter(m => m.state !== 'flee' && m.state !== 'caged' && m.fear === 0).sort((a, b) => Math.abs(a.x - P.x) - Math.abs(b.x - P.x))[0] || e; atk.attacker = true; }
+            e.state = 'stalk'; e.dir = Math.sign(pdx) || 1;
+            if (e === atk) {
+              e.vx = e.dir * 0.75;
+              if (Math.abs(pdx) < 48 && ground) { e.state = 'windup'; e.t = 0; e.lockX = P.x; e.bubble = 0; e.vx = 0; }
+            } else {   // circle at a distance, pacing
+              const want = P.x - Math.sign(pdx || 1) * (66 + (pack.indexOf(e) % 3) * 14) + Math.sin((frame + e.wphase) / 30) * 10;
+              e.vx = clamp((want - e.x) * 0.05, -0.6, 0.6); if (Math.abs(e.vx) < 0.1) e.vx = 0;
+            }
+          } else if (e.state === 'idle') { e.vx = 0; if (e.t > 90) { e.state = 'wander'; e.t = 0; } }
+          else {
+            if (e.state !== 'wander') { e.state = 'wander'; e.t = 0; e.attacker = false; }
+            if ((e.t + e.wphase) % 120 === 0) { e.dir = rnd() < 0.5 ? -1 : 1; e.pause = rnd() < 0.35 ? 50 : 0; }
+            if (e.pause > 0) { e.pause--; e.vx = 0; } else e.vx = e.dir * 0.6;
+            if (e.x < e.x0) e.dir = 1; if (e.x > e.x1) e.dir = -1;
+          }
+        }
       }
-      else if (pVisible && e.cool === 0) {
-        e.state = 'stalk'; e.dir = Math.sign(pdx) || 1; e.vx = e.dir * 0.55;
-        if (Math.abs(pdx) < 30 && ground) { e.state = 'lunge'; e.t = 0; e.vx = e.dir * 2.6; e.vy = -2.6; SND.sfx('maw'); }
+      if (e.state === 'leap' && drone && overlap(e.x - 10, e.y - 16, 20, 16, drone.x - 6, drone.y - 4, 12, 10)) {
+        killDrone(drone, 'CRUNCH! THE IRON MAW TOOK DOWN THE DRONE.'); e.cool = 150; e.state = 'eat'; e.t = 0;
       }
-      else if (e.state === 'idle') { e.vx = 0; if (e.t > 90) { e.state = 'wander'; e.t = 0; } }
-      else {
-        if (e.state !== 'wander') { e.state = 'wander'; e.t = 0; }
-        if (e.t % 120 === 0) { e.dir = rnd() < 0.5 ? -1 : 1; e.pause = rnd() < 0.3 ? 40 : 0; }
-        if (e.pause > 0) { e.pause--; e.vx = 0; } else e.vx = e.dir * 0.6;
-        if (e.x < e.x0) e.dir = 1; if (e.x > e.x1) e.dir = -1;
+      if (e.state === 'pounce' && !P.hidden && overlap(e.x - 8, e.y - 12, 16, 12, P.x - P.hw, P.y - P.h, P.hw * 2, P.h)) {
+        hurt(1, 'bite'); P.vx = Math.sign(e.vx || 1) * 2.5; P.vy = -2.5; e.state = 'recover'; e.t = 0; e.vx = -e.dir * 1.5;
       }
-      if (e.state === 'lunge' && !P.hidden && overlap(e.x - 7, e.y - 11, 14, 11, P.x - P.hw, P.y - P.h, P.hw * 2, P.h)) {
-        hurt(1, 'bite'); e.state = 'retreat'; e.t = 0; e.vx = -e.dir * 2; e.vy = -2.5;
-      }
+      if (e.state === 'caged') { e.vy = Math.min(e.vy + 0.3, 5); if (moveY(e, e.vy)) e.vy = 0; return; }
       e.vy = Math.min(e.vy + 0.3, 5);
-      if (e.vx) e.dir = Math.sign(e.vx);
-      if (moveX(e, e.vx)) { if (ground && e.state !== 'wander') { e.vy = -4.2; } else e.dir = -e.dir; }
+      if (e.vx && e.state !== 'windup') e.dir = Math.sign(e.vx);
+      // ledges and pits: calm maws stop at the edge, chasing or fleeing maws leap the gap
+      if (ground && e.vx) {
+        const ax = e.x + Math.sign(e.vx) * (e.hw + 3), fy = Math.floor((e.y + 2) / 16);
+        if (!solidTile(Math.floor(ax / 16), fy) && !solidTile(Math.floor(ax / 16), fy + 1)) {
+          if (['hunt', 'flee'].includes(e.state)) { e.vy = -5; e.vx = Math.sign(e.vx) * Math.max(Math.abs(e.vx), 1.8); }
+          else if (!['pounce', 'leap'].includes(e.state)) { if (e.state === 'wander') e.dir = -e.dir; e.vx = 0; }
+        }
+      }
+      if (moveX(e, e.vx)) { if (ground && !['wander', 'recover', 'eat'].includes(e.state)) e.vy = -4.4; else e.dir = -e.dir; }
       const r = moveY(e, e.vy); if (r) e.vy = 0;
       if (tileUnder(e.x, e.y - 2) === 'w' || tileUnder(e.x, e.y - 2) === '~') { e.dir = -e.dir; e.vy = -5; e.vx = e.dir * 2; }
-      if (Math.abs(e.vx) > 0.1 && ground) { e.walkF += Math.abs(e.vx); }
+      if (Math.abs(e.vx) > 0.1 && ground) e.walkF += Math.abs(e.vx);
     },
     draw(e, sx, sy) {
-      const f = !onGround(e) ? 'lunge' : e.state === 'idle' || (e.state === 'wander' && e.vx === 0) ? 'sit' : ((e.walkF >> 3) % 2 ? 'walk1' : 'walk2');
-      qSprite(mawSprite(f, e.dir < 0), sx - 8, sy - 16);
-      if (e.state === 'hunt' || e.state === 'stalk') qDot(sx + e.dir * 6, sy - 10, 'red');
+      const air = !onGround(e);
+      let f = 'walk', ph = (e.walkF >> 3) % 4;
+      if (e.state === 'caged' || e.state === 'eat' || e.state === 'recover' || e.state === 'idle' || (e.state === 'wander' && e.vx === 0)) f = 'sit';
+      if (e.state === 'sleep') f = 'sleep';
+      else if (e.state === 'windup') { f = 'windup'; ph = (e.t >> 2) % 4; }
+      else if (e.state === 'flee') f = air ? 'pounce' : 'flee';
+      else if (air) f = 'pounce';
+      else if (e.state === 'stalk' && Math.abs(e.vx) < 0.8) f = 'stalk';
+      const [a, b] = mawFrame(f, ph, e.dir < 0);
+      const shake = e.state === 'windup' ? ((e.t >> 1) % 2) : 0;
+      qSprite(a, sx - 12 + shake, sy - 16); qSprite(b, sx - 12 + shake, sy - 16);
+      if (e.state === 'sleep' && (frame >> 5) % 2) text('Z', sx + (e.dir < 0 ? -12 : 6), sy - 20 - ((frame >> 4) % 2), 'cream');
+      if (e.state === 'windup' && (e.t >> 2) % 2) rect(sx - 1, sy - 24, 2, 5, 'red'), rect(sx - 1, sy - 18, 2, 2, 'red');
+    }
+  },
+  dog: {
+    init(e) { Object.assign(e, { hw:12, h:20, vx:0, vy:0, dir:-1, state:'lurk', t:0, cool:0, runF:0 }); e.x = e.x * 16 + 8; e.y = (e.y + 1) * 16; },
+    update(e) {
+      e.t++; if (e.cool > 0) e.cool--;
+      const ground = onGround(e), pdx = P.x - e.x;
+      switch (e.state) {
+        case 'lurk': case 'roar': e.vx = 0; break;
+        case 'emerge': if (ground && e.t > 4) { e.state = 'roar'; e.t = 0; SND.sfx('land'); L.shake = 14; } break;
+        case 'chase':
+          e.dir = Math.sign(pdx) || e.dir;
+          e.vx = clamp(e.vx + e.dir * 0.12, -1.75, 1.75);
+          if (Math.abs(pdx) < 60 && ground && e.cool === 0 && !P.hidden) { e.state = 'crouch'; e.t = 0; e.vx = 0; e.lockX = P.x; SND.sfx('growl'); }
+          break;
+        case 'crouch': e.vx = 0; if (e.t > 26) { e.state = 'leap'; e.t = 0; e.vy = -3.8; e.vx = clamp((e.lockX - e.x) / 22, -3.6, 3.6); SND.sfx('roar'); } break;
+        case 'leap': if (ground && e.t > 4) { e.state = 'chase'; e.cool = 50; e.vx *= 0.3; } break;
+        case 'shake': e.vx = 0; if (e.t > 50) { e.state = 'chase'; e.cool = 40; } break;
+        case 'bang':
+          e.vx = 0; e.dir = 1;
+          if (e.t % 80 === 20) { SND.sfx('bang'); L.shake = 10; const d = L.objs.find(o => o.id === 'safedoor'); if (d) { d.dent = (d.dent || 0) + 1; burst(d.x * 16, d.y * 16 + 20 + rnd() * 20, 8, ['lgray', 'cream', 'gray'], 1.4, 0.1); } }
+          break;
+      }
+      if ((e.state === 'chase' || e.state === 'leap') && !P.hidden && P.invul === 0 && overlap(e.x - 12, e.y - 18, 24, 18, P.x - P.hw, P.y - P.h, P.hw * 2, P.h)) {
+        hurt(1, 'maul'); P.vx = e.dir * 3; P.vy = -3; e.state = 'shake'; e.t = 0;
+      }
+      if (e.state === 'lurk') return;
+      e.vy = Math.min(e.vy + 0.3, 6);
+      if (moveX(e, e.vx)) { if (ground && e.state === 'chase') e.vy = -5.2; }
+      if (moveY(e, e.vy)) e.vy = 0;
+      if (Math.abs(e.vx) > 0.2 && ground) e.runF += Math.abs(e.vx) * 0.22;
+    },
+    draw(e, sx, sy) {
+      if (e.state === 'lurk') return;
+      let f = 'stand', ph = 0;
+      if (e.state === 'chase' && Math.abs(e.vx) > 0.3) { f = 'run'; ph = Math.floor(e.runF) % 6; }
+      if (e.state === 'crouch' || e.state === 'shake') { f = 'crouch'; ph = (e.t >> 2) % 2; }
+      if (e.state === 'leap' || e.state === 'emerge') f = 'leap';
+      if (e.state === 'bang') { f = (e.t % 80) < 34 && (e.t % 80) > 6 ? 'rear' : 'stand'; ph = (e.t >> 3) % 2; }
+      if (e.state === 'roar') { f = 'stand'; }
+      const [a, b] = dogFrame(f, ph, e.dir < 0);
+      qSprite(a, sx - 20, sy - 24); qSprite(b, sx - 20, sy - 24);
     }
   }
 };
+function soundAlarm(id) {
+  const gate = L.objs.find(o => o.id === id); if (!gate || !gate.want) return;
+  signal(id, false); SND.sfx('alarm'); L.shake = 6;
+  for (const o of L.objs) if (o.t === 'lever' && o.target === id) o.on = false;
+  toast('SPOTTED! ALARM! THE GATE SLAMMED SHUT.', 160);
+}
 function canSee(e) {
   if (P.hidden || P.dead || L.cutscene) return false;
   const dx = P.x - e.x, dy = P.y - 12 - e.y;
@@ -1173,16 +1589,26 @@ function canSee(e) {
   if (Math.abs(dx) < 13) return false;                         // blind spot right below it
   if (Math.sign(dx) !== e.dir && e.state !== 'alert') return false;
   const steps = Math.ceil(Math.hypot(dx, dy) / 8);
-  for (let i = 1; i < steps; i++) { const x = e.x + dx * i / steps, y = e.y + dy * i / steps; if (solidTile(Math.floor(x / 16), Math.floor(y / 16))) return false; }
+  for (let i = 1; i < steps; i++) {
+    const x = e.x + dx * i / steps, y = e.y + dy * i / steps;
+    if (solidTile(Math.floor(x / 16), Math.floor(y / 16))) return false;
+    if (L.crates.some(c => x > c.x - c.hw && x < c.x + c.hw && y > c.y - c.h && y < c.y)) return false;   // crates block the view
+  }
   return true;
 }
 function killDrone(d, msg) {
   d.state = 'dead'; d.vy = -1; SND.sfx('clank'); SND.sfx('sizzle'); burst(d.x, d.y, 14, ['white', 'cyan', 'cream', 'blue'], 1.8, 0.1);
-  if (msg && Math.abs(d.x - P.x) < 200) toast(msg, 120);
+  if (d.carry) { const it = newItem(d.carry, d.x, d.y + 8, null); it.vy = -2; it.vx = (rnd() - 0.5) * 2; L.world.push(it); msg = 'THE DRONE DROPPED THE ' + ITEMS[d.carry].name + '!'; d.carry = null; }
+  if (msg && Math.abs(d.x - P.x) < 220) toast(msg, 120);
 }
 function updateEnemies() {
   // like on the NES, only enemies near the screen are awake
-  for (const e of L.enemies) { if (e.hidden) continue; if (Math.abs(e.x - P.x) > 300) { if (e.state === 'alert' || e.state === 'stalk') e.state = e.type === 'drone' ? 'patrol' : 'wander'; continue; } ENEMY_TYPES[e.type].update(e); if (e.bubble > 0) e.bubble--; }
+  for (const e of L.enemies) {
+    if (e.hidden) continue;
+    if (Math.abs(e.x - P.x) > 300 && e.type !== 'dog') { if (e.state === 'alert') e.state = 'patrol'; if (['stalk', 'windup'].includes(e.state)) e.state = 'wander'; continue; }
+    ENEMY_TYPES[e.type].update(e); if (e.bubble > 0) e.bubble--;
+  }
+  if (L.noise && --L.noise.t <= 0) L.noise = null;
   for (const b of L.bullets) {
     b.x += b.vx; b.y += b.vy; b.life--;
     if (solidTile(Math.floor(b.x / 16), Math.floor(b.y / 16))) { b.life = 0; part(b.x, b.y, 0, -0.3, 'cream', 8); }
@@ -1190,15 +1616,25 @@ function updateEnemies() {
   }
   L.bullets = L.bullets.filter(b => b.life > 0);
 }
+function makeNoise(x, r) { L.noise = { x, r, t:6 }; }
 function drawEnemies() {
   for (const e of L.enemies) if (!e.hidden) {
     const sx = e.x - cam.x, sy = e.y - cam.y + HUD;
-    if (sx < -24 || sx > W + 24) continue;
+    if (sx < -32 || sx > W + 32) continue;
     ENEMY_TYPES[e.type].draw(e, sx, sy);
   }
   for (const b of L.bullets) { qDot(b.x - cam.x, b.y - cam.y + HUD, 'red', 2); }
 }
-const chasing = () => L.enemies.some(e => !e.hidden && Math.abs(e.x - P.x) < 300 && ((e.type === 'drone' && e.state === 'alert') || (e.type === 'maw' && (e.state === 'stalk' || e.state === 'lunge'))));
+const chasing = () => L.enemies.some(e => !e.hidden && Math.abs(e.x - P.x) < 300 && ((e.type === 'drone' && e.state === 'alert') || (e.type === 'maw' && ['stalk', 'windup', 'pounce'].includes(e.state)) || (e.type === 'dog' && ['chase', 'crouch', 'leap', 'shake'].includes(e.state))));
+// which maw a throw would lock onto (thrown items home in on Iron Maws)
+function lockTarget() {
+  let best = null, bd = 160;
+  for (const e of L.enemies) if (e.type === 'maw' && !e.hidden && !['caged', 'flee'].includes(e.state)) {
+    const dx = e.x - P.x; if (dx * P.face < -6 || Math.abs(e.y - P.y) > 72) continue;
+    const d = Math.abs(dx); if (d < bd && clearLine(P.x, P.y - 12, e.x, e.y - 8)) { bd = d; best = e; }
+  }
+  return best;
+}
 
 // ============================== WORLD ===============================
 let L = null, P = null;
@@ -1223,6 +1659,7 @@ function loadLevel(i, keep) {
   for (const o of L.objs) {
     o.open = 0; o.want = false; o.read = false; o.sparkT = 0; o.on = false; o.timer = 0;
     if (o.t === 'term') o.blink = rnd() * 60 | 0;
+    if (o.startOpen) { o.open = 1; o.want = true; }
     if (o.t === 'breaker') o.have = 0;
     if (o.t === 'elevator') { o.yTop = o.top * 16; o.yBot = o.bottom * 16 - 8; o.py = o.yBot; o.powered = false; o.dir = -1; o.wait = 60; }
     if (o.t === 'bridge') { o.ext = 0; }
@@ -1276,7 +1713,7 @@ function moveX(e, dx) {
     if (hit) {
       if (e === P && hit.crate && P.ground && !P.climb) {      // push the crate (slowly)
         const c = hit.crate; P.pushing = 12; c.drift = s * 1.4; c.driftT = 4;
-        if (!moveX(c, s * 0.55)) { e.x += s * 0.55; SND.pushT = (SND.pushT || 0) + 1; if (SND.pushT % 20 === 0) SND.sfx('scrape'); }
+        if (!moveX(c, s * 0.55)) { e.x += s * 0.55; SND.pushT = (SND.pushT || 0) + 1; if (SND.pushT % 20 === 0) { SND.sfx('scrape'); makeNoise(c.x, 120); } }
       }
       return true;
     }
@@ -1313,7 +1750,11 @@ function toast(msg, t = 150) { L.toast = msg; L.toastT = t; }
 // Levers, plates, targets, wires and breakers send on/off to an id: doors open, lifts run, bridges extend.
 function signal(id, on) {
   for (const o of L.objs) if (o.id === id) {
-    if (o.t === 'door') { if (on && !o.want) SND.sfx('door'); o.want = on; }
+    if (o.t === 'door' || o.t === 'kennel') {
+      if (on && !o.want) SND.sfx('door'); o.want = on;
+      // opening a city gate also saves your spot just past it
+      if (on && o.t === 'door' && /^g\d+$/.test(o.id) && L.city) L.checkpoint = { x:(o.x + 1) * 16 + 8, y:26 * 16 };
+    }
     if (o.t === 'bridge') { if (on !== o.on) SND.sfx('door'); o.on = on; }
     if (o.t === 'elevator') o.powered = on;
     if (o.t === 'case' && on && !o.opened) { o.opened = true; L.world.push(newItem(o.item, o.x * 16 + 8, o.y * 16 + 14, null)); SND.sfx('door'); }
@@ -1332,11 +1773,20 @@ function updateItems() {
     const r = moveY(it, it.vy);
     if (r === 1) { if (it.fly && it.vy > 1.5) SND.sfx('clank'); it.vy = 0; it.vx *= 0.6; if (Math.abs(it.vx) < 0.2) { it.vx = 0; it.fly = false; } }
     else if (r === -1) it.vy = 0.5;
+    if (it.fly && it.lock) {   // homing: thrown items lock on to Iron Maws
+      const e = it.lock;
+      if (e.hidden || e.state === 'flee' || e.state === 'caged') it.lock = null;
+      else { const dx = e.x - it.x, dy = (e.y - 8) - (it.y - 4), d = Math.hypot(dx, dy) || 1; it.vx += (dx / d * 4 - it.vx) * 0.3; it.vy += (dy / d * 4 - it.vy) * 0.3 - 0.2; if (frame % 2) part(it.x, it.y - 4, 0, 0, 'cream', 6); }
+    }
     if (it.fly) {
       for (const o of L.objs) if (o.t === 'target' && !o.hit && overlap(it.x - 4, it.y - 8, 8, 8, o.x * 16 + 1, o.y * 16, 14, 16)) { hitTarget(o); it.vx = -it.vx * 0.3; }
       for (const e of L.enemies) if (!e.hidden && e.state !== 'dead') {
-        if (e.type === 'drone' && overlap(it.x - 4, it.y - 8, 8, 8, e.x - 8, e.y - 5, 16, 12)) { killDrone(e, 'DIRECT HIT! THE DRONE GOES DOWN.'); it.vx = -it.vx * 0.3; }
-        if (e.type === 'maw' && overlap(it.x - 4, it.y - 8, 8, 8, e.x - 8, e.y - 12, 16, 12) && e.state !== 'flee') { e.state = 'flee'; e.t = 0; e.dir = Math.sign(e.x - P.x) || 1; e.vy = -3; SND.sfx('yelp'); toast('THE IRON MAW RUNS OFF!', 90); it.vx = -it.vx * 0.3; }
+        if (e.type === 'drone' && overlap(it.x - 4, it.y - 8, 8, 8, e.x - 8, e.y - 5, 16, 12)) {
+          if (e.armor) { SND.sfx('clank'); it.vx = -it.vx * 0.4; it.vy = 1; burst(it.x, it.y - 4, 5, ['white', 'lgray']); toast('IT BOUNCED OFF THE ARMOR! ONLY AN IRON MAW CAN BITE THROUGH IT.', 120); }
+          else { killDrone(e, 'DIRECT HIT! THE DRONE GOES DOWN.'); it.vx = -it.vx * 0.3; }
+        }
+        if (e.type === 'maw' && overlap(it.x - 5, it.y - 9, 10, 10, e.x - 10, e.y - 14, 20, 14) && !['flee', 'caged'].includes(e.state)) { SND.sfx('clank'); scareMaw(e); it.vx = -it.vx * 0.3; it.vy = -1.5; it.lock = null; }
+        if (e.type === 'dog' && e.state !== 'lurk' && overlap(it.x - 4, it.y - 8, 8, 8, e.x - 12, e.y - 18, 24, 18)) { SND.sfx('clank'); it.vx = -it.vx * 0.3; it.lock = null; if (e.state === 'chase') { e.state = 'shake'; e.t = 20; } toast('CLANG! IT BARELY FLINCHED.', 80); }
       }
     }
     const t = tileUnder(it.x, it.y - 2);
@@ -1349,9 +1799,15 @@ function updateItems() {
 function hitTarget(o) {
   o.hit = true; SND.sfx('clank'); burst(o.x * 16 + 8, o.y * 16 + 10, 10, ['red', 'white', 'cream']);
   if (o.pair) {
-    const group = L.objs.filter(q => q.pair === o.pair); o.timer = 240;
+    const group = L.objs.filter(q => q.pair === o.pair); o.timer = 300;
     if (group.every(q => q.hit)) { signal(o.target, true); toast('BOTH RELEASES HIT! THE GATE OPENS.'); group.forEach(q => q.timer = 0); }
     else toast('ONE DOWN! HIT THE OTHER ONE, FAST!', 120);
+    return;
+  }
+  if (o.group) {
+    const group = L.objs.filter(q => q.group === o.group && q.t === 'target'), done = group.filter(q => q.hit).length;
+    if (done === group.length) { signal(o.target, true); toast('BOTH RELEASES HIT! THE GATE OPENS.'); }
+    else toast(done + ' OF ' + group.length + ' RELEASES HIT.', 120);
     return;
   }
   signal(o.target, true); toast('CLUNK! SOMETHING OPENED.');
@@ -1401,7 +1857,7 @@ function hurt(n, cause) {
   if ((P.invul > 0 && cause !== 'molten') || P.dead) return;
   P.hp -= n; P.invul = 75; SND.sfx('hurt');
   burst(P.x, P.y - 12, 10, ['lgray', 'cream', glowColor()], 2, 0.15);
-  toast({ fall:'OUCH! HARD LANDING.', molten:'MOLTEN METAL! PLATING MELTED.', shot:'SHOT BY A DRONE!', bite:'BITTEN BY AN IRON MAW!' }[cause] || 'HIT!', 100);
+  toast({ fall:'OUCH! HARD LANDING.', molten:'MOLTEN METAL! PLATING MELTED.', shot:'SHOT BY A DRONE!', bite:'BITTEN BY AN IRON MAW!', maul:'THE WARDEN SWATTED YOU!' }[cause] || 'HIT!', 100);
   if (P.hp <= 0) { P.hp = 0; die('hp'); }
 }
 function respawn() {
@@ -1418,7 +1874,7 @@ function nearObj(filter) {
   }
   return best;
 }
-const INTERACT = new Set(['term', 'sign', 'note', 'bench', 'coalbin', 'breaker', 'door', 'case', 'lever', 'keypad', 'wire', 'hide', 'billboard', 'mural']);
+const INTERACT = new Set(['term', 'sign', 'note', 'bench', 'coalbin', 'shrub', 'breaker', 'door', 'case', 'lever', 'keypad', 'wire', 'hide', 'billboard', 'mural']);
 function nearItem() {
   for (const it of L.world) if (!it.gone && !it.fly && overlap(P.x - 9, P.y - 24, 18, 26, it.x - 4, it.y - 8, 8, 8)) return it;
   return null;
@@ -1443,9 +1899,12 @@ function pressA() {
     if (P.hand === 'fuse' && brk && brk.have < brk.need) { useFuse(brk); return; }
     if (kd && P.hand === (kd.card || 'keycard') && !kd.want) { P.hand = null; P.handRef = null; P.reachT = 20; signal(kd.id, true); toast('KEYCARD ACCEPTED.'); return; }
     if (kd && /card/.test(P.hand) && !kd.want) { toast('WRONG KEYCARD COLOR.'); SND.sfx('buzz'); return; }
-    if (P.hand === 'coal') { burnCoal(); return; }
+    if (P.hand === 'coal' || P.hand === 'plant') { burnFuel(); return; }
+    if (P.hand === 'pipe' || P.hand === 'brick') {   // throwing items: Z swings them (but you can still hide and read)
+      if (o && ['hide', 'sign', 'note', 'term', 'billboard', 'mural', 'bench'].includes(o.t)) { interact(o); return; }
+      swing(); return;
+    }
     if (o) { interact(o); return; }
-    if (P.hand === 'pipe') { swing(); return; }
     if (P.hand === 'plush') { SND.sfx('squeak'); P.reachT = 12; part(P.x + P.face * 6, P.y - 20, 0, -0.6, 'pink', 40); part(P.x + P.face * 6 + 2, P.y - 21, 0.1, -0.6, 'red', 40); return; }
     if (canGrab()) { toast('HANDS FULL! HOLD X TO STORE IT FIRST.'); SND.sfx('buzz'); return; }
     toast('NOTHING TO USE THE ' + ITEMS[P.hand].name + ' ON HERE.'); SND.sfx('buzz'); return;
@@ -1474,7 +1933,7 @@ function pickUp(it) {
   if (it.k === 'coat' || it.k === 'scarf') { it.gone = -1; unlockCosmetic(it.k); openDialog([it.k === 'coat' ? 'FOUND A BLUE HOODED COAT!' : 'FOUND A LONG RED SCARF!', 'IT FITS. YOU ARE WEARING IT NOW.', 'SWAP OUTFITS ANY TIME IN CUSTOMIZE (TITLE OR PAUSE MENU).']); return; }
   if (it.k === 'critter') { it.gone = -1; SND.sfx('squeak'); unlockCosmetic('critter'); openDialog(['A LITTLE FOX-CAT PLUSH! IT SQUEAKS.', 'UNLOCKED: THE CRITTER ONESIE! EARS, TAIL AND ALL. EVEN YOUR FACE MAKES A LITTLE W.', 'YOU ARE WEARING IT NOW. CHANGE IT IN CUSTOMIZE.']); return; }
   it.gone = -2; P.hand = it.k; P.handRef = it;
-  toast('GOT ' + ITEMS[it.k].name + (it.k === 'coal' ? ' - PRESS Z TO BURN IT' : ''));
+  toast('GOT ' + ITEMS[it.k].name + (it.k === 'coal' || it.k === 'plant' ? ' - PRESS Z TO BURN IT' : it.k === 'brick' || it.k === 'pipe' ? ' - Z SWINGS, X THROWS' : ''));
 }
 function interact(o) {
   P.reachT = 14;
@@ -1497,6 +1956,11 @@ function interact(o) {
     case 'coalbin':
       if (P.hand) { toast('HANDS FULL!'); return; }
       P.hand = 'coal'; P.handRef = null; SND.sfx('ding'); toast('GOT COAL - PRESS Z TO BURN IT'); return;
+    case 'shrub':
+      if (P.hand) { toast('HANDS FULL!'); return; }
+      if (o.cool > 0) { toast('NOTHING DRY LEFT. IT WILL GROW BACK.', 90); return; }
+      o.cool = 900; P.hand = 'plant'; P.handRef = null; SND.sfx('rustle'); burst(o.x * 16 + 8, o.y * 16 + 6, 6, ['olive', 'green'], 1, 0.1, 16);
+      toast('PULLED DRY PLANTS - PRESS Z TO BURN THEM'); return;
     case 'breaker':
       if (o.have >= o.need) { toast('BREAKER: ONLINE.'); return; }
       if (o.lights) openDialog(['BREAKER 3: FUSE MISSING.', 'SPARE FUSES ARE KEPT IN LOWER STORAGE. WATCH YOUR STEP IN THE DARK.']);
@@ -1513,11 +1977,11 @@ function interact(o) {
     case 'lever': pullLever(o); return;
     case 'keypad': if (o.solved) { toast('UNLOCKED.'); return; } ui = { type:'keypad', o, digits:[0, 0, 0, 0], i:0, msg:'', msgT:0 }; SND.sfx('blip'); return;
     case 'wire': if (o.solved) { toast('THE WIRES HUM. ALL FIXED.'); return; } ui = newWireUI(o); SND.sfx('blip'); return;
-    case 'hide': P.hidden = true; P.vx = 0; P.run = false; P.x = (o.x + (o.w || 1) / 2) * 16; SND.sfx('blip'); toast('HIDING. PRESS Z OR MOVE TO COME OUT.', 90); return;
+    case 'hide': P.hidden = true; P.hideObj = o; P.hideT = 0; P.vx = 0; P.run = false; P.x = (o.x + (o.w || 1) / 2) * 16; SND.sfx('blip'); toast('HIDING. PRESS Z OR MOVE TO COME OUT.', 90); return;
   }
 }
 function pullLever(o) {
-  SND.sfx('lever');
+  SND.sfx('lever'); makeNoise(o.x * 16 + 8, 90);
   if (o.mode === 'timed') { if (o.on) return; o.on = true; o.timer = o.dur; signal(o.target, true); toast('GO GO GO!', 90); return; }
   if (o.mode === 'swap') {
     const r = L.route[o.group] = 1 - L.route[o.group];
@@ -1540,22 +2004,33 @@ function pullLever(o) {
   if (o.on) { toast('ALREADY PULLED.', 60); return; }
   o.on = true; signal(o.target, true);
 }
-function burnCoal() {
-  P.hand = null; P.fuel = Math.min(P.maxFuel, P.fuel + 40); const wasOut = P.out >= 0; P.out = -1; P.reachT = 16;
-  SND.sfx('refuel'); burst(P.x, P.y - 13, 14, [glowColor(), 'amber', 'cream'], 1.2, -0.03, 28);
-  toast(wasOut ? 'FLAME RELIT!' : '+FUEL');
+// Coal burns long; dry plants burn quick and bright (a little less fuel).
+function burnFuel() {
+  const plant = P.hand === 'plant';
+  P.hand = null; P.handRef = null; P.fuel = Math.min(P.maxFuel, P.fuel + (plant ? 24 : 40)); const wasOut = P.out >= 0; P.out = -1; P.reachT = 16;
+  SND.sfx('refuel'); burst(P.x, P.y - 13, 14, plant ? ['green', 'amber', 'cream', glowColor()] : [glowColor(), 'amber', 'cream'], 1.2, -0.03, 28);
+  toast(wasOut ? 'FLAME RELIT!' : plant ? '+FUEL (DRY PLANTS BURN FAST)' : '+FUEL');
 }
 function swing() {
-  P.swingT = 14; SND.sfx('swing');
-  const hx = P.face > 0 ? P.x + 4 : P.x - 22;
-  for (const o of L.objs) if (o.t === 'target' && !o.hit && overlap(hx, P.y - 30, 18, 24, o.x * 16 + 1, o.y * 16, 14, 16)) hitTarget(o);
-  for (const e of L.enemies) if (!e.hidden && e.state !== 'dead' && e.type === 'drone' && overlap(hx, P.y - 30, 18, 24, e.x - 8, e.y - 5, 16, 12)) killDrone(e, 'WHACK! THE DRONE GOES DOWN.');
+  P.swingT = 16; SND.sfx('swing');
+  const hx = P.face > 0 ? P.x + 2 : P.x - 22, hy = P.y - 32, hw = 20, hh = 30;
+  let hit = false;
+  for (const o of L.objs) {
+    if (o.t === 'target' && !o.hit && overlap(hx, hy, hw, hh, o.x * 16 + 1, o.y * 16, 14, 16)) { hitTarget(o); hit = true; }
+    if (o.t === 'lever' && overlap(hx, hy, hw, hh, o.x * 16 + 2, o.y * 16 + 4, 12, 12)) { pullLever(o); hit = true; }
+  }
+  for (const e of L.enemies) if (!e.hidden && e.state !== 'dead') {
+    if (e.type === 'drone' && overlap(hx, hy, hw, hh, e.x - 8, e.y - 5, 16, 12)) { if (e.armor) toast('CLANG! TOO MUCH ARMOR.', 80); else killDrone(e, 'WHACK! THE DRONE GOES DOWN.'); hit = true; }
+    if (e.type === 'maw' && overlap(hx, hy, hw, hh, e.x - 10, e.y - 13, 20, 13)) { scareMaw(e, 'BONK! THE IRON MAW RUNS OFF!'); hit = true; }
+  }
+  if (hit) SND.sfx('clank');
 }
 function throwItem() {
   const it = P.handRef || newItem(P.hand, 0, 0, null);
   if (!P.handRef) L.world.push(it);
-  const up = held('up');   // holding ^ tosses it straight up
-  it.gone = 0; it.hang = false; it.x = P.x + P.face * 6; it.y = P.y - 12; it.vx = up ? P.face * 1.4 + P.vx * 0.3 : P.face * 3.2 + P.vx * 0.4; it.vy = up ? -5.2 : -4.2; it.fly = true;
+  const up = held('up');   // holding ^ tosses it straight up (and skips the lock-on)
+  it.gone = 0; it.hang = false; it.x = P.x + P.face * 6; it.y = P.y - 12; it.vx = up ? P.face * 0.25 + P.vx * 0.3 : P.face * 3.2 + P.vx * 0.4; it.vy = up ? -5.2 : -4.2; it.fly = true;
+  it.lock = up ? null : lockTarget();
   if (rectSolid(it.x - it.hw, it.y - it.h, it.hw * 2, it.h)) it.x = P.x;
   P.hand = null; P.handRef = null; P.throwT = 14; SND.sfx('throw');
 }
@@ -1584,7 +2059,7 @@ function updatePlayer() {
   if (P.hidden) {
     if (pressed('a') || pressed('left') || pressed('right') || pressed('up')) { P.hidden = false; toast('LEFT THE HIDING SPOT', 60); }
     P.vx = 0; P.ph = (P.ph + 0.05) % 8;
-    tickFuel(); return;
+    P.hideT++; tickFuel(); return;
   }
   // double-tap to sprint
   if (pressed('right')) { if (frame - P.tapR < 15 && canRun()) P.run = true; else if (P.run && P.vx < 0) P.run = false; P.tapR = frame; }
@@ -1607,6 +2082,7 @@ function updatePlayer() {
   }
 
   if (P.climb) {
+    P.peakY = P.y;   // climbing down a ladder is not a fall
     const cy = (held('down') ? 1 : 0) - (held('up') ? 1 : 0), sp = PHYS.climb * sm;
     if (dir) P.face = dir;
     if (cy < 0) {
@@ -1623,7 +2099,7 @@ function updatePlayer() {
         }
       }
     } else if (cy > 0) {
-      if (moveY(P, sp, true) === 1) P.climb = false; else P.climbDist += sp;
+      if (moveY(P, sp, true) === 1) { P.climb = false; P.peakY = P.y; } else P.climbDist += sp;
       if (P.climb && !climbAt(P.x, P.y - 11) && !climbAt(P.x, P.y - 2)) { P.climb = false; P.peakY = P.y; }
     }
     if (P.climb && dir && climbAt(P.x + dir * 9, P.y - 11)) { moveX(P, dir * sp * 0.8); P.climbDist += sp; }
@@ -1736,6 +2212,10 @@ function updateObjects() {
       if (o.sparkT > 0) { o.sparkT--; if (frame % 2 === 0) part(o.x * 16 + 8, o.y * 16 + 10, (rnd() - 0.5) * 2, rnd() * 1.5, rnd() < 0.5 ? 'cream' : 'cyan', 12, 0.12); }
       else if (rnd() < 0.012) { o.sparkT = 10 + rnd() * 20 | 0; if (Math.abs(o.x * 16 - P.x) < 200) SND.sfx('spark'); }
     }
+    if (o.t === 'shrub' && o.cool > 0) o.cool--;
+    if (o.t === 'kennel') o.open = clamp(o.open + (o.want ? 1 / 30 : -1 / 20), 0, 1);
+    if (o.t === 'dogvent' && o.rattle > 0) { o.rattle--; if (frame % 3 === 0) part(o.x * 16 + rnd() * 18, o.y * 16 + 12, (rnd() - 0.5), 0.5, 'lgray', 16, 0.1); }
+    if (o.t === 'bigshelf' && o.falling && (o.fall || 0) < 1) { o.fall = (o.fall || 0) + 0.08; if (o.fall >= 1) { burst(o.x * 16 - 4, o.y * 16 + 44, 14, ['gray', 'lgray', 'cream'], 1.6, 0.1); } }
     if (o.used > 0) { o.used--; if (frame % 3 === 0) part(o.x * 16 + 7, o.y * 16 + 5, (rnd() - 0.5) * 2, -rnd() * 1.5, rnd() < 0.5 ? 'amber' : 'white', 12, 0.12); }
   }
   // power coming back on: lights flicker, then the doors wake up
@@ -1745,6 +2225,8 @@ function updateObjects() {
     if (L.powerT === 0) { L.powered = true; for (const d of L.dark) d.active = false; signal('power', true); toast('POWER RESTORED!', 180); }
   }
   if (L.rundown) updateFallingWires();
+  if (L.shake > 0) L.shake--;
+  if (L.ventCover && !L.ventCover.land) { const v = L.ventCover; v.vy += 0.3; v.x += v.vx; v.y += v.vy; if (solidTile(Math.floor((v.x + 9) / 16), Math.floor((v.y + 10) / 16))) { v.y = Math.floor((v.y + 10) / 16) * 16 - 9; v.land = true; SND.sfx('clank'); burst(v.x + 9, v.y + 8, 10, ['gray', 'lgray'], 1.4, 0.12); } }
   for (const p of L.parts) { p.x += p.vx; p.y += p.vy; p.vy += p.g; p.life--; }
   L.parts = L.parts.filter(p => p.life > 0);
   for (const f of L.flashes) f.t--; L.flashes = L.flashes.filter(f => f.t > 0);
@@ -1799,7 +2281,8 @@ function updateCut() {
       if (P.ground) P.ph = (P.ph + Math.abs(step) * 0.13) % 8;
       if (Math.abs(d) < 0.5 || blocked || c.t > 300) { P.vx = 0; next(); }
       break; }
-    case 'hide': P.hidden = s.on; if (s.on) SND.sfx('blip'); next(); break;
+    case 'hide': P.hidden = s.on; if (s.on) { SND.sfx('blip'); P.hideT = 0; let bd = 1e9; for (const o of L.objs) if (o.t === 'hide') { const d = Math.abs((o.x + o.w / 2) * 16 - P.x); if (d < bd) { bd = d; P.hideObj = o; } } } next(); break;
+    case 'fn': s.f(); next(); break;
     case 'reveal': { const e = L.enemies.find(q => q.id === s.id); if (e) { e.hidden = false; if (s.state) e.state = s.state; if (s.dir) e.dir = s.dir; } next(); break; }
     case 'cam': L.camHold = { e:L.enemies.find(q => q.id === s.id), t:s.t }; next(); break;
     case 'caption': if (!c.init) { c.init = true; L.caption = { text:s.text, t:s.t }; } if (!L.caption || (c.t > 30 && pressed('a'))) { L.caption = null; next(); } break;
@@ -1807,6 +2290,7 @@ function updateCut() {
   }
   if (P.bubbleT > 0 && --P.bubbleT === 0) P.bubble = null;
   if (L.camHold && --L.camHold.t <= 0) L.camHold = null;
+  if (P.hidden) P.hideT++;
 }
 
 // ============================== KEYPAD & WIRE PANELS ================
@@ -1929,6 +2413,7 @@ function drawDarkness() {
   }
   for (const it of L.world) if (!it.gone && /fuse|card/.test(it.k)) light(it.x, it.y - 4, 10);
   for (const e of L.enemies) if (!e.hidden && e.type === 'drone' && e.state !== 'dead') light(e.x, e.y, 12);
+  for (const e of L.enemies) if (!e.hidden && e.type === 'maw' && e.state !== 'sleep') light(e.x + e.dir * 5, e.y - 9, 9);
   darkG.globalCompositeOperation = 'source-over';
   cx.drawImage(darkCv, 0, HUD);
 }
@@ -1942,7 +2427,7 @@ function drawLever(R, o) {
 }
 function drawObject(o) {
   const sx = o.x * 16 - cam.x, sy = o.y * 16 - cam.y + HUD;
-  if (sx < -80 || sx > W + 16 || sy < -64 || sy > H + 32) return;
+  if (sx < -(o.w || 1) * 16 - 40 || sx > W + 40 || sy < -(o.h || 1) * 16 - 64 || sy > H + 32) return;
   const R = (x, y, w, h, c) => rect(sx + x, sy + y, w, h, c);
   switch (o.t) {
     case 'term': {
@@ -1971,7 +2456,7 @@ function drawObject(o) {
       const c1 = o.hit ? 'green' : 'red';
       R(3, 4, 10, 10, c1); R(4, 3, 8, 12, c1); R(5, 5, 6, 8, 'white'); R(5, 6, 6, 6, 'white'); R(7, 7, 2, 4, c1); R(6, 8, 4, 2, c1);
       if (!o.hit && (frame >> 4) % 2) R(13, 2, 2, 2, 'amber');
-      if (o.pair && o.hit && o.timer > 0) R(2, 16, Math.ceil(12 * o.timer / 240), 2, 'amber');
+      if (o.pair && o.hit && o.timer > 0) R(2, 16, Math.ceil(12 * o.timer / 300), 2, 'amber');
       break; }
     case 'door': {
       const hh = o.h * 16, closed = Math.round(hh * (1 - o.open));
@@ -1993,6 +2478,49 @@ function drawObject(o) {
       if (!o.opened) { R(3, 4, 10, 1, 'cyan'); R(3, 4, 1, 11, 'cyan'); R(12, 4, 1, 11, 'cyan'); R(5, 10, 6, 3, 'cyan'); R(6, 11, 4, 1, 'white'); R(9, 6, 1, 3, 'white'); }
       else { R(3, 12, 1, 3, 'cyan'); R(12, 12, 1, 3, 'cyan'); R(3, 1, 10, 1, 'cyan'); }
       break;
+    case 'shrub': {   // a planter of dry weeds: pull them out to burn
+      R(1, 11, 14, 5, 'dred'); R(1, 11, 14, 1, 'red'); R(2, 15, 12, 1, 'navy');
+      if (o.cool > 0) { for (let x = 3; x < 13; x += 2) R(x, 9 + (x % 3), 1, 2, 'olive'); break; }
+      for (let i = 0; i < 9; i++) { const x = 2 + i * 1.5 | 0, h = 6 + (i * 7) % 6, sw = Math.round(Math.sin(frame / 40 + i) * 0.6); R(x + sw, 11 - h, 1, h, i % 3 ? 'olive' : 'green'); R(x + sw - 1, 11 - h, 1, 1, i % 2 ? 'amber' : 'olive'); }
+      break; }
+    case 'awning': {   // striped shop awning over a doorway, with the shop's name
+      const w = o.w * 16;
+      for (let x = 0; x < w; x++) { const c = (x >> 2) % 2 ? o.col : 'white'; R(x, 6, 1, 7, c); if (x % 8 < 4) R(x, 13, 1, 2, c); }
+      R(0, 5, w, 1, 'gray'); R(0, 6, w, 1, 'lgray');
+      { const tw = textW(o.name), bw = Math.max(w - 2, tw + 6), bx = (w - bw) >> 1;   // the name board grows to fit the name
+        R(bx, -4, bw, 9, 'navy'); R(bx, -5, bw, 1, 'gray'); text(o.name, sx + ((w - tw) >> 1), sy - 3, (frame >> 6) % 9 ? 'cream' : 'amber'); }
+      break; }
+    case 'counter': R(0, 6, o.w * 16, 10, 'olive'); R(0, 6, o.w * 16, 2, 'cream'); R(2, 9, o.w * 16 - 4, 1, 'navy'); R(4, 1, 8, 5, 'gray'); R(5, 2, 6, 2, 'green'); break;
+    case 'shelfdeco': {
+      const hh = (o.h || 3) * 16;
+      R(0, 0, 16, hh, 'navy'); R(0, 0, 1, hh, 'olive'); R(15, 0, 1, hh, 'olive');
+      for (let y = 10; y < hh; y += 12) { R(1, y, 14, 2, 'olive'); for (let x = 2; x < 14; x += 3) R(x, y - 5 + ((x * 3 + y) % 3), 2, 5 - ((x * 3 + y) % 3), ['red', 'teal', 'cream', 'purple'][(x + y) % 4]); }
+      break; }
+    case 'washer': R(1, 2, 14, 14, 'lgray'); R(1, 2, 14, 2, 'white'); R(4, 6, 8, 8, 'gray'); R(5, 7, 6, 6, 'navy'); R(6, 8, 3, 2, 'teal'); R(11, 3, 2, 1, 'red'); break;
+    case 'desk': R(0, 4, 16, 3, 'olive'); R(0, 4, 16, 1, 'cream'); R(1, 7, 2, 9, 'olive'); R(13, 7, 2, 9, 'olive'); R(4, -2, 6, 6, 'gray'); R(5, -1, 4, 3, 'teal'); break;
+    case 'cabinet': R(1, 0, 14, 32, 'gray'); R(1, 0, 14, 1, 'lgray'); for (let y = 4; y < 32; y += 10) { R(2, y, 12, 8, 'lgray'); R(6, y + 3, 4, 1, 'navy'); } break;
+    case 'kennel': {   // a cage; its gate lifts up when opened
+      const w = o.w * 16, lift = Math.round(o.open * 28);
+      R(0, -2, w, 3, 'gray'); R(0, -2, w, 1, 'lgray'); R(0, 30, w, 2, 'gray'); R(0, -2, 2, 34, 'gray'); R(w - 2, -2, 2, 34, 'gray');
+      for (let x = 4; x < w - 2; x += 4) R(x, 1, 1, Math.max(0, 29 - lift), 'lgray');
+      R(2, 29 - lift, w - 4, 1, 'lgray');
+      R(w / 2 - 6, -9, 12, 7, 'navy'); text('K9', sx + w / 2 - 6, sy - 9, o.want ? 'green' : 'amber');
+      break; }
+    case 'dogvent': {   // the vent above the hallway door
+      const j = o.rattle > 0 ? ((frame >> 1) % 2 ? 1 : -1) : 0;
+      R(-2, 1, 22, 12, 'gray'); R(-1, 2, 20, 10, 'navy');
+      if (!o.broken) { R(j, 2 - (j ? 1 : 0), 18, 10, 'gray'); R(1 + j, 3, 16, 8, 'navy'); for (let y = 4; y < 11; y += 2) R(2 + j, y, 14, 1, 'lgray'); }
+      else { R(-1, 2, 3, 2, 'lgray'); R(16, 2, 3, 2, 'lgray'); if ((frame >> 3) % 4 === 0) R(4, 8, 2, 2, 'red'); }
+      break; }
+    case 'bigshelf': {   // a tall metal shelf in the closet. When it falls it jams the door shut.
+      const f = clamp(o.fall || 0, 0, 1);
+      if (f < 1) { const dx = Math.round(-f * 14), dy = Math.round(f * 10); R(2 + dx, dy, 12, 46 - dy, 'gray'); R(2 + dx, dy, 12, 1, 'lgray'); for (let y = dy + 10; y < 46; y += 11) R(3 + dx, y, 10, 1, 'lgray'); }
+      else {   // fallen: it leans hard against the door, top wedged under the frame, spilled boxes on the floor
+        for (let i = 0; i <= 21; i++) { const x = Math.round(i * 0.85), y = 2 + i * 2; R(x, y, 11, 3, 'gray'); R(x, y, 1, 3, 'lgray'); R(x + 10, y, 1, 3, 'navy'); }
+        for (const k of [4, 9, 14, 19]) R(Math.round(k * 0.85) + 1, 3 + k * 2, 9, 1, 'navy');
+        R(20, 41, 6, 5, 'cream'); R(20, 41, 6, 1, 'white'); R(27, 43, 4, 3, 'red'); R(14, 44, 5, 2, 'olive');
+      }
+      break; }
     case 'mop': R(9, 10, 6, 6, 'teal'); R(9, 10, 6, 1, 'lgray'); R(5, 1, 1, 12, 'olive'); R(3, 13, 5, 3, 'lgray'); break;
     case 'rack': R(0, 2, 32, 2, 'lgray'); R(1, 4, 1, 12, 'gray'); R(30, 4, 1, 12, 'gray'); R(0, 15, 4, 1, 'gray'); R(28, 15, 4, 1, 'gray'); R(8, 0, 1, 3, 'lgray'); R(24, 0, 1, 3, 'lgray'); break;
     case 'safe': {
@@ -2026,11 +2554,18 @@ function drawObject(o) {
       rect(sx + o.w * 8 - 2, py + 2, 4, 2, o.powered ? ((frame >> 3) % 2 ? 'green' : 'cyan') : 'red');
       break; }
     case 'hide': {
-      const hidden = P.hidden && Math.abs(P.x - (o.x + o.w / 2) * 16) < 8;
+      const hidden = P.hidden && P.hideObj === o;
+      if (o.kind === 'doorway') {   // a dark doorway set into the wall: step in to hide
+        if (o.hut) { R(-6, -6, 28, 6, 'dred'); R(-6, -6, 28, 1, 'red'); R(-4, 0, 3, 48, 'dred'); R(17, 0, 3, 48, 'dred'); }
+        R(-2, -2, 20, 50, 'gray'); R(-2, -2, 20, 1, 'lgray'); R(-1, 47, 18, 1, 'lgray');
+        R(0, 0, 16, 48, 'navy'); R(2, 4, 12, 44, hidden ? 'navy' : 'blue'); R(3, 5, 10, 18, 'navy'); R(3, 26, 10, 20, 'navy'); R(11, 26, 2, 2, 'amber');
+        R(4, -6, 8, 3, (frame >> 6) % 7 ? 'cream' : 'gray');   // little lamp over the door
+        break;
+      }
       R(0, 6, o.w * 16, 26, 'teal'); R(0, 6, o.w * 16, 2, hidden ? 'teal' : 'lgray'); R(1, 9, o.w * 16 - 2, 1, 'navy');
       for (let x = 4; x < o.w * 16 - 2; x += 6) R(x, 12, 2, 18, 'navy');
       R(2, 30, 4, 2, 'gray'); R(o.w * 16 - 6, 30, 4, 2, 'gray');
-      if (hidden) { R(0, 2, o.w * 16, 4, 'teal'); R(0, 2, o.w * 16, 1, 'lgray'); R(10, 6, 3, 1, glowColor()); R(18, 6, 3, 1, glowColor()); }   // peeking out
+      if (hidden) { R(0, 2, o.w * 16, 4, 'teal'); R(0, 2, o.w * 16, 1, 'lgray'); if (!P.peek) { R(10, 6, 3, 1, glowColor()); R(18, 6, 3, 1, glowColor()); } }   // eyes in the gap
       break; }
     case 'billboard': {
       const w = o.w * 16;
@@ -2057,12 +2592,31 @@ function deltaPose() {
   let pose = 'idle', ph = (frame >> 4) % 8;
   if (P.dead) pose = 'down';
   else if (P.climb) { pose = 'climb'; ph = P.climbF; }
-  else if (P.throwT > 0 || P.swingT > 7) pose = 'throw';
-  else if (P.reachT > 0 || P.swingT > 0) pose = 'reach';
+  else if (P.swingT > 10) pose = 'throw';
+  else if (P.swingT > 0) pose = 'swing';
+  else if (P.throwT > 0) pose = 'throw';
+  else if (P.reachT > 0) pose = 'reach';
   else if (!P.ground) pose = P.vy < 0 ? 'jump' : 'fall';
   else if (P.crouch) pose = 'crouch';
   else if (Math.abs(P.vx) > 0.15) { pose = Math.abs(P.vx) > 1.7 ? 'run' : 'walk'; ph = Math.floor(P.ph); }
   return { pose, ph };
+}
+// Hiding: in a dumpster Delta sometimes lifts the lid and peeks out; in a doorway Delta is a dark shape
+// that leans its head out now and then.
+function drawHidden() {
+  const o = P.hideObj, t = P.hideT % 230;
+  const peek = (t > 80 && t < 180) ? Math.min(t - 80, 180 - t, 18) >> 1 : 0;
+  P.peek = peek > 2;
+  const look = deltaLook({ pose:'idle', ph:0, flip:P.face < 0, glow:glowColor(), dmg:dmgLevel() });
+  const f = deltaFrame(look), sx = Math.round(P.x - 8 - cam.x), top = Math.round(P.y - 24 - cam.y + HUD);
+  if (o.kind === 'doorway') {
+    const sil = deltaFrame(Object.assign({}, look, { outfit:'none', scarf:false, pal:['navy', 'blue', glowColor()] }));
+    for (const im of sil.imgs) { if (peek) cx.drawImage(im, 0, 11, im.width, im.height - 11, sx, top + 11, im.width, im.height - 11); else cx.drawImage(im, sx, top); }   // body stays in the dark
+    if (peek) { const off = Math.round(peek * 0.7) * (P.face || 1); for (const im of f.imgs) cx.drawImage(im, 0, 0, 16, 12, sx + off, top, 16, 12); }
+  } else if (peek) {
+    const lid = o.y * 16 + 6 - cam.y + HUD, show = peek + 1;
+    for (const im of f.imgs) cx.drawImage(im, 0, 0, 16, show, sx, lid - show, 16, show);
+  }
 }
 function drawPlayer() {
   if (P.hidden) return;
@@ -2094,7 +2648,8 @@ function drawWires() {
 }
 
 function drawPlay() {
-  const ix = Math.round(cam.x), iy = Math.round(cam.y);
+  const sh = L.shake > 0 ? Math.min(3, L.shake / 4) : 0;
+  const ix = Math.round(cam.x + (sh ? (rnd() - 0.5) * 2 * sh : 0)), iy = Math.round(cam.y + (sh ? (rnd() - 0.5) * 2 * sh : 0));
   cx.drawImage(L.canvas, ix, iy, W, VIEW_H, 0, HUD, W, VIEW_H);
   // flashes from sparking wires light up the walls
   if (L.flashes.length) {
@@ -2110,14 +2665,17 @@ function drawPlay() {
   if (frame % 5 === 0) for (const a of L.anim) if (a.k === '~1' && rnd() < 0.05) part(a.tx * 16 + rnd() * 16, a.ty * 16 + 2, (rnd() - 0.5) * 0.4, -0.5 - rnd(), rnd() < 0.5 ? 'amber' : 'cream', 26);
   cx.save(); cx.beginPath(); cx.rect(0, HUD, W, VIEW_H); cx.clip();
   drawWires();
-  for (const o of L.objs) if (o.t !== 'hide') drawObject(o);
+  for (const o of L.objs) if (o.t !== 'hide' || o.kind === 'doorway') drawObject(o);
+  if (P.hidden && P.hideObj && P.hideObj.kind === 'doorway') drawHidden();
   for (const c of L.crates) drawCrate(c);
   drawEnemies();
   for (const it of L.world) if (!it.gone) qSprite(itemSprite(it.k), it.x - 4 - cam.x, it.y - 8 - cam.y + HUD + (it.fly || it.hang ? 0 : Math.round(Math.sin((frame + it.x) / 12))));
   drawPlayer();
   for (const p of L.parts) qDot(p.x - cam.x, p.y - cam.y + HUD, p.col);
   flushSprites();
-  for (const o of L.objs) if (o.t === 'hide') drawObject(o);   // dumpsters cover Delta
+  for (const o of L.objs) if (o.t === 'hide' && o.kind !== 'doorway') drawObject(o);   // dumpsters cover Delta
+  if (P.hidden && P.hideObj && P.hideObj.kind !== 'doorway') drawHidden();
+  if (L.ventCover) { const v = L.ventCover, vx = Math.round(v.x - cam.x), vy = Math.round(v.y - cam.y + HUD); if (v.land) { rect(vx - 2, vy + 6, 22, 3, 'gray'); rect(vx - 2, vy + 6, 22, 1, 'lgray'); for (let x = 0; x < 20; x += 3) rect(vx + x - 1, vy + 7, 1, 2, 'navy'); } else { rect(vx, vy, 18, 10, 'gray'); rect(vx + 1, vy + 1, 16, 8, 'navy'); for (let y = 2; y < 9; y += 2) rect(vx + 2, vy + y, 14, 1, 'lgray'); } }
   cx.restore();
   drawDarkness();
   // thought bubbles
@@ -2308,6 +2866,9 @@ function die(reason) {
 function levelClear() { if (L.cleared) return; L.cleared = true; SND.play('clear'); setState('clear'); }
 function continueGame() {
   P.dead = false; P.hp = 3; P.fuel = Math.max(P.fuel, 50); P.out = -1; P.invul = 90;
+  // the Warden goes back into the vents if it caught you (you get a fresh start at the chase)
+  const dog = L.enemies.find(e => e.type === 'dog');
+  if (dog && !L.dogLocked && !dog.hidden) { dog.hidden = true; dog.state = 'lurk'; const tr = L.objs.find(o => o.cut === 'warden'); if (tr) tr.done = false; }
   for (const e of L.enemies) if (e.type === 'drone' && e.state === 'alert') e.state = 'patrol';
   L.bullets = [];
   respawn(); setState('play'); SND.play(L.music);
@@ -2452,7 +3013,9 @@ function drawBox(x, y, w, h) { rect(x, y, w, h, 'navy'); rect(x, y, w, 1, 'white
 function goalText() {
   if (L.city) {
     const shut = L.objs.filter(o => o.t === 'door' && /^g\d+$/.test(o.id) && !o.want).map(o => +o.id.slice(1));
-    return shut.length ? 'OPEN GATE ' + Math.min(...shut) + ' OF 18' : 'FIND THE SECURITY OFFICE ON THE ROOFTOPS';
+    if (shut.length) return 'OPEN GATE ' + Math.min(...shut) + ' OF 18';
+    if (L.dogLocked) return 'JUMP INTO THE VENT IN THE CLOSET';
+    return progress.codes < 2 ? 'FIND THE SECURITY OFFICE ON THE ROOFTOPS' : 'GET DOWN THE HALLWAY TO THE CLOSET';
   }
   return !L.powered ? 'GET THE POWER BACK ON' : progress.codes < 1 ? 'USE THE SECURITY TERMINAL' : 'REACH THE CLOSET AND JUMP INTO THE VENT';
 }
@@ -2579,8 +3142,10 @@ addEventListener('resize', resize); resize();
 buildAnimTiles(); bakeTitle();
 
 let acc = 0, lastT = performance.now();
+let MANUAL = false;   // tests can step the game frame by frame
 function loop(t) {
   acc += Math.min(100, t - lastT); lastT = t;
+  if (MANUAL) acc = 0;
   while (acc >= 1000 / 60) { pollInput(); update(); frame++; acc -= 1000 / 60; }
   draw();
   requestAnimationFrame(loop);
@@ -2588,7 +3153,9 @@ function loop(t) {
 requestAnimationFrame(loop);
 // small hook for automated tests
 window.__SO = { get state() { return state; }, get P() { return P; }, get L() { return L; }, get ui() { return ui; }, get dialog() { return dialog; },
-  progress, SAVE, setState, startGame, startLevel, loadLevel, signal, solidRects, set SR(v) { SR = v; } };
+  progress, SAVE, setState, startGame, startLevel, loadLevel, signal, solidRects, set SR(v) { SR = v; },
+  step(n, keys = []) { MANUAL = true; IN.kb = {}; for (const k of keys) IN.kb[k] = true; for (let i = 0; i < n; i++) { pollInput(); update(); frame++; } draw(); },
+  get state2() { return state; }, deltaFrame, drawDeltaAt, get cam() { return cam; } };
 </script>
 <script src="../../arcade/back.js"></script>
 </body>
