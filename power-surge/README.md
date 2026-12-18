@@ -4,10 +4,10 @@ A first-person shooter through the history of video games. Lightning hits Dex's 
 
 | Level | Era | Kind of game | Weapon found there |
 |---|---|---|---|
-| 1 | 1977, the Woodgrain Age | one-screen arcade shooter | Pixel Blaster |
+| 1 | 1977, the Woodgrain Age | one-screen arcade shooter, eight waves | Pixel Blaster |
 | 2 | 1985, the 8-Bit Kingdom | platformer | Ember Flinger |
-| 3 | 1991, the 16-Bit Realm | fantasy RPG (key, door, boss) | Hero's Blade |
-| 4 | 1996, the Polygon Age | 3D collect-a-thon | Poly Scattergun |
+| 3 | 1991, the 16-Bit Realm | fantasy RPG (two keys, two doors, boss) | Hero's Blade |
+| 4 | 1996, the Polygon Age | 3D collect-a-thon, eight stars | Poly Scattergun |
 | 5 | 2005, the HD Era | sci-fi shooter with a recharging shield | Plasma Rifle |
 | 6 | 2017, the Online Era | battle royale with a closing storm | Boom Launcher |
 | 7 | 20XX, the Virtual Frontier | VR arena and the final boss | Photon Gauntlets |
@@ -22,6 +22,9 @@ Every weapon stays with you for the rest of the game.
 - `js/audio.js`: sound effects and music
 - `js/cutscenes.js`: the story scenes and their text
 - `js/game.js`: the engine
-- `js/three.min.js`: three.js (MIT licence, see `three.LICENSE.txt`)
+- `js/three.min.js`, `js/GLTFLoader.js`: three.js (MIT licence, see `three.LICENSE.txt`)
+- `models/*.glb`: the 3D enemies (robot, drone, zombie, hound, reactor, Glitch King)
+- `blender/build_models.py`: builds those models; run `blender -b -P power-surge/blender/build_models.py`
+- `img/`: painted pictures for the menu, title cards and cutscenes
 
-There are no image or sound files. When you change a script, bump its `?v=` number in `index.html`.
+Sound and the older eras' art are made in code. When you change a script, bump its `?v=` number in `index.html`.

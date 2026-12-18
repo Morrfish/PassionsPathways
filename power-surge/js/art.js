@@ -152,7 +152,38 @@
     return new T.MeshBasicMaterial({ color: col, wireframe: !o.solid });
   }
   A.mat = matFor;
+  /* models built in Blender (models/*.glb). If one has not loaded, the simple code-built shape is used instead. */
+  const GLB = {}, GLBFILE = { zombie: 'zombie', hound: 'hound', trooper: 'mech', rival: 'mech', brute: 'mech', drone: 'drone', reactor: 'reactor', glitch: 'glitch' }, gmats = {};
+  A.loadModels = function () {
+    if (!window.GLTFLoader) return; const L = new window.GLTFLoader();
+    for (const f of ['mech', 'drone', 'zombie', 'hound', 'reactor', 'glitch']) L.load('models/' + f + '.glb?v=2', (g) => { GLB[f] = g.scene; }, undefined, () => { });
+  };
+  function glbMat(src, style, col) {
+    const k = style + src.name + (col === undefined ? '' : col); if (gmats[k]) return gmats[k];
+    const c = col === undefined ? src.color.getHex() : col, glow = src.emissive && src.emissive.getHex() > 0; let m;
+    if (style === 'poly') m = A.snap(new T.MeshLambertMaterial({ color: c, flatShading: true, emissive: glow ? c : 0 }));
+    else if (style === 'toon') m = new T.MeshLambertMaterial({ color: c, emissive: glow ? c : 0 });
+    else { m = src.clone(); m.color.setHex(c); if (glow) { m.emissive.setHex(c); m.emissiveIntensity = 1.4; } }
+    return (gmats[k] = m);
+  }
+  function fromGlb(name, style, tint) {
+    const g = new T.Group(), o = GLB[GLBFILE[name]].clone(true), parts = {}; g.add(o);
+    const cols = tint || (name === 'brute' ? [0x7a2a2a, 0, 0xffe14d] : null);
+    o.traverse((c) => {
+      if (['head', 'armL', 'armR', 'legL', 'legR', 'rotor', 'core', 'crown'].indexOf(c.name) >= 0) parts[c.name] = c;
+      if (c.isMesh) { const n = c.material.name; c.material = glbMat(c.material, style, cols && n === 'armor' ? cols[0] : cols && n === 'accent' ? cols[2] : undefined); }
+    });
+    if (name === 'brute') g.scale.setScalar(1.3);
+    if (name === 'zombie') parts.armL.rotation.x = parts.armR.rotation.x = -1.4;
+    if (name === 'trooper' || name === 'rival') parts.armR.rotation.x = -1.5;
+    if (name === 'glitch') {
+      const fc = cv(256, 192), ft = new T.CanvasTexture(fc); ft.magFilter = T.NearestFilter;
+      const face = new T.Mesh(new T.PlaneGeometry(3.0, 2.14), new T.MeshBasicMaterial({ map: ft })); face.position.set(0, 1.8, 1.02); g.add(face); parts.face = face; parts.faceCanvas = fc; parts.faceTex = ft;
+    }
+    g.userData.parts = parts; g.userData.mats = []; g.userData.baseScale = g.scale.x; return g;
+  }
   A.mesh = function (name, style, tint) {
+    if (GLBFILE[name] && GLB[GLBFILE[name]]) return fromGlb(name, style === 'neon' ? 'hd' : style, tint);
     const g = new T.Group(), parts = {}; let mats = [];
     const m = (c, o) => { const mm = matFor(style, c, o); mats.push(mm); return mm; };
     const add = (geo, mat, x, y, z, nm) => { const o = new T.Mesh(geo, mat); o.position.set(x, y, z); g.add(o); if (nm) parts[nm] = o; return o; };
