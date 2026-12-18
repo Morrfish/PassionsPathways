@@ -362,7 +362,7 @@
     if (def.waves) {
       if (Wd.wave < def.waves.length && Wd.enemies.length === 0 && !Wd.bossDead) {
         Wd.waveT -= dt;
-        if (Wd.waveT <= 0) { Wd.wave++; Wd.waveT = 2.5; if (Wd.wave < def.waves.length) { for (const w of def.waves[Wd.wave]) for (let i = 0; i < w[1]; i++) { const s = PS.ENEMIES[w[0]].big && w[1] === 1 ? [Wd.w, 10] : freeSpot(def.spawnZ[0], def.spawnZ[1]); spawn(w[0], s[0], s[1]); } const boss = def.waves[Wd.wave][0][0] === 'glitch'; if (Wd.wave > 0) { for (const k of ['health', 'ammo']) { const s = freeSpot(Wd.h - 12, Wd.h - 3); addPick(k, s[0], s[1], 0); } } msg(boss ? 'THE GLITCH KING!' : def.waves[Wd.wave][0][0] === 'mothership' ? 'MOTHERSHIP!' : 'WAVE ' + (Wd.wave + 1) + ' OF ' + def.waves.length, 2.5); AU.sfx(boss ? 'thunder' : 'weapon'); } }
+        if (Wd.waveT <= 0) { Wd.wave++; Wd.waveT = 2.5; if (Wd.wave < def.waves.length) { for (const w of def.waves[Wd.wave]) for (let i = 0; i < w[1]; i++) { const s = PS.ENEMIES[w[0]].big && w[1] === 1 ? [Wd.w, 10] : freeSpot(def.spawnZ[0], def.spawnZ[1]); spawn(w[0], s[0], s[1]); } const boss = def.waves[Wd.wave][0][0] === 'glitch'; if (Wd.wave > 0) { for (const k of ['health', 'ammo']) { const s = freeSpot(Wd.h - 12, Wd.h - 3); addPick(k, s[0], s[1], 0); } } msg(boss ? 'THE GLITCH KING!' : def.waves[Wd.wave][0][0] === 'mothership' ? 'MOTHERSHIP!' : 'WAVE ' + (Wd.wave + 1) + ' OF ' + def.waves.length, 2.5); AU.sfx(boss ? 'thunder' : 'weapon'); if (boss) AU.music('boss'); } }
       }
       done = Wd.wave >= def.waves.length; text = done ? 'Go to the exit!' : 'WAVE ' + Math.min(def.waves.length, Math.max(1, Wd.wave + 1)) + ' / ' + def.waves.length + '   enemies: ' + Wd.enemies.length;
       target = near(Wd.enemies);
@@ -422,10 +422,10 @@
     if (n >= 6) { save.won = true; store(); CUT.play('ending', () => { toMenu(); }); }
     else CUT.play('after' + (n + 1), () => startLevel(n + 1));
   }
-  function die() { G.state = 'dead'; AU.sfx('die'); AU.music(null); if (document.exitPointerLock) document.exitPointerLock(); $('deadEra').textContent = ['GAME OVER', 'GAME OVER', 'THY QUEST HATH ENDED', 'YOU DIED', 'MISSION FAILED', 'ELIMINATED', 'CONNECTION LOST'][G.level]; show('dead'); }
+  function die() { G.state = 'dead'; AU.sfx('die'); AU.music(null); AU.playing = null; if (document.exitPointerLock) document.exitPointerLock(); $('deadEra').textContent = ['GAME OVER', 'GAME OVER', 'THY QUEST HATH ENDED', 'YOU DIED', 'MISSION FAILED', 'ELIMINATED', 'CONNECTION LOST'][G.level]; show('dead'); }
   function pause() { if (G.state !== 'play') return; G.state = 'pause'; show('pause'); if (document.exitPointerLock) document.exitPointerLock(); }
   function resume() { if (G.state !== 'pause') return; G.state = 'play'; show(null); lock(); }
-  function toMenu() { G.state = 'menu'; Wd = null; G.p = null; document.body.className = ''; $('hud').classList.add('hide'); show('menu'); $('btnContinue').classList.toggle('hide', save.reached < 2); AU.music(0); menuBg(); }
+  function toMenu() { G.state = 'menu'; Wd = null; G.p = null; document.body.className = ''; $('hud').classList.add('hide'); show('menu'); $('btnContinue').classList.toggle('hide', save.reached < 2); AU.music('title'); menuBg(); }
   function newGame() { save.weapons = [1]; G.score = 0; G.p = null; store(); CUT.play('intro', () => startLevel(0)); show(null); }
   function menuBg() {
     const c = $('menuBg'), x = c.getContext('2d');
@@ -487,7 +487,7 @@
     const sl = (id, k, f) => { const e = $(id); e.value = save[k]; e.oninput = () => { save[k] = +e.value; store(); AU.setVol(save.vol, save.mvol); if (f) f(); }; };
     sl('optSens', 'sens'); sl('optVol', 'vol'); sl('optMus', 'mvol');
     $('btnContinue').classList.toggle('hide', save.reached < 2);
-    $('menu').addEventListener('pointerdown', () => { AU.init(); if (G.state === 'menu' && !G.menuSong) { G.menuSong = true; AU.music(0); } }, true);
+    AU.want = 'title'; for (const ev of ['pointerdown', 'keydown', 'touchstart']) addEventListener(ev, () => AU.wake(), true);
   }
 
   /* ---------- main loop ---------- */

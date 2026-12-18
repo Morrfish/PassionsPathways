@@ -94,24 +94,26 @@
 
   /* painted pictures (img/ folder) that some scenes use */
   const PICS = {};
-  function pic(x, name, t, zoom) {
-    let im = PICS[name]; if (!im) { im = PICS[name] = new Image(); im.src = 'img/' + name + '.jpg'; }
-    if (!im.complete || !im.naturalWidth) { R(x, '#000', 0, 0, W, H); return; }
-    const z = 1 + (zoom || 0) * Math.min(1, t / 6), w = W * z, h = H * z; x.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
+  /* zoom: how much it creeps in over 6 seconds. z0: starting zoom. fx, fy: the spot (0-1) the zoom holds on. */
+  function pic(x, name, t, zoom, z0, fx, fy) {
+    let im = PICS[name]; if (!im) { im = PICS[name] = new Image(); im.src = 'img/' + name + '.jpg?v=1'; }
+    if (!im.complete || !im.naturalWidth) { R(x, '#000', 0, 0, W, H); return false; }
+    const z = (z0 || 1) + (zoom || 0) * Math.min(1, t / 6), w = W * z, h = H * z; x.drawImage(im, -(w - W) * (fx === undefined ? 0.5 : fx), -(h - H) * (fy === undefined ? 0.5 : fy), w, h); return true;
   }
-  CS.preload = function () { pic({ fillRect() { }, drawImage() { } }, 'sucked-in', 0); pic({ fillRect() { }, drawImage() { } }, 'glitch-king', 0); };
+  const flash = (x, a) => { if (a > 0) R(x, 'rgba(255,255,255,' + Math.min(1, a) + ')', 0, 0, W, H); };
+  CS.preload = function () { const no = { fillRect() { }, drawImage() { } }; for (const n of ['intro-house', 'intro-playing', 'intro-strike', 'intro-pulled', 'intro-pip', 'intro-king', 'intro-portals']) pic(no, n, 0); };
 
   /* ---- the script ---- */
   const S = CS.SCRIPTS = {
     intro: [
-      { d: (x, t) => house(x, t, (t % 2.6) > 2.4), sfx: 'thunder', text: 'It was the stormiest night of the whole summer.' },
-      { d: (x, t) => { room(x, t); dex(x, 160, 152, 1.5, { back: 1, sit: 1, arms: 'pad' }); }, text: 'Dex did not care. Dex had EVERY game console ever made, and all of them were plugged into one TV.' },
-      { d: (x, t) => { room(x, t); dex(x, 160, 152, 1.5, { back: 1, sit: 1, arms: 'pad' }); R(x, '#ddd', 150, 132, 22, 5); R(x, 'rgba(255,120,0,' + (0.4 + Math.sin(t * 10) * 0.3) + ')', 146, 128, 30, 12); }, text: 'One power strip. Nine consoles. "That thing is going to catch fire," Mom always said. Mom was almost right.' },
-      { d: (x, t) => { const f = t < 0.5 || (t > 1 && t < 1.3); if (f) { house(x, t, true); } else { room(x, t, { glow: Math.min(1.4, t * 0.5), dark: 1 }); dex(x, 160, 152, 1.5, { back: 1, sit: 1, arms: 'up' }); } }, sfx: 'zap', text: 'KRA-KOOOM! Lightning hit the antenna, ran down the wire and jumped into all nine consoles at once.' },
-      { d: (x, t) => { pic(x, 'sucked-in', t, 0.12); if (t < 0.25) R(x, 'rgba(255,255,255,' + (1 - t * 4) + ')', 0, 0, W, H); }, sfx: 'portal', text: 'The screen went white. Then it PULLED. Dex, his socks and his snack were sucked right into the TV!' },
-      { d: (x, t) => { R(x, '#000', 0, 0, W, H); if (t > 1) pip(x, 160, 90, t, 1); }, text: 'Darkness. Then one tiny square of light. "Hi! I am Pip. I am the very first pixel. You are inside the games now."' },
-      { d: (x, t) => { R(x, '#02153c', 0, 0, W, H); const im = PICS['glitch-king']; if (im && im.naturalWidth) x.drawImage(im, 150, 4 + Math.sin(t * 2) * 3, 150, 171); else glitchKing(x, t, 220, 80, 0.9); pip(x, 80, 90, t, 1); }, sfx: 'zap', text: '"That lightning woke up something bad: the GLITCH KING. He lives in the newest console. To get home you must beat him."' },
-      { d: (x, t) => { R(x, '#000', 0, 0, W, H); pip(x, 160, 70, t, 1); for (let i = 0; i < 7; i++) { R(x, i === 0 ? '#5cff5c' : '#333', 62 + i * 30, 120, 22, 12); } R(x, '#fff', 62 + ((t * 2) % 7 | 0) * 30, 136, 22, 2); }, text: '"The only way there is THROUGH every console, oldest to newest. Grab a blaster. We start in 1977!"' }
+      { d: (x, t) => { if (!pic(x, 'intro-house', t, 0.1, 1, 0.6, 0.3)) house(x, t, false); flash(x, (t % 3.1) > 2.95 ? 0.6 : 0); }, sfx: 'thunder', text: 'It was the stormiest night of the whole summer.' },
+      { d: (x, t) => { if (!pic(x, 'intro-playing', t, 0.25, 1.15, 0.42, 0.1)) room(x, t); }, text: 'Dex did not care. Dex had EVERY game console ever made, and all of them were plugged into one TV.' },
+      { d: (x, t) => { if (!pic(x, 'intro-playing', t, 0.3, 1.3, 0.85, 0.95)) room(x, t); R(x, 'rgba(255,90,0,' + (0.1 + Math.sin(t * 10) * 0.08) + ')', 0, 0, W, H); }, text: 'One power strip. Nine consoles. "That thing is going to catch fire," Mom always said. Mom was almost right.' },
+      { d: (x, t) => { if (!pic(x, 'intro-strike', t, 0.12, 1, 0.7, 0.3)) room(x, t, { glow: 1.2, dark: 1 }); flash(x, t < 0.4 ? 1 - t * 2.5 : (t > 1.2 && t < 1.4) ? 0.7 : 0); }, sfx: 'zap', text: 'KRA-KOOOM! Lightning hit the antenna, ran down the wire and jumped into all nine consoles at once.' },
+      { d: (x, t) => { if (!pic(x, 'intro-pulled', t, 0.15, 1, 0.65, 0.2)) room(x, t, { glow: 1.5, dark: 1 }); flash(x, 1 - t * 4); }, sfx: 'portal', text: 'The screen went white. Then it PULLED. Dex, his socks and his snack were sucked right into the TV!' },
+      { d: (x, t) => { if (!pic(x, 'intro-pip', t, 0.25, 1, 0.5, 0.52)) { R(x, '#000', 0, 0, W, H); pip(x, 160, 90, t, 1); } R(x, 'rgba(0,0,0,' + Math.max(0, 1 - t) + ')', 0, 0, W, H); }, text: 'Darkness. Then one tiny square of light. "Hi! I am Pip. I am the very first pixel. You are inside the games now."' },
+      { d: (x, t) => { if (!pic(x, 'intro-king', t, 0.12, 1, 0.65, 0.3)) { R(x, '#000', 0, 0, W, H); glitchKing(x, t, 220, 80, 0.9); } flash(x, t < 0.3 ? 0.8 - t * 2.6 : 0); }, sfx: 'zap', text: '"That lightning woke up something bad: the GLITCH KING. He lives in the newest console. To get home you must beat him."' },
+      { d: (x, t) => { if (!pic(x, 'intro-portals', t, 0.14, 1, 0.2, 0.5)) { R(x, '#000', 0, 0, W, H); pip(x, 160, 70, t, 1); } }, text: '"The only way there is THROUGH every console, oldest to newest. Grab a blaster. We start in 1977!"' }
     ],
     after1: [
       { era: 1, d: (x, t) => { inside(x, t, 1); dex(x, 120, 150, 1.4, { arms: 'up' }); pip(x, 190, 100, t, 1); }, text: '"You cleared the screen! Back then, that was the whole game. One screen, forever, just getting faster."' },
@@ -152,7 +154,7 @@
     el = document.getElementById('cut'); can = document.getElementById('cutCanvas'); txt = document.getElementById('cutText'); hint = document.getElementById('cutHint');
     ctx = can.getContext('2d'); low = low || document.createElement('canvas'); lctx = low.getContext('2d');
     cur = { list: S[name], i: -1, t: 0, shown: 0, done: done, last: performance.now() };
-    el.classList.remove('hide'); PS.audio.music(0); CS.preload(); next(); requestAnimationFrame(loop);
+    el.classList.remove('hide'); PS.audio.music(name === 'ending' ? 'ending' : 'story'); CS.preload(); next(); requestAnimationFrame(loop);
   };
   function next() {
     cur.i++; if (cur.i >= cur.list.length) { const d = cur.done; cur = null; el.classList.add('hide'); if (d) d(); return; }
