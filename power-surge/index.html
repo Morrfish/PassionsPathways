@@ -76,7 +76,12 @@ body{--c:#fff}
 
 /* menus */
 .screen{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(3,2,10,.9);padding:16px;overflow-y:auto;text-align:center}
-#menu{background:linear-gradient(rgba(5,3,13,.55),rgba(5,3,13,.88)),url(img/sucked-in.jpg) center/cover #05030d}
+#menu{background:linear-gradient(rgba(5,3,13,0) 62%,rgba(5,3,13,.8)),url(img/title.jpg?v=1) center top/cover #05030d;justify-content:flex-end;padding-bottom:34px}
+#menu .logo,#menu .sub{position:absolute;left:-9999px}
+#menu #menuBg{display:none}
+@media (max-aspect-ratio:13/10){#menu{background-size:auto,100% auto;background-repeat:no-repeat;justify-content:flex-start;padding-top:calc(56vw + 24px)}}
+#menu .mrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:980px}
+#menu .btn{min-width:200px;background:rgba(18,9,42,.88)}
 #menuBg{position:absolute;left:0;right:0;bottom:0;width:100%;height:30%;image-rendering:pixelated;z-index:-1;opacity:.8}
 .cast{width:min(92vw,640px);border:3px solid #fff}
 .logo{font-family:Impact,'Arial Black',sans-serif;font-size:clamp(54px,13vw,150px);line-height:.9;letter-spacing:4px;color:#fff06a;text-shadow:0 0 30px #ff4df0,5px 5px 0 #ff4df0,10px 10px 0 #3bd0ff;transform:skewX(-7deg)}
@@ -120,11 +125,13 @@ h2{font-size:clamp(24px,4vw,44px);margin:0;color:#fff06a;letter-spacing:3px}
   <canvas id="menuBg" width="320" height="180"></canvas>
   <div class="logo">POWER <span>SURGE</span></div>
   <div class="sub">SUCKED INTO THE SCREEN</div>
+  <div class="mrow">
   <button class="btn" id="btnNew">NEW GAME</button>
   <button class="btn hide" id="btnContinue">CONTINUE</button>
   <button class="btn" id="btnLevels">LEVEL SELECT</button>
   <button class="btn" id="btnHow">HOW TO PLAY</button>
   <button class="btn" id="btnOpts">OPTIONS</button>
+  </div>
   <div class="foot" id="sndHint">Click anywhere to turn the music on &bull; A Morrfish game &bull; seven eras, seven weapons, one very angry television</div>
 </div>
 
