@@ -95,6 +95,39 @@ button.chip:hover{background:#4a44a0}
 #tabs{display:flex;gap:6px;margin:8px 0 6px}
 #tabs button{padding:7px 14px;border-radius:11px 11px 4px 4px;background:#262068;font-weight:800;border-bottom:3px solid transparent}
 #tabs button.on{background:#3b3590;border-bottom-color:#ffb938}
+.chip.skill{background:#8a2e6a}
+#logoImg{width:min(520px,92%);height:auto;display:block;margin:-6px auto 2px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
+#pickRow .btn{display:flex;flex-direction:column;gap:6px;align-items:center;max-width:270px;padding:16px}
+#pickRow small{font-size:.8rem;font-weight:600;opacity:.9;line-height:1.3}
+#vitals{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;padding:3px 12px;border-radius:999px;background:rgba(18,14,50,.7);font-weight:800;font-size:.95rem;white-space:nowrap}
+#hearts{letter-spacing:-2px;font-size:.85rem}
+#hud.surv #held{bottom:124px}
+@media(max-width:640px){#hud.surv #held{bottom:92px}}
+#biome{position:absolute;left:50%;top:58px;transform:translateX(-50%);padding:5px 14px;border-radius:999px;background:rgba(18,14,50,.7);font-weight:800;opacity:0;transition:opacity .6s;white-space:nowrap}
+#hurt{position:absolute;inset:0;background:radial-gradient(transparent 40%,rgba(220,20,30,.85));opacity:0;pointer-events:none}
+#hand{position:absolute;right:16%;bottom:70px;width:190px;height:190px;image-rendering:pixelated;transform-origin:80% 90%;transform:rotate(8deg);pointer-events:none}
+#hand.swing{animation:swing .25s ease-out}
+@keyframes swing{0%{transform:rotate(8deg)}40%{transform:rotate(-55deg) translate(-30px,10px)}100%{transform:rotate(8deg)}}
+#cmd{position:absolute;left:50%;bottom:130px;transform:translateX(-50%);width:min(640px,94vw);pointer-events:auto}
+#cmdOut{background:rgba(12,10,40,.88);border-radius:10px 10px 0 0;padding:8px 12px;font-size:.88rem;font-weight:600;line-height:1.4}
+#cmdRow{display:flex}
+#cmdIn{flex:1;background:#0f0c33;color:#fff;border:2px solid #6a5cff;border-radius:0 0 0 10px;padding:9px 12px;font:700 1rem ui-monospace,Menlo,Consolas,monospace;outline:none}
+#cmdX{background:#6a5cff;border-radius:0 0 10px 0;padding:0 14px;font-weight:800}
+.slot b{position:absolute;right:2px;bottom:0;font-size:.68rem;font-weight:800;text-shadow:0 1px 2px #000,0 0 3px #000}
+.slot.out canvas{opacity:.35}
+body.pad :focus{outline:3px solid #ffb938;outline-offset:2px}
+@media(max-width:640px){#vitals{bottom:64px;font-size:.8rem}#hand{width:120px;height:120px;right:30%;bottom:120px}#cmd{bottom:110px}}
+#designer{max-height:min(46vh,430px);overflow-y:auto;padding-right:6px;margin-top:8px}
+#designer .seg{margin-bottom:2px}
+#designer .seg button{padding:4px 8px;font-size:.8rem}
+#designer .seg.pats button{padding:2px;line-height:0}
+#designer .seg.pats canvas{width:30px;height:30px;image-rendering:pixelated;border-radius:5px}
+#designer .row{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:.84rem;font-weight:700}
+#designer .row label{display:flex;gap:6px;align-items:center}
+#designer input[type=range]{width:120px}
+#designer input[type=color]{width:38px;height:28px;padding:0;border:0;background:none}
+#designer .note{font-size:.82rem;background:#3a3a55;border-radius:8px;padding:6px 9px;margin-top:6px}
+#bOff{position:absolute;left:50%;top:14px;transform:translateX(-50%);padding:7px 14px;border-radius:999px;background:rgba(18,14,50,.8);font-weight:800;pointer-events:auto;border:2px solid #ffb938}
 .chip.animal{background:#2a6a52}.chip.body{background:#6a3a9a}.chip.acts{background:#8a5a12}.chip.size{background:#2e5a8a}
 #cpv{width:190px;height:190px}
 #paintRow{display:flex;gap:12px;flex-wrap:wrap}
@@ -116,6 +149,20 @@ button.chip:hover{background:#4a44a0}
 #pause .col{display:grid;gap:10px;margin-top:14px}
 #pause label{display:flex;gap:10px;align-items:center;justify-content:center;font-weight:700}
 #pause small{color:#a9a2e8}
+#room .card{width:min(640px,100%)}
+.rl{display:flex;gap:10px;align-items:center;font-weight:700;margin-bottom:12px}
+#room input{border-radius:10px;border:2px solid #5a52c8;background:#0f0c36;color:#fff;font:800 1.1rem system-ui;padding:8px 10px;outline:none;min-width:0}
+#rChoices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#rChoices>div{background:#262068;border-radius:14px;padding:12px 14px}
+#rChoices p{margin:4px 0 10px;color:#c9c3f5;font-size:.92rem}
+#rCode2{width:6.5em;text-transform:uppercase;letter-spacing:3px;text-align:center;margin-right:8px}
+#rCode{font:900 3.4rem ui-monospace,monospace;letter-spacing:10px;text-align:center;color:#ffb938;background:#0f0c36;border-radius:14px;padding:8px;margin:6px 0 10px;user-select:all;-webkit-user-select:all}
+#rList{list-style:none;padding:0;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:6px}
+#rList li{background:#262068;border-radius:999px;padding:4px 12px;font-weight:700}
+#rMsg{min-height:1.4em;color:#ffcf73;font-weight:700;margin:10px 0 0}
+#netBadge{position:absolute;left:10px;top:70px;font-size:13px;font-weight:700;background:rgba(18,14,50,.62);padding:4px 10px;border-radius:999px}
+#netBadge:empty{display:none}
+@media(max-width:560px){#rChoices{grid-template-columns:1fr}}
 /* tablets and phones */
 #game{touch-action:none}
 #touchUI{display:none}
@@ -142,6 +189,7 @@ body.touch #tools button{padding:10px 14px}
   <div id="cross"></div>
   <div id="toast"></div>
   <div id="mode"></div>
+  <div id="netBadge"></div>
   <div id="tools">
     <button id="bForge" class="pulse">✨ Forge <kbd>F</kbd></button>
     <button id="bBag">🎒 My Blocks <kbd>E</kbd></button>
@@ -160,9 +208,18 @@ body.touch #tools button{padding:10px 14px}
     <b>Move</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> &nbsp;<b>Jump</b> <kbd>Space</kbd> &nbsp;<b>Run</b> <kbd>Shift</kbd><br>
     <b>Break</b> left click or <kbd>Z</kbd> &nbsp;<b>Place</b> right click or <kbd>X</kbd><br>
     <b>Copy a block</b> <kbd>C</kbd> &nbsp;<b>Fly</b> <kbd>G</kbd> &nbsp;<b>Day/Night</b> <kbd>T</kbd><br>
-    <b>Creatures</b> right click to pet, left click sends it home<br>
+    <b>Creatures</b> right click to pet or ride, left click sends it home<br>
+    <b>Hop off</b> <kbd>Q</kbd> &nbsp;<b>Back to checkpoint</b> <kbd>R</kbd><br>
+    <b>Commands</b> <kbd>/</kbd> then type, like <i>/fill stone</i><br>
+    <b>Weapons</b> left click to hit or shoot<br>
     <b>Hide this</b> <kbd>H</kbd>
   </div>
+  <button id="bOff" class="hide">⬇ Hop off</button>
+  <div id="vitals" class="hide"><span id="hearts"></span><span id="sparks"></span></div>
+  <div id="biome"></div>
+  <div id="hurt"></div>
+  <canvas id="hand" width="96" height="96" class="hide"></canvas>
+  <div id="cmd" class="hide"><div id="cmdOut"></div><div id="cmdRow"><input id="cmdIn" maxlength="80" spellcheck="false" autocomplete="off"><button id="cmdX">✕</button></div></div>
   <div id="look"></div>
   <div id="held"></div>
   <div id="bar"></div>
@@ -170,11 +227,12 @@ body.touch #tools button{padding:10px 14px}
 
 <div id="title" class="screen">
   <div class="card">
-    <div id="logo">Prompt<span>lands</span></div>
-    <div id="tag">Build a world out of blocks and creatures you invent with words.</div>
+    <img id="logoImg" src="logo.webp" alt="Promptlands" width="900" height="450">
+    <div id="tag">Explore a world of biomes, caves and dungeons, and build it out of blocks, creatures and weapons you invent with words.</div>
     <div class="row">
       <button class="btn big" id="bPlay">▶ Play</button>
-      <button class="btn alt big hide" id="bNew">New World</button>
+      <button class="btn alt big" id="bNew">🌍 New World</button>
+      <button class="btn alt big" id="bJoin">👥 Play with friends</button>
     </div>
     <div id="how">
       <div><b>1. Describe it</b>Open the Forge and type what you want, like <i>glowing purple crystal that bounces</i> or <i>friendly dragon with wings</i>.</div>
@@ -188,7 +246,7 @@ body.touch #tools button{padding:10px 14px}
   <div class="card">
     <button class="x" data-close>✕</button>
     <h2>✨ The Forge</h2>
-    <div id="tabs"><button id="tabBlock" class="on">🧱 Make a block</button><button id="tabCreature">🐾 Make a creature</button></div>
+    <div id="tabs"><button id="tabBlock" class="on">🧱 Make a block</button><button id="tabCreature">🐾 Make a creature</button><button id="tabWeapon">⚔️ Make a weapon</button></div>
     <p class="sub" id="forgeSub"></p>
     <div id="forgeGrid">
       <div>
@@ -201,16 +259,18 @@ body.touch #tools button{padding:10px 14px}
           <div class="lbl">Need an idea?</div>
           <div class="chips" id="ideas"></div>
         </div>
+        <div id="designer" class="hide"></div>
         <div id="painter" class="hide">
-          <div class="lbl">Paint your block</div>
+          <div class="lbl" id="paintLbl">Paint your block</div>
           <div id="paintRow">
             <canvas id="paintCv" width="256" height="256"></canvas>
             <div id="ptools">
-              <div class="seg"><button data-face="all" class="on">All sides</button><button data-face="top">Top</button><button data-face="side">Sides</button><button data-face="bottom">Bottom</button></div>
+              <div class="seg" id="pFaces"><button data-face="all" class="on">All sides</button><button data-face="top">Top</button><button data-face="side">Sides</button><button data-face="bottom">Bottom</button></div>
               <div class="seg"><button data-tool="draw" title="Draw">✏️ Draw</button><button data-tool="fill" title="Fill an area">🪣 Fill</button><button data-tool="pick" title="Pick up a color from the block">💧 Pick</button><button data-tool="erase" title="Erase to make holes you can see through">🧽 Erase</button></div>
               <div id="swatches"></div>
               <label class="mix">Mix any color <input type="color" id="pcolor"></label>
-              <div class="seg"><button id="pUndo">↩ Undo</button><button id="pReset">Start over</button></div>
+              <div class="seg"><button id="pPic" title="Put one of your own pictures on it">🖼️ Add a picture</button><button id="pUndo">↩ Undo</button><button id="pReset">Start over</button></div>
+              <input type="file" id="pImg" accept="image/*" class="hide">
             </div>
           </div>
         </div>
@@ -218,13 +278,14 @@ body.touch #tools button{padding:10px 14px}
       <div>
         <div id="pvBox">
           <canvas id="pv" width="170" height="170"></canvas><canvas id="cpv" width="220" height="220" class="hide"></canvas>
-          <div id="pvFaces"><canvas id="pvTop" width="16" height="16" title="Top"></canvas><canvas id="pvSide" width="16" height="16" title="Side"></canvas></div>
+          <div id="pvFaces"><canvas id="pvTop" width="32" height="32" title="Top"></canvas><canvas id="pvSide" width="32" height="32" title="Side"></canvas></div>
           <input id="mname" maxlength="28" placeholder="Name your block" spellcheck="false">
         </div>
         <ul id="powers"></ul>
       </div>
     </div>
     <div id="forgeBtns">
+      <button class="btn alt" id="bDesign">🎛️ Design it</button>
       <button class="btn alt" id="bPaint">🎨 Paint it yourself</button>
       <button class="btn alt" id="bAgain">🔁 Try another look</button>
       <button class="btn" id="bAdd">✅ Add to my blocks</button>
@@ -236,18 +297,55 @@ body.touch #tools button{padding:10px 14px}
   <div class="card">
     <button class="x" data-close>✕</button>
     <h2>🎒 My Blocks and Creatures</h2>
-    <p class="sub">Click one to put it in your hand. Use ✏️ to change or paint a block you made. <button class="chip" id="bagForge">✨ Make a new one</button></p>
+    <p class="sub">Click one to put it in your hand. Use ✏️ to change, design or paint a block or creature you made. <button class="chip" id="bagForge">✨ Make a new one</button></p>
     <div id="bagGrid"></div>
     <div id="bagInfo"></div>
   </div>
 </div>
 
+<div id="room" class="screen hide">
+  <div class="card">
+    <button class="x" id="rBack">✕</button>
+    <h2>👥 Build with friends</h2>
+    <div id="rOff">
+      <p class="sub">Build in the same world at the same time. One person opens their world, and friends join with a code.</p>
+      <label class="rl">Your first name <input id="rName" maxlength="12" placeholder="Builder" spellcheck="false" autocomplete="off"></label>
+      <div id="rChoices">
+        <div><b>Invite friends to my world</b><p>You get a code to share. Friends build in your world with you.</p><button class="btn" id="rOpen">🌍 Open my world</button></div>
+        <div><b>Join a friend's world</b><p>Type the code your friend gives you.</p><input id="rCode2" maxlength="5" placeholder="CODE" spellcheck="false" autocomplete="off"><button class="btn" id="rGo">🚀 Join</button></div>
+      </div>
+    </div>
+    <div id="rOn" class="hide">
+      <p class="sub" id="rTitle"></p>
+      <div id="rCode"></div>
+      <ul id="rList"></ul>
+      <p class="sub" id="rNote"></p>
+      <button class="btn alt" id="rLeave"></button>
+    </div>
+    <div id="roomBody"></div>
+    <p id="rMsg"></p>
+  </div>
+</div>
+
+<div id="pick" class="screen hide">
+  <div class="card">
+    <button class="x" id="pickX">✕</button>
+    <h2>🌍 A brand new world</h2>
+    <p class="sub">Every new world is different: plains, forests, deserts, snow and mystic meadows, with lakes, caves, dungeons and portal ruins to find.</p>
+    <div class="row" id="pickRow">
+      <button class="btn big" id="pCreative">🎨 Creative<small>Build anything you like. Nothing can hurt you, and you can fly.</small></button>
+      <button class="btn big alt" id="pSurvival">⚔️ Survival<small>Collect blocks, earn sparks, forge weapons. Monsters come out at night.</small></button>
+    </div>
+  </div>
+</div>
 <div id="pause" class="screen hide">
   <div class="card">
     <h2>Paused</h2>
     <div class="col">
       <button class="btn big" id="bResume">▶ Keep building</button>
       <label>How far you can see <input type="range" id="view" min="3" max="8" step="1"></label>
+      <button class="btn alt" id="bRoom">👥 Build with friends</button>
+      <button class="btn alt" id="bCmd">⌨️ Type a command (fill, walls, and more)</button>
       <button class="btn alt" id="bSave">💾 Save to a file</button>
       <button class="btn alt" id="bLoad">📂 Open a saved file</button>
       <button class="btn alt" id="bReset">🌍 Start a new world</button>
@@ -258,10 +356,13 @@ body.touch #tools button{padding:10px 14px}
 </div>
 
 <script src="js/three.min.js"></script>
-<script src="js/materials.js?v=3"></script>
-<script src="js/world.js?v=3"></script>
-<script src="js/creatures.js?v=3"></script>
-<script src="js/game.js?v=3"></script>
+<script src="js/materials.js?v=6"></script>
+<script src="js/world.js?v=6"></script>
+<script src="js/peerjs.min.js"></script>
+<script src="js/net.js?v=6"></script>
+<script src="js/weapons.js?v=6"></script>
+<script src="js/creatures.js?v=6"></script>
+<script src="js/game.js?v=6"></script>
 <script src="../arcade/back.js" data-pos="tl"></script>
 </body>
 </html>

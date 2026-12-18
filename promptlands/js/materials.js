@@ -156,9 +156,26 @@
 
   /* ---------- drawing one face of a material ---------- */
   PL.encodePaint = function (px) { let b = ''; for (let i = 0; i < px.length; i++) b += String.fromCharCode(px[i]); return btoa(b); };
-  PL.decodePaint = function (str) { const b = atob(str), out = new Uint8ClampedArray(T * T * 4); for (let i = 0; i < out.length && i < b.length; i++) out[i] = b.charCodeAt(i); return out; };
+  /* a painted side is 16x16, or 32x32 when it came from a picture */
+  PL.decodePaint = function (str) { const b = atob(str), out = new Uint8ClampedArray(b.length >= 4096 ? 4096 : T * T * 4); for (let i = 0; i < out.length && i < b.length; i++) out[i] = b.charCodeAt(i); return out; };
+  PL.paintSize = px => px.length >= 4096 ? 32 : 16;
+  PL.shrinkPaint = function (px) {            // 32 -> 16
+    if (px.length < 4096) return px; const out = new Uint8ClampedArray(1024);
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const o = (x + y * 16) * 4; let a = 0, r = 0, g = 0, b = 0; for (let k = 0; k < 4; k++) { const i = ((x * 2 + (k & 1)) + (y * 2 + (k >> 1)) * 32) * 4, al = px[i + 3]; a += al; r += px[i] * al; g += px[i + 1] * al; b += px[i + 2] * al; } if (a) { out[o] = r / a; out[o + 1] = g / a; out[o + 2] = b / a; } out[o + 3] = a >= 510 ? 255 : 0; }
+    return out;
+  };
+  PL.growPaint = function (px) {              // 16 -> 32
+    if (px.length >= 4096) return px; const out = new Uint8ClampedArray(4096);
+    for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) { const i = ((x >> 1) + (y >> 1) * 16) * 4, o = (x + y * 32) * 4; out[o] = px[i]; out[o + 1] = px[i + 1]; out[o + 2] = px[i + 2]; out[o + 3] = px[i + 3]; }
+    return out;
+  };
+  /* the 32x32 picture of a side that the world and the previews show */
+  PL.renderTileHi = function (spec, face, frame) {
+    if (spec.paint && spec.paint[face]) return PL.growPaint(PL.decodePaint(spec.paint[face]));
+    return PL.growPaint(PL.renderTile(spec, face, frame));
+  };
   PL.renderTile = function (spec, face, frame) {
-    if (spec.paint && spec.paint[face]) return PL.decodePaint(spec.paint[face]);      // the player painted this side by hand
+    if (spec.paint && spec.paint[face]) return PL.shrinkPaint(PL.decodePaint(spec.paint[face]));      // the player painted this side by hand
     const out = new Uint8ClampedArray(T * T * 4), f = frame | 0;
     const ctx = { s: spec.seed | 0, f, ph: f / 4 };
     const c1 = spec.c1, c2 = spec.c2, ov = spec.overlays || [];
@@ -233,8 +250,27 @@
     sparkle: { icon: '✨', text: 'Gives off sparkles' },
     smoke: { icon: '💨', text: 'Gives off smoke' },
     bubbles: { icon: '🫧', text: 'Gives off bubbles' },
-    animated: { icon: '🎞️', text: 'Its picture moves' }
+    animated: { icon: '🎞️', text: 'Its picture moves' },
+    launch: { icon: '🚀', text: 'Launches you sky high' },
+    teleport: { icon: '🌀', text: 'Step on it to zip to the nearest other one' },
+    floaty: { icon: '🎈', text: 'Makes you light: big slow floaty jumps' },
+    climb: { icon: '🧗', text: 'You can climb up its sides' },
+    vanish: { icon: '🫥', text: 'Vanishes when you step on it, then comes back' },
+    music: { icon: '🎵', text: 'Plays a note when you step on it (higher up = higher note)' },
+    fan: { icon: '🌬️', text: 'Blows you up into the air' },
+    grow: { icon: '🌱', text: 'Slowly grows taller by itself' },
+    tasty: { icon: '🍪', text: 'Creatures come over to eat it' },
+    scary: { icon: '😱', text: 'Creatures stay away from it' },
+    prickly: { icon: '🌵', text: 'Ouch! Pokes you and knocks you back' },
+    checkpoint: { icon: '🚩', text: 'Step on it to set your home. Press R to zip back' },
+    confetti: { icon: '🎉', text: 'Throws confetti' },
+    hearts: { icon: '💕', text: 'Gives off little hearts' },
+    drip: { icon: '💧', text: 'Drips from underneath' },
+    flames: { icon: '🔥', text: 'Has flames on top' }
   };
+  /* short names for the buttons in the designer */
+  PL.PROP_NAMES = { glow: 'Glow', bouncy: 'Bouncy', slippery: 'Slippery', sticky: 'Sticky', speedy: 'Speedy', liquid: 'Liquid', clear: 'See-through', ghost: 'Walk-through', falls: 'Falls', explosive: 'Explosive', sparkle: 'Sparkles', smoke: 'Smoke', bubbles: 'Bubbles', animated: 'Moving picture',
+    launch: 'Launch pad', teleport: 'Teleport', floaty: 'Floaty', climb: 'Climbable', vanish: 'Vanishing', music: 'Musical', fan: 'Fan', grow: 'Grows', tasty: 'Tasty', scary: 'Scary', prickly: 'Prickly', checkpoint: 'Checkpoint', confetti: 'Confetti', hearts: 'Hearts', drip: 'Drips', flames: 'Flames' };
   PL.PROP_INFO = PROP_INFO;
   const PROPS = {
     glow: ['glow', 'glowing', 'glowy', 'glows', 'light', 'lit', 'lamp', 'lantern', 'bright', 'neon', 'luminous', 'radiant', 'shining', 'torch', 'bulb', 'laser', 'radioactive', 'nuclear', 'plasma', 'electric', 'energy', 'sun', 'solar'],
@@ -250,7 +286,23 @@
     sparkle: ['sparkle', 'sparkly', 'sparkles', 'sparkling', 'glitter', 'glittery', 'glittering', 'twinkle', 'twinkling', 'magic', 'magical', 'fairy', 'enchanted', 'shimmer', 'shimmering', 'pixie', 'stardust', 'unicorn', 'wizard'],
     smoke: ['smoke', 'smoky', 'smoking', 'steam', 'steaming', 'steamy', 'smoldering', 'burning', 'ash', 'chimney', 'exhaust'],
     bubbles: ['bubble', 'bubbles', 'bubbly', 'bubbling', 'fizzy', 'fizz', 'boiling', 'foam', 'foamy', 'soap'],
-    animated: ['animated', 'moving', 'flowing', 'pulsing', 'pulse', 'flickering', 'flicker', 'swirling', 'wavy', 'alive', 'living', 'shifting']
+    animated: ['animated', 'moving', 'flowing', 'pulsing', 'pulse', 'flickering', 'flicker', 'swirling', 'wavy', 'alive', 'living', 'shifting'],
+    launch: ['launch', 'launcher', 'launchpad', 'launching', 'launches', 'catapult', 'cannon', 'geyser', 'superjump', 'jetpack'],
+    teleport: ['teleport', 'teleporter', 'teleporting', 'teleports', 'portal', 'warp', 'wormhole', 'zap'],
+    floaty: ['floaty', 'float', 'floating', 'floats', 'weightless', 'antigravity', 'lowgravity', 'moonwalk', 'balloon', 'feather', 'feathery', 'helium'],
+    climb: ['climb', 'climbable', 'climbing', 'climbs', 'ladder', 'rope', 'scaffold', 'grip', 'grippy'],
+    vanish: ['vanish', 'vanishing', 'vanishes', 'disappearing', 'disappears', 'disappear', 'trap', 'trapdoor', 'fragile', 'breakaway', 'flimsy'],
+    music: ['music', 'musical', 'note', 'notes', 'piano', 'xylophone', 'drum', 'bell', 'song', 'singing', 'melody', 'jukebox', 'instrument', 'chime'],
+    fan: ['fan', 'wind', 'windy', 'updraft', 'blower', 'vent', 'breeze', 'breezy', 'tornado', 'whirlwind', 'gust', 'blowing'],
+    grow: ['grow', 'grows', 'growing', 'sprout', 'sprouting', 'beanstalk', 'bamboo', 'spreading'],
+    tasty: ['tasty', 'yummy', 'delicious', 'food', 'treat', 'treats', 'snack', 'bait', 'feeder', 'kibble'],
+    scary: ['scary', 'scarecrow', 'creepy', 'terrifying', 'frightening', 'repellent'],
+    prickly: ['prickly', 'thorny', 'thorns', 'thorn', 'ouch', 'sharp', 'spiky', 'spikes', 'spike', 'stinging', 'needles', 'pointy'],
+    checkpoint: ['checkpoint', 'home', 'spawn', 'respawn', 'savepoint', 'flagpole', 'base', 'bed'],
+    confetti: ['confetti', 'celebration', 'celebrate', 'birthday', 'pinata'],
+    hearts: ['hearts', 'lovey', 'cupid', 'kisses', 'lovely'],
+    drip: ['drip', 'dripping', 'drippy', 'drips', 'leaky', 'leaking', 'melting', 'raining', 'rainy', 'wet', 'soggy'],
+    flames: ['flaming', 'ablaze', 'blazing', 'onfire', 'embers', 'campfire', 'bonfire']
   };
   /* looks that can be layered on top of any block */
   const OVERLAYS = {
@@ -312,7 +364,7 @@
   };
   ['granite2', 'racing2', 'web2', 'pumpkin2', 'swamp2', 'sun2', 'star2', 'neon2'].forEach(k => delete THINGS[k]);
   const TONES = { dark: [0, 0, -.2], deep: [0, .1, -.16], shadow: [0, -.1, -.22], midnight: [0, 0, -.26], light: [0, 0, .16], pale: [0, -.25, .2], pastel: [0, -.3, .2], faded: [0, -.4, .1], dull: [0, -.4, 0], bright: [0, .2, .06], vivid: [0, .3, 0], neon: [0, .5, .06], hot: [0, .2, 0], electric: [0, .4, .05], baby: [0, -.2, .2], royal: [0, .2, -.08] };
-  const SKIP = new Set(('a an the of and or with that this it its is are be to in on for from into like as at by my your made make makes making want block blocks cube material thing stuff very really super so too kind some has have will can when you i me one two up down out but not no yes please called named new big little small cool awesome epic best texture pattern color colored colour coloured looks look looking which who what through around over under walk stand touch step them they also just get gets lets let does do every all any off there here then than more most much many while if').split(' '));
+  const SKIP = new Set(('pad a an the of and or with that this it its is are be to in on for from into like as at by my your made make makes making want block blocks cube material thing stuff very really super so too kind some has have will can when you i me one two up down out but not no yes please called named new big little small cool awesome epic best texture pattern color colored colour coloured looks look looking which who what through around over under walk stand touch step them they also just get gets lets let does do every all any off there here then than more most much many while if').split(' '));
   const PLACE = new Set('floor wall tile tiles tiled path road pavement castle toy machine board flag block'.split(' '));
   const GENERIC = new Set('scales scaly stripes stripe dots dot spots swirl swirly spiral checker checkered checkerboard fur furry fuzzy hairy woven cloth fabric metal metallic stone rock rocky wood wooden plank planks crystal crystals gem gems hot fiery flaming snowy sandy cloudy fluffy leafy grassy slimy starry'.split(' '));
   PL.vocab = { COLORS, PROPS, OVERLAYS, THINGS, STAMP_WORDS, TONES };
@@ -411,6 +463,39 @@
     return { spec, name: PL.nameFor(words, understood, unknown), understood, unknown, userColors, empty: !understood.length && !unknown.length };
   };
 
+  /* ---------- the designer: choices the player clicked, laid over what the words said ----------
+     tw = { pattern, c1, c2, stamp ('' for none), stampColor, glowColor, ov: {name: true/false}, props: {name: true/false} } */
+  PL.applyTweak = function (spec, tw) {
+    if (!tw) return spec;
+    const p = spec.props;
+    if (tw.pattern && PAT[tw.pattern]) { if (tw.pattern !== spec.pattern) { delete spec.faces; delete spec.cap; } spec.pattern = tw.pattern; }
+    if (tw.c1) { spec.c1 = tw.c1.slice(0, 3); delete spec.faces; delete spec.cap; }
+    if (tw.c2) { spec.c2 = tw.c2.slice(0, 3); delete spec.faces; }
+    if (tw.stamp != null) { if (tw.stamp && STAMPS[tw.stamp]) { spec.stamp = tw.stamp; if (!spec.stampColor) spec.stampColor = rgbHsl(spec.c1)[2] > .55 ? [40, 34, 48] : [250, 246, 235]; } else delete spec.stamp; }
+    if (tw.stampColor && spec.stamp) spec.stampColor = tw.stampColor.slice(0, 3);
+    let ov = (spec.overlays || []).slice();
+    if (tw.props) for (const k in tw.props) { if (!PROP_INFO[k]) continue; if (tw.props[k]) p[k] = true; else delete p[k]; }
+    if (tw.props && tw.props.sparkle && ov.indexOf('sparkly') < 0) ov.push('sparkly');
+    if (tw.ov) for (const k in tw.ov) { if (!OVERLAYS[k]) continue; const i = ov.indexOf(k); if (tw.ov[k] && i < 0) ov.push(k); else if (!tw.ov[k] && i >= 0) ov.splice(i, 1); }
+    spec.overlays = ov;
+    // keep everything agreeing with everything else
+    if (p.liquid) { delete p.ghost; delete p.falls; delete p.bouncy; delete p.launch; delete p.climb; delete p.vanish; }
+    const base = spec.pattern === 'glass' ? 1 : spec.alpha == null ? 1 : spec.alpha;
+    let alpha = tw.props || tw.pattern ? 1 : base;
+    if (p.liquid) alpha = Math.min(base < 1 ? base : .68, .68);
+    if (p.clear && spec.pattern !== 'glass') alpha = Math.min(alpha, base < 1 ? base : .5);
+    if (p.ghost && alpha === 1 && !(tw.props && tw.props.clear === false)) alpha = .72;
+    spec.alpha = alpha; if (alpha < 1) p.clear = true; else if (spec.pattern !== 'glass') delete p.clear;
+    const moving = ['liquid', 'lava', 'fire', 'swirl', 'stars', 'rainbow', 'circuit', 'slime'].indexOf(spec.pattern) >= 0 || ov.indexOf('sparkly') >= 0 || ov.indexOf('shiny') >= 0 || ov.indexOf('glowcore') >= 0;
+    if (p.animated && !moving) ov.push('shiny');
+    if (tw.glowColor) spec.glowColor = tw.glowColor.slice(0, 3);
+    if (p.glow && (!spec.glowColor || (tw.c1 && !tw.glowColor))) { const h = rgbHsl(spec.c1); spec.glowColor = hslRgb(h[0], Math.min(1, h[1] + .1), clamp(Math.max(h[2], .58), 0, .8)).map(Math.round); }
+    if (!p.glow) delete spec.glowColor;
+    return spec;
+  };
+  PL.STAMP_NAMES = Object.keys(STAMPS);
+  PL.OVERLAY_NAMES = Object.keys(OVERLAYS);
+
   PL.nameFor = function (words, understood, unknown) {
     const keep = words.filter(w => !SKIP.has(w) && !/^\d+$/.test(w)).slice(0, 4);
     if (!keep.length) return 'Mystery Block';
@@ -420,9 +505,9 @@
   };
 
   /* ideas shown in the Forge, and hint words for the "try adding" row */
-  PL.IDEAS = ['glowing purple crystal', 'bouncy pink jelly', 'rainbow disco floor', 'slippery blue ice with cracks', 'mossy ancient castle brick', 'explosive red tnt', 'sparkly gold treasure', 'galaxy portal', 'sticky honey', 'neon green circuit', 'lava', 'ghost cloud', 'speedy checkered racing tile', 'chocolate cake', 'dragon scales', 'fuzzy monster', 'see-through orange glass', 'falling gray gravel', 'bubbling acid', 'striped candy with a heart'];
+  PL.IDEAS = ['glowing purple crystal', 'bouncy pink jelly', 'rainbow disco floor', 'slippery blue ice with cracks', 'mossy ancient castle brick', 'explosive red tnt', 'sparkly gold treasure', 'galaxy portal', 'sticky honey', 'neon green circuit', 'lava', 'ghost cloud', 'speedy checkered racing tile', 'chocolate cake', 'dragon scales', 'fuzzy monster', 'see-through orange glass', 'falling gray gravel', 'bubbling acid', 'striped candy with a heart', 'musical rainbow piano', 'windy fan vent', 'teleport portal', 'tasty cookie', 'climbable rope ladder', 'vanishing trap floor', 'confetti birthday cake', 'floaty balloon'];
   PL.HINTS = {
-    'A power': ['glowing', 'bouncy', 'slippery', 'sticky', 'speedy', 'explosive', 'liquid', 'ghost', 'falling', 'see-through'],
+    'A power': ['glowing', 'bouncy', 'launch pad', 'teleport', 'climbable', 'fan', 'musical', 'vanishing', 'floaty', 'speedy', 'slippery', 'sticky', 'explosive', 'growing', 'tasty', 'checkpoint', 'confetti', 'ghost', 'falling', 'see-through'],
     'A detail': ['sparkly', 'mossy', 'cracked', 'rusty', 'shiny', 'frosty', 'striped', 'spotted'],
     'A picture': ['heart', 'star', 'skull', 'smile', 'lightning', 'flower', 'paw', 'eye']
   };

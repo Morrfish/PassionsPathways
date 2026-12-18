@@ -16,10 +16,28 @@ Everything runs in the browser. No accounts, no server and no AI service: the Fo
 Any block can be painted by hand in the Forge (Paint it yourself): draw, fill, pick and erase on each side. Painted sides are stored in the block's `spec.paint`. Blocks you made can be changed later from My Blocks (the pencil).
 
 ## Powers a block can have
-glow, bouncy, slippery, sticky, speedy, liquid, see-through, ghost (walk through), falls, explosive, sparkle, smoke, bubbles, animated.
+glow, bouncy, slippery, sticky, speedy, liquid, see-through, ghost (walk through), falls, explosive, sparkle, smoke, bubbles, animated, launch, teleport, floaty, climb, vanish, music, fan, grow, tasty, scary, prickly, checkpoint, confetti, hearts, drip, flames. Players can type the words or pick them in the block designer (Design it yourself), and can paint each side or load a picture.
+
+## Worlds
+"New World" makes a random world (`PL.gen` 2 in `js/world.js`): five biomes (plains, forest, desert, snow, mystic meadow), lakes, caves with lava and ores, dungeons with treasure chests and a Monster Cage, and portal ruins that come in pairs and send you to each other. Worlds saved before this keep the classic land (`gen` 1). Liquids flow: they fall, spread a few blocks sideways, and pour into a hole when a block beside them is removed.
+
+## Creative and Survival
+Creative has every block and no danger. Survival gives hearts, sparks (the money for inventing things), a pack that only holds what you break or make, wild animals by biome, and monsters at night, underground and near Monster Cages. Getting knocked out sends you back to your checkpoint with all your things.
+
+## Weapons
+`js/weapons.js` – the weapon Forge. `PL.parseWeapon(text, variant)` reads a prompt into a sword, axe, pickaxe, hammer, spear, dagger, bow or wand with an element (fire, ice, lightning, poison, wind, magic). Weapons are also found in dungeon chests. They are kept per browser (`promptlands.gear`), not per world.
+
+## Commands
+Press `/` and type. `/pos1` and `/pos2` mark two corners; then `/fill name`, `/hollow name`, `/walls name`, `/floor name`, `/replace a with b`, `/clear`. Also `/ball name size`, `/undo`, `/time day`, `/tp x y z`, `/home`, `/fly`, `/summon name 3`, `/give name`, `/heal`, `/seed`, `/mode survival`, `/help`. Building commands are for Creative.
+
+## Game controller
+Left stick walks, right stick looks, A jumps, RT breaks or swings, LT places, LB/RB change slots, X opens My Blocks, Y opens the Forge, Start pauses. The sticks and A/B also work in the menus.
 
 ## Saving
 The world saves in `localStorage` (`promptlands.v1`): the seed, only the blocks the player changed, and every invented material's spec. The pause menu can save to and open a `.json` file to move a world between computers.
+
+## Building together
+`js/net.js` connects players with room codes over PeerJS (peer-to-peer, the same way Animal Tag does), so there is no server to run. One player opens their world from the pause menu and shares a 5-letter code; up to 8 friends join from "Play with friends". The host's browser holds the world: block changes, new blocks and creatures, creature movement and the time of day all pass through it. Guests never save a friend's world over their own. There is no chat. Add `?fakenet` to test with two tabs of one browser and no internet.
 
 ## Testing
 Tablets and phones get touch controls the first time the screen is touched: a walk stick, drag to look, tap to place, hold to break, and buttons for jump, fly, break and place.
