@@ -1,0 +1,9 @@
+name = "arcade-plays"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "arcade-plays"
+database_id = "fcd4cedb-1e45-41b6-b26d-982d8285b244"
