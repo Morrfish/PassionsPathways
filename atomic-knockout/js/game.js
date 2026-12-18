@@ -12,7 +12,7 @@ const sgn = (v) => (v < 0 ? -1 : 1);
 const $ = (s) => document.querySelector(s);
 const ROSTER = D.ROSTER;
 const BY_SYM = {}; ROSTER.forEach((e) => { BY_SYM[e.sym] = e; });
-const VERSION = 2;
+const VERSION = 3;
 
 // ------------------------------------------------------------------ renderer
 const canvas = $('#game');
@@ -289,8 +289,150 @@ let shake = 0;
 // ------------------------------------------------------------------ stage
 let stage = null; // {S, root, plats:[...], spinners, bobs, blast}
 const PLAT_THICK = 0.25;
+// ---- the newer elements' home stages: put together from the Blender stage kit (see js/stages2.js)
+let KIT = null;
+const kitTex = {};
+const HAS_NORMAL = { rock: 1, wood: 1, grate: 1, wall: 1, ice: 1, salt: 1, pcb: 1, crater: 1, bark: 1, brick: 1 };
+function kitTexture(name, normal) {
+  const key = name + (normal ? '_n' : '');
+  if (!kitTex[key]) {
+    const t = new THREE.TextureLoader().load('models/tex/' + key + '.png?v=' + VERSION);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    if (!normal) t.encoding = THREE.sRGBEncoding;
+    t.anisotropy = 4;
+    kitTex[key] = t;
+  }
+  return kitTex[key];
+}
+async function loadKit() {
+  if (!KIT) {
+    const root = await loadGLB('stage_kit');
+    KIT = {};
+    root.children.forEach((o) => { if (/^Kit_/.test(o.name)) KIT[o.name.slice(4)] = o; });
+  }
+  return KIT;
+}
+const FLOATING = { planet: 1, moon: 1, satellite: 1, atom: 1, cloud: 1, gear: 1, ring: 0 };
+function seeded(seed) { let s = seed * 9301 + 49297; return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
+async function buildKitStage(S) {
+  const kit = await loadKit(), K = S.kit;
+  const rnd = seeded(BY_SYM[S.el] ? BY_SYM[S.el].z * 7 + 3 : 11);
+  const rr = (a, b) => a + rnd() * (b - a);
+  const root = new THREE.Group();
+  const C = (h) => new THREE.Color(h).convertSRGBToLinear();   // hex colors are sRGB; the renderer works in linear
+  const mats = {};
+  const remat = (m) => {
+    if (!m || !m.name) return m;
+    if (mats[m.name]) return mats[m.name];
+    let c = m.clone();
+    switch (m.name) {
+      case 'kA': c.color.copy(C(K.a)); break;
+      case 'kB': c.color.copy(C(K.b)); break;
+      case 'kG': c.color.copy(C(K.g).lerp(C('#ffffff'), 0.25)); c.emissive = C(K.g); c.emissiveIntensity = 1.0; break;
+      case 'kM': c.color.lerp(C(K.a), 0.18); break;
+      case 'kGround': case 'kPlat':
+        c = new THREE.MeshStandardMaterial({ map: kitTexture(K.tex), color: C(K.tint), roughness: 0.75, metalness: K.tex === 'steel' || K.tex === 'grate' ? 0.35 : 0.0 });
+        if (HAS_NORMAL[K.tex]) { c.normalMap = kitTexture(K.tex, true); c.normalScale.set(0.8, 0.8); }
+        if (m.name === 'kPlat') c.color.lerp(C('#ffffff'), 0.2);
+        c.name = m.name;
+        break;
+    }
+    mats[m.name] = c;
+    return c;
+  };
+  const put = (name, x, y, z, s, parent, rename) => {
+    const src = kit[name];
+    if (!src) return null;
+    const o = src.clone(true);
+    o.traverse((q) => { if (q.isMesh) { q.material = Array.isArray(q.material) ? q.material.map(remat) : remat(q.material); } });
+    o.position.set(x, y, z);
+    if (s) { if (typeof s === 'number') o.scale.setScalar(s); else o.scale.set(s[0], s[1], s[2]); }
+    if (rename) o.name = rename;
+    (parent || root).add(o);
+    return o;
+  };
+  const w = S.main.x2 - S.main.x1, cx = (S.main.x1 + S.main.x2) / 2;
+  const ground = put('ground' + w, cx, 0, 0, null, null, 'Ground');
+  if (ground) ground.traverse((q) => { if (q.isMesh) q.castShadow = true; });
+  const u = K.under;
+  if (u === 'rock') put('under_rock', cx, 0, 0, [w * 0.95, 1, 1]);
+  else if (u === 'truss') put('under_truss', cx, 0, 0, [w, 1, 1]);
+  else if (u === 'pillar') put('under_pillar', cx, 0, 0, [w / 8, 1, 1]);
+  else if (u === 'crystal') put('under_crystal', cx, 0, 0, [w * 0.45, 1, 1]);
+  S.plats.forEach((p, i) => {
+    const pw = p.x2 - p.x1, g = new THREE.Group();
+    g.name = 'Plat' + i; g.position.set((p.x1 + p.x2) / 2, p.y, 0);
+    put(('plat' + pw).replace('.', '_'), 0, 0, 0, null, g);
+    put('platunder', 0, 0, 0, [pw * 0.9, 1, 1], g);
+    g.traverse((q) => { if (q.isMesh) q.castShadow = true; });
+    root.add(g);
+  });
+  // a far-off floor for the scenery to stand on (space and sky stages float instead)
+  const floating = K.fx === 'stars' || K.lay === 4;
+  const floorY = -3;
+  if (!floating) {
+    const fm = new THREE.MeshStandardMaterial({ map: kitTexture(K.tex).clone(), color: C(K.tint).multiplyScalar(0.7), roughness: 0.95 });
+    fm.map.repeat.set(30, 12); fm.map.needsUpdate = true;
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(160, 70), fm);
+    floor.rotation.x = -Math.PI / 2; floor.position.set(0, floorY, -38); floor.receiveShadow = true;
+    root.add(floor);
+  }
+  // the big centerpiece behind the stage
+  if (K.center) {
+    const fl = FLOATING[K.center] || floating;
+    const o = put(K.center, 0, fl ? (K.center === 'ring' ? -5 : 7) : floorY, fl ? -40 : -34, fl ? 3.0 : 2.4, null, fl ? 'SpinCenter' : 'Center');
+    if (K.center === 'turbine' && o) put('blades', 0, floorY + 10 * 2.4, -34 + 0.8, 2.4, null, 'SpinZBlades');
+  }
+  // scenery
+  let n = 0;
+  K.props.forEach(([kind, count]) => {
+    for (let i = 0; i < count; i++, n++) {
+      const side = n % 2 ? 1 : -1;
+      const x = side * rr(6, 32), z = -rr(9, 28);
+      const fl = FLOATING[kind] || floating;
+      const y = fl ? rr(-2, 15) : floorY;
+      const s = rr(0.8, 1.5) * (fl ? 0.8 : 1);
+      const o = put(kind, x, y, z, s, null, (fl ? 'Bob' : '') + kind + n);
+      if (o) o.rotation.y = rr(-0.6, 0.6);
+      if (kind === 'turbine') put('blades', x, y + 10 * s, z + 0.8 * s, s, null, 'SpinZb' + n);
+    }
+  });
+  return root;
+}
+function makeWeather(fx, color) {
+  if (!fx || fx === 'none') return null;
+  const N = fx === 'stars' ? 260 : fx === 'rain' ? 300 : 140;
+  const pos = new Float32Array(N * 3), vel = [];
+  for (let i = 0; i < N; i++) {
+    pos[i * 3] = rand(-40, 40); pos[i * 3 + 1] = rand(-6, 22); pos[i * 3 + 2] = fx === 'stars' ? rand(-90, -50) : rand(-25, 4);
+    vel.push(rand(0, TAU));
+  }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const tint = { snow: '#ffffff', embers: '#ff8a3d', bubbles: '#c5f6fa', sparkle: color, leaves: '#8ce99a', dust: '#e9dcc0', stars: '#ffffff', rain: '#a5d8ff' }[fx] || color;
+  const size = { snow: 0.35, embers: 0.3, bubbles: 0.4, sparkle: 0.35, leaves: 0.45, dust: 0.25, stars: 0.6, rain: 0.18 }[fx] || 0.3;
+  const m = new THREE.PointsMaterial({ map: GLOW, color: new THREE.Color(tint), size, transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending });
+  const pts = new THREE.Points(geo, m);
+  pts.userData = { fx, vel };
+  return pts;
+}
+function updateWeather(p, t) {
+  const a = p.geometry.attributes.position, d = a.array, { fx, vel } = p.userData;
+  for (let i = 0; i < vel.length; i++) {
+    const k = i * 3, ph = vel[i];
+    if (fx === 'snow') { d[k + 1] -= 0.03; d[k] += Math.sin(t + ph) * 0.01; }
+    else if (fx === 'rain') { d[k + 1] -= 0.5; d[k] -= 0.08; }
+    else if (fx === 'embers') { d[k + 1] += 0.04; d[k] += Math.sin(t * 2 + ph) * 0.015; }
+    else if (fx === 'bubbles') { d[k + 1] += 0.035; d[k] += Math.sin(t * 3 + ph) * 0.01; }
+    else if (fx === 'leaves') { d[k + 1] -= 0.025; d[k] += Math.sin(t * 1.5 + ph) * 0.03; }
+    else if (fx === 'dust') { d[k] += 0.012; d[k + 1] += Math.sin(t + ph) * 0.004; }
+    if (d[k + 1] < -6) d[k + 1] = 22; if (d[k + 1] > 22) d[k + 1] = -6;
+    if (d[k] > 40) d[k] = -40; if (d[k] < -40) d[k] = 40;
+  }
+  a.needsUpdate = true;
+  if (fx === 'sparkle' || fx === 'stars') p.material.opacity = 0.6 + Math.sin(t * 2) * 0.25;
+}
 async function buildStage(S) {
-  const src = await loadGLB('stage_' + S.id);
+  const src = S.kit ? await buildKitStage(S) : await loadGLB('stage_' + S.id);
   const root = src.clone(true);
   const st = { S, root, plats: [], spin: [], spinZ: [], bob: [], t: 0 };
   // collision boxes
@@ -322,6 +464,7 @@ async function buildStage(S) {
     else if (/^Spin/.test(o.name)) st.spin.push(o);
     else if (/^Bob/.test(o.name)) st.bob.push({ o, y: o.position.y, ph: Math.random() * TAU, amp: rand(0.3, 0.8) });
   });
+  if (S.kit) { st.weather = makeWeather(S.kit.fx, S.kit.g); if (st.weather) root.add(st.weather); }
   const ext = Math.max(-S.main.x1, S.main.x2, ...S.plats.map((p) => Math.max(-p.x1, p.x2)));
   st.blast = { l: -ext - 14, r: ext + 14, t: 20, b: -12 };
   return st;
@@ -341,6 +484,7 @@ function updateStage(dt) {
     p.cx = cx; p.y = y; p.x1 = cx - p.hw; p.x2 = cx + p.hw;
     if (p.node) p.node.position.set(p.rest.x + (cx - p.baseX), p.rest.y + (y - p.baseY), p.rest.z);
   }
+  if (stage.weather) updateWeather(stage.weather, t);
   stage.spin.forEach((o) => { o.rotateY(0.004); });
   stage.spinZ.forEach((o) => { o.rotateZ(0.0025); });
   stage.bob.forEach((b) => { b.o.position.y = b.y + Math.sin(t * 0.8 + b.ph) * b.amp; });
@@ -828,8 +972,8 @@ class Fighter {
   startUlt() {
     const u = this.el.ult;
     this.meter = 0; this.ultBuf = 0;
-    const dur = { nova: 80, meltdown: 110, beam: 100, storm: 85, meteor: 55, freeze: 60, toxic: 60, magnet: 110, blackhole: 115, quake: 80, tsunami: 110, rush: 85 }[u.type] || 90;
-    this.startAction({ name: u.name, ult: true, sp: u, dur, pose: u.type === 'rush' ? 'dash' : 'charge', hits: [] });
+    const dur = 40 + ULT_OP_LEN[u.op] + ULT_FIN_LEN[u.fin] + 8;
+    this.startAction({ name: u.name, ult: true, sp: u, dur, pose: u.op === 'rush' || u.op === 'cyclone' ? 'dash' : 'charge', hits: [] });
     this.invuln = Math.max(this.invuln, 45);
     ultCine = { f: this, t: 40 };
     showUlt(this);
@@ -868,101 +1012,276 @@ class Fighter {
     if (frame % 2 === 0) spark(this.x + (h.ox || 0) * this.face, this.y + (h.oy || 0), new THREE.Color(this.el.color).lerp(new THREE.Color(1, 1, 1), 0.4), 1, 0.03, h.r * 1.2, 8);
   }
 
-  // ---- ultimates (see ULT in elements.js)
+  // ---- ultimates: an OPENER, then a FINISHER, with the element's own SHAPE (see ULT_ROWS in elements.js)
   doUlt(a, inp) {
-    const u = a.m.sp, f = a.f, W = 40, me = this;
+    const u = a.m.sp, f = a.f, W = 40, me = this, mn = stage.main;
     const col = new THREE.Color(u.color);
-    const H = (o) => Object.assign({ ox: 0, oy: 0.9, ult: true }, o);
+    a.data.float = false;
     const foes = () => fighters.filter((o) => o !== me && o.alive && o.state !== 'respawn' && !o.hidden && o.invuln <= 0);
+    const near = () => { let b = null, bd = 1e9; for (const o of foes()) { const d = Math.hypot(o.x - me.x, o.y - me.y); if (d < bd) { bd = d; b = o; } } return b; };
     const strike = (o, h, effect) => applyHit({ owner: me, x: o.x, y: o.y + 0.9, r: 1, face: sgn(o.x - me.x) || me.face, h: Object.assign({ ult: true, out: true }, h), opt: { effect } }, o, false);
-    const pk = (sc) => this.pow() * sc;
+    const hit = (x, y, r, h) => hitboxes.push({ owner: me, act: a, x, y, r, face: sgn(x - me.x) || me.face, h: Object.assign({ ult: true }, h), opt: {} });
+    const shot = (o) => ultShot(me, u, o);
+    const deco = (x, y, vx, vy, r, life) => ultShot(me, u, { x, y, vx, vy, r: r || 0.35, deco: true, life: life || 30 });
+    const floorAt = (x, y) => { let fy = -99; for (const p of stage.plats) if (x > p.x1 && x < p.x2 && p.y <= y + 0.05 && p.y > fy) fy = p.y; return fy; };
+    const onStage = (x) => clamp(x, mn.x1 + 0.6, mn.x2 - 0.6);
+    const KO = { kb: 8.5, kg: 1.3 };
     if (f <= W) {
       // wind up: hang in the air while the power gathers
       this.vx = 0; this.vy = 0;
       this.invuln = Math.max(this.invuln, 4);
       if (f % 2 === 0) { const an = Math.random() * TAU; puff(this.x + Math.cos(an) * 2.2, this.y + 1 + Math.sin(an) * 2.2, 0.5, -Math.cos(an) * 0.09, -Math.sin(an) * 0.09, col, 0.35, 22, {}); }
+      if (f % 10 === 0) { const an = Math.random() * TAU; deco(this.x + Math.cos(an) * 3, this.y + 1 + Math.sin(an) * 3, -Math.cos(an) * 0.1, -Math.sin(an) * 0.1, 0.3, 28); }
       if (f % 8 === 0) tone(160 + f * 12, 0.12, 'sawtooth', 0.05);
       if (f === W) { flashScreen(u.color); SFX.boom(); shake = Math.max(shake, 0.6); }
       return;
     }
     const k = f - W - 1;   // 0 on the first frame after the wind-up
     this.invuln = Math.max(this.invuln, 2);
-    switch (u.type) {
-      case 'nova':
-      case 'meltdown': {
-        const at = u.type === 'meltdown' ? 30 : 0, r = u.type === 'meltdown' ? 7.5 : 5.5;
-        if (k < at) { this.armor = true; this.vx = 0; this.vy = 0; if (k % 2 === 0) spark(this.x + rand(-2, 2), this.y + rand(0, 3), col, 2, 0.03, 0.8, 20); if (k % 6 === 0) tone(300 + k * 20, 0.1, 'square', 0.05); }
-        if (k === at) {
-          this.armor = false;
-          for (let i = 0; i < 3; i++) ringBurst(this.x, this.y + 1, i ? 0xffffff : col, r * (1 - i * 0.25), 30 + i * 6);
-          spark(this.x, this.y + 1, col, 60, 0.6, 1.2, 40); spark(this.x, this.y + 1, 0xffffff, 30, 0.4, 0.8, 30);
-          SFX.ko(); shake = Math.max(shake, 1.4); flashScreen('#ffffff');
-          if (u.type === 'meltdown') this.damage += 8;
+    const L = ULT_OP_LEN[u.op];
+    if (k < L) this.ultOpener(u.op, k, L, a, { col, foes, near, strike, hit, shot, deco, floorAt, onStage, mn });
+    else this.ultFinisher(u.fin, k - L, a, { col, foes, near, strike, hit, shot, deco, floorAt, onStage, mn, KO });
+  }
+
+  ultOpener(op, k, L, a, c) {
+    const u = a.m.sp, me = this, { col, foes, near, strike, hit, shot, deco, mn } = c;
+    const small = { dmg: 4, kb: 2.5, kg: 0.12, ang: 70 };
+    switch (op) {
+      case 'rain':
+        a.data.float = true;
+        if (k % 3 === 0) shot(Object.assign({ x: rand(mn.x1 - 2, mn.x2 + 2), y: 15, vx: rand(-0.03, 0.03), vy: -0.34, r: 0.45, grav: 0.004, life: 90 }, small));
+        break;
+      case 'fan':
+        a.data.float = true;
+        if (k % 15 === 0) {
+          for (let i = 0; i < 12; i++) { const an = i / 12 * TAU + k * 0.1; shot(Object.assign({ x: me.x, y: me.y + 1, vx: Math.cos(an) * 0.33, vy: Math.sin(an) * 0.33, r: 0.4, life: 55 }, small)); }
+          ringBurst(me.x, me.y + 1, col, 2, 16); SFX.boom();
         }
-        if (k >= at && k < at + 5) this.emitHit(H({ r, dmg: u.type === 'meltdown' ? 32 : 27, kb: 8.5, kg: 1.3, ang: 50, out: true }), a);
+        break;
+      case 'spiral':
+        a.data.float = true;
+        if (k % 2 === 0) for (const s of [0, Math.PI]) { const an = k * 0.42 + s; shot(Object.assign({ x: me.x, y: me.y + 1, vx: Math.cos(an) * 0.28, vy: Math.sin(an) * 0.28, r: 0.38, life: 55 }, small, { dmg: 3 })); }
+        break;
+      case 'homing':
+        a.data.float = true;
+        if (k % 8 === 0 && k < 40) for (const o of foes()) shot(Object.assign({ x: me.x, y: me.y + 1.2, vx: rand(-0.2, 0.2), vy: 0.3, home: o, speed: 0.32, r: 0.42, life: 100 }, small, { dmg: 5 }));
+        break;
+      case 'orbit': {
+        a.data.float = true;
+        if (k === 0) for (let i = 0; i < 8; i++) shot(Object.assign({ x: me.x, y: me.y + 1, vx: 0, vy: 0, r: 0.42, life: 110, pierce: true, orbit: { r: 2.2, a0: i / 8 * TAU, t: 36 } }, small));
+        const o = near();
+        if (o && k < 36) { const dx = o.x - me.x, dy = o.y - me.y; if (Math.abs(dx) > 2.5) me.x += sgn(dx) * 0.13; me.y += clamp(dy, -0.06, 0.06); me.face = sgn(dx) || me.face; }
         break;
       }
-      case 'beam': {
+      case 'rush':
+        a.data.float = true;
+        if ((me.x > mn.x2 - 0.6 && me.face > 0) || (me.x < mn.x1 + 0.6 && me.face < 0)) me.face = -me.face;
+        if (k % 10 === 0) a.hit = new Set();
+        me.x += me.face * 0.7;
+        me.emitHit({ ox: 0.6, oy: 0.9, r: 1.4, dmg: 5, kb: 3, kg: 0.15, ang: 40, ult: true }, a);
+        spark(me.x - me.face * 0.6, me.y + 1, col, 3, 0.05, 1.0, 18);
+        if (k % 6 === 0) deco(me.x, me.y + 1, -me.face * 0.15, rand(-0.05, 0.1), 0.35, 20);
+        break;
+      case 'blink': {
+        a.data.float = true;
+        if (k === 0) a.data.list = foes().slice(0, 3);
+        const i = k / 16, o = a.data.list[i];
+        if (Number.isInteger(i) && o && o.alive) {
+          spark(me.x, me.y + 1, col, 16, 0.15, 0.6, 18);
+          me.x = c.onStage(o.x + (me.x < o.x ? 1.3 : -1.3)); me.y = Math.max(o.y, mn.y); me.face = sgn(o.x - me.x) || me.face;
+          ringBurst(me.x, me.y + 1, col, 1.4, 14);
+          strike(o, { dmg: 7, kb: 2, kg: 0.05, ang: 80 }, 'stun');
+          for (let j = 0; j < 6; j++) { const an = j / 6 * TAU; deco(o.x, o.y + 1, Math.cos(an) * 0.2, Math.sin(an) * 0.2, 0.3, 18); }
+          tone(900, 0.08, 'square', 0.05, 0.5);
+        }
+        break;
+      }
+      case 'pull': {
+        a.data.float = true;
+        const px = me.x + me.face * 2, py = me.y + 1;
+        for (const o of foes()) {
+          const dx = px - o.x, dy = py - 0.9 - o.y, d = Math.hypot(dx, dy), pull = Math.min(0.26, Math.max(0, d - 0.8));
+          if (d > 0.01) { o.x += dx / d * pull; o.y += dy / d * pull; }
+          o.vx = 0; o.vy = 0; o.onGround = false; o.plat = null;
+          if (o.state !== 'hitstun') { o.state = 'hitstun'; o.hitstun = 10; } else o.hitstun = Math.max(o.hitstun, 4);
+        }
+        if (k % 3 === 0) { const an = Math.random() * TAU; deco(px + Math.cos(an) * 6, py + Math.sin(an) * 6, -Math.cos(an) * 0.22, -Math.sin(an) * 0.22, 0.35, 26); }
+        if (k % 8 === 0) ringBurst(px, py, col, 1.2, 14);
+        if (k === L - 1) for (const o of foes()) strike(o, { dmg: 6, kb: 1, kg: 0, ang: 90 }, 'stun');
+        break;
+      }
+      case 'wave': {
         if (k === 0) {
-          const L = 34;
+          a.data.wx = me.x - me.face * 1.2; a.data.wy = me.y;
           const g = new THREE.Group();
-          const core = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, L, 20, 1, true), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffffff).lerp(col, 0.35), transparent: true, opacity: 1, depthWrite: false, toneMapped: false }));
-          const glow = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, L, 20, 1, true), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.8, depthWrite: false, toneMapped: false }));
-          const glow2 = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, L, 20, 1, true), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.3, depthWrite: false, toneMapped: false }));
-          const muzzle = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
-          muzzle.scale.set(4, 4, 1); muzzle.position.y = -L / 2;
-          g.add(core, glow, glow2, muzzle);
-          g.rotation.z = Math.PI / 2;
-          g.position.set(this.x + this.face * (L / 2 + 0.8), this.y + 1.1, 0.5);
-          addUltObj(g, 52, (o, t) => { const s = t < 8 ? t / 8 : t > 44 ? (52 - t) / 8 : 1 + Math.sin(t * 0.8) * 0.08; o.scale.set(s, 1, s); });
+          for (let i = 0; i < 12; i++) {
+            const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: i % 3 ? col : new THREE.Color(0xffffff), transparent: true, opacity: 0.8, depthWrite: false }));
+            const s = rand(1.4, 2.4); sp.scale.set(s, s, 1); sp.position.set(rand(-0.5, 0.5), i * 0.3, rand(-0.5, 0.5)); g.add(sp);
+          }
+          for (let i = 0; i < 5; i++) { const m = projMesh({ shape: u.shape, color: u.color, r: 0.5 }); m.position.set(rand(-0.4, 0.4), 0.4 + i * 0.75, 0.6); g.add(m); }
+          g.position.set(a.data.wx, a.data.wy, 0.6);
+          a.data.wave = addUltObj(g, L, (o, t) => { o.children.forEach((ch, i) => { ch.position.x = Math.sin(t * 0.4 + i) * 0.4; ch.rotation.z += 0.1; }); });
+          SFX.boom();
+        }
+        a.data.wx += me.face * 0.42;
+        a.data.wave.mesh.position.x = a.data.wx;
+        if (k % 6 === 0) a.hit = new Set();
+        hit(a.data.wx, a.data.wy + 1.5, 2.4, { dmg: 3, kb: 2, kg: 0, ang: 25 });
+        for (const o of foes()) if (Math.abs(o.x - a.data.wx) < 2.2 && Math.abs(o.y - a.data.wy) < 4) o.x += me.face * 0.36;
+        break;
+      }
+      case 'sweep': {
+        a.data.float = true;
+        const ang0 = 1.2, ang1 = -0.45, t = k / L;
+        const an = ang0 + (ang1 - ang0) * t;
+        const dirx = Math.cos(an) * me.face, diry = Math.sin(an);
+        if (k === 0) a.data.beam = addUltObj(beamMesh(col, 28, 0.6), L, null);
+        const g = a.data.beam.mesh;
+        g.position.set(me.x + dirx * 14.6, me.y + 1.1 + diry * 14.6, 0.5);
+        g.rotation.z = Math.atan2(diry, dirx) - Math.PI / 2;
+        if (k % 8 === 0) a.hit = new Set();
+        for (let i = 0; i < 20; i++) hit(me.x + dirx * (1 + i * 1.4), me.y + 1.1 + diry * (1 + i * 1.4), 0.9, { dmg: 3, kb: 1.5, kg: 0.05, ang: 30 });
+        if (k % 4 === 0) deco(me.x + dirx * rand(3, 24), me.y + 1.1 + diry * rand(3, 24), rand(-0.05, 0.05), -0.08, 0.3, 24);
+        break;
+      }
+      case 'bolts':
+        if (k % 15 === 0) { for (const o of foes()) { bolt(o.x, o.y, u.color); strike(o, { dmg: 5, kb: 1.5, kg: 0.05, ang: 85 }, 'stun'); deco(o.x, o.y + 1, 0, 0.2, 0.35, 20); } SFX.boom(); shake = Math.max(shake, 0.6); flashScreen(u.color); }
+        break;
+      case 'geyser':
+        if (k % 15 === 0) {
+          for (const o of foes()) {
+            const fy = Math.max(c.floorAt(o.x, o.y), o.y - 3);
+            column(o.x, fy, col, 0.8, 7, 22);
+            strike(o, { dmg: 5, kb: 4, kg: 0.1, ang: 90 });
+            for (let j = 0; j < 4; j++) deco(o.x + rand(-0.5, 0.5), fy, rand(-0.05, 0.05), rand(0.25, 0.4), 0.35, 26);
+          }
+          SFX.boom(); shake = Math.max(shake, 0.6);
+        }
+        break;
+      case 'cloud':
+        if (k === 0) {
+          spawnHazard('cloud', me, { r: 8, life: 300, tick: 18, dmg: 2, effect: 'poison', color: u.color }, (mn.x1 + mn.x2) / 2, 3.5);
+          for (const o of foes()) strike(o, { dmg: 4, kb: 2, kg: 0.1, ang: 70 }, 'poison');
+          flashScreen(u.color);
+        }
+        if (k % 3 === 0) deco(rand(mn.x1, mn.x2), rand(0, 2), rand(-0.02, 0.02), rand(0.05, 0.1), 0.35, 50);
+        break;
+      case 'freeze':
+        if (k === 0) {
+          for (const o of foes()) { strike(o, { dmg: 8, kb: 1, kg: 0, ang: 90 }); o.freezeT = 110; ringBurst(o.x, o.y + 1, 0xd0ebff, 1.6, 24); }
+          for (let i = 0; i < 30; i++) puff(rand(mn.x1 - 4, mn.x2 + 4), rand(0, 9), 1, rand(-0.02, 0.02), -rand(0.01, 0.04), 0xe7f5ff, rand(0.2, 0.5), 60, { twinkle: true });
+          flashScreen('#d0ebff');
+        }
+        if (k % 2 === 0) deco(rand(mn.x1 - 3, mn.x2 + 3), 12, rand(-0.02, 0.02), -0.18, 0.3, 70);
+        break;
+      case 'bounce':
+        a.data.float = true;
+        if (k % 7 === 0) { const d = (k / 7) % 2 ? -me.face : me.face; shot(Object.assign({ x: me.x, y: me.y + 1, vx: d * 0.22, vy: 0.3, grav: 0.016, bounce: true, r: 0.5, life: 110 }, small, { dmg: 5 })); }
+        break;
+      case 'cyclone': {
+        a.data.float = true; me.spinT = 2;
+        const o = near();
+        if (o) { me.x += clamp(o.x - me.x, -0.16, 0.16); me.y += clamp(o.y - me.y, -0.08, 0.08); }
+        for (const q of foes()) { const dx = me.x - q.x, dy = me.y - q.y, d = Math.hypot(dx, dy); if (d < 6 && d > 0.3) { q.x += dx / d * 0.1; q.y += dy / d * 0.06; } }
+        if (k % 8 === 0) a.hit = new Set();
+        me.emitHit({ ox: 0, oy: 1, r: 1.9, dmg: 3, kb: 1.5, kg: 0.05, ang: 80, ult: true }, a);
+        const an = k * 0.5;
+        deco(me.x + Math.cos(an) * 1.8, me.y + 0.3 + (k % 10) * 0.25, -Math.sin(an) * 0.15, 0.05, 0.3, 14);
+        puff(me.x + Math.cos(-an) * 1.4, me.y + rand(0, 3), 0.5, 0, 0.04, col, 0.5, 16, {});
+        break;
+      }
+      case 'barrage':
+        a.data.float = true;
+        if (k % 8 === 0) {
+          const fs = foes(); const o = fs[Math.floor(Math.random() * fs.length)];
+          if (o) { const T = 30, g = 0.012; shot(Object.assign({ x: me.x, y: me.y + 1.4, vx: (o.x - me.x) / T, vy: (o.y + 0.6 - me.y - 1.4) / T + 0.5 * g * T, grav: g, boom: true, r: 0.5, life: 80 }, small, { dmg: 6, kb: 4, kg: 0.2, ang: 60 })); }
+        }
+        break;
+      case 'grow':
+        me.ultScale = Math.min(2, 1 + k / 20);
+        if (k === 20 || k === 32 || k === 44) {
+          const y = me.y;
+          for (let x = mn.x1; x <= mn.x2; x += 2.5) { ringBurst(x, y + 0.2, u.color, 1.3, 16); deco(x, y + 0.2, 0, 0.2, 0.3, 18); }
+          for (const o of foes()) if (o.onGround || o.y - y < 1.2) strike(o, { dmg: 5, kb: 3.5, kg: 0.1, ang: 85 });
+          SFX.boom(); shake = Math.max(shake, 1.2);
+        }
+        break;
+    }
+  }
+
+  ultFinisher(fin, j, a, c) {
+    const u = a.m.sp, me = this, { col, foes, near, strike, hit, deco, floorAt, onStage, mn, KO } = c;
+    if (j === 0) a.hit = new Set();
+    switch (fin) {
+      case 'nova':
+        a.data.float = true;
+        if (j < 12) {   // suck everyone close, then explode
+          for (const o of foes()) { const dx = me.x - o.x, dy = me.y - o.y, d = Math.hypot(dx, dy); if (d < 10 && d > 2) { o.x += dx / d * 0.35; o.y += dy / d * 0.2; o.vx = 0; o.vy = 0; if (o.state !== 'hitstun') { o.state = 'hitstun'; o.hitstun = 6; } } }
+          if (j % 2 === 0) { const an = Math.random() * TAU; deco(me.x + Math.cos(an) * 5, me.y + 1 + Math.sin(an) * 5, -Math.cos(an) * 0.35, -Math.sin(an) * 0.35, 0.35, 14); }
+          break;
+        }
+        j -= 12;
+        if (j === 0) {
+          for (let i = 0; i < 3; i++) ringBurst(me.x, me.y + 1, i ? 0xffffff : col, 5.5 * (1 - i * 0.25), 30 + i * 6);
+          spark(me.x, me.y + 1, col, 60, 0.6, 1.2, 40);
+          for (let i = 0; i < 16; i++) { const an = i / 16 * TAU; deco(me.x, me.y + 1, Math.cos(an) * 0.4, Math.sin(an) * 0.4, 0.5, 26); }
+          SFX.ko(); shake = Math.max(shake, 1.4); flashScreen('#ffffff');
+        }
+        if (j < 5) hit(me.x, me.y + 0.9, 5.5, Object.assign({ dmg: 22, ang: 50, out: true }, KO));
+        break;
+      case 'pillar':
+        if (j === 0) {
+          a.data.cols = foes().map((o) => { const fy = Math.max(floorAt(o.x, o.y), o.y - 4); column(o.x, fy, col, 1.1, 16, 34, 8); return { x: o.x, y: fy }; });
+          tone(400, 0.3, 'sawtooth', 0.06, 2);
+        }
+        if (j === 8) { SFX.ko(); shake = Math.max(shake, 1); flashScreen(u.color); for (const p of a.data.cols) for (let i = 0; i < 5; i++) deco(p.x, p.y + i, 0, 0.45, 0.45, 26); }
+        if (j >= 8 && j < 13) for (const p of a.data.cols) for (let h = 0; h < 7; h += 1.5) hit(p.x, p.y + 0.8 + h, 1.6, Object.assign({ dmg: 20, ang: 88 }, KO));
+        break;
+      case 'meteor': {
+        a.data.float = true;
+        if (j === 0) {
+          const o = near(), tx = onStage(o ? o.x : me.x);
+          const fy = floorAt(tx, o ? o.y + 0.5 : 0);
+          const m = projMesh({ shape: u.shape, color: u.color, r: 1.7 });
+          a.data.met = { x: tx, y: (fy > -50 ? fy : 0) + 16, fy: fy > -50 ? fy : 0, obj: addUltObj(m, 60, (g) => { g.children[1].rotation.z += 0.08; g.children[1].rotation.x += 0.05; }) };
+          tone(700, 0.8, 'sawtooth', 0.05, 0.3);
+        }
+        const mt = a.data.met;
+        if (mt.obj && mt.y > mt.fy + 1.2) {
+          mt.y -= 0.55; mt.obj.mesh.position.set(mt.x, mt.y, 0.5);
+          if (j % 2 === 0) puff(mt.x, mt.y + 1.2, 0.4, 0, 0.05, col, 1.2, 20, {});
+          hit(mt.x, mt.y, 1.8, Object.assign({ dmg: 10, ang: 270 }, { kb: 4, kg: 0.2 }));
+        } else if (mt.obj) {
+          mt.obj.life = mt.obj.t + 1; mt.obj = null;
+          for (let i = 0; i < 3; i++) ringBurst(mt.x, mt.fy + 0.5, i ? 0xffffff : col, 3.6 * (1 - i * 0.2), 28);
+          spark(mt.x, mt.fy + 0.5, col, 50, 0.5, 1, 34); SFX.ko(); shake = Math.max(shake, 1.5); flashScreen(u.color);
+          a.data.boomT = 5; a.hit = new Set();
+        }
+        if (a.data.boomT > 0) { a.data.boomT--; hit(mt.x, mt.fy + 1, 3.8, Object.assign({ dmg: 22, ang: 70, out: true }, KO)); }
+        break;
+      }
+      case 'cannon': {
+        a.data.float = true;
+        if (j === 0) {
+          const o = near(); if (o) me.face = sgn(o.x - me.x) || me.face;
+          const g = beamMesh(col, 34, 1.3);
+          g.rotation.z = Math.PI / 2; g.position.set(me.x + me.face * 17.8, me.y + 1.1, 0.5);
+          addUltObj(g, 52, (q, t) => { const s = t < 8 ? t / 8 : t > 44 ? (52 - t) / 8 : 1 + Math.sin(t * 0.8) * 0.08; q.scale.set(s, 1, s); });
           SFX.ko();
         }
-        if (k < 50) {
-          if (k % 10 === 0) a.hit = new Set();
-          for (let i = 0; i < 26; i++) hitboxes.push({ owner: me, act: a, x: this.x + this.face * (1.2 + i * 1.3), y: this.y + 1.1, r: 1.4, face: this.face,
-            h: k < 40 ? { dmg: 5, kb: 1.5, kg: 0.05, ang: 20, ult: true } : { dmg: 12, kb: 8, kg: 1.25, ang: 28, ult: true }, opt: {} });
-          if (k % 3 === 0) spark(this.x + this.face * rand(1, 30), this.y + 1.1, col, 2, 0.1, 0.7, 16);
+        if (j < 50) {
+          if (j % 10 === 0) a.hit = new Set();
+          for (let i = 0; i < 26; i++) hit(me.x + me.face * (1.2 + i * 1.3), me.y + 1.1, 1.5, j < 40 ? { dmg: 4, kb: 1.5, kg: 0.05, ang: 20 } : Object.assign({ dmg: 12, ang: 28 }, { kb: 8, kg: 1.25 }));
+          if (j % 3 === 0) deco(me.x + me.face * rand(2, 30), me.y + 1.1 + rand(-0.8, 0.8), me.face * 0.3, 0, 0.35, 16);
           shake = Math.max(shake, 0.25);
         }
         break;
       }
-      case 'storm':
-        if (k === 0 || k === 15 || k === 30) {
-          const last = k === 30;
-          for (const o of foes()) {
-            bolt(o.x, o.y, u.color);
-            strike(o, last ? { dmg: 14, kb: 7.5, kg: 1.25, ang: 80 } : { dmg: 7, kb: 1.5, kg: 0.05, ang: 85 }, last ? null : 'stun');
-          }
-          SFX.boom(); shake = Math.max(shake, 0.8); flashScreen(u.color);
-        }
-        break;
-      case 'meteor':
-        if (k === 0) rains.push({ owner: me, t: 0, until: 80, color: u.color, coin: me.el.sym === 'Au' });
-        break;
-      case 'freeze':
-        if (k === 0) {
-          for (const o of foes()) {
-            strike(o, { dmg: 16, kb: 1, kg: 0, ang: 90 });
-            o.freezeT = 170;
-            ringBurst(o.x, o.y + 1, 0xd0ebff, 1.6, 24); spark(o.x, o.y + 1, 0xe7f5ff, 16, 0.2, 0.6, 26);
-          }
-          for (let i = 0; i < 40; i++) puff(rand(stage.main.x1 - 4, stage.main.x2 + 4), rand(0, 9), 1, rand(-0.02, 0.02), -rand(0.01, 0.04), 0xe7f5ff, rand(0.2, 0.5), 60, { twinkle: true });
-          flashScreen('#d0ebff');
-        }
-        break;
-      case 'toxic':
-        if (k === 0) {
-          const cx = (stage.main.x1 + stage.main.x2) / 2;
-          spawnHazard('cloud', me, { r: 8, life: 420, tick: 18, dmg: 3, effect: 'poison', color: u.color }, cx, 3.5);
-          for (const o of foes()) strike(o, { dmg: 8, kb: 3, kg: 0.3, ang: 70 }, 'poison');
-          flashScreen(u.color);
-        }
-        break;
-      case 'magnet':
-      case 'blackhole': {
-        const bh = u.type === 'blackhole';
-        const px = bh ? this.x + this.face * 4 : this.x, py = this.y + (bh ? 2.4 : 1);
-        if (k === 0 && bh) {
+      case 'implode': {
+        a.data.float = true;
+        if (j === 0) {
+          const o = near();
+          a.data.px = o ? o.x : me.x + me.face * 4; a.data.py = o ? o.y + 1.4 : me.y + 2.4;
           const ball = new THREE.Group();
           const rim = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
           rim.scale.set(4.6, 4.6, 1); rim.position.z = -0.3;
@@ -970,64 +1289,157 @@ class Fighter {
           const disk = new THREE.Mesh(new THREE.TorusGeometry(1.7, 0.18, 8, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffffff).lerp(col, 0.5), transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
           disk.rotation.x = 1.25;
           ball.add(rim, core, disk);
-          ball.position.set(px, py, 0.6);
-          addUltObj(ball, 60, (o, t) => { const s = 0.2 + Math.min(1, t / 20) * 0.9 + (t > 50 ? (t - 50) * 0.25 : 0); o.scale.setScalar(s); disk.rotation.z = t * 0.25; });
+          ball.position.set(a.data.px, a.data.py, 0.6);
+          addUltObj(ball, 52, (q, t) => { const s = 0.2 + Math.min(1, t / 20) * 0.9 + (t > 42 ? (t - 42) * 0.25 : 0); q.scale.setScalar(s); disk.rotation.z = t * 0.25; });
         }
-        if (k < 45) {
+        const px = a.data.px, py = a.data.py;
+        if (j < 40) {
           for (const o of foes()) {
-            const dx = px - o.x, dy = py - 0.9 - o.y, d = Math.hypot(dx, dy);
-            const pull = Math.min(bh ? 0.32 : 0.24, Math.max(0, d - 1));
+            const dx = px - o.x, dy = py - 0.9 - o.y, d = Math.hypot(dx, dy), pull = Math.min(0.32, Math.max(0, d - 1));
             if (d > 0.01) { o.x += dx / d * pull; o.y += dy / d * pull; }
             o.vx = 0; o.vy = 0; o.onGround = false; o.plat = null;
             if (o.state !== 'hitstun') { o.state = 'hitstun'; o.hitstun = 10; } else o.hitstun = Math.max(o.hitstun, 4);
           }
-          if (k % 3 === 0) { const an = Math.random() * TAU; puff(px + Math.cos(an) * 5, py + Math.sin(an) * 5, 0.5, -Math.cos(an) * 0.18, -Math.sin(an) * 0.18, col, 0.4, 26, {}); }
-          if (k % 8 === 0) ringBurst(px, py, col, 1.2, 14);
+          if (j % 3 === 0) { const an = Math.random() * TAU; deco(px + Math.cos(an) * 5, py + Math.sin(an) * 5, -Math.cos(an) * 0.2, -Math.sin(an) * 0.2, 0.35, 24); }
         }
-        if (k === 45) { ringBurst(px, py, 0xffffff, 3.5, 26); ringBurst(px, py, col, 4.5, 32); spark(px, py, col, 40, 0.5, 1, 34); SFX.ko(); shake = Math.max(shake, 1.2); flashScreen(u.color); }
-        if (k >= 45 && k < 50) hitboxes.push({ owner: me, act: a, x: px, y: py, r: 3.4, face: this.face, h: { dmg: bh ? 30 : 27, kb: 8.5, kg: 1.3, ang: 55, out: true, ult: true }, opt: {} });
+        if (j === 40) { ringBurst(px, py, 0xffffff, 3.5, 26); ringBurst(px, py, col, 4.5, 32); spark(px, py, col, 40, 0.5, 1, 34); SFX.ko(); shake = Math.max(shake, 1.2); flashScreen(u.color); }
+        if (j >= 40 && j < 45) hit(px, py, 3.4, Object.assign({ dmg: 24, ang: 55, out: true }, KO));
         break;
       }
       case 'quake':
-        if (k === 0 || k === 12 || k === 24) {
-          const last = k === 24;
-          for (let x = stage.main.x1; x <= stage.main.x2; x += 2.5) { ringBurst(x, stage.main.y + 0.2, u.color, 1.4, 18); spark(x, stage.main.y + 0.1, u.color, 3, 0.2, 0.6, 20); }
-          for (const o of foes()) if (o.onGround || o.y - (o.plat ? o.plat.y : stage.main.y) < 1.2) strike(o, last ? { dmg: 16, kb: 8, kg: 1.25, ang: 85 } : { dmg: 6, kb: 2.5, kg: 0.1, ang: 88 });
+        if (j === 0 || j === 12 || j === 24) {
+          const last = j === 24;
+          for (let x = mn.x1; x <= mn.x2; x += 2.5) { ringBurst(x, mn.y + 0.2, u.color, 1.4, 18); deco(x, mn.y + 0.2, rand(-0.05, 0.05), 0.3, 0.4, 20); }
+          for (const o of foes()) if (o.onGround || o.y - (o.plat ? o.plat.y : mn.y) < 1.5) strike(o, last ? Object.assign({ dmg: 18, ang: 85 }, KO) : { dmg: 5, kb: 2.5, kg: 0.1, ang: 88 });
           SFX.boom(); shake = Math.max(shake, 1.3);
         }
         break;
-      case 'tsunami': {
-        if (k === 0) {
-          a.data.wx = this.x - this.face * 1.5;
+      case 'dive': {
+        a.data.float = true;
+        if (j === 0) { const o = near(); a.data.tx = onStage(o ? o.x : me.x); a.data.fy = Math.max(floorAt(a.data.tx, 30), mn.y); }
+        if (j < 16) { me.y += 0.45; me.x += (a.data.tx - me.x) * 0.18; if (j % 2 === 0) deco(me.x, me.y, 0, -0.1, 0.35, 16); }
+        else if (!a.data.landed) {
+          me.y = Math.max(a.data.fy, me.y - 1.0);
+          me.emitHit({ ox: 0, oy: 0.5, r: 1.5, dmg: 10, kb: 4, kg: 0.2, ang: 280, ult: true }, a);
+          spark(me.x, me.y + 2, col, 4, 0.05, 1, 14);
+          if (me.y <= a.data.fy + 0.01) {
+            a.data.landed = j; a.hit = new Set();
+            for (let i = 0; i < 3; i++) ringBurst(me.x, me.y + 0.3, i ? 0xffffff : col, 3.2 * (1 - i * 0.2), 26);
+            for (let i = 0; i < 10; i++) { const an = Math.PI * i / 9; deco(me.x, me.y + 0.3, Math.cos(an) * 0.35, Math.sin(an) * 0.35, 0.4, 22); }
+            SFX.ko(); shake = Math.max(shake, 1.5); flashScreen(u.color);
+          }
+        }
+        if (a.data.landed && j - a.data.landed < 5) hit(me.x, me.y + 0.8, 3.2, Object.assign({ dmg: 22, ang: 80, out: true }, KO));
+        break;
+      }
+      case 'roller': {
+        if (j === 0) {
+          a.data.rx = me.x - me.face * 2; a.data.ry = Math.max(me.onGround ? me.y : floorAt(me.x, me.y + 1), mn.y) + 1.9;
+          if (a.data.ry < -40) a.data.ry = mn.y + 1.9;
+          a.data.roll = addUltObj(projMesh({ shape: u.shape, color: u.color, r: 1.9 }), 70, null);
+          SFX.boom();
+        }
+        a.data.rx += me.face * 0.42;
+        const m = a.data.roll.mesh; m.position.set(a.data.rx, a.data.ry, 0.6); m.children[1].rotation.z -= me.face * 0.22;
+        if (j % 3 === 0) puff(a.data.rx - me.face * 1.6, a.data.ry - 1.6, 0.4, -me.face * 0.03, 0.04, col, 0.8, 20, {});
+        hit(a.data.rx, a.data.ry, 2.0, Object.assign({ dmg: 22, ang: 45 }, { kb: 8, kg: 1.25 }));
+        shake = Math.max(shake, 0.2);
+        break;
+      }
+      case 'thunder':
+        if (j === 0) {
+          for (const o of foes()) {
+            for (const dx of [-0.5, 0, 0.5]) bolt(o.x + dx, o.y, u.color);
+            column(o.x, o.y, col, 1.2, 18, 14, 0);
+            strike(o, Object.assign({ dmg: 22, ang: 80 }, KO));
+          }
+          SFX.ko(); shake = Math.max(shake, 1.5); flashScreen('#ffffff');
+        }
+        break;
+      case 'shatter':
+        if (j === 0) {
+          a.data.caged = foes().map((o) => {
+            o.freezeT = 20; o.state = 'hitstun'; o.hitstun = 20; o.vx = 0; o.vy = 0;
+            const g = new THREE.Mesh(new THREE.OctahedronGeometry(1.5, 0), new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.4, transparent: true, opacity: 0.55, roughness: 0.05, metalness: 0.3, depthWrite: false }));
+            g.scale.set(0.9, 1.3, 0.9); g.position.set(o.x, o.y + 1, 0.6);
+            addUltObj(g, 14, (q, t) => { q.rotation.y = t * 0.2; q.scale.setScalar(0.9 + t * 0.01); });
+            return o;
+          });
+          tone(1200, 0.3, 'triangle', 0.05, 0.5);
+        }
+        if (j === 14) {
+          for (const o of a.data.caged) {
+            if (!o.alive) continue;
+            for (let i = 0; i < 10; i++) { const an = i / 10 * TAU; deco(o.x, o.y + 1, Math.cos(an) * 0.35, Math.sin(an) * 0.35, 0.4, 24); }
+            ringBurst(o.x, o.y + 1, 0xffffff, 2.2, 20);
+            o.freezeT = 0; o.invuln = 0;
+            strike(o, Object.assign({ dmg: 22, ang: 62 }, KO));
+          }
+          SFX.ko(); shake = Math.max(shake, 1.3); flashScreen(u.color);
+        }
+        break;
+      case 'shock': {
+        a.data.float = true;
+        if (j === 0) {
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.12, 8, 64), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.9, toneMapped: false, depthWrite: false }));
+          ring.position.set(me.x, me.y + 1, 0.6);
+          addUltObj(ring, 40, (q, t) => { q.scale.setScalar(0.1 + t * 0.6); q.material.opacity = 0.9 * (1 - t / 40); });
+          SFX.ko(); flashScreen(u.color);
+        }
+        const R = 0.1 + j * 0.6;
+        for (const o of foes()) {
+          if (a.hit.has(o)) continue;
+          const d = Math.hypot(o.x - me.x, o.y + 0.9 - me.y - 1);
+          if (Math.abs(d - R) < 1.2) { a.hit.add(o); strike(o, Object.assign({ dmg: 20, ang: 45 }, KO)); }
+        }
+        if (j % 2 === 0) { const an = Math.random() * TAU; deco(me.x + Math.cos(an) * R, me.y + 1 + Math.sin(an) * R, Math.cos(an) * 0.1, Math.sin(an) * 0.1, 0.35, 12); }
+        break;
+      }
+      case 'uppercut': {
+        a.data.float = true;
+        if (j === 0) a.data.list = foes().slice(0, 3);
+        const i = j / 12, o = a.data.list[i];
+        if (Number.isInteger(i) && o && o.alive) {
+          spark(me.x, me.y + 1, col, 14, 0.15, 0.6, 16);
+          me.x = onStage(o.x - me.face * 0.6); me.y = Math.max(o.y - 0.4, mn.y);
+          strike(o, Object.assign({ dmg: 21, ang: 86 }, KO));
+          column(me.x, me.y, col, 0.6, 6, 16, 0);
+          for (let q = 0; q < 6; q++) deco(me.x + rand(-0.4, 0.4), me.y + q * 0.6, 0, 0.4, 0.35, 18);
+          SFX.ko(); shake = Math.max(shake, 1);
+        }
+        if (j % 12 < 6) me.y += 0.2;
+        break;
+      }
+      case 'tidal': {
+        if (j === 0) {
+          a.data.tx = me.x - me.face * 1.5; a.data.ty = me.y;
           const wave = new THREE.Group();
           for (let i = 0; i < 14; i++) {
             const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: i % 3 ? col : new THREE.Color(0xffffff), transparent: true, opacity: 0.85, depthWrite: false }));
-            const s = rand(1.6, 2.8); sp.scale.set(s, s, 1);
-            sp.position.set(rand(-0.6, 0.6), i * 0.32, rand(-0.5, 0.5));
-            wave.add(sp);
+            const s = rand(1.8, 3.0); sp.scale.set(s, s, 1); sp.position.set(rand(-0.6, 0.6), i * 0.36, rand(-0.5, 0.5)); wave.add(sp);
           }
-          wave.position.set(a.data.wx, this.y, 0.6);
-          a.data.wave = wave;
-          addUltObj(wave, 70, (o, t) => { o.children.forEach((c, i) => { c.position.x = Math.sin(t * 0.4 + i) * 0.4; }); });
+          wave.position.set(a.data.tx, a.data.ty, 0.6);
+          a.data.tw = addUltObj(wave, 70, (q, t) => { q.children.forEach((ch, i) => { ch.position.x = Math.sin(t * 0.4 + i) * 0.4; }); });
           SFX.boom();
         }
-        if (k < 70) {
-          a.data.wx += this.face * 0.48;
-          if (a.data.wave) a.data.wave.position.x = a.data.wx;
-          hitboxes.push({ owner: me, act: a, x: a.data.wx, y: this.y + 1.5, r: 2.6, face: this.face, h: { dmg: 24, kb: 7.8, kg: 1.2, ang: 35, ult: true }, opt: {} });
-          if (k % 2 === 0) spark(a.data.wx, this.y + rand(0, 4), col, 2, 0.12, 0.6, 18);
+        if (j < 70) {
+          a.data.tx += me.face * 0.48; a.data.tw.mesh.position.x = a.data.tx;
+          hit(a.data.tx, a.data.ty + 1.6, 2.8, Object.assign({ dmg: 22, ang: 35 }, { kb: 7.8, kg: 1.2 }));
+          if (j % 2 === 0) deco(a.data.tx, a.data.ty + rand(0, 5), me.face * 0.1, rand(0, 0.1), 0.35, 16);
         }
         break;
       }
-      case 'rush':
-        if (k < 40) {
-          const mn = stage.main;
-          if ((this.x > mn.x2 - 0.6 && this.face > 0) || (this.x < mn.x1 + 0.6 && this.face < 0)) { this.face = -this.face; a.hit = new Set(); }   // turn around at the edges
-          this.vx = this.face * 0.75; this.vy = 0;
-          this.emitHit(H({ ox: 0.6, r: 1.4, dmg: 24, kb: 8.5, kg: 1.25, ang: 35 }), a);
-          spark(this.x - this.face * 0.6, this.y + 1, col, 3, 0.05, 1.0, 18);
-          if (k % 4 === 0) ringBurst(this.x, this.y + 1, col, 1.2, 10);
-        } else { this.vx *= 0.85; }
+      case 'overload':
+        a.data.float = true;
+        if (j < 30) { me.armor = true; if (j % 2 === 0) { const an = Math.random() * TAU; deco(me.x + Math.cos(an) * 4, me.y + 1 + Math.sin(an) * 4, -Math.cos(an) * 0.13, -Math.sin(an) * 0.13, 0.35, 28); } if (j % 6 === 0) tone(300 + j * 20, 0.1, 'square', 0.05); }
+        if (j === 30) {
+          me.armor = false;
+          for (let i = 0; i < 3; i++) ringBurst(me.x, me.y + 1, i ? 0xffffff : col, 7.5 * (1 - i * 0.25), 30 + i * 6);
+          spark(me.x, me.y + 1, col, 60, 0.6, 1.2, 40); spark(me.x, me.y + 1, 0xffffff, 30, 0.4, 0.8, 30);
+          SFX.ko(); shake = Math.max(shake, 1.4); flashScreen('#ffffff');
+          me.damage += 8;
+        }
+        if (j >= 30 && j < 35) hit(me.x, me.y + 0.9, 7.5, Object.assign({ dmg: 30, ang: 50, out: true }, KO));
         break;
     }
   }
@@ -1201,7 +1613,7 @@ class Fighter {
       const g = st.g;
       let maxFall = this.fastFall ? st.fall * 1.6 : st.fall;
       if (this.state === 'action' && this.act && this.act.m.special && ['zip', 'teleport'].includes(this.act.m.sp.type) && this.act.f <= (this.act.m.sp.frames || 20)) { /* no gravity */ }
-      else if (this.state === 'action' && this.act && this.act.m.ult && (this.act.f <= 40 || this.act.m.sp.type === 'rush' && this.act.f <= 80 || ['magnet', 'meltdown', 'blackhole', 'beam'].includes(this.act.m.sp.type) && this.act.f <= 90)) { this.vy = 0; }
+      else if (this.state === 'action' && this.act && this.act.m.ult && (this.act.f <= 40 || this.act.data.float)) { this.vy = 0; this.vx = 0; }
       else {
         this.vy -= g;
         if (this.state === 'hitstun') { this.vx *= 0.985; this.vy = Math.max(this.vy, -st.fall * 2); }
@@ -1286,26 +1698,87 @@ class Fighter {
 }
 
 // ------------------------------------------------------------------ projectiles and hazards
-function projMesh(sp) {
-  const col = new THREE.Color(sp.color || '#ffffff');
+const projCache = {};
+const METAL_SHAPES = { coin: 1, bar: 1, gear: 1, can: 1, magnet: 1, battery: 1 };
+function shapeGeo(shape, r, m, col) {
   const g = new THREE.Group();
-  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
-  glow.scale.set(sp.r * 4, sp.r * 4, 1);
-  g.add(glow);
-  const m = new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.7, roughness: 0.3, metalness: sp.shape === 'coin' ? 1 : 0.1 });
-  let geo;
-  switch (sp.shape) {
-    case 'ring': geo = new THREE.TorusGeometry(sp.r * 0.8, sp.r * 0.18, 10, 28); break;
-    case 'rod': geo = new THREE.CylinderGeometry(sp.r * 0.4, sp.r * 0.4, sp.r * 4, 8); geo.rotateZ(Math.PI / 2); break;
-    case 'beam': geo = new THREE.CapsuleGeometry(sp.r * 0.6, sp.r * 5, 4, 8); geo.rotateZ(Math.PI / 2); break;
-    case 'cube': geo = new THREE.BoxGeometry(sp.r * 1.4, sp.r * 1.4, sp.r * 1.4); break;
-    case 'coin': geo = new THREE.CylinderGeometry(sp.r, sp.r, sp.r * 0.3, 20); geo.rotateX(Math.PI / 2); m.color.set('#ffc61a'); m.emissive.set('#7a5300'); break;
-    case 'bone': geo = new THREE.CapsuleGeometry(sp.r * 0.35, sp.r * 2.4, 4, 8); geo.rotateZ(Math.PI / 2); break;
-    case 'bolt': geo = new THREE.OctahedronGeometry(sp.r * 1.1, 0); geo.scale(1.8, 0.6, 0.6); break;
-    default: geo = new THREE.IcosahedronGeometry(sp.r, 2);
+  const add = (geo, mat, x, y, z) => { const o = new THREE.Mesh(geo, mat || m); o.position.set(x || 0, y || 0, z || 0); g.add(o); return o; };
+  const solid = (c, e) => new THREE.MeshStandardMaterial({ color: c, emissive: e || c, emissiveIntensity: 0.35, roughness: 0.35, metalness: 0.2 });
+  switch (shape) {
+    case 'ring': add(new THREE.TorusGeometry(r * 0.8, r * 0.18, 10, 28)); break;
+    case 'rod': add(new THREE.CylinderGeometry(r * 0.4, r * 0.4, r * 4, 8)).rotation.z = Math.PI / 2; break;
+    case 'beam': add(new THREE.CapsuleGeometry(r * 0.6, r * 5, 4, 8)).rotation.z = Math.PI / 2; break;
+    case 'cube': { add(new THREE.BoxGeometry(r * 1.5, r * 1.5, r * 0.4)); add(new THREE.BoxGeometry(r * 0.8, r * 0.8, r * 0.5), solid(0x222222, 0x111111)); break; }
+    case 'coin': { m.color.set('#ffc61a'); m.emissive.set('#7a5300'); if (col.getHSL({}).s < 0.25) { m.color.set('#e9ecef'); m.emissive.set('#495057'); } add(new THREE.CylinderGeometry(r, r, r * 0.3, 20)).rotation.x = Math.PI / 2; break; }
+    case 'bone': { const bm = solid(0xf4e8cc, 0x5c4a2a); add(new THREE.CapsuleGeometry(r * 0.3, r * 2.2, 4, 8), bm).rotation.z = Math.PI / 2; for (const s of [-1, 1]) for (const t of [-1, 1]) add(new THREE.SphereGeometry(r * 0.32, 10, 8), bm, s * r * 1.3, t * r * 0.25); break; }
+    case 'bolt': add(new THREE.OctahedronGeometry(r * 1.1, 0)).scale.set(1.8, 0.6, 0.6); break;
+    case 'star': { const sh = new THREE.Shape(); for (let i = 0; i < 10; i++) { const an = i / 10 * TAU + Math.PI / 2, rr = i % 2 ? r * 0.5 : r * 1.2; i ? sh.lineTo(Math.cos(an) * rr, Math.sin(an) * rr) : sh.moveTo(Math.cos(an) * rr, Math.sin(an) * rr); }
+      const geo = new THREE.ExtrudeGeometry(sh, { depth: r * 0.35, bevelEnabled: true, bevelSize: r * 0.08, bevelThickness: r * 0.08, bevelSegments: 1 }); geo.center(); add(geo); break; }
+    case 'bubble': { const bm = new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.3, transparent: true, opacity: 0.45, roughness: 0.05, metalness: 0.1, depthWrite: false }); add(new THREE.SphereGeometry(r, 18, 14), bm); add(new THREE.SphereGeometry(r * 0.22, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }), -r * 0.4, r * 0.4, r * 0.6); break; }
+    case 'battery': { add(new THREE.CylinderGeometry(r * 0.5, r * 0.5, r * 1.8, 16)).rotation.z = Math.PI / 2; add(new THREE.CylinderGeometry(r * 0.52, r * 0.52, r * 0.6, 16), solid(0x222222, 0x111111), -r * 0.6).rotation.z = Math.PI / 2; add(new THREE.CylinderGeometry(r * 0.18, r * 0.18, r * 0.3, 10), solid(0xdee2e6, 0x555555), r * 1.0).rotation.z = Math.PI / 2; break; }
+    case 'can': { m.color.set('#ced4da'); m.emissive.set('#333'); add(new THREE.CylinderGeometry(r * 0.55, r * 0.55, r * 1.6, 18)); add(new THREE.CylinderGeometry(r * 0.56, r * 0.56, r * 0.7, 18), solid(col)); break; }
+    case 'crystal': add(new THREE.OctahedronGeometry(r, 0)).scale.set(0.7, 1.4, 0.7); break;
+    case 'shard': add(new THREE.ConeGeometry(r * 0.45, r * 2.2, 5)).rotation.z = -Math.PI / 2; break;
+    case 'drop': { add(new THREE.SphereGeometry(r * 0.7, 14, 10), null, 0, -r * 0.2); add(new THREE.ConeGeometry(r * 0.6, r * 1.0, 14), null, 0, r * 0.55); break; }
+    case 'flake': { for (let i = 0; i < 3; i++) add(new THREE.BoxGeometry(r * 2.2, r * 0.18, r * 0.12)).rotation.z = i * Math.PI / 3; add(new THREE.OctahedronGeometry(r * 0.35, 0)); break; }
+    case 'flame': { const fm = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffffff).lerp(col, 0.4), toneMapped: false }); add(new THREE.SphereGeometry(r * 0.6, 12, 10), fm); add(new THREE.ConeGeometry(r * 0.55, r * 1.3, 12), fm, 0, r * 0.75); break; }
+    case 'bulb': { const gm = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffffff).lerp(col, 0.5), toneMapped: false }); add(new THREE.SphereGeometry(r * 0.75, 16, 12), gm, 0, r * 0.25); add(new THREE.CylinderGeometry(r * 0.32, r * 0.32, r * 0.55, 12), solid(0xadb5bd, 0x444444), 0, -r * 0.65); break; }
+    case 'rock': { const rm = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x6b5a4e).lerp(col, 0.35), emissive: col, emissiveIntensity: 0.25, roughness: 0.9, flatShading: true }); add(new THREE.DodecahedronGeometry(r, 0), rm).scale.set(1.1, 0.9, 1); break; }
+    case 'banana': { const bm = solid(0xffe066, 0x8a6d00); add(new THREE.TorusGeometry(r * 0.9, r * 0.28, 8, 16, Math.PI * 0.9), bm).rotation.z = Math.PI * 1.05; break; }
+    case 'bar': add(new THREE.BoxGeometry(r * 1.9, r * 0.6, r * 0.8)); break;
+    case 'gear': { add(new THREE.CylinderGeometry(r * 0.8, r * 0.8, r * 0.35, 20)).rotation.x = Math.PI / 2; for (let i = 0; i < 8; i++) { const an = i / 8 * TAU; const t = add(new THREE.BoxGeometry(r * 0.35, r * 0.35, r * 0.35), null, Math.cos(an) * r * 0.9, Math.sin(an) * r * 0.9); t.rotation.z = an; } break; }
+    case 'magnet': { add(new THREE.TorusGeometry(r * 0.7, r * 0.25, 8, 16, Math.PI), solid(0xe03131, 0x5c0000)); for (const s of [-1, 1]) add(new THREE.CylinderGeometry(r * 0.26, r * 0.26, r * 0.5, 10), solid(0xdee2e6, 0x555555), s * r * 0.7, -r * 0.2); break; }
+    case 'atom': { const nm = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffffff).lerp(col, 0.4), toneMapped: false }); add(new THREE.SphereGeometry(r * 0.4, 12, 10), nm); for (let i = 0; i < 3; i++) { const t = add(new THREE.TorusGeometry(r, r * 0.06, 6, 28)); t.rotation.set(Math.PI / 2, i * Math.PI / 3, 0); } break; }
+    default: add(new THREE.IcosahedronGeometry(r, 2));
   }
-  g.add(new THREE.Mesh(geo, m));
   return g;
+}
+function projMesh(sp) {
+  const key = (sp.shape || 'orb') + '|' + sp.r + '|' + (sp.color || '#ffffff');
+  if (!projCache[key]) {
+    const col = new THREE.Color(sp.color || '#ffffff');
+    const g = new THREE.Group();
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+    glow.scale.set(sp.r * 4, sp.r * 4, 1);
+    g.add(glow);
+    const m = new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.7, roughness: 0.3, metalness: METAL_SHAPES[sp.shape] ? 0.9 : 0.1 });
+    g.add(shapeGeo(sp.shape, sp.r, m, col));
+    projCache[key] = g;
+  }
+  return projCache[key].clone();
+}
+// an ultimate's flying shape: o = {x, y, vx, vy, r, dmg, kb, kg, ang, life, grav, bounce, home, speed, orbit, boom, pierce, deco}
+function ultShot(owner, u, o) {
+  const sp = { r: o.r || 0.4, dmg: o.dmg || 4, kb: o.kb || 2.5, kg: o.kg || 0.1, ang: o.ang || 60, life: o.life || 60, color: u.color, shape: u.shape, ult: true,
+    grav: o.grav || 0, bounce: o.bounce, boom: o.boom, pierce: o.pierce, deco: o.deco, orbit: o.orbit, speed: o.speed || 0.3 };
+  const p = { owner, sp, x: o.x, y: o.y, vx: o.vx || 0, vy: o.vy || 0, life: sp.life, hit: new Set(), r: sp.r, mesh: projMesh(sp), age: 0, face: owner.face, home: o.home };
+  p.mesh.position.set(p.x, p.y, 0.3);
+  scene.add(p.mesh);
+  projectiles.push(p);
+  return p;
+}
+function beamMesh(col, L, w) {
+  const g = new THREE.Group();
+  const core = new THREE.Mesh(new THREE.CylinderGeometry(0.22 * w, 0.22 * w, L, 16, 1, true), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffffff).lerp(col, 0.35), transparent: true, opacity: 1, depthWrite: false, toneMapped: false }));
+  const glow = new THREE.Mesh(new THREE.CylinderGeometry(0.55 * w, 0.55 * w, L, 16, 1, true), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.8, depthWrite: false, toneMapped: false }));
+  const glow2 = new THREE.Mesh(new THREE.CylinderGeometry(0.9 * w, 0.9 * w, L, 16, 1, true), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.3, depthWrite: false, toneMapped: false }));
+  const muzzle = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+  muzzle.scale.set(3 * w, 3 * w, 1); muzzle.position.y = -L / 2;
+  g.add(core, glow, glow2, muzzle);
+  return g;
+}
+// a glowing column rising from the floor (geysers, pillars, uppercuts)
+function column(x, y, col, r, h, life, delay) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.2, h, 20, 1, true), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.7, depthWrite: false, toneMapped: false, side: THREE.DoubleSide }));
+  m.position.set(x, y + h / 2, 0.5);
+  delay = delay || 0;
+  addUltObj(m, life, (q, t) => {
+    if (t < delay) { q.scale.set(0.25, 0.05, 0.25); q.position.y = y; q.material.opacity = 0.5; return; }
+    const k = Math.min(1, (t - delay) / 4);
+    q.scale.set(1, k, 1); q.position.y = y + h * k / 2;
+    q.material.opacity = 0.75 * (1 - Math.max(0, t - delay - 6) / (life - delay - 6 || 1));
+  });
+  ringBurst(x, y + 0.2, col, r * 1.6, 16);
 }
 function spawnProjectile(owner, sp, spread, i) {
   const vx = owner.face * sp.speed;
@@ -1321,6 +1794,19 @@ function updateProjectiles() {
   for (let i = projectiles.length - 1; i >= 0; i--) {
     const p = projectiles[i], sp = p.sp;
     p.age++;
+    if (sp.orbit && p.age <= sp.orbit.t) {
+      const o = p.owner, an = sp.orbit.a0 + p.age * 0.2;
+      p.vx = -Math.sin(an) * 0.3; p.vy = Math.cos(an) * 0.3;
+      p.x = o.x + Math.cos(an) * sp.orbit.r - p.vx; p.y = o.y + 1 + Math.sin(an) * sp.orbit.r - p.vy;
+      if (p.age === sp.orbit.t) { let b = null, bd = 1e9; for (const q of fighters) { if (q === o || !q.alive || q.state === 'respawn') continue; const d = Math.hypot(q.x - p.x, q.y - p.y); if (d < bd) { bd = d; b = q; } } p.home = b; sp.speed = 0.42; p.hit = new Set(); }
+    }
+    if (p.home && !(sp.orbit && p.age <= sp.orbit.t)) {
+      const t = p.home;
+      if (t.alive && t.state !== 'respawn') {
+        const dx = t.x - p.x, dy = t.y + 0.9 - p.y, d = Math.hypot(dx, dy) || 1;
+        p.vx += (dx / d * sp.speed - p.vx) * 0.09; p.vy += (dy / d * sp.speed - p.vy) * 0.09;
+      } else p.home = null;
+    }
     if (sp.grav) p.vy -= sp.grav;
     if (sp.boomerang && p.age > 28) {
       const o = p.owner;
@@ -1333,13 +1819,22 @@ function updateProjectiles() {
     p.life--;
     const mesh = p.mesh;
     mesh.position.set(p.x, p.y, 0.3);
-    mesh.children[1].rotation.z += sp.shape === 'bone' ? 0.4 : sp.shape === 'coin' ? 0 : 0.1;
+    mesh.children[1].rotation.z += sp.shape === 'bone' ? 0.4 : sp.shape === 'coin' || sp.shape === 'drop' || sp.shape === 'flame' || sp.shape === 'bulb' ? 0 : 0.1;
     if (sp.shape === 'coin') mesh.children[1].rotation.y += 0.3;
     if (sp.shape === 'ring') mesh.children[1].scale.setScalar(1 + p.age * 0.008);
-    if (p.age % 3 === 0) spark(p.x, p.y, sp.color || 0xffffff, 1, 0.01, p.r * 1.5, 10, 0.3);
+    if (p.age % 3 === 0 && !sp.deco) spark(p.x, p.y, sp.color || 0xffffff, 1, 0.01, p.r * 1.5, 10, 0.3);
+    if (sp.deco) mesh.scale.setScalar(Math.min(1, p.life / 10));
     // hit ground
-    if (sp.grav && p.y < 0.1 && p.x > stage.main.x1 && p.x < stage.main.x2) p.life = 0;
-    for (const o of fighters) {
+    const overMain = p.x > stage.main.x1 && p.x < stage.main.x2;
+    if (sp.bounce && overMain && p.vy < 0 && p.y < stage.main.y + p.r) { p.y = stage.main.y + p.r; p.vy = Math.max(0.18, -p.vy * 0.85); }
+    else if (sp.grav && p.y < 0.1 && overMain) p.life = 0;
+    if (sp.boom && p.life <= 0) {
+      ringBurst(p.x, p.y, sp.color, 1.8, 18); spark(p.x, p.y, sp.color, 12, 0.2, 0.6, 20); SFX.hit(6);
+      for (const o of fighters) if (o.alive && o !== p.owner && o.invuln <= 0 && o.state !== 'respawn' && touches(p.x, p.y, 1.6, o))
+        resolveHit({ owner: p.owner, x: p.x, y: p.y, r: 1.6, face: sgn(o.x - p.x), h: { dmg: sp.dmg, kb: sp.kb, kg: sp.kg, ang: sp.ang, ult: true, out: true }, opt: { proj: true } }, o);
+      sp.boom = false;
+    }
+    if (!sp.deco) for (const o of fighters) {
       if (!o.alive || o === p.owner || p.hit.has(o) || o.state === 'respawn' || o.hidden) continue;
       if (!touches(p.x, p.y, p.r, o)) continue;
       if (o.reflectOn) {
@@ -1425,9 +1920,10 @@ function updateHazards() {
 // ------------------------------------------------------------------ hit resolution
 let hitboxes = [];
 let ultCine = null;   // {f: caster, t: frames left}: everyone else freezes while an ultimate starts
-let rains = [];       // meteor showers from ultimates
 let ultObjs = [];     // beams, waves and black holes
-function addUltObj(mesh, life, upd) { scene.add(mesh); ultObjs.push({ mesh, life, t: 0, upd }); }
+const ULT_OP_LEN = { rain: 60, fan: 45, spiral: 50, homing: 50, orbit: 55, rush: 40, blink: 48, pull: 45, wave: 60, sweep: 50, bolts: 45, geyser: 45, cloud: 36, freeze: 30, bounce: 55, cyclone: 60, barrage: 50, grow: 50 };
+const ULT_FIN_LEN = { nova: 40, pillar: 34, meteor: 56, cannon: 52, implode: 50, quake: 36, dive: 46, roller: 70, thunder: 30, shatter: 34, shock: 42, uppercut: 40, tidal: 72, overload: 40 };
+function addUltObj(mesh, life, upd) { scene.add(mesh); const o = { mesh, life, t: 0, upd }; ultObjs.push(o); return o; }
 function updateUlts() {
   if (ultCine && --ultCine.t <= 0) ultCine = null;
   if (ultCine) for (const o of fighters) if (o !== ultCine.f && o.alive) o.hitlag = Math.max(o.hitlag, 1);
@@ -1436,18 +1932,6 @@ function updateUlts() {
     u.t++;
     if (u.upd) u.upd(u.mesh, u.t);
     if (u.t >= u.life) { scene.remove(u.mesh); ultObjs.splice(i, 1); }
-  }
-  for (let i = rains.length - 1; i >= 0; i--) {
-    const r = rains[i];
-    r.t++;
-    if (r.t % 4 === 0 && r.owner.alive) {
-      const mn = stage.main;
-      const fake = { face: 1, x: rand(mn.x1 - 3, mn.x2 + 3), y: 15, alive: true };
-      const sp = { type: 'proj', speed: 0, r: 0.45, dmg: 9, kb: 5.5, kg: 0.95, ang: 60, life: 90, color: r.color, shape: r.coin ? 'coin' : null, ult: true, grav: 0.004 };
-      const p = { owner: r.owner, sp, x: fake.x, y: fake.y, vx: rand(-0.03, 0.03), vy: -0.32, life: 90, hit: new Set(), r: sp.r, mesh: projMesh(sp), age: 0, face: 1 };
-      p.mesh.position.set(p.x, p.y, 0.3); scene.add(p.mesh); projectiles.push(p);
-    }
-    if (r.t >= r.until) rains.splice(i, 1);
   }
   // a full meter glows
   for (const f of fighters) if (f.alive && f.meter >= 100 && frame % 24 === f.slot * 6) ringBurst(f.x, f.y + 1, f.el.ult.color, 1.1, 18);
@@ -1704,6 +2188,12 @@ function animateFighter(f, t) {
   // face direction
   const want = f.face * 0.75;
   M.turn.rotation.y = lerp(M.turn.rotation.y, want, 0.25);
+  // ultimates: spin into a tornado, or grow giant
+  if (f.spinT > 0) { f.spinT--; M.turn.rotation.y += frame * 0.7 % TAU; }
+  const wantS = f.act && f.act.m.ult ? (f.ultScale || 1) : 1;
+  if (!(f.act && f.act.m.ult)) f.ultScale = 1;
+  const cs = M.root.scale.x, ns = lerp(cs, wantS, 0.2);
+  if (Math.abs(ns - cs) > 0.001 || cs !== 1) M.root.scale.setScalar(Math.abs(ns - 1) < 0.002 ? 1 : ns);
   // pose targets: [armL.x, armR.x, armL.z, armR.z, legL.x, legR.x, bodyLean, squash]
   let aL = 0.15, aR = 0.15, zL = 0.15, zR = -0.15, lL = 0, lR = 0, lean = 0, squash = 1, spin = 0, tumble = 0;
   const run = f.onGround && Math.abs(f.vx) > 0.03;
@@ -1813,7 +2303,7 @@ function clearBattle() {
   hazards.forEach((h) => scene.remove(h.mesh));
   fx.forEach((f) => scene.remove(f.s));
   ultObjs.forEach((u) => scene.remove(u.mesh));
-  fighters = []; projectiles = []; hazards = []; fx.length = 0; hitboxes = []; ultObjs = []; rains = []; ultCine = null;
+  fighters = []; projectiles = []; hazards = []; fx.length = 0; hitboxes = []; ultObjs = []; ultCine = null;
   menuFighters.forEach((m) => scene.remove(m.root));
   menuFighters = [];
   if (stage) scene.remove(stage.root);
@@ -1831,7 +2321,7 @@ async function startBattle(cfg) {
   stage = await buildStage(S);
   scene.add(stage.root);
   scene.background = skyTexture(S.sky[0], S.sky[1]);
-  scene.fog = new THREE.Fog(S.fog, 55, 170);
+  scene.fog = S.kit ? new THREE.Fog(S.fog, 75, 230) : new THREE.Fog(S.fog, 55, 170);
   sun.color.set(S.light);
   hemi.color.set(S.light);
   hemi.groundColor.set(S.fog);
@@ -2080,7 +2570,7 @@ function renderInfo() {
     (locked ? '<div class="lock">' + unlockHint(el.sym) + '</div>' : '') + (locked ? '' :
     bar('Weight', (st.w - 0.5) / 1.1) + bar('Speed', (st.spd - 0.09) / 0.12) + bar('Jumps', st.jumps / 4) + bar('Power', (st.pow - 0.8) / 0.5) +
     '<div class="moves"><b>Special:</b> ' + el.sp.n.name + eff(el.sp.n) + '<br><b>Up + Special:</b> ' + el.sp.u.name + '<br><b>Down + Special:</b> ' + el.sp.d.name + eff(el.sp.d) +
-    '<br><b style="color:' + el.ult.color + '">★ Ultimate:</b> ' + el.ult.name + ' <span style="color:#99e9f2">(' + D.ULT_INFO[el.ult.type] + ')</span>' +
+    '<br><b style="color:' + el.ult.color + '">★ Ultimate:</b> ' + el.ult.name + ' <span style="color:#99e9f2">(' + el.ult.desc + ')</span>' +
     '<br><b>' + (home.el === el.sym ? 'Home stage' : 'Plays at') + ':</b> ' + home.name + '</div>');
 }
 function renderSelect() {
@@ -2272,7 +2762,7 @@ async function setMenuScene() {
     if (gameState === 'battle' || gameState === 'loading') return;
     scene.add(stage.root);
     scene.background = skyTexture(S.sky[0], S.sky[1]);
-    scene.fog = new THREE.Fog(S.fog, 55, 170);
+    scene.fog = S.kit ? new THREE.Fog(S.fog, 75, 230) : new THREE.Fog(S.fog, 55, 170);
     sun.color.set(S.light); hemi.color.set(S.light);
   }
   menuFighters.forEach((m) => scene.remove(m.root));
@@ -2364,7 +2854,7 @@ setMenuScene();
 requestAnimationFrame(loop);
 
 // for testing in the browser console
-window.AK = { cam: null, hold: false, snap() { fighters.forEach((f) => animateFighter(f, performance.now() / 1000)); updateHud(); updateCamera(true); }, get prog() { return prog; }, afterMatch, get fighters() { return fighters; }, get stage() { return stage; }, startBattle, sel, get state() { return gameState; },
+window.AK = { cam: null, ultLen: { op: ULT_OP_LEN, fin: ULT_FIN_LEN }, hold: false, snap() { fighters.forEach((f) => animateFighter(f, performance.now() / 1000)); updateHud(); updateCamera(true); }, get prog() { return prog; }, afterMatch, get fighters() { return fighters; }, get stage() { return stage; }, startBattle, sel, get state() { return gameState; },
   preview(list) { setMenuScene.lineup = list; return setMenuScene(); },
   step(n) { for (let i = 0; i < n && gameState === 'battle'; i++) { stepBattle(); updateStage(1 / 60); updateFx(); } } };
 })();
