@@ -29,7 +29,9 @@ tables, puddles, cars) is huge to them.
 Qualifying saves a checkpoint, so you can Continue from the menu. Winning shows Spring jumping
 on the podium with the Golden Cheese, then you enter your initials for the high score table.
 
-**Free Race / Party:** any track, 1–4 players in split screen, and you can play as any of the
+**Free Race / Party:** any track, 1–4 players in split screen, including the party-exclusive
+**Field Mouse Track**: a dirt road through a ranch with wooden fence barriers, barns, silos, a
+windmill, cows, hay bales, logs, rocks, mud and a hoedown song, and you can play as any of the
 rats (as Jonathan's pitch says for party mode). Player 2 can use the keyboard (IJKL, N, M, U/O,
 P); players 3–4 use gamepads.
 
@@ -38,7 +40,7 @@ P); players 3–4 use gamepads.
 | D-pad Up | Up arrow | Accelerate |
 | D-pad Left/Right | Left/Right arrows | Steer |
 | L / R | A / S | Drift left / right (let go after a long drift for a boost) |
-| A | Z | Jump (a small hop over bricks and puddles) |
+| A | Z | Jump (a small hop: over puddles, or up onto bricks, pallets, logs and rocks) |
 | B (or Down) | X | Brake / back up |
 | C | C | Use your item (Sausage) |
 | Y | D | Camera near / far |
@@ -72,3 +74,14 @@ traffic tracks.
 - The billboard in the alley is an original "CHEESE" sign, not a real brand.
 - The game uses the class arcade's shared copy of three.js (`../lib/three.min.js`) for the 3D;
   everything else (art, textures, music, font) is drawn in code in `index.html`.
+
+## Update 2 (Mr. Morris's playtest notes)
+- Highway cars keep a safe gap in their lane, change lanes to pass slow trucks, and never overlap.
+  Street-crossing cars keep their spacing too.
+- Fixed the floor flickering into the grass/ground texture underneath it.
+- Overpass supports moved off the road; the start banner and sign gantries on the highway are
+  high enough for trucks; highway junk sits between the car lanes.
+- Far-away textures are smoothed, so distant walls, roofs and streets no longer sparkle like static.
+- You can jump up and stand on bricks, pallets, logs and rocks.
+- Win screen: gold, silver and bronze cheese trophies sit on the floor in front of each podium.
+- New party-only track: Field Mouse Track.
