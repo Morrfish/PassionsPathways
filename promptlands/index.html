@@ -119,9 +119,6 @@ button.chip:hover{background:#4a44a0}
 @media(max-width:640px){#hud.surv #held{bottom:92px}}
 #biome{position:absolute;left:50%;top:58px;transform:translateX(-50%);padding:5px 14px;border-radius:999px;background:rgba(18,14,50,.7);font-weight:800;opacity:0;transition:opacity .6s;white-space:nowrap}
 #hurt{position:absolute;inset:0;background:radial-gradient(transparent 40%,rgba(220,20,30,.85));opacity:0;pointer-events:none}
-#hand{position:absolute;right:16%;bottom:70px;width:190px;height:190px;image-rendering:pixelated;transform-origin:80% 90%;transform:rotate(8deg);pointer-events:none}
-#hand.swing{animation:swing .25s ease-out}
-@keyframes swing{0%{transform:rotate(8deg)}40%{transform:rotate(-55deg) translate(-30px,10px)}100%{transform:rotate(8deg)}}
 #cmd{position:absolute;left:50%;bottom:130px;transform:translateX(-50%);width:min(640px,94vw);pointer-events:auto}
 #cmdOut{background:rgba(12,10,40,.88);border-radius:10px 10px 0 0;padding:8px 12px;font-size:.88rem;font-weight:600;line-height:1.4}
 #cmdRow{display:flex}
@@ -130,7 +127,7 @@ button.chip:hover{background:#4a44a0}
 .slot b{position:absolute;right:2px;bottom:0;font-size:.68rem;font-weight:800;text-shadow:0 1px 2px #000,0 0 3px #000}
 .slot.out canvas{opacity:.35}
 body.pad :focus{outline:3px solid #ffb938;outline-offset:2px}
-@media(max-width:640px){#vitals{bottom:64px;font-size:.8rem}#hand{width:120px;height:120px;right:30%;bottom:120px}#cmd{bottom:110px}}
+@media(max-width:640px){#vitals{bottom:64px;font-size:.8rem}#cmd{bottom:110px}}
 #designer{max-height:min(46vh,430px);overflow-y:auto;padding-right:6px;margin-top:8px}
 #designer .seg{margin-bottom:2px}
 #designer .seg button{padding:4px 8px;font-size:.8rem}
@@ -234,7 +231,6 @@ body.touch #tools button{padding:10px 14px}
   <div id="vitals" class="hide"><span id="hearts"></span><span id="sparks"></span></div>
   <div id="biome"></div>
   <div id="hurt"></div>
-  <canvas id="hand" width="96" height="96" class="hide"></canvas>
   <div id="cmd" class="hide"><div id="cmdOut"></div><div id="cmdRow"><input id="cmdIn" maxlength="80" spellcheck="false" autocomplete="off"><button id="cmdX">✕</button></div></div>
   <div id="look"></div>
   <div id="held"></div>
@@ -399,13 +395,13 @@ body.touch #tools button{padding:10px 14px}
 </div>
 
 <script src="js/three.min.js"></script>
-<script src="js/materials.js?v=7"></script>
-<script src="js/world.js?v=7"></script>
+<script src="js/materials.js?v=8"></script>
+<script src="js/world.js?v=8"></script>
 <script src="js/peerjs.min.js"></script>
-<script src="js/net.js?v=7"></script>
-<script src="js/weapons.js?v=7"></script>
-<script src="js/creatures.js?v=7"></script>
-<script src="js/game.js?v=7"></script>
+<script src="js/net.js?v=8"></script>
+<script src="js/weapons.js?v=8"></script>
+<script src="js/creatures.js?v=8"></script>
+<script src="js/game.js?v=8"></script>
 <script src="../arcade/back.js" data-pos="tl"></script>
 </body>
 </html>
