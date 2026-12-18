@@ -34,6 +34,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 #inv{position:absolute;left:14px;bottom:86px;font-size:clamp(12px,1.4vw,16px);color:#fff06a;background:rgba(0,0,0,.5);padding:3px 9px;border-radius:5px;font-family:system-ui,sans-serif}
 #inv:empty{display:none}
 #prompt{position:absolute;left:0;right:0;top:60%;text-align:center;font-size:clamp(15px,2vw,24px);color:#fff06a;text-shadow:0 0 6px #000,0 2px 0 #000;display:none}
+#power{position:absolute;left:0;right:0;top:16%;text-align:center;font-size:clamp(18px,2.6vw,32px);font-weight:700;letter-spacing:3px;color:#fff06a;text-shadow:0 0 12px #ffb000,0 2px 0 #000;display:none}
+#power.low{animation:blink .3s steps(2) infinite}@keyframes blink{50%{opacity:.25}}
 #score{position:absolute;top:10px;right:14px;font-size:clamp(18px,2.4vw,30px);letter-spacing:2px;color:var(--c)}
 #score:before{content:"SCORE ";font-size:.55em}
 #bl{position:absolute;left:14px;bottom:14px;width:min(34vw,300px)}
@@ -120,7 +122,7 @@ h2{font-size:clamp(24px,4vw,44px);margin:0;color:#fff06a;letter-spacing:3px}
   <div id="boss"><span id="bossName"></span><div class="bar"><i id="bossFill"></i></div></div>
   <div id="feed"></div>
   <div id="msg"></div>
-  <div id="quests"></div><div id="inv"></div><div id="prompt"></div>
+  <div id="quests"></div><div id="inv"></div><div id="prompt"></div><div id="power"></div>
   <div id="bl"><div id="hpRow"><small>HEALTH</small><span id="hpNum">100</span></div><div class="bar"><i id="hpFill"></i></div><div class="bar" id="shield"><i id="shFill"></i></div></div>
   <div id="br"><div id="ammo">&infin;</div><div id="wname"></div><div id="wbar"></div></div>
   <div id="card"><img id="cardImg" alt=""><div id="cardYear"></div><div id="cardName"></div><div id="cardGenre"></div></div>
@@ -171,11 +173,11 @@ h2{font-size:clamp(24px,4vw,44px);margin:0;color:#fff06a;letter-spacing:3px}
 
 <script src="js/three.min.js"></script>
 <script src="js/GLTFLoader.js"></script>
-<script src="js/levels.js?v=4"></script>
+<script src="js/levels.js?v=5"></script>
 <script src="js/art.js?v=6"></script>
 <script src="js/audio.js?v=3"></script>
 <script src="js/cutscenes.js?v=5"></script>
-<script src="js/game.js?v=7"></script>
+<script src="js/game.js?v=8"></script>
 <script src="../arcade/back.js" data-pos="tl"></script>
 </body>
 </html>
