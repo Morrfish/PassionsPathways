@@ -21,8 +21,19 @@ them. Duolc fights with his sword and casts spells from the materia set in the s
 - **Colors:** #121433, #FFFFFF, #ffd2a8, #fee5a9, #adc0c2, #7A7A7A, #56d26d, #575b7f.
 - **HUD:** mini-map and health bar. **Camera:** 3D, behind the player.
 
-This is **version 1** (Charlotte's Prompt 1): title screen, Duolc with every control, the first
-level, scoring, the HUD, and a game over screen with restart.
+**Version 1** (Charlotte's Prompt 1): title screen, Duolc with every control, the first level,
+scoring, the HUD, and a game over screen with restart.
+
+**Version 2** (Charlotte's game design update):
+- A **FIRE materia** for the sword that casts fireballs at enemies.
+- Enemies **dodge** attacks and **move faster**.
+- Duolc has a **dash attack**.
+- **Boss fights** between levels, with Thepheros coming back more than once.
+- **Mission 2: Across the City.** Reactor 02 is offline on the other side of the city. The power
+  grid has collapsed, roads are blocked, bridges are damaged and the security robots are
+  malfunctioning. Duolc must reach Reactor 02 **before the power reserves run out**, through 6
+  sections: the Abandoned Streets, the Underground Subway, the Abandoned Factory, the Broken Bridge,
+  the Industrial District and Reactor 02.
 
 ## How it plays
 1. **Intro:** the story of Sector 7, then Duolc meets the Rootline team: Mira (the leader),
@@ -31,11 +42,37 @@ level, scoring, the HUD, and a game over screen with restart.
    one in the west room, one in the east room, and one on a platform in the middle of a glowing
    energy pit. Each valve you open sends in **stronger guards** (rifle guards, then heavy guards).
 3. When all 3 valves are open, the **core gate** rises. Cross the catwalk and wake the reactor
-   core. It turns green and starts healing the planet. Thepheros appears, warns Duolc, and vanishes.
-4. **Reactor restored** screen with your score, and "to be continued".
+   core. It turns green and starts healing the planet. Then Thepheros appears.
+4. **Boss fight: Thepheros.** He swings his glaive in 3-hit combos, lunges across the room, throws
+   dark energy waves, and warps away from your sword. At half health he gets faster. Beat him and
+   he kneels, then escapes.
+5. **Reactor restored** screen with your score, then Mission 2 begins.
 
-**Find 3 materia** (+10 each): BOLT (a lightning shot), CURE (heals) and GALE (a blast that hits
-everyone around you). They glow in the sword's slots. Defeated enemies give **AP**, which you
+**Mission 2: Across the City.** A **POWER** meter (under the score) drains the whole time. If it hits
+zero the city goes dark and it is game over. Green **backup batteries** add 15%. Each section has a
+job to do, and walking into the glowing rings at its exit takes you to the next one:
+1. **The Abandoned Streets** (night, a dark skyline with only a few lit windows): find the FIRE
+   materia and the **key**, then unlock the **maintenance gate**. Malfunctioning **security robots**
+   are fast, dodge a lot, and sometimes freeze up and spark.
+2. **The Underground Subway:** pitch black. Turn on the **emergency lights** at the end of the
+   platform, cross the tracks on the walkways, then use the **exit controls** (they need the lights).
+3. **The Abandoned Factory:** start the **conveyor belt**, which carries a spare **power cell** to
+   you. Put it in the machine, then solve the **lever puzzle**: light all 3 lamps, but each lever
+   also flips the lamps next to it.
+4. **The Broken Bridge:** use the **bridge controls** to swing the drawbridge down, then cross a
+   **construction zone** where beams and rocks fall. Shadows on the ground warn you where.
+5. **The Industrial District:** find the reactor complex entrance. The reactor's **security system
+   is still active**: **boss fight with the Security Sentinel**, a walking tank that stomps when
+   you are close and fires cannon volleys when you are far.
+6. **Reactor 02:** fight guards and robots, open 3 valves to build the reactor back up, and wake the
+   core. The city's power comes back on (the meter stops). Then **boss fight: Thepheros again**,
+   stronger and faster than before.
+
+Progress is saved at the start of each Mission 2 section, so the title screen offers **CONTINUE**.
+
+**Find 4 materia** (+10 each): BOLT (a lightning shot), CURE (heals), GALE (a blast that hits
+everyone around you) and FIRE (a fireball that explodes and sets enemies on fire). They glow in the
+sword's 4 slots (FIRE glows gold). Defeated enemies give **AP**, which you
 spend in the menu on sword upgrades: POWER, REACH and MAGIC.
 
 **Controls (as Charlotte listed them)**
@@ -43,8 +80,9 @@ spend in the menu on sword upgrades: POWER, REACH and MAGIC.
 | Button | Keyboard | What it does |
 |---|---|---|
 | D-pad | Arrow keys | Up/down walk, left/right turn, move menu cursors |
-| ○ Circle | Z | Attack with the sword, talk, turn valves, confirm |
+| ○ Circle | Z | Attack with the sword, talk, use valves, switches and levers, confirm |
 | × Cross | X | Hold while moving to run, cancel |
+| × then ○ | X + Z | While running: **dash attack** |
 | △ Triangle | S | Open the menu (Status / Materia / Sword / System) |
 | □ Square | A | Cast the equipped materia; switch menu tabs |
 | START | Enter | World map on/off |
@@ -90,5 +128,25 @@ Gamepads work too, and phones and tablets get on-screen buttons.
 - **Checkpoints** are glowing green pads. Stepping on one saves your spot and refills HP and MP.
 - **Level 1 goal:** three valves and the core, so the level has a clear job and the reactor
   can "heal". Thepheros only appears at the end of this level. Fighting him comes in the final level.
-- **Next prompts** (enemies, more levels, sound and screens, polish) can be added easily:
-  `ENEMY_TYPES` for enemies, `LEVELS` for levels, and `SONGS` and `sfx()` for sound.
+- **Dash attack = run, then ○.** The PlayStation pad has no spare button, and a dash feels natural
+  while running. Duolc can't be hurt during the dash.
+- **Dodging:** each enemy type has its own dodge chance. Guards sometimes jump aside (you see
+  "MISS"), heavy guards rarely do, and robots dodge the most. They can sidestep spells too.
+- **Bosses:** Charlotte asked for boss fights between levels, so there are three: Thepheros after
+  the 1st Reactor, the Security Sentinel in the Industrial District (her "security system is still
+  active"), and Thepheros again in Reactor 02. A boss is worth +10 like any enemy, plus a lot of AP.
+  If you fall in a boss fight you start again at the checkpoint and the boss gets full health back.
+- **Thepheros escapes instead of dying,** so he can come back at more reactors ("multiple
+  recurrences"). Beating him in the final level is still Charlotte's win condition.
+- **The power meter** lasts 14 minutes and pauses during talking and menus. Running out shows a
+  "the city went dark" game over. CONTINUE starts you at the checkpoint with at least 50% power.
+- **Section 1 gives you FIRE.** Kai hid the FIRE materia on the main road so every player gets it.
+- **Reactor 02 replaces "2nd reactor, plate four"** from the first pitch, because the update
+  describes the second reactor across the city.
+- **Original art for every place.** Charlotte's update had reference photos from other games and real
+  places. They were used only for the mood (dark city, flooded subway, rusty factory, broken
+  bridge). Every model and texture is drawn in code.
+- **Two new songs** (a tense city theme and a fast boss theme) and new sounds (dash, fire, robot
+  sparks, falling debris, an alarm).
+- **More can be added easily:** `ENEMY_TYPES` for enemies, `LEVELS` for levels (each section is one
+  entry), and `SONGS` and `sfx()` for sound.
