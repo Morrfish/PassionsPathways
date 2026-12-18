@@ -11,6 +11,8 @@
      players- optional, e.g. '1-2 players'
    Then put  <script src="../arcade/back.js"></script>  before </body> in the game's page so it gets the "◀ Arcade" button. */
 window.ARCADE_GAMES = [
+  { title: 'Power Surge', url: '../power-surge/', shot: 'shots/power-surge.jpg', genre: 'Action', isNew: true,
+    blurb: 'Lightning pulls Dex into his TV. Blast through seven eras of video games, from 1977 to VR, with a weapon from each.' },
   { title: 'Atomic Knockout', url: '../atomic-knockout/', shot: 'shots/atomic-knockout.jpg', logo: '../atomic-knockout/img/logo.webp', genre: 'Action', players: '1-4 players', isNew: true,
     blurb: 'Fight as elements from the periodic table with real chemistry powers. Start with 16 and unlock all 118.' },
   { title: 'Starpipe', url: '../starpipe/', shot: 'shots/starpipe.jpg', logo: '../starpipe/img/logo.webp', genre: 'Action', isNew: true,
