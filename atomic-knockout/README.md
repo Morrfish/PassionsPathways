@@ -42,11 +42,17 @@ Teachers: type `UNLOCKALL` on the title screen to open every element, or `LOCKAL
 Every element has its own home stage, plus Chem Lab and Periodic Peaks.
 - The 16 starting elements' stages are built one by one in `blender/build_stages.py` from the layouts in
   `js/stages.js` (both the game and the Blender script read that file, so the platforms line up).
-- The other 102 are put together in the game from `models/stage_kit.glb`, a kit of about 70 Blender pieces
-  (trees, crystals, rockets, factories, magnets, planets, flasks, ...) made by `blender/build_kit.py`.
-  Each stage's recipe is one line in `js/stages2.js`: a name and science blurb, one of 8 platform layouts,
-  sky and fog colors, a ground texture, what holds the stage up, three colors, a big centerpiece, the
-  scenery pieces and a weather effect (snow, embers, bubbles, sparkles, leaves, dust, stars or rain).
+- The other 102 are put together in the game from `models/stage_kit.glb`, a kit of about 185 Blender pieces
+  made by `blender/build_kit.py`. Each stage's recipe is one line in `js/stages2.js`, which sets:
+  - a name and science blurb, one of 8 platform layouts, and the sky, fog, ground texture and three colors;
+  - an **environment** that builds the close-up surroundings: forest (big trees, hanging vines), cave (rock
+    walls, stalactites), factory (brick walls, girders, pipes, catwalks, chains), lab (tiled walls, shelves of
+    flasks, cabinets), room (walls, windows, frames, lamps), city (building fronts, street lamps), space,
+    sea (kelp, rock arches, light rays), snow, desert, volcano, sky (floating islands) or outdoors;
+  - a **style** for the ground and platforms: slab, grate, log, wood, stone, steel beam, tech panel, ice,
+    crystal or cloud;
+  - what is **below** the stage (water, slime, lava, clouds or a far floor), a big centerpiece, the
+    element's own scenery and a weather effect (snow, embers, bubbles, sparkles, leaves, dust, stars, rain).
 
 ## Rebuilding the 3D models (Blender 4.0)
 Run from the repository root:

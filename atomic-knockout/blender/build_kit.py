@@ -175,5 +175,170 @@ piece('bottle', [gcyl('b', 0.6, 2, (0, 1, 0), GLASS, 16), gcyl('neck', 0.25, 0.8
 piece('tooth', [gball('t', 1.0, (0, 1.6, 0), WH, 18, (1, 0.9, 0.8))] + [gcyl('root', 0.35, 1.2, (s * 0.45, 0.7, 0), WH, 10, 0.15) for s in (-1, 1)])
 piece('trophy', [gcyl('cup', 1.0, 1.6, (0, 2.4, 0), M, 20, 0.5), gcyl('stem', 0.2, 0.8, (0, 1.2, 0), M, 10), gbox('base', (0, 0.4, 0), (1.4, 0.8, 1.4), DK)])
 
+# ================================================================ v2: themed grounds, platforms and close-up environments
+# More materials the game fills in for each stage:
+#   kSide = the ground's front and sides (a second texture), kTrim = hazard stripes, kWall = back walls,
+#   kRock = rock texture, kBark = bark texture, kLeaf = leaves, kGrass = grass, kRay = see-through light.
+SIDE = mat('kSide', '#ffffff', 0.0, 0.7)
+TRIM = mat('kTrim', '#ffd43b', 0.0, 0.5)
+WALL = mat('kWall', '#ffffff', 0.0, 0.8)
+ROCK = mat('kRock', '#8a8a8a', 0.0, 0.9)
+BARK = mat('kBark', '#6b4a2b', 0.0, 0.9)
+LEAF = mat('kLeaf', '#3a8a3a', 0.0, 0.7)
+GRASS = mat('kGrass', '#5c940d', 0.0, 0.8)
+RAY = mat('kRay', '#ffffff', 0.0, 0.5, '#ffffff', 0.6, 0.18)
+
+
+def uvb(o, s=2):
+    box_uv(o, s)
+    return o
+
+
+def ground_style(st, w):
+    d, o = 5.0, []
+    if st == 'grate':
+        o += [uvb(gbox('top', (0, -0.2, 0), (w, 0.4, d), GROUND, 0.05, 2), 2), uvb(gbox('body', (0, -1.0, -0.1), (w - 0.3, 1.2, d - 0.4), SIDE, 0.03), 2),
+              gbox('haz', (0, -0.55, d / 2 - 0.18), (w - 0.3, 0.3, 0.06), TRIM)]
+        o += [gball('rv', 0.07, (x, -0.95, d / 2 - 0.08), DK, 6) for x in np.arange(-w / 2 + 0.5, w / 2 - 0.3, 0.9)]
+        o += [gbox('leg', (x, -2.6, 0), (0.4, 2.2, 0.4), M) for x in (-w / 2 + 1, w / 2 - 1)]
+    elif st == 'log':
+        o += [uvb(gbox('deck', (0, -0.15, 0), (w, 0.3, d), GROUND, 0.04, 2), 2)]
+        o += [uvb(gcyl('log', 0.7, w + 0.6, (0, -0.85, z), BARK, 18, axis='x'), 2) for z in (d / 2 - 0.7, -d / 2 + 0.7)]
+        o += [gbox('lip', (0, 0.02, d / 2 - 0.12), (w + 0.2, 0.12, 0.3), GRASS)]
+        o += [gcyl('tuft', 0.12, 0.35, (x, 0.15, d / 2 - 0.1 + R.uniform(-0.1, 0.1)), GRASS, 5, 0.0) for x in np.arange(-w / 2 + 0.2, w / 2, 0.35)]
+        o += [gcyl('root', 0.05, L, (x, -1.4 - L / 2, d / 2 - 0.6), BARK, 5, 0.01) for x, L in [(R.uniform(-w / 2, w / 2), R.uniform(0.8, 2.2)) for _ in range(int(w))]]
+        o += [gball('leafc', R.uniform(0.3, 0.55), (x, -1.4, d / 2 - 0.4), LEAF, 8) for x in np.linspace(-w / 2 + 0.5, w / 2 - 0.5, int(w / 2))]
+    elif st == 'stone':
+        o += [uvb(gbox('cap', (0, -0.18, 0), (w + 0.3, 0.36, d + 0.3), GROUND, 0.08, 2), 2)]
+        for row in range(3):
+            y = -0.6 - row * 0.5
+            off = 0.5 if row % 2 else 0
+            x = -w / 2 + off
+            while x < w / 2 - 0.2:
+                bw = min(1.0, w / 2 - x)
+                o.append(uvb(gbox('blk', (x + bw / 2, y, d / 2 - 0.25), (bw - 0.06, 0.44, 0.5), SIDE, 0.05, 2), 1))
+                x += bw
+        o.append(uvb(gbox('core', (0, -1.1, -0.3), (w - 0.1, 1.5, d - 0.8), SIDE), 2))
+    elif st == 'beam':
+        o += [uvb(gbox('plate', (0, -0.15, 0), (w, 0.3, d), GROUND, 0.03, 2), 2),
+              gbox('fl1', (0, -0.38, d / 2 - 0.2), (w, 0.12, 0.5), M), gbox('web', (0, -0.85, d / 2 - 0.2), (w, 0.85, 0.14), M), gbox('fl2', (0, -1.32, d / 2 - 0.2), (w, 0.12, 0.5), M),
+              gbox('backb', (0, -0.85, -d / 2 + 0.3), (w, 0.9, 0.3), M)]
+        o += [gbox('brace', (x, -0.85, 0), (0.12, 0.7, d - 0.6), DK) for x in np.arange(-w / 2 + 1, w / 2, 2)]
+        o += [gball('bolt', 0.06, (x, -0.85, d / 2 - 0.12), DK, 6) for x in np.arange(-w / 2 + 0.4, w / 2, 0.8)]
+    elif st == 'panel':
+        o += [uvb(gbox('top', (0, -0.2, 0), (w, 0.4, d), GROUND, 0.06, 2), 2), uvb(gbox('body', (0, -1.0, 0), (w - 0.4, 1.3, d - 0.5), SIDE, 0.12, 3), 2),
+              gbox('strip', (0, -0.55, d / 2 - 0.24), (w - 0.8, 0.12, 0.05), GL)]
+        o += [gbox('vent', (x, -1.05, d / 2 - 0.24), (0.7, 0.35, 0.04), DK) for x in np.arange(-w / 2 + 1.5, w / 2 - 1, 3)]
+        o += [gbox('lt', (x, -1.6, d / 2 - 0.3), (0.3, 0.08, 0.04), GL) for x in np.arange(-w / 2 + 1.5, w / 2 - 1, 3)]
+    elif st == 'ice':
+        o += [uvb(gbox('top', (0, -0.6, 0), (w, 1.2, d), GROUND, 0.25, 3), 2)]
+        o += [gcyl('icicle', R.uniform(0.12, 0.25), L, (x, -1.2 - L / 2, d / 2 - 0.35), GLASS, 6, 0.0) for x, L in [(xx, R.uniform(0.5, 1.6)) for xx in np.arange(-w / 2 + 0.4, w / 2, 0.55)]]
+        o += [gbox('snow', (0, 0.05, 0), (w - 0.2, 0.1, d - 0.2), WH, 0.05)]
+    elif st == 'crystal':
+        o += [uvb(gbox('top', (0, -0.3, 0), (w, 0.6, d), GROUND, 0.15, 3), 2), rock('body', 1, (0, -1.0, -0.2), ROCK, (w * 0.5, 0.9, 2.3), 0.3, 31)]
+        o += [gcyl('cr', R.uniform(0.2, 0.4), R.uniform(0.8, 1.8), (x, -1.0, d / 2 - 0.3), GL, 6, 0.04) for x in np.arange(-w / 2 + 0.6, w / 2, 1.1)]
+        for c in o[-int(w / 1.1):]:
+            c.rotation_euler = (R.uniform(-0.6, 0.2), R.uniform(-0.3, 0.3), R.uniform(2.6, 3.6)); apply_all(c)
+    elif st == 'wood':
+        o += [uvb(gbox('deck', (0, -0.15, 0), (w, 0.3, d), GROUND, 0.03, 2), 2)]
+        o += [uvb(gbox('plank', (0, -0.45 - i * 0.32, d / 2 - 0.12), (w - 0.1, 0.28, 0.12), SIDE, 0.03), 2) for i in range(4)]
+        o += [uvb(gbox('post', (x, -0.9, d / 2 - 0.05), (0.3, 1.5, 0.3), SIDE, 0.04), 1) for x in np.arange(-w / 2 + 0.3, w / 2, 2.5)]
+        o += [uvb(gbox('core', (0, -0.9, -0.2), (w - 0.2, 1.3, d - 0.6), SIDE), 2)]
+    elif st == 'cloud':
+        o += [uvb(gbox('top', (0, -0.2, 0), (w, 0.4, d - 0.6), GROUND, 0.2, 3), 2)]
+        o += [gball('puff', R.uniform(0.7, 1.2), (x, -0.6 + R.uniform(-0.2, 0.1), z), WH, 12) for x in np.arange(-w / 2 + 0.4, w / 2, 0.9) for z in (d / 2 - 0.9, -d / 2 + 0.9, 0)]
+    return o
+
+
+def plat_style(st, w):
+    o = []
+    if st == 'grate':
+        o += [uvb(gbox('p', (0, -0.15, 0), (w, 0.3, 2.4), GROUND, 0.04), 2), gbox('s', (0, -0.36, 1.1), (w - 0.2, 0.1, 0.06), GL), gbox('f', (0, -0.45, 0), (w - 0.4, 0.2, 2.0), M)]
+    elif st == 'log':
+        o += [uvb(gcyl('l', 0.38, w, (0, -0.33, 0), BARK, 16, axis='x'), 1.5), gbox('t', (0, -0.04, 0), (w - 0.2, 0.08, 0.7), GROUND)]
+        o += [gball('lv', 0.45, (s * (w / 2 + 0.1), -0.2, 0), LEAF, 10) for s in (-1, 1)] + [gcyl('vine', 0.03, 1.2, (x, -1.0, 0.3), LEAF, 4) for x in (-w / 4, w / 5)]
+    elif st == 'stone':
+        o += [uvb(gbox('p', (0, -0.25, 0), (w, 0.5, 2.4), GROUND, 0.1), 2), rock('under', 1, (0, -0.75, 0), ROCK, (w * 0.42, 0.55, 0.9), 0.2, 61)]
+    elif st == 'beam':
+        o += [gbox('t', (0, -0.06, 0), (w, 0.12, 1.4), GROUND), gbox('web', (0, -0.36, 0), (w, 0.5, 0.14), M), gbox('b', (0, -0.66, 0), (w, 0.12, 1.4), M)]
+        o += [gcyl('chain', 0.05, 12, (s * (w / 2 - 0.3), 6, 0), DK, 6) for s in (-1, 1)]
+    elif st == 'panel':
+        o += [uvb(gbox('p', (0, -0.18, 0), (w, 0.36, 2.2), GROUND, 0.12, 3), 2), gcyl('glow', w * 0.3, 0.06, (0, -0.4, 0), GL, 20)]
+        o += [gbox('e', (s * (w / 2 - 0.1), -0.18, 0), (0.12, 0.3, 2.1), GL) for s in (-1, 1)]
+    elif st == 'ice':
+        o += [uvb(gbox('p', (0, -0.3, 0), (w, 0.6, 2.4), GROUND, 0.22, 3), 2), gbox('snow', (0, 0.03, 0), (w - 0.3, 0.06, 2.1), WH, 0.03)]
+        o += [gcyl('ic', 0.12, R.uniform(0.4, 0.9), (x, -0.9, 0.9), GLASS, 6, 0.0) for x in np.linspace(-w / 2 + 0.4, w / 2 - 0.4, int(w * 1.4))]
+    elif st == 'crystal':
+        o += [uvb(gbox('p', (0, -0.25, 0), (w, 0.5, 2.4), GROUND, 0.1), 2)]
+        o += [gcyl('c', 0.25, R.uniform(0.6, 1.2), (x, -0.9, 0), GL, 6, 0.0) for x in np.linspace(-w / 2 + 0.5, w / 2 - 0.5, int(w))]
+        for c in o[1:]:
+            c.rotation_euler = (math.pi, 0, R.uniform(-0.3, 0.3)); apply_all(c)
+    elif st == 'wood':
+        o += [uvb(gbox('p', (0, -0.12, 0), (w, 0.24, 2.2), GROUND, 0.03), 2), uvb(gbox('rim', (0, -0.34, 1.0), (w, 0.2, 0.15), SIDE), 2)]
+        o += [uvb(gbox('br', (s * (w / 2 - 0.4), -0.6, 0), (0.18, 0.7, 1.6), SIDE), 1) for s in (-1, 1)]
+    elif st == 'cloud':
+        o += [gbox('p', (0, -0.15, 0), (w, 0.3, 2.0), GROUND, 0.12)] + [gball('pf', R.uniform(0.45, 0.7), (x, -0.45, R.uniform(-0.4, 0.4)), WH, 10) for x in np.linspace(-w / 2 + 0.3, w / 2 - 0.3, int(w * 1.3))]
+    return o
+
+
+for st in ('grate', 'log', 'stone', 'beam', 'panel', 'ice', 'crystal', 'cloud', 'wood'):
+    for w in (14, 17, 18, 20):
+        piece('g_%s_%d' % (st, w), ground_style(st, w))
+    for w in (3, 3.5, 4, 5, 6):
+        piece(('p_%s_%g' % (st, w)).replace('.', '_'), plat_style(st, w))
+
+# ---------------------------------------------------------------- nature, close up
+def bigtree():
+    o = [uvb(gcyl('trunk', 0.9, 14, (0, 7, 0), BARK, 16, 0.6), 2)]
+    o += [uvb(gcyl('root', 0.45, 2.4, (math.cos(a) * 0.9, 0.5, math.sin(a) * 0.9), BARK, 8, 0.1), 2) for a in np.linspace(0, 6, 5)]
+    for r_ in o[-5:]:
+        r_.rotation_euler = (R.uniform(-0.5, 0.5), R.uniform(-0.5, 0.5), 0); apply_all(r_)
+    o += [uvb(gcyl('br%d' % i, 0.3, 4, (s * 1.6, 9 + i * 1.6, 0), BARK, 8, 0.15, axis='x'), 2) for i, s in enumerate((-1, 1, -1))]
+    o += [gball('leaf', R.uniform(2.2, 3.2), (x, y, z), LEAF, 14) for x, y, z in [(0, 15, 0), (-3, 13, 0.5), (3, 13.5, -0.5), (-1.5, 16.5, -1), (2, 16, 1), (-3.5, 11, -1), (3.5, 11.5, 1)]]
+    return o
+piece('bigtree', bigtree())
+piece('vine', [gball('v%d' % i, R.uniform(0.22, 0.35), (math.sin(i * 0.7) * 0.25, -i * 0.45, 0), LEAF, 7) for i in range(16)] + [gcyl('s', 0.04, 7.2, (0, -3.6, 0), BARK, 5)])  # hangs down from its origin
+piece('stalactite', [gcyl('s', 0.9, 4, (0, -2, 0), ROCK, 7, 0.0)] + [gcyl('s2', 0.45, 2.2, (0.9, -1.1, 0.2), ROCK, 6, 0.0)])                                             # hangs down
+piece('cavewall', [rock('w', 1, (0, 6, 0), ROCK, (7, 8, 2), 0.9, 41, 2)])
+piece('rockarch', [rock('l', 1, (-3, 3, 0), ROCK, (1.2, 3.5, 1.2), 0.4, 42), rock('r', 1, (3, 3, 0), ROCK, (1.2, 3.5, 1.2), 0.4, 43), rock('t', 1, (0, 6.5, 0), ROCK, (4.4, 1.1, 1.2), 0.4, 44)])
+piece('kelp', [gbox('k%d' % i, (math.sin(i * 0.6) * 0.35, 0.4 + i * 0.8, 0), (0.5, 0.85, 0.08), A, 0.03) for i in range(12)])
+piece('lightray', [gcyl('r', 0.6, 30, (0, -15, 0), RAY, 12, 3.0)])                                                                                                        # hangs down
+piece('hill', [gball('h', 1, (0, 0, 0), GRASS, 28, (14, 6, 8))])
+piece('mesa', [gcyl('m', 5, 7, (0, 3.5, 0), B, 10, 5.8)] + [gtorus('band', 5.35 - i * 0.25, 0.18, (0, 1.5 + i * 2, 0), A, 'y', 24, 4) for i in range(3)])
+piece('spire', [rock('s', 1, (0, 4, 0), ROCK, (1.4, 4.5, 1.4), 0.5, 45)])
+piece('snowpine', [gcyl('trunk', 0.25, 1.6, (0, 0.8, 0), BARK, 10)] + [x for i in range(4) for x in (gcyl('cone', 1.6 - i * 0.32, 1.6, (0, 1.6 + i * 0.95, 0), A, 14, 0.0), gcyl('snow', 1.0 - i * 0.2, 0.6, (0, 2.3 + i * 0.95, 0), WH, 14, 0.0))])
+piece('cloudbank', [gball('c', R.uniform(1.8, 3.2), (x, R.uniform(-0.5, 0.8), R.uniform(-1, 1)), WH, 14) for x in np.linspace(-9, 9, 10)])
+piece('island', [rock('i', 1, (0, -1.6, 0), ROCK, (3, 2.2, 2.4), 0.5, 46), gcyl('top', 3.0, 0.4, (0, 0, 0), GRASS, 18)] + pine()[:3])
+piece('tuft', [gcyl('t', 0.12, R.uniform(0.3, 0.6), (R.uniform(-0.4, 0.4), 0.2, R.uniform(-0.3, 0.3)), GRASS, 5, 0.0) for _ in range(9)])
+piece('pebbles', [rock('p%d' % i, R.uniform(0.15, 0.35), (R.uniform(-0.8, 0.8), 0.1, R.uniform(-0.5, 0.5)), ROCK, (1, 0.6, 1), 0.08, 50 + i, 1) for i in range(5)])
+
+# ---------------------------------------------------------------- walls and rooms, close up
+piece('wallpanel', [uvb(gbox('w', (0, 7, 0), (8, 14, 0.5), WALL), 3), gbox('base', (0, 0.4, 0.3), (8, 0.8, 0.2), B), gbox('crown', (0, 13.6, 0.3), (8, 0.5, 0.3), B)]
+      + [gbox('pil', (s * 3.85, 7, 0.35), (0.5, 14, 0.4), B) for s in (-1, 1)])
+piece('window', [gbox('f', (0, 2.2, 0), (3.2, 4.4, 0.25), B), gbox('g', (0, 2.2, 0.08), (2.8, 4.0, 0.1), GL), gbox('m1', (0, 2.2, 0.16), (0.12, 4.0, 0.08), B), gbox('m2', (0, 2.2, 0.16), (2.8, 0.12, 0.08), B), gbox('sill', (0, 0.05, 0.25), (3.6, 0.15, 0.5), B)])
+piece('shelf', [gbox('b%d' % i, (0, 0.05 + i * 1.3, 0), (4, 0.12, 0.8), B) for i in range(3)] + [gbox('side%d' % s, (s * 2, 1.3, 0), (0.12, 2.7, 0.8), B) for s in (-1, 1)]
+      + [x for i in range(3) for j in range(5) for x in ([gcyl('bt', 0.16, R.uniform(0.4, 0.8), (-1.6 + j * 0.8, 0.45 + i * 1.3, 0), GL if (i + j) % 2 else GLASS, 10)])])
+piece('cabinet', [gbox('c', (0, 1.4, 0), (2.4, 2.8, 1.0), A, 0.04), gbox('top', (0, 2.85, 0), (2.6, 0.1, 1.1), B), gbox('line', (0, 1.4, 0.51), (0.04, 2.6, 0.02), DK)]
+      + [gball('h', 0.07, (s * 0.15, 1.5, 0.53), M, 6) for s in (-1, 1)])
+piece('frame', [gbox('f', (0, 0, 0), (2.4, 1.8, 0.12), B), gbox('art', (0, 0, 0.05), (2.0, 1.4, 0.06), GL)])
+piece('ceilinglamp', [gcyl('cord', 0.03, 3, (0, -1.5, 0), DK, 5), gcyl('shade', 0.9, 0.7, (0, -3.3, 0), A, 18, 0.3), gball('bulb', 0.3, (0, -3.6, 0), GL, 10)])   # hangs down
+piece('chain', [gtorus('l%d' % i, 0.16, 0.04, (0, -i * 0.28, 0), DK, 'z' if i % 2 else 'x', 10, 5) for i in range(30)])                                            # hangs down
+piece('girder', [gbox('f1', (-0.35, 7, 0), (0.1, 14, 0.8), M), gbox('f2', (0.35, 7, 0), (0.1, 14, 0.8), M), gbox('w', (0, 7, 0), (0.7, 14, 0.1), M)]
+      + [gball('bolt', 0.06, (s * 0.42, y, 0.3), DK, 6) for s in (-1, 1) for y in np.arange(1, 14, 1.5)])
+piece('hgirder', [gbox('f1', (0, 0.35, 0), (12, 0.1, 0.8), M), gbox('f2', (0, -0.35, 0), (12, 0.1, 0.8), M), gbox('w', (0, 0, 0), (12, 0.7, 0.1), M)])
+piece('piperun', [gcyl('p', 0.35, 10, (0, 0, 0), A, 16, axis='x')] + [gcyl('fl', 0.45, 0.15, (x, 0, 0), M, 16, axis='x') for x in (-4, -1.5, 1.5, 4)]
+      + [gcyl('d', 0.35, 3, (s * 5, -1.5, 0), A, 16) for s in (-1, 1)] + [gball('el', 0.35, (s * 5, 0, 0), A, 12) for s in (-1, 1)])
+piece('catwalk', [gbox('floor', (0, 0, 0), (10, 0.12, 1.4), M), gbox('rail', (0, 1.0, 0.65), (10, 0.06, 0.06), TRIM)] + [gbox('post', (x, 0.5, 0.65), (0.06, 1.0, 0.06), M) for x in np.arange(-5, 5.1, 1.25)])
+piece('streetlamp', [gcyl('p', 0.12, 5, (0, 2.5, 0), DK, 10), gcyl('base', 0.3, 0.6, (0, 0.3, 0), DK, 10), gcyl('cap', 0.5, 0.4, (0, 5.3, 0), DK, 10, 0.1), gball('g', 0.35, (0, 4.95, 0), GL, 10)])
+piece('truss', [gbox('r%d' % i, (0, y, z), (12, 0.12, 0.12), M) for i, (y, z) in enumerate([(0, 0.5), (0, -0.5), (1, 0.5), (1, -0.5)])]
+      + [gbox('x%d' % i, (x, 0.5, 0), (0.08, 1.0, 1.0), M) for i, x in enumerate(np.arange(-6, 6.1, 1.5))])
+def facade(h, name):
+    o = [uvb(gbox('b', (0, h / 2, 0), (6, h, 3), A, 0.05), 3), gbox('roof', (0, h + 0.2, 0), (6.3, 0.4, 3.3), B), gbox('door', (0, 0.9, 1.52), (1.2, 1.8, 0.06), DK)]
+    for yy in np.arange(2.6, h - 0.8, 1.6):
+        o += [gbox('ledge', (0, yy - 0.55, 1.55), (6.1, 0.12, 0.2), B)]
+        o += [gbox('win', (xx, yy, 1.52), (0.9, 1.0, 0.06), GL if R.random() < 0.6 else DK) for xx in (-2, -0.7, 0.7, 2)]
+    piece(name, o)
+facade(10, 'facade_s'); facade(15, 'facade_m'); facade(21, 'facade_t')
+
 export(os.path.join(OUT, 'stage_kit.glb'), pieces)
 print('KIT DONE', len(pieces), 'pieces')
