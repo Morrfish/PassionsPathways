@@ -164,7 +164,24 @@ const TEX={
   faceDuolc:mkFace(SLATE,GOLD,GREY),   // blue eyes
   faceMira:mkFace(NAVY,NAVY,GREY),
   faceBronn:mkFace(NAVY,NAVY,GREY),
-  faceKai:mkFace(GREEN,GREY,GREY)
+  faceKai:mkFace(GREEN,GREY,GREY),
+  // --- Mission 2: the city ---
+  asphalt:mkTex((x,y)=>{const n=(x*7+y*13+((x*y)>>2))%11;return n===0?GREY:n<4?NAVY:SLATE;}),
+  sidewalk:mkTex((x,y)=>(x===0||y===0)?SLATE:(x===15||y===15)?NAVY:((x+y*3)%9===0)?STEEL:GREY),
+  tactile:mkTex((x,y)=>(x%4===1||x%4===2)&&(y%4===1||y%4===2)?GOLD:(y===0||y===15)?SLATE:GREY),
+  shutter:mkTex((x,y)=>y>=13?SLATE:(x===0||x===15)?NAVY:y===0?STEEL:y%3===0?NAVY:((x===7||x===8)&&y===11)?GOLD:GREY),
+  winLit:mkTex((x,y)=>x===0?NAVY:(y===0)?GREY:((x>=2&&x<=6)||(x>=9&&x<=13))&&y>=4&&y<=12?((x===4||x===11||y===8)?STEEL:(x<8?GOLD:NAVY)):SLATE),
+  winDark:mkTex((x,y)=>x===0?NAVY:(y===0)?GREY:((x>=2&&x<=6)||(x>=9&&x<=13))&&y>=4&&y<=12?((x===4||x===11||y===8)?STEEL:NAVY):SLATE),
+  concrete:mkTex((x,y)=>(x===0||y===0)?GREY:(x===15||y===15)?SLATE:((x*5+y*3)%13===0)?STEEL:((x*3+y*7)%17===0)?SLATE:GREY),
+  tiles:mkTex((x,y)=>(x%8===0||y%8===0)?SLATE:((x+y)%7===0)?STEEL:GREY),
+  tracks:mkTex((x,y)=>(y===3||y===12)?WHITE:(y===4||y===13)?STEEL:(x%4===1&&y>1&&y<15)?GREY:((x*3+y*5)%7===0?SLATE:NAVY)),
+  water:mkTex((x,y)=>{const v=Math.sin(x*Math.PI/4+Math.sin(y*Math.PI/8)*2)+Math.sin(y*Math.PI/4);return v>1.5?WHITE:v>0.6?STEEL:v<-1?NAVY:SLATE;}),
+  deckBroken:mkTex((x,y)=>((x+y)%9===0||(x-y+16)%11===0)?NAVY:(x<2||x>13)?((((x+y)>>1)&1)?GOLD:NAVY):((x*7+y*5)%13===0)?GREY:SLATE),
+  crate:mkTex((x,y)=>(x<2||x>13||y<2||y>13)?GREY:(x===y||x===15-y||x+1===y||x===14-y)?GREY:((y%4===0)?NAVY:GOLD)),
+  hazard:mkTex((x,y)=>(((x+y)>>2)&1)?GOLD:NAVY),
+  belt:mkTex((x,y)=>(y<2||y>13)?STEEL:(x%4===0)?NAVY:GREY),
+  robo:mkTex((x,y)=>(y>=5&&y<=9&&x>=5&&x<=10)?((x>=7&&x<=8&&y>=6&&y<=8)?WHITE:GOLD):(y===12&&x%2===0&&x>3&&x<12)?NAVY:GREY),
+  panel:mkTex((x,y)=>(x===0||y===0||x===15||y===15)?NAVY:(y>=3&&y<=6&&x>=3&&x<=12)?(((x===5||x===8||x===11)&&y===4)?GOLD:NAVY):(y>=9&&y<=12&&(x===4||x===7||x===10))?STEEL:GREY)
 };
 
 /* ===================== 5. SOFTWARE 3D RENDERER (PS1 STYLE) =====================
@@ -173,7 +190,7 @@ const TEX={
    vertices snapped to whole pixels (the famous wobble) and ordered dithering. */
 const R={cx:0,cy:0,cz:0,yaw:0,pitch:0,syaw:0,cyaw:1,sp:0,cp:1,FOC:208,NEAR:0.12,FAR:21,FOGN:8,time:0};
 let LX=0.35,LY=0.85,LZ=-0.4;{const l=Math.hypot(LX,LY,LZ);LX/=l;LY/=l;LZ/=l;}
-const F_DBL=1,F_EMIS=2,F_FLASH=4,F_SCROLL=8,F_BRIGHT=16;
+const F_DBL=1,F_EMIS=2,F_FLASH=4,F_SCROLL=8,F_BRIGHT=16,F_SCROLLX=32;
 function setCam(x,y,z,yaw,pitch){R.cx=x;R.cy=y;R.cz=z;R.yaw=yaw;R.pitch=pitch;R.syaw=Math.sin(yaw);R.cyaw=Math.cos(yaw);R.sp=Math.sin(pitch);R.cp=Math.cos(pitch);}
 function lookCam(x,y,z,tx,ty,tz){const dx=tx-x,dy=ty-y,dz=tz-z;setCam(x,y,z,Math.atan2(dx,dz),Math.atan2(-dy,Math.hypot(dx,dz)));}
 const VA=[],VB=[];for(let i=0;i<14;i++){VA.push({x:0,y:0,z:0,u:0,v:0,l:0,sx:0,sy:0});VB.push({x:0,y:0,z:0,u:0,v:0,l:0,sx:0,sy:0});}
@@ -195,7 +212,7 @@ function drawFace(P,UV,n,col,tex,fl,bias,lm){
   if(fl&F_EMIS)lit=1;else{let d=n[0]*LX+n[1]*LY+n[2]*LZ;if(fl&F_DBL)d=Math.abs(d);lit=(fl&F_BRIGHT)?0.8+0.2*(d>0?d:0):0.55+0.45*(d>0?d:0);}
   if(lm!==undefined)lit*=lm;
   if(fl&F_FLASH){col=WHITE;tex=null;lit=1;}
-  const uo=(fl&F_SCROLL)?R.time*2.5:0,vo=(fl&F_SCROLL)?R.time*1.3:0;
+  const uo=(fl&(F_SCROLL|F_SCROLLX))?R.time*(fl&F_SCROLLX?-13:2.5):0,vo=(fl&F_SCROLL)?R.time*1.3:0;
   let anyNear=false,allNear=true,allFar=true;const FR=R.FAR,fs=1/(R.FAR-R.FOGN);
   for(let i=0;i<k;i++){const p=P[i],o=VA[i];const dx=p[0]-R.cx,dy=p[1]-R.cy,dz=p[2]-R.cz;
     const z1=dx*R.syaw+dz*R.cyaw;o.x=-dx*R.cyaw+dz*R.syaw;o.y=dy*R.cp+z1*R.sp;o.z=z1*R.cp-dy*R.sp;
@@ -269,9 +286,9 @@ function billboard(x,y,z,s,col,lm){const rx=-R.cyaw*s,rz=R.syaw*s;
 const UVF=[[16,16],[16,0],[0,0],[0,16]];
 function boxM(x0,y0,z0,x1,y1,z1,col,o){o=o||{};const fl=o.fl||0,F=[];
   const q=(p,n,tex,c)=>F.push({p,n,col:c==null?col:c,tex:tex||null,uv:tex?UVF:null,fl});
-  q([[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]],[1,0,0]);
-  q([[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],[x0,y0,z0]],[-1,0,0]);
-  q([[x0,y1,z0],[x0,y1,z1],[x1,y1,z1],[x1,y1,z0]],[0,1,0],null,o.top);
+  q([[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]],[1,0,0],o.side);
+  q([[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],[x0,y0,z0]],[-1,0,0],o.side);
+  q([[x0,y1,z0],[x0,y1,z1],[x1,y1,z1],[x1,y1,z0]],[0,1,0],o.topTex,o.top);
   if(!o.noBottom)q([[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]],[0,-1,0]);
   q([[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[x0,y0,z1]],[0,0,1],o.front);
   q([[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],[x1,y0,z0]],[0,0,-1],o.back);
@@ -307,6 +324,7 @@ const HAIR={
   bald(h){h.push(...boxM(-0.16,0.02,0.12,0.16,0.15,0.21,NAVY));h.push(...boxM(-0.05,0.39,-0.05,0.05,0.42,0.05,SKIN));},
   goggles(h){h.push(...boxM(-0.185,0.33,-0.19,0.185,0.46,0.19,WHITE));h.push(...boxM(-0.19,0.22,-0.19,0.19,0.29,0.19,GREEN,{fl:F_EMIS}));},
   helmet(h){h.push(...boxM(-0.19,0.33,-0.19,0.19,0.46,0.19,STEEL));h.push(...boxM(-0.03,0.46,-0.16,0.03,0.53,0.16,GREY));},
+  antenna(h){h.push(...boxM(-0.19,0.33,-0.19,0.19,0.44,0.19,STEEL));h.push(...boxM(-0.02,0.44,-0.02,0.02,0.72,0.02,GREY));h.push(...boxM(-0.05,0.72,-0.05,0.05,0.8,0.05,GOLD,{fl:F_EMIS}));},
   horns(h){h.push(...boxM(-0.19,0.31,-0.19,0.19,0.46,0.19,GREY));h.push(...pyr([0.15,0.42,0],0.12,[0.42,0.78,-0.16],WHITE));h.push(...pyr([-0.15,0.42,0],0.12,[-0.42,0.78,-0.16],WHITE));}
 };
 // A humanoid rig. Local +z is "forward". The character's RIGHT hand is on the -x side.
@@ -320,7 +338,7 @@ function humanoid(o){
   const arm=()=>[...boxM(-0.075,-0.3,-0.075,0.075,0.04,0.075,o.sleeve==null?top:o.sleeve),...boxM(-0.065,-0.58,-0.065,0.065,-0.3,0.065,o.arm==null?skin:o.arm),...boxM(-0.075,-0.7,-0.075,0.075,-0.57,0.075,o.glove==null?skin:o.glove)];
   const leg=[...boxM(-0.09,-0.72,-0.09,0.09,0.02,0.09,o.pants),...boxM(-0.1,-0.86,-0.11,0.1,-0.7,0.17,o.boots==null?NAVY:o.boots)];
   return {b,hips:boxM(-0.21*b,-0.12,-0.14,0.21*b,0.12,0.14,o.pants),torso,head,armR:arm(),armL:arm(),leg,weapon:o.weapon||null};}
-function swordMesh(nm,lv){ // Duolc's huge sword. Green materia slots fill as you find materia.
+function swordMesh(slots,lv){ // Duolc's huge sword. Its 4 materia slots glow as you find materia (FIRE glows gold).
   const L=1.55+lv*0.08,m=[];
   m.push(...boxM(-0.035,-0.12,-0.035,0.035,0.16,0.035,NAVY));
   m.push(...boxM(-0.05,0.16,-0.05,0.05,0.22,0.05,GREY));
@@ -331,13 +349,15 @@ function swordMesh(nm,lv){ // Duolc's huge sword. Green materia slots fill as yo
   m.push(face([[0.025,-L,-0.12],[0.025,-L,0.15],[0,-L-0.25,0.15]],STEEL,c));
   m.push(face([[-0.025,-L,-0.12],[0,-L-0.25,0.15],[-0.025,-L,0.15]],STEEL,c));
   m.push(face([[0.025,-L,-0.12],[0,-L-0.25,0.15],[-0.025,-L,-0.12]],WHITE,c));
-  for(let i=0;i<3;i++)m.push(...boxM(-0.045,-0.37-i*0.17,-0.05,0.045,-0.28-i*0.17,0.04,i<nm?GREEN:NAVY,{fl:i<nm?F_EMIS:0}));
+  for(let i=0;i<4;i++){const sl=slots[i];m.push(...boxM(-0.045,-0.37-i*0.17,-0.05,0.045,-0.28-i*0.17,0.04,sl==='F'?GOLD:sl?GREEN:NAVY,{fl:sl?F_EMIS:0}));}
   return m;}
-const SWORDS={};function sword(nm,lv){const k=nm+'_'+lv;return SWORDS[k]||(SWORDS[k]=swordMesh(nm,lv));}
+const SWORDS={};function sword(slots,lv){const k=slots+'_'+lv;return SWORDS[k]||(SWORDS[k]=swordMesh(slots,lv));}
+const slotStr=()=>MAT_ORDER.filter(m=>G.owned[m]).map(m=>m==='FIRE'?'F':'G').join('');
 const WPN={
   baton:[...boxM(-0.03,-0.62,-0.03,0.03,0.12,0.03,GREY),...boxM(-0.04,-0.66,-0.04,0.04,-0.55,0.04,GOLD,{fl:F_EMIS})],
   rifle:[...boxM(-0.045,-0.82,-0.06,0.045,0.08,0.06,NAVY),...boxM(-0.03,-0.35,0.06,0.03,-0.12,0.17,GREY),...boxM(-0.02,-0.6,-0.1,0.02,-0.3,-0.06,STEEL)],
   hammer:[...boxM(-0.035,-0.9,-0.035,0.035,0.12,0.035,GREY),...boxM(-0.13,-1.15,-0.22,0.13,-0.85,0.22,STEEL)],
+  claw:[...boxM(-0.05,-0.5,-0.05,0.05,0.1,0.05,STEEL),...boxM(-0.09,-0.62,-0.03,-0.03,-0.48,0.03,GOLD,{fl:F_EMIS}),...boxM(0.03,-0.62,-0.03,0.09,-0.48,0.03,GOLD,{fl:F_EMIS})],
   glaive:[...boxM(-0.03,-1.3,-0.03,0.03,0.9,0.03,GREY),...boxM(-0.02,-1.8,-0.1,0.02,-1.3,0.12,WHITE),...boxM(-0.02,0.9,-0.1,0.02,1.35,0.12,WHITE)]
 };
 // Duolc's body, hair, arms and legs were modeled in Blender (blender/build_models.py) and pasted in here
@@ -356,6 +376,7 @@ const RIGS={
   mira:humanoid({top:GREEN,pants:SLATE,boots:NAVY,belt:NAVY,sleeve:GREEN,glove:NAVY,hair:'pony',face:TEX.faceMira}),
   bronn:humanoid({bulk:1.35,top:GREY,pants:NAVY,boots:NAVY,belt:GOLD,sleeve:SKIN,glove:NAVY,hair:'bald',face:TEX.faceBronn}),
   kai:humanoid({top:STEEL,pants:SLATE,boots:GREY,belt:NAVY,sleeve:STEEL,hair:'goggles',face:TEX.faceKai}),
+  robot:humanoid({bulk:1.1,top:GREY,pants:STEEL,boots:SLATE,belt:GOLD,sleeve:GREY,arm:STEEL,glove:SLATE,skin:STEEL,headCol:GREY,hair:'antenna',face:TEX.robo,pad:SLATE,weapon:WPN.claw}),
   theph:humanoid({top:SLATE,pants:NAVY,boots:GREY,belt:GREEN,sleeve:SLATE,glove:GREY,arm:SLATE,pad:STEEL,cape:WHITE,headCol:NAVY,hair:'horns',face:TEX.villain,weapon:WPN.glaive})
 };
 function basePose(){return {bob:0,torsoY:0,lean:0,headY:0,armR:[-0.9,0,0],armL:[0.1,0,0.15],legR:0,legL:0,fall:0,wpn:0,weapon:null};}
@@ -386,14 +407,53 @@ const M_PAD_RING=disc(8,0.85,GREEN,F_EMIS),M_PAD_IN=disc(8,0.6,SLATE);
 const M_CRYSTAL=octa(0.32,GREEN,F_EMIS),M_CRYSTAL_ON=octa(0.32,WHITE,F_EMIS);
 const M_MATERIA=octa(0.22,GREEN,F_EMIS);
 const M_POTION=[...boxM(-0.12,0,-0.12,0.12,0.3,0.12,GREEN,{fl:F_EMIS}),...boxM(-0.05,0.3,-0.05,0.05,0.42,0.05,WHITE)];
+// --- Mission 2 props ---
+const M_KEY=[...boxM(-0.04,0,-0.04,0.04,0.36,0.04,GOLD,{fl:F_BRIGHT}),...boxM(-0.13,0.3,-0.04,0.13,0.52,0.04,GOLD,{fl:F_BRIGHT}),...boxM(0.04,0.04,-0.03,0.12,0.09,0.03,GOLD),...boxM(0.04,0.13,-0.03,0.1,0.18,0.03,GOLD)];
+const M_BATTERY=[...boxM(-0.14,0,-0.14,0.14,0.42,0.14,GREEN,{fl:F_EMIS}),...boxM(-0.16,0,-0.16,0.16,0.08,0.16,STEEL),...boxM(-0.16,0.34,-0.16,0.16,0.42,0.16,STEEL),...boxM(-0.05,0.42,-0.05,0.05,0.5,0.05,WHITE)];
+const M_CELL=[...boxM(-0.3,0,-0.22,0.3,0.5,0.22,GREEN,{fl:F_EMIS}),...boxM(-0.36,0,-0.26,-0.24,0.54,0.26,STEEL),...boxM(0.24,0,-0.26,0.36,0.54,0.26,STEEL)];
+function crateMesh(sz){return boxM(-sz,0,-sz,sz,sz*2,sz,GOLD,{front:TEX.crate,back:TEX.crate,side:TEX.crate,topTex:TEX.crate,noBottom:true});}
+const M_CRATE=crateMesh(0.8),M_CRATE_S=crateMesh(0.5);
+const M_BARRIER=[...boxM(-0.95,0,-0.32,0.95,0.3,0.32,GREY,{noBottom:true}),...boxM(-0.95,0.3,-0.18,0.95,0.95,0.18,GREY,{front:TEX.hazard,back:TEX.hazard,noBottom:true})];
+function carMesh(col){return [...boxM(-0.85,0.28,-1.6,0.85,0.92,1.6,col,{top:col}),...boxM(-0.72,0.92,-0.85,0.72,1.46,0.72,NAVY,{top:col,noBottom:true}),
+  ...boxM(-0.62,0.52,1.6,-0.32,0.7,1.64,GOLD,{noBottom:true}),...boxM(0.32,0.52,1.6,0.62,0.7,1.64,GOLD,{noBottom:true}),
+  ...[[-0.78,1.05],[0.78,1.05],[-0.78,-1.05],[0.78,-1.05]].flatMap(([x,z])=>boxM(x-0.12,0,z-0.32,x+0.12,0.52,z+0.32,NAVY,{noBottom:true}))];}
+const M_CARS=[carMesh(STEEL),carMesh(WHITE),carMesh(SLATE),carMesh(GREY)];
+const M_TANK=[...prismM(10,0.9,0,4.2,STEEL,null,0,GREY),...prismM(10,0.96,1.2,1.45,SLATE),...prismM(10,0.96,3.0,3.25,SLATE),...boxM(0.86,0,-0.14,1.0,4.2,0.14,GOLD,{noBottom:true})];
+const M_MACHINE=[...boxM(-0.9,0,-0.75,0.9,2.0,0.75,GREY,{front:TEX.panel,back:TEX.panel,side:TEX.panel,noBottom:true}),...boxM(-0.6,2.0,-0.45,0.6,2.3,0.45,SLATE,{noBottom:true}),...prismM(6,0.14,2.3,3.6,STEEL,null,0,GREY)];
+const M_SWITCH=boxM(-0.32,0,-0.25,0.32,1.15,0.25,SLATE,{front:TEX.panel,back:TEX.panel,noBottom:true});
+const M_LEVER=[...boxM(-0.04,0,-0.04,0.04,0.55,0.04,GREY),...boxM(-0.09,0.5,-0.09,0.09,0.68,0.09,WHITE)];
+const M_BELT_BASE=boxM(-1,0,-0.75,1,0.5,0.75,SLATE,{noBottom:true});
+const M_GATE=[...boxM(-1,0,-0.06,1,4.2,0.06,GREY,{front:TEX.grate,back:TEX.grate,fl:F_DBL}),...boxM(-1,4.0,-0.12,1,4.3,0.12,STEEL),...boxM(-1,0,-0.12,-0.85,4.3,0.12,STEEL),...boxM(0.85,0,-0.12,1,4.3,0.12,STEEL),
+  ...boxM(-0.18,1.2,-0.18,0.18,1.6,0.18,GOLD,{fl:F_BRIGHT})];
+const M_EXIT_RING=prismM(10,0.75,0,0.08,GREEN,null,F_DBL|F_EMIS);
+const M_BEAM=boxM(-0.9,-0.15,-0.15,0.9,0.15,0.15,GOLD,{front:TEX.hazard,back:TEX.hazard,top:GOLD});
+const M_ROCK=boxM(-0.35,-0.3,-0.3,0.35,0.3,0.3,GREY,{front:TEX.concrete,side:TEX.concrete});
+// the drawbridge: hinged at its south end, it swings down from straight up to flat
+const M_LEAF=(()=>{const m=[];for(let i=0;i<4;i++)for(let j=0;j<3;j++){const x0=-4+i*2,z0=-6+j*2;m.push({p:[[x0,0,z0],[x0,0,z0+2],[x0+2,0,z0+2],[x0+2,0,z0]],n:[0,1,0],col:GREY,tex:TEX.asphalt,uv:[[0,0],[0,16],[16,16],[16,0]],fl:0});}
+  m.push(...boxM(-4,-0.4,-6,4,-0.02,0,SLATE).filter(f=>f.n[1]<0.5));
+  for(const x of[-4,3.85])m.push(...boxM(x,0,-6,x+0.15,0.95,0,STEEL));
+  return m;})();
+// the Security Sentinel boss: a walking tank with two cannons
+const SENT={body:[...boxM(-0.75,0,-0.55,0.75,1.25,0.55,GREY,{front:TEX.panel,back:TEX.panel,side:TEX.panel}),...boxM(-0.82,1.25,-0.62,0.82,1.45,0.62,SLATE),...boxM(-0.25,0.35,0.55,0.25,0.85,0.6,GOLD,{fl:F_EMIS})],
+  head:[...prismM(8,0.5,0,0.45,STEEL,null,0,SLATE),...boxM(-0.28,0.1,0.36,0.28,0.32,0.52,GOLD,{fl:F_EMIS})],
+  gun:[...boxM(-0.22,-0.22,-0.4,0.22,0.22,0.5,SLATE),...boxM(-0.13,-0.13,0.5,0.13,0.13,1.25,NAVY),...boxM(-0.15,-0.15,1.25,0.15,0.15,1.32,GOLD,{fl:F_EMIS})],
+  leg:[...boxM(-0.24,-1.3,-0.28,0.24,0,0.28,SLATE),...boxM(-0.32,-1.5,-0.45,0.32,-1.3,0.5,NAVY)]};
 
 /* ===================== 7. LEVEL DATA =====================
-   # wall   . floor   ~ glowing energy pit   = catwalk over the pit   S start   n comrade
-   g Guard #1   G Guard #2   h heal potion   m materia   c checkpoint   v valve
-   D core gate   X reactor core
+   # wall/building   . floor   , sidewalk/platform edge   ~ pit (energy, tracks or river)   = walkway over the pit
+   S start   n comrade   g Guard #1   G Guard #2   H Heavy guard   r security robot
+   h heal potion   m materia   k key   u power battery (+15% power)   c checkpoint   v valve
+   D gate that a goal opens   L locked gate (needs the key)   E exit to the next section   X reactor core
+   o crate   x road barrier   C wrecked car   P pillar   T tank   w switch/lever   M machine   q conveyor belt   p power cell
+   b broken bridge (fixed by the bridge controls)   f construction zone (falling debris)
    To add a level: push another object onto LEVELS with the same fields. */
+const THEPH1=[
+  ['THEPHEROS',"So the hired blade plays gardener now."],
+  ['DUOLC',"...Thepheros."],
+  ['THEPHEROS',"Heal one reactor. Heal ten. This planet will still bow to me."],
+  ['THEPHEROS',"Let's see what that oversized sword can really do."]];
 const LEVELS=[{
-  name:'1ST REACTOR',area:'UPPER SECTOR 7',
+  id:'reactor1',mission:1,name:'1ST REACTOR',area:'UPPER SECTOR 7',music:'reactor',
   map:[
     '#############################',
     '###########....m....#########',
@@ -426,6 +486,12 @@ const LEVELS=[{
   comrades:['mira','kai','bronn'],
   spawns:[[8,10],[20,10],[8,16],[20,16],[14,10]],
   waves:{1:['guard1'],2:['guard2','guard1'],3:['heavy','heavy']}, // stronger guards come after each valve
+  coreMsg:'THE REACTOR HUMS... GREEN LIGHT FLOWS INTO THE ROOTS OF SECTOR 7.',
+  thephSpot:[15,1],thephLines:THEPH1,boss:'theph1',
+  thephDefeat:[
+    ['THEPHEROS',"Heh... Not bad, soldier. Not bad at all."],
+    ['THEPHEROS',"Build your little reactors. I'll be waiting at the next one."],
+    ['MIRA (RADIO)',"Duolc! The reactor is green! The ground is healing! Get out of there - we have more reactors to build."]],
   intro:[
     ['MIRA',"So you're the hired sword. Duolc, right? I'm Mira. Welcome to ROOTLINE."],
     ['BRONN',"The Power Company drained this reactor dry. Now the ground over Sector 7 is cracking apart."],
@@ -434,139 +500,434 @@ const LEVELS=[{
     ['MIRA',"Guards everywhere. Find materia for your sword - it powers your spells."],
     ['DUOLC',"I get paid either way. Let's move."],
     ['MIRA',"One more thing. If you ever see Thepheros... don't play hero. Run."]]
+},{
+  id:'streets',mission:2,section:1,startYaw:Math.PI/2,name:'THE ABANDONED STREETS',area:'SECTION 1 OF 6 - ACROSS THE CITY',music:'city',power:true,
+  theme:{outdoor:true,wallH:8,floor:'asphalt',floor2:'sidewalk',wallLow:'shutter',wallHigh:'winLit',wallHigh2:'winDark',rep:true},
+  map:[
+    '################################',
+    '#####,,,,,,,,,,,################',
+    '#####,...o..r..,################',
+    '#####,..k......,################',
+    '#####,c.o...h..,################',
+    '#####,,,,..,,,,,################',
+    '#########..#####################',
+    '#,,,,,,,,..,,,,,,,,,,,,,,,,,,,,#',
+    '#,....x.....g..m....C......r...#',
+    '#,..S....C.......o........x..xx#',
+    '#,....x............g......x..xx#',
+    '#,,,,,,,,,,,,,,,,,,,,,,,,,,,xxx#',
+    '#####################L##########',
+    '#####################.##########',
+    '#################c.....,,,,,####',
+    '#################.........r.,###',
+    '#################..o.u.....E,###',
+    '#################,,,,,,,,,,,,###',
+    '################################'],
+  materia:{'15,8':'FIRE'},
+  intro:[
+    ['KAI (RADIO)',"Duolc, the city's backup power is draining fast. Watch the POWER meter. If it hits zero, the whole city goes dark."],
+    ['MIRA (RADIO)',"The road to the subway is behind a maintenance gate. The repair crew dropped the key somewhere on this street."],
+    ['BRONN (RADIO)',"And watch out for the security robots. They're glitching out and attacking anything that moves."],
+    ['KAI (RADIO)',"Oh! I left a FIRE materia on the main road. Put it in your sword and burn those tin cans."],
+    ['KAI (RADIO)',"Tip: hold } to run, then press { for a DASH ATTACK."],
+    ['DUOLC',"Fire. Now we're talking."]]
+},{
+  id:'subway',mission:2,section:2,startYaw:Math.PI/2,name:'THE UNDERGROUND SUBWAY',area:'SECTION 2 OF 6 - ACROSS THE CITY',music:'city',power:true,dark:true,
+  theme:{wallH:5,floor:'tiles',floor2:'tactile',wallLow:'concrete',wallHigh:'concrete',pit:'tracks',pitFl:0,pitWall:'concrete',pitWFl:0,deck:'grate',rails:false,pitMini:STEEL},
+  map:[
+    '##############################',
+    '#..S.......P.....P.....P...w##',
+    '#,,,,,,,,,,,,,,,,,,,,,,,,,,,##',
+    '#~~~~~~=~~~~~~~~~~~~~~~=~~~~##',
+    '#~~~~~~=~~~~~~~~~~~~~~~=~~~~##',
+    '#,,,,,,,,,,,,,,,,,,,,,,,,,,,##',
+    '#..g..P.....P..h..P..G..P...##',
+    '#.u........................c##',
+    '######################.#######',
+    '######################.#######',
+    '##############.......w.#######',
+    '##############.r.......#######',
+    '##############....u....#######',
+    '##################D###########',
+    '##################E###########',
+    '##############################'],
+  materia:{},
+  intro:[
+    ['MIRA (RADIO)',"The main road is blocked, so you're going under it. The subway is pitch black down there."],
+    ['KAI (RADIO)',"There's an EMERGENCY LIGHT switch at the far end of the platform. Turn it on first."],
+    ['KAI (RADIO)',"Then the exit controls should have power. Cross the tracks on the walkways - don't fall in!"]]
+},{
+  id:'factory',mission:2,section:3,startYaw:Math.PI/2,name:'THE ABANDONED FACTORY',area:'SECTION 3 OF 6 - ACROSS THE CITY',music:'city',power:true,
+  theme:{wallH:6,floor:'floor',floor2:'floor',wallLow:'wallLow',wallHigh:'concrete'},
+  map:[
+    '##############################',
+    '#......o.o.....#............h#',
+    '#..............#..xxxxxxxxxx.#',
+    '#...S.......w..#..xpqqqqqqqq.#',
+    '#..............#..xxxxxxxxxx.#',
+    '#.........g....#.............#',
+    '######..########......G......#',
+    '#....#..#######..............#',
+    '#.h..#..#######.o.....M....o.#',
+    '#............................#',
+    '#.c..#########.w.w.w.#########',
+    '#.........G..#.......#########',
+    '#.....u......####D############',
+    '##############...E...#########',
+    '##############################'],
+  materia:{},
+  intro:[
+    ['BRONN (RADIO)',"This old factory is our shortcut. The loading door runs on a machine, but its power cell is gone."],
+    ['KAI (RADIO)',"Start the CONVEYOR BELT. It will carry a spare power cell over to you. Then plug it into the machine."],
+    ['KAI (RADIO)',"The machine has 3 levers. Light up all 3 lamps to open the door. Careful - each lever flips the lamps next to it too!"]]
+},{
+  id:'bridge',mission:2,section:4,name:'THE BROKEN BRIDGE',area:'SECTION 4 OF 6 - ACROSS THE CITY',music:'city',power:true,
+  theme:{outdoor:true,wallH:3,floor:'asphalt',floor2:'sidewalk',wallLow:'concrete',wallHigh:'concrete',pit:'water',pitFl:F_SCROLL,pitWall:'concrete',pitWFl:0,deck:'asphalt',pitMini:STEEL},
+  map:[
+    '#####################',
+    '#,,,,,,,,,,,,,,,,,,,#',
+    '#,..o.....h....o..E,#',
+    '#,c.....r.....g....,#',
+    '#,,,,,,,......,,,,,,#',
+    '#~~~~~~~ffff~~~~~~~~#',
+    '#~~~~~~~ffff~~~~~~~~#',
+    '#~~~~~~~ffff~~~~~~~~#',
+    '#~~~~~~~ffff~~~~~~~~#',
+    '#~~~~~~~ffff~~~~~~~~#',
+    '#~~~~~~~bbbb~~~~~~~~#',
+    '#~~~~~~~bbbb~~~~~~~~#',
+    '#~~~~~~~bbbb~~~~~~~~#',
+    '#~~~~~~~====~~~~~~~~#',
+    '#~~~~~~~====~~~~~~~~#',
+    '#~~~~~~~====~~~~~~~~#',
+    '#,,,,,,,....,,,,,,,,#',
+    '#,.c.........w..h...#',
+    '#,..............u...#',
+    '#,..S.....o....r....#',
+    '#,..................#',
+    '#,..................#',
+    '#####################'],
+  materia:{},
+  intro:[
+    ['MIRA (RADIO)',"The bridge is broken in the middle. The BRIDGE CONTROLS are right next to you. Lower the drawbridge!"],
+    ['BRONN (RADIO)',"Past the gap is a construction zone. Stuff keeps falling off the cranes. Watch for shadows on the ground and keep moving!"]]
+},{
+  id:'industrial',mission:2,section:5,name:'THE INDUSTRIAL DISTRICT',area:'SECTION 5 OF 6 - ACROSS THE CITY',music:'city',power:true,
+  theme:{outdoor:true,wallH:7,floor:'concrete',floor2:'sidewalk',wallLow:'wallLow',wallHigh:'pipes',wallHigh2:'winDark',rep:true},
+  map:[
+    '##############################',
+    '##############E###############',
+    '##############D###############',
+    '#######,,,,,,,,,,,,,,,,#######',
+    '#######,..............,#######',
+    '#######,..T........T..,#######',
+    '#######,..............,#######',
+    '#######,..............,#######',
+    '#######,..T........T..,#######',
+    '#######,,,,,,,..,,,,,,,#######',
+    '#############c..##############',
+    '#......o.....,..,......h.....#',
+    '#..T.....r...,..,....G....T..#',
+    '#.......xxx..,..,..xxx.......#',
+    '#..g.........................#',
+    '#,,,,,,,,,,,,,..,,,,,,,,,,,,,#',
+    '#.....T....o...u...o....T....#',
+    '#..h......g............r.....#',
+    '#...............S............#',
+    '#............................#',
+    '#............................#',
+    '##############################'],
+  materia:{},
+  sentinelSpot:[15,5],
+  intro:[
+    ['KAI (RADIO)',"Reactor 02 is just past the industrial district. Find the way into the reactor complex."],
+    ['BRONN (RADIO)',"Keep your eyes open. That place was never shut down properly."]]
+},{
+  id:'reactor2',mission:2,section:6,name:'REACTOR 02',area:'SECTION 6 OF 6 - ACROSS THE CITY',music:'reactor',power:true,
+  map:[
+    '###############################',
+    '######...................######',
+    '######...................######',
+    '######...~~~~~~~~~~~~~...######',
+    '######...~~~~~=X=~~~~~...######',
+    '######...~~~~~~=~~~~~~...######',
+    '######...~~~~~~=~~~~~~...######',
+    '######.........c.........######',
+    '######.....g.......g.....######',
+    '###############D###############',
+    '##############...##############',
+    '#....v...#...........#...v....#',
+    '#........#...g...g...#........#',
+    '#..H.................G....H...#',
+    '#....h...#.....v.....#...h....#',
+    '#........#...........#........#',
+    '######.#####...c...#####.######',
+    '######.#####.......#####.######',
+    '######...............G...######',
+    '######...................######',
+    '######.........S.........######',
+    '######...................######',
+    '######...................######',
+    '###############################'],
+  materia:{},
+  spawns:[[3,12],[27,12],[12,13],[18,13],[15,11]],
+  waves:{1:['robot','guard1'],2:['guard2','robot','guard1'],3:['heavy','heavy','robot']},
+  coreMsg:'REACTOR 02 ROARS TO LIFE! POWER FLOWS BACK INTO THE WHOLE CITY!',
+  thephSpot:[15,1],boss:'theph2',
+  thephLines:[
+    ['THEPHEROS',"Again you crawl into my reactor, little gardener."],
+    ['DUOLC',"Your reactor? It belongs to the city. And it's waking up."],
+    ['THEPHEROS',"Then I'll put it back to sleep. Starting with you."]],
+  thephDefeat:[
+    ['THEPHEROS',"...You are stronger than last time."],
+    ['THEPHEROS',"No matter. There are more reactors... and I will be waiting at every one of them."],
+    ['KAI (RADIO)',"The power is back on all over the city! Duolc, you did it!"]],
+  intro:[
+    ['MIRA (RADIO)',"You made it! Reactor 02. Same job as before: open the 3 valves, then wake the core."],
+    ['BRONN (RADIO)',"The guards in here are tougher, and they've got robots helping them. Use everything you've got."],
+    ['KAI (RADIO)',"Once the core wakes up, the city gets its power back. Hurry - the reserves are almost gone!"]]
 }];
-const MATERIA={BOLT:{mp:6,desc:'A LIGHTNING SHOT THAT FLIES STRAIGHT AHEAD.'},CURE:{mp:8,desc:'HEALS 35 HP (MORE WITH MAGIC LV).'},GALE:{mp:10,desc:'A WIND BLAST THAT HITS EVERY ENEMY AROUND YOU.'}};
-const MAT_ORDER=['BOLT','CURE','GALE'];
-// Enemy types. Add new enemies here and give them a rig in RIGS.
+const MATERIA={BOLT:{mp:6,desc:'A LIGHTNING SHOT THAT FLIES STRAIGHT AHEAD.'},CURE:{mp:8,desc:'HEALS 35 HP (MORE WITH MAGIC LV).'},GALE:{mp:10,desc:'A WIND BLAST THAT HITS EVERY ENEMY AROUND YOU.'},
+  FIRE:{mp:8,desc:'A FIREBALL THAT EXPLODES AND SETS ENEMIES ON FIRE.'}};
+const MAT_ORDER=['BOLT','CURE','GALE','FIRE'];
+// Enemy types. Add new enemies here and give them a rig in RIGS. dodge = chance to jump away from an attack.
 const ENEMY_TYPES={
-  guard1:{name:'GUARD #1',rig:'guard1',hp:30,speed:2.7,dmg:8,kind:'melee',range:1.5,ap:10,scale:1},
-  guard2:{name:'GUARD #2',rig:'guard2',hp:36,speed:2.3,dmg:10,kind:'ranged',range:8,ap:15,scale:1},
-  heavy:{name:'HEAVY GUARD',rig:'heavy',hp:80,speed:2.5,dmg:15,kind:'melee',range:1.9,ap:25,scale:1.15}
+  guard1:{name:'GUARD #1',rig:'guard1',hp:30,speed:3.4,dmg:8,kind:'melee',range:1.5,ap:10,scale:1,dodge:0.25},
+  guard2:{name:'GUARD #2',rig:'guard2',hp:36,speed:2.9,dmg:10,kind:'ranged',range:8,ap:15,scale:1,dodge:0.3},
+  heavy:{name:'HEAVY GUARD',rig:'heavy',hp:80,speed:3.0,dmg:15,kind:'melee',range:1.9,ap:25,scale:1.15,dodge:0.1},
+  robot:{name:'SECURITY ROBOT',rig:'robot',hp:40,speed:4.3,dmg:9,kind:'melee',range:1.4,ap:15,scale:1,dodge:0.35,glitch:true},
+  // bosses
+  theph1:{name:'THEPHEROS',rig:'theph',hp:260,speed:4.2,dmg:13,kind:'boss',ai:'theph',range:2.6,ap:100,scale:1.15,dodge:0.15},
+  theph2:{name:'THEPHEROS',rig:'theph',hp:360,speed:4.8,dmg:16,kind:'boss',ai:'theph',range:2.6,ap:150,scale:1.15,dodge:0.22},
+  sentinel:{name:'SECURITY SENTINEL',rig:null,hp:240,speed:1.8,dmg:12,kind:'boss',ai:'sentinel',range:3.6,ap:120,scale:1.7,dodge:0}
 };
-const T=2,WALLH=5,PITY=-2.6;
+const T=2,WALLH=5,PITY=-2.6,POWER_RATE=100/(14*60); // the power reserves last 14 minutes
 
 /* ===================== 8. GAME STATE + LEVEL LOADING ===================== */
 let G=null,STATE='title',ST=0;
-const TS={phase:0,cur:0};
+const TS={phase:0,cur:0,mission:1};
 const tileAt=(c,r)=>(G.grid[r]&&G.grid[r][c])||'#';
-const isPit=ch=>ch==='~'||ch==='=';
-function walkTile(ch){return ch==='.'||ch==='='||(ch==='D'&&G.doorAmt>0.8);}
-function wallAt(x,z){const ch=tileAt(Math.floor(x/T),Math.floor(z/T));return ch==='#'||(ch==='D'&&G.doorAmt<0.8);}
-function blocked(x,z,r){const f=(a,b)=>!walkTile(tileAt(Math.floor(a/T),Math.floor(b/T)));return f(x-r,z-r)||f(x+r,z-r)||f(x-r,z+r)||f(x+r,z+r);}
+const isPit=ch=>ch==='~'||ch==='='||ch==='b'||ch==='f';
+const gateOpenAt=(c,r)=>{const g=G.gateMap[c+','+r];return !!g&&g.amt>0.8;};
+function walkAt(c,r){const ch=tileAt(c,r);
+  if(ch==='.'||ch===','||ch==='='||ch==='f'||ch==='E')return true;
+  if(ch==='D'||ch==='L')return gateOpenAt(c,r);
+  if(ch==='b')return G.bridgeT>=1;
+  return false;}
+// tall things: they stop the camera, shots and eyesight
+function wallAt(x,z){const c=Math.floor(x/T),r=Math.floor(z/T),ch=tileAt(c,r);return ch==='#'||ch==='P'||ch==='T'||((ch==='D'||ch==='L')&&!gateOpenAt(c,r));}
+// anything solid: also crates, cars, barriers and machines
+function solidAt(x,z){if(wallAt(x,z))return true;const ch=tileAt(Math.floor(x/T),Math.floor(z/T));return ch==='o'||ch==='C'||ch==='M'||ch==='x';}
+function camBlock(x,z){if(wallAt(x,z))return true;const ch=tileAt(Math.floor(x/T),Math.floor(z/T));return ch==='o'||ch==='C'||ch==='M'||ch==='w';}
+function blocked(x,z,r){const f=(a,b)=>!walkAt(Math.floor(a/T),Math.floor(b/T));return f(x-r,z-r)||f(x+r,z-r)||f(x-r,z+r)||f(x+r,z+r);}
 function moveE(e,dx,dz,r){e.x+=dx;if(blocked(e.x,e.z,r))e.x-=dx;e.z+=dz;if(blocked(e.x,e.z,r))e.z-=dz;}
-function los(x0,z0,x1,z1){const d=Math.hypot(x1-x0,z1-z0),n=Math.ceil(d/0.4);for(let i=1;i<n;i++){const t=i/n;if(wallAt(x0+(x1-x0)*t,z0+(z1-z0)*t))return false;}return true;}
+function los(x0,z0,x1,z1){const d=Math.hypot(x1-x0,z1-z0),n=Math.ceil(d/0.4);for(let i=1;i<n;i++){const t=i/n;if(solidAt(x0+(x1-x0)*t,z0+(z1-z0)*t))return false;}return true;}
 function angDiff(a,b){let d=(a-b)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return d;}
 const tc=(c)=>c*T+T/2;
 
-function newGame(){G={score:0,kills:0,ap:0,owned:{},equipped:null,up:{power:0,reach:0,magic:0},levelIndex:0,pointer:true,camMode:1};startLevel(0);}
+function newGame(){G={score:0,kills:0,ap:0,owned:{},equipped:null,up:{power:0,reach:0,magic:0},levelIndex:0,pointer:true,camMode:1,power:null};TS.mission=1;startLevel(0);}
+// progress is saved at the start of every Mission 2 section, so the class arcade can CONTINUE from the title screen
+const SAVE_KEY='fd7-save';
+function snapshot(){return JSON.parse(JSON.stringify({score:G.score,kills:G.kills,ap:G.ap,owned:G.owned,equipped:G.equipped,up:G.up,power:G.power}));}
+function loadSave(){try{return JSON.parse(localStorage.getItem(SAVE_KEY)||'null');}catch(e){return null;}}
+function continueGame(){const s=loadSave();if(!s)return false;G={levelIndex:0,pointer:true,camMode:1};Object.assign(G,s.data);TS.mission=LEVELS[s.stage].mission;startLevel(s.stage);return true;}
 function startLevel(i){
   const L=LEVELS[i];G.levelIndex=i;G.level=L;G.grid=[];G.enemies=[];G.items=[];G.npcs=[];G.valves=[];G.pads=[];G.proj=[];G.parts=[];G.floats=[];G.slash=null;
-  G.valvesDone=0;G.doorOpen=false;G.doorAmt=0;G.coreActive=false;G.msg=null;G.dialog=null;G.time=0;G.shake=0;G.banner=4;G.prompt=null;
+  G.switches=[];G.gates=[];G.gateMap={};G.exits=[];G.debris=[];G.boss=null;G.core=null;G.theph=null;G.cell=null;G.machine=null;G.cut=null;
+  G.valvesDone=0;G.doorOpen=false;G.coreActive=false;G.msg=null;G.dialog=null;G.time=0;G.shake=0;G.banner=4;G.bannerT=[L.name,L.area];G.prompt=null;G.fade=1;
+  G.hasKey=false;G.lights=!L.dark;G.belt=false;G.cellIn=false;G.lamps=[0,1,0];G.solved=false;G.bridgeT=0;G.bridgeOn=false;G.alarm=false;G.sentinelDone=false;G.debrisT=1.5;G.powerOut=false;
+  if(L.power&&G.power==null)G.power=100;
   let ni=0;
   L.map.forEach((row,r)=>{const out=[];for(let c=0;c<row.length;c++){let ch=row[c];const x=tc(c),z=tc(r);
     if(ch==='S'){G.start={x,z};ch='.';}
     else if(ch==='n'){G.npcs.push({id:L.comrades[ni++]||'mira',x,z,yaw:Math.PI,ph:Math.random()*6});ch='.';}
-    else if(ch==='g'||ch==='G'){spawnEnemy(ch==='g'?'guard1':'guard2',x,z,false);ch='.';}
+    else if('gGHr'.includes(ch)){spawnEnemy({g:'guard1',G:'guard2',H:'heavy',r:'robot'}[ch],x,z,false);ch='.';}
     else if(ch==='h'){G.items.push({type:'potion',x,z,t:Math.random()*6});ch='.';}
     else if(ch==='m'){G.items.push({type:'materia',name:L.materia[c+','+r]||'BOLT',x,z,t:Math.random()*6});ch='.';}
+    else if(ch==='k'){G.items.push({type:'key',x,z,t:0});ch='.';}
+    else if(ch==='u'){G.items.push({type:'battery',x,z,t:Math.random()*6});ch='.';}
     else if(ch==='c'){G.pads.push({x,z});ch='.';}
     else if(ch==='v'){G.valves.push({x,z,done:false,spin:0,turning:0});}
     else if(ch==='X'){G.core={x,z};}
-    else if(ch==='D'){G.door={x,z};}
+    else if(ch==='D'||ch==='L'){const g={kind:ch,x,z,c,r,open:false,amt:0};G.gates.push(g);G.gateMap[c+','+r]=g;}
+    else if(ch==='w'){G.switches.push({i:G.switches.length,x,z,on:false,arm:0});}
+    else if(ch==='E'){G.exits.push({x,z});}
+    else if(ch==='M'){G.machine={x,z};}
+    else if(ch==='p'){G.cell={x0:x,x1:tc(c+8),x,z,pos:0,taken:false};ch='q';}
     out.push(ch);}G.grid.push(out);});
   G.cols=G.grid[0].length;G.rows=G.grid.length;
   for(const it of G.items)if(it.type==='materia'&&G.owned[it.name])it.gone=true;
-  G.p={x:G.start.x,z:G.start.z,yaw:Math.PI,hp:100,maxHp:100,mp:30,maxMp:30,state:'idle',t:0,inv:0,kx:0,kz:0,ph:0,dir:1,hitDone:false,castDone:false};
-  G.cp={x:G.start.x,z:G.start.z,yaw:Math.PI,pad:null};G.camYaw=Math.PI;
+  const sy=L.startYaw==null?Math.PI:L.startYaw;
+  G.p={x:G.start.x,z:G.start.z,yaw:sy,hp:100,maxHp:100,mp:30,maxMp:30,state:'idle',t:0,inv:0,kx:0,kz:0,ph:0,dir:1,hitDone:false,castDone:false,dashCd:0,atkId:0};
+  G.cp={x:G.start.x,z:G.start.z,yaw:sy,pad:null};G.camYaw=sy;
+  G.snap=snapshot();
+  if(L.mission===2){try{localStorage.setItem(SAVE_KEY,JSON.stringify({stage:i,data:G.snap}));}catch(e){}}
   buildLevel();
 }
-function spawnEnemy(type,x,z,alert){const d=ENEMY_TYPES[type];G.enemies.push({type,def:d,x,z,hx:x,hz:z,yaw:Math.PI*2*Math.random(),hp:d.hp,state:'idle',t:0,cd:1+Math.random(),alerted:!!alert,flash:0,ph:0,moving:false,kx:0,kz:0,look:Math.random()*6});}
+function spawnEnemy(type,x,z,alert){const d=ENEMY_TYPES[type],e={type,def:d,x,z,hx:x,hz:z,yaw:Math.PI*2*Math.random(),hp:d.hp,state:'idle',t:0,cd:1+Math.random(),alerted:!!alert,flash:0,ph:0,moving:false,kx:0,kz:0,look:Math.random()*6,alpha:1,burn:0,dodgeCd:0};
+  G.enemies.push(e);return e;}
 
 function buildLevel(){
-  const F=[];G.faces=F;
+  const L=G.level,TH=L.theme||{},F=[];G.faces=F;
+  const WH=TH.wallH||WALLH,wl=TEX[TH.wallLow||'wallLow'],wh=TEX[TH.wallHigh||'pipes'],wh2=TEX[TH.wallHigh2||TH.wallHigh||'pipes'];
+  const fl1=TEX[TH.floor||'floor'],fl2=TEX[TH.floor2||TH.floor||'floor'],deck=TEX[TH.deck||'grate'];
+  const pitF=TEX[TH.pit||'energy'],pitW=TEX[TH.pitWall||'pitwall'],pitFl=TH.pitFl==null?(F_EMIS|F_SCROLL):TH.pitFl,pitWFl=TH.pitWFl==null?F_EMIS:TH.pitWFl;
   const add=(p,uv,n,col,tex,fl,bias,cap)=>{let cx=0,cz=0;for(const q of p){cx+=q[0];cz+=q[2];}F.push({p,uv,n,col,tex,fl:fl||0,bias:bias||0,cx:cx/p.length,cz:cz/p.length,cap:!!cap});};
+  const bake=(mesh,M,fl)=>{for(const f of mesh){const P=f.p.map(p=>[M[0]*p[0]+M[1]*p[1]+M[2]*p[2]+M[3],M[4]*p[0]+M[5]*p[1]+M[6]*p[2]+M[7],M[8]*p[0]+M[9]*p[1]+M[10]*p[2]+M[11]]);
+    const n=f.n,nx=M[0]*n[0]+M[1]*n[1]+M[2]*n[2],ny=M[4]*n[0]+M[5]*n[1]+M[6]*n[2],nz=M[8]*n[0]+M[9]*n[1]+M[10]*n[2],l=Math.hypot(nx,ny,nz)||1;
+    add(P,f.uv,[nx/l,ny/l,nz/l],f.col,f.tex,(f.fl||0)|(fl||0),0);}};
   const UVQ=[[0,0],[16,0],[16,16],[0,16]];
   const D4=[[0,-1],[1,0],[0,1],[-1,0]],NRM=[[0,0,-1],[1,0,0],[0,0,1],[-1,0,0]];
   const vq=(e,y0,y1,n,tex,rep,bias,fl)=>{const uv=rep?[[0,-y0*8],[16,-y0*8],[16,-y1*8],[0,-y1*8]]:[[0,16],[16,16],[16,0],[0,0]];
     add([[e[0],y0,e[1]],[e[2],y0,e[3]],[e[2],y1,e[3]],[e[0],y1,e[1]]],uv,n,GREY,tex,fl||0,bias||0);};
+  const floor=(x0,z0,x1,z1,tex)=>add([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],UVQ,[0,1,0],GREY,tex,0,2);
+  const hash=(c,r)=>((c*73856093)^(r*19349663))>>>0;
   for(let r=0;r<G.rows;r++)for(let c=0;c<G.cols;c++){
-    const ch=G.grid[r][c],x0=c*T,x1=x0+T,z0=r*T,z1=z0+T;
+    const ch=G.grid[r][c],x0=c*T,x1=x0+T,z0=r*T,z1=z0+T,xm=x0+1,zm=z0+1,hs=hash(c,r);
     const E=[[x0,z0,x1,z0],[x1,z0,x1,z1],[x1,z1,x0,z1],[x0,z1,x0,z0]];
     if(ch==='#'){let open=false;
       for(let d=0;d<4;d++){const nch=tileAt(c+D4[d][0],r+D4[d][1]);if(nch==='#')continue;open=true;const n=NRM[d];
-        vq(E[d],0,2.5,n,TEX.wallLow,false,0.3);vq(E[d],2.5,WALLH,n,TEX.pipes,false,0.3);
-        if(isPit(nch))vq(E[d],PITY,0,n,TEX.pitwall,false,4,F_EMIS);}
-      if(open)add([[x0,WALLH,z0],[x0,WALLH,z1],[x1,WALLH,z1],[x1,WALLH,z0]],null,[0,1,0],SLATE,null,0,0,true);
+        vq(E[d],0,2.5,n,wl,false,0.3);vq(E[d],2.5,WH,n,(hash(c+d,r)%3)?wh:wh2,!!TH.rep,0.3);
+        if(isPit(nch))vq(E[d],PITY,0,n,pitW,false,4,pitWFl);}
+      if(open)add([[x0,WH,z0],[x0,WH,z1],[x1,WH,z1],[x1,WH,z0]],null,[0,1,0],SLATE,null,0,0,true);
     }else if(isPit(ch)){
-      add([[x0,PITY,z0],[x1,PITY,z0],[x1,PITY,z1],[x0,PITY,z1]],UVQ,[0,1,0],GREEN,TEX.energy,F_EMIS|F_SCROLL,8);
+      add([[x0,PITY,z0],[x1,PITY,z0],[x1,PITY,z1],[x0,PITY,z1]],UVQ,[0,1,0],GREEN,pitF,pitFl,8);
       for(let d=0;d<4;d++){const nch=tileAt(c+D4[d][0],r+D4[d][1]);const n=NRM[d].map(v=>-v);
-        if(!isPit(nch)&&nch!=='#')vq(E[d],PITY,0,n,TEX.pitwall,false,4,F_EMIS);
-        const rail=ch==='='?nch==='~':(nch==='.'||nch==='D');
+        if(!isPit(nch)&&nch!=='#')vq(E[d],PITY,0,n,pitW,false,4,pitWFl);
+        const deckT=ch==='='||ch==='f';
+        const rail=TH.rails!==false&&(deckT?(nch==='~'||nch==='b'&&false):(ch==='~'&&(nch==='.'||nch==='D'||nch===',')));
         if(rail){const e=E[d];for(const [a,b] of [[0.88,0.98],[0.45,0.52]])add([[e[0],a,e[1]],[e[2],a,e[3]],[e[2],b,e[3]],[e[0],b,e[1]]],null,n,STEEL,null,F_DBL,0.5);}}
-      if(ch==='=')add([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],UVQ,[0,1,0],GREY,TEX.grate,0,1.5);
-    }else add([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],UVQ,[0,1,0],GREY,TEX.floor,0,2);
+      if(ch==='=')add([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],UVQ,[0,1,0],GREY,deck,0,1.5);
+      if(ch==='f')add([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],UVQ,[0,1,0],GREY,TEX.deckBroken,0,1.5);
+    }else{
+      floor(x0,z0,x1,z1,ch===','?fl2:fl1);
+      const M=mT(xm,0,zm);
+      if(ch==='o'){bake(M_CRATE,mChain(M,mRY((hs%7)*0.22)));if(hs%3===0)bake(M_CRATE_S,mChain(M,mT(0.1,1.6,0),mRY((hs%5)*0.4)));}
+      else if(ch==='x'){const horiz=tileAt(c-1,r)==='x'||tileAt(c+1,r)==='x'||!(tileAt(c,r-1)==='x'||tileAt(c,r+1)==='x');bake(M_BARRIER,mChain(M,mRY(horiz?0:Math.PI/2)));}
+      else if(ch==='C')bake(M_CARS[hs%4],mChain(M,mRY((hs%2?Math.PI/2:0)+((hs>>3)%5-2)*0.12)));
+      else if(ch==='P')bake(boxM(-0.45,0,-0.45,0.45,WH,0.45,GREY,{front:TEX.concrete,back:TEX.concrete,side:TEX.concrete}),M);
+      else if(ch==='T')bake(M_TANK,M);
+      else if(ch==='M')bake(M_MACHINE,M);
+      else if(ch==='w')bake(M_SWITCH,mChain(M,mRY(switchYaw(c,r))));
+      else if(ch==='q'){bake(M_BELT_BASE,M);add([[x0,0.52,z0+0.3],[x1,0.52,z0+0.3],[x1,0.52,z1-0.3],[x0,0.52,z1-0.3]],[[0,2],[16,2],[16,14],[0,14]],[0,1,0],GREY,TEX.belt,G.belt?F_SCROLLX:0,-0.2);}
+      else if((ch==='D'||ch==='L')&&WH>5){bake(boxM(-1,5,-0.6,1,WH,0.6,SLATE,{front:TEX.concrete,back:TEX.concrete}),M);}
+    }
   }
 }
+// a switch turns its panel toward the open floor next to it
+function switchYaw(c,r){const D=[[0,1,0],[1,0,Math.PI/2],[-1,0,-Math.PI/2],[0,-1,Math.PI]];for(const [dc,dr,a] of D){const ch=tileAt(c+dc,r+dr);if(ch==='.'||ch===',')return a;}return 0;}
 
 /* ===================== 9. PLAYER, ENEMIES, ITEMS ===================== */
 function say(t,time){G.msg={text:t,t:time||2.6};}
 function floater(x,y,z,txt,col){G.floats.push({x,y,z,txt:String(txt),col,t:0});}
 function burst(x,y,z,n,col,sp,life,grav){for(let i=0;i<n;i++){const a=Math.random()*TAU,s=sp*(0.3+Math.random());G.parts.push({x,y,z,vx:Math.cos(a)*s,vy:(Math.random()*1.2)*sp,vz:Math.sin(a)*s,t:0,life:life*(0.6+Math.random()*0.6),col,size:0.06+Math.random()*0.05,grav:grav==null?6:grav});}}
-const ATK_T=0.4;
+function ringFx(x,z,r,col,n){for(let i=0;i<n;i++){const a=i/n*TAU;G.parts.push({x,y:0.3,z,vx:Math.cos(a)*r,vy:0.3,vz:Math.sin(a)*r,t:0,life:0.5,col:i%2?WHITE:col,size:0.15,grav:0});}}
+const ATK_T=0.4,DASH_T=0.34;
 function startAttack(){const P=G.p;if(P.state==='attack'&&P.t<0.22)return;if(P.state!=='idle'&&P.state!=='attack')return;
-  P.dir=P.state==='attack'?-P.dir:1;P.state='attack';P.t=0;P.hitDone=false;sfx('swing');}
+  P.dir=P.state==='attack'?-P.dir:1;P.state='attack';P.t=0;P.hitDone=false;P.atkId++;sfx('swing');}
+// DASH ATTACK: run (hold cross) and press circle. Duolc lunges forward and slices everything in his path.
+function startDash(){const P=G.p;P.state='dash';P.t=0;P.dashHits=[];P.dashCd=0.75;P.atkId++;sfx('dash');}
 function startCast(){const P=G.p;if(P.state!=='idle')return;
   const m=G.equipped;if(!m){say('NO MATERIA IN YOUR SWORD YET.');sfx('back');return;}
   if(P.mp<MATERIA[m].mp){say('NOT ENOUGH MP.');sfx('back');return;}
   P.mp-=MATERIA[m].mp;P.state='cast';P.t=0;P.castDone=false;}
 function doSpell(){const P=G.p,m=G.equipped,mag=G.up.magic,fx=Math.sin(P.yaw),fz=Math.cos(P.yaw);
   if(m==='BOLT'){G.proj.push({x:P.x+fx*0.8,y:1.3,z:P.z+fz*0.8,vx:fx*14,vz:fz*14,from:'p',dmg:22+mag*8,life:1.2,kind:'bolt'});sfx('bolt');}
+  else if(m==='FIRE'){G.proj.push({x:P.x+fx*0.8,y:1.3,z:P.z+fz*0.8,vx:fx*11,vz:fz*11,from:'p',dmg:20+mag*7,life:1.3,kind:'fire'});sfx('fire');}
   else if(m==='CURE'){const h=35+mag*10;P.hp=Math.min(P.maxHp,P.hp+h);floater(P.x,2.3,P.z,'+'+h,GREEN);burst(P.x,0.5,P.z,26,GREEN,1.5,1.0,-2);sfx('cure');}
   else if(m==='GALE'){sfx('gale');G.shake=0.3;for(let i=0;i<24;i++){const a=i/24*TAU;G.parts.push({x:P.x,y:1,z:P.z,vx:Math.cos(a)*7,vy:0.4,vz:Math.sin(a)*7,t:0,life:0.5,col:i%2?WHITE:GREEN,size:0.14,grav:0});}
-    for(const e of G.enemies){if(e.state==='dead')continue;const d=Math.hypot(e.x-P.x,e.z-P.z);if(d<3.4)hitEnemy(e,16+mag*6,P.x,P.z,9);}}}
-function hitEnemy(e,dmg,fx,fz,kb){if(e.state==='dead')return;
+    for(const e of G.enemies){if(e.state==='dead'||e.state==='down')continue;const d=Math.hypot(e.x-P.x,e.z-P.z);if(d<3.4)hitEnemy(e,16+mag*6,P.x,P.z,9);}}}
+function explodeFire(x,z,dmg){sfx('boom');G.shake=Math.max(G.shake,0.2);
+  for(let i=0;i<34;i++){const a=Math.random()*TAU,s=1+Math.random()*4;G.parts.push({x,y:1.1,z,vx:Math.cos(a)*s,vy:Math.random()*4,vz:Math.sin(a)*s,t:0,life:0.4+Math.random()*0.4,col:[GOLD,SKIN,WHITE][i%3],size:0.1+Math.random()*0.1,grav:3});}
+  for(const e of G.enemies){if(e.state==='dead'||e.state==='down'||e.state==='dodge')continue;if(Math.hypot(e.x-x,e.z-z)<2.3+0.3*e.def.scale){hitEnemy(e,dmg,x,z,6);e.burn=3;}}}
+function killEnemy(e){e.state='dead';e.t=0;G.score+=10;G.kills++;G.ap+=e.def.ap;floater(e.x,2.6,e.z,'+10',GOLD);sfx('enemyDie');setTimeout(()=>sfx('ding'),120);
+  if(e.type==='robot'){burst(e.x,1.2,e.z,18,GOLD,3,0.6);burst(e.x,1.2,e.z,10,WHITE,3,0.5);}
+  if(Math.random()<0.3)G.items.push({type:'potion',x:e.x,z:e.z,t:0});}
+function hitEnemy(e,dmg,fx,fz,kb){if(e.state==='dead'||e.state==='down')return;
+  if(e.state==='dodge'||(e.def.kind==='boss'&&e.alpha<0.6)){floater(e.x,2.2*e.def.scale,e.z,'MISS',STEEL);return;}
   e.hp-=dmg;e.flash=0.12;e.alerted=true;floater(e.x,2.2*e.def.scale,e.z,dmg,WHITE);
-  const dx=e.x-fx,dz=e.z-fz,d=Math.hypot(dx,dz)||1;e.kx=dx/d*(kb||5);e.kz=dz/d*(kb||5);
+  const boss=e.def.kind==='boss',dx=e.x-fx,dz=e.z-fz,d=Math.hypot(dx,dz)||1,k=(kb||5)*(boss?0.15:1);e.kx=dx/d*k;e.kz=dz/d*k;
   burst(e.x,1.2,e.z,8,WHITE,3,0.35);sfx('hit');
-  if(e.hp<=0){e.state='dead';e.t=0;G.score+=10;G.kills++;G.ap+=e.def.ap;floater(e.x,2.6,e.z,'+10',GOLD);sfx('enemyDie');setTimeout(()=>sfx('ding'),120);
-    if(Math.random()<0.3)G.items.push({type:'potion',x:e.x,z:e.z,t:0});}
-  else{e.state='hurt';e.t=0.28;}}
-function hurtPlayer(dmg,fx,fz){const P=G.p;if(P.inv>0||P.state==='dead'||STATE!=='play')return;
+  if(e.hp<=0){e.hp=0;if(boss)bossDown(e);else killEnemy(e);}
+  else if(!boss&&e.state!=='glitch'){e.state='hurt';e.t=0.28;}}
+function burnTick(e){if(e.state==='dead'||e.state==='down')return;e.hp-=4;e.flash=0.06;floater(e.x,2.0*e.def.scale,e.z,4,GOLD);
+  if(e.hp<=0){e.hp=0;if(e.def.kind==='boss')bossDown(e);else killEnemy(e);}}
+function hurtPlayer(dmg,fx,fz){const P=G.p;if(P.inv>0||P.state==='dead'||P.state==='dash'||STATE!=='play')return;
   P.hp-=dmg;P.inv=0.9;G.shake=0.25;floater(P.x,2.3,P.z,dmg,GOLD);sfx('hurt');
   const dx=P.x-fx,dz=P.z-fz,d=Math.hypot(dx,dz)||1;P.kx=dx/d*6;P.kz=dz/d*6;
   if(P.hp<=0){P.hp=0;P.state='dead';P.t=0;stopMusic();sfx('die');}else{P.state='hurt';P.t=0;}}
+function powerOut(){const P=G.p;if(P.state==='dead')return;G.power=0;G.powerOut=true;P.state='dead';P.t=0;stopMusic();sfx('die');say('THE POWER RESERVES RAN OUT! THE CITY GOES DARK...',4);}
 
-function nearestInteract(){const P=G.p;
-  for(const n of G.npcs)if(Math.hypot(n.x-P.x,n.z-P.z)<2.0)return {kind:'npc',o:n,label:'TALK'};
-  for(const v of G.valves)if(!v.done&&Math.hypot(v.x-P.x,v.z-P.z)<2.3)return {kind:'valve',o:v,label:'TURN VALVE'};
-  if(G.core&&G.doorOpen&&Math.hypot(G.core.x-P.x,G.core.z-P.z)<2.7)return {kind:'core',label:'WAKE THE CORE'};
-  if(G.door&&!G.doorOpen&&Math.hypot(G.door.x-P.x,G.door.z-P.z)<2.4)return {kind:'door',label:'CHECK GATE'};
+// ---------- things you can use with circle ----------
+function switchLabel(s){const id=G.level.id;
+  if(id==='subway')return s.on?null:(s.i===0?'EMERGENCY LIGHTS':'EXIT CONTROLS');
+  if(id==='factory')return s.i===0?(G.belt?null:'START CONVEYOR'):(G.solved?null:'PULL LEVER');
+  if(id==='bridge')return G.bridgeOn?null:'BRIDGE CONTROLS';
+  return null;}
+function nearestInteract(){const P=G.p,near=(o,r)=>Math.hypot(o.x-P.x,o.z-P.z)<r;
+  for(const n of G.npcs)if(near(n,2.0))return {kind:'npc',o:n,label:'TALK'};
+  for(const v of G.valves)if(!v.done&&near(v,2.3))return {kind:'valve',o:v,label:'TURN VALVE'};
+  for(const s of G.switches)if(near(s,2.3)){const lb=switchLabel(s);if(lb)return {kind:'switch',o:s,label:lb};}
+  if(G.cell&&!G.cell.taken&&G.cell.pos>=1&&near(G.cell,2.7))return {kind:'cell',label:'TAKE POWER CELL'};
+  if(G.machine&&!G.cellIn&&near(G.machine,2.6))return {kind:'machine',label:G.cell&&G.cell.taken?'INSERT POWER CELL':'CHECK MACHINE'};
+  if(G.core&&G.doorOpen&&!G.coreActive&&near(G.core,2.7))return {kind:'core',label:'WAKE THE CORE'};
+  for(const g of G.gates)if(!g.open&&near(g,2.4))return {kind:'gate',o:g,label:g.kind==='L'&&G.hasKey?'UNLOCK GATE':'CHECK GATE'};
   return null;}
 function interact(it){const P=G.p;
   if(it.kind==='npc'){const n=it.o;n.yaw=Math.atan2(P.x-n.x,P.z-n.z);openDialog(npcLines(n.id));}
   else if(it.kind==='valve'){it.o.turning=1.0;P.state='valve';P.t=0;P.yaw=Math.atan2(it.o.x-P.x,it.o.z-P.z);sfx('valve');}
+  else if(it.kind==='switch'){P.state='valve';P.t=0.55;P.yaw=Math.atan2(it.o.x-P.x,it.o.z-P.z);useSwitch(it.o);}
+  else if(it.kind==='cell'){G.cell.taken=true;sfx('materia');burst(G.cell.x,1,G.cell.z,16,GREEN,2,0.6);say('GOT THE POWER CELL! TAKE IT TO THE MACHINE.',3);}
+  else if(it.kind==='machine'){if(G.cell&&G.cell.taken){G.cellIn=true;sfx('power');burst(G.machine.x,2,G.machine.z,20,GREEN,2,0.7);say('THE MACHINE HAS POWER! NOW LIGHT UP ALL 3 LAMPS WITH THE LEVERS.',4);}
+    else openDialog([['DUOLC',"This machine opens the loading door... but its power cell slot is empty."]]);}
   else if(it.kind==='core'){startCutscene();}
-  else if(it.kind==='door'){openDialog([['DUOLC',"The core gate is sealed. "+(3-G.valvesDone)+" valve"+(3-G.valvesDone===1?'':'s')+" still closed."]]);}}
+  else if(it.kind==='gate'){const g=it.o;
+    if(g.kind==='L'){if(G.hasKey){openGate(g);P.state='valve';P.t=0.4;sfx('key');say('GATE UNLOCKED!');}else openDialog([['DUOLC',"A maintenance gate. It's locked tight. I need the key."]]);}
+    else{const id=G.level.id,msg=id==='subway'?"The exit is sealed. The exit controls must open it.":id==='factory'?"The loading door. The machine behind me must open it.":id==='industrial'?"The reactor complex entrance. It's sealed shut.":
+      "The core gate is sealed. "+(3-G.valvesDone)+" valve"+(3-G.valvesDone===1?'':'s')+" still closed.";openDialog([['DUOLC',msg]]);}}}
+function openGate(g){if(!g.open){g.open=true;sfx('door');}}
+function openGates(kind){for(const g of G.gates)if(g.kind===kind)openGate(g);}
+function useSwitch(s){const id=G.level.id;
+  if(id==='subway'){
+    if(s.i===0){s.on=true;G.lights=true;sfx('power');say('EMERGENCY LIGHTS ON! NOW FIND THE EXIT CONTROLS.',3.5);}
+    else if(!G.lights){sfx('back');openDialog([['DUOLC',"Dead. No power. The emergency lights have to come on first."]]);}
+    else{s.on=true;openGates('D');say('THE SUBWAY EXIT IS OPENING!',3);}}
+  else if(id==='factory'){
+    if(s.i===0){s.on=true;G.belt=true;sfx('power');buildLevel();say('THE CONVEYOR BELT IS MOVING! WATCH WHERE IT GOES.',3.5);}
+    else if(!G.cellIn){sfx('back');openDialog([['DUOLC',"The levers won't budge. The machine has no power cell."]]);}
+    else{const k=s.i-1;s.on=!s.on;sfx('lever');for(const j of[k-1,k,k+1])if(j>=0&&j<3)G.lamps[j]^=1; // each lever flips its own lamp and its neighbours
+      if(G.lamps.every(v=>v)){G.solved=true;openGates('D');sfx('save');say('ALL 3 LAMPS LIT! THE LOADING DOOR IS OPENING!',3.5);}}}
+  else if(id==='bridge'){s.on=true;G.bridgeOn=true;sfx('door');say('THE DRAWBRIDGE IS COMING DOWN!',3);}}
 function npcLines(id){const v=G.valvesDone;
   if(id==='mira')return [['MIRA',v<3?"Valves: one in the west room, one in the east room, one on the platform in the middle of the big hall.":"The gate is open! Get to the heart of the reactor and wake the core."]];
-  if(id==='bronn')return [['BRONN',"{ swings your sword. Hold } while walking to run. Hit them before they hit you!"]];
+  if(id==='bronn')return [['BRONN',"{ swings your sword. Hold } while walking to run, and press { while running for a dash attack!"]];
   return [['KAI',"Materia in your sword lets you cast spells: press [. ^ opens the menu - swap materia there, or spend AP to upgrade your sword."]];}
 
 function valveDone(v){v.done=true;G.valvesDone++;sfx('save');burst(v.x,1.4,v.z,20,GREEN,2,0.8);
   const wave=G.level.waves[G.valvesDone]||[];
-  if(G.valvesDone>=3){G.doorOpen=true;say('ALL VALVES OPEN! THE CORE GATE IS RISING!',3.5);sfx('door');}
+  if(G.valvesDone>=3){G.doorOpen=true;openGates('D');say('ALL VALVES OPEN! THE CORE GATE IS RISING!',3.5);}
   else say('VALVE '+G.valvesDone+'/3 OPEN. MORE GUARDS ARE COMING!',3);
   const P=G.p,sp=G.level.spawns.slice().sort((a,b)=>Math.hypot(tc(b[0])-P.x,tc(b[1])-P.z)-Math.hypot(tc(a[0])-P.x,tc(a[1])-P.z));
   wave.forEach((t,i)=>{const s=sp[i%sp.length];spawnEnemy(t,tc(s[0]),tc(s[1]),true);});}
+function nextStage(){const i=G.levelIndex+1;if(!LEVELS[i])return;sfx('ok');startLevel(i);go('play');updateCam(0,true);if(G.level.intro)openDialog(G.level.intro);}
 
+// ---------- the player ----------
 function updatePlayer(dt){
-  const P=G.p;P.t+=dt;P.inv=Math.max(0,P.inv-dt);P.mp=Math.min(P.maxMp,P.mp+dt*1.0);
+  const P=G.p;P.t+=dt;P.inv=Math.max(0,P.inv-dt);P.dashCd=Math.max(0,P.dashCd-dt);P.mp=Math.min(P.maxMp,P.mp+dt*1.0);
   if(P.state==='dead'){if(P.t>2.2)go('gameover');return;}
   if(P.state==='hurt'&&P.t>0.3)P.state='idle';
   if(P.state==='valve'){if(P.t>1.0)P.state='idle';return;}
+  if(P.state==='dash'){const f=1-P.t/DASH_T*0.55,sp=15*f;
+    moveE(P,Math.sin(P.yaw)*sp*dt,Math.cos(P.yaw)*sp*dt,0.35);P.moving=true;P.ph+=dt*16;
+    for(let i=0;i<3;i++)G.parts.push({x:P.x+(Math.random()-0.5)*0.8,y:0.4+Math.random()*1.6,z:P.z+(Math.random()-0.5)*0.8,vx:-Math.sin(P.yaw)*3,vy:0,vz:-Math.cos(P.yaw)*3,t:0,life:0.25,col:i?WHITE:STEEL,size:0.07,grav:0});
+    const reach=1.5+G.up.reach*0.2;
+    for(const e of G.enemies){if(e.state==='dead'||e.state==='down'||P.dashHits.includes(e))continue;
+      if(Math.hypot(e.x-P.x,e.z-P.z)<reach+0.3*e.def.scale){P.dashHits.push(e);hitEnemy(e,18+G.up.power*8,P.x,P.z,9);}}
+    if(P.t>=DASH_T){P.state='idle';P.t=0;}
+    G.prompt=null;return;}
   if(P.state==='attack'){
     if(!P.hitDone&&P.t>0.12){P.hitDone=true;const reach=2.3+G.up.reach*0.4,dmg=12+G.up.power*7;
-      for(const e of G.enemies){if(e.state==='dead')continue;const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz);
+      for(const e of G.enemies){if(e.state==='dead'||e.state==='down')continue;const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz);
         if(d<reach+0.3*e.def.scale&&(d<0.9||Math.abs(angDiff(Math.atan2(dx,dz),P.yaw))<1.2))hitEnemy(e,dmg,P.x,P.z,5);}}
     if(P.t>=ATK_T)P.state='idle';}
   if(P.state==='cast'){if(!P.castDone&&P.t>0.22){P.castDone=true;doSpell();}if(P.t>0.5)P.state='idle';}
@@ -583,60 +944,148 @@ function updatePlayer(dt){
   for(const n of G.npcs){const dx=P.x-n.x,dz=P.z-n.z,d=Math.hypot(dx,dz);if(d<0.8&&d>0){moveE(P,dx/d*(0.8-d),dz/d*(0.8-d),0.35);}}
   // actions
   const it=nearestInteract();G.prompt=it;
-  if(pressed('circle')){if(it&&P.state==='idle')interact(it);else startAttack();}
+  if(pressed('circle')){if(it&&P.state==='idle')interact(it);else if(P.running&&P.state==='idle'&&P.dashCd<=0)startDash();else startAttack();}
   if(pressed('square'))startCast();
 }
+// ---------- enemies ----------
+function startDodge(e,ax,az){const d=Math.hypot(ax,az)||1,side=Math.random()<0.5?1:-1;
+  e.state='dodge';e.t=0.32;e.dodgeCd=1.4;e.dvx=(az/d*side-ax/d*0.45)*7.5;e.dvz=(-ax/d*side-az/d*0.45)*7.5;sfx('dodge');}
 function updateEnemies(dt){const P=G.p;
-  for(let i=G.enemies.length-1;i>=0;i--){const e=G.enemies[i],d0=e.def;e.flash=Math.max(0,e.flash-dt);e.t+=0;
+  for(let i=G.enemies.length-1;i>=0;i--){const e=G.enemies[i],d0=e.def;e.flash=Math.max(0,e.flash-dt);e.dodgeCd=Math.max(0,e.dodgeCd-dt);
     if(e.state==='dead'){e.t+=dt;if(e.t>1.5)G.enemies.splice(i,1);continue;}
+    if(e.state==='down'){e.t+=dt;continue;}
+    if(e.burn>0){e.burn-=dt;e.burnT=(e.burnT||0)-dt;if(e.burnT<=0){e.burnT=0.5;burnTick(e);}
+      if(Math.random()<0.5)G.parts.push({x:e.x+(Math.random()-0.5)*0.6,y:0.4+Math.random()*1.4*d0.scale,z:e.z+(Math.random()-0.5)*0.6,vx:0,vy:1.6,vz:0,t:0,life:0.4,col:Math.random()<0.5?GOLD:SKIN,size:0.09,grav:-1});
+      if(e.state==='dead'||e.state==='down')continue;}
     moveE(e,e.kx*dt,e.kz*dt,0.35);const k=Math.pow(0.003,dt);e.kx*=k;e.kz*=k;
     const dx=P.x-e.x,dz=P.z-e.z,d=Math.hypot(dx,dz);e.moving=false;
+    if(d0.kind==='boss'){if(P.state!=='dead')(d0.ai==='theph'?aiTheph:aiSentinel)(e,dt,P,d,dx,dz);continue;}
+    if(e.state==='dodge'){e.t-=dt;moveE(e,e.dvx*dt,e.dvz*dt,0.35);e.moving=true;e.ph+=dt*14;if(e.t<=0)e.state='chase';continue;}
     if(e.state==='hurt'){e.t-=dt;if(e.t<=0)e.state='chase';continue;}
+    if(e.state==='glitch'){e.t-=dt;e.yaw+=(Math.random()-0.5)*0.6;if(Math.random()<0.4)burst(e.x,1.9,e.z,1,Math.random()<0.5?GOLD:WHITE,3,0.25);if(e.t<=0)e.state='chase';continue;}
     if(!e.alerted){e.look+=dt;e.yaw+=Math.sin(e.look*0.7)*dt*0.6;
       if(d<9&&P.state!=='dead'&&los(e.x,e.z,P.x,P.z)){e.alerted=true;floater(e.x,2.5,e.z,'!',GOLD);}continue;}
     if(P.state==='dead'){continue;}
-    const want=Math.atan2(dx,dz),ad=angDiff(want,e.yaw),tr=5*dt;e.yaw+=Math.max(-tr,Math.min(tr,ad));
+    // enemies watch Duolc's sword and jump out of the way
+    if((P.state==='attack'||P.state==='dash')&&e.lastAtk!==P.atkId&&d<3.4&&e.state!=='windup'&&e.state!=='strike'){e.lastAtk=P.atkId;if(e.dodgeCd<=0&&Math.random()<d0.dodge){startDodge(e,dx,dz);continue;}}
+    // malfunctioning robots freeze up and spark now and then
+    if(d0.glitch&&Math.random()<dt*0.18&&e.state==='chase'){e.state='glitch';e.t=0.7;sfx('spark');continue;}
+    const want=Math.atan2(dx,dz),ad=angDiff(want,e.yaw),tr=6*dt;e.yaw+=Math.max(-tr,Math.min(tr,ad));
     e.cd-=dt;
-    const step=(s)=>{moveE(e,Math.sin(e.yaw)*s*dt,Math.cos(e.yaw)*s*dt,0.35);e.moving=true;e.ph+=dt*8*Math.sign(s);};
+    const step=(s)=>{moveE(e,Math.sin(e.yaw)*s*dt,Math.cos(e.yaw)*s*dt,0.35);e.moving=true;e.ph+=dt*9*Math.sign(s);};
     if(d0.kind==='melee'){
-      if(e.state==='windup'){e.t-=dt;if(e.t<=0){e.state='strike';e.t=0.3;sfx('swing');if(d<d0.range+0.5&&Math.abs(ad)<1.0)hurtPlayer(d0.dmg,e.x,e.z);}}
+      if(e.state==='windup'){e.t-=dt;if(e.t<=0){e.state='strike';e.t=0.3;sfx(e.type==='robot'?'spark':'swing');if(d<d0.range+0.5&&Math.abs(ad)<1.0)hurtPlayer(d0.dmg,e.x,e.z);}}
       else if(e.state==='strike'){e.t-=dt;if(e.t<=0)e.state='chase';}
-      else{e.state='chase';if(d>d0.range*0.85)step(d0.speed);else if(e.cd<=0&&Math.abs(ad)<0.6){e.state='windup';e.t=0.45;e.cd=1.1+Math.random()*0.7;}}
+      else{e.state='chase';if(d>d0.range*0.85)step(d0.speed);else if(e.cd<=0&&Math.abs(ad)<0.6){e.state='windup';e.t=e.type==='robot'?0.32:0.42;e.cd=1.0+Math.random()*0.7;}}
     }else{
       if(e.state==='windup'){e.t-=dt;if(e.t<=0){e.state='chase';const fx=Math.sin(e.yaw),fz=Math.cos(e.yaw);
-        G.proj.push({x:e.x+fx*0.9,y:1.45,z:e.z+fz*0.9,vx:fx*9,vz:fz*9,from:'e',dmg:d0.dmg,life:1.6,kind:'shot'});sfx('shoot');}}
+        G.proj.push({x:e.x+fx*0.9,y:1.45,z:e.z+fz*0.9,vx:fx*10,vz:fz*10,from:'e',dmg:d0.dmg,life:1.6,kind:'shot'});sfx('shoot');}}
       else{e.state='chase';const sees=los(e.x,e.z,P.x,P.z);
         if(d>7||!sees)step(d0.speed);else if(d<4)step(-d0.speed*0.7);
-        if(sees&&d<d0.range+1&&e.cd<=0&&Math.abs(ad)<0.3){e.state='windup';e.t=0.6;e.cd=2.2+Math.random();}}}
+        if(sees&&d<d0.range+1&&e.cd<=0&&Math.abs(ad)<0.3){e.state='windup';e.t=0.55;e.cd=2.0+Math.random();}}}
     if(d<0.75&&d>0){moveE(e,-dx/d*(0.75-d),-dz/d*(0.75-d),0.35);}
     for(const o of G.enemies){if(o===e||o.state==='dead')continue;const ox=e.x-o.x,oz=e.z-o.z,od=Math.hypot(ox,oz);if(od<0.7&&od>0)moveE(e,ox/od*(0.7-od)*0.5,oz/od*(0.7-od)*0.5,0.35);}
   }}
-function updateWorld(dt){const P=G.p;
+// ---------- bosses ----------
+function startBoss(type,x,z){const e=spawnEnemy(type,x,z,true);e.cd=1.2;e.yaw=Math.atan2(G.p.x-x,G.p.z-z);G.boss=e;G.banner=2.6;G.bannerT=[e.def.name,type==='sentinel'?'THE REACTOR SECURITY SYSTEM':'THE ROGUE SUPER-SOLDIER'];playMusic('boss');return e;}
+function findSpotNear(x,z,r,pref){for(let k=0;k<12;k++){const a=pref+(k%2?1:-1)*Math.ceil(k/2)*0.55,sx=x+Math.sin(a)*r,sz=z+Math.cos(a)*r;if(!blocked(sx,sz,0.45)&&los(x,z,sx,sz))return {x:sx,z:sz};}return null;}
+function fireShot(e,x,y,z,yaw,speed,dmg,kind){G.proj.push({x,y,z,vx:Math.sin(yaw)*speed,vz:Math.cos(yaw)*speed,from:'e',dmg,life:2.2,kind});}
+// Thepheros: a 3-hit glaive combo up close, a flying lunge from far away, dark energy waves, and he warps when you can't reach each other
+function aiTheph(e,dt,P,d,dx,dz){const D=e.def,ph2=e.hp<D.hp*0.5,spd=ph2?1.3:1;
+  e.t-=dt;e.cd-=dt*spd;const ad=angDiff(Math.atan2(dx,dz),e.yaw);
+  const face=r=>{const tr=r*dt;e.yaw+=Math.max(-tr,Math.min(tr,ad));};
+  switch(e.state){
+    case 'warpOut':e.alpha=Math.max(0,e.t/0.3);if(e.t<=0){const sp=findSpotNear(P.x,P.z,2.8,P.yaw+Math.PI)||findSpotNear(P.x,P.z,2.2,P.yaw);if(sp){e.x=sp.x;e.z=sp.z;}
+        e.yaw=Math.atan2(P.x-e.x,P.z-e.z);e.state='warpIn';e.t=0.3;sfx('warp');burst(e.x,1.2,e.z,14,SLATE,2,0.5);}return;
+    case 'warpIn':e.alpha=1-Math.max(0,e.t/0.3);if(e.t<=0){e.alpha=1;e.state='chase';e.cd=Math.min(e.cd,0.35);}return;
+    case 'combo':face(3.5);
+      if(e.sub==='strike')moveE(e,Math.sin(e.yaw)*2.5*dt,Math.cos(e.yaw)*2.5*dt,0.4);
+      if(e.t<=0){if(e.sub==='wind'){e.sub='strike';e.t=0.22;sfx('swing');if(d<D.range+0.4&&Math.abs(ad)<1.15)hurtPlayer(D.dmg,e.x,e.z);}
+        else{e.n--;if(e.n<=0){e.state='chase';e.cd=0.9+Math.random()*0.6;}else{e.sub='wind';e.t=ph2?0.26:0.34;}}}return;
+    case 'lungeWind':face(6);if(Math.random()<0.5)burst(e.x,1.4,e.z,1,WHITE,1,0.3);if(e.t<=0){e.state='lunge';e.t=0.42;e.ly=e.yaw;e.hitP=false;sfx('dash');}return;
+    case 'lunge':moveE(e,Math.sin(e.ly)*13*dt,Math.cos(e.ly)*13*dt,0.4);e.moving=true;e.ph+=dt*16;
+      G.parts.push({x:e.x,y:0.5+Math.random()*1.6,z:e.z,vx:0,vy:0,vz:0,t:0,life:0.3,col:Math.random()<0.5?SLATE:WHITE,size:0.1,grav:0});
+      if(!e.hitP&&d<1.4){e.hitP=true;hurtPlayer(D.dmg+4,e.x,e.z);}if(e.t<=0){e.state='chase';e.cd=1.0;}return;
+    case 'waveWind':face(5);if(e.t<=0){const n=ph2?5:3;for(let i=0;i<n;i++){const a=e.yaw+(i-(n-1)/2)*0.28;fireShot(e,e.x+Math.sin(a)*0.9,1.3,e.z+Math.cos(a)*0.9,a,9.5,12,'dark');}
+        sfx('dark');e.state='chase';e.cd=1.2;}return;
+    default:{e.state='chase';e.alpha=1;face(4.5);
+      if(d>2.1){moveE(e,Math.sin(e.yaw)*D.speed*spd*dt,Math.cos(e.yaw)*D.speed*spd*dt,0.4);e.moving=true;e.ph+=dt*9;}
+      e.stuckT=(e.lastD!=null&&d>e.lastD-0.01&&d>2.3)?(e.stuckT||0)+dt:0;e.lastD=d;
+      if(d>11||e.stuckT>1.1){e.state='warpOut';e.t=0.3;e.stuckT=0;sfx('warp');return;}
+      // he sees Duolc's swing coming and vanishes
+      if((P.state==='attack'||P.state==='dash')&&e.lastAtk!==P.atkId&&d<3.2){e.lastAtk=P.atkId;if(Math.random()<D.dodge){e.state='warpOut';e.t=0.25;sfx('warp');floater(e.x,2.6,e.z,'MISS',STEEL);return;}}
+      if(e.cd<=0){if(d<D.range+0.2){e.state='combo';e.sub='wind';e.n=ph2?4:3;e.t=0.36;}
+        else if(d<9&&Math.random()<0.55){e.state='lungeWind';e.t=ph2?0.38:0.5;}else{e.state='waveWind';e.t=0.55;}}}
+  }}
+// The Security Sentinel: slow, but it stomps when you're close and fires cannon volleys when you're far
+function aiSentinel(e,dt,P,d,dx,dz){const D=e.def,ph2=e.hp<D.hp*0.5;e.t-=dt;e.cd-=dt*(ph2?1.45:1);
+  const ad=angDiff(Math.atan2(dx,dz),e.yaw),tr=1.7*dt;e.yaw+=Math.max(-tr,Math.min(tr,ad));
+  if(e.state==='stompWind'){if(e.t<=0){e.state='chase';e.cd=1.5;G.shake=0.5;sfx('stomp');ringFx(e.x,e.z,7,GOLD,28);burst(e.x,0.3,e.z,16,GREY,3,0.6);if(d<3.9)hurtPlayer(D.dmg+4,e.x,e.z);}return;}
+  if(e.state==='volleyWind'){if(e.t<=0){const n=ph2?7:5;for(const sd of[-1,1]){const gx=e.x+Math.cos(e.yaw)*1.0*-sd+Math.sin(e.yaw)*1.4,gz=e.z-Math.sin(e.yaw)*1.0*-sd+Math.cos(e.yaw)*1.4;
+        for(let i=0;i<(n>>1)+1;i++){const a=e.yaw+(i-n/4)*0.22+sd*0.05;fireShot(e,gx,2.4,gz,a,8.5,D.dmg,'shot');}}
+      sfx('shoot');e.vol--;if(e.vol>0)e.t=0.4;else{e.state='chase';e.cd=1.7;}}return;}
+  e.state='chase';
+  if(d>3.0){moveE(e,Math.sin(e.yaw)*D.speed*dt,Math.cos(e.yaw)*D.speed*dt,0.9);e.moving=true;e.ph+=dt*4;if(Math.sin(e.ph)>0.98)sfx('step');}
+  if(e.cd<=0){if(d<3.7){e.state='stompWind';e.t=0.75;}else{e.state='volleyWind';e.t=0.6;e.vol=ph2?3:2;}}}
+function bossDown(e){e.state='down';e.t=0;e.burn=0;e.flash=0;e.alpha=1;G.score+=10;G.kills++;G.ap+=e.def.ap;floater(e.x,3,e.z,'+10',GOLD);G.shake=0.6;G.boss=null;stopMusic();
+  burst(e.x,1.4,e.z,30,WHITE,4,0.8);
+  if(e.type==='sentinel'){e.state='dead';sfx('boom');setTimeout(()=>sfx('boom'),250);burst(e.x,2,e.z,40,GOLD,5,1);G.sentinelDone=true;openGates('D');
+    say('THE SECURITY SENTINEL IS DOWN! THE REACTOR ENTRANCE IS OPEN!',4);setTimeout(()=>{if(STATE==='play')playMusic(G.level.music);},1800);}
+  else{sfx('bossDown');G.cut={t:0,phase:10,boss:e};G.p.state='idle';G.p.inv=9;go('cut');}}
+// ---------- the world: shots, pickups, checkpoints, gates, debris ----------
+function projCol(k){return k==='bolt'?GREEN:k==='fire'?GOLD:k==='dark'?SLATE:STEEL;}
+function updateWorld(dt){const P=G.p,L=G.level;
   for(let i=G.proj.length-1;i>=0;i--){const p=G.proj[i];p.life-=dt;p.x+=p.vx*dt;p.z+=p.vz*dt;
-    if(Math.random()<0.6)G.parts.push({x:p.x,y:p.y,z:p.z,vx:0,vy:0,vz:0,t:0,life:0.25,col:p.kind==='bolt'?GREEN:STEEL,size:0.08,grav:0});
-    let hit=p.life<=0||wallAt(p.x,p.z);
+    if(Math.random()<0.6)G.parts.push({x:p.x,y:p.y,z:p.z,vx:0,vy:p.kind==='fire'?1:0,vz:0,t:0,life:0.25,col:p.kind==='fire'?(Math.random()<0.5?SKIN:GOLD):projCol(p.kind),size:p.kind==='fire'?0.12:0.08,grav:0});
+    let hit=p.life<=0||solidAt(p.x,p.z),target=null;
     if(!hit&&p.from==='e'&&Math.hypot(p.x-P.x,p.z-P.z)<0.6){hurtPlayer(p.dmg,p.x-p.vx,p.z-p.vz);hit=true;}
-    if(!hit&&p.from==='p')for(const e of G.enemies){if(e.state!=='dead'&&Math.hypot(p.x-e.x,p.z-e.z)<0.85*e.def.scale){hitEnemy(e,p.dmg,p.x-p.vx,p.z-p.vz,6);hit=true;break;}}
-    if(hit){burst(p.x,p.y,p.z,6,p.kind==='bolt'?GREEN:WHITE,2,0.3);G.proj.splice(i,1);}}
+    if(!hit&&p.from==='p')for(const e of G.enemies){if(e.state==='dead'||e.state==='down')continue;const ed=Math.hypot(p.x-e.x,p.z-e.z);
+      // enemies can sidestep spells too
+      if(ed<3.2&&e.def.kind!=='boss'&&e.state!=='dodge'&&!(p.seen||(p.seen=[])).includes(e)){p.seen.push(e);if(e.dodgeCd<=0&&Math.random()<e.def.dodge*0.7){startDodge(e,p.vx,p.vz);continue;}}
+      if(ed<0.85*e.def.scale&&e.state!=='dodge'){target=e;hit=true;break;}}
+    if(hit){if(p.kind==='fire')explodeFire(p.x-p.vx*0.03,p.z-p.vz*0.03,p.dmg);else{if(target)hitEnemy(target,p.dmg,p.x-p.vx,p.z-p.vz,6);burst(p.x,p.y,p.z,6,p.kind==='bolt'?GREEN:WHITE,2,0.3);}
+      G.proj.splice(i,1);}}
   for(const it of G.items){if(it.gone)continue;it.t+=dt;if(P.state==='dead')continue;
     if(Math.hypot(it.x-P.x,it.z-P.z)<1.0){it.gone=true;
       if(it.type==='potion'){P.hp=Math.min(P.maxHp,P.hp+30);floater(P.x,2.3,P.z,'+30',GREEN);sfx('ding');say('HEAL POTION: +30 HP');}
-      else{G.owned[it.name]=true;G.score+=10;if(!G.equipped)G.equipped=it.name;floater(P.x,2.5,P.z,'+10',GOLD);sfx('materia');burst(it.x,1,it.z,20,GREEN,2,0.7);
+      else if(it.type==='key'){G.hasKey=true;sfx('key');burst(it.x,1,it.z,16,GOLD,2,0.6);say('GOT THE MAINTENANCE KEY! FIND THE LOCKED GATE.',3.5);}
+      else if(it.type==='battery'){G.power=Math.min(100,(G.power||0)+15);floater(P.x,2.5,P.z,'+15% POWER',GREEN);sfx('power');say('BACKUP BATTERY: +15% POWER');}
+      else{G.owned[it.name]=true;G.score+=10;if(!G.equipped||it.name==='FIRE')G.equipped=it.name;floater(P.x,2.5,P.z,'+10',GOLD);sfx('materia');burst(it.x,1,it.z,20,it.name==='FIRE'?GOLD:GREEN,2,0.7);
         say('GOT '+it.name+' MATERIA! +10   PRESS [ TO CAST',3.5);}}}
   for(const pd of G.pads){if(G.cp.pad!==pd&&Math.hypot(pd.x-P.x,pd.z-P.z)<1.0&&P.state!=='dead'){G.cp={x:pd.x,z:pd.z,yaw:P.yaw,pad:pd};P.hp=P.maxHp;P.mp=P.maxMp;say('CHECKPOINT SAVED. HP AND MP RESTORED.');sfx('save');burst(pd.x,0.3,pd.z,20,WHITE,1.5,0.8,-2);}}
   for(const v of G.valves){if(v.turning>0){v.turning-=dt;v.spin+=dt*8;if(v.turning<=0)valveDone(v);}}
-  if(G.doorOpen&&G.doorAmt<1){G.doorAmt=Math.min(1,G.doorAmt+dt*0.6);if(Math.random()<0.5)burst(G.door.x,0.2,G.door.z,1,GREY,1,0.6);}
+  for(const g of G.gates){if(g.open&&g.amt<1){g.amt=Math.min(1,g.amt+dt*0.6);if(Math.random()<0.5)burst(g.x,0.2,g.z,1,GREY,1,0.6);}}
+  for(const s of G.switches){const want=s.on?1:0;s.arm+=(want-s.arm)*Math.min(1,dt*8);}
+  // factory: the belt carries the power cell to the far end
+  if(G.cell&&G.belt&&G.cell.pos<1){G.cell.pos=Math.min(1,G.cell.pos+dt*0.1);G.cell.x=G.cell.x0+(G.cell.x1-G.cell.x0)*G.cell.pos;if(G.cell.pos>=1){sfx('ding');say('THE POWER CELL REACHED THE END OF THE BELT!');}}
+  // bridge: the drawbridge swings down
+  if(G.bridgeOn&&G.bridgeT<1){G.bridgeT=Math.min(1,G.bridgeT+dt/3.2);if(G.bridgeT>=1){G.shake=0.4;sfx('stomp');say('THE BRIDGE IS DOWN! GET ACROSS!');}}
+  // bridge: falling debris over the construction zone (shadows warn you first)
+  if(L.id==='bridge'&&P.state!=='dead'){const pr=Math.floor(P.z/T);
+    if(pr>=3&&pr<=10){G.debrisT-=dt;if(G.debrisT<=0){G.debrisT=0.75+Math.random()*0.7;
+      let x=P.x+(Math.random()-0.5)*3+Math.sin(P.yaw)*1.5,z=P.z+(Math.random()-0.5)*3+Math.cos(P.yaw)*2;
+      const c=Math.floor(x/T),r=Math.floor(z/T);if(tileAt(c,r)==='f')G.debris.push({x,z,y:10,vy:0,rot:Math.random()*6,kind:Math.random()<0.5?'beam':'rock'});}}}
+  for(let i=G.debris.length-1;i>=0;i--){const b=G.debris[i];b.vy-=20*dt;b.y+=b.vy*dt;b.rot+=dt*4;
+    if(b.y<=0.2){G.debris.splice(i,1);burst(b.x,0.3,b.z,14,GREY,3,0.5);burst(b.x,0.3,b.z,6,GOLD,2,0.4);sfx('crash');const dd=Math.hypot(b.x-P.x,b.z-P.z);if(dd<5)G.shake=Math.max(G.shake,0.25*(1-dd/5));if(dd<1.15)hurtPlayer(14,b.x,b.z);}}
+  // industrial: walking into the yard wakes the reactor's security system
+  if(L.id==='industrial'&&!G.alarm&&P.state!=='dead'&&P.z<tc(8)+0.5){G.alarm=true;sfx('alarm');
+    openDialog([['KAI (RADIO)',"Uh oh. Duolc, the reactor's security system is still active!"],['SECURITY SYSTEM',"INTRUDER DETECTED. DEPLOYING SENTINEL."],['DUOLC',"Great. A big one."]],
+      ()=>{const s=L.sentinelSpot;startBoss('sentinel',tc(s[0]),tc(s[1]));});}
+  // exits to the next section
+  for(const x of G.exits)if(P.state!=='dead'&&Math.hypot(x.x-P.x,x.z-P.z)<1.1&&!G.dialog){nextStage();return;}
+  // the power reserves drain until Reactor 02 is awake
+  if(L.power&&!G.coreActive&&P.state!=='dead'){G.power-=dt*POWER_RATE;if(G.power<=0)powerOut();}
   for(let i=G.parts.length-1;i>=0;i--){const p=G.parts[i];p.t+=dt;if(p.t>=p.life){G.parts.splice(i,1);continue;}p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vy-=p.grav*dt;}
   for(let i=G.floats.length-1;i>=0;i--){const f=G.floats[i];f.t+=dt;f.y+=dt*0.8;if(f.t>1.1)G.floats.splice(i,1);}
-  if(G.coreActive&&Math.random()<0.5){const a=Math.random()*TAU;G.parts.push({x:G.core.x+Math.cos(a)*1.3,y:0,z:G.core.z+Math.sin(a)*1.3,vx:0,vy:2,vz:0,t:0,life:2,col:GREEN,size:0.08,grav:-0.5});}
+  if(G.coreActive&&G.core&&Math.random()<0.5){const a=Math.random()*TAU;G.parts.push({x:G.core.x+Math.cos(a)*1.3,y:0,z:G.core.z+Math.sin(a)*1.3,vx:0,vy:2,vz:0,t:0,life:2,col:GREEN,size:0.08,grav:-0.5});}
   if(G.msg){G.msg.t-=dt;if(G.msg.t<=0)G.msg=null;}
-  G.banner=Math.max(0,G.banner-dt);G.shake=Math.max(0,G.shake-dt);
+  G.banner=Math.max(0,G.banner-dt);G.shake=Math.max(0,G.shake-dt);G.fade=Math.max(0,G.fade-dt*1.5);
 }
 const CAMS=[{d:3.7,h:2.0,look:1.35},{d:5.2,h:2.8,look:1.2},{d:7.6,h:4.6,look:1.0}];
 function updateCam(dt,snap){const P=G.p;
   G.camYaw+=angDiff(P.yaw,G.camYaw)*(snap?1:Math.min(1,dt*5));
   const cm=CAMS[G.camMode],fx=Math.sin(G.camYaw),fz=Math.cos(G.camYaw);let d=cm.d;
-  for(let s=0.3;s<=cm.d;s+=0.15){if(wallAt(P.x-fx*s,P.z-fz*s)){d=Math.max(0.9,s-0.4);break;}}
+  for(let s=0.3;s<=cm.d;s+=0.15){if(camBlock(P.x-fx*s,P.z-fz*s)){d=Math.max(0.9,s-0.4);break;}}
   const cy=cm.h+(cm.d-d)*0.25,sx=G.shake?(Math.random()-0.5)*G.shake*0.6:0,sy=G.shake?(Math.random()-0.5)*G.shake*0.6:0;
   setCam(P.x-fx*d+sx,cy+sy,P.z-fz*d,G.camYaw,Math.atan2(cy-cm.look,d+1.2+(cm.d-d)*0.4));}
 function updatePlay(dt){
@@ -647,16 +1096,17 @@ function updatePlay(dt){
   if(pressed('l2')){G.camMode=(G.camMode+2)%3;sfx('blip');}
   if(pressed('r2')){G.camMode=(G.camMode+1)%3;sfx('blip');}
   updatePlayer(dt);if(STATE!=='play'||G.dialog)return;
-  updateEnemies(dt);updateWorld(dt);updateCam(dt);
+  updateEnemies(dt);if(STATE!=='play')return;updateWorld(dt);if(STATE!=='play')return;updateCam(dt);
 }
 
 // ---------- drawing the world ----------
 function playerPose(){const P=G.p,po=basePose();
-  po.weapon=sword(MAT_ORDER.filter(m=>G.owned[m]).length,G.up.power);
+  po.weapon=sword(slotStr(),G.up.power);
   if(P.moving){const a=P.running?0.9:0.6;po.legR=Math.sin(P.ph)*a;po.legL=-po.legR;po.armL=[Math.sin(P.ph)*a*0.8,0,0.12];po.bob=Math.abs(Math.sin(P.ph))*0.06;po.lean=P.running?0.18:0.04;po.armR=[-0.9+Math.sin(P.ph)*0.12,0,0];}
   else{po.bob=Math.sin(G.time*2.2)*0.012;}
   if(P.state==='attack'){const p=P.t/ATK_T,s=Math.min(1,Math.max(0,(p-0.05)/0.4)),e=s*s*(3-2*s);const sw=P.dir*(-1.4+2.7*e);
     po.armR=[-1.45,sw,0];po.torsoY=sw*0.35;po.lean=0.1;po.legR=0.3;po.legL=-0.2;}
+  if(P.state==='dash'){po.armR=[-1.55,0.15,0];po.armL=[0.6,0,0.4];po.lean=0.42;po.legR=0.9;po.legL=-0.8;po.bob=-0.06;po.torsoY=0.2;}
   if(P.state==='cast'){po.armL=[-1.6,0.2,0];po.lean=-0.05;}
   if(P.state==='valve'){po.armR=[-1.3,0.3,0];po.armL=[-1.3,-0.3,0];po.lean=0.15;po.torsoY=Math.sin(P.t*12)*0.2;}
   if(P.state==='hurt'){po.lean=-0.35;po.armL=[-0.4,0,0.5];}
@@ -666,9 +1116,26 @@ function enemyPose(e){const po=basePose();
   if(e.moving){po.legR=Math.sin(e.ph)*0.6;po.legL=-po.legR;po.bob=Math.abs(Math.sin(e.ph))*0.05;po.armL=[-po.legL*0.7,0,0.12];}
   if(e.def.kind==='ranged'){po.armR=[-1.5,0.1,0];po.armL=[-1.35,-0.35,0];}
   else po.armR=e.state==='windup'?[-2.7,0,0]:e.state==='strike'?[-0.4,0,0]:[-0.5,0,0.1];
+  if(e.state==='dodge'){po.lean=-0.25;po.legR=0.7;po.legL=-0.5;po.bob=0.12;}
+  if(e.state==='glitch'){po.headY=(Math.random()-0.5)*1.2;po.armL=[-Math.random()*2,0,0.3];po.lean=(Math.random()-0.5)*0.3;}
   if(e.state==='hurt')po.lean=-0.35;
   if(e.state==='dead'){po.fall=-Math.min(1,e.t/0.5)*1.5;}
   return po;}
+function thephPose(e){const po=basePose();po.armR=[-0.4,0,0];po.wpn=0.2;po.bob=Math.sin(G.time*2)*0.02;
+  if(e.moving){po.legR=Math.sin(e.ph)*0.7;po.legL=-po.legR;po.armL=[po.legR*0.6,0,0.12];}
+  if(e.state==='combo'){if(e.sub==='wind'){po.armR=[-2.6,0.4*(e.n%2?1:-1),0];po.torsoY=0.4*(e.n%2?1:-1);}else{po.armR=[-0.5,-0.5*(e.n%2?1:-1),0];po.torsoY=-0.5*(e.n%2?1:-1);po.lean=0.2;}}
+  if(e.state==='lungeWind'){po.armR=[-1.6,0,0];po.wpn=1.5;po.lean=-0.15;po.legR=0.5;po.legL=-0.5;}
+  if(e.state==='lunge'){po.armR=[-1.55,0,0];po.wpn=1.55;po.lean=0.4;po.legR=0.9;po.legL=-0.9;}
+  if(e.state==='waveWind'){po.armL=[-2.9,0,0.2];po.lean=-0.1;}
+  if(e.state==='down'){po.lean=0.3;po.legR=-0.6;po.legL=0.45;po.bob=-0.18;po.armR=[-0.7,0,0.15];po.armL=[0.3,0,0.3];po.wpn=0.9;po.headY=0.2;}
+  return po;}
+function drawSentinel(e){const crouch=e.state==='stompWind'?Math.min(1,(0.75-e.t)/0.5)*0.35:0,hy=1.55-crouch,fl=e.flash>0?F_FLASH:0,lm=e.state==='dead'?Math.max(0,1-e.t/1.2):undefined;
+  const M0=mChain(mT(e.x,0,e.z),mRY(e.yaw));
+  for(const sd of[-1,1])drawMesh(SENT.leg,mChain(M0,mT(sd*0.45,hy,0),mRX(e.moving?Math.sin(e.ph)*0.4*sd:0)),fl,0,lm);
+  const Mb=mChain(M0,mT(0,hy,0));drawMesh(SENT.body,Mb,fl,0,lm);
+  drawMesh(SENT.head,mChain(Mb,mT(0,1.45,0),mRY(Math.sin(G.time*1.3)*0.3)),fl,0,lm);
+  for(const sd of[-1,1])drawMesh(SENT.gun,mChain(Mb,mT(sd*1.02,1.0,0),mRX(e.state==='volleyWind'?-0.12:0.12)),fl,0,lm);
+  drawMesh(SHADOW,mChain(mT(e.x,0.02,e.z),mS(2.2)),0,1.6);}
 function npcPose(n,t){const po=basePose();po.armR=[0.05,0,-0.12];po.armL=[0.05,0,0.12];po.bob=Math.sin(t*2+n.ph)*0.012;po.headY=Math.sin(t*0.5+n.ph)*0.25;
   if(n.id==='mira'){po.armR=[0.2,0.4,-0.6];po.armL=[0.2,-0.4,0.6];}if(n.id==='bronn'){po.armR=[-0.3,0.6,-0.5];po.armL=[-0.3,-0.6,0.5];}return po;}
 function drawStatic(mapMode){const F=G.faces,lim=(R.FAR+3)*(R.FAR+3);
@@ -681,29 +1148,58 @@ function drawSlash(){const P=G.p;if(P.state!=='attack')return;const p=P.t/ATK_T;
   for(let i=0;i<steps;i++){const t0=i/steps,t1=(i+1)/steps,b0=P.yaw+a0+(a1-a0)*t0,b1=P.yaw+a0+(a1-a0)*t1;
     const pt=(b,r)=>[cx+Math.sin(b)*r,y-0.05*r,cz+Math.cos(b)*r];
     drawFace([pt(b0,r0),pt(b1,r0),pt(b1,r1),pt(b0,r1)],null,[0,1,0],WHITE,null,F_DBL|F_EMIS,-0.5,(0.55+0.45*t1)*fade);}}
+// the night sky over the dark city: stars, a moon and a skyline with only a few lit windows (the power grid is down)
+function drawSky(){const hy=Math.round(120-R.FOC*Math.tan(R.pitch));if(hy<=0)return;
+  for(let y=Math.max(0,hy-40);y<Math.min(H,hy);y++)drect(0,y,W,1,SLATE,(1-(hy-y)/40)*0.45);
+  for(let k=0;k<60;k++){const th=(k*2.3999)%TAU,el=0.08+((k*0.6180339)%1)*0.55,a=angDiff(R.yaw,th);if(Math.abs(a)>1.2)continue;
+    const x=Math.round(160+R.FOC*Math.tan(a)),y=Math.round(hy-R.FOC*Math.tan(el));if(y<hy-6&&(k%7||Math.floor(ST*3+k)%5))px(x,y,k%5?STEEL:WHITE);}
+  {const a=angDiff(R.yaw,2.4);if(Math.abs(a)<1.1){const x=Math.round(160+R.FOC*Math.tan(a)),y=Math.round(hy-R.FOC*Math.tan(0.42));fillCircle(x,y,9,WHITE);fillCircle(x+4,y-2,8,NAVY);}}
+  const NB=40;for(let x=0;x<W;x++){const th=R.yaw-Math.atan((x-160)/R.FOC),u=((th/TAU*NB)%NB+NB)%NB,id=Math.floor(u),f=u-id,hh=((id*2654435761)>>>0)%1000/1000;
+    const h=Math.round(10+hh*34);rect(x,hy-h,1,h,f<0.06?NAVY:SLATE);
+    const wc=Math.floor(f*10);if(wc%2===1&&f>0.08)for(let wy=hy-h+4;wy<hy-3;wy+=5){const lit=((id*31+wc*7+wy*3)>>>0)%9===0;px(x,wy,lit?GOLD:NAVY);}}}
 function drawWorld(mapMode){
-  clear(NAVY);
-  R.FAR=mapMode?95:21;R.FOGN=mapMode?94:8;R.time=G.time;
+  clear(NAVY);const L=G.level,TH=L.theme||{};
+  R.FAR=mapMode?95:(G.lights?21:9.5);R.FOGN=mapMode?94:(G.lights?8:1.5);R.time=G.time;
+  if(TH.outdoor&&!mapMode)drawSky();
   drawStatic(mapMode);
-  // door, valves, core, checkpoints
-  if(G.door)drawMesh(M_DOOR,mT(G.door.x,G.doorAmt*4.8,G.door.z));
+  // gates, valves, core, checkpoints, switches, exits
+  for(const g of G.gates){if(g.kind==='L')drawMesh(M_GATE,mT(g.x,g.amt*4.4,g.z));else drawMesh(M_DOOR,mT(g.x,g.amt*4.8,g.z));}
   for(const v of G.valves){drawMesh(M_VALVE,mT(v.x,0,v.z));drawMesh(v.done?M_WHEEL_ON:M_WHEEL_OFF,mChain(mT(v.x,1.42,v.z),mRY(v.spin)));
     if(!v.done&&Math.sin(G.time*6)>0)billboard(v.x,1.8,v.z,0.08,GOLD);}
   if(G.core){const c=G.core;drawMesh(G.coreActive?M_CORE_ON:M_CORE_DEAD,mT(c.x,0,c.z));
     drawMesh(M_RING,mChain(mT(c.x,1.2,c.z),mRY(G.time*(G.coreActive?2:0.3))));drawMesh(M_RING,mChain(mT(c.x,2.6,c.z),mRY(-G.time*(G.coreActive?2:0.3))));}
   for(const pd of G.pads){const on=G.cp.pad===pd;drawMesh(M_PAD_RING,mT(pd.x,0.02,pd.z),0,1.9);drawMesh(M_PAD_IN,mT(pd.x,0.03,pd.z),0,1.85);
     drawMesh(on?M_CRYSTAL_ON:M_CRYSTAL,mChain(mT(pd.x,1.3+Math.sin(G.time*2)*0.12,pd.z),mRY(G.time*1.5)));}
+  for(const s of G.switches){const c=Math.floor(s.x/T),r=Math.floor(s.z/T),yw=switchYaw(c,r);
+    drawMesh(M_LEVER,mChain(mT(s.x,1.15,s.z),mRY(yw),mRX(-0.8+s.arm*1.6)));
+    let lc;if(L.id==='factory'&&s.i>0)lc=!G.cellIn?SLATE:(G.lamps[s.i-1]?GREEN:GOLD);else lc=s.on?GREEN:(Math.sin(G.time*6)>0?GOLD:SLATE);
+    billboard(s.x+Math.sin(yw)*0.3,0.85,s.z+Math.cos(yw)*0.3,0.09,lc);}
+  if(G.machine){const m=G.machine;for(let i=0;i<3;i++)billboard(m.x-0.5+i*0.5,2.6,m.z,0.13,!G.cellIn?SLATE:G.lamps[i]?GREEN:GOLD);if(G.cellIn)drawMesh(M_CELL,mT(m.x,2.3,m.z));}
+  if(G.cell&&!G.cell.taken)drawMesh(M_CELL,mT(G.cell.x,0.53,G.cell.z));
+  if(L.dark&&G.lights){for(let r=0;r<G.rows;r++)for(let c=0;c<G.cols;c++)if(G.grid[r][c]==='P')billboard(tc(c),3.4,tc(r),0.14,GOLD);}
+  for(const x of G.exits){for(let i=0;i<3;i++){const y=((G.time*0.8+i/3)%1)*3;drawMesh(M_EXIT_RING,mT(x.x,y,x.z),0,0,1-y/3.4);}
+    drawMesh(M_PAD_RING,mT(x.x,0.02,x.z),0,1.9);}
+  if(L.id==='bridge'){const e=G.bridgeT,a=(1-e*e*(3-2*e))*Math.PI/2*0.97;drawMesh(M_LEAF,mChain(mT(20,0,26),mRX(a)));}
+  for(const b of G.debris){const s=Math.max(0.3,1.2-b.y*0.08);drawMesh(SHADOW,mChain(mT(b.x,0.03,b.z),mS(s*1.6)),0,1.5);
+    if(Math.floor(G.time*10)%2)drawMesh(M_PAD_RING,mChain(mT(b.x,0.04,b.z),mS(s*1.2)),0,1.4,0.8);
+    drawMesh(b.kind==='beam'?M_BEAM:M_ROCK,mChain(mT(b.x,b.y,b.z),mRY(b.rot),mRX(b.rot*0.7)));}
   for(const it of G.items){if(it.gone)continue;const y=0.45+Math.sin(it.t*3)*0.12;
-    drawMesh(it.type==='potion'?M_POTION:M_MATERIA,mChain(mT(it.x,it.type==='potion'?y-0.15:y+0.2,it.z),mRY(it.t*2)));
+    const mesh=it.type==='potion'?M_POTION:it.type==='key'?M_KEY:it.type==='battery'?M_BATTERY:M_MATERIA;
+    drawMesh(mesh,mChain(mT(it.x,it.type==='materia'?y+0.2:y-0.15,it.z),mRY(it.t*2)),it.type==='materia'&&it.name==='FIRE'?0:0);
     drawMesh(SHADOW,mChain(mT(it.x,0.02,it.z),mS(0.5)),0,1.6);
-    if(it.type==='materia'&&Math.sin(it.t*5)>0.6)billboard(it.x+0.2,y+0.5,it.z,0.06,WHITE);}
+    if((it.type==='materia'||it.type==='key')&&Math.sin(it.t*5)>0.6)billboard(it.x+0.2,y+0.5,it.z,0.06,WHITE);
+    if(it.type==='materia'&&it.name==='FIRE')billboard(it.x,y+0.2,it.z,0.14,Math.sin(it.t*9)>0?GOLD:SKIN,0.9);}
   for(const n of G.npcs)drawRig(RIGS[n.id],n.x,0,n.z,n.yaw,npcPose(n,G.time),1);
-  for(const e of G.enemies){const lm=e.state==='dead'?Math.max(0,1-Math.max(0,e.t-0.8)/0.7):undefined;
+  for(const e of G.enemies){
+    if(e.type==='sentinel'){drawSentinel(e);continue;}
+    let lm=e.state==='dead'?Math.max(0,1-Math.max(0,e.t-0.8)/0.7):undefined;
+    if(e.def.ai==='theph'){lm=e.alpha;if(lm<0.05)continue;drawRig(RIGS.theph,e.x,0,e.z,e.yaw,thephPose(e),e.def.scale,e.flash>0?F_FLASH:0,lm);continue;}
     drawRig(RIGS[e.def.rig],e.x,0,e.z,e.yaw,enemyPose(e),e.def.scale,e.flash>0?F_FLASH:0,lm);}
   if(G.theph&&G.theph.a>0)drawRig(RIGS.theph,G.theph.x,0,G.theph.z,G.theph.yaw,(()=>{const po=basePose();po.armR=[-0.4,0,0];po.wpn=0.2;po.bob=Math.sin(G.time*2)*0.02;return po;})(),1.15,0,G.theph.a);
-  const P=G.p;if(!(P.inv>0&&P.state!=='dead'&&Math.floor(G.time*15)%2))drawRig(RIGS.duolc,P.x,0,P.z,P.yaw,playerPose(),1);
+  const P=G.p;if(!(P.inv>0&&P.state!=='dead'&&STATE==='play'&&Math.floor(G.time*15)%2))drawRig(RIGS.duolc,P.x,0,P.z,P.yaw,playerPose(),1);
   drawSlash();
-  for(const p of G.proj){billboard(p.x,p.y,p.z,p.kind==='bolt'?0.28:0.16,WHITE);billboard(p.x+(Math.random()-0.5)*0.3,p.y+(Math.random()-0.5)*0.3,p.z,0.12,p.kind==='bolt'?GREEN:STEEL);}
+  for(const p of G.proj){const big=p.kind==='bolt'||p.kind==='fire'||p.kind==='dark';billboard(p.x,p.y,p.z,big?0.28:0.16,p.kind==='fire'?GOLD:WHITE);
+    billboard(p.x+(Math.random()-0.5)*0.3,p.y+(Math.random()-0.5)*0.3,p.z,p.kind==='fire'?0.2:0.12,p.kind==='fire'?(Math.random()<0.5?WHITE:SKIN):projCol(p.kind));}
   for(const p of G.parts)billboard(p.x,p.y,p.z,p.size,p.col,1-p.t/p.life*0.6);
   flush();
 }
@@ -714,26 +1210,26 @@ function drawPointer(x,y){x=Math.round(x-4);y=Math.round(y);for(let r=0;r<5;r++)
 function diamond(x,y,c){x=Math.round(x);y=Math.round(y);for(let r=-3;r<=3;r++){const w=3-Math.abs(r);rect(x-w-1,y+r,w*2+3,1,NAVY);}for(let r=-2;r<=2;r++){const w=2-Math.abs(r);rect(x-w,y+r,w*2+1,1,c);}}
 function drawMinimap(x0,y0,w,h){win(x0,y0,w,h);const P=G.p,sc=3,pc=Math.floor(P.x/T),pr=Math.floor(P.z/T),hw=Math.floor((w-6)/sc/2),hh=Math.floor((h-6)/sc/2);
   const cx=x0+w/2,cy=y0+h/2,blink=Math.floor(G.time*4)%2;
+  const pitC=(G.level.theme&&G.level.theme.pitMini)||GREEN;
   for(let r=pr-hh;r<=pr+hh;r++)for(let c=pc-hw;c<=pc+hw;c++){const ch=tileAt(c,r);if(ch==='#')continue;
     const x=Math.round(cx+(c-pc)*sc-1),y=Math.round(cy+(r-pr)*sc-1);
-    let col=ch==='~'?GREEN:ch==='='?STEEL:ch==='D'?(G.doorOpen?GREEN:GOLD):ch==='X'?(blink||G.coreActive?WHITE:GREEN):GREY;
-    if(ch==='~')drect(x,y,sc,sc,GREEN,0.5);else rect(x,y,sc,sc,col);}
+    if(ch==='~'||(ch==='b'&&G.bridgeT<1)){drect(x,y,sc,sc,pitC,0.5);continue;}
+    let col=ch==='='||ch==='f'||ch==='b'?STEEL:(ch==='D'||ch==='L')?(gateOpenAt(c,r)?GREEN:GOLD):ch==='X'?(blink||G.coreActive?WHITE:GREEN):ch==='E'?(blink?GREEN:WHITE):'oxCPTMwqp'.includes(ch)?SLATE:GREY;
+    rect(x,y,sc,sc,col);}
   const dot=(wx,wz,c)=>{const x=Math.round(cx+(wx/T-pc-0.5)*sc),y=Math.round(cy+(wz/T-pr-0.5)*sc);if(x>x0+2&&x<x0+w-3&&y>y0+2&&y<y0+h-3)rect(x-1,y-1,2,2,c);};
   for(const v of G.valves)dot(v.x,v.z,v.done?GREEN:(blink?GOLD:WHITE));
   for(const pd of G.pads)dot(pd.x,pd.z,GREEN);
-  for(const it of G.items)if(!it.gone&&it.type==='materia')dot(it.x,it.z,blink?GREEN:WHITE);
-  for(const e of G.enemies)if(e.state!=='dead')dot(e.x,e.z,e.alerted?(blink?WHITE:GOLD):NAVY);
+  for(const it of G.items)if(!it.gone&&it.type!=='potion')dot(it.x,it.z,it.type==='key'?(blink?GOLD:WHITE):it.type==='battery'?GREEN:(blink?GREEN:WHITE));
+  for(const sw of G.switches)if(switchLabel(sw))dot(sw.x,sw.z,blink?GOLD:WHITE);
+  for(const e of G.enemies)if(e.state!=='dead'&&e.state!=='down'){dot(e.x,e.z,e.alerted?(blink?WHITE:GOLD):NAVY);if(e.def.kind==='boss')dot(e.x+1.2,e.z,blink?WHITE:GOLD);}
   const px0=Math.round(cx+(P.x/T-pc-0.5)*sc),py0=Math.round(cy+(P.z/T-pr-0.5)*sc);
   rect(px0-1,py0-1,3,3,WHITE);px(px0+Math.round(Math.sin(P.yaw)*3),py0+Math.round(Math.cos(P.yaw)*3),WHITE);px(px0+Math.round(Math.sin(P.yaw)*2),py0+Math.round(Math.cos(P.yaw)*2),WHITE);
   text('N',x0+w/2-2,y0+3,STEEL);}
 function drawHUD(){const P=G.p;
   // projected things: pointer, objective markers, damage numbers, enemy HP bars
   if(G.pointer){const pp=project(P.x,2.55+Math.sin(G.time*5)*0.08,P.z);if(pp)drawPointer(pp.x,pp.y);
-    const mark=(x,y,z,c)=>{const q=project(x,y,z);if(q&&q.x>4&&q.x<W-4&&q.y>4&&q.y<H-4)diamond(q.x,q.y,c);};
-    for(const v of G.valves)if(!v.done)mark(v.x,2.6,v.z,GOLD);
-    if(G.door&&G.doorOpen&&G.doorAmt<1)mark(G.door.x,2.5,G.door.z,GREEN);
-    if(G.core&&G.doorOpen)mark(G.core.x,4.4,G.core.z,Math.floor(G.time*4)%2?GREEN:WHITE);}
-  for(const e of G.enemies){if(e.state==='dead'||!e.alerted||e.hp>=e.def.hp)continue;const q=project(e.x,2.45*e.def.scale,e.z);if(q&&q.z<14)bar(q.x-9,q.y,18,4,e.hp/e.def.hp,GOLD);}
+    for(const [x,y,z,c] of marks()){const q=project(x,y,z);if(q&&q.x>4&&q.x<W-4&&q.y>4&&q.y<H-4)diamond(q.x,q.y,c);}}
+  for(const e of G.enemies){if(e.state==='dead'||e.state==='down'||!e.alerted||e.hp>=e.def.hp||e.def.kind==='boss')continue;const q=project(e.x,2.45*e.def.scale,e.z);if(q&&q.z<14)bar(q.x-9,q.y,18,4,e.hp/e.def.hp,GOLD);}
   for(const f of G.floats){const q=project(f.x,f.y,f.z);if(q)textO(f.txt,q.x-tw(f.txt)/2,q.y,f.col);}
   // status window
   win(4,4,118,36);text('DUOLC',10,9,WHITE);text('SOLDIER',72,9,STEEL);
@@ -741,7 +1237,10 @@ function drawHUD(){const P=G.p;
   text('HP',10,19,STEEL);bar(24,19,62,6,P.hp/P.maxHp,low?GOLD:GREEN);text(Math.ceil(P.hp),90,19,low?GOLD:WHITE);
   text('MP',10,29,STEEL);bar(24,29,62,6,P.mp/P.maxMp,STEEL);text(Math.floor(P.mp),90,29,WHITE);
   win(212,4,104,22);text('SCORE',218,11,STEEL);text(String(G.score).padStart(6,'0'),256,11,WHITE);
-  textO(G.valvesDone<3?'VALVES '+G.valvesDone+'/3':(G.coreActive?'CORE AWAKE':'WAKE THE CORE!'),216,30,G.valvesDone<3?GOLD:GREEN);
+  let oy=30;
+  if(G.level.power){const pw=Math.max(0,G.power),lowP=pw<20&&Math.floor(G.time*4)%2;win(212,28,104,20);text('POWER',218,34,lowP?GOLD:STEEL);bar(250,34,40,6,pw/100,pw<20?GOLD:GREEN);text(Math.ceil(pw)+'%',292,34,lowP?GOLD:WHITE);oy=52;}
+  const ob=objective();textO(ob,314-tw(ob),oy,G.boss?GOLD:GREEN);
+  if(G.boss){const b=G.boss;win(132,204,114,30);text(b.def.name,138,209,WHITE);bar(138,220,102,7,b.hp/b.def.hp,GOLD);}
   drawMinimap(250,168,66,66);
   // battle command window
   const battle=G.enemies.some(e=>e.alerted&&e.state!=='dead'&&Math.hypot(e.x-P.x,e.z-P.z)<12);
@@ -750,9 +1249,32 @@ function drawHUD(){const P=G.p;
   const m=G.equipped;text('[ '+(m?m+' '+MATERIA[m].mp+'MP':'NO MATERIA'),10,218,m?(P.mp>=MATERIA[m].mp?GREEN:GREY):GREY);
   text('AP '+G.ap,86,206,STEEL);
   if(G.prompt&&P.state==='idle'&&!G.dialog){const s='{ '+G.prompt.label;win(160-tw(s)/2-8,150,tw(s)+16,15);text(s,160-tw(s)/2,154,WHITE);}
-  if(G.msg){const lines=wrap(G.msg.text,44);const h=lines.length*10+8;win(20,46,280,h);lines.forEach((l,i)=>text(l,160-tw(l)/2,51+i*10,WHITE));}
-  if(G.banner>0&&!G.dialog){const a=Math.min(1,G.banner,4-G.banner+0.01);if(a>0.05){drect(0,96,W,40,NAVY,a*0.8);textC(G.level.name,102,WHITE,2,true);textC('- '+G.level.area+' -',122,GREEN,1,true);}}
+  if(G.msg){const lines=wrap(G.msg.text,44),h=lines.length*10+8,my=oy+12;win(20,my,280,h);lines.forEach((l,i)=>text(l,160-tw(l)/2,my+5+i*10,WHITE));}
+  if(G.banner>0&&!G.dialog){const a=Math.min(1,G.banner,4-G.banner+0.01);if(a>0.05){const [t1,t2]=G.bannerT;drect(0,96,W,40,NAVY,a*0.8);textC(t1,102,WHITE,tw(t1,2)>W-8?1:2,true);textC('- '+t2+' -',122,GREEN,1,true);}}
+  if(G.fade>0)drect(0,0,W,H,NAVY,G.fade);
 }
+// short goal shown under the score, and the long one in the menu
+function objective(long){const L=G.level,id=L.id;
+  if(G.boss)return long?'DEFEAT '+G.boss.def.name+'!':'BEAT '+G.boss.def.name.split(' ').pop()+'!';
+  if(id==='reactor1'||id==='reactor2'){if(G.valvesDone<3)return long?'OPEN THE 3 VALVES, THEN WAKE THE REACTOR CORE.':'VALVES '+G.valvesDone+'/3';return G.coreActive?'CORE AWAKE':(long?'THE GATE IS OPEN. WAKE THE REACTOR CORE!':'WAKE THE CORE!');}
+  if(id==='streets'){if(!G.hasKey)return long?'FIND THE KEY TO THE MAINTENANCE GATE. WATCH OUT FOR THE SECURITY ROBOTS.':'FIND THE KEY';return G.gates[0]&&G.gates[0].open?(long?'GO THROUGH THE GATE TO THE SUBWAY.':'REACH THE EXIT'):(long?'YOU HAVE THE KEY. UNLOCK THE MAINTENANCE GATE.':'UNLOCK THE GATE');}
+  if(id==='subway'){if(!G.lights)return long?'TURN ON THE EMERGENCY LIGHTS AT THE END OF THE PLATFORM.':'RESTORE LIGHTS';if(!G.switches[1]||!G.switches[1].on)return long?'FIND THE EXIT CONTROLS AND OPEN THE SUBWAY EXIT.':'OPEN THE EXIT';return long?'LEAVE THE SUBWAY THROUGH THE EXIT.':'REACH THE EXIT';}
+  if(id==='factory'){if(!G.belt)return long?'START THE CONVEYOR BELT.':'START THE BELT';if(!G.cell.taken)return long?'GRAB THE POWER CELL AT THE END OF THE BELT.':'GET POWER CELL';if(!G.cellIn)return long?'PUT THE POWER CELL IN THE MACHINE.':'POWER MACHINE';
+    if(!G.solved)return long?'PULL THE LEVERS UNTIL ALL 3 LAMPS ARE GREEN.':'LIGHT 3 LAMPS';return long?'GO THROUGH THE LOADING DOOR.':'REACH THE EXIT';}
+  if(id==='bridge'){if(G.bridgeT<1)return long?'USE THE BRIDGE CONTROLS TO LOWER THE DRAWBRIDGE.':'LOWER BRIDGE';return long?'CROSS THE BRIDGE. WATCH FOR FALLING DEBRIS!':'CROSS THE BRIDGE';}
+  if(id==='industrial'){if(!G.sentinelDone)return long?'FIND THE WAY INTO THE REACTOR COMPLEX.':'FIND ENTRANCE';return long?'ENTER THE REACTOR COMPLEX.':'REACH THE EXIT';}
+  return '';}
+// objective markers (diamonds) for the pointer and the world map
+function marks(){const M=[],blink=Math.floor(G.time*4)%2?GREEN:WHITE;
+  for(const v of G.valves)if(!v.done)M.push([v.x,2.6,v.z,GOLD]);
+  for(const g of G.gates){if(g.open&&g.amt<1)M.push([g.x,2.5,g.z,GREEN]);else if(!g.open&&g.kind==='L'&&G.hasKey)M.push([g.x,2.8,g.z,GOLD]);}
+  if(G.core&&G.doorOpen&&!G.coreActive)M.push([G.core.x,4.4,G.core.z,blink]);
+  for(const s of G.switches)if(switchLabel(s)&&!(G.level.id==='factory'&&s.i>0&&!G.cellIn)&&!(G.level.id==='subway'&&s.i===1&&!G.lights))M.push([s.x,2.0,s.z,GOLD]);
+  for(const it of G.items)if(!it.gone&&it.type==='key')M.push([it.x,1.6,it.z,GOLD]);
+  if(G.cell&&!G.cell.taken&&G.belt)M.push([G.cell.x,1.6,G.cell.z,GREEN]);
+  if(G.machine&&G.cell&&G.cell.taken&&!G.cellIn)M.push([G.machine.x,3.9,G.machine.z,GOLD]);
+  for(const x of G.exits)M.push([x.x,2.2,x.z,blink]);
+  return M;}
 // ---------- dialog ----------
 function openDialog(lines,cb){G.dialog={lines,i:0,n:0,cb};}
 function updateDialog(dt){const D=G.dialog,txt=D.lines[D.i][1];D.n+=dt*55;
@@ -761,21 +1283,26 @@ function drawDialog(){const D=G.dialog;if(!D)return;const [who,txt]=D.lines[D.i]
   win(8,166,304,68);text(who,16,172,GREEN);
   const lines=wrap(txt.slice(0,Math.floor(D.n)),47);lines.forEach((l,i)=>text(l,16,184+i*10,WHITE));
   if(D.n>=txt.length&&Math.floor(ST*3)%2)text('~',298,222,WHITE);}
-// ---------- cutscene: waking the core, then Thepheros ----------
+// ---------- cutscenes: waking the core, Thepheros arrives, and Thepheros beaten ----------
+// the beaten boss kneels on the walkway in front of the core, with Duolc standing over him
+function downCam(e){lookCam(tc(11)-0.5,2.1,tc(5),tc(14)+0.5,0.1,tc(7)+0.5);}
 function startCutscene(){go('cut');G.cut={t:0,phase:0};G.p.state='idle';stopMusic();sfx('core');G.prompt=null;}
-function updateCut(dt){const C=G.cut,c=G.core;C.t+=dt;G.time+=dt;updateWorld(dt);
+function updateCut(dt){const C=G.cut,c=G.core,L=G.level;C.t+=dt;G.time+=dt;updateWorld(dt);
+  const thephCam=()=>lookCam(c.x+2.4,2.0,c.z-3.4,G.theph.x,1.6,G.theph.z);
   if(C.phase===0){const a=C.t*0.55+G.p.yaw;lookCam(c.x+Math.sin(a)*7.5,4.2-C.t*0.3,c.z+Math.cos(a)*7.5,c.x,1.8,c.z);
-    if(C.t>1.2&&!G.coreActive){G.coreActive=true;G.shake=0.4;burst(c.x,2,c.z,40,GREEN,4,1.2);say('THE REACTOR HUMS... GREEN LIGHT FLOWS INTO THE ROOTS OF SECTOR 7.',4);}
-    if(C.t>4.2){C.phase=1;C.t=0;G.theph={x:tc(15),z:tc(1),yaw:0.35,a:0};sfx('theph');}}
-  else if(C.phase===1){G.theph.a=Math.min(1,C.t/1.2);lookCam(c.x+2.4,2.0,c.z-3.4,G.theph.x,1.6,G.theph.z);
-    if(C.t>1.6){C.phase=2;openDialog([
-      ['THEPHEROS',"So the hired blade plays gardener now."],
-      ['DUOLC',"...Thepheros."],
-      ['THEPHEROS',"Heal one reactor. Heal ten. This planet will still bow to me."],
-      ['THEPHEROS',"Build them all, soldier. I'll be waiting at the last one."],
-      ['MIRA (RADIO)',"Duolc! The reactor is green! The ground is healing! Get out of there - we have more reactors to build."]],()=>{G.cut.phase=3;G.cut.t=0;});}}
-  else if(C.phase===2){lookCam(c.x+2.4,2.0,c.z-3.4,G.theph.x,1.6,G.theph.z);}
-  else if(C.phase===3){G.theph.a=Math.max(0,1-C.t);lookCam(c.x+2.4,2.0,c.z-3.4,G.theph.x,1.6,G.theph.z);if(C.t>1.6)go('clear');}}
+    if(C.t>1.2&&!G.coreActive){G.coreActive=true;G.shake=0.4;burst(c.x,2,c.z,40,GREEN,4,1.2);say(L.coreMsg,4);}
+    if(C.t>4.2){C.phase=1;C.t=0;G.theph={x:tc(L.thephSpot[0]),z:tc(L.thephSpot[1]),yaw:0.35,a:0};sfx('theph');}}
+  else if(C.phase===1){G.theph.a=Math.min(1,C.t/1.2);thephCam();
+    if(C.t>1.6){C.phase=2;openDialog(L.thephLines,()=>{ // the boss fight starts right here
+      const P=G.p;G.theph=null;G.cut=null;G.msg=null;Object.assign(P,{x:tc(15),z:tc(7),yaw:-Math.PI/2,state:'idle',inv:1,kx:0,kz:0});G.camYaw=P.yaw;
+      go('play');updateCam(0,true);const b=startBoss(L.boss,tc(11),tc(7));b.yaw=Math.PI/2;burst(b.x,1.2,b.z,20,SLATE,3,0.6);sfx('warp');});}}
+  else if(C.phase===2){thephCam();}
+  else if(C.phase===10){const e=C.boss;if(!C.placed){C.placed=true;const P=G.p;Object.assign(e,{x:tc(13),z:tc(7),yaw:Math.PI/2,kx:0,kz:0});Object.assign(P,{x:tc(16),z:tc(7),yaw:-Math.PI/2,state:'idle',kx:0,kz:0});G.proj=[];}
+    downCam(e);
+    if(C.t>1.4){C.phase=11;openDialog(L.thephDefeat,()=>{C.phase=12;C.t=0;sfx('warp');});}}
+  else if(C.phase===11){downCam(C.boss);}
+  else if(C.phase===12){const e=C.boss;downCam(e);e.alpha=Math.max(0,1-C.t);
+    if(Math.random()<0.6)burst(e.x,1.2,e.z,2,SLATE,2,0.5);if(C.t>1.6){G.enemies=G.enemies.filter(o=>o!==e);go('clear');}}}
 
 // ---------- pause menu (triangle) ----------
 const TABS=['STATUS','MATERIA','SWORD','SYSTEM'];
@@ -786,7 +1313,7 @@ function updateMenu(){
   if(pressed('cross')||pressed('triangle')){go('play');sfx('back');return;}
   if(pressed('square')||pressed('r1')){MENU.tab=(MENU.tab+1)%4;MENU.cur=0;sfx('blip');}
   if(pressed('l1')){MENU.tab=(MENU.tab+3)%4;MENU.cur=0;sfx('blip');}
-  const n=[0,3,3,5][MENU.tab];
+  const n=[0,4,3,5][MENU.tab];
   if(n){if(pressed('down')){MENU.cur=(MENU.cur+1)%n;sfx('blip');}if(pressed('up')){MENU.cur=(MENU.cur+n-1)%n;sfx('blip');}}
   if(MENU.tab===1&&pressed('circle')){const m=MAT_ORDER[MENU.cur];if(G.owned[m]){G.equipped=m;sfx('ok');}else sfx('back');}
   if(MENU.tab===2&&pressed('circle')){const [k]=UPS[MENU.cur],lv=G.up[k];if(lv<3&&G.ap>=upCost(lv)){G.ap-=upCost(lv);G.up[k]++;sfx('materia');}else sfx('back');}
@@ -800,19 +1327,20 @@ function drawMenu(){drect(0,0,W,H,NAVY,0.7);
   win(6,30,308,188);const P=G.p,cur=(i,y,x)=>{if(MENU.cur===i)text('_',x||14,y,WHITE);};
   if(MENU.tab===0){const L=[['DUOLC','HIRED SOLDIER OF ROOTLINE'],['HP',Math.ceil(P.hp)+' / '+P.maxHp],['MP',Math.floor(P.mp)+' / '+P.maxMp],['ATTACK',String(12+G.up.power*7)],
       ['SWORD','POWER '+G.up.power+'  REACH '+G.up.reach+'  MAGIC '+G.up.magic],['AP',String(G.ap)],['SCORE',String(G.score).padStart(6,'0')],['DEFEATED',G.kills+' ENEMIES'],
-      ['MATERIA',MAT_ORDER.filter(m=>G.owned[m]).length+' / 3'],['VALVES',G.valvesDone+' / 3']];
-    L.forEach(([a,b],i)=>{text(a,20,40+i*13,STEEL);text(b,100,40+i*13,WHITE);});
-    wrap('MISSION: '+(G.valvesDone<3?'OPEN THE 3 VALVES, THEN WAKE THE REACTOR CORE.':'THE GATE IS OPEN. WAKE THE REACTOR CORE!'),48).forEach((l,i)=>text(l,20,180+i*10,GREEN));}
+      ['MATERIA',MAT_ORDER.filter(m=>G.owned[m]).length+' / 4'],['AREA',G.level.name]];
+    if(G.level.power)L.push(['POWER',Math.ceil(G.power)+'% LEFT']);
+    L.forEach(([a,b],i)=>{text(a,20,38+i*12,STEEL);text(b,100,38+i*12,WHITE);});
+    wrap('MISSION: '+objective(true),48).forEach((l,i)=>text(l,20,180+i*10,GREEN));}
   if(MENU.tab===1){text('MATERIA IN YOUR SWORD - { EQUIP',20,40,STEEL);
-    MAT_ORDER.forEach((m,i)=>{const y=58+i*34,own=G.owned[m];cur(i,y);
-      text(own?m:'--------',26,y,own?(G.equipped===m?GREEN:WHITE):GREY);if(own){text(MATERIA[m].mp+' MP',90,y,STEEL);if(G.equipped===m)text('EQUIPPED',230,y,GREEN);}
-      text(own?MATERIA[m].desc:'NOT FOUND YET. EXPLORE THE REACTOR.',26,y+11,own?STEEL:GREY);});
+    MAT_ORDER.forEach((m,i)=>{const y=56+i*32,own=G.owned[m];cur(i,y);
+      text(own?m:'--------',26,y,own?(G.equipped===m?(m==='FIRE'?GOLD:GREEN):WHITE):GREY);if(own){text(MATERIA[m].mp+' MP',90,y,STEEL);if(G.equipped===m)text('EQUIPPED',230,y,GREEN);}
+      text(own?MATERIA[m].desc:'NOT FOUND YET. KEEP EXPLORING.',26,y+11,own?STEEL:GREY);});
     text('[ IN THE FIELD CASTS THE EQUIPPED SPELL.',20,196,STEEL);}
-  if(MENU.tab===2){const n=MAT_ORDER.filter(m=>G.owned[m]).length;
+  if(MENU.tab===2){const n=MAT_ORDER.filter(m=>G.owned[m]).length,sl=slotStr();
     // sword picture
     rect(30,52,22,6,GREY);rect(52,50,6,10,GREY);rect(58,48,214,14,STEEL);rect(58,48,214,2,WHITE);for(let i=0;i<14;i++)rect(272+i,48+i/2,1,14-i,STEEL);
-    rect(20,53,10,4,NAVY);for(let i=0;i<3;i++){rect(70+i*16,52,8,6,i<n?GREEN:NAVY);frame(69+i*16,51,10,8,GREY);}
-    text('MATERIA SLOTS '+n+'/3',70,66,n?GREEN:STEEL);text('AP '+G.ap,240,66,GOLD);
+    rect(20,53,10,4,NAVY);for(let i=0;i<4;i++){rect(70+i*16,52,8,6,sl[i]==='F'?GOLD:sl[i]?GREEN:NAVY);frame(69+i*16,51,10,8,GREY);}
+    text('MATERIA SLOTS '+n+'/4',70,66,n?GREEN:STEEL);text('AP '+G.ap,240,66,GOLD);
     UPS.forEach(([k,name,desc],i)=>{const y=92+i*28,lv=G.up[k];cur(i,y);text(name+'  LV '+lv,26,y,WHITE);
       text(lv<3?'COST '+upCost(lv)+' AP':'MAX',200,y,lv<3?(G.ap>=upCost(lv)?GOLD:GREY):GREEN);text(desc,26,y+11,STEEL);});
     text('DEFEAT ENEMIES TO EARN AP. { TO UPGRADE.',20,196,STEEL);}
@@ -829,30 +1357,34 @@ function mapCam(){const tx=G.cols*T/2,tz=G.rows*T/2,pit=MAP.view?0.72:1.3,d=MAP.
   setCam(tx-Math.sin(MAP.yaw)*Math.cos(pit)*d,Math.sin(pit)*d,tz-Math.cos(MAP.yaw)*Math.cos(pit)*d,MAP.yaw,pit);}
 function drawMapOverlay(){const P=G.p,b=Math.floor(ST*4)%2;
   const q=project(P.x,2.4,P.z);if(q&&(b||!G.pointer))drawPointer(q.x,q.y-6);
-  if(G.pointer){for(const v of G.valves)if(!v.done){const k=project(v.x,2,v.z);if(k)diamond(k.x,k.y,GOLD);}
-    if(G.core){const k=project(G.core.x,4.4,G.core.z);if(k)diamond(k.x,k.y,G.doorOpen?GREEN:STEEL);}}
+  if(G.pointer){for(const [x,y,z,c] of marks()){const k=project(x,y,z);if(k)diamond(k.x,k.y,c);}
+    if(G.core&&!G.doorOpen){const k=project(G.core.x,4.4,G.core.z);if(k)diamond(k.x,k.y,STEEL);}}
   win(4,4,140,22);text('WORLD MAP',12,11,WHITE);text(MAP.view?'LOW':'HIGH',110,11,GREEN);
-  win(4,206,312,30);text('L1/R1 ROTATE  L2/R2 VIEW  SELECT MARKERS',12,212,STEEL);text('START OR } CLOSE      '+G.level.name+' - '+G.level.area,12,223,WHITE);}
+  win(4,206,312,30);text('L1/R1 ROTATE  L2/R2 VIEW  SELECT MARKERS',12,212,STEEL);text('START OR } CLOSE   '+G.level.name,12,223,WHITE);}
 
 /* ---------- title + other screens ---------- */
-const TITLE_ITEMS=['NEW GAME','HOW TO PLAY','ABOUT THE PLAYSTATION','SETTINGS'];
+const titleItems=()=>(loadSave()?['CONTINUE']:[]).concat(['NEW GAME','HOW TO PLAY','ABOUT THE PLAYSTATION','SETTINGS']);
 const titleParts=[];for(let i=0;i<40;i++)titleParts.push({x:(Math.random()-0.5)*7,y:Math.random()*4,z:Math.random()*4-1,s:0.3+Math.random()*0.6});
 function updateTitle(dt){
   if(TS.phase===0){if(pressed('start')||pressed('circle')){TS.phase=1;TS.cur=0;sfx('ok');}return;}
-  if(pressed('down')){TS.cur=(TS.cur+1)%4;sfx('blip');}if(pressed('up')){TS.cur=(TS.cur+3)%4;sfx('blip');}
+  const items=titleItems(),n=items.length;if(TS.cur>=n)TS.cur=0;
+  if(pressed('down')){TS.cur=(TS.cur+1)%n;sfx('blip');}if(pressed('up')){TS.cur=(TS.cur+n-1)%n;sfx('blip');}
   if(pressed('cross')){TS.phase=0;sfx('back');}
-  if(pressed('circle')||pressed('start')){sfx('ok');if(TS.cur===0){newGame();go('intro');}else go(['','howto','about','settings'][TS.cur]);}}
+  if(pressed('circle')||pressed('start')){sfx('ok');const it=items[TS.cur];
+    if(it==='CONTINUE'){if(continueGame())beginLevel();}
+    else if(it==='NEW GAME'){newGame();TS.ii=0;go('intro');}
+    else go({'HOW TO PLAY':'howto','ABOUT THE PLAYSTATION':'about','SETTINGS':'settings'}[it]);}}
 function drawTitle(){clear(NAVY);for(let y=130;y<H;y++)drect(0,y,W,1,SLATE,(y-130)/110*0.7);
   R.FAR=30;R.FOGN=26;R.time=ST;setCam(0,1.3,-4.4,0,0.06);
   for(const p of titleParts){const y=(p.y+ST*p.s)%4;billboard(p.x,y-0.6,p.z,0.035+p.s*0.03,GREEN,1-y/4);}
-  drawMesh(sword(3,0),mChain(mT(0,2.55,0),mRY(ST*0.6+0.8),mS(1.75)));
+  drawMesh(sword('GGGF',0),mChain(mT(0,2.55,0),mRY(ST*0.6+0.8),mS(1.75)));
   flush();
   textO('FINAL',40,46,WHITE,3,SLATE);textO('DREAMS',180,46,WHITE,3,SLATE);
   textO('VII',124,78,GREEN,4,NAVY);
   text('A PLAYSTATION (1995) STYLE ACTION RPG',(W-tw('A PLAYSTATION (1995) STYLE ACTION RPG'))/2,20,STEEL);
   if(TS.phase===0){if(Math.floor(ST*2)%2===0)textC('PRESS START',150,WHITE,2,true);}
-  else{win(86,128,148,58);TITLE_ITEMS.forEach((s,i)=>{text(s,104,136+i*12,i===TS.cur?WHITE:STEEL);if(i===TS.cur)text('_',94,136+i*12,GREEN);});}
-  textC('GAME DESIGN BY CHARLOTTE K.',194,GOLD,1,true);
+  else{const items=titleItems();win(86,126,148,items.length*12+10);items.forEach((s,i)=>{text(s,104,132+i*12,i===TS.cur?WHITE:STEEL);if(i===TS.cur)text('_',94,132+i*12,GREEN);});}
+  textC('GAME DESIGN BY CHARLOTTE K.',TS.phase&&loadSave()?198:194,GOLD,1,true);
   text('ARROWS=D-PAD  Z={  X=}  A=[  S=^  ENTER=START',14,210,WHITE);
   text('Q/W=L1/R1  1/2=L2/R2  SHIFT=SELECT  GAMEPAD OK',14,222,STEEL);}
 function drawPad(x,y){ // the original 1995 PlayStation controller (no analog sticks, no vibration)
@@ -864,11 +1396,11 @@ function drawPad(x,y){ // the original 1995 PlayStation controller (no analog st
   rect(x+64,y+24,11,4,GREY);rect(x+85,y+24,11,4,GREY);text('SEL',x+61,y+30,NAVY);text('ST',x+85,y+30,NAVY);
   text('SONY',x+68,y+11,SLATE);}
 function drawHowTo(){clear(NAVY);textC('HOW TO PLAY',8,WHITE,2,true);drawPad(80,38);
-  const L=[['D-PAD (ARROWS)','UP/DOWN WALK, LEFT/RIGHT TURN'],['{ CIRCLE (Z)','ATTACK, TALK, CONFIRM'],['} CROSS (X)','HOLD WHILE MOVING TO RUN, CANCEL'],
-    ['^ TRIANGLE (S)','OPEN THE MENU'],['[ SQUARE (A)','CAST MATERIA / SWITCH TABS'],['L1 R1 (Q W)','HOLD TO TURN LEFT / RIGHT'],['L2 R2 (1 2)','CHANGE CAMERA VIEW'],
+  const L=[['D-PAD (ARROWS)','UP/DOWN WALK, LEFT/RIGHT TURN'],['{ CIRCLE (Z)','ATTACK, TALK, USE, CONFIRM'],['} CROSS (X)','HOLD WHILE MOVING TO RUN, CANCEL'],
+    ['} + {','WHILE RUNNING: DASH ATTACK'],['^ TRIANGLE (S)','OPEN THE MENU'],['[ SQUARE (A)','CAST MATERIA / SWITCH TABS'],['L1 R1 (Q W)','HOLD TO TURN LEFT / RIGHT'],['L2 R2 (1 2)','CHANGE CAMERA VIEW'],
     ['START (ENTER)','WORLD MAP ON / OFF'],['SELECT (SHIFT)','POINTER + MARKERS ON / OFF']];
-  L.forEach(([a,b],i)=>{text(a,10,96+i*11,GOLD);text(b,104,96+i*11,WHITE);});
-  wrap('GOAL: OPEN THE 3 VALVES, THEN WAKE THE REACTOR CORE. DEFEAT GUARDS (+10), FIND MATERIA (+10), SPEND AP ON SWORD UPGRADES.',50).forEach((l,i)=>text(l,10,198+i*10,GREEN));
+  L.forEach(([a,b],i)=>{text(a,10,94+i*10,GOLD);text(b,104,94+i*10,WHITE);});
+  wrap('GOAL: REBUILD THE REACTORS AND BEAT THE BOSSES. DEFEAT ENEMIES (+10), FIND MATERIA (+10). IN MISSION 2, WATCH THE POWER METER!',50).forEach((l,i)=>text(l,10,198+i*10,GREEN));
   text('} BACK',272,228,STEEL);}
 function drawAbout(){clear(NAVY);textC('ABOUT THE PLAYSTATION',10,WHITE,2,true);
   const L=['MADE BY SONY. CAME OUT IN THE USA IN 1995.','','SCREEN: ABOUT 320 X 240 (UP TO 640 X 480).','THOUSANDS OF COLORS (16-BIT COLOR).','',
@@ -888,40 +1420,50 @@ function drawSettings(){drawTitleBg();textC('SETTINGS',30,WHITE,2,true);win(50,6
   wrap('PS1 WOBBLE SNAPS EVERY CORNER TO A WHOLE PIXEL, JUST LIKE THE REAL PLAYSTATION. TURN IT OFF TO SEE THE DIFFERENCE.',46).forEach((l,i)=>text(l,24,176+i*10,STEEL));}
 function drawTitleBg(){clear(NAVY);for(let y=120;y<H;y++)drect(0,y,W,1,SLATE,(y-120)/120*0.6);}
 // intro story
-const INTRO=['SECTOR 7.','THE CITY\'S POWER COMPANY HAS DRAINED THE PLANET DRY. THE GROUND IS CRACKING. THE TREES HAVE TURNED GREY.',
+const INTROS={1:['SECTOR 7.','THE CITY\'S POWER COMPANY HAS DRAINED THE PLANET DRY. THE GROUND IS CRACKING. THE TREES HAVE TURNED GREY.',
   'A SMALL TEAM CALLED ROOTLINE HAS A PLAN: REBUILD THE OLD REACTORS SO THEY GIVE LIFE BACK TO THE EARTH.','THEY HAVE HIRED A SOLDIER WITH A VERY BIG SWORD. HIS NAME IS DUOLC.',
-  'BUT SOMEWHERE IN THE DARK, THE ROGUE SUPER-SOLDIER THEPHEROS IS WATCHING...','MISSION 1:  THE 1ST REACTOR  -  UPPER SECTOR 7'];
-function updateIntro(){if(pressed('start')){beginLevel();return;}if(pressed('circle')||pressed('cross')||ST>INTRO.length*3.6+1){TS.ii=(TS.ii||0)+1;ST=0;if(TS.ii>=INTRO.length)beginLevel();}}
-function drawIntro(){clear(NAVY);const i=TS.ii||0,s=INTRO[Math.min(i,INTRO.length-1)];
+  'BUT SOMEWHERE IN THE DARK, THE ROGUE SUPER-SOLDIER THEPHEROS IS WATCHING...','MISSION 1:  THE 1ST REACTOR  -  UPPER SECTOR 7'],
+  2:['REACTOR NO.1 IS GREEN. BUT THE CITY IS IN TROUBLE.','REACTOR 02, ON THE OTHER SIDE OF THE CITY, HAS GONE OFFLINE.',
+  'THE POWER GRID HAS COLLAPSED. ROADS ARE BLOCKED, BRIDGES ARE DAMAGED, AND THE SECURITY ROBOTS HAVE GONE HAYWIRE.',
+  'DUOLC MUST CROSS THE CITY AND REACH REACTOR 02 BEFORE THE LAST POWER RESERVES RUN OUT.','MISSION 2:  ACROSS THE CITY  -  REACTOR 02']};
+const introPages=()=>INTROS[TS.mission]||INTROS[1];
+function updateIntro(){const INTRO=introPages();if(pressed('start')){beginLevel();return;}if(pressed('circle')||pressed('cross')||ST>6){TS.ii=(TS.ii||0)+1;ST=0;if(TS.ii>=INTRO.length)beginLevel();}}
+function drawIntro(){clear(NAVY);const INTRO=introPages(),i=TS.ii||0,s=INTRO[Math.min(i,INTRO.length-1)];
   for(let k=0;k<40;k++){const x=(k*73)%W,y=(k*131+Math.floor(ST*20*(1+k%3)))%H;px(x,H-y,k%4?SLATE:GREEN);}
   const lines=wrap(s,40),a=Math.min(1,ST*1.5);const y0=110-lines.length*7;
   lines.forEach((l,j)=>{const x=(W-tw(l))/2;text(l,x,y0+j*14,i===INTRO.length-1?GREEN:WHITE);});drect(0,y0-4,W,lines.length*14+8,NAVY,1-a);
   text('{ NEXT    START SKIP',100,224,STEEL);}
-function beginLevel(){TS.ii=0;go('play');updateCam(0,true);openDialog(G.level.intro);}
+function beginLevel(){TS.ii=0;go('play');updateCam(0,true);if(G.level.intro)openDialog(G.level.intro);}
 // game over + level clear
 function updateGameOver(){if(pressed('down')){TS.gcur=((TS.gcur||0)+1)%3;sfx('blip');}if(pressed('up')){TS.gcur=((TS.gcur||0)+2)%3;sfx('blip');}
   if(ST>1.5&&(pressed('circle')||pressed('start'))){const c=TS.gcur||0;sfx('ok');
-    if(c===0){respawn();}else if(c===1){const keep={score:0};G.owned={};G.equipped=null;G.score=0;G.kills=0;G.ap=0;G.up={power:0,reach:0,magic:0};startLevel(G.levelIndex);beginLevel();}else go('title');}}
+    if(c===0){respawn();}
+    else if(c===1){Object.assign(G,JSON.parse(JSON.stringify(G.snap)));if(G.level.power)G.power=Math.max(G.power||0,50);startLevel(G.levelIndex);beginLevel();}
+    else go('title');}}
 function respawn(){const P=G.p;Object.assign(P,{x:G.cp.x,z:G.cp.z,yaw:G.cp.yaw,hp:P.maxHp,mp:P.maxMp,state:'idle',t:0,inv:1.5,kx:0,kz:0});
-  for(const e of G.enemies){if(e.state==='dead')continue;Object.assign(e,{x:e.hx,z:e.hz,hp:e.def.hp,state:'idle',alerted:false,kx:0,kz:0});}
-  G.proj=[];G.camYaw=P.yaw;go('play');updateCam(0,true);say('BACK AT YOUR LAST CHECKPOINT.');}
+  for(const e of G.enemies){if(e.state==='dead'||e.state==='down')continue;const boss=e.def.kind==='boss';
+    Object.assign(e,{x:e.hx,z:e.hz,hp:e.def.hp,state:boss?'chase':'idle',alerted:boss,kx:0,kz:0,burn:0,alpha:1,cd:1.5});}
+  if(G.powerOut){G.power=Math.max(G.power,50);G.powerOut=false;}
+  G.proj=[];G.debris=[];G.camYaw=P.yaw;go('play');updateCam(0,true);say('BACK AT YOUR LAST CHECKPOINT.');}
 function drawGameOver(){clear(NAVY);const a=Math.min(1,ST/1.5);
   for(let k=0;k<30;k++){const x=(k*97)%W,y=(k*53+ST*6*(1+k%2))%H;px(x,y,SLATE);}
   drect(0,0,W,H,SLATE,0.15*a);
   if(a>=1)textC('GAME OVER',70,WHITE,4,true);else{drect(0,0,0,0,0,0);text('GAME OVER',(W-tw('GAME OVER',4))/2,70,a>0.5?STEEL:SLATE,4);}
-  textC('DUOLC HAS FALLEN...',112,STEEL);textC('SCORE '+String(G.score).padStart(6,'0'),126,GOLD);
-  if(ST>1.5){win(70,146,180,52);['CONTINUE (LAST CHECKPOINT)','RESTART LEVEL','TITLE SCREEN'].forEach((s,i)=>{const c=TS.gcur||0;text(s,88,154+i*13,i===c?WHITE:STEEL);if(i===c)text('_',78,154+i*13,GREEN);});}}
+  textC(G.powerOut?'THE POWER RAN OUT... THE CITY WENT DARK.':'DUOLC HAS FALLEN...',112,STEEL);textC('SCORE '+String(G.score).padStart(6,'0'),126,GOLD);
+  if(ST>1.5){win(70,146,180,52);[G.powerOut?'CONTINUE (+POWER)':'CONTINUE (LAST CHECKPOINT)',G.level.mission===2?'RESTART SECTION':'RESTART LEVEL','TITLE SCREEN'].forEach((s,i)=>{const c=TS.gcur||0;text(s,88,154+i*13,i===c?WHITE:STEEL);if(i===c)text('_',78,154+i*13,GREEN);});}}
 function drawClear(){drawTitleBg();for(let k=0;k<50;k++){const x=(k*67)%W,y=(k*89+ST*14*(1+k%3))%H;px(x,H-y,GREEN);}
-  textC('REACTOR NO.1 RESTORED!',18,GREEN,2,true);
-  win(40,44,240,120);const L=[['SCORE',String(G.score).padStart(6,'0')],['ENEMIES DEFEATED',String(G.kills)],['MATERIA FOUND',MAT_ORDER.filter(m=>G.owned[m]).length+' / 3'],['SWORD','POWER '+G.up.power+' REACH '+G.up.reach+' MAGIC '+G.up.magic]];
-  L.forEach(([a,b],i)=>{text(a,54,56+i*14,STEEL);text(b,272-tw(b),56+i*14,WHITE);});
-  wrap('THE EARTH UNDER SECTOR 7 BEGINS TO HEAL. BUT THEPHEROS IS WAITING AT THE LAST REACTOR...',36).forEach((l,i)=>text(l,54,118+i*10,GOLD));
-  textC('TO BE CONTINUED',178,WHITE,2,true);textC('NEXT: 2ND REACTOR - PLATE FOUR (COMING SOON)',200,STEEL);
-  if(Math.floor(ST*2)%2)textC('PRESS { FOR THE TITLE SCREEN',224,WHITE);}
+  const m2=G.level.mission===2;
+  textC(m2?'REACTOR 02 RESTORED!':'REACTOR NO.1 RESTORED!',18,GREEN,2,true);
+  win(40,44,240,120);const L=[['SCORE',String(G.score).padStart(6,'0')],['ENEMIES DEFEATED',String(G.kills)],['MATERIA FOUND',MAT_ORDER.filter(m=>G.owned[m]).length+' / 4'],['SWORD','POWER '+G.up.power+' REACH '+G.up.reach+' MAGIC '+G.up.magic]];
+  if(m2)L.push(['POWER LEFT',Math.ceil(G.power)+'%']);
+  L.forEach(([a,b],i)=>{text(a,54,54+i*12,STEEL);text(b,272-tw(b),54+i*12,WHITE);});
+  wrap(m2?'THE LIGHTS COME BACK ON ALL OVER THE CITY. THEPHEROS ESCAPED... AND HE WILL BE WAITING AT THE NEXT REACTOR.':'THE EARTH UNDER SECTOR 7 BEGINS TO HEAL. THEPHEROS RAN... BUT HE WILL BE BACK.',36).forEach((l,i)=>text(l,54,122+i*10,GOLD));
+  if(m2){textC('TO BE CONTINUED',178,WHITE,2,true);textC('NEXT: REACTOR 03 (COMING SOON)',200,STEEL);if(Math.floor(ST*2)%2)textC('PRESS { FOR THE TITLE SCREEN',224,WHITE);}
+  else{textC('MISSION 2: ACROSS THE CITY',182,WHITE,1,true);if(Math.floor(ST*2)%2)textC('PRESS { TO CONTINUE',204,WHITE,2,true);}}
 
 function go(s){STATE=s;ST=0;
   if(s==='title'||s==='howto'||s==='about'||s==='settings'||s==='intro')playMusic('title');
-  if(s==='play'||s==='menu'||s==='map')playMusic('reactor');
+  if(s==='play'||s==='menu'||s==='map')playMusic(G.boss?'boss':(G.level.music||'reactor'));
   if(s==='gameover'){playMusic('gameover');TS.gcur=0;}
   if(s==='clear')playMusic('clear');
   if(s==='menu'){MENU.cur=0;}
@@ -986,6 +1528,26 @@ const SONGS={
     ch.forEach(([r,c],b)=>{const s=b*16;[r,c[0],c[1],c[2],c[1]+12,c[2],c[1],c[0]].forEach((m,k)=>E.push([s+k*2,'piano',m,2,0.07]));c.forEach(m=>E.push([s,'pad',m,16,0.015]));});
     [[0,72,8],[8,69,8],[16,67,8],[24,64,8],[32,69,8],[40,65,8],[48,74,12],[60,72,4],[64,72,8],[72,69,8],[80,67,8],[88,72,8],[96,70,8],[104,69,4],[108,67,4],[112,67,16]].forEach(([s,m,d])=>E.push([s,'piano',m,d,0.11]));
     return sortEv(E);}},
+  // mission 2, the dark city: tense and driving, with a piano line over the bass
+  city:{bpm:120,steps:128,build(){const E=[],bars=[[40,[52,55,59]],[36,[48,52,55]],[43,[55,59,62]],[38,[50,54,57]],[40,[52,55,59]],[36,[48,52,55]],[33,[45,48,52]],[35,[47,51,54]]];
+    bars.forEach(([r,c],b)=>{const s=b*16;c.forEach(m=>E.push([s,'pad',m,16,0.03]));
+      [0,7,12,7,0,7,12,14].forEach((o,k)=>E.push([s+k*2,'bass',r+o,2,0.17]));
+      for(let k=0;k<16;k++)E.push([s+k,'hat',0,1,k%2?0.03:0.05]);
+      E.push([s+4,'snare',0,1,0.09]);E.push([s+12,'snare',0,1,0.09]);E.push([s+10,'timp',r,2,0.25]);if(b%4===3){E.push([s+14,'snare',0,1,0.07]);E.push([s+15,'snare',0,1,0.1]);}
+      const arp=[c[0]+24,c[2]+12,c[1]+12,c[2]+12];for(let k=0;k<16;k+=2)E.push([s+k,'piano',arp[(k/2)%4],2,0.045]);});
+    [[64,76,6],[70,74,2],[72,71,8],[80,72,6],[86,71,2],[88,67,8],[96,69,6],[102,71,2],[104,72,8],[112,71,12]].forEach(([s,m,d])=>E.push([s,'brass',m,d,0.055]));
+    return sortEv(E);}},
+  // boss battle: fast, loud and dramatic
+  boss:{bpm:152,steps:128,build(){const E=[],bars=[[38,[50,53,57]],[39,[51,55,58]],[38,[50,53,57]],[36,[48,51,55]],[34,[46,50,53]],[36,[48,52,55]],[37,[49,52,56]],[37,[49,53,56]]];
+    bars.forEach(([r,c],b)=>{const s=b*16;c.forEach(m=>E.push([s,'pad',m,16,0.035]));
+      for(let k=0;k<16;k++)E.push([s+k,'bass',r+(k%4===3?12:0),1,0.16]);
+      for(let k=0;k<16;k+=2)E.push([s+k,'hat',0,1,0.045]);
+      E.push([s,'timp',r,2,0.5]);E.push([s+3,'timp',r,2,0.3]);E.push([s+8,'timp',r,2,0.45]);
+      E.push([s+4,'snare',0,1,0.1]);E.push([s+12,'snare',0,1,0.1]);if(b%2){E.push([s+14,'snare',0,1,0.08]);E.push([s+15,'snare',0,1,0.1]);}
+      E.push([s,'brass',r+24,2,0.06]);E.push([s+3,'brass',r+24,2,0.05]);E.push([s+6,'brass',r+27,3,0.06]);
+      for(let k=8;k<16;k++)E.push([s+k,'str',c[k%3]+24,1,0.03]);});
+    [[64,74,4],[68,75,4],[72,77,6],[78,75,2],[80,74,8],[88,72,4],[92,70,4],[96,69,8],[104,73,4],[108,76,4],[112,74,16]].forEach(([s,m,d])=>{E.push([s,'brass',m,d,0.06]);E.push([s,'bell',m+12,d,0.02]);});
+    return sortEv(E);}},
   // reactor restored: heroic
   clear:{bpm:112,steps:128,build(){const E=[],ch=[[38,[50,54,57]],[43,[55,59,62]],[45,[57,61,64]],[38,[50,54,57]],[35,[54,59,62]],[43,[55,59,62]],[45,[57,61,64]],[38,[50,54,57]]];
     ch.forEach(([r,c],b)=>{const s=b*16;c.forEach(m=>E.push([s,'pad',m,16,0.04]));E.push([s,'timp',r,4,0.45]);E.push([s,'bass',r,8,0.15]);E.push([s+8,'bass',r+7,8,0.12]);for(let k=0;k<16;k+=2)E.push([s+k,'str',c[(k/2)%3]+12,2,0.03]);});
@@ -1021,6 +1583,22 @@ function sfx(name){if(!AU.c)return;const c=AU.c,t=c.currentTime,o=AU.sfxG;
       [523,659,784,1046].forEach((f,i)=>{const gg=gainEnv(t+1.2+i*0.12,0.01,0.12,0.3,1.2,o);gg.connect(AU.sfxRev);osc('sine',f,t+1.2+i*0.12,t+3.2,gg);});break;}
     case 'theph':{const g=gainEnv(t,0.4,0.3,1.0,1.2,o);g.connect(AU.sfxRev);for(const f of [73.4,77.8,110]){osc('sawtooth',f,t,t+2.8,filt('lowpass',500,1,g));}break;}
     case 'die':{const g=gainEnv(t,0.01,0.25,0.3,0.8,o),s=osc('sawtooth',300,t,t+1.3,filt('lowpass',900,1,g));s.frequency.exponentialRampToValueAtTime(50,t+1.1);break;}
+    case 'dash':{const g=gainEnv(t,0.01,0.55,0.05,0.22,o),f=filt('bandpass',900,1.2,g);f.frequency.exponentialRampToValueAtTime(3500,t+0.25);noiseSrc(t,0.32,f);break;}
+    case 'dodge':{const g=gainEnv(t,0.005,0.3,0,0.12,o),f=filt('bandpass',1800,2,g);f.frequency.exponentialRampToValueAtTime(700,t+0.14);noiseSrc(t,0.16,f);break;}
+    case 'fire':{const g=gainEnv(t,0.02,0.5,0.1,0.3,o),f=filt('lowpass',400,1,g);f.frequency.exponentialRampToValueAtTime(3000,t+0.2);noiseSrc(t,0.45,f);const g2=gainEnv(t,0.01,0.15,0.1,0.2,o);const s2=osc('sawtooth',120,t,t+0.4,g2);s2.frequency.exponentialRampToValueAtTime(320,t+0.3);break;}
+    case 'boom':{const g=gainEnv(t,0.003,0.7,0.05,0.6,o);g.connect(AU.sfxRev);noiseSrc(t,0.7,filt('lowpass',700,1,g));const g2=gainEnv(t,0.003,0.5,0,0.4,o),s2=osc('sine',110,t,t+0.5,g2);s2.frequency.exponentialRampToValueAtTime(35,t+0.4);break;}
+    case 'warp':{const g=gainEnv(t,0.02,0.2,0.05,0.25,o);g.connect(AU.sfxRev);const s2=osc('sawtooth',900,t,t+0.35,filt('lowpass',2000,2,g));s2.frequency.exponentialRampToValueAtTime(90,t+0.3);break;}
+    case 'dark':{const g=gainEnv(t,0.01,0.25,0.1,0.3,o);g.connect(AU.sfxRev);for(const f of[110,116.5]){const s2=osc('sawtooth',f*4,t,t+0.5,filt('lowpass',1500,1,g));s2.frequency.exponentialRampToValueAtTime(f,t+0.4);}break;}
+    case 'stomp':{const g=gainEnv(t,0.003,0.8,0.05,0.5,o);noiseSrc(t,0.5,filt('lowpass',250,1,g));const g2=gainEnv(t,0.003,0.6,0,0.4,o),s2=osc('sine',70,t,t+0.5,g2);s2.frequency.exponentialRampToValueAtTime(30,t+0.4);break;}
+    case 'step':{const g=gainEnv(t,0.003,0.3,0,0.15,o);noiseSrc(t,0.18,filt('lowpass',180,1,g));break;}
+    case 'crash':{const g=gainEnv(t,0.002,0.55,0.05,0.35,o);noiseSrc(t,0.45,filt('bandpass',1200,0.8,g));for(const f of[1650,2310]){const gg=gainEnv(t,0.002,0.08,0,0.5,o);osc('square',f,t,t+0.55,gg);}break;}
+    case 'spark':{for(let i=0;i<4;i++){const d=i*0.04,g=gainEnv(t+d,0.001,0.12,0,0.03,o);noiseSrc(t+d,0.05,filt('highpass',4000,1,g));}const g=gainEnv(t,0.005,0.08,0.05,0.1,o);osc('square',60,t,t+0.25,g);break;}
+    case 'power':{const g=gainEnv(t,0.05,0.18,0.3,0.4,o);g.connect(AU.sfxRev);const s2=osc('sawtooth',80,t,t+0.9,filt('lowpass',900,2,g));s2.frequency.exponentialRampToValueAtTime(320,t+0.5);
+      [659,988].forEach((f,i)=>{const gg=gainEnv(t+0.4+i*0.08,0.005,0.12,0.1,0.5,o);gg.connect(AU.sfxRev);osc('sine',f,t+0.4+i*0.08,t+1.2,gg);});break;}
+    case 'lever':{const g=gainEnv(t,0.002,0.4,0,0.1,o);noiseSrc(t,0.12,filt('bandpass',500,4,g));const g2=gainEnv(t+0.08,0.002,0.3,0,0.08,o);noiseSrc(t+0.08,0.1,filt('bandpass',900,4,g2));break;}
+    case 'key':{[1568,2093,2637].forEach((f,i)=>{const g=gainEnv(t+i*0.05,0.002,0.15,0,0.3,o);osc('triangle',f,t+i*0.05,t+i*0.05+0.35,g);});break;}
+    case 'alarm':{for(let i=0;i<4;i++){const d=i*0.42,g=gainEnv(t+d,0.01,0.16,0.3,0.05,o);const s2=osc('square',660,t+d,t+d+0.4,filt('lowpass',1800,1,g));s2.frequency.linearRampToValueAtTime(990,t+d+0.35);}break;}
+    case 'bossDown':{const g=gainEnv(t,0.01,0.4,0.4,1.2,o);g.connect(AU.sfxRev);noiseSrc(t,1.6,filt('lowpass',500,1,g));const g2=gainEnv(t,0.01,0.25,0.5,1,o),s2=osc('sawtooth',220,t,t+1.8,filt('lowpass',800,1,g2));s2.frequency.exponentialRampToValueAtTime(45,t+1.5);break;}
     case 'enemyDie':{const g=gainEnv(t,0.002,0.4,0.05,0.35,o);noiseSrc(t,0.45,filt('lowpass',600,1,g));const g2=gainEnv(t,0.002,0.3,0,0.3,o),s=osc('sine',200,t,t+0.4,g2);s.frequency.exponentialRampToValueAtTime(50,t+0.35);break;}
   }}
 
@@ -1037,7 +1615,7 @@ function update(dt){ST+=dt;
     case 'map':updateMap(dt);break;
     case 'cut':updateCut(dt);break;
     case 'gameover':updateGameOver();break;
-    case 'clear':if(ST>1.5&&(pressed('circle')||pressed('start'))){go('title');sfx('ok');}break;
+    case 'clear':if(ST>1.5&&(pressed('circle')||pressed('start'))){sfx('ok');if(G.level.mission===1){TS.mission=2;TS.ii=0;startLevel(1);go('intro');}else{try{localStorage.removeItem(SAVE_KEY);}catch(e){}go('title');}}break;
   }}
 function render(){
   switch(STATE){
@@ -1059,7 +1637,7 @@ function loop(now){requestAnimationFrame(loop);acc+=Math.min(0.1,(now-last)/1000
   if(acc<1/30-0.004)return; // the PlayStation ran most 3D games at 30 frames a second
   const dt=Math.min(acc,0.066);acc=0;pollInput();update(dt);render();}
 go('title');requestAnimationFrame(loop);
-window.FD7={get G(){return G;},get state(){return STATE;},go,newGame,beginLevel};
+window.FD7={get G(){return G;},get state(){return STATE;},go,newGame,beginLevel,startLevel,nextStage,startBoss,updateCam,LEVELS,dbg:{interact,nearestInteract,hitEnemy,valveDone,startDash,startCast,startCutscene}};
 })();
 </script>
 <script src="../../arcade/back.js"></script>
