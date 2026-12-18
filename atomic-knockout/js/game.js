@@ -12,7 +12,7 @@ const sgn = (v) => (v < 0 ? -1 : 1);
 const $ = (s) => document.querySelector(s);
 const ROSTER = D.ROSTER;
 const BY_SYM = {}; ROSTER.forEach((e) => { BY_SYM[e.sym] = e; });
-const VERSION = 3;
+const VERSION = 4;
 
 // ------------------------------------------------------------------ renderer
 const canvas = $('#game');
@@ -314,12 +314,21 @@ async function loadKit() {
 }
 const FLOATING = { planet: 1, moon: 1, satellite: 1, atom: 1, cloud: 1, gear: 1, ring: 0 };
 function seeded(seed) { let s = seed * 9301 + 49297; return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
+const ENV_FLOOR = { room: 'wood', lab: 'epoxy', factory: 'concrete', city: 'concrete', forest: 'moss', cave: 'rock', sea: 'salt', snow: 'ice', desert: 'dirt', volcano: 'crust', outdoor: 'dirt' };
+const STYLE_SIDE = { grate: ['steel', '#9aa0a8'], log: ['wood', '#a07850'], stone: ['brick', '#b0a090'], beam: ['steel', '#9aa0a8'], panel: ['steel', '#6b7280'], ice: ['ice', '#d0ebff'], crystal: ['rock', '#7a7a8a'], cloud: ['concrete', '#ffffff'], wood: ['wood', '#c49a6c'] };
 async function buildKitStage(S) {
-  const kit = await loadKit(), K = S.kit;
+  const kit = await loadKit(), K = S.kit, env = K.env || 'outdoor', style = K.style || 'slab';
   const rnd = seeded(BY_SYM[S.el] ? BY_SYM[S.el].z * 7 + 3 : 11);
   const rr = (a, b) => a + rnd() * (b - a);
+  const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
   const root = new THREE.Group();
   const C = (h) => new THREE.Color(h).convertSRGBToLinear();   // hex colors are sRGB; the renderer works in linear
+  const texMat = (tex, tint, rough, rep) => {
+    const m = new THREE.MeshStandardMaterial({ map: kitTexture(tex), color: C(tint), roughness: rough || 0.75, metalness: tex === 'steel' || tex === 'grate' ? 0.35 : 0.0 });
+    if (HAS_NORMAL[tex]) { m.normalMap = kitTexture(tex, true); m.normalScale.set(0.8, 0.8); }
+    return m;
+  };
+  const grassC = { snow: '#f1f3f5', desert: '#d9b48a', volcano: '#4a3a30', sea: '#d9c7a0', cave: '#4a4a52' }[env] || '#5c940d';
   const mats = {};
   const remat = (m) => {
     if (!m || !m.name) return m;
@@ -330,13 +339,25 @@ async function buildKitStage(S) {
       case 'kB': c.color.copy(C(K.b)); break;
       case 'kG': c.color.copy(C(K.g).lerp(C('#ffffff'), 0.25)); c.emissive = C(K.g); c.emissiveIntensity = 1.0; break;
       case 'kM': c.color.lerp(C(K.a), 0.18); break;
-      case 'kGround': case 'kPlat':
-        c = new THREE.MeshStandardMaterial({ map: kitTexture(K.tex), color: C(K.tint), roughness: 0.75, metalness: K.tex === 'steel' || K.tex === 'grate' ? 0.35 : 0.0 });
-        if (HAS_NORMAL[K.tex]) { c.normalMap = kitTexture(K.tex, true); c.normalScale.set(0.8, 0.8); }
-        if (m.name === 'kPlat') c.color.lerp(C('#ffffff'), 0.2);
-        c.name = m.name;
+      case 'kGround': case 'kPlat': c = texMat(K.tex, K.tint); if (m.name === 'kPlat') c.color.lerp(C('#ffffff'), 0.2); break;
+      case 'kSide': { const sd = STYLE_SIDE[style] || [K.tex, K.tint]; c = texMat(sd[0], sd[1]); c.color.lerp(C(K.b), 0.25); break; }
+      case 'kTrim': c = texMat('hazard', '#ffffff', 0.5); break;
+      case 'kWall': {
+        // each room and lab gets its own wall: light textures take the stage's color, dark ones keep their own
+        const z = BY_SYM[S.el] ? BY_SYM[S.el].z : 0;
+        if (env === 'room') { const t = ['porcelain', 'marble', 'salt', 'wood', 'wall', 'porcelain', 'marble'][z % 7]; c = texMat(t, '#ffffff', 0.85); if (t !== 'wood' && t !== 'wall') c.color.copy(C(K.a).lerp(C('#ffffff'), 0.35)); }
+        else if (env === 'lab') { const t = ['porcelain', 'marble', 'salt'][z % 3]; c = texMat(t, '#ffffff', 0.6); c.color.copy(C(K.g).lerp(C('#ffffff'), 0.55)); }
+        else if (env === 'factory') { c = texMat(['brick', 'concrete', 'brick'][z % 3], '#ffffff', 0.9); c.color.lerp(C(K.b), 0.15); }
+        else { c = texMat('steel', '#adb5bd', 0.6); c.color.lerp(C(K.a), 0.3); }
         break;
+      }
+      case 'kRock': c = texMat('rock', '#9a9a9a', 0.95); c.color.lerp(C(K.b), 0.5); break;
+      case 'kBark': c = texMat('bark', '#8a6b4a', 0.95); break;
+      case 'kLeaf': c = texMat('leaf', env === 'forest' ? K.a : env === 'snow' ? '#2b6b3d' : '#4a9a4a', 0.8); break;
+      case 'kGrass': c.color.copy(C(grassC)); break;
+      case 'kRay': c = new THREE.MeshBasicMaterial({ color: C(K.g).lerp(C('#ffffff'), 0.5), transparent: true, opacity: 0.12, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }); break;
     }
+    c.name = m.name;
     mats[m.name] = c;
     return c;
   };
@@ -351,47 +372,137 @@ async function buildKitStage(S) {
     (parent || root).add(o);
     return o;
   };
+  // ---- the stage itself
   const w = S.main.x2 - S.main.x1, cx = (S.main.x1 + S.main.x2) / 2;
-  const ground = put('ground' + w, cx, 0, 0, null, null, 'Ground');
+  const ground = put(style === 'slab' ? 'ground' + w : 'g_' + style + '_' + w, cx, 0, 0, null, null, 'Ground');
   if (ground) ground.traverse((q) => { if (q.isMesh) q.castShadow = true; });
   const u = K.under;
-  if (u === 'rock') put('under_rock', cx, 0, 0, [w * 0.95, 1, 1]);
-  else if (u === 'truss') put('under_truss', cx, 0, 0, [w, 1, 1]);
-  else if (u === 'pillar') put('under_pillar', cx, 0, 0, [w / 8, 1, 1]);
-  else if (u === 'crystal') put('under_crystal', cx, 0, 0, [w * 0.45, 1, 1]);
+  if (u === 'rock') put('under_rock', cx, -0.4, 0, [w * 0.95, 1, 1]);
+  else if (u === 'truss') put('under_truss', cx, -0.4, 0, [w, 1, 1]);
+  else if (u === 'pillar') put('under_pillar', cx, -0.4, 0, [w / 8, 1, 1]);
+  else if (u === 'crystal') put('under_crystal', cx, -0.4, 0, [w * 0.45, 1, 1]);
   S.plats.forEach((p, i) => {
     const pw = p.x2 - p.x1, g = new THREE.Group();
     g.name = 'Plat' + i; g.position.set((p.x1 + p.x2) / 2, p.y, 0);
-    put(('plat' + pw).replace('.', '_'), 0, 0, 0, null, g);
-    put('platunder', 0, 0, 0, [pw * 0.9, 1, 1], g);
+    if (style === 'slab') { put(('plat' + pw).replace('.', '_'), 0, 0, 0, null, g); put('platunder', 0, 0, 0, [pw * 0.9, 1, 1], g); }
+    else put(('p_' + style + '_' + pw).replace('.', '_'), 0, 0, 0, null, g);
     g.traverse((q) => { if (q.isMesh) q.castShadow = true; });
     root.add(g);
   });
-  // a far-off floor for the scenery to stand on (space and sky stages float instead)
-  const floating = K.fx === 'stars' || K.lay === 4;
-  const floorY = -3;
-  if (!floating) {
-    const fm = new THREE.MeshStandardMaterial({ map: kitTexture(K.tex).clone(), color: C(K.tint).multiplyScalar(0.7), roughness: 0.95 });
-    fm.map.repeat.set(30, 12); fm.map.needsUpdate = true;
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(160, 70), fm);
-    floor.rotation.x = -Math.PI / 2; floor.position.set(0, floorY, -38); floor.receiveShadow = true;
+  // ---- what is underneath: a floor far below, or water, slime, lava or clouds
+  const floating = env === 'space' || env === 'sky';
+  const floorY = -3.5;
+  if (K.below === 'water' || K.below === 'slime' || K.below === 'lava') {
+    const tex = kitTexture(K.below === 'lava' ? 'lava' : 'water').clone(); tex.repeat.set(24, 10); tex.needsUpdate = true;
+    const tint = K.below === 'slime' ? C(K.g).lerp(C('#ffffff'), 0.2) : C('#ffffff');
+    const lm = K.below === 'lava' ? new THREE.MeshBasicMaterial({ map: tex, color: tint, toneMapped: false })
+      : new THREE.MeshStandardMaterial({ map: tex, color: tint, roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.92 });
+    const liq = new THREE.Mesh(new THREE.PlaneGeometry(170, 80), lm);
+    liq.rotation.x = -Math.PI / 2; liq.position.set(0, floorY - 0.5, -30); liq.name = 'Liquid';
+    root.add(liq);
+  } else if (K.below === 'clouds') {
+    for (let x = -50; x <= 50; x += 17) put('cloudbank', x + rr(-3, 3), -9 + rr(-1, 1), rr(-30, 2), rr(1, 1.6));
+  } else if (!floating) {
+    const fm = texMat(ENV_FLOOR[env] || K.tex, env === 'room' || env === 'lab' ? '#ffffff' : K.tint, 0.95);
+    fm.color.multiplyScalar(0.75); fm.map = fm.map.clone(); fm.map.repeat.set(36, 16); fm.map.needsUpdate = true;
+    if (fm.normalMap) { fm.normalMap = fm.normalMap.clone(); fm.normalMap.repeat.set(36, 16); fm.normalMap.needsUpdate = true; }
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(170, 80), fm);
+    floor.rotation.x = -Math.PI / 2; floor.position.set(0, floorY, -30); floor.receiveShadow = true;
     root.add(floor);
+  }
+  const fy = floating ? -8 : floorY;
+  // ---- the close-up surroundings
+  const row = (x1, x2, step, fn) => { for (let x = x1; x <= x2; x += step) fn(x + rr(-step * 0.15, step * 0.15)); };
+  const hang = (name, n, z1, z2, s) => { for (let i = 0; i < n; i++) put(name, rr(-30, 30), rr(16, 19), rr(z1, z2), s ? s * rr(0.8, 1.2) : rr(0.8, 1.3)); };
+  const interior = env === 'room' || env === 'lab' || env === 'factory';
+  if (interior) {
+    for (let x = -36; x <= 36; x += 8) put('wallpanel', x, fy, -16, [1, 1.5, 1]);
+    for (let x = -32; x <= 32; x += 16) put('window', x + 4, fy + 6, -15.5, 1.2);
+  }
+  switch (env) {
+    case 'room':
+      row(-28, 28, 9, (x) => put(pick(['frame', 'frame', 'shelf']), x, fy + (rnd() < 0.5 ? 8 : 4), -15.4, 1.3));
+      row(-30, 30, 10, (x) => { if (Math.abs(x) > 8) put('cabinet', x, fy, -14, 1.2); });
+      hang('ceilinglamp', 5, -12, -5, 1.2);
+      break;
+    case 'lab':
+      row(-28, 28, 7, (x) => put('shelf', x, fy + 6.5, -15.4, 1.2));
+      row(-30, 30, 6, (x) => { if (Math.abs(x) > 7) put('cabinet', x, fy, -14, 1.1); });
+      row(-26, 26, 13, (x) => put(pick(['flask', 'beaker', 'tubes']), x, fy + 3.4, -14, 1));
+      hang('ceilinglamp', 6, -12, -5, 1.1);
+      break;
+    case 'factory':
+      row(-32, 32, 8, (x) => put('girder', x, fy, -12, [1, 1.4, 1]));
+      put('hgirder', -12, 15, -9, [2.2, 1.4, 1.4]); put('hgirder', 14, 16, -11, [2.2, 1.4, 1.4]);
+      row(-30, 30, 20, (x) => put('piperun', x, fy + 10, -15.2, 1.3));
+      put('catwalk', 0, fy + 7, -13, [5, 1, 1]);
+      hang('chain', 6, -10, -4, 1); hang('ceilinglamp', 4, -12, -6, 1.3);
+      break;
+    case 'city':
+      row(-36, 36, 6.5, (x) => put(pick(['facade_s', 'facade_m', 'facade_t']), x, fy, -18 - rr(0, 3), [1, rr(0.9, 1.3), 1]));
+      row(-30, 30, 7, (x) => { if (Math.abs(x) > 6) put('streetlamp', x, fy, -7, 1.2); });
+      for (let i = 0; i < 8; i++) put('skyscraper', rr(-50, 50), fy, rr(-40, -34), rr(1.4, 2.2));
+      break;
+    case 'forest':
+      row(-34, 34, 7, (x) => put('bigtree', x, fy, -rr(10, 17), rr(0.9, 1.25)));
+      hang('vine', 9, -9, -3, 1.2);
+      for (let i = 0; i < 18; i++) put(pick(['tuft', 'tuft', 'bush', 'flower', 'pebbles']), rr(-30, 30), fy, rr(-9, -3), rr(1, 1.6));
+      put('hill', -20, fy - 2, -40, [2, 1.6, 1]); put('hill', 22, fy - 2, -44, [2, 1.8, 1]);
+      break;
+    case 'cave':
+      row(-36, 36, 12, (x) => put('cavewall', x, fy - 1, -18, [1, 1.3, 1]));
+      for (const s of [-1, 1]) put('cavewall', s * 26, fy - 1, -6, [0.7, 1.4, 1]);
+      for (let i = 0; i < 12; i++) put('stalactite', rr(-28, 28), rr(15, 18), rr(-14, -4), rr(0.8, 1.6));
+      for (let i = 0; i < 10; i++) put(pick(['crystal', 'pebbles', 'rock']), rr(-28, 28), fy, rr(-12, -4), rr(0.8, 1.5));
+      break;
+    case 'sea':
+      for (let i = 0; i < 16; i++) put('kelp', rr(-30, 30), fy, rr(-18, -4), [1, rr(0.9, 1.6), 1]);
+      put('rockarch', -18, fy, -16, 1.5); put('rockarch', 20, fy, -20, 1.8);
+      for (let i = 0; i < 6; i++) put('lightray', rr(-25, 25), 26, rr(-20, -8), [rr(1, 2), 1, 1]).rotation.z = rr(-0.3, 0.3);
+      for (let i = 0; i < 10; i++) put(pick(['coral', 'pebbles', 'rock']), rr(-28, 28), fy, rr(-12, -3), rr(0.9, 1.6));
+      break;
+    case 'snow':
+      for (let i = 0; i < 14; i++) put('snowpine', rr(-34, 34), fy, -rr(8, 22), rr(1.2, 2.2));
+      put('hill', -18, fy - 2, -36, [2, 1.8, 1]); put('hill', 20, fy - 2, -42, [2.2, 2, 1]); put('mountain', 0, fy, -60, 2.4);
+      break;
+    case 'desert':
+      for (let i = 0; i < 4; i++) put('mesa', rr(-40, 40), fy, -rr(28, 42), rr(1, 1.8));
+      for (let i = 0; i < 6; i++) put(pick(['spire', 'rock', 'cactus']), rr(-30, 30), fy, -rr(8, 18), rr(1, 1.8));
+      for (let i = 0; i < 10; i++) put('pebbles', rr(-28, 28), fy, rr(-8, -3), rr(1, 2));
+      break;
+    case 'volcano':
+      for (let i = 0; i < 8; i++) put('spire', rr(-34, 34), fy - 2, -rr(9, 20), rr(1.2, 2.4));
+      put('volcano', -22, fy, -46, 2.2); put('volcano', 26, fy, -52, 1.8);
+      break;
+    case 'outdoor':
+      put('hill', -22, fy - 2, -34, [2, 1.5, 1]); put('hill', 18, fy - 2, -38, [2.4, 1.8, 1]); put('mountain', 6, fy, -62, 2.2);
+      for (let i = 0; i < 8; i++) put(pick(['tree', 'pine', 'fence']), rr(-32, 32), fy, -rr(8, 18), rr(1, 1.5));
+      for (let i = 0; i < 14; i++) put(pick(['tuft', 'tuft', 'flower', 'pebbles']), rr(-30, 30), fy, rr(-8, -3), rr(1, 1.6));
+      break;
+    case 'space':
+      put('truss', -10, 14, -10, [2, 1.4, 1.4]); put('truss', 16, 12, -14, [2, 1.4, 1.4]); put('truss', 0, -7, -8, [3, 1.4, 1.4]);
+      for (let i = 0; i < 4; i++) put('satellite', rr(-30, 30), rr(-4, 14), -rr(14, 30), rr(0.8, 1.4), null, 'Bobsat' + i);
+      break;
+    case 'sky':
+      for (let i = 0; i < 6; i++) put('island', rr(-34, 34), rr(-3, 10), -rr(12, 32), rr(0.8, 1.4), null, 'Bobisl' + i);
+      for (let i = 0; i < 6; i++) put('cloudbank', rr(-40, 40), rr(10, 18), -rr(20, 40), rr(0.6, 1.1));
+      break;
   }
   // the big centerpiece behind the stage
   if (K.center) {
     const fl = FLOATING[K.center] || floating;
-    const o = put(K.center, 0, fl ? (K.center === 'ring' ? -5 : 7) : floorY, fl ? -40 : -34, fl ? 3.0 : 2.4, null, fl ? 'SpinCenter' : 'Center');
-    if (K.center === 'turbine' && o) put('blades', 0, floorY + 10 * 2.4, -34 + 0.8, 2.4, null, 'SpinZBlades');
+    const o = put(K.center, 0, fl ? (K.center === 'ring' ? -5 : 7) : fy, fl ? -40 : -28, fl ? 3.0 : 2.2, null, fl ? 'SpinCenter' : 'Center');
+    if (K.center === 'turbine' && o) put('blades', 0, fy + 10 * 2.2, -28 + 0.8, 2.2, null, 'SpinZBlades');
   }
-  // scenery
+  // this element's own scenery (closer in, between the walls and the stage)
   let n = 0;
   K.props.forEach(([kind, count]) => {
     for (let i = 0; i < count; i++, n++) {
       const side = n % 2 ? 1 : -1;
-      const x = side * rr(6, 32), z = -rr(9, 28);
       const fl = FLOATING[kind] || floating;
-      const y = fl ? rr(-2, 15) : floorY;
-      const s = rr(0.8, 1.5) * (fl ? 0.8 : 1);
+      const x = side * rr(5, 26), z = fl ? -rr(10, 26) : -rr(5, interior ? 12 : 16);
+      const y = fl ? rr(-2, 14) : fy;
+      const s = rr(0.8, 1.4) * (fl ? 0.8 : 1);
       const o = put(kind, x, y, z, s, null, (fl ? 'Bob' : '') + kind + n);
       if (o) o.rotation.y = rr(-0.6, 0.6);
       if (kind === 'turbine') put('blades', x, y + 10 * s, z + 0.8 * s, s, null, 'SpinZb' + n);
@@ -464,7 +575,7 @@ async function buildStage(S) {
     else if (/^Spin/.test(o.name)) st.spin.push(o);
     else if (/^Bob/.test(o.name)) st.bob.push({ o, y: o.position.y, ph: Math.random() * TAU, amp: rand(0.3, 0.8) });
   });
-  if (S.kit) { st.weather = makeWeather(S.kit.fx, S.kit.g); if (st.weather) root.add(st.weather); }
+  if (S.kit) { st.weather = makeWeather(S.kit.fx, S.kit.g); if (st.weather) root.add(st.weather); st.liquid = root.getObjectByName('Liquid'); }
   const ext = Math.max(-S.main.x1, S.main.x2, ...S.plats.map((p) => Math.max(-p.x1, p.x2)));
   st.blast = { l: -ext - 14, r: ext + 14, t: 20, b: -12 };
   return st;
@@ -485,6 +596,7 @@ function updateStage(dt) {
     if (p.node) p.node.position.set(p.rest.x + (cx - p.baseX), p.rest.y + (y - p.baseY), p.rest.z);
   }
   if (stage.weather) updateWeather(stage.weather, t);
+  if (stage.liquid) { stage.liquid.material.map.offset.x += 0.0006; stage.liquid.material.map.offset.y += 0.0004; }
   stage.spin.forEach((o) => { o.rotateY(0.004); });
   stage.spinZ.forEach((o) => { o.rotateZ(0.0025); });
   stage.bob.forEach((b) => { b.o.position.y = b.y + Math.sin(t * 0.8 + b.ph) * b.amp; });
@@ -2854,7 +2966,7 @@ setMenuScene();
 requestAnimationFrame(loop);
 
 // for testing in the browser console
-window.AK = { cam: null, ultLen: { op: ULT_OP_LEN, fin: ULT_FIN_LEN }, hold: false, snap() { fighters.forEach((f) => animateFighter(f, performance.now() / 1000)); updateHud(); updateCamera(true); }, get prog() { return prog; }, afterMatch, get fighters() { return fighters; }, get stage() { return stage; }, startBattle, sel, get state() { return gameState; },
+window.AK = { cam: null, get info() { return renderer.info.render; }, ultLen: { op: ULT_OP_LEN, fin: ULT_FIN_LEN }, hold: false, snap() { fighters.forEach((f) => animateFighter(f, performance.now() / 1000)); updateHud(); updateCamera(true); }, get prog() { return prog; }, afterMatch, get fighters() { return fighters; }, get stage() { return stage; }, startBattle, sel, get state() { return gameState; },
   preview(list) { setMenuScene.lineup = list; return setMenuScene(); },
   step(n) { for (let i = 0; i < n && gameState === 'battle'; i++) { stepBattle(); updateStage(1 / 60); updateFx(); } } };
 })();
