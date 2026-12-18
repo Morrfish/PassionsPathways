@@ -83,6 +83,20 @@ button.chip:hover{background:#4a44a0}
 #forgeBtns{display:flex;gap:10px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
 
 /* my blocks */
+#craftRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 10px}
+#craftRow>b{font-size:1.6rem;color:#ffb938}
+.cslot{width:104px;min-height:104px;background:#262068;border:3px dashed #5a52b8;border-radius:14px;padding:8px 4px;text-align:center}
+.cslot.on{border-color:#ffb938;border-style:solid}
+.cslot canvas{width:56px;height:56px;image-rendering:pixelated}
+.cslot span{display:block;font-size:.76rem;font-weight:700;line-height:1.15;margin-top:3px}
+.cslot .q{font-size:2rem;color:#7a72d8;line-height:56px;margin:0}
+#cOutBox{flex:1;min-width:260px;display:flex;gap:10px;align-items:flex-start;background:#1c1750;border-radius:14px;padding:10px}
+#cPv{width:120px;height:120px;image-rendering:pixelated;flex:none}
+#cTitle{font-weight:800;font-size:1.05rem;margin-bottom:4px}
+#cName{width:100%;margin-bottom:4px;border-radius:9px;border:2px solid #5a52c8;background:#1b1750;color:#fff;font:700 .95rem system-ui;padding:5px 8px;outline:none}
+#cPowers{margin:0;padding-left:0;list-style:none;font-size:.82rem;line-height:1.35;max-height:96px;overflow:auto}
+#craftBtns{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+#cGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px;max-height:30vh;overflow:auto;padding:2px}
 #bagGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px;max-height:52vh;overflow:auto;padding:2px}
 .cell{position:relative;background:#262068;border-radius:12px;padding:8px 4px 6px;text-align:center;border:2px solid transparent}
 .cell:hover{border-color:#ffb938}
@@ -193,6 +207,7 @@ body.touch #tools button{padding:10px 14px}
   <div id="tools">
     <button id="bForge" class="pulse">✨ Forge <kbd>F</kbd></button>
     <button id="bBag">🎒 My Blocks <kbd>E</kbd></button>
+    <button id="bCraft">🔨 Craft <kbd>K</kbd></button>
     <button id="bMenu">☰</button>
   </div>
   <div id="thelp">Drag to look · Tap to place · Hold to break</div>
@@ -210,6 +225,7 @@ body.touch #tools button{padding:10px 14px}
     <b>Copy a block</b> <kbd>C</kbd> &nbsp;<b>Fly</b> <kbd>G</kbd> &nbsp;<b>Day/Night</b> <kbd>T</kbd><br>
     <b>Creatures</b> right click to pet or ride, left click sends it home<br>
     <b>Hop off</b> <kbd>Q</kbd> &nbsp;<b>Back to checkpoint</b> <kbd>R</kbd><br>
+    <b>Craft</b> <kbd>K</kbd> mix two blocks into a new one<br>
     <b>Commands</b> <kbd>/</kbd> then type, like <i>/fill stone</i><br>
     <b>Weapons</b> left click to hit or shoot<br>
     <b>Hide this</b> <kbd>H</kbd>
@@ -297,9 +313,36 @@ body.touch #tools button{padding:10px 14px}
   <div class="card">
     <button class="x" data-close>✕</button>
     <h2>🎒 My Blocks and Creatures</h2>
-    <p class="sub">Click one to put it in your hand. Use ✏️ to change, design or paint a block or creature you made. <button class="chip" id="bagForge">✨ Make a new one</button></p>
+    <p class="sub">Click one to put it in your hand. Use ✏️ to change, design or paint a block or creature you made. <button class="chip" id="bagForge">✨ Make a new one</button> <button class="chip" id="bagCraft">🔨 Mix two blocks</button></p>
     <div id="bagGrid"></div>
     <div id="bagInfo"></div>
+  </div>
+</div>
+
+<div id="craft" class="screen hide">
+  <div class="card">
+    <button class="x" data-close>✕</button>
+    <h2>🔨 The Crafting Table</h2>
+    <p class="sub">Pick two blocks and mix them into something new: a block with the powers of both, or a weapon made out of them.</p>
+    <div id="craftRow">
+      <button id="cS0" class="cslot"></button><b>+</b><button id="cS1" class="cslot"></button><b>=</b>
+      <div id="cOutBox">
+        <canvas id="cPv" width="120" height="120"></canvas>
+        <div>
+          <div id="cTitle"></div>
+          <input id="cName" maxlength="28" placeholder="Name it" spellcheck="false">
+          <ul id="cPowers"></ul>
+        </div>
+      </div>
+    </div>
+    <div id="craftBtns">
+      <div class="seg"><button id="cBlock" class="on">🧱 Make a block</button><button id="cWeapon">⚔️ Make a weapon</button></div>
+      <button class="btn alt" id="cAgain">🎲 Try another</button><button class="btn" id="cGo">🔨 Craft it</button>
+    </div>
+    <div class="lbl">Your blocks (click one to put it on the table)</div>
+    <div id="cGrid"></div>
+    <div class="lbl">Recipes to try</div>
+    <div class="chips" id="cRecipes"></div>
   </div>
 </div>
 
@@ -356,13 +399,13 @@ body.touch #tools button{padding:10px 14px}
 </div>
 
 <script src="js/three.min.js"></script>
-<script src="js/materials.js?v=6"></script>
-<script src="js/world.js?v=6"></script>
+<script src="js/materials.js?v=7"></script>
+<script src="js/world.js?v=7"></script>
 <script src="js/peerjs.min.js"></script>
-<script src="js/net.js?v=6"></script>
-<script src="js/weapons.js?v=6"></script>
-<script src="js/creatures.js?v=6"></script>
-<script src="js/game.js?v=6"></script>
+<script src="js/net.js?v=7"></script>
+<script src="js/weapons.js?v=7"></script>
+<script src="js/creatures.js?v=7"></script>
+<script src="js/game.js?v=7"></script>
 <script src="../arcade/back.js" data-pos="tl"></script>
 </body>
 </html>

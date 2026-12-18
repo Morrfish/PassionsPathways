@@ -39,7 +39,7 @@
     m.glow = p.glow ? (spec.glowColor || spec.c1).map(v => v / 255) : null;
     m.fx = p.flames ? 7 : p.confetti ? 4 : p.hearts ? 5 : p.sparkle ? 1 : p.smoke ? 2 : p.bubbles ? 3 : p.drip ? 6 : p.fan ? 8 : 0;
     m.spot = p.teleport ? 1 : p.tasty ? 2 : p.scary ? 3 : p.grow ? 4 : def.key === 'spawner' ? 5 : 0;        // blocks the game needs to be able to find
-    m.tweak = def.tweak || null;
+    m.tweak = def.tweak || null; m.mix = def.mix || null;
     m.animated = !!p.animated;
     m.unbreakable = !!def.unbreakable;
     const nFrames = m.animated ? 4 : 1;

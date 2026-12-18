@@ -27,6 +27,9 @@ Creative has every block and no danger. Survival gives hearts, sparks (the money
 ## Weapons
 `js/weapons.js` – the weapon Forge. `PL.parseWeapon(text, variant)` reads a prompt into a sword, axe, pickaxe, hammer, spear, dagger, bow or wand with an element (fire, ice, lightning, poison, wind, magic). Weapons are also found in dungeon chests. They are kept per browser (`promptlands.gear`), not per world.
 
+## Crafting
+The Crafting Table (K) mixes two blocks. A few pairs are recipes (`RECIPES` in `js/game.js`): sand + coal = glass, log + log = planks, and so on. Any other pair makes a brand new block with the look of the first, the color of the second and the powers of both; "Try another" swaps them around. Two blocks can also be made into a weapon. In Survival a craft uses 1 of each block and gives 4 (a weapon uses 2 of each). A mixed block remembers what it was made from (`mix`), so the same pair always gives the same block.
+
 ## Commands
 Press `/` and type. `/pos1` and `/pos2` mark two corners; then `/fill name`, `/hollow name`, `/walls name`, `/floor name`, `/replace a with b`, `/clear`. Also `/ball name size`, `/undo`, `/time day`, `/tp x y z`, `/home`, `/fly`, `/summon name 3`, `/give name`, `/heal`, `/seed`, `/mode survival`, `/help`. Building commands are for Creative.
 
