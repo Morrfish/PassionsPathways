@@ -271,7 +271,7 @@
   function update(dt) {
     const p = G.p, era = Wd.era; Wd.time += dt; p.hurtT += dt; p.fireT += dt;
     // look
-    const sens = 0.0023 * save.sens; p.yaw -= mouse.dx * sens + pad.lx * 2.6 * dt; p.pitch -= mouse.dy * sens + pad.ly * 1.8 * dt; mouse.dx = mouse.dy = 0;
+    const sens = 0.0023 * save.sens; p.yaw -= mouse.dx * sens + pad.lx * 2.6 * save.sens * dt; p.pitch -= mouse.dy * sens + pad.ly * 1.8 * save.sens * dt; mouse.dx = mouse.dy = 0;
     const turn = (keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0), tilt = (keys.ArrowUp ? 1 : 0) - (keys.ArrowDown ? 1 : 0); p.yaw += turn * 2.2 * dt; p.pitch += tilt * 1.4 * dt;
     p.pitch = Math.max(-1.45, Math.min(1.45, p.pitch));
     // move
@@ -485,7 +485,7 @@
     const p = G.p;
     for (let i = Wd.shk.length - 1; i >= 0; i--) { const b = Wd.shk[i]; b.shake -= dt; if (b.shake <= 0) { b.shake = 0; b.o.scale.setScalar(1); Wd.shk.splice(i, 1); } }
     let nu = null, nd = 3.4; for (const u of Wd.uses) { if (u.used) continue; const d = Math.hypot(u.x - p.x, u.z - p.z); if (d < nd && Math.abs(u.y - p.y) < 2.6) { nd = d; nu = u; } }
-    if (nu !== Wd.near) { Wd.near = nu; const e = $('prompt'); e.style.display = nu ? 'block' : 'none'; if (nu) e.textContent = (touch ? 'Tap USE to ' : 'Press E to ') + LABEL[nu.t]; $('touch').classList.toggle('use', !!nu); }
+    if (nu !== Wd.near) { Wd.near = nu; const e = $('prompt'); e.style.display = nu ? 'block' : 'none'; if (nu) e.textContent = (touch ? 'Tap USE to ' : padSeen ? 'Press Y or E to ' : 'Press E to ') + LABEL[nu.t]; $('touch').classList.toggle('use', !!nu); }
     if (p.boost > 0) p.boost -= dt;
     for (const d of Wd.pads) if (Math.abs(p.x - d.x) < 1 && Math.abs(p.z - d.z) < 1 && Math.abs(p.y - d.y) < 0.3) { if (d.t === 'jump') { p.vy = 13.5; p.y += 0.05; AU.sfx('jump'); } else if (p.boost <= 0) { AU.sfx('shield'); msg('SPEED BOOST!', 1.2); } if (d.t === 'dash') p.boost = 4; }
     for (const r of Wd.rings) {
@@ -591,7 +591,7 @@
     const c = $('card'); c.classList.remove('hide'); c.classList.remove('go'); void c.offsetWidth; c.classList.add('go');
     setTimeout(() => { if (G.state === 'play' && Wd.era === era) msg('PIP: ' + era.tip, 5); }, 2800);
     $('touch').classList.toggle('hide', !touch); lock();
-    setTimeout(() => { if (G.state === 'play' && !locked && !touch && !NOLOCK) msg('CLICK THE GAME TO AIM WITH THE MOUSE', 6); }, 700);
+    setTimeout(() => { if (G.state === 'play' && !locked && !touch && !NOLOCK && !padSeen) msg('CLICK THE GAME TO AIM WITH THE MOUSE', 6); }, 700);
   }
   function finishLevel() {
     if (G.state !== 'play') return; G.state = 'cut'; const n = G.level; AU.sfx('win'); if (document.exitPointerLock) document.exitPointerLock();
@@ -646,13 +646,35 @@
     const end = (e) => { for (const t of e.changedTouches) { const b = t.target.dataset && t.target.dataset.b; if (b === 'fire') pad.fire = false; if (b === 'jump') pad.jump = false; if (t.identifier === moveId) { moveId = null; pad.mx = pad.mz = 0; } if (t.identifier === lookId) lookId = null; } };
     tz.addEventListener('touchend', end); tz.addEventListener('touchcancel', end);
   }
-  function pollPad() {
+  /* game controller: plays the game and also drives every menu */
+  let padSeen = false, navT = 0;
+  function padMenu(gp, hit, dt) {
+    const scr = Array.prototype.find.call(document.querySelectorAll('.screen'), e => !e.classList.contains('hide')); if (!scr) return;
+    const items = Array.prototype.filter.call(scr.querySelectorAll('button, input[type=range]'), e => !e.classList.contains('hide') && !e.classList.contains('no') && e.offsetParent !== null);
+    if (!items.length) return;
+    let i = items.indexOf(document.activeElement); if (i < 0) { i = 0; items[0].focus(); }
+    const cur = items[i], range = cur.tagName === 'INPUT', ax = gp.axes[0] || 0, ay = gp.axes[1] || 0, b = (n) => gp.buttons[n] && gp.buttons[n].pressed;
+    const dx = (b(15) || ax > 0.55 ? 1 : 0) - (b(14) || ax < -0.55 ? 1 : 0), dy = (b(13) || ay > 0.55 ? 1 : 0) - (b(12) || ay < -0.55 ? 1 : 0);
+    navT -= dt; if (!dx && !dy) navT = 0;
+    if ((dx || dy) && navT <= 0) {
+      navT = 0.22;
+      if (range && dx) { cur.value = +cur.value + dx * (+cur.step || 0.1); if (cur.oninput) cur.oninput(); AU.sfx('ui'); }
+      else { const n = (i + (dy || dx) + items.length) % items.length; items[n].focus(); if (items[n].scrollIntoView) items[n].scrollIntoView({ block: 'nearest' }); AU.sfx('ui'); }
+    }
+    if (hit(0)) { AU.wake(); if (!range) cur.click(); }
+    if (hit(1)) { const back = scr.querySelector('.back'); if (back) back.click(); else if (G.state === 'pause') resume(); }
+  }
+  function pollPad(dt) {
     const gp = navigator.getGamepads ? Array.prototype.find.call(navigator.getGamepads(), g => g && g.connected) : null; if (!gp) return;
+    if (!padSeen) { padSeen = true; document.body.classList.add('pad'); const h = $('sndHint'); if (h) h.textContent = 'Controller connected: stick or D-pad to choose, A to select, B to go back'; }
     const dz = (v) => Math.abs(v) < 0.18 ? 0 : v, b = (i) => gp.buttons[i] && gp.buttons[i].pressed, hit = (i) => { const v = b(i), r = v && !pad.prev[i]; pad.prev[i] = v; return r; };
     if (!touch) { pad.mx = dz(gp.axes[0] || 0); pad.mz = dz(gp.axes[1] || 0); pad.fire = b(7) || b(2); pad.jump = b(0); pad.run = b(10) || b(6); }
     pad.lx = dz(gp.axes[2] || 0); pad.ly = dz(gp.axes[3] || 0);
-    if (CUT.active()) { if (hit(0)) CUT.advance(); if (hit(9)) CUT.advance(true); return; }
-    if (G.state === 'play') { if (hit(3) && Wd.near) useIt(Wd.near); if (hit(5)) cycle(1); if (hit(4)) cycle(-1); if (hit(9)) pause(); } else if (G.state === 'pause' && hit(9)) resume();
+    if (CUT.active()) { if (hit(0)) CUT.advance(); if (hit(9) || hit(1)) CUT.advance(true); for (const i of [2, 3, 4, 5, 12, 13, 14, 15]) hit(i); return; }
+    if (G.state === 'play') {
+      if (hit(3)) { if (Wd.near) useIt(Wd.near); else cycle(1); }
+      if (hit(5) || hit(15)) cycle(1); if (hit(4) || hit(14)) cycle(-1); if (hit(1)) setWeapon(G.p.last); if (hit(9)) pause(); hit(0);
+    } else { if (G.state === 'pause' && hit(9)) resume(); else { hit(9); padMenu(gp, hit, dt); } }
   }
   function bindMenus() {
     const on = (id, f) => { $(id).onclick = () => { AU.init(); AU.sfx('ui'); f(); }; };
@@ -669,7 +691,7 @@
 
   /* ---------- main loop ---------- */
   function frame(now) {
-    requestAnimationFrame(frame); const dt = Math.min(0.05, (now - lastT) / 1000 || 0.016); lastT = now; pollPad();
+    requestAnimationFrame(frame); const dt = Math.min(0.05, (now - lastT) / 1000 || 0.016); lastT = now; pollPad(dt);
     if (G.state === 'play' && Wd) { update(dt); if (G.state === 'play' || G.state === 'cut') drawWeapon(); }
     if (msgT > 0) { msgT -= dt; if (msgT <= 0) $('msg').style.opacity = 0; }
     const h = $('hurt'); if (+h.style.opacity > 0) h.style.opacity = Math.max(0, h.style.opacity - dt * 1.6);

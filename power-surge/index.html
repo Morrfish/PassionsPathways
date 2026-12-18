@@ -102,7 +102,7 @@ h2{font-size:clamp(24px,4vw,44px);margin:0;color:#fff06a;letter-spacing:3px}
 .panel kbd{background:#fff;color:#000;padding:0 6px;border-radius:3px;font-weight:700}
 #lvList{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;width:min(94vw,960px)}
 .lv{border:3px solid #fff;background:#12092a center/cover;padding:10px;min-height:110px;justify-content:flex-end;text-shadow:2px 2px 0 #000,0 0 8px #000;text-align:left;display:flex;flex-direction:column;gap:2px}
-.lv:hover{border-color:#fff06a}.lv b{font-size:30px;color:#fff06a}.lv i{font-style:normal;font-weight:700}.lv small{color:#9cf;font-size:12px}.lv.no{opacity:.4;cursor:default}
+.lv:hover,.lv:focus{border-color:#fff06a;outline:0}.lv:focus{box-shadow:0 0 0 4px #fff06a}.btn:focus{box-shadow:0 0 0 4px rgba(255,240,106,.6)}input[type=range]:focus{outline:3px solid #fff06a;outline-offset:4px}.lv b{font-size:30px;color:#fff06a}.lv i{font-style:normal;font-weight:700}.lv small{color:#9cf;font-size:12px}.lv.no{opacity:.4;cursor:default}
 .opt{display:flex;gap:14px;align-items:center;justify-content:space-between;width:min(90vw,420px);font-size:18px}
 #dead h2{color:#ff3b5c;font-size:clamp(34px,7vw,84px)}
 .foot{position:absolute;bottom:8px;font-size:11px;color:#778}
@@ -150,14 +150,15 @@ h2{font-size:clamp(24px,4vw,44px);margin:0;color:#fff06a;letter-spacing:3px}
   <div class="panel">
     <div><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move &nbsp; <kbd>MOUSE</kbd> look &nbsp; <kbd>CLICK</kbd> shoot</div>
     <div><kbd>SPACE</kbd> jump &nbsp; <kbd>SHIFT</kbd> run &nbsp; <kbd>1</kbd>-<kbd>7</kbd> or mouse wheel: change weapon &nbsp; <kbd>Q</kbd> last weapon</div>
-    <div>No mouse? <kbd>ARROWS</kbd> look around and <kbd>F</kbd> shoots. A game controller works too.</div>
+    <div>No mouse? <kbd>ARROWS</kbd> look around and <kbd>F</kbd> shoots.</div>
+    <div><b>Controller:</b> left stick move &nbsp; right stick look &nbsp; <kbd>RT</kbd> or <kbd>X</kbd> shoot &nbsp; <kbd>A</kbd> jump &nbsp; <kbd>Y</kbd> use &nbsp; <kbd>LB</kbd> <kbd>RB</kbd> change weapon &nbsp; <kbd>B</kbd> last weapon &nbsp; <kbd>LT</kbd> run &nbsp; <kbd>START</kbd> pause. In menus: stick or D-pad to choose, <kbd>A</kbd> select, <kbd>B</kbd> back.</div>
     <div><kbd>E</kbd> use things: talk, hack, craft and build (when nothing is near, E swaps weapon) &nbsp; <kbd>ESC</kbd> pause</div>
     <div style="margin-top:8px">Every level is a different console era with its own kind of game. Each era hides a <b>new weapon</b> near the start, and you keep every weapon you find. Your <b>quests</b> are listed at the top left, and the arrow at the top of the screen points to the next one. Shooting can <b>break</b> crates, cracked walls, trees and rocks.</div>
   </div>
   <button class="btn small back">BACK</button></div>
 
 <div id="opts" class="screen hide"><h2>OPTIONS</h2>
-  <label class="opt">Mouse speed <input type="range" id="optSens" min="0.3" max="2.5" step="0.1"></label>
+  <label class="opt">Look speed (mouse and controller) <input type="range" id="optSens" min="0.3" max="2.5" step="0.1"></label>
   <label class="opt">Sound <input type="range" id="optVol" min="0" max="1" step="0.05"></label>
   <label class="opt">Music <input type="range" id="optMus" min="0" max="1" step="0.05"></label>
   <button class="btn small back">BACK</button></div>
@@ -174,7 +175,7 @@ h2{font-size:clamp(24px,4vw,44px);margin:0;color:#fff06a;letter-spacing:3px}
 <script src="js/art.js?v=6"></script>
 <script src="js/audio.js?v=3"></script>
 <script src="js/cutscenes.js?v=5"></script>
-<script src="js/game.js?v=6"></script>
+<script src="js/game.js?v=7"></script>
 <script src="../arcade/back.js" data-pos="tl"></script>
 </body>
 </html>
