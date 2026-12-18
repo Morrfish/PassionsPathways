@@ -49,7 +49,7 @@
   const SIZES = { tiny: .4, mini: .45, teeny: .4, small: .6, little: .6, baby: .55, short: .7, big: 1.6, large: 1.6, huge: 2, giant: 2.5, gigantic: 2.8, enormous: 2.8, massive: 2.6, colossal: 3, mega: 2.6 };
   const SHAPES = { fat: ['fat', 1.4], chubby: ['fat', 1.4], round: ['fat', 1.4], chonky: ['fat', 1.5], skinny: ['fat', .7], thin: ['fat', .7], slim: ['fat', .75], long: ['len', 1.5], stretchy: ['len', 1.7], tall: ['legs', 1.6], leggy: ['legs', 1.7], stubby: ['legs', .6] };
   const MOVES = { fly: ['flying', 'flies', 'fly', 'floating', 'floats', 'hovering', 'soaring'], swim: ['swimming', 'swims', 'swim', 'underwater'], hop: ['hopping', 'hops', 'hop', 'jumping', 'jumps', 'jumpy', 'bouncing', 'bouncy', 'leaping'], walk: ['walking', 'walks'] };
-  const ACTS = { follow: ['friendly', 'loyal', 'pet', 'tame', 'follows', 'following', 'follow', 'buddy', 'cuddly', 'loving', 'helper', 'best'], flee: ['shy', 'scared', 'timid', 'wild', 'nervous', 'skittish', 'sneaky'], dance: ['dancing', 'dances', 'dance', 'spinning', 'spins', 'dizzy', 'silly', 'crazy'], lazy: ['lazy', 'sleepy', 'calm', 'chill', 'tired'] };
+  const ACTS = { follow: ['friendly', 'loyal', 'pet', 'tame', 'follows', 'following', 'follow', 'buddy', 'cuddly', 'loving', 'helper', 'best'], flee: ['shy', 'scared', 'timid', 'wild', 'nervous', 'skittish', 'sneaky'], dance: ['dancing', 'dances', 'dance', 'spinning', 'spins', 'dizzy', 'silly', 'crazy'], lazy: ['lazy', 'sleepy', 'calm', 'chill', 'tired'], hunt: ['mean', 'angry', 'evil', 'fierce', 'hostile', 'aggressive', 'attacking', 'attacks', 'grumpy', 'dangerous'] };
   const SPEEDS = { fast: 1.8, speedy: 1.9, quick: 1.7, zooming: 2.2, racing: 2, turbo: 2.4, slow: .45, sluggish: .4 };
   /* skills: special things a creature can do */
   const SKILLS = {
@@ -126,7 +126,7 @@
     traits.push(['🐾', PLAN_TEXT[spec.plan]]);
     traits.push(['📏', spec.size < .5 ? 'Tiny' : spec.size < .8 ? 'Small' : spec.size < 1.45 ? 'Medium sized' : spec.size < 2.2 ? 'Big' : 'Giant']);
     traits.push({ walk: ['🚶', 'Walks around'], hop: ['🦘', 'Hops around'], fly: ['🕊️', 'Flies'], swim: ['🌊', 'Swims in water (and flops on land)'] }[spec.move]);
-    traits.push({ wander: ['🧭', 'Wanders wherever it likes'], follow: ['💛', 'Friendly: follows you'], flee: ['🙈', 'Shy: runs away from you'], dance: ['💃', 'Loves to spin and dance'], lazy: ['😴', 'Lazy: mostly rests'] }[spec.act]);
+    traits.push({ wander: ['🧭', 'Wanders wherever it likes'], follow: ['💛', 'Friendly: follows you'], flee: ['🙈', 'Shy: runs away from you'], dance: ['💃', 'Loves to spin and dance'], lazy: ['😴', 'Lazy: mostly rests'], hunt: ['😈', 'Mean: chases you and bonks you'] }[spec.act]);
     if (spec.speed > 1.3) traits.push(['⚡', 'Fast']); if (spec.speed < .7) traits.push(['🐢', 'Slow']);
     if (skin.props.glow) traits.push(['💡', 'Glows in the dark']);
     if (skin.props.sparkle) traits.push(['✨', 'Leaves sparkles']);
@@ -315,8 +315,11 @@
   let scene = null;
   Mobs.init = function (sc) { scene = sc; };
   Mobs.addKind = function (def) {
-    const id = def.id || Mobs.kinds.length; while (Mobs.kinds.length < id) Mobs.kinds.push(null);
-    const k = { id, name: def.name, prompt: def.prompt || '', variant: def.variant || 0, spec: def.spec, tweak: def.tweak || null }; if (!k.spec.skills) k.spec.skills = {};
+    let id = def.id;                               // 1-199 creatures the player invents, 200+ wild creatures of the world
+    if (!id) { id = 1; while (id < Mobs.next || Mobs.kinds[id]) id++; if (id >= 200) return null; }
+    if (id < 200) Mobs.next = Math.max(Mobs.next, id + 1);
+    while (Mobs.kinds.length <= id) Mobs.kinds.push(null);
+    const k = { id, name: def.name, prompt: def.prompt || '', variant: def.variant || 0, spec: def.spec, tweak: def.tweak || null, wild: !!def.wild }; if (!k.spec.skills) k.spec.skills = {};
     k.icon = PL.creatureIcon(k.spec, 64); const old = Mobs.kinds[id]; Mobs.kinds[id] = k;
     if (old) Mobs.list.forEach(function (e) {             // this kind was changed in the Forge: give the ones already alive their new body
       if (e.kind !== old) return; scene.remove(e.g); PL.disposeCreature(e.g);
@@ -326,18 +329,23 @@
   };
   Mobs.setScale = function (e, sc) { e.sc = U.clamp(+sc || 1, .3, 3); e.g.scale.setScalar(e.S.size * e.sc); e.h = e.g.userData.h * e.sc; e.r = Math.min(e.g.userData.r * e.sc, .95); };
   Mobs.removeKind = function (id) { Mobs.list.filter(e => e.kind.id === id).forEach(Mobs.remove); Mobs.kinds[id] = null; };
-  Mobs.nid = 0; Mobs.puppet = false;          // puppet: a guest in a friend's world only shows what the host's creatures do
+  Mobs.nid = 0; Mobs.puppet = false; Mobs.next = 1;          // puppet: a guest in a friend's world only shows what the host's creatures do
   Mobs.spawn = function (kid, x, y, z, yaw, nid, sc) {
     const k = Mobs.kinds[kid]; if (!k || Mobs.list.length >= Mobs.MAX) return null;
     const g = PL.buildCreature(k.spec); scene.add(g);
-    const e = { nid: nid || ++Mobs.nid, kind: k, S: k.spec, g, x, y, z, vx: 0, vy: 0, vz: 0, yaw: yaw == null ? Math.random() * 6.283 : yaw, dir: Math.random() * 6.283, want: 0, timer: Math.random() * 2, t: Math.random() * 10, ground: false, stuck: 0, hopT: 0, alt: 2.5 + Math.random() * 3, h: g.userData.h, r: Math.min(g.userData.r, .95), happy: 0, sc: 1, rider: null, moving: 0 };
+    const e = { nid: nid || ++Mobs.nid, kind: k, S: k.spec, g, x, y, z, vx: 0, vy: 0, vz: 0, yaw: yaw == null ? Math.random() * 6.283 : yaw, dir: Math.random() * 6.283, want: 0, timer: Math.random() * 2, t: Math.random() * 10, ground: false, stuck: 0, hopT: 0, alt: 2.5 + Math.random() * 3, h: g.userData.h, r: Math.min(g.userData.r, .95), happy: 0, sc: 1, rider: null, moving: 0, hp: Math.round(4 + 8 * k.spec.size * (k.spec.act === 'hunt' ? 1.3 : 1)), wild: false, hitT: 0 };
     if (sc && sc !== 1) Mobs.setScale(e, sc);
     Mobs.list.push(e); PL.changed = true; return e;
   };
   Mobs.remove = function (e) { const i = Mobs.list.indexOf(e); if (i < 0) return; Mobs.list.splice(i, 1); scene.remove(e.g); PL.disposeCreature(e.g); PL.changed = true; };
-  Mobs.clear = function () { Mobs.list.slice().forEach(Mobs.remove); Mobs.kinds = [null]; Mobs.puppet = false; };
-  Mobs.exportAll = function () { return { kinds: Mobs.kinds.filter(Boolean).map(k => ({ id: k.id, name: k.name, prompt: k.prompt, variant: k.variant, spec: k.spec, tweak: k.tweak || undefined })), next: Mobs.kinds.length, ents: Mobs.list.map(e => [e.kind.id, +e.x.toFixed(2), +e.y.toFixed(2), +e.z.toFixed(2), +e.yaw.toFixed(2), +e.sc.toFixed(2)]) }; };
-  Mobs.importAll = function (o) { Mobs.clear(); if (!o) return; (o.kinds || []).forEach(Mobs.addKind); while (Mobs.kinds.length < (o.next || 0)) Mobs.kinds.push(null); (o.ents || []).forEach(a => Mobs.spawn(a[0], a[1], a[2], a[3], a[4], 0, a[5])); };
+  Mobs.clear = function () { Mobs.list.slice().forEach(Mobs.remove); Mobs.kinds = Mobs.kinds.map((k, i) => i >= 200 ? k : null); Mobs.next = 1; Mobs.puppet = false; };
+  /* the wild creatures every world has. Made by the same reader the player uses. */
+  const WILD = [['Cow', 'cow'], ['Pig', 'pink pig'], ['Sheep', 'fluffy white sheep'], ['Chicken', 'chicken'], ['Rabbit', 'shy rabbit'], ['Fox', 'shy orange fox'], ['Camel', 'tan camel'], ['Lizard', 'small green lizard'], ['Penguin', 'penguin'], ['Wolf', 'gray wolf'], ['Glow Bunny', 'tiny glowing cyan rabbit'], ['Mystic Deer', 'purple sparkly deer with horns'], ['Fish', 'orange fish'],
+    ['Slime', 'mean hopping green slime'], ['Shadow', 'mean dark purple ghost'], ['Cave Spider', 'mean fast black spider'], ['Bone Walker', 'mean white skeleton'], ['Lava Imp', 'mean small glowing red dragon']];
+  Mobs.W = {};
+  Mobs.setupWild = function () { WILD.forEach(function (w, i) { const r = PL.parseCreature(w[1], 0); r.spec.skills = r.spec.skills || {}; Mobs.W[w[0]] = Mobs.addKind({ id: 200 + i, name: w[0], prompt: w[1], spec: r.spec, wild: true }).id; }); };
+  Mobs.exportAll = function () { return { kinds: Mobs.kinds.filter(k => k && !k.wild).map(k => ({ id: k.id, name: k.name, prompt: k.prompt, variant: k.variant, spec: k.spec, tweak: k.tweak || undefined })), next: Mobs.next, ents: Mobs.list.filter(e => !e.wild).map(e => [e.kind.id, +e.x.toFixed(2), +e.y.toFixed(2), +e.z.toFixed(2), +e.yaw.toFixed(2), +e.sc.toFixed(2)]) }; };
+  Mobs.importAll = function (o) { Mobs.clear(); if (!o) return; (o.kinds || []).forEach(d => { if (d.id < 200) Mobs.addKind(d); }); Mobs.next = Math.max(Mobs.next, Math.min(200, o.next || 0)); (o.ents || []).forEach(a => Mobs.spawn(a[0], a[1], a[2], a[3], a[4], 0, a[5])); };
 
   function hits(x, y, z, r, h) {
     const x0 = Math.floor(x - r), x1 = Math.floor(x + r), y0 = Math.floor(y), y1 = Math.floor(y + h - .01), z0 = Math.floor(z - r), z1 = Math.floor(z + r);
@@ -378,13 +386,20 @@
       const e = list[n], S = e.S, sk = S.skills || {}, H = Mobs.hooks;
       if (e.rider) { carried(e, dt); continue; }
       let P = P0;                              // creatures care about whichever player is nearest
-      if (others) { let bd = (P0.x - e.x) * (P0.x - e.x) + (P0.z - e.z) * (P0.z - e.z); for (const o of others) { const d = (o.tx - e.x) * (o.tx - e.x) + (o.tz - e.z) * (o.tz - e.z); if (d < bd) { bd = d; P = { x: o.tx, y: o.ty, z: o.tz }; } } }
+      if (others) { let bd = (P0.x - e.x) * (P0.x - e.x) + (P0.z - e.z) * (P0.z - e.z); for (const o of others) { const d = (o.tx - e.x) * (o.tx - e.x) + (o.tz - e.z) * (o.tz - e.z); if (d < bd) { bd = d; P = { x: o.tx, y: o.ty, z: o.tz, id: o.id }; } } }
       const dxp = P.x - e.x, dzp = P.z - e.z, dp = Math.hypot(dxp, dzp);
+      if (e.wild && dp > 64) { Mobs.remove(e); if (H.gone) H.gone(e); continue; }
       if (dp > 70 || (P === P0 && !PL.chunks.has((Math.floor(e.x) >> 4) + ',' + (Math.floor(e.z) >> 4)))) { e.g.visible = false; continue; }
       e.g.visible = true; e.t += dt; e.timer -= dt; if (e.happy > 0) e.happy -= dt;
       // what does it want to do?
       let sp = 1.5 * Math.sqrt(S.size) * S.speed;
-      if (S.act === 'follow' && dp < 18) { e.dir = Math.atan2(dxp, dzp); e.want = dp > 2 + e.r * 3 ? 1 : 0; if (dp > 6) sp *= 1.6; }
+      if (e.hitT > 0) e.hitT -= dt;
+      if (e.slowT > 0) { e.slowT -= dt; sp *= .3; }
+      if (S.act === 'hunt' && dp < 16) {
+        e.dir = Math.atan2(dxp, dzp); e.want = dp > .5 + e.r ? 1 : 0; sp *= 1.35;
+        if (dp < e.r + .9 && Math.abs(P.y - e.y) < e.h + 1.2 && e.hitT <= 0 && H.bonk) { e.hitT = 1.5; H.bonk(e, P); }
+      }
+      else if (S.act === 'follow' && dp < 18) { e.dir = Math.atan2(dxp, dzp); e.want = dp > 2 + e.r * 3 ? 1 : 0; if (dp > 6) sp *= 1.6; }
       else if (S.act === 'flee' && dp < 6) { e.dir = Math.atan2(-dxp, -dzp); e.want = 1; sp *= 1.8; }
       else if (e.timer <= 0) {
         const lazy = S.act === 'lazy', dance = S.act === 'dance';
@@ -413,7 +428,7 @@
       let tvx = dx * sp * e.want, tvz = dz * sp * e.want, air = false;
       if (S.move === 'fly') {
         let gy = Math.floor(e.y); for (let i = 0; i < 14 && gy > 0 && !PL.getBlock(Math.floor(e.x), gy, Math.floor(e.z)); i++) gy--;
-        const goal = S.act === 'follow' && dp < 18 ? P.y + .4 : gy + 1 + e.alt;
+        const goal = (S.act === 'follow' || S.act === 'hunt') && dp < 18 ? P.y + .4 : gy + 1 + e.alt;
         e.vy += (U.clamp((goal - e.y) * 1.5, -2.5, 2.5) + Math.sin(e.t * 2) * .3 - e.vy) * Math.min(1, 4 * dt); air = true;
         if (!e.want) { tvx = dx * sp * .25; tvz = dz * sp * .25; }
       } else if (S.move === 'swim' && inLiq) {
