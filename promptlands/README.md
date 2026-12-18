@@ -22,4 +22,6 @@ glow, bouncy, slippery, sticky, speedy, liquid, see-through, ghost (walk through
 The world saves in `localStorage` (`promptlands.v1`): the seed, only the blocks the player changed, and every invented material's spec. The pause menu can save to and open a `.json` file to move a world between computers.
 
 ## Testing
+Tablets and phones get touch controls the first time the screen is touched: a walk stick, drag to look, tap to place, hold to break, and buttons for jump, fly, break and place.
+
 Add `?nolock` to the address to play without capturing the mouse (drag to look). `PL.game` exposes the player and a few actions for scripted tests.

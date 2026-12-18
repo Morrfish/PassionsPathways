@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Promptlands: Build With Words</title>
 <meta name="description" content="A block-building sandbox where you invent your own materials by describing them. Type 'glowing purple crystal that bounces' and build with it.">
 <style>
@@ -116,6 +116,22 @@ button.chip:hover{background:#4a44a0}
 #pause .col{display:grid;gap:10px;margin-top:14px}
 #pause label{display:flex;gap:10px;align-items:center;justify-content:center;font-weight:700}
 #pause small{color:#a9a2e8}
+/* tablets and phones */
+#game{touch-action:none}
+#touchUI{display:none}
+body.touch #touchUI{display:block}
+body.touch #help,body.touch kbd{display:none}
+body.touch #thelp{display:block}
+#thelp{display:none;position:absolute;left:50%;top:10px;transform:translateX(-50%);font-size:12px;font-weight:700;background:rgba(18,14,50,.6);padding:4px 12px;border-radius:999px;white-space:nowrap}
+#joy{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:92px;width:132px;height:132px;border-radius:50%;background:rgba(18,14,50,.45);border:3px solid rgba(255,255,255,.3);pointer-events:auto;touch-action:none}
+#knob{position:absolute;left:36px;top:36px;width:54px;height:54px;border-radius:50%;background:rgba(255,185,56,.85);box-shadow:0 3px 0 rgba(0,0,0,.3)}
+#tbtns{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:92px;display:grid;grid-template-columns:repeat(2,64px);gap:10px;pointer-events:auto}
+#tbtns button{width:64px;height:64px;border-radius:50%;background:rgba(18,14,50,.6);border:3px solid rgba(255,255,255,.3);font-size:24px;line-height:1;touch-action:none}
+#tbtns button small{display:block;font-size:10px;font-weight:800;margin-top:2px}
+#tbtns button.on{background:rgba(255,185,56,.8);color:#2a1a00}
+body.touch .cell .del,body.touch .cell .edit{display:block;width:26px;height:26px}
+body.touch #tools button{padding:10px 14px}
+@media(max-width:640px){.slot{width:34px;height:34px}.slot canvas{width:26px;height:26px}#bar{gap:2px;padding:4px}#held{bottom:60px}#joy,#tbtns{bottom:64px}#joy{width:110px;height:110px}#knob{left:28px;top:28px}#tbtns{grid-template-columns:repeat(2,54px);gap:8px}#tbtns button{width:54px;height:54px;font-size:20px}#tools button{padding:6px 9px;font-size:13px}#thelp{top:50px}}
 </style>
 </head>
 <body>
@@ -130,6 +146,15 @@ button.chip:hover{background:#4a44a0}
     <button id="bForge" class="pulse">✨ Forge <kbd>F</kbd></button>
     <button id="bBag">🎒 My Blocks <kbd>E</kbd></button>
     <button id="bMenu">☰</button>
+  </div>
+  <div id="thelp">Drag to look · Tap to place · Hold to break</div>
+  <div id="touchUI">
+    <div id="joy"><div id="knob"></div></div>
+    <div id="tbtns">
+      <button id="tTime">🌙<small>Night</small></button><button id="tFly">🕊️<small>Fly</small></button>
+      <button id="tBreak">⛏️<small>Break</small></button><button id="tPlace">🧱<small>Place</small></button>
+      <button id="tDown" class="hide">⤓<small>Down</small></button><button id="tJump">⤒<small>Jump</small></button>
+    </div>
   </div>
   <div id="help">
     <b>Move</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> &nbsp;<b>Jump</b> <kbd>Space</kbd> &nbsp;<b>Run</b> <kbd>Shift</kbd><br>
@@ -233,10 +258,10 @@ button.chip:hover{background:#4a44a0}
 </div>
 
 <script src="js/three.min.js"></script>
-<script src="js/materials.js?v=2"></script>
-<script src="js/world.js?v=2"></script>
-<script src="js/creatures.js?v=2"></script>
-<script src="js/game.js?v=2"></script>
+<script src="js/materials.js?v=3"></script>
+<script src="js/world.js?v=3"></script>
+<script src="js/creatures.js?v=3"></script>
+<script src="js/game.js?v=3"></script>
 <script src="../arcade/back.js" data-pos="tl"></script>
 </body>
 </html>
