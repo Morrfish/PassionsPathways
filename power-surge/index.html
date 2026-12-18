@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Power Surge: Sucked Into the Screen</title>
+<meta name="description" content="A first-person shooter through the history of video games. Lightning pulls Dex into his TV, and he has to fight through every console era from 1977 to VR.">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font-family:'Courier New',ui-monospace,monospace;user-select:none;-webkit-user-select:none;touch-action:none}
+#game,#vm{position:fixed;inset:0;width:100%;height:100%;display:block}
+#vm{pointer-events:none;z-index:2}
+.hide{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+#scan{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;background:repeating-linear-gradient(rgba(0,0,0,.34) 0 2px,transparent 2px 4px)}
+.era1 #scan,.era2 #scan,.era3 #scan{opacity:1}.era4 #scan{opacity:.45}
+#hurt,#storm{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0}
+#hurt{background:radial-gradient(transparent 40%,rgba(255,0,0,.75))}
+#storm{background:rgba(150,60,255,.6);transition:opacity .3s}
+
+/* HUD: the same parts in every era, dressed for each one */
+#hud{position:fixed;inset:0;z-index:5;pointer-events:none;font-weight:700;text-shadow:2px 2px 0 #000}
+#cross{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px}
+#cross:before,#cross:after{content:"";position:absolute;background:var(--c,#fff)}
+#cross:before{left:8px;top:0;width:2px;height:18px}#cross:after{top:8px;left:0;height:2px;width:18px}
+.era1 #cross{width:8px;height:8px;margin:-4px;background:#fff}.era1 #cross:before,.era1 #cross:after{display:none}
+.era5 #cross,.era6 #cross,.era7 #cross{border:2px solid var(--c);border-radius:50%}.era5 #cross:before,.era6 #cross:before,.era7 #cross:before{left:6px;top:6px;width:2px;height:2px}.era5 #cross:after,.era6 #cross:after,.era7 #cross:after{display:none}
+#top{position:absolute;top:8px;left:0;right:0;text-align:center}
+#arrow{display:inline-block;font-size:26px;line-height:1;color:var(--c)}
+#dist{font-size:13px;opacity:.9}
+#goal{font-size:clamp(13px,1.6vw,19px);margin-top:2px;color:var(--c)}
+#score{position:absolute;top:10px;right:14px;font-size:clamp(18px,2.4vw,30px);letter-spacing:2px;color:var(--c)}
+#score:before{content:"SCORE ";font-size:.55em}
+#bl{position:absolute;left:14px;bottom:14px;width:min(34vw,300px)}
+.bar{height:16px;background:rgba(0,0,0,.6);border:2px solid #fff;position:relative;margin-top:4px}
+.bar i{display:block;height:100%;background:#ff3b5c;width:100%}
+#shield i{background:#3bd0ff}#shield{height:10px}
+#hpRow{display:flex;align-items:baseline;gap:8px;font-size:clamp(20px,2.6vw,34px)}#hpRow small{font-size:.5em}
+#br{position:absolute;right:14px;bottom:14px;text-align:right}
+#ammo{font-size:clamp(28px,4vw,54px);line-height:1;color:var(--c)}
+#wname{font-size:clamp(11px,1.3vw,16px)}
+#wbar{display:flex;gap:4px;justify-content:flex-end;margin-top:6px}
+.slot{width:54px;height:38px;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.5);position:relative}
+.slot.on{border-color:var(--c);background:rgba(255,255,255,.18)}
+.slot canvas{width:100%;height:100%;image-rendering:pixelated}.slot span{position:absolute;left:2px;top:0;font-size:10px}
+#msg{position:absolute;left:0;right:0;top:27%;text-align:center;font-size:clamp(16px,2.4vw,30px);opacity:0;transition:opacity .4s;padding:0 12px;color:#fff}
+#feed{position:absolute;right:14px;top:56px;text-align:right;font-size:13px;font-family:system-ui,sans-serif}
+#feed div{background:rgba(0,0,0,.55);padding:2px 8px;margin-top:3px;border-radius:4px}
+#boss{position:absolute;left:20%;right:20%;top:72px;display:none;text-align:center;font-size:14px}
+#boss .bar i{background:#b04dff}
+#card{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0}
+#card.go{animation:card 2.8s ease-out}
+@keyframes card{0%{opacity:0;background:#000}8%,70%{opacity:1;background:rgba(0,0,0,.82)}100%{opacity:0;background:rgba(0,0,0,0)}}
+#cardYear{font-size:clamp(60px,14vw,170px);line-height:.9;color:var(--c);letter-spacing:6px}
+#cardName{font-size:clamp(20px,4vw,48px);margin-top:10px}#cardGenre{font-size:clamp(12px,1.8vw,20px);margin-top:10px;opacity:.85}
+body{--c:#fff}
+.era1{--c:#5cff5c}.era1 #hud{font-size:120%;letter-spacing:2px}.era1 .bar{border-radius:0;border-width:3px}.era1 .bar i{background:#5cff5c}
+.era2{--c:#fff}.era2 .bar i{background:#ff3b3b}.era2 #goal{color:#fff}
+.era3{--c:#ffe9a8}.era3 #hud{font-family:Georgia,'Times New Roman',serif}.era3 .bar{border:3px double #ffe9a8;border-radius:3px}.era3 #bl{background:rgba(20,10,60,.8);border:3px double #ffe9a8;padding:6px 10px;border-radius:6px}
+.era4{--c:#ffd43b}.era4 #hud{font-family:Impact,'Arial Black',sans-serif;font-weight:400;letter-spacing:1px}
+.era5{--c:#5cf0ff}.era5 #hud,.era6 #hud,.era7 #hud{font-family:system-ui,'Segoe UI',sans-serif;text-shadow:0 0 8px rgba(0,0,0,.9)}.era5 .bar{border:1px solid rgba(92,240,255,.8);border-radius:2px;height:8px}.era5 .bar i{background:linear-gradient(90deg,#ff8a3b,#ffd43b)}.era5 #shield i{background:#5cf0ff}
+.era6{--c:#fff06a}.era6 .bar{border:0;border-radius:99px;overflow:hidden;height:14px}.era6 .bar i{background:#5fe36a}.era6 #shield i{background:#4db8ff}.era6 .slot{border-radius:8px}
+.era7{--c:#ff4df0}.era7 .bar{border:1px solid #ff4df0;border-radius:99px;overflow:hidden;height:8px;box-shadow:0 0 10px #ff4df0}.era7 .bar i{background:#ff4df0}.era7 #shield i{background:#3bd0ff}.era7 .slot{border-radius:50%;width:44px;height:44px;overflow:hidden}
+
+/* touch */
+#touch{position:fixed;inset:0;z-index:6}
+#touch b{position:absolute;width:74px;height:74px;border-radius:50%;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;font-size:13px}
+#touch b[data-b=fire]{right:22px;bottom:120px;width:92px;height:92px}#touch b[data-b=jump]{right:128px;bottom:60px}#touch b[data-b=swap]{right:22px;bottom:230px;width:58px;height:58px}#touch b[data-b=pause]{right:12px;top:48px;width:44px;height:44px}
+
+/* cutscenes */
+#cut{position:fixed;inset:0;z-index:20;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
+#cutCanvas{width:min(100vw,calc((100vh - 150px) * 16 / 9));aspect-ratio:16/9;image-rendering:pixelated;border:3px solid #333}
+#cutText{width:min(92vw,900px);min-height:86px;margin-top:12px;font-size:clamp(15px,2.1vw,22px);line-height:1.4;text-align:center;padding:0 8px}
+#cutHint{font-size:12px;color:#888;margin-top:4px}
+
+/* menus */
+.screen{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(3,2,10,.9);padding:16px;overflow-y:auto;text-align:center}
+#menu{background:#05030d}
+#menuBg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}
+.logo{font-family:Impact,'Arial Black',sans-serif;font-size:clamp(54px,13vw,150px);line-height:.9;letter-spacing:4px;color:#fff06a;text-shadow:0 0 30px #ff4df0,5px 5px 0 #ff4df0,10px 10px 0 #3bd0ff;transform:skewX(-7deg)}
+.logo span{color:#fff}
+.sub{font-size:clamp(13px,2vw,22px);letter-spacing:4px;color:#3bd0ff;margin-bottom:10px}
+.btn{font-size:clamp(16px,2.2vw,24px);font-weight:700;padding:10px 26px;min-width:280px;border:3px solid #fff;background:#12092a;letter-spacing:2px}
+.btn:hover,.btn:focus{background:#fff06a;color:#12092a;outline:0}
+.btn.small{min-width:0;font-size:15px;padding:6px 16px}
+h2{font-size:clamp(24px,4vw,44px);margin:0;color:#fff06a;letter-spacing:3px}
+.panel{max-width:760px;text-align:left;font-size:clamp(13px,1.7vw,18px);line-height:1.6;background:#12092a;border:3px solid #fff;padding:14px 20px}
+.panel kbd{background:#fff;color:#000;padding:0 6px;border-radius:3px;font-weight:700}
+#lvList{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;width:min(94vw,960px)}
+.lv{border:3px solid #fff;background:#12092a;padding:10px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.lv:hover{background:#2a1860}.lv b{font-size:30px;color:#fff06a}.lv i{font-style:normal;font-weight:700}.lv small{color:#9cf;font-size:12px}.lv.no{opacity:.4;cursor:default}
+.opt{display:flex;gap:14px;align-items:center;justify-content:space-between;width:min(90vw,420px);font-size:18px}
+#dead h2{color:#ff3b5c;font-size:clamp(34px,7vw,84px)}
+.foot{position:absolute;bottom:8px;font-size:11px;color:#778}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<canvas id="vm"></canvas>
+<div id="scan"></div><div id="hurt"></div><div id="storm"></div>
+
+<div id="hud" class="hide">
+  <div id="cross"></div>
+  <div id="top"><div id="arrow">&#9650;</div> <span id="dist"></span><div id="goal"></div></div>
+  <div id="score">000000</div>
+  <div id="boss"><span id="bossName"></span><div class="bar"><i id="bossFill"></i></div></div>
+  <div id="feed"></div>
+  <div id="msg"></div>
+  <div id="bl"><div id="hpRow"><small>HEALTH</small><span id="hpNum">100</span></div><div class="bar"><i id="hpFill"></i></div><div class="bar" id="shield"><i id="shFill"></i></div></div>
+  <div id="br"><div id="ammo">&infin;</div><div id="wname"></div><div id="wbar"></div></div>
+  <div id="card"><div id="cardYear"></div><div id="cardName"></div><div id="cardGenre"></div></div>
+</div>
+<div id="touch" class="hide"><b data-b="fire">FIRE</b><b data-b="jump">JUMP</b><b data-b="swap">GUN</b><b data-b="pause">II</b></div>
+
+<div id="cut" class="hide"><canvas id="cutCanvas" width="960" height="540"></canvas><div id="cutText"></div><div id="cutHint"></div></div>
+
+<div id="menu" class="screen">
+  <canvas id="menuBg" width="320" height="180"></canvas>
+  <div class="logo">POWER <span>SURGE</span></div>
+  <div class="sub">SUCKED INTO THE SCREEN</div>
+  <button class="btn" id="btnNew">NEW GAME</button>
+  <button class="btn hide" id="btnContinue">CONTINUE</button>
+  <button class="btn" id="btnLevels">LEVEL SELECT</button>
+  <button class="btn" id="btnHow">HOW TO PLAY</button>
+  <button class="btn" id="btnOpts">OPTIONS</button>
+  <div class="foot">A Morrfish game &bull; seven eras, seven weapons, one very angry television</div>
+</div>
+
+<div id="levels" class="screen hide"><h2>LEVEL SELECT</h2><div id="lvList"></div><button class="btn small back">BACK</button></div>
+
+<div id="how" class="screen hide"><h2>HOW TO PLAY</h2>
+  <div class="panel">
+    <div><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move &nbsp; <kbd>MOUSE</kbd> look &nbsp; <kbd>CLICK</kbd> shoot</div>
+    <div><kbd>SPACE</kbd> jump &nbsp; <kbd>SHIFT</kbd> run &nbsp; <kbd>1</kbd>-<kbd>7</kbd> or mouse wheel: change weapon &nbsp; <kbd>Q</kbd> last weapon</div>
+    <div>No mouse? <kbd>ARROWS</kbd> look around and <kbd>F</kbd> shoots. A game controller works too.</div>
+    <div><kbd>ESC</kbd> pause</div>
+    <div style="margin-top:8px">Every level is a different console era with its own kind of game. Each era hides a <b>new weapon</b> near the start, and you keep every weapon you find. The arrow at the top of the screen points to your goal.</div>
+  </div>
+  <button class="btn small back">BACK</button></div>
+
+<div id="opts" class="screen hide"><h2>OPTIONS</h2>
+  <label class="opt">Mouse speed <input type="range" id="optSens" min="0.3" max="2.5" step="0.1"></label>
+  <label class="opt">Sound <input type="range" id="optVol" min="0" max="1" step="0.05"></label>
+  <label class="opt">Music <input type="range" id="optMus" min="0" max="1" step="0.05"></label>
+  <button class="btn small back">BACK</button></div>
+
+<div id="pause" class="screen hide"><h2>PAUSED</h2>
+  <button class="btn" id="btnResume">RESUME</button><button class="btn" id="btnRestart">RESTART LEVEL</button><button class="btn" id="btnPOpts">OPTIONS</button><button class="btn" id="btnQuit">QUIT TO MENU</button></div>
+
+<div id="dead" class="screen hide"><h2 id="deadEra">GAME OVER</h2><div class="sub">Dex is not giving up that easily.</div>
+  <button class="btn" id="btnRetry">TRY AGAIN</button><button class="btn" id="btnDeadMenu">QUIT TO MENU</button></div>
+
+<script src="js/three.min.js"></script>
+<script src="js/levels.js?v=1"></script>
+<script src="js/art.js?v=1"></script>
+<script src="js/audio.js?v=1"></script>
+<script src="js/cutscenes.js?v=1"></script>
+<script src="js/game.js?v=1"></script>
+<script src="../arcade/back.js" data-pos="tl"></script>
+</body>
+</html>
