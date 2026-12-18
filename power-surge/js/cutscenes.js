@@ -121,19 +121,19 @@
     ],
     after2: [
       { era: 2, d: (x, t) => { inside(x, t, 2); dex(x, 110, 140, 1.4, { arms: 'up' }); pip(x, 180, 96, t, 2); R(x, '#eee', 260, 60, 4, 80); P(x, '#ff3b3b', [264, 62, 296, 70, 264, 80]); }, text: '"You hit the flag! Keep that Ember Flinger. Everything you find comes with you. The Glitch King hates that."' },
-      { era: 3, d: (x, t) => { inside(x, t, 3); dex(x, 120, 150, 1.4); pip(x, 190, 100, t, 3); }, text: '"16 bits! More colours, bigger worlds, and stories that took forty hours. Look for a key and a very large door."' }
+      { era: 3, d: (x, t) => { inside(x, t, 3); dex(x, 120, 150, 1.4); pip(x, 190, 100, t, 3); }, text: '"16 bits! More colours, bigger worlds, and stories that took forty hours. Look for two keys and two very large doors."' }
     ],
     after3: [
       { era: 3, d: (x, t) => { inside(x, t, 3); dex(x, 120, 150, 1.4, { arms: 'up' }); pip(x, 190, 100, t, 3); glitchKing(x, t, 260, 60, 0.5); }, sfx: 'zap', text: 'The Dark Knight fell. On the dungeon wall a face flickered. "CUTE," buzzed the Glitch King. "BUT FLAT. TRY A THIRD DIMENSION."' },
-      { era: 4, d: (x, t) => { inside(x, t, 4); dex(x, 120, 156, 1.4, { scared: 1 }); pip(x, 195, 104, t, 4); }, text: '"Polygons! Real 3D! Also fog, because the console cannot draw very far. Collect the five Poly Stars and mind the zombies."' }
+      { era: 4, d: (x, t) => { inside(x, t, 4); dex(x, 120, 156, 1.4, { scared: 1 }); pip(x, 195, 104, t, 4); }, text: '"Polygons! Real 3D! Also fog, because the console cannot draw very far. Collect the eight Poly Stars and mind the zombies."' }
     ],
     after4: [
-      { era: 4, d: (x, t) => { inside(x, t, 4); dex(x, 120, 156, 1.4, { arms: 'up' }); pip(x, 195, 104, t, 4); }, text: '"Five stars! I have ARMS now, look!" Pip waved. The fog pulled back and everything turned sharp and shiny.' },
-      { era: 5, d: (x, t) => { inside(x, t, 5); dex(x, 110, 156, 1.4); pip(x, 60, 100, t, 5); }, text: '"High definition. Space marines, big guns and a shield that grows back if you hide. Three reactor cores power this place. Break them."' }
+      { era: 4, d: (x, t) => { inside(x, t, 4); dex(x, 120, 156, 1.4, { arms: 'up' }); pip(x, 195, 104, t, 4); }, text: '"Eight stars! I have ARMS now, look!" Pip waved. The fog pulled back and everything turned sharp and shiny.' },
+      { era: 5, d: (x, t) => { inside(x, t, 5); dex(x, 110, 156, 1.4); pip(x, 60, 100, t, 5); }, text: '"High definition. Space marines, big guns and a shield that grows back if you hide. Five reactor cores power this place. Break them."' }
     ],
     after5: [
       { era: 5, d: (x, t) => { inside(x, t, 5); R(x, 'rgba(255,80,40,' + (0.3 + Math.sin(t * 8) * 0.2) + ')', 0, 0, W, H); dex(x, 110, 156, 1.4, { scared: 1, arms: 'up' }); pip(x, 60, 100, t, 5); }, sfx: 'boom', text: 'The last core blew. Alarms howled. "JUMP!" yelled Pip, and they dived out of the airlock into open sky.' },
-      { era: 6, d: (x, t) => { inside(x, t, 6); dex(x, 150, 40 + Math.min(90, t * 26), 1.2, { arms: 'up', scared: 1 }); pip(x, 200, 30 + Math.min(80, t * 24), t, 6); }, text: '"The online era! Eleven other players just landed on this island and a storm is closing in. Last one standing wins."' }
+      { era: 6, d: (x, t) => { inside(x, t, 6); dex(x, 150, 40 + Math.min(90, t * 26), 1.2, { arms: 'up', scared: 1 }); pip(x, 200, 30 + Math.min(80, t * 24), t, 6); }, text: '"The online era! Nineteen other players just landed on this island and a storm is closing in. Last one standing wins."' }
     ],
     after6: [
       { era: 6, d: (x, t) => { inside(x, t, 6); dex(x, 150, 150, 1.5, { arms: 'up' }); pip(x, 210, 96, t, 6); x.fillStyle = '#fff06a'; x.font = 'bold 26px sans-serif'; x.textAlign = 'center'; x.fillText('#1', 160, 50); }, sfx: 'win', text: 'Number one! Confetti fell. Then the whole island folded up like paper and the sky filled with glowing lines.' },
