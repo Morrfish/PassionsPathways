@@ -237,6 +237,12 @@ def build_skins():
     c = cracks(107, 12) ** 2
     save('urock', colorize(noise2(N, 7, 108) * 0.5, '#1a2a1e', '#4b5e4f') * (1 - c[:, :, None]) + np.array(lin('#7dff9e'))[None, None, :] * c[:, :, None])
     save('uglow', np.dstack([c * 0.4, c, c * 0.5]))
+    # the same cracks in plain grey and white, so other radioactive elements can glow in their own color
+    save('hotrock', colorize(noise2(N, 7, 111) * 0.5, '#5a5e63', '#9aa0a6') * (1 - c[:, :, None]) + c[:, :, None])
+    save('hotglow', np.dstack([c, c, c]))
+    # pale crystal facets for metalloids
+    f = np.floor(noise2(N, 4, 112) * 7) / 7
+    save('crystal', colorize(f * 0.7 + noise2(N, 8, 113) * 0.3, '#b9bec6', '#ffffff'))
     # chalk / bone
     save('chalk', colorize(noise2(N, 7, 109) * 0.5 + 0.5, '#d8ccb4', '#fffaf0'))
     # graphite: dark, flaky
@@ -470,5 +476,8 @@ def build_props():
 
 
 
-build_fighter(None)
+if '--skins-only' in sys.argv:
+    build_skins()
+else:
+    build_fighter(None)
 print("ALL DONE")
