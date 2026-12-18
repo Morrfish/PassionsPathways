@@ -11,8 +11,8 @@
      players- optional, e.g. '1-2 players'
    Then put  <script src="../arcade/back.js"></script>  before </body> in the game's page so it gets the "◀ Arcade" button. */
 window.ARCADE_GAMES = [
-  { title: 'Atomic Knockout', url: '../atomic-knockout/', shot: 'shots/atomic-knockout.jpg', genre: 'Action', players: '1-4 players', isNew: true,
-    blurb: 'Brawl as 16 elements from the periodic table, each with real chemistry powers, across 18 stages.' },
+  { title: 'Atomic Knockout', url: '../atomic-knockout/', shot: 'shots/atomic-knockout.jpg', logo: '../atomic-knockout/img/logo.webp', genre: 'Action', players: '1-4 players', isNew: true,
+    blurb: 'Fight as elements from the periodic table with real chemistry powers. Start with 16 and unlock all 118.' },
   { title: 'Starpipe', url: '../starpipe/', shot: 'shots/starpipe.jpg', logo: '../starpipe/img/logo.webp', genre: 'Action', isNew: true,
     blurb: 'Run silhouette animals through glowing space tubes, flip onto the walls and jump the void across 60 sectors.' },
   { title: 'Sunclaw Squad', url: '../sunclaw-squad/', shot: 'shots/sunclaw-squad.jpg?v=2', cover: 'covers/sunclaw-squad.jpg', genre: 'Adventure', players: '1-2 players', isNew: true,

@@ -12,7 +12,7 @@ const sgn = (v) => (v < 0 ? -1 : 1);
 const $ = (s) => document.querySelector(s);
 const ROSTER = D.ROSTER;
 const BY_SYM = {}; ROSTER.forEach((e) => { BY_SYM[e.sym] = e; });
-const VERSION = 1;
+const VERSION = 2;
 
 // ------------------------------------------------------------------ renderer
 const canvas = $('#game');
@@ -365,11 +365,37 @@ const STYLE = {
   Hg: { fam: 'avg',   kind: 'liquid', color: '#eef0f3', metal: 1.0, rough: 0.03, aura: 'drip', auraColor: '#dee2e6' },
   U:  { fam: 'heavy', kind: 'rock',   color: '#ffffff', map: 'urock', glowMap: 'uglow', glow: '#2ee86b', metal: 0.3, rough: 0.6, aura: 'radiation', auraColor: '#69db7c' }
 };
+/* the other 102 elements get a style built from their look in elements.js */
+function styleOf(el) {
+  if (STYLE[el.sym]) return STYLE[el.sym];
+  const y = el.sty, w = el.stats.w, g = y.glow;
+  // most metals are silvery in real life, so tint them a little toward their signature color to tell them apart
+  const tint = { soft: 0.55, metal: 0.45, shiny: 0.3, rainbow: 0.3, hot: 0.35, super: 0.4 }[y.look] || 0;
+  const c = '#' + new THREE.Color(y.color).lerp(new THREE.Color(g), tint).getHexString();
+  const big = w > 1.38 ? 'heavy' : 'avg';
+  let S;
+  switch (y.look) {
+    case 'soft': S = { fam: 'slim', kind: 'metal', color: c, map: 'softmetal', metal: 0.85, rough: 0.28, aura: 'flame', auraColor: g, glow: g }; break;
+    case 'shiny': S = { fam: big, kind: 'metal', color: c, metal: 1, rough: 0.09, aura: 'glint', auraColor: g, glow: g, coat: true }; break;
+    case 'rainbow': S = { fam: big, kind: 'metal', color: c, metal: 0.9, rough: 0.2, aura: 'sparkle', auraColor: g, glow: g, iri: 1 }; break;
+    case 'liquid': S = { fam: 'avg', kind: 'liquid', color: c, metal: y.metal != null && !isNaN(y.metal) ? y.metal : 1, rough: 0.03, aura: 'drip', auraColor: g, glow: g }; break;
+    case 'solid': S = { fam: 'avg', kind: 'solid', color: c, map: 'chalk', metal: 0, rough: 0.75, aura: 'dust', auraColor: g, glow: g }; break;
+    case 'crystal': S = { fam: 'avg', kind: 'solid', color: c, map: 'crystal', metal: 0.6, rough: 0.18, aura: 'sparkle', auraColor: g, glow: g, iri: 0.5, coat: true }; break;
+    case 'gas': S = { fam: w < 0.95 ? 'slim' : 'round', kind: 'gas', color: c, glow: g, opacity: 0.6, aura: el.cat === 'noble' && el.z > 80 ? 'radiation' : 'wisp', auraColor: c }; break;
+    case 'glow': S = { fam: 'slim', kind: 'glow', color: c, glow: g, opacity: 0.95, aura: 'glow', auraColor: g }; break;
+    case 'hot': S = { fam: big, kind: 'rock', color: c, map: 'hotrock', glowMap: 'hotglow', glow: g, metal: 0.3, rough: 0.55, aura: 'radiation', auraColor: g }; break;
+    case 'super': S = { fam: big, kind: 'rock', color: c, map: 'hotrock', glowMap: 'hotglow', glow: g, metal: 0.4, rough: 0.4, aura: 'glitch', auraColor: g, glitch: true }; break;
+    default: S = { fam: big, kind: 'metal', color: c, metal: 0.85, rough: 0.32, aura: 'spark', auraColor: g, glow: g };
+  }
+  if (S.kind === 'metal') S.accent = g;
+  STYLE[el.sym] = S;
+  return S;
+}
 const skinTex = {};
 function skin(name) {
   if (!skinTex[name]) {
     const t = new THREE.TextureLoader().load('models/skin/' + name + '.png?v=' + VERSION);
-    t.encoding = name === 'uglow' ? THREE.LinearEncoding : THREE.sRGBEncoding;
+    t.encoding = name === 'uglow' || name === 'hotglow' ? THREE.LinearEncoding : THREE.sRGBEncoding;
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.flipY = false;
     skinTex[name] = t;
@@ -377,7 +403,7 @@ function skin(name) {
   return skinTex[name];
 }
 function skinMaterial(el) {
-  const S = STYLE[el.sym];
+  const S = styleOf(el);
   if (S.kind === 'gas' || S.kind === 'glow') {
     // a swirl texture that scrolls upward makes the gas look like it is flowing
     const sw = skin('swirl').clone();
@@ -392,13 +418,16 @@ function skinMaterial(el) {
   const m = new THREE.MeshPhysicalMaterial({ color: S.color, metalness: S.metal, roughness: S.rough, envMapIntensity: S.kind === 'metal' || S.kind === 'liquid' ? 1.4 : 0.8 });
   if (S.map) m.map = skin(S.map);
   if (S.kind === 'liquid') { m.clearcoat = 1; m.clearcoatRoughness = 0.02; }
+  if (S.iri) { m.iridescence = S.iri; m.iridescenceIOR = 1.8; m.iridescenceThicknessRange = [200, 900]; }
+  if (S.coat) { m.clearcoat = 0.6; m.clearcoatRoughness = 0.05; }
+  if (S.accent) { m.emissive = new THREE.Color(S.accent); m.emissiveIntensity = 0.14; }
   if (el.sym === 'Au') { m.clearcoat = 0.5; m.emissive = new THREE.Color('#8a5a00'); m.emissiveIntensity = 0.25; }
   if (S.glowMap) { m.emissive = new THREE.Color(S.glow); m.emissiveMap = skin(S.glowMap); m.emissiveIntensity = 1.6; }
   return m;
 }
 
 function buildFighterModel(el) {
-  const S = STYLE[el.sym];
+  const S = styleOf(el);
   const R = RIG[S.fam];
   const root = new THREE.Group();
   const turn = new THREE.Group(); root.add(turn);
@@ -463,7 +492,7 @@ function buildFighterModel(el) {
     electrons.push(g);
   }
   // inner light for glowing elements
-  if (S.kind === 'glow' || S.kind === 'gas' || el.sym === 'U') {
+  if (S.kind === 'glow' || S.kind === 'gas' || S.kind === 'rock') {
     const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: S.glow, transparent: true, opacity: S.kind === 'glow' ? 0.5 : S.kind === 'gas' ? 0.12 : 0.25, blending: THREE.AdditiveBlending, depthWrite: false }));
     halo.scale.set(2.4, 3.0, 1); halo.position.y = 1.0; tumble.add(halo);
   }
@@ -535,7 +564,7 @@ function aura(f) {
       break;
     case 'glow':
       if (r() < 0.8) puff(x + rand(-0.4, 0.4), y + rand(0.3, 1.9), 0.3, trail, rand(0.005, 0.02), c, rand(0.15, 0.3), 30, {});
-      if (frame % 40 < 2) puff(x, y + 1, 0.2, 0, 0, '#ff3b2f', 2.2, 10, { op: 0.4 });
+      if (frame % 40 < 2) puff(x, y + 1, 0.2, 0, 0, S.glow, 2.2, 10, { op: 0.4 });
       break;
     case 'spark':
       if (r() < 0.15 + moving) puff(x + rand(-0.4, 0.4), y + rand(0.4, 1.6), 0.3, rand(-0.06, 0.06), rand(0.03, 0.08), c, rand(0.12, 0.22), 22, { g: 0.006 });
@@ -553,10 +582,15 @@ function aura(f) {
       break;
     case 'radiation':
       if (r() < 0.6) puff(x + rand(-0.6, 0.6), y + rand(0.2, 1.9), rand(-0.2, 0.4), trail + rand(-0.01, 0.01), rand(0.008, 0.02), c, rand(0.15, 0.35), 45, {});
-      if (frame % 60 < 2) puff(x, y + 1, 0.2, 0, 0, '#2ee86b', 2.6, 14, { op: 0.35 });
+      if (frame % 60 < 2) puff(x, y + 1, 0.2, 0, 0, S.glow, 2.6, 14, { op: 0.35 });
       break;
     case 'sparkle':
       if (r() < 0.12) puff(x + rand(-0.4, 0.4), y + rand(0.5, 1.7), 0.4, 0, 0, c, rand(0.25, 0.4), 18, { twinkle: true });
+      break;
+    case 'glitch':
+      // lab-made atoms that barely hold together: flickering bits break off
+      if (r() < 0.35) puff(x + rand(-0.55, 0.55), y + rand(0.2, 1.9), 0.35, trail + rand(-0.03, 0.03), rand(-0.02, 0.03), r() < 0.5 ? c : '#ffffff', rand(0.1, 0.22), 14, { twinkle: true });
+      if (frame % 90 < 2) puff(x, y + 1, 0.2, 0, 0, c, 2.4, 10, { op: 0.4 });
       break;
     case 'dust':
       if (r() < 0.15 + moving) puff(x + rand(-0.4, 0.4), y + rand(0.1, 1.2), 0.2, trail + rand(-0.02, 0.02), rand(-0.01, 0.01), c, rand(0.15, 0.3), 30, { op: 0.6, normal: true });
@@ -1410,6 +1444,8 @@ function animateFighter(f, t) {
     M.head.rotation.z = Math.sin(t * 2.1 + f.slot) * 0.08;
     M.arms.forEach((a, i) => { a.scale.set(1 + Math.sin(t * 6 + i * 2) * w, 1, 1 + Math.cos(t * 6 + i) * w); });
   }
+  // lab-made superheavy atoms glitch now and then
+  if (M.style.glitch) { const gl = (frame + f.slot * 37) % 110 < 4; M.turn.position.x = gl ? rand(-0.14, 0.14) : 0; M.turn.scale.x = gl ? rand(0.8, 1.25) : 1; }
   // face direction
   const want = f.face * 0.75;
   M.turn.rotation.y = lerp(M.turn.rotation.y, want, 0.25);
@@ -1592,12 +1628,18 @@ function stepBattle() {
   if (battle.endT && ++battle.endT > 110) endBattle();
 }
 function endBattle() {
+  if (gameState !== 'battle') return;
   gameState = 'results';
   hud.classList.add('hide');
   $('#touch').classList.add('hide');
   const ranked = fighters.slice().sort((a, b) => (b.out ? 0 : 1) - (a.out ? 0 : 1) || b.stocks - a.stocks || a.damage - b.damage);
   const w = ranked[0];
   const el = w.el;
+  const human = battle.cfg.slots.find((sl) => sl.type !== 'cpu' && sl.type !== 'off');
+  const after = afterMatch(w);
+  const unl = after.got.map(([sym, why]) => { const u = BY_SYM[sym]; return '<div class="unl">' + miniTile(u) + '<div><b>NEW FIGHTER UNLOCKED: ' + u.name + '!</b><br>' + why + '</div></div>'; }).join('');
+  if (after.got.length) setTimeout(() => { tone(523, 0.12, 'square', 0.06); setTimeout(() => tone(784, 0.25, 'square', 0.06), 130); }, 300);
+  const chal = battle.cfg.challenger ? (isOpen(battle.cfg.challenger) ? '' : '<div class="hint">' + BY_SYM[battle.cfg.challenger].name + ' got away. It will be back!</div>') : '';
   $('#resPanel').innerHTML =
     '<h2>' + (fighters.length > 1 ? el.name + ' wins!' : 'Training over') + '</h2>' +
     '<div class="res">' + miniTile(el, 'tile') + '<div><div style="color:' + PCOLORS[w.slot] + ';font-weight:700">Player ' + (w.slot + 1) + (w.cpu ? ' (CPU)' : '') + '</div>' +
@@ -1605,8 +1647,11 @@ function endBattle() {
     '<div style="font-size:15px;line-height:1.4;margin-top:6px;color:#d7ddff"><b>Science fact:</b> ' + el.fact + '</div></div></div>' +
     '<table class="st"><tr><th></th><th>Element</th><th>KOs</th><th>Falls</th><th>Damage dealt</th></tr>' +
     ranked.map((f, i) => '<tr><td>' + (i + 1) + '.</td><td style="color:' + PCOLORS[f.slot] + '">P' + (f.slot + 1) + ' ' + f.el.name + '</td><td>' + f.kos + '</td><td>' + f.falls + '</td><td>' + Math.round(f.dealt) + '%</td></tr>').join('') +
-    '</table><div class="row"><button class="btn" id="btnRematch">Rematch</button><button class="btn alt" id="btnToSelect">Character Select</button></div>';
+    '</table>' + unl + chal + (after.got.length ? '<div class="hint">' + progText() + '</div>' : '') +
+    '<div class="row">' + (after.challenger && human ? '<button class="btn" id="btnNext" style="background:linear-gradient(#ff8787,#e03131);color:#fff">Continue ▶</button>' :
+      '<button class="btn" id="btnRematch">' + (battle.cfg.challenger && !isOpen(battle.cfg.challenger) ? 'Try Again' : 'Rematch') + '</button><button class="btn alt" id="btnToSelect">Character Select</button>') + '</div>';
   showScreen('results');
+  if (after.challenger && human) { $('#btnNext').onclick = () => { SFX.click(); clearBattle(); showChallenger(after.challenger, human); }; return; }
   $('#btnRematch').onclick = () => { SFX.click(); startBattle(battle.cfg); };
   $('#btnToSelect').onclick = () => { SFX.click(); toSelect(); };
 }
@@ -1615,8 +1660,112 @@ function togglePause() {
   else if (gameState === 'paused') { gameState = 'battle'; showScreen(null); }
 }
 
+// ------------------------------------------------------------------ unlocks
+/* 16 elements are open from the start. The rest open up by playing:
+   1. win a match as an element next to a locked one on the table
+   2. beat a challenger, who shows up after every few matches
+   3. every 15 KOs opens one more */
+const PROG_KEY = 'ak_prog';
+const prog = { u: ROSTER.filter((e) => e.starter).map((e) => e.sym), matches: 0, kos: 0, nextKo: 15, wins: {}, fresh: [] };
+try { const p = JSON.parse(localStorage.getItem(PROG_KEY) || 'null'); if (p && p.u) Object.assign(prog, p); } catch (e) { /* ignore */ }
+function saveProg() { try { localStorage.setItem(PROG_KEY, JSON.stringify(prog)); } catch (e) { /* ignore */ } }
+function isOpen(sym) { return prog.u.indexOf(sym) >= 0; }
+function unlock(sym) {
+  if (isOpen(sym)) return false;
+  prog.u.push(sym); prog.fresh.push(sym);
+  saveProg();
+  return true;
+}
+// each locked element's "parent" is a neighbor on the table one step closer to the starting 16
+const PARENT = {};
+(function () {
+  const at = {};
+  ROSTER.forEach((e) => { const c = D.cellOf(e.z); at[c[0] + ',' + c[1]] = e.sym; });
+  const extra = { Ba: 'La', La: 'Ba', Ra: 'Ac', Ac: 'Ra' };
+  const nb = (sym) => {
+    const c = D.cellOf(BY_SYM[sym].z);
+    const out = [[c[0] - 1, c[1]], [c[0] + 1, c[1]], [c[0], c[1] - 1], [c[0], c[1] + 1]].map((p) => at[p[0] + ',' + p[1]]).filter(Boolean);
+    if (extra[sym]) out.push(extra[sym]);
+    return out;
+  };
+  const q = ROSTER.filter((e) => e.starter).map((e) => e.sym);
+  const seen = {}; q.forEach((x) => { seen[x] = 1; });
+  while (q.length) { const x = q.shift(); nb(x).forEach((n) => { if (!seen[n]) { seen[n] = 1; PARENT[n] = x; q.push(n); } }); }
+})();
+function lockedList() { return ROSTER.filter((e) => !isOpen(e.sym)).map((e) => e.sym); }
+function pickLocked() {
+  const all = lockedList();
+  if (!all.length) return null;
+  const front = all.filter((x) => isOpen(PARENT[x]));
+  const pool = front.length ? front : all;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+function homeStage(el) { return D.STAGES.find((s) => s.el === el.sym) || D.STAGES.find((s) => s.id === el.home) || D.STAGES[0]; }
+function progText() { return prog.u.length + ' / ' + ROSTER.length + ' elements unlocked'; }
+function unlockHint(sym) {
+  const p = BY_SYM[PARENT[sym]];
+  return '<b>🔒 How to unlock:</b> win a match as <b>' + p.name + '</b> (its neighbor on the table)' + (isOpen(p.sym) ? '' : ', after you unlock ' + p.name) +
+    '. Or beat it when it shows up as a challenger. Every 15 KOs also opens a new element (' + Math.max(0, prog.nextKo - prog.kos) + ' KOs to go).';
+}
+// what this match opened up, and whether a challenger shows up
+function afterMatch(w) {
+  const got = [];
+  const humans = fighters.filter((f) => !f.cpu);
+  if (fighters.length < 2 || !humans.length) return { got, challenger: null };
+  const cfg = battle.cfg;
+  prog.matches++;
+  humans.forEach((f) => { prog.kos += f.kos; });
+  if (cfg.challenger) {
+    if (!w.cpu && unlock(cfg.challenger)) got.push([cfg.challenger, 'You beat the challenger!']);
+  } else if (!w.cpu) {
+    prog.wins[w.el.sym] = (prog.wins[w.el.sym] || 0) + 1;
+    const kids = lockedList().filter((x) => PARENT[x] === w.el.sym);
+    if (kids.length) { unlock(kids[0]); got.push([kids[0], 'You won as ' + w.el.name + ', its neighbor on the table.']); }
+  }
+  while (prog.kos >= prog.nextKo) {
+    const x = pickLocked();
+    if (x) { unlock(x); got.push([x, prog.nextKo + ' total KOs!']); }
+    prog.nextKo += 15;
+  }
+  saveProg();
+  let challenger = null;
+  if (!cfg.challenger && lockedList().length && (prog.matches % 3 === 0 || prog.pending)) challenger = prog.pending && !isOpen(prog.pending) ? prog.pending : pickLocked();
+  return { got, challenger };
+}
+function showChallenger(sym, human) {
+  const el = BY_SYM[sym];
+  prog.pending = sym; saveProg();
+  gameState = 'results';
+  $('#chPanel').innerHTML = '<div class="res">' + miniTile(el, 'tile') + '<div><h2 style="margin:0">' + el.name + '</h2><div style="color:#ffd43b">"' + el.nick + '" · ' + D.CAT[el.cat].name + '</div>' +
+    '<div style="font-size:15px;line-height:1.4;margin-top:6px;color:#d7ddff">Beat ' + el.name + ' one-on-one to unlock it!</div></div></div>' +
+    '<div class="row"><button class="btn" id="btnChFight">FIGHT!</button><button class="btn alt" id="btnChLater">Later</button></div>' +
+    '<div class="hint">If you lose or skip, it will come back after a later match.</div>';
+  showScreen('challenger');
+  tone(220, 0.25, 'sawtooth', 0.08, 2); setTimeout(() => tone(330, 0.4, 'sawtooth', 0.08, 1.5), 260);
+  $('#btnChFight').onclick = () => {
+    SFX.click();
+    const slots = [{ type: human.type, el: human.el }, { type: 'cpu', el: sym }, { type: 'off', el: 'H' }, { type: 'off', el: 'H' }];
+    startBattle({ slots, stocks: 2, stage: homeStage(el).id, challenger: sym });
+  };
+  $('#btnChLater').onclick = () => { SFX.click(); toSelect(); };
+}
+// teachers: type UNLOCKALL on the title screen to open every element, LOCKALL to start over
+(function () {
+  let typed = '';
+  addEventListener('keydown', (e) => {
+    if (gameState !== 'title' || e.key.length !== 1) return;
+    typed = (typed + e.key.toUpperCase()).slice(-9);
+    if (typed.endsWith('UNLOCKALL')) { prog.u = ROSTER.map((x) => x.sym); prog.fresh = []; saveProg(); updateProgText(); showBanner('ALL UNLOCKED', 1400); }
+    else if (typed.endsWith('LOCKALL') && !typed.endsWith('UNLOCKALL')) {
+      prog.u = ROSTER.filter((x) => x.starter).map((x) => x.sym); prog.fresh = []; prog.pending = null; saveProg();
+      sel.slots.forEach((sl) => { if (!isOpen(sl.el)) sl.el = 'H'; }); saveSel(); updateProgText(); showBanner('RESET', 1200);
+    }
+  });
+})();
+function updateProgText() { const t = $('#progTitle'); if (t) t.textContent = progText(); }
+
 // ------------------------------------------------------------------ menus
-const SCREENS = ['title', 'help', 'select', 'pause', 'results'];
+const SCREENS = ['title', 'help', 'select', 'pause', 'results', 'challenger'];
 function showScreen(id) { SCREENS.forEach((s) => $('#' + s).classList.toggle('hide', s !== id)); }
 const TYPES = ['k1', 'k2', 'pad0', 'pad1', 'pad2', 'pad3', 'cpu', 'off'];
 const TYPE_NAME = { k1: 'Keys 1 (WASD)', k2: 'Keys 2 (Arrows)', pad0: 'Gamepad 1', pad1: 'Gamepad 2', pad2: 'Gamepad 3', pad3: 'Gamepad 4', cpu: 'CPU', off: 'Off' };
@@ -1635,14 +1784,19 @@ function buildTable() {
     const [row, col] = D.cellOf(z);
     const sym = D.SYMBOLS[z - 1];
     const cat = D.catOf(z);
-    const play = BY_SYM[sym];
-    html += '<div class="cell' + (play ? ' play' : '') + '" data-sym="' + sym + '" style="grid-row:' + row + ';grid-column:' + col + ';background:' + D.CAT[cat].color + '"><i>' + z + '</i>' + sym + '<span class="pick"></span></div>';
+    const play = isOpen(sym);
+    html += '<div class="cell' + (play ? ' play' : ' locked') + (prog.fresh.indexOf(sym) >= 0 ? ' fresh' : '') + '" data-sym="' + sym + '" style="grid-row:' + row + ';grid-column:' + col + ';background:' + D.CAT[cat].color + '"><i>' + z + '</i>' + sym + '<span class="pick"></span></div>';
   }
   t.innerHTML = html;
+  t.querySelectorAll('.cell.locked').forEach((c) => {
+    c.onmouseenter = () => { sel.hover = c.dataset.sym; renderInfo(); };
+    c.onclick = () => { tone(150, 0.08, 'square', 0.04); sel.hover = c.dataset.sym; renderInfo(); };
+  });
   t.querySelectorAll('.cell.play').forEach((c) => {
     c.onmouseenter = () => { sel.hover = c.dataset.sym; renderInfo(); };
     c.onclick = () => {
       SFX.click();
+      prog.fresh = prog.fresh.filter((x) => x !== c.dataset.sym); saveProg(); c.classList.remove('fresh');
       const s = sel.slots[sel.active];
       s.el = c.dataset.sym;
       if (s.type === 'off') s.type = 'cpu';
@@ -1657,16 +1811,20 @@ function bar(label, v) { return '<div class="stat"><span>' + label + '</span><di
 function renderInfo() {
   const el = BY_SYM[sel.hover || sel.slots[sel.active].el];
   const st = el.stats;
-  const home = D.STAGES.find((s) => s.el === el.sym);
+  const home = homeStage(el);
+  const locked = !isOpen(el.sym);
   const eff = (s) => (s.effect ? ' <span style="color:#99e9f2">(' + D.EFFECT_TEXT[s.effect] + ')</span>' : '');
   $('#info').innerHTML = '<div class="big">' + '<div class="tile" style="background:linear-gradient(' + shade(D.CAT[el.cat].color, 1.25) + ',' + shade(D.CAT[el.cat].color, 0.85) + ')"><i>' + el.z + '</i>' + el.sym + '<s>' + el.mass + '</s></div>' +
     '<div><h3>' + el.name + '</h3><div class="nick">"' + el.nick + '"</div><div class="cat">' + D.CAT[el.cat].name + ' · ' + el.val + ' valence electron' + (el.val > 1 ? 's' : '') + '</div></div></div>' +
     '<div class="fact">' + el.fact + '</div>' +
+    (locked ? '<div class="lock">' + unlockHint(el.sym) + '</div>' : '') + (locked ? '' :
     bar('Weight', (st.w - 0.5) / 1.1) + bar('Speed', (st.spd - 0.09) / 0.12) + bar('Jumps', st.jumps / 4) + bar('Power', (st.pow - 0.8) / 0.5) +
     '<div class="moves"><b>Special:</b> ' + el.sp.n.name + eff(el.sp.n) + '<br><b>Up + Special:</b> ' + el.sp.u.name + '<br><b>Down + Special:</b> ' + el.sp.d.name + eff(el.sp.d) +
-    (home ? '<br><b>Home stage:</b> ' + home.name : '') + '</div>';
+    '<br><b>' + (home.el === el.sym ? 'Home stage' : 'Plays at') + ':</b> ' + home.name + '</div>');
 }
 function renderSelect() {
+  $('#progSel').textContent = '· ' + progText();
+  sel.slots.forEach((s) => { if (!isOpen(s.el)) s.el = 'H'; });
   // picks on the table
   document.querySelectorAll('#ptable .pick').forEach((p) => { p.innerHTML = ''; });
   sel.slots.forEach((s, i) => {
@@ -1703,6 +1861,7 @@ function renderSelect() {
 }
 function toSelect() {
   clearBattle();
+  buildTable();
   gameState = 'select';
   showScreen('select');
   renderSelect();
@@ -1715,7 +1874,7 @@ function fight() {
   let stageId = sel.stage;
   if (stageId === 'random') {
     // usually a home stage of one of the fighters
-    const homes = on.map((s) => D.STAGES.find((st) => st.el === s.el)).filter(Boolean);
+    const homes = on.map((s) => homeStage(BY_SYM[s.el]));
     stageId = (Math.random() < 0.7 && homes.length ? homes[Math.floor(Math.random() * homes.length)] : D.STAGES[Math.floor(Math.random() * D.STAGES.length)]).id;
   }
   startBattle({ slots: sel.slots.map((s) => Object.assign({}, s)), stocks: sel.stocks, stage: stageId });
@@ -1751,16 +1910,17 @@ async function setMenuScene() {
 $('#btnPlay').onclick = () => { ac(); SFX.click(); toSelect(); };
 $('#btnHelp').onclick = () => { ac(); SFX.click(); gameState = 'help'; showScreen('help'); };
 $('#btnHelpBack').onclick = () => { SFX.click(); gameState = 'title'; showScreen('title'); };
-$('#btnBack').onclick = () => { SFX.click(); gameState = 'title'; showScreen('title'); };
+$('#btnBack').onclick = () => { SFX.click(); gameState = 'title'; updateProgText(); showScreen('title'); };
 $('#btnFight').onclick = fight;
 $('#btnRandom').onclick = () => {
   SFX.click();
-  sel.slots.forEach((s) => { if (s.type !== 'off') s.el = ROSTER[Math.floor(Math.random() * ROSTER.length)].sym; });
+  sel.slots.forEach((s) => { if (s.type !== 'off') s.el = prog.u[Math.floor(Math.random() * prog.u.length)]; });
   renderSelect();
 };
 $('#btnResume').onclick = () => togglePause();
 $('#btnQuit').onclick = () => { SFX.click(); toSelect(); };
 buildTable();
+updateProgText();
 
 // touch controls (Keys 1 player)
 (function setupTouch() {
@@ -1795,7 +1955,7 @@ function loop(now) {
   if (gameState === 'battle') {
     acc += dt;
     let steps = 0;
-    while (acc >= STEP && steps < 5) { stepBattle(); updateStage(1 / 60); updateFx(); acc -= STEP; steps++; }
+    while (gameState === 'battle' && acc >= STEP && steps < 5) { stepBattle(); updateStage(1 / 60); updateFx(); acc -= STEP; steps++; }
     if (gameState === 'battle' || gameState === 'results') { fighters.forEach((f) => animateFighter(f, t)); updateHud(); updateCamera(false); }
   } else if (gameState === 'title' || gameState === 'select' || gameState === 'help') {
     updateStage(dt / 1000);
@@ -1822,7 +1982,7 @@ setMenuScene();
 requestAnimationFrame(loop);
 
 // for testing in the browser console
-window.AK = { cam: null, get fighters() { return fighters; }, get stage() { return stage; }, startBattle, sel, get state() { return gameState; },
+window.AK = { cam: null, get prog() { return prog; }, afterMatch, get fighters() { return fighters; }, get stage() { return stage; }, startBattle, sel, get state() { return gameState; },
   preview(list) { setMenuScene.lineup = list; return setMenuScene(); },
   step(n) { for (let i = 0; i < n && gameState === 'battle'; i++) { stepBattle(); updateStage(1 / 60); updateFx(); } } };
 })();

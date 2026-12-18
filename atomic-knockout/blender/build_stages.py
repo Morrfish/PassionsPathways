@@ -501,9 +501,134 @@ def bone_shape(name, L, c, m, axis='x', r=0.22):
     return p
 
 
+
+def seg(name, a, b, r, m, r2=None, z=0.0, verts=12):
+    """a bone from point a to point b (game x/y), at depth z"""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    L = math.hypot(dx, dy)
+    o = cyl(name, r, L, G((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, z), m, verts, rot=(0, math.atan2(dx, dy), 0), r2=r2)
+    return o
+
+
+def rbox(name, c, s, ang, m, bev=0.1):
+    """a box turned by ang degrees (counter-clockwise as the camera sees it)"""
+    o = box(name, (s[0], s[2], s[1]), G(*c), None, bev, 2)
+    o.rotation_euler = (0, -math.radians(ang), 0)
+    apply_all(o)
+    give(o, m)
+    return o
+
+
+def lerp_path(pts, step):
+    out = []
+    for i in range(len(pts) - 1):
+        (x1, y1, r1), (x2, y2, r2) = pts[i], pts[i + 1]
+        n = max(1, int(math.hypot(x2 - x1, y2 - y1) / step))
+        for k in range(n):
+            t = k / n
+            out.append((x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, r1 + (r2 - r1) * t))
+    out.append(pts[-1])
+    return out
+
+
+def trex(dz, bone, marble, T):
+    dark = mat('DisplayWall', '#173b45', 0, 0.8)
+    gold = mat('Plaque', '#e0b23a', 0.9, 0.3)
+    hole = mat('Socket', '#151515', 0, 0.9)
+    lamp = mat('Lamp', '#fff4d6', 0, 0.4, '#fff1c2', 3)
+    o = []
+    # display wall with a gold frame, lamps and a sign
+    o.append(gbox('Backdrop', (0, 6.5, dz - 2.2), (36, 16, 0.4), dark, 0.05, 2))
+    for (cx, cy, w, h) in ((0, 14.6, 36.8, 0.4), (0, -1.6, 36.8, 0.4), (-18.2, 6.5, 0.4, 16.4), (18.2, 6.5, 0.4, 16.4)):
+        o.append(gbox('Frame', (cx, cy, dz - 2.0), (w, h, 0.3), gold, 0.05, 1))
+    for x in (-12, 0, 12):
+        o.append(gcyl('Lamp', 0.5, 0.3, (x, 14.2, dz - 1.6), lamp, 16, axis='z'))
+    bpy.ops.object.text_add(location=G(0, 11.0, dz - 1.95))
+    t = bpy.context.active_object
+    t.data.body = 'TYRANNOSAURUS REX'
+    t.data.align_x = 'CENTER'
+    t.data.extrude = 0.06
+    t.data.size = 1.5
+    t.rotation_euler = (math.pi / 2, 0, 0)
+    bpy.ops.object.convert(target='MESH')
+    give(t, gold)
+    o.append(t)
+    sk = []
+    # spine: tail tip to the base of the skull
+    spine = lerp_path([(-14, 2.6, 0.14), (-9, 4.6, 0.26), (-4, 6.3, 0.38), (-1, 6.9, 0.44), (3, 6.8, 0.42),
+                       (5.2, 7.2, 0.36), (6.6, 8.3, 0.32)], 0.62)
+    for i, (x, y, r) in enumerate(spine):
+        sk.append(gball('Vert', r, (x, y, dz), bone, 10))
+        if -11 < x < 5:   # spikes on top of each bone of the back
+            sk.append(seg('Spine', (x, y), (x - 0.15, y + r * 2.2), r * 0.32, bone, r2=r * 0.12, z=dz, verts=6))
+        if x < -8:        # little bones under the tail
+            sk.append(seg('Chevron', (x, y), (x + 0.1, y - r * 2.4), r * 0.28, bone, r2=r * 0.1, z=dz, verts=6))
+    # ribs hang down from the back, longest in the middle
+    for i in range(9):
+        x = -0.6 + i * 0.5
+        y = 6.75 + i * 0.02
+        L = 3.2 - abs(i - 3.5) * 0.35
+        for zz in (0.55, -0.55):
+            a = (x, y - 0.2)
+            b = (x + 0.45, y - L * 0.55)
+            c = (x + 0.25, y - L)
+            sk.append(seg('Rib', a, b, 0.11, bone, z=dz + zz, verts=8))
+            sk.append(seg('Rib', b, c, 0.1, bone, r2=0.05, z=dz + zz, verts=8))
+            sk.append(gball('RibJ', 0.11, (b[0], b[1], dz + zz), bone, 8))
+    # hips
+    sk.append(gball('Hip', 1.0, (-1.8, 6.6, dz), bone, 16, s=(1.9, 0.8, 0.35)))
+    sk.append(seg('Pubis', (-1.4, 6.2), (0.6, 3.4), 0.22, bone, z=dz))
+    sk.append(gball('PubisBoot', 0.5, (0.8, 3.3, dz), bone, 12, s=(1.6, 0.6, 0.6)))
+    sk.append(seg('Ischium', (-2.2, 6.2), (-3.4, 4.2), 0.2, bone, r2=0.1, z=dz))
+    # two big legs, one stepping forward
+    for (zz, knee, ankle, foot, toe) in ((0.75, (-0.2, 3.6), (-1.6, 1.3), (-0.6, 0.3), (0.9, 0.12)),
+                                         (-0.75, (-2.6, 3.5), (-3.9, 1.4), (-3.0, 0.3), (-1.5, 0.12))):
+        hip = (-1.8, 6.0)
+        sk.append(seg('Femur', hip, knee, 0.36, bone, r2=0.3, z=dz + zz))
+        sk.append(seg('Shin', knee, ankle, 0.28, bone, r2=0.22, z=dz + zz))
+        sk.append(seg('Foot', ankle, foot, 0.2, bone, r2=0.16, z=dz + zz))
+        for j in (hip, knee, ankle, foot):
+            sk.append(gball('Joint', 0.38 if j is hip else 0.32, (j[0], j[1], dz + zz), bone, 12))
+        for dzz in (-0.25, 0, 0.25):
+            sk.append(seg('Toe', foot, (toe[0] - abs(dzz) * 1.2, toe[1]), 0.11, bone, r2=0.04, z=dz + zz + dzz, verts=6))
+    # tiny arms
+    for zz in (0.5, -0.5):
+        sh, el, hd = (5.0, 6.4), (5.6, 5.3), (6.5, 5.5)
+        sk.append(seg('Arm', sh, el, 0.12, bone, z=dz + zz, verts=8))
+        sk.append(seg('Arm', el, hd, 0.1, bone, z=dz + zz, verts=8))
+        for k in (-0.15, 0.15):
+            sk.append(seg('Claw', hd, (hd[0] + 0.45, hd[1] - 0.25 + k), 0.06, bone, r2=0.01, z=dz + zz, verts=6))
+    # big skull with an open jaw, eye socket and teeth
+    sk.append(gball('Cranium', 1.0, (7.6, 8.9, dz), bone, 18, s=(1.5, 1.25, 0.95)))
+    sk.append(rbox('Snout', (9.6, 8.75, dz), (3.4, 1.35, 1.25), -6, bone, 0.4))
+    sk.append(rbox('Brow', (8.3, 9.85, dz), (2.2, 0.45, 1.0), -4, bone, 0.2))
+    sk.append(rbox('Jaw', (9.1, 7.35, dz), (3.8, 0.55, 1.05), -16, bone, 0.22))
+    for zz in (0.5, -0.5):
+        sk.append(gball('Eye', 0.42, (8.0, 9.25, dz + zz), hole, 12, s=(1.0, 1.0, 0.5)))
+        sk.append(gball('Hole', 0.5, (9.4, 8.95, dz + zz * 1.06), hole, 12, s=(1.5, 0.75, 0.45)))
+        sk.append(gball('Nose', 0.2, (10.9, 8.95, dz + zz * 0.9), hole, 8, s=(1.2, 0.8, 0.5)))
+    tooth = mat('Tooth', '#fff9db', 0, 0.3)
+    for k in range(8):
+        x = 8.4 + k * 0.38
+        y = 8.07 - k * 0.04
+        sk.append(seg('Tooth', (x, y), (x + 0.05, y - 0.45), 0.08, tooth, r2=0.0, z=dz + 0.42, verts=6))
+        sk.append(seg('Tooth', (x, y), (x + 0.05, y - 0.45), 0.08, tooth, r2=0.0, z=dz - 0.42, verts=6))
+    for k in range(7):
+        x = 7.9 + k * 0.42
+        y = 7.68 - (x - 7.4) * 0.29
+        sk.append(seg('Tooth', (x, y), (x - 0.03, y + 0.4), 0.07, tooth, r2=0.0, z=dz + 0.38, verts=6))
+    sk.append(gbox('Plinth', (-2, -0.6, dz), (24, 1.2, 5), marble, 0.1, 2))
+    sk.append(gbox('Plaque', (-2, -0.6, dz + 2.52), (5, 0.7, 0.06), gold, 0, 1))
+    tr = named(sk, 'TRex', origin=(0, -1.2, dz))
+    tr.scale = (0.8, 0.8, 0.8)
+    apply_all(tr)
+    o.append(tr)
+    return o
+
+
 def st_museum(S, T):
     marble = textured('Marble', T, 'marble', rough=0.25)
-    bone = mat('Fossil', '#e8d5b0', 0, 0.55)
+    bone = mat('Fossil', '#f4e8cc', 0, 0.5)
     rope = mat('RedRope', '#c92a2a', 0, 0.5)
     brass = mat('Brass', '#d4a72c', 0.9, 0.3)
     o = [ground(S, marble, 5, 0.8, 0.1, 3)]
@@ -511,27 +636,11 @@ def st_museum(S, T):
         o.append(gbox('Step', (0, -0.95 - k * 0.35, 2.7 + k * 0.5), (W(S) + 1 + k, 0.35, 0.6), marble))
     o.append(gbox('HallFloor', (0, -2, -12), (100, 0.4, 30), marble, 0, 1, 4))
     o.append(gbox('HallWall', (0, 12, -26), (100, 30, 1), textured('WallM', T, 'wall', color='#e9d8b8', rough=0.6), 0, 1, 4))
-    for x in range(-30, 34, 8):
+    for x in (-30, -22, 22, 30):
         o.append(named([gcyl('Column', 1.0, 22, (x, 9, -20), marble, 24), gbox('Cap', (x, 20.3, -20), (2.6, 0.6, 2.6), marble),
                         gbox('Base', (x, -1.5, -20), (2.6, 0.6, 2.6), marble)], 'Column%d' % x))
-    # dinosaur skeleton behind the stage
-    dz = -13
-    sk = []
-    pts = [(-12 + i * 1.0, 8 + math.sin(i / 24 * math.pi) * 3 - (0.12 * (i - 16) ** 2 / 8 if i > 16 else 0)) for i in range(25)]
-    for (x, y) in pts:
-        sk.append(gball('Vert', 0.45, (x, y, dz), bone, 12))
-    for (x, y) in pts[6:16]:
-        r = gtorus('Rib', 1.6, 0.12, (x, y - 1.6, dz), bone, 'x', 24, 6)
-        sk.append(r)
-    hx, hy = pts[-1]
-    sk += [gbox('Skull', (hx + 1.4, hy + 0.6, dz), (2.8, 1.5, 1.2), bone, 0.3, 3), gbox('Jaw', (hx + 1.6, hy - 0.3, dz), (2.4, 0.4, 1.0), bone, 0.15, 2)]
-    for k in range(6):
-        sk.append(gcyl('Tooth', 0.08, 0.35, (hx + 0.6 + k * 0.38, hy - 0.05, dz + 0.45), mat('Tooth', '#fff9db', 0, 0.3), 6, r2=0))
-    for (lx, ly) in ((-3, 7), (2, 9)):
-        sk += bone_shape('Leg', 6, (lx, ly - 4, dz), bone, 'y', 0.3)
-    sk += bone_shape('Arm', 2, (hx - 2, hy - 2, dz + 0.3), bone, 'y', 0.12)
-    sk.append(gbox('Plinth', (0, -0.6, dz), (26, 1.2, 5), marble, 0.1, 2))
-    o.append(named(sk, 'TRex'))
+    # dinosaur skeleton on a dark display wall so the pale bones stand out
+    o += trex(-17.0, bone, marble, T)
     for x in (-8, -3, 3, 8):
         o.append(gcyl('Post', 0.1, 1.4, (x, 0.7, 2.2), brass, 12))
     for x in (-5.5, 0, 5.5):
