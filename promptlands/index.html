@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Promptlands: Build With Words</title>
+<meta name="description" content="A block-building sandbox where you invent your own materials by describing them. Type 'glowing purple crystal that bounces' and build with it.">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d1030;color:#f4f1ff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none;-webkit-user-select:none}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hide{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+kbd{display:inline-block;min-width:1.5em;padding:1px 6px;border-radius:5px;background:#f4f1ff;color:#1a1640;font:700 .85em ui-monospace,monospace;text-align:center;box-shadow:0 2px 0 #8d86c9}
+.btn{padding:10px 18px;border-radius:12px;background:#ffb938;color:#2a1a00;font-weight:800;box-shadow:0 4px 0 #b97a08;transition:transform .08s}
+.btn:hover{transform:translateY(-1px)}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b97a08}
+.btn.alt{background:#4a44a0;color:#fff;box-shadow:0 4px 0 #2b2670}.btn.alt:active{box-shadow:0 1px 0 #2b2670}
+.btn.big{font-size:1.25rem;padding:14px 30px}
+.btn:disabled{opacity:.45;cursor:default}
+
+/* play screen */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+#cross{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px;opacity:.85}
+#cross:before,#cross:after{content:"";position:absolute;background:#fff;box-shadow:0 0 2px #000}
+#cross:before{left:9px;top:2px;width:2px;height:16px}#cross:after{top:9px;left:2px;height:2px;width:16px}
+#tint{position:absolute;inset:0;opacity:0}
+#bar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:5px;padding:6px;background:rgba(18,14,50,.72);border-radius:14px;border:2px solid rgba(255,255,255,.18);pointer-events:auto}
+.slot{position:relative;width:52px;height:52px;border-radius:9px;background:rgba(255,255,255,.08);border:2px solid transparent;display:grid;place-items:center}
+.slot canvas{width:40px;height:40px;image-rendering:pixelated}
+.slot.on{border-color:#ffb938;background:rgba(255,185,56,.2);transform:translateY(-4px)}
+.slot i{position:absolute;left:4px;top:1px;font:700 10px ui-monospace,monospace;opacity:.7;font-style:normal}
+#held{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);padding:4px 12px;border-radius:999px;background:rgba(18,14,50,.75);font-weight:700;white-space:nowrap;transition:opacity .4s}
+#toast{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10px 18px;border-radius:12px;background:rgba(18,14,50,.88);border:2px solid #ffb938;font-weight:700;text-align:center;max-width:min(90vw,560px);opacity:0;transition:opacity .35s}
+#tools{position:absolute;right:10px;top:10px;display:flex;gap:8px;pointer-events:auto}
+#tools button{padding:8px 13px;border-radius:11px;background:rgba(18,14,50,.75);border:2px solid rgba(255,255,255,.2);font-weight:700}
+#tools button:hover{border-color:#ffb938}
+#tools .pulse{animation:pulse 1.2s infinite;border-color:#ffb938}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(255,185,56,.35)}}
+#help{position:absolute;left:10px;bottom:10px;font-size:13px;line-height:1.9;background:rgba(18,14,50,.62);padding:8px 12px;border-radius:11px;max-width:300px}
+#help b{color:#ffcf73}
+#mode{position:absolute;left:10px;top:40px;font-size:13px;font-weight:700;background:rgba(18,14,50,.62);padding:4px 10px;border-radius:999px}
+#mode:empty{display:none}
+
+/* full-screen cards */
+.screen{position:fixed;inset:0;z-index:20;display:grid;justify-items:center;align-items:safe center;background:rgba(10,8,34,.55);backdrop-filter:blur(3px);overflow:auto;padding:16px}
+.card{width:min(940px,100%);background:#1b1750;border:3px solid #3b3590;border-radius:22px;padding:18px 22px;box-shadow:0 18px 60px rgba(0,0,0,.5);user-select:text;-webkit-user-select:text}
+.card h2{margin:0 0 4px;font-size:1.7rem;letter-spacing:.3px}
+.card p.sub{margin:0 0 14px;color:#c9c3f5}
+.x{float:right;font-size:1.3rem;width:38px;height:38px;border-radius:50%;background:#332d85}
+.x:hover{background:#4a44a0}
+
+#title{background:linear-gradient(rgba(10,8,34,.25),rgba(10,8,34,.7))}
+#title .card{width:min(680px,100%);text-align:center;background:rgba(27,23,80,.9)}
+#logo{font-size:clamp(2.6rem,8vw,4.6rem);font-weight:900;letter-spacing:-1px;line-height:1;margin:6px 0 2px;color:#ffb938;text-shadow:0 4px 0 #8a4e00,0 8px 0 rgba(0,0,0,.35)}
+#logo span{color:#7fe6f0;text-shadow:0 4px 0 #1c6a78,0 8px 0 rgba(0,0,0,.35)}
+#tag{font-size:1.15rem;color:#e8e4ff;margin:10px 0 18px}
+#title .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+#how{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px;text-align:left;font-size:.92rem}
+#how div{background:#262068;border-radius:12px;padding:10px 12px}
+#how b{display:block;color:#ffcf73;margin-bottom:3px}
+@media(max-width:620px){#how{grid-template-columns:1fr}}
+
+/* the Forge */
+#forgeGrid{display:grid;grid-template-columns:1.25fr 1fr;gap:20px}
+@media(max-width:760px){#forgeGrid{grid-template-columns:1fr}}
+#prompt{width:100%;height:66px;resize:none;border-radius:12px;border:3px solid #5a52c8;background:#0f0c36;color:#fff;font:600 1.1rem system-ui,sans-serif;padding:10px 12px;outline:none}
+#prompt:focus{border-color:#ffb938}
+.lbl{font-size:.76rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#a9a2e8;margin:9px 0 5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:3px 9px;border-radius:999px;background:#2e2878;font-size:.84rem;font-weight:600}
+button.chip:hover{background:#4a44a0}
+.chip.color{background:#7a2e58}.chip.look{background:#2a6a52}.chip.power{background:#8a5a12}.chip.detail{background:#2e5a8a}.chip.picture{background:#6a3a9a}.chip.shade{background:#555}.chip.new{background:#3a3a55;font-style:italic}
+#hints{display:grid;gap:6px;font-size:.88rem}
+#hints span{color:#a9a2e8;font-weight:700;margin-right:4px}
+#pvBox{background:#0f0c36;border-radius:16px;padding:14px;text-align:center}
+#pv{width:150px;height:150px;image-rendering:pixelated}
+#pvFaces{display:flex;gap:8px;justify-content:center;margin-top:4px}
+#pvFaces canvas{width:48px;height:48px;image-rendering:pixelated;border-radius:6px;border:2px solid #332d85}
+#mname{width:100%;margin-top:10px;border-radius:10px;border:2px solid #5a52c8;background:#1b1750;color:#fff;font:800 1.1rem system-ui;padding:7px 10px;text-align:center;outline:none}
+#powers{list-style:none;margin:10px 0 0;padding:0;text-align:left;font-size:.95rem;display:grid;gap:4px}
+#powers li{background:#262068;border-radius:9px;padding:5px 10px}
+#powers li.none{background:none;color:#a9a2e8;font-style:italic}
+#forgeBtns{display:flex;gap:10px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+
+/* my blocks */
+#bagGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px;max-height:52vh;overflow:auto;padding:2px}
+.cell{position:relative;background:#262068;border-radius:12px;padding:8px 4px 6px;text-align:center;border:2px solid transparent}
+.cell:hover{border-color:#ffb938}
+.cell canvas{width:48px;height:48px;image-rendering:pixelated}
+.cell span{display:block;font-size:.74rem;font-weight:700;line-height:1.15;margin-top:3px;overflow:hidden;text-overflow:ellipsis}
+.cell .del{position:absolute;right:2px;top:2px;width:20px;height:20px;border-radius:50%;background:#7a2e3a;font-size:.7rem;display:none}
+.cell:hover .del{display:block}
+#bagInfo{min-height:2.6em;margin-top:10px;color:#c9c3f5;font-size:.92rem}
+
+#pause .card{width:min(460px,100%);text-align:center}
+#pause .col{display:grid;gap:10px;margin-top:14px}
+#pause label{display:flex;gap:10px;align-items:center;justify-content:center;font-weight:700}
+#pause small{color:#a9a2e8}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud" class="hide">
+  <div id="tint"></div>
+  <div id="cross"></div>
+  <div id="toast"></div>
+  <div id="mode"></div>
+  <div id="tools">
+    <button id="bForge" class="pulse">✨ Forge <kbd>F</kbd></button>
+    <button id="bBag">🎒 My Blocks <kbd>E</kbd></button>
+    <button id="bMenu">☰</button>
+  </div>
+  <div id="help">
+    <b>Move</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> &nbsp;<b>Jump</b> <kbd>Space</kbd> &nbsp;<b>Run</b> <kbd>Shift</kbd><br>
+    <b>Break</b> left click or <kbd>Z</kbd> &nbsp;<b>Place</b> right click or <kbd>X</kbd><br>
+    <b>Copy a block</b> <kbd>C</kbd> &nbsp;<b>Fly</b> <kbd>G</kbd> &nbsp;<b>Day/Night</b> <kbd>T</kbd><br>
+    <b>Hide this</b> <kbd>H</kbd>
+  </div>
+  <div id="held"></div>
+  <div id="bar"></div>
+</div>
+
+<div id="title" class="screen">
+  <div class="card">
+    <div id="logo">Prompt<span>lands</span></div>
+    <div id="tag">Build a world out of blocks you invent with words.</div>
+    <div class="row">
+      <button class="btn big" id="bPlay">▶ Play</button>
+      <button class="btn alt big hide" id="bNew">New World</button>
+    </div>
+    <div id="how">
+      <div><b>1. Describe it</b>Open the Forge and type what you want, like <i>glowing purple crystal that bounces</i>.</div>
+      <div><b>2. Forge it</b>Your words become a brand new block with its own look and powers.</div>
+      <div><b>3. Build with it</b>Place it, stack it, walk on it. Your world saves in this browser.</div>
+    </div>
+  </div>
+</div>
+
+<div id="forge" class="screen hide">
+  <div class="card">
+    <button class="x" data-close>✕</button>
+    <h2>✨ Material Forge</h2>
+    <p class="sub">Describe a block. The words you choose decide how it looks and what it does.</p>
+    <div id="forgeGrid">
+      <div>
+        <textarea id="prompt" maxlength="120" placeholder="glowing purple crystal that bounces" spellcheck="false"></textarea>
+        <div class="lbl">Words the Forge used</div>
+        <div class="chips" id="used"></div>
+        <div class="lbl">Try adding</div>
+        <div id="hints"></div>
+        <div class="lbl">Need an idea?</div>
+        <div class="chips" id="ideas"></div>
+      </div>
+      <div>
+        <div id="pvBox">
+          <canvas id="pv" width="170" height="170"></canvas>
+          <div id="pvFaces"><canvas id="pvTop" width="16" height="16" title="Top"></canvas><canvas id="pvSide" width="16" height="16" title="Side"></canvas></div>
+          <input id="mname" maxlength="28" placeholder="Name your block" spellcheck="false">
+        </div>
+        <ul id="powers"></ul>
+      </div>
+    </div>
+    <div id="forgeBtns">
+      <button class="btn alt" id="bAgain">🔁 Try another look</button>
+      <button class="btn" id="bAdd">✅ Add to my blocks</button>
+    </div>
+  </div>
+</div>
+
+<div id="bag" class="screen hide">
+  <div class="card">
+    <button class="x" data-close>✕</button>
+    <h2>🎒 My Blocks</h2>
+    <p class="sub">Click a block to put it in your hand. <button class="chip" id="bagForge">✨ Make a new one</button></p>
+    <div id="bagGrid"></div>
+    <div id="bagInfo"></div>
+  </div>
+</div>
+
+<div id="pause" class="screen hide">
+  <div class="card">
+    <h2>Paused</h2>
+    <div class="col">
+      <button class="btn big" id="bResume">▶ Keep building</button>
+      <label>How far you can see <input type="range" id="view" min="3" max="8" step="1"></label>
+      <button class="btn alt" id="bSave">💾 Save to a file</button>
+      <button class="btn alt" id="bLoad">📂 Open a saved file</button>
+      <button class="btn alt" id="bReset">🌍 Start a new world</button>
+      <small>Your world saves by itself in this browser. Save to a file to move it to another computer.</small>
+      <input type="file" id="file" accept=".json,application/json" class="hide">
+    </div>
+  </div>
+</div>
+
+<script src="js/three.min.js"></script>
+<script src="js/materials.js?v=1"></script>
+<script src="js/world.js?v=1"></script>
+<script src="js/game.js?v=1"></script>
+<script src="../arcade/back.js" data-pos="tl"></script>
+</body>
+</html>
