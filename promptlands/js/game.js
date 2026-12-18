@@ -124,7 +124,7 @@
     gone.forEach(v => rawSet(v.x, v.y, v.z, v.id)); const s = snapshot0(); gone.forEach(v => rawSet(v.x, v.y, v.z, 0)); return s;
   }
   function snapshot0() {
-    return { home: P.home || undefined, surv: surv || undefined, hp, sparks, inv: surv ? inv : undefined, v: 1, seed: PL.seed, edits: PL.exportEdits(), mats: customs().map(m => ({ id: m.id, name: m.name, prompt: m.prompt, variant: m.variant, spec: m.spec, tweak: m.tweak || undefined })), nextId: PL.nextId, gen: PL.gen, player: [P.x, P.y, P.z, P.yaw, P.pitch, P.fly ? 1 : 0], hotbar, sel, time, view: PL.viewDist, mobs: Mobs.exportAll() };
+    return { home: P.home || undefined, surv: surv || undefined, hp, sparks, inv: surv ? inv : undefined, v: 1, seed: PL.seed, edits: PL.exportEdits(), mats: customs().map(m => ({ id: m.id, name: m.name, prompt: m.prompt, variant: m.variant, spec: m.spec, tweak: m.tweak || undefined, mix: m.mix || undefined })), nextId: PL.nextId, gen: PL.gen, player: [P.x, P.y, P.z, P.yaw, P.pitch, P.fly ? 1 : 0], hotbar, sel, time, view: PL.viewDist, mobs: Mobs.exportAll() };
   }
   function save() {
     if (guest || (state === 'title' && !hasSave)) return;       // a guest never saves a friend's world over their own
@@ -171,7 +171,7 @@
     }
     const hv = hotbar[sel], m = hv >= ITEM ? gearOf(hv) : hv >= MOB ? Mobs.kinds[hv - MOB] : mats[hv], h = $('held'); h.textContent = m ? (hv >= ITEM ? '⚔️ ' : hv >= MOB ? '🐾 ' : '') + m.name : 'Empty hand'; h.style.opacity = 1; clearTimeout(heldT); heldT = setTimeout(() => { h.style.opacity = 0; }, 2200);
   }
-  function show(id) { ['title', 'forge', 'bag', 'pause', 'room', 'pick'].forEach(s => $(s).classList.toggle('hide', s !== id)); }
+  function show(id) { ['title', 'forge', 'bag', 'pause', 'room', 'pick', 'craft'].forEach(s => $(s).classList.toggle('hide', s !== id)); }
   let touch = false;                                     // true once the player touches the screen: tablet controls
   function lock() { if (NOLOCK || touch) return; const r = canvas.requestPointerLock && canvas.requestPointerLock(); if (r && r.catch) r.catch(() => { }); }
   function play() { state = 'play'; show(null); $('hud').classList.remove('hide'); lock(); audio(); for (const k in keys) keys[k] = false; }
@@ -179,7 +179,7 @@
     if (state === 'title') return;
     state = id; show(id); if (document.pointerLockElement) document.exitPointerLock();
     for (const k in keys) keys[k] = false;
-    if (id === 'forge') openForge(); else { editId = 0; } if (id === 'bag') drawBag(); if (id === 'pause') { $('view').value = PL.viewDist; save(); }
+    if (id === 'forge') openForge(); else { editId = 0; } if (id === 'bag') drawBag(); if (id === 'craft') openCraft(); if (id === 'pause') { $('view').value = PL.viewDist; save(); }
   }
   document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && state === 'play' && !NOLOCK && !touch) openPanel('pause'); });
   document.querySelectorAll('[data-close]').forEach(b => { b.onclick = play; });
@@ -495,6 +495,94 @@
     hotbar = hotbar.map(h => h === id ? 0 : h); drawBar(); save();
   }
 
+
+  /* ---------- the Crafting Table: mix two blocks into something new ---------- */
+  const RECIPES = [['sand', 'coal', 'glass'], ['log', 'log', 'planks'], ['stone', 'stone', 'brick'], ['log', 'coal', 'lamp'], ['planks', 'coal', 'lamp'], ['leaves', 'leaves', 'ladder'], ['sand', 'sand', 'sandstone'], ['snow', 'water', 'ice'], ['stone', 'gem', 'pframe'], ['crystal', 'gem', 'portal']];
+  const WTYPES = ['sword', 'pickaxe', 'axe', 'hammer', 'spear', 'dagger', 'bow', 'wand'];
+  let cSlot = [0, 0], cAt = 0, cOut = 'block', cVar = 0, cRes = null, cNamed = false;
+  const recipeFor = (a, b) => { const r = RECIPES.find(r => (B[r[0]] === a && B[r[1]] === b) || (B[r[0]] === b && B[r[1]] === a)); return r && mats[B[r[2]]] ? B[r[2]] : 0; };
+  function mixSpec(a, b, v) {                 // a new block with the look of one and the color and powers of both
+    if (v % 2) { const t = a; a = b; b = t; }
+    const A = a.spec, S = b.spec, tw = { pattern: A.pattern, c1: A.c1.slice(0, 3), c2: ((v % 4 >= 2 && S.c2) || S.c1).slice(0, 3), props: {}, ov: {} };
+    for (const k in A.props) tw.props[k] = true; for (const k in S.props) tw.props[k] = true;
+    (A.overlays || []).concat(S.overlays || []).forEach(o => { tw.ov[o] = true; });
+    const st = A.stamp ? A : S.stamp ? S : null; if (st) { tw.stamp = st.stamp; if (st.stampColor) tw.stampColor = st.stampColor.slice(0, 3); }
+    const gc = S.glowColor || A.glowColor; if (gc) tw.glowColor = gc.slice(0, 3);
+    const r = PL.parsePrompt('', 0); PL.applyTweak(r.spec, tw);
+    if (A.paint || S.paint) {                 // a painted block: blend the two pictures together
+      const pt = {}; ['top', 'side', 'bottom'].forEach(f => { const x = PL.renderTileHi(A, f, 0), y = PL.renderTileHi(S, f, 0), o = new Uint8ClampedArray(x.length); for (let i = 0; i < x.length; i += 4) { o[i] = (x[i] + y[i]) >> 1; o[i + 1] = (x[i + 1] + y[i + 1]) >> 1; o[i + 2] = (x[i + 2] + y[i + 2]) >> 1; o[i + 3] = Math.max(x[i + 3], y[i + 3]); } pt[f] = PL.encodePaint(o); });
+      r.spec.paint = pt; delete r.spec.props.animated;
+    }
+    return { spec: r.spec, tweak: tw };
+  }
+  const mixName = (a, b) => { const w = (a.name + ' ' + b.name).split(/\s+/).filter((x, i, l) => l.findIndex(y => y.toLowerCase() === x.toLowerCase()) === i); return w.join(' ').slice(0, 28).trim(); };
+  function craftResult() {
+    const a = mats[cSlot[0]], b = mats[cSlot[1]]; if (!a || !b) return null;
+    const need = {}; const per = cOut === 'weapon' ? 2 : 1; need[a.id] = (need[a.id] || 0) + per; need[b.id] = (need[b.id] || 0) + per;
+    const short = surv ? Object.keys(need).filter(id => (inv[id] || 0) < need[id]).map(id => mats[id].name) : [];
+    if (cOut === 'weapon') { const pw = PL.parseWeapon(mixName(a, b) + ' ' + WTYPES[cVar % WTYPES.length], 0); return { kind: 'weapon', name: pw.name, pw, need, short }; }
+    const rid = recipeFor(a.id, b.id); if (rid && !cVar) return { kind: 'recipe', id: rid, name: mats[rid].name, spec: mats[rid].spec, need, short, n: 4 };
+    if (a.id === b.id) return { kind: 'same', name: a.name, need, short };
+    const lo = Math.min(a.id, b.id), hi = Math.max(a.id, b.id), v = ((rid ? cVar - 1 : cVar) % 4) ^ (a.id === lo ? 0 : 1), key = lo + '+' + hi + '.' + v, old = mats.find(m => m && m.mix === key);
+    if (old) return { kind: 'old', id: old.id, name: old.name, spec: old.spec, need, short, n: 4 };
+    const mx = mixSpec(mats[lo], mats[hi], v); return { kind: 'new', name: mixName(a, b), spec: mx.spec, tweak: mx.tweak, mix: key, need, short, n: 4 };
+  }
+  function drawCube(cv, spec) {
+    const g = cv.getContext('2d'), s = cv.width, h = s / 2, q = s / 4, k = .84, o = s * (1 - k) / 2; g.imageSmoothingEnabled = false; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, s, s);
+    if (!spec) return;
+    const tile = f => { const c = document.createElement('canvas'); c.width = c.height = 32; drawFace(c, spec, f, 0); return c; }, top = tile('top'), side = tile('side');
+    if (spec.props.glow) { const c = spec.glowColor || spec.c1, gr = g.createRadialGradient(h, h, s / 8, h, h, h); gr.addColorStop(0, 'rgba(' + c.join(',') + ',.55)'); gr.addColorStop(1, 'rgba(' + c.join(',') + ',0)'); g.fillStyle = gr; g.fillRect(0, 0, s, s); }
+    const face = (c, a, b, cc, d, e, f, dark) => { g.setTransform(a * k, b * k, cc * k, d * k, e * k + o, f * k + o); g.drawImage(c, 0, 0); if (dark) { g.fillStyle = 'rgba(0,0,0,' + dark + ')'; g.fillRect(0, 0, 32, 32); } };
+    face(top, h / 32, q / 32, -h / 32, q / 32, h, 0, 0); face(side, h / 32, q / 32, 0, h / 32, 0, q, spec.props.glow ? 0 : .16); face(side, h / 32, -q / 32, 0, h / 32, h, h, spec.props.glow ? 0 : .36);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+  }
+  function drawCraft() {
+    [0, 1].forEach(i => { const b = $('cS' + i), m = mats[cSlot[i]]; b.innerHTML = ''; b.classList.toggle('on', cAt === i); if (m) { b.appendChild(PL.iconFor(m.id, 48)); const sp = document.createElement('span'); sp.textContent = m.name; b.appendChild(sp); } else b.innerHTML = '<span class="q">?</span><span>Pick a block</span>'; });
+    $('cBlock').classList.toggle('on', cOut === 'block'); $('cWeapon').classList.toggle('on', cOut === 'weapon');
+    const r = cRes = craftResult(), pw = $('cPowers'), cv = $('cPv'), g = cv.getContext('2d'); pw.innerHTML = ''; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+    const li = t => { const l = document.createElement('li'); l.textContent = t; pw.appendChild(l); };
+    $('cName').classList.toggle('hide', !r || r.kind === 'recipe' || r.kind === 'old' || r.kind === 'same');
+    if (!r) { $('cTitle').textContent = 'Pick two blocks to mix'; li('Any two blocks make something. The new block gets the look of one and the color and powers of both.'); }
+    else if (r.kind === 'same') { $('cTitle').textContent = 'Two of the same'; li('Mixing ' + r.name + ' with itself just makes ' + r.name + '. Try two different blocks' + (cOut === 'block' ? ', or make a weapon from it.' : '.')); }
+    else if (r.kind === 'weapon') { $('cTitle').textContent = r.name; g.imageSmoothingEnabled = false; g.drawImage(PL.weaponIcon(r.pw.spec, 16), 12, 12, cv.width - 24, cv.height - 24); r.pw.traits.forEach(t => li(t[0] + ' ' + t[1])); }
+    else { $('cTitle').textContent = (r.n > 1 ? r.n + ' × ' : '') + r.name; drawCube(cv, r.spec); if (r.kind === 'recipe') li('📖 A recipe! These two always make ' + r.name + '.'); if (r.kind === 'old') li('📖 You have made this mix before.'); Object.keys(r.spec.props).forEach(p => { const info = PL.PROP_INFO[p]; if (info) li(info.icon + ' ' + info.text); }); if (!pw.children.length) li('A plain building block.'); }
+    if (r && r.kind !== 'same' && !cNamed) $('cName').value = r.name;
+    if (r && surv) li(r.short.length ? '⛔ You need more ' + r.short.join(' and ') + ' (uses ' + (cOut === 'weapon' ? 2 : 1) + ' of each).' : '🎒 Uses ' + Object.keys(r.need).map(id => r.need[id] + ' ' + mats[id].name).join(' and ') + '.');
+    $('cGo').disabled = !r || r.kind === 'same' || r.short.length > 0; $('cAgain').disabled = !r || r.kind === 'same';
+    const grid = $('cGrid'); grid.innerHTML = '';
+    customs().reverse().concat(mats.filter(m => m && m.builtin && !m.unbreakable && m.id !== B.spawner)).forEach(m => {
+      if (surv && !inv[m.id]) return;
+      const c = document.createElement('button'); c.className = 'cell'; c.appendChild(PL.iconFor(m.id, 48)); const sp = document.createElement('span'); sp.textContent = (surv ? inv[m.id] + ' × ' : '') + m.name; c.appendChild(sp);
+      c.onclick = () => { cSlot[cAt] = m.id; cAt = 1 - cAt; cVar = 0; cNamed = false; sfx.click(); drawCraft(); };
+      grid.appendChild(c);
+    });
+    if (!grid.children.length) grid.innerHTML = '<p class="sub">Your pack is empty. Break some blocks first, then come back to mix them.</p>';
+  }
+  function openCraft() { cOut = 'block'; const rec = $('cRecipes'); if (!rec.children.length) RECIPES.forEach(r => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = r.slice(0, 2).map(k => mats[B[k]].name).join(' + ') + ' = ' + mats[B[r[2]]].name; b.onclick = () => { if (surv && (!inv[B[r[0]]] || !inv[B[r[1]]])) { toast('You need ' + mats[B[r[0]]].name + ' and ' + mats[B[r[1]]].name + ' in your pack first.', 3); return; } cSlot = [B[r[0]], B[r[1]]]; cOut = 'block'; cVar = 0; cNamed = false; sfx.click(); drawCraft(); }; rec.appendChild(b); }); cSlot = cSlot.map(id => mats[id] && (!surv || inv[id]) ? id : 0); cAt = cSlot[0] ? (cSlot[1] ? 0 : 1) : 0; cVar = 0; cNamed = false; drawCraft(); }
+  (function buildCraft() {
+    [0, 1].forEach(i => { $('cS' + i).onclick = () => { cAt = i; sfx.click(); drawCraft(); }; });
+    $('cBlock').onclick = () => { cOut = 'block'; cVar = 0; cNamed = false; sfx.click(); drawCraft(); };
+    $('cWeapon').onclick = () => { cOut = 'weapon'; cVar = 0; cNamed = false; sfx.click(); drawCraft(); };
+    $('cAgain').onclick = () => { cVar++; cNamed = false; sfx.click(); drawCraft(); };
+    $('cName').addEventListener('input', () => { cNamed = true; });
+    $('cGo').onclick = () => {
+      const r = cRes; if (!r || r.kind === 'same' || r.short.length) return;
+      const name = ($('cName').value.trim() || r.name).slice(0, 28), spend = () => { if (surv) for (const id in r.need) inv[id] = Math.max(0, (inv[id] || 0) - r.need[id]); };
+      if (r.kind === 'weapon') { spend(); const w = addGear(name, r.pw.name.toLowerCase(), r.pw.spec); sel = toHand(ITEM + w.id); drawBar(); sfx.forge(); save(); play(); toast('⚔️ You crafted ' + name + '! It is in your hand.', 5); return; }
+      let id = r.id;
+      if (r.kind === 'new') {
+        const def = { name, prompt: '', variant: 0, spec: r.spec, tweak: r.tweak, mix: r.mix };
+        if (guest) { spend(); Net.send({ t: 'newmat', def, n: r.n }); drawBar(); play(); toast('Sending your new block to the world…', 2); return; }
+        const m = PL.addMaterial(def); if (!m) { toast('Your block shelf is full! Delete a block you made in My Blocks first.'); return; }
+        if (Net.online) out({ t: 'mat', def: defOf(m), edit: 0 }); id = m.id; madeOne = true; $('bForge').classList.remove('pulse');
+      }
+      spend(); if (surv) give(id, r.n); const i = hotbar.indexOf(id); if (i >= 0) sel = i; else hotbar[sel] = id;
+      drawBar(); sfx.forge(); save(); cVar = 0; cNamed = false;
+      toast('🔨 You crafted ' + (surv ? r.n + ' ' : '') + mats[id].name + '!', 3);
+      if (surv) openCraft(); else play();
+    };
+  })();
+
   /* ---------- pause menu ---------- */
   $('bResume').onclick = play;
   $('view').oninput = e => { PL.viewDist = +e.target.value; };
@@ -516,7 +604,7 @@
     r.onload = () => { try { const s = JSON.parse(r.result); if (!s || s.v !== 1 || typeof s.seed !== 'number') throw 0; restore(s); hasSave = true; save(); play(); toast('World opened!'); } catch (err) { alert('That file is not a Promptlands world.'); } };
     r.readAsText(f); e.target.value = '';
   };
-  $('bForge').onclick = () => openPanel('forge'); $('bBag').onclick = () => openPanel('bag'); $('bMenu').onclick = () => openPanel('pause'); $('bagForge').onclick = () => openPanel('forge');
+  $('bForge').onclick = () => openPanel('forge'); $('bBag').onclick = () => openPanel('bag'); $('bMenu').onclick = () => openPanel('pause'); $('bagForge').onclick = () => openPanel('forge'); $('bCraft').onclick = () => openPanel('craft'); $('bagCraft').onclick = () => openPanel('craft');
   $('bPlay').onclick = () => { if (!hasSave) { hasSave = true; save(); } play(); if (!madeOne) toast(touch ? 'Welcome! Tap ✨ Forge to invent your first block or creature.' : 'Welcome! Press F to open the Forge and invent your first block or creature.', 6); };
   $('bNew').onclick = () => openPick('title');
 
@@ -614,6 +702,7 @@
       if (k.startsWith('Digit')) { const n = +k.slice(5); if (n >= 1 && n <= 9) { sel = n - 1; drawBar(); } }
       else if (k === 'KeyF') { e.preventDefault(); openPanel('forge'); }
       else if (k === 'KeyE') openPanel('bag');
+      else if (k === 'KeyK') openPanel('craft');
       else if (k === 'KeyG') { if (surv) toast('No flying in Survival. Try riding a flying creature!', 3); else { P.fly = !P.fly; P.vy = 0; toggleFly(); } }
       else if (k === 'Slash' || k === 'Enter') { e.preventDefault(); openCmd(); }
       else if (k === 'KeyT') flipTime();
@@ -862,8 +951,8 @@
   const rawSet = PL.setBlock;
   PL.setBlock = function (x, y, z, id) { const ok = rawSet(x, y, z, id); if (ok) { wake(x, y, z); if (Net.online && !remote) outBlocks.push(x, y, z, id); } return ok; };
   const out = msg => { if (!Net.online) return; if (Net.isHost) Net.broadcast(msg); else Net.send(msg); };
-  const defOf = m => ({ id: m.id, name: m.name, prompt: m.prompt, variant: m.variant, spec: m.spec, tweak: m.tweak || undefined });
-  const cleanDef = d => ({ id: d.id | 0, name: String(d.name || 'Block').slice(0, 28), prompt: String(d.prompt || '').slice(0, 120), variant: d.variant | 0, spec: d.spec, tweak: d.tweak && typeof d.tweak === 'object' ? d.tweak : undefined });
+  const defOf = m => ({ id: m.id, name: m.name, prompt: m.prompt, variant: m.variant, spec: m.spec, tweak: m.tweak || undefined, mix: m.mix || undefined });
+  const cleanDef = d => ({ id: d.id | 0, name: String(d.name || 'Block').slice(0, 28), prompt: String(d.prompt || '').slice(0, 120), variant: d.variant | 0, spec: d.spec, tweak: d.tweak && typeof d.tweak === 'object' ? d.tweak : undefined, mix: typeof d.mix === 'string' ? d.mix.slice(0, 16) : undefined });
   const dirtyAll = () => PL.chunks.forEach(c => { c.dirty = true; c.scanDirty = true; });
   const byNid = nid => Mobs.list.find(e => e.nid === nid);
   function flipTime() { if (guest) Net.send({ t: 'tt' }); else timeTarget = (time > .1 && time < .6) ? .8 : .3; }
@@ -961,10 +1050,10 @@
           others.forEach((o, id) => { if (!seen.has(id)) { toast(o.name + ' left.', 2.5); dropOther(id); } });
           Mobs.list.forEach(e => { if (e.wantRider && others.get(e.wantRider)) { setRider(e.nid, e.wantRider); e.wantRider = 0; } });
         } break;
-        case 'newmat': if (host) { const d = cleanDef(m.def); delete d.id; const mt = PL.addMaterial(d); if (mt) { Net.broadcast({ t: 'mat', def: defOf(mt) }); Net.sendTo(from, { t: 'mine', id: mt.id }); PL.changed = true; } } break;
+        case 'newmat': if (host) { const d = cleanDef(m.def); delete d.id; const old = d.mix && mats.find(x => x && x.mix === d.mix), mt = old || PL.addMaterial(d); if (mt) { if (!old) Net.broadcast({ t: 'mat', def: defOf(mt) }); Net.sendTo(from, { t: 'mine', id: mt.id, n: m.n | 0 }); PL.changed = true; } } break;
         case 'editmat': if (host) { const d = cleanDef(m.def); if (mats[d.id] && !mats[d.id].builtin) { PL.addMaterial(d); dirtyAll(); drawBar(); Net.broadcast({ t: 'mat', def: d, edit: 1 }, from); PL.changed = true; } } break;
         case 'mat': if (!host) { const d = cleanDef(m.def); if (d.id >= PL.firstCustomId && d.id < 300) { PL.addMaterial(d); if (m.edit) { dirtyAll(); drawBar(); } } } break;
-        case 'mine': if (!host) { hotbar[sel] = m.id | 0; if (surv) give(m.id | 0, 16); drawBar(); sfx.forge(); toast('Your new block is ready! ' + (touch ? 'Tap the world to place it.' : 'Right click to place it.')); } break;
+        case 'mine': if (!host) { hotbar[sel] = m.id | 0; if (surv) give(m.id | 0, m.n > 0 ? Math.min(16, m.n) : 16); drawBar(); sfx.forge(); toast('Your new block is ready! ' + (touch ? 'Tap the world to place it.' : 'Right click to place it.')); } break;
         case 'newkind': if (host) { const d = cleanDef(m.def); delete d.id; if (Mobs.kinds.filter(k => k && !k.wild).length < 60) { const k = Mobs.addKind(d); if (!k) break; Net.broadcast({ t: 'kind', def: defOf(k) }); Net.sendTo(from, { t: 'minek', id: k.id }); PL.changed = true; } } break;
         case 'kind': if (!host) { const d = cleanDef(m.def); if (d.id > 0 && d.id < 200) { Mobs.addKind(d); drawBar(); } } break;
         case 'editkind': if (host) { const d = cleanDef(m.def); if (Mobs.kinds[d.id] && d.id < 200) { Mobs.addKind(d); drawBar(); Net.broadcast({ t: 'kind', def: d }, from); PL.changed = true; } } break;
@@ -1236,7 +1325,7 @@
     }
     pad.x = pad.y = 0; [7, 6, 4, 5, 3, 8, 11, 12, 13, 14, 15].forEach(i => { pad.was[i] = b(i); });
     // in a menu: the stick or D-pad moves between buttons, A presses, B goes back
-    const scr = ['title', 'forge', 'bag', 'pause', 'room', 'pick'].map($).find(s => s && !s.classList.contains('hide')); if (!scr) return;
+    const scr = ['title', 'forge', 'bag', 'pause', 'room', 'pick', 'craft'].map($).find(s => s && !s.classList.contains('hide')); if (!scr) return;
     const items = [...scr.querySelectorAll('button, input, textarea, .cell')].filter(el => el.offsetParent && !el.disabled);
     pad.navT -= dt; const vx = dz(ax[0] || 0) + (b(15) ? 1 : 0) - (b(14) ? 1 : 0), vy = dz(ax[1] || 0) + (b(13) ? 1 : 0) - (b(12) ? 1 : 0);
     if ((Math.abs(vx) > .5 || Math.abs(vy) > .5) && pad.navT <= 0 && items.length) {
