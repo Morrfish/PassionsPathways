@@ -286,6 +286,11 @@ body.touch #tools button{padding:10px 14px}
 #wbSave input{flex:1 1 130px;padding:7px 10px;border-radius:9px;border:2px solid #4a44a0;background:#0f0c30;color:#fff;font:inherit}
 #wbRight .seg button{padding:4px 8px;font-size:.8rem}
 .goBtn{margin-left:10px;padding:3px 10px;border-radius:8px;background:#4a44a0;font-size:.8rem;font-weight:700}
+#lvBar{position:absolute;left:50%;top:44px;transform:translateX(-50%);font-weight:800;font-size:15px;background:rgba(18,14,50,.78);border:2px solid #ffb938;padding:5px 14px;border-radius:999px;white-space:nowrap}
+#lvBar:empty{display:none}
+#lvList{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.lvCard{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px;border-radius:14px;background:#2e2878;border:2px solid transparent;text-align:center}
+.lvCard:hover,.lvCard.on{border-color:#ffb938;background:#4a44a0}.lvCard .ic{font-size:2rem}.lvCard small{color:#c9c3ff;font-size:.76rem}
 /* camera */
 body.photo #hud>*{visibility:hidden}
 body.photo #hud>#toast,body.photo #hud>#touchUI{visibility:visible}
@@ -322,6 +327,7 @@ body.photo #hud>#toast,body.photo #hud>#touchUI{visibility:visible}
   <div id="toast"></div>
   <div id="mode"></div>
   <div id="netBadge"></div>
+  <div id="lvBar"></div>
   <div id="tools">
     <button id="bForge" class="pulse">⌚ Watch <kbd>Tab</kbd></button>
     <button id="bMenu">☰</button>
@@ -538,6 +544,17 @@ body.photo #hud>#toast,body.photo #hud>#touchUI{visibility:visible}
   </div>
 </div>
 
+<div id="levels" class="screen hide">
+  <div class="card">
+    <button class="x" data-close>✕</button>
+    <h2>🏁 Levels</h2>
+    <p class="sub">Little games to finish together. Pick one and everyone in your room is whisked there. Finish it for sparks and a prize.</p>
+    <div id="lvList"></div>
+    <p class="sub" id="lvNote"></p>
+    <button class="btn alt hide" id="lvQuit">🚪 Leave this level</button>
+  </div>
+</div>
+
 <div id="attr" class="screen hide">
   <div class="card">
     <button class="x" data-close>✕</button>
@@ -641,15 +658,15 @@ body.photo #hud>#toast,body.photo #hud>#touchUI{visibility:visible}
 </div>
 
 <script src="js/three.min.js"></script>
-<script src="js/materials.js?v=14"></script>
-<script src="js/world.js?v=14"></script>
+<script src="js/materials.js?v=15"></script>
+<script src="js/world.js?v=15"></script>
 <script src="js/peerjs.min.js"></script>
-<script src="js/net.js?v=14"></script>
-<script src="js/weapons.js?v=14"></script>
-<script src="js/creatures.js?v=14"></script>
-<script src="js/people.js?v=14"></script>
-<script src="js/builds.js?v=14"></script>
-<script src="js/game.js?v=14"></script>
+<script src="js/net.js?v=15"></script>
+<script src="js/weapons.js?v=15"></script>
+<script src="js/creatures.js?v=15"></script>
+<script src="js/people.js?v=15"></script>
+<script src="js/builds.js?v=15"></script>
+<script src="js/game.js?v=15"></script>
 <script src="../arcade/back.js" data-pos="tl"></script>
 </body>
 </html>

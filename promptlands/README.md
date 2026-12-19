@@ -56,6 +56,11 @@ The creature Forge knows many more animals and three more body types: `octo` (ro
 - `/goto Sam` (or the ✨ Go to button in ⌚ Friends) jumps you to a friend you are building with.
 - Dinosaurs (tyrannosaurus, velociraptor, triceratops, brachiosaurus, pteranodon, ...) and more dragons (wyvern, drake, firedrake, frostdragon, lung, dragonling, ...) work as creature words, and some now live in the wild.
 
+## Levels, arrows, lasers and monsters
+- **🏁 Levels** (watch, or `/level 1` to `/level 5`): five little games. Wave levels (Slime Stadium, Bone Keep, Dragon's Roost) send waves of monsters at you in an arena. Running levels (Sky Steps, Long Leap) are jumping paths where everyone has to reach the gold flag. Alone they just work; in a room the host starts one and everybody is taken there together, with more monsters for more builders. Finishing gives sparks, and a prize weapon the first time. `/level quit` leaves. The arenas are built far away (around 3000, 3000) so they never touch your builds.
+- **Bows shoot real arrows** that fly and drop. **Right click with a spear, dagger or axe throws it** (it hits harder than a poke). **Laser guns** are a new kind of weapon: say "laser gun", "blaster" or "raygun" in the forge, or pick Laser in the weapon builder. Friends see your arrows, spears and beams.
+- **Monsters by day and by night**: in Survival (or after `/monsters on` in Creative) boars, stingers, scorpions, yetis, wisps and now and then a Rex come out by day, each in its own kind of land; slimes, shadows, bone walkers, bats and moon wolves come at night. Every monster drops sparks and its own material (iron, coal, gold, ice, gems, ...).
+
 ## Sharing, chat and voice
 When friends are in the same world, the 🎁 on a weapon, a block you invented, or a costume gives a copy to a friend. Enter opens chat (a line starting with `/` is still a command); a word filter stars out rude words. Voice chat is opt-in from the watch, and M mutes. The host can switch chat or voice off for everyone on the Build with friends screen. Voice uses PeerJS media calls between players and needs the microphone permission.
 

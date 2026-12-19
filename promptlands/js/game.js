@@ -173,7 +173,7 @@
     }
     const hv = hotbar[sel], m = hv >= ITEM ? gearOf(hv) : hv >= MOB ? Mobs.kinds[hv - MOB] : mats[hv], h = $('held'); h.textContent = m ? (hv >= ITEM ? '⚔️ ' : hv >= MOB ? '🐾 ' : '') + m.name : 'Empty hand'; h.style.opacity = 1; clearTimeout(heldT); heldT = setTimeout(() => { h.style.opacity = 0; }, 2200);
   }
-  function show(id) { ['title', 'forge', 'bag', 'pause', 'room', 'pick', 'craft', 'watch', 'char', 'bps', 'map', 'cbuild', 'wbuild', 'attr'].forEach(s => $(s).classList.toggle('hide', s !== id)); }
+  function show(id) { ['title', 'forge', 'bag', 'pause', 'room', 'pick', 'craft', 'watch', 'char', 'bps', 'map', 'cbuild', 'wbuild', 'attr', 'levels'].forEach(s => $(s).classList.toggle('hide', s !== id)); }
   let touch = false;                                     // true once the player touches the screen: tablet controls
   function lock() { if (NOLOCK || touch) return; const r = canvas.requestPointerLock && canvas.requestPointerLock(); if (r && r.catch) r.catch(() => { }); }
   function play() { fp.refresh(); state = 'play'; show(null); $('hud').classList.remove('hide'); lock(); audio(); for (const k in keys) keys[k] = false; }
@@ -181,7 +181,7 @@
     if (state === 'title') return;
     $(id).classList.toggle('rise', state === 'play'); state = id; show(id); if (document.pointerLockElement) document.exitPointerLock();
     for (const k in keys) keys[k] = false;
-    if (id === 'forge') openForge(); else { editId = 0; } if (id === 'bag') drawBag(); if (id === 'craft') openCraft(); if (id === 'watch') drawWatch(); if (id === 'char') drawChar(); if (id === 'bps') drawBps(); if (id === 'map') openMap(); if (id === 'cbuild') cbOpen(); if (id === 'wbuild') wbOpen(); if (id === 'attr') drawAttr(); if (id === 'pause') { $('view').value = PL.viewDist; save(); }
+    if (id === 'forge') openForge(); else { editId = 0; } if (id === 'bag') drawBag(); if (id === 'craft') openCraft(); if (id === 'watch') drawWatch(); if (id === 'char') drawChar(); if (id === 'bps') drawBps(); if (id === 'map') openMap(); if (id === 'cbuild') cbOpen(); if (id === 'wbuild') wbOpen(); if (id === 'attr') drawAttr(); if (id === 'levels') drawLevels(); if (id === 'pause') { $('view').value = PL.viewDist; save(); }
   }
   document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && state === 'play' && !NOLOCK && !touch) openPanel('watch'); });
   document.querySelectorAll('[data-close]').forEach(b => { b.onclick = play; });
@@ -501,7 +501,7 @@
 
   /* ---------- the Mixer: mix two blocks into something new ---------- */
   const RECIPES = [['sand', 'coal', 'glass'], ['log', 'log', 'planks'], ['stone', 'stone', 'brick'], ['log', 'coal', 'lamp'], ['planks', 'coal', 'lamp'], ['leaves', 'leaves', 'ladder'], ['sand', 'sand', 'sandstone'], ['snow', 'water', 'ice'], ['stone', 'gem', 'pframe'], ['crystal', 'gem', 'portal']];
-  const WTYPES = ['sword', 'pickaxe', 'axe', 'hammer', 'spear', 'dagger', 'bow', 'wand'];
+  const WTYPES = ['sword', 'pickaxe', 'axe', 'hammer', 'spear', 'dagger', 'bow', 'wand', 'laser'];
   let cSlot = [0, 0], cAt = 0, cOut = 'block', cVar = 0, cRes = null, cNamed = false;
   const recipeFor = (a, b) => { const r = RECIPES.find(r => (B[r[0]] === a && B[r[1]] === b) || (B[r[0]] === b && B[r[1]] === a)); return r && mats[B[r[2]]] ? B[r[2]] : 0; };
   function mixSpec(a, b, v) {                 // a new block with the look of one and the color and powers of both
@@ -597,7 +597,7 @@
     const apps = $('wApps'); apps.innerHTML = '';
     const app = (icon, name, fn, hot) => { const b = document.createElement('button'); b.className = 'wapp' + (hot ? ' hot' : ''); b.innerHTML = '<i>' + icon + '</i><span>' + name + '</span>'; b.onclick = () => { sfx.click(); fn(); }; apps.appendChild(b); };
     const forge = m => () => { mode = m; openPanel('forge'); };
-    app('🧱', 'Make a block', forge('block'), !madeOne); app('🐾', 'Make a creature', forge('creature')); app('🧩', 'Build a creature', () => openPanel('cbuild')); app('⚔️', 'Make a weapon', forge('weapon')); app('🖌️', 'Build a weapon', () => openPanel('wbuild')); app('⭐', 'Attributes', () => openPanel('attr')); app('📏', 'Block size: ' + brush, () => { setBrush(brush % 4 + 1); drawWatch(); });
+    app('🧱', 'Make a block', forge('block'), !madeOne); app('🐾', 'Make a creature', forge('creature')); app('🧩', 'Build a creature', () => openPanel('cbuild')); app('⚔️', 'Make a weapon', forge('weapon')); app('🖌️', 'Build a weapon', () => openPanel('wbuild')); app('🏁', 'Levels', () => openPanel('levels')); app('⭐', 'Attributes', () => openPanel('attr')); app('📏', 'Block size: ' + brush, () => { setBrush(brush % 4 + 1); drawWatch(); });
     app('🔨', 'Mix blocks', () => openPanel('craft')); app('🎒', 'My stuff', () => openPanel('bag'));
     app('🧑', 'My character', () => openPanel('char')); app('📐', 'Blueprints', () => openPanel('bps')); app('🗺️', 'Map', () => openPanel('map')); app('📷', 'Photo mode', () => camOpen(false)); app('🤳', 'Selfie', () => camOpen(true));
     app('💬', Net.online ? 'Chat' : 'Commands', () => { play(); openCmd(); }); app('👥', 'Friends', () => openRoom('play'));
@@ -609,8 +609,8 @@
     setWrist(wrist);
   }
   $('wLeft').onclick = () => { setWrist('left'); sfx.click(); }; $('wRight').onclick = () => { setWrist('right'); sfx.click(); };
-  ['forge', 'bag', 'craft', 'pause', 'char', 'bps', 'map', 'cbuild', 'wbuild', 'attr'].forEach(id => { const b = document.createElement('button'); b.className = 'wback'; b.textContent = '⌚'; b.title = 'Back to your watch'; b.onclick = () => { sfx.click(); openPanel('watch'); }; const card = $(id).querySelector('.card'); card.insertBefore(b, card.firstChild); });
-  ['forge', 'bag', 'craft', 'pause', 'watch', 'char', 'bps', 'map', 'cbuild', 'wbuild', 'attr'].forEach(id => $(id).classList.add('w'));
+  ['forge', 'bag', 'craft', 'pause', 'char', 'bps', 'map', 'cbuild', 'wbuild', 'attr', 'levels'].forEach(id => { const b = document.createElement('button'); b.className = 'wback'; b.textContent = '⌚'; b.title = 'Back to your watch'; b.onclick = () => { sfx.click(); openPanel('watch'); }; const card = $(id).querySelector('.card'); card.insertBefore(b, card.firstChild); });
+  ['forge', 'bag', 'craft', 'pause', 'watch', 'char', 'bps', 'map', 'cbuild', 'wbuild', 'attr', 'levels'].forEach(id => $(id).classList.add('w'));
   setInterval(() => { if (state === 'watch') $('wClock').textContent = clock(); }, 1000);
 
   /* ---------- pause menu ---------- */
@@ -703,6 +703,7 @@
     fp.poke();
     if (bpHold) { bpSetDown(); return; }
     if (site && !ctarget && bpPlaceOne()) return;
+    { const w = gearOf(hotbar[sel]); if (w && THROW[w.spec.type] && (!ctarget || ctarget.S.act === 'hunt')) { throwIt(w); return; } }
     if (ctarget && (ctarget.S.skills || {}).ride && !ctarget.rider && !riding) { getOn(ctarget); return; }
     if (ctarget) { const e = ctarget; pet(e); out({ t: 'pet', nid: e.nid }); const f = U.clamp(700 / e.S.size, 180, 1600); tone(f, f * 1.5, .14, 'triangle', .12); setTimeout(() => tone(f * 1.3, f * 1.8, .14, 'triangle', .1), 130); return; }
     if (!target) return;
@@ -772,7 +773,7 @@
       else if (k === 'KeyZ') { breakBlock(); held = 1; repeat = .28; }
       else if (k === 'KeyX') { placeBlock(); held = 2; repeat = .28; }
       else if (k === 'KeyP' || (k === 'Escape' && NOLOCK)) openPanel('pause');
-    } else if (k === 'Tab' && ['forge', 'bag', 'craft', 'pause', 'char', 'bps', 'map', 'cbuild', 'wbuild', 'attr'].indexOf(state) >= 0) { e.preventDefault(); openPanel('watch'); }
+    } else if (k === 'Tab' && ['forge', 'bag', 'craft', 'pause', 'char', 'bps', 'map', 'cbuild', 'wbuild', 'attr', 'levels'].indexOf(state) >= 0) { e.preventDefault(); openPanel('watch'); }
     else if (k === 'Escape' || (k === 'Tab' && state === 'watch') || (k === 'KeyE' && state === 'bag')) { e.preventDefault(); if (state === 'room') $('rBack').click(); else if (state !== 'title') play(); }
   });
   addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'KeyZ' || e.code === 'KeyX') held = 0; });
@@ -1029,7 +1030,7 @@
   if (!Array.isArray(looks)) looks = [];
   const getLook = () => PL.cleanLook(myLook || PL.defaultLook(myName || 'Builder'));
   const pinfo = {};                       // what we know about each player: their look, what is in their hand, which wrist the watch is on
-  const WT = ['sword', 'pickaxe', 'axe', 'hammer', 'spear', 'dagger', 'bow', 'wand'], ELS = ['', 'fire', 'ice', 'lightning', 'poison', 'wind', 'magic'];
+  const WT = ['sword', 'pickaxe', 'axe', 'hammer', 'spear', 'dagger', 'bow', 'wand', 'laser'], ELS = ['', 'fire', 'ice', 'lightning', 'poison', 'wind', 'magic'];
   const rgb3 = c => Array.isArray(c) ? [0, 1, 2].map(i => U.clamp(Math.round(+c[i] || 0), 0, 255)) : [200, 200, 210];
   function cleanGear(S) {                 // a weapon that came over the internet: keep only what a weapon can be
     S = S && typeof S === 'object' ? S : {}; const type = WT.indexOf(S.type) >= 0 ? S.type : 'sword', base = PL.parseWeapon(type, 0).spec;
@@ -1170,7 +1171,11 @@
         case 'hit': if (host) { const e = byNid(m.nid); if (e) hurtMob(e, U.clamp(+m.d || 1, 1, 16), U.clamp(+m.kx || 0, -15, 15), U.clamp(+m.kz || 0, -15, 15), String(m.el || ''), from); } break;
         case 'hf': if (!host) { const e = byNid(m.nid); if (e) { hitFx(e, String(m.el || '')); e.happy = .25; } } break;
         case 'hurt': if (!host) hurtMe(U.clamp(+m.d || 1, 1, 10), +m.x || 0, +m.z || 0, 'a ' + cleanName(m.n)); break;
-        case 'loot': if (!host) { gain(U.clamp(m.n | 0, 0, 5)); if (surv) toast('+' + (m.n | 0) + ' ✨', 1.5); } break;
+        case 'loot': if (!host) lootMe(U.clamp(m.n | 0, 0, 5), m.m | 0, U.clamp(m.c | 0, 0, 5)); break;
+        case 'shot': { const v3 = a => Array.isArray(a) && a.length === 3 && a.every(n => typeof n === 'number' && isFinite(n)); if (!v3(m.o) || !v3(m.d) || !v3(m.c)) break; const c = m.c.map(n => U.clamp(n, 0, 1)); if (m.k === 'beam') beam(m.o, m.d, U.clamp(+m.n || 0, 0, 40), c); else addShot(m.k === 'arrow' ? 'arrow' : 'spear', m.o, m.d, c, null); if (host) Net.broadcast({ t: 'shot', k: m.k, o: m.o, d: m.d, c, n: m.n }, from); } break;
+        case 'lv': { const i = U.clamp(m.i | 0, 0, LEVELS.length - 1);
+          if (host) { if (m.s === 'flag' && lv) lv.reached[from] = 1; break; }
+          if (m.s === 'go') lvGo(i, 'Get ready!'); else if (m.s === 'say' && lv) { lv.text = String(m.x || '').slice(0, 60); lvHud(); } else if (m.s === 'win' && lv) lvWin(i); else if (m.s === 'end' && lv) lvEnd(true); } break;
         case 'pi': { const id = host ? from : String(m.id || ''); if (!id || id === Net.myId || (host && !names[from])) break; pinfo[id] = cleanInfo(m.i); const o = others.get(id); if (o) dress(o); if (host) Net.broadcast({ t: 'pi', id, i: pinfo[id] }, from); } break;
         case 'sw': { const id = host ? from : String(m.id || ''), o = others.get(id); if (o) o.swingT = .0001; if (host) Net.broadcast({ t: 'sw', id }, from); } break;
         case 'chat': if (host) { if (!rules.chat || !names[from]) break; const now = performance.now(); if (now - (chatAt[from] || 0) < 700) break; chatAt[from] = now; const txt = cleanChat(m.s); if (!txt) break; Net.broadcast({ t: 'chat', n: names[from], s: txt }); showChat(names[from], txt); } else showChat(cleanName(m.n), cleanChat(m.s)); break;
@@ -1390,7 +1395,7 @@
     if (!surv || hurtCool > 0 || state !== 'play') return; hp -= d; hurtCool = .5; regenT = 0; hud();
     const h = $('hurt'); h.style.transition = 'none'; h.style.opacity = .45; requestAnimationFrame(() => { h.style.transition = 'opacity .5s'; h.style.opacity = 0; });
     tone(220, 110, .18, 'sawtooth', .12); shake = Math.max(shake, .2);
-    if (hp <= 0) { hp = 20; hud(); getOff(); goHome(false); P.vx = P.vy = P.vz = 0; toast('💫 Knocked out by ' + (why || 'a monster') + '! You wake up ' + (P.home ? 'at your checkpoint.' : 'back where you started.') + ' You kept all your things.', 6); }
+    if (hp <= 0) { hp = 20; hud(); getOff(); goHome(false); if (lv) { const s = lvStart(lv.i); P.x = s[0]; P.y = s[1]; P.z = s[2]; } P.vx = P.vy = P.vz = 0; toast('💫 Knocked out by ' + (why || 'a monster') + '! You wake up ' + (P.home ? 'at your checkpoint.' : 'back where you started.') + ' You kept all your things.', 6); }
   }
   function hurtMe(d, sx, sz, why) { const dx = P.x - sx, dz = P.z - sz, l = Math.hypot(dx, dz) || 1; P.vx += dx / l * 7; P.vz += dz / l * 7; P.vy = Math.max(P.vy, 5); P.ground = false; if (surv) damage(d, why); else tone(300, 200, .1, 'square', .06); }
   /* hitting creatures */
@@ -1401,11 +1406,13 @@
     hitFx(e, el); if (Net.online) Net.broadcast({ t: 'hf', nid: e.nid, el });
     if (el === 'lightning' && !chained) { const o = Mobs.list.find(m => m !== e && Math.hypot(m.x - e.x, m.y - e.y, m.z - e.z) < 6 && (m.wild || m.S.act === 'hunt')); if (o) { for (let i = 0; i <= 8; i++) spawn(e.x + (o.x - e.x) * i / 8, e.y + e.h / 2 + (o.y - e.y) * i / 8, e.z + (o.z - e.z) * i / 8, 0, 0, 0, [1, 1, .4], .3, 1); hurtMob(o, Math.ceil(dmg / 2), 0, 0, '', by, true); } }
     if (e.hp <= 0) {
-      const n = e.S.act === 'hunt' ? 1 + Math.floor(Math.random() * 3) : 0;
+      const n = e.S.act === 'hunt' ? 1 + Math.floor(Math.random() * 3) : 0, dr = n ? DROPS[e.kind.name] : null, dm = dr ? B[dr[0]] : 0, dc = dm ? 1 + Math.floor(Math.random() * dr[1]) : 0;
       burst(e.x - .5, e.y, e.z - .5, [1, 1, 1], 16, 5); tone(400, 120, .25, 'sine', .1); removeMob(e);
-      if (n) { if (by) Net.sendTo(by, { t: 'loot', n }); else { gain(n); if (surv) toast('+' + n + ' ✨', 1.5); } }
+      if (n) { if (by) Net.sendTo(by, { t: 'loot', n, m: dm, c: dc }); else lootMe(n, dm, dc); }
     }
   }
+  const DROPS = { Slime: ['mushroom', 2], Shadow: ['crystal', 2], 'Bone Walker': ['iron', 2], 'Cave Spider': ['coal', 3], 'Lava Imp': ['gold', 2], 'Thorn Boar': ['log', 3], Stinger: ['lamp', 2], Scorpion: ['sandstone', 3], Yeti: ['ice', 3], Wisp: ['gem', 1], Rex: ['gold', 3], 'Night Bat': ['coal', 2], 'Moon Wolf': ['gem', 2], 'Ember Dragon': ['gem', 4] };
+  function lootMe(n, m, c) { gain(n); if (m && c && mats[m]) give(m, c); toast('+' + n + ' ✨' + (m && c && mats[m] ? '  +' + c + ' × ' + mats[m].name : ''), 2.2); }
   function hitFx(e, el) { const c = el ? PL.elementColor(el) : [1, .3, .3]; for (let i = 0; i < 9; i++) spawn(e.x + (Math.random() - .5) * e.r * 2, e.y + Math.random() * e.h, e.z + (Math.random() - .5) * e.r * 2, (Math.random() - .5) * 3, Math.random() * 3, (Math.random() - .5) * 3, c, .45, el ? 1 : 0); tone(260, 160, .08, 'square', .07); }
   function strike(e, w) {
     const S = w ? w.spec : { dmg: 1, knock: 1, el: '' }, k = 5 * S.knock, kx = -Math.sin(P.yaw) * k, kz = -Math.cos(P.yaw) * k;
@@ -1417,19 +1424,128 @@
     const S = w.spec; if (atkT > 0) return true;
     if (S.ranged) {
       atkT = S.cd; swing();
+      if (S.type === 'bow') { fire('arrow', w, 1); tone(500, 200, .12, 'triangle', .08); return true; }
       const cp = Math.cos(P.pitch), dx = -Math.sin(P.yaw) * cp, dy = Math.sin(P.pitch), dz = -Math.cos(P.yaw) * cp, ox = P.x, oy = P.y + 1.5 + rideUp(), oz = P.z;
       let far = S.reach; for (let t = .5; t < S.reach; t += .25) { const m = mats[PL.getBlock(Math.floor(ox + dx * t), Math.floor(oy + dy * t), Math.floor(oz + dz * t))]; if (m && m.solid) { far = t; break; } }
-      const hit = Mobs.raycast(ox, oy, oz, dx, dy, dz, far), end = hit ? hit.t : far, c = S.el ? PL.elementColor(S.el) : S.type === 'bow' ? [.9, .85, .7] : [.8, .5, 1];
-      for (let t = .8; t < end; t += .45) spawn(ox + dx * t, oy + dy * t, oz + dz * t, 0, 0, 0, c, .25 + t * .01, 1);
-      tone(S.type === 'bow' ? 500 : 900, S.type === 'bow' ? 200 : 1500, .12, S.type === 'bow' ? 'triangle' : 'sine', .08);
+      const hit = Mobs.raycast(ox, oy, oz, dx, dy, dz, far), end = hit ? hit.t : far, laser = S.type === 'laser', c = S.el ? PL.elementColor(S.el) : laser ? [.35, 1, 1] : [.8, .5, 1];
+      if (laser) { beam([ox, oy - .15, oz], [dx, dy, dz], end, c); out({ t: 'shot', k: 'beam', o: [ox, oy - .15, oz], d: [dx, dy, dz], c, n: end }); tone(1500, 500, .09, 'sawtooth', .05); }
+      else { for (let t = .8; t < end; t += .45) spawn(ox + dx * t, oy + dy * t, oz + dz * t, 0, 0, 0, c, .25 + t * .01, 1); tone(900, 1500, .12, 'sine', .08); }
       if (hit) strike(hit.e, w); else burst(ox + dx * end - .5, oy + dy * end - .5, oz + dz * end - .5, c, 5, 2);
       return true;
     }
     if (ctarget) { const e = ctarget; if (Math.hypot(e.x - P.x, e.z - P.z) > S.reach + e.r) return true; atkT = S.cd; swing(); strike(e, w); return true; }
     return false;
   }
+
+  /* ---------- things that fly: arrows, thrown spears, laser beams ---------- */
+  const shots = [], THROW = { spear: 1, dagger: 1, axe: 1 };
+  function shotMesh(kind, c) {
+    const grp = new THREE.Group(), col = new THREE.Color(c[0], c[1], c[2]), L = kind === 'arrow' ? .9 : 1.6;
+    const shaft = new THREE.Mesh(new THREE.BoxGeometry(.06, .06, L), new THREE.MeshBasicMaterial({ color: kind === 'arrow' ? 0xc8a878 : 0x84582e })); grp.add(shaft);
+    const tip = new THREE.Mesh(new THREE.BoxGeometry(.14, .14, .26), new THREE.MeshBasicMaterial({ color: col })); tip.position.z = L / 2; grp.add(tip);
+    if (kind === 'arrow') { const f = new THREE.Mesh(new THREE.BoxGeometry(.2, .03, .2), new THREE.MeshBasicMaterial({ color: 0xf2f2f2 })); f.position.z = -L / 2; grp.add(f); }
+    scene.add(grp); return grp;
+  }
+  function addShot(kind, o, d, c, w, mul) {
+    if (shots.length > 60) { const old = shots.shift(); scene.remove(old.g); }
+    const v = kind === 'arrow' ? 36 : 25; shots.push({ kind, x: o[0], y: o[1], z: o[2], vx: d[0] * v, vy: d[1] * v + (kind === 'arrow' ? 1.5 : 3), vz: d[2] * v, grav: kind === 'arrow' ? 11 : 16, g: shotMesh(kind, c), life: 6, w, mul: mul || 1, stuck: false });
+  }
+  function beam(o, d, len, c) { for (let t = .6; t < len; t += .22) spawn(o[0] + d[0] * t, o[1] + d[1] * t, o[2] + d[2] * t, 0, 0, 0, c, .16 + t * .004, 1); }
+  function aimDir() { const cp = Math.cos(P.pitch); return [-Math.sin(P.yaw) * cp, Math.sin(P.pitch), -Math.cos(P.yaw) * cp]; }
+  function fire(kind, w, mul) {
+    const d = aimDir(), o = [P.x + d[0] * .5, P.y + 1.5 + rideUp(), P.z + d[2] * .5], c = w.spec.el ? PL.elementColor(w.spec.el) : kind === 'arrow' ? [.75, .75, .8] : [w.spec.c1[0] / 255, w.spec.c1[1] / 255, w.spec.c1[2] / 255];
+    addShot(kind, o, d, c, w, mul); out({ t: 'shot', k: kind, o, d, c });
+  }
+  function shotStep(dt) {
+    for (let i = shots.length - 1; i >= 0; i--) {
+      const s = shots[i]; s.life -= dt; if (s.life <= 0) { scene.remove(s.g); shots.splice(i, 1); continue; } if (s.stuck) continue;
+      s.vy -= s.grav * dt; const sp = Math.hypot(s.vx, s.vy, s.vz), dist = sp * dt, dx = s.vx / sp, dy = s.vy / sp, dz = s.vz / sp;
+      let far = dist, wall = false; for (let t = 0; t <= dist; t += .2) { const m = mats[PL.getBlock(Math.floor(s.x + dx * t), Math.floor(s.y + dy * t), Math.floor(s.z + dz * t))]; if (m && m.solid) { far = t; wall = true; break; } }
+      if (s.w) { const hit = Mobs.raycast(s.x, s.y, s.z, dx, dy, dz, far + .3); if (hit && hit.e !== riding) { strike(hit.e, s.mul === 1 ? s.w : { spec: Object.assign({}, s.w.spec, { dmg: Math.round(s.w.spec.dmg * s.mul) }) }); scene.remove(s.g); shots.splice(i, 1); continue; } }
+      s.x += dx * far; s.y += dy * far; s.z += dz * far; s.g.position.set(s.x, s.y, s.z); s.g.lookAt(s.x + dx, s.y + dy, s.z + dz);
+      if (wall) { s.stuck = true; s.life = Math.min(s.life, 3); tone(180, 120, .05, 'square', .04); } else if (s.y < -5) s.life = 0;
+    }
+  }
+  function throwIt(w) {
+    if (atkT > 0) return; atkT = Math.max(.7, w.spec.cd * 1.6); swing(); fire('spear', w, 1.5); tone(300, 520, .14, 'triangle', .08);
+  }
+
+  /* ---------- levels: little games to finish together ---------- */
+  const LEVELS = [
+    { name: 'Slime Stadium', icon: '🟢', kind: 'waves', what: 'Beat 3 waves of slimes together.', floor: 'grass', wall: 'stone', waves: [['Slime', 3], ['Slime', 5], ['Slime', 4, 'Cave Spider', 2]] },
+    { name: 'Sky Steps', icon: '☁️', kind: 'run', what: 'Hop across the sky. Everyone has to reach the gold flag.', len: 12, block: 'planks', wide: 3 },
+    { name: 'Bone Keep', icon: '💀', kind: 'waves', what: 'Hold the keep through 3 waves of bone walkers.', floor: 'dbrick', wall: 'dbrick', waves: [['Bone Walker', 3], ['Bone Walker', 3, 'Night Bat', 3], ['Bone Walker', 5, 'Shadow', 2]] },
+    { name: 'Long Leap', icon: '🌋', kind: 'run', what: 'A longer, skinnier path. Everyone has to reach the gold flag.', len: 20, block: 'stone', wide: 2 },
+    { name: "Dragon's Roost", icon: '🐉', kind: 'waves', what: 'Three waves, and the Ember Dragon comes last.', floor: 'stone', wall: 'brick', waves: [['Lava Imp', 4], ['Lava Imp', 4, 'Moon Wolf', 2], ['Ember Dragon', 1, 'Lava Imp', 3]] }
+  ];
+  let lv = null, lvDone = {}; try { lvDone = JSON.parse(localStorage.getItem('promptlands.levels') || '{}') || {}; } catch (e) { }
+  const lvBase = i => [3000 + i * 400, 44, 3000], lvStart = i => { const b = lvBase(i); return LEVELS[i].kind === 'waves' ? [b[0] + .5, b[1] + 1.1, b[2] + .5] : [b[0] + .5, b[1] + 1.1, b[2] + .5]; };
+  function lvPath(i) {                     // the stepping stones of a running level: the same every time
+    const L = LEVELS[i], b = lvBase(i), r = U.rng(977 + i * 31), a = []; let x = b[0], y = b[1], z = b[2] + 4;
+    for (let n = 0; n < L.len; n++) { z += L.wide + 1 + Math.floor(r() * 2); x += Math.floor(r() * 5) - 2; y = U.clamp(y + Math.floor(r() * 3) - 1, 40, 52); a.push([x, y, z]); }
+    return a;
+  }
+  function lvGoal(i) { const p = lvPath(i), e = p[p.length - 1]; return [e[0] + .5, e[1] + 1, e[2] + 6.5]; }
+  function lvBuild(i) {
+    const L = LEVELS[i], b = lvBase(i), id = k => B[k] || B.stone, set = (x, y, z, v) => { if (PL.getBlock(x, y, z) !== v) PL.setBlock(x, y, z, v); };
+    if (L.kind === 'waves') {
+      const R = 10; for (let x = -R; x <= R; x++) for (let z = -R; z <= R; z++) { const rim = Math.abs(x) === R || Math.abs(z) === R; for (let y = 0; y <= 9; y++) set(b[0] + x, b[1] + y, b[2] + z, y === 0 ? id(L.floor) : rim && y <= 4 ? id(L.wall) : 0); if (rim && (Math.abs(x) === R) && (Math.abs(z) === R || z === 0) || (rim && x === 0)) set(b[0] + x, b[1] + 5, b[2] + z, B.lamp); }
+    } else {
+      const pad = (cx, cy, cz, w, v) => { for (let x = 0; x < w; x++) for (let z = 0; z < w; z++) { set(cx + x - (w >> 1), cy, cz + z - (w >> 1), v); for (let y = 1; y <= 3; y++) set(cx + x - (w >> 1), cy + y, cz + z - (w >> 1), 0); } };
+      pad(b[0], b[1], b[2], 5, id(L.block)); const p = lvPath(i); p.forEach(q => pad(q[0], q[1], q[2], L.wide, id(L.block)));
+      const e = p[p.length - 1]; pad(e[0], e[1], e[2] + 6, 5, B.gold || id(L.block)); set(e[0], e[1] + 1, e[2] + 8, B.lamp);
+    }
+  }
+  function lvHud() { const el = $('lvBar'); if (!lv) { el.textContent = ''; return; } el.textContent = LEVELS[lv.i].icon + ' ' + LEVELS[lv.i].name + ' · ' + (lv.text || ''); }
+  function lvGo(i, text) {                 // everybody: step into the level
+    if (!lv || lv.i !== i) lv = { i, ret: [P.x, P.y, P.z], text: '', wave: -1, wait: 2.5, reached: {}, told: false };
+    if (riding) getOff(); const s = lvStart(i); P.x = s[0] + (Math.random() - .5) * 2; P.y = s[1]; P.z = s[2] + (Math.random() - .5) * 2; P.vx = P.vy = P.vz = 0; lv.text = text || ''; lvHud();
+    sfx.forge(); toast(LEVELS[i].icon + ' ' + LEVELS[i].name + ': ' + LEVELS[i].what, 6);
+  }
+  function lvOpen(i) {                     // the host (or a player alone) starts it
+    if (guest) { toast('Ask ' + hostName + ' to start a level. Everyone goes in together.', 4); return; }
+    if (lv) lvEnd(true); play(); Mobs.list.slice().forEach(e => { if (e.lv) removeMob(e); });
+    lvBuild(i); lvGo(i, 'Get ready!'); out({ t: 'lv', s: 'go', i });
+  }
+  function lvEnd(quiet) {                  // leave the level and go back to where you were
+    if (!lv) return; const r = lv.ret; lv = null; lvHud(); if (!guest) { Mobs.list.slice().forEach(e => { if (e.lv) removeMob(e); }); out({ t: 'lv', s: 'end' }); }
+    P.x = r[0]; P.y = r[1]; P.z = r[2]; for (let n = 0; n < 30 && boxHits(P.x, P.y, P.z); n++) P.y++; P.vx = P.vy = P.vz = 0; if (!quiet) toast('You left the level.', 2.5);
+  }
+  function lvWin(i) {
+    const first = !lvDone[i]; lvDone[i] = 1; try { localStorage.setItem('promptlands.levels', JSON.stringify(lvDone)); } catch (e) { }
+    const n = 8 + i * 4, prompt = any(LOOT_A) + ' ' + any(LOOT_B), pw = PL.parseWeapon(prompt, 0), w = first ? addGear(pw.name, prompt, pw.spec) : null; gain(n); if (w) { sel = toHand(ITEM + w.id); drawBar(); }
+    for (let k = 0; k < 40; k++) spawn(P.x + (Math.random() - .5) * 6, P.y + 2 + Math.random() * 3, P.z + (Math.random() - .5) * 6, (Math.random() - .5) * 3, 3, (Math.random() - .5) * 3, [Math.random(), Math.random(), 1], 1.4, 1);
+    tone(520, 520, .12, 'triangle', .1); setTimeout(() => tone(660, 660, .12, 'triangle', .1), 130); setTimeout(() => tone(880, 880, .3, 'triangle', .1), 260);
+    toast('🏆 You finished ' + LEVELS[i].name + '! +' + n + ' ✨' + (w ? ' and a ' + w.name + '.' : '.'), 7); if (lv) { lv.text = 'Finished! 🏆'; lv.won = 3.5; lvHud(); }
+  }
+  function lvSay(text) { if (lv && lv.text !== text) { lv.text = text; lvHud(); out({ t: 'lv', s: 'say', i: lv.i, x: text }); } }
+  function lvStep(dt) {
+    if (!lv || state !== 'play') return; const L = LEVELS[lv.i], s = lvStart(lv.i);
+    if (lv.won) { lv.won -= dt; if (lv.won <= 0) { const g = guest; lvEnd(true); if (!g) save(); } return; }
+    if (P.y < 34 || Math.hypot(P.x - s[0], P.z - s[2]) > 140) { P.x = s[0]; P.y = s[1]; P.z = s[2]; P.vx = P.vy = P.vz = 0; toast('Whoops! Back to the start. Try again.', 2.5); }
+    if (L.kind === 'run') {
+      const g = lvGoal(lv.i); if (!lv.told && Math.hypot(P.x - g[0], P.z - g[2]) < 3.7 && Math.abs(P.y - g[1]) < 3) { lv.told = true; burst(P.x - .5, P.y + 1, P.z - .5, [1, .85, .2], 20, 5); sfx.forge(); if (guest) Net.send({ t: 'lv', s: 'flag' }); else lv.reached.host = 1; }
+      if (!guest) { const here = Object.keys(lv.reached).filter(k => k === 'host' || others.has(k)).length, all = others.size + 1; if (here >= all) { out({ t: 'lv', s: 'win', i: lv.i }); lvWin(lv.i); } else lvSay(here + ' of ' + all + ' at the gold flag'); }
+      return;
+    }
+    if (guest) return;
+    const left = Mobs.list.filter(e => e.lv).length;
+    if (left) { lvSay('Wave ' + (lv.wave + 1) + ' of ' + L.waves.length + ' · ' + left + ' left'); return; }
+    lv.wait -= dt; if (lv.wait > 0) { if (lv.wave >= 0) lvSay('Wave ' + (lv.wave + 1) + ' cleared!'); return; }
+    lv.wave++; lv.wait = 3; if (lv.wave >= L.waves.length) { out({ t: 'lv', s: 'win', i: lv.i }); lvWin(lv.i); return; }
+    const W = L.waves[lv.wave], b = lvBase(lv.i), more = 1 + others.size * .5;
+    for (let k = 0; k < W.length; k += 2) { const boss = W[k] === 'Ember Dragon', n = boss ? 1 : Math.ceil(W[k + 1] * more); for (let j = 0; j < n; j++) { const a = Math.random() * 6.283, r = 6 + Math.random() * 2.5, e = wildSpawn(W[k], b[0] + .5 + Math.cos(a) * r, b[1] + 1.1, b[2] + .5 + Math.sin(a) * r); if (e) { e.lv = true; if (boss) e.hp = Math.round(70 * more); } } }
+    tone(200, 400, .3, 'sawtooth', .08);
+  }
+  $('lvQuit').onclick = () => { play(); lvEnd(); };
+  function drawLevels() {
+    const box = $('lvList'); box.innerHTML = '';
+    LEVELS.forEach((L, i) => { const b = document.createElement('button'); b.className = 'lvCard' + (lv && lv.i === i ? ' on' : ''); b.innerHTML = '<span class="ic"></span><b></b><small></small>'; b.children[0].textContent = L.icon; b.children[1].textContent = (lvDone[i] ? '✅ ' : '') + L.name; b.children[2].textContent = L.what + (L.kind === 'waves' ? ' Bring a weapon!' : ''); b.onclick = () => lvOpen(i); box.appendChild(b); });
+    $('lvQuit').classList.toggle('hide', !lv); $('lvNote').textContent = guest ? 'Only ' + hostName + ' can start a level. You all go in together.' : Net.online ? 'Everyone in your room goes in together. More builders means more monsters.' : 'You can play these alone, or open ⌚ Friends first to play them together.';
+  }
+
   /* treasure chests */
-  const LOOT_A = ['flaming', 'ice', 'lightning', 'poison', 'magic', 'wind', 'golden', 'crystal', 'rusty', 'legendary', 'giant', 'quick', 'emerald', 'shadow'], LOOT_B = ['sword', 'axe', 'hammer', 'spear', 'dagger', 'bow', 'wand', 'pickaxe'];
+  const LOOT_A = ['flaming', 'ice', 'lightning', 'poison', 'magic', 'wind', 'golden', 'crystal', 'rusty', 'legendary', 'giant', 'quick', 'emerald', 'shadow'], LOOT_B = ['sword', 'axe', 'hammer', 'spear', 'dagger', 'bow', 'wand', 'pickaxe', 'laser'];
   function openChest(t) {
     const r = U.rng(U.hashStr(t.x + ',' + t.y + ',' + t.z) + PL.seed), prompt = LOOT_A[Math.floor(r() * LOOT_A.length)] + ' ' + LOOT_B[Math.floor(r() * LOOT_B.length)], pw = PL.parseWeapon(prompt, 0), w = addGear(pw.name, prompt, pw.spec), n = 4 + Math.floor(r() * 6);
     PL.setBlock(t.x, t.y, t.z, 0); burst(t.x, t.y, t.z, [1, .85, .3], 30, 6); sfx.forge();
@@ -1442,12 +1558,13 @@
   const topY = (x, z) => { let y = Math.min(PL.CH - 2, PL.landHeight(x, z) + 9); while (y > 1 && !PL.getBlock(x, y, z)) y--; return y; };
   const isDay = () => Math.sin((time - .05) * 6.283) > -.1;
   const ANIMALS = { plains: ['Cow', 'Pig', 'Sheep', 'Chicken', 'Cow', 'Sheep', 'Triceratops', 'Long Neck'], forest: ['Rabbit', 'Fox', 'Pig', 'Chicken', 'Raptor', 'Stegosaurus', 'Dragonling'], desert: ['Camel', 'Lizard', 'Camel', 'Sand Drake', 'Pteranodon'], snow: ['Penguin', 'Wolf', 'Penguin', 'Frost Dragonling'], mystic: ['Glow Bunny', 'Mystic Deer', 'Sky Dragon'] };
+  const DAYMON = { 'Thorn Boar': 1, Stinger: 1, Scorpion: 1, Yeti: 1, Wisp: 1, Rex: 1 }, DAYLIST = { plains: ['Thorn Boar'], forest: ['Stinger', 'Thorn Boar'], desert: ['Scorpion'], snow: ['Yeti'], mystic: ['Wisp'] }; let monsters = false;
   function wildSpawn(name, x, y, z) { const e = spawnMob(Mobs.W[name], x, y, z); if (e && e.kind) e.wild = true; return e; }
   function wildStep(dt) {
     if (guest || PL.gen < 2 || state !== 'play') return; spawnT += dt; if (spawnT < 1.5) return; spawnT = 0;
     let pas = 0, hos = 0; Mobs.list.forEach(e => { if (e.wild) { if (e.S.act === 'hunt') hos++; else pas++; } });
     const day = isDay();
-    if (day) Mobs.list.slice().forEach(e => { if (e.wild && e.S.act === 'hunt' && Math.random() < .3 && e.y >= PL.landHeight(Math.floor(e.x), Math.floor(e.z)) - 1) { for (let i = 0; i < 10; i++) spawn(e.x, e.y + Math.random() * e.h, e.z, (Math.random() - .5), 1, (Math.random() - .5), [.3, .3, .3], 1, 2); removeMob(e); } });
+    if (day) Mobs.list.slice().forEach(e => { if (e.wild && !e.lv && !DAYMON[e.kind.name] && e.S.act === 'hunt' && Math.random() < .3 && e.y >= PL.landHeight(Math.floor(e.x), Math.floor(e.z)) - 1) { for (let i = 0; i < 10; i++) spawn(e.x, e.y + Math.random() * e.h, e.z, (Math.random() - .5), 1, (Math.random() - .5), [.3, .3, .3], 1, 2); removeMob(e); } });
     if (Mobs.list.length > 52) return;
     const a = Math.random() * 6.283, r = 18 + Math.random() * 18, x = Math.floor(P.x + Math.cos(a) * r), z = Math.floor(P.z + Math.sin(a) * r);
     if (pas < 7 && Math.random() < .75) {
@@ -1455,12 +1572,12 @@
       if (top && top.id === B.water && y > 2 && PL.getBlock(x, y - 2, z) === B.water) wildSpawn('Fish', x + .5, y - 1.5, z + .5);
       else if (top && top.solid && y > PL.SEA && y < PL.CH - 4) wildSpawn(any(ANIMALS[PL.biomeAt(x, z)] || ANIMALS.plains), x + .5, y + 1, z + .5);
     }
-    if (!surv || hos >= 6) return;
+    if (!(surv || monsters) || hos >= 6 || lv) return;
     const cage = PL.nearSpot(5, P.x, P.y, P.z, 13);
     if (cage && hos < 4) { wildSpawn(any(['Bone Walker', 'Cave Spider']), cage[0] + .5 + any([-2, 2]), cage[1], cage[2] + .5 + any([-2, 2])); return; }
     if (P.y < PL.landHeight(Math.floor(P.x), Math.floor(P.z)) - 5) {
       for (let i = 0; i < 8; i++) { const cx = Math.floor(P.x + (Math.random() - .5) * 26), cy = Math.floor(P.y + (Math.random() - .5) * 8), cz = Math.floor(P.z + (Math.random() - .5) * 26); if (Math.hypot(cx - P.x, cz - P.z) < 6 || cy < 2) continue; if (!PL.getBlock(cx, cy, cz) && !PL.getBlock(cx, cy + 1, cz) && SOLID[PL.getBlock(cx, cy - 1, cz)]) { wildSpawn(any(P.y < 10 ? ['Lava Imp', 'Cave Spider', 'Slime'] : ['Cave Spider', 'Slime', 'Bone Walker']), cx + .5, cy, cz + .5); break; } }
-    } else if (!day) { const y = topY(x, z), top = mats[PL.getBlock(x, y, z)]; if (top && top.solid) wildSpawn(any(['Slime', 'Shadow', 'Bone Walker']), x + .5, y + 1, z + .5); }
+    } else { if (day && (hos >= 3 || Math.random() > .4)) return; const y = topY(x, z), top = mats[PL.getBlock(x, y, z)]; if (top && top.solid && y > PL.SEA) wildSpawn(any(day ? (Math.random() < .08 ? ['Rex'] : DAYLIST[PL.biomeAt(x, z)] || DAYLIST.plains) : ['Slime', 'Shadow', 'Bone Walker', 'Night Bat', 'Moon Wolf']), x + .5, y + 1, z + .5); }
   }
   /* liquids flow: down first, then a few blocks sideways */
   const flowQ = [], flowE = new Map(); let flowT = 0;
@@ -1481,7 +1598,7 @@
   }
   function advStep(dt) {
     if (hurtCool > 0) hurtCool -= dt; if (atkT > 0) atkT -= dt;
-    flowStep(dt); wildStep(dt);
+    flowStep(dt); wildStep(dt); shotStep(dt); lvStep(dt);
     if (!guest) Mobs.list.forEach(e => { if (e.poisonT > 0) { const b = Math.ceil(e.poisonT); e.poisonT -= dt; if (Math.ceil(e.poisonT) < b) hurtMob(e, 1, 0, 0, 'poison', null, true); } });
     if (surv && state === 'play') { regenT += dt; if (regenT > 6 && hp < 20) { regenT = 3.5; hp = Math.min(20, hp + 1); hud(); } }
     bioT += dt;
@@ -1505,7 +1622,7 @@
     for (let y = y1; y <= y2; y++) for (let z = z1; z <= z2; z++) for (let x = x1; x <= x2; x++) { const id = fn(x, y, z, { wall: x === x1 || x === x2 || z === z1 || z === z2, cap: y === y1 || y === y2 }); if (id == null) continue; const old = PL.getBlock(x, y, z); if (old === id || (mats[old] && mats[old].unbreakable)) continue; undoList.push(x, y, z, old); PL.setBlock(x, y, z, id); n++; }
     return n;
   }
-  const HELP = '/pos1 and /pos2 mark two corners (look at a block first) · /fill stone · /hollow brick · /walls glass · /floor planks · /replace dirt with stone · /clear · /ball lamp 5 · /undo · /time day or night · /tp 10 40 10 · /goto Sam (jump to a friend) · /home · /sendhome (all your creatures go home) · /fly · /summon cow 3 · /give lamp 20 · /heal · /mode creative or survival · /seed';
+  const HELP = '/pos1 and /pos2 mark two corners (look at a block first) · /fill stone · /hollow brick · /walls glass · /floor planks · /replace dirt with stone · /clear · /ball lamp 5 · /undo · /time day or night · /tp 10 40 10 · /goto Sam (jump to a friend) · /level 1 · /monsters on · /home · /sendhome (all your creatures go home) · /fly · /summon cow 3 · /give lamp 20 · /heal · /mode creative or survival · /seed';
   function runCommand(text) {
     const parts = text.trim().replace(/^\//, '').split(/\s+/), c = (parts.shift() || '').toLowerCase(), rest = parts.join(' ');
     const builds = ['fill', 'hollow', 'box', 'walls', 'floor', 'replace', 'clear', 'ball', 'sphere', 'give', 'undo', 'summon'].indexOf(c) >= 0;
@@ -1533,6 +1650,8 @@
     }
     else if (c === 'tp') { const n = parts.map(Number); if (n.length < 2 || n.some(isNaN)) return cmdSay('Try /tp 10 40 10 (across, up, along) or /tp 10 10', true); P.x = n[0] + .5; P.z = (n.length > 2 ? n[2] : n[1]) + .5; P.y = n.length > 2 ? n[1] : topY(Math.floor(P.x), Math.floor(P.z)) + 1; for (let i = 0; i < 30 && boxHits(P.x, P.y, P.z); i++) P.y++; P.vx = P.vy = P.vz = 0; cmdSay('✔ Whoosh! You are at ' + [Math.floor(P.x), Math.floor(P.y), Math.floor(P.z)].join(', ')); }
     else if (c === 'sendhome' || c === 'homeall' || c === 'callhome' || (c === 'creatures' && /home/i.test(rest))) { const mine = Mobs.list.filter(e => !e.wild && !e.rider); mine.forEach(e => { burst(e.x - .5, e.y, e.z - .5, [1, 1, 1], 10, 4); removeMob(e); }); if (mine.length) tone(500, 200, .18, 'sine', .1); cmdSay(mine.length ? '✔ ' + mine.length + ' creature' + (mine.length > 1 ? 's' : '') + ' went home. The wild ones stayed.' : 'None of your creatures are out right now.'); }
+    else if (c === 'monsters') { if (guest) return cmdSay('Only the host can change this.', true); monsters = !/off|no/i.test(rest); cmdSay(monsters ? '✔ Monsters will come, day and night. Type /monsters off to stop them.' : '✔ No more monsters' + (surv ? ' (Survival always has them).' : '.')); }
+    else if (c === 'level' || c === 'levels') { if (/quit|leave|stop|end/i.test(rest)) { if (lv) lvEnd(); else cmdSay('You are not in a level.', true); } else { const n = parseInt(rest); if (n >= 1 && n <= LEVELS.length) lvOpen(n - 1); else cmdSay('Levels: ' + LEVELS.map((L, i) => (i + 1) + ' ' + L.name).join(' · ') + '. Try /level 1 or /level quit'); } }
     else if (c === 'home') { goHome(true); cmdSay(P.home ? '✔ Back at your checkpoint.' : 'No checkpoint yet.', !P.home); }
     else if (c === 'fly') { if (surv) return cmdSay('No flying in Survival. Try riding a flying creature!', true); P.fly = !P.fly; P.vy = 0; cmdSay(P.fly ? '✔ Flying.' : '✔ Walking.'); }
     else if (c === 'summon') {
@@ -1572,7 +1691,7 @@
     }
     pad.x = pad.y = 0; [7, 6, 4, 5, 3, 8, 11, 12, 13, 14, 15].forEach(i => { pad.was[i] = b(i); });
     // in a menu: the stick or D-pad moves between buttons, A presses, B goes back
-    const scr = ['title', 'forge', 'bag', 'pause', 'room', 'pick', 'craft', 'watch', 'char', 'bps', 'map', 'cbuild', 'wbuild', 'attr'].map($).find(s => s && !s.classList.contains('hide')); if (!scr) return;
+    const scr = ['title', 'forge', 'bag', 'pause', 'room', 'pick', 'craft', 'watch', 'char', 'bps', 'map', 'cbuild', 'wbuild', 'attr', 'levels'].map($).find(s => s && !s.classList.contains('hide')); if (!scr) return;
     const items = [...scr.querySelectorAll('button, input, textarea, .cell')].filter(el => el.offsetParent && !el.disabled);
     pad.navT -= dt; const vx = dz(ax[0] || 0) + (b(15) ? 1 : 0) - (b(14) ? 1 : 0), vy = dz(ax[1] || 0) + (b(13) ? 1 : 0) - (b(12) ? 1 : 0);
     if ((Math.abs(vx) > .5 || Math.abs(vy) > .5) && pad.navT <= 0 && items.length) {
@@ -2051,7 +2170,7 @@
         const t = performance.now() / 1000, bx = Math.sin(ph) * .022 * moving, by = -Math.abs(Math.cos(ph)) * .024 * moving + Math.sin(t * 1.7) * .006;
         const sw = swingT > 0 ? Math.sin(Math.min(1, swingT) * Math.PI) : 0, pk = pokeT > 0 ? Math.sin(pokeT * Math.PI) : 0, wide = cam.aspect < 1 ? .62 : 1;
         rig.position.set(bx, by - equip * .7, 0); rig.rotation.set(0, 0, 0);
-        const ranged = wType === 'bow' || wType === 'wand';
+        const ranged = wType === 'bow' || wType === 'wand' || wType === 'laser';
         if (kind === 'weapon') {
           hand.set(.5 * wide, wType === 'bow' ? -.14 : -.38, -.86); item.position.copy(hand);
           if (ranged) { item.rotation.set(wType === 'bow' ? -.2 - sw * .25 : -.45 - sw * .3, .3, .3, 'YXZ'); item.position.z += sw * .12; item.position.y += sw * .04; }
@@ -2122,6 +2241,6 @@
     else if (kind === 'fire') { const fx = Math.sin(e.yaw), fz = Math.cos(e.yaw), d = e.r + .25; spawn(e.x + fx * d, e.y + e.h * .72, e.z + fz * d, fx * (3 + Math.random() * 2) + (Math.random() - .5), (Math.random() - .3) * 1.2, fz * (3 + Math.random() * 2) + (Math.random() - .5), [1, .3 + Math.random() * .6, .08], .35 + Math.random() * .3, 1); }
   };
   Mobs.hooks.spark = e => spawn(e.x + (Math.random() - .5) * e.r * 2, e.y + Math.random() * e.h, e.z + (Math.random() - .5) * e.r * 2, 0, .4, 0, [1, 1, .8], .8, 1);
-  PL.game = { get brush() { return brush; }, setBrush, WB, CB, cbSet, cbShape, camOpen, camClose, get cam() { return cam; }, get seen() { return seen; }, addKitBp, kitWeapon, get bps() { return bps; }, get site() { return site; }, get bpHold() { return bpHold; }, bpTake, bpBuildAll, bpCancel, get look() { return getLook(); }, get pinfo() { return pinfo; }, say, addGear, get surv() { return surv; }, get hp() { return hp; }, get sparks() { return sparks; }, get inv() { return inv; }, get gear() { return gear; }, runCommand, freshWorld, hurtMob, damage, pad, key(k, on) { keys[k] = on; }, getOn, getOff, get riding() { return riding; }, P, Mobs, others, get guest() { return guest; }, get time() { return time; }, play, openPanel, toast, save, breakBlock, placeBlock, explode, get target() { return target; }, get hotbar() { return hotbar; }, setSel(i) { sel = i; drawBar(); }, setTime(t) { time = t; } };
+  PL.game = { LEVELS, lvOpen, lvEnd, get lv() { return lv; }, shots, get brush() { return brush; }, setBrush, WB, CB, cbSet, cbShape, camOpen, camClose, get cam() { return cam; }, get seen() { return seen; }, addKitBp, kitWeapon, get bps() { return bps; }, get site() { return site; }, get bpHold() { return bpHold; }, bpTake, bpBuildAll, bpCancel, get look() { return getLook(); }, get pinfo() { return pinfo; }, say, addGear, get surv() { return surv; }, get hp() { return hp; }, get sparks() { return sparks; }, get inv() { return inv; }, get gear() { return gear; }, runCommand, freshWorld, hurtMob, damage, pad, key(k, on) { keys[k] = on; }, getOn, getOff, get riding() { return riding; }, P, Mobs, others, get guest() { return guest; }, get time() { return time; }, play, openPanel, toast, save, breakBlock, placeBlock, explode, get target() { return target; }, get hotbar() { return hotbar; }, setSel(i) { sel = i; drawBar(); }, setTime(t) { time = t; } };
   requestAnimationFrame(frame);
 })();

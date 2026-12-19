@@ -10,7 +10,8 @@
     hammer: { words: ['hammer', 'mace', 'club', 'bat', 'maul', 'mallet'], dmg: 8, cd: .85, reach: 4.4, knock: 2, text: 'A hammer: slow, heavy, sends monsters flying', icon: '🔨' },
     spear: { words: ['spear', 'trident', 'lance', 'pike', 'halberd', 'pitchfork'], dmg: 5, cd: .5, reach: 6.8, text: 'A spear: reaches a long way', icon: '🔱' },
     dagger: { words: ['dagger', 'knife', 'shiv', 'claw', 'claws'], dmg: 3, cd: .2, reach: 4, text: 'A dagger: small, but very quick', icon: '🔪' },
-    bow: { words: ['bow', 'crossbow', 'slingshot', 'blaster', 'cannon', 'launcher', 'gun'], dmg: 4, cd: .6, reach: 28, ranged: true, text: 'Shoots from far away', icon: '🏹' },
+    bow: { words: ['bow', 'crossbow', 'slingshot', 'cannon', 'launcher'], dmg: 4, cd: .6, reach: 28, ranged: true, text: 'Shoots arrows that fly and drop', icon: '🏹' },
+    laser: { words: ['laser', 'lasergun', 'raygun', 'blaster', 'phaser', 'zapper', 'gun', 'pistol', 'rifle'], dmg: 3, cd: .22, reach: 36, ranged: true, text: 'A laser gun: zaps a bright beam, very fast', icon: '🔫' },
     wand: { words: ['wand', 'staff', 'scepter', 'sceptre', 'rod', 'spellbook', 'orb'], dmg: 3, cd: .45, reach: 22, ranged: true, text: 'A wand: casts magic from far away', icon: '🪄' }
   };
   const ELEMENTS = {
@@ -96,7 +97,7 @@
 
   /* ---------- the picture: 32x32, drawn along the diagonal from the handle (bottom left) to the tip (top right) ----------
      t is how far along the weapon a dot is (0 to 34), s is how far to the side (up and left is plus). */
-  PL.WEAPON_GRIP = { sword: 5, dagger: 8, axe: 7, pickaxe: 7, hammer: 10, spear: 13, bow: 17, wand: 6 };
+  PL.WEAPON_GRIP = { sword: 5, dagger: 8, axe: 7, pickaxe: 7, hammer: 10, spear: 13, bow: 17, wand: 6, laser: 9 };
   /* art a player painted: { pal: up to 16 colors, px: 256 letters for a 16 x 16 picture, '.' for nothing } */
   PL.cleanArt = function (a) { if (!a || typeof a !== 'object' || typeof a.px !== 'string' || !/^[0-9a-f.]{256}$/.test(a.px) || !Array.isArray(a.pal) || !a.pal.length || a.pal.length > 16) return undefined; return { px: a.px, pal: a.pal.map(c => Array.isArray(c) ? [0, 1, 2].map(i => U.clamp(c[i] | 0, 0, 255)) : [128, 128, 128]) }; };
   PL.weaponPixels = function (S) {
@@ -135,6 +136,16 @@
       if (T === 'hammer') {
         if (t >= 22.6 && t <= 33.4 && as <= 8.6) { if (as > 6.2) return H(sh(c2, s > 0 ? 1.2 : .8)); return H(sh(c1, (t > 31.4 ? 1.28 : t < 24.4 ? .72 : 1) * (Math.abs(t - 28) < .7 ? .86 : 1))); }
         if (t < 2.2 && as <= 2) return lit(c2, s, 2); return shaft(t, s, 1.5, 27, null, 1.5);
+      }
+      if (T === 'laser') {
+        const g = glow || [90, 240, 255];
+        if (t >= 30 && t <= 33.5 && as <= 1.5) return H(sh(g, 1.2));                                   // the glowing tip
+        if (t >= 22 && t < 30 && as <= 1.7) return H(sh(c1, Math.floor(t) % 3 ? (s > 0 ? 1.15 : .8) : .6));   // barrel
+        if (t >= 10 && t < 22 && s <= 3.6 && s >= -3.2) { if (t > 13 && t < 19 && as < 1.3) return H(sh(g, 1.1)); return H(sh(c1, s > 2 ? 1.25 : s < -1.8 ? .7 : 1)); }
+        if (t >= 14 && t <= 19 && s > 3.6 && s <= 5.6) return sh(c2, 1.1);                                // sight on top
+        if (t >= 9 && t <= 14 && s < -3.2 && s >= -10) return sh(c2, t > 12 ? 1.1 : .8);                   // grip
+        if (t >= 14 && t <= 18 && s < -3.2 && s >= -5.6 && (t > 17 || s < -4.6)) return sh(c2, .7);        // trigger guard
+        return null;
       }
       if (T === 'bow') {
         const sc = 9.6 * Math.sin(Math.PI * (t - 1) / 32) - 3.2;
