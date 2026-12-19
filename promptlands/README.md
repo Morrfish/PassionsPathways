@@ -36,6 +36,15 @@ A weapon crafted from two blocks takes its strength, speed, power and colors fro
 ## The watch
 Everything a player can make is inside the smartwatch on their wrist: press Tab (or the ⌚ button, or Y on a controller) and the arm comes up. Its apps are Make a block, Make a creature, Make a weapon, Mix blocks, My stuff, Commands, Friends, day/night, Go home, Fly and Settings. Each app opens in the watch frame and has a ⌚ button to go back. The watch can be worn on the left or right wrist; the weapon hand swaps to the other side. F, E and K still jump straight to the Forge, My stuff and the Mixer.
 
+## Characters and skins
+`js/people.js` builds every player from boxes. Watch → My character lets you pick a face, clothes and accessories, and save costumes to a wardrobe (kept in the browser). A **full skin** is a 16 × 32 painting of the whole body: type words ("blue space knight with a star"), bring in a picture of a character seen from the front, or pick one of the game's own heroes (`PL.SKINS`). Friends see your character, the weapon or block in your hand, and your watch.
+
+## Sharing, chat and voice
+When friends are in the same world, the 🎁 on a weapon, a block you invented, or a costume gives a copy to a friend. Enter opens chat (a line starting with `/` is still a command); a word filter stars out rude words. Voice chat is opt-in from the watch, and M mutes. The host can switch chat or voice off for everyone on the Build with friends screen. Voice uses PeerJS media calls between players and needs the microphone permission.
+
+## Blueprints
+Watch → Blueprints turns a picture into a plan for a building. With words, the game makes up to six new blocks in that style and color ("purple glowing castle"); without words it uses the closest blocks you already have. Set a blueprint down standing up or flat, then place blocks into the glowing shape, or press B (Creative) to build it all at once. V puts it away. Blueprints are saved with the world.
+
 ## Commands
 Press `/` and type. `/pos1` and `/pos2` mark two corners; then `/fill name`, `/hollow name`, `/walls name`, `/floor name`, `/replace a with b`, `/clear`. Also `/ball name size`, `/undo`, `/time day`, `/tp x y z`, `/home`, `/fly`, `/summon name 3`, `/give name`, `/heal`, `/seed`, `/mode survival`, `/help`. Building commands are for Creative.
 

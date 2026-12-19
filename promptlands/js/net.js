@@ -48,7 +48,7 @@
     if (FAKE) return fakeHost(done);
     const code = newCode(); let peer;
     try { peer = new Peer(PREFIX + code); } catch (e) { status('error', 'Online play could not start: ' + e.message); return; }
-    Net.peer = peer; status('connecting');
+    Net.peer = peer; status('connecting'); peer.on('call', c => { if (Net.onCall) Net.onCall(c); });
     peer.on('open', () => { Net.online = true; Net.isHost = true; Net.code = code; Net.myId = 'host'; status('hosting'); done(code); });
     peer.on('connection', conn => {
       conn.on('open', () => { if (Object.keys(Net.conns).length >= Net.MAX) { conn.close(); return; } Net.conns[conn.peer] = conn; Net.onJoin && Net.onJoin(conn.peer); });
@@ -64,7 +64,7 @@
     if (FAKE) return fakeJoin(code, done);
     let peer;
     try { peer = new Peer(); } catch (e) { status('error', 'Online play could not start: ' + e.message); return; }
-    Net.peer = peer; status('connecting');
+    Net.peer = peer; status('connecting'); peer.on('call', c => { if (Net.onCall) Net.onCall(c); });
     peer.on('open', id => {
       const conn = peer.connect(PREFIX + code, { reliable: true, serialization: 'json' });
       const timer = setTimeout(() => { if (!Net.online && Net.peer === peer) { status('error', nice({ type: 'peer-unavailable' }, code)); Net.leave(true); } }, 10000);
@@ -78,6 +78,12 @@
   Net.sendTo = function (id, msg) { const c = Net.conns[id]; if (c && c.open) { try { c.send(msg); } catch (e) { } } };
   Net.broadcast = function (msg, except) { for (const id in Net.conns) if (id !== except) Net.sendTo(id, msg); };
   Net.count = () => Object.keys(Net.conns).length;
+  /* voice chat: players call each other directly. The host's address is the room code; a guest's address is their id. */
+  Net.onCall = null;
+  Net.peerId = id => id === 'host' ? PREFIX + Net.code : id;
+  Net.fromPeer = pid => pid === PREFIX + Net.code ? 'host' : pid;
+  Net.canVoice = () => !FAKE && !!(Net.peer && Net.peer.call && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  Net.call = function (id, stream) { try { return Net.peer && Net.peer.call ? Net.peer.call(Net.peerId(id), stream) : null; } catch (e) { return null; } };
   Net.leave = function (quiet) {
     if (Net.peer) { try { Net.peer.destroy(); } catch (e) { } }
     Net.peer = null; Net.online = false; Net.isHost = false; Net.conns = {}; Net.hostConn = null; Net.code = null;
