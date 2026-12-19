@@ -439,7 +439,8 @@
   /* the wild creatures every world has. Made by the same reader the player uses. */
   const WILD = [['Cow', 'cow'], ['Pig', 'pink pig'], ['Sheep', 'fluffy white sheep'], ['Chicken', 'chicken'], ['Rabbit', 'shy rabbit'], ['Fox', 'shy orange fox'], ['Camel', 'tan camel'], ['Lizard', 'small green lizard'], ['Penguin', 'penguin'], ['Wolf', 'gray wolf'], ['Glow Bunny', 'tiny glowing cyan rabbit'], ['Mystic Deer', 'purple sparkly deer with horns'], ['Fish', 'orange fish'], ['Raptor', 'shy velociraptor'], ['Triceratops', 'triceratops'], ['Long Neck', 'brontosaurus'], ['Stegosaurus', 'stegosaurus'], ['Pteranodon', 'pteranodon'], ['Sky Dragon', 'small cyan sparkly dragon'], ['Sand Drake', 'tan drake'], ['Frost Dragonling', 'white ice dragonling'], ['Dragonling', 'purple dragonling'],
     ['Slime', 'mean hopping green slime'], ['Shadow', 'mean dark purple ghost'], ['Cave Spider', 'mean fast black spider'], ['Bone Walker', 'mean white skeleton'], ['Lava Imp', 'mean small glowing red dragon'],
-    ['Thorn Boar', 'mean brown pig with spikes and horns'], ['Stinger', 'mean fast yellow striped bee'], ['Scorpion', 'mean tan scorpion'], ['Yeti', 'mean big white fluffy gorilla'], ['Wisp', 'mean small glowing purple ghost'], ['Rex', 'mean tyrannosaurus'], ['Night Bat', 'mean fast black bat'], ['Moon Wolf', 'mean fast dark gray wolf'], ['Ember Dragon', 'mean giant firedrake']];
+    ['Thorn Boar', 'mean brown pig with spikes and horns'], ['Stinger', 'mean fast yellow striped bee'], ['Scorpion', 'mean tan scorpion'], ['Yeti', 'mean big white fluffy gorilla'], ['Wisp', 'mean small glowing purple ghost'], ['Rex', 'mean tyrannosaurus'], ['Night Bat', 'mean fast black bat'], ['Moon Wolf', 'mean fast dark gray wolf'], ['Ember Dragon', 'mean giant firedrake'],
+    ['King Slime', 'mean giant hopping green slime'], ['Bone King', 'mean giant white skeleton with horns'], ['Frost Giant', 'mean giant white fluffy gorilla'], ['Storm Wyvern', 'mean giant stormdragon'], ['Shadow Lord', 'mean giant dark purple ghost with horns'], ['Rex King', 'mean giant red tyrannosaurus']];
   Mobs.W = {};
   Mobs.setupWild = function () { WILD.forEach(function (w, i) { const r = PL.parseCreature(w[1], 0); r.spec.skills = r.spec.skills || {}; Mobs.W[w[0]] = Mobs.addKind({ id: 200 + i, name: w[0], prompt: w[1], spec: r.spec, wild: true }).id; }); };
   Mobs.exportAll = function () { return { kinds: Mobs.kinds.filter(k => k && !k.wild).map(k => ({ id: k.id, name: k.name, prompt: k.prompt, variant: k.variant, spec: k.spec, tweak: k.tweak || undefined })), next: Mobs.next, ents: Mobs.list.filter(e => !e.wild).map(e => [e.kind.id, +e.x.toFixed(2), +e.y.toFixed(2), +e.z.toFixed(2), +e.yaw.toFixed(2), +e.sc.toFixed(2)]) }; };
@@ -549,7 +550,7 @@
       let blocked = false;
       e.x += e.vx * dt; if (hits(e.x, e.y, e.z, e.r, e.h)) { e.x -= e.vx * dt; e.vx = 0; blocked = true; }
       e.z += e.vz * dt; if (hits(e.x, e.y, e.z, e.r, e.h)) { e.z -= e.vz * dt; e.vz = 0; blocked = true; }
-      const vy = e.vy; e.y += vy * dt; const wasGround = e.ground; e.ground = false;
+      const vy = Math.max(e.vy, -.9 / Math.max(dt, .001)); e.y += vy * dt;   /* never drop more than .9 of a block in one step, or a fast fall skips through a thin floor */ const wasGround = e.ground; e.ground = false;
       if (hits(e.x, e.y, e.z, e.r, e.h)) {
         e.y -= vy * dt;
         if (vy <= 0) { e.y = Math.floor(e.y + .001) ; if (hits(e.x, e.y, e.z, e.r, e.h)) e.y += 1; e.ground = true; const gm = matAt(e.x, e.y - .5, e.z); e.vy = gm && gm.props.bouncy && vy < -3 ? Math.min(16, -vy * .85) : 0; if (e.vy) e.ground = false; }
