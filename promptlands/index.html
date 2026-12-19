@@ -291,6 +291,11 @@ body.touch #tools button{padding:10px 14px}
 #lvList{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
 .lvCard{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px;border-radius:14px;background:#2e2878;border:2px solid transparent;text-align:center}
 .lvCard:hover,.lvCard.on{border-color:#ffb938;background:#4a44a0}.lvCard .ic{font-size:2rem}.lvCard i{font-style:normal;font-size:.72rem;color:#ffb938;font-weight:700}.lvCard small{color:#c9c3ff;font-size:.76rem}
+#wlNow input{flex:1 1 180px;padding:9px 12px;border-radius:10px;border:2px solid #4a44a0;background:#0f0c30;color:#fff;font:inherit}
+#wlList{display:flex;flex-direction:column;gap:6px;margin:10px 0;max-height:44vh;overflow:auto}
+.wlItem{display:flex;gap:8px;align-items:center;background:#1c1750;border:2px solid transparent;border-radius:12px;padding:8px 12px;text-align:left}
+.wlItem.on{border-color:#ffb938}.wlItem>div{flex:1}.wlItem small{display:block;color:#a9a2e8}
+#bpCopyRow{justify-content:flex-start;flex-wrap:wrap}
 /* camera */
 body.photo #hud>*{visibility:hidden}
 body.photo #hud>#toast,body.photo #hud>#touchUI{visibility:visible}
@@ -360,7 +365,7 @@ body.photo #hud>#toast,body.photo #hud>#touchUI{visibility:visible}
   <div id="hurt"></div>
   <div id="chat"></div>
   <div id="voiceChip" class="hide"></div>
-  <div id="bpBar" class="hide"><span id="bpTxt"></span><button id="bpGo">⚡ Build it all</button><button id="bpStop">✕ Put away</button></div>
+  <div id="bpBar" class="hide"><span id="bpTxt"></span><button id="bpTurn">↻ Turn</button><button id="bpDn">⬇ Down</button><button id="bpUp">⬆ Up</button><button id="bpSet">✔ Set down</button><button id="bpGo">⚡ Build it all</button><button id="bpMv">↩ Move it</button><button id="bpStop">✕ Put away</button></div>
   <div id="cmd" class="hide"><div id="cmdOut"></div><div id="cmdRow"><input id="cmdIn" maxlength="80" spellcheck="false" autocomplete="off"><button id="cmdX">✕</button></div></div>
   <div id="look"></div>
   <div id="held"></div>
@@ -374,6 +379,7 @@ body.photo #hud>#toast,body.photo #hud>#touchUI{visibility:visible}
     <div class="row">
       <button class="btn big" id="bPlay">▶ Play</button>
       <button class="btn alt big" id="bNew">🌍 New World</button>
+      <button class="btn alt big" id="bWorlds">📂 My worlds</button>
       <button class="btn alt big" id="bJoin">👥 Play with friends</button>
     </div>
     <div id="how">
@@ -518,6 +524,9 @@ body.photo #hud>#toast,body.photo #hud>#touchUI{visibility:visible}
         <div class="row"><input type="text" id="bpName" maxlength="20" placeholder="Name" spellcheck="false" autocomplete="off"><button class="btn" id="bpSave" disabled>📐 Save blueprint</button></div>
       </div>
     </div>
+    <div class="lbl" style="text-align:left;margin-top:10px">Copy something you built</div>
+    <div class="row" id="bpCopyRow"><button class="chip" id="bpC1">① First corner</button><button class="chip" id="bpC2">② Other corner</button><button class="btn" id="bpCGo">📐 Make a blueprint of it</button></div>
+    <div id="bpCInfo" class="sub" style="margin:2px 0">Look at one corner block of your build, open this and press ①. Look at the opposite corner (the far top one) and press ②. The name box above names it.</div>
     <div class="lbl" style="text-align:left;margin-top:10px">Ready-made buildings</div>
     <div id="bpKits"></div>
     <div id="bpList"></div>
@@ -541,6 +550,17 @@ body.photo #hud>#toast,body.photo #hud>#touchUI{visibility:visible}
         <div id="cbSave"><input id="cbName" maxlength="26" placeholder="Name your creature" spellcheck="false" autocomplete="off"><button class="btn" id="cbGo" disabled>✨ Bring it to life</button></div>
       </div>
     </div>
+  </div>
+</div>
+
+<div id="worlds" class="screen hide">
+  <div class="card">
+    <button class="x" id="wlX">✕</button>
+    <h2>📂 My worlds</h2>
+    <p class="sub">Name the world you are in and save it. Then you can start another one and come back to this one any time. Worlds are kept in this browser, on this computer.</p>
+    <div class="row" id="wlNow"><input type="text" id="wlName" maxlength="28" placeholder="Name this world" spellcheck="false" autocomplete="off"><button class="btn" id="wlSave">💾 Save this world</button></div>
+    <div id="wlList"></div>
+    <div class="row"><button class="btn alt" id="wlNew">🌍 Start a new world</button></div>
   </div>
 </div>
 
@@ -648,25 +668,26 @@ body.photo #hud>#toast,body.photo #hud>#touchUI{visibility:visible}
       <label>How far you can see <input type="range" id="view" min="3" max="8" step="1"></label>
       <button class="btn alt" id="bRoom">👥 Build with friends</button>
       <button class="btn alt" id="bCmd">⌨️ Type a command (fill, walls, and more)</button>
+      <button class="btn alt" id="bWorlds2">📂 My worlds: name and save this one</button>
       <button class="btn alt" id="bSave">💾 Save to a file</button>
       <button class="btn alt" id="bLoad">📂 Open a saved file</button>
       <button class="btn alt" id="bReset">🌍 Start a new world</button>
-      <small>Your world saves by itself in this browser. Save to a file to move it to another computer.</small>
+      <small>Your world saves by itself in this browser. Name it in My worlds to keep it when you start another one. Save to a file to move it to another computer.</small>
       <input type="file" id="file" accept=".json,application/json" class="hide">
     </div>
   </div>
 </div>
 
 <script src="js/three.min.js"></script>
-<script src="js/materials.js?v=16"></script>
-<script src="js/world.js?v=16"></script>
+<script src="js/materials.js?v=17"></script>
+<script src="js/world.js?v=17"></script>
 <script src="js/peerjs.min.js"></script>
-<script src="js/net.js?v=16"></script>
-<script src="js/weapons.js?v=16"></script>
-<script src="js/creatures.js?v=16"></script>
-<script src="js/people.js?v=16"></script>
-<script src="js/builds.js?v=16"></script>
-<script src="js/game.js?v=16"></script>
+<script src="js/net.js?v=17"></script>
+<script src="js/weapons.js?v=17"></script>
+<script src="js/creatures.js?v=17"></script>
+<script src="js/people.js?v=17"></script>
+<script src="js/builds.js?v=17"></script>
+<script src="js/game.js?v=17"></script>
 <script src="../arcade/back.js" data-pos="tl"></script>
 </body>
 </html>

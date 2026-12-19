@@ -3,7 +3,7 @@
   'use strict';
   const PL = window.PL, U = PL.util, mats = PL.mats, SOLID = PL.SOLID, B = PL.B, Mobs = PL.Mobs, MOB = 10000, ITEM = 20000;   // hotbar numbers from MOB up are creatures
   const $ = id => document.getElementById(id);
-  const SAVE_KEY = 'promptlands.v1';
+  const SAVE_KEY = 'promptlands.v1', VER = +(((document.currentScript || {}).src || '').match(/[?&]v=(\d+)/) || [0, 0])[1];
   const NOLOCK = /[?&]nolock/.test(location.search);       // for testing without a captured mouse
 
   /* ---------- three.js setup ---------- */
@@ -119,12 +119,22 @@
   }
 
   /* ---------- saving ---------- */
+  /* ---------- named worlds: a shelf of saved worlds in this browser ---------- */
+  const WORLDS_KEY = 'promptlands.worlds', WKEY = id => 'promptlands.w.' + id; let world = { id: '', name: '' };
+  const worldList = () => { try { const a = JSON.parse(localStorage.getItem(WORLDS_KEY) || '[]'); return Array.isArray(a) ? a.filter(w => w && typeof w.id === 'string') : []; } catch (e) { return []; } };
+  function stash(name) {                 // put the world you are in on the shelf, under its name
+    if (guest || !hasSave) return false; const list = worldList(); if (name) world.name = name;
+    if (!world.id) world.id = Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
+    if (!world.name) { let n = 1; while (list.some(w => w.name === 'World ' + n)) n++; world.name = 'World ' + n; }
+    try { localStorage.setItem(WKEY(world.id), JSON.stringify(snapshot())); const rest = list.filter(w => w.id !== world.id); rest.unshift({ id: world.id, name: world.name, at: Date.now(), surv: surv ? 1 : 0 }); localStorage.setItem(WORLDS_KEY, JSON.stringify(rest)); save(); return true; }
+    catch (e) { toast('There is no room left in this browser for another world. Delete an old one, or use ☰ and "Save to a file".', 7); return false; }
+  }
   function snapshot() {
     const gone = vanish.filter(v => v.ph === 1 && !PL.getBlock(v.x, v.y, v.z));       // blocks that are only hiding for a moment are saved as still there
     gone.forEach(v => rawSet(v.x, v.y, v.z, v.id)); const s = snapshot0(); gone.forEach(v => rawSet(v.x, v.y, v.z, 0)); return s;
   }
   function snapshot0() {
-    return { home: P.home || undefined, surv: surv || undefined, hp, sparks, inv: surv ? inv : undefined, v: 1, seed: PL.seed, edits: PL.exportEdits(), mats: customs().map(m => ({ id: m.id, name: m.name, prompt: m.prompt, variant: m.variant, spec: m.spec, tweak: m.tweak || undefined, mix: m.mix || undefined })), bps: bps.length ? bps : undefined, seen: seen.size ? [...seen].join(';') : undefined, nextId: PL.nextId, gen: PL.gen, player: [P.x, P.y, P.z, P.yaw, P.pitch, P.fly ? 1 : 0], hotbar, sel, time, view: PL.viewDist, mobs: Mobs.exportAll() };
+    return { wid: world.id || undefined, wname: world.name || undefined, home: P.home || undefined, surv: surv || undefined, hp, sparks, inv: surv ? inv : undefined, v: 1, seed: PL.seed, edits: PL.exportEdits(), mats: customs().map(m => ({ id: m.id, name: m.name, prompt: m.prompt, variant: m.variant, spec: m.spec, tweak: m.tweak || undefined, mix: m.mix || undefined })), bps: bps.length ? bps : undefined, seen: seen.size ? [...seen].join(';') : undefined, nextId: PL.nextId, gen: PL.gen, player: [P.x, P.y, P.z, P.yaw, P.pitch, P.fly ? 1 : 0], hotbar, sel, time, view: PL.viewDist, mobs: Mobs.exportAll() };
   }
   function save() {
     if (guest || (state === 'title' && !hasSave)) return;       // a guest never saves a friend's world over their own
@@ -138,11 +148,12 @@
     PL.nextId = Math.max(PL.nextId, Math.min(300, s.nextId || 0));      // never reuse the number of a deleted block
     PL.newWorld(s.seed, s.gen || 1); PL.importEdits(s.edits || {}); Mobs.importAll(s.mobs);
     const p = s.player; if (p) { P.x = p[0]; P.y = p[1]; P.z = p[2]; P.yaw = p[3]; P.pitch = p[4]; P.fly = !!p[5]; P.vx = P.vy = P.vz = 0; } else findSpawn();
+    world = { id: typeof s.wid === 'string' ? s.wid.slice(0, 24) : '', name: typeof s.wname === 'string' ? s.wname.replace(/[<>]/g, '').slice(0, 28) : '' };
     P.home = Array.isArray(s.home) ? s.home.slice(0, 3) : null; vanish.length = 0; getOff(true);
     surv = !!s.surv; hp = s.hp > 0 ? Math.min(20, s.hp) : 20; sparks = s.sparks | 0; inv = s.inv && typeof s.inv === 'object' ? s.inv : {}; flowQ.length = 0; flowE.clear(); lastBiome = '';
     hotbar = (s.hotbar || defaultHotbar()).map(id => (id >= ITEM ? gearOf(id) : id >= MOB ? Mobs.kinds[id - MOB] : mats[id]) ? id : 0); sel = s.sel || 0; time = s.time == null ? .3 : s.time;
     seen.clear(); tiles.clear(); seenAt = ''; if (typeof s.seen === 'string') s.seen.split(';').slice(0, 6000).forEach(k => { if (/^-?\d+,-?\d+$/.test(k)) seen.add(k); });
-    bps = Array.isArray(s.bps) ? s.bps.filter(b => b && b.w > 0 && b.h > 0 && (b.kit ? !!PL.BUILDS[b.kit] : typeof b.cells === 'string') && Array.isArray(b.pal)).slice(0, 24) : []; bpCancel(true); bpHold = null;
+    bps = Array.isArray(s.bps) ? s.bps.filter(b => b && b.w > 0 && b.h > 0 && (b.kit ? !!PL.BUILDS[b.kit] : Array.isArray(b.vox) || typeof b.cells === 'string') && Array.isArray(b.pal)).slice(0, 24) : []; bpCancel(true); bpHold = null;
     PL.viewDist = U.clamp(s.view || 5, 3, 8); madeOne = customs().length > 0;
     drawBar();
   }
@@ -173,7 +184,7 @@
     }
     const hv = hotbar[sel], m = hv >= ITEM ? gearOf(hv) : hv >= MOB ? Mobs.kinds[hv - MOB] : mats[hv], h = $('held'); h.textContent = m ? (hv >= ITEM ? '⚔️ ' : hv >= MOB ? '🐾 ' : '') + m.name : 'Empty hand'; h.style.opacity = 1; clearTimeout(heldT); heldT = setTimeout(() => { h.style.opacity = 0; }, 2200);
   }
-  function show(id) { ['title', 'forge', 'bag', 'pause', 'room', 'pick', 'craft', 'watch', 'char', 'bps', 'map', 'cbuild', 'wbuild', 'attr', 'levels'].forEach(s => $(s).classList.toggle('hide', s !== id)); }
+  function show(id) { ['title', 'forge', 'bag', 'pause', 'room', 'pick', 'craft', 'watch', 'char', 'bps', 'map', 'cbuild', 'wbuild', 'attr', 'levels', 'worlds'].forEach(s => $(s).classList.toggle('hide', s !== id)); }
   let touch = false;                                     // true once the player touches the screen: tablet controls
   function lock() { if (NOLOCK || touch) return; const r = canvas.requestPointerLock && canvas.requestPointerLock(); if (r && r.catch) r.catch(() => { }); }
   function play() { fp.refresh(); state = 'play'; show(null); $('hud').classList.remove('hide'); lock(); audio(); for (const k in keys) keys[k] = false; }
@@ -620,18 +631,39 @@
   let pickFrom = 'title';
   const openPick = from => { pickFrom = from; state = 'pick'; show('pick'); $('hud').classList.toggle('hide', from === 'title'); };
   const startNew = survival => {
-    if (hasSave && !confirm('Start a brand new world? Your current world will be replaced. The blocks, creatures and weapons you invented come with you.')) return;
-    freshWorld(true, survival); play();
+    if (hasSave && !stash() && !confirm('Start a brand new world? Your current world could not be saved, so it will be replaced.')) return;
+    freshWorld(true, survival); stash(); play();
     toast(survival ? '⚔️ Survival! Break blocks to collect them. Monsters come out at night, so find or forge a weapon. Look for lamp posts: they mark dungeons.' : '🎨 A brand new world! Explore to find caves, dungeons and portal ruins.', 8);
   };
   $('pCreative').onclick = () => startNew(false); $('pSurvival').onclick = () => startNew(true);
   $('pickX').onclick = () => { if (pickFrom === 'title') { state = 'title'; show('title'); } else play(); };
   $('bReset').onclick = () => { if (busy()) return; openPick('pause'); };
+  let worldsFrom = 'title';
+  function openWorlds(from) { worldsFrom = from; state = 'worlds'; show('worlds'); if (document.pointerLockElement) document.exitPointerLock(); $('hud').classList.toggle('hide', from === 'title'); drawWorlds(); }
+  function drawWorlds() {
+    $('wlNow').classList.toggle('hide', !hasSave || guest); $('wlName').value = world.name; const box = $('wlList'), list = worldList(); box.innerHTML = '';
+    if (!list.length) box.innerHTML = '<span class="none">No saved worlds yet. Name this one and press Save.</span>';
+    list.forEach(w => {
+      const d = document.createElement('div'); d.className = 'wlItem' + (w.id === world.id ? ' on' : ''); const t = document.createElement('div'); t.innerHTML = '<b></b><small></small>'; t.firstChild.textContent = (w.surv ? '⚔️ ' : '🎨 ') + w.name; t.lastChild.textContent = (w.id === world.id ? 'You are here · ' : '') + 'saved ' + new Date(w.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); d.appendChild(t);
+      const go = document.createElement('button'); go.className = 'chip'; go.textContent = w.id === world.id ? '▶ Keep building' : '▶ Play'; go.onclick = () => openWorld(w.id); d.appendChild(go);
+      const x = document.createElement('button'); x.className = 'chip'; x.textContent = '✕'; x.title = 'Delete this world'; x.onclick = () => { if (!confirm('Delete the world "' + w.name + '" for good?')) return; try { localStorage.removeItem(WKEY(w.id)); localStorage.setItem(WORLDS_KEY, JSON.stringify(worldList().filter(q => q.id !== w.id))); } catch (e) { } if (w.id === world.id) { world = { id: '', name: '' }; PL.changed = true; } drawWorlds(); }; d.appendChild(x);
+      box.appendChild(d);
+    });
+  }
+  function openWorld(id) {
+    if (id === world.id && hasSave) { play(); return; } if (busy()) return;
+    let s = null; try { s = JSON.parse(localStorage.getItem(WKEY(id)) || 'null'); } catch (e) { } if (!s || s.v !== 1) { toast('That world could not be opened.', 3); return; }
+    if (hasSave) stash(); if (lv) { lv = null; lvHud(); } restore(s); if (!world.id) world.id = id; hasSave = true; save(); $('bPlay').textContent = '▶ Keep building'; play(); toast('🌍 ' + (world.name || 'Your world') + '. Welcome back!', 4);
+  }
+  $('bWorlds').onclick = () => openWorlds('title'); $('bWorlds2').onclick = () => openWorlds('pause');
+  $('wlX').onclick = () => { if (worldsFrom === 'title') { state = 'title'; show('title'); } else play(); };
+  $('wlSave').onclick = () => { const n = $('wlName').value.trim().replace(/[<>]/g, '').slice(0, 28); if (stash(n || world.name)) { sfx.forge(); toast('💾 Saved as "' + world.name + '". It is on your shelf of worlds.', 4); drawWorlds(); } };
+  $('wlNew').onclick = () => { if (worldsFrom !== 'title' && busy()) return; openPick(worldsFrom); };
   $('bSave').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(snapshot())], { type: 'application/json' })); a.download = 'my-promptlands-world.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
   $('bLoad').onclick = () => { if (!busy()) $('file').click(); };
   $('file').onchange = e => {
     const f = e.target.files[0]; if (!f) return; const r = new FileReader();
-    r.onload = () => { try { const s = JSON.parse(r.result); if (!s || s.v !== 1 || typeof s.seed !== 'number') throw 0; restore(s); hasSave = true; save(); play(); toast('World opened!'); } catch (err) { alert('That file is not a Promptlands world.'); } };
+    r.onload = () => { try { const s = JSON.parse(r.result); if (!s || s.v !== 1 || typeof s.seed !== 'number') throw 0; if (hasSave) stash(); restore(s); hasSave = true; save(); play(); toast('World opened!' + (world.name ? ' ' + world.name : '')); } catch (err) { alert('That file is not a Promptlands world.'); } };
     r.readAsText(f); e.target.value = '';
   };
   $('bForge').onclick = () => openPanel('watch'); $('bMenu').onclick = () => openPanel('pause'); $('bagForge').onclick = () => openPanel('forge'); $('bagCraft').onclick = () => openPanel('craft');
@@ -758,8 +790,8 @@
       else if (k === 'Tab') openPanel('watch');
       else if (k === 'KeyK') openPanel('craft');
       else if (k === 'KeyN') openPanel('map');
-      else if (k === 'BracketRight') setBrush(Math.min(4, brush + 1));
-      else if (k === 'BracketLeft') setBrush(Math.max(1, brush - 1));
+      else if (k === 'BracketRight') { if (bpHold) bpLift(1); else setBrush(Math.min(4, brush + 1)); }
+      else if (k === 'BracketLeft') { if (bpHold) bpLift(-1); else setBrush(Math.max(1, brush - 1)); }
       else if (k === 'KeyG') { if (surv) toast('No flying in Survival. Try riding a flying creature!', 3); else { P.fly = !P.fly; P.vy = 0; toggleFly(); } }
       else if (k === 'Slash' || k === 'Enter') { e.preventDefault(); openCmd(k === 'Slash'); }
       else if (k === 'KeyM') { if (voice.on) muteVoice(!voice.muted); }
@@ -767,7 +799,7 @@
       else if (k === 'KeyV') bpCancel();
       else if (k === 'KeyT') flipTime();
       else if (k === 'KeyQ') getOff();
-      else if (k === 'KeyR') goHome(true);
+      else if (k === 'KeyR') { if (bpHold) bpTurn(); else if (site) bpMove(); else goHome(true); }
       else if (k === 'KeyH') $('help').classList.toggle('hide');
       else if (k === 'KeyC') copyBlock();
       else if (k === 'KeyZ') { breakBlock(); held = 1; repeat = .28; }
@@ -1070,7 +1102,7 @@
   }
   function setOther(id, name, d) {
     let o = others.get(id);
-    if (!o || o.name !== name) { if (o) dropOther(id); o = makeAvatar(id, name); o.x = d[0]; o.y = d[1]; o.z = d[2]; others.set(id, o); badge(); }
+    name = cleanName(name); if (!o || o.name !== name) { if (o) dropOther(id); o = makeAvatar(id, name); o.x = d[0]; o.y = d[1]; o.z = d[2]; others.set(id, o); badge(); }
     o.tx = +d[0] || 0; o.ty = +d[1] || 0; o.tz = +d[2] || 0; o.tyaw = +d[3] || 0; o.tpitch = +d[4] || 0;
   }
   function dropOther(id) { const o = others.get(id); if (!o) return; Mobs.list.forEach(e => { if (e.rider === o) e.rider = null; }); scene.remove(o.g); PL.disposePerson(o.g); others.delete(id); badge(); }
@@ -1093,11 +1125,11 @@
   }
   function worldPacket() {
     const s = snapshot(); delete s.player; delete s.hotbar; delete s.inv; delete s.hp; delete s.sparks; s.mobs.ents = [];
-    s.ents = Mobs.list.map(e => [e.nid, e.kind.id, +e.x.toFixed(2), +e.y.toFixed(2), +e.z.toFixed(2), +e.yaw.toFixed(2), +e.sc.toFixed(2), e.rider ? (e.rider === rideMe ? 'host' : e.rider.id) : 0]); delete s.home; s.spawn = [P.x, P.y, P.z]; s.host = myName;
+    s.ents = Mobs.list.map(e => [e.nid, e.kind.id, +e.x.toFixed(2), +e.y.toFixed(2), +e.z.toFixed(2), +e.yaw.toFixed(2), +e.sc.toFixed(2), e.rider ? (e.rider === rideMe ? 'host' : e.rider.id) : 0]); delete s.home; s.spawn = [P.x, P.y, P.z]; s.host = myName; s.ver = VER;
     return s;
   }
   function enterWorld(s) {                    // a guest steps into the host's world
-    guest = true; hostName = cleanName(s.host);
+    guest = true; hostName = cleanName(s.host); if ((s.ver | 0) !== VER) toast('⚠️ ' + hostName + ' has a different version of the game. If things look wrong, both of you refresh the page.', 9);
     restore({ v: 1, seed: s.seed, gen: s.gen, edits: s.edits, mats: s.mats, nextId: s.nextId, mobs: s.mobs, time: s.time, view: PL.viewDist });
     Mobs.puppet = true; (s.ents || []).forEach(a => { const e = Mobs.spawn(a[1], a[2], a[3], a[4], a[5], a[0], +a[6] || 1); if (e && a[7]) e.wantRider = a[7]; });
     P.x = s.spawn[0] + 1.2; P.y = s.spawn[1] + .2; P.z = s.spawn[2] + 1.2; P.fly = false; P.vx = P.vy = P.vz = 0;
@@ -1121,6 +1153,7 @@
       switch (m.t) {
         case 'hello': if (host) {
           names[from] = cleanName(m.name);
+          if ((m.ver | 0) !== VER) { toast('⚠️ ' + names[from] + ' has ' + ((m.ver | 0) < VER ? 'an older' : 'a newer') + ' version of the game. Both of you: refresh the page, then try again.', 9); Net.sendTo(from, { t: 'oldver', ver: VER }); }
           const str = JSON.stringify(worldPacket()), n = Math.ceil(str.length / 48000);
           for (let i = 0; i < n; i++) Net.sendTo(from, { t: 'init', i, n, s: str.slice(i * 48000, (i + 1) * 48000) });
           if (m.i) pinfo[from] = cleanInfo(m.i);
@@ -1129,6 +1162,7 @@
           if (pinfo[from]) Net.broadcast({ t: 'pi', id: from, i: pinfo[from] }, from);
           Net.sendTo(from, { t: 'rules', chat: rules.chat, voice: rules.voice }); Net.sendTo(from, { t: 'vcs', a: voiceIds() });
         } break;
+        case 'oldver': if (!host) { $('rMsg').textContent = 'You and your friend have different versions of the game. Both of you: refresh the page (Ctrl + Shift + R), then join again.'; toast('⚠️ Different game versions. Both of you: refresh the page, then join again.', 9); } break;
         case 'init': if (!host) { if (m.i === 0) initBuf = []; initBuf.push(m.s); if (initBuf.length === m.n) { const s = JSON.parse(initBuf.join('')); initBuf = []; enterWorld(s); } } break;
         case 'b': {
           const d = m.d; if (!Array.isArray(d)) break; remote = true;
@@ -1364,7 +1398,7 @@
   $('rGo').onclick = () => {
     const code = $('rCode2').value.trim().toUpperCase(); if (code.length < 4) { $('rMsg').textContent = 'Type the code your friend gave you.'; return; }
     takeName(); $('rGo').disabled = true; if (hasSave && state !== 'title') save();
-    Net.join(code, () => { $('rMsg').textContent = 'Found it! Loading the world…'; Net.send({ t: 'hello', name: myName, i: myInfo() }); });
+    Net.join(code, () => { $('rMsg').textContent = 'Found it! Loading the world…'; Net.send({ t: 'hello', name: myName, i: myInfo(), ver: VER }); });
   };
   $('rLeave').onclick = () => {
     if (guest) { Net.leave(true); location.reload(); return; }
@@ -1681,7 +1715,7 @@
     for (let y = y1; y <= y2; y++) for (let z = z1; z <= z2; z++) for (let x = x1; x <= x2; x++) { const id = fn(x, y, z, { wall: x === x1 || x === x2 || z === z1 || z === z2, cap: y === y1 || y === y2 }); if (id == null) continue; const old = PL.getBlock(x, y, z); if (old === id || (mats[old] && mats[old].unbreakable)) continue; undoList.push(x, y, z, old); PL.setBlock(x, y, z, id); n++; }
     return n;
   }
-  const HELP = '/pos1 and /pos2 mark two corners (look at a block first) · /fill stone · /hollow brick · /walls glass · /floor planks · /replace dirt with stone · /clear · /ball lamp 5 · /undo · /time day or night · /tp 10 40 10 · /goto Sam (jump to a friend) · /level 1 · /monsters on · /home · /sendhome (all your creatures go home) · /fly · /summon cow 3 · /give lamp 20 · /heal · /mode creative or survival · /seed';
+  const HELP = '/pos1 and /pos2 mark two corners (look at a block first) · /fill stone · /hollow brick · /walls glass · /floor planks · /replace dirt with stone · /clear · /ball lamp 5 · /undo · /time day or night · /tp 10 40 10 · /blueprint My House (copy what is between the corners) · /goto Sam (jump to a friend) · /level 1 · /monsters on · /home · /sendhome (all your creatures go home) · /fly · /summon cow 3 · /give lamp 20 · /heal · /mode creative or survival · /seed';
   function runCommand(text) {
     const parts = text.trim().replace(/^\//, '').split(/\s+/), c = (parts.shift() || '').toLowerCase(), rest = parts.join(' ');
     const builds = ['fill', 'hollow', 'box', 'walls', 'floor', 'replace', 'clear', 'ball', 'sphere', 'give', 'undo', 'summon'].indexOf(c) >= 0;
@@ -1711,6 +1745,7 @@
     else if (c === 'sendhome' || c === 'homeall' || c === 'callhome' || (c === 'creatures' && /home/i.test(rest))) { const mine = Mobs.list.filter(e => !e.wild && !e.rider); mine.forEach(e => { burst(e.x - .5, e.y, e.z - .5, [1, 1, 1], 10, 4); removeMob(e); }); if (mine.length) tone(500, 200, .18, 'sine', .1); cmdSay(mine.length ? '✔ ' + mine.length + ' creature' + (mine.length > 1 ? 's' : '') + ' went home. The wild ones stayed.' : 'None of your creatures are out right now.'); }
     else if (c === 'monsters') { if (guest) return cmdSay('Only the host can change this.', true); monsters = !/off|no/i.test(rest); cmdSay(monsters ? '✔ Monsters will come, day and night. Type /monsters off to stop them.' : '✔ No more monsters' + (surv ? ' (Survival always has them).' : '.')); }
     else if (c === 'level' || c === 'levels') { if (/quit|leave|stop|end/i.test(rest)) { if (lv) lvEnd(); else cmdSay('You are not in a level.', true); } else { const n = parseInt(rest); if (n >= 1 && n <= LEVELS.length) lvOpen(n - 1); else cmdSay('Levels: ' + LEVELS.map((L, i) => (i + 1) + ' ' + L.name).join(' · ') + '. Try /level 1 or /level quit'); } }
+    else if (c === 'blueprint' || c === 'copy') { const b = bpCopy(rest.trim()); if (b) cmdSay('✔ Blueprint "' + b.name + '" made. Open ⌚ Blueprints to set it down.'); }
     else if (c === 'home') { goHome(true); cmdSay(P.home ? '✔ Back at your checkpoint.' : 'No checkpoint yet.', !P.home); }
     else if (c === 'fly') { if (surv) return cmdSay('No flying in Survival. Try riding a flying creature!', true); P.fly = !P.fly; P.vy = 0; cmdSay(P.fly ? '✔ Flying.' : '✔ Walking.'); }
     else if (c === 'summon') {
@@ -1750,7 +1785,7 @@
     }
     pad.x = pad.y = 0; [7, 6, 4, 5, 3, 8, 11, 12, 13, 14, 15].forEach(i => { pad.was[i] = b(i); });
     // in a menu: the stick or D-pad moves between buttons, A presses, B goes back
-    const scr = ['title', 'forge', 'bag', 'pause', 'room', 'pick', 'craft', 'watch', 'char', 'bps', 'map', 'cbuild', 'wbuild', 'attr', 'levels'].map($).find(s => s && !s.classList.contains('hide')); if (!scr) return;
+    const scr = ['title', 'forge', 'bag', 'pause', 'room', 'pick', 'craft', 'watch', 'char', 'bps', 'map', 'cbuild', 'wbuild', 'attr', 'levels', 'worlds'].map($).find(s => s && !s.classList.contains('hide')); if (!scr) return;
     const items = [...scr.querySelectorAll('button, input, textarea, .cell')].filter(el => el.offsetParent && !el.disabled);
     pad.navT -= dt; const vx = dz(ax[0] || 0) + (b(15) ? 1 : 0) - (b(14) ? 1 : 0), vy = dz(ax[1] || 0) + (b(13) ? 1 : 0) - (b(12) ? 1 : 0);
     if ((Math.abs(vx) > .5 || Math.abs(vy) > .5) && pad.navT <= 0 && items.length) {
@@ -1829,7 +1864,7 @@
     return b;
   }
   function kitWeapon(k) { let w = gear.find(g => g.name === k.weapon); if (!w) { if (!pay(4, 'forge the ' + k.weapon)) return; const pw = PL.parseWeapon(k.prompt, 0); w = addGear(k.weapon, k.prompt, pw.spec); } sel = toHand(ITEM + w.id); drawBar(); fp.refresh(); sfx.forge(); save(); toast('⚔️ ' + k.weapon + ' is in your hand.', 3); }
-  function bpThumb(b) { if (b.kit) return kitThumb(b.kit, b.pal); const c = document.createElement('canvas'); c.width = b.w; c.height = b.h; const g = c.getContext('2d'), cells = unb64(b.cells); for (let i = 0; i < cells.length; i++) if (cells[i]) { const m = mats[b.pal[cells[i] - 1]]; g.fillStyle = 'rgb(' + (m ? PL.blockColor(m) : [120, 120, 130]).join(',') + ')'; g.fillRect(i % b.w, Math.floor(i / b.w), 1, 1); } return c; }
+  function bpThumb(b) { if (b.kit) return kitThumb(b.kit, b.pal); if (b.vox) { const c = document.createElement('canvas'); c.width = b.w; c.height = b.h; const g = c.getContext('2d'), far = {}; for (let i = 0; i < b.vox.length; i += 4) { const k = b.vox[i] + ',' + b.vox[i + 1]; if (far[k] != null && far[k] <= b.vox[i + 2]) continue; far[k] = b.vox[i + 2]; const m = mats[b.pal[b.vox[i + 3]]]; g.fillStyle = 'rgb(' + (m ? PL.blockColor(m) : [120, 120, 130]).join(',') + ')'; g.fillRect(b.vox[i], b.h - 1 - b.vox[i + 1], 1, 1); } return c; } const c = document.createElement('canvas'); c.width = b.w; c.height = b.h; const g = c.getContext('2d'), cells = unb64(b.cells); for (let i = 0; i < cells.length; i++) if (cells[i]) { const m = mats[b.pal[cells[i] - 1]]; g.fillStyle = 'rgb(' + (m ? PL.blockColor(m) : [120, 120, 130]).join(',') + ')'; g.fillRect(i % b.w, Math.floor(i / b.w), 1, 1); } return c; }
   function drawBps() {
     [['bpW', [16, 24, 32, 48], () => bpWide, v => { bpWide = v; }], ['bpD', [1, 2, 4, 6], () => bpDeep, v => { bpDeep = v; }]].forEach(a => { const seg = $(a[0]); seg.innerHTML = ''; a[1].forEach(v => { const b = document.createElement('button'); b.textContent = v; if (a[2]() === v) b.classList.add('on'); b.onclick = () => { a[3](v); sfx.click(); drawBps(); bpMake(); }; seg.appendChild(b); }); });
     const kits = $('bpKits'); if (!kits.children.length) Object.keys(PL.BUILDS).forEach(key => { const K = PL.BUILDS[key], x = document.createElement('button'); x.className = 'skBtn kit'; x.title = K.name; x.appendChild(kitThumb(key)); const t = document.createElement('span'); t.textContent = K.icon + ' ' + K.name; x.appendChild(t); x.onclick = () => { const b = addKitBp(key); if (b) { sfx.forge(); bpTake(b, false); } }; kits.appendChild(x); });
@@ -1837,7 +1872,7 @@
     bps.forEach((b, i) => {
       const d = document.createElement('div'); d.className = 'bpItem'; d.appendChild(bpThumb(b)); const t = document.createElement('div'); t.innerHTML = '<b></b><small></small>'; t.firstChild.textContent = b.name; t.lastChild.textContent = b.w + ' × ' + b.h + ' × ' + b.d; d.appendChild(t);
       const btn = (txt, tip, fn) => { const x = document.createElement('button'); x.className = 'chip'; x.textContent = txt; x.title = tip; x.onclick = fn; d.appendChild(x); };
-      btn(b.kit ? '📍 Set it down' : '🏰 Stand it up', 'Hold it and set it down', () => bpTake(b, false)); if (!b.kit) btn('⬇ Lay it flat', 'Hold it and set it down flat on the ground', () => bpTake(b, true));
+      btn(b.kit || b.vox ? '📍 Set it down' : '🏰 Stand it up', 'Hold it and set it down', () => bpTake(b, false)); if (!b.kit && !b.vox) btn('⬇ Lay it flat', 'Hold it and set it down flat on the ground', () => bpTake(b, true));
       btn('✕', 'Throw away', () => { if (confirm('Throw away the blueprint "' + b.name + '"?')) { bps.splice(i, 1); save(); drawBps(); } });
       list.appendChild(d);
     });
@@ -1860,22 +1895,41 @@
   };
   // holding a blueprint: a see-through box shows where it will go
   const bpBox = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)), new THREE.LineBasicMaterial({ color: 0x7af0ff })); bpBox.visible = false; scene.add(bpBox);
-  function bpTake(b, flat) { bpCancel(true); bpHold = { b, flat }; play(); toast('📐 Look where you want "' + b.name + '" and ' + (touch ? 'tap' : 'right click') + ' to set it down. ' + (touch ? '' : 'V puts it away.'), 6); }
+  let bpGhost = null, bpKey = '', bpGT = 0;
+  function bpTake(b, flat, turn, lift) { bpCancel(true); bpHold = { b, flat, turn: turn || 0, lift: lift || 0 }; bpKey = ''; play(); toast('📐 Look where you want "' + b.name + '". You can see its shape. ' + (touch ? 'Use the buttons at the top to turn it, then tap ✔ Set down.' : 'R turns it, [ and ] move it down and up, right click sets it down.'), 7); }
+  function bpTurn() { if (bpHold) { bpHold.turn = (bpHold.turn + 1) % 4; sfx.click(); } }
+  function bpLift(n) { if (bpHold) { bpHold.lift = U.clamp(bpHold.lift + n, -8, 30); sfx.click(); } }
+  function bpMove() { if (site && !bpHold) { const o = site; bpTake(o.b, o.flat, o.turn, 0); } }
+  function bpCopy(name) {                 // turn what stands between the two corners into a blueprint
+    if (!pos1 || !pos2) { toast('Mark two corners first: look at one corner block and press ① First corner, then the opposite corner and ② Other corner.', 6); return null; }
+    if (bps.length >= 24) { toast('You have a lot of blueprints. Throw one away first.', 3); return null; }
+    const x0 = Math.min(pos1[0], pos2[0]), y0 = Math.min(pos1[1], pos2[1]), z0 = Math.min(pos1[2], pos2[2]), w = Math.abs(pos1[0] - pos2[0]) + 1, h = Math.abs(pos1[1] - pos2[1]) + 1, d = Math.abs(pos1[2] - pos2[2]) + 1;
+    if (w > 40 || h > 40 || d > 40) { toast('That is too big to copy. Keep it under 40 blocks each way.', 4); return null; }
+    const pal = [], vox = []; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let z = 0; z < d; z++) { const id = PL.getBlock(x0 + x, y0 + y, z0 + z), m = mats[id]; if (!m || m.liquid || m.unbreakable || id === B.chest) continue; let i = pal.indexOf(id); if (i < 0) { i = pal.length; pal.push(id); } vox.push(x, y, z, i); }
+    if (!vox.length) { toast('There are no blocks between those corners.', 3); return null; } if (vox.length > 16000) { toast('That has too many blocks to copy (the most is 4000).', 4); return null; }
+    const b = { id: Date.now() % 1e9, name: (name || 'My build ' + (bps.length + 1)).replace(/[<>]/g, '').slice(0, 20), w, h, d, pal, vox }; bps.push(b); save(); sfx.forge(); toast('📐 Copied ' + (vox.length / 4) + ' blocks into the blueprint "' + b.name + '". Set it down anywhere, as many times as you like.', 6); return b;
+  }
   function bpFrame() {                   // where the blueprint would go, from what you are looking at
     if (!target) return null; const b = bpHold.b, sx = -Math.sin(P.yaw), sz = -Math.cos(P.yaw), alongX = Math.abs(sx) > Math.abs(sz);
     const D = alongX ? [Math.sign(sx), 0] : [0, Math.sign(sz)], Uv = alongX ? [0, -D[0]] : [D[1], 0];            // D points away from you, U runs left to right
-    return { b, flat: bpHold.flat, base: [target.px, target.py, target.pz], D, U: Uv };
+    let D2 = D, U2 = Uv; for (let i = 0; i < bpHold.turn; i++) { D2 = [-D2[1], D2[0]]; U2 = [-U2[1], U2[0]]; }
+    return { b, flat: bpHold.flat, turn: bpHold.turn, base: [target.px, target.py + bpHold.lift, target.pz], D: D2, U: U2 };
   }
   const bpCell = (f, cx, row, k) => f.flat ? [f.base[0] + f.U[0] * (cx - (f.b.w >> 1)) + f.D[0] * (f.b.h - 1 - row), f.base[1] + k, f.base[2] + f.U[1] * (cx - (f.b.w >> 1)) + f.D[1] * (f.b.h - 1 - row)] : [f.base[0] + f.U[0] * (cx - (f.b.w >> 1)) + f.D[0] * k, f.base[1] + (f.b.h - 1 - row), f.base[2] + f.U[1] * (cx - (f.b.w >> 1)) + f.D[1] * k];
+  function bpCells(f) {                   // every block of the blueprint, where it would stand
+    const list = [], map = new Map(), b = f.b, add = (cx, row, k, id) => { if (!mats[id]) return; const p = bpCell(f, cx, row, k); if (p[1] < 1 || p[1] >= PL.CH) return; const c = { x: p[0], y: p[1], z: p[2], id, done: false }; list.push(c); map.set(p[0] + ',' + p[1] + ',' + p[2], c); };
+    if (b.kit) PL.BUILDS[b.kit].cells().forEach(v => add(v[0], b.h - 1 - v[1], v[2], b.pal[v[3]]));
+    else if (b.vox) for (let i = 0; i < b.vox.length; i += 4) add(b.vox[i], b.h - 1 - b.vox[i + 1], b.vox[i + 2], b.pal[b.vox[i + 3]]);
+    else { const cells = unb64(b.cells); for (let i = 0; i < cells.length; i++) if (cells[i]) for (let k = 0; k < b.d; k++) add(i % b.w, Math.floor(i / b.w), k, b.pal[cells[i] - 1]); }
+    return { list, map };
+  }
+  function bpHolo(list, opacity) { const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(.8, .8, .8), new THREE.MeshBasicMaterial({ transparent: true, opacity, depthWrite: false }), list.length), mt = new THREE.Matrix4(), col = new THREE.Color(); list.forEach((c, i) => { mt.makeTranslation(c.x + .5, c.y + .5, c.z + .5); mesh.setMatrixAt(i, mt); const k = PL.blockColor(mats[c.id]); mesh.setColorAt(i, col.setRGB(k[0] / 255, k[1] / 255, k[2] / 255)); }); mesh.frustumCulled = false; scene.add(mesh); return mesh; }
+  function bpGhostOff() { if (bpGhost) { scene.remove(bpGhost); bpGhost.geometry.dispose(); bpGhost.material.dispose(); bpGhost = null; } bpKey = ''; }
   function bpSetDown() {
     const f = bpFrame(); if (!f) { toast('Look at the ground or a block first.', 2); return; }
-    const list = [], map = new Map(), cells = f.b.kit ? [] : unb64(f.b.cells);
-    if (f.b.kit) PL.BUILDS[f.b.kit].cells().forEach(v => { const id = f.b.pal[v[3]]; if (!mats[id]) return; const p = bpCell(f, v[0], f.b.h - 1 - v[1], v[2]); if (p[1] < 1 || p[1] >= PL.CH) return; const c = { x: p[0], y: p[1], z: p[2], id, done: false }; list.push(c); map.set(p[0] + ',' + p[1] + ',' + p[2], c); });
-    for (let i = 0; i < cells.length; i++) if (cells[i]) { const id = f.b.pal[cells[i] - 1]; if (!mats[id]) continue; for (let k = 0; k < f.b.d; k++) { const p = bpCell(f, i % f.b.w, Math.floor(i / f.b.w), k); if (p[1] < 1 || p[1] >= PL.CH) continue; const c = { x: p[0], y: p[1], z: p[2], id, done: false }; list.push(c); map.set(p[0] + ',' + p[1] + ',' + p[2], c); } }
+    const r = bpCells(f), list = r.list, map = r.map;
     if (!list.length) { toast('The blocks for this blueprint are gone, so it cannot be built.', 4); bpHold = null; return; }
-    const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(.8, .8, .8), new THREE.MeshBasicMaterial({ transparent: true, opacity: .6, depthWrite: false }), list.length), mt = new THREE.Matrix4(), col = new THREE.Color();
-    list.forEach((c, i) => { mt.makeTranslation(c.x + .5, c.y + .5, c.z + .5); mesh.setMatrixAt(i, mt); const k = PL.blockColor(mats[c.id]); mesh.setColorAt(i, col.setRGB(k[0] / 255, k[1] / 255, k[2] / 255)); });
-    mesh.frustumCulled = false; scene.add(mesh); site = { b: f.b, list, map, mesh, left: list.length }; bpHold = null; bpBox.visible = false; bpT = 9; sfx.forge();
+    bpGhostOff(); const mesh = bpHolo(list, .6); site = { b: f.b, flat: f.flat, turn: f.turn, list, map, mesh, left: list.length }; bpHold = null; bpBox.visible = false; bpT = 9; sfx.forge();
     toast(surv ? '📐 Set down! Place blocks into the glowing shape to build it. You need the right blocks in your pack.' : '📐 Set down! Place blocks into the glowing shape to build it, or ' + (touch ? 'tap ⚡ Build it all.' : 'press B to build it all at once.'), 7);
   }
   function bpAim() {                     // the first empty spot of the blueprint you are pointing at
@@ -1892,18 +1946,23 @@
     if (!site || state !== 'play') return; if (surv) { toast('In Survival you build a blueprint block by block.', 3); return; }
     let n = 0; site.list.forEach(c => { if (PL.getBlock(c.x, c.y, c.z) !== c.id) { PL.setBlock(c.x, c.y, c.z, c.id); n++; } }); sfx.forge(); toast('⚡ Built ' + n + ' blocks!', 3); bpT = 9;
   }
-  function bpCancel(quiet) { bpHold = null; bpBox.visible = false; if (site) { scene.remove(site.mesh); site.mesh.geometry.dispose(); site.mesh.material.dispose(); site = null; if (!quiet) toast('Blueprint put away. What you built stays.', 3); } $('bpBar').classList.add('hide'); }
+  function bpCancel(quiet) { bpHold = null; bpBox.visible = false; bpGhostOff(); if (site) { scene.remove(site.mesh); site.mesh.geometry.dispose(); site.mesh.material.dispose(); site = null; if (!quiet) toast('Blueprint put away. What you built stays.', 3); } $('bpBar').classList.add('hide'); }
   function bpStep(dt) {
-    if (bpHold && state === 'play') { const f = bpFrame(); bpBox.visible = !!f; if (f) { const a = bpCell(f, 0, 0, 0), c = bpCell(f, f.b.w - 1, f.b.h - 1, f.b.d - 1); bpBox.position.set((a[0] + c[0]) / 2 + .5, (a[1] + c[1]) / 2 + .5, (a[2] + c[2]) / 2 + .5); bpBox.scale.set(Math.abs(a[0] - c[0]) + 1, Math.abs(a[1] - c[1]) + 1, Math.abs(a[2] - c[2]) + 1); } } else bpBox.visible = false;
+    if (bpHold && state === 'play') { const f = bpFrame(); bpBox.visible = !!f; if (f) { const a = bpCell(f, 0, 0, 0), c = bpCell(f, f.b.w - 1, f.b.h - 1, f.b.d - 1); bpBox.position.set((a[0] + c[0]) / 2 + .5, (a[1] + c[1]) / 2 + .5, (a[2] + c[2]) / 2 + .5); bpBox.scale.set(Math.abs(a[0] - c[0]) + 1, Math.abs(a[1] - c[1]) + 1, Math.abs(a[2] - c[2]) + 1);
+        bpGT -= dt; const key = f.base.join(',') + '|' + f.D.join(',') + '|' + f.flat; if (key !== bpKey && bpGT <= 0) { bpKey = key; bpGT = .08; const o = bpGhost; bpGhost = null; if (o) { scene.remove(o); o.geometry.dispose(); o.material.dispose(); } const l = bpCells(f).list; if (l.length) bpGhost = bpHolo(l.length > 6000 ? l.slice(0, 6000) : l, .38); } }
+      else bpGhostOff();
+      const bar = $('bpBar'); bar.classList.remove('hide'); $('bpTxt').textContent = '📐 ' + bpHold.b.name + (touch ? '' : ' · R turns · [ ] down / up · right click sets it down · V puts it away'); ['bpTurn', 'bpDn', 'bpUp', 'bpSet'].forEach(i => $(i).classList.remove('hide')); ['bpGo', 'bpMv'].forEach(i => $(i).classList.add('hide'));
+    } else { bpBox.visible = false; if (bpGhost) bpGhostOff(); }
     if (!site) return; bpT += dt; site.mesh.material.opacity = .58 + Math.sin(performance.now() / 300) * .1;
     if (bpT > .5) {                       // which parts are built already?
       bpT = 0; let left = 0; const mt = new THREE.Matrix4();
       site.list.forEach((c, i) => { const done = PL.getBlock(c.x, c.y, c.z) === c.id; if (done !== c.done) { c.done = done; if (done) mt.makeScale(0, 0, 0); else mt.makeTranslation(c.x + .5, c.y + .5, c.z + .5); site.mesh.setMatrixAt(i, mt); site.mesh.instanceMatrix.needsUpdate = true; } if (!done) left++; });
-      site.left = left; const bar = $('bpBar'); bar.classList.remove('hide'); $('bpTxt').textContent = '📐 ' + site.b.name + ': ' + (site.list.length - left) + ' of ' + site.list.length + (touch ? '' : surv ? ' · V puts it away' : ' · B builds it all · V puts it away'); $('bpGo').classList.toggle('hide', surv);
+      site.left = left; const bar = $('bpBar'); bar.classList.remove('hide'); $('bpTxt').textContent = '📐 ' + site.b.name + ': ' + (site.list.length - left) + ' of ' + site.list.length + (touch ? '' : surv ? ' · V puts it away' : ' · B builds it all · R moves it · V puts it away'); $('bpGo').classList.toggle('hide', surv); $('bpMv').classList.remove('hide'); ['bpTurn', 'bpDn', 'bpUp', 'bpSet'].forEach(i => $(i).classList.add('hide'));
       if (!left) { toast('🎉 ' + site.b.name + ' is finished!', 4); sfx.forge(); bpCancel(true); }
     }
   }
-  $('bpGo').onclick = bpBuildAll; $('bpStop').onclick = () => bpCancel();
+  $('bpGo').onclick = bpBuildAll; $('bpStop').onclick = () => bpCancel(); $('bpTurn').onclick = bpTurn; $('bpUp').onclick = () => bpLift(1); $('bpDn').onclick = () => bpLift(-1); $('bpSet').onclick = () => { target = raycast(); bpSetDown(); }; $('bpMv').onclick = bpMove;
+  $('bpC1').onclick = () => { runCommand('/pos1'); $('bpCInfo').textContent = 'First corner: ' + pos1.join(', '); }; $('bpC2').onclick = () => { runCommand('/pos2'); $('bpCInfo').textContent = (pos1 ? 'First corner: ' + pos1.join(', ') + ' · ' : '') + 'Other corner: ' + pos2.join(', '); }; $('bpCGo').onclick = () => { const b = bpCopy($('bpName').value.trim()); if (b) { $('bpName').value = ''; drawBps(); } };
 
 
 
@@ -2301,6 +2360,6 @@
     else if (kind === 'fire') { const fx = Math.sin(e.yaw), fz = Math.cos(e.yaw), d = e.r + .25; spawn(e.x + fx * d, e.y + e.h * .72, e.z + fz * d, fx * (3 + Math.random() * 2) + (Math.random() - .5), (Math.random() - .3) * 1.2, fz * (3 + Math.random() * 2) + (Math.random() - .5), [1, .3 + Math.random() * .6, .08], .35 + Math.random() * .3, 1); }
   };
   Mobs.hooks.spark = e => spawn(e.x + (Math.random() - .5) * e.r * 2, e.y + Math.random() * e.h, e.z + (Math.random() - .5) * e.r * 2, 0, .4, 0, [1, 1, .8], .8, 1);
-  PL.game = { LEVELS, lvOpen, lvEnd, get lv() { return lv; }, shots, get brush() { return brush; }, setBrush, WB, CB, cbSet, cbShape, camOpen, camClose, get cam() { return cam; }, get seen() { return seen; }, addKitBp, kitWeapon, get bps() { return bps; }, get site() { return site; }, get bpHold() { return bpHold; }, bpTake, bpBuildAll, bpCancel, get look() { return getLook(); }, get pinfo() { return pinfo; }, say, addGear, get surv() { return surv; }, get hp() { return hp; }, get sparks() { return sparks; }, get inv() { return inv; }, get gear() { return gear; }, runCommand, freshWorld, hurtMob, damage, pad, key(k, on) { keys[k] = on; }, getOn, getOff, get riding() { return riding; }, P, Mobs, others, get guest() { return guest; }, get time() { return time; }, play, openPanel, toast, save, breakBlock, placeBlock, explode, get target() { return target; }, get hotbar() { return hotbar; }, setSel(i) { sel = i; drawBar(); }, setTime(t) { time = t; } };
+  PL.game = { stash, openWorld, worldList, get world() { return world; }, bpCopy, bpTurn, bpLift, bpMove, get ghost() { return bpGhost; }, LEVELS, lvOpen, lvEnd, get lv() { return lv; }, shots, get brush() { return brush; }, setBrush, WB, CB, cbSet, cbShape, camOpen, camClose, get cam() { return cam; }, get seen() { return seen; }, addKitBp, kitWeapon, get bps() { return bps; }, get site() { return site; }, get bpHold() { return bpHold; }, bpTake, bpBuildAll, bpCancel, get look() { return getLook(); }, get pinfo() { return pinfo; }, say, addGear, get surv() { return surv; }, get hp() { return hp; }, get sparks() { return sparks; }, get inv() { return inv; }, get gear() { return gear; }, runCommand, freshWorld, hurtMob, damage, pad, key(k, on) { keys[k] = on; }, getOn, getOff, get riding() { return riding; }, P, Mobs, others, get guest() { return guest; }, get time() { return time; }, play, openPanel, toast, save, breakBlock, placeBlock, explode, get target() { return target; }, get hotbar() { return hotbar; }, setSel(i) { sel = i; drawBar(); }, setTime(t) { time = t; } };
   requestAnimationFrame(frame);
 })();
