@@ -124,7 +124,7 @@
     gone.forEach(v => rawSet(v.x, v.y, v.z, v.id)); const s = snapshot0(); gone.forEach(v => rawSet(v.x, v.y, v.z, 0)); return s;
   }
   function snapshot0() {
-    return { home: P.home || undefined, surv: surv || undefined, hp, sparks, inv: surv ? inv : undefined, v: 1, seed: PL.seed, edits: PL.exportEdits(), mats: customs().map(m => ({ id: m.id, name: m.name, prompt: m.prompt, variant: m.variant, spec: m.spec, tweak: m.tweak || undefined, mix: m.mix || undefined })), nextId: PL.nextId, gen: PL.gen, player: [P.x, P.y, P.z, P.yaw, P.pitch, P.fly ? 1 : 0], hotbar, sel, time, view: PL.viewDist, mobs: Mobs.exportAll() };
+    return { home: P.home || undefined, surv: surv || undefined, hp, sparks, inv: surv ? inv : undefined, v: 1, seed: PL.seed, edits: PL.exportEdits(), mats: customs().map(m => ({ id: m.id, name: m.name, prompt: m.prompt, variant: m.variant, spec: m.spec, tweak: m.tweak || undefined, mix: m.mix || undefined })), bps: bps.length ? bps : undefined, nextId: PL.nextId, gen: PL.gen, player: [P.x, P.y, P.z, P.yaw, P.pitch, P.fly ? 1 : 0], hotbar, sel, time, view: PL.viewDist, mobs: Mobs.exportAll() };
   }
   function save() {
     if (guest || (state === 'title' && !hasSave)) return;       // a guest never saves a friend's world over their own
@@ -141,12 +141,13 @@
     P.home = Array.isArray(s.home) ? s.home.slice(0, 3) : null; vanish.length = 0; getOff(true);
     surv = !!s.surv; hp = s.hp > 0 ? Math.min(20, s.hp) : 20; sparks = s.sparks | 0; inv = s.inv && typeof s.inv === 'object' ? s.inv : {}; flowQ.length = 0; flowE.clear(); lastBiome = '';
     hotbar = (s.hotbar || defaultHotbar()).map(id => (id >= ITEM ? gearOf(id) : id >= MOB ? Mobs.kinds[id - MOB] : mats[id]) ? id : 0); sel = s.sel || 0; time = s.time == null ? .3 : s.time;
+    bps = Array.isArray(s.bps) ? s.bps.filter(b => b && b.w > 0 && b.h > 0 && typeof b.cells === 'string' && Array.isArray(b.pal)).slice(0, 24) : []; bpCancel(true); bpHold = null;
     PL.viewDist = U.clamp(s.view || 5, 3, 8); madeOne = customs().length > 0;
     drawBar();
   }
   function freshWorld(keepMats, survival) {
-    const keep = keepMats ? snapshot().mats : [], next = PL.nextId, mobs = Mobs.exportAll(); mobs.ents = [];
-    restore({ seed: (Math.random() * 2147483647) | 0, gen: 2, mats: keep, nextId: keepMats ? next : 0, view: PL.viewDist, mobs: keepMats ? mobs : null });
+    const keep = keepMats ? snapshot().mats : [], keepBps = keepMats ? bps : [], next = PL.nextId, mobs = Mobs.exportAll(); mobs.ents = [];
+    restore({ seed: (Math.random() * 2147483647) | 0, gen: 2, mats: keep, bps: keepBps, nextId: keepMats ? next : 0, view: PL.viewDist, mobs: keepMats ? mobs : null });
     if (survival) { hotbar = [0, 0, 0, 0, 0, 0, 0, 0, 0]; sparks = 6; setSurvival(true); }
     else { hotbar = defaultHotbar(); customs().slice(-3).forEach((m, i) => { hotbar[8 - i] = m.id; }); Mobs.kinds.filter(k => k && !k.wild).slice(-2).forEach((k, i) => { hotbar[5 - i] = MOB + k.id; }); }
     hud(); drawBar();
@@ -171,7 +172,7 @@
     }
     const hv = hotbar[sel], m = hv >= ITEM ? gearOf(hv) : hv >= MOB ? Mobs.kinds[hv - MOB] : mats[hv], h = $('held'); h.textContent = m ? (hv >= ITEM ? '⚔️ ' : hv >= MOB ? '🐾 ' : '') + m.name : 'Empty hand'; h.style.opacity = 1; clearTimeout(heldT); heldT = setTimeout(() => { h.style.opacity = 0; }, 2200);
   }
-  function show(id) { ['title', 'forge', 'bag', 'pause', 'room', 'pick', 'craft', 'watch'].forEach(s => $(s).classList.toggle('hide', s !== id)); }
+  function show(id) { ['title', 'forge', 'bag', 'pause', 'room', 'pick', 'craft', 'watch', 'char', 'bps'].forEach(s => $(s).classList.toggle('hide', s !== id)); }
   let touch = false;                                     // true once the player touches the screen: tablet controls
   function lock() { if (NOLOCK || touch) return; const r = canvas.requestPointerLock && canvas.requestPointerLock(); if (r && r.catch) r.catch(() => { }); }
   function play() { fp.refresh(); state = 'play'; show(null); $('hud').classList.remove('hide'); lock(); audio(); for (const k in keys) keys[k] = false; }
@@ -179,7 +180,7 @@
     if (state === 'title') return;
     $(id).classList.toggle('rise', state === 'play'); state = id; show(id); if (document.pointerLockElement) document.exitPointerLock();
     for (const k in keys) keys[k] = false;
-    if (id === 'forge') openForge(); else { editId = 0; } if (id === 'bag') drawBag(); if (id === 'craft') openCraft(); if (id === 'watch') drawWatch(); if (id === 'pause') { $('view').value = PL.viewDist; save(); }
+    if (id === 'forge') openForge(); else { editId = 0; } if (id === 'bag') drawBag(); if (id === 'craft') openCraft(); if (id === 'watch') drawWatch(); if (id === 'char') drawChar(); if (id === 'bps') drawBps(); if (id === 'pause') { $('view').value = PL.viewDist; save(); }
   }
   document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && state === 'play' && !NOLOCK && !touch) openPanel('watch'); });
   document.querySelectorAll('[data-close]').forEach(b => { b.onclick = play; });
@@ -463,17 +464,18 @@
   /* ---------- My Blocks ---------- */
   function drawBag() {
     const grid = $('bagGrid'); grid.innerHTML = ''; $('bagInfo').textContent = '';
-    const cell = (icon, name, info, pickFn, delFn, editFn) => {
+    const cell = (icon, name, info, pickFn, delFn, editFn, giftFn) => {
       const c = document.createElement('button'); c.className = 'cell'; c.appendChild(icon);
       const s = document.createElement('span'); s.textContent = name; c.appendChild(s);
       c.onmouseenter = () => { $('bagInfo').textContent = info; };
       c.onclick = () => { pickFn(); drawBar(); sfx.click(); play(); };
       if (delFn) { const d = document.createElement('span'); d.className = 'del'; d.textContent = '✕'; d.title = 'Delete'; d.onclick = e => { e.stopPropagation(); delFn(); }; c.appendChild(d); }
       if (editFn) { const d = document.createElement('span'); d.className = 'edit'; d.textContent = '✏️'; d.title = 'Change or paint this block'; d.onclick = e => { e.stopPropagation(); editFn(); }; c.appendChild(d); }
+      if (giftFn && Net.online) { const d = document.createElement('span'); d.className = 'gift'; d.textContent = '🎁'; d.title = 'Give a copy to a friend'; d.onclick = e => { e.stopPropagation(); giftFn(); }; c.appendChild(d); }
       grid.appendChild(c);
     };
     gear.slice().reverse().forEach(w => cell(gearIcon(w, 48), '⚔️ ' + w.name, w.name + ' · ' + PL.weaponTraits(w.spec).map(t => t[1]).join(' · '), () => { hotbar[sel] = ITEM + w.id; },
-      () => { if (confirm('Throw away "' + w.name + '"?')) { gear = gear.filter(g => g !== w); saveGear(); hotbar = hotbar.map(h => h === ITEM + w.id ? 0 : h); drawBar(); drawBag(); } }));
+      () => { if (confirm('Throw away "' + w.name + '"?')) { gear = gear.filter(g => g !== w); saveGear(); hotbar = hotbar.map(h => h === ITEM + w.id ? 0 : h); drawBar(); drawBag(); } }, null, () => shareMenu('w', { name: w.name, prompt: w.prompt, spec: w.spec }, w.name)));
     const madeFrom = p => p ? 'made from "' + p + '"' : 'built in the designer';
     Mobs.kinds.filter(k => k && (!k.wild || !surv)).sort((a, b) => (a.wild ? 1 : 0) - (b.wild ? 1 : 0) || b.id - a.id).forEach(k => cell(k.icon.cloneNode ? copyCanvas(k.icon) : k.icon, '🐾 ' + k.name, k.name + ' · a creature ' + madeFrom(k.prompt) + '  ' + Object.keys(k.spec.skills || {}).map(x => PL.SKILL_INFO[x] ? PL.SKILL_INFO[x][0] : '').join(' '), () => { hotbar[sel] = MOB + k.id; },
       k.wild ? null : () => { if (guest) { toast('Only the friend who opened this world can delete things.'); return; } if (confirm('Delete "' + k.name + '"? Every one of these in your world will disappear.')) { if (Net.online) Net.broadcast({ t: 'delkind', id: k.id }); Mobs.removeKind(k.id); hotbar = hotbar.map(h => h === MOB + k.id ? 0 : h); drawBar(); save(); drawBag(); } },
@@ -483,7 +485,7 @@
       if (surv && m.builtin && !inv[m.id]) return;                 // in Survival you only see the world's blocks you have picked up
       cell(PL.iconFor(m.id, 48), (surv ? (inv[m.id] || 0) + ' × ' : '') + m.name, m.name + (m.builtin ? (m.id >= 300 ? ' (found in the world)' : ' (starter block)') : ' · ' + madeFrom(m.prompt)) + (ps ? '  ' + ps : ''), () => { hotbar[sel] = m.id; if (surv && !m.builtin && !inv[m.id] && pay(2, 'forge 16 more')) { give(m.id, 16); toast('16 more ' + m.name + ' for 2 ✨.', 3); } },
         m.builtin ? null : () => { if (guest) { toast('Only the friend who opened this world can delete things.'); return; } if (confirm('Delete "' + m.name + '"? Every one of these in your world will disappear.')) { if (Net.online) Net.broadcast({ t: 'delmat', id: m.id }); removeMaterial(m.id); drawBag(); } },
-        m.builtin ? null : () => { state = 'forge'; show('forge'); openForge(m); });
+        m.builtin ? null : () => { state = 'forge'; show('forge'); openForge(m); }, m.builtin ? null : () => shareMenu('b', { id: m.id }, m.name));
     });
   }
   function copyCanvas(src) { const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; c.getContext('2d').drawImage(src, 0, 0); return c; }
@@ -586,7 +588,7 @@
 
   /* ---------- the watch on your wrist: every tool lives in it ---------- */
   let wrist = 'left'; try { wrist = localStorage.getItem('promptlands.wrist') === 'right' ? 'right' : 'left'; } catch (e) { }
-  const setWrist = w => { wrist = w; try { localStorage.setItem('promptlands.wrist', w); } catch (e) { } document.body.classList.toggle('wr', w === 'right'); $('wLeft').classList.toggle('on', w === 'left'); $('wRight').classList.toggle('on', w === 'right'); };
+  const setWrist = w => { const ch = wrist !== w; wrist = w; if (ch) sendInfo(); try { localStorage.setItem('promptlands.wrist', w); } catch (e) { } document.body.classList.toggle('wr', w === 'right'); $('wLeft').classList.toggle('on', w === 'left'); $('wRight').classList.toggle('on', w === 'right'); };
   const clock = () => { const h = (((time - .05) * 24 + 6) % 24 + 24) % 24, hh = Math.floor(h), mm = Math.floor((h - hh) * 60); return (hh % 12 || 12) + ':' + (mm < 10 ? '0' : '') + mm + (hh < 12 ? ' am' : ' pm'); };
   function drawWatch() {
     $('wClock').textContent = clock();
@@ -596,7 +598,9 @@
     const forge = m => () => { mode = m; openPanel('forge'); };
     app('🧱', 'Make a block', forge('block'), !madeOne); app('🐾', 'Make a creature', forge('creature')); app('⚔️', 'Make a weapon', forge('weapon'));
     app('🔨', 'Mix blocks', () => openPanel('craft')); app('🎒', 'My stuff', () => openPanel('bag'));
-    app('⌨️', 'Commands', () => { play(); openCmd(); }); app('👥', 'Friends', () => openRoom('play'));
+    app('🧑', 'My character', () => openPanel('char')); app('📐', 'Blueprints', () => openPanel('bps'));
+    app('💬', Net.online ? 'Chat' : 'Commands', () => { play(); openCmd(); }); app('👥', 'Friends', () => openRoom('play'));
+    if (Net.online) app(voice.on ? '🎙️' : '🔇', voice.on ? 'Leave voice chat' : 'Join voice chat', () => { if (voice.on) leaveVoice(); else joinVoice(); play(); });
     app(time > .05 && time < .55 ? '🌙' : '☀️', time > .05 && time < .55 ? 'Make it night' : 'Make it day', () => { flipTime(); play(); });
     app('🏠', 'Go home', () => { play(); goHome(true); });
     if (!surv) app('🕊️', P.fly ? 'Stop flying' : 'Fly', () => { P.fly = !P.fly; P.vy = 0; play(); toggleFly(); });
@@ -604,8 +608,8 @@
     setWrist(wrist);
   }
   $('wLeft').onclick = () => { setWrist('left'); sfx.click(); }; $('wRight').onclick = () => { setWrist('right'); sfx.click(); };
-  ['forge', 'bag', 'craft', 'pause'].forEach(id => { const b = document.createElement('button'); b.className = 'wback'; b.textContent = '⌚'; b.title = 'Back to your watch'; b.onclick = () => { sfx.click(); openPanel('watch'); }; const card = $(id).querySelector('.card'); card.insertBefore(b, card.firstChild); });
-  ['forge', 'bag', 'craft', 'pause', 'watch'].forEach(id => $(id).classList.add('w'));
+  ['forge', 'bag', 'craft', 'pause', 'char', 'bps'].forEach(id => { const b = document.createElement('button'); b.className = 'wback'; b.textContent = '⌚'; b.title = 'Back to your watch'; b.onclick = () => { sfx.click(); openPanel('watch'); }; const card = $(id).querySelector('.card'); card.insertBefore(b, card.firstChild); });
+  ['forge', 'bag', 'craft', 'pause', 'watch', 'char', 'bps'].forEach(id => $(id).classList.add('w'));
   setInterval(() => { if (state === 'watch') $('wClock').textContent = clock(); }, 1000);
 
   /* ---------- pause menu ---------- */
@@ -693,6 +697,8 @@
   }
   function placeBlock() {
     fp.poke();
+    if (bpHold) { bpSetDown(); return; }
+    if (site && !ctarget && bpPlaceOne()) return;
     if (ctarget && (ctarget.S.skills || {}).ride && !ctarget.rider && !riding) { getOn(ctarget); return; }
     if (ctarget) { const e = ctarget; pet(e); out({ t: 'pet', nid: e.nid }); const f = U.clamp(700 / e.S.size, 180, 1600); tone(f, f * 1.5, .14, 'triangle', .12); setTimeout(() => tone(f * 1.3, f * 1.8, .14, 'triangle', .1), 130); return; }
     if (!target) return;
@@ -731,7 +737,10 @@
       else if (k === 'Tab') openPanel('watch');
       else if (k === 'KeyK') openPanel('craft');
       else if (k === 'KeyG') { if (surv) toast('No flying in Survival. Try riding a flying creature!', 3); else { P.fly = !P.fly; P.vy = 0; toggleFly(); } }
-      else if (k === 'Slash' || k === 'Enter') { e.preventDefault(); openCmd(); }
+      else if (k === 'Slash' || k === 'Enter') { e.preventDefault(); openCmd(k === 'Slash'); }
+      else if (k === 'KeyM') { if (voice.on) muteVoice(!voice.muted); }
+      else if (k === 'KeyB') bpBuildAll();
+      else if (k === 'KeyV') bpCancel();
       else if (k === 'KeyT') flipTime();
       else if (k === 'KeyQ') getOff();
       else if (k === 'KeyR') goHome(true);
@@ -740,7 +749,7 @@
       else if (k === 'KeyZ') { breakBlock(); held = 1; repeat = .28; }
       else if (k === 'KeyX') { placeBlock(); held = 2; repeat = .28; }
       else if (k === 'KeyP' || (k === 'Escape' && NOLOCK)) openPanel('pause');
-    } else if (k === 'Tab' && ['forge', 'bag', 'craft', 'pause'].indexOf(state) >= 0) { e.preventDefault(); openPanel('watch'); }
+    } else if (k === 'Tab' && ['forge', 'bag', 'craft', 'pause', 'char', 'bps'].indexOf(state) >= 0) { e.preventDefault(); openPanel('watch'); }
     else if (k === 'Escape' || (k === 'Tab' && state === 'watch') || (k === 'KeyE' && state === 'bag')) { e.preventDefault(); if (state === 'room') $('rBack').click(); else if (state !== 'title') play(); }
   });
   addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'KeyZ' || e.code === 'KeyX') held = 0; });
@@ -992,30 +1001,55 @@
   function pet(e) { hearts(e); if (!guest && (e.S.skills || {}).grows && e.sc < 2.6) { Mobs.setScale(e, e.sc * 1.1); Mobs.hooks.scale(e); } }
   function hearts(e) { e.happy = 1.2; for (let i = 0; i < 6; i++) spawn(e.x + (Math.random() - .5) * .6, e.y + e.h + Math.random() * .3, e.z + (Math.random() - .5) * .6, (Math.random() - .5) * .4, .8 + Math.random() * .5, (Math.random() - .5) * .4, [1, .35, .55], 1, 1); }
 
-  /* the other players: a simple blocky person with their name above */
+  /* the other players: their own character, with their name above, their watch on, holding what they hold */
+  let myLook = null, looks = []; try { myLook = JSON.parse(localStorage.getItem('promptlands.look')); looks = JSON.parse(localStorage.getItem('promptlands.looks')) || []; } catch (e) { looks = []; }
+  if (!Array.isArray(looks)) looks = [];
+  const getLook = () => PL.cleanLook(myLook || PL.defaultLook(myName || 'Builder'));
+  const pinfo = {};                       // what we know about each player: their look, what is in their hand, which wrist the watch is on
+  const WT = ['sword', 'pickaxe', 'axe', 'hammer', 'spear', 'dagger', 'bow', 'wand'], ELS = ['', 'fire', 'ice', 'lightning', 'poison', 'wind', 'magic'];
+  const rgb3 = c => Array.isArray(c) ? [0, 1, 2].map(i => U.clamp(Math.round(+c[i] || 0), 0, 255)) : [200, 200, 210];
+  function cleanGear(S) {                 // a weapon that came over the internet: keep only what a weapon can be
+    S = S && typeof S === 'object' ? S : {}; const type = WT.indexOf(S.type) >= 0 ? S.type : 'sword', base = PL.parseWeapon(type, 0).spec;
+    return { type, dmg: U.clamp(Math.round(+S.dmg || base.dmg), 1, 18), cd: U.clamp(+S.cd || base.cd, .15, 1.4), reach: base.reach, ranged: base.ranged, mine: base.mine, knock: U.clamp(+S.knock || 1, .5, 6), el: ELS.indexOf(S.el) >= 0 ? S.el : '', c1: rgb3(S.c1), c2: rgb3(S.c2), seed: (+S.seed || 0) >>> 0, big: U.clamp(+S.big || 1, .7, 1.3), made: S.made ? 1 : 0 };
+  }
+  function cleanInfo(i) {
+    i = i && typeof i === 'object' ? i : {}; const h = i.hold && typeof i.hold === 'object' ? i.hold : null; let hold = null;
+    if (h && h.k === 'w') hold = { k: 'w', s: cleanGear(h.s) }; else if (h && (h.k === 'b' || h.k === 'm')) hold = { k: h.k, id: h.id | 0 };
+    return { look: PL.cleanLook(i.look), hold, wrist: i.wrist === 'right' ? 'right' : 'left' };
+  }
+  function myInfo() { const v = hotbar[sel] || 0, w = gearOf(v); return { look: getLook(), wrist, hold: w ? { k: 'w', s: w.spec } : v >= MOB && v < ITEM ? { k: 'm', id: v - MOB } : v && mats[v] ? { k: 'b', id: v } : null }; }
+  let infoKey = '';
+  function sendInfo() { if (!Net.online) return; const i = myInfo(); infoKey = (hotbar[sel] || 0) + wrist; if (Net.isHost) { pinfo.host = i; Net.broadcast({ t: 'pi', id: 'host', i }); } else Net.send({ t: 'pi', i }); }
+  const watchBand = new THREE.MeshLambertMaterial({ color: 0x20203a }), watchCase = new THREE.MeshLambertMaterial({ color: 0x3d3d66 }), watchFace = new THREE.MeshBasicMaterial({ color: 0x7af0ff });
+  const heldBasis = new THREE.Matrix4().makeBasis(new THREE.Vector3(0, -1, 0), new THREE.Vector3(0, 0, -1), new THREE.Vector3(1, 0, 0));
+  function dress(o) {
+    const inf = pinfo[o.id] || {}, look = inf.look || PL.defaultLook(o.id + o.name);
+    if (o.body) { o.g.remove(o.body.g); PL.disposePerson(o.body.g); }
+    const b = o.body = PL.buildPerson(look); o.g.add(b.g); o.legs = b.legs; o.arms = b.arms; o.head = b.head;
+    const wr = inf.wrist === 'right' ? 1 : 0, wa = b.arms[wr], ha = b.arms[1 - wr], sx = wr ? 1 : -1; o.handArm = ha; o.watchArm = wa; o.holding = '';
+    const box = (w, h, d, m, x, y, z) => { const k = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m.clone()); k.position.set(x, y, z); wa.add(k); };
+    box(.19, .07, .22, watchBand, 0, -.42, 0); box(.04, .14, .15, watchCase, sx * .095, -.42, 0); box(.012, .1, .11, watchFace, sx * .118, -.42, 0);
+    const hd = inf.hold; let m = null;
+    if (hd && hd.k === 'w') { m = fp.weaponMesh(hd.s); m.quaternion.setFromRotationMatrix(heldBasis); m.position.set(0, -.6, -.03); }
+    else if (hd && hd.k === 'b' && mats[hd.id]) { m = fp.blockMesh(mats[hd.id]); m.scale.setScalar(.85); m.position.set(0, -.72, -.14); }
+    else if (hd && hd.k === 'm' && Mobs.kinds[hd.id]) { m = fp.cardMesh(Mobs.kinds[hd.id].icon); m.scale.setScalar(.8); m.position.set(0, -.6, -.22); }
+    if (m) { ha.add(m); o.holding = hd.k; }
+  }
   function makeAvatar(id, name) {
-    const g = new THREE.Group(), hue = (U.hashStr(id + name) % 360) / 360, L = c => new THREE.MeshLambertMaterial({ color: c });
-    const shirt = L(new THREE.Color().setHSL(hue, .65, .5)), pants = L(new THREE.Color().setHSL((hue + .5) % 1, .35, .3)), skin = L(0xe8b890), dark = new THREE.MeshBasicMaterial({ color: 0x15151c });
-    const box = (p, w, h, d, m, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); p.add(b); return b; };
-    const piv = (x, y, z) => { const p = new THREE.Group(); p.position.set(x, y, z); g.add(p); return p; };
-    box(g, .5, .65, .26, shirt, 0, 1.03, 0);
-    const legs = [-1, 1].map(s => { const p = piv(s * .13, .7, 0); box(p, .23, .7, .24, pants, 0, -.35, 0); return p; });
-    const arms = [-1, 1].map(s => { const p = piv(s * .34, 1.32, 0); box(p, .17, .62, .2, shirt, 0, -.27, 0); box(p, .17, .12, .2, skin, 0, -.62, 0); return p; });
-    const head = piv(0, 1.36, 0); box(head, .42, .42, .42, skin, 0, .21, 0); box(head, .44, .14, .44, pants, 0, .37, 0);
-    [-1, 1].forEach(s => box(head, .08, .08, .03, dark, s * .1, .22, -.215));
+    const g = new THREE.Group();
     const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64; const c = cv.getContext('2d');
     c.font = '800 34px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; const w = Math.min(250, c.measureText(name).width + 30);
     c.fillStyle = 'rgba(18,14,50,.75)'; c.beginPath(); c.roundRect ? c.roundRect(128 - w / 2, 8, w, 48, 22) : c.rect(128 - w / 2, 8, w, 48); c.fill(); c.fillStyle = '#fff'; c.fillText(name, 128, 34);
-    const tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false, transparent: true })); tag.scale.set(1.5, .375, 1); tag.position.y = 2.2; tag.renderOrder = 5; g.add(tag);
+    const tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false, transparent: true })); tag.scale.set(1.5, .375, 1); tag.position.y = 2.35; tag.renderOrder = 5; g.add(tag);
     scene.add(g);
-    return { id, name, g, legs, arms, head, x: 0, y: -99, z: 0, yaw: 0, pitch: 0, tx: 0, ty: -99, tz: 0, tyaw: 0, tpitch: 0, walk: 0 };
+    const o = { id, name, g, x: 0, y: -99, z: 0, yaw: 0, pitch: 0, tx: 0, ty: -99, tz: 0, tyaw: 0, tpitch: 0, walk: 0, swingT: 0 }; dress(o); return o;
   }
   function setOther(id, name, d) {
     let o = others.get(id);
     if (!o || o.name !== name) { if (o) dropOther(id); o = makeAvatar(id, name); o.x = d[0]; o.y = d[1]; o.z = d[2]; others.set(id, o); badge(); }
     o.tx = +d[0] || 0; o.ty = +d[1] || 0; o.tz = +d[2] || 0; o.tyaw = +d[3] || 0; o.tpitch = +d[4] || 0;
   }
-  function dropOther(id) { const o = others.get(id); if (!o) return; Mobs.list.forEach(e => { if (e.rider === o) e.rider = null; }); scene.remove(o.g); o.g.traverse(m => { if (m.geometry) m.geometry.dispose(); }); others.delete(id); badge(); }
+  function dropOther(id) { const o = others.get(id); if (!o) return; Mobs.list.forEach(e => { if (e.rider === o) e.rider = null; }); scene.remove(o.g); PL.disposePerson(o.g); others.delete(id); badge(); }
   function stepOthers(dt) {
     const k = Math.min(1, 12 * dt);
     others.forEach(o => {
@@ -1025,6 +1059,8 @@
       o.moving = Math.min(1, sp / 4); o.air = false; if (o.ride && Mobs.list.indexOf(o.ride) < 0) o.ride = null;
       o.g.position.set(o.x, o.y + (o.ride ? Math.max(0, o.ride.h * .8 - .15) : 0), o.z); o.g.rotation.y = o.yaw; o.head.rotation.x = -o.pitch * .8;
       o.legs[0].rotation.x = sw; o.legs[1].rotation.x = -sw; o.arms[0].rotation.x = -sw; o.arms[1].rotation.x = sw;
+      if (o.swingT > 0) { o.swingT += dt / .32; if (o.swingT >= 1) o.swingT = 0; }
+      if (o.handArm && (o.holding || o.swingT > 0)) o.handArm.rotation.x = (o.holding ? .55 : 0) + (o.handArm === o.arms[0] ? -sw : sw) * .3 + (o.swingT > 0 ? Math.sin(o.swingT * Math.PI) * 1.3 : 0);
     });
   }
   function badge() {
@@ -1048,7 +1084,7 @@
     toast("You are in " + hostName + "'s world! Everything you build here, everyone sees.", 5);
   }
   Net.onJoin = () => { };
-  Net.onLeave = id => { if (names[id]) toast(names[id] + ' left.', 2.5); delete names[id]; dropOther(id); };
+  Net.onLeave = id => { if (names[id]) toast(names[id] + ' left.', 2.5); delete names[id]; delete pinfo[id]; if (voiceOn[id]) { delete voiceOn[id]; sendVoiceList(); } dropOther(id); };
   Net.onStatus = (s, msg) => {
     if (s === 'error') { $('rMsg').textContent = msg; $('rGo').disabled = $('rOpen').disabled = false; }
     else if (s === 'connecting') $('rMsg').textContent = 'Connecting…';
@@ -1063,7 +1099,11 @@
           names[from] = cleanName(m.name);
           const str = JSON.stringify(worldPacket()), n = Math.ceil(str.length / 48000);
           for (let i = 0; i < n; i++) Net.sendTo(from, { t: 'init', i, n, s: str.slice(i * 48000, (i + 1) * 48000) });
+          if (m.i) pinfo[from] = cleanInfo(m.i);
           setOther(from, names[from], [P.x, P.y, P.z, 0, 0]); toast(names[from] + ' joined your world!', 3); sfx.forge();
+          pinfo.host = myInfo(); for (const id in pinfo) if (id !== from && (id === 'host' || names[id])) Net.sendTo(from, { t: 'pi', id, i: pinfo[id] });
+          if (pinfo[from]) Net.broadcast({ t: 'pi', id: from, i: pinfo[from] }, from);
+          Net.sendTo(from, { t: 'rules', chat: rules.chat, voice: rules.voice }); Net.sendTo(from, { t: 'vcs', a: voiceIds() });
         } break;
         case 'init': if (!host) { if (m.i === 0) initBuf = []; initBuf.push(m.s); if (initBuf.length === m.n) { const s = JSON.parse(initBuf.join('')); initBuf = []; enterWorld(s); } } break;
         case 'b': {
@@ -1108,13 +1148,24 @@
         case 'hf': if (!host) { const e = byNid(m.nid); if (e) { hitFx(e, String(m.el || '')); e.happy = .25; } } break;
         case 'hurt': if (!host) hurtMe(U.clamp(+m.d || 1, 1, 10), +m.x || 0, +m.z || 0, 'a ' + cleanName(m.n)); break;
         case 'loot': if (!host) { gain(U.clamp(m.n | 0, 0, 5)); if (surv) toast('+' + (m.n | 0) + ' ✨', 1.5); } break;
+        case 'pi': { const id = host ? from : String(m.id || ''); if (!id || id === Net.myId || (host && !names[from])) break; pinfo[id] = cleanInfo(m.i); const o = others.get(id); if (o) dress(o); if (host) Net.broadcast({ t: 'pi', id, i: pinfo[id] }, from); } break;
+        case 'sw': { const id = host ? from : String(m.id || ''), o = others.get(id); if (o) o.swingT = .0001; if (host) Net.broadcast({ t: 'sw', id }, from); } break;
+        case 'chat': if (host) { if (!rules.chat || !names[from]) break; const now = performance.now(); if (now - (chatAt[from] || 0) < 700) break; chatAt[from] = now; const txt = cleanChat(m.s); if (!txt) break; Net.broadcast({ t: 'chat', n: names[from], s: txt }); showChat(names[from], txt); } else showChat(cleanName(m.n), cleanChat(m.s)); break;
+        case 'rules': if (!host) { rules.chat = !!m.chat; rules.voice = !!m.voice; if (!rules.voice && voice.on) { leaveVoice(); toast('Voice chat was turned off for this world.', 3); } } break;
+        case 'vc': if (host && names[from]) { if (m.on && rules.voice) voiceOn[from] = 1; else delete voiceOn[from]; sendVoiceList(); } break;
+        case 'vcs': if (!host && Array.isArray(m.a)) voiceList(m.a.map(String).slice(0, 12)); break;
+        case 'gift': if (host) {
+          if (!names[from]) break; const now = performance.now(); if (now - (giftAt[from] || 0) < 1200) break; giftAt[from] = now;
+          const g = { t: 'gift', n: names[from], k: String(m.k || ''), d: m.d }, to = String(m.to || '');
+          if (to === 'all') { Net.broadcast(g, from); getGift(g); } else if (to === 'host') getGift(g); else if (names[to]) Net.sendTo(to, g);
+        } else getGift(m); break;
         case 'delmat': if (!host) removeMaterial(m.id | 0); break;
         case 'delkind': if (!host) { Mobs.removeKind(m.id | 0); hotbar = hotbar.map(h => h === MOB + (m.id | 0) ? 0 : h); drawBar(); } break;
       }
     } catch (err) { remote = false; if (window.console) console.warn('net message problem', m.t, err); }
   };
   setInterval(function () {                 // ten times a second: send what changed
-    if (!Net.online) return; tick++;
+    if (!Net.online) return; tick++; if ((hotbar[sel] || 0) + wrist !== infoKey) sendInfo();
     while (outBlocks.length) out({ t: 'b', d: outBlocks.splice(0, 4000) });
     const me = [+P.x.toFixed(2), +P.y.toFixed(2), +P.z.toFixed(2), +P.yaw.toFixed(2), +P.pitch.toFixed(2)];
     if (Net.isHost) {
@@ -1124,6 +1175,142 @@
       if (tick % 2 === 0) { const ma = []; Mobs.list.forEach(e => ma.push(e.nid, +e.x.toFixed(2), +e.y.toFixed(2), +e.z.toFixed(2), +e.yaw.toFixed(2), +(e.moving || 0).toFixed(1), e.air ? 1 : 0)); Net.broadcast({ t: 'm', a: ma }); }
     } else if (guest) Net.send({ t: 'p', d: me });
   }, 100);
+
+  /* ---------- my character: face, clothes and accessories ---------- */
+  const saveLooks = () => { try { localStorage.setItem('promptlands.look', JSON.stringify(myLook)); localStorage.setItem('promptlands.looks', JSON.stringify(looks)); } catch (e) { } };
+  function setLook(l) { myLook = PL.cleanLook(l); saveLooks(); fp.refresh(); sendInfo(); drawChar(); }
+  const charPv = (function () {
+    let r = null, sc, cam, person = null, spin = 0, drag = null;
+    function init() {
+      const cv = $('chPv'); r = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true }); r.setSize(260, 340, false);
+      sc = new THREE.Scene(); cam = new THREE.PerspectiveCamera(32, 260 / 340, .1, 20); cam.position.set(0, 1.05, -4.1); cam.lookAt(0, .98, 0);
+      const d = new THREE.DirectionalLight(0xffffff, .7); d.position.set(-1, 2, -2); sc.add(new THREE.AmbientLight(0xffffff, .72), d);
+      const floor = new THREE.Mesh(new THREE.CylinderGeometry(.75, .75, .06, 28), new THREE.MeshLambertMaterial({ color: 0x3b3590 })); floor.position.y = -.03; sc.add(floor);
+      cv.addEventListener('pointerdown', e => { drag = e.clientX; cv.setPointerCapture(e.pointerId); }); cv.addEventListener('pointermove', e => { if (drag != null) { spin += (e.clientX - drag) * .012; drag = e.clientX; } }); cv.addEventListener('pointerup', () => { drag = null; });
+    }
+    return {
+      show(look) { if (!r) init(); if (person) { sc.remove(person.g); PL.disposePerson(person.g); } person = PL.buildPerson(look); sc.add(person.g); this.draw(0); },
+      draw(dt) { if (!r || !person) return; const t = performance.now() / 1000; person.g.rotation.y = spin + Math.sin(t * .7) * .45; person.arms[0].rotation.x = Math.sin(t * 2) * .12; person.arms[1].rotation.x = -Math.sin(t * 2) * .12; r.render(sc, cam); }
+    };
+  })();
+  setInterval(() => { if (state === 'char') charPv.draw(.04); }, 40);
+  function drawChar() {
+    if (state !== 'char') return;
+    const L = getLook(), box = $('chOpts'); box.innerHTML = ''; charPv.show(L);
+    for (const grp in PL.LOOK_GROUPS) {
+      const h = document.createElement('div'); h.className = 'lbl'; h.textContent = grp; box.appendChild(h);
+      PL.LOOK_GROUPS[grp].forEach(k => {
+        const row = document.createElement('div'); row.className = 'chRow'; row.innerHTML = '<span>' + PL.LOOK_LABELS[k] + '</span>'; const seg = document.createElement('div'); seg.className = 'seg'; row.appendChild(seg);
+        PL.LOOK[k].forEach((v, i) => { const b = document.createElement('button'); if (v[0] === '#') { b.className = 'sw'; b.style.background = v; b.title = PL.LOOK_LABELS[k]; } else b.textContent = v === 'none' ? 'None' : v[0].toUpperCase() + v.slice(1); if (L[k] === i) b.classList.add('on'); b.onclick = () => { const n = getLook(); n[k] = i; sfx.click(); setLook(n); }; seg.appendChild(b); });
+        box.appendChild(row);
+      });
+    }
+    // full skins
+    $('skOff').classList.toggle('hide', !L.suit); $('skNote').textContent = L.suit ? 'You are wearing a full skin. Hats, glasses and things on your back still go on top.' : '';
+    const pre = $('skPre'); pre.innerHTML = '';
+    PL.SKINS.forEach(k => { const b = document.createElement('button'); b.className = 'skBtn'; b.title = k.name + ', the ' + k.words; b.appendChild(PL.suitCanvas(PL.makeSuit(k.o), 2)); const t = document.createElement('span'); t.textContent = k.name; b.appendChild(t); b.onclick = () => { const n = getLook(); Object.assign(n, k.look); n.suit = PL.makeSuit(k.o); n.name = k.name; sfx.forge(); setLook(n); }; pre.appendChild(b); });
+    const w = $('chWard'); w.innerHTML = '';
+    if (!looks.length) w.innerHTML = '<span class="none">No costumes saved yet. Dress up, name it, and press Save.</span>';
+    looks.forEach((c, i) => {
+      const d = document.createElement('div'); d.className = 'cost'; const wear = document.createElement('button'); wear.className = 'chip'; wear.textContent = '👕 ' + (c.name || 'Costume ' + (i + 1)); wear.title = 'Wear this costume'; wear.onclick = () => { sfx.forge(); setLook(c); };
+      d.appendChild(wear);
+      if (Net.online) { const g = document.createElement('button'); g.className = 'chip'; g.textContent = '🎁'; g.title = 'Give a copy to a friend'; g.onclick = () => shareMenu('c', c, c.name || 'costume'); d.appendChild(g); }
+      const x = document.createElement('button'); x.className = 'chip'; x.textContent = '✕'; x.title = 'Throw away'; x.onclick = () => { looks.splice(i, 1); saveLooks(); drawChar(); }; d.appendChild(x);
+      w.appendChild(d);
+    });
+    $('chShare').classList.toggle('hide', !Net.online);
+  }
+  $('chRandom').onclick = () => { sfx.forge(); setLook(PL.randomLook()); };
+  let skVar = 0, skLast = '';
+  const skMake = () => { const t = $('skWords').value.trim(); if (!t) { toast('Type what your skin should look like first, like "blue space knight with a star".', 4); return; } skVar = t === skLast ? skVar + 1 : 0; skLast = t; const r = PL.parseSkin(t, skVar, getLook()), n = getLook(); n.suit = r.suit; sfx.forge(); setLook(n); $('skNote').textContent = 'I made: ' + r.understood.join(', ') + '. Press Make again for a different one.'; };
+  $('skGo').onclick = skMake; $('skWords').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') skMake(); });
+  $('skPick').onclick = () => $('skFile').click();
+  $('skFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const im = new Image(), url = URL.createObjectURL(f); im.onload = () => { URL.revokeObjectURL(url); const n = getLook(); n.suit = PL.suitFromImage(im, true); sfx.forge(); setLook(n); $('skNote').textContent = 'Made from your picture. It works best with one character standing up, seen from the front, on a plain background.'; }; im.onerror = () => { URL.revokeObjectURL(url); toast('That file is not a picture I can read.', 3); }; im.src = url; };
+  $('skOff').onclick = () => { const n = getLook(); delete n.suit; sfx.click(); setLook(n); };
+  $('chSave').onclick = () => { if (looks.length >= 24) { toast('Your wardrobe is full. Throw a costume away first.', 3); return; } const c = getLook(); c.name = cleanName($('chName').value || 'Costume ' + (looks.length + 1)).slice(0, 16); looks.push(c); $('chName').value = ''; saveLooks(); sfx.forge(); drawChar(); };
+  $('chShare').onclick = () => { const c = getLook(); c.name = cleanName($('chName').value || myName + ' look').slice(0, 16); shareMenu('c', c, 'what you are wearing'); };
+
+  /* ---------- giving things to friends ---------- */
+  const giftAt = {};
+  function shareMenu(kind, d, label) {
+    if (!Net.online || !others.size) { toast('Nobody else is here yet. Open ⌚ Friends to build together, then you can share.', 4); return; }
+    const box = $('share'), list = $('shList'); $('shTitle').textContent = '🎁 Give a copy of ' + label + ' to…'; list.innerHTML = '';
+    const add = (to, name) => { const b = document.createElement('button'); b.className = 'btn alt'; b.textContent = name; b.onclick = () => { box.classList.add('hide'); sendGift(to, kind, d); }; list.appendChild(b); };
+    if (others.size > 1) add('all', '👥 Everyone'); others.forEach(o => add(o.id, '🧑 ' + o.name));
+    box.classList.remove('hide');
+  }
+  $('shX').onclick = () => $('share').classList.add('hide');
+  function sendGift(to, k, d) {
+    if (Net.isHost) { const g = { t: 'gift', n: myName, k, d }; if (to === 'all') Net.broadcast(g); else Net.sendTo(to, g); } else Net.send({ t: 'gift', to, k, d });
+    sfx.forge(); toast('🎁 Sent!', 2);
+  }
+  function keepBlock(def) {               // a guest was given a block: put a copy in their own world too, so it is there when they go home
+    try { const sv = JSON.parse(localStorage.getItem(SAVE_KEY)); if (!sv || !Array.isArray(sv.mats)) return false; const id = Math.max(PL.firstCustomId, sv.nextId | 0); if (id >= 300) return false; if (sv.mats.some(m => m.name === def.name && JSON.stringify(m.spec) === JSON.stringify(def.spec))) return true; sv.mats.push({ id, name: def.name, prompt: def.prompt, variant: def.variant, spec: def.spec, tweak: def.tweak }); sv.nextId = id + 1; localStorage.setItem(SAVE_KEY, JSON.stringify(sv)); return true; } catch (e) { return false; }
+  }
+  function getGift(m) {
+    const who = cleanName(m.n), d = m.d && typeof m.d === 'object' ? m.d : {};
+    if (m.k === 'w') {
+      if (gear.length >= 30) { toast('🎁 ' + who + ' sent you a weapon, but your bag is full.', 4); return; }
+      const w = addGear(String(d.name || 'Weapon').replace(/[<>]/g, '').slice(0, 28), String(d.prompt || '').slice(0, 120), cleanGear(d.spec)); toHand(ITEM + w.id); drawBar();
+      toast('🎁 ' + who + ' gave you ' + w.name + '! It is in ⌚ My stuff.', 5);
+    } else if (m.k === 'c') {
+      if (looks.length >= 24) { toast('🎁 ' + who + ' sent you a costume, but your wardrobe is full.', 4); return; }
+      const c = PL.cleanLook(d); if (!c.name) c.name = who + ' look'; looks.push(c); saveLooks(); toast('🎁 ' + who + ' gave you the costume "' + c.name + '"! Open ⌚ My character to wear it.', 6); if (state === 'char') drawChar();
+    } else if (m.k === 'b') {
+      const mt = mats[d.id | 0]; if (!mt || mt.builtin) return;
+      toHand(mt.id); if (surv) give(mt.id, 16); drawBar(); const kept = guest && keepBlock(defOf(mt));
+      toast('🎁 ' + who + ' gave you ' + mt.name + '!' + (kept ? ' A copy is saved in your own world too.' : ''), 5);
+    } else return;
+    sfx.forge();
+  }
+
+  /* ---------- talking: typed chat and voice chat ---------- */
+  const rules = { chat: true, voice: true }, chatAt = {}, voiceOn = {};
+  const BAD = /\b(f+u+c+k+\w*|s+h+i+t+\w*|b+i+t+c+h+\w*|a+s+s+h+o+l+e+\w*|d+a+m+n+\w*|c+r+a+p+\w*|d+i+c+k+\w*|p+i+s+s+\w*|c+u+n+t+\w*|s+l+u+t+\w*|w+h+o+r+e+\w*|n+i+g+g+\w*|f+a+g+\w*|r+e+t+a+r+d+\w*|k+y+s+|s+t+f+u+|w+t+f+)\b/gi;
+  const cleanChat = t => String(t || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120).replace(BAD, w => '*'.repeat(Math.min(6, w.length)));
+  function showChat(name, text) {
+    if (!text) return; const log = $('chat'), d = document.createElement('div'); const b = document.createElement('b'); b.textContent = name + ': '; d.appendChild(b); d.appendChild(document.createTextNode(text)); log.appendChild(d);
+    while (log.children.length > 8) log.removeChild(log.firstChild); setTimeout(() => { d.style.opacity = 0; setTimeout(() => d.remove(), 600); }, 14000); tone(880, 990, .05, 'sine', .04);
+  }
+  function say(text) {
+    if (!Net.online) return; if (!rules.chat) { cmdSay('Chat is turned off in this world.', true); return; }
+    const t = cleanChat(text); if (!t) return; if (Net.isHost) { Net.broadcast({ t: 'chat', n: myName, s: t }); showChat(myName, t); } else Net.send({ t: 'chat', s: t });
+  }
+  const voice = { on: false, muted: false, stream: null, calls: {}, els: {}, set: new Set() };
+  const voiceIds = () => Object.keys(voiceOn).concat(voice.on && Net.isHost ? ['host'] : []);
+  function sendVoiceList() { if (!Net.isHost) return; const a = voiceIds(); Net.broadcast({ t: 'vcs', a }); voiceList(a); }
+  function voiceList(a) { voice.set = new Set(a); syncVoice(); voiceChip(); if (state === 'room') drawRoom(); }
+  function endCall(id) { const c = voice.calls[id]; delete voice.calls[id]; try { if (c) c.close(); } catch (e) { } const a = voice.els[id]; if (a) { a.srcObject = null; delete voice.els[id]; } }
+  function hookCall(id, c) {
+    voice.calls[id] = c;
+    c.on('stream', st => { let a = voice.els[id]; if (!a) { a = voice.els[id] = new Audio(); a.autoplay = true; } a.srcObject = st; const p = a.play(); if (p && p.catch) p.catch(() => { }); });
+    const end = () => { if (voice.calls[id] === c) endCall(id); }; c.on('close', end); c.on('error', end);
+  }
+  function syncVoice() {
+    if (!voice.on) return; const me = String(Net.myId);
+    voice.set.forEach(id => { if (id === me || voice.calls[id]) return; if (me > id) { const c = Net.call(id, voice.stream); if (c) hookCall(id, c); } });
+    for (const id in voice.calls) if (!voice.set.has(id)) endCall(id);
+  }
+  Net.onCall = c => { const id = Net.fromPeer(c.peer); if (!voice.on || !rules.voice || !(id === 'host' || others.has(id))) { try { c.close(); } catch (e) { } return; } if (voice.calls[id]) endCall(id); c.answer(voice.stream); hookCall(id, c); };
+  function voiceChip() { const el = $('voiceChip'); el.classList.toggle('hide', !voice.on); el.textContent = voice.muted ? '🔇 Muted · ' + (touch ? 'tap to talk' : 'M to talk') : '🎙️ Voice on · ' + (voice.set.size) + ' talking · ' + (touch ? 'tap to mute' : 'M to mute'); }
+  function muteVoice(m) { voice.muted = m; if (voice.stream) voice.stream.getAudioTracks().forEach(t => { t.enabled = !m; }); voiceChip(); }
+  function joinVoice() {
+    if (!Net.online) return; if (!rules.voice) { toast('Voice chat is turned off in this world.', 3); return; }
+    if (!Net.canVoice()) { toast('Voice chat does not work in this browser.', 4); return; }
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(st => {
+      if (!Net.online) { st.getTracks().forEach(t => t.stop()); return; }
+      voice.stream = st; voice.on = true; voice.muted = false; if (Net.isHost) sendVoiceList(); else Net.send({ t: 'vc', on: 1 });
+      voiceChip(); toast('🎙️ You are in voice chat. Friends who joined voice can hear you.', 5);
+    }).catch(() => toast('The microphone was not allowed. Allow it in the browser to use voice chat.', 5));
+  }
+  function leaveVoice(quiet) {
+    if (!voice.on) return; voice.on = false; if (voice.stream) voice.stream.getTracks().forEach(t => t.stop()); voice.stream = null; Object.keys(voice.calls).forEach(endCall);
+    if (Net.online) { if (Net.isHost) sendVoiceList(); else Net.send({ t: 'vc', on: 0 }); } voiceChip(); if (!quiet) toast('You left voice chat.', 2);
+  }
+  $('voiceChip').onclick = () => muteVoice(!voice.muted);
+  const sendRules = () => { rules.chat = $('rChat').checked; rules.voice = $('rVoice').checked; if (Net.isHost) { Net.broadcast({ t: 'rules', chat: rules.chat, voice: rules.voice }); if (!rules.voice) { leaveVoice(true); for (const k in voiceOn) delete voiceOn[k]; sendVoiceList(); } } };
+  $('rChat').onchange = sendRules; $('rVoice').onchange = sendRules;
+
   /* the "Build with friends" card */
   function drawRoom() {
     const on = Net.online; $('rOff').classList.toggle('hide', on); $('rOn').classList.toggle('hide', !on);
@@ -1131,7 +1318,8 @@
     $('rTitle').textContent = guest ? "You are building in " + hostName + "'s world" : 'Your world is open! Tell your friends this code:';
     $('rCode').textContent = guest ? '' : Net.code; $('rCode').classList.toggle('hide', guest);
     const list = $('rList'); list.innerHTML = '';
-    [myName + ' (you)'].concat([...others.values()].map(o => o.name)).forEach(n => { const li = document.createElement('li'); li.textContent = '🧑 ' + n; list.appendChild(li); });
+    [[Net.myId, myName + ' (you)']].concat([...others.values()].map(o => [o.id, o.name])).forEach(a => { const li = document.createElement('li'); li.textContent = '🧑 ' + a[1] + (voice.set.has(String(a[0])) ? '  🎙️' : ''); list.appendChild(li); });
+    $('rRules').classList.toggle('hide', guest); $('rChat').checked = rules.chat; $('rVoice').checked = rules.voice;
     $('rNote').textContent = guest ? 'Blocks and creatures you invent here stay in this world. Your own world is safe and waiting for you.' : 'Keep this tab open while friends are building. Up to ' + Net.MAX + ' friends can join. When you close the room, everything they built stays in your world.';
     $('rLeave').textContent = guest ? '🚪 Leave and go back to my world' : '🚪 Close the room';
   }
@@ -1139,16 +1327,16 @@
   function takeName() { myName = cleanName($('rName').value); try { localStorage.setItem('promptlands.name', myName); } catch (e) { } }
   $('rOpen').onclick = () => {
     takeName(); $('rOpen').disabled = true; if (!hasSave) { hasSave = true; }
-    Net.host(() => { guest = false; badge(); drawRoom(); save(); });
+    Net.host(() => { guest = false; pinfo.host = myInfo(); badge(); drawRoom(); save(); });
   };
   $('rGo').onclick = () => {
     const code = $('rCode2').value.trim().toUpperCase(); if (code.length < 4) { $('rMsg').textContent = 'Type the code your friend gave you.'; return; }
     takeName(); $('rGo').disabled = true; if (hasSave && state !== 'title') save();
-    Net.join(code, () => { $('rMsg').textContent = 'Found it! Loading the world…'; Net.send({ t: 'hello', name: myName }); });
+    Net.join(code, () => { $('rMsg').textContent = 'Found it! Loading the world…'; Net.send({ t: 'hello', name: myName, i: myInfo() }); });
   };
   $('rLeave').onclick = () => {
     if (guest) { Net.leave(true); location.reload(); return; }
-    Net.leave(true); [...others.keys()].forEach(dropOther); for (const k in names) delete names[k]; badge(); drawRoom(); toast('Room closed.', 2);
+    leaveVoice(true); Net.leave(true); [...others.keys()].forEach(dropOther); for (const k in names) delete names[k]; for (const k in voiceOn) delete voiceOn[k]; badge(); drawRoom(); toast('Room closed.', 2);
   };
   $('rBack').onclick = () => { if (roomFrom === 'title') { state = 'title'; show('title'); } else play(); };
   $('bJoin').onclick = () => openRoom('title'); $('bRoom').onclick = () => openRoom('play');
@@ -1327,9 +1515,9 @@
     else cmdSay('I do not know /' + c + '. Type /help to see what you can do.', true);
   }
   function setSurvival(s) { surv = s; if (s) { P.fly = false; if (!gear.length) { const pw = PL.parseWeapon('old wooden sword', 0); addGear('Old Wooden Sword', 'old wooden sword', pw.spec); } if (!hotbar.some(v => v >= ITEM)) toHand(ITEM + gear[gear.length - 1].id); hotbar.forEach(v => { if (v && v < MOB && !inv[v]) inv[v] = 0; }); } hud(); drawBar(); PL.changed = true; }
-  function openCmd() { if (state !== 'play') return; state = 'cmd'; for (const k in keys) keys[k] = false; if (document.pointerLockElement) document.exitPointerLock(); $('cmd').classList.remove('hide'); const i = $('cmdIn'); i.value = '/'; cmdSay('Type a command and press Enter. /help shows them all. Esc closes.'); setTimeout(() => { i.focus(); i.setSelectionRange(1, 1); }, 20); }
+  function openCmd(slash) { if (state !== 'play') return; state = 'cmd'; for (const k in keys) keys[k] = false; if (document.pointerLockElement) document.exitPointerLock(); $('cmd').classList.remove('hide'); const i = $('cmdIn'), chat = Net.online && !slash; i.value = chat ? '' : '/'; cmdSay(Net.online ? 'Say something to your friends and press Enter. Start with / for a command, like /help.' : 'Type a command and press Enter. /help shows them all. Esc closes.'); setTimeout(() => { i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 20); }
   function closeCmd() { $('cmd').classList.add('hide'); $('cmdIn').blur(); if (state === 'cmd') play(); }
-  $('cmdIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { const v = $('cmdIn').value; if (v.trim().length > 1) { runCommand(v); $('cmdIn').value = '/'; } else closeCmd(); } else if (e.key === 'Escape') closeCmd(); });
+  $('cmdIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { const v = $('cmdIn').value.trim(); if (!v || v === '/') closeCmd(); else if (v[0] === '/' || !Net.online) { runCommand(v); $('cmdIn').value = '/'; } else { say(v); $('cmdIn').value = ''; } } else if (e.key === 'Escape') closeCmd(); });
   $('cmdX').onclick = closeCmd; $('bCmd').onclick = () => { play(); openCmd(); };
 
   /* ---------- game controller ---------- */
@@ -1352,7 +1540,7 @@
     }
     pad.x = pad.y = 0; [7, 6, 4, 5, 3, 8, 11, 12, 13, 14, 15].forEach(i => { pad.was[i] = b(i); });
     // in a menu: the stick or D-pad moves between buttons, A presses, B goes back
-    const scr = ['title', 'forge', 'bag', 'pause', 'room', 'pick', 'craft', 'watch'].map($).find(s => s && !s.classList.contains('hide')); if (!scr) return;
+    const scr = ['title', 'forge', 'bag', 'pause', 'room', 'pick', 'craft', 'watch', 'char', 'bps'].map($).find(s => s && !s.classList.contains('hide')); if (!scr) return;
     const items = [...scr.querySelectorAll('button, input, textarea, .cell')].filter(el => el.offsetParent && !el.disabled);
     pad.navT -= dt; const vx = dz(ax[0] || 0) + (b(15) ? 1 : 0) - (b(14) ? 1 : 0), vy = dz(ax[1] || 0) + (b(13) ? 1 : 0) - (b(12) ? 1 : 0);
     if ((Math.abs(vx) > .5 || Math.abs(vy) > .5) && pad.navT <= 0 && items.length) {
@@ -1368,6 +1556,119 @@
     if (hit(2) && state === 'bag') play();
   }
 
+
+
+  /* ---------- blueprints: a picture becomes a plan for a building ---------- */
+  let bps = [], bpHold = null, site = null, bpDraft = null, bpImg = null, bpWide = 24, bpDeep = 1, bpT = 0;
+  const b64 = a => { let t = ''; for (let i = 0; i < a.length; i++) t += String.fromCharCode(a[i]); return btoa(t); }, unb64 = t => { const b = atob(t), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; };
+  const buildable = m => m && !m.unbreakable && m.solid && !m.props.falls && !m.props.explosive && !m.props.vanish && !m.props.teleport && [B.spawner, B.chest, B.portal, B.ladder].indexOf(m.id) < 0;
+  function bpMake() {                     // read the picture again with the words, the size and the cut-out choice
+    if (!bpImg) return; const w = bpWide, h = U.clamp(Math.round(w * bpImg.height / bpImg.width), 4, 48), cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(bpImg, 0, 0, w, h); const px = g.getImageData(0, 0, w, h).data, n = w * h, on = new Uint8Array(n);
+    for (let i = 0; i < n; i++) on[i] = px[i * 4 + 3] > 127 ? 1 : 0;
+    if ($('bpCut').checked) {             // the background is whatever touches the edge and looks like the corners
+      const corners = [0, w - 1, n - w, n - 1].map(i => [px[i * 4], px[i * 4 + 1], px[i * 4 + 2]]), like = i => corners.some(c => Math.abs(px[i * 4] - c[0]) + Math.abs(px[i * 4 + 1] - c[1]) + Math.abs(px[i * 4 + 2] - c[2]) < 70);
+      const q = []; for (let x = 0; x < w; x++) { q.push(x, n - w + x); } for (let y = 0; y < h; y++) { q.push(y * w, y * w + w - 1); }
+      while (q.length) { const i = q.pop(); if (!on[i] || !like(i)) continue; on[i] = 0; const x = i % w; if (x > 0) q.push(i - 1); if (x < w - 1) q.push(i + 1); if (i >= w) q.push(i - w); if (i < n - w) q.push(i + w); }
+      if (!on.some(v => v)) for (let i = 0; i < n; i++) on[i] = px[i * 4 + 3] > 127 ? 1 : 0;
+    }
+    const words = $('bpWords').value.trim(), parsed = words ? PL.parsePrompt(words, 0) : null, tint = parsed && parsed.understood.some(u => u.what === 'color') ? U.rgbHsl(parsed.spec.c1) : null;
+    const col = i => { let c = [px[i * 4], px[i * 4 + 1], px[i * 4 + 2]]; if (tint) { const l = U.rgbHsl(c)[2]; c = U.hslRgb(tint[0], Math.max(.35, tint[1]), U.clamp(.12 + l * .78, .1, .92)); } return c; };
+    const cells = new Uint8Array(n); let pal = [], colors = [], defs = null;
+    const useNew = !!words && !guest;
+    if (useNew) {                         // sort the colors into up to six groups; each group becomes a new block made from the words
+      const pts = []; for (let i = 0; i < n; i++) if (on[i]) pts.push(col(i));
+      const K = Math.min(6, Math.max(1, pts.length)), cen = []; pts.slice().sort((a, b) => (a[0] * 3 + a[1] * 6 + a[2]) - (b[0] * 3 + b[1] * 6 + b[2])).forEach((p, i, l) => { if (cen.length < K && i >= Math.floor((cen.length + .5) * l.length / K)) cen.push(p.slice()); });
+      const near = c => { let b = 0, bd = 1e9; cen.forEach((k, j) => { const d = (k[0] - c[0]) ** 2 + (k[1] - c[1]) ** 2 + (k[2] - c[2]) ** 2; if (d < bd) { bd = d; b = j; } }); return b; };
+      for (let it = 0; it < 6; it++) { const sum = cen.map(() => [0, 0, 0, 0]); pts.forEach(p => { const j = near(p), s2 = sum[j]; s2[0] += p[0]; s2[1] += p[1]; s2[2] += p[2]; s2[3]++; }); sum.forEach((s2, j) => { if (s2[3]) cen[j] = [s2[0] / s2[3], s2[1] / s2[3], s2[2] / s2[3]]; }); }
+      const used = new Map(); for (let i = 0; i < n; i++) if (on[i]) { const j = near(col(i)); if (!used.has(j)) used.set(j, used.size); cells[i] = used.get(j) + 1; }
+      colors = [...used.keys()].map(j => cen[j].map(Math.round));
+      defs = colors.map((c, i) => { const r = PL.parsePrompt(words, 0), tw = { c1: c, c2: c.map(v => Math.round(v * .72)) }; PL.applyTweak(r.spec, tw); delete r.spec.props.liquid; delete r.spec.props.ghost; delete r.spec.props.falls; delete r.spec.props.explosive; delete r.spec.props.vanish; delete r.spec.props.teleport; return { name: ((parsed.name || 'Blueprint').slice(0, 22) + ' ' + (i + 1)), prompt: words, variant: 0, spec: r.spec, tweak: tw }; });
+    } else {                              // or match every dot to the closest block that is already here
+      const list = mats.filter(buildable).map(m => ({ id: m.id, c: PL.blockColor(m) })), used = new Map();
+      for (let i = 0; i < n; i++) if (on[i]) { const c = col(i); let b = list[0], bd = 1e9; list.forEach(k => { const d = (k.c[0] - c[0]) ** 2 + (k.c[1] - c[1]) ** 2 + (k.c[2] - c[2]) ** 2; if (d < bd) { bd = d; b = k; } }); if (!used.has(b.id)) { if (used.size >= 250) continue; used.set(b.id, used.size); colors.push(b.c); } cells[i] = used.get(b.id) + 1; }
+      pal = [...used.keys()];
+    }
+    let count = 0; for (let i = 0; i < n; i++) if (cells[i]) count++;
+    bpDraft = { w, h, d: bpDeep, cells, pal, colors, defs, count };
+    const pv = $('bpPv'), pg = pv.getContext('2d'), sc = Math.floor(192 / Math.max(w, h)); pg.clearRect(0, 0, 192, 192);
+    for (let i = 0; i < n; i++) if (cells[i]) { pg.fillStyle = 'rgb(' + colors[cells[i] - 1].join(',') + ')'; pg.fillRect((192 - w * sc) / 2 + (i % w) * sc, (192 - h * sc) / 2 + Math.floor(i / w) * sc, sc, sc); }
+    $('bpInfo').textContent = w + ' wide, ' + h + ' tall, ' + bpDeep + ' thick: ' + count * bpDeep + ' blocks. ' + (useNew ? 'Makes ' + colors.length + ' new block' + (colors.length > 1 ? 's' : '') + ' from your words.' : words && guest ? 'In a friend\'s world a blueprint uses the blocks that are already there.' : 'Uses ' + pal.length + ' kinds of block you already have.');
+    $('bpSave').disabled = !count;
+  }
+  function bpThumb(b) { const c = document.createElement('canvas'); c.width = b.w; c.height = b.h; const g = c.getContext('2d'), cells = unb64(b.cells); for (let i = 0; i < cells.length; i++) if (cells[i]) { const m = mats[b.pal[cells[i] - 1]]; g.fillStyle = 'rgb(' + (m ? PL.blockColor(m) : [120, 120, 130]).join(',') + ')'; g.fillRect(i % b.w, Math.floor(i / b.w), 1, 1); } return c; }
+  function drawBps() {
+    [['bpW', [16, 24, 32, 48], () => bpWide, v => { bpWide = v; }], ['bpD', [1, 2, 4, 6], () => bpDeep, v => { bpDeep = v; }]].forEach(a => { const seg = $(a[0]); seg.innerHTML = ''; a[1].forEach(v => { const b = document.createElement('button'); b.textContent = v; if (a[2]() === v) b.classList.add('on'); b.onclick = () => { a[3](v); sfx.click(); drawBps(); bpMake(); }; seg.appendChild(b); }); });
+    const list = $('bpList'); list.innerHTML = ''; if (!bps.length) list.innerHTML = '<span class="none">No blueprints yet. Choose a picture to make your first one.</span>';
+    bps.forEach((b, i) => {
+      const d = document.createElement('div'); d.className = 'bpItem'; d.appendChild(bpThumb(b)); const t = document.createElement('div'); t.innerHTML = '<b></b><small></small>'; t.firstChild.textContent = b.name; t.lastChild.textContent = b.w + ' × ' + b.h + ' × ' + b.d; d.appendChild(t);
+      const btn = (txt, tip, fn) => { const x = document.createElement('button'); x.className = 'chip'; x.textContent = txt; x.title = tip; x.onclick = fn; d.appendChild(x); };
+      btn('🏰 Stand it up', 'Hold it and set it down standing up', () => bpTake(b, false)); btn('⬇ Lay it flat', 'Hold it and set it down flat on the ground', () => bpTake(b, true));
+      btn('✕', 'Throw away', () => { if (confirm('Throw away the blueprint "' + b.name + '"?')) { bps.splice(i, 1); save(); drawBps(); } });
+      list.appendChild(d);
+    });
+  }
+  $('bpPick').onclick = () => $('bpFile').click();
+  $('bpFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const im = new Image(), url = URL.createObjectURL(f); im.onload = () => { URL.revokeObjectURL(url); bpImg = im; if (!$('bpName').value) $('bpName').value = f.name.replace(/\.[^.]*$/, '').replace(/[^\w \-]/g, ' ').trim().slice(0, 20); bpMake(); }; im.onerror = () => { URL.revokeObjectURL(url); toast('That file is not a picture I can read.', 3); }; im.src = url; };
+  $('bpWords').addEventListener('input', bpMake); $('bpCut').onchange = bpMake;
+  $('bpSave').onclick = () => {
+    const D = bpDraft; if (!D || !D.count) return; if (bps.length >= 24) { toast('You have a lot of blueprints. Throw one away first.', 3); return; }
+    let pal = D.pal;
+    if (D.defs) {
+      if (PL.nextId + D.defs.length > 300) { toast('Your block shelf is too full for the new blocks. Delete some blocks in My stuff, or leave the words empty.', 5); return; }
+      if (!pay(2 * D.defs.length, 'make the ' + D.defs.length + ' new blocks for this blueprint')) return;
+      const need = new Array(D.defs.length).fill(0); D.cells.forEach(v => { if (v) need[v - 1] += D.d; });
+      pal = D.defs.map((def, i) => { const m = PL.addMaterial(def); if (Net.online) out({ t: 'mat', def: defOf(m), edit: 0 }); if (surv) give(m.id, need[i]); return m.id; }); madeOne = true;
+    }
+    const b = { id: Date.now() % 1e9, name: ($('bpName').value.trim() || 'Blueprint ' + (bps.length + 1)).replace(/[<>]/g, '').slice(0, 20), w: D.w, h: D.h, d: D.d, pal, cells: b64(D.cells) };
+    bps.push(b); bpDraft = null; bpImg = null; $('bpName').value = ''; $('bpSave').disabled = true; $('bpPv').getContext('2d').clearRect(0, 0, 192, 192); $('bpInfo').textContent = ''; sfx.forge(); save(); drawBps();
+    toast('📐 Blueprint saved! Press "Stand it up" or "Lay it flat" to place it.', 5);
+  };
+  // holding a blueprint: a see-through box shows where it will go
+  const bpBox = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)), new THREE.LineBasicMaterial({ color: 0x7af0ff })); bpBox.visible = false; scene.add(bpBox);
+  function bpTake(b, flat) { bpCancel(true); bpHold = { b, flat }; play(); toast('📐 Look where you want "' + b.name + '" and ' + (touch ? 'tap' : 'right click') + ' to set it down. ' + (touch ? '' : 'V puts it away.'), 6); }
+  function bpFrame() {                   // where the blueprint would go, from what you are looking at
+    if (!target) return null; const b = bpHold.b, sx = -Math.sin(P.yaw), sz = -Math.cos(P.yaw), alongX = Math.abs(sx) > Math.abs(sz);
+    const D = alongX ? [Math.sign(sx), 0] : [0, Math.sign(sz)], Uv = alongX ? [0, -D[0]] : [D[1], 0];            // D points away from you, U runs left to right
+    return { b, flat: bpHold.flat, base: [target.px, target.py, target.pz], D, U: Uv };
+  }
+  const bpCell = (f, cx, row, k) => f.flat ? [f.base[0] + f.U[0] * (cx - (f.b.w >> 1)) + f.D[0] * (f.b.h - 1 - row), f.base[1] + k, f.base[2] + f.U[1] * (cx - (f.b.w >> 1)) + f.D[1] * (f.b.h - 1 - row)] : [f.base[0] + f.U[0] * (cx - (f.b.w >> 1)) + f.D[0] * k, f.base[1] + (f.b.h - 1 - row), f.base[2] + f.U[1] * (cx - (f.b.w >> 1)) + f.D[1] * k];
+  function bpSetDown() {
+    const f = bpFrame(); if (!f) { toast('Look at the ground or a block first.', 2); return; }
+    const cells = unb64(f.b.cells), list = [], map = new Map();
+    for (let i = 0; i < cells.length; i++) if (cells[i]) { const id = f.b.pal[cells[i] - 1]; if (!mats[id]) continue; for (let k = 0; k < f.b.d; k++) { const p = bpCell(f, i % f.b.w, Math.floor(i / f.b.w), k); if (p[1] < 1 || p[1] >= PL.CH) continue; const c = { x: p[0], y: p[1], z: p[2], id, done: false }; list.push(c); map.set(p[0] + ',' + p[1] + ',' + p[2], c); } }
+    if (!list.length) { toast('The blocks for this blueprint are gone, so it cannot be built.', 4); bpHold = null; return; }
+    const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(.8, .8, .8), new THREE.MeshBasicMaterial({ transparent: true, opacity: .6, depthWrite: false }), list.length), mt = new THREE.Matrix4(), col = new THREE.Color();
+    list.forEach((c, i) => { mt.makeTranslation(c.x + .5, c.y + .5, c.z + .5); mesh.setMatrixAt(i, mt); const k = PL.blockColor(mats[c.id]); mesh.setColorAt(i, col.setRGB(k[0] / 255, k[1] / 255, k[2] / 255)); });
+    mesh.frustumCulled = false; scene.add(mesh); site = { b: f.b, list, map, mesh, left: list.length }; bpHold = null; bpBox.visible = false; bpT = 9; sfx.forge();
+    toast(surv ? '📐 Set down! Place blocks into the glowing shape to build it. You need the right blocks in your pack.' : '📐 Set down! Place blocks into the glowing shape to build it, or ' + (touch ? 'tap ⚡ Build it all.' : 'press B to build it all at once.'), 7);
+  }
+  function bpAim() {                     // the first empty spot of the blueprint you are pointing at
+    const cp = Math.cos(P.pitch), dx = -Math.sin(P.yaw) * cp, dy = Math.sin(P.pitch), dz = -Math.cos(P.yaw) * cp, ox = P.x, oy = P.y + 1.62 + rideUp(), oz = P.z;
+    for (let t = .3; t < 6.5; t += .1) { const x = Math.floor(ox + dx * t), y = Math.floor(oy + dy * t), z = Math.floor(oz + dz * t), c = site.map.get(x + ',' + y + ',' + z), there = mats[PL.getBlock(x, y, z)]; if (c && !c.done && (!there || there.liquid)) return c; if (there && there.solid) return null; }
+    return null;
+  }
+  function bpPlaceOne() {
+    const c = bpAim(); if (!c) return false; const m = mats[c.id]; if (!m) return false; if (hitsPlayer(c.x, c.y, c.z)) return true;
+    if (surv) { if (!inv[c.id]) { toast('This spot needs ' + m.name + ', and you have none.', 3); return true; } inv[c.id]--; }
+    PL.setBlock(c.x, c.y, c.z, c.id); sfx.place(m); drawBar(); bpT = 9; return true;
+  }
+  function bpBuildAll() {
+    if (!site || state !== 'play') return; if (surv) { toast('In Survival you build a blueprint block by block.', 3); return; }
+    let n = 0; site.list.forEach(c => { if (PL.getBlock(c.x, c.y, c.z) !== c.id) { PL.setBlock(c.x, c.y, c.z, c.id); n++; } }); sfx.forge(); toast('⚡ Built ' + n + ' blocks!', 3); bpT = 9;
+  }
+  function bpCancel(quiet) { bpHold = null; bpBox.visible = false; if (site) { scene.remove(site.mesh); site.mesh.geometry.dispose(); site.mesh.material.dispose(); site = null; if (!quiet) toast('Blueprint put away. What you built stays.', 3); } $('bpBar').classList.add('hide'); }
+  function bpStep(dt) {
+    if (bpHold && state === 'play') { const f = bpFrame(); bpBox.visible = !!f; if (f) { const a = bpCell(f, 0, 0, 0), c = bpCell(f, f.b.w - 1, f.b.h - 1, f.b.d - 1); bpBox.position.set((a[0] + c[0]) / 2 + .5, (a[1] + c[1]) / 2 + .5, (a[2] + c[2]) / 2 + .5); bpBox.scale.set(Math.abs(a[0] - c[0]) + 1, Math.abs(a[1] - c[1]) + 1, Math.abs(a[2] - c[2]) + 1); } } else bpBox.visible = false;
+    if (!site) return; bpT += dt; site.mesh.material.opacity = .58 + Math.sin(performance.now() / 300) * .1;
+    if (bpT > .5) {                       // which parts are built already?
+      bpT = 0; let left = 0; const mt = new THREE.Matrix4();
+      site.list.forEach((c, i) => { const done = PL.getBlock(c.x, c.y, c.z) === c.id; if (done !== c.done) { c.done = done; if (done) mt.makeScale(0, 0, 0); else mt.makeTranslation(c.x + .5, c.y + .5, c.z + .5); site.mesh.setMatrixAt(i, mt); site.mesh.instanceMatrix.needsUpdate = true; } if (!done) left++; });
+      site.left = left; const bar = $('bpBar'); bar.classList.remove('hide'); $('bpTxt').textContent = '📐 ' + site.b.name + ': ' + (site.list.length - left) + ' of ' + site.list.length + (touch ? '' : surv ? ' · V puts it away' : ' · B builds it all · V puts it away'); $('bpGo').classList.toggle('hide', surv);
+      if (!left) { toast('🎉 ' + site.b.name + ' is finished!', 4); sfx.forge(); bpCancel(true); }
+    }
+  }
+  $('bpGo').onclick = bpBuildAll; $('bpStop').onclick = () => bpCancel();
 
   /* ---------- your own arm, and the thing it is holding ---------- */
   const fp = (function () {
@@ -1426,10 +1727,11 @@
       else if (v >= MOB && v < ITEM && Mobs.kinds[v - MOB]) { kind = 'card'; item.add(cardMesh(Mobs.kinds[v - MOB].icon)); }
       else if (v && mats[v]) { kind = 'block'; item.add(blockMesh(mats[v])); }
       else kind = '';
-      sleeveM.color.setHSL(hue(), .65, .5); cuffM.color.setHSL(hue(), .7, .78); equip = 1;
+      const lc = PL.lookColors(getLook()); sleeveM.color.set(lc.shirt); cuffM.color.set(lc.shirt).lerp(new THREE.Color(0xffffff), .55); gloveM.color.set(lc.skin); palmM.color.set(lc.skin).multiplyScalar(.82); equip = 1;
     }
     return {
-      swing() { if (swingT <= 0 || swingT > .6) swingT = .0001; }, poke() { if (pokeT <= 0) pokeT = .0001; }, refresh() { shown = -1; },
+      weaponMesh, blockMesh, cardMesh,
+      swing() { if (swingT <= 0 || swingT > .6) { swingT = .0001; if (Net.online) out(guest ? { t: 'sw' } : { t: 'sw', id: 'host' }); } }, poke() { if (pokeT <= 0) pokeT = .0001; }, refresh() { shown = -1; },
       draw(dt) {
         if (state === 'title' || $('hud').classList.contains('hide')) return;
         const v0 = hotbar[sel] || 0; if (v0 !== shown) setItem(v0);
@@ -1488,6 +1790,7 @@
     stepRide();
     if (state === 'play' || state === 'title' || Net.online) { ambientFx(dt); stepParticles(dt); Mobs.update(dt, P, Net.online && others.size ? [...others.values()] : null); stepOthers(dt); }
     skyStep(state === 'play' || state === 'title' || Net.online ? dt : 0);
+    bpStep(dt);
     renderer.render(scene, camera);
     fp.draw(dt);
   }
@@ -1510,6 +1813,6 @@
     else if (kind === 'fire') { const fx = Math.sin(e.yaw), fz = Math.cos(e.yaw), d = e.r + .25; spawn(e.x + fx * d, e.y + e.h * .72, e.z + fz * d, fx * (3 + Math.random() * 2) + (Math.random() - .5), (Math.random() - .3) * 1.2, fz * (3 + Math.random() * 2) + (Math.random() - .5), [1, .3 + Math.random() * .6, .08], .35 + Math.random() * .3, 1); }
   };
   Mobs.hooks.spark = e => spawn(e.x + (Math.random() - .5) * e.r * 2, e.y + Math.random() * e.h, e.z + (Math.random() - .5) * e.r * 2, 0, .4, 0, [1, 1, .8], .8, 1);
-  PL.game = { addGear, get surv() { return surv; }, get hp() { return hp; }, get sparks() { return sparks; }, get inv() { return inv; }, get gear() { return gear; }, runCommand, freshWorld, hurtMob, damage, pad, key(k, on) { keys[k] = on; }, getOn, getOff, get riding() { return riding; }, P, Mobs, others, get guest() { return guest; }, get time() { return time; }, play, openPanel, toast, save, breakBlock, placeBlock, explode, get target() { return target; }, get hotbar() { return hotbar; }, setSel(i) { sel = i; drawBar(); }, setTime(t) { time = t; } };
+  PL.game = { get bps() { return bps; }, get site() { return site; }, get bpHold() { return bpHold; }, bpTake, bpBuildAll, bpCancel, get look() { return getLook(); }, get pinfo() { return pinfo; }, say, addGear, get surv() { return surv; }, get hp() { return hp; }, get sparks() { return sparks; }, get inv() { return inv; }, get gear() { return gear; }, runCommand, freshWorld, hurtMob, damage, pad, key(k, on) { keys[k] = on; }, getOn, getOff, get riding() { return riding; }, P, Mobs, others, get guest() { return guest; }, get time() { return time; }, play, openPanel, toast, save, breakBlock, placeBlock, explode, get target() { return target; }, get hotbar() { return hotbar; }, setSel(i) { sel = i; drawBar(); }, setTime(t) { time = t; } };
   requestAnimationFrame(frame);
 })();
