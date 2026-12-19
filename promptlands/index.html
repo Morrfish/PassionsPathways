@@ -235,7 +235,9 @@ body.touch #tools button{padding:10px 14px}
 #chSkin .row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
 #chSkin .btn{padding:6px 10px;font-size:.84rem}
 #skWords{flex:1 1 200px;padding:7px 10px;border-radius:9px;border:2px solid #4a44a0;background:#0f0c30;color:#fff;font:inherit}
-#skPre{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+#skPre,#bpKits{display:flex;flex-wrap:wrap;gap:6px;max-height:172px;overflow-y:auto;padding-bottom:4px}
+#bpKits{max-height:112px}.skBtn.kit{width:92px}.skBtn.kit canvas{height:44px;width:auto;max-width:80px}
+#skKit{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.82rem;margin:4px 0}#skKit button{cursor:pointer}
 .skBtn{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 6px;border-radius:10px;background:#2e2878;font-size:.7rem;font-weight:700;width:70px}
 .skBtn:hover{background:#4a44a0}.skBtn canvas{image-rendering:pixelated;height:56px;width:28px}
 #skNote{font-size:.8rem;color:#c9c3ff;min-height:1em}
@@ -435,7 +437,7 @@ body.touch #tools button{padding:10px 14px}
       <div id="chRight">
         <div id="chSkin"><b>🦸 Full skin</b>
           <div class="row"><input id="skWords" maxlength="60" placeholder="Describe it: green dragon knight with a star" spellcheck="false" autocomplete="off"><button class="btn" id="skGo">✨ Make</button><button class="btn alt" id="skPick">🖼️ From a picture</button><input type="file" id="skFile" accept="image/*" class="hide"><button class="btn alt hide" id="skOff">Take skin off</button></div>
-          <div id="skPre"></div><div id="skNote"></div>
+          <div id="skPre"></div><div id="skKit"></div><div id="skNote"></div>
         </div>
         <div id="chOpts"></div>
       </div>
@@ -462,6 +464,8 @@ body.touch #tools button{padding:10px 14px}
         <div class="row"><input type="text" id="bpName" maxlength="20" placeholder="Name" spellcheck="false" autocomplete="off"><button class="btn" id="bpSave" disabled>📐 Save blueprint</button></div>
       </div>
     </div>
+    <div class="lbl" style="text-align:left;margin-top:10px">Ready-made buildings</div>
+    <div id="bpKits"></div>
     <div id="bpList"></div>
   </div>
 </div>
@@ -525,14 +529,15 @@ body.touch #tools button{padding:10px 14px}
 </div>
 
 <script src="js/three.min.js"></script>
-<script src="js/materials.js?v=10"></script>
-<script src="js/world.js?v=10"></script>
+<script src="js/materials.js?v=11"></script>
+<script src="js/world.js?v=11"></script>
 <script src="js/peerjs.min.js"></script>
-<script src="js/net.js?v=10"></script>
-<script src="js/weapons.js?v=10"></script>
-<script src="js/creatures.js?v=10"></script>
-<script src="js/people.js?v=10"></script>
-<script src="js/game.js?v=10"></script>
+<script src="js/net.js?v=11"></script>
+<script src="js/weapons.js?v=11"></script>
+<script src="js/creatures.js?v=11"></script>
+<script src="js/people.js?v=11"></script>
+<script src="js/builds.js?v=11"></script>
+<script src="js/game.js?v=11"></script>
 <script src="../arcade/back.js" data-pos="tl"></script>
 </body>
 </html>

@@ -131,6 +131,19 @@
       S(4, 8, 8, 12, c1); S(4, 20, 8, 12, c1); both(0, 8, 4, 10, c1); both(0, 18, 4, 2, skin); both(0, 17, 4, 1, c2); R(4, 30, 8, 2, c2); R(4, 18, 8, 1, c3); R(7, 8, 2, 3, dk(c1)); R(8, 19, 1, 3, c3);
     } else if (top === 'stripes') {
       for (let y = 8; y < 20; y++) { R(0, y, 16, 1, (y >> 1) % 2 ? c2 : c1); } both(0, 18, 4, 2, skin); R(4, 20, 8, 12, o.legs || dk(c2, .6)); both(4, 29, 4, 3, dark);
+    } else if (top === 'tunic') {
+      S(4, 8, 8, 12, c1); R(7, 8, 2, 2, skin); R(4, 17, 8, 1, c3); R(7, 17, 2, 1, [245, 200, 60]); both(0, 8, 4, o.sleeves ? 10 : 4, c1); both(0, o.sleeves ? 18 : 12, 4, o.sleeves ? 2 : 8, skin); if (o.gloves) both(0, 16, 4, 2, c3);
+      R(4, 20, 8, 12, c2); S(4, 20, 8, 3, c1); both(4, 28, 4, 4, c3);
+    } else if (top === 'fur') {
+      S(0, 8, 16, 12, c1); S(4, 20, 8, 12, c1); R(6, 10, 4, 8, c2); R(7, 9, 2, 1, c2); if (o.shorts !== false) { R(4, 19, 8, 5, c3); both(4, 24, 1, 1, c3); both(6, 24, 1, 1, c3); } both(0, 19, 1, 1, white); both(2, 19, 1, 1, white); both(4, 31, 1, 1, white); both(6, 31, 1, 1, white);
+    } else if (top === 'wraps') {
+      R(0, 8, 16, 24, c1); for (let y = 8; y < 32; y++) { if (y % 3 === 0) R(0, y, 16, 1, dk(c1, .78)); else if (r() < .5) R(Math.floor(r() * 14), y, 3, 1, dk(c1, .86)); } R(9, 14, 2, 3, dk(c1, .55));
+    } else if (top === 'tux') {
+      R(4, 8, 8, 12, c1); R(7, 8, 2, 8, white); R(6, 9, 1, 7, c2); R(9, 9, 1, 7, c2); R(7, 8, 2, 1, c3); R(7, 11, 1, 1, dark); R(7, 13, 1, 1, dark); both(0, 8, 4, 10, c1); both(0, 17, 4, 1, white); both(0, 18, 4, 2, skin); R(4, 20, 8, 12, c1); both(7, 20, 1, 10, dk(c1, .7)); both(4, 30, 4, 2, dark);
+    } else if (top === 'dress') {
+      S(4, 8, 8, 12, c1); R(6, 8, 4, 1, skin); R(4, 18, 8, 1, c3); both(0, 8, 4, 3, c1); both(0, 11, 4, 9, skin); R(4, 20, 8, 12, skin); S(4, 20, 8, 8, c1); R(4, 27, 8, 1, c2); both(4, 30, 4, 2, c2); [21, 24].forEach(y => { R(5, y, 1, 1, c2); R(10, y, 1, 1, c2); });
+    } else if (top === 'snow') {
+      R(0, 8, 16, 24, white); R(0, 8, 16, 1, c1); R(5, 9, 2, 3, c1); [11, 14, 17].forEach(y => R(7, y, 2, 1, dark)); R(4, 19, 8, 1, [222, 228, 240]); both(0, 17, 4, 3, c2); both(4, 31, 4, 1, [222, 228, 240]);
     } else {                                                                              // a hero suit
       S(4, 8, 8, 12, c1); both(0, 8, 4, 12, c1); for (let y = 8; y < 17; y++) for (let x = 0; x < 4; x++) suited.push(y * 16 + x, y * 16 + 15 - x);
       both(0, 17, 4, 3, c2); R(4, 19, 8, 1, c3); S(4, 20, 8, 12, o.legs || c1); both(4, 28, 4, 4, c2); if (o.shorts) R(4, 20, 8, 3, c2);
@@ -142,6 +155,13 @@
     else if (f === 'visor') { R(4, 0, 8, 8, c1); R(4, 0, 8, 1, lt(c1)); R(5, 2, 6, 3, [120, 220, 255]); R(5, 2, 3, 1, [215, 245, 255]); R(5, 6, 6, 1, dk(c1)); R(7, 0, 2, 1, c2); }
     else if (f === 'skull') { R(4, 0, 8, 8, white); both(5, 2, 2, 2, dark); R(7, 5, 2, 1, dark); for (let x = 5; x < 11; x += 2) R(x, 7, 1, 1, dark); R(5, 6, 6, 1, [215, 215, 215]); }
     else if (f === 'robot') { R(4, 0, 8, 8, c1); R(4, 0, 8, 1, lt(c1)); R(5, 2, 6, 2, dark); both(5, 2, 2, 2, c3); R(5, 5, 6, 2, dark); for (let x = 5; x < 11; x += 2) R(x, 5, 1, 2, lt(c1)); both(4, 3, 1, 2, c2); }
+    else if (f === 'wolf') { S(4, 0, 8, 8, c1); both(4, 0, 2, 1, dk(c1, .6)); both(5, 2, 2, 1, [250, 210, 60]); both(6, 2, 1, 1, dark); R(6, 4, 4, 4, c2); R(7, 4, 2, 1, dark); R(6, 6, 4, 1, dark); R(6, 7, 1, 1, white); R(9, 7, 1, 1, white); }
+    else if (f === 'dragon') { S(4, 0, 8, 8, c1); both(4, 0, 1, 2, c3); both(5, 2, 2, 2, [250, 220, 60]); both(6, 2, 1, 2, dark); R(5, 5, 6, 3, c2); both(6, 5, 1, 1, dark); R(5, 7, 6, 1, dark); [5, 7, 9].forEach(x => R(x, 7, 1, 1, white)); }
+    else if (f === 'pumpkin') { R(4, 0, 8, 8, [240, 140, 40]); [5, 8, 10].forEach(x => R(x, 0, 1, 8, [214, 116, 30])); R(7, 0, 2, 1, [80, 140, 50]); both(5, 2, 2, 2, [255, 226, 90]); both(5, 2, 1, 1, [240, 140, 40]); R(5, 5, 6, 2, [255, 226, 90]); R(6, 5, 1, 1, [240, 140, 40]); R(9, 5, 1, 1, [240, 140, 40]); R(7, 6, 2, 1, [240, 140, 40]); }
+    else if (f === 'snow') { R(4, 0, 8, 8, white); both(5, 2, 1, 1, dark); R(7, 4, 3, 1, [245, 140, 40]); [[5, 5], [6, 6], [7, 6], [8, 6], [9, 6], [10, 5]].forEach(q => R(q[0], q[1], 1, 1, dark)); }
+    else if (f === 'wraps') { R(4, 0, 8, 8, c1); [1, 5, 7].forEach(y => R(4, y, 8, 1, dk(c1, .78))); R(5, 3, 6, 1, dark); both(5, 3, 2, 1, c3); R(9, 0, 2, 2, dk(c1, .86)); }
+    else if (f === 'ghost') { R(4, 0, 8, 8, white); both(5, 2, 2, 3, dark); R(7, 6, 2, 2, dark); R(4, 0, 8, 1, [226, 232, 246]); }
+    else if (f === 'clown') { R(4, 0, 8, 8, white); both(4, 0, 2, 4, c2); both(5, 3, 2, 1, dark); both(5, 2, 1, 1, c3); R(7, 4, 2, 2, [230, 50, 50]); R(5, 6, 6, 1, [230, 50, 50]); both(5, 5, 1, 1, [230, 50, 50]); R(6, 0, 4, 1, white); }
     else {
       R(4, 0, 8, 8, skin);
       if (f === 'glow') { both(5, 3, 2, 1, c3); R(4, 2, 8, 1, dk(skin, .8)); R(6, 6, 4, 1, dark); }
@@ -150,6 +170,12 @@
       if (hs !== 'none') { R(4, 0, 8, 2, hair); R(4, 2, 1, 2, hair); R(11, 2, 1, 2, hair); if (hs === 'spiky') { [5, 7, 10].forEach(x => R(x, 2, 1, 1, hair)); } if (hs === 'long') { R(4, 2, 1, 6, hair); R(11, 2, 1, 6, hair); } if (hs === 'band') R(4, 1, 8, 1, c2); }
       if (f === 'patch') { R(4, 2, 8, 1, dark); R(5, 3, 2, 2, dark); }
       if (o.beard) { R(5, 6, 6, 2, hair); R(7, 6, 2, 1, dk(skin, .6)); }
+      if (hs === 'peak') R(7, 2, 2, 1, hair);
+      if (o.fangs) { R(6, 7, 1, 1, white); R(9, 7, 1, 1, white); R(6, 6, 4, 1, [120, 30, 40]); }
+      if (o.stitch) { R(4, 2, 8, 1, dk(skin, .7)); [5, 7, 9].forEach(x => R(x, 1, 1, 1, dark)); R(10, 4, 1, 3, dark); R(9, 5, 1, 1, dark); R(11, 5, 1, 1, dark); }
+      if (o.crownC) { R(4, 0, 8, 1, o.crownC); [4, 7, 8, 11].forEach(x => R(x, 0, 1, 1, lt(o.crownC, .5))); }
+    }
+    if (o.hood) { R(4, 0, 8, 2, c1); both(4, 2, 1, 6, c1); R(7, 0, 2, 1, dk(c1, .8));
     }
     // a pattern over the suit
     const pat = o.pattern || 'none', spots = [...new Set(suited)];
@@ -179,7 +205,11 @@
     if (has(t, ['rock', 'stone', 'golem', 'statue'])) { o.skin = [140, 136, 132]; o.pattern = 'cracks'; o.face = 'glow'; o.hair = 'none'; }
     if (has(t, ['lava', 'magma', 'fire'])) o.pattern = o.pattern || (has(t, ['lava', 'magma']) ? 'cracks' : undefined);
     if (has(t, ['ice', 'frost', 'snow'])) o.skin = has(t, ['ice', 'frost']) ? [170, 215, 245] : o.skin;
-    o.top = has(t, ['armor', 'armour', 'knight', 'iron', 'metal', 'steel', 'robot', 'mech', 'android', 'cyborg', 'astronaut', 'space', 'jet']) ? 'armor' : has(t, ['muscle', 'giant', 'strong', 'brute', 'monster', 'ogre', 'troll', 'golem', 'caveman', 'wrestler', 'swim']) ? 'bare' : has(t, ['karate', 'martial', 'fighter', 'kung', 'monk', 'judo', 'dojo', 'gi']) ? 'gi' : has(t, ['pirate', 'captain', 'coat', 'jacket', 'sailor', 'admiral']) ? 'coat' : has(t, ['wizard', 'witch', 'mage', 'robe', 'sorcer', 'priest', 'ghost']) ? 'robe' : has(t, ['stripe', 'bee', 'zebra', 'tiger', 'referee']) ? 'stripes' : 'suit';
+    const vamp = has(t, ['vampire', 'dracula', 'count']); if (vamp) { o.skin = [226, 226, 236]; o.fangs = true; o.hair = 'peak'; o.hairC = [26, 22, 30]; } if (has(t, ['fang'])) o.fangs = true;
+    if (has(t, ['ghost', 'spirit', 'phantom'])) { o.face = 'ghost'; found.unshift([238, 240, 250]); }
+    if (has(t, ['stitch', 'monster', 'patchwork'])) o.stitch = true; o.hood = has(t, ['hood', 'reaper', 'archer', 'cloak']); if (has(t, ['king', 'queen', 'prince', 'princess', 'crown', 'pharaoh'])) o.crownC = [245, 204, 50];
+    o.face = o.face || (has(t, ['werewolf', 'wolf', 'bear', 'fox', 'yeti', 'bigfoot', 'gorilla', 'ape']) ? 'wolf' : has(t, ['dragon', 'dino', 'lizard', 'croc', 'gator']) ? 'dragon' : has(t, ['mummy', 'bandage']) ? 'wraps' : has(t, ['pumpkin', 'jack']) ? 'pumpkin' : has(t, ['snowman']) ? 'snow' : has(t, ['clown', 'jester']) ? 'clown' : undefined);
+    o.top = vamp || has(t, ['butler', 'tuxedo', 'gentleman', 'magician', 'detective', 'spy']) ? 'tux' : o.face === 'wolf' || o.face === 'dragon' ? 'fur' : o.face === 'wraps' ? 'wraps' : o.face === 'snow' ? 'snow' : has(t, ['princess', 'queen', 'dress', 'fairy', 'ballerina', 'bride', 'mermaid']) ? 'dress' : has(t, ['elf', 'archer', 'viking', 'farmer', 'peasant', 'hunter', 'scout', 'scarecrow', 'cowboy', 'gnome', 'dwarf']) ? 'tunic' : has(t, ['armor', 'armour', 'knight', 'iron', 'metal', 'steel', 'robot', 'mech', 'android', 'cyborg', 'astronaut', 'space', 'jet']) ? 'armor' : has(t, ['muscle', 'giant', 'strong', 'brute', 'monster', 'ogre', 'troll', 'golem', 'caveman', 'wrestler', 'swim']) ? 'bare' : has(t, ['karate', 'martial', 'fighter', 'kung', 'monk', 'judo', 'dojo', 'gi']) ? 'gi' : has(t, ['pirate', 'captain', 'coat', 'jacket', 'sailor', 'admiral']) ? 'coat' : has(t, ['wizard', 'witch', 'mage', 'robe', 'sorcer', 'priest', 'ghost']) ? 'robe' : has(t, ['stripe', 'bee', 'zebra', 'tiger', 'referee']) ? 'stripes' : 'suit';
     o.face = o.face || (has(t, ['skeleton', 'skull', 'bone']) ? 'skull' : has(t, ['robot', 'mech', 'android', 'cyborg']) ? 'robot' : has(t, ['ninja']) ? 'ninja' : has(t, ['helmet', 'visor', 'astronaut', 'space', 'knight', 'armor', 'armour', 'jet', 'racer', 'pilot']) ? 'visor' : has(t, ['mask', 'hero', 'super', 'spider', 'bug', 'gecko', 'secret']) ? 'mask' : has(t, ['pirate', 'patch']) ? 'patch' : 'normal');
     if (o.face === 'skull') { o.top = 'suit'; found.unshift([40, 38, 50]); o.pattern = 'none'; o.emblem = undefined; }
     o.pattern = o.pattern || (has(t, ['web', 'spider', 'grid', 'net', 'lines', 'circuit']) ? 'lines' : has(t, ['spot', 'dot', 'gecko', 'leopard', 'cheetah', 'ladybug', 'camo']) ? 'spots' : has(t, ['scale', 'dragon', 'fish', 'snake', 'lizard', 'dino', 'mermaid']) ? 'scales' : has(t, ['crack', 'broken']) ? 'cracks' : 'none');
@@ -187,8 +217,8 @@
     o.hair = o.hair || (has(t, ['bald']) ? 'none' : has(t, ['spiky', 'spike']) ? 'spiky' : has(t, ['long hair', 'long']) ? 'long' : has(t, ['headband', 'karate', 'fighter', 'ninja']) ? 'band' : 'short');
     o.beard = has(t, ['beard', 'old', 'wizard', 'dwarf', 'viking']); o.shorts = has(t, ['shorts', 'trunks']); o.gloves = has(t, ['gloves', 'wrist', 'wrestler']);
     const hue = r(); o.c1 = found[0] || U.hslRgb(hue, .7, .5); o.c2 = found[1] || (found[0] ? U.hslRgb((U.rgbHsl(o.c1)[0] + .5 + r() * .2) % 1, .65, .45) : U.hslRgb((hue + .45) % 1, .7, .45)); o.c3 = found[2] || (U.rgbHsl(o.c1)[2] > .7 ? [245, 204, 50] : [244, 232, 190]);
-    const nice = { armor: 'armor', bare: 'big and strong', gi: 'fighter clothes', coat: 'a captain\'s coat', robe: 'a robe', stripes: 'stripes', suit: 'a hero suit' };
-    const got = said.slice(0, 3).concat([nice[o.top]]); if (o.face !== 'normal' && o.face !== 'glow') got.push({ mask: 'a mask', ninja: 'a ninja mask', visor: 'a helmet', skull: 'a skull', robot: 'a robot head', patch: 'an eye patch' }[o.face]); if (o.pattern !== 'none') got.push(o.pattern); if (o.emblem) got.push('a ' + o.emblem + ' badge');
+    const nice = { tunic: 'a tunic', fur: 'fur', wraps: 'bandages', tux: 'a fancy suit', dress: 'a dress', snow: 'a snow body', armor: 'armor', bare: 'big and strong', gi: 'fighter clothes', coat: 'a captain\'s coat', robe: 'a robe', stripes: 'stripes', suit: 'a hero suit' };
+    const got = said.slice(0, 3).concat([nice[o.top]]); if (o.face !== 'normal' && o.face !== 'glow') got.push({ wolf: 'a beast face', dragon: 'a dragon face', pumpkin: 'a pumpkin head', snow: 'a snowman face', wraps: 'a wrapped face', ghost: 'a ghost face', clown: 'clown paint', mask: 'a mask', ninja: 'a ninja mask', visor: 'a helmet', skull: 'a skull', robot: 'a robot head', patch: 'an eye patch' }[o.face]); if (o.pattern !== 'none') got.push(o.pattern); if (o.emblem) got.push('a ' + o.emblem + ' badge');
     return { suit: PL.makeSuit(o), understood: got };
   };
   /* turn a picture of a character (standing, seen from the front) into a skin */
@@ -212,18 +242,56 @@
     return packSuit(G);
   };
   /* skins that come with the game: our own heroes */
-  const P = (name, words, o, look) => ({ name, words, o, look: look || {} }), C = COLORS;
+  const P = (name, words, o, look, kit) => ({ name, words, o, look: Object.assign({ back: 0, hat: 0, glasses: 0 }, look || {}), kit: kit ? { weapon: kit[0], prompt: kit[1], build: kit[2] } : null }), C = COLORS, pale = [226, 226, 236], gold = [245, 204, 50];
   PL.SKINS = [
-    P('Gecko Kid', 'wall climber', { top: 'suit', face: 'mask', pattern: 'spots', emblem: 'paw', c1: C.teal, c2: [250, 150, 40], c3: C.lime, seed: 7 }, { back: 0, hat: 0 }),
-    P('Boulder', 'gentle giant', { top: 'bare', face: 'glow', hair: 'none', pattern: 'cracks', skin: [150, 140, 128], c1: [60, 90, 170], c2: [240, 190, 60], c3: [255, 150, 40], gloves: true, seed: 12 }, { back: 0, hat: 0 }),
-    P('Jet Knight', 'sky armor', { top: 'armor', face: 'visor', c1: [236, 240, 246], c2: [60, 160, 235], c3: C.lime, seed: 3 }, { back: 3, hat: 0 }),
-    P('Sunny Fist', 'cheerful fighter', { top: 'gi', hair: 'band', c1: [130, 80, 200], c2: [245, 204, 50], c3: [60, 60, 80], hairC: [122, 62, 30], skin: [217, 160, 112], under: [240, 240, 240], seed: 5 }, { back: 0, hat: 0 }),
-    P('Captain Coral', 'sea captain', { top: 'coat', face: 'patch', c1: [30, 130, 140], c2: [240, 110, 110], c3: [250, 130, 110], hairC: [200, 70, 40], hair: 'long', skin: [184, 124, 76], seed: 9 }, { back: 0, hat: 3, accC: 12 }),
-    P('Night Ninja', 'quiet shadow', { top: 'gi', face: 'ninja', c1: [44, 44, 66], c2: [220, 52, 46], c3: [30, 30, 44], under: [70, 70, 96], seed: 4 }, { back: 0, hat: 0 }),
-    P('Bolt Bot', 'friendly robot', { top: 'armor', face: 'robot', pattern: 'none', emblem: 'bolt', c1: [245, 190, 50], c2: [70, 78, 96], c3: [90, 230, 255], seed: 8 }, { back: 0, hat: 0 }),
-    P('Star Ranger', 'space explorer', { top: 'suit', face: 'visor', emblem: 'star', c1: [240, 120, 50], c2: [244, 244, 244], c3: [245, 204, 50], seed: 2 }, { back: 2, hat: 0, accC: 11 }),
-    P('Bone Buddy', 'silly skeleton', { top: 'suit', face: 'skull', c1: [40, 38, 50], c2: [240, 240, 240], c3: [240, 240, 240], emblem: 'heart', seed: 6 }, { back: 0, hat: 0 }),
-    P('Moss Mage', 'forest wizard', { top: 'robe', beard: true, c1: [60, 130, 70], c2: [200, 160, 60], c3: [150, 100, 50], hairC: [230, 230, 230], skin: [238, 191, 152], seed: 11 }, { back: 0, hat: 5, accC: 3 })
+    // our own heroes
+    P('Gecko Kid', 'wall climber', { top: 'suit', face: 'mask', pattern: 'spots', emblem: 'paw', c1: C.teal, c2: [250, 150, 40], c3: C.lime, seed: 7 }, {}, ['Sticky Tail Whip', 'quick green poison spear', 'treehouse']),
+    P('Boulder', 'gentle giant', { top: 'bare', face: 'glow', hair: 'none', pattern: 'cracks', skin: [150, 140, 128], c1: [60, 90, 170], c2: [240, 190, 60], c3: [255, 150, 40], gloves: true, seed: 12 }, {}, ['Boulder Basher', 'giant heavy stone hammer', 'den']),
+    P('Jet Knight', 'sky armor', { top: 'armor', face: 'visor', c1: [236, 240, 246], c2: [60, 160, 235], c3: C.lime, seed: 3 }, { back: 3 }, ['Cloud Lance', 'white wind spear', 'rocket']),
+    P('Sunny Fist', 'cheerful fighter', { top: 'gi', hair: 'band', c1: [130, 80, 200], c2: gold, c3: [60, 60, 80], hairC: [122, 62, 30], skin: [217, 160, 112], under: [240, 240, 240], seed: 5 }, {}, ['Sunrise Staff', 'quick golden fire spear', 'dojo']),
+    P('Captain Coral', 'sea captain', { top: 'coat', face: 'patch', c1: [30, 130, 140], c2: [240, 110, 110], c3: [250, 130, 110], hairC: [200, 70, 40], hair: 'long', skin: [184, 124, 76], seed: 9 }, { hat: 3, accC: 12 }, ['Coral Cutlass', 'pink ice sword', 'ship']),
+    P('Night Ninja', 'quiet shadow', { top: 'gi', face: 'ninja', c1: [44, 44, 66], c2: [220, 52, 46], c3: [30, 30, 44], under: [70, 70, 96], seed: 4 }, {}, ['Shadow Dagger', 'fast black dagger', 'dojo']),
+    P('Bolt Bot', 'friendly robot', { top: 'armor', face: 'robot', emblem: 'bolt', c1: [245, 190, 50], c2: [70, 78, 96], c3: [90, 230, 255], seed: 8 }, {}, ['Zap Wrench', 'yellow lightning hammer', 'lab']),
+    P('Star Ranger', 'space explorer', { top: 'suit', face: 'visor', emblem: 'star', c1: [240, 120, 50], c2: [244, 244, 244], c3: gold, seed: 2 }, { back: 2, accC: 11 }, ['Comet Blaster', 'cosmic magic wand', 'rocket']),
+    P('Moss Mage', 'forest wizard', { top: 'robe', beard: true, c1: [60, 130, 70], c2: [200, 160, 60], c3: [150, 100, 50], hairC: [230, 230, 230], skin: [238, 191, 152], seed: 11 }, { hat: 5, accC: 3 }, ['Acorn Wand', 'green magic wand', 'wizard']),
+    // spooky stories
+    P('Vampire', 'count of the night', { top: 'tux', skin: pale, hair: 'peak', hairC: [26, 22, 30], fangs: true, c1: [34, 30, 44], c2: [170, 30, 50], c3: [170, 30, 50], seed: 21 }, { back: 1, accC: 0 }, ['Bat Wing Blade', 'dark red poison sword', 'darkcastle']),
+    P('Werewolf', 'howls at the moon', { top: 'fur', face: 'wolf', c1: [110, 92, 80], c2: [176, 156, 136], c3: [60, 80, 140], seed: 22 }, { hat: 8, hairC: 1 }, ['Moon Claws', 'fast silver dagger', 'den']),
+    P('Mummy', 'wrapped up tight', { top: 'wraps', face: 'wraps', c1: [226, 214, 184], c2: [200, 186, 150], c3: [120, 230, 120], seed: 23 }, {}, ['Sandstorm Staff', 'golden wind spear', 'pyramid']),
+    P('Witch', 'brews potions', { top: 'dress', skin: [130, 190, 100], hair: 'long', hairC: [40, 30, 50], c1: [60, 40, 90], c2: [240, 140, 40], c3: [240, 140, 40], seed: 24 }, { hat: 5, accC: 12 }, ['Broomstick', 'purple magic wand', 'cottage']),
+    P('Stitched Monster', 'made in a lab', { top: 'coat', skin: [140, 180, 150], hair: 'short', hairC: [30, 30, 36], stitch: true, smile: false, c1: [70, 66, 60], c2: [50, 46, 44], c3: [110, 110, 100], seed: 25 }, {}, ['Lightning Rod', 'giant lightning hammer', 'lab']),
+    P('Ghost', 'says boo', { top: 'robe', face: 'ghost', c1: [238, 240, 250], c2: [214, 220, 240], c3: [214, 220, 240], seed: 26 }, {}, ['Rattling Chain', 'white ice spear', 'graveyard']),
+    P('Zombie', 'very sleepy', { top: 'stripes', skin: [120, 170, 110], hair: 'short', hairC: [60, 70, 50], smile: false, c1: [90, 110, 150], c2: [70, 86, 120], legs: [80, 66, 56], seed: 27 }, {}, ['Rusty Shovel', 'old rotten axe', 'graveyard']),
+    P('Bone Buddy', 'silly skeleton', { top: 'suit', face: 'skull', c1: [40, 38, 50], c2: [240, 240, 240], c3: [240, 240, 240], emblem: 'heart', seed: 6 }, {}, ['Funny Bone', 'white dagger', 'graveyard']),
+    P('Pumpkin Jack', 'harvest prankster', { top: 'tunic', face: 'pumpkin', sleeves: true, c1: [60, 110, 60], c2: [80, 60, 44], c3: [50, 40, 34], seed: 28 }, {}, ['Vine Whip', 'orange fire spear', 'pumpkin']),
+    P('Scarecrow', 'guards the field', { top: 'tunic', skin: [226, 196, 130], hair: 'spiky', hairC: [230, 190, 80], sleeves: true, gloves: true, c1: [150, 90, 50], c2: [70, 96, 150], c3: [230, 190, 80], pattern: 'spots', seed: 29 }, { hat: 3, accC: 13 }, ['Hay Fork', 'wooden spear', 'cabin']),
+    P('Grim Reaper', 'spooky but polite', { top: 'robe', face: 'skull', hood: true, c1: [36, 34, 46], c2: [60, 58, 76], c3: [120, 120, 130], seed: 30 }, {}, ['Midnight Scythe', 'giant dark axe', 'graveyard']),
+    // legends and fairy tales
+    P('Brave Knight', 'sworn to protect', { top: 'armor', face: 'visor', c1: [176, 184, 196], c2: [200, 50, 50], c3: gold, seed: 31 }, { back: 1, accC: 0 }, ['Lionheart Sword', 'legendary silver sword', 'castle']),
+    P('Forest Archer', 'robs the greedy', { top: 'tunic', hood: true, hair: 'short', hairC: [122, 72, 40], c1: [50, 130, 60], c2: [120, 84, 50], c3: [90, 60, 36], gloves: true, seed: 32 }, {}, ['Oakwood Bow', 'green wooden bow', 'treehouse']),
+    P('King', 'rules the land', { top: 'robe', beard: true, crownC: gold, hairC: [150, 110, 60], c1: [170, 40, 50], c2: [244, 244, 244], c3: gold, seed: 33 }, { hat: 4, back: 1, accC: 0 }, ['Royal Scepter', 'golden magic wand', 'castle']),
+    P('Queen', 'wise and fair', { top: 'dress', hair: 'long', hairC: [60, 40, 30], skin: [184, 124, 76], c1: [110, 60, 180], c2: gold, c3: gold, seed: 34 }, { hat: 4, accC: 2 }, ['Diamond Rapier', 'fast crystal sword', 'castle']),
+    P('Wizard', 'master of stars', { top: 'robe', beard: true, hairC: [236, 236, 240], c1: [50, 70, 170], c2: gold, c3: gold, emblem: 'star', seed: 35 }, { hat: 5, accC: 6 }, ['Starfall Staff', 'cosmic lightning wand', 'wizard']),
+    P('Pirate', 'hunts for treasure', { top: 'coat', face: 'patch', beard: true, hairC: [40, 30, 26], c1: [150, 40, 44], c2: [40, 40, 50], c3: [200, 50, 50], seed: 36 }, { hat: 6, accC: 0 }, ['Treasure Cutlass', 'golden sword', 'ship']),
+    P('Viking', 'sails the cold sea', { top: 'tunic', beard: true, hair: 'long', hairC: [220, 150, 50], c1: [110, 80, 56], c2: [80, 90, 110], c3: [70, 50, 36], gloves: true, seed: 37 }, { hat: 9, accC: 11 }, ['Frost Axe', 'heavy ice axe', 'longship']),
+    P('Samurai', 'calm and quick', { top: 'armor', hair: 'band', hairC: [30, 28, 34], c1: [150, 34, 40], c2: [40, 38, 50], c3: gold, seed: 38 }, {}, ['Cherry Blossom Katana', 'fast pink sword', 'dojo']),
+    P('Pharaoh', 'ruler of the sands', { top: 'bare', hair: 'long', hairC: [40, 80, 190], crownC: gold, skin: [184, 124, 76], c1: [244, 244, 244], c2: gold, c3: gold, gloves: true, seed: 39 }, {}, ['Sun Crook', 'golden fire wand', 'pyramid']),
+    P('Mermaid', 'sings under the sea', { top: 'dress', hair: 'long', hairC: [220, 60, 80], c1: [40, 170, 160], c2: [150, 100, 220], c3: [250, 150, 180], pattern: 'scales', seed: 40 }, {}, ['Sea Trident', 'blue ice spear', 'coral']),
+    P('Genie', 'grants three wishes', { top: 'bare', skin: [90, 150, 230], hair: 'band', hairC: [30, 30, 60], beard: true, c1: [150, 80, 200], c2: gold, c3: gold, gloves: true, seed: 41 }, {}, ['Wish Lamp', 'golden magic wand', 'coral']),
+    P('Fairy', 'tiny and sparkly', { top: 'dress', hair: 'spiky', hairC: [245, 220, 120], c1: [245, 150, 200], c2: [170, 230, 140], c3: gold, seed: 42 }, { back: 3 }, ['Sparkle Wand', 'tiny rainbow wand', 'treehouse']),
+    P('Elf', 'quick in the woods', { top: 'tunic', hair: 'long', hairC: [236, 220, 150], sleeves: true, c1: [70, 150, 110], c2: [226, 220, 190], c3: [120, 84, 50], seed: 43 }, {}, ['Leaf Blade', 'quick green sword', 'treehouse']),
+    P('Dragon', 'guards the gold', { top: 'fur', face: 'dragon', pattern: 'scales', shorts: false, c1: [190, 50, 44], c2: [240, 190, 90], c3: gold, seed: 44 }, { back: 3, accC: 0 }, ['Ember Fang', 'giant fire sword', 'den']),
+    P('Snow Giant', 'hides in the mountains', { top: 'fur', face: 'wolf', shorts: false, c1: [236, 240, 246], c2: [170, 200, 235], c3: gold, seed: 45 }, {}, ['Icicle Club', 'giant ice hammer', 'igloo']),
+    P('Snowman', 'loves winter', { top: 'snow', face: 'snow', c1: [220, 50, 50], c2: [60, 130, 80], seed: 46 }, { hat: 3, accC: 12 }, ['Carrot Jabber', 'orange ice dagger', 'igloo']),
+    P('Jolly Nick', 'brings winter gifts', { top: 'robe', beard: true, hairC: [244, 244, 244], c1: [200, 40, 44], c2: [244, 244, 244], c3: [40, 40, 46], seed: 47 }, { hat: 2, accC: 0, back: 2 }, ['Candy Cane', 'red and white ice hammer', 'cabin']),
+    // people from history and the circus
+    P('Cowboy', 'rides the range', { top: 'tunic', hair: 'short', hairC: [122, 72, 40], sleeves: true, c1: [180, 60, 50], c2: [70, 100, 160], c3: [122, 82, 48], seed: 48 }, { hat: 3, accC: 13 }, ['Lucky Lasso', 'fast golden wind spear', 'cabin']),
+    P('Detective', 'solves every mystery', { top: 'tux', hair: 'short', hairC: [100, 70, 40], c1: [140, 110, 70], c2: [110, 84, 50], c3: [150, 40, 40], seed: 49 }, { hat: 1, accC: 13, glasses: 1 }, ['Clue Cane', 'quick wooden spear', 'cottage']),
+    P('Musketeer', 'all for one', { top: 'tunic', hair: 'long', hairC: [60, 40, 30], beard: true, sleeves: true, gloves: true, c1: [50, 90, 190], c2: [226, 220, 200], c3: [110, 76, 44], emblem: 'star', seed: 50 }, { hat: 3, accC: 6, back: 1 }, ['Swift Rapier', 'fast silver sword', 'castle']),
+    P('Gladiator', 'champion of the arena', { top: 'bare', hair: 'short', hairC: [50, 36, 28], skin: [217, 160, 112], c1: [150, 50, 44], c2: gold, c3: gold, gloves: true, seed: 51 }, { hat: 9, accC: 2 }, ['Arena Trident', 'golden spear', 'castle']),
+    P('Clown', 'honk honk', { top: 'stripes', face: 'clown', c1: [240, 200, 50], c2: [230, 60, 120], c3: [60, 120, 230], legs: [60, 120, 230], seed: 52 }, { hat: 10, accC: 0 }, ['Squeaky Mallet', 'giant rainbow hammer', 'tent']),
+    P('Astronaut', 'walks on the moon', { top: 'armor', face: 'visor', c1: [240, 240, 244], c2: [200, 204, 214], c3: [220, 60, 50], seed: 53 }, { back: 2, accC: 10 }, ['Moon Rock Hammer', 'grey cosmic hammer', 'rocket']),
+    P('Alien', 'comes in peace', { top: 'suit', skin: [130, 220, 130], hair: 'none', c1: [150, 80, 220], c2: [90, 230, 220], c3: [240, 240, 120], emblem: 'bolt', seed: 54 }, { glasses: 3, accC: 5 }, ['Ray Zapper', 'green lightning wand', 'rocket'])
   ];
 
   const tex = cv => { const t = new T.CanvasTexture(cv); t.magFilter = T.NearestFilter; t.minFilter = T.NearestFilter; return t; };
