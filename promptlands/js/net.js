@@ -8,6 +8,22 @@
     peer: null, online: false, isHost: false, code: null, myId: null,
     conns: {}, hostConn: null, onMessage: null, onJoin: null, onLeave: null, onStatus: null, MAX: 8
   };
+  /* The online play library drops any message of 16,300 bytes or more without a word. So a big message (the whole world for a
+     friend who joins, a large fill) is cut into small parts here and put back together on the other side. */
+  const PART = 3000, LIMIT = 16000, parts = {}; let partId = 0;
+  const bytes = x => new TextEncoder().encode(typeof x === 'string' ? x : JSON.stringify(x)).length;
+  function pack(c, msg) {
+    const str = JSON.stringify(msg); if (str === undefined) return;
+    if (str.length < PART) { c.send(msg); return; }
+    const id = ++partId, n = Math.ceil(str.length / PART); for (let i = 0; i < n; i++) c.send({ t: '_p', id, i, n, s: str.slice(i * PART, (i + 1) * PART) });
+  }
+  function unpack(from, d) {
+    if (!d || d.t !== '_p') { if (Net.onMessage) Net.onMessage(from, d); return; }
+    const k = from + ':' + d.id, n = d.n | 0, a = parts[k] = parts[k] || []; if (n < 1 || n > 4000 || typeof d.s !== 'string') { delete parts[k]; return; } a[d.i | 0] = d.s;
+    for (let i = 0; i < n; i++) if (a[i] === undefined) return;
+    delete parts[k]; let m; try { m = JSON.parse(a.slice(0, n).join('')); } catch (e) { return; } if (Net.onMessage) Net.onMessage(from, m);
+  }
+  const fakeWire = d => { if (bytes(d) >= LIMIT) { console.error('net: message too big, dropped (' + bytes(d) + ' bytes)'); return null; } return JSON.parse(JSON.stringify(d)); };
   const status = (s, msg) => { if (Net.onStatus) Net.onStatus(s, msg); };
   const newCode = () => Array.from({ length: 5 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random() * 32 | 0]).join('');
   function nice(e, code) {
@@ -22,12 +38,12 @@
   /* ---- a stand-in for the internet, for testing ---- */
   function fakeHost(done) {
     const code = 'TEST1', ch = new BroadcastChannel(PREFIX + code); Net.peer = { destroy() { ch.close(); } };
-    const mk = id => ({ open: true, peer: id, send(d) { ch.postMessage({ to: id, from: 'host', d }); }, close() { ch.postMessage({ to: id, from: 'host', bye: 1 }); } });
+    const mk = id => ({ open: true, peer: id, send(d) { const w = fakeWire(d); if (w) ch.postMessage({ to: id, from: 'host', d: w }); }, close() { ch.postMessage({ to: id, from: 'host', bye: 1 }); } });
     ch.onmessage = ev => {
       const m = ev.data; if (m.to !== 'host') return;
       if (m.hello) { if (Object.keys(Net.conns).length >= Net.MAX) return; Net.conns[m.from] = mk(m.from); ch.postMessage({ to: m.from, from: 'host', welcome: 1 }); Net.onJoin && Net.onJoin(m.from); }
       else if (m.bye) { delete Net.conns[m.from]; Net.onLeave && Net.onLeave(m.from); }
-      else if (Net.conns[m.from]) Net.onMessage && Net.onMessage(m.from, m.d);
+      else if (Net.conns[m.from]) unpack(m.from, m.d);
     };
     Net.online = true; Net.isHost = true; Net.code = code; Net.myId = 'host'; status('hosting'); done(code);
   }
@@ -36,9 +52,9 @@
     const timer = setTimeout(() => { if (!Net.online) { status('error', nice({ type: 'peer-unavailable' }, code)); Net.leave(true); } }, 3000);
     ch.onmessage = ev => {
       const m = ev.data; if (m.to !== id) return;
-      if (m.welcome) { clearTimeout(timer); Net.hostConn = { open: true, send(d) { ch.postMessage({ to: 'host', from: id, d }); } }; Net.online = true; Net.code = code; Net.myId = id; status('joined'); done(); }
+      if (m.welcome) { clearTimeout(timer); Net.hostConn = { open: true, send(d) { const w = fakeWire(d); if (w) ch.postMessage({ to: 'host', from: id, d: w }); } }; Net.online = true; Net.code = code; Net.myId = id; status('joined'); done(); }
       else if (m.bye) { status('closed', 'Your friend closed their world.'); }
-      else Net.onMessage && Net.onMessage('host', m.d);
+      else unpack('host', m.d);
     };
     ch.postMessage({ to: 'host', from: id, hello: 1 });
   }
@@ -52,9 +68,9 @@
     peer.on('open', () => { Net.online = true; Net.isHost = true; Net.code = code; Net.myId = 'host'; status('hosting'); done(code); });
     peer.on('connection', conn => {
       conn.on('open', () => { if (Object.keys(Net.conns).length >= Net.MAX) { conn.close(); return; } Net.conns[conn.peer] = conn; Net.onJoin && Net.onJoin(conn.peer); });
-      conn.on('data', d => { if (Net.conns[conn.peer]) Net.onMessage && Net.onMessage(conn.peer, d); });
+      conn.on('data', d => { if (Net.conns[conn.peer]) unpack(conn.peer, d); });
       const gone = () => { if (Net.conns[conn.peer]) { delete Net.conns[conn.peer]; Net.onLeave && Net.onLeave(conn.peer); } };
-      conn.on('close', gone); conn.on('error', gone);
+      conn.on('close', gone); conn.on('error', e => { if (e && e.type === 'message-too-big') return; gone(); });
     });
     peer.on('error', e => { status('error', nice(e)); if (!Net.online) Net.leave(true); });
     peer.on('disconnected', () => { if (Net.online && Net.peer === peer) { try { peer.reconnect(); } catch (e) { } } });
@@ -69,13 +85,13 @@
       const conn = peer.connect(PREFIX + code, { reliable: true, serialization: 'json' });
       const timer = setTimeout(() => { if (!Net.online && Net.peer === peer) { status('error', nice({ type: 'peer-unavailable' }, code)); Net.leave(true); } }, 10000);
       conn.on('open', () => { clearTimeout(timer); Net.hostConn = conn; Net.online = true; Net.isHost = false; Net.code = code; Net.myId = id; status('joined'); done(); });
-      conn.on('data', d => Net.onMessage && Net.onMessage('host', d));
+      conn.on('data', d => unpack('host', d));
       conn.on('close', () => { if (Net.online) status('closed', 'Your friend closed their world.'); });
     });
     peer.on('error', e => { status('error', nice(e, code)); if (!Net.online) Net.leave(true); });
   };
-  Net.send = function (msg) { const c = Net.hostConn; if (c && c.open) { try { c.send(msg); } catch (e) { } } };
-  Net.sendTo = function (id, msg) { const c = Net.conns[id]; if (c && c.open) { try { c.send(msg); } catch (e) { } } };
+  Net.send = function (msg) { const c = Net.hostConn; if (c && c.open) { try { pack(c, msg); } catch (e) { } } };
+  Net.sendTo = function (id, msg) { const c = Net.conns[id]; if (c && c.open) { try { pack(c, msg); } catch (e) { } } };
   Net.broadcast = function (msg, except) { for (const id in Net.conns) if (id !== except) Net.sendTo(id, msg); };
   Net.count = () => Object.keys(Net.conns).length;
   /* voice chat: players call each other directly. The host's address is the room code; a guest's address is their id. */

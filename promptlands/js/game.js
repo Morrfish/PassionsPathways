@@ -1173,9 +1173,10 @@
         case 'hurt': if (!host) hurtMe(U.clamp(+m.d || 1, 1, 10), +m.x || 0, +m.z || 0, 'a ' + cleanName(m.n)); break;
         case 'loot': if (!host) lootMe(U.clamp(m.n | 0, 0, 5), m.m | 0, U.clamp(m.c | 0, 0, 5)); break;
         case 'shot': { const v3 = a => Array.isArray(a) && a.length === 3 && a.every(n => typeof n === 'number' && isFinite(n)); if (!v3(m.o) || !v3(m.d) || !v3(m.c)) break; const c = m.c.map(n => U.clamp(n, 0, 1)); if (m.k === 'beam') beam(m.o, m.d, U.clamp(+m.n || 0, 0, 40), c); else addShot(m.k === 'arrow' ? 'arrow' : 'spear', m.o, m.d, c, null); if (host) Net.broadcast({ t: 'shot', k: m.k, o: m.o, d: m.d, c, n: m.n }, from); } break;
+        case 'fx': if (!host && [m.x, m.y, m.z, m.r].every(n => typeof n === 'number' && isFinite(n)) && Array.isArray(m.c) && m.c.length === 3) ring(m.x, m.y, m.z, U.clamp(m.r, 0, 8), m.c.map(n => U.clamp(+n || 0, 0, 1)), !!m.b); break;
         case 'lv': { const i = U.clamp(m.i | 0, 0, LEVELS.length - 1);
-          if (host) { if (m.s === 'flag' && lv) lv.reached[from] = 1; break; }
-          if (m.s === 'go') lvGo(i, 'Get ready!'); else if (m.s === 'say' && lv) { lv.text = String(m.x || '').slice(0, 60); lvHud(); } else if (m.s === 'win' && lv) lvWin(i); else if (m.s === 'end' && lv) lvEnd(true); } break;
+          if (host) { if (m.s === 'flag' && lv) lv.reached[from] = 1; else if (m.s === 'key') lvKey(m.r | 0, m.k | 0); break; }
+          if (m.s === 'go') lvGo(i, 'Get ready!'); else if (m.s === 'say' && lv) { lv.text = String(m.x || '').slice(0, 60); lvHud(); } else if (m.s === 'room' && lv) lv.room = U.clamp(m.r | 0, 0, 9); else if (m.s === 'win' && lv) lvWin(i); else if (m.s === 'end' && lv) lvEnd(true); } break;
         case 'pi': { const id = host ? from : String(m.id || ''); if (!id || id === Net.myId || (host && !names[from])) break; pinfo[id] = cleanInfo(m.i); const o = others.get(id); if (o) dress(o); if (host) Net.broadcast({ t: 'pi', id, i: pinfo[id] }, from); } break;
         case 'sw': { const id = host ? from : String(m.id || ''), o = others.get(id); if (o) o.swingT = .0001; if (host) Net.broadcast({ t: 'sw', id }, from); } break;
         case 'chat': if (host) { if (!rules.chat || !names[from]) break; const now = performance.now(); if (now - (chatAt[from] || 0) < 700) break; chatAt[from] = now; const txt = cleanChat(m.s); if (!txt) break; Net.broadcast({ t: 'chat', n: names[from], s: txt }); showChat(names[from], txt); } else showChat(cleanName(m.n), cleanChat(m.s)); break;
@@ -1395,7 +1396,7 @@
     if (!surv || hurtCool > 0 || state !== 'play') return; hp -= d; hurtCool = .5; regenT = 0; hud();
     const h = $('hurt'); h.style.transition = 'none'; h.style.opacity = .45; requestAnimationFrame(() => { h.style.transition = 'opacity .5s'; h.style.opacity = 0; });
     tone(220, 110, .18, 'sawtooth', .12); shake = Math.max(shake, .2);
-    if (hp <= 0) { hp = 20; hud(); getOff(); goHome(false); if (lv) { const s = lvStart(lv.i); P.x = s[0]; P.y = s[1]; P.z = s[2]; } P.vx = P.vy = P.vz = 0; toast('💫 Knocked out by ' + (why || 'a monster') + '! You wake up ' + (P.home ? 'at your checkpoint.' : 'back where you started.') + ' You kept all your things.', 6); }
+    if (hp <= 0) { hp = 20; hud(); getOff(); goHome(false); if (lv) { const s = lvStart(lv.i, lv.room); P.x = s[0]; P.y = s[1]; P.z = s[2]; } P.vx = P.vy = P.vz = 0; toast('💫 Knocked out by ' + (why || 'a monster') + '! You wake up ' + (P.home ? 'at your checkpoint.' : 'back where you started.') + ' You kept all your things.', 6); }
   }
   function hurtMe(d, sx, sz, why) { const dx = P.x - sx, dz = P.z - sz, l = Math.hypot(dx, dz) || 1; P.vx += dx / l * 7; P.vz += dz / l * 7; P.vy = Math.max(P.vy, 5); P.ground = false; if (surv) damage(d, why); else tone(300, 200, .1, 'square', .06); }
   /* hitting creatures */
@@ -1411,7 +1412,7 @@
       if (n) { if (by) Net.sendTo(by, { t: 'loot', n, m: dm, c: dc }); else lootMe(n, dm, dc); }
     }
   }
-  const DROPS = { Slime: ['mushroom', 2], Shadow: ['crystal', 2], 'Bone Walker': ['iron', 2], 'Cave Spider': ['coal', 3], 'Lava Imp': ['gold', 2], 'Thorn Boar': ['log', 3], Stinger: ['lamp', 2], Scorpion: ['sandstone', 3], Yeti: ['ice', 3], Wisp: ['gem', 1], Rex: ['gold', 3], 'Night Bat': ['coal', 2], 'Moon Wolf': ['gem', 2], 'Ember Dragon': ['gem', 4] };
+  const DROPS = { Slime: ['mushroom', 2], Shadow: ['crystal', 2], 'Bone Walker': ['iron', 2], 'Cave Spider': ['coal', 3], 'Lava Imp': ['gold', 2], 'Thorn Boar': ['log', 3], Stinger: ['lamp', 2], Scorpion: ['sandstone', 3], Yeti: ['ice', 3], Wisp: ['gem', 1], Rex: ['gold', 3], 'Night Bat': ['coal', 2], 'Moon Wolf': ['gem', 2], 'Ember Dragon': ['gem', 4], 'King Slime': ['gem', 4], 'Bone King': ['gold', 4], 'Frost Giant': ['crystal', 4], 'Storm Wyvern': ['gem', 4], 'Shadow Lord': ['crystal', 4], 'Rex King': ['gold', 4] };
   function lootMe(n, m, c) { gain(n); if (m && c && mats[m]) give(m, c); toast('+' + n + ' ✨' + (m && c && mats[m] ? '  +' + c + ' × ' + mats[m].name : ''), 2.2); }
   function hitFx(e, el) { const c = el ? PL.elementColor(el) : [1, .3, .3]; for (let i = 0; i < 9; i++) spawn(e.x + (Math.random() - .5) * e.r * 2, e.y + Math.random() * e.h, e.z + (Math.random() - .5) * e.r * 2, (Math.random() - .5) * 3, Math.random() * 3, (Math.random() - .5) * 3, c, .45, el ? 1 : 0); tone(260, 160, .08, 'square', .07); }
   function strike(e, w) {
@@ -1474,22 +1475,44 @@
   const LEVELS = [
     { name: 'Slime Stadium', icon: '🟢', kind: 'waves', what: 'Beat 3 waves of slimes together.', floor: 'grass', wall: 'stone', waves: [['Slime', 3], ['Slime', 5], ['Slime', 4, 'Cave Spider', 2]] },
     { name: 'Sky Steps', icon: '☁️', kind: 'run', what: 'Hop across the sky. Everyone has to reach the gold flag.', len: 12, block: 'planks', wide: 3 },
-    { name: 'Bone Keep', icon: '💀', kind: 'waves', what: 'Hold the keep through 3 waves of bone walkers.', floor: 'dbrick', wall: 'dbrick', waves: [['Bone Walker', 3], ['Bone Walker', 3, 'Night Bat', 3], ['Bone Walker', 5, 'Shadow', 2]] },
+    { name: 'Bone Keep', icon: '💀', kind: 'waves', what: 'Hold the keep, then beat the Bone King.', floor: 'dbrick', wall: 'dbrick', waves: [['Bone Walker', 3], ['Bone Walker', 3, 'Night Bat', 3], ['Bone King', 1, 'Bone Walker', 2]] },
     { name: 'Long Leap', icon: '🌋', kind: 'run', what: 'A longer, skinnier path. Everyone has to reach the gold flag.', len: 20, block: 'stone', wide: 2 },
-    { name: "Dragon's Roost", icon: '🐉', kind: 'waves', what: 'Three waves, and the Ember Dragon comes last.', floor: 'stone', wall: 'brick', waves: [['Lava Imp', 4], ['Lava Imp', 4, 'Moon Wolf', 2], ['Ember Dragon', 1, 'Lava Imp', 3]] }
+    { name: "Dragon's Roost", icon: '🐉', kind: 'waves', what: 'Three waves, and the Ember Dragon comes last.', floor: 'stone', wall: 'brick', waves: [['Lava Imp', 4], ['Lava Imp', 4, 'Moon Wolf', 2], ['Ember Dragon', 1, 'Lava Imp', 3]] },
+    { name: 'Frost Hall', icon: '❄️', kind: 'waves', what: 'Yetis first. Then the Frost Giant stomps in.', floor: 'snow', wall: 'ice', waves: [['Yeti', 3], ['Yeti', 3, 'Moon Wolf', 2], ['Frost Giant', 1, 'Yeti', 2]] },
+    { name: 'Storm Peak', icon: '⚡', kind: 'waves', what: 'Bats, stingers, and the Storm Wyvern that calls lightning.', floor: 'stone', wall: 'dbrick', waves: [['Night Bat', 4], ['Stinger', 4, 'Wisp', 2], ['Storm Wyvern', 1, 'Night Bat', 3]] },
+    { name: 'Slime Caverns', icon: '🧪', kind: 'quest', what: 'An adventure: find the gems, fight through the rooms, beat the King Slime.', floor: 'mgrass', wall: 'stone', rooms: [['key', 2], ['fight', 'Slime', 4], ['key', 3, 'Slime', 2], ['boss', 'King Slime', 1, 'Slime', 2]] },
+    { name: 'The Lost Crypt', icon: '🗝️', kind: 'quest', what: 'An adventure: four rooms of bones and bats, and the Bone King at the end.', floor: 'dbrick', wall: 'dbrick', rooms: [['fight', 'Bone Walker', 3], ['key', 3, 'Night Bat', 2], ['fight', 'Night Bat', 3, 'Shadow', 2], ['boss', 'Bone King', 1, 'Bone Walker', 2]] },
+    { name: 'Jungle of the Rex', icon: '🦖', kind: 'quest', what: 'An adventure: boars, stingers, hidden gems, and the Rex King.', floor: 'grass', wall: 'log', rooms: [['fight', 'Thorn Boar', 3], ['key', 4, 'Stinger', 2], ['fight', 'Stinger', 3, 'Thorn Boar', 2], ['key', 3], ['boss', 'Rex King', 1, 'Thorn Boar', 2]] },
+    { name: 'Shadow Castle', icon: '🏰', kind: 'quest', what: 'The hardest adventure: five rooms, and the Shadow Lord who blinks around.', floor: 'dbrick', wall: 'brick', rooms: [['fight', 'Shadow', 3], ['key', 3, 'Wisp', 2], ['fight', 'Moon Wolf', 3, 'Shadow', 2], ['key', 5, 'Night Bat', 3], ['boss', 'Shadow Lord', 1, 'Shadow', 2]] }
   ];
+  /* bosses: lots of health and special moves. slam = a shockwave around it, bolt = strikes where a player stands, summon = calls helpers, blink = pops up next to a player */
+  const BOSS = {
+    'King Slime': { hp: 90, moves: ['slam', 'summon'], minion: 'Slime', c: [.3, 1, .3] }, 'Bone King': { hp: 110, moves: ['summon', 'slam', 'bolt'], minion: 'Bone Walker', c: [.95, .95, .85] },
+    'Ember Dragon': { hp: 130, moves: ['bolt', 'summon', 'bolt'], minion: 'Lava Imp', c: [1, .45, .1] }, 'Frost Giant': { hp: 150, moves: ['slam', 'slam', 'bolt'], c: [.6, .9, 1] },
+    'Storm Wyvern': { hp: 120, moves: ['bolt', 'bolt', 'summon'], minion: 'Night Bat', c: [1, 1, .3] }, 'Shadow Lord': { hp: 120, moves: ['blink', 'slam', 'summon'], minion: 'Shadow', c: [.7, .3, 1] }, 'Rex King': { hp: 170, moves: ['slam', 'bolt', 'slam'], c: [1, .3, .2] }
+  };
   let lv = null, lvDone = {}; try { lvDone = JSON.parse(localStorage.getItem('promptlands.levels') || '{}') || {}; } catch (e) { }
-  const lvBase = i => [3000 + i * 400, 44, 3000], lvStart = i => { const b = lvBase(i); return LEVELS[i].kind === 'waves' ? [b[0] + .5, b[1] + 1.1, b[2] + .5] : [b[0] + .5, b[1] + 1.1, b[2] + .5]; };
+  const lvBase = i => [3000 + i * 400, 44, 3000], lvStart = (i, room) => { const b = lvBase(i); return [b[0] + .5, b[1] + 1.1, b[2] + .5 + (LEVELS[i].kind === 'quest' ? (room || 0) * 16 + 3 : 0)]; };
   function lvPath(i) {                     // the stepping stones of a running level: the same every time
     const L = LEVELS[i], b = lvBase(i), r = U.rng(977 + i * 31), a = []; let x = b[0], y = b[1], z = b[2] + 4;
     for (let n = 0; n < L.len; n++) { z += L.wide + 1 + Math.floor(r() * 2); x += Math.floor(r() * 5) - 2; y = U.clamp(y + Math.floor(r() * 3) - 1, 40, 52); a.push([x, y, z]); }
     return a;
   }
   function lvGoal(i) { const p = lvPath(i), e = p[p.length - 1]; return [e[0] + .5, e[1] + 1, e[2] + 6.5]; }
+  function keySpot(i, r, k) { const b = lvBase(i), h = 1 + k % 3; return { x: b[0] + [-4, 4, 0, -4, 4][k % 5], z: b[2] + r * 16 + [4, 7, 11, 11, 4][k % 5], h, y: b[1] + h + 1 }; }
   function lvBuild(i) {
     const L = LEVELS[i], b = lvBase(i), id = k => B[k] || B.stone, set = (x, y, z, v) => { if (PL.getBlock(x, y, z) !== v) PL.setBlock(x, y, z, v); };
     if (L.kind === 'waves') {
-      const R = 10; for (let x = -R; x <= R; x++) for (let z = -R; z <= R; z++) { const rim = Math.abs(x) === R || Math.abs(z) === R; for (let y = 0; y <= 9; y++) set(b[0] + x, b[1] + y, b[2] + z, y === 0 ? id(L.floor) : rim && y <= 4 ? id(L.wall) : 0); if (rim && (Math.abs(x) === R) && (Math.abs(z) === R || z === 0) || (rim && x === 0)) set(b[0] + x, b[1] + 5, b[2] + z, B.lamp); }
+      const R = 10; for (let x = -R; x <= R; x++) for (let z = -R; z <= R; z++) { const rim = Math.abs(x) === R || Math.abs(z) === R; for (let y = -2; y <= 9; y++) set(b[0] + x, b[1] + y, b[2] + z, y <= 0 ? id(L.floor) : rim && y <= 4 ? id(L.wall) : 0); if (rim && (x === 0 || z === 0 || (Math.abs(x) === R && Math.abs(z) === R))) set(b[0] + x, b[1] + 5, b[2] + z, B.lamp); }
+    } else if (L.kind === 'quest') {
+      const last = L.rooms.length - 1;
+      L.rooms.forEach((room, r) => {
+        for (let x = -7; x <= 7; x++) for (let z = 0; z <= 15; z++) {
+          const wall = Math.abs(x) === 7 || z === 0 || z === 15, door = Math.abs(x) <= 1;
+          for (let y = -2; y <= 8; y++) { let v = 0; if (y <= 0) v = id(L.floor); else if (wall && y <= 5) v = id(L.wall); if (y >= 1 && y <= 3 && door) { if (z === 0 && r > 0) v = 0; if (z === 15 && r < last) v = B.glass; } if (wall && y === 6 && (x + z) % 5 === 0) v = B.lamp; set(b[0] + x, b[1] + y, b[2] + r * 16 + z, v); }
+        }
+        if (room[0] === 'key') for (let k = 0; k < room[1]; k++) { const q = keySpot(i, r, k); for (let y = 1; y <= q.h; y++) set(q.x, b[1] + y, q.z, id(L.wall)); for (let s = 1; s < q.h; s++) for (let y = 1; y <= s; y++) set(q.x + (q.x > b[0] ? -1 : 1) * (q.h - s), b[1] + y, q.z, id(L.wall)); set(q.x, q.y, q.z, B.gem); }
+      });
     } else {
       const pad = (cx, cy, cz, w, v) => { for (let x = 0; x < w; x++) for (let z = 0; z < w; z++) { set(cx + x - (w >> 1), cy, cz + z - (w >> 1), v); for (let y = 1; y <= 3; y++) set(cx + x - (w >> 1), cy + y, cz + z - (w >> 1), 0); } };
       pad(b[0], b[1], b[2], 5, id(L.block)); const p = lvPath(i); p.forEach(q => pad(q[0], q[1], q[2], L.wide, id(L.block)));
@@ -1498,8 +1521,8 @@
   }
   function lvHud() { const el = $('lvBar'); if (!lv) { el.textContent = ''; return; } el.textContent = LEVELS[lv.i].icon + ' ' + LEVELS[lv.i].name + ' · ' + (lv.text || ''); }
   function lvGo(i, text) {                 // everybody: step into the level
-    if (!lv || lv.i !== i) lv = { i, ret: [P.x, P.y, P.z], text: '', wave: -1, wait: 2.5, reached: {}, told: false };
-    if (riding) getOff(); const s = lvStart(i); P.x = s[0] + (Math.random() - .5) * 2; P.y = s[1]; P.z = s[2] + (Math.random() - .5) * 2; P.vx = P.vy = P.vz = 0; lv.text = text || ''; lvHud();
+    if (!lv || lv.i !== i) lv = { i, ret: [P.x, P.y, P.z], text: '', wave: -1, wait: 2.5, reached: {}, told: false, room: 0, on: false, keyT: 0 };
+    if (riding) getOff(); const s = lvStart(i, 0); P.x = s[0] + (Math.random() - .5) * 2; P.y = s[1]; P.z = s[2] + (Math.random() - .5) * 2; P.vx = P.vy = P.vz = 0; lv.text = text || ''; lvHud();
     sfx.forge(); toast(LEVELS[i].icon + ' ' + LEVELS[i].name + ': ' + LEVELS[i].what, 6);
   }
   function lvOpen(i) {                     // the host (or a player alone) starts it
@@ -1513,14 +1536,38 @@
   }
   function lvWin(i) {
     const first = !lvDone[i]; lvDone[i] = 1; try { localStorage.setItem('promptlands.levels', JSON.stringify(lvDone)); } catch (e) { }
-    const n = 8 + i * 4, prompt = any(LOOT_A) + ' ' + any(LOOT_B), pw = PL.parseWeapon(prompt, 0), w = first ? addGear(pw.name, prompt, pw.spec) : null; gain(n); if (w) { sel = toHand(ITEM + w.id); drawBar(); }
+    const n = 8 + i * 3, prompt = any(LOOT_A) + ' ' + any(LOOT_B), pw = PL.parseWeapon(prompt, 0), w = first ? addGear(pw.name, prompt, pw.spec) : null; gain(n); if (w) { sel = toHand(ITEM + w.id); drawBar(); }
     for (let k = 0; k < 40; k++) spawn(P.x + (Math.random() - .5) * 6, P.y + 2 + Math.random() * 3, P.z + (Math.random() - .5) * 6, (Math.random() - .5) * 3, 3, (Math.random() - .5) * 3, [Math.random(), Math.random(), 1], 1.4, 1);
     tone(520, 520, .12, 'triangle', .1); setTimeout(() => tone(660, 660, .12, 'triangle', .1), 130); setTimeout(() => tone(880, 880, .3, 'triangle', .1), 260);
     toast('🏆 You finished ' + LEVELS[i].name + '! +' + n + ' ✨' + (w ? ' and a ' + w.name + '.' : '.'), 7); if (lv) { lv.text = 'Finished! 🏆'; lv.won = 3.5; lvHud(); }
   }
   function lvSay(text) { if (lv && lv.text !== text) { lv.text = text; lvHud(); out({ t: 'lv', s: 'say', i: lv.i, x: text }); } }
+  const lvPlayers = () => { const a = [{ id: 'host', x: P.x, y: P.y, z: P.z }]; others.forEach(o => a.push({ id: o.id, x: o.x, y: o.y, z: o.z })); return a; };
+  function hitPlayers(x, y, z, r, d, name) { lvPlayers().forEach(p => { if (Math.hypot(p.x - x, p.z - z) < r && Math.abs(p.y - y) < 4) { if (p.id === 'host') hurtMe(d, x, z, name); else Net.sendTo(p.id, { t: 'hurt', d, x, z, n: name }); } }); }
+  function ring(x, y, z, r, c, big) { for (let a = 0; a < 26; a++) { const q = a / 26 * 6.283 + Math.random() * .2; spawn(x + Math.cos(q) * r, y + .2, z + Math.sin(q) * r, 0, big ? 5 : 1.5, 0, c, big ? 1 : .6, 1); } if (big) { burst(x - .5, y, z - .5, c, 24, 7); tone(120, 60, .3, 'sawtooth', .12); } }
+  function fxRing(x, y, z, r, c, big) { ring(x, y, z, r, c, big); out({ t: 'fx', x, y, z, r, c, b: big ? 1 : 0 }); }
+  function lvSpawn(list, cx, cy, cz, r0, r1) {
+    const more = 1 + others.size * .5;
+    for (let k = 0; k < list.length; k += 2) { const boss = BOSS[list[k]], n = boss ? 1 : Math.ceil(list[k + 1] * more); for (let j = 0; j < n; j++) { const a = Math.random() * 6.283, r = boss ? 0 : r0 + Math.random() * (r1 - r0), x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r, e = boss ? spawnMob(Mobs.W[list[k]], x, cy + 1.1, z, undefined, 1.35) : wildSpawn(list[k], x, cy + 1.1, z); if (!e || !e.kind) continue; e.lv = true; e.wild = true; if (boss) { e.boss = boss; e.bossName = list[k]; e.hp = e.maxhp = Math.round(boss.hp * more); e.bt = 4; e.mi = 0; tone(90, 180, .6, 'sawtooth', .12); } } }
+  }
+  function bossStep(e, dt) {
+    const Bs = e.boss, rage = e.hp < e.maxhp / 2 ? .6 : 1;
+    if (e.pend) { const p = e.pend; p.t -= dt; p.fx -= dt; if (p.fx <= 0) { p.fx = .3; fxRing(p.x, p.y, p.z, p.r, p.c); } if (p.t <= 0) { e.pend = null; fxRing(p.x, p.y, p.z, p.r, p.c, true); hitPlayers(p.x, p.y, p.z, p.r, p.d, e.bossName); } return; }
+    e.bt -= dt; if (e.bt > 0) return; e.bt = (4.5 + Math.random() * 3) * rage; const mv = Bs.moves[e.mi++ % Bs.moves.length], ps = lvPlayers(), t = ps[Math.floor(Math.random() * ps.length)];
+    if (mv === 'slam') e.pend = { x: e.x, y: e.y, z: e.z, r: 5.5, d: 4, t: 1.2, fx: 0, c: Bs.c };
+    else if (mv === 'bolt') e.pend = { x: t.x, y: t.y, z: t.z, r: 2.6, d: 5, t: 1.3, fx: 0, c: Bs.c };
+    else if (mv === 'summon') { if (Bs.minion && Mobs.list.filter(m => m.lv).length < 8) lvSpawn([Bs.minion, 2], e.x, e.y - 1, e.z, 2, 3.5); }
+    else if (mv === 'blink') { fxRing(e.x, e.y, e.z, 1.5, Bs.c, true); e.x = t.x + 1.6; e.z = t.z + 1.6; e.y = t.y + .3; e.vx = e.vy = e.vz = 0; fxRing(e.x, e.y, e.z, 1.5, Bs.c, true); }
+  }
+  function lvFight(label, cx, cy, cz) {    // runs the monsters of a wave or a room. Tells you how many are left
+    const mobs = Mobs.list.filter(e => e.lv); let boss = null;
+    mobs.forEach(e => { if (e.boss) { boss = e; bossStep(e, dt0); } if (e.y < cy - 5) { e.x = cx; e.y = cy + 2; e.z = cz; e.vx = e.vy = e.vz = 0; } });
+    if (mobs.length) lvSay(label + (boss ? '👑 ' + boss.bossName + ' ❤ ' + Math.max(5, Math.ceil(boss.hp / boss.maxhp * 20) * 5) + '%' : mobs.length + ' left'));
+    return mobs.length;
+  }
+  let dt0 = 0;
   function lvStep(dt) {
-    if (!lv || state !== 'play') return; const L = LEVELS[lv.i], s = lvStart(lv.i);
+    if (!lv || state !== 'play') return; const L = LEVELS[lv.i], s = lvStart(lv.i, lv.room), b = lvBase(lv.i); dt0 = dt;
     if (lv.won) { lv.won -= dt; if (lv.won <= 0) { const g = guest; lvEnd(true); if (!g) save(); } return; }
     if (P.y < 34 || Math.hypot(P.x - s[0], P.z - s[2]) > 140) { P.x = s[0]; P.y = s[1]; P.z = s[2]; P.vx = P.vy = P.vz = 0; toast('Whoops! Back to the start. Try again.', 2.5); }
     if (L.kind === 'run') {
@@ -1528,19 +1575,31 @@
       if (!guest) { const here = Object.keys(lv.reached).filter(k => k === 'host' || others.has(k)).length, all = others.size + 1; if (here >= all) { out({ t: 'lv', s: 'win', i: lv.i }); lvWin(lv.i); } else lvSay(here + ' of ' + all + ' at the gold flag'); }
       return;
     }
+    if (L.kind === 'quest') {              // any player who walks up to a gem picks it up
+      lv.keyT -= dt; if (lv.keyT <= 0) { lv.keyT = .2; L.rooms.forEach((room, r) => { if (room[0] !== 'key') return; for (let k = 0; k < room[1]; k++) { const q = keySpot(lv.i, r, k); if (PL.getBlock(q.x, q.y, q.z) === B.gem && Math.hypot(P.x - q.x - .5, P.z - q.z - .5) < 1.9 && Math.abs(P.y - q.y) < 2.8) { if (guest) Net.send({ t: 'lv', s: 'key', r, k }); else lvKey(r, k); } } }); }
+    }
     if (guest) return;
-    const left = Mobs.list.filter(e => e.lv).length;
-    if (left) { lvSay('Wave ' + (lv.wave + 1) + ' of ' + L.waves.length + ' · ' + left + ' left'); return; }
-    lv.wait -= dt; if (lv.wait > 0) { if (lv.wave >= 0) lvSay('Wave ' + (lv.wave + 1) + ' cleared!'); return; }
-    lv.wave++; lv.wait = 3; if (lv.wave >= L.waves.length) { out({ t: 'lv', s: 'win', i: lv.i }); lvWin(lv.i); return; }
-    const W = L.waves[lv.wave], b = lvBase(lv.i), more = 1 + others.size * .5;
-    for (let k = 0; k < W.length; k += 2) { const boss = W[k] === 'Ember Dragon', n = boss ? 1 : Math.ceil(W[k + 1] * more); for (let j = 0; j < n; j++) { const a = Math.random() * 6.283, r = 6 + Math.random() * 2.5, e = wildSpawn(W[k], b[0] + .5 + Math.cos(a) * r, b[1] + 1.1, b[2] + .5 + Math.sin(a) * r); if (e) { e.lv = true; if (boss) e.hp = Math.round(70 * more); } } }
-    tone(200, 400, .3, 'sawtooth', .08);
+    if (L.kind === 'waves') {
+      if (lvFight('Wave ' + (lv.wave + 1) + ' of ' + L.waves.length + ' · ', b[0] + .5, b[1], b[2] + .5)) return;
+      lv.wait -= dt; if (lv.wait > 0) { if (lv.wave >= 0) lvSay('Wave ' + (lv.wave + 1) + ' cleared!'); return; }
+      lv.wave++; lv.wait = 3; if (lv.wave >= L.waves.length) { out({ t: 'lv', s: 'win', i: lv.i }); lvWin(lv.i); return; }
+      lvSpawn(L.waves[lv.wave], b[0] + .5, b[1], b[2] + .5, 6, 8.5); tone(200, 400, .3, 'sawtooth', .08); return;
+    }
+    const R = L.rooms[lv.room], cz = b[2] + lv.room * 16 + 9.5, tag = 'Room ' + (lv.room + 1) + ' of ' + L.rooms.length + ' · ';
+    if (!lv.on) { lv.wait -= dt; if (lv.wait > 0) return; lv.on = true; const m = R[0] === 'key' ? R.slice(2) : R.slice(1); if (m.length) lvSpawn(m, b[0] + .5, b[1], cz, 1.5, 4); if (R[0] !== 'key') tone(200, 400, .3, 'sawtooth', .08); return; }
+    let left = 0; if (R[0] === 'key') { for (let k = 0; k < R[1]; k++) if (PL.getBlock(keySpot(lv.i, lv.room, k).x, keySpot(lv.i, lv.room, k).y, keySpot(lv.i, lv.room, k).z) === B.gem) left++; Mobs.list.forEach(e => { if (e.lv && e.y < b[1] - 5) { e.y = b[1] + 2; e.vy = 0; } }); if (left) lvSay(tag + 'Find the gems 💎 ' + (R[1] - left) + ' of ' + R[1]); }
+    else left = lvFight(tag, b[0] + .5, b[1], cz);
+    if (left) return;
+    Mobs.list.slice().forEach(e => { if (e.lv) removeMob(e); });
+    if (lv.room >= L.rooms.length - 1) { out({ t: 'lv', s: 'win', i: lv.i }); lvWin(lv.i); return; }
+    for (let x = -1; x <= 1; x++) for (let y = 1; y <= 3; y++) PL.setBlock(b[0] + x, b[1] + y, b[2] + lv.room * 16 + 15, 0);
+    lv.room++; lv.on = false; lv.wait = 1.5; out({ t: 'lv', s: 'room', r: lv.room }); lvSay('Room ' + lv.room + ' cleared. The gate is open! ➡️'); tone(500, 900, .3, 'triangle', .1);
   }
+  function lvKey(r, k) { if (!lv || guest) return; const L = LEVELS[lv.i]; if (L.kind !== 'quest' || !L.rooms[r] || L.rooms[r][0] !== 'key' || k < 0 || k >= L.rooms[r][1]) return; const q = keySpot(lv.i, r, k); if (PL.getBlock(q.x, q.y, q.z) !== B.gem) return; PL.setBlock(q.x, q.y, q.z, 0); fxRing(q.x + .5, q.y, q.z + .5, 1.2, [.4, 1, .9], true); }
   $('lvQuit').onclick = () => { play(); lvEnd(); };
   function drawLevels() {
-    const box = $('lvList'); box.innerHTML = '';
-    LEVELS.forEach((L, i) => { const b = document.createElement('button'); b.className = 'lvCard' + (lv && lv.i === i ? ' on' : ''); b.innerHTML = '<span class="ic"></span><b></b><small></small>'; b.children[0].textContent = L.icon; b.children[1].textContent = (lvDone[i] ? '✅ ' : '') + L.name; b.children[2].textContent = L.what + (L.kind === 'waves' ? ' Bring a weapon!' : ''); b.onclick = () => lvOpen(i); box.appendChild(b); });
+    const box = $('lvList'); box.innerHTML = ''; const TAG = { waves: '⚔️ Arena', run: '🏃 Jumping', quest: '🗺️ Adventure' };
+    LEVELS.forEach((L, i) => { const b = document.createElement('button'); b.className = 'lvCard' + (lv && lv.i === i ? ' on' : ''); b.innerHTML = '<span class="ic"></span><b></b><i></i><small></small>'; b.children[0].textContent = L.icon; b.children[1].textContent = (lvDone[i] ? '✅ ' : '') + L.name; b.children[2].textContent = TAG[L.kind] + (L.kind !== 'run' && JSON.stringify(L).match(/King|Dragon|Giant|Wyvern|Lord/) ? ' · 👑 Boss' : ''); b.children[3].textContent = L.what + (L.kind !== 'run' ? ' Bring a weapon!' : ''); b.onclick = () => lvOpen(i); box.appendChild(b); });
     $('lvQuit').classList.toggle('hide', !lv); $('lvNote').textContent = guest ? 'Only ' + hostName + ' can start a level. You all go in together.' : Net.online ? 'Everyone in your room goes in together. More builders means more monsters.' : 'You can play these alone, or open ⌚ Friends first to play them together.';
   }
 
@@ -2173,10 +2232,11 @@
         const ranged = wType === 'bow' || wType === 'wand' || wType === 'laser';
         if (kind === 'weapon') {
           hand.set(.5 * wide, wType === 'bow' ? -.14 : -.38, -.86); item.position.copy(hand);
-          if (ranged) { item.rotation.set(wType === 'bow' ? -.2 - sw * .25 : -.45 - sw * .3, .3, .3, 'YXZ'); item.position.z += sw * .12; item.position.y += sw * .04; }
+          if (wType === 'laser') { item.quaternion.setFromRotationMatrix(heldBasis); item.rotateX(sw * .25); item.position.set(.36 * wide, -.2 + sw * .03, -.74 + sw * .09); hand.set(item.position.x, item.position.y - .15, item.position.z + .05); }
+          else if (ranged) { item.rotation.set(wType === 'bow' ? -.2 - sw * .25 : -.45 - sw * .3, .3, .3, 'YXZ'); item.position.z += sw * .12; item.position.y += sw * .04; }
           else if (wType === 'spear') { item.rotation.set(-.75 + sw * .1, .25, .35, 'YXZ'); item.position.z -= sw * .5; item.position.x -= sw * .12; }
           else { item.rotation.set(-.3 - sw * 1.2, .25 + sw * .5, .3 + sw * .35, 'YXZ'); item.position.x -= sw * .22; item.position.y -= sw * .12; item.position.z -= sw * .16; }
-          hand.copy(item.position);
+          if (wType !== 'laser') hand.copy(item.position);
         } else if (kind) {
           item.position.set(.5 * wide, -.22 - sw * .1 + pk * .03, -.85 - sw * .22 - pk * .2); item.rotation.set(.1 - sw * .9, kind === 'card' ? -.35 : .62, 0, 'YXZ'); if (kind === 'card') item.position.y += .05;
           hand.copy(item.position); hand.y -= kind === 'card' ? .2 : .18; hand.x += .04; hand.z += .04;
