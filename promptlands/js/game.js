@@ -141,7 +141,7 @@
     P.home = Array.isArray(s.home) ? s.home.slice(0, 3) : null; vanish.length = 0; getOff(true);
     surv = !!s.surv; hp = s.hp > 0 ? Math.min(20, s.hp) : 20; sparks = s.sparks | 0; inv = s.inv && typeof s.inv === 'object' ? s.inv : {}; flowQ.length = 0; flowE.clear(); lastBiome = '';
     hotbar = (s.hotbar || defaultHotbar()).map(id => (id >= ITEM ? gearOf(id) : id >= MOB ? Mobs.kinds[id - MOB] : mats[id]) ? id : 0); sel = s.sel || 0; time = s.time == null ? .3 : s.time;
-    bps = Array.isArray(s.bps) ? s.bps.filter(b => b && b.w > 0 && b.h > 0 && typeof b.cells === 'string' && Array.isArray(b.pal)).slice(0, 24) : []; bpCancel(true); bpHold = null;
+    bps = Array.isArray(s.bps) ? s.bps.filter(b => b && b.w > 0 && b.h > 0 && (b.kit ? !!PL.BUILDS[b.kit] : typeof b.cells === 'string') && Array.isArray(b.pal)).slice(0, 24) : []; bpCancel(true); bpHold = null;
     PL.viewDist = U.clamp(s.view || 5, 3, 8); madeOne = customs().length > 0;
     drawBar();
   }
@@ -653,7 +653,7 @@
       px = x; py = y; pz = z;
       let t;
       if (tx < ty && tx < tz) { t = tx; x += sx; tx += tdx; } else if (ty < tz) { t = ty; y += sy; ty += tdy; } else { t = tz; z += sz; tz += tdz; }
-      if (t > 6.5) break; tt = t;
+      if (t > (bpHold ? 18 : 6.5)) break; tt = t;
     }
     const c = Mobs.raycast(ox, oy, oz, dx, dy, dz, hit ? tt : 6.5); ctarget = c ? c.e : null;
     return hit;
@@ -1207,6 +1207,9 @@
     }
     // full skins
     $('skOff').classList.toggle('hide', !L.suit); $('skNote').textContent = L.suit ? 'You are wearing a full skin. Hats, glasses and things on your back still go on top.' : '';
+    const kit = $('skKit'), cur = L.suit && PL.SKINS.find(k => k.name === L.name && k.kit); kit.innerHTML = '';
+    if (cur) { const mk = (txt, fn) => { const x = document.createElement('button'); x.className = 'chip'; x.textContent = txt; x.onclick = fn; kit.appendChild(x); }; const lab = document.createElement('span'); lab.textContent = cur.name + '\'s kit:'; kit.appendChild(lab);
+      mk('⚔️ ' + cur.kit.weapon, () => kitWeapon(cur.kit)); mk(PL.BUILDS[cur.kit.build].icon + ' ' + PL.BUILDS[cur.kit.build].name + ' blueprint', () => { const b = addKitBp(cur.kit.build); if (b) { sfx.forge(); bpTake(b, false); } }); }
     const pre = $('skPre'); pre.innerHTML = '';
     PL.SKINS.forEach(k => { const b = document.createElement('button'); b.className = 'skBtn'; b.title = k.name + ', the ' + k.words; b.appendChild(PL.suitCanvas(PL.makeSuit(k.o), 2)); const t = document.createElement('span'); t.textContent = k.name; b.appendChild(t); b.onclick = () => { const n = getLook(); Object.assign(n, k.look); n.suit = PL.makeSuit(k.o); n.name = k.name; sfx.forge(); setLook(n); }; pre.appendChild(b); });
     const w = $('chWard'); w.innerHTML = '';
@@ -1596,14 +1599,38 @@
     $('bpInfo').textContent = w + ' wide, ' + h + ' tall, ' + bpDeep + ' thick: ' + count * bpDeep + ' blocks. ' + (useNew ? 'Makes ' + colors.length + ' new block' + (colors.length > 1 ? 's' : '') + ' from your words.' : words && guest ? 'In a friend\'s world a blueprint uses the blocks that are already there.' : 'Uses ' + pal.length + ' kinds of block you already have.');
     $('bpSave').disabled = !count;
   }
-  function bpThumb(b) { const c = document.createElement('canvas'); c.width = b.w; c.height = b.h; const g = c.getContext('2d'), cells = unb64(b.cells); for (let i = 0; i < cells.length; i++) if (cells[i]) { const m = mats[b.pal[cells[i] - 1]]; g.fillStyle = 'rgb(' + (m ? PL.blockColor(m) : [120, 120, 130]).join(',') + ')'; g.fillRect(i % b.w, Math.floor(i / b.w), 1, 1); } return c; }
+  const colOf = id => 'rgb(' + (mats[id] ? PL.blockColor(mats[id]) : [120, 120, 130]).join(',') + ')';
+  function kitThumb(key, pal) {           // a ready-made building seen from the front
+    const cells = PL.BUILDS[key].cells().slice().sort((a, b) => b[2] - a[2]), w = Math.max(...cells.map(v => v[0])) + 1, h = Math.max(...cells.map(v => v[1])) + 1, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+    cells.forEach(v => { g.fillStyle = pal ? colOf(pal[v[3]]) : kitColor(PL.BUILDS[key].pal[v[3]]); g.fillRect(v[0], h - 1 - v[1], 1, 1); }); return c;
+  }
+  const kitColors = {}, kitColor = w => kitColors[w] || (kitColors[w] = w[0] === '@' ? colOf(B[w.slice(1)]) : 'rgb(' + PL.parsePrompt(w, 0).spec.c1.join(',') + ')');
+  function kitPal(key) {                  // find or make the blocks a ready-made building needs
+    const K = PL.BUILDS[key], need = K.pal.filter(w => w[0] !== '@' && !mats.some(m => m && m.prompt === w && !m.mix)), canMake = !guest && PL.nextId + need.length <= 300;
+    if (canMake && need.length && !pay(need.length, 'make the ' + need.length + ' special blocks for this building')) return null;
+    return K.pal.map(w => {
+      if (w[0] === '@') return B[w.slice(1)];
+      const old = mats.find(m => m && m.prompt === w && !m.mix); if (old) return old.id;
+      const r = PL.parsePrompt(w, 0); ['liquid', 'ghost', 'falls', 'explosive', 'vanish', 'teleport'].forEach(k => delete r.spec.props[k]);
+      if (canMake) { const m = PL.addMaterial({ name: (r.name || w).slice(0, 28), prompt: w, variant: 0, spec: r.spec }); if (Net.online) out({ t: 'mat', def: defOf(m), edit: 0 }); madeOne = true; return m.id; }
+      let best = B.stone, bd = 1e9; mats.filter(buildable).forEach(m => { const c = PL.blockColor(m), d = (c[0] - r.spec.c1[0]) ** 2 + (c[1] - r.spec.c1[1]) ** 2 + (c[2] - r.spec.c1[2]) ** 2; if (d < bd) { bd = d; best = m.id; } }); return best;
+    });
+  }
+  function addKitBp(key) {
+    const K = PL.BUILDS[key]; if (!K) return null; let b = bps.find(x => x.kit === key && x.pal.every(id => mats[id]));
+    if (!b) { if (bps.length >= 24) { toast('You have a lot of blueprints. Throw one away first.', 3); return null; } const pal = kitPal(key); if (!pal) return null; const c = K.cells(); b = { id: Date.now() % 1e9, name: K.name, kit: key, w: Math.max(...c.map(v => v[0])) + 1, h: Math.max(...c.map(v => v[1])) + 1, d: Math.max(...c.map(v => v[2])) + 1, pal }; bps.push(b); save(); }
+    return b;
+  }
+  function kitWeapon(k) { let w = gear.find(g => g.name === k.weapon); if (!w) { if (!pay(4, 'forge the ' + k.weapon)) return; const pw = PL.parseWeapon(k.prompt, 0); w = addGear(k.weapon, k.prompt, pw.spec); } sel = toHand(ITEM + w.id); drawBar(); fp.refresh(); sfx.forge(); save(); toast('⚔️ ' + k.weapon + ' is in your hand.', 3); }
+  function bpThumb(b) { if (b.kit) return kitThumb(b.kit, b.pal); const c = document.createElement('canvas'); c.width = b.w; c.height = b.h; const g = c.getContext('2d'), cells = unb64(b.cells); for (let i = 0; i < cells.length; i++) if (cells[i]) { const m = mats[b.pal[cells[i] - 1]]; g.fillStyle = 'rgb(' + (m ? PL.blockColor(m) : [120, 120, 130]).join(',') + ')'; g.fillRect(i % b.w, Math.floor(i / b.w), 1, 1); } return c; }
   function drawBps() {
     [['bpW', [16, 24, 32, 48], () => bpWide, v => { bpWide = v; }], ['bpD', [1, 2, 4, 6], () => bpDeep, v => { bpDeep = v; }]].forEach(a => { const seg = $(a[0]); seg.innerHTML = ''; a[1].forEach(v => { const b = document.createElement('button'); b.textContent = v; if (a[2]() === v) b.classList.add('on'); b.onclick = () => { a[3](v); sfx.click(); drawBps(); bpMake(); }; seg.appendChild(b); }); });
+    const kits = $('bpKits'); if (!kits.children.length) Object.keys(PL.BUILDS).forEach(key => { const K = PL.BUILDS[key], x = document.createElement('button'); x.className = 'skBtn kit'; x.title = K.name; x.appendChild(kitThumb(key)); const t = document.createElement('span'); t.textContent = K.icon + ' ' + K.name; x.appendChild(t); x.onclick = () => { const b = addKitBp(key); if (b) { sfx.forge(); bpTake(b, false); } }; kits.appendChild(x); });
     const list = $('bpList'); list.innerHTML = ''; if (!bps.length) list.innerHTML = '<span class="none">No blueprints yet. Choose a picture to make your first one.</span>';
     bps.forEach((b, i) => {
       const d = document.createElement('div'); d.className = 'bpItem'; d.appendChild(bpThumb(b)); const t = document.createElement('div'); t.innerHTML = '<b></b><small></small>'; t.firstChild.textContent = b.name; t.lastChild.textContent = b.w + ' × ' + b.h + ' × ' + b.d; d.appendChild(t);
       const btn = (txt, tip, fn) => { const x = document.createElement('button'); x.className = 'chip'; x.textContent = txt; x.title = tip; x.onclick = fn; d.appendChild(x); };
-      btn('🏰 Stand it up', 'Hold it and set it down standing up', () => bpTake(b, false)); btn('⬇ Lay it flat', 'Hold it and set it down flat on the ground', () => bpTake(b, true));
+      btn(b.kit ? '📍 Set it down' : '🏰 Stand it up', 'Hold it and set it down', () => bpTake(b, false)); if (!b.kit) btn('⬇ Lay it flat', 'Hold it and set it down flat on the ground', () => bpTake(b, true));
       btn('✕', 'Throw away', () => { if (confirm('Throw away the blueprint "' + b.name + '"?')) { bps.splice(i, 1); save(); drawBps(); } });
       list.appendChild(d);
     });
@@ -1635,7 +1662,8 @@
   const bpCell = (f, cx, row, k) => f.flat ? [f.base[0] + f.U[0] * (cx - (f.b.w >> 1)) + f.D[0] * (f.b.h - 1 - row), f.base[1] + k, f.base[2] + f.U[1] * (cx - (f.b.w >> 1)) + f.D[1] * (f.b.h - 1 - row)] : [f.base[0] + f.U[0] * (cx - (f.b.w >> 1)) + f.D[0] * k, f.base[1] + (f.b.h - 1 - row), f.base[2] + f.U[1] * (cx - (f.b.w >> 1)) + f.D[1] * k];
   function bpSetDown() {
     const f = bpFrame(); if (!f) { toast('Look at the ground or a block first.', 2); return; }
-    const cells = unb64(f.b.cells), list = [], map = new Map();
+    const list = [], map = new Map(), cells = f.b.kit ? [] : unb64(f.b.cells);
+    if (f.b.kit) PL.BUILDS[f.b.kit].cells().forEach(v => { const id = f.b.pal[v[3]]; if (!mats[id]) return; const p = bpCell(f, v[0], f.b.h - 1 - v[1], v[2]); if (p[1] < 1 || p[1] >= PL.CH) return; const c = { x: p[0], y: p[1], z: p[2], id, done: false }; list.push(c); map.set(p[0] + ',' + p[1] + ',' + p[2], c); });
     for (let i = 0; i < cells.length; i++) if (cells[i]) { const id = f.b.pal[cells[i] - 1]; if (!mats[id]) continue; for (let k = 0; k < f.b.d; k++) { const p = bpCell(f, i % f.b.w, Math.floor(i / f.b.w), k); if (p[1] < 1 || p[1] >= PL.CH) continue; const c = { x: p[0], y: p[1], z: p[2], id, done: false }; list.push(c); map.set(p[0] + ',' + p[1] + ',' + p[2], c); } }
     if (!list.length) { toast('The blocks for this blueprint are gone, so it cannot be built.', 4); bpHold = null; return; }
     const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(.8, .8, .8), new THREE.MeshBasicMaterial({ transparent: true, opacity: .6, depthWrite: false }), list.length), mt = new THREE.Matrix4(), col = new THREE.Color();
@@ -1813,6 +1841,6 @@
     else if (kind === 'fire') { const fx = Math.sin(e.yaw), fz = Math.cos(e.yaw), d = e.r + .25; spawn(e.x + fx * d, e.y + e.h * .72, e.z + fz * d, fx * (3 + Math.random() * 2) + (Math.random() - .5), (Math.random() - .3) * 1.2, fz * (3 + Math.random() * 2) + (Math.random() - .5), [1, .3 + Math.random() * .6, .08], .35 + Math.random() * .3, 1); }
   };
   Mobs.hooks.spark = e => spawn(e.x + (Math.random() - .5) * e.r * 2, e.y + Math.random() * e.h, e.z + (Math.random() - .5) * e.r * 2, 0, .4, 0, [1, 1, .8], .8, 1);
-  PL.game = { get bps() { return bps; }, get site() { return site; }, get bpHold() { return bpHold; }, bpTake, bpBuildAll, bpCancel, get look() { return getLook(); }, get pinfo() { return pinfo; }, say, addGear, get surv() { return surv; }, get hp() { return hp; }, get sparks() { return sparks; }, get inv() { return inv; }, get gear() { return gear; }, runCommand, freshWorld, hurtMob, damage, pad, key(k, on) { keys[k] = on; }, getOn, getOff, get riding() { return riding; }, P, Mobs, others, get guest() { return guest; }, get time() { return time; }, play, openPanel, toast, save, breakBlock, placeBlock, explode, get target() { return target; }, get hotbar() { return hotbar; }, setSel(i) { sel = i; drawBar(); }, setTime(t) { time = t; } };
+  PL.game = { addKitBp, kitWeapon, get bps() { return bps; }, get site() { return site; }, get bpHold() { return bpHold; }, bpTake, bpBuildAll, bpCancel, get look() { return getLook(); }, get pinfo() { return pinfo; }, say, addGear, get surv() { return surv; }, get hp() { return hp; }, get sparks() { return sparks; }, get inv() { return inv; }, get gear() { return gear; }, runCommand, freshWorld, hurtMob, damage, pad, key(k, on) { keys[k] = on; }, getOn, getOff, get riding() { return riding; }, P, Mobs, others, get guest() { return guest; }, get time() { return time; }, play, openPanel, toast, save, breakBlock, placeBlock, explode, get target() { return target; }, get hotbar() { return hotbar; }, setSel(i) { sel = i; drawBar(); }, setTime(t) { time = t; } };
   requestAnimationFrame(frame);
 })();

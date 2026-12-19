@@ -39,6 +39,9 @@ Everything a player can make is inside the smartwatch on their wrist: press Tab 
 ## Characters and skins
 `js/people.js` builds every player from boxes. Watch → My character lets you pick a face, clothes and accessories, and save costumes to a wardrobe (kept in the browser). A **full skin** is a 16 × 32 painting of the whole body: type words ("blue space knight with a star"), bring in a picture of a character seen from the front, or pick one of the game's own heroes (`PL.SKINS`). Friends see your character, the weapon or block in your hand, and your watch.
 
+## Skin kits and ready-made buildings
+`PL.SKINS` in `js/people.js` holds the built-in skins: the game's own heroes plus folklore and public-domain characters (vampire, werewolf, mummy, witch, knight, pirate and more). Each one has a kit: a matching weapon (words for the weapon Forge) and a matching building from `js/builds.js`. `PL.BUILDS` lists the ready-made buildings as block recipes; special blocks are made with the Forge the first time (a guest in a friend's world gets the closest blocks instead). They are also on the Blueprints screen.
+
 ## Sharing, chat and voice
 When friends are in the same world, the 🎁 on a weapon, a block you invented, or a costume gives a copy to a friend. Enter opens chat (a line starting with `/` is still a command); a word filter stars out rude words. Voice chat is opt-in from the watch, and M mutes. The host can switch chat or voice off for everyone on the Build with friends screen. Voice uses PeerJS media calls between players and needs the microphone permission.
 
