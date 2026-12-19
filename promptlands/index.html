@@ -251,6 +251,54 @@ body.touch #tools button{padding:10px 14px}
 .cost{display:flex;gap:2px;align-items:center;background:#1c1750;border-radius:999px;padding:2px}
 #chSaveRow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px}
 #chSaveRow input,#bpTop input[type=text]{padding:7px 10px;border-radius:9px;border:2px solid #4a44a0;background:#0f0c30;color:#fff;font:inherit}
+#mapCv{width:100%;max-width:640px;border-radius:14px;border:3px solid #4a44a0;cursor:grab;touch-action:none;image-rendering:pixelated;background:#0e0b2c}
+#mapBar{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:8px;font-size:.84rem;color:#c9c3ff}
+#mapBar .btn{padding:6px 12px}
+/* build a creature */
+#cbMain{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;text-align:left}
+#cbLeft{display:flex;flex-direction:column;align-items:center;gap:6px}
+#cbCv{width:min(400px,80vw);aspect-ratio:1;border-radius:14px;background:radial-gradient(#3a348f,#15113f);cursor:pointer;touch-action:none}
+#cbRight{flex:1 1 300px;max-width:420px}
+#cbPal{display:flex;flex-wrap:wrap;gap:4px;max-height:118px;overflow-y:auto}
+.cbSw{width:30px;height:30px;border-radius:7px;border:2px solid #0c0a20;font-size:.8rem;line-height:1;padding:0}
+.cbSw.on{border-color:#fff;box-shadow:0 0 0 2px #ffb938}
+#cbInfo{font-size:.8rem;color:#c9c3ff}
+#cbSave{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+#cbSave input{flex:1 1 150px;padding:7px 10px;border-radius:9px;border:2px solid #4a44a0;background:#0f0c30;color:#fff;font:inherit}
+#cbRight .seg button{padding:4px 8px;font-size:.8rem}
+/* attributes and the weapon builder */
+#atList{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.atItem{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:2px;width:78px;padding:5px;border-radius:10px;background:#2e2878;font-size:.7rem;font-weight:700;border:2px solid transparent}
+.atItem.on{border-color:#ffb938;background:#4a44a0}.atItem canvas{image-rendering:pixelated}
+.atHead{font-weight:800;margin:8px 0;color:#ffb938}
+.atRow{display:flex;gap:10px;align-items:center;background:#1c1750;border-radius:12px;padding:7px 12px;margin:5px 0;text-align:left;flex-wrap:wrap}
+.atRow>div:first-child{flex:1 1 160px}.atRow small{display:block;color:#a9a2e8}
+.atRow>button{width:34px;height:34px;border-radius:50%;background:#332d85}
+.atBar{display:flex;gap:4px}.atBar i{width:22px;height:14px;border-radius:4px;background:#0f0c30;border:2px solid #4a44a0}.atBar i.on{background:#ffb938;border-color:#ffb938}
+.atNow{font-size:.84rem;color:#c9c3ff;margin-top:6px}
+#wbMain{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;text-align:left}
+#wbCv{width:min(352px,80vw);aspect-ratio:1;border-radius:12px;border:3px solid #4a44a0;cursor:crosshair;touch-action:none;image-rendering:pixelated}
+#wbRight{flex:1 1 280px;max-width:400px}
+#wbPal{display:flex;flex-wrap:wrap;gap:4px}
+#wbWhat{font-size:.82rem;color:#c9c3ff;margin:6px 0}
+#wbSave{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#wbPv{width:64px;height:64px;image-rendering:pixelated;background:#1c1750;border-radius:10px}
+#wbSave input{flex:1 1 130px;padding:7px 10px;border-radius:9px;border:2px solid #4a44a0;background:#0f0c30;color:#fff;font:inherit}
+#wbRight .seg button{padding:4px 8px;font-size:.8rem}
+.goBtn{margin-left:10px;padding:3px 10px;border-radius:8px;background:#4a44a0;font-size:.8rem;font-weight:700}
+/* camera */
+body.photo #hud>*{visibility:hidden}
+body.photo #hud>#toast,body.photo #hud>#touchUI{visibility:visible}
+#camBar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:15;text-align:center;max-width:96vw}
+#camBar .row{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
+#camBar button{padding:7px 12px;border-radius:12px;background:rgba(18,14,50,.85);border:2px solid #4a44a0;font-weight:700;font-size:.86rem;color:#fff}
+#camBar #camSnap{font-size:1.5rem;border-color:#ffb938;border-radius:50%;width:54px;height:54px;padding:0}
+#camKeys{margin-top:6px;font-size:.78rem;color:#fff;text-shadow:0 1px 3px #000}
+#camLast{height:46px;border-radius:8px;border:2px solid #fff}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:14}
+#flash.go{animation:flash .45s ease-out}
+@keyframes flash{0%{opacity:.85}100%{opacity:0}}
+@media(max-width:640px){#camBar{bottom:150px}}
 /* blueprints */
 #bpTop{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;text-align:left}
 #bpPv{width:192px;height:192px;image-rendering:pixelated;border-radius:12px;background:repeating-conic-gradient(#1c1750 0 25%,#231d63 0 50%) 0 0/24px 24px}
@@ -296,7 +344,7 @@ body.touch #tools button{padding:10px 14px}
     <b>Watch</b> <kbd>Tab</kbd> forge, mix and everything you own<br>
     <b>Commands</b> <kbd>/</kbd> then type, like <i>/fill stone</i><br>
     <b>Chat</b> <kbd>Enter</kbd> &nbsp;<b>Mute voice</b> <kbd>M</kbd><br>
-    <b>Blueprint</b> <kbd>B</kbd> build it all &nbsp;<kbd>V</kbd> put away<br>
+    <b>Block size</b> <kbd>[</kbd> <kbd>]</kbd> &nbsp;<b>Map</b> <kbd>N</kbd> &nbsp;<b>Blueprint</b> <kbd>B</kbd> build it all &nbsp;<kbd>V</kbd> put away<br>
     <b>Weapons</b> left click to hit or shoot<br>
     <b>Hide this</b> <kbd>H</kbd>
   </div>
@@ -470,6 +518,70 @@ body.touch #tools button{padding:10px 14px}
   </div>
 </div>
 
+<div id="cbuild" class="screen hide">
+  <div class="card">
+    <button class="x" data-close>✕</button>
+    <h2>🧩 Build a creature</h2>
+    <p class="sub">Put blocks together to make your own creature. Click a block to add another one next to it. Drag to turn it around. The arrow shows which way it faces.</p>
+    <div id="cbMain">
+      <div id="cbLeft"><canvas id="cbCv" width="400" height="400"></canvas>
+        <div class="seg" id="cbTools"><button id="cbErase">🧽 Eraser</button><button id="cbMirror">🪞 Both sides match</button><button id="cbClear">🗑️ Clear</button></div><div id="cbInfo"></div></div>
+      <div id="cbRight">
+        <div class="lbl">Paint with</div><div id="cbPal"></div>
+        <div class="lbl">Start from a shape</div><div class="chips" id="cbShapes"></div>
+        <div class="lbl">How it moves</div><div class="seg" id="cbMove"></div>
+        <div class="lbl">How big</div><div class="seg" id="cbSize"></div>
+        <div class="lbl">What it is like</div><div class="seg" id="cbAct"></div>
+        <div id="cbSave"><input id="cbName" maxlength="26" placeholder="Name your creature" spellcheck="false" autocomplete="off"><button class="btn" id="cbGo" disabled>✨ Bring it to life</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="attr" class="screen hide">
+  <div class="card">
+    <button class="x" data-close>✕</button>
+    <h2>⭐ Attributes</h2>
+    <p class="sub">Pick one of your creatures or weapons and spend points to make it tougher, faster or stronger.</p>
+    <div id="atList"></div>
+    <div id="atBody"></div>
+  </div>
+</div>
+
+<div id="wbuild" class="screen hide">
+  <div class="card">
+    <button class="x" data-close>✕</button>
+    <h2>🖌️ Build a weapon</h2>
+    <p class="sub">Paint your own weapon dot by dot. Put the handle in the bottom left corner (the gold square): that is where your hand holds it.</p>
+    <div id="wbMain">
+      <canvas id="wbCv" width="352" height="352"></canvas>
+      <div id="wbRight">
+        <div class="lbl">Paint with</div><div id="wbPal"></div>
+        <div class="seg" style="margin-top:6px"><button id="wbErase">🧽 Eraser</button><button id="wbClear">🗑️ Clear</button><button id="wbStart">↩ Start from this kind</button></div>
+        <div class="lbl">What kind of weapon it is</div><div class="seg" id="wbType"></div>
+        <div id="wbWhat"></div>
+        <div id="wbSave"><canvas id="wbPv" width="96" height="96"></canvas><input id="wbName" maxlength="28" placeholder="Name your weapon" spellcheck="false" autocomplete="off"><button class="btn" id="wbGo">⚔️ Make it</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="map" class="screen hide">
+  <div class="card">
+    <button class="x" data-close>✕</button>
+    <h2>🗺️ Map</h2>
+    <p class="sub">Everywhere you have been. The arrow is you. Drag to look around.</p>
+    <canvas id="mapCv" width="640" height="420"></canvas>
+    <div id="mapBar"><button class="btn alt" id="mapOut">➖</button><button class="btn alt" id="mapIn">➕</button><button class="btn" id="mapMe">🎯 Find me</button><span id="mapInfo"></span></div>
+  </div>
+</div>
+
+<div id="flash"></div>
+<div id="camBar" class="hide">
+  <div class="row"><button id="camSnap">📸</button><button id="camMode"></button><button id="camFilter"></button><button id="camPose"></button><button id="camOut">➖</button><button id="camIn">➕</button><button id="camX">✕ Done</button><img id="camLast" class="hide" alt="Your last photo"></div>
+  <div id="camKeys"></div>
+</div>
+
 <div id="share" class="hide"><div><b id="shTitle"></b><div id="shList"></div><button class="btn alt" id="shX">Cancel</button></div></div>
 
 <div id="room" class="screen hide">
@@ -529,15 +641,15 @@ body.touch #tools button{padding:10px 14px}
 </div>
 
 <script src="js/three.min.js"></script>
-<script src="js/materials.js?v=11"></script>
-<script src="js/world.js?v=11"></script>
+<script src="js/materials.js?v=14"></script>
+<script src="js/world.js?v=14"></script>
 <script src="js/peerjs.min.js"></script>
-<script src="js/net.js?v=11"></script>
-<script src="js/weapons.js?v=11"></script>
-<script src="js/creatures.js?v=11"></script>
-<script src="js/people.js?v=11"></script>
-<script src="js/builds.js?v=11"></script>
-<script src="js/game.js?v=11"></script>
+<script src="js/net.js?v=14"></script>
+<script src="js/weapons.js?v=14"></script>
+<script src="js/creatures.js?v=14"></script>
+<script src="js/people.js?v=14"></script>
+<script src="js/builds.js?v=14"></script>
+<script src="js/game.js?v=14"></script>
 <script src="../arcade/back.js" data-pos="tl"></script>
 </body>
 </html>

@@ -42,6 +42,20 @@ Everything a player can make is inside the smartwatch on their wrist: press Tab 
 ## Skin kits and ready-made buildings
 `PL.SKINS` in `js/people.js` holds the built-in skins: the game's own heroes plus folklore and public-domain characters (vampire, werewolf, mummy, witch, knight, pirate and more). Each one has a kit: a matching weapon (words for the weapon Forge) and a matching building from `js/builds.js`. `PL.BUILDS` lists the ready-made buildings as block recipes; special blocks are made with the Forge the first time (a guest in a friend's world gets the closest blocks instead). They are also on the Blueprints screen.
 
+## Map, photos and selfies
+Watch → Map (or N) shows everywhere you have been from above, with you, friends, home and portals marked; the explored land is saved with the world. Watch → Photo mode hides the screen clutter; click to save a picture to your downloads. Selfie turns the camera around to show your character, with poses (C), filters (F) and zoom (Z, X).
+
+## More creatures, and building them from blocks
+The creature Forge knows many more animals and three more body types: `octo` (round head, wiggly arms), `plant` (flowers, mushrooms, cactus, trees that walk) and `wheels` (cars, trucks, rovers). Watch → Build a creature lets you put blocks together into your own creature: pick a paint (plain colors, eyes, or any block you own), click to add blocks, then choose how it moves, how big it is and what it is like. Its spec has `plan: 'built'` with the blocks in `vox` and the colors in `pal`.
+
+## Attributes, building weapons, block size, dinosaurs and dragons
+- **⭐ Attributes** (watch): pick one of your creatures or weapons and spend 8 points. Creatures: health, speed, strength, jump. Weapons: damage, speed, reach, knockback, plus which power (fire, ice, ...) it has.
+- **🖌️ Build a weapon** (watch): paint a weapon dot by dot on a 16 × 16 grid, pick what kind it is (sword, bow, ...), name it. It shows up in your hand looking the way you painted it.
+- **📏 Block size**: `[` and `]` (or the watch) pick 1 to 4. At size 3 every click fills 3 × 3 × 3 spaces. In Creative, breaking clears that much too.
+- `/sendhome` sends every creature you brought out back home. Wild animals stay.
+- `/goto Sam` (or the ✨ Go to button in ⌚ Friends) jumps you to a friend you are building with.
+- Dinosaurs (tyrannosaurus, velociraptor, triceratops, brachiosaurus, pteranodon, ...) and more dragons (wyvern, drake, firedrake, frostdragon, lung, dragonling, ...) work as creature words, and some now live in the wild.
+
 ## Sharing, chat and voice
 When friends are in the same world, the 🎁 on a weapon, a block you invented, or a costume gives a copy to a friend. Enter opens chat (a line starting with `/` is still a command); a word filter stars out rude words. Voice chat is opt-in from the watch, and M mutes. The host can switch chat or voice off for everyone on the Build with friends screen. Voice uses PeerJS media calls between players and needs the microphone permission.
 

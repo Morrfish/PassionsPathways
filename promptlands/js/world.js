@@ -307,6 +307,7 @@
   function colHeight(ch, i) { let y = CH - 1; const d = ch.data; while (y > 0 && !BLOCKSKY[d[i + y * 256]]) y--; ch.hm[i] = y; }
   function getChunk(cx, cz) { const k = key(cx, cz); let c = chunks.get(k); if (!c) { c = new Chunk(cx, cz); generate(c); chunks.set(k, c); } return c; }
   PL.getChunk = getChunk;
+  PL.peekChunk = (cx, cz) => getChunk(cx, cz);       // for the map: the land of a chunk, made if it is not there yet
   PL.getBlock = function (x, y, z) {
     if (y < 0) return B.bedrock; if (y >= CH) return 0;
     const c = getChunk(x >> 4, z >> 4);

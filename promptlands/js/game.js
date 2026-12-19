@@ -124,7 +124,7 @@
     gone.forEach(v => rawSet(v.x, v.y, v.z, v.id)); const s = snapshot0(); gone.forEach(v => rawSet(v.x, v.y, v.z, 0)); return s;
   }
   function snapshot0() {
-    return { home: P.home || undefined, surv: surv || undefined, hp, sparks, inv: surv ? inv : undefined, v: 1, seed: PL.seed, edits: PL.exportEdits(), mats: customs().map(m => ({ id: m.id, name: m.name, prompt: m.prompt, variant: m.variant, spec: m.spec, tweak: m.tweak || undefined, mix: m.mix || undefined })), bps: bps.length ? bps : undefined, nextId: PL.nextId, gen: PL.gen, player: [P.x, P.y, P.z, P.yaw, P.pitch, P.fly ? 1 : 0], hotbar, sel, time, view: PL.viewDist, mobs: Mobs.exportAll() };
+    return { home: P.home || undefined, surv: surv || undefined, hp, sparks, inv: surv ? inv : undefined, v: 1, seed: PL.seed, edits: PL.exportEdits(), mats: customs().map(m => ({ id: m.id, name: m.name, prompt: m.prompt, variant: m.variant, spec: m.spec, tweak: m.tweak || undefined, mix: m.mix || undefined })), bps: bps.length ? bps : undefined, seen: seen.size ? [...seen].join(';') : undefined, nextId: PL.nextId, gen: PL.gen, player: [P.x, P.y, P.z, P.yaw, P.pitch, P.fly ? 1 : 0], hotbar, sel, time, view: PL.viewDist, mobs: Mobs.exportAll() };
   }
   function save() {
     if (guest || (state === 'title' && !hasSave)) return;       // a guest never saves a friend's world over their own
@@ -141,6 +141,7 @@
     P.home = Array.isArray(s.home) ? s.home.slice(0, 3) : null; vanish.length = 0; getOff(true);
     surv = !!s.surv; hp = s.hp > 0 ? Math.min(20, s.hp) : 20; sparks = s.sparks | 0; inv = s.inv && typeof s.inv === 'object' ? s.inv : {}; flowQ.length = 0; flowE.clear(); lastBiome = '';
     hotbar = (s.hotbar || defaultHotbar()).map(id => (id >= ITEM ? gearOf(id) : id >= MOB ? Mobs.kinds[id - MOB] : mats[id]) ? id : 0); sel = s.sel || 0; time = s.time == null ? .3 : s.time;
+    seen.clear(); tiles.clear(); seenAt = ''; if (typeof s.seen === 'string') s.seen.split(';').slice(0, 6000).forEach(k => { if (/^-?\d+,-?\d+$/.test(k)) seen.add(k); });
     bps = Array.isArray(s.bps) ? s.bps.filter(b => b && b.w > 0 && b.h > 0 && (b.kit ? !!PL.BUILDS[b.kit] : typeof b.cells === 'string') && Array.isArray(b.pal)).slice(0, 24) : []; bpCancel(true); bpHold = null;
     PL.viewDist = U.clamp(s.view || 5, 3, 8); madeOne = customs().length > 0;
     drawBar();
@@ -172,7 +173,7 @@
     }
     const hv = hotbar[sel], m = hv >= ITEM ? gearOf(hv) : hv >= MOB ? Mobs.kinds[hv - MOB] : mats[hv], h = $('held'); h.textContent = m ? (hv >= ITEM ? '⚔️ ' : hv >= MOB ? '🐾 ' : '') + m.name : 'Empty hand'; h.style.opacity = 1; clearTimeout(heldT); heldT = setTimeout(() => { h.style.opacity = 0; }, 2200);
   }
-  function show(id) { ['title', 'forge', 'bag', 'pause', 'room', 'pick', 'craft', 'watch', 'char', 'bps'].forEach(s => $(s).classList.toggle('hide', s !== id)); }
+  function show(id) { ['title', 'forge', 'bag', 'pause', 'room', 'pick', 'craft', 'watch', 'char', 'bps', 'map', 'cbuild', 'wbuild', 'attr'].forEach(s => $(s).classList.toggle('hide', s !== id)); }
   let touch = false;                                     // true once the player touches the screen: tablet controls
   function lock() { if (NOLOCK || touch) return; const r = canvas.requestPointerLock && canvas.requestPointerLock(); if (r && r.catch) r.catch(() => { }); }
   function play() { fp.refresh(); state = 'play'; show(null); $('hud').classList.remove('hide'); lock(); audio(); for (const k in keys) keys[k] = false; }
@@ -180,7 +181,7 @@
     if (state === 'title') return;
     $(id).classList.toggle('rise', state === 'play'); state = id; show(id); if (document.pointerLockElement) document.exitPointerLock();
     for (const k in keys) keys[k] = false;
-    if (id === 'forge') openForge(); else { editId = 0; } if (id === 'bag') drawBag(); if (id === 'craft') openCraft(); if (id === 'watch') drawWatch(); if (id === 'char') drawChar(); if (id === 'bps') drawBps(); if (id === 'pause') { $('view').value = PL.viewDist; save(); }
+    if (id === 'forge') openForge(); else { editId = 0; } if (id === 'bag') drawBag(); if (id === 'craft') openCraft(); if (id === 'watch') drawWatch(); if (id === 'char') drawChar(); if (id === 'bps') drawBps(); if (id === 'map') openMap(); if (id === 'cbuild') cbOpen(); if (id === 'wbuild') wbOpen(); if (id === 'attr') drawAttr(); if (id === 'pause') { $('view').value = PL.viewDist; save(); }
   }
   document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && state === 'play' && !NOLOCK && !touch) openPanel('watch'); });
   document.querySelectorAll('[data-close]').forEach(b => { b.onclick = play; });
@@ -479,7 +480,7 @@
     const madeFrom = p => p ? 'made from "' + p + '"' : 'built in the designer';
     Mobs.kinds.filter(k => k && (!k.wild || !surv)).sort((a, b) => (a.wild ? 1 : 0) - (b.wild ? 1 : 0) || b.id - a.id).forEach(k => cell(k.icon.cloneNode ? copyCanvas(k.icon) : k.icon, '🐾 ' + k.name, k.name + ' · a creature ' + madeFrom(k.prompt) + '  ' + Object.keys(k.spec.skills || {}).map(x => PL.SKILL_INFO[x] ? PL.SKILL_INFO[x][0] : '').join(' '), () => { hotbar[sel] = MOB + k.id; },
       k.wild ? null : () => { if (guest) { toast('Only the friend who opened this world can delete things.'); return; } if (confirm('Delete "' + k.name + '"? Every one of these in your world will disappear.')) { if (Net.online) Net.broadcast({ t: 'delkind', id: k.id }); Mobs.removeKind(k.id); hotbar = hotbar.map(h => h === MOB + k.id ? 0 : h); drawBar(); save(); drawBag(); } },
-      k.wild ? null : () => { state = 'forge'; show('forge'); openForge(k, 'creature'); }));
+      k.wild ? null : () => { if (k.spec.plan === 'built') { openPanel('cbuild'); cbOpen(k); } else { state = 'forge'; show('forge'); openForge(k, 'creature'); } }));
     customs().reverse().concat(mats.filter(m => m && m.builtin && !m.unbreakable && m.id !== B.spawner)).forEach(m => {
       const ps = Object.keys(m.props).map(p => PL.PROP_INFO[p] ? PL.PROP_INFO[p].icon : '').join(' ');
       if (surv && m.builtin && !inv[m.id]) return;                 // in Survival you only see the world's blocks you have picked up
@@ -596,9 +597,9 @@
     const apps = $('wApps'); apps.innerHTML = '';
     const app = (icon, name, fn, hot) => { const b = document.createElement('button'); b.className = 'wapp' + (hot ? ' hot' : ''); b.innerHTML = '<i>' + icon + '</i><span>' + name + '</span>'; b.onclick = () => { sfx.click(); fn(); }; apps.appendChild(b); };
     const forge = m => () => { mode = m; openPanel('forge'); };
-    app('🧱', 'Make a block', forge('block'), !madeOne); app('🐾', 'Make a creature', forge('creature')); app('⚔️', 'Make a weapon', forge('weapon'));
+    app('🧱', 'Make a block', forge('block'), !madeOne); app('🐾', 'Make a creature', forge('creature')); app('🧩', 'Build a creature', () => openPanel('cbuild')); app('⚔️', 'Make a weapon', forge('weapon')); app('🖌️', 'Build a weapon', () => openPanel('wbuild')); app('⭐', 'Attributes', () => openPanel('attr')); app('📏', 'Block size: ' + brush, () => { setBrush(brush % 4 + 1); drawWatch(); });
     app('🔨', 'Mix blocks', () => openPanel('craft')); app('🎒', 'My stuff', () => openPanel('bag'));
-    app('🧑', 'My character', () => openPanel('char')); app('📐', 'Blueprints', () => openPanel('bps'));
+    app('🧑', 'My character', () => openPanel('char')); app('📐', 'Blueprints', () => openPanel('bps')); app('🗺️', 'Map', () => openPanel('map')); app('📷', 'Photo mode', () => camOpen(false)); app('🤳', 'Selfie', () => camOpen(true));
     app('💬', Net.online ? 'Chat' : 'Commands', () => { play(); openCmd(); }); app('👥', 'Friends', () => openRoom('play'));
     if (Net.online) app(voice.on ? '🎙️' : '🔇', voice.on ? 'Leave voice chat' : 'Join voice chat', () => { if (voice.on) leaveVoice(); else joinVoice(); play(); });
     app(time > .05 && time < .55 ? '🌙' : '☀️', time > .05 && time < .55 ? 'Make it night' : 'Make it day', () => { flipTime(); play(); });
@@ -608,8 +609,8 @@
     setWrist(wrist);
   }
   $('wLeft').onclick = () => { setWrist('left'); sfx.click(); }; $('wRight').onclick = () => { setWrist('right'); sfx.click(); };
-  ['forge', 'bag', 'craft', 'pause', 'char', 'bps'].forEach(id => { const b = document.createElement('button'); b.className = 'wback'; b.textContent = '⌚'; b.title = 'Back to your watch'; b.onclick = () => { sfx.click(); openPanel('watch'); }; const card = $(id).querySelector('.card'); card.insertBefore(b, card.firstChild); });
-  ['forge', 'bag', 'craft', 'pause', 'watch', 'char', 'bps'].forEach(id => $(id).classList.add('w'));
+  ['forge', 'bag', 'craft', 'pause', 'char', 'bps', 'map', 'cbuild', 'wbuild', 'attr'].forEach(id => { const b = document.createElement('button'); b.className = 'wback'; b.textContent = '⌚'; b.title = 'Back to your watch'; b.onclick = () => { sfx.click(); openPanel('watch'); }; const card = $(id).querySelector('.card'); card.insertBefore(b, card.firstChild); });
+  ['forge', 'bag', 'craft', 'pause', 'watch', 'char', 'bps', 'map', 'cbuild', 'wbuild', 'attr'].forEach(id => $(id).classList.add('w'));
   setInterval(() => { if (state === 'watch') $('wClock').textContent = clock(); }, 1000);
 
   /* ---------- pause menu ---------- */
@@ -684,6 +685,7 @@
     if (d < 7) { const f = (7 - d) * 2.4 / (d + .1); P.vx += ddx * f; P.vy += ddy * f + 4; P.vz += ddz * f; if (d < 5) damage(Math.round(8 - d), 'an explosion'); }
   }
   function breakBlock() {
+    if (cam) { camSnap(); return; }
     const w = wep(); if (w && useWeapon(w)) return; fp.swing();
     if (ctarget && surv && ctarget.wild) { if (atkT <= 0) { atkT = .4; strike(ctarget, null); } return; }
     if (ctarget) { const e = ctarget; burst(e.x - .5, e.y, e.z - .5, [1, 1, 1], 14, 4); tone(500, 200, .18, 'sine', .1); removeMob(e); ctarget = null; toast(e.kind.name + ' went home.', 2.5); return; }
@@ -693,9 +695,11 @@
     PL.setBlock(target.x, target.y, target.z, 0); burst(target.x, target.y, target.z, m.color, 10, 5); sfx.brk();
     if (surv) { if (target.id === B.gem) { gain(3); toast('+3 ✨', 1.2); } else if (target.id === B.spawner) { gain(5); toast('Monster cage smashed! +5 ✨', 2.5); } else { if (target.id === B.gold) gain(1); give(target.id, 1); } }
     if (m.props.explosive) explode(target.x, target.y, target.z);
+    if (brush > 1 && !surv) { const h = (brush - 1) >> 1; for (let a = 0; a < brush; a++) for (let b = 0; b < brush; b++) for (let c = 0; c < brush; c++) { const X = target.x + a - h, Y = target.y + b - h, Z = target.z + c - h, o = mats[PL.getBlock(X, Y, Z)]; if (o && !o.unbreakable && Y > 0 && o.id !== B.chest) PL.setBlock(X, Y, Z, 0); } }
     settleAbove(target.x, target.y + 1, target.z);
   }
   function placeBlock() {
+    if (cam) { camFlip(); return; }
     fp.poke();
     if (bpHold) { bpSetDown(); return; }
     if (site && !ctarget && bpPlaceOne()) return;
@@ -719,7 +723,22 @@
     if (m.solid && hitsPlayer(x, y, z)) return;
     if (surv) { if (!inv[id]) { toast('You are out of ' + m.name + '. ' + (m.builtin ? 'Break some to pick it up.' : 'Open My Blocks and click it to make 16 more for 2 ✨.'), 4); return; } inv[id]--; drawBar(); }
     PL.setBlock(x, y, z, id); sfx.place(m); settle(x, y, z);
+    if (brush > 1) {                      // a bigger block: fill more spaces, growing away from the side you clicked
+      const nx = x - target.x, ny = y - target.y, nz = z - target.z, h = (brush - 1) >> 1;
+      for (let a = 0; a < brush; a++) for (let b = 0; b < brush; b++) for (let c = 0; c < brush; c++) {
+        const X = x + (nx ? a * nx : c - h), Y = y + (ny ? a * ny : b), Z = z + (nz ? a * nz : ny ? b - h : nx ? c - h : a * nz); if ((X === x && Y === y && Z === z) || Y < 1 || Y >= PL.CH) continue;
+        const o = PL.getBlock(X, Y, Z); if (o && !(mats[o] && mats[o].liquid)) continue; if (m.solid && hitsPlayer(X, Y, Z)) continue;
+        if (surv) { if (!inv[id]) { drawBar(); return; } inv[id]--; } PL.setBlock(X, Y, Z, id);
+      }
+      if (surv) drawBar();
+    }
   }
+  function goFriend(o) {                   // jump to a friend you are building with
+    if (riding) getOff(); P.x = o.x; P.z = o.z; P.y = o.y; for (let i = 0; i < 30 && boxHits(P.x, P.y, P.z); i++) P.y++; P.vx = P.vy = P.vz = 0;
+    burst(P.x - .5, P.y + .5, P.z - .5, [.6, .9, 1], 14, 4); tone(700, 1100, .2, 'sine', .1); toast('✨ Whoosh! You are with ' + o.name + '.', 3);
+  }
+  let brush = 1;
+  function setBrush(n) { brush = n; sfx.click(); toast(n === 1 ? '📏 Block size: 1 space' : '📏 Block size: ' + n + ' × ' + n + ' × ' + n + ' spaces. Each click fills that many.', 2.5); }
   function copyBlock() { if (ctarget) { const v = MOB + ctarget.kind.id, i = hotbar.indexOf(v); if (i >= 0) sel = i; else hotbar[sel] = v; drawBar(); return; } if (!target) return; const i = hotbar.indexOf(target.id); if (i >= 0) sel = i; else hotbar[sel] = target.id; drawBar(); }
 
   /* ---------- controls ---------- */
@@ -730,12 +749,16 @@
     if (state === 'play') {
       if (k === 'Tab' || k === 'Space') e.preventDefault();
       if (e.repeat) return;
+      if (cam && camKey(k)) { e.preventDefault(); return; }
       keys[k] = true;
       if (k.startsWith('Digit')) { const n = +k.slice(5); if (n >= 1 && n <= 9) { sel = n - 1; drawBar(); } }
       else if (k === 'KeyF') { e.preventDefault(); openPanel('forge'); }
       else if (k === 'KeyE') openPanel('bag');
       else if (k === 'Tab') openPanel('watch');
       else if (k === 'KeyK') openPanel('craft');
+      else if (k === 'KeyN') openPanel('map');
+      else if (k === 'BracketRight') setBrush(Math.min(4, brush + 1));
+      else if (k === 'BracketLeft') setBrush(Math.max(1, brush - 1));
       else if (k === 'KeyG') { if (surv) toast('No flying in Survival. Try riding a flying creature!', 3); else { P.fly = !P.fly; P.vy = 0; toggleFly(); } }
       else if (k === 'Slash' || k === 'Enter') { e.preventDefault(); openCmd(k === 'Slash'); }
       else if (k === 'KeyM') { if (voice.on) muteVoice(!voice.muted); }
@@ -749,7 +772,7 @@
       else if (k === 'KeyZ') { breakBlock(); held = 1; repeat = .28; }
       else if (k === 'KeyX') { placeBlock(); held = 2; repeat = .28; }
       else if (k === 'KeyP' || (k === 'Escape' && NOLOCK)) openPanel('pause');
-    } else if (k === 'Tab' && ['forge', 'bag', 'craft', 'pause', 'char', 'bps'].indexOf(state) >= 0) { e.preventDefault(); openPanel('watch'); }
+    } else if (k === 'Tab' && ['forge', 'bag', 'craft', 'pause', 'char', 'bps', 'map', 'cbuild', 'wbuild', 'attr'].indexOf(state) >= 0) { e.preventDefault(); openPanel('watch'); }
     else if (k === 'Escape' || (k === 'Tab' && state === 'watch') || (k === 'KeyE' && state === 'bag')) { e.preventDefault(); if (state === 'room') $('rBack').click(); else if (state !== 'title') play(); }
   });
   addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'KeyZ' || e.code === 'KeyX') held = 0; });
@@ -1010,7 +1033,7 @@
   const rgb3 = c => Array.isArray(c) ? [0, 1, 2].map(i => U.clamp(Math.round(+c[i] || 0), 0, 255)) : [200, 200, 210];
   function cleanGear(S) {                 // a weapon that came over the internet: keep only what a weapon can be
     S = S && typeof S === 'object' ? S : {}; const type = WT.indexOf(S.type) >= 0 ? S.type : 'sword', base = PL.parseWeapon(type, 0).spec;
-    return { type, dmg: U.clamp(Math.round(+S.dmg || base.dmg), 1, 18), cd: U.clamp(+S.cd || base.cd, .15, 1.4), reach: base.reach, ranged: base.ranged, mine: base.mine, knock: U.clamp(+S.knock || 1, .5, 6), el: ELS.indexOf(S.el) >= 0 ? S.el : '', c1: rgb3(S.c1), c2: rgb3(S.c2), seed: (+S.seed || 0) >>> 0, big: U.clamp(+S.big || 1, .7, 1.3), made: S.made ? 1 : 0 };
+    return { type, dmg: U.clamp(Math.round(+S.dmg || base.dmg), 1, 18), cd: U.clamp(+S.cd || base.cd, .15, 1.4), reach: U.clamp(+S.reach || base.reach, base.reach, base.reach * 1.6), art: PL.cleanArt(S.art), ranged: base.ranged, mine: base.mine, knock: U.clamp(+S.knock || 1, .5, 6), el: ELS.indexOf(S.el) >= 0 ? S.el : '', c1: rgb3(S.c1), c2: rgb3(S.c2), seed: (+S.seed || 0) >>> 0, big: U.clamp(+S.big || 1, .7, 1.3), made: S.made ? 1 : 0 };
   }
   function cleanInfo(i) {
     i = i && typeof i === 'object' ? i : {}; const h = i.hold && typeof i.hold === 'object' ? i.hold : null; let hold = null;
@@ -1321,7 +1344,7 @@
     $('rTitle').textContent = guest ? "You are building in " + hostName + "'s world" : 'Your world is open! Tell your friends this code:';
     $('rCode').textContent = guest ? '' : Net.code; $('rCode').classList.toggle('hide', guest);
     const list = $('rList'); list.innerHTML = '';
-    [[Net.myId, myName + ' (you)']].concat([...others.values()].map(o => [o.id, o.name])).forEach(a => { const li = document.createElement('li'); li.textContent = '🧑 ' + a[1] + (voice.set.has(String(a[0])) ? '  🎙️' : ''); list.appendChild(li); });
+    [[Net.myId, myName + ' (you)']].concat([...others.values()].map(o => [o.id, o.name])).forEach(a => { const li = document.createElement('li'); li.textContent = '🧑 ' + a[1] + (voice.set.has(String(a[0])) ? '  🎙️' : ''); const o = others.get(a[0]); if (o) { const b = document.createElement('button'); b.className = 'goBtn'; b.textContent = '✨ Go to'; b.onclick = () => { play(); goFriend(o); }; li.appendChild(b); } list.appendChild(li); });
     $('rRules').classList.toggle('hide', guest); $('rChat').checked = rules.chat; $('rVoice').checked = rules.voice;
     $('rNote').textContent = guest ? 'Blocks and creatures you invent here stay in this world. Your own world is safe and waiting for you.' : 'Keep this tab open while friends are building. Up to ' + Net.MAX + ' friends can join. When you close the room, everything they built stays in your world.';
     $('rLeave').textContent = guest ? '🚪 Leave and go back to my world' : '🚪 Close the room';
@@ -1418,7 +1441,7 @@
   const any = a => a[Math.floor(Math.random() * a.length)];
   const topY = (x, z) => { let y = Math.min(PL.CH - 2, PL.landHeight(x, z) + 9); while (y > 1 && !PL.getBlock(x, y, z)) y--; return y; };
   const isDay = () => Math.sin((time - .05) * 6.283) > -.1;
-  const ANIMALS = { plains: ['Cow', 'Pig', 'Sheep', 'Chicken'], forest: ['Rabbit', 'Fox', 'Pig', 'Chicken'], desert: ['Camel', 'Lizard'], snow: ['Penguin', 'Wolf'], mystic: ['Glow Bunny', 'Mystic Deer'] };
+  const ANIMALS = { plains: ['Cow', 'Pig', 'Sheep', 'Chicken', 'Cow', 'Sheep', 'Triceratops', 'Long Neck'], forest: ['Rabbit', 'Fox', 'Pig', 'Chicken', 'Raptor', 'Stegosaurus', 'Dragonling'], desert: ['Camel', 'Lizard', 'Camel', 'Sand Drake', 'Pteranodon'], snow: ['Penguin', 'Wolf', 'Penguin', 'Frost Dragonling'], mystic: ['Glow Bunny', 'Mystic Deer', 'Sky Dragon'] };
   function wildSpawn(name, x, y, z) { const e = spawnMob(Mobs.W[name], x, y, z); if (e && e.kind) e.wild = true; return e; }
   function wildStep(dt) {
     if (guest || PL.gen < 2 || state !== 'play') return; spawnT += dt; if (spawnT < 1.5) return; spawnT = 0;
@@ -1464,7 +1487,7 @@
     bioT += dt;
     if (bioT > 1 && state === 'play' && PL.gen >= 2) { bioT = 0; const b = PL.biomeAt(P.x, P.z); if (b !== lastBiome) { lastBiome = b; const el = $('biome'); el.textContent = PL.BIOME_NAMES[b] || ''; el.style.opacity = 1; clearTimeout(el._t); el._t = setTimeout(() => { el.style.opacity = 0; }, 3500); } }
   }
-  Mobs.hooks.bonk = (e, T) => { const d = Math.round(1 + e.S.size * e.sc); if (T === P) hurtMe(d, e.x, e.z, 'a ' + e.kind.name); else if (T.id) Net.sendTo(T.id, { t: 'hurt', d, x: e.x, z: e.z, n: e.kind.name }); };
+  Mobs.hooks.bonk = (e, T) => { const d = Math.round(1 + e.S.size * e.sc) + ((e.S.attr || {}).power || 0); if (T === P) hurtMe(d, e.x, e.z, 'a ' + e.kind.name); else if (T.id) Net.sendTo(T.id, { t: 'hurt', d, x: e.x, z: e.z, n: e.kind.name }); };
 
   /* ---------- commands: press / and type ---------- */
   let pos1 = null, pos2 = null, undoList = null;
@@ -1482,7 +1505,7 @@
     for (let y = y1; y <= y2; y++) for (let z = z1; z <= z2; z++) for (let x = x1; x <= x2; x++) { const id = fn(x, y, z, { wall: x === x1 || x === x2 || z === z1 || z === z2, cap: y === y1 || y === y2 }); if (id == null) continue; const old = PL.getBlock(x, y, z); if (old === id || (mats[old] && mats[old].unbreakable)) continue; undoList.push(x, y, z, old); PL.setBlock(x, y, z, id); n++; }
     return n;
   }
-  const HELP = '/pos1 and /pos2 mark two corners (look at a block first) · /fill stone · /hollow brick · /walls glass · /floor planks · /replace dirt with stone · /clear · /ball lamp 5 · /undo · /time day or night · /tp 10 40 10 · /home · /fly · /summon cow 3 · /give lamp 20 · /heal · /mode creative or survival · /seed';
+  const HELP = '/pos1 and /pos2 mark two corners (look at a block first) · /fill stone · /hollow brick · /walls glass · /floor planks · /replace dirt with stone · /clear · /ball lamp 5 · /undo · /time day or night · /tp 10 40 10 · /goto Sam (jump to a friend) · /home · /sendhome (all your creatures go home) · /fly · /summon cow 3 · /give lamp 20 · /heal · /mode creative or survival · /seed';
   function runCommand(text) {
     const parts = text.trim().replace(/^\//, '').split(/\s+/), c = (parts.shift() || '').toLowerCase(), rest = parts.join(' ');
     const builds = ['fill', 'hollow', 'box', 'walls', 'floor', 'replace', 'clear', 'ball', 'sphere', 'give', 'undo', 'summon'].indexOf(c) >= 0;
@@ -1503,7 +1526,13 @@
     }
     else if (c === 'undo') { if (!undoList || !undoList.length) return cmdSay('Nothing to undo.', true); for (let i = 0; i < undoList.length; i += 4) PL.setBlock(undoList[i], undoList[i + 1], undoList[i + 2], mats[undoList[i + 3]] ? undoList[i + 3] : 0); cmdSay('✔ Put ' + undoList.length / 4 + ' blocks back.'); undoList = null; }
     else if (c === 'time') { if (guest) return cmdSay('Only the friend who opened this world can change the time.', true); const t = { day: .3, noon: .3, morning: .12, night: .8, midnight: .8, evening: .55, sunset: .55 }[rest.toLowerCase()]; if (t == null) return cmdSay('Try /time day or /time night', true); timeTarget = t; cmdSay('✔ Turning the sky to ' + rest + '.'); }
+    else if (c === 'goto' || c === 'tpto' || (c === 'tp' && parts.length && isNaN(+parts[0]))) {
+      if (!others.size) return cmdSay('Nobody else is here. Open ⌚ Friends to build together first.', true);
+      const want = rest.trim().toLowerCase(), all = [...others.values()], o = all.find(f => f.name.toLowerCase() === want) || all.find(f => want && f.name.toLowerCase().startsWith(want)) || (all.length === 1 && !want ? all[0] : null);
+      if (!o) return cmdSay('Who? Try /goto ' + all[0].name + '. Here now: ' + all.map(f => f.name).join(', '), true); goFriend(o);
+    }
     else if (c === 'tp') { const n = parts.map(Number); if (n.length < 2 || n.some(isNaN)) return cmdSay('Try /tp 10 40 10 (across, up, along) or /tp 10 10', true); P.x = n[0] + .5; P.z = (n.length > 2 ? n[2] : n[1]) + .5; P.y = n.length > 2 ? n[1] : topY(Math.floor(P.x), Math.floor(P.z)) + 1; for (let i = 0; i < 30 && boxHits(P.x, P.y, P.z); i++) P.y++; P.vx = P.vy = P.vz = 0; cmdSay('✔ Whoosh! You are at ' + [Math.floor(P.x), Math.floor(P.y), Math.floor(P.z)].join(', ')); }
+    else if (c === 'sendhome' || c === 'homeall' || c === 'callhome' || (c === 'creatures' && /home/i.test(rest))) { const mine = Mobs.list.filter(e => !e.wild && !e.rider); mine.forEach(e => { burst(e.x - .5, e.y, e.z - .5, [1, 1, 1], 10, 4); removeMob(e); }); if (mine.length) tone(500, 200, .18, 'sine', .1); cmdSay(mine.length ? '✔ ' + mine.length + ' creature' + (mine.length > 1 ? 's' : '') + ' went home. The wild ones stayed.' : 'None of your creatures are out right now.'); }
     else if (c === 'home') { goHome(true); cmdSay(P.home ? '✔ Back at your checkpoint.' : 'No checkpoint yet.', !P.home); }
     else if (c === 'fly') { if (surv) return cmdSay('No flying in Survival. Try riding a flying creature!', true); P.fly = !P.fly; P.vy = 0; cmdSay(P.fly ? '✔ Flying.' : '✔ Walking.'); }
     else if (c === 'summon') {
@@ -1543,7 +1572,7 @@
     }
     pad.x = pad.y = 0; [7, 6, 4, 5, 3, 8, 11, 12, 13, 14, 15].forEach(i => { pad.was[i] = b(i); });
     // in a menu: the stick or D-pad moves between buttons, A presses, B goes back
-    const scr = ['title', 'forge', 'bag', 'pause', 'room', 'pick', 'craft', 'watch', 'char', 'bps'].map($).find(s => s && !s.classList.contains('hide')); if (!scr) return;
+    const scr = ['title', 'forge', 'bag', 'pause', 'room', 'pick', 'craft', 'watch', 'char', 'bps', 'map', 'cbuild', 'wbuild', 'attr'].map($).find(s => s && !s.classList.contains('hide')); if (!scr) return;
     const items = [...scr.querySelectorAll('button, input, textarea, .cell')].filter(el => el.offsetParent && !el.disabled);
     pad.navT -= dt; const vx = dz(ax[0] || 0) + (b(15) ? 1 : 0) - (b(14) ? 1 : 0), vy = dz(ax[1] || 0) + (b(13) ? 1 : 0) - (b(12) ? 1 : 0);
     if ((Math.abs(vx) > .5 || Math.abs(vy) > .5) && pad.navT <= 0 && items.length) {
@@ -1698,6 +1727,258 @@
   }
   $('bpGo').onclick = bpBuildAll; $('bpStop').onclick = () => bpCancel();
 
+
+
+
+
+  /* ---------- attributes: make a creature or a weapon stronger, faster, tougher ---------- */
+  const AT = { pick: null, POINTS: 8 };
+  const AT_C = [['hp', '❤️ Health', 'Takes more hits'], ['speed', '⚡ Speed', 'Moves faster'], ['power', '💪 Strength', 'Hits harder, if it is a fighter'], ['jump', '🦘 Jump', 'Hops higher']];
+  const AT_W = [['dmg', '💥 Damage', 'Hits harder'], ['speed', '⚡ Speed', 'Swings or shoots faster'], ['reach', '📏 Reach', 'Reaches farther'], ['knock', '🌬️ Knockback', 'Pushes monsters away']];
+  function drawAttr() {
+    const list = $('atList'); list.innerHTML = ''; const things = Mobs.kinds.filter(k => k && !k.wild).map(k => ({ t: 'c', k, name: k.name, icon: k.icon })).concat(gear.map(w => ({ t: 'w', w, name: w.name, icon: PL.weaponIcon(w.spec, 40) })));
+    if (!things.length) { list.innerHTML = '<span class="none">Make a creature or a weapon first. Then you can give it attributes here.</span>'; $('atBody').innerHTML = ''; return; }
+    if (!AT.pick || !things.some(x => (x.k || x.w) === (AT.pick.k || AT.pick.w))) AT.pick = things[0];
+    things.forEach(x => { const b = document.createElement('button'); b.className = 'atItem' + ((x.k || x.w) === (AT.pick.k || AT.pick.w) ? ' on' : ''); const im = document.createElement('canvas'); im.width = im.height = 40; im.getContext('2d').drawImage(x.icon, 0, 0, 40, 40); b.appendChild(im); const t = document.createElement('span'); t.textContent = x.name; b.appendChild(t); b.onclick = () => { AT.pick = x; sfx.click(); drawAttr(); }; list.appendChild(b); });
+    const x = AT.pick, S = x.t === 'c' ? x.k.spec : x.w.spec, at = S.attr = S.attr || {}, rows = x.t === 'c' ? AT_C : AT_W, used = rows.reduce((n, r) => n + (at[r[0]] || 0), 0), body = $('atBody'); body.innerHTML = '';
+    const head = document.createElement('div'); head.className = 'atHead'; head.textContent = x.name + ': ' + (AT.POINTS - used) + ' of ' + AT.POINTS + ' points left'; body.appendChild(head);
+    rows.forEach(r => {
+      const row = document.createElement('div'); row.className = 'atRow'; const lab = document.createElement('div'); lab.innerHTML = '<b></b><small></small>'; lab.firstChild.textContent = r[1]; lab.lastChild.textContent = r[2]; row.appendChild(lab);
+      const minus = document.createElement('button'); minus.textContent = '➖'; const bar = document.createElement('div'); bar.className = 'atBar'; for (let i = 0; i < 4; i++) { const pip = document.createElement('i'); if (i < (at[r[0]] || 0)) pip.className = 'on'; bar.appendChild(pip); } const plus = document.createElement('button'); plus.textContent = '➕';
+      minus.onclick = () => { if ((at[r[0]] || 0) > 0) { at[r[0]]--; attrApply(x); } }; plus.onclick = () => { if ((at[r[0]] || 0) < 4 && used < AT.POINTS) { at[r[0]] = (at[r[0]] || 0) + 1; attrApply(x); } else if (used >= AT.POINTS) toast('No points left. Take a point off something else first.', 3); };
+      row.appendChild(minus); row.appendChild(bar); row.appendChild(plus); body.appendChild(row);
+    });
+    if (x.t === 'w') { const row = document.createElement('div'); row.className = 'atRow'; row.innerHTML = '<div><b>✨ Power</b><small>What it does when it hits</small></div>'; const seg = document.createElement('div'); seg.className = 'seg'; [''].concat(ELS).forEach(el => { const b = document.createElement('button'); b.textContent = el ? el[0].toUpperCase() + el.slice(1) : 'None'; if ((S.el || '') === el) b.classList.add('on'); b.onclick = () => { S.el = el; attrApply(x); }; seg.appendChild(b); }); row.appendChild(seg); body.appendChild(row); }
+    const now = document.createElement('div'); now.className = 'atNow'; now.textContent = x.t === 'w' ? 'Now: damage ' + S.dmg + ' · one hit every ' + S.cd.toFixed(2) + ' s · reach ' + S.reach.toFixed(1) : 'Now: about ' + Math.round((4 + 8 * S.size) * (1 + (at.hp || 0) * .5)) + ' health · speed ' + S.speed.toFixed(1); body.appendChild(now);
+  }
+  function attrApply(x) {
+    sfx.click();
+    if (x.t === 'w') { const S = x.w.spec, a = S.attr, b = S.base = S.base || { dmg: S.dmg, cd: S.cd, reach: S.reach, knock: S.knock }; S.dmg = U.clamp(Math.round(b.dmg * (1 + .25 * (a.dmg || 0))), 1, 18); S.cd = U.clamp(b.cd * (1 - .12 * (a.speed || 0)), .15, 1.4); S.reach = b.reach * (1 + .12 * (a.reach || 0)); S.knock = U.clamp(b.knock * (1 + .4 * (a.knock || 0)), .5, 6); saveGear(); fp.refresh(); drawBar(); if (Net.online) sendInfo(); }
+    else { const k = x.k, S = k.spec; S.speed0 = S.speed0 || S.speed; S.speed = S.speed0 * (1 + .25 * (S.attr.speed || 0)); const hpK = 1 + (S.attr.hp || 0) * .5; Mobs.list.forEach(e => { if (e.kind === k) e.hp = Math.max(e.hp, Math.round((4 + 8 * S.size) * hpK)); }); if (Net.online) out(guest ? { t: 'editkind', def: defOf(k) } : { t: 'kind', def: defOf(k) }); PL.changed = true; save(); }
+    drawAttr();
+  }
+
+  /* ---------- build a weapon: paint it dot by dot ---------- */
+  const WB = { px: new Array(256).fill(-1), paint: 0, erase: false, type: 'sword', down: false };
+  const WB_COLORS = [[200, 208, 220], [150, 158, 172], [92, 98, 112], [40, 40, 50], [132, 88, 48], [92, 58, 30], [232, 190, 60], [232, 72, 58], [240, 138, 42], [88, 192, 64], [53, 184, 216], [58, 120, 232], [176, 80, 216], [240, 106, 168], [244, 244, 244], [120, 230, 255]];
+  function wbFrom(type) { const src = PL.weaponPixels(PL.parseWeapon(type, 0).spec); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const i = ((x * 2 + 1) + (y * 2 + 1) * 32) * 4; if (!src[i + 3]) { WB.px[x + y * 16] = -1; continue; } let b = 0, bd = 1e9; WB_COLORS.forEach((c, j) => { const d = (c[0] - src[i]) ** 2 + (c[1] - src[i + 1]) ** 2 + (c[2] - src[i + 2]) ** 2; if (d < bd) { bd = d; b = j; } }); WB.px[x + y * 16] = b; } }
+  function wbArt() { let px = ''; WB.px.forEach(v => { px += v < 0 ? '.' : v.toString(16); }); return { pal: WB_COLORS, px }; }
+  function wbPaint() {
+    const cv = $('wbCv'), g = cv.getContext('2d'), k = cv.width / 16; g.clearRect(0, 0, cv.width, cv.height);
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const v = WB.px[x + y * 16]; g.fillStyle = v < 0 ? ((x + y) % 2 ? '#1c1750' : '#231d63') : 'rgb(' + WB_COLORS[v].join(',') + ')'; g.fillRect(x * k, y * k, k, k); }
+    g.strokeStyle = 'rgba(255,185,56,.8)'; g.lineWidth = 2; g.strokeRect(1, cv.height - k * 4 - 1, k * 4, k * 4);
+    const pv = $('wbPv'), pg = pv.getContext('2d'); pg.clearRect(0, 0, 96, 96); pg.imageSmoothingEnabled = false; if (WB.px.some(v => v >= 0)) pg.drawImage(PL.weaponIcon({ type: WB.type, art: wbArt() }, 96), 0, 0, 96, 96);
+    $('wbGo').disabled = WB.px.filter(v => v >= 0).length < 4;
+  }
+  function wbOpen() {
+    if (!WB.px.some(v => v >= 0)) wbFrom('sword');
+    const pal = $('wbPal'); pal.innerHTML = ''; WB_COLORS.forEach((c, i) => { const b = document.createElement('button'); b.className = 'cbSw' + (i === WB.paint && !WB.erase ? ' on' : ''); b.style.background = 'rgb(' + c.join(',') + ')'; b.onclick = () => { WB.paint = i; WB.erase = false; sfx.click(); wbOpen(); }; pal.appendChild(b); });
+    $('wbErase').classList.toggle('on', WB.erase);
+    const ty = $('wbType'); ty.innerHTML = ''; WT.forEach(t => { const b = document.createElement('button'); b.textContent = t[0].toUpperCase() + t.slice(1); if (WB.type === t) b.classList.add('on'); b.onclick = () => { WB.type = t; sfx.click(); wbOpen(); }; ty.appendChild(b); });
+    const T = PL.parseWeapon(WB.type, 0); $('wbWhat').textContent = 'It will work like ' + (WB.type === 'axe' ? 'an ' : 'a ') + WB.type + ': damage ' + T.spec.dmg + (T.spec.ranged ? ', shoots from far away' : T.spec.mine ? ', digs fast' : '') + '. Add attributes later in ⭐ Attributes.';
+    wbPaint();
+  }
+  (() => {
+    const cv = $('wbCv'), at = e => { const b = cv.getBoundingClientRect(), x = Math.floor((e.clientX - b.left) / b.width * 16), y = Math.floor((e.clientY - b.top) / b.height * 16); if (x < 0 || y < 0 || x > 15 || y > 15) return; WB.px[x + y * 16] = WB.erase || WB.btn === 2 ? -1 : WB.paint; wbPaint(); };
+    cv.addEventListener('pointerdown', e => { WB.down = true; WB.btn = e.button; cv.setPointerCapture(e.pointerId); at(e); }); cv.addEventListener('pointermove', e => { if (WB.down) at(e); }); cv.addEventListener('pointerup', () => { WB.down = false; }); cv.addEventListener('contextmenu', e => e.preventDefault());
+    $('wbErase').onclick = () => { WB.erase = !WB.erase; sfx.click(); wbOpen(); }; $('wbClear').onclick = () => { WB.px.fill(-1); wbPaint(); }; $('wbStart').onclick = () => { wbFrom(WB.type); sfx.forge(); wbPaint(); };
+    $('wbGo').onclick = () => {
+      if (!pay(4, 'build a weapon')) return; const base = PL.parseWeapon(WB.type, 0).spec, spec = Object.assign({}, base, { art: wbArt(), el: '', made: 1 }), name = ($('wbName').value.trim() || 'My ' + WB.type[0].toUpperCase() + WB.type.slice(1)).replace(/[<>]/g, '').slice(0, 28);
+      const w = addGear(name, '', spec); sel = toHand(ITEM + w.id); drawBar(); sfx.forge(); save(); play(); toast('⚔️ You built ' + name + '! It is in your hand.', 4);
+    };
+  })();
+
+  /* ---------- build a creature out of blocks ---------- */
+  const CB = { vox: new Map(), pal: [], paint: 0, erase: false, mirror: true, move: 'walk', size: 1, act: 'follow', edit: 0, r: null, yaw: .6, pitch: .45, cubes: new Map(), mats: {} };
+  const CB_COLORS = [[232, 72, 58], [240, 138, 42], [245, 200, 50], [88, 192, 64], [53, 184, 216], [58, 120, 232], [176, 80, 216], [240, 106, 168], [244, 244, 244], [154, 160, 170], [58, 58, 70], [122, 82, 48]];
+  const CB_SHAPES = {                     // starting shapes: boxes of [x0, y0, z0, x1, y1, z1, color number]; color 100 is an eye
+    'Puppy': [[-1, 1, -2, 1, 2, 1, 11], [-1, 0, -2, -1, 0, -2, 11], [1, 0, -2, 1, 0, -2, 11], [-1, 0, 1, -1, 0, 1, 11], [1, 0, 1, 1, 0, 1, 11], [-1, 3, 1, 1, 4, 2, 11], [-1, 4, 2, -1, 4, 2, 100], [1, 4, 2, 1, 4, 2, 100], [0, 3, 3, 0, 3, 3, 10], [-1, 5, 1, -1, 5, 1, 10], [1, 5, 1, 1, 5, 1, 10], [0, 3, -3, 0, 4, -3, 11]],
+    'Birdie': [[-1, 1, -1, 1, 3, 1, 4], [0, 0, 0, 0, 0, 0, 1], [-1, 3, 1, -1, 3, 1, 100], [1, 3, 1, 1, 3, 1, 100], [0, 2, 2, 0, 2, 2, 1], [-2, 2, -1, -2, 2, 0, 5], [2, 2, -1, 2, 2, 0, 5], [0, 2, -2, 0, 3, -2, 5], [0, 4, 0, 0, 4, 0, 0]],
+    'Robot': [[-1, 0, 0, -1, 1, 0, 9], [1, 0, 0, 1, 1, 0, 9], [-1, 2, -1, 1, 4, 0, 9], [-2, 3, 0, -2, 4, 0, 10], [2, 3, 0, 2, 4, 0, 10], [-1, 5, -1, 1, 6, 0, 8], [-1, 6, 0, -1, 6, 0, 100], [1, 6, 0, 1, 6, 0, 100], [0, 7, 0, 0, 8, 0, 0], [0, 3, 0, 0, 3, 0, 2]],
+    'Dino': [[-1, 0, -1, -1, 1, -1, 3], [1, 0, -1, 1, 1, -1, 3], [-1, 2, -2, 1, 3, 1, 3], [0, 2, -4, 0, 2, -3, 3], [-1, 4, 1, 1, 5, 2, 3], [-1, 5, 2, -1, 5, 2, 100], [1, 5, 2, 1, 5, 2, 100], [-1, 4, 3, 1, 4, 3, 3], [0, 4, -1, 0, 4, -1, 1], [0, 4, 0, 0, 4, 0, 1], [0, 6, 1, 0, 6, 1, 1], [-2, 3, 1, -2, 3, 1, 3], [2, 3, 1, 2, 3, 1, 3]],
+    'Snail': [[-1, 0, -2, 1, 0, 2, 2], [-1, 1, -2, 1, 3, 0, 6], [0, 2, -1, 0, 2, -1, 7], [-1, 1, 2, 1, 1, 2, 2], [-1, 2, 2, -1, 3, 2, 2], [1, 2, 2, 1, 3, 2, 2], [-1, 4, 2, -1, 4, 2, 100], [1, 4, 2, 1, 4, 2, 100]],
+    'Mushroom': [[0, 0, 0, 0, 2, 0, 8], [-2, 3, -2, 2, 3, 2, 0], [-1, 4, -1, 1, 4, 1, 0], [-1, 2, 0, 1, 2, 0, 8], [-1, 2, 1, -1, 2, 1, 100], [1, 2, 1, 1, 2, 1, 100], [0, 5, 0, 0, 5, 0, 8], [-2, 3, 2, -2, 3, 2, 8], [2, 3, -2, 2, 3, -2, 8]],
+    'Race car': [[-1, 1, -3, 1, 1, 3, 0], [-1, 2, -2, 1, 2, 0, 4], [-2, 0, -2, -2, 1, -2, 10], [2, 0, -2, 2, 1, -2, 10], [-2, 0, 2, -2, 1, 2, 10], [2, 0, 2, 2, 1, 2, 10], [-1, 1, 3, -1, 1, 3, 100], [1, 1, 3, 1, 1, 3, 100], [-1, 2, -3, 1, 2, -3, 2]],
+    'Ghost': [[-1, 1, -1, 1, 5, 1, 8], [-1, 0, -1, -1, 0, -1, 8], [1, 0, -1, 1, 0, -1, 8], [-1, 0, 1, -1, 0, 1, 8], [1, 0, 1, 1, 0, 1, 8], [0, 0, 0, 0, 0, 0, 8], [-1, 4, 1, -1, 4, 1, 100], [1, 4, 1, 1, 4, 1, 100], [0, 3, 1, 0, 3, 1, 10], [-2, 3, 0, -2, 3, 0, 8], [2, 3, 0, 2, 3, 0, 8]]
+  };
+  function cbPalette() {                  // the paints: a few plain colors, an eye, and every block you have
+    const pal = CB_COLORS.map(c => ({ c, k: 0, name: 'Color' })); pal.push({ c: [255, 255, 255], k: 2, name: 'Eye' });
+    const seenIds = new Set(); hotbar.concat(mats.filter(m => m && buildable(m)).map(m => m.id)).forEach(id => { const m = mats[id]; if (!m || id >= MOB || seenIds.has(id) || !m.solid) return; seenIds.add(id); if (pal.length < 60) pal.push({ c: PL.blockColor(m), k: m.spec.props.glow ? 1 : 0, name: m.name, id }); });
+    return pal;
+  }
+  const cbKey = (x, y, z) => x + ',' + y + ',' + z;
+  function cbInit() {
+    const cv = $('cbCv'), r = CB.r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); r.setSize(400, 400, false);
+    CB.sc = new THREE.Scene(); CB.cam = new THREE.PerspectiveCamera(40, 1, .1, 100); const d = new THREE.DirectionalLight(0xffffff, .65); d.position.set(3, 8, 6); CB.sc.add(new THREE.AmbientLight(0xffffff, .7), d);
+    CB.floor = new THREE.Mesh(new THREE.BoxGeometry(9, .2, 9), new THREE.MeshLambertMaterial({ color: 0x3b3590 })); CB.floor.position.set(0, -.1, 0); CB.sc.add(CB.floor);
+    const grid = new THREE.GridHelper(9, 9, 0x7a74d8, 0x57509f); grid.position.y = .01; CB.sc.add(grid);
+    const arrow = new THREE.Mesh(new THREE.ConeGeometry(.7, 1.3, 4), new THREE.MeshBasicMaterial({ color: 0xffb938 })); arrow.rotation.x = Math.PI / 2; arrow.position.set(0, .2, 5.6); CB.sc.add(arrow);
+    CB.geo = new THREE.BoxGeometry(1, 1, 1); CB.group = new THREE.Group(); CB.sc.add(CB.group);
+    let down = null, moved = false;
+    cv.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY, e.button]; moved = false; cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - down[0], dy = e.clientY - down[1]; if (!moved && Math.hypot(dx, dy) < 7) return; moved = true; CB.yaw -= dx * .01; CB.pitch = U.clamp(CB.pitch + dy * .008, -.2, 1.4); down[0] = e.clientX; down[1] = e.clientY; });
+    cv.addEventListener('pointerup', e => { if (down && !moved) cbClick(e, down[2] === 2); down = null; }); cv.addEventListener('contextmenu', e => e.preventDefault());
+  }
+  function cbMat(i) { const p = CB.pal[i], key = i; if (!CB.mats[key]) CB.mats[key] = p.k === 1 ? new THREE.MeshBasicMaterial({ color: new THREE.Color(p.c[0] / 255, p.c[1] / 255, p.c[2] / 255) }) : new THREE.MeshLambertMaterial({ color: new THREE.Color(p.c[0] / 255, p.c[1] / 255, p.c[2] / 255) }); return CB.mats[key]; }
+  function cbSet(x, y, z, p) {
+    const R = PL.VOX.R, k = cbKey(x, y, z); if (Math.abs(x) > R || Math.abs(z) > R || y < 0 || y >= PL.VOX.H) return;
+    const old = CB.cubes.get(k); if (old) { CB.group.remove(old); CB.cubes.delete(k); CB.vox.delete(k); }
+    if (p == null) return; if (CB.vox.size >= PL.VOX.MAX) { toast('That is as many blocks as one creature can have!', 3); return; }
+    CB.vox.set(k, [x, y, z, p]); const m = new THREE.Mesh(CB.geo, cbMat(p)); m.position.set(x, y + .5, z); m.userData.v = [x, y, z];
+    if (CB.pal[p].k === 2) { const pupil = new THREE.Mesh(new THREE.PlaneGeometry(.45, .5), new THREE.MeshBasicMaterial({ color: 0x15151c })); pupil.position.set(0, -.04, .51); m.add(pupil); }
+    CB.group.add(m); CB.cubes.set(k, m);
+  }
+  function cbClick(e, right) {
+    const cv = $('cbCv'), b = cv.getBoundingClientRect(), ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2((e.clientX - b.left) / b.width * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1), CB.cam);
+    const hit = ray.intersectObjects([...CB.cubes.values(), CB.floor], false)[0]; if (!hit) return; const erase = CB.erase || right, both = (x, y, z, p) => { cbSet(x, y, z, p); if (CB.mirror && x) cbSet(-x, y, z, p); };
+    if (hit.object === CB.floor) { if (!erase && hit.face.normal.y > .5) both(Math.round(hit.point.x), 0, Math.round(hit.point.z), CB.paint); }
+    else { const v = hit.object.userData.v; if (erase) both(v[0], v[1], v[2], null); else { const n = hit.face.normal; both(v[0] + Math.round(n.x), v[1] + Math.round(n.y), v[2] + Math.round(n.z), CB.paint); } }
+    sfx.place(); cbInfo();
+  }
+  function cbInfo() { $('cbInfo').textContent = CB.vox.size + ' of ' + PL.VOX.MAX + ' blocks'; $('cbGo').disabled = CB.vox.size < 1; }
+  function cbClear() { [...CB.cubes.keys()].forEach(k => { const q = k.split(',').map(Number); cbSet(q[0], q[1], q[2], null); }); }
+  function cbShape(name) { cbClear(); CB_SHAPES[name].forEach(bx => { for (let x = bx[0]; x <= bx[3]; x++) for (let y = bx[1]; y <= bx[4]; y++) for (let z = bx[2]; z <= bx[5]; z++) cbSet(x, y, z, bx[6] === 100 ? CB_COLORS.length : bx[6]); }); if (!$('cbName').value) $('cbName').value = name; cbInfo(); }
+  function cbOpen(kind) {
+    if (!CB.r) cbInit(); cbClear(); CB.mats = {}; CB.pal = cbPalette(); CB.edit = 0; CB.paint = Math.min(CB.paint, CB.pal.length - 1); CB.erase = false; $('cbName').value = '';
+    if (kind && kind.spec.plan === 'built') {                   // change one you made before: its colors come first
+      const S = kind.spec; CB.edit = kind.id; $('cbName').value = kind.name; CB.move = S.move; CB.act = S.act; CB.size = S.size;
+      const map = S.pal.map(q => { let i = CB.pal.findIndex(c => c.k === q[3] && c.c[0] === q[0] && c.c[1] === q[1] && c.c[2] === q[2]); if (i < 0) { i = CB.pal.length; CB.pal.push({ c: q.slice(0, 3), k: q[3], name: 'Color' }); } return i; });
+      for (let i = 0; i + 3 < S.vox.length; i += 4) cbSet(S.vox[i], S.vox[i + 1], S.vox[i + 2], map[S.vox[i + 3]]);
+    }
+    cbDraw(); cbInfo();
+  }
+  function cbDraw() {
+    const pal = $('cbPal'); pal.innerHTML = '';
+    CB.pal.forEach((q, i) => { const b = document.createElement('button'); b.className = 'cbSw' + (i === CB.paint && !CB.erase ? ' on' : ''); b.title = q.name; b.style.background = 'rgb(' + q.c.join(',') + ')'; if (q.k === 2) b.textContent = '👀'; if (q.k === 1) b.textContent = '✨'; b.onclick = () => { CB.paint = i; CB.erase = false; sfx.click(); cbDraw(); }; pal.appendChild(b); });
+    $('cbErase').classList.toggle('on', CB.erase); $('cbMirror').classList.toggle('on', CB.mirror);
+    const seg = (id, list, get, set) => { const el = $(id); el.innerHTML = ''; list.forEach(v => { const b = document.createElement('button'); b.textContent = v[1]; if (get() === v[0]) b.classList.add('on'); b.onclick = () => { set(v[0]); sfx.click(); cbDraw(); }; el.appendChild(b); }); };
+    seg('cbMove', [['walk', '🚶 Walks'], ['hop', '🦘 Hops'], ['fly', '🕊️ Flies'], ['swim', '🌊 Swims']], () => CB.move, v => { CB.move = v; });
+    seg('cbSize', [[.5, 'Small'], [1, 'Medium'], [1.7, 'Big'], [2.6, 'Giant']], () => CB.size, v => { CB.size = v; });
+    seg('cbAct', [['follow', '💛 Follows you'], ['wander', '🧭 Wanders'], ['flee', '🙈 Shy'], ['dance', '💃 Dances']], () => CB.act, v => { CB.act = v; });
+    const sh = $('cbShapes'); if (!sh.children.length) Object.keys(CB_SHAPES).forEach(n => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = n; b.onclick = () => { if (CB.vox.size && !confirm('Start over from the ' + n + ' shape?')) return; sfx.forge(); cbShape(n); }; sh.appendChild(b); });
+    $('cbGo').textContent = CB.edit ? '✨ Save changes' : '✨ Bring it to life';
+  }
+  $('cbErase').onclick = () => { CB.erase = !CB.erase; sfx.click(); cbDraw(); }; $('cbMirror').onclick = () => { CB.mirror = !CB.mirror; sfx.click(); cbDraw(); };
+  $('cbClear').onclick = () => { if (CB.vox.size && confirm('Take away all the blocks?')) { cbClear(); cbInfo(); } };
+  $('cbGo').onclick = () => {
+    if (!CB.vox.size) return; const used = [], vox = []; let minY = 99; CB.vox.forEach(v => { minY = Math.min(minY, v[1]); });
+    CB.vox.forEach(v => { let i = used.indexOf(v[3]); if (i < 0) { i = used.length; used.push(v[3]); } vox.push(v[0], v[1] - minY, v[2], i); });
+    const spec = { plan: 'built', vox, pal: used.map(i => CB.pal[i].c.map(Math.round).concat([CB.pal[i].k])), size: CB.size, move: CB.move, act: CB.act, speed: 1, skills: {}, seed: 1, fat: 1, len: 1, legs: 1, skin: PL.parsePrompt('gray smooth', 0).spec };
+    const name = ($('cbName').value.trim() || 'Block Buddy').replace(/[<>]/g, '').slice(0, 26), was = CB.edit;
+    if (!was && Mobs.kinds.filter(k => k && !k.wild).length >= 60) { toast('You have a lot of creatures. Throw one away in My stuff first.', 4); return; }
+    if (!was && !pay(2, 'invent a creature')) return;
+    if (guest && !was) { Net.send({ t: 'newkind', def: { name, prompt: '', variant: 0, spec } }); play(); toast('Sending your creature to the world…', 2); return; }
+    const k = Mobs.addKind({ id: was || undefined, name, prompt: '', variant: 0, spec }); if (!k) return;
+    if (Net.online) out(guest ? { t: 'editkind', def: defOf(k) } : { t: 'kind', def: defOf(k) });
+    CB.edit = 0; if (!was) hotbar[sel] = MOB + k.id; drawBar(); sfx.forge(); save(); play();
+    toast(was ? name + ' is updated. Every one of them in your world changed too.' : 'New creature: ' + name + (touch ? '! Tap the ground to bring one to life.' : '! Right click the ground to bring one to life.'), 5);
+  };
+  setInterval(() => { if (state !== 'cbuild' || !CB.r) return; const d = 19, cp = Math.cos(CB.pitch); CB.cam.position.set(Math.sin(CB.yaw) * d * cp, 3.5 + Math.sin(CB.pitch) * d, Math.cos(CB.yaw) * d * cp); CB.cam.lookAt(0, 3.5, 0); CB.r.render(CB.sc, CB.cam); }, 40);
+
+  /* ---------- the camera: photo mode and selfie mode ---------- */
+  let cam = null;
+  const FILTERS = [['Normal', ''], ['Sunny', 'saturate(1.35) sepia(.22) brightness(1.05)'], ['Cool', 'hue-rotate(-14deg) saturate(1.15) brightness(1.04)'], ['Dreamy', 'saturate(1.7) contrast(.92) brightness(1.1)'], ['Black & white', 'grayscale(1) contrast(1.15)'], ['Old photo', 'sepia(.85) contrast(1.05)'], ['Spooky', 'hue-rotate(60deg) saturate(.7) contrast(1.25) brightness(.85)']];
+  const POSES = ['Stand', 'Wave', 'Cheer', 'Show it off', 'Hero'];
+  const me = { id: '__me', name: '', g: new THREE.Group() }; me.g.visible = false; scene.add(me.g);
+  function camDress() { pinfo.__me = myInfo(); dress(me); delete pinfo.__me; cam.held = hotbar[sel] + wrist + JSON.stringify(getLook()).length; }
+  function camOpen(selfie) {
+    if (riding) getOff(); play(); cam = cam || { filter: 0, pose: 1, dist: 2.6, fov: 75, t: 0, last: 0 }; cam.selfie = selfie; if (selfie) camDress(); me.g.visible = selfie;
+    document.body.classList.add('photo'); $('camBar').classList.remove('hide'); camBar();
+    toast(touch ? (selfie ? '🤳 Selfie! Tap 📸 to take it.' : '📷 Photo mode! Tap 📸 to take a picture.') : (selfie ? '🤳 Selfie! Click to take it. C changes your pose.' : '📷 Photo mode! Click to take a picture.'), 4);
+  }
+  function camClose() { if (!cam) return; cam = null; me.g.visible = false; document.body.classList.remove('photo'); $('camBar').classList.add('hide'); renderer.domElement.style.filter = ''; camera.fov = 75; camera.updateProjectionMatrix(); fp.refresh(); }
+  function camBar() {
+    $('camMode').textContent = cam.selfie ? '🧍 Photo mode' : '🤳 Selfie'; $('camFilter').textContent = '🎨 ' + FILTERS[cam.filter][0]; $('camPose').textContent = '🕺 ' + POSES[cam.pose]; $('camPose').classList.toggle('hide', !cam.selfie);
+    $('camKeys').textContent = touch ? '' : 'Click: take it · Right click or R: ' + (cam.selfie ? 'photo mode' : 'selfie') + ' · F: filter' + (cam.selfie ? ' · C: pose' : '') + ' · Z X: zoom · Q: done';
+    renderer.domElement.style.filter = FILTERS[cam.filter][1];
+  }
+  function camFlip() { const t = performance.now(); if (t - cam.last < 350) return; cam.last = t; cam.selfie = !cam.selfie; if (cam.selfie) camDress(); me.g.visible = cam.selfie; sfx.click(); camBar(); }
+  function camSnap() { const t = performance.now(); if (t - cam.last < 700) return; cam.last = t; cam.snap = true; }
+  function camZoom(d) { if (cam.selfie) cam.dist = U.clamp(cam.dist + d * .5, 1.4, 6); else cam.fov = U.clamp(cam.fov + d * 10, 25, 95); }
+  function camKey(k) {
+    if (k === 'KeyQ' || k === 'Escape') camClose(); else if (k === 'KeyF') { cam.filter = (cam.filter + 1) % FILTERS.length; sfx.click(); camBar(); } else if (k === 'KeyC') { cam.pose = (cam.pose + 1) % POSES.length; sfx.click(); camBar(); }
+    else if (k === 'KeyR') camFlip(); else if (k === 'KeyZ') camZoom(-1); else if (k === 'KeyX') camZoom(1); else if (k === 'Tab' || k === 'KeyE' || k === 'KeyK' || k === 'KeyN' || k === 'KeyP') { camClose(); return false; } else return false;
+    return true;
+  }
+  function camStep(dt) {
+    cam.t += dt; if (camera.fov !== (cam.selfie ? 60 : cam.fov)) { camera.fov = cam.selfie ? 60 : cam.fov; camera.updateProjectionMatrix(); }
+    if (!cam.selfie) return;
+    if (cam.held !== hotbar[sel] + wrist + JSON.stringify(getLook()).length) camDress();
+    const hx = P.x, hy = P.y + 1.5, hz = P.z, pt = U.clamp(P.pitch, -.5, .9), cp = Math.cos(pt), fx = -Math.sin(P.yaw) * cp, fy = Math.sin(pt), fz = -Math.cos(P.yaw) * cp; let d = 0;
+    while (d < cam.dist) { const m = mats[PL.getBlock(Math.floor(hx + fx * (d + .3)), Math.floor(hy + fy * (d + .3)), Math.floor(hz + fz * (d + .3)))]; if (m && m.solid) break; d += .1; }
+    camera.position.set(hx + fx * d, hy + fy * d, hz + fz * d); camera.lookAt(hx, hy - .15, hz);
+    me.g.position.set(P.x, P.y, P.z); me.g.rotation.y = P.yaw; const a = me.arms, hand = me.handArm, other = me.watchArm, walk = Math.hypot(P.vx, P.vz) > .5 ? Math.sin(cam.t * 9) * .7 : 0, t = cam.t;
+    me.legs[0].rotation.x = walk; me.legs[1].rotation.x = -walk; a.forEach(x => x.rotation.set(0, 0, 0)); me.head.rotation.set(0, 0, 0);
+    const side = arm => arm === a[0] ? -1 : 1, pose = POSES[cam.pose];
+    if (pose === 'Wave') { other.rotation.z = side(other) * (2.5 + Math.sin(t * 7) * .35); me.head.rotation.z = Math.sin(t * 3.5) * .08; if (me.holding) hand.rotation.x = .55; }
+    else if (pose === 'Cheer') { a.forEach(x => { x.rotation.z = side(x) * (2.7 + Math.sin(t * 9) * .15); }); me.g.position.y += Math.abs(Math.sin(t * 6)) * .14; }
+    else if (pose === 'Show it off') { hand.rotation.x = 1.5 + Math.sin(t * 2) * .08; hand.rotation.z = side(hand) * -.25; other.rotation.z = side(other) * .5; }
+    else if (pose === 'Hero') { a.forEach(x => { x.rotation.z = side(x) * .65; x.rotation.x = -.25; }); me.head.rotation.x = -.15; }
+    else { a[0].rotation.x = -walk; a[1].rotation.x = walk; if (me.holding) hand.rotation.x = .55; }
+  }
+  let photoN = 0;
+  function camSave() {                    // copy what the game just drew into a picture file
+    const src = renderer.domElement, k = Math.min(1, 1920 / src.width), cv = document.createElement('canvas'); cv.width = Math.round(src.width * k); cv.height = Math.round(src.height * k); const g = cv.getContext('2d');
+    g.filter = FILTERS[cam.filter][1] || 'none'; g.drawImage(src, 0, 0, cv.width, cv.height); g.filter = 'none';
+    const fs = Math.max(14, Math.round(cv.height * .028)); g.font = '800 ' + fs + 'px system-ui,sans-serif'; g.textAlign = 'right'; g.textBaseline = 'bottom'; g.lineWidth = fs / 5; g.strokeStyle = 'rgba(12,10,32,.75)'; g.strokeText('Promptlands', cv.width - fs * .6, cv.height - fs * .5); g.fillStyle = '#ffb938'; g.fillText('Promptlands', cv.width - fs * .6, cv.height - fs * .5);
+    const fl = $('flash'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go'); tone(1400, 700, .06, 'square', .05); setTimeout(() => tone(900, 500, .07, 'square', .05), 70);
+    cv.toBlob(b => { if (!b) return; const url = URL.createObjectURL(b), a = document.createElement('a'); a.href = url; a.download = 'promptlands-' + (cam && cam.selfie ? 'selfie' : 'photo') + '-' + (++photoN) + '.png'; document.body.appendChild(a); a.click(); a.remove();
+      const pv = $('camLast'); pv.src = url; pv.classList.remove('hide'); PL.lastPhoto = { w: cv.width, h: cv.height, size: b.size }; toast('📸 Saved to your downloads!', 2.5); }, 'image/png');
+  }
+  $('camSnap').onclick = () => { if (cam) camSnap(); }; $('camMode').onclick = () => { if (cam) camFlip(); }; $('camFilter').onclick = () => { if (cam) camKey('KeyF'); }; $('camPose').onclick = () => { if (cam) camKey('KeyC'); };
+  $('camIn').onclick = () => { if (cam) camZoom(-1); }; $('camOut').onclick = () => { if (cam) camZoom(1); }; $('camX').onclick = camClose;
+
+  /* ---------- the map: everywhere you have been, seen from above ---------- */
+  const seen = new Set(), tiles = new Map(); let seenAt = '', mapZoom = 2, mapX = 0, mapZ = 0, mapFollow = true;
+  function markSeen() {                   // remember the land around you as you walk
+    if (state !== 'play') return; const cx = Math.floor(P.x / 16), cz = Math.floor(P.z / 16), k = cx + ',' + cz; if (k === seenAt) return; seenAt = k;
+    for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) if (dx * dx + dz * dz <= 5) seen.add((cx + dx) + ',' + (cz + dz));
+    if (seen.size > 6000) { const it = seen.values(); while (seen.size > 5500) seen.delete(it.next().value); } PL.changed = true;
+  }
+  function mapTile(k) {                   // a 16 x 16 picture of one chunk from above
+    const q = k.split(','), cx = +q[0], cz = +q[1], had = PL.chunks.has(k), c = PL.peekChunk(cx, cz), d = c.data, cv = document.createElement('canvas'); cv.width = cv.height = 16; const g = cv.getContext('2d'), im = g.createImageData(16, 16);
+    for (let i = 0; i < 256; i++) {
+      let y = PL.CH - 1; while (y > 0 && !d[i + y * 256]) y--; const m = mats[d[i + y * 256]]; let col = m ? PL.blockColor(m) : [60, 60, 70], sh = U.clamp(.72 + (y - PL.SEA) / 70, .6, 1.2);
+      if (m && m.liquid) { let dep = 0; while (y - dep > 1 && mats[d[i + (y - dep) * 256]] && mats[d[i + (y - dep) * 256]].liquid) dep++; sh = U.clamp(1 - dep * .07, .55, 1); }
+      else if (i > 15) { let y2 = PL.CH - 1; while (y2 > 0 && !d[i - 16 + y2 * 256]) y2--; if (y2 > y) sh *= .86; else if (y2 < y) sh *= 1.1; }       // a little shadow on slopes
+      im.data[i * 4] = Math.min(255, col[0] * sh); im.data[i * 4 + 1] = Math.min(255, col[1] * sh); im.data[i * 4 + 2] = Math.min(255, col[2] * sh); im.data[i * 4 + 3] = 255;
+    }
+    g.putImageData(im, 0, 0); if (!had && !c.mesh) PL.chunks.delete(k); tiles.set(k, cv); return cv;
+  }
+  function openMap() {
+    mapFollow = true; const cx = Math.floor(P.x / 16), cz = Math.floor(P.z / 16); for (let dz = -4; dz <= 4; dz++) for (let dx = -4; dx <= 4; dx++) tiles.delete((cx + dx) + ',' + (cz + dz));   // the land near you may have changed
+    seenAt = ''; const st = state; state = 'play'; markSeen(); state = st; drawMap();
+  }
+  function drawMap() {
+    const cv = $('mapCv'), g = cv.getContext('2d'), W = cv.width, H = cv.height, z = mapZoom; if (mapFollow) { mapX = P.x; mapZ = P.z; }
+    g.fillStyle = '#0e0b2c'; g.fillRect(0, 0, W, H); g.imageSmoothingEnabled = false;
+    const sx = x => Math.round(W / 2 + (x - mapX) * z), sz = v => Math.round(H / 2 + (v - mapZ) * z);
+    const c0 = Math.floor((mapX - W / 2 / z) / 16), c1 = Math.floor((mapX + W / 2 / z) / 16), r0 = Math.floor((mapZ - H / 2 / z) / 16), r1 = Math.floor((mapZ + H / 2 / z) / 16); let made = 0, waiting = 0;
+    for (let cz = r0; cz <= r1; cz++) for (let cx = c0; cx <= c1; cx++) {
+      const k = cx + ',' + cz; if (!seen.has(k)) { if ((cx + cz) & 1) { g.fillStyle = '#120f36'; g.fillRect(sx(cx * 16), sz(cz * 16), 16 * z, 16 * z); } continue; }
+      let t = tiles.get(k); if (!t) { if (made < 10) { t = mapTile(k); made++; } else { waiting++; g.fillStyle = '#2a2668'; g.fillRect(sx(cx * 16), sz(cz * 16), 16 * z, 16 * z); continue; } }
+      g.drawImage(t, sx(cx * 16), sz(cz * 16), 16 * z, 16 * z);
+    }
+    const mark = (x, v, icon, label) => { const a = sx(x), b = sz(v); if (a < -20 || b < -20 || a > W + 20 || b > H + 20) return; g.font = '18px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(icon, a, b); if (label) { g.font = '700 12px system-ui,sans-serif'; g.lineWidth = 3; g.strokeStyle = '#0c0a20'; g.strokeText(label, a, b + 16); g.fillStyle = '#fff'; g.fillText(label, a, b + 16); } };
+    g.fillStyle = '#fff';
+    for (let rz = Math.floor((mapZ - H / 2 / z) / 256); rz <= Math.floor((mapZ + H / 2 / z) / 256); rz++) for (let rx = Math.floor((mapX - W / 2 / z) / 256); rx <= Math.floor((mapX + W / 2 / z) / 256); rx++) { const R = PL.gen >= 2 && PL.portalRuin(rx * 256 + 1, rz * 256 + 1); if (R && seen.has((R.ax >> 4) + ',' + (R.az >> 4))) mark(R.ax, R.az, '🌀', 'Portal'); }
+    if (P.home) mark(P.home[0], P.home[2], '🏠', 'Home'); if (site && site.list.length) mark(site.list[0].x, site.list[0].z, '📐', site.b.name);
+    others.forEach((o, id) => mark(o.x, o.z, '🧑', names[id] || 'Friend'));
+    g.save(); g.translate(sx(P.x), sz(P.z)); g.rotate(-P.yaw); g.beginPath(); g.moveTo(0, -11); g.lineTo(8, 9); g.lineTo(0, 5); g.lineTo(-8, 9); g.closePath(); g.fillStyle = '#ffb938'; g.strokeStyle = '#0c0a20'; g.lineWidth = 2.5; g.fill(); g.stroke(); g.restore();
+    g.font = '800 14px system-ui,sans-serif'; g.fillStyle = '#c9c3ff'; g.textAlign = 'center'; g.fillText('N', W / 2, 12);
+    $('mapInfo').textContent = 'You are at ' + Math.floor(P.x) + ', ' + Math.floor(P.z) + ' · ' + seen.size + ' pieces of land explored' + (waiting ? ' · drawing…' : '');
+  }
+  setInterval(() => { if (state === 'map') drawMap(); }, 120);
+  (() => {
+    const cv = $('mapCv'); let drag = null;
+    cv.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener('pointermove', e => { if (!drag) return; const k = cv.width / cv.getBoundingClientRect().width / mapZoom; mapFollow = false; mapX -= (e.clientX - drag[0]) * k; mapZ -= (e.clientY - drag[1]) * k; drag = [e.clientX, e.clientY]; });
+    cv.addEventListener('pointerup', () => { drag = null; }); cv.addEventListener('pointercancel', () => { drag = null; });
+    const zoom = d => { const zs = [1, 2, 4, 8]; mapZoom = zs[U.clamp(zs.indexOf(mapZoom) + d, 0, 3)]; sfx.click(); };
+    cv.addEventListener('wheel', e => { e.preventDefault(); zoom(e.deltaY < 0 ? 1 : -1); }, { passive: false });
+    $('mapIn').onclick = () => zoom(1); $('mapOut').onclick = () => zoom(-1); $('mapMe').onclick = () => { mapFollow = true; sfx.click(); };
+  })();
+
   /* ---------- your own arm, and the thing it is holding ---------- */
   const fp = (function () {
     const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, .02, 12); PL.fpCam = cam;
@@ -1804,7 +2085,7 @@
       worldPowers(dt); advStep(dt);
       target = raycast();
       if (held && (target || (held === 1 && wep())) && (!ctarget || (held === 1 && wep())) && (held === 1 || hotbar[sel] < MOB)) { repeat -= dt; if (repeat <= 0) { repeat = !surv || held === 2 ? .17 : wep() && wep().spec.mine ? .15 : wep() ? .3 : .4; if (held === 1) breakBlock(); else placeBlock(); target = raycast(); } }
-      camera.position.set(P.x, P.y + 1.62 + rideUp(), P.z); camera.rotation.set(P.pitch, P.yaw, 0);
+      camera.position.set(P.x, P.y + 1.62 + rideUp(), P.z); camera.rotation.set(P.pitch, P.yaw, 0); if (cam) camStep(dt);
       if (shake > 0) { shake -= dt; camera.position.x += (Math.random() - .5) * shake * .5; camera.position.y += (Math.random() - .5) * shake * .5; }
       $('mode').textContent = riding ? '🐎 Riding ' + riding.kind.name : climbing ? '🧗 Climbing' : P.fly ? '🕊️ Flying' : ''; if (touch) $('tDown').classList.toggle('hide', !P.fly);
     } else if (state === 'title') {              // slowly circle over the land behind the title
@@ -1818,9 +2099,9 @@
     stepRide();
     if (state === 'play' || state === 'title' || Net.online) { ambientFx(dt); stepParticles(dt); Mobs.update(dt, P, Net.online && others.size ? [...others.values()] : null); stepOthers(dt); }
     skyStep(state === 'play' || state === 'title' || Net.online ? dt : 0);
-    bpStep(dt);
+    bpStep(dt); markSeen();
     renderer.render(scene, camera);
-    fp.draw(dt);
+    if (cam && state === 'play') { if (cam.snap) { cam.snap = false; camSave(); } } else fp.draw(dt);
   }
 
   /* ---------- start ---------- */
@@ -1841,6 +2122,6 @@
     else if (kind === 'fire') { const fx = Math.sin(e.yaw), fz = Math.cos(e.yaw), d = e.r + .25; spawn(e.x + fx * d, e.y + e.h * .72, e.z + fz * d, fx * (3 + Math.random() * 2) + (Math.random() - .5), (Math.random() - .3) * 1.2, fz * (3 + Math.random() * 2) + (Math.random() - .5), [1, .3 + Math.random() * .6, .08], .35 + Math.random() * .3, 1); }
   };
   Mobs.hooks.spark = e => spawn(e.x + (Math.random() - .5) * e.r * 2, e.y + Math.random() * e.h, e.z + (Math.random() - .5) * e.r * 2, 0, .4, 0, [1, 1, .8], .8, 1);
-  PL.game = { addKitBp, kitWeapon, get bps() { return bps; }, get site() { return site; }, get bpHold() { return bpHold; }, bpTake, bpBuildAll, bpCancel, get look() { return getLook(); }, get pinfo() { return pinfo; }, say, addGear, get surv() { return surv; }, get hp() { return hp; }, get sparks() { return sparks; }, get inv() { return inv; }, get gear() { return gear; }, runCommand, freshWorld, hurtMob, damage, pad, key(k, on) { keys[k] = on; }, getOn, getOff, get riding() { return riding; }, P, Mobs, others, get guest() { return guest; }, get time() { return time; }, play, openPanel, toast, save, breakBlock, placeBlock, explode, get target() { return target; }, get hotbar() { return hotbar; }, setSel(i) { sel = i; drawBar(); }, setTime(t) { time = t; } };
+  PL.game = { get brush() { return brush; }, setBrush, WB, CB, cbSet, cbShape, camOpen, camClose, get cam() { return cam; }, get seen() { return seen; }, addKitBp, kitWeapon, get bps() { return bps; }, get site() { return site; }, get bpHold() { return bpHold; }, bpTake, bpBuildAll, bpCancel, get look() { return getLook(); }, get pinfo() { return pinfo; }, say, addGear, get surv() { return surv; }, get hp() { return hp; }, get sparks() { return sparks; }, get inv() { return inv; }, get gear() { return gear; }, runCommand, freshWorld, hurtMob, damage, pad, key(k, on) { keys[k] = on; }, getOn, getOff, get riding() { return riding; }, P, Mobs, others, get guest() { return guest; }, get time() { return time; }, play, openPanel, toast, save, breakBlock, placeBlock, explode, get target() { return target; }, get hotbar() { return hotbar; }, setSel(i) { sel = i; drawBar(); }, setTime(t) { time = t; } };
   requestAnimationFrame(frame);
 })();

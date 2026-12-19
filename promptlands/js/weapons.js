@@ -97,8 +97,11 @@
   /* ---------- the picture: 32x32, drawn along the diagonal from the handle (bottom left) to the tip (top right) ----------
      t is how far along the weapon a dot is (0 to 34), s is how far to the side (up and left is plus). */
   PL.WEAPON_GRIP = { sword: 5, dagger: 8, axe: 7, pickaxe: 7, hammer: 10, spear: 13, bow: 17, wand: 6 };
+  /* art a player painted: { pal: up to 16 colors, px: 256 letters for a 16 x 16 picture, '.' for nothing } */
+  PL.cleanArt = function (a) { if (!a || typeof a !== 'object' || typeof a.px !== 'string' || !/^[0-9a-f.]{256}$/.test(a.px) || !Array.isArray(a.pal) || !a.pal.length || a.pal.length > 16) return undefined; return { px: a.px, pal: a.pal.map(c => Array.isArray(c) ? [0, 1, 2].map(i => U.clamp(c[i] | 0, 0, 255)) : [128, 128, 128]) }; };
   PL.weaponPixels = function (S) {
     const N = 32, px = new Uint8ClampedArray(N * N * 4), head = new Uint8Array(N * N);
+    if (S.art) { for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const ch = S.art.px[(x >> 1) + (y >> 1) * 16]; if (ch === '.') continue; const c = S.art.pal[parseInt(ch, 16)] || [128, 128, 128], i = (x + y * N) * 4, k = ((x >> 1) + (y >> 1)) % 2 ? 1 : .95; px[i] = c[0] * k; px[i + 1] = c[1] * k; px[i + 2] = c[2] * k; px[i + 3] = 255; } return px; }
     const c1 = S.c1, c2 = S.c2, wood = [132, 88, 48], glow = S.el && ELEMENTS[S.el] ? ELEMENTS[S.el].color : null, T = S.type;
     const sh = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
     const lit = (c, s, w) => sh(c, s > w * .4 ? 1.24 : s < -w * .4 ? .72 : 1);
