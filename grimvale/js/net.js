@@ -1,9 +1,9 @@
-/* Genre Clash: playing together. Room codes over PeerJS (peer-to-peer), the same way Promptlands does it.
+/* Grimvale: playing together. Room codes over PeerJS (peer-to-peer), the same way Promptlands does it.
    The player who opens the room is the host: their browser runs the match and passes everything along.
    Add ?fakenet to the address to test with two tabs of one browser and no internet (uses BroadcastChannel). */
 (function () {
   'use strict';
-  const PL = window.GC, FAKE = /[?&]fakenet/.test(location.search), PREFIX = 'genreclash-v1-';
+  const PL = window.GC, FAKE = /[?&]fakenet/.test(location.search), PREFIX = 'grimvale-v1-';
   const Net = PL.Net = {
     peer: null, online: false, isHost: false, code: null, myId: null,
     conns: {}, hostConn: null, onMessage: null, onJoin: null, onLeave: null, onStatus: null, MAX: 9

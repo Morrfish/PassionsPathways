@@ -1,6 +1,6 @@
-# Genre Clash
+# Grimvale
 
-A first-person, 5 vs 5 hero shooter that runs in the browser. Fifteen original heroes, each one standing for a kind of video game
+A first-person, 5 vs 5 hero shooter that runs in the browser. Twenty-one original heroes, each one standing for a kind of video game
 (the arcade brawler, the fantasy knight, the mech pilot, the platformer mascot, the farming sim farmer...), fight over objectives.
 Up to 10 people play together with a room code. Computer players fill any empty places, so every mode can be practiced alone.
 
@@ -9,10 +9,10 @@ No accounts and no server: online play is peer-to-peer with PeerJS, the same way
 ## Game modes and arenas
 | Mode | How to win | Arenas |
 |---|---|---|
-| Push the Cart | Blue stands near the cart to move it to the end of the line. Red stops them until time runs out. A checkpoint adds time. | Canyon Line, Snowline Depot |
-| Hold the Point | Stand on the middle point to take it, then hold it until your team reaches 100%. | Neon Arcade, Pixel Port, Paper Dojo |
-| Capture the Flag | Carry the other team's flag back to yours. First to 3. | Castle Courts, Jungle Ruins, Pixel Port |
-| Team Battle | First team to 25 knockouts. | Neon Arcade, Pixel Port, Paper Dojo, Jungle Ruins |
+| Push the Cart | Blue stands near the cart to move it to the end of the line. Red stops them until time runs out. A checkpoint adds time. | Canyon Line, Snowline Depot, Ember Forge, Market Row |
+| Hold the Point | Stand on the middle point to take it, then hold it until your team reaches 100%. | Neon Arcade, Pixel Port, Paper Dojo, Gloomwood, Star Station |
+| Capture the Flag | Carry the other team's flag back to yours. First to 3. | Castle Courts, Jungle Ruins, Pixel Port, Gloomwood, Coral Cove |
+| Team Battle | First team to 25 knockouts. | Neon Arcade, Pixel Port, Paper Dojo, Jungle Ruins, Gloomwood, Star Station, Coral Cove |
 | Training Room | Targets that do not fight back, hurt friends to heal, and powers that recharge fast. | Training Room |
 
 The host picks the arena in the lobby, or leaves it on Any.
@@ -25,16 +25,24 @@ The host picks the arena in the lobby, or leaves it on Any.
 | Tank | Hex-9 | Mech battler | Twin Autocannons | Jump Jets | Micro Missiles | Full Burst |
 | Tank | Kerplunk | Platformer | Bubble Spit | Belly Flop | Tongue Snatch | Power-Up |
 | Tank | Tundra | Survival crafting | Rivet Gun | Quick Wall | Campfire | Stronghold |
+| Tank | Blitz | Sports game | Ball Cannon | Tackle | Huddle Up | Stampede |
+| Tank | Lanternjack | Spooky adventure | Harvest Scythe | Vine Hook | Gloom Patch | Midnight Harvest |
 | Damage | Vex | Sci-fi shooter | Pulse Rifle | Sprint | Frag | Smart Lock |
 | Damage | Kiro | Ninja action | Star Fan | Shadow Step | Smoke Bomb | Thousand Cuts |
 | Damage | Calloway | Western | Six-Shooter | Tumble | Flash Powder | Dead Aim |
 | Damage | Pyra Lux | Spell caster RPG | Ember Bolt | Blink | Frost Ring | Meteor |
 | Damage | Rosa Redline | Racing | Nitro SMGs | Nitro Boost | Oil Slick | Burnout |
+| Damage | Jab | Fighting game | One-Two | Dash Punch | Rising Upper | Final Round |
+| Damage | Marlow | Stealth game | Quiet Rifle | Cloak | Grapple | Rail Shot |
 | Support | Sister Mend | Party healer | Mending Staff | Guardian Leap | Blessing | Miracle |
 | Support | DJ Tempo | Rhythm game | Beat Blaster | Tempo Up | Bass Kick | Grand Finale |
 | Support | Sprocket | Puzzle game | Block Launcher | Bubble Shield | Slow Field | Line Clear |
 | Support | Juniper | Farming sim | Seed Slinger | Healing Sprout | Bramble Snare | Harvest Moon |
 | Support | Captain Quill | Strategy game | Signal Pistol | Battle Standard | Field Rations | Reinforcements |
+| Support | Chef Saffron | Cooking game | Soup Ladle | Hot Sauce | Pepper Cloud | Grand Banquet |
+| Support | Pip | Creature collector | Treat Tosser | Guard Buddy | Berry Toss | Best Friends |
+
+A list of every hero with a picture prompt for each, and one for the logo, is in `ART_PROMPTS.md`.
 
 ## Controls
 - **Keyboard and mouse:** W A S D move, mouse looks, left click fires, right click is a second fire for some heroes, Space jumps,
@@ -62,6 +70,7 @@ and crates. A map picks its look with `tex` and `floor` in `js/maps.js`. There a
 - `js/sim.js` – the match engine: movement, weapons, the powers (`ABIL`), and each mode's rules (`MODE`).
 - `js/bots.js` – computer players: path finding, aiming, when to use powers. Easy, Normal and Hard.
 - `js/game.js` – the 3D view, HUD, menus, sound, and what the host and guests send each other.
+- `ART_PROMPTS.md` – what each hero looks like, as prompts for making pictures, plus a logo prompt.
 - `js/net.js` – room codes over PeerJS (from Promptlands). Up to 10 players.
 
 ## Playing together
