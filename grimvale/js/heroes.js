@@ -224,12 +224,76 @@
   const MAINM = new THREE.MeshLambertMaterial({ vertexColors: true }), GLOWM = new THREE.MeshBasicMaterial({ vertexColors: true });
   GC.loadModels = function () {
     if (!window.GLTFLoader || /[?&]boxes/.test(location.search)) return; const L = new window.GLTFLoader();
-    GC.HEROES.map(h => h.id).concat(['prop_cart', 'prop_turret', 'prop_sprout', 'prop_flag']).forEach(n => L.load('models/' + n + '.glb?v=4', g => { GC.models[n] = g.scene; GC.modelsLoaded++; }, undefined, () => { }));
+    GC.HEROES.map(h => h.id).concat(Object.keys(RIGS).map(k => k + '_gear'), ['prop_cart', 'prop_turret', 'prop_sprout', 'prop_flag']).forEach(n => L.load('models/' + n + '.glb?v=5', g => { g.scene.animations = g.animations; GC.models[n] = g.scene; GC.modelsLoaded++; }, undefined, () => { }));
   };
   function paint(o, team) { o.traverse(m => { if (m.isMesh) m.material = m.material.name === 'TEAM' ? mat(team) : m.material.name === 'GLOW' ? GLOWM : MAINM; }); return o; }
   /* a copy of a prop (cart, turret, sprout, flag) in a team's color, or null if it has not loaded */
   GC.prop = function (name, team) { const src = GC.models['prop_' + name]; return src ? paint(src.clone(true), team) : null; };
-  function modelGun(h) { const src = GC.models[h.id], g = src && src.getObjectByName('gun'); return g ? paint(g.clone(true), 0xffffff) : null; }
+  function modelGun(h) { const src = GC.models[h.id + '_gear'] || GC.models[h.id], g = src && src.getObjectByName('gun'); return g ? paint(g.clone(true), 0xffffff) : null; }
+
+
+  /* ---------------- heroes with a real skeleton (made by blender/build_rigged.py). The model has Walking and Running animations;
+     standing still is one held frame of the walk. Gear (weapon, shield) comes from <id>_gear.glb and is fixed to a hand or arm bone.
+     idle: which moment of the walk to stand in (0..1). hand / arm: bone names. hold: bones kept as they are when standing, so the shield arm stays steady. ---------------- */
+  const RIGS = { bulwark: { idle: .1, height: 1.86, hand: 'mixamorigRightHand', arm: 'mixamorigRightArm', spine: 'mixamorigSpine1', shieldArm: 'mixamorigLeftForeArm', hips: 'mixamorigHips', hold: ['mixamorigLeftShoulder', 'mixamorigLeftArm', 'mixamorigLeftForeArm', 'mixamorigLeftHand'] } };
+  GC.RIGS = RIGS;
+  GC.hasModel = id => !!GC.models[id] && (!RIGS[id] || !!GC.models[id + '_gear']);
+  function cloneRig(src) {
+    const map = new Map(), back = new Map(), c = src.clone(true);
+    (function walk(a, b) { map.set(a, b); back.set(b, a); for (let i = 0; i < a.children.length; i++) walk(a.children[i], b.children[i]); })(src, c);
+    c.traverse(n => { if (n.isSkinnedMesh) { const o = back.get(n); n.skeleton = new THREE.Skeleton(o.skeleton.bones.map(b => map.get(b)), o.skeleton.boneInverses); n.bind(n.skeleton, o.bindMatrix); n.frustumCulled = false; } });
+    return c;
+  }
+  /* the model's own colors for blue; for red, the blue cloth is repainted red */
+  const rigMats = {};
+  function rigMat(id, src, red) {
+    const k = id + (red ? 'r' : 'b'); if (rigMats[k]) return rigMats[k];
+    let map = src.map;
+    if (map && red && map.image) {
+      const im = map.image, cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const g = cv.getContext('2d'); g.drawImage(im, 0, 0);
+      const d = g.getImageData(0, 0, cv.width, cv.height), a = d.data;
+      for (let i = 0; i < a.length; i += 4) { const r = a[i], gg = a[i + 1], b = a[i + 2]; if (b > r * 1.3 && b > gg * 1.15) { a[i] = Math.min(255, b * 1.05); a[i + 1] = Math.min(r, gg) * .5; a[i + 2] = Math.min(r, gg) * .45; } }
+      g.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(cv); t.flipY = map.flipY; t.wrapS = map.wrapS; t.wrapT = map.wrapT; map = t;
+    }
+    if (map) map.encoding = THREE.LinearEncoding;
+    return rigMats[k] = new THREE.MeshLambertMaterial({ map, color: map ? 0xffffff : 0xb4bcc8 });
+  }
+  const _q = new THREE.Quaternion(), _p = new THREE.Quaternion(), _v = new THREE.Vector3();
+  /* turn a bone around an axis given in the world, whatever way the bone itself points */
+  function turn(bone, axis, ang) { bone.parent.getWorldQuaternion(_p); _q.setFromAxisAngle(axis, ang); bone.quaternion.premultiply(_p.clone().invert().multiply(_q).multiply(_p)); }
+  function buildRig(h, team) {
+    const R = RIGS[h.id], src = GC.models[h.id], gear = GC.models[h.id + '_gear'], red = team === 0xff5a4a;
+    const g = new THREE.Group(), inner = cloneRig(src); g.add(inner); inner.rotation.y = Math.PI; inner.scale.setScalar(h.h * 1.04 / R.height);
+    inner.traverse(n => { if (n.isSkinnedMesh) n.material = rigMat(h.id, n.material, red); });
+    const bone = n => inner.getObjectByName(n), hand = bone(R.hand), arm = bone(R.arm), spine = bone(R.spine), sArm = bone(R.shieldArm);
+    const mixer = new THREE.AnimationMixer(inner), clip = n => src.animations.find(c => c.name === n);
+    const still = c => { c = c.clone(); for (const t of c.tracks) if (t.name === R.hips + '.position') for (let i = 0; i < t.values.length; i += 3) { t.values[i] = t.values[0]; t.values[i + 2] = t.values[2]; } return c; };   /* run on the spot */
+    const wc = still(clip('Walking')), rc = still(clip('Running')), ic = wc.clone(); ic.name = 'Idle'; ic.uuid = THREE.MathUtils.generateUUID();
+    const walk = mixer.clipAction(wc), run = mixer.clipAction(rc), idle = mixer.clipAction(ic);
+    idle.play(); idle.timeScale = 0; idle.time = ic.duration * R.idle; walk.play(); run.play(); walk.setEffectiveWeight(0); run.setEffectiveWeight(0);
+    mixer.update(0); g.updateMatrixWorld(true);
+    const held = (R.hold || []).map(n => bone(n)).filter(Boolean).map(b => [b, b.quaternion.clone()]);
+    /* put the gear in place while she stands, then let the bone carry it */
+    const dummy = () => new THREE.Object3D(), weapon = GC.buildWeapon(h), k = h.scale;
+    hand.getWorldPosition(_v); weapon.position.copy(_v).add(new THREE.Vector3(0, -.02 * k, -.1 * k)); weapon.rotation.x = -1.2; weapon.scale.setScalar(k); g.add(weapon); g.updateMatrixWorld(true); hand.attach(weapon);
+    const sh = gear && gear.getObjectByName('shield');
+    if (sh && sArm) { const s = paint(sh.clone(true), team); sArm.getWorldPosition(_v); s.position.copy(_v).add(new THREE.Vector3(-.16 * k, -.1 * k, -.06 * k)); s.scale.setScalar(k); g.add(s); g.updateMatrixWorld(true); sArm.attach(s); }
+    const w = [1, 0, 0], right = new THREE.Vector3();
+    g.rig = {
+      mixer, update(dt, speed, pitch, swing) {
+        const tw = speed < .6 ? [1, 0, 0] : speed < 3.6 ? [0, 1, 0] : [0, 0, 1], f = Math.min(1, dt * 9);
+        for (let i = 0; i < 3; i++) w[i] += (tw[i] - w[i]) * f;
+        idle.setEffectiveWeight(w[0]); walk.setEffectiveWeight(w[1]); run.setEffectiveWeight(w[2]);
+        walk.timeScale = Math.max(.5, speed / 2.2); run.timeScale = Math.max(.6, speed / 5.2);
+        mixer.update(dt); for (const [b, q] of held) b.quaternion.copy(q); g.updateMatrixWorld(true);
+        right.set(1, 0, 0).applyQuaternion(g.getWorldQuaternion(_p));
+        if (spine) turn(spine, right, pitch * .45);
+        if (arm) turn(arm, right, .25 + pitch * .5 + Math.sin(swing * Math.PI) * 1.5);
+      }
+    };
+    g.parts = { inner, legL: dummy(), legR: dummy(), armL: dummy(), armR: dummy(), head: dummy(), body: dummy(), gun: weapon, two: false }; g.isModel = true;
+    return g;
+  }
 
   /* weapons point along -z, with the grip at 0,0,0 */
   GC.buildWeapon = function (h) {
@@ -276,7 +340,8 @@
 
   /* a whole hero. team is the trim color. Returns a group with .parts for animating. Faces -z. */
   GC.buildHero = function (h, team) {
-    if (GC.models[h.id]) {
+    if (RIGS[h.id] && GC.hasModel(h.id)) return buildRig(h, team);
+    if (GC.models[h.id] && !RIGS[h.id]) {
       const g = new THREE.Group(), inner = paint(GC.models[h.id].clone(true), team); g.add(inner); inner.scale.setScalar(h.scale * .93);
       const P = n => inner.getObjectByName(n), old = P('gun'); if (old) old.parent.remove(old);
       const two = h.look.gun === 'cannons' || h.look.gun === 'smg' || h.look.gun === 'gloves', armL = P('armL'), armR = P('armR');

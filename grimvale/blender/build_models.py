@@ -115,55 +115,6 @@ def person(M, L, sleeve=None, glove=None, boot=BLACK, face=True, head=True, legs
             for s in (-1, 1): M.box('head', .075, .085, .03, BLACK, .1 * s, 1.73, -.222, bevel=0)
 
 
-def sculpt(M, name, height=2.12, arm=.33, arm_y=.43, neck=.58, hip=-.3, cape=.07, base=0xb4bcc8, belt=0x5a4630):
-    """Parts from a one-piece sculpt in src/<name>.glb (standing in a T pose, facing -y in Blender, no colors).
-    It is cut at the shoulders, neck and hips, the arms are turned to hang down, and faces are colored by where they are:
-    the cape, plume and tabard get the team color. The numbers are positions in the sculpt's own units (it is about 1.9 tall)."""
-    bpy.ops.import_scene.gltf(filepath=os.path.join(HERE, 'src', name + '.glb'))
-    ob = [o for o in bpy.context.scene.objects if o.type == 'MESH'][0]
-    bm = bmesh.new(); bm.from_mesh(ob.data); bm.transform(ob.matrix_world)
-    for o in list(bpy.context.scene.objects): bpy.data.objects.remove(o)
-    z0 = min(v.co.z for v in bm.verts); k = height / (max(v.co.z for v in bm.verts) - z0)
-    for v in bm.verts: v.co = Vector((-v.co.x * k, (v.co.z - z0) * k, v.co.y * k))            # to game coordinates
-    Y = lambda z: (z - z0) * k
-    ax, ysh, yneck, yhip, zc = arm * k, Y(arm_y), Y(neck), Y(hip), cape * k
-    for co, no in (((ax, 0, 0), (1, 0, 0)), ((-ax, 0, 0), (1, 0, 0)), ((0, yhip, 0), (0, 1, 0)), ((0, yneck, 0), (0, 1, 0))):
-        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=co, plane_no=no)
-    PART, CLS = bm.faces.layers.int.new('part'), bm.faces.layers.int.new('cls')
-    names = ['body', 'head', 'armL', 'armR', 'legL', 'legR']
-    for f in bm.faces:
-        c = f.calc_center_median(); p = 0
-        if abs(c.x) > ax and c.y > Y(.25): p = 3 if c.x > 0 else 2
-        elif c.y > yneck and abs(c.x) < ax: p = 1
-        elif c.y < yhip and (c.z < zc or c.y < Y(-.72)) and abs(c.x) < .27 * k: p = 5 if c.x > 0 else 4
-        cl = 0                                                                              # 0 armor, 1 team color, 2 belt
-        if p == 0 and c.z > zc and c.y < Y(.47): cl = 1                                       # cape
-        elif p == 1 and (c.z > .085 * k or c.y > Y(.87)): cl = 1                              # plume
-        elif p == 0 and c.z < -.1 * k and abs(c.x) < .085 * k and yhip - .02 < c.y < Y(.07): cl = 1   # tabard
-        elif p == 0 and Y(.075) < c.y < Y(.135) and c.z < zc: cl = 2
-        f[PART] = p; f[CLS] = cl
-    M.piv.update(armL=(-ax, ysh, 0), armR=(ax, ysh, 0), legL=(-.11 * k, yhip, 0), legR=(.11 * k, yhip, 0), head=(0, yneck, 0))
-    for pi, pn in enumerate(names):
-        bp = bm.copy(); L = bp.faces.layers.int['part']
-        bmesh.ops.delete(bp, geom=[f for f in bp.faces if f[L] != pi], context='FACES')
-        edge = [e for e in bp.edges if e.is_boundary]
-        if edge: bmesh.ops.holes_fill(bp, edges=edge, sides=0)                                 # close the cut
-        if pn.startswith('arm'):                                                             # T pose to arms down
-            s = 1 if pn == 'armR' else -1; piv = Vector(M.piv[pn])
-            bmesh.ops.transform(bp, matrix=Matrix.Translation(piv) @ Matrix.Rotation(-s * math.pi / 2, 4, 'Z') @ Matrix.Translation(-piv), verts=bp.verts)
-        for cl, (col, mi) in enumerate(((base, 0), (TEAM, 1), (belt, 0))):
-            bc = bp.copy(); C = bc.faces.layers.int['cls']
-            bmesh.ops.delete(bc, geom=[f for f in bc.faces if f[C] != cl], context='FACES')
-            if bc.faces:
-                me = bpy.data.meshes.new('tmp'); bc.to_mesh(me)
-                rgb = (1, 1, 1) if col == TEAM else ((col >> 16 & 255) / 255, (col >> 8 & 255) / 255, (col & 255) / 255)
-                M.parts.setdefault(pn, []).append((me, rgb, mi))
-            bc.free()
-        bp.free()
-    bm.free()
-    return ax, ysh
-
-
 # ------------------------------------------------------------------ weapons (grip at 0,0,0, pointing along -z)
 def gun(M, kind, L):
     A, D, Mn = L['accent'], L['dark'], L['main']
@@ -254,14 +205,14 @@ def brickjaw(M, L):
 
 
 def bulwark(M, L):
-    """Dame Bulwark is cut from a sculpt (src/bulwark.glb); the shield and hammer are added here."""
+    """Dame Bulwark's body is a rigged model (see build_rigged.py). Only her gear is made here: the hammer ('gun') and this shield,
+    modelled standing upright at 0,0,0 with its face toward -x. It is saved as bulwark_gear.glb."""
     A, G2 = 0x2a3aa8, GOLD
-    ax, ysh = sculpt(M, 'bulwark')
-    x, y = -ax - .13, ysh - .5                                                                                                            # tower shield on the left arm
-    M.box('armL', .06, .9, .6, G2, x, y + .13, -.03, bevel=.03); M.box('armL', .06, .424, .424, G2, x, y - .32, -.03, bevel=.02, rot=(.7854, 0, 0))
-    M.box('armL', .04, .8, .5, A, x - .03, y + .13, -.03, bevel=.02); M.box('armL', .04, .354, .354, A, x - .03, y - .27, -.03, bevel=.01, rot=(.7854, 0, 0))
-    M.box('armL', .03, .5, .14, G2, x - .055, y - .05, -.03, bevel=.01); M.box('armL', .03, .1, .26, G2, x - .055, y + .22, -.03, bevel=.01)   # the tower on it
-    for i in (-1, 0, 1): M.box('armL', .03, .07, .06, G2, x - .055, y + .3, -.03 + i * .1, bevel=0)
+    M.piv['shield'] = (0, 0, 0)
+    M.box('shield', .06, .9, .6, G2, 0, .13, 0, bevel=.03); M.box('shield', .06, .424, .424, G2, 0, -.32, 0, bevel=.02, rot=(.7854, 0, 0))
+    M.box('shield', .04, .8, .5, A, -.03, .13, 0, bevel=.02); M.box('shield', .04, .354, .354, A, -.03, -.27, 0, bevel=.01, rot=(.7854, 0, 0))
+    M.box('shield', .03, .5, .14, G2, -.055, -.05, 0, bevel=.01); M.box('shield', .03, .1, .26, G2, -.055, .22, 0, bevel=.01)                 # the tower on it
+    for i in (-1, 0, 1): M.box('shield', .03, .07, .06, G2, -.055, .3, i * .1, bevel=0)
 
 
 def hex9(M, L):
@@ -553,6 +504,7 @@ def flag(M):
     for i in range(4): M.box('body', .3, .72 - i * .06, .05, TEAM, .2 + i * .29, 2.28, .03 * (i % 2), bevel=.02)
 
 
+GEAR_ONLY = {'bulwark'}   # heroes whose body is a rigged model: only their gear is built here
 PROPS = dict(prop_cart=cart, prop_turret=turret, prop_sprout=sprout, prop_flag=flag)
 
 if __name__ == '__main__':
@@ -564,4 +516,4 @@ if __name__ == '__main__':
             L = LOOK[name]; M = Model(L['wide']); HEROES[name](M, L); gun(M, L['gun'], L)
         else:
             M = Model(); PROPS[name](M)
-        M.build(name)
+        M.build(name + '_gear' if name in GEAR_ONLY else name)
