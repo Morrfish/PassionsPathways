@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0d0a1a">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Riff Rush</title>
+<meta name="description" content="A rhythm game that plays your own songs. Add music from your phone and it makes the notes to hit.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d0a1a'/%3E%3Cpath d='M22 8 12 56h40L42 8z' fill='%23231a44'/%3E%3Cellipse cx='26' cy='24' rx='6' ry='3.5' fill='%2318e0c8'/%3E%3Cellipse cx='38' cy='36' rx='7' ry='4' fill='%23ff3d9a'/%3E%3Cellipse cx='24' cy='48' rx='8' ry='4.5' fill='%23ffc233'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+
+<!-- Song list -->
+<section id="home" class="screen show">
+  <header class="hero">
+    <h1>RIFF <span>RUSH</span></h1>
+    <p>Your songs. Your stage.</p>
+  </header>
+  <div class="homeBar">
+    <button id="addBtn" class="btn big">+ Add songs</button>
+    <button id="setBtn" class="btn ghost" aria-label="Settings">Settings</button>
+  </div>
+  <input id="fileIn" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.aac" multiple hidden>
+  <div id="busy" class="busy" hidden>
+    <div id="busyText">Listening to your song...</div>
+    <div class="bar"><div id="busyFill"></div></div>
+  </div>
+  <ul id="songs" class="songs"></ul>
+  <p id="empty" class="hint">Tap <b>Add songs</b> and pick music saved on your phone. Riff Rush listens to each song and makes the notes for you.</p>
+</section>
+
+<!-- One song: pick how to play -->
+<section id="song" class="screen">
+  <button class="back" data-go="home">&larr; Songs</button>
+  <h2 id="songName"></h2>
+  <p id="songInfo" class="sub"></p>
+  <h3>Play</h3>
+  <div id="levels" class="levels"></div>
+  <h3>My own notes</h3>
+  <p class="sub">Play the song and tap the buttons where you want notes. Hold a button down to make a long note.</p>
+  <div class="row">
+    <button id="recBtn" class="btn">Make my own notes</button>
+    <button id="playMine" class="btn ghost" hidden>Play my notes</button>
+  </div>
+  <div class="row end">
+    <button id="renameBtn" class="btn ghost small">Rename</button>
+    <button id="delBtn" class="btn ghost small danger">Remove song</button>
+  </div>
+</section>
+
+<!-- Settings -->
+<section id="settings" class="screen">
+  <button class="back" data-go="home">&larr; Songs</button>
+  <h2>Settings</h2>
+  <label class="field">Note speed
+    <select id="speedSel">
+      <option value="2.3">Slow</option>
+      <option value="1.7">Normal</option>
+      <option value="1.25">Fast</option>
+      <option value="0.95">Very fast</option>
+    </select>
+  </label>
+  <label class="field">Timing fix: <b id="offVal">0</b> ms
+    <input id="offIn" type="range" min="-200" max="400" step="10" value="0">
+  </label>
+  <p class="sub">If you hit notes on the beat but the game says you are early, slide this right. Bluetooth headphones and speakers usually need 150 to 300.</p>
+  <label class="field check"><input id="vibeIn" type="checkbox"> Buzz the phone on a missed note</label>
+</section>
+
+<!-- The game -->
+<section id="game" class="screen">
+  <canvas id="cv"></canvas>
+  <div class="hud">
+    <div class="hudL">
+      <div id="score" class="score">0</div>
+      <div id="mult" class="mult">x1</div>
+    </div>
+    <div id="combo" class="combo"></div>
+    <button id="pauseBtn" class="pauseBtn" aria-label="Pause">II</button>
+  </div>
+  <div class="prog"><div id="progFill"></div></div>
+  <div id="recTag" class="recTag" hidden>MAKING NOTES: <span id="recCount">0</span></div>
+  <div id="pause" class="overlay" hidden>
+    <div class="card">
+      <h2>Paused</h2>
+      <button id="resumeBtn" class="btn big">Keep playing</button>
+      <button id="saveRecBtn" class="btn big" hidden>Save my notes</button>
+      <button id="restartBtn" class="btn">Start over</button>
+      <button id="quitBtn" class="btn ghost">Quit</button>
+    </div>
+  </div>
+</section>
+
+<!-- Results -->
+<section id="results" class="screen">
+  <h2 id="resTitle"></h2>
+  <div id="resStars" class="stars"></div>
+  <div id="resScore" class="bigScore">0</div>
+  <div id="resBest" class="sub"></div>
+  <table class="stats">
+    <tr><td>Notes hit</td><td id="rHit"></td></tr>
+    <tr><td>Longest streak</td><td id="rCombo"></td></tr>
+    <tr><td>Perfect</td><td id="rPerfect"></td></tr>
+    <tr><td>Great</td><td id="rGreat"></td></tr>
+    <tr><td>Good</td><td id="rGood"></td></tr>
+    <tr><td>Missed</td><td id="rMiss"></td></tr>
+  </table>
+  <div class="row">
+    <button id="againBtn" class="btn big">Play again</button>
+    <button class="btn ghost" data-go="song">Back</button>
+  </div>
+</section>
+
+<script src="chart.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
