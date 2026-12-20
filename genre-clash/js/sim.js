@@ -389,7 +389,7 @@
       },
       tick(dt) {
         const o = S.obj, n = count(o.x, o.z, 6.5); o.on = n;
-        if (n[0] > 0 && n[1] === 0) { o.prog += (1.25 + .25 * Math.min(n[0] - 1, 2)) * dt; o.idle = 0; }
+        if (n[0] > 0 && n[1] === 0) { o.prog += (1.5 + .3 * Math.min(n[0] - 1, 2)) * dt; o.idle = 0; }
         else if (n[0] === 0) { o.idle += dt; if (o.idle > 7) o.prog = Math.max(o.cp ? o.cpAt : 0, o.prog - .7 * dt); }
         if (!o.cp && o.prog >= o.cpAt) { o.cp = 1; o.time += 90; ev('cp'); }
         const pp = pathPos(o.prog); o.x = pp[0]; o.z = pp[1]; o.yaw = pp[2];
@@ -443,7 +443,7 @@
   /* ---------------- starting a match ---------------- */
   /* cfg: { mode, humans: [{ name, remote, hero }], bots: true, diff: 0..2 } */
   S.start = function (cfg) {
-    S.modeId = cfg.mode; S.map = GC.MAPS[GC.MODES[cfg.mode].map]; S.players = []; S.projs = []; S.deps = []; S.zones = []; S.strikes = []; S.ev = []; S.imp = []; S.time = 0; S.over = null; S.nextId = 1;
+    S.modeId = cfg.mode; S.mapId = GC.pickMap(cfg.mode, cfg.map); S.map = GC.MAPS[S.mapId]; S.players = []; S.projs = []; S.deps = []; S.zones = []; S.strikes = []; S.ev = []; S.imp = []; S.time = 0; S.over = null; S.nextId = 1;
     S.diff = cfg.diff == null ? 1 : cfg.diff; S.botDmg = [.55, .8, 1][S.diff]; rebuildSolids();
     const size = cfg.mode === 'range' ? 5 : 5, tn = [0, 0];
     cfg.humans.forEach((hm, i) => { const team = cfg.mode === 'range' ? 0 : hm.team != null ? hm.team : tn[0] <= tn[1] ? 0 : 1; tn[team]++; const p = mkPlayer(S.players.length, hm.name, team, hm.hero || 5, false); p.remote = !!hm.remote; p.key = hm.key; S.players.push(p); });

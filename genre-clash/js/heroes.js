@@ -164,8 +164,21 @@
   function box(parent, w, h, d, c, x, y, z) { const m = new THREE.Mesh(geo, mat(c)); m.scale.set(w, h, d); m.position.set(x || 0, y || 0, z || 0); parent.add(m); return m; }
   GC.box = box;
 
+  /* ---------------- models made in Blender (blender/build_models.py). Until one has loaded, the box version below is used. ---------------- */
+  GC.models = {}; GC.modelsLoaded = 0;
+  const MAINM = new THREE.MeshLambertMaterial({ vertexColors: true }), GLOWM = new THREE.MeshBasicMaterial({ vertexColors: true });
+  GC.loadModels = function () {
+    if (!window.GLTFLoader || /[?&]boxes/.test(location.search)) return; const L = new window.GLTFLoader();
+    GC.HEROES.map(h => h.id).concat(['prop_cart', 'prop_turret', 'prop_sprout', 'prop_flag']).forEach(n => L.load('models/' + n + '.glb?v=2', g => { GC.models[n] = g.scene; GC.modelsLoaded++; }, undefined, () => { }));
+  };
+  function paint(o, team) { o.traverse(m => { if (m.isMesh) m.material = m.material.name === 'TEAM' ? mat(team) : m.material.name === 'GLOW' ? GLOWM : MAINM; }); return o; }
+  /* a copy of a prop (cart, turret, sprout, flag) in a team's color, or null if it has not loaded */
+  GC.prop = function (name, team) { const src = GC.models['prop_' + name]; return src ? paint(src.clone(true), team) : null; };
+  function modelGun(h) { const src = GC.models[h.id], g = src && src.getObjectByName('gun'); return g ? paint(g.clone(true), 0xffffff) : null; }
+
   /* weapons point along -z, with the grip at 0,0,0 */
   GC.buildWeapon = function (h) {
+    const mg = modelGun(h); if (mg) { const w = new THREE.Group(); mg.position.set(0, 0, 0); w.add(mg); return w; }
     const L = h.look, g = new THREE.Group(), A = L.accent, D = L.dark, M = 0x8b929c;
     switch (L.gun) {
       case 'rifle': box(g, .1, .14, .7, D, 0, 0, -.3); box(g, .06, .06, .3, M, 0, .02, -.78); box(g, .08, .2, .1, D, 0, -.14, -.05); box(g, .11, .05, .3, A, 0, .09, -.3); break;
@@ -204,6 +217,15 @@
 
   /* a whole hero. team is the trim color. Returns a group with .parts for animating. Faces -z. */
   GC.buildHero = function (h, team) {
+    if (GC.models[h.id]) {
+      const g = new THREE.Group(), inner = paint(GC.models[h.id].clone(true), team); g.add(inner); inner.scale.setScalar(h.scale * .93);
+      const P = n => inner.getObjectByName(n), old = P('gun'); if (old) old.parent.remove(old);
+      const two = h.look.gun === 'cannons' || h.look.gun === 'smg', armL = P('armL'), armR = P('armR');
+      const put = arm => { const w = GC.buildWeapon(h); w.rotation.x = -Math.PI / 2; w.position.set(0, -.62, -.06); arm.add(w); return w; };
+      const gun = put(armR); if (two) put(armL);
+      g.parts = { inner, legL: P('legL'), legR: P('legR'), armL, armR, head: P('head'), body: P('body'), gun, two }; g.isModel = true;
+      return g;
+    }
     const L = h.look, g = new THREE.Group(), inner = new THREE.Group(); g.add(inner); inner.scale.setScalar(h.scale * .93);
     const wide = h.role === 'tank' ? 1.25 : 1, robot = h.id === 'hex9' || h.id === 'sprocket';
     const mk = (x, y) => { const p = new THREE.Group(); p.position.set(x, y, 0); inner.add(p); return p; };

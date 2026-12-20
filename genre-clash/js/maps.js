@@ -26,7 +26,7 @@
   GC.MAPS = {
     /* Neon Arcade: Hold the Point, Team Battle */
     arcade: make({
-      name: 'Neon Arcade', half: [38, 26], sky: 0x1a1036, fog: 0x2a1850, ground: 0x241a44, line: 0x7a4dff, wall: 0x3a2a66,
+      name: 'Neon Arcade', modes: ['control', 'tdm'], tex: 'neon', floor: 'grid', half: [38, 26], sky: 0x1a1036, fog: 0x2a1850, ground: 0x241a44, line: 0x7a4dff, wall: 0x3a2a66,
       spawns: [[-33, 0], [33, 0]], point: { x: 0, z: 0, r: 6 },
       build(B, sym) {
         sym(-26, 0, 1.5, 14, 4, 0x4a3a8a);                       /* a wall in front of each start */
@@ -39,7 +39,7 @@
     }),
     /* Castle Courts: Capture the Flag */
     castle: make({
-      name: 'Castle Courts', half: [46, 22], sky: 0x7fb4e8, fog: 0x9cc4ec, ground: 0x4f7a45, line: 0x6a9a5a, wall: 0x7d7468,
+      name: 'Castle Courts', modes: ['ctf'], tex: 'brick', floor: 'grass', half: [46, 22], sky: 0x7fb4e8, fog: 0x9cc4ec, ground: 0x4f7a45, line: 0x6a9a5a, wall: 0x7d7468,
       spawns: [[-43, 0], [43, 0]], flags: [[-30, 0], [30, 0]],
       build(B, sym) {
         sym(-38, -8, 1.5, 6, 5, 0x8a8175); sym(-38, 8, 1.5, 6, 5, 0x8a8175);       /* the gate house */
@@ -53,7 +53,7 @@
     }),
     /* Canyon Line: Push the Cart. Team 0 pushes from the left to the right. */
     canyon: make({
-      name: 'Canyon Line', half: [50, 24], sky: 0xf2b872, fog: 0xf0c491, ground: 0xb5764a, line: 0xc98a5a, wall: 0x8a4f33,
+      name: 'Canyon Line', modes: ['escort'], tex: 'rock', floor: 'sand', half: [50, 24], sky: 0xf2b872, fog: 0xf0c491, ground: 0xb5764a, line: 0xc98a5a, wall: 0x8a4f33,
       spawns: [[-46, 0], [46, 0]],
       path: [[-38, 0], [-20, 0], [-20, -12], [0, -12], [0, 12], [22, 12], [22, 0], [37, 0]], checkpoint: 4,
       build(B) {
@@ -65,19 +65,68 @@
         B(-5, 5, 2, 2, 2.2, 0xb5895a); B(16, 5.5, 2, 2, 2.2, 0xb5895a); B(-34, -16, 3, 3, 2.2, 0xb5895a); B(28, 19, 4, 3, 2.2, 0xb5895a);
       }
     }),
+    /* Pixel Port: Hold the Point, Team Battle, Capture the Flag */
+    port: make({
+      name: 'Pixel Port', modes: ['control', 'tdm', 'ctf'], tex: 'metal', floor: 'concrete', half: [36, 26], sky: 0x86c5e8, fog: 0xa9d6ee, ground: 0x6f7780, line: 0x5b626a, wall: 0x4f5a66,
+      spawns: [[-32, 0], [32, 0]], point: { x: 0, z: 0, r: 6 }, flags: [[-24, 0], [24, 0]],
+      build(B, sym) {
+        sym(-28.5, 0, 1.5, 12, 4, 0x4f5a66);
+        sym(-18, -9, 2.6, 7, 2.8, 0xd9482b); sym(-18, 10, 7, 2.6, 2.8, 0x2b7fd9); sym(-9, -16, 7, 2.6, 2.8, 0xe0a52b); sym(-9, -16, 7, 2.6, 2.6, 0x2bb673, 2.8);   /* shipping boxes */
+        sym(-12, 1, 1.3, 1.3, 7, 0xf2c230); sym(-8, 7, 2.4, 2.4, 2.2, 0xb5895a); sym(-3, -10, 2, 2, 2, 0xb5895a); sym(-7.5, -4, 1.5, 3, 1.6, 0xb5895a);
+        sym(0, -22, 16, 6, 1.4, 0x5b626a); stairs(sym, -10, -22, 1, 6, 1.4); stairs(sym, 10, -22, -1, 6, 1.4);                                               /* the docks */
+        sym(-3, -22, 2.6, 2.6, 2.2, 0xd9482b, 1.4); sym(-23, -18, 3, 3, 2.4, 0xb5895a); sym(-24, 17, 6, 2.6, 2.8, 0xd9482b);
+      }
+    }),
+    /* Paper Dojo: a small arena for Hold the Point and Team Battle */
+    dojo: make({
+      name: 'Paper Dojo', modes: ['control', 'tdm'], tex: 'wood', floor: 'tatami', half: [24, 18], sky: 0xf2c9a0, fog: 0xf2d6b8, ground: 0xc9b27a, line: 0x8a7a4a, wall: 0x7a4a2e,
+      spawns: [[-20, 0], [20, 0]], point: { x: 0, z: 0, r: 5 },
+      build(B, sym) {
+        sym(-15, 0, 1.2, 8, 3.5, 0xf2ead8); sym(-8, -9, 5, 1.2, 3.5, 0xf2ead8); sym(-8, 9, 5, 1.2, 3.5, 0xf2ead8);
+        sym(-6, -4.5, 1.2, 1.2, 6, 0xb5342a); sym(-6, 4.5, 1.2, 1.2, 6, 0xb5342a);
+        sym(0, -13, 6, 2.5, 1.2, 0x7a4a2e); sym(-17, -12, 3, 3, 2, 0x8a5a33); sym(-11, 14, 2, 2, 1.6, 0x8a5a33); sym(-1, 11, 1.5, 4, 2.4, 0xf2ead8);
+      }
+    }),
+    /* Jungle Ruins: Capture the Flag, Hold the Point (on top of the middle) is not offered: the point would be out of reach for computer players */
+    ruins: make({
+      name: 'Jungle Ruins', modes: ['ctf', 'tdm'], tex: 'stone', floor: 'grass', half: [44, 24], sky: 0x9fd4c0, fog: 0xb5dccb, ground: 0x3f6b3a, line: 0x4f7a45, wall: 0x6b7a5a,
+      spawns: [[-40, 0], [40, 0]], flags: [[-31, 0], [31, 0]],
+      build(B, sym) {
+        sym(-36, -9, 1.5, 7, 5, 0x8a927a); sym(-36, 9, 1.5, 7, 5, 0x8a927a); sym(-24, 0, 2, 9, 3, 0x9aa28a);
+        sym(-28, -15, 6, 5, 4, 0x7a826a); sym(-28, 15, 6, 5, 4, 0x7a826a);
+        sym(-17, -7, 2.6, 2.6, 6, 0xa8b098); sym(-17, 7, 2.6, 2.6, 6, 0xa8b098); sym(-12, -18, 8, 3, 2.5, 0x8a927a); sym(-11, 2, 2.5, 8, 3.5, 0x8a927a);
+        B(0, 0, 10, 10, 2, 0x8a927a); B(0, 0, 5, 5, 2.4, 0xa8b098, 2); stairs(sym, -7, 0, 1, 4, 2);                                                         /* the stepped temple */
+        sym(-5, -14, 2.2, 2.2, 2.2, 0xa8b098); sym(-3, 17, 5, 2, 2.5, 0x7a826a); sym(-20, 18, 3, 3, 2.2, 0xa8b098);
+      }
+    }),
+    /* Snowline Depot: Push the Cart */
+    snowline: make({
+      name: 'Snowline Depot', modes: ['escort'], tex: 'ice', floor: 'snow', half: [48, 24], sky: 0xcfe6f5, fog: 0xdcecf7, ground: 0xe6eef5, line: 0xc6d6e2, wall: 0x7d94a8,
+      spawns: [[-44, 8], [44, 2]],
+      path: [[-37, 8], [-24, 8], [-24, -10], [-6, -10], [-6, 4], [12, 4], [12, -12], [30, -12], [30, 2], [38, 2]], checkpoint: 5,
+      build(B) {
+        B(-40, -5, 1.5, 10, 5, 0x7d94a8); B(41, -9, 1.5, 9, 5, 0x7d94a8); B(41, 13, 1.5, 9, 5, 0x7d94a8);
+        B(-31, -2, 7, 8, 4, 0x9a5a3a); B(-15, 0, 9, 10, 5, 0x6f8598); B(-15, -18, 6, 4, 3, 0xb5895a); B(-32, -17, 5, 5, 2.5, 0xb5895a); B(-14, 14, 5, 5, 3, 0x9a5a3a); B(-30, 17, 4, 4, 2.2, 0xb5895a);
+        B(3, -3, 9, 7, 5, 0x6f8598); B(2, 13, 6, 5, 3, 0x9a5a3a); B(3, -18, 5, 4, 2.5, 0xb5895a); B(-6, 10, 2, 2, 2.2, 0xb5895a); B(12, 10, 2, 2, 2.2, 0xb5895a);
+        B(21, -3, 8, 8, 5, 0x6f8598); B(21, 12, 6, 6, 3, 0x9a5a3a); B(22, -20, 5, 3, 2.5, 0xb5895a); B(36, -18, 4, 4, 2.2, 0xb5895a); B(35, 13, 5, 5, 3, 0x9a5a3a);
+      }
+    }),
     /* Training Room */
     range: make({
-      name: 'Training Room', half: [24, 16], sky: 0x20303c, fog: 0x2a3e4c, ground: 0x2c3f4a, line: 0x4fb3d9, wall: 0x3a5564,
+      name: 'Training Room', modes: ['range'], tex: 'metal', floor: 'tiles', half: [24, 16], sky: 0x20303c, fog: 0x2a3e4c, ground: 0x2c3f4a, line: 0x4fb3d9, wall: 0x3a5564,
       spawns: [[-19, 0], [19, 0]],
       build(B, sym) { B(0, -10, 5, 1.5, 3, 0x4fb3d9); B(0, 10, 5, 1.5, 3, 0x4fb3d9); B(-6, 0, 2, 2, 2, 0xffc93c); B(8, 5, 3, 3, 1.2, 0x556070); B(8, -5, 3, 3, 2.4, 0x556070); }
     })
   };
 
   GC.MODES = {
-    escort: { name: 'Push the Cart', map: 'canyon', icon: '🛒', text: 'Blue pushes the cart to the end of the line by standing near it. Red stops them until time runs out.' },
-    control: { name: 'Hold the Point', map: 'arcade', icon: '🎯', text: 'Stand on the middle point to take it, then hold it until your team reaches 100%.' },
-    ctf: { name: 'Capture the Flag', map: 'castle', icon: '🚩', text: 'Grab the other team\'s flag and carry it back to yours. First to 3.' },
-    tdm: { name: 'Team Battle', map: 'arcade', icon: '⚔️', text: 'First team to 25 knockouts wins.' },
-    range: { name: 'Training Room', map: 'range', icon: '🎓', text: 'Try every hero on targets that do not fight back. Powers recharge fast.' }
+    escort: { name: 'Push the Cart', icon: '🛒', text: 'Blue pushes the cart to the end of the line by standing near it. Red stops them until time runs out.' },
+    control: { name: 'Hold the Point', icon: '🎯', text: 'Stand on the middle point to take it, then hold it until your team reaches 100%.' },
+    ctf: { name: 'Capture the Flag', icon: '🚩', text: 'Grab the other team\'s flag and carry it back to yours. First to 3.' },
+    tdm: { name: 'Team Battle', icon: '⚔️', text: 'First team to 25 knockouts wins.' },
+    range: { name: 'Training Room', icon: '🎓', text: 'Try every hero on targets that do not fight back. Powers recharge fast.' }
   };
+  /* the arenas a mode can be played in, and picking one ('random' or missing picks any of them) */
+  GC.mapsFor = mode => Object.keys(GC.MAPS).filter(k => GC.MAPS[k].modes.indexOf(mode) >= 0);
+  GC.pickMap = (mode, want) => { const l = GC.mapsFor(mode); return l.indexOf(want) >= 0 ? want : l[Math.random() * l.length | 0]; };
 })();
