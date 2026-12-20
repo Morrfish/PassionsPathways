@@ -13,7 +13,7 @@
     const g = def.grow || GROW, KX = g[0], K = g[1], P2 = p => [p[0] * KX, p[1] * K];
     def.grow = (KX + K) / 2;   /* the cart's pace follows this */
     def.half = P2(def.half).map(Math.round); def.spawns = def.spawns.map(P2);
-    if (def.flags) def.flags = def.flags.map(P2); if (def.path) def.path = def.path.map(P2);
+    if (def.flags) def.flags = def.flags.map(f => [Math.round(f[0] * (def.flagGrow || Math.min(KX, 2.2))), f[1] * K]);   /* flags sit a little forward of the starts, so a carry is not the whole arena */ if (def.path) def.path = def.path.map(P2);
     if (def.point) def.point = { x: def.point.x * KX, z: def.point.z * K, r: def.point.r * (1 + (K - 1) * .5) };
     const put = (x, z, w, d, h, c, y) => { boxes.push({ x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, y0: y || 0, y1: (y || 0) + h, c: c }); };
     const B = (x, z, w, d, h, c, y) => put(x * KX, z * K, w * KX, d * K, h, c, y);
@@ -49,7 +49,7 @@
     }),
     /* Castle Courts: Capture the Flag */
     castle: make({
-      name: 'Castle Courts', modes: ['ctf'], tex: 'brick', floor: 'grass', half: [46, 22], sky: 0x7fb4e8, fog: 0x9cc4ec, ground: 0x4f7a45, line: 0x6a9a5a, wall: 0x7d7468,
+      name: 'Castle Courts', flagGrow: 2, modes: ['ctf'], tex: 'brick', floor: 'grass', half: [46, 22], sky: 0x7fb4e8, fog: 0x9cc4ec, ground: 0x4f7a45, line: 0x6a9a5a, wall: 0x7d7468,
       spawns: [[-43, 0], [43, 0]], flags: [[-30, 0], [30, 0]],
       build(B, sym) {
         sym(-38, -8, 1.5, 6, 5, 0x8a8175); sym(-38, 8, 1.5, 6, 5, 0x8a8175);       /* the gate house */
@@ -99,7 +99,7 @@
     }),
     /* Jungle Ruins: Capture the Flag, Hold the Point (on top of the middle) is not offered: the point would be out of reach for computer players */
     ruins: make({
-      name: 'Jungle Ruins', modes: ['ctf', 'tdm'], tex: 'stone', floor: 'grass', half: [44, 24], sky: 0x9fd4c0, fog: 0xb5dccb, ground: 0x3f6b3a, line: 0x4f7a45, wall: 0x6b7a5a,
+      name: 'Jungle Ruins', flagGrow: 2, modes: ['ctf', 'tdm'], tex: 'stone', floor: 'grass', half: [44, 24], sky: 0x9fd4c0, fog: 0xb5dccb, ground: 0x3f6b3a, line: 0x4f7a45, wall: 0x6b7a5a,
       spawns: [[-40, 0], [40, 0]], flags: [[-31, 0], [31, 0]],
       build(B, sym) {
         sym(-36, -9, 1.5, 7, 5, 0x8a927a); sym(-36, 9, 1.5, 7, 5, 0x8a927a); sym(-24, 0, 2, 9, 3, 0x9aa28a);
@@ -146,7 +146,7 @@
     }),
     /* Coral Cove: Capture the Flag, Team Battle */
     cove: make({
-      name: 'Coral Cove', modes: ['ctf', 'tdm'], tex: 'rock', floor: 'sand', half: [42, 24], sky: 0x5cc8e8, fog: 0xa8e4ee, ground: 0xe0cf9a, line: 0xc9b680, wall: 0x3f8a8a,
+      name: 'Coral Cove', flagGrow: 1.9, modes: ['ctf', 'tdm'], tex: 'rock', floor: 'sand', half: [42, 24], sky: 0x5cc8e8, fog: 0xa8e4ee, ground: 0xe0cf9a, line: 0xc9b680, wall: 0x3f8a8a,
       spawns: [[-38, 0], [38, 0]], flags: [[-29, 0], [29, 0]],
       build(B, sym) {
         sym(-34, -8, 1.5, 7, 5, 0x4f9a9a); sym(-34, 8, 1.5, 7, 5, 0x4f9a9a); sym(-25, -13, 6, 5, 3.5, 0xe8736a); sym(-24, 12, 3, 3, 2.2, 0xb5895a);
@@ -187,14 +187,26 @@
     })
   };
 
+  /* base: the mode whose arenas, drawing and computer-player goals this one shares. rules: small changes read by sim.js. */
   GC.MODES = {
-    escort: { name: 'Push the Cart', icon: '🛒', text: 'Blue pushes the cart to the end of the line by standing near it. Red stops them until time runs out.' },
-    control: { name: 'Hold the Point', icon: '🎯', text: 'Stand on the middle point to take it, then hold it until your team reaches 100%.' },
-    ctf: { name: 'Capture the Flag', icon: '🚩', text: 'Grab the other team\'s flag and carry it back to yours. First to 3.' },
-    tdm: { name: 'Team Battle', icon: '⚔️', text: 'First team to 25 knockouts wins.' },
-    range: { name: 'Training Room', icon: '🎓', text: 'Try every hero on targets that do not fight back. Powers recharge fast.' }
+    escort: { name: 'Push the Cart', icon: '🛒', group: 'Objective', text: 'Blue pushes the cart to the end of the line by standing near it. Red stops them until time runs out.' },
+    tug: { name: 'Tug of War', icon: '🪢', group: 'Objective', base: 'escort', text: 'The cart starts in the middle. Blue pushes it one way and Red pushes it back. Get it to the far end.' },
+    control: { name: 'Hold the Point', icon: '🎯', group: 'Objective', text: 'Stand on the middle point to take it, then hold it until your team reaches 100%.' },
+    roam: { name: 'Roaming Point', icon: '🧭', group: 'Objective', base: 'control', text: 'Hold the Point, but the point jumps to a new place every 45 seconds.' },
+    ctf: { name: 'Capture the Flag', icon: '🚩', group: 'Objective', text: 'Grab the other team\'s flag and carry it back to yours. First to 3.' },
+    quickflag: { name: 'Flag Frenzy', icon: '🏁', group: 'Objective', base: 'ctf', rules: { respawn: 3, flagTo: 5, anyScore: true }, text: 'Fast flags: quick comebacks, you can score even while your flag is gone. First to 5.' },
+    tdm: { name: 'Team Battle', icon: '⚔️', group: 'Battle', text: 'First team to 25 knockouts wins.' },
+    elim: { name: 'Last Team Standing', icon: '💀', group: 'Battle', base: 'tdm', rules: { respawn: 1e9 }, text: 'Nobody comes back until the round ends. Knock out the whole other team. First to 3 rounds.' },
+    coins: { name: 'Coin Rush', icon: '🪙', group: 'Battle', base: 'tdm', text: 'Knocked-out heroes drop coins. Walk over coins to bank them. First team to 60.' },
+    mystery: { name: 'Mystery Heroes', icon: '🎲', group: 'Twist', base: 'tdm', rules: { mystery: 1 }, text: 'Team Battle, but you come back as a surprise hero every time.' },
+    moon: { name: 'Moon Jump', icon: '🌙', group: 'Twist', base: 'tdm', rules: { grav: .35 }, text: 'Team Battle with very low gravity. Jump high and float.' },
+    turbo: { name: 'Turbo Powers', icon: '⚡', group: 'Twist', base: 'tdm', rules: { cd: .3, ult: 3 }, text: 'Team Battle where powers recharge three times as fast.' },
+    glass: { name: 'Glass Cannons', icon: '💥', group: 'Twist', base: 'tdm', rules: { dmg: 2.5, koTo: 35 }, text: 'Team Battle where every hit does much more damage. First to 35.' },
+    swift: { name: 'Speed Demons', icon: '💨', group: 'Twist', base: 'tdm', rules: { speed: 1.5 }, text: 'Team Battle where everyone runs much faster.' },
+    range: { name: 'Training Room', icon: '🎓', group: 'Practice', text: 'Try every hero on targets that do not fight back. Powers recharge fast.' }
   };
+  const baseOf = mode => (GC.MODES[mode] || {}).base || mode;
   /* the arenas a mode can be played in, and picking one ('random' or missing picks any of them) */
-  GC.mapsFor = mode => Object.keys(GC.MAPS).filter(k => GC.MAPS[k].modes.indexOf(mode) >= 0);
+  GC.mapsFor = mode => Object.keys(GC.MAPS).filter(k => GC.MAPS[k].modes.indexOf(baseOf(mode)) >= 0);
   GC.pickMap = (mode, want) => { const l = GC.mapsFor(mode); return l.indexOf(want) >= 0 ? want : l[Math.random() * l.length | 0]; };
 })();

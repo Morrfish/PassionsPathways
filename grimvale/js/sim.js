@@ -5,6 +5,9 @@
   'use strict';
   const GC = window.GC, H = GC.HEROES;
   const S = GC.S = { players: [], projs: [], deps: [], zones: [], strikes: [], ev: [], imp: [], time: 0, modeId: null, map: null, obj: {}, over: null, phase: 'none', solids: [], nextId: 1, botDmg: .8 };
+  /* A mode can be a twist on another one: `base` says whose arenas, drawing and computer-player goals it shares, `rules` are small changes. */
+  S.base = 'none'; S.rules = {};
+  S.setMode = function (id) { const m = (GC.MODES || {})[id] || {}; S.modeId = id; S.base = m.base || id; S.rules = m.rules || {}; };
   const G = 22, JUMP = 7.6, STEP = .62, INF = Infinity;
   const ev = function () { S.ev.push(Array.prototype.slice.call(arguments)); };
   const r1 = v => Math.round(v * 10) / 10;
@@ -67,7 +70,7 @@
         else if (ax === 0) p.vx = 0; else p.vz = 0;
       } else { p.x = nx; p.z = nz; }
     }
-    p.vy -= G * dt; if (p.vy < -40) p.vy = -40;
+    p.vy -= G * (S.rules.grav || 1) * dt; if (p.vy < -40) p.vy = -40;
     let ny = p.y + p.vy * dt; p.onGround = false;
     if (ny <= 0) { ny = 0; p.vy = 0; p.onGround = true; }
     else { const b = hitBox(p.x, ny, p.z, r, h); if (b) { if (p.vy <= 0) { ny = b.y1 + .002; p.onGround = true; } else ny = p.y; p.vy = 0; } }
@@ -80,7 +83,7 @@
       const d = p.dash; d.t -= dt; p.vx = d.dx * d.sp; p.vz = d.dz * d.sp; if (d.dy != null) p.vy = d.dy * d.sp + G * dt;
       if (d.t <= 0) { p.dash = null; p.vx *= .35; p.vz *= .35; if (d.dy != null) p.vy = Math.min(p.vy * .35, 4); }
     } else {
-      const sp = h.speed * p.sm, s = Math.sin(p.yaw), c = Math.cos(p.yaw);
+      const sp = h.speed * p.sm * (S.rules.speed || 1), s = Math.sin(p.yaw), c = Math.cos(p.yaw);
       let mx = inp.mx, mz = inp.mz; const l = Math.hypot(mx, mz); if (l > 1) { mx /= l; mz /= l; }
       const wx = (-s * mz + c * mx) * sp, wz = (-c * mz - s * mx) * sp;
       if (p.onGround || l > .01) {
@@ -120,6 +123,7 @@
   }
   function spawn(p) {
     if (p.nextHero >= 0) { setHero(p, p.nextHero); p.nextHero = -1; }
+    if (S.rules.mystery && S.phase === 'play') { setHero(p, Math.random() * H.length | 0); if (p.bot) p.name = H[p.hero].name; S.rosterDirty = true; }   /* a surprise hero every time */
     const h = H[p.hero], s = spawnSpot(p);
     p.hp = p.maxHp; p.shield = 0; p.alive = true; p.fx = {}; p.ammo = h.weapon.ammo || 0; p.reload = 0; p.cd = [0, 0]; p.slam = null; p.volley = null; p.dashHit = null; p.fireT = 0;
     imp(p, { tp: [s[0], 0, s[1], p.team === 0 ? -Math.PI / 2 : Math.PI / 2] });
@@ -140,22 +144,22 @@
   function hurt(t, amt, src, o) {
     if (!t.alive || t.fx.invuln || amt <= 0) return 0;
     if (src && src !== t && src.team === t.team) return 0;
-    if (src) { amt *= fxv(src, 'dmg', 1) * fxv(src, 'dmgz', 1); if (src.bot) amt *= S.botDmg; }
+    if (src) { amt *= fxv(src, 'dmg', 1) * fxv(src, 'dmgz', 1) * (S.rules.dmg || 1); if (src.bot) amt *= S.botDmg; }
     amt *= 1 - fxv(t, 'dr', 0);
     let a = amt; if (t.shield > 0) { const s = Math.min(t.shield, a); t.shield -= s; a -= s; }
     t.hp -= a; t.hurtT = S.time;
-    if (src && src !== t) { src.ult = Math.min(100, src.ult + amt * .11); src.dmg += amt; ev('h', src.id, t.id, Math.round(amt), o && o.crit ? 1 : 0); }
+    if (src && src !== t) { src.ult = Math.min(100, src.ult + amt * .11 * (S.rules.ult || 1)); src.dmg += amt; ev('h', src.id, t.id, Math.round(amt), o && o.crit ? 1 : 0); }
     if (t.hp <= 0) kill(t, src);
     return amt;
   }
   function heal(t, amt, src) {
     if (!t.alive) return 0; const a = Math.min(amt, t.maxHp - t.hp); if (a <= 0) return 0; t.hp += a;
-    if (src && src !== t) { src.ult = Math.min(100, src.ult + a * .13); src.heal += a; }
+    if (src && src !== t) { src.ult = Math.min(100, src.ult + a * .13 * (S.rules.ult || 1)); src.heal += a; }
     return a;
   }
   function kill(t, src) {
     t.alive = false; t.hp = 0; t.deaths++; t.fx = {}; t.dash = null; t.beam = -1;
-    t.respawn = S.modeId === 'range' ? 2.5 : S.modeId === 'tdm' ? 4 : S.modeId === 'ctf' ? 6 : S.modeId === 'escort' && t.team === 0 ? 3.5 : 6;
+    t.respawn = S.rules.respawn || (S.base === 'range' ? 2.5 : S.base === 'tdm' ? 4 : S.base === 'ctf' ? 6 : S.modeId === 'escort' && t.team === 0 ? 3.5 : 6);
     if (src && src !== t) src.kills++;
     ev('k', src ? src.id : -1, t.id);
     for (let i = S.deps.length - 1; i >= 0; i--) if (S.deps[i].o === t && S.deps[i].follow) removeDep(i);
@@ -353,7 +357,7 @@
     if (slot === 2) { if (p.ult < 100) return false; } else if (p.cd[slot] > 0) return false;
     if (ABIL[sp.do](p, sp) === false) return false;
     if (!(sp.fx && sp.fx.invis)) delete p.fx.invis;
-    if (slot === 2) { p.ult = 0; ev('u', p.id); } else p.cd[slot] = sp.cd * (S.modeId === 'range' ? .35 : 1);
+    if (slot === 2) { p.ult = 0; ev('u', p.id); } else p.cd[slot] = sp.cd * (S.modeId === 'range' ? .35 : S.rules.cd || 1);
     ev('a', p.id, slot);
     return true;
   };
@@ -371,7 +375,7 @@
     control: {
       init() { S.obj = { owner: -1, cap: 0, capTeam: -1, score: [0, 0], on: [0, 0] }; },
       tick(dt) {
-        const o = S.obj, pt = S.map.point, n = count(pt.x, pt.z, pt.r); o.on = n;
+        const o = S.obj, pt = o.pt || S.map.point, n = count(pt.x, pt.z, pt.r); o.on = n;
         const solo = n[0] > 0 && n[1] === 0 ? 0 : n[1] > 0 && n[0] === 0 ? 1 : -1;
         if (solo >= 0 && solo !== o.owner) {
           if (o.capTeam !== solo) { o.capTeam = solo; o.cap = 0; }
@@ -380,7 +384,7 @@
         } else if (n[0] === 0 && n[1] === 0) { o.cap = Math.max(0, o.cap - dt / 4); if (!o.cap) o.capTeam = -1; }
         if (o.owner >= 0) { o.score[o.owner] += dt * 100 / 90; if (o.score[o.owner] >= 100) { if (n[1 - o.owner] > 0) o.score[o.owner] = 99.9; else { o.score[o.owner] = 100; win(o.owner); } } }
       },
-      goal(p) { const pt = S.map.point; return [pt.x, pt.z, pt.r - 1.5]; }
+      goal(p) { const pt = S.obj.pt || S.map.point; return [pt.x, pt.z, pt.r - 1.5]; }
     },
     escort: {
       init() {
@@ -409,7 +413,7 @@
             if (!c || !c.alive) { f.st = 2; f.c = -1; f.t = 12; f.y = c ? floorAt(f.x, f.y + .5, f.z) : 0; ev('drop', fi); }
             else {
               f.x = c.x; f.y = c.y; f.z = c.z; delete c.fx.invis;
-              const home = F[c.team]; if (o.f[c.team].st === 0 && Math.hypot(c.x - home[0], c.z - home[1]) < 2.6) { o.score[c.team]++; f.st = 0; f.c = -1; f.x = F[fi][0]; f.y = 0; f.z = F[fi][1]; ev('score', c.team, c.id); if (o.score[c.team] >= 3) win(c.team); }
+              const home = F[c.team]; if ((S.rules.anyScore || o.f[c.team].st === 0) && Math.hypot(c.x - home[0], c.z - home[1]) < 2.6) { o.score[c.team]++; f.st = 0; f.c = -1; f.x = F[fi][0]; f.y = 0; f.z = F[fi][1]; ev('score', c.team, c.id); if (o.score[c.team] >= (S.rules.flagTo || 3)) win(c.team); }
             }
           } else {
             for (const p of S.players) {
@@ -433,24 +437,83 @@
     },
     tdm: {
       init() { S.obj = { score: [0, 0], time: 360 }; },
-      onKill(t, src) { if (src && src.team !== t.team) { S.obj.score[src.team]++; if (S.obj.score[src.team] >= 25) win(src.team); } },
+      onKill(t, src) { if (src && src.team !== t.team) { S.obj.score[src.team]++; if (S.obj.score[src.team] >= (S.rules.koTo || 25)) win(src.team); } },
       tick(dt) { const o = S.obj; o.time -= dt; if (o.time <= 0 && !S.over) win(o.score[0] > o.score[1] ? 0 : o.score[1] > o.score[0] ? 1 : 2); },
       goal(p) { let b = null, bd = 1e9; for (const e of enemies(p)) { const d = dist2(e, p); if (d < bd) { bd = d; b = e; } } return b ? [b.x, b.z, 6] : [0, 0, 8]; }
     },
     range: { init() { S.obj = {}; }, tick() { }, goal(p) { return [p.x, p.z, 1]; } }
   };
 
+  /* ---- more ways to play, each built on one of the modes above ---- */
+  for (const id of ['mystery', 'moon', 'turbo', 'glass', 'swift']) MODE[id] = MODE.tdm;   /* Team Battle with one rule changed (see GC.MODES) */
+  MODE.quickflag = MODE.ctf;
+  /* Last Team Standing: nobody comes back until the round is over. First to 3 rounds. */
+  MODE.elim = {
+    init() { S.obj = { score: [0, 0], time: 100, round: 1, pause: 0, alive: [5, 5] }; },
+    tick(dt) {
+      const o = S.obj;
+      if (o.pause > 0) { o.pause -= dt; if (o.pause <= 0) { o.round++; o.time = 100; for (const p of S.players) spawn(p); } return; }
+      const al = [0, 0], hp = [0, 0]; for (const p of S.players) if (p.alive) { al[p.team]++; hp[p.team] += p.hp; }
+      o.alive = al; o.time -= dt;
+      let w = -1;
+      if (!al[0] && !al[1]) w = 2; else if (!al[0]) w = 1; else if (!al[1]) w = 0; else if (o.time <= 0) w = al[0] !== al[1] ? (al[0] > al[1] ? 0 : 1) : hp[0] >= hp[1] ? 0 : 1;
+      if (w >= 0) { if (w < 2) o.score[w]++; ev('round', w); if (w < 2 && o.score[w] >= 3) win(w); else o.pause = 4; }
+    },
+    goal: MODE.tdm.goal
+  };
+  /* Coin Rush: a knocked-out hero drops coins. Walk over coins to bank them for your team. */
+  MODE.coins = {
+    init() { S.obj = { score: [0, 0], time: 420, coins: [], n: 1 }; },
+    onKill(t) { const o = S.obj; for (let i = 0; i < 3; i++) { const a = Math.random() * 6.28; o.coins.push([o.n++, Math.round((t.x + Math.cos(a) * 1.3) * 10) / 10, Math.round(t.y * 10) / 10, Math.round((t.z + Math.sin(a) * 1.3) * 10) / 10]); } if (o.coins.length > 60) o.coins.splice(0, o.coins.length - 60); },
+    tick(dt) {
+      const o = S.obj;
+      for (let i = o.coins.length - 1; i >= 0; i--) { const c = o.coins[i]; for (const p of S.players) if (p.alive && Math.hypot(p.x - c[1], p.z - c[3]) < 1.9 && Math.abs(p.y - c[2]) < 3) { o.coins.splice(i, 1); o.score[p.team]++; ev('coin', p.id); if (o.score[p.team] >= 60) win(p.team); break; } }
+      o.time -= dt; if (o.time <= 0 && !S.over) win(o.score[0] > o.score[1] ? 0 : o.score[1] > o.score[0] ? 1 : 2);
+    },
+    goal(p) { let b = null, bd = 35; for (const c of S.obj.coins) { const d = Math.hypot(c[1] - p.x, c[3] - p.z); if (d < bd) { bd = d; b = c; } } return b ? [b[1], b[3], .5] : MODE.tdm.goal(p); }
+  };
+  /* Roaming Point: Hold the Point, but the point moves to a new place every 45 seconds. */
+  function roamSpots() {
+    const M = S.map, hx = M.half[0], hz = M.half[1], nav = M.nav, out = [];
+    const free = (x, z) => { for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) { const a = Math.floor(x - nav.ox) + i, b = Math.floor(z - nav.oz) + j; if (a < 0 || b < 0 || a >= nav.nx || b >= nav.nz || nav.grid[a + b * nav.nx]) return false; } return true; };
+    for (const [fx, fz] of [[0, 0], [-.3, -.55], [.3, .55], [-.3, .55], [.3, -.55], [0, -.6], [0, .6], [-.18, 0], [.18, 0]]) { const x = fx * hx, z = fz * hz; if (free(x, z)) out.push([x, z]); }
+    return out.length ? out : [[M.point.x, M.point.z]];
+  }
+  MODE.roam = {
+    init() { MODE.control.init(); const sp = roamSpots(), o = S.obj; o.spots = sp; o.pi = 0; o.move = 45; o.pt = { x: sp[0][0], z: sp[0][1], r: S.map.point.r * .85 }; },
+    tick(dt) {
+      const o = S.obj; o.move -= dt;
+      if (o.move <= 0 && o.spots.length > 1) { o.pi = (o.pi + 1 + (Math.random() * (o.spots.length - 1) | 0)) % o.spots.length; o.pt = { x: o.spots[o.pi][0], z: o.spots[o.pi][1], r: o.pt.r }; o.move = 45; o.owner = -1; o.cap = 0; o.capTeam = -1; ev('move'); }
+      MODE.control.tick(dt);
+    },
+    goal: MODE.control.goal
+  };
+  /* Tug of War: the cart starts in the middle. Blue pushes it one way, Red pushes it back. */
+  MODE.tug = {
+    init() { MODE.escort.init(); const o = S.obj; o.prog = o.total / 2; o.cpAt = o.total / 2; o.cp = 1; o.time = 300; const pp = pathPos(o.prog); o.x = pp[0]; o.z = pp[1]; o.yaw = pp[2]; },
+    tick(dt) {
+      const o = S.obj, n = count(o.x, o.z, 6.5); o.on = n;
+      const dir = n[0] > 0 && n[1] === 0 ? 1 : n[1] > 0 && n[0] === 0 ? -1 : 0;
+      if (dir) o.prog += dir * (1.5 + .3 * Math.min(n[dir > 0 ? 0 : 1] - 1, 2)) * (S.map.grow || 1) * dt;
+      o.dir = dir; o.prog = Math.max(0, Math.min(o.total, o.prog));
+      const pp = pathPos(o.prog); o.x = pp[0]; o.z = pp[1]; o.yaw = pp[2];
+      if (o.prog >= o.total) { win(0); return; } if (o.prog <= 0) { win(1); return; }
+      o.time -= dt; if (o.time <= 0) { o.time = 0; if (!dir && !(n[0] && n[1])) { const h = o.total / 2; win(Math.abs(o.prog - h) < 1 ? 2 : o.prog > h ? 0 : 1); } }
+    },
+    goal(p) { const o = S.obj; return [o.x, o.z, 3.5]; }
+  };
+
   /* ---------------- starting a match ---------------- */
   /* cfg: { mode, humans: [{ name, remote, hero }], bots: true, diff: 0..2 } */
   S.start = function (cfg) {
-    S.modeId = cfg.mode; S.mapId = GC.pickMap(cfg.mode, cfg.map); S.map = GC.MAPS[S.mapId]; S.players = []; S.projs = []; S.deps = []; S.zones = []; S.strikes = []; S.ev = []; S.imp = []; S.time = 0; S.over = null; S.nextId = 1;
+    S.setMode(cfg.mode); S.mapId = GC.pickMap(cfg.mode, cfg.map); S.map = GC.MAPS[S.mapId]; S.players = []; S.projs = []; S.deps = []; S.zones = []; S.strikes = []; S.ev = []; S.imp = []; S.time = 0; S.over = null; S.nextId = 1;
     S.diff = cfg.diff == null ? 1 : cfg.diff; S.botDmg = [.55, .8, 1][S.diff]; rebuildSolids();
     const size = cfg.mode === 'range' ? 5 : 5, tn = [0, 0];
     cfg.humans.forEach((hm, i) => { const team = cfg.mode === 'range' ? 0 : hm.team != null ? hm.team : tn[0] <= tn[1] ? 0 : 1; tn[team]++; const p = mkPlayer(S.players.length, hm.name, team, hm.hero || 5, false); p.remote = !!hm.remote; p.key = hm.key; S.players.push(p); });
     if (cfg.bots || cfg.mode === 'range') for (let t = 0; t < 2; t++) { const want = cfg.mode === 'range' ? (t === 0 ? 2 + tn[0] : 5) : size; while (tn[t] < want) { tn[t]++; const p = mkPlayer(S.players.length, '', t, 0, true); S.players.push(p); } }
     assignBots(true);
     MODE[S.modeId].init();
-    S.phase = 'setup'; S.setupT = cfg.mode === 'range' ? 0 : cfg.setup == null ? 12 : cfg.setup;
+    S.phase = 'setup'; S.setupT = cfg.mode === 'range' ? 0 : cfg.setup == null ? 30 : cfg.setup;
     for (const p of S.players) { setHero(p, p.hero); spawn(p); }
     S.rosterDirty = true;
   };
@@ -480,7 +543,7 @@
   S.tick = function (dt) {
     if (S.over) return;
     S.time += dt;
-    if (S.phase === 'setup') { S.setupT -= dt; if (S.setupT <= 0) { S.phase = 'play'; assignBots(); for (const p of S.players) if (p.bot) spawn(p); S.rosterDirty = true; ev('go'); } }
+    if (S.phase === 'setup') { S.setupT -= dt; if (S.setupT > 3 && S.players.some(p => !p.bot) && S.players.every(p => p.bot || p.picked)) S.setupT = 3; if (S.setupT <= 0) { S.phase = 'play'; assignBots(); for (const p of S.players) if (p.bot) spawn(p); S.rosterDirty = true; ev('go'); } }
     const live = S.phase === 'play', fast = S.modeId === 'range';
     for (const p of S.players) {
       for (const k in p.fx) { p.fx[k].t -= dt; if (p.fx[k].t <= 0) delete p.fx[k]; }
