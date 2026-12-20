@@ -37,7 +37,7 @@
 
   /* ================= the 3D view ================= */
   const renderer = new THREE.WebGLRenderer({ canvas: $('c'), antialias: true }); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(80, 1, .08, 400); camera.rotation.order = 'YXZ'; scene.add(camera);
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(80, 1, .08, 700); camera.rotation.order = 'YXZ'; scene.add(camera);
   scene.add(new THREE.HemisphereLight(0xffffff, 0x50507a, .9)); const sun = new THREE.DirectionalLight(0xffffff, .75); sun.position.set(30, 60, 20); scene.add(sun);
   let world = new THREE.Group(); scene.add(world);
   function resize() { renderer.setSize(window.innerWidth, window.innerHeight, false); camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); }
@@ -87,7 +87,7 @@
   function buildWorld() {
     scene.remove(world); world = new THREE.Group(); scene.add(world); actors = []; fxs = []; projV = new Map(); depV = new Map(); zoneV = new Map(); objV = {};
     const M = S.map, hx = M.half[0], hz = M.half[1];
-    scene.fog = new THREE.Fog(M.fog, 70, 300);
+    scene.fog = new THREE.Fog(M.fog, 90, 440);
     const sky = new THREE.Mesh(new THREE.SphereGeometry(330, 20, 12), new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
     { const pos = sky.geometry.attributes.position, col = new Float32Array(pos.count * 3), top = new THREE.Color(M.sky), low = new THREE.Color(M.fog), c = new THREE.Color(); for (let i = 0; i < pos.count; i++) { c.copy(low).lerp(top, Math.max(0, Math.min(1, pos.getY(i) / 200))); col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; } sky.geometry.setAttribute('color', new THREE.BufferAttribute(col, 3)); }
     world.add(sky); scene.background = new THREE.Color(M.fog);

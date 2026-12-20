@@ -155,7 +155,7 @@
   }
   function kill(t, src) {
     t.alive = false; t.hp = 0; t.deaths++; t.fx = {}; t.dash = null; t.beam = -1;
-    t.respawn = S.modeId === 'range' ? 2.5 : S.modeId === 'tdm' ? 4 : S.modeId === 'ctf' ? 8 : S.modeId === 'escort' && t.team === 0 ? 3.5 : 6;
+    t.respawn = S.modeId === 'range' ? 2.5 : S.modeId === 'tdm' ? 4 : S.modeId === 'ctf' ? 6 : S.modeId === 'escort' && t.team === 0 ? 3.5 : 6;
     if (src && src !== t) src.kills++;
     ev('k', src ? src.id : -1, t.id);
     for (let i = S.deps.length - 1; i >= 0; i--) if (S.deps[i].o === t && S.deps[i].follow) removeDep(i);
@@ -400,7 +400,7 @@
       goal(p) { const o = S.obj; if (p.team === 0) return [o.x, o.z, 3.5]; const a = pathPos(Math.min(o.total, o.prog + (p.id % 2 ? 2 : 9))); return [a[0], a[1], 3.5]; }
     },
     ctf: {
-      init() { const F = S.map.flags; S.obj = { score: [0, 0], time: 480, f: F.map(f => ({ x: f[0], y: 0, z: f[1], st: 0, c: -1, t: 0 })) }; },
+      init() { const F = S.map.flags; S.obj = { score: [0, 0], time: 600, f: F.map(f => ({ x: f[0], y: 0, z: f[1], st: 0, c: -1, t: 0 })) }; },
       tick(dt) {
         const o = S.obj, F = S.map.flags;
         o.f.forEach((f, fi) => {
