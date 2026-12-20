@@ -6,14 +6,16 @@ Up to 10 people play together with a room code. Computer players fill any empty 
 
 No accounts and no server: online play is peer-to-peer with PeerJS, the same way Promptlands does it.
 
-## Game modes
-| Mode | Arena | How to win |
+## Game modes and arenas
+| Mode | How to win | Arenas |
 |---|---|---|
-| Push the Cart | Canyon Line | Blue stands near the cart to move it to the end of the line. Red stops them until time runs out. A checkpoint adds time. |
-| Hold the Point | Neon Arcade | Stand on the middle point to take it, then hold it until your team reaches 100%. |
-| Capture the Flag | Castle Courts | Carry the other team's flag back to yours. First to 3. |
-| Team Battle | Neon Arcade | First team to 25 knockouts. |
-| Training Room | Training Room | Targets that do not fight back, hurt friends to heal, and powers that recharge fast. |
+| Push the Cart | Blue stands near the cart to move it to the end of the line. Red stops them until time runs out. A checkpoint adds time. | Canyon Line, Snowline Depot |
+| Hold the Point | Stand on the middle point to take it, then hold it until your team reaches 100%. | Neon Arcade, Pixel Port, Paper Dojo |
+| Capture the Flag | Carry the other team's flag back to yours. First to 3. | Castle Courts, Jungle Ruins, Pixel Port |
+| Team Battle | First team to 25 knockouts. | Neon Arcade, Pixel Port, Paper Dojo, Jungle Ruins |
+| Training Room | Targets that do not fight back, hurt friends to heal, and powers that recharge fast. | Training Room |
+
+The host picks the arena in the lobby, or leaves it on Any.
 
 ## Heroes
 | Role | Hero | Stands for | Weapon | Shift | E | Q (ultimate) |
@@ -35,13 +37,28 @@ No accounts and no server: online play is peer-to-peer with PeerJS, the same way
 | Support | Captain Quill | Strategy game | Signal Pistol | Battle Standard | Field Rations | Reinforcements |
 
 ## Controls
-W A S D move, mouse looks, left click fires, right click is a second fire for some heroes, Space jumps, Shift and E are powers,
-Q is the ultimate (it charges by doing damage and healing), R reloads, H changes hero, Tab shows scores, Esc pauses.
-Keyboard and mouse only for now (no touch or controller yet).
+- **Keyboard and mouse:** W A S D move, mouse looks, left click fires, right click is a second fire for some heroes, Space jumps,
+  Shift and E are powers, Q is the ultimate (it charges by doing damage and healing), R reloads, H changes hero, Tab shows scores, Esc pauses.
+- **Touch (tablets and phones):** the buttons appear the first time the screen is touched. The left thumb moves, dragging anywhere else looks
+  (you can drag on the fire button to aim while firing), and the round buttons and power icons do the rest.
+- **Game controller:** left stick moves, right stick looks, RT fires, LT second fire, A jumps, LB and RB are the powers, Y is the ultimate,
+  X reloads, D-pad up changes hero, D-pad down shows scores, Start pauses. In the hero picker the D-pad moves and A chooses.
+
+## Models (Blender)
+The heroes, their weapons, the cart, the turret, the healing flower and the flags are built by `blender/build_models.py`
+(run `blender -b -P blender/build_models.py`, or add `-- kiro` to build one). It writes one `.glb` per hero into `models/`.
+Each hero is a set of loose parts (body, head, two arms, two legs, gun) that the game turns to animate. Colors are painted on the mesh,
+and the `TEAM` material is recolored blue or red by the game. Until a model has loaded (or with `?boxes` in the address) the game shows
+the simple box version from `js/heroes.js`.
+
+## Textures
+Walls, crates and floors are painted by code in `js/game.js` (`WALLTEX` and `floorTex`): brick, stone, rock, metal, wood, ice, neon panels
+and crates. A map picks its look with `tex` and `floor` in `js/maps.js`. There are no picture files to load.
 
 ## Files
-- `js/heroes.js` – every hero's numbers (health, weapon, powers) and how they look. Heroes are built from boxes (`GC.buildHero`), so a Blender model can replace one later.
-- `js/maps.js` – the arenas as lists of boxes, and the list of game modes.
+- `js/heroes.js` – every hero's numbers (health, weapon, powers), loading the Blender models, and the box version used until they load.
+- `blender/build_models.py` and `models/` – the Blender script and the models it makes.
+- `js/maps.js` – the arenas as lists of boxes (each says which modes it can host), and the list of game modes.
 - `js/sim.js` – the match engine: movement, weapons, the powers (`ABIL`), and each mode's rules (`MODE`).
 - `js/bots.js` – computer players: path finding, aiming, when to use powers. Easy, Normal and Hard.
 - `js/game.js` – the 3D view, HUD, menus, sound, and what the host and guests send each other.
