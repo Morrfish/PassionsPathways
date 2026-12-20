@@ -1,0 +1,228 @@
+/* Genre Clash: the heroes. Every hero is an original character who stands for one kind of video game.
+   To change a hero, change its numbers here. To add one, copy a block and give it a new id.
+
+   weapon / alt:  kind 'hit' (instant bullet), 'proj' (flying shot), 'melee' (swing), 'beam' (healing beam)
+     dmg, rate (seconds between shots), ammo (0 = never runs out), reload, spread, pellets, range, fall [start, end] (damage drops to half),
+     speed, grav, splash (radius), splashDmg, heal (heals friends it hits), crit (headshot multiplier), color
+   a1 (Shift), a2 (E), ult (Q):  name, cd, text, do: which power (see ABILITIES in sim.js), plus that power's numbers
+     ai: when a computer player uses it ('engage', 'escape', 'heal', 'combat', 'travel') */
+(function () {
+  'use strict';
+  const GC = window.GC = window.GC || {};
+  GC.ROLES = { tank: { name: 'Tank', color: '#5aa9ff', text: 'Big health. Goes in first and makes space.' }, damage: { name: 'Damage', color: '#ff6b5a', text: 'Knocks out the other team.' }, support: { name: 'Support', color: '#59e08a', text: 'Heals and powers up the team.' } };
+
+  GC.HEROES = [
+    /* ---------------- TANKS ---------------- */
+    {
+      id: 'brickjaw', name: 'Brickjaw', role: 'tank', genre: 'Arcade brawler', icon: '🥊', hp: 520, speed: 5.2, scale: 1.22,
+      blurb: 'A side-scrolling street brawler who never met a wall he could not walk through.',
+      look: { skin: 0xc98f62, main: 0xb5342a, accent: 0xf2c14e, dark: 0x2b2b33, hat: 'mohawk', gun: 'shotgun' },
+      weapon: { name: 'Knuckle Blaster', kind: 'hit', dmg: 7, pellets: 8, rate: .75, ammo: 6, reload: 1.6, spread: .085, range: 24, fall: [6, 16], color: 0xffc04d, text: 'Short range blast. Get close.' },
+      a1: { name: 'Shoulder Rush', icon: '💥', cd: 7, do: 'dash', speed: 17, dur: .55, dmg: 50, knock: 10, ai: 'engage', aiR: 10, text: 'Charge forward and knock enemies away.' },
+      a2: { name: 'Tough It Out', icon: '😤', cd: 10, do: 'buff', dur: 3.5, fx: { dr: .5 }, ai: 'escape', text: 'Take half damage for a few seconds.' },
+      ult: { name: 'Screen Shaker', icon: '🌋', do: 'wave', r: 9, dmg: 80, stun: 1.6, knock: 6, up: 7, color: 0xffc04d, aiR: 8, text: 'Slam the ground. Everyone near you is stunned.' }
+    },
+    {
+      id: 'bulwark', name: 'Dame Bulwark', role: 'tank', genre: 'Fantasy RPG', icon: '🛡️', hp: 500, speed: 5.0, scale: 1.2,
+      blurb: 'A knight from a sword and sorcery quest. Her party always walks behind her.',
+      look: { skin: 0xe8b98f, main: 0x9aa6b8, accent: 0x3559c7, dark: 0x4a5266, hat: 'helm', gun: 'hammer' },
+      weapon: { name: 'Oathhammer', kind: 'melee', dmg: 70, rate: .8, range: 3.6, arc: 1.0, color: 0xcfd8ff, text: 'A wide swing that hits everyone in front of you.' },
+      a1: { name: 'Tower Shield', icon: '🛡️', cd: 11, do: 'barrier', follow: true, hp: 700, dur: 6, w: 5.5, h: 3.4, color: 0x6fa8ff, ai: 'combat', text: 'A big shield moves with you and blocks enemy shots.' },
+      a2: { name: 'Shield Bash', icon: '⚔️', cd: 7, do: 'dash', speed: 16, dur: .32, dmg: 40, stun: .8, ai: 'engage', aiR: 6, text: 'Lunge forward. The first enemies you hit are stunned.' },
+      ult: { name: 'Royal Rally', icon: '👑', do: 'buff', target: 'allies', r: 14, shield: 150, dur: 8, fx: { dr: .3 }, color: 0x6fa8ff, text: 'Your whole team near you gets extra health and armor.' }
+    },
+    {
+      id: 'hex9', name: 'Hex-9', role: 'tank', genre: 'Mech battler', icon: '🤖', hp: 550, speed: 4.8, scale: 1.3,
+      blurb: 'A walking battle machine with a very small, very loud pilot inside.',
+      look: { skin: 0x7fd6e8, main: 0x6c7a3a, accent: 0xff8a2a, dark: 0x33382a, hat: 'antenna', gun: 'cannons' },
+      weapon: { name: 'Twin Autocannons', kind: 'hit', dmg: 9, rate: .09, ammo: 80, reload: 2.2, spread: .035, range: 60, fall: [15, 35], color: 0xffa64d, text: 'A steady stream of shots.' },
+      a1: { name: 'Jump Jets', icon: '🚀', cd: 7, do: 'leap', up: 11, fwd: 10, slam: 30, slamR: 4, ai: 'travel', text: 'Fly up and forward. Land on enemies to hurt them.' },
+      a2: { name: 'Micro Missiles', icon: '🎇', cd: 9, do: 'volley', n: 6, gap: .1, proj: { dmg: 16, speed: 34, splash: 2.6, splashDmg: 14, color: 0xff8a2a, size: .22 }, ai: 'combat', text: 'Fire six small rockets.' },
+      ult: { name: 'Full Burst', icon: '🔥', do: 'buff', dur: 6, fx: { rate: 1.7, dr: .3, noammo: 1 }, color: 0xff8a2a, text: 'Fire much faster and never reload for 6 seconds.' }
+    },
+    {
+      id: 'kerplunk', name: 'Kerplunk', role: 'tank', genre: 'Platformer', icon: '🐸', hp: 480, speed: 5.6, scale: 1.18, jump: 9.2,
+      blurb: 'A cheerful frog from a jump-and-run game. Stomping on things is how he says hello.',
+      look: { skin: 0x58c452, main: 0x58c452, accent: 0xffe34d, dark: 0x2c7a3a, hat: 'frog', gun: 'launcher' },
+      weapon: { name: 'Bubble Spit', kind: 'proj', dmg: 32, rate: .42, ammo: 12, reload: 1.5, speed: 30, grav: 6, splash: 1.8, splashDmg: 16, size: .3, color: 0x8ff0ff, text: 'Lobs bubbles that pop on hit.' },
+      a1: { name: 'Belly Flop', icon: '⬇️', cd: 7, do: 'leap', up: 12, fwd: 8, slam: 70, slamR: 5.5, knock: 7, ai: 'engage', aiR: 12, text: 'Leap high and stomp where you land.' },
+      a2: { name: 'Tongue Snatch', icon: '👅', cd: 9, do: 'hook', range: 20, dmg: 20, color: 0xff7aa8, ai: 'combat', text: 'Pull an enemy right up to you.' },
+      ult: { name: 'Power-Up', icon: '⭐', do: 'buff', dur: 8, heal: 250, shield: 250, fx: { dmg: 1.4, speed: 1.25, big: 1 }, color: 0xffe34d, text: 'Grow huge: more health, more damage, more speed.' }
+    },
+    {
+      id: 'tundra', name: 'Tundra', role: 'tank', genre: 'Survival crafting', icon: '🪓', hp: 470, speed: 5.0, scale: 1.2,
+      blurb: 'She punched a tree on day one and has been building forts ever since.',
+      look: { skin: 0xd9a57a, main: 0x8a5a33, accent: 0x4fb3d9, dark: 0x4a3524, hat: 'hardhat', gun: 'rifle' },
+      weapon: { name: 'Rivet Gun', kind: 'proj', dmg: 24, rate: .22, ammo: 30, reload: 1.7, speed: 58, spread: .01, size: .12, color: 0xd9e4ea, text: 'Fast metal rivets.' },
+      a1: { name: 'Quick Wall', icon: '🧱', cd: 10, do: 'wall', hp: 500, dur: 6, w: 6, h: 3.6, dist: 6, ai: 'escape', text: 'Build a wall in front of you. Nobody gets through.' },
+      a2: { name: 'Campfire', icon: '🏕️', cd: 14, do: 'zone', at: 'self', r: 5, dur: 6, heal: 30, color: 0xffa64d, ai: 'heal', text: 'A fire that heals you and friends who stand by it.' },
+      ult: { name: 'Stronghold', icon: '🏰', do: 'dome', r: 7, hp: 1200, dur: 9, color: 0x4fb3d9, text: 'A big dome. Enemy shots cannot get in.' }
+    },
+    /* ---------------- DAMAGE ---------------- */
+    {
+      id: 'vex', name: 'Vex', role: 'damage', genre: 'Sci-fi shooter', icon: '🔫', hp: 225, speed: 5.6, scale: 1,
+      blurb: 'A space trooper who has cleared more alien corridors than anyone can count.',
+      look: { skin: 0x8a6a52, main: 0x2f6f5e, accent: 0x7dffb0, dark: 0x1e2e2a, hat: 'visor', gun: 'rifle' },
+      weapon: { name: 'Pulse Rifle', kind: 'hit', dmg: 17, rate: .1, ammo: 30, reload: 1.5, spread: .018, range: 70, fall: [25, 45], crit: 2, color: 0x7dffb0, text: 'Accurate automatic rifle. Aim for the head.' },
+      a1: { name: 'Sprint', icon: '🏃', cd: 6, do: 'buff', dur: 3.5, fx: { speed: 1.6 }, ai: 'travel', text: 'Run much faster.' },
+      a2: { name: 'Frag', icon: '💣', cd: 8, do: 'throw', proj: { dmg: 0, speed: 22, grav: 18, splash: 4.5, splashDmg: 110, size: .22, color: 0x7dffb0 }, ai: 'combat', text: 'Toss a grenade that explodes when it lands.' },
+      ult: { name: 'Smart Lock', icon: '🎯', do: 'buff', dur: 6, fx: { lock: 1, noammo: 1 }, color: 0x7dffb0, text: 'Your shots find the nearest enemy you can see.' }
+    },
+    {
+      id: 'kiro', name: 'Kiro', role: 'damage', genre: 'Ninja action', icon: '🥷', hp: 200, speed: 6.2, scale: .96, jumps: 2,
+      blurb: 'Fast, quiet and gone before the screen stops flashing. Jumps twice.',
+      look: { skin: 0xe2b48c, main: 0x30304a, accent: 0xd43f6a, dark: 0x1b1b2a, hat: 'hood', gun: 'stars' },
+      weapon: { name: 'Star Fan', kind: 'proj', dmg: 22, pellets: 3, rate: .5, ammo: 8, reload: 1.2, speed: 62, spread: .05, size: .13, crit: 1.5, color: 0xe8e8ff, text: 'Throws three stars at once.' },
+      a1: { name: 'Shadow Step', icon: '💨', cd: 5, do: 'dash', speed: 26, dur: .2, dmg: 30, ai: 'engage', aiR: 9, text: 'Zip forward through enemies and cut them.' },
+      a2: { name: 'Smoke Bomb', icon: '🌫️', cd: 12, do: 'buff', dur: 4, fx: { invis: 1, speed: 1.3 }, ai: 'escape', text: 'Turn invisible until you attack.' },
+      ult: { name: 'Thousand Cuts', icon: '🗡️', do: 'buff', dur: 7, fx: { ultw: 1, speed: 1.4 }, color: 0xd43f6a, text: 'Draw your blade: fast, strong slashes up close.',
+        weapon: { name: 'Blade', kind: 'melee', dmg: 55, rate: .28, range: 4.2, arc: 1.1, color: 0xd43f6a } }
+    },
+    {
+      id: 'calloway', name: 'Calloway', role: 'damage', genre: 'Western', icon: '🤠', hp: 225, speed: 5.5, scale: 1,
+      blurb: 'A dusty trail gunslinger. Six shots, and every one of them counts.',
+      look: { skin: 0xb98a63, main: 0x7a4b2a, accent: 0xc9302c, dark: 0x3a2617, hat: 'cowboy', gun: 'pistol' },
+      weapon: { name: 'Six-Shooter', kind: 'hit', dmg: 62, rate: .5, ammo: 6, reload: 1.4, spread: .004, range: 70, fall: [20, 40], crit: 2, color: 0xffe2a0, text: 'Slow, strong and exact.' },
+      alt: { name: 'Fan the Hammer', kind: 'hit', dmg: 45, rate: .13, spread: .075, range: 40, fall: [8, 20], color: 0xffe2a0, text: 'Right click: empty the gun fast, but less exact.' },
+      a1: { name: 'Tumble', icon: '🤸', cd: 6, do: 'dash', speed: 14, dur: .35, reload: true, move: true, ai: 'escape', text: 'Roll the way you are moving. Your gun reloads.' },
+      a2: { name: 'Flash Powder', icon: '✨', cd: 10, do: 'throw', proj: { dmg: 0, speed: 26, grav: 14, splash: 4, splashDmg: 20, stun: .9, size: .18, color: 0xffffff }, ai: 'combat', text: 'A bright pop that stuns enemies.' },
+      ult: { name: 'Dead Aim', icon: '☀️', do: 'buff', dur: 5, fx: { dmg: 1.8, noammo: 1 }, color: 0xffe2a0, text: 'Much stronger shots and no reloading for 5 seconds.' }
+    },
+    {
+      id: 'pyra', name: 'Pyra Lux', role: 'damage', genre: 'Spell caster RPG', icon: '🔥', hp: 200, speed: 5.4, scale: .98,
+      blurb: 'Top of her class at wizard school, mostly because the school burned down.',
+      look: { skin: 0xf0c9a8, main: 0x6b2fa3, accent: 0xff7a1a, dark: 0x3d1b5e, hat: 'wizard', gun: 'staff' },
+      weapon: { name: 'Ember Bolt', kind: 'proj', dmg: 40, rate: .55, ammo: 0, speed: 38, splash: 2.2, splashDmg: 20, size: .24, color: 0xff7a1a, text: 'Fire bolts that burst. Never runs out.' },
+      a1: { name: 'Blink', icon: '🌀', cd: 6, do: 'blink', dist: 12, ai: 'escape', text: 'Teleport forward.' },
+      a2: { name: 'Frost Ring', icon: '❄️', cd: 10, do: 'wave', r: 7, dmg: 40, slow: .5, slowT: 2.5, color: 0x9fe8ff, ai: 'engage', aiR: 6, text: 'Freeze the air around you. Enemies are slowed.' },
+      ult: { name: 'Meteor', icon: '☄️', do: 'strike', range: 45, delay: 1.4, r: 8, dmg: 300, color: 0xff7a1a, text: 'Call a meteor down where you aim.' }
+    },
+    {
+      id: 'rosa', name: 'Rosa Redline', role: 'damage', genre: 'Racing', icon: '🏎️', hp: 225, speed: 5.9, scale: 1,
+      blurb: 'A champion driver who left her car at the start line and kept the speed.',
+      look: { skin: 0xc68a5f, main: 0xd42a2a, accent: 0xffffff, dark: 0x222226, hat: 'cap', gun: 'smg' },
+      weapon: { name: 'Nitro SMGs', kind: 'hit', dmg: 9, rate: .06, ammo: 40, reload: 1.3, spread: .04, range: 45, fall: [10, 25], color: 0xff5a5a, text: 'Very fast fire. Best up close.' },
+      a1: { name: 'Nitro Boost', icon: '⏩', cd: 6, do: 'buff', dur: 2.5, fx: { speed: 1.9 }, ai: 'travel', text: 'A burst of top speed.' },
+      a2: { name: 'Oil Slick', icon: '🛢️', cd: 10, do: 'zone', at: 'aim', range: 14, r: 4.5, dur: 6, slow: .5, dmgs: 12, color: 0x2b2b33, ai: 'combat', text: 'A puddle that slows and hurts enemies.' },
+      ult: { name: 'Burnout', icon: '🏁', do: 'buff', dur: 6, fx: { speed: 1.7, trail: 1 }, color: 0xff5a2a, text: 'Race around and leave a trail of fire behind you.' }
+    },
+    /* ---------------- SUPPORT ---------------- */
+    {
+      id: 'mend', name: 'Sister Mend', role: 'support', genre: 'Party healer', icon: '✨', hp: 200, speed: 5.5, scale: .98,
+      blurb: 'The healer every adventuring party forgets to thank.',
+      look: { skin: 0xf2d0b0, main: 0xf4f1e6, accent: 0xe6b422, dark: 0x8a7f66, hat: 'halo', gun: 'staff' },
+      weapon: { name: 'Mending Staff', kind: 'beam', heal: 55, range: 17, color: 0xffe680, text: 'Hold to heal the friend you are looking at.' },
+      alt: { name: 'Smite', kind: 'proj', dmg: 20, rate: .3, speed: 46, size: .16, color: 0xffe680, text: 'Right click: bolts of light.' },
+      a1: { name: 'Guardian Leap', icon: '🕊️', cd: 5, do: 'dash', speed: 20, dur: .4, fly: true, ai: 'escape', text: 'Fly quickly the way you are looking.' },
+      a2: { name: 'Blessing', icon: '💛', cd: 10, do: 'buff', target: 'allies', r: 9, heal: 70, dur: 3, fx: { dr: .35 }, color: 0xffe680, ai: 'heal', text: 'Heal and protect friends near you.' },
+      ult: { name: 'Miracle', icon: '🌟', do: 'buff', target: 'allies', r: 14, heal: 400, dur: 1.5, fx: { invuln: 1 }, color: 0xffe680, text: 'A huge heal. Friends near you cannot be hurt for a moment.' }
+    },
+    {
+      id: 'tempo', name: 'DJ Tempo', role: 'support', genre: 'Rhythm game', icon: '🎧', hp: 200, speed: 5.8, scale: 1,
+      blurb: 'Hits every note. Friends near the music slowly heal.',
+      look: { skin: 0x7a5236, main: 0x18b8a6, accent: 0xff4fd8, dark: 0x16323a, hat: 'headphones', gun: 'blaster' },
+      aura: { r: 9, heal: 14 },
+      weapon: { name: 'Beat Blaster', kind: 'proj', dmg: 18, rate: .16, ammo: 20, reload: 1.3, speed: 52, size: .16, color: 0xff4fd8, text: 'Quick sound shots. Friends near you heal on their own.' },
+      a1: { name: 'Tempo Up', icon: '🎵', cd: 9, do: 'buff', target: 'allies', r: 10, dur: 3.5, fx: { speed: 1.45 }, color: 0x18b8a6, ai: 'travel', text: 'You and friends near you run faster.' },
+      a2: { name: 'Bass Kick', icon: '🔊', cd: 7, do: 'wave', r: 7, cone: .9, dmg: 30, knock: 13, up: 4, color: 0xff4fd8, ai: 'engage', aiR: 6, text: 'A blast of sound pushes enemies back.' },
+      ult: { name: 'Grand Finale', icon: '🎆', do: 'buff', target: 'allies', r: 14, shield: 200, dur: 7, fx: { dmg: 1.25 }, color: 0xff4fd8, text: 'Friends near you get extra health and hit harder.' }
+    },
+    {
+      id: 'sprocket', name: 'Sprocket', role: 'support', genre: 'Puzzle game', icon: '🧩', hp: 200, speed: 5.4, scale: .95,
+      blurb: 'A tidy little robot who believes every problem is a block in the wrong place.',
+      look: { skin: 0xdfe6ee, main: 0x3b82d6, accent: 0xffc93c, dark: 0x27425f, hat: 'antenna', gun: 'launcher' },
+      weapon: { name: 'Block Launcher', kind: 'proj', dmg: 30, heal: 38, rate: .5, ammo: 10, reload: 1.4, speed: 44, splash: 1.6, splashDmg: 12, size: .24, box: 1, color: 0xffc93c, text: 'Blocks hurt enemies and heal friends.' },
+      a1: { name: 'Bubble Shield', icon: '🫧', cd: 8, do: 'buff', target: 'ally1', r: 16, shield: 120, dur: 5, fx: {}, color: 0x8fd0ff, ai: 'heal', text: 'Give extra health to the friend you look at (or yourself).' },
+      a2: { name: 'Slow Field', icon: '⏳', cd: 11, do: 'zone', at: 'aim', range: 16, r: 5, dur: 4, slow: .5, color: 0x8fd0ff, ai: 'combat', text: 'A field that slows enemies.' },
+      ult: { name: 'Line Clear', icon: '📏', do: 'line', range: 40, w: 3, dmg: 180, heal: 250, color: 0xffc93c, text: 'A long beam: hurts every enemy and heals every friend in the line.' }
+    },
+    {
+      id: 'juniper', name: 'Juniper', role: 'support', genre: 'Farming sim', icon: '🌱', hp: 210, speed: 5.5, scale: 1,
+      blurb: 'Left a quiet farm with a pocket full of seeds. Things grow where she walks.',
+      look: { skin: 0xe6b88a, main: 0x3f7fbf, accent: 0x7ac74f, dark: 0x6b4a2b, hat: 'straw', gun: 'pistol' },
+      weapon: { name: 'Seed Slinger', kind: 'proj', dmg: 16, heal: 22, rate: .18, ammo: 24, reload: 1.4, speed: 52, size: .13, color: 0x9be36b, text: 'Seeds hurt enemies and heal friends.' },
+      a1: { name: 'Healing Sprout', icon: '🌷', cd: 13, do: 'deploy', kind: 'sprout', hp: 150, dur: 14, r: 7, heal: 28, ai: 'heal', text: 'Plant a flower that heals friends near it.' },
+      a2: { name: 'Bramble Snare', icon: '🌿', cd: 10, do: 'throw', proj: { dmg: 30, speed: 34, grav: 8, size: .2, color: 0x4f9a3a, zone: { r: 3, dur: 2.5, root: 1, color: 0x4f9a3a } }, ai: 'combat', text: 'Vines hold enemies in place.' },
+      ult: { name: 'Harvest Moon', icon: '🌕', do: 'zone', at: 'self', r: 12, dur: 8, heal: 60, slow: .6, color: 0x9be36b, text: 'A big garden heals friends and slows enemies.' }
+    },
+    {
+      id: 'quill', name: 'Captain Quill', role: 'support', genre: 'Strategy game', icon: '🚩', hp: 225, speed: 5.4, scale: 1,
+      blurb: 'Used to move little units around a map. Now she is one of them.',
+      look: { skin: 0xd8a47c, main: 0x23406e, accent: 0xe8c14a, dark: 0x15243d, hat: 'plume', gun: 'pistol' },
+      weapon: { name: 'Signal Pistol', kind: 'hit', dmg: 34, rate: .32, ammo: 12, reload: 1.3, spread: .006, range: 70, fall: [25, 45], crit: 2, color: 0xe8c14a, text: 'A careful, steady pistol.' },
+      a1: { name: 'Battle Standard', icon: '🚩', cd: 12, do: 'zone', at: 'self', r: 7, dur: 7, heal: 15, boost: 1.25, color: 0xe8c14a, ai: 'combat', text: 'Plant a flag. Friends near it heal and hit harder.' },
+      a2: { name: 'Field Rations', icon: '🍞', cd: 10, do: 'buff', target: 'allies', r: 9, heal: 80, dur: .1, fx: {}, color: 0xe8c14a, ai: 'heal', text: 'A quick heal for you and friends near you.' },
+      ult: { name: 'Reinforcements', icon: '🪖', do: 'deploy', kind: 'turret', n: 2, hp: 250, dur: 12, range: 24, dmg: 9, rate: .25, text: 'Call in two turrets that shoot enemies.' }
+    }
+  ];
+  GC.HEROES.forEach((h, i) => { h.i = i; h.r = .42 * h.scale; h.h = 1.8 * h.scale; h.eye = h.h - .22; });
+
+  /* ---------------- how a hero looks: built from boxes ---------------- */
+  const mats = {};
+  const mat = c => mats[c] || (mats[c] = new THREE.MeshLambertMaterial({ color: c }));
+  const geo = new THREE.BoxGeometry(1, 1, 1);
+  function box(parent, w, h, d, c, x, y, z) { const m = new THREE.Mesh(geo, mat(c)); m.scale.set(w, h, d); m.position.set(x || 0, y || 0, z || 0); parent.add(m); return m; }
+  GC.box = box;
+
+  /* weapons point along -z, with the grip at 0,0,0 */
+  GC.buildWeapon = function (h) {
+    const L = h.look, g = new THREE.Group(), A = L.accent, D = L.dark, M = 0x8b929c;
+    switch (L.gun) {
+      case 'rifle': box(g, .1, .14, .7, D, 0, 0, -.3); box(g, .06, .06, .3, M, 0, .02, -.78); box(g, .08, .2, .1, D, 0, -.14, -.05); box(g, .11, .05, .3, A, 0, .09, -.3); break;
+      case 'shotgun': box(g, .2, .2, .5, D, 0, 0, -.25); box(g, .26, .26, .16, A, 0, 0, -.55); box(g, .1, .2, .1, D, 0, -.16, 0); break;
+      case 'hammer': box(g, .07, .07, 1.1, 0x7a5a3a, 0, 0, -.4); box(g, .5, .32, .32, M, 0, 0, -.95); box(g, .52, .1, .34, A, 0, 0, -.95); break;
+      case 'cannons': box(g, .22, .22, .6, D, 0, 0, -.3); box(g, .09, .09, .5, M, -.06, .04, -.75); box(g, .09, .09, .5, M, .06, .04, -.75); box(g, .24, .06, .2, A, 0, .13, -.2); break;
+      case 'pistol': box(g, .08, .12, .34, M, 0, .02, -.2); box(g, .08, .2, .1, D, 0, -.1, -.02); box(g, .09, .04, .1, A, 0, .09, -.3); break;
+      case 'staff': box(g, .06, .06, 1.3, 0x7a5a3a, 0, 0, -.35); box(g, .2, .2, .2, A, 0, 0, -1.02); box(g, .12, .28, .12, L.main, 0, 0, -1.02); break;
+      case 'stars': box(g, .3, .03, .3, M, 0, 0, -.25).rotation.y = .78; box(g, .3, .03, .3, 0xe8e8ff, 0, .01, -.25); box(g, .08, .05, .08, A, 0, .02, -.25); break;
+      case 'launcher': box(g, .24, .24, .7, L.main === L.skin ? D : L.main, 0, 0, -.3); box(g, .28, .28, .1, A, 0, 0, -.68); box(g, .1, .2, .1, D, 0, -.18, -.05); break;
+      case 'smg': box(g, .09, .14, .36, D, 0, 0, -.2); box(g, .07, .22, .09, A, 0, -.14, -.16); box(g, .05, .05, .16, M, 0, .02, -.44); break;
+      case 'blaster': box(g, .2, .2, .36, D, 0, 0, -.2); box(g, .26, .26, .06, A, 0, 0, -.4); box(g, .14, .14, .05, L.main, 0, 0, -.44); box(g, .08, .18, .1, D, 0, -.15, 0); break;
+    }
+    return g;
+  };
+
+  function hat(head, L) {
+    const A = L.accent, D = L.dark, M = L.main;
+    switch (L.hat) {
+      case 'mohawk': box(head, .1, .2, .46, A, 0, .32, 0); box(head, .5, .08, .1, D, 0, .08, -.24); break;
+      case 'helm': box(head, .52, .3, .52, M, 0, .16, 0); box(head, .52, .1, .1, D, 0, .0, -.24); box(head, .08, .26, .3, A, 0, .4, .02); break;
+      case 'antenna': box(head, .5, .1, .5, D, 0, .26, 0); box(head, .04, .3, .04, D, .14, .44, 0); box(head, .1, .1, .1, A, .14, .62, 0); box(head, .36, .12, .04, A, 0, .02, -.25); break;
+      case 'frog': box(head, .2, .2, .2, 0xffffff, -.17, .3, -.12); box(head, .2, .2, .2, 0xffffff, .17, .3, -.12); box(head, .08, .1, .06, 0x111111, -.17, .3, -.22); box(head, .08, .1, .06, 0x111111, .17, .3, -.22); box(head, .36, .05, .04, D, 0, -.12, -.24); break;
+      case 'hardhat': box(head, .54, .16, .54, 0xf2c230, 0, .28, 0); box(head, .58, .05, .7, 0xf2c230, 0, .2, -.05); box(head, .3, .1, .04, A, 0, .04, -.25); break;
+      case 'visor': box(head, .52, .22, .52, M, 0, .2, 0); box(head, .48, .14, .06, A, 0, .02, -.24); break;
+      case 'hood': box(head, .52, .28, .52, M, 0, .16, 0); box(head, .5, .16, .06, M, 0, -.16, -.23); box(head, .6, .06, .1, A, 0, .12, .28); break;
+      case 'cowboy': box(head, .9, .05, .9, M, 0, .24, 0); box(head, .46, .22, .46, M, 0, .36, 0); box(head, .48, .06, .48, A, 0, .29, 0); break;
+      case 'wizard': box(head, .8, .05, .8, M, 0, .24, 0); box(head, .4, .22, .4, M, 0, .36, 0); box(head, .26, .22, .26, M, 0, .58, .04); box(head, .12, .2, .12, A, 0, .78, .1); break;
+      case 'cap': box(head, .5, .14, .5, M, 0, .28, 0); box(head, .4, .04, .26, M, 0, .23, -.36); box(head, .5, .05, .06, A, 0, .26, -.24); break;
+      case 'halo': box(head, .5, .2, .5, 0xd8b56a, 0, .22, .04); box(head, .5, .05, .5, A, 0, .52, 0); box(head, .3, .06, .3, 0xf4f1e6, 0, .52, 0).visible = false; break;
+      case 'headphones': box(head, .5, .14, .5, 0x23232b, 0, .26, 0); box(head, .58, .06, .1, A, 0, .34, 0); box(head, .08, .26, .22, A, -.28, .06, 0); box(head, .08, .26, .22, A, .28, .06, 0); break;
+      case 'straw': box(head, .95, .05, .95, 0xe3c66a, 0, .24, 0); box(head, .46, .16, .46, 0xe3c66a, 0, .33, 0); box(head, .48, .05, .48, A, 0, .28, 0); break;
+      case 'plume': box(head, .52, .2, .52, M, 0, .24, 0); box(head, .7, .05, .3, M, 0, .16, 0); box(head, .1, .34, .1, 0xd93a3a, 0, .5, -.12); box(head, .2, .06, .04, A, 0, .22, -.26); break;
+    }
+  }
+
+  /* a whole hero. team is the trim color. Returns a group with .parts for animating. Faces -z. */
+  GC.buildHero = function (h, team) {
+    const L = h.look, g = new THREE.Group(), inner = new THREE.Group(); g.add(inner); inner.scale.setScalar(h.scale * .93);
+    const wide = h.role === 'tank' ? 1.25 : 1, robot = h.id === 'hex9' || h.id === 'sprocket';
+    const mk = (x, y) => { const p = new THREE.Group(); p.position.set(x, y, 0); inner.add(p); return p; };
+    const legL = mk(-.17 * wide, .75), legR = mk(.17 * wide, .75), armL = mk(-.47 * wide, 1.4), armR = mk(.47 * wide, 1.4);
+    box(legL, .26 * wide, .75, .3, L.dark, 0, -.375, 0); box(legR, .26 * wide, .75, .3, L.dark, 0, -.375, 0);
+    box(legL, .28 * wide, .14, .36, robot ? L.accent : 0x2a2a2a, 0, -.68, -.03); box(legR, .28 * wide, .14, .36, robot ? L.accent : 0x2a2a2a, 0, -.68, -.03);
+    const body = box(inner, .72 * wide, .7, .42, L.main, 0, 1.1, 0);
+    box(inner, .74 * wide, .12, .44, team, 0, .82, 0); box(inner, .3 * wide, .22, .04, L.accent, 0, 1.2, -.22);
+    box(armL, .2 * wide, .65, .24, L.main, 0, -.3, 0); box(armR, .2 * wide, .65, .24, L.main, 0, -.3, 0);
+    box(armL, .22 * wide, .16, .26, L.skin, 0, -.6, 0); box(armR, .22 * wide, .16, .26, L.skin, 0, -.6, 0);
+    box(armL, .26 * wide, .14, .3, team, 0, .02, 0); box(armR, .26 * wide, .14, .3, team, 0, .02, 0);
+    const head = new THREE.Group(); head.position.set(0, 1.7, 0); inner.add(head);
+    box(head, .46, .46, .46, L.skin, 0, 0, 0);
+    if (L.hat !== 'frog') { box(head, .08, .08, .03, robot ? L.accent : 0x1a1a1a, -.11, .04, -.235); box(head, .08, .08, .03, robot ? L.accent : 0x1a1a1a, .11, .04, -.235); }
+    hat(head, L);
+    const gun = GC.buildWeapon(h); gun.rotation.x = -Math.PI / 2; gun.position.set(0, -.62, -.06); armR.add(gun);
+    if (L.gun === 'cannons' || L.gun === 'smg') { const g2 = GC.buildWeapon(h); g2.rotation.x = -Math.PI / 2; g2.position.set(0, -.62, -.06); armL.add(g2); }
+    if (h.id === 'bulwark') { box(armL, .08, .8, .6, L.accent, -.14, -.45, 0); box(armL, .04, .5, .36, 0xe8c14a, -.19, -.45, 0); }
+    g.parts = { inner, legL, legR, armL, armR, head, body, gun, two: L.gun === 'cannons' || L.gun === 'smg' };
+    return g;
+  };
+})();
