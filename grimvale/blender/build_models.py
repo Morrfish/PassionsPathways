@@ -125,8 +125,10 @@ def gun(M, kind, L):
         M.cyl('gun', .11, .5, D, 0, 0, -.25, axis='z', seg=8); M.cyl('gun', .15, .14, A, 0, 0, -.56, axis='z', seg=8, r2=.13); M.cyl('gun', .09, .03, BLACK, 0, 0, -.635, axis='z', seg=8)
         M.box('gun', .1, .2, .1, D, 0, -.16, 0, bevel=.02); M.box('gun', .26, .1, .14, A, 0, .0, -.12, bevel=.04)
     elif kind == 'hammer':
-        M.cyl('gun', .035, 1.15, WOOD, 0, 0, -.4, axis='z'); M.box('gun', .52, .32, .32, STEEL, 0, 0, -.95, bevel=.06); M.box('gun', .54, .1, .34, A, 0, 0, -.95, bevel=.02)
-        M.cyl('gun', .05, .08, GOLD, 0, 0, .2, axis='z'); M.box('gun', .06, .36, .06, GOLD, 0, 0, -.74, bevel=.01)
+        M.cyl('gun', .033, .95, 0x2a3aa8, 0, 0, -.28, axis='z'); M.cyl('gun', .2, .3, STEEL, 0, 0, -.78, axis='x', seg=6); M.cyl('gun', .16, .38, lighter(STEEL, 1.15), 0, 0, -.78, axis='x', seg=6)
+        for z in (.2, -.1, -.56): M.cyl('gun', .05, .07, GOLD, 0, 0, z, axis='z')
+        for s in (-1, 1): M.box('gun', .02, .1, .1, GOLD, .195 * s, 0, -.78, bevel=0, rot=(.785, 0, 0))
+        M.cyl('gun', .045, .09, GOLD, 0, 0, -1.0, axis='z', r2=.01)
     elif kind == 'cannons':
         M.box('gun', .22, .22, .56, D, 0, 0, -.28, bevel=.05)
         for s in (-1, 1): M.cyl('gun', .045, .5, STEEL, .06 * s, .04, -.76, axis='z', seg=8); M.cyl('gun', .055, .06, BLACK, .06 * s, .04, -1.0, axis='z', seg=8)
@@ -203,15 +205,14 @@ def brickjaw(M, L):
 
 
 def bulwark(M, L):
-    A, w, S2 = L['accent'], M.wide, L['main']
-    person(M, L, glove=L['dark'], boot=L['dark'], face=False)
-    M.box('head', .5, .34, .5, S2, 0, 1.78, 0, bevel=.12); M.box('head', .5, .2, .5, S2, 0, 1.58, .03, bevel=.06); M.box('head', .34, .05, .04, BLACK, 0, 1.72, -.25, bevel=0)
-    M.box('head', .05, .22, .04, BLACK, 0, 1.6, -.24, bevel=0); M.box('head', .07, .3, .36, A, 0, 2.02, .04, bevel=.03)                    # helm, visor slit, crest
-    M.box('body', .44 * w, .4, .06, lighter(S2, 1.12), 0, 1.16, -.21, bevel=.03); M.box('body', .1, .3, .03, GOLD, 0, 1.18, -.245, bevel=.01); M.box('body', .26, .08, .03, GOLD, 0, 1.24, -.245, bevel=.01)
-    M.box('body', .66 * w, .95, .05, A, 0, .95, .24, bevel=.02)                                                                           # cape
-    for s, n in ((-1, 'L'), (1, 'R')): M.ball('arm' + n, .42 * w, .3, .44, S2, .49 * w * s, 1.45, 0); M.box('leg' + n, .29 * w, .2, .33, S2, .17 * w * s, .5, -.01, bevel=.05)
-    x = -.47 * w - .17                                                                                                                 # tower shield on the left arm
-    M.box('armL', .07, .95, .62, A, x, .9, -.05, bevel=.05); M.box('armL', .03, .75, .44, GOLD, x - .04, .9, -.05, bevel=.03); M.box('armL', .03, .5, .1, A, x - .06, .9, -.05, bevel=.01)
+    """Dame Bulwark's body is a rigged model (see build_rigged.py). Only her gear is made here: the hammer ('gun') and this shield,
+    modelled standing upright at 0,0,0 with its face toward -x. It is saved as bulwark_gear.glb."""
+    A, G2 = 0x2a3aa8, GOLD
+    M.piv['shield'] = (0, 0, 0)
+    M.box('shield', .06, .9, .6, G2, 0, .13, 0, bevel=.03); M.box('shield', .06, .424, .424, G2, 0, -.32, 0, bevel=.02, rot=(.7854, 0, 0))
+    M.box('shield', .04, .8, .5, A, -.03, .13, 0, bevel=.02); M.box('shield', .04, .354, .354, A, -.03, -.27, 0, bevel=.01, rot=(.7854, 0, 0))
+    M.box('shield', .03, .5, .14, G2, -.055, -.05, 0, bevel=.01); M.box('shield', .03, .1, .26, G2, -.055, .22, 0, bevel=.01)                 # the tower on it
+    for i in (-1, 0, 1): M.box('shield', .03, .07, .06, G2, -.055, .3, i * .1, bevel=0)
 
 
 def hex9(M, L):
@@ -503,6 +504,7 @@ def flag(M):
     for i in range(4): M.box('body', .3, .72 - i * .06, .05, TEAM, .2 + i * .29, 2.28, .03 * (i % 2), bevel=.02)
 
 
+GEAR_ONLY = {'bulwark'}   # heroes whose body is a rigged model: only their gear is built here
 PROPS = dict(prop_cart=cart, prop_turret=turret, prop_sprout=sprout, prop_flag=flag)
 
 if __name__ == '__main__':
@@ -514,4 +516,4 @@ if __name__ == '__main__':
             L = LOOK[name]; M = Model(L['wide']); HEROES[name](M, L); gun(M, L['gun'], L)
         else:
             M = Model(); PROPS[name](M)
-        M.build(name)
+        M.build(name + '_gear' if name in GEAR_ONLY else name)

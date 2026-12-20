@@ -55,6 +55,10 @@ A list of every hero with a picture prompt for each, and one for the logo, is in
 ## Models (Blender)
 The heroes, their weapons, the cart, the turret, the healing flower and the flags are built by `blender/build_models.py`
 (run `blender -b -P blender/build_models.py`, or add `-- kiro` to build one). It writes one `.glb` per hero into `models/`.
+Dame Bulwark is different: her body is a rigged, textured model with real Walking and Running animations. `blender/build_rigged.py`
+shrinks the original export (it keeps the skeleton, mesh and animations, and the color texture at 1024) into `models/bulwark.glb`.
+Her hammer and shield are built by `build_models.py` into `models/bulwark_gear.glb` and fixed to her hand and arm bones by `RIGS`
+in `js/heroes.js`. Another hero can be swapped the same way: run `build_rigged.py` on its model and add a line to `RIGS`.
 Each hero is a set of loose parts (body, head, two arms, two legs, gun) that the game turns to animate. Colors are painted on the mesh,
 and the `TEAM` material is recolored blue or red by the game. Until a model has loaded (or with `?boxes` in the address) the game shows
 the simple box version from `js/heroes.js`.

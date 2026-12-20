@@ -131,7 +131,7 @@
   }
   function actorFor(p) {
     let a = actors[p.id];
-    if (!a || a.hero !== p.hero || a.team !== p.team || a.model !== !!GC.models[H[p.hero].id]) {
+    if (!a || a.hero !== p.hero || a.team !== p.team || a.model !== GC.hasModel(H[p.hero].id)) {
       if (a) { world.remove(a.g); world.remove(a.beam); }
       const g = GC.buildHero(H[p.hero], TEAM[p.team]), tag = makeTag(); tag.sp.position.y = H[p.hero].h + .5; g.add(tag.sp);
       const beam = new THREE.Mesh(unit, glow(0xffe680, .8)); beam.visible = false; world.add(beam);
@@ -150,6 +150,7 @@
       const sp = Math.min(8, Math.hypot(a.x - ox, a.z - oz) / Math.max(dt, .001)); a.walk += sp * dt * 2.1; const sw = Math.sin(a.walk) * .7 * Math.min(1, sp / 4);
       P.legL.rotation.x = sw; P.legR.rotation.x = -sw; P.head.rotation.x = p.pitch * .7;
       a.swing = Math.max(0, a.swing - dt * 3.5); P.armR.rotation.x = Math.PI / 2 + p.pitch + Math.sin(a.swing * Math.PI) * 1.1; P.armL.rotation.x = P.two ? Math.PI / 2 + p.pitch : -sw;
+      if (a.g.rig && a.g.visible) a.g.rig.update(dt, sp, p.pitch, a.swing);
       a.big += ((p.fx.big ? 1.38 : 1) - a.big) * Math.min(1, dt * 6); a.g.scale.setScalar(a.big);
       a.tag.sp.visible = !mine; a.tag.sp.material.depthTest = !(m && p.team === m.team); drawTag(a.tag, p);
       const t = p.beam >= 0 ? S.players[p.beam] : null;
@@ -326,9 +327,9 @@
   function drawPreview(dt) {
     if (G.overlay !== 'pick' && !G.browse) return;
     if (!pv) { pv = { r: new THREE.WebGLRenderer({ canvas: $('pv'), antialias: true, alpha: true }), s: new THREE.Scene(), c: new THREE.PerspectiveCamera(34, 200 / 230, .1, 50), g: null, key: '' }; pv.r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); pv.r.setSize(200, 230, false); pv.s.add(new THREE.HemisphereLight(0xffffff, 0x555577, 1)); const l = new THREE.DirectionalLight(0xffffff, .7); l.position.set(3, 5, 4); pv.s.add(l); pv.c.position.set(0, 1.5, 5.4); pv.c.lookAt(0, 1.25, 0); }
-    const h = H[pickSel], m = me(), team = !G.browse && m ? m.team : 0, key = h.id + team + (GC.models[h.id] ? 'm' : '');
+    const h = H[pickSel], m = me(), team = !G.browse && m ? m.team : 0, key = h.id + team + (GC.hasModel(h.id) ? 'm' : '');
     if (key !== pv.key) { const ry = pv.g ? pv.g.rotation.y : Math.PI + .5; if (pv.g) pv.s.remove(pv.g); pv.g = GC.buildHero(h, TEAM[team]); pv.g.rotation.y = ry; pv.g.parts.armR.rotation.x = 1.25; if (pv.g.parts.two) pv.g.parts.armL.rotation.x = 1.25; pv.s.add(pv.g); pv.key = key; }
-    pv.g.rotation.y += dt * .8; pv.r.render(pv.s, pv.c);
+    pv.g.rotation.y += dt * .8; if (pv.g.rig) pv.g.rig.update(dt, 2, 0, 0); pv.r.render(pv.s, pv.c);
   }
   function chooseHero(i) { G.hero = i; store('hero', i); const mem = G.members.find(q => q.key === 'host'); if (G.host) { if (mem) mem.hero = i; S.pickHero(me(), i); } else Net.send({ t: 'hero', h: i }); }
 
