@@ -285,7 +285,7 @@ export class Renderer {
       if (a.shake && p < 1) st.shake = a.shake;
     }
     if (st.bob) st.y += Math.round(Math.sin((T * Math.PI * 2) / (st.bob[1] || 1)) * st.bob[0]);
-    if (st.shake) { const f = Math.floor(T * 20); st.x += Math.round((rnd(f, 1) - 0.5) * 2 * st.shake); st.y += Math.round((rnd(f, 2) - 0.5) * 2 * st.shake); }
+    if (st.shake) { const f = Math.floor(T * 20); st.sx = Math.round((rnd(f, 1) - 0.5) * 2 * st.shake); st.sy = Math.round((rnd(f, 2) - 0.5) * 2 * st.shake); st.x += st.sx; st.y += st.sy; }
     return st;
   }
   ref(scene, id, T, depth) {
@@ -297,7 +297,8 @@ export class Renderer {
     let L = this.camLayers.get(scene);
     if (!L) { L = { x: 0, y: 0, scale: 1, do: scene.camera || [] }; this.camLayers.set(scene, L); }
     const st = this.state(scene, L, lt);
-    return { x: st.x, y: st.y, zoom: Math.max(0.1, st.scale) };
+    // a camera shake moves the finished picture, so the edges never show a gap
+    return { x: st.x - (st.sx || 0), y: st.y - (st.sy || 0), zoom: Math.max(0.1, st.scale), sx: st.sx || 0, sy: st.sy || 0 };
   }
   spriteFrame(L, st, T) {
     const sp = this.c.sprites[L.sprite];
@@ -420,11 +421,14 @@ export class Renderer {
     list.sort((a, b) => a.st.z - b.st.z || a.i - b.i);
     for (const it of list) if (!it.L.fixed) this.drawLayer(g, scene, it.L, it.st, lt, cam);
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = false;
-    if (cam.zoom === 1) ctx.drawImage(this.world, 0, 0);
+    if (cam.zoom === 1 && (cam.sx || cam.sy)) {
+      ctx.drawImage(this.world, -8, -8, W + 16, H + 16);
+      ctx.drawImage(this.world, -cam.sx, -cam.sy);
+    } else if (cam.zoom === 1) ctx.drawImage(this.world, 0, 0);
     else {
       ctx.fillStyle = this.color(scene.bg || 'k'); ctx.fillRect(0, 0, W, H);
       const vw = W / cam.zoom, vh = H / cam.zoom;
-      ctx.drawImage(this.world, (W - vw) / 2, (H - vh) / 2, vw, vh, 0, 0, W, H);
+      ctx.drawImage(this.world, (W - vw) / 2 + cam.sx / cam.zoom, (H - vh) / 2 + cam.sy / cam.zoom, vw, vh, 0, 0, W, H);
     }
     for (const it of list) if (it.L.fixed) this.drawLayer(ctx, scene, it.L, it.st, lt, cam);
     this.transition(ctx, scene, lt);
