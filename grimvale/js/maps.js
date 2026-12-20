@@ -4,12 +4,20 @@
 (function () {
   'use strict';
   const GC = window.GC = window.GC || {};
+  const GROW = 2;
   function make(def) {
     const boxes = [];
-    const B = (x, z, w, d, h, c, y) => { boxes.push({ x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, y0: y || 0, y1: (y || 0) + h, c: c }); };
+    /* Every arena is drawn small in this file and then grown: positions and footprints are multiplied by `grow` (heights stay,
+       so steps can still be climbed). Change GROW to resize all arenas at once, or give one arena its own `grow`. */
+    const K = def.grow = def.grow || GROW, P2 = p => [p[0] * K, p[1] * K];
+    def.half = P2(def.half).map(Math.round); def.spawns = def.spawns.map(P2);
+    if (def.flags) def.flags = def.flags.map(P2); if (def.path) def.path = def.path.map(P2);
+    if (def.point) def.point = { x: def.point.x * K, z: def.point.z * K, r: def.point.r * (1 + (K - 1) * .5) };
+    const put = (x, z, w, d, h, c, y) => { boxes.push({ x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, y0: y || 0, y1: (y || 0) + h, c: c }); };
+    const B = (x, z, w, d, h, c, y) => put(x * K, z * K, w * K, d * K, h, c, y);
     const sym = (x, z, w, d, h, c, y) => { B(x, z, w, d, h, c, y); B(-x, -z, w, d, h, c, y); };
     const hx = def.half[0], hz = def.half[1], W = def.wall;
-    B(0, -hz - 1, hx * 2 + 4, 2, 7, W); B(0, hz + 1, hx * 2 + 4, 2, 7, W); B(-hx - 1, 0, 2, hz * 2 + 4, 7, W); B(hx + 1, 0, 2, hz * 2 + 4, 7, W);
+    put(0, -hz - 1, hx * 2 + 4, 2, 9, W); put(0, hz + 1, hx * 2 + 4, 2, 9, W); put(-hx - 1, 0, 2, hz * 2 + 4, 9, W); put(hx + 1, 0, 2, hz * 2 + 4, 9, W);
     def.build(B, sym);
     def.boxes = boxes;
     /* a grid the computer players use to find their way: a square is blocked if something taller than a step stands in it */
@@ -171,7 +179,7 @@
     }),
     /* Training Room */
     range: make({
-      name: 'Training Room', modes: ['range'], tex: 'metal', floor: 'tiles', half: [24, 16], sky: 0x20303c, fog: 0x2a3e4c, ground: 0x2c3f4a, line: 0x4fb3d9, wall: 0x3a5564,
+      name: 'Training Room', grow: 1.4, modes: ['range'], tex: 'metal', floor: 'tiles', half: [24, 16], sky: 0x20303c, fog: 0x2a3e4c, ground: 0x2c3f4a, line: 0x4fb3d9, wall: 0x3a5564,
       spawns: [[-19, 0], [19, 0]],
       build(B, sym) { B(0, -10, 5, 1.5, 3, 0x4fb3d9); B(0, 10, 5, 1.5, 3, 0x4fb3d9); B(-6, 0, 2, 2, 2, 0xffc93c); B(8, 5, 3, 3, 1.2, 0x556070); B(8, -5, 3, 3, 2.4, 0x556070); }
     })

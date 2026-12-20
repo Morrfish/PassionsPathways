@@ -87,7 +87,7 @@
   function buildWorld() {
     scene.remove(world); world = new THREE.Group(); scene.add(world); actors = []; fxs = []; projV = new Map(); depV = new Map(); zoneV = new Map(); objV = {};
     const M = S.map, hx = M.half[0], hz = M.half[1];
-    scene.fog = new THREE.Fog(M.fog, 40, 170);
+    scene.fog = new THREE.Fog(M.fog, 70, 300);
     const sky = new THREE.Mesh(new THREE.SphereGeometry(330, 20, 12), new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
     { const pos = sky.geometry.attributes.position, col = new Float32Array(pos.count * 3), top = new THREE.Color(M.sky), low = new THREE.Color(M.fog), c = new THREE.Color(); for (let i = 0; i < pos.count; i++) { c.copy(low).lerp(top, Math.max(0, Math.min(1, pos.getY(i) / 200))); col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; } sky.geometry.setAttribute('color', new THREE.BufferAttribute(col, 3)); }
     world.add(sky); scene.background = new THREE.Color(M.fog);

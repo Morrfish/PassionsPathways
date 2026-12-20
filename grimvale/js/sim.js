@@ -115,7 +115,7 @@
   const fxv = (p, k, d) => p.fx[k] ? p.fx[k].v : d;
   function spawnSpot(p) {
     const sp = S.map.spawns[p.team], n = S.players.filter(q => q.team === p.team && q.id < p.id).length;
-    if (S.modeId === 'range' && p.bot) { const a = p.team === 0 ? [[-9, 7], [-9, -7], [-13, 0], [-15, 9], [-15, -9]] : [[4, 0], [10, 8], [10, -9], [16, 3], [17, -4]]; return a[n % 5]; }
+    if (S.modeId === 'range' && p.bot) { const a = p.team === 0 ? [[-9, 7], [-9, -7], [-13, 0], [-15, 9], [-15, -9]] : [[4, 0], [10, 8], [10, -9], [16, 3], [17, -4]], k = S.map.grow || 1; return [a[n % 5][0] * k, a[n % 5][1] * k]; }
     return [sp[0], sp[1] + (n - 2) * 2.4];
   }
   function spawn(p) {
@@ -155,7 +155,7 @@
   }
   function kill(t, src) {
     t.alive = false; t.hp = 0; t.deaths++; t.fx = {}; t.dash = null; t.beam = -1;
-    t.respawn = S.modeId === 'range' ? 2.5 : S.modeId === 'tdm' ? 4 : S.modeId === 'ctf' ? 8 : S.modeId === 'escort' && t.team === 0 ? 4.5 : 6;
+    t.respawn = S.modeId === 'range' ? 2.5 : S.modeId === 'tdm' ? 4 : S.modeId === 'ctf' ? 8 : S.modeId === 'escort' && t.team === 0 ? 3.5 : 6;
     if (src && src !== t) src.kills++;
     ev('k', src ? src.id : -1, t.id);
     for (let i = S.deps.length - 1; i >= 0; i--) if (S.deps[i].o === t && S.deps[i].follow) removeDep(i);
@@ -389,8 +389,8 @@
       },
       tick(dt) {
         const o = S.obj, n = count(o.x, o.z, 6.5); o.on = n;
-        if (n[0] > 0 && n[1] === 0) { o.prog += (1.5 + .3 * Math.min(n[0] - 1, 2)) * dt; o.idle = 0; }
-        else if (n[0] === 0) { o.idle += dt; if (o.idle > 7) o.prog = Math.max(o.cp ? o.cpAt : 0, o.prog - .7 * dt); }
+        if (n[0] > 0 && n[1] === 0) { o.prog += (1.5 + .3 * Math.min(n[0] - 1, 2)) * (S.map.grow || 1) * dt; o.idle = 0; }
+        else if (n[0] === 0) { o.idle += dt; if (o.idle > 7) o.prog = Math.max(o.cp ? o.cpAt : 0, o.prog - .7 * (S.map.grow || 1) * dt); }
         if (!o.cp && o.prog >= o.cpAt) { o.cp = 1; o.time += 90; ev('cp'); }
         const pp = pathPos(o.prog); o.x = pp[0]; o.z = pp[1]; o.yaw = pp[2];
         for (const p of S.players) if (p.alive && p.team === 0 && Math.hypot(p.x - o.x, p.z - o.z) < 6.5) heal(p, 10 * dt, null);
