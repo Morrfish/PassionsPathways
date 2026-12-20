@@ -1,0 +1,524 @@
+// Drum Shadow: listens to the player, finds the beat, and runs a drummer
+// that comes in on time and keeps following.
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var HOP = 256;
+
+  // ---------- settings ----------
+  var settings = { style: 'rock', kit: 'studio', vol: 80, follow: 'tight', fills: 'some', dynamics: true, autoStop: true,
+    headphones: false, sens: 50, latencyMs: null, muteInt: false };
+  try { Object.assign(settings, JSON.parse(localStorage.getItem('drumShadow.v1') || '{}')); } catch (e) {}
+  function save() { try { localStorage.setItem('drumShadow.v1', JSON.stringify(settings)); } catch (e) {} }
+  function styleById(id) { return DRUM_STYLES.filter(function (s) { return s.id === id; })[0] || DRUM_STYLES[0]; }
+
+  // ---------- audio ----------
+  var ctx = null, tracker = null, worklet = null, micStream = null, micNode = null, micOn = false;
+  var drumBus, kitFilter, kit = null, kitId = null, openHat = null, audioReady = null;
+  var midi = null, midiIn = null, midiOut = null, midiInUsed = false;
+
+  function outLat() { return ctx ? (ctx.outputLatency || ctx.baseLatency || 0.02) : 0.02; }
+  // round trip: from scheduling a drum hit to the mic hearing it
+  function L() { return settings.latencyMs != null ? settings.latencyMs / 1000 : outLat() + 0.045; }
+  // time of something that happens "now" at the player's hands, on the tracker's clock
+  function handsNow() { return ctx.currentTime + L() - outLat(); }
+
+  function ensureAudio() {
+    if (audioReady) { if (ctx.state !== 'running') ctx.resume(); return audioReady; }
+    var AC = window.AudioContext || window.webkitAudioContext;
+    ctx = new AC({ latencyHint: 'interactive' });
+    tracker = new BeatTracker(ctx.sampleRate / HOP);
+    applySens();
+    var comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -10; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.15;
+    comp.connect(ctx.destination);
+    kitFilter = ctx.createBiquadFilter(); kitFilter.type = 'lowpass'; kitFilter.frequency.value = 20000;
+    kitFilter.connect(comp);
+    drumBus = ctx.createGain(); drumBus.connect(kitFilter);
+    // a little room
+    var conv = ctx.createConvolver(), len = Math.floor(ctx.sampleRate * 0.45), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (var c = 0; c < 2; c++) { var d = ir.getChannelData(c); for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+    conv.buffer = ir;
+    var send = ctx.createGain(); send.gain.value = 0.1;
+    drumBus.connect(send); send.connect(conv); conv.connect(comp);
+    applyVol();
+    audioReady = ctx.audioWorklet.addModule('onset-worklet.js?v=1').then(function () {
+      worklet = new AudioWorkletNode(ctx, 'onset-analyzer', { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1, channelCountMode: 'explicit' });
+      worklet.port.onmessage = function (e) {
+        var v = e.data.v, g = e.data.g;
+        for (var i = 0; i < v.length; i += 2) tracker.push(g + i / 2, v[i], v[i + 1]);
+      };
+      var mute = ctx.createGain(); mute.gain.value = 0;
+      worklet.connect(mute); mute.connect(ctx.destination);
+      var keep = ctx.createConstantSource(); keep.offset.value = 0; keep.connect(worklet); keep.start();
+      return loadKit(settings.kit);
+    }).then(function () { return ctx.resume(); });
+    return audioReady;
+  }
+
+  function loadKit(id) {
+    return DrumKit.render(id, ctx.sampleRate).then(function (bufs) {
+      kit = bufs; kitId = id;
+      kitFilter.frequency.value = DrumKit.KITS[id].lp;
+    });
+  }
+  function applyVol() { if (drumBus) drumBus.gain.value = settings.muteInt ? 0 : Math.pow(settings.vol / 100, 1.6) * 1.1; }
+  function applySens() { if (tracker) tracker.sens = Math.pow(4, (settings.sens - 50) / 50); }
+
+  function openMic() {
+    closeMic();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.reject(new Error('no mic support'));
+    var aec = !settings.headphones && !calibrating;
+    return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: aec, noiseSuppression: false, autoGainControl: false, channelCount: 1 } })
+      .then(function (stream) {
+        micStream = stream;
+        micNode = ctx.createMediaStreamSource(stream);
+        micNode.connect(worklet);
+        micOn = true;
+      });
+  }
+  function closeMic() {
+    if (micNode) { try { micNode.disconnect(); } catch (e) {} micNode = null; }
+    if (micStream) { micStream.getTracks().forEach(function (t) { t.stop(); }); micStream = null; }
+    micOn = false;
+  }
+
+  // ---------- playing one drum hit ----------
+  var beatEvents = [];   // for the lights: {t, barBeat}
+  function hit(code, t, vel, raw) {
+    if (!kit || !kit[code]) return;
+    if (!raw) { t += (Math.random() - 0.5) * 0.006; vel *= 0.9 + Math.random() * 0.2; }
+    if (t < ctx.currentTime) t = ctx.currentTime;
+    if (vel > 1) vel = 1;
+    var src = ctx.createBufferSource(); src.buffer = kit[code];
+    var g = ctx.createGain(); g.gain.value = vel * vel * DrumKit.MIX[code];
+    src.connect(g); g.connect(drumBus); src.start(t);
+    if (code === 'H' && openHat) { openHat.gain.setTargetAtTime(0, t, 0.012); openHat = null; }
+    if (code === 'O') openHat = g;
+    // our own sound comes back through the mic: tell the listener to ignore it
+    if (!settings.headphones && !settings.muteInt && !calibrating) tracker.maskAt(t + L());
+    if (midiOut) {
+      var ts = performance.now() + (t - ctx.currentTime + outLat()) * 1000, n = DrumKit.MIDI[code];
+      try { midiOut.send([0x99, n, Math.max(1, Math.round(vel * 127))], ts); midiOut.send([0x89, n, 0], ts + 90); } catch (e) {}
+    }
+  }
+
+  // ---------- the drummer ----------
+  var S = { state: 'idle', period: 0.5, beatTime: 0, step: 0, barBeat: 0, barNum: 0, style: styleById(settings.style),
+    pendingStyle: null, level: 1, pendingLevel: null, queuedLevel: null, fill: null, fillStart: 0, crash: false, nextCrash: false,
+    ending: false, refLevel: null, dyn: 1, playedBars: 0 };
+  var VEL = { X: 1, x: 0.8, o: 0.52, g: 0.3 };
+  var FILLS = {
+    4: { 1: ['SSSS', 'SS11', '1123', 'S.SS', '..SS', '1.23'], 2: ['SSSS1122', 'S.SS1133', 'SS112233', 'S..S.SSS', '1.112.33'] },
+    3: { 1: ['SSS', '123', 'S.S'], 2: ['SSS123', 'S.S113', '111333'] }
+  };
+  function makeFill(div, beats, level) {
+    var set = FILLS[div][beats], pat = set[Math.floor(Math.random() * set.length)], out = [];
+    if (level === 0) pat = beats === 1 ? (div === 4 ? '..SS' : 'S.S') : (div === 4 ? '....S.SS' : '...S.S');
+    for (var i = 0; i < pat.length; i++) {
+      var hits = [], v = (0.6 + 0.4 * i / (pat.length - 1)) * (level === 0 ? 0.65 : 1);
+      if (pat[i] !== '.') hits.push([pat[i], v]);
+      if (i % div === 0 && level > 0) hits.push(['K', 0.75]);
+      out.push(hits);
+    }
+    return out;
+  }
+
+  function setState(s) { S.state = s; refreshUI(); }
+
+  function planBar() {
+    if (S.pendingStyle) { S.style = S.pendingStyle; S.pendingStyle = null; paintStyles(); buildDots(); }
+    var st = S.style;
+    S.crash = S.nextCrash; S.nextCrash = false; S.fill = null;
+    if (S.queuedLevel != null) { S.level = S.queuedLevel; S.queuedLevel = null; }
+    if (st.click) return;
+    var n = S.barNum + 1, per = settings.fills === 'lots' ? 2 : settings.fills === 'some' ? 4 : 0;
+    if (st.bpb <= 2) per *= 2;
+    var beats = 0;
+    if (per && n % per === 0) beats = (n % (per * 2) === 0 && st.bpb > 2) ? 2 : 1;
+    if (S.pendingLevel != null && S.pendingLevel !== S.level) {
+      S.queuedLevel = S.pendingLevel;
+      if (S.pendingLevel > S.level) { S.nextCrash = true; if (!beats && per) beats = 1; }
+    }
+    S.pendingLevel = null;
+    if (beats) {
+      S.fill = makeFill(st.div, beats, S.level);
+      S.fillStart = (st.bpb - beats) * st.div;
+      S.nextCrash = true;
+    }
+  }
+
+  function doStep(t) {
+    var st = S.style, idx = S.barBeat * st.div + S.step;
+    if (S.step === 0) beatEvents.push({ t: t + outLat(), barBeat: S.barBeat });
+    if (S.state === 'entering') {
+      if (S.barBeat === st.bpb - 1 && S.pickup) { S.pickup[S.step].forEach(function (h) { hit(h[0], t, h[1] * 0.9); }); }
+      else if (S.step === 0 && st.click) hit('l', t, 0.7);
+      return;
+    }
+    if (S.ending) {
+      if (S.step === 0) {
+        hit('K', t, 0.9); if (!st.click) hit('C', t, 0.85);
+        finishEnding();
+      }
+      return;
+    }
+    var scale = [0.74, 0.9, 1][S.level];
+    var crashNow = S.crash && idx === 0 && !st.click;
+    if (crashNow) hit('C', t, 0.9 * scale);
+    if (S.fill && idx >= S.fillStart) {
+      S.fill[idx - S.fillStart].forEach(function (h) { hit(h[0], t, h[1] * scale); });
+      return;
+    }
+    var pat = st.levels[S.level];
+    for (var lane in pat) {
+      var ch = pat[lane][idx];
+      if (ch === '.') continue;
+      if (crashNow && (lane === 'H' || lane === 'O' || lane === 'D')) continue;
+      var code = lane === 'L' ? (ch === 'X' ? 'L' : 'l') : lane;
+      hit(code, t, VEL[ch] * scale);
+    }
+  }
+
+  function advanceBeat() {
+    var st = S.style;
+    S.barBeat++;
+    if (S.barBeat >= st.bpb) {
+      S.barBeat = 0;
+      if (S.state === 'entering') { S.barNum = 0; S.playedBars = 0; S.crash = false; S.nextCrash = !!S.pickup; setState('playing'); }
+      else { S.barNum++; S.playedBars++; }
+      planBar();
+    }
+  }
+
+  function schedTick() {
+    if (!ctx || (S.state !== 'entering' && S.state !== 'playing')) return;
+    var now = ctx.currentTime, lat = L();
+    for (var guard = 0; guard < 64; guard++) {
+      var st = S.style;
+      var tStep = S.beatTime + (S.step / st.div) * S.period;
+      if (st.swing && (S.step & 1)) tStep += st.swing * S.period / st.div;
+      var tOut = tStep - lat;
+      if (tOut > now + 0.12) break;
+      if (tOut > now - 0.05) doStep(Math.max(tOut, now + 0.003));
+      if (S.state !== 'entering' && S.state !== 'playing') return;
+      S.step++;
+      if (S.step >= S.style.div) { S.step = 0; S.beatTime += S.period; advanceBeat(); }
+    }
+  }
+
+  // Start the drums from a lock: wait for the next bar line, play a pickup into it.
+  function enter(lock) {
+    var st = S.style;
+    S.period = lock.period;
+    S.refLevel = lock.level || null; S.dyn = 1; S.level = 1;
+    S.pendingLevel = S.queuedLevel = null; S.ending = false; S.fill = null;
+    var bar = st.bpb * S.period, D = lock.downbeatTime;
+    var earliest = ctx.currentTime + L() + 0.1 + S.period;   // the pickup beat must still be ahead
+    D += Math.ceil((earliest - D) / bar) * bar;
+    S.beatTime = D - S.period; S.barBeat = st.bpb - 1; S.step = 0;
+    S.pickup = (settings.fills !== 'none' && !st.click) ? makeFill(st.div, 1, 1) : null;
+    setState('entering');
+  }
+  // Start right away with beat 1 at time `down` (tracker clock).
+  function startAt(period, down) {
+    S.period = period; S.beatTime = down; S.barBeat = 0; S.step = 0; S.barNum = 0; S.playedBars = 0;
+    S.level = 1; S.pendingLevel = S.queuedLevel = null; S.ending = false; S.fill = null; S.pickup = null;
+    S.refLevel = null; S.dyn = 1; S.crash = false; S.nextCrash = false;
+    if (S.pendingStyle) { S.style = S.pendingStyle; S.pendingStyle = null; paintStyles(); }
+    buildDots();
+    planBar();
+    setState('playing');
+  }
+  function finishEnding() {
+    S.ending = false;
+    tracker.reset();
+    tracker.listenFrom = tracker.head + Math.round(1.2 * tracker.fr);
+    ended = performance.now();
+    setState('listening');
+  }
+  var ended = -1e9;
+
+  // ---------- following the player (5 times a second) ----------
+  var GAINS = { tight: [0.28, 0.05], gentle: [0.12, 0.012], steady: [0, 0] };
+  var refAcc = [];
+  function trackTick() {
+    if (!ctx || !tracker || calibrating) return;
+    var st = S.style, hearing = micOn || midiInUsed;
+    if (S.state === 'listening') {
+      tracker.center = st.bpm;
+      var lock = tracker.tickListening(st.bpb);
+      if (lock) enter(lock);
+      return;
+    }
+    if (S.state !== 'entering' && S.state !== 'playing') return;
+    if (!hearing) return;
+    var gains = GAINS[settings.follow] || GAINS.tight;
+    if (gains[0]) {
+      var pe = tracker.phaseError(S.period, S.beatTime);
+      // on speakers only clear, strong onsets count: the edges of our own masked drum hits are not the player
+      if (pe.conf > (settings.headphones ? 0.25 : 0.5)) {
+        S.beatTime += gains[0] * pe.conf * pe.e;
+        S.period = Math.min(1.5, Math.max(0.25, S.period + gains[1] * pe.conf * pe.e));
+      }
+    }
+    if (S.state !== 'playing' || !micOn) return;
+    // learn how loud the player is if we were started by tapping
+    if (S.refLevel == null) {
+      refAcc.push(tracker.level);
+      if (refAcc.length >= 20) { refAcc.sort(function (a, b) { return a - b; }); S.refLevel = Math.max(refAcc[12], 0.002); refAcc = []; }
+      return;
+    }
+    var r = tracker.level / S.refLevel;
+    S.dyn += 0.2 * (r - S.dyn);
+    if (settings.dynamics && !st.click) {
+      var want = S.level;
+      if (S.level === 0 && S.dyn > 0.7) want = 1;
+      else if (S.level === 2 && S.dyn < 1.25) want = 1;
+      else if (S.level === 1 && S.dyn < 0.5) want = 0;
+      else if (S.level === 1 && S.dyn > 1.6) want = 2;
+      S.pendingLevel = want !== S.level ? want : null;
+    }
+    if (settings.autoStop && !S.ending && S.playedBars >= 1) {
+      var silent = tracker.sinceOnset() > Math.max(1.8, (st.bpb + 1) * S.period);
+      if (silent && S.dyn < (settings.headphones ? 0.6 : 0.3)) S.ending = true;
+    }
+  }
+
+  // ---------- controls ----------
+  var calibrating = false, wake = null;
+  function note(msg) { var n = $('note'); n.hidden = !msg; n.textContent = msg || ''; }
+
+  function start() {
+    note('');
+    return ensureAudio().then(function () {
+      return openMic().catch(function () {
+        note(midiIn ? 'No microphone, so the drummer is following your MIDI notes.' :
+          'The microphone is blocked or missing. Allow it in your browser, or use Tap tempo below.');
+      });
+    }).then(function () {
+      tracker.reset();
+      setState('listening');
+      if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { wake = w; }).catch(function () {});
+    }).catch(function (e) { note('Sound could not start in this browser. Try Chrome, Edge or Safari. (' + e.message + ')'); });
+  }
+  function stop() {
+    closeMic();
+    setState('idle');
+    if (wake) { try { wake.release(); } catch (e) {} wake = null; }
+  }
+  $('startBtn').onclick = function () { if (S.state === 'idle') start(); else stop(); };
+
+  $('halfBtn').onclick = function () { if (isRunning()) S.period = Math.min(1.5, S.period * 2); };
+  $('dblBtn').onclick = function () { if (isRunning()) S.period = Math.max(0.25, S.period / 2); };
+  $('flipBtn').onclick = function () { if (isRunning()) S.beatTime += S.period / 2; };
+  $('oneBtn').onclick = function () {
+    if (S.state !== 'playing') return;
+    var n = Math.round((handsNow() - S.beatTime) / S.period);     // which beat was tapped, relative to the next one to play
+    var bpb = S.style.bpb;
+    S.barBeat = (((-n) % bpb) + bpb) % bpb;
+    S.barNum = 0; S.fill = null; S.crash = S.barBeat === 0 && S.step === 0;
+    S.nextCrash = !S.crash && S.barBeat !== 0;
+  };
+  function isRunning() { return S.state === 'playing' || S.state === 'entering'; }
+
+  // tap tempo
+  var taps = [];
+  function tap() {
+    var pad = $('tapBtn');
+    pad.classList.add('hit'); setTimeout(function () { pad.classList.remove('hit'); }, 90);
+    if (!audioReady) { ensureAudio().then(function () { if (S.state === 'idle') setState('listening'); }); pad.textContent = 'Tap'; return; }
+    if (ctx.state !== 'running' || !kit) { ctx.resume(); return; }
+    if (S.state === 'idle') setState('listening');
+    var t = handsNow();
+    if (taps.length && t - taps[taps.length - 1] > 2) taps = [];
+    taps.push(t);
+    if (!isRunning()) hit('l', ctx.currentTime, 0.6, true);
+    pad.textContent = taps.length < 4 ? String(taps.length) : 'Tap';
+    if (taps.length >= 4) {
+      var k = taps.length, per = (taps[k - 1] - taps[k - 4]) / 3;
+      if (per >= 0.25 && per <= 1.5) startAt(per, taps[k - 1] + per);
+      taps = [];
+    }
+  }
+  $('tapBtn').addEventListener('pointerdown', function (e) { e.preventDefault(); tap(); });
+
+  // style chips
+  function paintStyles() {
+    var box = $('styles');
+    Array.prototype.forEach.call(box.children, function (b) {
+      b.classList.toggle('sel', b.dataset.id === S.style.id && !S.pendingStyle);
+      b.classList.toggle('next', !!S.pendingStyle && b.dataset.id === S.pendingStyle.id);
+    });
+  }
+  DRUM_STYLES.forEach(function (st) {
+    var b = document.createElement('button');
+    b.className = 'chip'; b.textContent = st.name; b.dataset.id = st.id;
+    b.onclick = function () {
+      settings.style = st.id; save();
+      if (isRunning()) S.pendingStyle = st.id === S.style.id ? null : st;
+      else { S.style = st; S.pendingStyle = null; buildDots(); }
+      paintStyles();
+    };
+    $('styles').appendChild(b);
+  });
+
+  function buildDots() {
+    var d = $('dots'); d.innerHTML = '';
+    for (var i = 0; i < S.style.bpb; i++) d.appendChild(document.createElement('i'));
+  }
+
+  // simple settings
+  Object.keys(DrumKit.KITS).forEach(function (id) {
+    var o = document.createElement('option'); o.value = id; o.textContent = DrumKit.KITS[id].name; $('kit').appendChild(o);
+  });
+  function bind(id, key, onChange, isCheck) {
+    var el = $(id);
+    if (isCheck) el.checked = !!settings[key]; else el.value = settings[key];
+    el.addEventListener(isCheck || el.tagName === 'SELECT' ? 'change' : 'input', function () {
+      settings[key] = isCheck ? el.checked : (el.type === 'range' ? +el.value : el.value);
+      save(); if (onChange) onChange();
+    });
+  }
+  bind('kit', 'kit', function () { if (ctx) loadKit(settings.kit); });
+  bind('vol', 'vol', applyVol);
+  bind('follow', 'follow');
+  bind('fills', 'fills');
+  bind('dynamics', 'dynamics', function () { if (!settings.dynamics) S.pendingLevel = S.level === 1 ? null : 1; }, true);
+  bind('autoStop', 'autoStop', null, true);
+  bind('headphones', 'headphones', function () { if (micOn) openMic().catch(function () {}); }, true);
+  bind('sens', 'sens', applySens);
+  bind('muteInt', 'muteInt', applyVol, true);
+
+  function paintLat() {
+    var ms = Math.round(L() * 1000);
+    $('lat').value = ms;
+    $('latVal').textContent = ms + ' ms' + (settings.latencyMs == null ? ' (auto)' : '');
+  }
+  $('lat').addEventListener('input', function () { settings.latencyMs = +$('lat').value; save(); paintLat(); });
+
+  // Measure the speaker-to-microphone delay with a few clicks.
+  $('calBtn').onclick = function () {
+    if (calibrating) return;
+    var btn = $('calBtn'), wasState = S.state, heard = [], clicks = [];
+    note('');
+    ensureAudio().then(function () {
+      calibrating = true; btn.disabled = true; btn.textContent = 'Listening for clicks…';
+      if (isRunning()) setState('listening');
+      return openMic();
+    }).then(function () {
+      tracker.onOnset = function (t) { heard.push(t); };
+      var t0 = ctx.currentTime + 1.3;
+      for (var i = 0; i < 8; i++) { clicks.push(t0 + i * 0.37); hit('L', t0 + i * 0.37, 1, true); }
+      return new Promise(function (res) { setTimeout(res, 1300 + 8 * 370 + 500); });
+    }).then(function () {
+      var ds = [];
+      clicks.forEach(function (c) {
+        var f = heard.filter(function (h) { return h > c && h < c + 0.36; })[0];
+        if (f) ds.push(f - c);
+      });
+      ds.sort(function (a, b) { return a - b; });
+      if (ds.length >= 4 && ds[ds.length - 2] - ds[1] < 0.06) {
+        settings.latencyMs = Math.round(ds[Math.floor(ds.length / 2)] * 1000); save();
+        note('Timing set to ' + settings.latencyMs + ' ms.');
+      } else {
+        note('Could not hear the clicks clearly. Take headphones off, turn the volume up, and try again, or set Timing by ear.');
+      }
+    }).catch(function () {
+      note('Measuring needs the microphone. Allow it in your browser and try again.');
+    }).then(function () {
+      if (tracker) tracker.onOnset = null;
+      calibrating = false; btn.disabled = false; btn.textContent = 'Measure timing';
+      paintLat();
+      if (!ctx) return;
+      if (wasState === 'idle') closeMic(); else openMic().catch(function () {});
+      if (tracker) tracker.reset();
+    });
+  };
+
+  // ---------- MIDI ----------
+  $('midiBtn').onclick = function () {
+    if (!navigator.requestMIDIAccess) { note('This browser has no MIDI support. Chrome or Edge on a computer or Android works.'); return; }
+    navigator.requestMIDIAccess().then(function (m) {
+      midi = m; $('midiBtn').hidden = true; $('midiBox').hidden = false;
+      fillMidi(); m.onstatechange = fillMidi;
+    }).catch(function () { note('MIDI was not allowed.'); });
+  };
+  function fillMidi() {
+    [['midiIn', midi.inputs, 'Nothing (use the microphone)'], ['midiOut', midi.outputs, 'Nothing (built-in drums only)']].forEach(function (x) {
+      var sel = $(x[0]), cur = sel.value;
+      sel.innerHTML = '';
+      var none = document.createElement('option'); none.value = ''; none.textContent = x[2]; sel.appendChild(none);
+      x[1].forEach(function (port) {
+        var o = document.createElement('option'); o.value = port.id; o.textContent = port.name || port.id; sel.appendChild(o);
+      });
+      sel.value = cur; if (sel.value !== cur) sel.value = '';
+    });
+  }
+  $('midiIn').onchange = function () {
+    if (midiIn) midiIn.onmidimessage = null;
+    midiIn = midi.inputs.get($('midiIn').value) || null; midiInUsed = !!midiIn;
+    if (!midiIn) return;
+    midiIn.onmidimessage = function (e) {
+      if (!ctx || !tracker || (e.data[0] & 0xf0) !== 0x90 || !e.data[2]) return;
+      var age = Math.max(0, (performance.now() - e.timeStamp) / 1000);
+      tracker.addImpulse(handsNow() - age, 0.4 + 0.6 * e.data[2] / 127);
+    };
+  };
+  $('midiOut').onchange = function () { midiOut = midi.outputs.get($('midiOut').value) || null; };
+
+  // ---------- screen ----------
+  var lastBpm = '';
+  function refreshUI() {
+    var b = $('startBtn'), idle = S.state === 'idle';
+    b.textContent = idle ? 'Start listening' : 'Stop';
+    b.classList.toggle('stop', !idle);
+    $('ring').classList.toggle('live', isRunning());
+    $('ring').classList.toggle('listening', S.state === 'listening');
+    ['halfBtn', 'dblBtn', 'flipBtn'].forEach(function (id) { $(id).disabled = !isRunning(); });
+    $('oneBtn').disabled = S.state !== 'playing';
+    if (!isRunning()) Array.prototype.forEach.call($('dots').children, function (d) { d.className = ''; });
+  }
+  var glow = 0;
+  function frame() {
+    requestAnimationFrame(frame);
+    var status = 'Tap Start, then just play.', bpm = '--';
+    if (ctx && tracker) {
+      var now = ctx.currentTime;
+      while (beatEvents.length && beatEvents[0].t <= now) {
+        var ev = beatEvents.shift();
+        if (now - ev.t < 0.2) {
+          glow = ev.barBeat === 0 ? 1 : 0.6;
+          Array.prototype.forEach.call($('dots').children, function (d, i) { d.className = i === ev.barBeat ? (i === 0 ? 'on first' : 'on') : ''; });
+        }
+      }
+      if (S.state === 'listening') {
+        if (tracker.onsetFlag) { tracker.onsetFlag = false; glow = Math.max(glow, 0.35); }
+        if (tracker.activityStart !== null && tracker.tentative) { bpm = String(Math.round(tracker.tentative.bpm)); status = 'Feeling your groove…'; }
+        else if (performance.now() - ended < 4000) status = 'Nice. Play again whenever you like.';
+        else status = micOn || midiInUsed ? 'Listening… start playing on beat 1.' : 'Tap a tempo below to start the drums.';
+      } else if (S.state === 'entering') { bpm = String(Math.round(60 / S.period)); status = 'Got it. Coming in…'; }
+      else if (S.state === 'playing') {
+        bpm = String(Math.round(60 / S.period));
+        status = S.pendingStyle ? S.pendingStyle.name + ' at the next bar' : 'Jamming: ' + S.style.name + ['  ·  soft', '', '  ·  big'][S.level];
+      }
+      if (calibrating) status = 'Measuring timing…';
+      var lv = micOn ? Math.min(1, Math.sqrt(tracker.level) * 2.2) : 0;
+      $('meterFill').style.width = (lv * 100).toFixed(0) + '%';
+    }
+    glow *= 0.9;
+    $('ring').style.setProperty('--glow', glow.toFixed(3));
+    if (bpm !== lastBpm) { $('bpm').textContent = bpm; lastBpm = bpm; }
+    if ($('status').textContent !== status) $('status').textContent = status;
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && wake === null && S.state !== 'idle' && navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { wake = w; }).catch(function () {});
+  });
+
+  buildDots(); paintStyles(); paintLat(); refreshUI();
+  setInterval(schedTick, 25);
+  setInterval(trackTick, 200);
+  requestAnimationFrame(frame);
+  window.__drumShadow = { S: S, settings: settings, get tracker() { return tracker; }, get ctx() { return ctx; }, L: L };
+})();
