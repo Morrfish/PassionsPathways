@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Genre Clash</title>
+<style>
+  :root { --blue: #4aa3ff; --red: #ff5a4a; --gold: #ffc93c; --ink: #150d2b; --panel: rgba(24, 15, 52, .92); --line: rgba(255, 255, 255, .16); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0820; color: #fff; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; user-select: none; -webkit-user-select: none; }
+  canvas#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  button { font: inherit; color: #fff; cursor: pointer; border: 1px solid var(--line); background: #2c1d5e; border-radius: 10px; padding: 10px 18px; font-weight: 700; }
+  button:hover { background: #3d2a80; } button.big { font-size: 20px; padding: 14px 26px; background: linear-gradient(#ff8a2a, #e0531a); border-color: #ffb36b; }
+  button.big:hover { filter: brightness(1.12); } button:disabled { opacity: .45; cursor: default; }
+  input { font: inherit; color: #fff; background: #1a1140; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .screen { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column; background: radial-gradient(ellipse at 50% 30%, rgba(60, 30, 130, .92), rgba(10, 6, 26, .97)); z-index: 20; overflow: auto; padding: 20px; }
+  .screen.on { display: flex; } .screen.glass { background: rgba(10, 6, 26, .72); }
+  h1.logo { font-size: clamp(44px, 9vw, 104px); margin: 0; letter-spacing: 2px; font-weight: 900; font-style: italic; line-height: .95; text-align: center;
+    background: linear-gradient(180deg, #fff 10%, #ffc93c 45%, #ff4fd8 90%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 5px 0 #3a1a80) drop-shadow(0 10px 18px rgba(0, 0, 0, .6)); }
+  .sub { opacity: .85; margin: 12px 0 26px; font-size: 18px; text-align: center; }
+  .col { display: flex; flex-direction: column; gap: 12px; align-items: stretch; min-width: 300px; } .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+  .msg { min-height: 22px; color: #ffd27a; text-align: center; max-width: 520px; }
+  /* lobby */
+  #lobby .wrap { display: grid; grid-template-columns: minmax(260px, 340px) minmax(300px, 560px); gap: 16px; max-width: 940px; width: 100%; }
+  @media (max-width: 760px) { #lobby .wrap { grid-template-columns: 1fr; } }
+  .code { font-size: 40px; letter-spacing: 8px; font-weight: 900; color: var(--gold); text-align: center; }
+  .plist div { padding: 6px 10px; border-radius: 8px; background: rgba(255, 255, 255, .07); margin: 4px 0; display: flex; justify-content: space-between; }
+  .modes { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+  .mode { text-align: left; padding: 12px; border-radius: 12px; background: rgba(255, 255, 255, .06); border: 2px solid transparent; cursor: pointer; }
+  .mode.sel { border-color: var(--gold); background: rgba(255, 201, 60, .14); } .mode b { display: block; font-size: 16px; } .mode span { font-size: 12.5px; opacity: .8; } .mode i { font-style: normal; font-size: 26px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; } .seg button { border: 0; border-radius: 0; background: transparent; padding: 8px 14px; } .seg button.sel { background: #5a3fd0; }
+  /* hero pick */
+  #pick .wrap { display: grid; grid-template-columns: minmax(300px, 560px) minmax(260px, 380px); gap: 16px; max-width: 980px; width: 100%; }
+  @media (max-width: 800px) { #pick .wrap { grid-template-columns: 1fr; } }
+  .role h3 { margin: 8px 0 6px; font-size: 15px; letter-spacing: 1px; text-transform: uppercase; } .role small { opacity: .7; font-weight: 400; text-transform: none; letter-spacing: 0; margin-left: 8px; }
+  .cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .card { background: rgba(255, 255, 255, .07); border: 2px solid transparent; border-radius: 12px; padding: 8px 4px; text-align: center; cursor: pointer; }
+  .card:hover { background: rgba(255, 255, 255, .14); } .card.sel { border-color: var(--gold); background: rgba(255, 201, 60, .16); } .card i { font-style: normal; font-size: 28px; display: block; } .card b { font-size: 12.5px; display: block; margin-top: 2px; } .card span { font-size: 10.5px; opacity: .7; }
+  #pickInfo h2 { margin: 0; } #pickInfo .genre { color: var(--gold); font-weight: 700; margin-bottom: 6px; } #pickInfo p { margin: 6px 0; opacity: .9; }
+  .ab { display: grid; grid-template-columns: 54px 1fr; gap: 8px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); } .ab kbd { background: #2c1d5e; border: 1px solid var(--line); border-radius: 6px; padding: 3px 5px; font: 700 11px system-ui; text-align: center; } .ab b { display: block; } .ab span { font-size: 13px; opacity: .85; }
+  /* hud */
+  #hud { position: fixed; inset: 0; pointer-events: none; display: none; z-index: 10; text-shadow: 0 1px 3px rgba(0, 0, 0, .8); } #hud.on { display: block; }
+  #cross { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; }
+  #cross:before, #cross:after { content: ''; position: absolute; background: #fff; box-shadow: 0 0 2px #000; } #cross:before { left: 10px; top: 0; width: 2px; height: 22px; clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%, 0 65%, 100% 65%, 100% 100%, 0 100%); } #cross:after { top: 10px; left: 0; height: 2px; width: 22px; clip-path: polygon(0 0, 35% 0, 35% 100%, 0 100%, 0 0, 65% 0, 100% 0, 100% 100%, 65% 100%, 65% 0); }
+  #hitm { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; opacity: 0; transform: rotate(45deg); } #hitm:before, #hitm:after { content: ''; position: absolute; background: currentColor; } #hitm:before { left: 14px; top: 0; width: 2px; height: 30px; clip-path: polygon(0 0, 100% 0, 100% 30%, 0 30%, 0 70%, 100% 70%, 100% 100%, 0 100%); } #hitm:after { top: 14px; left: 0; height: 2px; width: 30px; clip-path: polygon(0 0, 30% 0, 30% 100%, 0 100%, 0 0, 70% 0, 100% 0, 100% 100%, 70% 100%, 70% 0); }
+  #vig { position: absolute; inset: 0; box-shadow: inset 0 0 160px 40px rgba(255, 30, 30, .9); opacity: 0; } #healv { position: absolute; inset: 0; box-shadow: inset 0 0 120px 20px rgba(255, 230, 120, .7); opacity: 0; }
+  #me { position: absolute; left: 22px; bottom: 20px; display: flex; gap: 12px; align-items: flex-end; }
+  #meIcon { font-size: 44px; width: 68px; height: 68px; border-radius: 14px; background: rgba(20, 12, 44, .7); border: 3px solid var(--blue); display: flex; align-items: center; justify-content: center; }
+  #hpNum { font-size: 30px; font-weight: 900; } #hpNum small { font-size: 15px; opacity: .7; }
+  #hpBar { width: 260px; height: 16px; background: rgba(0, 0, 0, .55); border-radius: 5px; overflow: hidden; position: relative; border: 1px solid rgba(255, 255, 255, .25); } #hpFill { height: 100%; background: #fff; width: 100%; } #shFill { position: absolute; top: 0; height: 100%; background: #6fd0ff; }
+  #meFx { font-size: 13px; font-weight: 700; color: var(--gold); min-height: 17px; }
+  #abil { position: absolute; right: 22px; bottom: 20px; display: flex; gap: 10px; align-items: flex-end; }
+  .slot { width: 62px; height: 62px; border-radius: 12px; background: rgba(20, 12, 44, .72); border: 2px solid rgba(255, 255, 255, .5); position: relative; display: flex; align-items: center; justify-content: center; font-size: 28px; }
+  .slot kbd { position: absolute; bottom: -9px; left: 50%; transform: translateX(-50%); background: #fff; color: #150d2b; border-radius: 5px; font: 800 10px system-ui; padding: 1px 5px; text-shadow: none; white-space: nowrap; }
+  .slot .cdn { position: absolute; inset: 0; border-radius: 10px; background: rgba(0, 0, 0, .68); display: none; align-items: center; justify-content: center; font-size: 22px; font-weight: 900; } .slot.cd .cdn { display: flex; } .slot.cd { border-color: rgba(255, 255, 255, .2); }
+  #ultSlot { width: 78px; height: 78px; border-radius: 50%; font-size: 30px; } #ultSlot .cdn { border-radius: 50%; font-size: 19px; } #ultSlot.ready { border-color: var(--gold); box-shadow: 0 0 18px var(--gold); animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { transform: scale(1.07); } }
+  #gun { text-align: right; margin-right: 6px; } #ammo { font-size: 34px; font-weight: 900; line-height: 1; } #ammo small { font-size: 16px; opacity: .7; } #gunName { font-size: 13px; opacity: .85; }
+  #obj { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); text-align: center; min-width: 340px; }
+  #obj .bar { height: 14px; background: rgba(0, 0, 0, .55); border-radius: 7px; overflow: hidden; position: relative; border: 1px solid rgba(255, 255, 255, .3); margin: 4px 0; } #obj .bar i { position: absolute; top: 0; bottom: 0; }
+  #obj .big { font-size: 24px; font-weight: 900; } #obj .t0 { color: var(--blue); } #obj .t1 { color: var(--red); } #obj .note { font-size: 14px; font-weight: 700; }
+  #feed { position: absolute; top: 12px; right: 14px; text-align: right; font-size: 14px; font-weight: 700; } #feed div { background: rgba(10, 6, 26, .55); border-radius: 7px; padding: 3px 9px; margin-bottom: 4px; display: inline-block; clear: both; float: right; }
+  #banner { position: absolute; top: 22%; left: 0; right: 0; text-align: center; font-size: 34px; font-weight: 900; font-style: italic; opacity: 0; transition: opacity .25s; }
+  #dead { position: absolute; inset: 0; background: rgba(40, 0, 0, .35); display: none; align-items: center; justify-content: center; flex-direction: column; font-size: 22px; font-weight: 800; } #dead.on { display: flex; } #dead b { font-size: 60px; }
+  #tip { position: absolute; bottom: 104px; left: 50%; transform: translateX(-50%); font-size: 13px; opacity: .8; background: rgba(10, 6, 26, .5); padding: 4px 12px; border-radius: 8px; white-space: nowrap; }
+  #team { position: absolute; top: 12px; left: 80px; font-weight: 800; font-size: 14px; }
+  #board { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: none; min-width: 560px; text-shadow: none; } #board.on { display: block; }
+  table.sb { width: 100%; border-collapse: collapse; } table.sb td, table.sb th { padding: 5px 10px; text-align: left; font-size: 14px; } table.sb th { opacity: .7; font-size: 12px; } table.sb tr.me td { background: rgba(255, 201, 60, .2); } table.sb td.n { text-align: right; width: 44px; }
+  .t0 { color: var(--blue); } .t1 { color: var(--red); }
+  #endTitle { font-size: clamp(40px, 8vw, 86px); font-weight: 900; font-style: italic; margin: 0; }
+  .keys { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 14px; } .keys kbd { background: #2c1d5e; border: 1px solid var(--line); border-radius: 6px; padding: 2px 7px; font: 700 12px system-ui; text-align: center; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud">
+  <div id="vig"></div><div id="healv"></div>
+  <div id="cross"></div><div id="hitm"></div>
+  <div id="team"></div>
+  <div id="obj"></div>
+  <div id="feed"></div>
+  <div id="banner"></div>
+  <div id="tip"></div>
+  <div id="me"><div id="meIcon"></div><div><div id="meFx"></div><div id="hpNum"></div><div id="hpBar"><div id="hpFill"></div><div id="shFill"></div></div></div></div>
+  <div id="abil">
+    <div id="gun"><div id="ammo"></div><div id="gunName"></div></div>
+    <div class="slot" id="s0"><span></span><div class="cdn"></div><kbd>SHIFT</kbd></div>
+    <div class="slot" id="s1"><span></span><div class="cdn"></div><kbd>E</kbd></div>
+    <div class="slot" id="ultSlot"><span></span><div class="cdn"></div><kbd>Q</kbd></div>
+  </div>
+  <div id="dead"><div id="deadBy"></div><b id="deadN"></b><div>Press H to change hero</div></div>
+  <div id="board" class="panel"></div>
+</div>
+
+<div class="screen on" id="title">
+  <h1 class="logo">GENRE CLASH</h1>
+  <div class="sub">Fifteen heroes from every kind of video game. Five against five.</div>
+  <div class="col">
+    <input id="nameIn" maxlength="14" placeholder="Your name">
+    <button class="big" id="bSolo">Practice with computer players</button>
+    <button id="bHost">Host a match for friends</button>
+    <div class="row"><input id="codeIn" maxlength="5" placeholder="CODE" style="width:120px;text-transform:uppercase;text-align:center;letter-spacing:3px"><button id="bJoin" style="flex:1">Join with a code</button></div>
+    <button id="bHeroes">Meet the heroes</button>
+  </div>
+  <div class="msg" id="titleMsg" style="margin-top:14px"></div>
+</div>
+
+<div class="screen" id="lobby">
+  <div class="wrap">
+    <div class="panel">
+      <div id="codeBox"><div style="text-align:center;opacity:.8">Friends join with this code</div><div class="code" id="codeTxt"></div></div>
+      <h3 style="margin:10px 0 4px">Players <small id="pCount" style="opacity:.7;font-weight:400"></small></h3>
+      <div class="plist" id="plist"></div>
+      <div class="msg" id="lobbyMsg" style="margin-top:8px"></div>
+    </div>
+    <div class="panel">
+      <h3 style="margin:0 0 8px">Game mode</h3>
+      <div class="modes" id="modes"></div>
+      <div class="row" style="justify-content:space-between;margin-top:14px">
+        <div>Computer players fill empty places <span class="seg" id="segBots"><button data-v="1">On</button><button data-v="0">Off</button></span></div>
+        <div>They are <span class="seg" id="segDiff"><button data-v="0">Easy</button><button data-v="1">Normal</button><button data-v="2">Hard</button></span></div>
+      </div>
+      <div class="row" style="margin-top:18px;justify-content:space-between"><button id="bLobbyBack">Leave</button><button class="big" id="bStart">Start the match</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen glass" id="pick">
+  <div class="wrap">
+    <div class="panel" id="pickGrid"></div>
+    <div class="panel" id="pickInfo"></div>
+  </div>
+</div>
+
+<div class="screen glass" id="pause">
+  <div class="panel col" style="min-width:340px">
+    <h2 style="margin:0;text-align:center">Paused</h2>
+    <button class="big" id="bResume">Back to the match</button>
+    <button id="bPickHero">Change hero</button>
+    <label>Mouse speed <input type="range" id="sens" min="0.3" max="3" step="0.1" value="1" style="width:100%;padding:0"></label>
+    <div class="keys"><kbd>W A S D</kbd><span>move</span><kbd>Mouse</kbd><span>look, left click to fire, right click for second fire</span><kbd>Space</kbd><span>jump</span><kbd>Shift</kbd><span>first power</span><kbd>E</kbd><span>second power</span><kbd>Q</kbd><span>ultimate (when it reaches 100%)</span><kbd>R</kbd><span>reload</span><kbd>H</kbd><span>change hero</span><kbd>Tab</kbd><span>scores</span></div>
+    <button id="bLeave">Leave the match</button>
+  </div>
+</div>
+
+<div class="screen glass" id="end">
+  <h1 id="endTitle"></h1>
+  <div class="sub" id="endSub"></div>
+  <div class="panel" id="endBoard" style="min-width:min(560px,92vw)"></div>
+  <div class="row" style="margin-top:16px"><button class="big" id="bAgain">Play again</button><button id="bEndLeave">Leave</button></div>
+  <div class="msg" id="endMsg"></div>
+</div>
+
+<script src="js/three.min.js"></script>
+<script src="js/peerjs.min.js"></script>
+<script>window.GC = {};</script>
+<script src="js/net.js?v=1"></script>
+<script src="js/heroes.js?v=1"></script>
+<script src="js/maps.js?v=1"></script>
+<script src="js/sim.js?v=1"></script>
+<script src="js/bots.js?v=1"></script>
+<script src="js/game.js?v=1"></script>
+<script src="../arcade/back.js" data-pos="tl"></script>
+</body>
+</html>
