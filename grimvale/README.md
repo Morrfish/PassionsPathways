@@ -15,6 +15,26 @@ No accounts and no server: online play is peer-to-peer with PeerJS, the same way
 | Team Battle | First team to 25 knockouts. | Neon Arcade, Pixel Port, Paper Dojo, Jungle Ruins, Gloomwood, Star Station, Coral Cove |
 | Training Room | Targets that do not fight back, hurt friends to heal, and powers that recharge fast. | Training Room |
 
+More modes are twists on those five and share their arenas. A mode in `GC.MODES` (`js/maps.js`) can name a `base` mode and a few `rules`;
+`js/sim.js` reads the rules (gravity, speed, damage, recharge, respawn, surprise heroes) or adds a small mode of its own.
+
+| Mode | Built on | What changes |
+|---|---|---|
+| Tug of War | Push the Cart | The cart starts in the middle; each team pushes it toward the other end |
+| Roaming Point | Hold the Point | The point moves every 45 seconds |
+| Flag Frenzy | Capture the Flag | 3 second comebacks, score while your flag is away, first to 5 |
+| Last Team Standing | Team Battle | No comebacks during a round; first to 3 rounds |
+| Coin Rush | Team Battle | Knocked-out heroes drop coins; first team to bank 60 |
+| Mystery Heroes | Team Battle | A surprise hero each time you come back |
+| Moon Jump | Team Battle | Very low gravity |
+| Turbo Powers | Team Battle | Powers recharge three times as fast |
+| Glass Cannons | Team Battle | Every hit does 2.5 times the damage; first to 35 |
+| Speed Demons | Team Battle | Everyone runs 1.5 times as fast |
+
+Before each match everyone chooses a hero on a full-screen hero select (30 seconds, or 3 seconds after every person is ready).
+The face pictures in `portraits/` are rendered from the hero models.
+
+
 The host picks the arena in the lobby, or leaves it on Any.
 
 ## Heroes
