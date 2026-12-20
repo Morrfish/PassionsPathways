@@ -26,5 +26,6 @@ See [CARTOON-FORMAT.md](CARTOON-FORMAT.md). Put the file in `cartoons/`, list it
 - `js/sound.js` – sound effects and songs made in code, and clip playback
 - `js/app.js` – shelf, editor, timeline, recording, export
 - `js/store.js` – saving and project files
+- `js/cast.js` – the ready-made characters, creatures and props (`node tools/cast-sheet.mjs` saves a picture of them all)
 - `js/font.js` – the two pixel fonts as bitmaps (made from Tiny5 and Press Start 2P, SIL Open Font License, see `fonts/OFL.txt`)
 - `tools/preview.mjs` – checks a cartoon and saves a sheet of frames

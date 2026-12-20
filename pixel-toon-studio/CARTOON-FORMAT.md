@@ -45,6 +45,23 @@ Built-in colors (any CSS color such as `"#ff8800"` also works wherever a color g
 - `scale`: size of one sprite pixel on screen (2 is a good size for people). `anchor`: `"bottom"` (feet, the default), `"center"`, or `"topleft"`.
 - Draw characters facing right; use `"flip": true` to face left.
 
+## The cast (ready-made characters)
+
+`js/cast.js` holds about 45 people plus creatures and props. A layer can use any of them by name with no sprite written in the
+cartoon: `{ "id": "chef", "sprite": "chef", "x": 60, "y": 270, "anim": "walk-angry" }`. Run `node tools/cast-sheet.mjs` to see them all.
+
+- People: sam, mia, leo, zoe, kai, ava (kids), mom, dad, grandma, grandpa, teacher, chef, doctor, officer, firefighter, builder, farmer,
+  scientist, detective, rockstar, athlete, dancer, clown, king, queen, princess, knight, wizard, witch, elf, santa, pirate, ninja, cowboy,
+  astronaut, hero, sidekick, villain, robot, alien, zombie, skeleton, vampire, monster, catkid, bunny.
+- Every person has the poses `stand`, `walk1`, `walk2`, `jump`, `cheer`, `point`, `throw1` and the animations `walk`, `run`, `talk`,
+  `dance`, `throw`. Add a mood to any of them: `-happy`, `-angry`, `-sad`, `-scared` (`"stand-scared"`, `"run-angry"`, `"talk-happy"`).
+- Creatures (animation `move`): dog, cat, bird, ghost, slime, frog. Props: ball, star, heart, gift, pizza, cookie, cake, pie, banana,
+  bone, trophy, phone, book, balloon, bomb, coin, key, rocket.
+- A new person is one line of parts in `CAST` (skin, hair, style, top, bottom, shoes, hat, cape, beard, glasses, mask and so on; see
+  `personOps`). A cartoon can also make its own in `sprites`: `"baker": { "person": { "top": "w", "hat": "chef" } }`.
+- A sprite the cartoon defines itself wins over a cast one with the same name.
+- Cast characters must be original. Do not add characters from films, shows, comics or games.
+
 ## Scenes
 
 Scenes play one after another. Times inside a scene count from that scene's start.
