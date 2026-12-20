@@ -8,6 +8,7 @@
   // ---------- settings ----------
   var settings = { style: 'rock', kit: 'studio', vol: 80, follow: 'tight', fills: 'some', dynamics: true, autoStop: true,
     headphones: false, sens: 50, latencyMs: null, muteInt: false, bass: true, bassVol: 75, keys: true, keysVol: 60, keysSound: 'piano', bpm: 100,
+    gtr: true, gtrVol: 55, gtrSound: 'clean', lead: true, leadVol: 50, leadAmount: 'some',
     bassHigh: !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches) };
   try { Object.assign(settings, JSON.parse(localStorage.getItem('drumShadow.v1') || '{}')); } catch (e) {}
   function save() { try { localStorage.setItem('drumShadow.v1', JSON.stringify(settings)); } catch (e) {} }
@@ -15,7 +16,7 @@
 
   // ---------- audio ----------
   var ctx = null, tracker = null, worklet = null, micStream = null, micNode = null, micOn = false;
-  var chords = new ChordTracker(), bassBus, keysBus;
+  var chords = new ChordTracker(), bassBus, keysBus, gtrBus, gtrIn, gtrShape, gtrPost, leadBus, refDelay, refGain;
   var drumBus, kitFilter, kit = null, kitId = null, openHat = null, audioReady = null;
   var midi = null, midiIn = null, midiOut = null, midiInUsed = false;
 
@@ -45,11 +46,26 @@
     drumBus.connect(send); send.connect(conv); conv.connect(comp);
     bassBus = ctx.createGain(); bassBus.connect(comp);
     keysBus = ctx.createGain(); keysBus.connect(comp); keysBus.connect(send);
+    // electric guitar: strings -> overdrive -> speaker-cabinet filter
+    gtrIn = ctx.createGain(); gtrShape = ctx.createWaveShaper(); gtrPost = ctx.createGain();
+    var cabLo = ctx.createBiquadFilter(); cabLo.type = 'lowpass'; cabLo.frequency.value = 3800;
+    var cabHi = ctx.createBiquadFilter(); cabHi.type = 'highpass'; cabHi.frequency.value = 110;
+    gtrBus = ctx.createGain();
+    gtrIn.connect(gtrShape); gtrShape.connect(cabLo); cabLo.connect(cabHi); cabHi.connect(gtrPost); gtrPost.connect(gtrBus);
+    gtrBus.connect(comp); gtrBus.connect(send);
+    leadBus = ctx.createGain(); leadBus.connect(comp); leadBus.connect(send);
+    applyGtrSound();
+    // Everything with a pitch is also sent, delayed, to the listener as a reference,
+    // so it can take the band's own sound out of what the microphone hears.
+    refGain = ctx.createGain(); refDelay = ctx.createDelay(1);
+    [bassBus, keysBus, gtrBus, leadBus].forEach(function (b) { b.connect(refGain); });
+    refGain.connect(refDelay); applyRef();
     applyVol();
-    audioReady = ctx.audioWorklet.addModule('onset-worklet.js?v=3').then(function () {
-      worklet = new AudioWorkletNode(ctx, 'onset-analyzer', { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1, channelCountMode: 'explicit' });
+    audioReady = ctx.audioWorklet.addModule('onset-worklet.js?v=4').then(function () {
+      worklet = new AudioWorkletNode(ctx, 'onset-analyzer', { numberOfInputs: 2, numberOfOutputs: 1, channelCount: 1, channelCountMode: 'explicit' });
+      refDelay.connect(worklet, 0, 1);
       worklet.port.onmessage = function (e) {
-        if (e.data.chroma) { chords.push(e.data.chroma, 2048 / ctx.sampleRate); return; }
+        if (e.data.chroma) { chords.push(e.data.chroma, 2048 / ctx.sampleRate); hearInfo = e.data; return; }
         var v = e.data.v, g = e.data.g;
         for (var i = 0; i < v.length; i += 2) tracker.push(g + i / 2, v[i], v[i + 1]);
       };
@@ -72,6 +88,21 @@
     drumBus.gain.value = settings.muteInt ? 0 : Math.pow(settings.vol / 100, 1.6) * 1.1;
     bassBus.gain.value = settings.muteInt ? 0 : Math.pow(settings.bassVol / 100, 1.6) * 0.9;
     keysBus.gain.value = settings.muteInt ? 0 : Math.pow(settings.keysVol / 100, 1.6) * 0.8;
+    gtrBus.gain.value = settings.muteInt ? 0 : Math.pow(settings.gtrVol / 100, 1.6) * 0.8;
+    leadBus.gain.value = settings.muteInt ? 0 : Math.pow(settings.leadVol / 100, 1.6) * 0.7;
+  }
+  var hearInfo = null;
+  function applyRef() {
+    if (!refGain) return;
+    refGain.gain.value = settings.headphones ? 0 : 1;        // on headphones the mic does not hear the band
+    refDelay.delayTime.value = Math.min(0.95, Math.max(0, L() - 0.02));
+  }
+  function applyGtrSound() {
+    if (!gtrShape) return;
+    var drive = { clean: 1.6, crunch: 7, heavy: 28 }[settings.gtrSound] || 1.6, n = 1024, curve = new Float32Array(n);
+    for (var i = 0; i < n; i++) { var x = i / (n - 1) * 2 - 1; curve[i] = Math.tanh(drive * x) / Math.tanh(drive); }
+    gtrShape.curve = curve; gtrShape.oversample = '2x';
+    gtrPost.gain.value = { clean: 1.5, crunch: 0.7, heavy: 0.42 }[settings.gtrSound] || 1.5;
   }
   function applySens() { if (tracker) tracker.sens = Math.pow(4, (settings.sens - 50) / 50); }
 
@@ -158,6 +189,135 @@
     var steps = 1;
     while (steps < line.length && line[(idx + steps) % line.length] === '.') steps++;
     bassNote(n, t, steps * (S.period / st.div) * st.bassGate, 0.8 * scale);
+  }
+
+  // ---------- the electric (rhythm) guitar ----------
+  // Each string is a plucked-string model, rendered once per note and reused.
+  var plucks = {}, gtrLog = [];
+  function pluckBuffer(n) {
+    if (plucks[n]) return plucks[n];
+    var sr = ctx.sampleRate, f = 440 * Math.pow(2, (n - 69) / 12), N = Math.round(sr / f), len = Math.floor(sr * 2.2);
+    var buf = ctx.createBuffer(1, len, sr), d = buf.getChannelData(0), line = new Float32Array(N), i, prev = 0;
+    for (i = 0; i < N; i++) { var w = Math.random() * 2 - 1; prev = 0.5 * w + 0.5 * prev; line[i] = prev; }   // a slightly soft pick
+    var p = 0, last = 0, damp = 0.9985 - 0.00002 * Math.max(0, n - 40);
+    for (i = 0; i < len; i++) {
+      var v = line[p]; d[i] = v;
+      line[p] = 0.5 * (v + last) * damp; last = v;
+      if (++p >= N) p = 0;
+    }
+    return (plucks[n] = buf);
+  }
+  function strum(chord, t, dur, vel, kind) {
+    var r = chord % 12, root = 40 + (r - 4 + 12) % 12, third = chord >= 12 ? 3 : 4, notes;
+    if (settings.gtrSound === 'clean') notes = [root, root + 7, root + 12, root + 12 + third, root + 19];
+    else notes = [root, root + 7, root + 12];                       // power chord: stays clear through overdrive
+    if (kind === 'u') notes = notes.slice(-3).reverse();
+    if (kind === 'm') { notes = notes.slice(0, 3); dur = 0.07; }
+    if (t < ctx.currentTime) t = ctx.currentTime;
+    var g = ctx.createGain(), end = t + Math.max(0.06, dur);
+    g.gain.setValueAtTime(vel * 0.5, t);
+    g.gain.setValueAtTime(vel * 0.5, end);
+    g.gain.exponentialRampToValueAtTime(0.0001, end + (kind === 'm' ? 0.03 : 0.09));
+    g.connect(gtrIn);
+    notes.forEach(function (n, i) {
+      var src = ctx.createBufferSource(); src.buffer = pluckBuffer(n);
+      src.connect(g); src.start(t + i * 0.011); src.stop(end + 0.2);
+      if (midiOut) {
+        var ts = performance.now() + (t - ctx.currentTime + outLat()) * 1000 + i * 11;
+        try { midiOut.send([0x92, n, Math.round(45 + vel * 60)], ts); midiOut.send([0x82, n, 0], ts + dur * 1000); } catch (e) {}
+      }
+    });
+    if (!settings.headphones && !settings.muteInt) tracker.maskAt(t + L());
+    gtrLog.push(root); if (gtrLog.length > 400) gtrLog.shift();
+  }
+  function playGtr(t, idx, scale) {
+    var st = S.style, line = st.gtr && st.gtr[S.level];
+    if (!line || !settings.gtr) return;
+    var ch = line[idx];
+    if (ch === '.') return;
+    var chord = chords.chordAt(S.beatCount, S.step < st.div / 2, st.bpb);
+    if (chord < 0) return;
+    var steps = 1;
+    while (steps < line.length && line[(idx + steps) % line.length] === '.') steps++;
+    var vel = (ch === 'X' ? 1 : ch === 'o' ? 0.55 : ch === 'u' ? 0.6 : ch === 'm' ? 0.65 : 0.8) * scale;
+    strum(chord, t, steps * (S.period / st.div) * st.gtrGate, vel, ch === 'u' || ch === 'm' ? ch : 'd');
+  }
+
+  // ---------- the lead guitar ----------
+  // Improvises short phrases from the pentatonic scale of whatever chord is being played.
+  var leadLast = 71, leadLog = [];
+  function leadNote(n, t, dur, vel) {
+    if (t < ctx.currentTime) t = ctx.currentTime;
+    var f = 440 * Math.pow(2, (n - 69) / 12), end = t + Math.max(0.08, dur);
+    var a = ctx.createOscillator(), b = ctx.createOscillator(); a.type = 'sawtooth'; b.type = 'square';
+    a.frequency.value = f; b.frequency.value = f; b.detune.value = 6;
+    [a, b].forEach(function (o) {               // slide up into the note
+      o.detune.setValueAtTime(o.detune.value - 45, t); o.detune.linearRampToValueAtTime(o === b ? 6 : 0, t + 0.07);
+    });
+    var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400; lp.Q.value = 2.5;
+    var sh = ctx.createWaveShaper(), c = new Float32Array(256);
+    for (var i = 0; i < 256; i++) c[i] = Math.tanh(4 * (i / 127.5 - 1));
+    sh.curve = c;
+    var bg = ctx.createGain(); bg.gain.value = 0.4;
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vel * 0.22, t + 0.012);
+    g.gain.setValueAtTime(vel * 0.2, end);
+    g.gain.exponentialRampToValueAtTime(0.0001, end + 0.1);
+    a.connect(lp); b.connect(bg); bg.connect(lp); lp.connect(sh); sh.connect(g); g.connect(leadBus);
+    if (dur > 0.35) {                           // vibrato on held notes
+      var lfo = ctx.createOscillator(), depth = ctx.createGain();
+      lfo.frequency.value = 5.6; depth.gain.setValueAtTime(0, t + 0.2); depth.gain.linearRampToValueAtTime(22, t + 0.5);
+      lfo.connect(depth); depth.connect(a.detune); depth.connect(b.detune); lfo.start(t); lfo.stop(end + 0.2);
+    }
+    a.start(t); b.start(t); a.stop(end + 0.2); b.stop(end + 0.2);
+    if (!settings.headphones && !settings.muteInt) tracker.maskAt(t + L());
+    if (midiOut) {
+      var ts = performance.now() + (t - ctx.currentTime + outLat()) * 1000;
+      try { midiOut.send([0x93, n, Math.round(60 + vel * 50)], ts); midiOut.send([0x83, n, 0], ts + dur * 1000); } catch (e) {}
+    }
+    leadLog.push(n); if (leadLog.length > 400) leadLog.shift();
+  }
+  var LEAD_BEATS = { 4: ['x...', 'x...', 'x.x.', 'x.x.', 'x..x', '..x.', 'x.xx', '....'], 3: ['x..', 'x..', 'x.x', 'x.x', '..x', 'xxx', '...'] };
+  // Decide what the lead does in the bar that is starting: a list of {steps, move, strong} by step.
+  function planLead() {
+    var st = S.style; S.leadBar = null;
+    if (!settings.lead || st.click || !st.bass) return;
+    var n = S.barNum, amt = settings.leadAmount, play;
+    if (amt === 'lots') play = S.level > 0 || n % 2 === 1;
+    else if (amt === 'some') play = n % 2 === 1 && (S.level > 0 || n % 4 === 3);
+    else play = n % 4 === 3 && S.level > 0;
+    if (!play || S.fill && S.fillStart === 0) return;
+    var total = st.bpb * st.div, bar = new Array(total), startBeat = amt === 'lots' || st.bpb < 3 ? 0 : Math.floor(Math.random() * 2);
+    var opts = LEAD_BEATS[st.div], lastIdx = -1;
+    for (var b = startBeat; b < st.bpb; b++) {
+      var pat = b === st.bpb - 1 ? (st.div === 4 ? 'x...' : 'x..') : opts[Math.floor(Math.random() * opts.length)];
+      for (var s = 0; s < st.div; s++) {
+        if (pat[s] !== 'x') continue;
+        var idx = b * st.div + s;
+        if (lastIdx >= 0) bar[lastIdx].steps = idx - lastIdx;
+        bar[idx] = { steps: total - idx, move: [-2, -1, -1, 1, 1, 2][Math.floor(Math.random() * 6)], strong: s === 0 && (b === 0 || b === st.bpb - 1) };
+        lastIdx = idx;
+      }
+    }
+    S.leadBar = bar;
+  }
+  function playLead(t, idx, scale) {
+    var ev = S.leadBar && S.leadBar[idx];
+    if (!ev) return;
+    var st = S.style, chord = chords.chordAt(S.beatCount, S.step < st.div / 2, st.bpb);
+    if (chord < 0) return;
+    var r = chord % 12, minor = chord >= 12, tones = ev.strong ? (minor ? [0, 3, 7] : [0, 4, 7]) : (minor ? [0, 3, 5, 7, 10] : [0, 2, 4, 7, 9]);
+    var list = [], n;
+    for (n = 62; n <= 81; n++) if (tones.indexOf(((n - r) % 12 + 12) % 12) >= 0) list.push(n);
+    // nearest scale note to where we were, then step up or down (pulled back toward the middle)
+    var at = 0;
+    for (var i = 1; i < list.length; i++) if (Math.abs(list[i] - leadLast) < Math.abs(list[at] - leadLast)) at = i;
+    var move = ev.strong ? 0 : ev.move;
+    if (leadLast > 77 && move > 0) move = -move; if (leadLast < 65 && move < 0) move = -move;
+    at = Math.max(0, Math.min(list.length - 1, at + move));
+    leadLast = list[at];
+    leadNote(leadLast, t, ev.steps * (S.period / st.div) * 0.92, (ev.strong ? 0.9 : 0.75) * scale);
   }
 
   // ---------- the keyboard player ----------
@@ -247,7 +407,7 @@
   function planBar() {
     if (S.pendingStyle) { S.style = S.pendingStyle; S.pendingStyle = null; paintStyles(); buildDots(); }
     var st = S.style;
-    S.crash = S.nextCrash; S.nextCrash = false; S.fill = null;
+    S.crash = S.nextCrash; S.nextCrash = false; S.fill = null; S.leadBar = null;
     if (S.queuedLevel != null) { S.level = S.queuedLevel; S.queuedLevel = null; }
     if (st.click) return;
     var n = S.barNum + 1, per = settings.fills === 'lots' ? 2 : settings.fills === 'some' ? 4 : 0;
@@ -264,6 +424,7 @@
       S.fillStart = (st.bpb - beats) * st.div;
       S.nextCrash = true;
     }
+    planLead();
   }
 
   function doStep(t) {
@@ -280,6 +441,7 @@
         var last = chords.chordAt(S.beatCount, true, st.bpb);
         if (settings.bass && st.bass && last >= 0) bassNote(bassBase(last), t, S.period * 1.5, 0.8);
         if (settings.keys && st.keys && last >= 0) keyChord(last, t, S.period * 2, 0.8);
+        if (settings.gtr && st.gtr && last >= 0) strum(last, t, S.period * 2, 0.85, 'd');
         finishEnding();
       }
       return;
@@ -289,6 +451,8 @@
     if (crashNow) hit('C', t, 0.9 * scale);
     playBass(t, idx, scale);
     playKeys(t, idx, scale);
+    playGtr(t, idx, scale);
+    playLead(t, idx, scale);
     if (S.fill && idx >= S.fillStart) {
       S.fill[idx - S.fillStart].forEach(function (h) { hit(h[0], t, h[1] * scale); });
       return;
@@ -391,7 +555,7 @@
     if (S.state !== 'entering' && S.state !== 'playing') return;
     if (!hearing) return;
     // which beat is the chord we are hearing now on? (the chord analysis runs about a quarter second behind)
-    var th = tracker.now() - 0.25 - S.beatTime, hb = Math.floor(th / S.period), fr = th / S.period - hb;
+    var th = tracker.now() - 0.3 - S.beatTime, hb = Math.floor(th / S.period), fr = th / S.period - hb;
     chords.vote(S.beatCount + hb, fr * fr + 0.05);
     var gains = S.locked ? GAINS.steady : (GAINS[settings.follow] || GAINS.tight);
     if (gains[0]) {
@@ -551,7 +715,7 @@
   bind('fills', 'fills');
   bind('dynamics', 'dynamics', function () { if (!settings.dynamics) S.pendingLevel = S.level === 1 ? null : 1; }, true);
   bind('autoStop', 'autoStop', null, true);
-  bind('headphones', 'headphones', function () { if (micOn) openMic().catch(function () {}); }, true);
+  bind('headphones', 'headphones', function () { applyRef(); if (micOn) openMic().catch(function () {}); }, true);
   bind('sens', 'sens', applySens);
   bind('muteInt', 'muteInt', applyVol, true);
   bind('bass', 'bass', null, true);
@@ -560,12 +724,19 @@
   bind('keys', 'keys', null, true);
   bind('keysVol', 'keysVol', applyVol);
   bind('keysSound', 'keysSound');
+  bind('gtr', 'gtr', null, true);
+  bind('gtrVol', 'gtrVol', applyVol);
+  bind('gtrSound', 'gtrSound', applyGtrSound);
+  bind('lead', 'lead', null, true);
+  bind('leadVol', 'leadVol', applyVol);
+  bind('leadAmount', 'leadAmount');
   setBpm(settings.bpm, true);
 
   function paintLat() {
     var ms = Math.round(L() * 1000);
     $('lat').value = ms;
     $('latVal').textContent = ms + ' ms' + (settings.latencyMs == null ? ' (auto)' : '');
+    applyRef();
   }
   $('lat').addEventListener('input', function () { settings.latencyMs = +$('lat').value; save(); paintLat(); });
 
@@ -680,7 +851,7 @@
       $('meterFill').style.width = (lv * 100).toFixed(0) + '%';
     }
     var hearingNotes = isRunning() || (S.state === 'listening' && tracker && tracker.activityStart !== null);
-    var cn = (hearingNotes && (settings.bass || settings.keys) && S.style.bass) ? ChordTracker.label(chords.cur) : '';
+    var cn = (hearingNotes && S.style.bass) ? ChordTracker.label(chords.cur) : '';
     if ($('chord').textContent !== cn) $('chord').textContent = cn;
     glow *= 0.9;
     $('ring').style.setProperty('--glow', glow.toFixed(3));
@@ -696,5 +867,5 @@
   setInterval(schedTick, 25);
   setInterval(trackTick, 200);
   requestAnimationFrame(frame);
-  window.__drumShadow = { chords: chords, bassLog: bassLog, keysLog: keysLog, S: S, settings: settings, get tracker() { return tracker; }, get ctx() { return ctx; }, L: L };
+  window.__drumShadow = { chords: chords, bassLog: bassLog, keysLog: keysLog, gtrLog: gtrLog, leadLog: leadLog, get hear() { return hearInfo; }, S: S, settings: settings, get tracker() { return tracker; }, get ctx() { return ctx; }, L: L };
 })();

@@ -1,7 +1,7 @@
 // node drum-shadow/tools/test-chords.js
 // Checks chord detection and progression prediction on synthetic strumming.
 var Flux = require('../onset-worklet.js'), Chords = require('../chords.js'), G = require('./synth-guitar.js');
-var sr = 48000, fails = 0, LAG = +process.env.LAG || 0.25;
+var sr = 48000, fails = 0, LAG = +process.env.LAG || 0.3;
 function run(name, prog, bpm, pat, opts) {
   opts = opts || {};
   var beats = G.beatTimes(bpm, bpm, 8 + prog.length * 4 * 60 / bpm * 4.2, 1);

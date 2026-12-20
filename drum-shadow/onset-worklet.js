@@ -89,6 +89,12 @@
     for (i = 0; i < CN; i++) this.win[i] /= sum / 2;
     this.re = new Float32Array(CN); this.im = new Float32Array(CN);
     this.mag = new Float32Array(CN / 2);
+    // reference: the band's own (pitched) output, so its leak into the microphone can be removed
+    this.rbuf = new Float32Array(CN); this.rmag = new Float32Array(CN / 2); this.refOn = false; this.refSq = 0;
+    this.edges = [72, 150, 300, 600, 1200, 2100].map(function (f) { return Math.round(f * CN / sampleRate); });
+    this.ratios = []; this.leak = [];
+    for (i = 0; i < 5; i++) { this.ratios.push([]); this.leak.push(0); }
+    this.zr = 0; this.zi = 0; this.tune = 0;   // how far the player's tuning is from A440, in semitones
     this.rev = new Uint16Array(CN);
     var bits = Math.log2(CN);
     for (i = 0; i < CN; i++) { var r = 0; for (var b = 0; b < bits; b++) if (i & (1 << b)) r |= 1 << (bits - 1 - b); this.rev[i] = r; }
@@ -99,16 +105,49 @@
   }
   // Feed samples; calls cb(Float32Array(24)) every CHOP samples:
   // [0..11] all notes C..B, [12..23] only the low notes (likely the chord's root).
-  ChromaAnalyzer.prototype.feed = function (x, cb) {
+  // ref (optional): the band's own output, same length as x, delayed to line up with the mic.
+  ChromaAnalyzer.prototype.feed = function (x, cb, ref) {
     for (var i = 0; i < x.length; i++) {
       this.buf[this.pos] = x[i];
+      var rv = ref ? ref[i] : 0;
+      this.rbuf[this.pos] = rv; this.refSq += rv * rv;
       this.pos = (this.pos + 1) & (CN - 1);
       if (++this.count === CHOP) { this.count = 0; cb(this.chroma()); }
     }
   };
   ChromaAnalyzer.prototype.chroma = function () {
+    var useRef = this.refSq > 1e-7 || this.refTail > 0;
+    this.refTail = this.refSq > 1e-7 ? 4 : (this.refTail || 0) - 1;
+    this.refSq = 0;
+    if (useRef) { this.spectrum(this.rbuf, this.rmag); this.spectrum(this.buf, this.mag); this.removeBand(); }
+    else this.spectrum(this.buf, this.mag);
+    return this.fold();
+  };
+  // Take the band's own sound out of the microphone spectrum. How loudly the band
+  // comes back (the leak) is learned per frequency band from the spots where the
+  // band has a clear partial: the quietest ratios there are leak with no player on top.
+  ChromaAnalyzer.prototype.removeBand = function () {
+    var mag = this.mag, r = this.rmag, i, b;
+    for (b = 0; b < 5; b++) {
+      var q = this.ratios[b];
+      for (i = Math.max(2, this.edges[b]); i < this.edges[b + 1]; i++) {
+        if (r[i] > 2e-4 && r[i] >= r[i - 1] && r[i] > r[i + 1]) { q.push(mag[i] / r[i]); if (q.length > 160) q.shift(); }
+      }
+      if (q.length >= 12) {
+        var s = q.slice().sort(function (x, y) { return x - y; });
+        this.leak[b] = s[Math.floor(s.length * 0.3)];
+      }
+      var g = this.leak[b] * ChromaAnalyzer.OVER;
+      if (g > 0) for (i = Math.max(2, this.edges[b]); i < this.edges[b + 1]; i++) {
+        // subtract as power: the player's sound and the leak add with random phase
+        var lk = g * Math.max(r[i - 1], r[i], r[i + 1]), m = mag[i] * mag[i] - lk * lk;
+        mag[i] = m > 0 ? Math.sqrt(m) : 0;
+      }
+    }
+  };
+  ChromaAnalyzer.prototype.spectrum = function (buf, mag) {
     var re = this.re, im = this.im, rev = this.rev, i, j, k;
-    for (i = 0; i < CN; i++) { re[rev[i]] = this.buf[(this.pos + i) & (CN - 1)] * this.win[i]; im[rev[i]] = 0; }
+    for (i = 0; i < CN; i++) { re[rev[i]] = buf[(this.pos + i) & (CN - 1)] * this.win[i]; im[rev[i]] = 0; }
     for (var size = 2; size <= CN; size <<= 1) {
       var half = size >> 1, step = CN / size;
       for (i = 0; i < CN; i += size) {
@@ -119,24 +158,37 @@
         }
       }
     }
-    var mag = this.mag, out = new Float32Array(24), hzPerBin = this.sr / CN;
-    for (i = this.lo - 1; i <= this.hi + 1; i++) mag[i] = Math.sqrt(re[i] * re[i] + im[i] * im[i]);
+    for (i = this.lo - 2; i <= this.hi + 2; i++) mag[i] = Math.sqrt(re[i] * re[i] + im[i] * im[i]);
+  };
+  ChromaAnalyzer.prototype.fold = function () {
+    var mag = this.mag, out = new Float32Array(24), hzPerBin = this.sr / CN, i, zr = 0, zi = 0;
     for (i = this.lo; i <= this.hi; i++) {
       var m = mag[i];
       if (m < mag[i - 1] || m <= mag[i + 1] || m < 1e-5) continue;       // peaks only
       var den = mag[i - 1] - 2 * m + mag[i + 1];
       var off = den < 0 ? 0.5 * (mag[i - 1] - mag[i + 1]) / den : 0;
       var f = (i + off) * hzPerBin;
-      var pitch = 69 + 12 * Math.log2(f / 440), near = Math.round(pitch), dev = pitch - near;
-      var w = Math.sqrt(m) * Math.exp(-0.5 * (dev / 0.28) * (dev / 0.28));
+      var pitch = 69 + 12 * Math.log2(f / 440);
+      var sm = Math.sqrt(m);
+      if (f > 150) { zr += sm * Math.cos(2 * Math.PI * pitch); zi += sm * Math.sin(2 * Math.PI * pitch); }
+      pitch -= this.tune;
+      var near = Math.round(pitch), dev = pitch - near;
+      var w = sm * Math.exp(-0.5 * (dev / 0.28) * (dev / 0.28));
       var pc = ((near % 12) + 12) % 12;
       out[pc] += w * (f > 1000 ? 0.6 : 1);
       if (f < 270) out[12 + pc] += w;
+    }
+    // follow the player's tuning slowly (a guitar is rarely exactly at A440)
+    var zn = Math.sqrt(zr * zr + zi * zi);
+    if (zn > 0.05) {
+      this.zr += 0.04 * (zr / zn - this.zr); this.zi += 0.04 * (zi / zn - this.zi);
+      this.tune = Math.atan2(this.zi, this.zr) / (2 * Math.PI);
     }
     return out;
   };
 
   FluxAnalyzer.HOP = HOP;
+  ChromaAnalyzer.OVER = 1.0;   // how much of the estimated leak to take out
   FluxAnalyzer.Chroma = ChromaAnalyzer;
   FluxAnalyzer.CHROMA_HOP = CHOP;
 
@@ -165,7 +217,8 @@
           self.out.push(flux, rms);
           n++;
         });
-        this.ch.feed(x, function (c) { self.port.postMessage({ chroma: c }); });
+        var ref = inputs[1] && inputs[1][0];
+        this.ch.feed(x, function (c) { self.port.postMessage({ chroma: c, leak: self.ch.leak, tune: self.ch.tune }); }, ref || null);
         if (this.out.length >= 8) {
           this.port.postMessage({ g: this.first, v: this.out });
           this.out = [];

@@ -18,16 +18,23 @@
   ChordTracker.label = function (id) { return id < 0 ? '' : NAMES[id % 12] + (id >= 12 ? 'm' : ''); };
 
   // New chroma frame (24 numbers), dt seconds since the previous one.
-  P.push = function (c, dt) {
+  // band (optional): 12 numbers, 1 where the band itself is sounding that note name;
+  // discount: how much to distrust those notes (0 on headphones, about 0.7 on speakers).
+  P.push = function (c, dt, band, discount) {
+    this.band = band || null; this.discount = discount || 0;
     var a = 1 - Math.exp(-dt / 0.11), e = 0, i;
     for (i = 0; i < 12; i++) {
       this.sm[i] += a * (c[i] - this.sm[i]);
       this.low[i] += a * (c[12 + i] - this.low[i]);
       e += this.sm[i];
     }
-    this.peak = Math.max(this.peak * Math.exp(-dt / 30), e);
+    this.peak = Math.max(this.peak * Math.exp(-dt / 15), e);
     this.energy = e;
-    this.cur = this.detect();
+    // a new chord has to be heard a few times in a row before it replaces the old one
+    var d = this.detect();
+    if (d === this.cur || d < 0 || this.cur < 0) { this.cur = d; this.cand = -1; this.candN = 0; }
+    else if (d === this.cand) { if (++this.candN >= ChordTracker.CONFIRM) { this.cur = d; this.cand = -1; this.candN = 0; } }
+    else { this.cand = d; this.candN = 1; }
   };
 
   // Notes from a MIDI instrument count too.
@@ -40,8 +47,15 @@
   };
 
   P.detect = function () {
-    if (!(this.energy > 0.02) || this.energy < 0.18 * this.peak) return -1;
+    if (!(this.energy > 0.02) || this.energy < 0.08 * this.peak) return -1;
     var c = this.sm, l = this.low, m = 0, ml = 1e-9, i, total = 0;
+    if (this.band && this.discount > 0) {
+      // The band's own sound comes back through the microphone, but it can only
+      // ever contain the notes the band is playing. Trust those notes less, so a
+      // new note from the player (a chord change) stands out.
+      c = this.wc || (this.wc = new Float32Array(12)); l = this.wl || (this.wl = new Float32Array(12));
+      for (i = 0; i < 12; i++) { var w = 1 - this.discount * this.band[i]; c[i] = this.sm[i] * w; l[i] = this.low[i] * w; }
+    }
     for (i = 0; i < 12; i++) { if (c[i] > m) m = c[i]; if (l[i] > ml) ml = l[i]; total += c[i]; }
     var best = -1e9, bestId = -1;
     for (var q = 0; q < 2; q++) {
@@ -50,7 +64,7 @@
         var inChord = c[r] + third + fifth;
         var s = (inChord - 0.6 * other - 0.2 * (total - inChord - other)) / m + 0.3 * l[r] / ml;
         var id = r + q * 12;
-        if (id === this.cur) s += 0.1;                 // don't flicker
+        if (id === this.cur) s += this.discount > 0 ? ChordTracker.HOLD : 0.1;   // don't flicker
         if (s > best) { best = s; bestId = id; }
       }
     }
@@ -114,6 +128,8 @@
     return now >= 0 ? now : this.cur;
   };
 
+  ChordTracker.CONFIRM = 2;
+  ChordTracker.HOLD = 0.15;     // extra trust in the current chord while the band is audible in the mic
   ChordTracker.NAMES = NAMES;
   if (typeof module !== 'undefined' && module.exports) module.exports = ChordTracker;
   else root.ChordTracker = ChordTracker;
