@@ -160,11 +160,18 @@
 
   /* ---- the weapon in your hands ---- */
   function setVM(force) {
-    const m = me(); if (!m) return; const key = m.hero + (m.fx.ultw ? 'u' : '') + (GC.models[H[m.hero].id] ? 'm' : ''); if (key === vmKey && !force) return; vmKey = key;
+    const m = me(); if (!m) return; const key = m.hero + (m.fx.ultw ? 'u' : '') + (GC.hasModel(H[m.hero].id) ? 'm' : '') + m.team; if (key === vmKey && !force) return; vmKey = key;
     if (vm) camera.remove(vm); vm = new THREE.Group(); const h = H[m.hero];
     if (m.fx.ultw) { bx(vm, .05, .09, 1.2, 0xe8e8ff, .3, -.22, -.9); bx(vm, .08, .12, .22, h.look.accent, .3, -.22, -.3); }
-    else { const w = GC.buildWeapon(h); w.position.set(.26, -.22, -.5); w.scale.setScalar(.7); vm.add(w); if (h.look.gun === 'cannons' || h.look.gun === 'smg' || h.look.gun === 'gloves') { const w2 = GC.buildWeapon(h); w2.position.set(-.26, -.22, -.5); w2.scale.setScalar(.7); vm.add(w2); } }
-    bx(vm, .075, .075, .26, h.look.skin, .26, -.3, -.4); camera.add(vm);
+    else {
+      const body = GC.buildFP(h, TEAM[m.team]);
+      if (body) { body.position.set(0, GC.FPV.y * h.h * 1.04, GC.FPV.z); vm.add(body); vm.rig = body.rig;
+      } else {
+        const w = GC.buildWeapon(h); w.position.set(.26, -.22, -.5); w.scale.setScalar(.7); vm.add(w); if (h.look.gun === 'cannons' || h.look.gun === 'smg' || h.look.gun === 'gloves') { const w2 = GC.buildWeapon(h); w2.position.set(-.26, -.22, -.5); w2.scale.setScalar(.7); vm.add(w2); }
+        bx(vm, .075, .075, .26, h.look.skin, .26, -.3, -.4);
+      }
+    }
+    camera.add(vm);
   }
 
   /* ---- little effects ---- */
@@ -558,7 +565,7 @@
         updateActors(dt); updateFx(dt); syncThings(); setVM();
         const ty = m.y + m.eye * (m.fx.big ? 1.3 : 1); camY += (ty - camY) * Math.min(1, dt * 18); if (Math.abs(ty - camY) > 3) camY = ty;
         if (m.alive) { camera.position.set(m.x, camY, m.z); camera.rotation.set(m.pitch, m.yaw, 0); } else { camera.position.y += (m.y + 4.5 - camera.position.y) * Math.min(1, dt * 3); camera.rotation.x += (-.7 - camera.rotation.x) * Math.min(1, dt * 3); }
-        if (vm) { vm.visible = m.alive; kick = Math.max(0, kick - dt * 9); vmSwing = Math.max(0, vmSwing - dt * 3.5); const sp = Math.hypot(m.vx, m.vz), bob = m.onGround ? Math.sin(now * .012) * .012 * Math.min(1, sp / 4) : 0; vm.position.set(0, bob - (m.reload > 0 ? .12 : 0), kick * .06); vm.rotation.set(kick * .05 + Math.sin(vmSwing * Math.PI) * -.9, Math.sin(vmSwing * Math.PI) * .7, 0); }
+        if (vm) { vm.visible = m.alive; if (vm.rig && m.alive) vm.rig.update(dt, 0, 0, vmSwing); kick = Math.max(0, kick - dt * 9); vmSwing = Math.max(0, vmSwing - dt * 3.5); const sp = Math.hypot(m.vx, m.vz), bob = m.onGround ? Math.sin(now * .012) * .012 * Math.min(1, sp / 4) : 0; vm.position.set(0, bob - (m.reload > 0 ? .12 : 0), kick * .06); vm.rotation.set(kick * .05 + Math.sin(vmSwing * Math.PI) * -.9, Math.sin(vmSwing * Math.PI) * .7, 0); }
         const fov = 80 + (m.fx.speed ? 8 : 0); if (Math.abs(camera.fov - fov) > .2) { camera.fov += (fov - camera.fov) * Math.min(1, dt * 6); camera.updateProjectionMatrix(); }
         drawHud(dt);
       }
