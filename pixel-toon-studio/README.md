@@ -21,6 +21,14 @@ The microphone needs the page served over https (GitHub Pages is) or localhost.
 See [CARTOON-FORMAT.md](CARTOON-FORMAT.md). Put the file in `cartoons/`, list it in `cartoons/index.json`, and check it with
 `node tools/preview.mjs cartoons/<id>.json`. When a live cartoon changes, add 1 to its `version`.
 
+## Long episodes
+
+Cartoons that run for minutes are written as scripts in `episodes/` (one file per
+episode: who says what, who walks where) and turned into cartoon files with
+`node episodes/build.mjs`. `episodes/lib.mjs` has the script words (say, walk,
+throwAt, zoom...) and `episodes/sets.mjs` has the backdrops (street, classroom,
+pizzeria, gym, moon, stage and more). The five Maple Street episodes are made this way.
+
 ## Files
 - `js/engine.js` – reads a cartoon and draws any moment of it
 - `js/sound.js` – sound effects and songs made in code, and clip playback
