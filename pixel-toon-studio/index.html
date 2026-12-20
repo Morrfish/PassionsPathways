@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#141c4a">
+<title>Pixel Toon Studio</title>
+<link rel="icon" href="icon.png" type="image/png">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+
+<!-- ============ HOME ============ -->
+<div id="home">
+  <header class="hero">
+    <h1>PIXEL TOON STUDIO</h1>
+    <p>Pixel cartoons and shorts. Pick a cartoon, add your voice, music, sound effects and words, then save it as a video.</p>
+  </header>
+  <main class="homeMain">
+    <section>
+      <h2>Cartoons</h2>
+      <div id="shelf" class="cards"></div>
+    </section>
+    <section>
+      <div class="rowHead">
+        <h2>My projects</h2>
+        <button id="openFile" class="btn">Open a file</button>
+      </div>
+      <div id="mine" class="cards"></div>
+      <p id="mineEmpty" class="dim">Open a cartoon above to start. Your work saves by itself in this browser.</p>
+    </section>
+    <section class="how">
+      <h2>How it works</h2>
+      <ol>
+        <li><b>Ask for a cartoon.</b> Tell Claude what should happen and it shows up on the shelf above.</li>
+        <li><b>Open it.</b> Watch it, and change or add speech bubbles, captions and pop-up words.</li>
+        <li><b>Add sound.</b> Record your voice while the cartoon plays, drop in MP3s, and pick retro sound effects and music.</li>
+        <li><b>Export.</b> Save a video for YouTube, a vertical Short, or a square post.</li>
+      </ol>
+    </section>
+    <p class="foot"><a href="../">&larr; PassionsPathways</a></p>
+  </main>
+</div>
+
+<!-- ============ EDITOR ============ -->
+<div id="editor" hidden>
+  <div class="topbar">
+    <button id="back" class="btn">&larr; Cartoons</button>
+    <input id="title" aria-label="Project name" maxlength="80">
+    <span id="saved" class="dim"></span>
+    <span class="grow"></span>
+    <button id="undo" class="btn" title="Undo (Ctrl+Z)">Undo</button>
+    <button id="redo" class="btn" title="Redo (Ctrl+Y)">Redo</button>
+    <button id="saveFile" class="btn" title="Save this project as a file you can back up or move to another computer">Save file</button>
+    <button id="exportBtn" class="btn primary">Export video</button>
+  </div>
+  <div id="banner" hidden></div>
+  <div class="main">
+    <div class="stageWrap">
+      <div id="stageBox"><canvas id="stage"></canvas><div id="selBox" hidden></div></div>
+      <div class="transport">
+        <button id="toStart" class="btn" title="Back to the start">|&#9664;</button>
+        <button id="playBtn" class="btn primary" title="Play or pause (Space)">Play</button>
+        <span id="clock">0:00.0 / 0:00.0</span>
+        <span class="grow"></span>
+        <button id="recBtn" class="btn rec" title="Record your voice from the red line">Record voice</button>
+        <label class="chk" title="Leave this off unless you wear headphones, or the microphone will record the cartoon's sound too"><input type="checkbox" id="hearRec"> Hear sound while recording</label>
+      </div>
+    </div>
+    <aside id="inspector"></aside>
+  </div>
+  <div class="tools">
+    <select id="addText" aria-label="Add text"></select>
+    <button id="addFile" class="btn">Add sound file</button>
+    <button id="addSfx" class="btn">Sound effects</button>
+    <button id="addMusic" class="btn">Music</button>
+    <span class="grow"></span>
+    <label class="chk">Zoom <input type="range" id="zoom" min="0" max="100" value="0"></label>
+  </div>
+  <div id="timeline">
+    <div id="tlLabels"></div>
+    <div id="tlScroll"><div id="tlInner"></div></div>
+  </div>
+</div>
+
+<dialog id="dlg"></dialog>
+<input type="file" id="filePick" hidden>
+<script type="module" src="js/app.js?v=1"></script>
+</body>
+</html>
