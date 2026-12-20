@@ -163,10 +163,22 @@
     const m = me(); if (!m) return; const key = m.hero + (m.fx.ultw ? 'u' : '') + (GC.hasModel(H[m.hero].id) ? 'm' : '') + m.team; if (key === vmKey && !force) return; vmKey = key;
     if (vm) camera.remove(vm); vm = new THREE.Group(); const h = H[m.hero];
     if (m.fx.ultw) { bx(vm, .05, .09, 1.2, 0xe8e8ff, .3, -.22, -.9); bx(vm, .08, .12, .22, h.look.accent, .3, -.22, -.3); }
-    else { const w = GC.buildWeapon(h); w.position.set(.26, -.22, -.5); w.scale.setScalar(.7); vm.add(w); if (h.look.gun === 'cannons' || h.look.gun === 'smg' || h.look.gun === 'gloves') { const w2 = GC.buildWeapon(h); w2.position.set(-.26, -.22, -.5); w2.scale.setScalar(.7); vm.add(w2); } }
-    const arm = GC.fpArm(h, TEAM[m.team]);
-    if (arm) { const hold = new THREE.Group(); hold.position.set(.275, -.275, -.42); hold.rotation.set(.38, -.2, -.5); hold.scale.setScalar(.72 * h.scale); hold.add(arm); vm.add(hold); }
-    else bx(vm, .075, .075, .26, h.look.skin, .26, -.3, -.4);
+    else {
+      const arm = GC.fpArm(h, TEAM[m.team]);
+      if (arm) {
+        /* the hero's own hand, closed around the grip. Everything sits in a holder whose 0,0,0 is the middle of the fist.
+           A melee weapon stands upright in the fist; a gun points forward with its grip in the fist. */
+        const hold = new THREE.Group(), melee = h.weapon.kind === 'melee', w = GC.buildWeapon(h), fist = new THREE.Group(), as = .72 * h.scale;
+        w.scale.setScalar(melee ? .62 : .7); if (melee) { w.rotation.x = Math.PI / 2; w.position.set(0, -.1, 0); } else w.position.set(0, .075, .02);
+        arm.rotation.z = -Math.PI / 2; arm.scale.setScalar(as); arm.position.set(.035 * as, .0, .095 * as); fist.add(arm); fist.rotation.set(melee ? .1 : .3, -.3, 0);
+        hold.add(w); hold.add(fist);
+        if (melee) { hold.position.set(.4, -.25, -.62); hold.rotation.set(-.22, 0, .1); } else { hold.position.set(.27, -.31, -.52); }
+        vm.add(hold);
+      } else {
+        const w = GC.buildWeapon(h); w.position.set(.26, -.22, -.5); w.scale.setScalar(.7); vm.add(w); if (h.look.gun === 'cannons' || h.look.gun === 'smg' || h.look.gun === 'gloves') { const w2 = GC.buildWeapon(h); w2.position.set(-.26, -.22, -.5); w2.scale.setScalar(.7); vm.add(w2); }
+        bx(vm, .075, .075, .26, h.look.skin, .26, -.3, -.4);
+      }
+    }
     camera.add(vm);
   }
 
