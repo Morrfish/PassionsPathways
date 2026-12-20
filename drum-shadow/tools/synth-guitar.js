@@ -8,10 +8,11 @@ function strumTrack(sr, beats, pattern, opts) {
   var rnd = mulberry(opts.seed || 1);
   var end = beats[beats.length - 1] + 2;
   var out = new Float32Array(Math.ceil(end * sr));
-  var chords = [[82.4, 123.5, 164.8, 207.7, 246.9, 329.6], [110, 164.8, 220, 277.2, 329.6], [146.8, 220, 293.7, 370], [98, 123.5, 146.8, 196, 246.9, 392]];
+  var chords = opts.chords ? opts.chords.map(function (n) { return CHORDS[n]; }) :
+    [[82.4, 123.5, 164.8, 207.7, 246.9, 329.6], [110, 164.8, 220, 277.2, 329.6], [146.8, 220, 293.7, 370], [98, 123.5, 146.8, 196, 246.9, 392]];
   for (var b = 0; b < beats.length - 1; b++) {
     var per = beats[b + 1] - beats[b];
-    var chord = chords[Math.floor(b / 4) % chords.length];
+    var chord = chords[Math.floor(b / (opts.beatsPerChord || 4)) % chords.length];
     for (var p = 0; p < pattern.length; p++) {
       if (opts.skip && rnd() < opts.skip && pattern[p][0] !== 0) continue;
       var t = beats[b] + pattern[p][0] * per + (rnd() - 0.5) * 2 * jitter;
@@ -58,13 +59,21 @@ function wav(samples, sr) {
   for (var i = 0; i < samples.length; i++) b.writeInt16LE(Math.max(-32767, Math.min(32767, Math.round(samples[i] * 32767))), 44 + i * 2);
   return b;
 }
+// open-position guitar chords (string frequencies in Hz)
+var CHORDS = {
+  E: [82.4, 123.5, 164.8, 207.7, 246.9, 329.6], Em: [82.4, 123.5, 164.8, 196, 246.9, 329.6],
+  A: [110, 164.8, 220, 277.2, 329.6], Am: [110, 164.8, 220, 261.6, 329.6],
+  D: [146.8, 220, 293.7, 370], Dm: [146.8, 220, 293.7, 349.2],
+  G: [98, 123.5, 146.8, 196, 246.9, 392], C: [130.8, 164.8, 196, 261.6, 329.6],
+  F: [87.3, 130.8, 174.6, 220, 261.6, 349.2], Bm: [123.5, 185, 246.9, 293.7, 370]
+};
 var PATTERNS = {
   quarters: [[0, 1]],
   eighths: [[0, 1], [0.5, 0.6]],
   folk: [[0, 1], [0.5, 0.55], [0.75, 0.4]],
   sixteenths: [[0, 1], [0.25, 0.4], [0.5, 0.7], [0.75, 0.4]]
 };
-module.exports = { strumTrack: strumTrack, beatTimes: beatTimes, wav: wav, PATTERNS: PATTERNS };
+module.exports = { CHORDS: CHORDS, strumTrack: strumTrack, beatTimes: beatTimes, wav: wav, PATTERNS: PATTERNS };
 if (require.main === module) {
   var a = process.argv;
   var bpm = +a[2] || 96, bpm2 = +a[3] || bpm, secs = +a[4] || 30, file = a[5] || 'strum.wav';

@@ -74,6 +74,35 @@ var DRUM_STYLES = [
   { id: 'click', name: 'Just a Click', bpb: 4, div: 4, bpm: 105, click: true, levels: [
     { L: 'X...|x...|x...|x...' }, { L: 'X...|x...|x...|x...' }, { L: 'X...|x...|x...|x...' } ] }
 ];
+// Bass lines for each style (soft, normal, big). Each character is one step:
+//   1 root, 5 fifth, 8 octave, 3 third, 7 flat seventh,
+//   a = a step leading into the next chord, . = keep holding / rest.
+var BASS_LINES = {
+  rock:     ['1...|....|1...|....', '1.1.|1.1.|1.1.|1.1.', '1.1.|1.1.|1.1.|1.5.'],
+  pop:      ['1...|....|..1.|....', '1...|..1.|1...|..5.', '1.1.|..1.|1.1.|..5.'],
+  campfire: ['1...|....|5...|....', '1...|..1.|5...|....', '1...|..1.|5...|..5.'],
+  ballad:   ['1...|....|....|....', '1...|..1.|5...|....', '1...|..1.|5...|..3.'],
+  funk:     ['1...|..1.|....|....', '1..1|..8.|..1.|.5..', '1..1|..8.|1.7.|.5..'],
+  hiphop:   ['1...|....|..1.|....', '1..1|....|..1.|.5..', '1..1|..8.|..1.|.5..'],
+  dance:    ['..1.|..1.|..1.|..1.', '1.8.|1.8.|1.8.|1.8.', '1.8.|1.8.|1.8.|1.8.'],
+  driving:  ['1...|1...|1...|1...', '1.1.|1.1.|1.1.|1.1.', '1.1.|1.1.|1.1.|1.1.'],
+  halftime: ['1...|....|....|....', '1...|....|1...|..5.', '1...|..1.|1...|..5.'],
+  country:  ['1...|....|5...|....', '1...|....|5...|....', '1...|..1.|5...|..5.'],
+  reggae:   ['1...|..1.|....|5...', '1..1|..1.|....|5...', '1..1|..1.|..3.|5...'],
+  bossa:    ['1...|....|5...|....', '1...|..1.|5...|..5.', '1...|..1.|5...|..5.'],
+  shuffle:  ['1..|...|5..|...', '1.1|1.1|5.5|1.1', '1.1|3.3|5.5|3.3'],
+  swing:    ['1..|...|5..|...', '1..|3..|5..|a..', '1..|3..|5..|a..'],
+  waltz:    ['1...|....|....', '1...|....|5...', '1...|5...|8...'],
+  sixeight: ['1..|...', '1..|5..', '1.5|8.5']
+};
+var BASS_GATE = { funk: 0.55, dance: 0.6, hiphop: 0.7, reggae: 0.7, driving: 0.8, rock: 0.85 };
+DRUM_STYLES.forEach(function (s) {
+  if (BASS_LINES[s.id]) {
+    s.bass = BASS_LINES[s.id].map(function (l) { return l.replace(/\|/g, ''); });
+    s.bassGate = BASS_GATE[s.id] || 0.95;
+    s.bass.forEach(function (l) { if (l.length !== s.bpb * s.div) console.error('Bad bass length', s.id, l); });
+  }
+});
 DRUM_STYLES.forEach(function (s) {
   s.levels.forEach(function (lv) {
     for (var k in lv) {
