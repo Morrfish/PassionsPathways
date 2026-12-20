@@ -24,6 +24,7 @@ const stageCurtain = [r(0, 0, 320, 180, '#3a1020'), r(0, 0, 320, 22, 'R'), ...ma
 export const SETS = {
   street: street(false),
   streetNight: street(true),
+  streetSnow: (() => { const n = street(true); return { ...n, layers: [...n.layers, { kind: 'snow', n: 70, z: 30 }] }; })(),
   park: {
     ground: 160, bg: 'E',
     sprites: { parkpic: pic([poly([[0, 150], [0, 118], [70, 96], [150, 122], [230, 92], [320, 120], [320, 150]], '#7ccf6a'), r(0, 140, 320, 40, 'e'), r(0, 140, 320, 2, 'i'),
