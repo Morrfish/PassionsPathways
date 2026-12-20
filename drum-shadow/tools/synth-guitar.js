@@ -20,7 +20,7 @@ function strumTrack(sr, beats, pattern, opts) {
       var up = pattern[p][0] % 0.5 !== 0 || pattern[p][0] === 0.5;
       for (var s = 0; s < chord.length; s++) {
         var idx = up ? chord.length - 1 - s : s;
-        pluck(out, sr, Math.max(0, t + s * 0.006), chord[idx], vel / chord.length * 2.2, rnd);
+        pluck(out, sr, Math.max(0, t + s * 0.006), chord[idx] * (opts.detune || 1), vel / chord.length * 2.2, rnd);
       }
     }
   }
