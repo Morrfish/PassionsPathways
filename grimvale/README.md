@@ -55,7 +55,7 @@ A list of every hero with a picture prompt for each, and one for the logo, is in
 ## Models (Blender)
 The heroes, their weapons, the cart, the turret, the healing flower and the flags are built by `blender/build_models.py`
 (run `blender -b -P blender/build_models.py`, or add `-- kiro` to build one). It writes one `.glb` per hero into `models/`.
-Dame Bulwark and Brickjaw are different: their bodies are rigged, textured models with real Walking and Running animations.
+Seven tanks (Dame Bulwark, Brickjaw, Hex-9, Kerplunk, Tundra, Blitz, Lanternjack) are different: their bodies are rigged, textured models with real Walking and Running animations.
 `blender/build_rigged.py` shrinks the original export (skeleton, mesh, animations, color texture at 1024) into `models/<id>.glb`,
 and adds the right forearm and hand as a loose piece (`fparm`) that the first-person view shows. Their weapons (and the shield) are
 built by `build_models.py` into `models/<id>_gear.glb` and fixed to hand and arm bones by `RIGS` in `js/heroes.js`. They get a team

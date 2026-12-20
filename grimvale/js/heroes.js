@@ -224,7 +224,7 @@
   const MAINM = new THREE.MeshLambertMaterial({ vertexColors: true }), GLOWM = new THREE.MeshBasicMaterial({ vertexColors: true });
   GC.loadModels = function () {
     if (!window.GLTFLoader || /[?&]boxes/.test(location.search)) return; const L = new window.GLTFLoader();
-    GC.HEROES.map(h => h.id).concat(Object.keys(RIGS).map(k => k + '_gear'), ['prop_cart', 'prop_turret', 'prop_sprout', 'prop_flag']).forEach(n => L.load('models/' + n + '.glb?v=7', g => { g.scene.animations = g.animations; GC.models[n] = g.scene; GC.modelsLoaded++; }, undefined, () => { }));
+    GC.HEROES.map(h => h.id).concat(Object.keys(RIGS).map(k => k + '_gear'), ['prop_cart', 'prop_turret', 'prop_sprout', 'prop_flag']).forEach(n => L.load('models/' + n + '.glb?v=8', g => { g.scene.animations = g.animations; GC.models[n] = g.scene; GC.modelsLoaded++; }, undefined, () => { }));
   };
   function paint(o, team) { o.traverse(m => { if (m.isMesh) m.material = m.material.name === 'TEAM' ? mat(team) : m.material.name === 'GLOW' ? GLOWM : MAINM; }); return o; }
   /* a copy of a prop (cart, turret, sprout, flag) in a team's color, or null if it has not loaded */
@@ -240,7 +240,12 @@
   const RIG = o => Object.assign({ idle: .1, height: 1.86, aim: 1.35, hand: MX('RightHand'), arm: MX('RightArm'), spine: MX('Spine1'), hips: MX('Hips'), hold: ARM_R }, o);
   const RIGS = {
     bulwark: RIG({ aim: .25, shieldArm: MX('LeftForeArm'), hold: ARM_L }),
-    brickjaw: RIG({ height: 1.88 })
+    brickjaw: RIG({ height: 1.88 }),
+    hex9: RIG({ height: 1.91, two: true, hold: ARM_R.concat(ARM_L) }),
+    kerplunk: RIG({ height: 1.89 }),
+    blitz: RIG({ height: 1.87 }),
+    lanternjack: RIG({ height: 1.89, aim: .25, wrot: 1.25 }),
+    tundra: RIG({ height: 1.87 })
   };
   GC.RIGS = RIGS;
   GC.hasModel = id => !!GC.models[id] && (!RIGS[id] || !!GC.models[id + '_gear']);
@@ -286,7 +291,9 @@
     const held = (R.hold || []).map(n => bone(n)).filter(Boolean).map(b => [b, b.quaternion.clone()]);
     /* put the gear in place while she stands, then let the bone carry it */
     const dummy = () => new THREE.Object3D(), weapon = GC.buildWeapon(h), k = h.scale;
-    hand.getWorldPosition(_v); weapon.position.copy(_v).add(new THREE.Vector3(0, -.02 * k, -.1 * k)); weapon.rotation.x = -1.2; weapon.scale.setScalar(k); g.add(weapon); g.updateMatrixWorld(true); hand.attach(weapon);
+    hand.getWorldPosition(_v); weapon.position.copy(_v).add(new THREE.Vector3(0, -.02 * k, -.1 * k)); weapon.rotation.x = R.wrot || -1.2; weapon.scale.setScalar(k); g.add(weapon); g.updateMatrixWorld(true); hand.attach(weapon);
+    const handL = R.two && bone(MX('LeftHand')), armL = R.two && bone(MX('LeftArm'));
+    if (handL) { const w2 = GC.buildWeapon(h); handL.getWorldPosition(_v); w2.position.copy(_v).add(new THREE.Vector3(0, -.02 * k, -.1 * k)); w2.rotation.x = -1.2; w2.scale.setScalar(k); g.add(w2); g.updateMatrixWorld(true); handL.attach(w2); }
     const sh = gear && gear.getObjectByName('shield');
     if (sh && sArm) { const s = paint(sh.clone(true), team); sArm.getWorldPosition(_v); s.position.copy(_v).add(new THREE.Vector3(-.16 * k, -.1 * k, -.06 * k)); s.scale.setScalar(k); g.add(s); g.updateMatrixWorld(true); sArm.attach(s); }
     { const ring = new THREE.Mesh(new THREE.RingGeometry(.5 * k, .62 * k, 24), new THREE.MeshBasicMaterial({ color: team, transparent: true, opacity: .75, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.y = .04; g.add(ring); }   /* team ring at the feet */
@@ -302,6 +309,7 @@
         right.set(1, 0, 0).applyQuaternion(g.getWorldQuaternion(_p));
         if (spine) turn(spine, right, pitch * .45);
         if (arm) turn(arm, right, R.aim + pitch * (R.aim > 1 ? 1 : .5) + Math.sin(swing * Math.PI) * 1.5);
+        if (armL) turn(armL, right, R.aim + pitch);
       }
     };
     g.parts = { inner, legL: dummy(), legR: dummy(), armL: dummy(), armR: dummy(), head: dummy(), body: dummy(), gun: weapon, two: false }; g.isModel = true;
