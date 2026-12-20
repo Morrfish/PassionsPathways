@@ -7,7 +7,7 @@
 
   // ---------- settings ----------
   var settings = { style: 'rock', kit: 'studio', vol: 80, follow: 'tight', fills: 'some', dynamics: true, autoStop: true,
-    headphones: false, sens: 50, latencyMs: null, muteInt: false, bass: true, bassVol: 75,
+    headphones: false, sens: 50, latencyMs: null, muteInt: false, bass: true, bassVol: 75, keys: true, keysVol: 60, keysSound: 'piano', bpm: 100,
     bassHigh: !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches) };
   try { Object.assign(settings, JSON.parse(localStorage.getItem('drumShadow.v1') || '{}')); } catch (e) {}
   function save() { try { localStorage.setItem('drumShadow.v1', JSON.stringify(settings)); } catch (e) {} }
@@ -15,7 +15,7 @@
 
   // ---------- audio ----------
   var ctx = null, tracker = null, worklet = null, micStream = null, micNode = null, micOn = false;
-  var chords = new ChordTracker(), bassBus;
+  var chords = new ChordTracker(), bassBus, keysBus;
   var drumBus, kitFilter, kit = null, kitId = null, openHat = null, audioReady = null;
   var midi = null, midiIn = null, midiOut = null, midiInUsed = false;
 
@@ -44,8 +44,9 @@
     var send = ctx.createGain(); send.gain.value = 0.1;
     drumBus.connect(send); send.connect(conv); conv.connect(comp);
     bassBus = ctx.createGain(); bassBus.connect(comp);
+    keysBus = ctx.createGain(); keysBus.connect(comp); keysBus.connect(send);
     applyVol();
-    audioReady = ctx.audioWorklet.addModule('onset-worklet.js?v=2').then(function () {
+    audioReady = ctx.audioWorklet.addModule('onset-worklet.js?v=3').then(function () {
       worklet = new AudioWorkletNode(ctx, 'onset-analyzer', { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1, channelCountMode: 'explicit' });
       worklet.port.onmessage = function (e) {
         if (e.data.chroma) { chords.push(e.data.chroma, 2048 / ctx.sampleRate); return; }
@@ -70,6 +71,7 @@
     if (!drumBus) return;
     drumBus.gain.value = settings.muteInt ? 0 : Math.pow(settings.vol / 100, 1.6) * 1.1;
     bassBus.gain.value = settings.muteInt ? 0 : Math.pow(settings.bassVol / 100, 1.6) * 0.9;
+    keysBus.gain.value = settings.muteInt ? 0 : Math.pow(settings.keysVol / 100, 1.6) * 0.8;
   }
   function applySens() { if (tracker) tracker.sens = Math.pow(4, (settings.sens - 50) / 50); }
 
@@ -158,10 +160,71 @@
     bassNote(n, t, steps * (S.period / st.div) * st.bassGate, 0.8 * scale);
   }
 
+  // ---------- the keyboard player ----------
+  var keysLog = [];
+  function keyNote(n, t, dur, vel) {
+    if (t < ctx.currentTime) t = ctx.currentTime;
+    var f = 440 * Math.pow(2, (n - 69) / 12), end = t + Math.max(0.09, dur), snd = settings.keysSound;
+    var g = ctx.createGain(); g.connect(keysBus);
+    function osc(type, freq, level, detune) {
+      var o = ctx.createOscillator(), og = ctx.createGain();
+      o.type = type; o.frequency.value = freq; if (detune) o.detune.value = detune;
+      og.gain.value = level; o.connect(og); o.start(t); o.stop(end + 0.5);
+      return og;
+    }
+    g.gain.setValueAtTime(0.0001, t);
+    if (snd === 'organ') {
+      osc('sine', f, 0.5).connect(g); osc('sine', f * 2, 0.3).connect(g); osc('sine', f * 3, 0.15).connect(g);
+      g.gain.exponentialRampToValueAtTime(vel * 0.22, t + 0.012);
+      g.gain.setValueAtTime(vel * 0.22, end);
+      g.gain.exponentialRampToValueAtTime(0.0001, end + 0.06);
+    } else if (snd === 'pad') {
+      var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1300; lp.connect(g);
+      osc('sawtooth', f, 0.4, -7).connect(lp); osc('sawtooth', f, 0.4, 7).connect(lp);
+      g.gain.exponentialRampToValueAtTime(vel * 0.2, t + 0.12);
+      g.gain.setValueAtTime(vel * 0.2, end);
+      g.gain.exponentialRampToValueAtTime(0.0001, end + 0.35);
+    } else {                                   // electric piano: bright tap, then a bell-like decay
+      osc('sine', f, 0.7).connect(g); osc('sine', f * 2, 0.16).connect(g);
+      var tine = osc('triangle', f * 4, 0.12); tine.gain.setValueAtTime(0.12, t); tine.gain.exponentialRampToValueAtTime(0.001, t + 0.12); tine.connect(g);
+      g.gain.exponentialRampToValueAtTime(vel * 0.3, t + 0.006);
+      g.gain.exponentialRampToValueAtTime(vel * 0.3 * Math.max(0.12, Math.exp(-(end - t) / 0.9)), end);
+      g.gain.exponentialRampToValueAtTime(0.0001, end + 0.14);
+    }
+    if (midiOut) {
+      var ts = performance.now() + (t - ctx.currentTime + outLat()) * 1000;
+      try { midiOut.send([0x90, n, Math.round(50 + vel * 60)], ts); midiOut.send([0x80, n, 0], ts + dur * 1000); } catch (e) {}
+    }
+    keysLog.push(n); if (keysLog.length > 600) keysLog.shift();
+  }
+  // put a note name into the octave from G3 up, so chords move smoothly from one to the next
+  function keyPitch(pc) { return 55 + ((pc % 12) - 7 + 12) % 12; }
+  function keyChord(chord, t, dur, vel) {
+    var r = chord % 12;
+    [r, r + (chord >= 12 ? 3 : 4), r + 7].forEach(function (pc) { keyNote(keyPitch(pc), t, dur, vel); });
+    if (!settings.headphones && !settings.muteInt) tracker.maskAt(t + L());
+  }
+  function playKeys(t, idx, scale) {
+    var st = S.style, line = st.keys && st.keys[S.level];
+    if (!line || !settings.keys) return;
+    var ch = line[idx];
+    if (ch === '.') return;
+    var chord = chords.chordAt(S.beatCount, S.step < st.div / 2, st.bpb);
+    if (chord < 0) return;
+    var steps = 1;
+    while (steps < line.length && line[(idx + steps) % line.length] === '.') steps++;
+    var dur = steps * (S.period / st.div) * st.keysGate, r = chord % 12;
+    if (ch === 'x' || ch === 'X' || ch === 'o') keyChord(chord, t, dur, (ch === 'X' ? 0.95 : ch === 'o' ? 0.55 : 0.78) * scale);
+    else {
+      var n = ch === '1' ? keyPitch(r) : ch === '3' ? keyPitch(r + (chord >= 12 ? 3 : 4)) : ch === '5' ? keyPitch(r + 7) : keyPitch(r) + 12;
+      keyNote(n, t, Math.max(dur, S.period * 0.9), 0.75 * scale);
+    }
+  }
+
   // ---------- the drummer ----------
   var S = { state: 'idle', period: 0.5, beatTime: 0, step: 0, barBeat: 0, barNum: 0, style: styleById(settings.style),
     pendingStyle: null, level: 1, pendingLevel: null, queuedLevel: null, fill: null, fillStart: 0, crash: false, nextCrash: false,
-    ending: false, refLevel: null, dyn: 1, playedBars: 0, beatCount: 0 };
+    ending: false, refLevel: null, dyn: 1, playedBars: 0, beatCount: 0, locked: false, countIn: false };
   var VEL = { X: 1, x: 0.8, o: 0.52, g: 0.3 };
   var FILLS = {
     4: { 1: ['SSSS', 'SS11', '1123', 'S.SS', '..SS', '1.23'], 2: ['SSSS1122', 'S.SS1133', 'SS112233', 'S..S.SSS', '1.112.33'] },
@@ -208,7 +271,7 @@
     if (S.step === 0) beatEvents.push({ t: t + outLat(), barBeat: S.barBeat });
     if (S.state === 'entering') {
       if (S.barBeat === st.bpb - 1 && S.pickup) { S.pickup[S.step].forEach(function (h) { hit(h[0], t, h[1] * 0.9); }); }
-      else if (S.step === 0 && st.click) hit('l', t, 0.7);
+      else if (S.step === 0 && (st.click || S.countIn)) hit(S.countIn && S.barBeat === 0 ? 'L' : 'l', t, 0.8, true);
       return;
     }
     if (S.ending) {
@@ -216,6 +279,7 @@
         hit('K', t, 0.9); if (!st.click) hit('C', t, 0.85);
         var last = chords.chordAt(S.beatCount, true, st.bpb);
         if (settings.bass && st.bass && last >= 0) bassNote(bassBase(last), t, S.period * 1.5, 0.8);
+        if (settings.keys && st.keys && last >= 0) keyChord(last, t, S.period * 2, 0.8);
         finishEnding();
       }
       return;
@@ -224,6 +288,7 @@
     var crashNow = S.crash && idx === 0 && !st.click;
     if (crashNow) hit('C', t, 0.9 * scale);
     playBass(t, idx, scale);
+    playKeys(t, idx, scale);
     if (S.fill && idx >= S.fillStart) {
       S.fill[idx - S.fillStart].forEach(function (h) { hit(h[0], t, h[1] * scale); });
       return;
@@ -276,6 +341,7 @@
     D += Math.ceil((earliest - D) / bar) * bar;
     S.beatTime = D - S.period; S.barBeat = st.bpb - 1; S.step = 0;
     S.pickup = (settings.fills !== 'none' && !st.click) ? makeFill(st.div, 1, 1) : null;
+    S.locked = false; S.countIn = false;
     chords.forget();
     setState('entering');
   }
@@ -284,11 +350,22 @@
     S.period = period; S.beatTime = down; S.barBeat = 0; S.step = 0; S.barNum = 0; S.playedBars = 0;
     S.level = 1; S.pendingLevel = S.queuedLevel = null; S.ending = false; S.fill = null; S.pickup = null;
     S.refLevel = null; S.dyn = 1; S.crash = false; S.nextCrash = false;
+    S.locked = true; S.countIn = false;
     chords.forget();
     if (S.pendingStyle) { S.style = S.pendingStyle; S.pendingStyle = null; paintStyles(); }
     buildDots();
     planBar();
     setState('playing');
+  }
+  // Count in one bar of clicks at the tempo the player picked, then play and hold that tempo.
+  function countIn(bpm) {
+    S.period = 60 / bpm; S.beatTime = ctx.currentTime + L() + 0.25; S.barBeat = 0; S.step = 0; S.barNum = 0; S.playedBars = 0;
+    S.level = 1; S.pendingLevel = S.queuedLevel = null; S.ending = false; S.fill = null; S.pickup = null;
+    S.refLevel = null; S.dyn = 1; S.crash = false; S.nextCrash = false;
+    S.locked = true; S.countIn = true;
+    if (S.pendingStyle) { S.style = S.pendingStyle; S.pendingStyle = null; paintStyles(); }
+    chords.forget(); buildDots();
+    setState('entering');
   }
   function finishEnding() {
     S.ending = false;
@@ -316,7 +393,7 @@
     // which beat is the chord we are hearing now on? (the chord analysis runs about a quarter second behind)
     var th = tracker.now() - 0.25 - S.beatTime, hb = Math.floor(th / S.period), fr = th / S.period - hb;
     chords.vote(S.beatCount + hb, fr * fr + 0.05);
-    var gains = GAINS[settings.follow] || GAINS.tight;
+    var gains = S.locked ? GAINS.steady : (GAINS[settings.follow] || GAINS.tight);
     if (gains[0]) {
       var pe = tracker.phaseError(S.period, S.beatTime);
       // on speakers only clear, strong onsets count: the edges of our own masked drum hits are not the player
@@ -342,7 +419,7 @@
       else if (S.level === 1 && S.dyn > 1.6) want = 2;
       S.pendingLevel = want !== S.level ? want : null;
     }
-    if (settings.autoStop && !S.ending && S.playedBars >= 1) {
+    if (settings.autoStop && !S.locked && !S.ending && S.playedBars >= 1) {
       var silent = tracker.sinceOnset() > Math.max(1.8, (st.bpb + 1) * S.period);
       if (silent && S.dyn < (settings.headphones ? 0.6 : 0.3)) S.ending = true;
     }
@@ -366,14 +443,14 @@
     }).catch(function (e) { note('Sound could not start in this browser. Try Chrome, Edge or Safari. (' + e.message + ')'); });
   }
   function stop() {
-    closeMic();
+    closeMic(); S.locked = false;
     setState('idle');
     if (wake) { try { wake.release(); } catch (e) {} wake = null; }
   }
   $('startBtn').onclick = function () { if (S.state === 'idle') start(); else stop(); };
 
-  $('halfBtn').onclick = function () { if (isRunning()) { S.period = Math.min(1.5, S.period * 2); chords.forget(); } };
-  $('dblBtn').onclick = function () { if (isRunning()) { S.period = Math.max(0.25, S.period / 2); chords.forget(); } };
+  $('halfBtn').onclick = function () { if (isRunning()) { S.period = Math.min(1.5, S.period * 2); chords.forget(); if (S.locked) setBpm(60 / S.period, true); } };
+  $('dblBtn').onclick = function () { if (isRunning()) { S.period = Math.max(0.25, S.period / 2); chords.forget(); if (S.locked) setBpm(60 / S.period, true); } };
   $('flipBtn').onclick = function () { if (isRunning()) { S.beatTime += S.period / 2; chords.forget(); } };
   $('oneBtn').onclick = function () {
     if (S.state !== 'playing') return;
@@ -401,11 +478,35 @@
     pad.textContent = taps.length < 4 ? String(taps.length) : 'Tap';
     if (taps.length >= 4) {
       var k = taps.length, per = (taps[k - 1] - taps[k - 4]) / 3;
-      if (per >= 0.25 && per <= 1.5) startAt(per, taps[k - 1] + per);
+      if (per >= 0.25 && per <= 1.5) { setBpm(60 / per, true); startAt(per, taps[k - 1] + per); }
       taps = [];
     }
   }
   $('tapBtn').addEventListener('pointerdown', function (e) { e.preventDefault(); tap(); });
+
+  // pick a tempo
+  function setBpm(v, quiet) {
+    v = Math.max(40, Math.min(220, Math.round(v) || 100));
+    settings.bpm = v; save();
+    $('bpmPick').value = v; $('bpmSlide').value = v;
+    if (!quiet && S.locked && isRunning()) S.period = 60 / v;
+  }
+  $('bpmDown').onclick = function () { setBpm(settings.bpm - 1); };
+  $('bpmUp').onclick = function () { setBpm(settings.bpm + 1); };
+  $('bpmSlide').addEventListener('input', function () { setBpm(+$('bpmSlide').value); });
+  $('bpmPick').addEventListener('change', function () { setBpm(+$('bpmPick').value); });
+  $('goBtn').onclick = function () {
+    note('');
+    ensureAudio().then(function () {
+      if (micOn) return;
+      return openMic().catch(function () {
+        note('No microphone, so the drums will keep time but the bass and keyboard cannot hear your chords.');
+      });
+    }).then(function () {
+      countIn(settings.bpm);
+      if (navigator.wakeLock && !wake) navigator.wakeLock.request('screen').then(function (w) { wake = w; }).catch(function () {});
+    }).catch(function (e) { note('Sound could not start in this browser. (' + e.message + ')'); });
+  };
 
   // style chips
   function paintStyles() {
@@ -456,6 +557,10 @@
   bind('bass', 'bass', null, true);
   bind('bassVol', 'bassVol', applyVol);
   bind('bassHigh', 'bassHigh', null, true);
+  bind('keys', 'keys', null, true);
+  bind('keysVol', 'keysVol', applyVol);
+  bind('keysSound', 'keysSound');
+  setBpm(settings.bpm, true);
 
   function paintLat() {
     var ms = Math.round(L() * 1000);
@@ -565,17 +670,17 @@
         if (tracker.activityStart !== null && tracker.tentative) { bpm = String(Math.round(tracker.tentative.bpm)); status = 'Feeling your groove…'; }
         else if (performance.now() - ended < 4000) status = 'Nice. Play again whenever you like.';
         else status = micOn || midiInUsed ? 'Listening… start playing on beat 1.' : 'Tap a tempo below to start the drums.';
-      } else if (S.state === 'entering') { bpm = String(Math.round(60 / S.period)); status = 'Got it. Coming in…'; }
+      } else if (S.state === 'entering') { bpm = String(Math.round(60 / S.period)); status = S.countIn ? 'Counting you in…' : 'Got it. Coming in…'; }
       else if (S.state === 'playing') {
         bpm = String(Math.round(60 / S.period));
-        status = S.pendingStyle ? S.pendingStyle.name + ' at the next bar' : 'Jamming: ' + S.style.name + ['  ·  soft', '', '  ·  big'][S.level];
+        status = S.pendingStyle ? S.pendingStyle.name + ' at the next bar' : (S.locked ? 'Holding the tempo: ' : 'Jamming: ') + S.style.name + ['  ·  soft', '', '  ·  big'][S.level];
       }
       if (calibrating) status = 'Measuring timing…';
       var lv = micOn ? Math.min(1, Math.sqrt(tracker.level) * 2.2) : 0;
       $('meterFill').style.width = (lv * 100).toFixed(0) + '%';
     }
     var hearingNotes = isRunning() || (S.state === 'listening' && tracker && tracker.activityStart !== null);
-    var cn = (hearingNotes && settings.bass && S.style.bass) ? ChordTracker.label(chords.cur) : '';
+    var cn = (hearingNotes && (settings.bass || settings.keys) && S.style.bass) ? ChordTracker.label(chords.cur) : '';
     if ($('chord').textContent !== cn) $('chord').textContent = cn;
     glow *= 0.9;
     $('ring').style.setProperty('--glow', glow.toFixed(3));
@@ -591,5 +696,5 @@
   setInterval(schedTick, 25);
   setInterval(trackTick, 200);
   requestAnimationFrame(frame);
-  window.__drumShadow = { chords: chords, bassLog: bassLog, S: S, settings: settings, get tracker() { return tracker; }, get ctx() { return ctx; }, L: L };
+  window.__drumShadow = { chords: chords, bassLog: bassLog, keysLog: keysLog, S: S, settings: settings, get tracker() { return tracker; }, get ctx() { return ctx; }, L: L };
 })();
