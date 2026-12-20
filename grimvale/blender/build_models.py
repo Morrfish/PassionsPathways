@@ -504,7 +504,7 @@ def flag(M):
     for i in range(4): M.box('body', .3, .72 - i * .06, .05, TEAM, .2 + i * .29, 2.28, .03 * (i % 2), bevel=.02)
 
 
-GEAR_ONLY = {'bulwark': True, 'brickjaw': False, 'hex9': False, 'kerplunk': False, 'blitz': False, 'lanternjack': False, 'tundra': False}   # heroes whose body is a rigged model (build_rigged.py): only their gear is built here, as <name>_gear.glb.
+GEAR_ONLY = {'bulwark': True, 'brickjaw': False, 'hex9': False, 'kerplunk': False, 'blitz': False, 'lanternjack': False, 'tundra': False, 'vex': False, 'kiro': False, 'calloway': False, 'jab': False, 'rosa': False, 'pyra': False, 'marlow': False, 'mend': False, 'tempo': False, 'sprocket': False, 'juniper': False, 'quill': False, 'saffron': False, 'pip': False}   # heroes whose body is a rigged model (build_rigged.py): only their gear is built here, as <name>_gear.glb.
 # True: the hero's function above makes extra gear (a shield). False: only the weapon is made.
 PROPS = dict(prop_cart=cart, prop_turret=turret, prop_sprout=sprout, prop_flag=flag)
 

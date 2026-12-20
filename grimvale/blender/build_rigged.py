@@ -28,7 +28,8 @@ import bmesh
 def bone_pos(n):
     b = [b for b in arm.data.bones if b.name.endswith(n)]; return arm.matrix_world @ b[0].head_local if b else None
 elbow, wrist = bone_pos('RightForeArm'), bone_pos('RightHand')
-if elbow and wrist:
+FPARM = False   # the cut-out first-person arm is no longer used: the game shows the whole model from its eyes instead
+if FPARM and elbow and wrist:
     ob = kids[0]; me = ob.data; names = {g.index: g.name for g in ob.vertex_groups}
     ad = arm.animation_data; act, nla = (ad.action, ad.use_nla) if ad else (None, False)
     if ad: ad.action = None; ad.use_nla = False
@@ -53,6 +54,13 @@ if elbow and wrist:
     keep = {v.index for v in me.vertices if is_arm(v)}
     bmesh.ops.delete(bm, geom=[f for f in bm.faces if not all(v.index in keep for v in f.verts)], context='FACES')
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+    uvl = bm.loops.layers.uv.active; old = set(bm.faces)       # close the open elbow end so the arm is not a hollow tube
+    bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=0)
+    rim = next((l[uvl].uv.copy() for fc in old for l in fc.loops if l.edge.is_boundary or any(not (x in old) for x in l.vert.link_faces)), None) if uvl else None
+    for fc in bm.faces:                                         # the added end is one plain color, taken from the rim
+        if fc in old or rim is None: continue
+        for l in fc.loops: l[uvl].uv = rim
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
     f = (wrist - elbow).normalized(); u = Vector((0, 0, 1)); u = (u - f * u.dot(f)).normalized(); r = f.cross(u)
     for v in bm.verts:
         p = ob.matrix_world @ v.co - wrist; v.co = Vector((p.dot(r), p.dot(f), p.dot(u)))
