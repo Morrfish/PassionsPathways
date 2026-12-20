@@ -74,6 +74,13 @@ Press `/` and type. `/pos1` and `/pos2` mark two corners; then `/fill name`, `/h
 ## Game controller
 Left stick walks, right stick looks, A jumps, RT breaks or swings, LT places, LB/RB change slots, X opens My Blocks, Y opens the Forge, Start pauses. The sticks and A/B also work in the menus.
 
+## Named worlds
+- **📂 My worlds** (title screen, or ☰): name the world you are in and save it to a shelf. Start another world and come back any time; switching saves the one you leave first. Starting a new world no longer replaces the old one: the old one goes on the shelf (as "World 1" and so on if it has no name). Worlds are kept in this browser on this computer (`promptlands.worlds` and `promptlands.w.<id>`); "Save to a file" still moves one to another computer.
+
+## Blueprints, better
+- While you hold a blueprint you see its real shape, not only a box. **R** turns it, **[** and **]** move it down and up, and on tablets there are buttons for the same. After you set it down, **R** (or ↩ Move it) picks it back up to put it somewhere else.
+- **Copy something you built**: mark two opposite corners (the ① and ② buttons in ⌚ Blueprints, or `/pos1` and `/pos2`), then "Make a blueprint of it" or `/blueprint My House`. Set it down as many times as you like. Up to 40 blocks each way and 4000 blocks.
+
 ## Saving
 The world saves in `localStorage` (`promptlands.v1`): the seed, only the blocks the player changed, and every invented material's spec. The pause menu can save to and open a `.json` file to move a world between computers.
 
