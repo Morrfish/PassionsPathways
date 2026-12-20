@@ -7,13 +7,15 @@
 
   // ---------- settings ----------
   var settings = { style: 'rock', kit: 'studio', vol: 80, follow: 'tight', fills: 'some', dynamics: true, autoStop: true,
-    headphones: false, sens: 50, latencyMs: null, muteInt: false };
+    headphones: false, sens: 50, latencyMs: null, muteInt: false, bass: true, bassVol: 75,
+    bassHigh: !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches) };
   try { Object.assign(settings, JSON.parse(localStorage.getItem('drumShadow.v1') || '{}')); } catch (e) {}
   function save() { try { localStorage.setItem('drumShadow.v1', JSON.stringify(settings)); } catch (e) {} }
   function styleById(id) { return DRUM_STYLES.filter(function (s) { return s.id === id; })[0] || DRUM_STYLES[0]; }
 
   // ---------- audio ----------
   var ctx = null, tracker = null, worklet = null, micStream = null, micNode = null, micOn = false;
+  var chords = new ChordTracker(), bassBus;
   var drumBus, kitFilter, kit = null, kitId = null, openHat = null, audioReady = null;
   var midi = null, midiIn = null, midiOut = null, midiInUsed = false;
 
@@ -41,10 +43,12 @@
     conv.buffer = ir;
     var send = ctx.createGain(); send.gain.value = 0.1;
     drumBus.connect(send); send.connect(conv); conv.connect(comp);
+    bassBus = ctx.createGain(); bassBus.connect(comp);
     applyVol();
-    audioReady = ctx.audioWorklet.addModule('onset-worklet.js?v=1').then(function () {
+    audioReady = ctx.audioWorklet.addModule('onset-worklet.js?v=2').then(function () {
       worklet = new AudioWorkletNode(ctx, 'onset-analyzer', { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1, channelCountMode: 'explicit' });
       worklet.port.onmessage = function (e) {
+        if (e.data.chroma) { chords.push(e.data.chroma, 2048 / ctx.sampleRate); return; }
         var v = e.data.v, g = e.data.g;
         for (var i = 0; i < v.length; i += 2) tracker.push(g + i / 2, v[i], v[i + 1]);
       };
@@ -62,7 +66,11 @@
       kitFilter.frequency.value = DrumKit.KITS[id].lp;
     });
   }
-  function applyVol() { if (drumBus) drumBus.gain.value = settings.muteInt ? 0 : Math.pow(settings.vol / 100, 1.6) * 1.1; }
+  function applyVol() {
+    if (!drumBus) return;
+    drumBus.gain.value = settings.muteInt ? 0 : Math.pow(settings.vol / 100, 1.6) * 1.1;
+    bassBus.gain.value = settings.muteInt ? 0 : Math.pow(settings.bassVol / 100, 1.6) * 0.9;
+  }
   function applySens() { if (tracker) tracker.sens = Math.pow(4, (settings.sens - 50) / 50); }
 
   function openMic() {
@@ -103,10 +111,57 @@
     }
   }
 
+  // ---------- the bass player ----------
+  var bassLog = [];
+  function bassNote(n, t, dur, vel) {
+    if (settings.bassHigh) n += 12;
+    if (t < ctx.currentTime) t = ctx.currentTime;
+    var f = 440 * Math.pow(2, (n - 69) / 12);
+    var saw = ctx.createOscillator(); saw.type = 'sawtooth'; saw.frequency.value = f;
+    var sub = ctx.createOscillator(); sub.type = 'sine'; sub.frequency.value = f;
+    var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 1.2;
+    lp.frequency.setValueAtTime(1500, t); lp.frequency.exponentialRampToValueAtTime(420, t + 0.18);
+    var g = ctx.createGain(), sg = ctx.createGain(), end = t + Math.max(0.08, dur);
+    sg.gain.value = 0.9;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vel * 0.5, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(vel * 0.3, end);
+    g.gain.exponentialRampToValueAtTime(0.0001, end + 0.06);
+    saw.connect(lp); lp.connect(g); sub.connect(sg); sg.connect(g); g.connect(bassBus);
+    saw.start(t); sub.start(t); saw.stop(end + 0.1); sub.stop(end + 0.1);
+    if (!settings.headphones && !settings.muteInt) tracker.maskAt(t + L());
+    if (midiOut) {
+      var ts = performance.now() + (t - ctx.currentTime + outLat()) * 1000;
+      try { midiOut.send([0x91, n, Math.round(60 + vel * 60)], ts); midiOut.send([0x81, n, 0], ts + dur * 1000); } catch (e) {}
+    }
+    bassLog.push(n); if (bassLog.length > 400) bassLog.shift();
+  }
+  function bassBase(chord) { return 28 + ((chord % 12) - 4 + 12) % 12; }      // E1 .. Eb2
+  function playBass(t, idx, scale) {
+    var st = S.style, line = st.bass && st.bass[S.level];
+    if (!line || !settings.bass) return;
+    var ch = line[idx];
+    if (ch === '.') return;
+    var chord = chords.chordAt(S.beatCount, S.step < st.div / 2, st.bpb);
+    if (chord < 0) return;
+    var base = bassBase(chord), n = base;
+    if (ch === '8') n = base + 12;
+    else if (ch === '5') n = base + 7;
+    else if (ch === '3') n = base + (chord >= 12 ? 3 : 4);
+    else if (ch === '7') n = base + 10;
+    else if (ch === 'a') {
+      var next = chords.chordAt(S.beatCount + 1, true, st.bpb);
+      n = (next >= 0 && next % 12 !== chord % 12) ? bassBase(next) - 1 : base + 7;
+    }
+    var steps = 1;
+    while (steps < line.length && line[(idx + steps) % line.length] === '.') steps++;
+    bassNote(n, t, steps * (S.period / st.div) * st.bassGate, 0.8 * scale);
+  }
+
   // ---------- the drummer ----------
   var S = { state: 'idle', period: 0.5, beatTime: 0, step: 0, barBeat: 0, barNum: 0, style: styleById(settings.style),
     pendingStyle: null, level: 1, pendingLevel: null, queuedLevel: null, fill: null, fillStart: 0, crash: false, nextCrash: false,
-    ending: false, refLevel: null, dyn: 1, playedBars: 0 };
+    ending: false, refLevel: null, dyn: 1, playedBars: 0, beatCount: 0 };
   var VEL = { X: 1, x: 0.8, o: 0.52, g: 0.3 };
   var FILLS = {
     4: { 1: ['SSSS', 'SS11', '1123', 'S.SS', '..SS', '1.23'], 2: ['SSSS1122', 'S.SS1133', 'SS112233', 'S..S.SSS', '1.112.33'] },
@@ -159,6 +214,8 @@
     if (S.ending) {
       if (S.step === 0) {
         hit('K', t, 0.9); if (!st.click) hit('C', t, 0.85);
+        var last = chords.chordAt(S.beatCount, true, st.bpb);
+        if (settings.bass && st.bass && last >= 0) bassNote(bassBase(last), t, S.period * 1.5, 0.8);
         finishEnding();
       }
       return;
@@ -166,6 +223,7 @@
     var scale = [0.74, 0.9, 1][S.level];
     var crashNow = S.crash && idx === 0 && !st.click;
     if (crashNow) hit('C', t, 0.9 * scale);
+    playBass(t, idx, scale);
     if (S.fill && idx >= S.fillStart) {
       S.fill[idx - S.fillStart].forEach(function (h) { hit(h[0], t, h[1] * scale); });
       return;
@@ -182,7 +240,7 @@
 
   function advanceBeat() {
     var st = S.style;
-    S.barBeat++;
+    S.barBeat++; S.beatCount++;
     if (S.barBeat >= st.bpb) {
       S.barBeat = 0;
       if (S.state === 'entering') { S.barNum = 0; S.playedBars = 0; S.crash = false; S.nextCrash = !!S.pickup; setState('playing'); }
@@ -218,6 +276,7 @@
     D += Math.ceil((earliest - D) / bar) * bar;
     S.beatTime = D - S.period; S.barBeat = st.bpb - 1; S.step = 0;
     S.pickup = (settings.fills !== 'none' && !st.click) ? makeFill(st.div, 1, 1) : null;
+    chords.forget();
     setState('entering');
   }
   // Start right away with beat 1 at time `down` (tracker clock).
@@ -225,6 +284,7 @@
     S.period = period; S.beatTime = down; S.barBeat = 0; S.step = 0; S.barNum = 0; S.playedBars = 0;
     S.level = 1; S.pendingLevel = S.queuedLevel = null; S.ending = false; S.fill = null; S.pickup = null;
     S.refLevel = null; S.dyn = 1; S.crash = false; S.nextCrash = false;
+    chords.forget();
     if (S.pendingStyle) { S.style = S.pendingStyle; S.pendingStyle = null; paintStyles(); }
     buildDots();
     planBar();
@@ -253,6 +313,9 @@
     }
     if (S.state !== 'entering' && S.state !== 'playing') return;
     if (!hearing) return;
+    // which beat is the chord we are hearing now on? (the chord analysis runs about a quarter second behind)
+    var th = tracker.now() - 0.25 - S.beatTime, hb = Math.floor(th / S.period), fr = th / S.period - hb;
+    chords.vote(S.beatCount + hb, fr * fr + 0.05);
     var gains = GAINS[settings.follow] || GAINS.tight;
     if (gains[0]) {
       var pe = tracker.phaseError(S.period, S.beatTime);
@@ -309,14 +372,15 @@
   }
   $('startBtn').onclick = function () { if (S.state === 'idle') start(); else stop(); };
 
-  $('halfBtn').onclick = function () { if (isRunning()) S.period = Math.min(1.5, S.period * 2); };
-  $('dblBtn').onclick = function () { if (isRunning()) S.period = Math.max(0.25, S.period / 2); };
-  $('flipBtn').onclick = function () { if (isRunning()) S.beatTime += S.period / 2; };
+  $('halfBtn').onclick = function () { if (isRunning()) { S.period = Math.min(1.5, S.period * 2); chords.forget(); } };
+  $('dblBtn').onclick = function () { if (isRunning()) { S.period = Math.max(0.25, S.period / 2); chords.forget(); } };
+  $('flipBtn').onclick = function () { if (isRunning()) { S.beatTime += S.period / 2; chords.forget(); } };
   $('oneBtn').onclick = function () {
     if (S.state !== 'playing') return;
     var n = Math.round((handsNow() - S.beatTime) / S.period);     // which beat was tapped, relative to the next one to play
     var bpb = S.style.bpb;
     S.barBeat = (((-n) % bpb) + bpb) % bpb;
+    chords.forget();
     S.barNum = 0; S.fill = null; S.crash = S.barBeat === 0 && S.step === 0;
     S.nextCrash = !S.crash && S.barBeat !== 0;
   };
@@ -389,6 +453,9 @@
   bind('headphones', 'headphones', function () { if (micOn) openMic().catch(function () {}); }, true);
   bind('sens', 'sens', applySens);
   bind('muteInt', 'muteInt', applyVol, true);
+  bind('bass', 'bass', null, true);
+  bind('bassVol', 'bassVol', applyVol);
+  bind('bassHigh', 'bassHigh', null, true);
 
   function paintLat() {
     var ms = Math.round(L() * 1000);
@@ -463,6 +530,7 @@
       if (!ctx || !tracker || (e.data[0] & 0xf0) !== 0x90 || !e.data[2]) return;
       var age = Math.max(0, (performance.now() - e.timeStamp) / 1000);
       tracker.addImpulse(handsNow() - age, 0.4 + 0.6 * e.data[2] / 127);
+      chords.addNote(e.data[1], e.data[2] / 127);
     };
   };
   $('midiOut').onchange = function () { midiOut = midi.outputs.get($('midiOut').value) || null; };
@@ -506,6 +574,9 @@
       var lv = micOn ? Math.min(1, Math.sqrt(tracker.level) * 2.2) : 0;
       $('meterFill').style.width = (lv * 100).toFixed(0) + '%';
     }
+    var hearingNotes = isRunning() || (S.state === 'listening' && tracker && tracker.activityStart !== null);
+    var cn = (hearingNotes && settings.bass && S.style.bass) ? ChordTracker.label(chords.cur) : '';
+    if ($('chord').textContent !== cn) $('chord').textContent = cn;
     glow *= 0.9;
     $('ring').style.setProperty('--glow', glow.toFixed(3));
     if (bpm !== lastBpm) { $('bpm').textContent = bpm; lastBpm = bpm; }
@@ -520,5 +591,5 @@
   setInterval(schedTick, 25);
   setInterval(trackTick, 200);
   requestAnimationFrame(frame);
-  window.__drumShadow = { S: S, settings: settings, get tracker() { return tracker; }, get ctx() { return ctx; }, L: L };
+  window.__drumShadow = { chords: chords, bassLog: bassLog, S: S, settings: settings, get tracker() { return tracker; }, get ctx() { return ctx; }, L: L };
 })();

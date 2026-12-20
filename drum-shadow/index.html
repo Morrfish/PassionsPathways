@@ -7,13 +7,13 @@
 <title>Drum Shadow</title>
 <meta name="description" content="Play guitar or any instrument and a drummer joins in and follows your tempo.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316121d'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%23ffb23e' stroke-width='6'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23ff6a4d'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <main class="app">
   <header class="top">
     <h1>Drum Shadow</h1>
-    <p>Play. The drummer follows you.</p>
+    <p>Play. The drummer and bass follow you.</p>
   </header>
 
   <section class="stage" aria-live="polite">
@@ -21,6 +21,7 @@
       <div class="ringInner">
         <div id="bpm" class="bpm">--</div>
         <div class="bpmLabel">BPM</div>
+        <div id="chord" class="chord" title="The chord the bass player hears"></div>
       </div>
     </div>
     <div id="dots" class="dots"></div>
@@ -72,6 +73,15 @@
   </section>
 
   <section class="card">
+    <h2>Bass player</h2>
+    <label class="check"><input id="bass" type="checkbox" checked> Bass follows my chords</label>
+    <label class="field"><span>Volume</span>
+      <input id="bassVol" type="range" min="0" max="100" value="75"></label>
+    <label class="check"><input id="bassHigh" type="checkbox"> Play an octave higher <span class="dim">(for phone speakers)</span></label>
+    <p class="dim">The bass listens for the chord you are playing and plays its root notes. The first time through a song it can be a beat late on each change; once your chords repeat it learns the pattern and lands on them with you.</p>
+  </section>
+
+  <section class="card">
     <h2>Sound setup</h2>
     <label class="check"><input id="headphones" type="checkbox"> I'm using headphones <span class="dim">(tracks you best)</span></label>
     <label class="field"><span>Mic sensitivity</span>
@@ -84,7 +94,7 @@
 
   <section class="card">
     <h2>MIDI <span class="dim">(optional)</span></h2>
-    <p class="dim">Plug in a MIDI keyboard, e-drums or a synth. MIDI in lets the drummer follow your notes instead of the microphone. MIDI out sends the drum part to your own drum machine or music software (channel 10).</p>
+    <p class="dim">Plug in a MIDI keyboard, e-drums or a synth. MIDI in lets the drummer follow your notes instead of the microphone. MIDI out sends the drum part (channel 10) and the bass part (channel 2) to your own gear or music software.</p>
     <button id="midiBtn" class="btn wide">Turn on MIDI</button>
     <div id="midiBox" hidden>
       <label class="field"><span>Follow notes from</span><select id="midiIn"></select></label>
@@ -98,7 +108,7 @@
     <ol>
       <li><b>Press Start</b> and allow the microphone.</li>
       <li><b>Start playing on beat 1</b> and keep a steady strum for about two bars.</li>
-      <li><b>The drummer comes in</b> at your tempo and keeps listening, so it speeds up and slows down with you.</li>
+      <li><b>The drummer comes in</b> at your tempo and keeps listening, so it speeds up and slows down with you. The bass joins on the chord you are playing.</li>
       <li><b>Stop playing</b> and the drummer ends with you. Play again and it comes back.</li>
     </ol>
     <p class="dim">Drums at double or half your speed? Press &frac12;&times; or 2&times;. Crash landing in the wrong place? Tap "This is beat 1" on your downbeat. Picking a style first helps: a Ballad expects a slow song, Driving Rock a fast one.</p>
@@ -106,9 +116,10 @@
 
   <p class="foot"><a href="../">&larr; PassionsPathways</a></p>
 </main>
-<script src="tracker.js?v=1"></script>
-<script src="styles.js?v=1"></script>
-<script src="drums.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="tracker.js?v=2"></script>
+<script src="chords.js?v=1"></script>
+<script src="styles.js?v=2"></script>
+<script src="drums.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
