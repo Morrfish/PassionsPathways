@@ -70,6 +70,15 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .chip { padding: 11px 6px; border-radius: 12px; border: 1px solid var(--line); background: #2b2338; font-weight: 600; font-size: 14px; }
 .chip.sel { background: var(--amber); border-color: var(--amber); color: #2a1703; }
 .chip.next { border-color: var(--amber); border-style: dashed; }
+.tempoRow { display: flex; align-items: center; gap: 10px; }
+.tempoRow .btn { width: 56px; font-size: 22px; padding: 8px 0; }
+.tempoRow input {
+  flex: 1; min-width: 0; text-align: center; font: inherit; font-size: 30px; font-weight: 900; color: var(--text);
+  background: #2b2338; border: 1px solid var(--line); border-radius: 12px; padding: 6px 4px;
+}
+input.full { width: 100%; margin: 8px 0; }
+.card .btn.go { background: var(--amber); border-color: var(--amber); color: #2a1703; font-size: 17px; padding: 14px; }
+.card p.tapHelp { margin: 14px 0 8px; }
 .tapPad {
   width: 100%; padding: 22px; border-radius: 14px; border: 2px dashed var(--line); background: #2b2338;
   font-size: 20px; font-weight: 800; user-select: none; -webkit-user-select: none;

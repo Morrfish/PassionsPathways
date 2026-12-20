@@ -96,6 +96,35 @@ var BASS_LINES = {
   sixeight: ['1..|...', '1..|5..', '1.5|8.5']
 };
 var BASS_GATE = { funk: 0.55, dance: 0.6, hiphop: 0.7, reggae: 0.7, driving: 0.8, rock: 0.85 };
+// Keyboard parts for each style (soft, normal, big). Each character is one step:
+//   x chord, X louder chord, o softer chord, 1 3 5 8 = single notes of the chord
+//   (root, third, fifth, root an octave up) for broken chords, . = keep holding.
+var KEY_LINES = {
+  rock:     ['x...|....|....|....', 'x...|....|x...|....', 'x...|x...|x...|x...'],
+  pop:      ['x...|....|....|....', 'x..x|..x.|....|....', 'x..x|..x.|x..x|..x.'],
+  campfire: ['x...|....|....|....', 'x...|....|x...|....', 'x...|..x.|x...|..x.'],
+  ballad:   ['x...|....|....|....', '1.5.|8.5.|3.5.|8.5.', 'X.5.|8.5.|x.5.|8.5.'],
+  funk:     ['....|x...|....|....', '....|x...|....|..x.', '..x.|...x|..x.|.x..'],
+  hiphop:   ['x...|....|....|....', 'x...|....|..x.|....', 'x...|...x|..x.|....'],
+  dance:    ['x...|....|....|....', '..x.|..x.|..x.|..x.', '..x.|..x.|..x.|..x.'],
+  driving:  ['x...|....|....|....', 'x...|x...|x...|x...', 'x.x.|x.x.|x.x.|x.x.'],
+  halftime: ['x...|....|....|....', 'x...|....|....|....', 'x...|....|x...|....'],
+  country:  ['x...|....|....|....', '....|x...|....|x...', '..x.|x...|..x.|x...'],
+  reggae:   ['....|x...|....|x...', '..x.|..x.|..x.|..x.', '..x.|..x.|..x.|..x.'],
+  bossa:    ['x...|....|....|....', 'x...|..x.|...x|..x.', 'x..x|..x.|...x|..x.'],
+  shuffle:  ['x..|...|...|...', 'x..|..x|...|x..', 'x.x|..x|x.x|..x'],
+  swing:    ['x..|...|...|...', 'x..|...|..x|...', '..x|...|x..|..x'],
+  waltz:    ['x...|....|....', '....|x...|x...', '1...|x...|x...'],
+  sixeight: ['x..|...', '135|835', 'X35|835']
+};
+var KEY_GATE = { funk: 0.4, dance: 0.4, reggae: 0.35, country: 0.45, swing: 0.6 };
+DRUM_STYLES.forEach(function (s) {
+  if (KEY_LINES[s.id]) {
+    s.keys = KEY_LINES[s.id].map(function (l) { return l.replace(/\|/g, ''); });
+    s.keysGate = KEY_GATE[s.id] || 0.97;
+    s.keys.forEach(function (l) { if (l.length !== s.bpb * s.div) console.error('Bad keys length', s.id, l); });
+  }
+});
 DRUM_STYLES.forEach(function (s) {
   if (BASS_LINES[s.id]) {
     s.bass = BASS_LINES[s.id].map(function (l) { return l.replace(/\|/g, ''); });

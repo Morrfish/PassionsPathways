@@ -7,13 +7,13 @@
 <title>Drum Shadow</title>
 <meta name="description" content="Play guitar or any instrument and a drummer joins in and follows your tempo.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316121d'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%23ffb23e' stroke-width='6'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23ff6a4d'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <main class="app">
   <header class="top">
     <h1>Drum Shadow</h1>
-    <p>Play. The drummer and bass follow you.</p>
+    <p>Play. The band follows you.</p>
   </header>
 
   <section class="stage" aria-live="polite">
@@ -45,8 +45,17 @@
   </section>
 
   <section class="card">
-    <h2>Tap a tempo instead</h2>
-    <p class="dim">Tap four times in time. The drums start on the fifth beat. No microphone needed.</p>
+    <h2>Pick the tempo</h2>
+    <p class="dim">Want to choose the speed yourself? Set a tempo and the band counts you in, then holds that tempo while the bass and keyboard still follow your chords.</p>
+    <div class="tempoRow">
+      <button id="bpmDown" class="btn" aria-label="Slower">&minus;</button>
+      <input id="bpmPick" type="number" min="40" max="220" value="100" inputmode="numeric" aria-label="Tempo in beats per minute">
+      <span class="dim">BPM</span>
+      <button id="bpmUp" class="btn" aria-label="Faster">+</button>
+    </div>
+    <input id="bpmSlide" class="full" type="range" min="40" max="220" value="100" aria-label="Tempo">
+    <button id="goBtn" class="btn go">Count me in at this tempo</button>
+    <p class="dim tapHelp">Or tap four times in time and the band starts on the fifth beat.</p>
     <button id="tapBtn" class="tapPad">Tap</button>
   </section>
 
@@ -82,6 +91,19 @@
   </section>
 
   <section class="card">
+    <h2>Keyboard player</h2>
+    <label class="check"><input id="keys" type="checkbox" checked> Keyboard follows my chords</label>
+    <label class="field"><span>Sound</span>
+      <select id="keysSound">
+        <option value="piano">Electric piano</option>
+        <option value="organ">Organ</option>
+        <option value="pad">Soft pad</option>
+      </select></label>
+    <label class="field"><span>Volume</span>
+      <input id="keysVol" type="range" min="0" max="100" value="60"></label>
+  </section>
+
+  <section class="card">
     <h2>Sound setup</h2>
     <label class="check"><input id="headphones" type="checkbox"> I'm using headphones <span class="dim">(tracks you best)</span></label>
     <label class="field"><span>Mic sensitivity</span>
@@ -94,7 +116,7 @@
 
   <section class="card">
     <h2>MIDI <span class="dim">(optional)</span></h2>
-    <p class="dim">Plug in a MIDI keyboard, e-drums or a synth. MIDI in lets the drummer follow your notes instead of the microphone. MIDI out sends the drum part (channel 10) and the bass part (channel 2) to your own gear or music software.</p>
+    <p class="dim">Plug in a MIDI keyboard, e-drums or a synth. MIDI in lets the drummer follow your notes instead of the microphone. MIDI out sends the drums (channel 10), bass (channel 2) and keyboard (channel 1) to your own gear or music software.</p>
     <button id="midiBtn" class="btn wide">Turn on MIDI</button>
     <div id="midiBox" hidden>
       <label class="field"><span>Follow notes from</span><select id="midiIn"></select></label>
@@ -108,7 +130,7 @@
     <ol>
       <li><b>Press Start</b> and allow the microphone.</li>
       <li><b>Start playing on beat 1</b> and keep a steady strum for about two bars.</li>
-      <li><b>The drummer comes in</b> at your tempo and keeps listening, so it speeds up and slows down with you. The bass joins on the chord you are playing.</li>
+      <li><b>The drummer comes in</b> at your tempo and keeps listening, so it speeds up and slows down with you. The bass and keyboard join on the chord you are playing.</li>
       <li><b>Stop playing</b> and the drummer ends with you. Play again and it comes back.</li>
     </ol>
     <p class="dim">Drums at double or half your speed? Press &frac12;&times; or 2&times;. Crash landing in the wrong place? Tap "This is beat 1" on your downbeat. Picking a style first helps: a Ballad expects a slow song, Driving Rock a fast one.</p>
@@ -117,9 +139,9 @@
   <p class="foot"><a href="../">&larr; PassionsPathways</a></p>
 </main>
 <script src="tracker.js?v=2"></script>
-<script src="chords.js?v=1"></script>
-<script src="styles.js?v=2"></script>
+<script src="chords.js?v=2"></script>
+<script src="styles.js?v=3"></script>
 <script src="drums.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
