@@ -504,7 +504,8 @@ def flag(M):
     for i in range(4): M.box('body', .3, .72 - i * .06, .05, TEAM, .2 + i * .29, 2.28, .03 * (i % 2), bevel=.02)
 
 
-GEAR_ONLY = {'bulwark'}   # heroes whose body is a rigged model: only their gear is built here
+GEAR_ONLY = {'bulwark': True, 'brickjaw': False}   # heroes whose body is a rigged model (build_rigged.py): only their gear is built here, as <name>_gear.glb.
+# True: the hero's function above makes extra gear (a shield). False: only the weapon is made.
 PROPS = dict(prop_cart=cart, prop_turret=turret, prop_sprout=sprout, prop_flag=flag)
 
 if __name__ == '__main__':
@@ -513,7 +514,9 @@ if __name__ == '__main__':
         if args and name not in args: continue
         bpy.ops.wm.read_factory_settings(use_empty=True)
         if name in HEROES:
-            L = LOOK[name]; M = Model(L['wide']); HEROES[name](M, L); gun(M, L['gun'], L)
+            L = LOOK[name]; M = Model(L['wide'])
+            if GEAR_ONLY.get(name, True): HEROES[name](M, L)
+            gun(M, L['gun'], L)
         else:
             M = Model(); PROPS[name](M)
         M.build(name + '_gear' if name in GEAR_ONLY else name)

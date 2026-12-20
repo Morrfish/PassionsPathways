@@ -224,7 +224,7 @@
   const MAINM = new THREE.MeshLambertMaterial({ vertexColors: true }), GLOWM = new THREE.MeshBasicMaterial({ vertexColors: true });
   GC.loadModels = function () {
     if (!window.GLTFLoader || /[?&]boxes/.test(location.search)) return; const L = new window.GLTFLoader();
-    GC.HEROES.map(h => h.id).concat(Object.keys(RIGS).map(k => k + '_gear'), ['prop_cart', 'prop_turret', 'prop_sprout', 'prop_flag']).forEach(n => L.load('models/' + n + '.glb?v=5', g => { g.scene.animations = g.animations; GC.models[n] = g.scene; GC.modelsLoaded++; }, undefined, () => { }));
+    GC.HEROES.map(h => h.id).concat(Object.keys(RIGS).map(k => k + '_gear'), ['prop_cart', 'prop_turret', 'prop_sprout', 'prop_flag']).forEach(n => L.load('models/' + n + '.glb?v=6', g => { g.scene.animations = g.animations; GC.models[n] = g.scene; GC.modelsLoaded++; }, undefined, () => { }));
   };
   function paint(o, team) { o.traverse(m => { if (m.isMesh) m.material = m.material.name === 'TEAM' ? mat(team) : m.material.name === 'GLOW' ? GLOWM : MAINM; }); return o; }
   /* a copy of a prop (cart, turret, sprout, flag) in a team's color, or null if it has not loaded */
@@ -234,8 +234,14 @@
 
   /* ---------------- heroes with a real skeleton (made by blender/build_rigged.py). The model has Walking and Running animations;
      standing still is one held frame of the walk. Gear (weapon, shield) comes from <id>_gear.glb and is fixed to a hand or arm bone.
-     idle: which moment of the walk to stand in (0..1). hand / arm: bone names. hold: bones kept as they are when standing, so the shield arm stays steady. ---------------- */
-  const RIGS = { bulwark: { idle: .1, height: 1.86, hand: 'mixamorigRightHand', arm: 'mixamorigRightArm', spine: 'mixamorigSpine1', shieldArm: 'mixamorigLeftForeArm', hips: 'mixamorigHips', hold: ['mixamorigLeftShoulder', 'mixamorigLeftArm', 'mixamorigLeftForeArm', 'mixamorigLeftHand'] } };
+     idle: which moment of the walk to stand in (0..1). hand / arm: bone names. hold: bones kept as they are when standing, so a shield or gun arm stays steady.
+     aim: how far the weapon arm is raised (0 hangs down, about 1.35 points forward). ---------------- */
+  const MX = n => 'mixamorig' + n, ARM_L = ['LeftShoulder', 'LeftArm', 'LeftForeArm', 'LeftHand'].map(MX), ARM_R = ['RightShoulder', 'RightArm', 'RightForeArm', 'RightHand'].map(MX);
+  const RIG = o => Object.assign({ idle: .1, height: 1.86, aim: 1.35, hand: MX('RightHand'), arm: MX('RightArm'), spine: MX('Spine1'), hips: MX('Hips'), hold: ARM_R }, o);
+  const RIGS = {
+    bulwark: RIG({ aim: .25, shieldArm: MX('LeftForeArm'), hold: ARM_L }),
+    brickjaw: RIG({ height: 1.88 })
+  };
   GC.RIGS = RIGS;
   GC.hasModel = id => !!GC.models[id] && (!RIGS[id] || !!GC.models[id + '_gear']);
   function cloneRig(src) {
@@ -261,9 +267,14 @@
   const _q = new THREE.Quaternion(), _p = new THREE.Quaternion(), _v = new THREE.Vector3();
   /* turn a bone around an axis given in the world, whatever way the bone itself points */
   function turn(bone, axis, ang) { bone.parent.getWorldQuaternion(_p); _q.setFromAxisAngle(axis, ang); bone.quaternion.premultiply(_p.clone().invert().multiply(_q).multiply(_p)); }
+  /* the hero's own forearm and hand for the first-person view (wrist at 0,0,0, pointing along -z), or null */
+  GC.fpArm = function (h, team) {
+    const src = RIGS[h.id] && GC.models[h.id], fp = src && src.getObjectByName('fparm'); if (!fp) return null;
+    const c = fp.clone(true); c.traverse(n => { if (n.isMesh) n.material = rigMat(h.id, n.material, team === 0xff5a4a); }); return c;
+  };
   function buildRig(h, team) {
     const R = RIGS[h.id], src = GC.models[h.id], gear = GC.models[h.id + '_gear'], red = team === 0xff5a4a;
-    const g = new THREE.Group(), inner = cloneRig(src); g.add(inner); inner.rotation.y = Math.PI; inner.scale.setScalar(h.h * 1.04 / R.height);
+    const g = new THREE.Group(), inner = cloneRig(src); g.add(inner); { const fp = inner.getObjectByName('fparm'); if (fp) fp.parent.remove(fp); } inner.rotation.y = Math.PI; inner.scale.setScalar(h.h * 1.04 / R.height);
     inner.traverse(n => { if (n.isSkinnedMesh) n.material = rigMat(h.id, n.material, red); });
     const bone = n => inner.getObjectByName(n), hand = bone(R.hand), arm = bone(R.arm), spine = bone(R.spine), sArm = bone(R.shieldArm);
     const mixer = new THREE.AnimationMixer(inner), clip = n => src.animations.find(c => c.name === n);
@@ -278,17 +289,19 @@
     hand.getWorldPosition(_v); weapon.position.copy(_v).add(new THREE.Vector3(0, -.02 * k, -.1 * k)); weapon.rotation.x = -1.2; weapon.scale.setScalar(k); g.add(weapon); g.updateMatrixWorld(true); hand.attach(weapon);
     const sh = gear && gear.getObjectByName('shield');
     if (sh && sArm) { const s = paint(sh.clone(true), team); sArm.getWorldPosition(_v); s.position.copy(_v).add(new THREE.Vector3(-.16 * k, -.1 * k, -.06 * k)); s.scale.setScalar(k); g.add(s); g.updateMatrixWorld(true); sArm.attach(s); }
-    const w = [1, 0, 0], right = new THREE.Vector3();
+    { const ring = new THREE.Mesh(new THREE.RingGeometry(.5 * k, .62 * k, 24), new THREE.MeshBasicMaterial({ color: team, transparent: true, opacity: .75, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.y = .04; g.add(ring); }   /* team ring at the feet */
+    const w = [1, 0, 0], right = new THREE.Vector3(), sq = spine ? spine.quaternion.clone() : null;
     g.rig = {
       mixer, update(dt, speed, pitch, swing) {
         const tw = speed < .6 ? [1, 0, 0] : speed < 3.6 ? [0, 1, 0] : [0, 0, 1], f = Math.min(1, dt * 9);
         for (let i = 0; i < 3; i++) w[i] += (tw[i] - w[i]) * f;
         idle.setEffectiveWeight(w[0]); walk.setEffectiveWeight(w[1]); run.setEffectiveWeight(w[2]);
         walk.timeScale = Math.max(.5, speed / 2.2); run.timeScale = Math.max(.6, speed / 5.2);
-        mixer.update(dt); for (const [b, q] of held) b.quaternion.copy(q); g.updateMatrixWorld(true);
+        if (spine) spine.quaternion.copy(sq);   /* take back last frame's lean: the mixer only rewrites a bone when its animation value changes */
+        mixer.update(dt); if (spine) sq.copy(spine.quaternion); for (const [b, q] of held) b.quaternion.copy(q); g.updateMatrixWorld(true);
         right.set(1, 0, 0).applyQuaternion(g.getWorldQuaternion(_p));
         if (spine) turn(spine, right, pitch * .45);
-        if (arm) turn(arm, right, .25 + pitch * .5 + Math.sin(swing * Math.PI) * 1.5);
+        if (arm) turn(arm, right, R.aim + pitch * (R.aim > 1 ? 1 : .5) + Math.sin(swing * Math.PI) * 1.5);
       }
     };
     g.parts = { inner, legL: dummy(), legR: dummy(), armL: dummy(), armR: dummy(), head: dummy(), body: dummy(), gun: weapon, two: false }; g.isModel = true;
