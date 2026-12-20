@@ -12,14 +12,16 @@ Read `pixel-toon-studio/CARTOON-FORMAT.md` first: it lists every field. `cartoon
 
 ## Steps
 1. Pick the shape from what it is for: `"wide"` for YouTube, `"tall"` for a Short, `"square"` for a post. If nothing is said, use wide.
-2. Write the beats as seconds (who is where, what happens, what is said), then the sprites, then the scenes. Sprites are built
+2. Cast it from the ready-made characters in `js/cast.js` where they fit (see "The cast" in the format guide); add a new
+   original character there when one is asked for. Characters from films, shows, comics or games are replaced with originals; say so.
+3. Write the beats as seconds (who is where, what happens, what is said), then the sprites, then the scenes. Sprites are built
    from rectangles and pixel rows; draw people facing right at `"scale": 2`.
-3. Put speech in as bubbles (`say`) and add sound effects and music, but never voice audio: the voices get recorded in the studio.
+4. Put speech in as bubbles (`say`) and add sound effects and music, but never voice audio: the voices get recorded in the studio.
    Leave each line up long enough to say aloud.
-4. Save it as `pixel-toon-studio/cartoons/<id>.json` and add `{ "file": "<id>.json" }` to `cartoons/index.json`.
-5. Run `node tools/preview.mjs cartoons/<id>.json` from `pixel-toon-studio/`. Fix every problem it prints, then look at the sheet
+5. Save it as `pixel-toon-studio/cartoons/<id>.json` and add `{ "file": "<id>.json" }` to `cartoons/index.json`.
+6. Run `node tools/preview.mjs cartoons/<id>.json` from `pixel-toon-studio/`. Fix every problem it prints, then look at the sheet
    in `tools/out/` and re-run with exact seconds where things meet (throws, jumps, speech) until it reads well. Send the sheet along.
-6. Changing a cartoon that is already live: add 1 to its `version` and keep its `id`. The project then offers "Update it", which keeps
+7. Changing a cartoon that is already live: add 1 to its `version` and keep its `id`. The project then offers "Update it", which keeps
    the recordings, added words and anything edited there. Text and sound left untouched are replaced by the new version.
 
 ## Changing the studio itself

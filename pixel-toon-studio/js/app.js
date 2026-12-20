@@ -1,5 +1,5 @@
 // Pixel Toon Studio: the screens (shelf, editor, timeline, recording, export).
-import { normalize, Renderer, TEXT_KINDS, TEXT_ANIMS, PALETTE } from './engine.js';
+import { normalize, Renderer, TEXT_KINDS, TEXT_ANIMS, PALETTE, CAST } from './engine.js';
 import { AudioEngine, SFX, SONGS } from './sound.js';
 import * as store from './store.js';
 
@@ -48,6 +48,7 @@ async function showHome() {
       h('div', { class: 'info' }, h('div', { class: 'name' }, c.title || c.id), h('div', { class: 'dim' }, c.blurb || ''))));
   }
   if (!shipped.length) shelf.append(h('p', { class: 'dim' }, 'No cartoons yet.'));
+  showCast();
   const mine = $('mine'); mine.replaceChildren();
   const projects = (await store.listProjects()).sort((a, b) => b.updated - a.updated);
   $('mineEmpty').hidden = projects.length > 0;
@@ -57,6 +58,23 @@ async function showHome() {
       h('div', { class: 'thumb' }, pic),
       h('div', { class: 'info' }, h('div', { class: 'name' }, p.title), h('div', { class: 'dim' }, 'Changed ' + new Date(p.updated).toLocaleString())),
       h('div', { class: 'acts' }, h('button', { class: 'btn small danger', onclick: () => removeProject(p) }, 'Delete'))));
+  }
+}
+let castDrawn = false;
+function showCast() {                 // the ready-made characters, drawn once
+  if (castDrawn) return; castDrawn = true;
+  const ids = Object.keys(CAST);
+  const r = new Renderer(normalize({ scenes: [{ dur: 1, layers: ids.map((id) => ({ sprite: id })) }] }));
+  const box = $('cast');
+  for (const group of ['People', 'Creatures', 'Props']) {
+    const grid = h('div', { class: 'castGrid' });
+    for (const id of ids.filter((i) => CAST[i].group === group)) {
+      const f = r.frame(id, CAST[id].person ? 'stand-happy' : Object.keys(r.c.sprites[id].frames)[0]);
+      const cv = h('canvas', { width: f.w, height: f.h, style: `width:${f.w * 3}px;height:${f.h * 3}px` });
+      cv.getContext('2d').drawImage(f.cv, 0, 0);
+      grid.append(h('div', { class: 'castItem' }, h('div', { class: 'castPic' }, cv), h('div', null, CAST[id].label)));
+    }
+    box.append(h('h3', null, group), grid);
   }
 }
 async function removeProject(p) {

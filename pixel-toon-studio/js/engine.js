@@ -2,6 +2,8 @@
 // A cartoon is plain data (see ../CARTOON-FORMAT.md). The picture at any moment
 // depends only on the time, so scrubbing, replaying and exporting always match.
 import { FONTS } from './font.js';
+import { CAST, personOps, PERSON_ANIMS, PERSON_SIZE, POSES, MOODS } from './cast.js';
+export { CAST, POSES, MOODS };
 
 export const SIZES = { wide: [320, 180], tall: [180, 320], square: [180, 180] };
 
@@ -68,7 +70,12 @@ export function normalize(src) {
   c.palette = c.palette || {}; c.sprites = c.sprites || {}; c.songs = c.songs || {};
   c.text = c.text || []; c.audio = c.audio || []; c.scenes = c.scenes || [];
   const [W, H] = c.size;
+  // any sprite a scene names that the cartoon does not define comes from the cast
+  for (const L of [...c.scenes.flatMap((s) => s.layers || []), ...Object.values(c.sets || {}).flat()]) {
+    if (L.sprite && !c.sprites[L.sprite] && CAST[L.sprite]) c.sprites[L.sprite] = JSON.parse(JSON.stringify(CAST[L.sprite]));
+  }
   for (const sp of Object.values(c.sprites)) {
+    if (sp.person) { sp.frames = { stand: [] }; sp.size = PERSON_SIZE; sp.scale = sp.scale || 2; continue; }
     if (!sp.frames) { sp.frames = { main: { rows: sp.rows, ops: sp.ops } }; delete sp.rows; delete sp.ops; }
   }
   c.text.forEach((x, i) => { if (!x.id) x.id = 'g.text' + i; });
@@ -218,6 +225,7 @@ export class Renderer {
   }
 
   frameOps(sp, name, depth = 0) {
+    if (sp.person) return personOps(sp.person, name);
     let f = sp.frames[name];
     if (!f) f = sp.frames[Object.keys(sp.frames)[0]];
     if (!f || depth > 6) return [];
@@ -304,6 +312,16 @@ export class Renderer {
     const sp = this.c.sprites[L.sprite];
     if (!sp) return null;
     let name = st.anim;
+    if (sp.person) {            // people: "walk-angry" = the walk animation in the angry mood
+      const [base, mood] = String(name || 'stand').split('-'), tail = mood ? '-' + mood : '';
+      const an = PERSON_ANIMS[base]; let fr = base;
+      if (an) {
+        let i = Math.floor(Math.max(0, T - st.animT) * an.fps);
+        if (an.loop === false) fr = i >= an.frames.length ? an.then : an.frames[i]; else fr = an.frames[i % an.frames.length];
+      }
+      const o = fr.endsWith('.o'); if (o) fr = fr.slice(0, -2);
+      return { f: this.frame(L.sprite, fr + tail + (o ? '.o' : ''), L.swap), sp };
+    }
     for (let guard = 0; guard < 3; guard++) {
       const an = sp.anims && sp.anims[name];
       if (!an) break;
@@ -573,6 +591,10 @@ export function check(src) {
         const sp = c.sprites[L.sprite];
         if (!sp) { out.push(`Scene "${s.id}": layer "${L.id}" uses sprite "${L.sprite}", which does not exist.`); continue; }
         const names = [L.anim, ...L.do.map((a) => a.anim)].filter((n) => n !== undefined);
+        if (sp.person) {
+          for (const n of names) { const [b, m] = String(n).split('-'); if (!(PERSON_ANIMS[b] || POSES.includes(b)) || (m && !MOODS.includes(m))) out.push(`Scene "${s.id}": "${L.id}" plays "${n}", which is not a pose, animation or mood a cast person has.`); }
+          continue;
+        }
         for (const n of names) if (!(sp.anims && sp.anims[n]) && !sp.frames[n]) out.push(`Scene "${s.id}": "${L.id}" plays "${n}", which sprite "${L.sprite}" does not have.`);
         for (const [an, def] of Object.entries(sp.anims || {})) for (const fn of def.frames) if (!sp.frames[fn]) out.push(`Sprite "${L.sprite}": animation "${an}" uses frame "${fn}", which does not exist.`);
       }
