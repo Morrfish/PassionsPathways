@@ -1,4 +1,4 @@
-# Genre Clash: builds every hero, their weapon and a few props in Blender and saves one .glb each into ../models/.
+# Grimvale: builds every hero, their weapon and a few props in Blender and saves one .glb each into ../models/.
 #   blender -b -P build_models.py            (all of them)
 #   blender -b -P build_models.py -- kiro    (just one)
 #
@@ -148,12 +148,25 @@ def gun(M, kind, L):
     elif kind == 'smg':
         M.box('gun', .09, .14, .36, D, 0, 0, -.2, bevel=.03); M.box('gun', .07, .24, .09, A, 0, -.15, -.16, bevel=.02); M.cyl('gun', .025, .18, STEEL, 0, .02, -.45, axis='z', seg=8)
         M.box('gun', .1, .04, .2, WHITE, 0, .08, -.2, bevel=.01)
+    elif kind == 'scythe':
+        M.cyl('gun', .03, 1.6, WOOD, 0, 0, -.4, axis='z')
+        for i in range(4): M.box('gun', .2, .035, .15 - i * .03, STEEL, -.1 - i * .17, -.02 - i * i * .012, -1.12 + i * .03, bevel=.01, rot=(0, 0, i * .12))
+        M.cyl('gun', .05, .1, A, 0, 0, -1.12, axis='z', glow=True)
+    elif kind == 'gloves':
+        M.ball('gun', .3, .3, .34, A, 0, 0, -.1); M.ball('gun', .12, .14, .16, A, .14, 0, -.06); M.cyl('gun', .13, .1, WHITE, 0, 0, .1, axis='z')
+    elif kind == 'sniper':
+        M.box('gun', .09, .13, .74, D, 0, .0, -.3, bevel=.03); M.cyl('gun', .025, .6, STEEL, 0, .02, -.95, axis='z', seg=8); M.cyl('gun', .045, .16, BLACK, 0, .02, -1.25, axis='z', seg=8)
+        M.cyl('gun', .045, .34, BLACK, 0, .13, -.28, axis='z', seg=8); M.cyl('gun', .04, .02, A, 0, .13, -.46, axis='z', seg=8, glow=True)
+        M.box('gun', .08, .2, .1, D, 0, -.14, -.02, bevel=.02); M.box('gun', .08, .12, .26, D, 0, -.03, .2, bevel=.03)
+    elif kind == 'ladle':
+        M.cyl('gun', .025, .95, STEEL, 0, 0, -.3, axis='z', seg=8); M.ball('gun', .28, .2, .28, STEEL, 0, -.03, -.84); M.cyl('gun', .11, .03, A, 0, .04, -.84, glow=True)
+        M.cyl('gun', .04, .16, WOOD, 0, 0, .12, axis='z', seg=8)
     elif kind == 'blaster':
         M.box('gun', .2, .2, .34, D, 0, 0, -.2, bevel=.05); M.cyl('gun', .15, .06, A, 0, 0, -.4, axis='z'); M.cyl('gun', .1, .04, Mn, 0, 0, -.44, axis='z', glow=True); M.cyl('gun', .04, .04, BLACK, 0, 0, -.46, axis='z')
         M.box('gun', .08, .18, .1, D, 0, -.15, 0, bevel=.02)
 
 
-# ------------------------------------------------------------------ the fifteen heroes
+# ------------------------------------------------------------------ the heroes
 LOOK = {
     'brickjaw': dict(skin=0xc98f62, main=0xb5342a, accent=0xf2c14e, dark=0x2b2b33, gun='shotgun', wide=1.25),
     'bulwark': dict(skin=0xe8b98f, main=0x9aa6b8, accent=0x3559c7, dark=0x4a5266, gun='hammer', wide=1.25),
@@ -169,6 +182,12 @@ LOOK = {
     'tempo': dict(skin=0x7a5236, main=0x18b8a6, accent=0xff4fd8, dark=0x16323a, gun='blaster', wide=1),
     'sprocket': dict(skin=0xdfe6ee, main=0x3b82d6, accent=0xffc93c, dark=0x27425f, gun='launcher', wide=1),
     'juniper': dict(skin=0xe6b88a, main=0x3f7fbf, accent=0x7ac74f, dark=0x6b4a2b, gun='pistol', wide=1),
+    'blitz': dict(skin=0x8a5a3c, main=0x1f8a4c, accent=0xffffff, dark=0x14324a, gun='launcher', wide=1.25),
+    'lanternjack': dict(skin=0xf08a24, main=0x5a4632, accent=0xffd34d, dark=0x2e2a36, gun='scythe', wide=1.25),
+    'jab': dict(skin=0xc98f62, main=0xf2f2f2, accent=0xe03a3a, dark=0x23232b, gun='gloves', wide=1),
+    'marlow': dict(skin=0xd8b08c, main=0x3a4250, accent=0x58e0ff, dark=0x1c2028, gun='sniper', wide=1),
+    'saffron': dict(skin=0xa8734a, main=0xf4f1e6, accent=0xff7a2a, dark=0x3a3a44, gun='ladle', wide=1),
+    'pip': dict(skin=0xf0c9a8, main=0xe8483a, accent=0xffd34d, dark=0x2a4a8a, gun='blaster', wide=1),
     'quill': dict(skin=0xd8a47c, main=0x23406e, accent=0xe8c14a, dark=0x15243d, gun='pistol', wide=1),
 }
 
@@ -370,7 +389,85 @@ def quill(M, L):
     M.cyl('body', .025, .5, BLACK, -.3, .9, .12, rot=(.5, 0, 0)); M.ball('body', .07, .07, .07, A, -.3, 1.12, 0)                          # spyglass at the hip
 
 
-HEROES = dict(brickjaw=brickjaw, bulwark=bulwark, hex9=hex9, kerplunk=kerplunk, tundra=tundra, vex=vex, kiro=kiro, calloway=calloway, pyra=pyra, rosa=rosa, mend=mend, tempo=tempo, sprocket=sprocket, juniper=juniper, quill=quill)
+def blitz(M, L):
+    A, w, D, G = L['accent'], M.wide, L['dark'], L['main']
+    person(M, L, sleeve=L['skin'], glove=A, boot=BLACK, legs=A, face=False)
+    M.ball('head', .56, .52, .56, G, 0, 1.74, .02); M.box('head', .1, .05, .5, A, 0, 2.0, .02, bevel=.01)                                  # helmet with a stripe
+    M.box('head', .36, .2, .04, L['skin'], 0, 1.7, -.24, bevel=.03)
+    for s in (-1, 1): M.box('head', .07, .06, .03, BLACK, .09 * s, 1.73, -.265, bevel=0)
+    for i in range(2): M.box('head', .4, .025, .03, STEEL, 0, 1.6 + i * .08, -.3, bevel=0)                                               # face guard
+    for s in (-1, 1): M.box('head', .025, .14, .03, STEEL, .12 * s, 1.64, -.3, bevel=0)
+    M.box('body', .98 * w, .2, .5, G, 0, 1.42, 0, bevel=.08)                                                                           # big shoulder pads
+    M.box('body', .24, .26, .03, A, 0, 1.14, -.215, bevel=.01); M.box('body', .08, .2, .03, D, 0, 1.14, -.23, bevel=0)                    # the number 1
+    for s, n in ((-1, 'L'), (1, 'R')): M.box('leg' + n, .27 * w, .14, .31, G, .17 * w * s, .3, 0, bevel=.03); M.box('arm' + n, .24 * w, .08, .26, A, .47 * w * s, 1.0, 0, bevel=.02)
+
+
+def lanternjack(M, L):
+    A, w, D, G, P = L['accent'], M.wide, L['dark'], L['main'], L['skin']
+    person(M, L, sleeve=G, glove=0xd9c070, boot=D, face=False, head=False)
+    M.ball('head', .66, .54, .62, P, 0, 1.72, 0)                                                                                       # pumpkin head
+    for i in range(5): M.ball('head', .2, .56, .64, darker(P, .9), -.24 + i * .12, 1.72, 0)
+    M.cyl('head', .04, .14, 0x4f7a2a, 0, 2.04, 0, seg=6, rot=(0, 0, .3))
+    for s in (-1, 1): M.box('head', .13, .11, .04, A, .13 * s, 1.78, -.3, bevel=0, rot=(0, 0, -.5 * s), glow=True)                         # glowing eyes
+    for i in range(5): M.box('head', .07, .07 if i % 2 else .11, .04, A, -.16 + i * .08, 1.6, -.3, bevel=0, glow=True)                   # grin
+    M.cyl('head', .46, .03, 0x3a3040, 0, 1.98, .02, seg=12); M.cyl('head', .2, .26, 0x3a3040, 0, 2.12, .02, r2=.12, seg=10)               # floppy hat
+    M.ball('body', .8 * w, .2, .5, 0xd9c070, 0, 1.45, 0)                                                                               # straw collar
+    for i in range(3): M.box('body', .14, .14, .03, (0xa83a2a, 0x3a6aa8, 0xd9c070)[i], -.2 + i * .2, 1.0 + (i % 2) * .2, -.215, bevel=.01)   # patches
+    M.box('body', .7 * w, .08, .43, 0x8a6a3a, 0, .86, 0, bevel=.02)
+    for s, n in ((-1, 'L'), (1, 'R')): M.box('arm' + n, .3 * w, .06, .3, 0xd9c070, .47 * w * s, .92, 0, bevel=.01); M.box('leg' + n, .3 * w, .06, .34, 0xd9c070, .17 * w * s, .22, 0, bevel=.01)
+
+
+def jab(M, L):
+    A, D, G = L['accent'], L['dark'], L['main']
+    person(M, L, sleeve=L['skin'], glove=L['skin'], boot=L['skin'], legs=G, pad=False)
+    M.ball('head', .5, .34, .5, 0x2a1a14, 0, 1.84, .03); M.ball('head', .2, .2, .2, 0x2a1a14, 0, 2.02, .1)                                # hair in a bun
+    M.box('head', .47, .07, .47, A, 0, 1.84, 0, bevel=.02); M.box('head', .07, .05, .3, A, .1, 1.8, .36, bevel=.01, rot=(.5, .2, 0))       # headband
+    M.box('body', .72, .06, .42, TEAM, 0, 1.4, 0, bevel=.02)
+    for s in (-1, 1): M.box('body', .1, .5, .03, darker(G, .85), .1 * s, 1.2, -.215, bevel=0, rot=(0, 0, .35 * s))                         # crossed gi collar
+    M.box('body', .74, .1, .44, BLACK, 0, .9, 0, bevel=.02); M.box('body', .08, .26, .04, BLACK, .08, .76, -.22, bevel=.01)              # black belt
+    for s, n in ((-1, 'L'), (1, 'R')): M.ball('arm' + n, .3, .22, .32, G, .47 * s, 1.4, 0); M.box('arm' + n, .22, .12, .25, A, .47 * s, .95, 0, bevel=.02); M.box('leg' + n, .27, .08, .31, WHITE, .17 * s, .22, 0, bevel=.02)
+
+
+def marlow(M, L):
+    A, D, G = L['accent'], L['dark'], L['main']
+    person(M, L, sleeve=D, glove=BLACK, boot=BLACK, face=False)
+    M.box('head', .47, .2, .47, D, 0, 1.86, .01, bevel=.08)                                                                            # knit cap
+    M.box('head', .46, .16, .46, D, 0, 1.58, .01, bevel=.05)                                                                           # mask over the mouth
+    M.box('head', .4, .1, .05, BLACK, 0, 1.74, -.225, bevel=.02)                                                                       # goggles
+    for s in (-1, 1): M.cyl('head', .06, .06, A, .11 * s, 1.74, -.25, axis='z', seg=8, glow=True)
+    M.box('body', .56, .4, .08, D, 0, 1.18, -.2, bevel=.03)
+    for i in range(3): M.box('body', .12, .12, .06, BLACK, -.18 + i * .18, 1.04, -.24, bevel=.02)
+    M.box('body', .08, .75, .04, BLACK, 0, 1.14, -.21, bevel=0, rot=(0, 0, -.6))
+    M.box('body', .3, .4, .16, D, 0, 1.16, .27, bevel=.04); M.cyl('body', .012, .5, BLACK, .12, 1.6, .3, seg=6); M.ball('body', .05, .05, .05, A, .12, 1.86, .3, glow=True)   # radio pack
+    for s, n in ((-1, 'L'), (1, 'R')): M.box('leg' + n, .27, .12, .31, BLACK, .17 * s, .5, 0, bevel=.03)
+
+
+def saffron(M, L):
+    A, D, G = L['accent'], L['dark'], L['main']
+    person(M, L, boot=BLACK, legs=D)
+    M.cyl('head', .22, .2, WHITE, 0, 1.98, 0, seg=12); M.ball('head', .56, .3, .56, WHITE, 0, 2.14, 0)                                    # tall chef hat
+    M.ball('head', .48, .3, .3, 0x2a1a14, 0, 1.72, .14)
+    M.box('body', .46, .7, .04, A, 0, .98, -.215, bevel=.02); M.box('body', .74, .06, .43, A, 0, 1.02, 0, bevel=.01)                       # apron
+    for i in range(2):
+        for s in (-1, 1): M.ball('body', .05, .05, .04, D, .12 * s, 1.34 - i * .12, -.215)
+    M.ball('body', .46, .12, .38, 0xe03a3a, 0, 1.46, -.02)                                                                             # neckerchief
+    M.box('body', .16, .12, .05, WHITE, .2, .8, -.23, bevel=.02)
+    for s, n in ((-1, 'L'), (1, 'R')): M.box('arm' + n, .23, .1, .26, G, .47 * s, .95, 0, bevel=.03)
+
+
+def pip(M, L):
+    A, D, G = L['accent'], L['dark'], L['main']
+    person(M, L, sleeve=WHITE, boot=G, legs=D)
+    M.ball('head', .5, .32, .5, G, 0, 1.86, .01); M.box('head', .4, .04, .3, G, 0, 1.84, -.34, bevel=.01); M.ball('head', .16, .16, .06, WHITE, 0, 1.92, -.24)   # cap
+    M.ball('head', .46, .3, .28, 0x6b3a22, 0, 1.66, .14)
+    M.box('body', .72, .64, .41, G, 0, 1.12, 0, bevel=.1); M.box('body', .12, .64, .42, WHITE, 0, 1.12, 0, bevel=.03)                      # vest with a stripe
+    M.box('body', .44, .46, .22, A, 0, 1.14, .29, bevel=.07); M.box('body', .3, .14, .06, D, 0, 1.06, .41, bevel=.02)                      # backpack
+    for i in range(3): M.ball('body', .11, .11, .09, (0xff5a8a, 0x59e08a, 0x58a0ff)[i], -.2 + i * .2, .8, -.22, glow=True)                # three capsules on the belt
+    for s in (-1, 1): M.ball('body', .1, .14, .1, A, .16 * s, 1.44, .34)
+    for s, n in ((-1, 'L'), (1, 'R')): M.box('arm' + n, .22, .1, .25, A, .47 * s, .93, 0, bevel=.02)
+
+
+HEROES = dict(blitz=blitz, lanternjack=lanternjack, jab=jab, marlow=marlow, saffron=saffron, pip=pip, brickjaw=brickjaw, bulwark=bulwark, hex9=hex9, kerplunk=kerplunk, tundra=tundra, vex=vex, kiro=kiro, calloway=calloway, pyra=pyra, rosa=rosa, mend=mend, tempo=tempo, sprocket=sprocket, juniper=juniper, quill=quill)
 
 
 # ------------------------------------------------------------------ props (each is one part called 'body')

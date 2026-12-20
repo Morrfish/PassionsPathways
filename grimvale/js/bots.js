@@ -1,4 +1,4 @@
-/* Genre Clash: computer players. They fill the empty places on both teams so a match can be practiced alone.
+/* Grimvale: computer players. They fill the empty places on both teams so a match can be practiced alone.
    Each one finds a path to the objective, picks the nearest enemy it can see, aims (not perfectly), and uses its powers.
    diff: 0 easy, 1 normal, 2 hard. */
 (function () {

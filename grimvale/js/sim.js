@@ -1,4 +1,4 @@
-/* Genre Clash: the match engine. Movement, weapons, powers and the rules of each game mode.
+/* Grimvale: the match engine. Movement, weapons, powers and the rules of each game mode.
    The host's browser runs all of this. A guest only runs control() for their own hero and shows what the host sends.
    GC.S is the whole match: players, flying shots, things heroes put down, zones on the ground, and S.obj (the objective). */
 (function () {
@@ -155,7 +155,7 @@
   }
   function kill(t, src) {
     t.alive = false; t.hp = 0; t.deaths++; t.fx = {}; t.dash = null; t.beam = -1;
-    t.respawn = S.modeId === 'range' ? 2.5 : S.modeId === 'tdm' ? 4 : S.modeId === 'ctf' ? 8 : 6;
+    t.respawn = S.modeId === 'range' ? 2.5 : S.modeId === 'tdm' ? 4 : S.modeId === 'ctf' ? 8 : S.modeId === 'escort' && t.team === 0 ? 4.5 : 6;
     if (src && src !== t) src.kills++;
     ev('k', src ? src.id : -1, t.id);
     for (let i = S.deps.length - 1; i >= 0; i--) if (S.deps[i].o === t && S.deps[i].follow) removeDep(i);

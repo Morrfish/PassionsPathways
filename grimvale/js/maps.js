@@ -1,4 +1,4 @@
-/* Genre Clash: the arenas. Each map is a list of boxes on a flat floor.
+/* Grimvale: the arenas. Each map is a list of boxes on a flat floor.
    B(x, z, wide, deep, tall, color, lift) puts a box centered at x, z. sym() also puts a copy on the other side (turned around the middle),
    so both teams get the same map. Team 0 starts on the left (-x), team 1 on the right (+x). */
 (function () {
@@ -109,6 +109,64 @@
         B(-31, -2, 7, 8, 4, 0x9a5a3a); B(-15, 0, 9, 10, 5, 0x6f8598); B(-15, -18, 6, 4, 3, 0xb5895a); B(-32, -17, 5, 5, 2.5, 0xb5895a); B(-14, 14, 5, 5, 3, 0x9a5a3a); B(-30, 17, 4, 4, 2.2, 0xb5895a);
         B(3, -3, 9, 7, 5, 0x6f8598); B(2, 13, 6, 5, 3, 0x9a5a3a); B(3, -18, 5, 4, 2.5, 0xb5895a); B(-6, 10, 2, 2, 2.2, 0xb5895a); B(12, 10, 2, 2, 2.2, 0xb5895a);
         B(21, -3, 8, 8, 5, 0x6f8598); B(21, 12, 6, 6, 3, 0x9a5a3a); B(22, -20, 5, 3, 2.5, 0xb5895a); B(36, -18, 4, 4, 2.2, 0xb5895a); B(35, 13, 5, 5, 3, 0x9a5a3a);
+      }
+    }),
+    /* Gloomwood: Hold the Point, Team Battle, Capture the Flag, at night */
+    gloomwood: make({
+      name: 'Gloomwood', modes: ['control', 'tdm', 'ctf'], tex: 'stone', floor: 'grass', half: [40, 24], sky: 0x141a30, fog: 0x2a3350, ground: 0x2f4a3a, line: 0x3f5a4a, wall: 0x4a4f66,
+      spawns: [[-36, 0], [36, 0]], point: { x: 0, z: 0, r: 6 }, flags: [[-28, 0], [28, 0]],
+      build(B, sym) {
+        sym(-32.5, 0, 1.5, 10, 4, 0x6a708a);
+        sym(-22, -10, 5, 5, 3.5, 0x5a607a); sym(-22, 11, 2.5, 2.5, 2.2, 0x8a6a4a); sym(-14, 0, 2, 7, 3, 0x7a8098);
+        sym(-13, -17, 6, 3, 2.5, 0x5a607a); sym(-12, 14, 3, 6, 3, 0x6a708a);
+        sym(-7, -7, 1.6, 1.6, 6, 0x9aa0b8); sym(-7, 7, 1.6, 1.6, 6, 0x9aa0b8);                                   /* old pillars around the point */
+        sym(0, -14, 3, 3, 2.2, 0x8a6a4a); sym(-3, -20.5, 8, 2, 1.4, 0x5a607a); sym(-27, -18, 3, 3, 2.2, 0x8a6a4a);
+      }
+    }),
+    /* Star Station: a small arena for Hold the Point and Team Battle */
+    station: make({
+      name: 'Star Station', modes: ['control', 'tdm'], tex: 'metal', floor: 'tiles', half: [32, 22], sky: 0x05060f, fog: 0x141a2e, ground: 0x39424f, line: 0x58e0ff, wall: 0x2d3a4a,
+      spawns: [[-28, 0], [28, 0]], point: { x: 0, z: 0, r: 5.5 },
+      build(B, sym) {
+        sym(-23, 0, 1.5, 10, 4, 0x4a5a70); sym(-15, -10, 4, 4, 3, 0x58e0ff); sym(-15, 10, 4, 4, 3, 0xff8a2a);
+        sym(-9, 0, 1.4, 5, 2.6, 0x6a7a90); sym(-6, -15, 8, 2, 3.2, 0x4a5a70); sym(-5, 9, 2, 2, 5, 0xe8e8f2);
+        sym(0, -18.5, 10, 5, 1.4, 0x4a5a70); stairs(sym, -7, -18.5, 1, 5, 1.4); stairs(sym, 7, -18.5, -1, 5, 1.4);
+        sym(-24, -16, 3, 3, 2.2, 0xb5895a); sym(-20, 17, 5, 2.4, 2.6, 0x6a7a90);
+      }
+    }),
+    /* Coral Cove: Capture the Flag, Team Battle */
+    cove: make({
+      name: 'Coral Cove', modes: ['ctf', 'tdm'], tex: 'rock', floor: 'sand', half: [42, 24], sky: 0x5cc8e8, fog: 0xa8e4ee, ground: 0xe0cf9a, line: 0xc9b680, wall: 0x3f8a8a,
+      spawns: [[-38, 0], [38, 0]], flags: [[-29, 0], [29, 0]],
+      build(B, sym) {
+        sym(-34, -8, 1.5, 7, 5, 0x4f9a9a); sym(-34, 8, 1.5, 7, 5, 0x4f9a9a); sym(-25, -13, 6, 5, 3.5, 0xe8736a); sym(-24, 12, 3, 3, 2.2, 0xb5895a);
+        sym(-20, -4, 2, 5, 3, 0x5fb0a8); sym(-14, -6, 5, 5, 4, 0xf0a05a); sym(-13, 16, 7, 3, 2.5, 0xe8736a); sym(-8, 6, 2.4, 2.4, 2.2, 0xb5895a); sym(-6, -16, 3, 6, 3, 0x5fb0a8);
+        B(0, 0, 4, 4, 3.5, 0x8a7ac0); sym(0, -11, 2.5, 2.5, 2.2, 0xb5895a);                                        /* the big rock in the middle */
+      }
+    }),
+    /* Ember Forge: Push the Cart */
+    forge: make({
+      name: 'Ember Forge', modes: ['escort'], tex: 'rock', floor: 'ash', half: [50, 24], sky: 0x1a0806, fog: 0x4a1c10, ground: 0x3a302c, line: 0xff6a1a, wall: 0x4a3a36,
+      spawns: [[-46, -6], [46, 10]],
+      path: [[-38, -6], [-22, -6], [-22, 10], [-4, 10], [-4, -8], [14, -8], [14, 10], [38, 10]], checkpoint: 4,
+      build(B) {
+        B(-41, 5, 1.5, 9, 5, 0x5a4640); B(41, -2, 1.5, 9, 5, 0x5a4640); B(41, 20, 1.5, 6, 5, 0x5a4640);
+        B(-31, 3, 8, 8, 4, 0x6a4a3a); B(-30, -16, 5, 5, 3, 0x8a4a2a); B(-30, 17, 4, 4, 2.2, 0xb5895a);
+        B(-13, 1, 9, 9, 5, 0x5a4640); B(-14, -15, 5, 4, 2.5, 0x8a4a2a); B(-13, 18, 6, 4, 3, 0x6a4a3a); B(-4, -14, 2, 2, 2.2, 0xb5895a);
+        B(5, 2, 9, 9, 5, 0x5a4640); B(5, -17, 6, 4, 3, 0x6a4a3a); B(4, 17, 5, 5, 2.5, 0x8a4a2a); B(14, 15, 2, 2, 2.2, 0xb5895a);
+        B(22, 0, 8, 9, 5, 0x5a4640); B(22, 18, 5, 4, 2.5, 0x8a4a2a); B(23, -15, 6, 5, 3, 0x6a4a3a); B(37, -14, 4, 4, 2.2, 0xb5895a); B(33, -3, 5, 5, 3, 0x6a4a3a);
+      }
+    }),
+    /* Market Row: Push the Cart */
+    market: make({
+      name: 'Market Row', modes: ['escort'], tex: 'brick', floor: 'cobble', half: [48, 22], sky: 0xf0a868, fog: 0xf2d2a8, ground: 0x9a8f80, line: 0x6a6258, wall: 0x8a5a4a,
+      spawns: [[-44, 6], [44, -6]],
+      path: [[-37, 6], [-26, 6], [-26, -9], [-8, -9], [-8, 8], [10, 8], [10, -6], [37, -6]], checkpoint: 4,
+      build(B) {
+        B(-40, -5, 1.5, 9, 5, 0x9a6a5a); B(41, 3, 1.5, 8, 5, 0x9a6a5a); B(41, -15, 1.5, 7, 5, 0x9a6a5a);
+        B(-34, -4, 7, 8, 4, 0xc9a070); B(-33, 16, 6, 5, 3, 0xa8584a); B(-17, 0, 9, 9, 5, 0xd9b888); B(-17, -18, 6, 4, 3, 0xa8584a); B(-18, 14, 5, 5, 2.5, 0x6a8ab0);
+        B(1, -1, 9, 9, 5, 0xc9a070); B(1, 17, 6, 4, 3, 0x6a8ab0); B(0, -16, 5, 5, 2.5, 0xa8584a); B(-8, 14, 2, 2, 2.2, 0xb5895a); B(10, -12, 2, 2, 2.2, 0xb5895a);
+        B(20, 4, 8, 8, 4, 0xd9b888); B(20, -16, 7, 4, 3, 0x6a8ab0); B(31, 5, 5, 6, 3.5, 0xa8584a); B(33, -17, 4, 4, 2.2, 0xb5895a); B(22, 16, 4, 4, 2.2, 0xb5895a); B(34, 15, 5, 3, 2.5, 0xc9a070);
       }
     }),
     /* Training Room */

@@ -1,11 +1,11 @@
-/* Genre Clash: what you see and touch. The 3D view, the HUD, the menus, sound, and passing the match between the host and guests.
+/* Grimvale: what you see and touch. The 3D view, the HUD, the menus, sound, and passing the match between the host and guests.
    The host runs GC.S.tick() and sends everyone a small picture of the match 20 times a second ('s').
    A guest moves their own hero, sends where they are and what they press ('in'), and shows the rest from the host. */
 (function () {
   'use strict';
   const GC = window.GC, H = GC.HEROES, S = GC.S, Net = GC.Net, $ = id => document.getElementById(id);
   const TEAM = [0x4aa3ff, 0xff5a4a], TNAME = ['Blue', 'Red'], NOLOCK = /[?&]nolock/.test(location.search);
-  const store = (k, v) => { try { if (v === undefined) return localStorage.getItem('genreclash.' + k); localStorage.setItem('genreclash.' + k, v); } catch (e) { return null; } };
+  const store = (k, v) => { try { if (v === undefined) return localStorage.getItem('grimvale.' + k); localStorage.setItem('grimvale.' + k, v); } catch (e) { return null; } };
   const G = GC.game = { state: 'menu', host: true, online: false, myId: 0, members: [], set: { mode: 'control', bots: 1, diff: 1 }, name: store('name') || '', hero: +(store('hero') || 5), sens: +(store('sens') || 1), overlay: null, press: [], keys: {}, mouse: [false, false, false], locked: false, browse: false };
   const me = () => S.players[G.myId];
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -76,6 +76,8 @@
       else if (kind === 'sand') { dots(700, .86, 1.14, 3); g.strokeStyle = shade(.72); g.lineWidth = 1.5; for (let i = 0; i < 5; i++) { let x = rnd() * n, y = rnd() * n; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 4; k++) { x += (rnd() - .5) * 40; y += (rnd() - .5) * 40; g.lineTo(x, y); } g.stroke(); } }
       else if (kind === 'concrete') { dots(600, .88, 1.1, 3); g.lineWidth = 2; g.strokeRect(0, 0, n, n); g.beginPath(); g.moveTo(n / 2, 0); g.lineTo(n / 2, n); g.stroke(); }
       else if (kind === 'tatami') { for (let i = 0; i < n; i += 4) { g.fillStyle = shade(.9 + rnd() * .2); g.fillRect(0, i, n, 2); } g.lineWidth = 5; g.strokeRect(0, 0, n, n / 2); g.strokeRect(0, n / 2, n, n / 2); }
+      else if (kind === 'ash') { dots(700, .8, 1.15, 3); g.strokeStyle = hex(line); g.lineWidth = 2; for (let i = 0; i < 4; i++) { let x = rnd() * n, y = rnd() * n; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 4; k++) { x += (rnd() - .5) * 44; y += (rnd() - .5) * 44; g.lineTo(x, y); } g.stroke(); } }
+      else if (kind === 'cobble') { g.fillStyle = hex(line); g.fillRect(0, 0, n, n); const q = n / 8; for (let r = 0; r < 8; r++) for (let c = -1; c < 8; c++) { g.fillStyle = shade(.85 + rnd() * .3); g.fillRect(c * q + (r % 2) * q / 2 + 1.5, r * q + 1.5, q - 3, q - 3); } }
       else if (kind === 'snow') { dots(500, .93, 1.04, 4); g.fillStyle = '#ffffff'; for (let i = 0; i < 80; i++) g.fillRect(rnd() * n, rnd() * n, 2, 2); }
       else { dots(300, .9, 1.1, 3); g.lineWidth = 2; g.strokeRect(0, 0, n / 2, n / 2); g.strokeRect(n / 2, n / 2, n / 2, n / 2); g.strokeRect(0, n / 2, n / 2, n / 2); g.strokeRect(n / 2, 0, n / 2, n / 2); }
     });
@@ -160,7 +162,7 @@
     const m = me(); if (!m) return; const key = m.hero + (m.fx.ultw ? 'u' : '') + (GC.models[H[m.hero].id] ? 'm' : ''); if (key === vmKey && !force) return; vmKey = key;
     if (vm) camera.remove(vm); vm = new THREE.Group(); const h = H[m.hero];
     if (m.fx.ultw) { bx(vm, .05, .09, 1.2, 0xe8e8ff, .3, -.22, -.9); bx(vm, .08, .12, .22, h.look.accent, .3, -.22, -.3); }
-    else { const w = GC.buildWeapon(h); w.position.set(.26, -.22, -.5); w.scale.setScalar(.7); vm.add(w); if (h.look.gun === 'cannons' || h.look.gun === 'smg') { const w2 = GC.buildWeapon(h); w2.position.set(-.26, -.22, -.5); w2.scale.setScalar(.7); vm.add(w2); } }
+    else { const w = GC.buildWeapon(h); w.position.set(.26, -.22, -.5); w.scale.setScalar(.7); vm.add(w); if (h.look.gun === 'cannons' || h.look.gun === 'smg' || h.look.gun === 'gloves') { const w2 = GC.buildWeapon(h); w2.position.set(-.26, -.22, -.5); w2.scale.setScalar(.7); vm.add(w2); } }
     bx(vm, .075, .075, .26, h.look.skin, .26, -.3, -.4); camera.add(vm);
   }
 
@@ -323,7 +325,7 @@
   let pv = null;
   function drawPreview(dt) {
     if (G.overlay !== 'pick' && !G.browse) return;
-    if (!pv) { pv = { r: new THREE.WebGLRenderer({ canvas: $('pv'), antialias: true, alpha: true }), s: new THREE.Scene(), c: new THREE.PerspectiveCamera(34, 200 / 230, .1, 50), g: null, key: '' }; pv.r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); pv.r.setSize(200, 230, false); pv.s.add(new THREE.HemisphereLight(0xffffff, 0x555577, 1)); const l = new THREE.DirectionalLight(0xffffff, .7); l.position.set(3, 5, 4); pv.s.add(l); pv.c.position.set(0, 1.45, 4.5); pv.c.lookAt(0, 1.15, 0); }
+    if (!pv) { pv = { r: new THREE.WebGLRenderer({ canvas: $('pv'), antialias: true, alpha: true }), s: new THREE.Scene(), c: new THREE.PerspectiveCamera(34, 200 / 230, .1, 50), g: null, key: '' }; pv.r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); pv.r.setSize(200, 230, false); pv.s.add(new THREE.HemisphereLight(0xffffff, 0x555577, 1)); const l = new THREE.DirectionalLight(0xffffff, .7); l.position.set(3, 5, 4); pv.s.add(l); pv.c.position.set(0, 1.5, 5.4); pv.c.lookAt(0, 1.25, 0); }
     const h = H[pickSel], m = me(), team = !G.browse && m ? m.team : 0, key = h.id + team + (GC.models[h.id] ? 'm' : '');
     if (key !== pv.key) { const ry = pv.g ? pv.g.rotation.y : Math.PI + .5; if (pv.g) pv.s.remove(pv.g); pv.g = GC.buildHero(h, TEAM[team]); pv.g.rotation.y = ry; pv.g.parts.armR.rotation.x = 1.25; if (pv.g.parts.two) pv.g.parts.armL.rotation.x = 1.25; pv.s.add(pv.g); pv.key = key; }
     pv.g.rotation.y += dt * .8; pv.r.render(pv.s, pv.c);
