@@ -24,6 +24,16 @@ Read `pixel-toon-studio/CARTOON-FORMAT.md` first: it lists every field. `cartoon
 7. Changing a cartoon that is already live: add 1 to its `version` and keep its `id`. The project then offers "Update it", which keeps
    the recordings, added words and anything edited there. Text and sound left untouched are replaced by the new version.
 
+## Long episodes (more than a minute or so)
+
+Don't hand-write the JSON. Write a script in `pixel-toon-studio/episodes/epN.mjs`
+the way `ep1.mjs` to `ep5.mjs` (the Maple Street series) do: scenes on a backdrop
+from `episodes/sets.mjs`, made of beats from `episodes/lib.mjs` (`say`, `walk`,
+`enter`, `throwAt`, `give`, `zoom`, `par` for things at the same time). Then run
+`node episodes/build.mjs`, which writes the cartoon files, adds them to the shelf
+list and prints how long each one runs. About 95 spoken lines makes 6 to 7 minutes.
+Check with `tools/preview.mjs` and look at the pictures as usual.
+
 ## Changing the studio itself
 - `js/engine.js` draws cartoons (layers, actions, text kinds). `js/sound.js` holds the sound effects (`SFX`) and stock songs (`SONGS`).
   `js/app.js` is the editor. `js/store.js` saves projects in the browser.
