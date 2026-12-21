@@ -28,13 +28,21 @@ var TOWERS = {
 };
 var TKEYS = ['archer','rune','ballista','fire','wall','perch'];
 var PADS = [82, 191, 300, 664, 773, 881];
-var WAVES = [
-  [['draugr',9,2.2],['wolf',2,6]],
-  [['draugr',11,1.7],['wolf',8,1.9],['raven',2,7]],
-  [['draugr',13,1.5],['wolf',9,1.9],['troll',3,7],['raven',6,3.2]],
-  [['draugr',16,1.3],['wolf',13,1.5],['troll',5,5],['raven',10,2.2]],
-  [['giant',1,1],['draugr',18,1.4],['wolf',14,1.6],['troll',6,5.5],['raven',10,2.6]]
-];
+var BATTLES = 10, WAVES = [], unlocked = 1;
+try{ unlocked = Math.max(1, Math.min(BATTLES, +localStorage.getItem('luke-battle') || 1)); }catch(e){}
+function heat(b, w){ return b*.15 + w*(.7 + b*.1); }                      // how tough a wave is
+function wavesFor(b){                                            // each battle is longer and tougher than the one before
+  var n = b < 1 ? 3 : b < 3 ? 4 : b < 7 ? 5 : 6, out = [];
+  for(var w = 0; w < n; w++){
+    var d = heat(b, w), L = [['draugr', Math.round(9 + 2.2*d), Math.max(.95, 2.2 - .2*d)]];
+    L.push(['wolf', d < 1 ? 2 : Math.round(2 + 3*d), d < 1 ? 6 : Math.max(1.2, 2.1 - .15*d)]);
+    if(d >= 1) L.push(['raven', Math.round(d*2.6), Math.max(1.9, 7 - d*1.3)]);
+    if(d >= 1.8) L.push(['troll', Math.round((d - .8)*1.5), Math.max(3.6, 8 - d*.7)]);
+    if(w === n - 1 && b >= 2) L.unshift(['giant', b >= 9 ? 3 : b >= 6 ? 2 : 1, 22]);
+    out.push(L);
+  }
+  return out;
+}
 var BOONS = [
   {k:'axe',    icon:'axe',      name:'Sharper Axes',   tip:'Axes hit much harder'},
   {k:'hammer', icon:'p-hammer', name:'Thunder Hammer', tip:'Stronger lightning'},
@@ -58,21 +66,22 @@ function beep(f, d, type, vol, slide){
 }
 
 // ---------- state ----------
-function start(){
-  S = {t:0, gold:160, hp:300, max:300, wave:-1, queue:[], rest:3, foes:[], shots:[], fx:[], pads:PADS.map(function(){ return null; }),
+function start(b){
+  b = typeof b === 'number' ? b : 0; WAVES = wavesFor(b);
+  S = {b:b, t:0, gold:160 + b*40, hp:300, max:300, wave:-1, queue:[], rest:3, foes:[], shots:[], fx:[], pads:PADS.map(function(){ return null; }),
        lv:{axe:1, hammer:1, horn:1, shield:1}, cd:{hammer:4, horn:2, shield:6}, axeT:0, pose:0, poseT:0, hitT:0, shieldT:0,
        menu:null, boon:false, over:false, msg:'', msgT:0, shake:0, kills:0};
-  running = true; show(null); say('Creatures are coming! Tap a stone pad to build.', 4);
+  running = true; show(null); say(b ? 'Battle ' + (b + 1) + ': build fast, they are tougher now!' : 'Creatures are coming! Tap a stone pad to build.', 4);
 }
 function say(m, t){ S.msg = m; S.msgT = t || 2.5; }
 function nextWave(){
   S.wave++; var list = [];
   WAVES[S.wave].forEach(function(e){ for(var i = 0; i < e[1]; i++) list.push({k:e[0], at:(e[0] === 'giant' ? 6 : 1.5) + i*e[2] + Math.random()*.8}); });
   list.sort(function(a, b){ return a.at - b.at; }); S.queue = list; S.waveT = 0;
-  say(S.wave === WAVES.length - 1 ? 'FINAL WAVE: the Frost Giant is coming!' : 'Wave ' + (S.wave + 1) + ' of ' + WAVES.length, 3.2); beep(196, .5, 'sawtooth', .06, 98);
+  say(S.wave === WAVES.length - 1 ? (S.b >= 2 ? 'FINAL WAVE: the Frost Giant is coming!' : 'FINAL WAVE!') : 'Wave ' + (S.wave + 1) + ' of ' + WAVES.length, 3.2); beep(196, .5, 'sawtooth', .06, 98);
 }
 function spawn(k){
-  var C = CREATURES[k], side = Math.random() < .5 ? -1 : 1, grow = 1 + S.wave*.2;
+  var C = CREATURES[k], side = Math.random() < .5 ? -1 : 1, grow = 1 + heat(S.b, S.wave)*.2;
   S.foes.push({k:k, side:side, x:side < 0 ? -50 : W + 50, hp:C.hp*grow, max:C.hp*grow, t:Math.random()*2, stun:0, hit:0});
 }
 function fy(f){ return GROUND - (CREATURES[f.k].fly || 0) - CREATURES[f.k].h*.5; }      // creature centre height
@@ -166,19 +175,30 @@ function usePower(k){
   POWERS.forEach(function(P){ if(P.k === k) S.cd[k] = P.cd; });
 }
 function win(){ S.over = true; running = false; beep(523, .15, 'triangle', .07); setTimeout(function(){ beep(784, .4, 'triangle', .07); }, 170);
-  end(true, 'The throne stands!', 'King Luke smashed the Frost Giant and every creature that came with it. Skol! You defeated ' + S.kills + ' creatures.'); }
+  if(S.b + 2 > unlocked){ unlocked = Math.min(BATTLES, S.b + 2); try{ localStorage.setItem('luke-battle', unlocked); }catch(e){} }
+  var more = S.b + 1 < BATTLES;
+  end(true, more ? 'Battle ' + (S.b + 1) + ' won!' : 'The throne stands forever!', (more ? 'King Luke held the throne. Skol! ' : 'King Luke won all ' + BATTLES + ' battles. Skol! ') + 'You defeated ' + S.kills + ' creatures.' + (more ? ' The next battle is bigger.' : '')); }
 function lose(){ S.over = true; running = false; beep(90, .8, 'sawtooth', .08, 40);
-  end(false, 'The throne has fallen!', 'The creatures broke through on wave ' + (S.wave + 1) + '. Build a Spike Wall on each side early, and save Thunder Hammer for big crowds.'); }
+  end(false, 'The throne has fallen!', 'The creatures broke through on wave ' + (S.wave + 1) + ' of battle ' + (S.b + 1) + '. Build a Spike Wall on each side early, and save Thunder Hammer for big crowds.'); }
 
 // ---------- menus ----------
 function show(id){ ['title','end'].forEach(function(n){ document.getElementById(n).classList.toggle('on', n === id); }); }
 function end(won, t, p){
   document.getElementById('endI').src = 'sprites/' + (won ? 'luke-win' : 'luke-lose') + '.webp';
   document.getElementById('endT').textContent = t; document.getElementById('endP').textContent = p;
-  var a = document.getElementById('endA'); a.textContent = won ? 'Play again' : 'Try again'; a.onclick = start; show('end');
+  var a = document.getElementById('endA'); var b = S.b, more = b + 1 < BATTLES; a.textContent = won ? (more ? 'Next battle' : 'Play again') : 'Try again'; a.onclick = function(){ start(won ? (more ? b + 1 : 0) : b); }; show('end');
 }
-document.getElementById('go').onclick = start;
-document.getElementById('endB').onclick = function(){ S = null; show('title'); };
+function menu(){
+  var box = document.getElementById('battles'); box.innerHTML = ''; S = null;
+  for(var i = 0; i < BATTLES; i++) (function(i){
+    var b = document.createElement('button'), open = i < unlocked; b.className = 'lv' + (open ? (i < unlocked - 1 ? ' done' : ' now') : ' lock');
+    b.textContent = open ? (i + 1) : '\uD83D\uDD12'; b.disabled = !open; b.setAttribute('aria-label', 'Battle ' + (i + 1));
+    b.onclick = function(){ start(i); }; box.appendChild(b);
+  })(i);
+  show('title');
+}
+document.getElementById('endB').onclick = menu;
+menu();
 
 // ---------- input ----------
 function pos(e){ var r = cv.getBoundingClientRect();
@@ -277,7 +297,7 @@ function drawBoons(){
 function drawHud(){
   g.fillStyle = 'rgba(8,12,30,.72)'; g.fillRect(0, 0, W, 50);
   sprFit('coin', 30, 25, 34) || ell(30, 25, 15, 15, '#ffd84a'); text(S.gold, 54, 34, 26, '#ffd84a', 'left');
-  text(S.wave < 0 ? 'Get ready' : 'Wave ' + (S.wave + 1) + ' / ' + WAVES.length, 250, 33, 22, '#fff');
+  text(S.wave < 0 ? 'Get ready' : 'Battle ' + (S.b + 1) + ': wave ' + (S.wave + 1) + '/' + WAVES.length, 250, 33, 19, '#fff');
   text('THRONE', 560, 31, 15, '#c9d4ff', 'right'); g.fillStyle = '#1a2040'; rr(572, 14, 360, 22, 11); g.fill();
   g.fillStyle = S.hp/S.max < .3 ? '#ff6b5a' : '#5ad07a'; rr(572, 14, Math.max(22, 360*S.hp/S.max), 22, 11); g.fill(); text(Math.ceil(S.hp), 752, 31, 14, '#fff');
   POWERS.forEach(function(P){ var c = S.cd[P.k], ready = c <= 0;

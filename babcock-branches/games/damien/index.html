@@ -21,10 +21,15 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-rad
 .btn{font:inherit;font-weight:bold;font-size:clamp(15px,3cqw,24px);padding:.5em 1.5em;margin:.25em;border:0;border-radius:999px;background:#e2574c;color:#fff;box-shadow:0 5px 0 #8f2c25;cursor:pointer}
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #8f2c25}
 .btn.alt{background:#4d7a2a;box-shadow:0 5px 0 #2c4a10}
-.ov h1.logo{margin:0 0 .1em;line-height:0}.ov h1.logo img{width:min(58%,500px);height:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+.ov h1.logo{margin:0 0 .1em;line-height:0}.ov h1.logo img{width:min(40%,380px);height:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
 .face{height:26%;width:auto;margin-bottom:.4em;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
 .back{position:absolute;left:1.2%;bottom:1.5%;font-size:clamp(10px,1.6cqw,14px);color:#cfe6b8;text-decoration:none;background:rgba(0,0,0,.45);padding:.3em .8em;border-radius:999px;z-index:3}
-#fs{font-size:clamp(11px,2cqw,16px);background:#2b3b4a;box-shadow:0 4px 0 #141d26}
+.lvh{margin:.1em 0 .3em;font-size:clamp(11px,2cqw,17px);color:#ffd84a;font-weight:bold}
+#nights{display:grid;grid-template-columns:repeat(6,1fr);gap:.9cqw;width:min(60%,520px);margin:0 auto .6em}
+.lv{font:inherit;font-weight:bold;font-size:clamp(14px,2.8cqw,24px);padding:.35em 0;border:0;border-radius:12px;background:#e2574c;color:#fff;box-shadow:0 4px 0 #8f2c25;cursor:pointer}
+.lv.done{background:#4d7a2a;box-shadow:0 4px 0 #2c4a10}.lv.lock{background:#3a4438;box-shadow:0 4px 0 #1c231b;opacity:.6;cursor:default}
+.lv:active{transform:translateY(2px)}
+#fs{position:absolute;right:1.2%;bottom:1.5%;margin:0;font-size:clamp(11px,2cqw,16px);background:#2b3b4a;box-shadow:0 4px 0 #141d26}
 </style>
 </head>
 <body>
@@ -35,6 +40,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-rad
     <h1 class="logo"><img src="sprites/logo.webp" alt="Damien's Garage Defense"></h1>
     <p>Zombies are shuffling up the driveway! Build Damien's homemade gadgets on the lawn to stop them before they reach the garage.</p>
     <p><b>How to play:</b> collect falling bolts for scrap. Tap a gadget card, then tap the lawn to build it. Tap a lane beside the garage to send Damien there; he blasts zombies by himself.</p>
+    <div class="lvh">Pick a night (beat one to open the next)</div>
     <div id="nights"></div>
     <div><button class="btn" id="fs">&#x26F6; Full screen</button></div>
   </div>
@@ -57,6 +63,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-rad
   };
 })();
 </script>
-<script src="game.js?v=5"></script>
+<script src="game.js?v=6"></script>
 </body>
 </html>

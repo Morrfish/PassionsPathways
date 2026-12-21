@@ -28,11 +28,22 @@ var ZTYPES = {
   runner: {hp:150,  sp:42, dps:20, w:2},
   brute:  {hp:1500, sp:11, dps:70, w:6}
 };
+var ALLC = ['magnet','coil','punch','mower','chainsaw','gum','catapult'];
 var NIGHTS = [
-  {name:'Night 1', len:75,  from:9.5, to:4.2, mix:{walker:1}, late:{walker:3,hardhat:1}, finale:8,  cards:['magnet','coil','punch','mower'], scrap:150},
-  {name:'Night 2', len:95,  from:9,   to:3.6, mix:{walker:3,runner:1}, late:{walker:3,hardhat:2,runner:2}, finale:12, cards:['magnet','coil','punch','mower','chainsaw','gum'], scrap:150},
-  {name:'Night 3', len:115, from:8,   to:2.6, mix:{walker:3,hardhat:1,runner:1}, late:{walker:3,hardhat:3,runner:3,brute:1}, finale:16, cards:['magnet','coil','punch','mower','chainsaw','gum','catapult'], scrap:200}
+  {name:'Night 1', len:75,  from:9.5, to:4.2, mix:{walker:1}, late:{walker:3,hardhat:1}, finale:8,  cards:ALLC.slice(0,4), scrap:150},
+  {name:'Night 2', len:95,  from:9,   to:3.6, mix:{walker:3,runner:1}, late:{walker:3,hardhat:2,runner:2}, finale:12, cards:ALLC.slice(0,6), scrap:150},
+  {name:'Night 3', len:115, from:8,   to:2.6, mix:{walker:3,hardhat:1,runner:1}, late:{walker:3,hardhat:3,runner:3,brute:1}, finale:16, cards:ALLC, scrap:200}
 ];
+// nights 4 to 12 get longer, faster and tougher a little at a time
+(function(){
+  for(var n = 3; n < 12; n++){
+    var k = n - 2;                       // 1..9
+    NIGHTS.push({name:'Night ' + (n + 1), len:115 + k*7, from:Math.max(6.8, 8 - k*.15), to:Math.max(1.7, 2.6 - k*.1),
+      mix:{walker:3, hardhat:1 + (k/3|0), runner:1 + (k/3|0)},
+      late:{walker:3, hardhat:3 + (k/2|0), runner:3 + (k/2|0), brute:1 + (k/3|0)},
+      finale:16 + k*2, cards:ALLC, scrap:200 + Math.min(100, k*25), hpm:1 + k*.035});
+  }
+})();
 var S = null, selected = null, removing = false, last = 0, running = false;
 var unlocked = 1; try{ unlocked = Math.max(1, +localStorage.getItem('damien-garage-night') || 1); }catch(e){}
 
@@ -66,7 +77,7 @@ function pick(mix){
 }
 function spawn(type, row){
   var T = ZTYPES[type];
-  S.zombies.push({type:type, row:row == null ? (Math.random()*ROWS|0) : row, x:W + 30 + Math.random()*40, hp:T.hp, max:T.hp, slow:0, bite:0, wob:Math.random()*6, hit:0});
+  S.zombies.push({type:type, row:row == null ? (Math.random()*ROWS|0) : row, x:W + 30 + Math.random()*40, hp:T.hp*(S.L.hpm||1), max:T.hp*(S.L.hpm||1), slow:0, bite:0, wob:Math.random()*6, hit:0});
 }
 function cellAt(x, y){
   var c = Math.floor((x - FX) / CW), r = Math.floor((y - FY) / CH);
@@ -161,7 +172,7 @@ function win(){
   S.over = true; running = false; beep(660, .15, 'triangle', .07); setTimeout(function(){ beep(880, .3, 'triangle', .07); }, 160);
   if(S.n + 2 > unlocked){ unlocked = Math.min(NIGHTS.length, S.n + 2); try{ localStorage.setItem('damien-garage-night', unlocked); }catch(e){} }
   var more = S.n + 1 < NIGHTS.length;
-  end('The garage is safe!', more ? 'Damien held them off. But the next night brings tougher zombies, and a new gadget.' : 'Damien beat every zombie in town. The garage is safe for good!', more ? 'Next night' : 'Play again', function(){ start(more ? S.n + 1 : 0); });
+  end('The garage is safe!', more ? 'Damien held them off. Night ' + (S.n + 1) + ' of ' + NIGHTS.length + ' is done, and the next one brings tougher zombies.' : 'Damien beat every zombie in town. The garage is safe for good!', more ? 'Next night' : 'Play again', function(){ start(more ? S.n + 1 : 0); });
 }
 function lose(){ S.over = true; running = false; beep(90, .7, 'sawtooth', .08); end('The zombies got in!', 'They reached the garage. Build more Zap Coils early and keep a Scrap Magnet or two at the back.', 'Try again', function(){ start(S.n); }); }
 
@@ -171,8 +182,8 @@ function end(t, p, a, fn){ document.getElementById('endI').src = 'sprites/' + (/
 function menu(){
   var box = document.getElementById('nights'); box.innerHTML = '';
   NIGHTS.forEach(function(L, i){
-    var b = document.createElement('button'); b.className = 'btn' + (i ? ' alt' : ''); b.textContent = i < unlocked ? L.name : L.name + ' \uD83D\uDD12';
-    b.disabled = i >= unlocked; if(b.disabled) b.style.opacity = .5;
+    var b = document.createElement('button'), open = i < unlocked; b.className = 'lv' + (open ? (i < unlocked - 1 ? ' done' : ' now') : ' lock');
+    b.textContent = open ? (i + 1) : '\uD83D\uDD12'; b.disabled = !open; b.setAttribute('aria-label', L.name);
     b.onclick = function(){ start(i); }; box.appendChild(b);
   });
   show('title');

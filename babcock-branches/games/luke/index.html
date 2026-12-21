@@ -21,10 +21,15 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-rad
 .btn{font:inherit;font-weight:bold;font-size:clamp(15px,3cqw,24px);padding:.5em 1.5em;margin:.25em;border:0;border-radius:999px;background:#e2574c;color:#fff;box-shadow:0 5px 0 #8f2c25;cursor:pointer}
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #8f2c25}
 .btn.alt{background:#3a5a9a;box-shadow:0 5px 0 #1d2f58}
-.ov h1.logo{margin:0 0 .1em;line-height:0}.ov h1.logo img{width:min(58%,500px);height:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+.ov h1.logo{margin:0 0 .1em;line-height:0}.ov h1.logo img{width:min(40%,380px);height:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
 .face{height:26%;width:auto;margin-bottom:.4em;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
 .back{position:absolute;left:1.2%;bottom:1.5%;font-size:clamp(10px,1.6cqw,14px);color:#cfe6b8;text-decoration:none;background:rgba(0,0,0,.45);padding:.3em .8em;border-radius:999px;z-index:3}
-#fs{font-size:clamp(11px,2cqw,16px);background:#2b3b4a;box-shadow:0 4px 0 #141d26}
+.lvh{margin:.1em 0 .3em;font-size:clamp(11px,2cqw,17px);color:#ffd84a;font-weight:bold}
+#battles{display:grid;grid-template-columns:repeat(5,1fr);gap:.9cqw;width:min(50%,440px);margin:0 auto .6em}
+.lv{font:inherit;font-weight:bold;font-size:clamp(14px,2.8cqw,24px);padding:.35em 0;border:0;border-radius:12px;background:#c9482f;color:#fff;box-shadow:0 4px 0 #6f2416;cursor:pointer}
+.lv.done{background:#3d6fa8;box-shadow:0 4px 0 #20405f}.lv.lock{background:#3a3f48;box-shadow:0 4px 0 #1c2026;opacity:.6;cursor:default}
+.lv:active{transform:translateY(2px)}
+#fs{position:absolute;right:1.2%;bottom:1.5%;margin:0;font-size:clamp(11px,2cqw,16px);background:#2b3b4a;box-shadow:0 4px 0 #141d26}
 </style>
 </head>
 <body>
@@ -33,15 +38,16 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-rad
   <a class="back" href="../../">&larr; Babcock Branches</a>
   <div class="ov on" id="title">
     <h1 class="logo"><img src="sprites/logo.webp" alt="Luke: Throne of Thunder"></h1>
-    <p>Norse creatures are storming King Luke's throne from both sides! Throw axes, call down thunder and build defenses to hold them off for five waves.</p>
+    <p>Norse creatures are storming King Luke's throne from both sides! Throw axes, call down thunder and build defenses to hold them off, battle after battle.</p>
     <p><b>How to play:</b> tap a creature to throw an axe. Tap a stone pad to build or upgrade a defense with gold. Tap the three round buttons when they light up: Thunder Hammer, War Horn and Shield Wall.</p>
-    <div><button class="btn" id="go">Defend the throne</button></div>
+    <div class="lvh">Pick a battle (win one to open the next)</div>
+    <div id="battles"></div>
     <div><button class="btn" id="fs">&#x26F6; Full screen</button></div>
   </div>
   <div class="ov" id="end">
     <img class="face" id="endI" alt="">
     <h2 id="endT"></h2><p id="endP"></p>
-    <div><button class="btn" id="endA"></button><button class="btn alt" id="endB">Title screen</button></div>
+    <div><button class="btn" id="endA"></button><button class="btn alt" id="endB">Pick a battle</button></div>
   </div>
 </div></div>
 <script>
@@ -57,6 +63,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-rad
   };
 })();
 </script>
-<script src="game.js?v=1"></script>
+<script src="game.js?v=2"></script>
 </body>
 </html>
