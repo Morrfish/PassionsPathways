@@ -11,7 +11,7 @@
 html,body{margin:0;min-height:100%}
 body{font-family:"Trebuchet MS",system-ui,sans-serif;color:var(--ink);min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden;
   background:#bfe3fb url(art/bg-sky.webp) top center/cover no-repeat fixed}
-.wrap{max-width:1000px;width:100%;margin:0 auto;padding:14px 16px 0;position:relative;z-index:1}
+.wrap{max-width:1180px;width:100%;margin:0 auto;padding:14px 16px 0;position:relative;z-index:1}
 .top{font-size:14px}.top a{color:#16405c;text-decoration:none;font-weight:bold;background:rgba(255,255,255,.7);padding:4px 10px;border-radius:999px}.top a:hover{background:#fff}
 /* hanging sign */
 .sign{margin:0 auto;width:min(620px,100%);aspect-ratio:1100/369;position:relative;z-index:3;text-align:center;
@@ -24,16 +24,16 @@ body{font-family:"Trebuchet MS",system-ui,sans-serif;color:var(--ink);min-height
 .tree{position:relative;margin-top:-34px;padding:0 0 50px}
 .tree::before{content:"";position:absolute;left:50%;bottom:-8px;width:300px;height:915px;max-height:100%;transform:translateX(-50%);
   background:url(art/trunk.webp) bottom center/100% auto no-repeat}
-.canopy{position:relative;z-index:1;padding:74px 22px 0;margin-bottom:76px;border-radius:120px 120px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;align-items:start;
+.canopy{position:relative;z-index:1;padding:74px 22px 0;margin-bottom:76px;border-radius:120px 120px 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px 10px;align-items:end;
   background:linear-gradient(rgba(20,70,20,.28),rgba(20,70,20,.28)),url(art/leaves.webp) top center/520px 520px}
 .canopy::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 34px);height:104px;background:url(art/leaves-edge.webp) top left/908px 104px repeat-x;
   -webkit-mask-image:linear-gradient(transparent,#000 34px);mask-image:linear-gradient(transparent,#000 34px);filter:brightness(.8)}
 .canopy.empty{display:block;padding:80px 20px 30px}
 .soon{width:fit-content;margin:20px auto 10px;padding:10px 20px;border-radius:999px;background:rgba(255,255,255,.9);font-weight:bold;color:#2c6a2f;text-align:center}
 .family{position:relative;margin:0 auto 34px;width:fit-content;max-width:100%;z-index:1}
-.family h2{margin:0 auto 12px;width:fit-content;padding:10px 40px 11px;font-size:19px;color:#fff4dc;text-shadow:0 2px 0 #5a2c0c;white-space:nowrap;
+.family h2{margin:14px auto 0;width:fit-content;padding:10px 40px 11px;font-size:19px;color:#fff4dc;text-shadow:0 2px 0 #5a2c0c;white-space:nowrap;
   background:url(art/plaque.webp) center/100% 100% no-repeat;filter:drop-shadow(0 4px 5px rgba(0,0,0,.35))}
-.branch{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 26px;padding:0 30px;position:relative}
+.branch{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:6px 26px;padding:0 30px;position:relative}
 .branch::after{content:"";position:absolute;left:-14px;right:-14px;bottom:18px;height:46px;z-index:0;
   background:url(art/branch.webp) center/100% 100% no-repeat;filter:drop-shadow(0 6px 5px rgba(0,0,0,.3))}
 .roots{margin-top:26px;margin-bottom:0}
@@ -53,12 +53,17 @@ body{font-family:"Trebuchet MS",system-ui,sans-serif;color:var(--ink);min-height
 .name{display:block;margin:24px auto 0;width:fit-content;max-width:100%;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.92);font-weight:bold;font-size:14px;color:var(--ink);position:relative;z-index:1;box-shadow:0 2px 4px rgba(0,0,0,.25)}
 .name i{display:block;font-style:normal;font-weight:normal;font-size:12px;color:#6b5540}
 .canopy .family{margin:0 auto 22px}
-.canopy .case{width:106px}
-.canopy .kids .case{width:88px}
+.canopy .case{width:96px}
+.canopy .kids .case{width:70px}
+.canopy .kids{gap:6px 8px;padding:0 4px}
+.name.play{background:#ffd84a}
 .canopy .ribbon .q{font-size:15px}.canopy .ribbon b{font-size:8px;letter-spacing:1px}
 .canopy .kids .ribbon .q{font-size:13px}.canopy .kids .ribbon b{font-size:7px}
-.canopy .branch{gap:6px 16px;padding:0 18px}
-.canopy .kids{margin-top:12px}
+.canopy .branch{gap:6px 10px;padding:0 12px}
+.canopy .kids{margin-bottom:14px}
+.canopy .family h2{font-size:16px;padding:9px 26px 10px}
+.soonbox .cover img{filter:saturate(.55) brightness(.9)}
+.roots h2{margin:0 auto 12px}
 .canopy .name{font-size:13px;margin-top:22px;padding:3px 10px}
 .canopy .name i{font-size:11px}
 /* opened case */
@@ -77,7 +82,8 @@ body{font-family:"Trebuchet MS",system-ui,sans-serif;color:var(--ink);min-height
 .btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #9c2f27}
 .btn.off{background:#b9ab95;box-shadow:0 5px 0 #8b7f6c;cursor:default;transform:none}
 .x{background:none;border:0;font:inherit;color:#7a5a3c;cursor:pointer;margin-left:10px;text-decoration:underline}
-@media (max-width:760px){.canopy{grid-template-columns:1fr;border-radius:90px 90px 0 0}}
+@media (max-width:1040px){.canopy{grid-template-columns:1fr 1fr;gap:6px 18px}.canopy .case{width:106px}.canopy .kids .case{width:88px}}
+@media (max-width:620px){.canopy{grid-template-columns:1fr;border-radius:90px 90px 0 0}}
 @media (max-width:600px){.canopy{padding:64px 8px 0}.canopy .kids{gap:6px 8px;padding:0 6px}.case{width:120px}.open{grid-template-columns:1fr}.open .box{max-width:190px;margin:0 auto}.branch{gap:6px 14px;padding:0 14px}.tree::before{width:230px}.family h2{font-size:17px;padding:9px 30px 10px}}
 @media (prefers-reduced-motion:reduce){.box,.open{transition:none;animation:none}}
 </style>
@@ -107,7 +113,7 @@ body{font-family:"Trebuchet MS",system-ui,sans-serif;color:var(--ink);min-height
     </div>
   </div>
 </div>
-<script src="games.js?v=4"></script>
+<script src="games.js?v=5"></script>
 <script>
 (function(){
   var T = window.FAMILY_TREE, last = null;
@@ -116,13 +122,14 @@ body{font-family:"Trebuchet MS",system-ui,sans-serif;color:var(--ink);min-height
     var box = el('div','box'), cov = el('div','cover'), im = el('img');
     box.style.setProperty('--c', g.color || '#888');
     im.alt = ''; im.src = (g.ready && g.cover) ? g.cover : 'art/cover-soon.webp'; cov.appendChild(im);
-    if(!(g.ready && g.cover)){ var r = el('div','ribbon'); r.appendChild(el('span','q', g.star)); r.appendChild(el('b',null,'COMING SOON')); cov.appendChild(r); }
+    if(!(g.ready && g.cover)){ var r = el('div','ribbon'); r.appendChild(el('span','q', g.star)); r.appendChild(el('b',null, g.ready ? 'PLAY NOW' : 'COMING SOON')); cov.appendChild(r); if(!g.ready) box.classList.add('soonbox'); }
     box.appendChild(cov); return box;
   }
   function family(f){
-    var sec = el('section','family'); sec.appendChild(el('h2', null, f.name));
-    sec.appendChild(row(f.people, 'branch'));
+    var sec = el('section','family'); var h2 = el('h2', null, f.name);
     if(f.kids && f.kids.length) sec.appendChild(row(f.kids, 'branch kids'));
+    sec.appendChild(row(f.people, 'branch'));
+    sec.appendChild(h2);
     return sec;
   }
   function row(list, cls){
@@ -132,7 +139,7 @@ body{font-family:"Trebuchet MS",system-ui,sans-serif;color:var(--ink);min-height
       c.setAttribute('aria-label', g.ready ? g.title + ', starring ' + g.star : g.star + "'s game, coming soon");
       c.appendChild(face(g));
       var n = el('span','name', g.star);
-      if(g.ready) n.appendChild(el('i', null, g.title));
+      if(g.ready) n.classList.add('play');
       c.appendChild(n);
       c.addEventListener('click', function(){ show(g, c); });
       row.appendChild(c);
@@ -143,7 +150,7 @@ body{font-family:"Trebuchet MS",system-ui,sans-serif;color:var(--ink);min-height
   var canopy = document.getElementById('canopy'), roots = document.getElementById('roots');
   T.families.forEach(function(f, i){
     var sec = family(f);
-    if(i === 0){ sec.classList.add('roots'); roots.appendChild(sec); } else canopy.appendChild(sec);
+    if(i === 0){ sec.classList.add('roots'); sec.prepend(sec.lastChild); roots.appendChild(sec); } else canopy.appendChild(sec);
   });
   if(T.families.length < 2) canopy.classList.add('empty'), canopy.appendChild(el('div','soon','More families are growing here soon!'));
   var veil = document.getElementById('veil'), play = document.getElementById('oPlay');
