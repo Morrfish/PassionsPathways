@@ -25,7 +25,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-rad
 .face{height:26%;width:auto;margin-bottom:.4em;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
 .back{position:absolute;left:1.2%;bottom:1.5%;font-size:clamp(10px,1.6cqw,14px);color:#cfe6b8;text-decoration:none;background:rgba(0,0,0,.45);padding:.3em .8em;border-radius:999px;z-index:3}
 .lvh{margin:.1em 0 .3em;font-size:clamp(11px,2cqw,17px);color:#ffd84a;font-weight:bold}
-#islands{display:grid;grid-template-columns:repeat(5,1fr);gap:.9cqw;width:min(50%,440px);margin:0 auto .6em}
+#islands{display:grid;grid-template-columns:repeat(8,1fr);gap:.8cqw;width:min(64%,560px);margin:0 auto .6em}
 .lv{font:inherit;font-weight:bold;font-size:clamp(14px,2.8cqw,24px);padding:.35em 0;border:0;border-radius:12px;background:#c9482f;color:#fff;box-shadow:0 4px 0 #6f2416;cursor:pointer}
 .lv.done{background:#3d6fa8;box-shadow:0 4px 0 #20405f}.lv.lock{background:#3a3f48;box-shadow:0 4px 0 #1c2026;opacity:.6;cursor:default}
 .lv:active{transform:translateY(2px)}
@@ -38,9 +38,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-rad
   <a class="back" href="../../">&larr; Babcock Branches</a>
   <div class="ov on" id="title">
     <h1 class="logo"><img src="sprites/logo.webp" alt="J-Ton: Captain Stretch"></h1>
-    <p>One strange bite of a swirly fruit and J-Ton's arms stretch like rubber! See through his eyes, punch your way across five islands, gather a crew and find the Golden Tide.</p>
-    <p><b>How to play:</b> tap where you want to punch. Hold, then let go, for a glowing MEGA PUNCH. Punch barrels and bubbles out of the air. Tap BLOCK (or press Space) when lightning or a shield is coming.</p>
-    <div class="lvh">Pick an island (win one to open the next)</div>
+    <p>One bite of a swirly fruit and J-Ton's arms stretch like rubber! Punch through 15 levels on five islands, gather a crew and find the Golden Tide.</p>
+    <p><b>How to play:</b> tap to punch. Hold, then let go, for a MEGA PUNCH. Punch barrels and bubbles away. Tap BLOCK (or Space) when a warning says so. Hits fill the gold STORM button: tap it for 5 seconds of super fast punches!</p>
+    <div class="lvh">Pick a level (win one to open the next)</div>
     <div id="islands"></div>
     <button class="btn" id="fs">&#x26F6; Full screen</button>
   </div>
@@ -63,6 +63,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-rad
   };
 })();
 </script>
-<script src="game.js?v=1"></script>
+<script src="game.js?v=2"></script>
 </body>
 </html>

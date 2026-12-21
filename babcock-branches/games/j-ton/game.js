@@ -34,9 +34,25 @@ var STORY = [
   ['The Golden Tide', 'The lid swung open and gold light spilled all the way down to the sea.', '"First thing we buy," J-Ton said, "is a bigger boat." "And a bell!" squawked Pip.']
 ];
 // what happens on each island, in order: s = story picture, f = the fight, c = a crew member joins
-var STEPS = [['s1','s2','s3','f','c0','s4'], ['f','c1'], ['f','c2'], ['f','c3','s5'], ['s6','f','s7']];
+// Three rounds on every island, so 15 levels. Each round the captain is tougher, and from round 2 he also charges at you.
+var LEVELS = ISLANDS.length*3;
+function stepsFor(v){
+  var i = v/3|0, r = v % 3, s = v === 0 ? ['s1','s2','s3'] : v === 12 ? ['s6'] : [];
+  s.push('f');
+  if(r === 2){ if(i < 4) s.push('c' + i); if(i === 0) s.push('s4'); if(i === 3) s.push('s5'); if(i === 4) s.push('s7'); }
+  return s;
+}
+function levelOf(v){
+  var I = ISLANDS[v/3|0], r = v % 3, L = {}, k; for(k in I) L[k] = I[k];
+  L.r = r; L.hp = Math.round(I.hp*[.6, .85, 1.2][r]); L.gap = I.gap*[1.1, .9, .75][r]; L.sp = I.sp*[.9, 1.15, 1.4][r];
+  if(r) L.atk = I.atk.concat(['charge']);
+  return L;
+}
 var S = null, last = 0, running = false, unlocked = 1;
-try{ unlocked = Math.max(1, Math.min(ISLANDS.length, +localStorage.getItem('jton-island') || 1)); }catch(e){}
+try{
+  var sv = +localStorage.getItem('jton-level'), old = +localStorage.getItem('jton-island');
+  unlocked = Math.max(1, Math.min(LEVELS, sv || (old ? (old - 1)*3 + 1 : 1)));
+}catch(e){}
 
 // ---------- sound ----------
 var AC = null;
@@ -53,9 +69,9 @@ function rnd(a, b){ return a + Math.random()*(b - a); }
 function lerp(a, b, t){ return a + (b - a)*t; }
 
 // ---------- state ----------
-function start(i, retry){
-  var steps = STEPS[i].slice(); if(retry) steps = steps.slice(steps.indexOf('f'));
-  S = {i:i, L:ISLANDS[i], crew:i, steps:steps, si:-1, mode:'', t:0, wait:0, B:null, proj:[], fx:[], arms:[null, null], nextArm:0, hold:null,
+function start(v, retry){
+  var steps = stepsFor(v), i = v/3|0; if(retry) steps = steps.slice(steps.indexOf('f'));
+  S = {v:v, i:i, L:levelOf(v), crew:i, steps:steps, storm:0, stormT:0, stormN:0, sarms:[], told:false, si:-1, mode:'', t:0, wait:0, B:null, proj:[], fx:[], arms:[null, null], nextArm:0, hold:null,
        hearts:0, max:0, inv:0, block:0, blockCd:0, combo:0, best:0, msg:'', msgT:0, shake:0, flash:0, faceT:0, over:false, zap:0};
   running = true; show(null); advance();
 }
@@ -63,19 +79,19 @@ function say(m, t){ S.msg = m; S.msgT = t || 2.2; }
 function advance(){
   S.si++;
   if(S.si >= S.steps.length){
-    if(S.i + 2 > unlocked){ unlocked = Math.min(ISLANDS.length, S.i + 2); try{ localStorage.setItem('jton-island', unlocked); }catch(e){} }
-    if(S.i + 1 < ISLANDS.length) return start(S.i + 1);
+    if(S.v + 2 > unlocked){ unlocked = Math.min(LEVELS, S.v + 2); try{ localStorage.setItem('jton-level', unlocked); }catch(e){} }
+    if(S.v + 1 < LEVELS) return start(S.v + 1);
     return finish(true);
   }
   var k = S.steps[S.si]; S.wait = .6; S.t = 0;
   if(k === 'f') fight(); else { S.mode = k[0] === 's' ? 'story' : 'crew'; S.n = +k.slice(1); if(S.mode === 'crew'){ S.crew = S.n + 1; beep(523, .12, 'triangle', .06); setTimeout(function(){ beep(784, .3, 'triangle', .06); }, 130); } }
 }
 function fight(){
-  var L = S.L; S.mode = 'fight'; S.max = 5 + (S.crew >= 2 ? 1 : 0); S.hearts = S.max; S.proj = []; S.fx = []; S.combo = 0; S.inv = 0; S.block = 0; S.blockCd = 0; S.hold = null; S.arms = [null, null]; S.zap = 0;
+  var L = S.L; S.mode = 'fight'; S.max = 5 + (S.crew >= 2 ? 1 : 0); S.hearts = S.max; S.proj = []; S.fx = []; S.combo = 0; S.inv = 0; S.block = 0; S.blockCd = 0; S.hold = null; S.arms = [null, null]; S.zap = 0; S.sarms = []; S.stormT = 0;
   S.B = {x:480, y:462, hp:L.hp, max:L.hp, st:'idle', t:0, next:2.2, atk:'', hit:0, dir:Math.random() < .5 ? -1 : 1, shield:L.shield === 1, out:false, shieldT:0, stun:0,
-         guard:[], regrow:0, ko:0, bob:0};
+         guard:[], regrow:0, ko:0, bob:0, ch:null};
   if(L.guard) grow();
-  say(S.i === 0 ? 'Tap ' + L.bname + ' to punch him!' : L.name + ': ' + L.bname + '!', 3);
+  say(S.v === 0 ? 'Tap ' + L.bname + ' to punch him!' : L.r === 0 ? L.name + ': ' + L.bname + '!' : L.r === 1 ? 'Round 2: ' + L.bname + ' is back, and faster!' : 'Round 3: the showdown with ' + L.bname + '!', 3);
 }
 function grow(){ var B = S.B, n = S.L.guard; B.guard = []; for(var i = 0; i < n; i++) B.guard.push({a:i*6.283/n}); B.regrow = 0; }
 function guardPos(q){ var B = S.B; return {x:B.x + Math.cos(q.a + S.t*1.3)*120, y:B.y - 165 + Math.sin(q.a + S.t*1.3)*70, r:38}; }
@@ -97,7 +113,7 @@ function pow(x, y, big){ S.fx.push({k:'pow', x:x, y:y, t:0, d:.28, r:big ? 150 :
 function land(A){
   var x = A.x, y = A.y, B = S.B, i, p, best = null, bd = 1e9;
   for(i = 0; i < S.proj.length; i++){ p = S.proj[i]; if(!p.punch || p.t < 0) continue; var c = pp(p), d = Math.hypot(c.x - x, c.y - y); if(d < c.r + 26 && d < bd){ bd = d; best = p; } }
-  if(best){ best.dead = true; var c2 = pp(best); pow(c2.x, c2.y); S.fx.push({k:'txt', x:c2.x, y:c2.y - 30, t:0, d:.7, s:best.k === 'bubble' ? 'POP!' : 'SMASH!', c:'#fff'}); beep(best.k === 'bubble' ? 880 : 150, .1, 'square', .06); if(!A.mega) return; }
+  if(best){ best.dead = true; var c2 = pp(best); pow(c2.x, c2.y); S.fx.push({k:'txt', x:c2.x, y:c2.y - 30, t:0, d:.7, s:best.k === 'bubble' ? 'POP!' : 'SMASH!', c:'#fff'}); beep(best.k === 'bubble' ? 880 : 150, .1, 'square', .06); charge(.04); if(!A.mega) return; }
   if(B.st === 'ko') return;
   for(i = B.guard.length - 1; i >= 0; i--){ var q = guardPos(B.guard[i]); if(A.mega || Math.hypot(q.x - x, q.y - y) < q.r + 22){ B.guard.splice(i, 1); pow(q.x, q.y); beep(900, .08, 'square', .05); if(!A.mega) return; } }
   var on = Math.abs(x - B.x) < 105 && y > B.y - 310 && y < B.y;
@@ -110,9 +126,45 @@ function land(A){
   S.combo++; S.best = Math.max(S.best, S.combo);
   var dmg = A.mega ? 36 : 10 + Math.min(5, S.combo/3|0);
   if(S.crew >= 4 && S.combo % 5 === 0){ dmg += 20; S.fx.push({k:'slash', x:B.x, y:B.y - 170, t:0, d:.35}); S.fx.push({k:'txt', x:B.x + 90, y:B.y - 250, t:0, d:.8, s:'LUNA SLASH!', c:'#ff9ad5'}); }
+  charge(A.mega ? .2 : .07);
   B.hp -= dmg; B.hit = A.mega ? .5 : .22; if(A.mega) B.stun = Math.max(B.stun, .7);
   pow(x, y, A.mega); S.fx.push({k:'txt', x:x + rnd(-20, 20), y:y - 40, t:0, d:.7, s:'-' + dmg, c:A.mega ? '#ffd84a' : '#fff'}); S.shake = A.mega ? .25 : .08; beep(A.mega ? 70 : 110, A.mega ? .3 : .12, 'sawtooth', .07);
-  if(B.hp <= 0){ B.hp = 0; B.st = 'ko'; B.ko = 0; S.proj = []; S.zap = 0; say(S.L.bname + ' is beaten!', 2.5); beep(523, .15, 'triangle', .07); setTimeout(function(){ beep(784, .4, 'triangle', .07); }, 170); }
+  if(B.hp <= 0) ko();
+}
+function ko(){
+  var B = S.B;
+  { B.hp = 0; B.st = 'ko'; B.ko = 0; B.ch = null; S.proj = []; S.zap = 0; S.stormT = 0; say(S.L.bname + ' is beaten!', 2.5); beep(523, .15, 'triangle', .07); setTimeout(function(){ beep(784, .4, 'triangle', .07); }, 170); }
+}
+// ---------- STRETCH STORM: fill the meter with hits, then tap the gold button for 5 seconds of super fast punches ----------
+var STORM = 5;
+function charge(n){
+  if(S.stormT > 0 || S.storm >= 1) return;
+  S.storm = Math.min(1, S.storm + n);
+  if(S.storm >= 1){ beep(660, .12, 'triangle', .06); setTimeout(function(){ beep(990, .25, 'triangle', .06); }, 120); if(!S.told){ S.told = true; say('STRETCH STORM is ready! Tap the gold button!', 2.6); } }
+}
+function doStorm(){
+  if(!S || S.mode !== 'fight' || S.storm < 1 || S.stormT > 0 || S.B.st === 'ko') return;
+  S.storm = 0; S.stormT = STORM; S.stormN = 0; S.hold = null; say('STRETCH STORM!', 1.4); beep(200, .5, 'sawtooth', .07, 900);
+}
+function stormPunch(){
+  var B = S.B, i, c, t = null, bd = 0;
+  for(i = 0; i < S.proj.length; i++){ var p = S.proj[i]; if(p.punch && p.t > 0 && !p.aim && p.t/p.d > bd){ bd = p.t/p.d; t = p; } }
+  if(t){ t.aim = true; var e = Math.min(1, (t.t + .08)/t.d), k = e*e; c = {x:lerp(t.sx, t.tx, k), y:lerp(t.sy, t.ty, k) - Math.sin(e*3.14)*(t.arc || 0)}; }
+  else if(B.guard.length){ c = guardPos(B.guard[Math.random()*B.guard.length|0]); }
+  else c = {x:B.x + rnd(-70, 70), y:B.y - rnd(70, 270)};
+  S.sarms.push({t:0, x:c.x, y:Math.min(c.y, 470), out:.08, done:false, side:S.sarms.length % 2 ? 1 : -1, ox:rnd(110, 330), storm:true, p:t});
+  beep(rnd(380, 620), .05, 'triangle', .03);
+}
+function stormLand(A){
+  var B = S.B, i;
+  if(A.p){ if(!A.p.dead){ A.p.dead = true; pow(A.x, A.y); beep(A.p.k === 'bubble' ? 880 : 150, .06, 'square', .04); } return; }
+  if(B.st === 'ko') return;
+  for(i = B.guard.length - 1; i >= 0; i--){ var q = guardPos(B.guard[i]); if(Math.hypot(q.x - A.x, q.y - A.y) < q.r + 30){ B.guard.splice(i, 1); pow(q.x, q.y); beep(900, .06, 'square', .04); return; } }
+  if(B.guard.length || Math.abs(A.x - B.x) > 130) return;
+  S.combo++; S.best = Math.max(S.best, S.combo);
+  B.hp -= 3; B.hit = .15; S.shake = Math.max(S.shake, .06); pow(A.x, A.y); beep(rnd(100, 140), .06, 'sawtooth', .05);
+  if(Math.random() < .35) S.fx.push({k:'txt', x:A.x + rnd(-20, 20), y:A.y - 30, t:0, d:.5, s:'-3', c:'#ffd84a'});
+  if(B.hp <= 0) ko();
 }
 function doBlock(){ if(S && S.mode === 'fight' && S.blockCd <= 0 && S.B.st !== 'ko'){ S.block = .95; S.blockCd = 1.35; S.hold = null; beep(240, .08, 'square', .04); } }
 
@@ -123,21 +175,23 @@ function shoot(k, delay, o){
   for(var n in o) p[n] = o[n]; S.proj.push(p);
 }
 function attack(k){
-  var B = S.B, low = B.hp < B.max*.5;
+  var B = S.B, low = B.hp < B.max*.5 || S.L.r === 2;
   if(k === 'barrel'){ shoot('barrel', 0); if(low) shoot('barrel', .45); beep(200, .15, 'square', .05); }
   else if(k === 'bubbles'){ for(var i = 0; i < (low ? 4 : 3); i++) shoot('bubble', i*.3, {d:2.5, arc:20, r1:80, tx:rnd(250, 710)}); beep(660, .2, 'sine', .05, 990); }
   else if(k === 'bolt'){ strike(); if(low) S.zap = .8; }
+  else if(k === 'charge'){ B.ch = {t:0, d:.9}; B.t = 1.25; beep(110, .8, 'sawtooth', .06, 330); }
   else if(k === 'bash'){ B.out = true; shoot('shield', 0, {d:.95, punch:false, arc:10, r1:150, tx:480}); beep(160, .3, 'sawtooth', .06); }
 }
 function strike(){
   S.flash = .35; S.fx.push({k:'bolt', x:rnd(380, 580), t:0, d:.35}); beep(900, .35, 'sawtooth', .08, 60);
   if(S.block > 0) blocked(); else hurt('Zapped! Tap BLOCK when she raises her arms.');
 }
-var HINT = {barrel:'Barrel! Punch it!', bubbles:'Bubbles! Pop them!', bolt:'Lightning! BLOCK!', bash:'Shield bash! BLOCK!'};
+var HINT = {charge:'He is charging at you! BLOCK!', barrel:'Barrel! Punch it!', bubbles:'Bubbles! Pop them!', bolt:'Lightning! BLOCK!', bash:'Shield bash! BLOCK!'};
 function updBoss(dt){
   var B = S.B, L = S.L;
   B.bob += dt; if(B.hit > 0) B.hit -= dt;
   if(B.st === 'ko'){ B.ko += dt; if(B.ko > 1.8) advance(); return; }
+  if(B.ch){ B.ch.t += dt; if(B.ch.t >= B.ch.d){ B.ch = null; if(S.block > 0){ blocked(); B.stun = 1.5; B.t = 0; say('He bounced off! Punch him!', 1.8); } else hurt('Tackled! Tap BLOCK when he charges.'); if(S.over) return; } }
   if(B.stun > 0){ B.stun -= dt; return; }
   if(!B.shield && L.shield && B.shieldT > 0){ B.shieldT -= dt; if(B.shieldT <= 0 && B.hp < B.max*L.shield + .01){ B.shield = true; say(L.bname + ' raised his shield!', 1.6); } }
   if(L.shield && L.shield < 1 && !B.shield && B.shieldT <= 0 && B.hp < B.max*L.shield){ B.shield = true; say('Black Tide raised a shield! MEGA PUNCH it!', 2.2); }
@@ -159,6 +213,9 @@ function update(dt){
   if(S.mode !== 'fight') return;
   if(S.inv > 0) S.inv -= dt; if(S.block > 0) S.block -= dt; if(S.blockCd > 0) S.blockCd -= dt; if(S.faceT > 0) S.faceT -= dt;
   if(S.hold) S.hold.t += dt;
+  if(S.stormT > 0){ S.stormT -= dt; S.stormN -= dt; while(S.stormN <= 0 && S.block <= 0){ S.stormN += .085; stormPunch(); } if(S.block > 0) S.stormN = 0; }
+  for(var q = 0; q < S.sarms.length; q++){ var Q = S.sarms[q]; Q.t += dt; if(!Q.done && Q.t >= Q.out){ Q.done = true; stormLand(Q); if(!S || S.over) return; } }
+  S.sarms = S.sarms.filter(function(Q){ return Q.t < Q.out + .2; });
   for(var a = 0; a < 2; a++){ var A = S.arms[a]; if(!A) continue; A.t += dt; if(!A.done && A.t >= A.out){ A.done = true; land(A); if(!S || S.over) return; } if(A.t >= A.out + .2) S.arms[a] = null; }
   updBoss(dt); if(S.mode !== 'fight' || S.over) return;
   S.proj.forEach(function(p){
@@ -175,7 +232,7 @@ function finish(won){
   document.getElementById('endI').src = 'sprites/' + (won ? 'face-ok' : 'face-dizzy') + '.webp';
   document.getElementById('endT').textContent = won ? 'You found the Golden Tide!' : 'Knocked overboard!';
   document.getElementById('endP').textContent = won ? 'Captain Stretch and his crew beat all five captains. Time to buy a bigger boat. And a bell!' : S.L.bname + ' won this round. Punch what he throws, and tap BLOCK when a warning says so.';
-  var b = document.getElementById('endA'), i = S.i; b.textContent = won ? 'Play again' : 'Try again'; b.onclick = function(){ start(won ? 0 : i, !won); };
+  var b = document.getElementById('endA'), i = S.v; b.textContent = won ? 'Play again' : 'Try again'; b.onclick = function(){ start(won ? 0 : i, !won); };
   show('end'); beep(won ? 880 : 110, .5, won ? 'triangle' : 'sawtooth', .07);
 }
 
@@ -183,17 +240,17 @@ function finish(won){
 function show(id){ ['title','end'].forEach(function(n){ document.getElementById(n).classList.toggle('on', n === id); }); }
 function menu(){
   var box = document.getElementById('islands'); box.innerHTML = ''; S = null;
-  ISLANDS.forEach(function(L, i){
-    var b = document.createElement('button'), open = i < unlocked; b.className = 'lv' + (open ? (i < unlocked - 1 ? ' done' : ' now') : ' lock');
-    b.textContent = open ? (i + 1) : '\uD83D\uDD12'; b.disabled = !open; b.setAttribute('aria-label', L.name);
+  for(var n = 0; n < LEVELS; n++) (function(i){
+    var L = ISLANDS[i/3|0], b = document.createElement('button'), open = i < unlocked; b.className = 'lv' + (open ? (i < unlocked - 1 ? ' done' : ' now') : ' lock');
+    b.textContent = open ? (i + 1) : '\uD83D\uDD12'; b.disabled = !open; b.setAttribute('aria-label', 'Level ' + (i + 1) + ', ' + L.name);
     b.onclick = function(){ start(i); }; box.appendChild(b);
-  });
+  })(n);
   show('title');
 }
 document.getElementById('endB').onclick = menu;
 
 // ---------- input ----------
-var BLK = {x:480, y:508, r:44};
+var BLK = {x:480, y:508, r:44}, STM = {x:596, y:510, r:40};
 function pos(e){ var r = cv.getBoundingClientRect();
   if(document.documentElement.classList.contains('turn')) return {x:(e.clientY - r.top)*W/r.height, y:(r.right - e.clientX)*H/r.width};   // game is turned sideways
   return {x:(e.clientX - r.left)*W/r.width, y:(e.clientY - r.top)*H/r.height}; }
@@ -202,6 +259,7 @@ cv.addEventListener('pointerdown', function(e){
   if(!S || S.over || !running) return; e.preventDefault(); var p = pos(e);
   if(S.mode !== 'fight'){ if(S.wait <= 0) advance(); return; }
   if(Math.hypot(p.x - BLK.x, p.y - BLK.y) < BLK.r + 8){ doBlock(); return; }
+  if(Math.hypot(p.x - STM.x, p.y - STM.y) < STM.r + 8){ doStorm(); return; }
   S.hold = {x:p.x, y:p.y, t:0, id:e.pointerId};
 });
 cv.addEventListener('pointermove', function(e){ if(S && S.hold && S.hold.id === e.pointerId){ var p = pos(e); S.hold.x = p.x; S.hold.y = p.y; } });
@@ -213,7 +271,7 @@ cv.addEventListener('pointerup', release); cv.addEventListener('pointercancel', 
 addEventListener('keydown', function(e){
   if(!S || S.over || !running) return;
   if(e.key === ' ' || e.key === 'b' || e.key === 'B' || e.key === 'ArrowDown'){ e.preventDefault(); if(S.mode === 'fight') doBlock(); else if(S.wait <= 0) advance(); }
-  else if(e.key === 'Enter' && S.mode !== 'fight' && S.wait <= 0) advance();
+  else if(e.key === 'Enter' || e.key === 's' || e.key === 'S' || e.key === 'x' || e.key === 'X'){ if(S.mode === 'fight') doStorm(); else if(e.key === 'Enter' && S.wait <= 0) advance(); }
 });
 
 // ---------- drawing ----------
@@ -247,14 +305,24 @@ function drawArm(a){
     if(!spr(a ? 'fist-r' : 'fist-l', bx, by, 250)){ g.fillStyle = '#f2a56f'; rr(bx - 40, by - 110, 80, 240, 30); g.fill(); }
     return;
   }
-  var e = A.t < A.out ? A.t/A.out : Math.max(0, 1 - (A.t - A.out)/.2), O = {x:480 + side*230, y:H + 40}, P = {x:lerp(rest.x, A.x, e), y:lerp(rest.y - 60, A.y, e)};
-  var ang = Math.atan2(P.y - O.y, P.x - O.x), len = Math.hypot(P.x - O.x, P.y - O.y), st = img.stretch;
+  var e = A.t < A.out ? A.t/A.out : Math.max(0, 1 - (A.t - A.out)/.2);
+  reach({x:480 + side*230, y:H + 40}, {x:lerp(rest.x, A.x, e), y:lerp(rest.y - 60, A.y, e)}, lerp(210, A.mega ? 170 : 105, e), A.mega, 62);
+}
+// one stretched arm from O to the fist at P. The fist picture ends at the wrist band, and the arm is drawn under it, so nothing looks cut off.
+function reach(O, P, fs, mega, w0){
+  var ang = Math.atan2(P.y - O.y, P.x - O.x), ux = Math.cos(ang), uy = Math.sin(ang), st = img.stretch, i, n = 7;
+  var Wr = {x:P.x - ux*fs*.34, y:P.y - uy*fs*.34}, len = Math.hypot(Wr.x - O.x, Wr.y - O.y) + 2, w1 = fs*.4;
   g.save(); g.translate(O.x, O.y); g.rotate(ang - Math.PI/2);
-  for(i = 0; i < 7; i++){ var w = lerp(62, lerp(62, 30, e), i/6), y0 = len*i/7; if(st) g.drawImage(st, -w/2, y0, w, len/7 + 1); else { g.fillStyle = '#f2a56f'; g.fillRect(-w/2, y0, w, len/7 + 1); } }
+  for(i = 0; i < n; i++){ var w = lerp(w0, w1, i/(n - 1)), y0 = len*i/n; if(st) g.drawImage(st, -w/2, y0, w, len/n + 1); else { g.fillStyle = '#f2a56f'; g.fillRect(-w/2, y0, w, len/n + 1); } }
   g.restore();
-  var fs = lerp(210, A.mega ? 170 : 105, e);
-  if(A.mega){ var gl = g.createRadialGradient(P.x, P.y, 5, P.x, P.y, fs*.8); gl.addColorStop(0, 'rgba(255,240,150,.9)'); gl.addColorStop(1, 'rgba(255,200,60,0)'); g.fillStyle = gl; g.beginPath(); g.arc(P.x, P.y, fs*.8, 0, 7); g.fill(); }
-  if(!spr(A.mega ? 'fist-mega' : 'fist-big', P.x, P.y + fs*.1, fs)){ g.fillStyle = '#f2a56f'; g.beginPath(); g.arc(P.x, P.y, fs*.4, 0, 7); g.fill(); }
+  if(mega){ var gl = g.createRadialGradient(P.x, P.y, 5, P.x, P.y, fs*.8); gl.addColorStop(0, 'rgba(255,240,150,.9)'); gl.addColorStop(1, 'rgba(255,200,60,0)'); g.fillStyle = gl; g.beginPath(); g.arc(P.x, P.y, fs*.8, 0, 7); g.fill(); }
+  if(!spr(mega ? 'fist-mega' : 'fist-big', P.x, P.y, fs, ang + Math.PI/2)){ g.fillStyle = '#f2a56f'; g.beginPath(); g.arc(P.x, P.y, fs*.4, 0, 7); g.fill(); }
+}
+function drawStorm(){
+  S.sarms.forEach(function(A){
+    var e = A.t < A.out ? A.t/A.out : Math.max(0, 1 - (A.t - A.out)/.2), ox = 480 + A.side*A.ox;
+    reach({x:ox, y:H + 40}, {x:lerp(ox, A.x, e), y:lerp(H - 60, A.y, e)}, lerp(150, 84, e), false, 46);
+  });
 }
 function drawScene(still){
   var B = S.B, L = S.L, i = img['bg-' + S.i], sx = 0, sy = 0;
@@ -262,7 +330,8 @@ function drawScene(still){
   g.save(); g.translate(sx, sy);
   if(i) g.drawImage(i, -10, -8, W + 20, H + 16); else { g.fillStyle = '#2f8fb5'; g.fillRect(0, 0, W, 350); g.fillStyle = '#b06a34'; g.fillRect(0, 350, W, 210); }
   if(B){
-    var f = B.st === 'ko' || B.hit > 0 || B.stun > 0 ? 3 : B.st === 'wind' ? 1 : B.st === 'fire' ? 2 : 0, sc = .8, im = img['boss-' + L.boss], by = B.y + Math.sin(B.bob*2.4)*4, al = 1, rot = 0;
+    var f = B.st === 'ko' || B.hit > 0 || B.stun > 0 ? 3 : B.st === 'wind' ? 1 : B.st === 'fire' ? 2 : 0, sc = .8 + L.r*.04, im = img['boss-' + L.boss], by = B.y + Math.sin(B.bob*2.4)*4, al = 1, rot = 0;
+    if(B.ch){ var ce = B.ch.t/B.ch.d; ce *= ce; sc *= 1 + ce*.9; by += ce*85; }
     if(B.st === 'ko'){ al = Math.max(0, 1 - B.ko/1.6); rot = B.ko*1.1; by += B.ko*B.ko*60; }
     g.fillStyle = 'rgba(0,0,0,' + .28*al + ')'; g.beginPath(); g.ellipse(B.x, B.y - 2, 120, 22, 0, 0, 7); g.fill();
     g.save(); g.globalAlpha = al; g.translate(B.x + (B.hit > 0 ? rnd(-5, 5) : 0), by); g.rotate(rot);
@@ -274,7 +343,7 @@ function drawScene(still){
       if(B.shield && !B.out && L.boss === 'ironjaw'){ g.strokeStyle = 'rgba(160,220,255,' + (.5 + Math.sin(S.t*6)*.3) + ')'; g.lineWidth = 5; g.beginPath(); g.ellipse(B.x, by - 160, 150, 175, 0, 0, 7); g.stroke(); }
       if(B.stun > 0) for(var k = 0; k < 3; k++) text('\u2605', B.x + Math.cos(S.t*5 + k*2.1)*70, by - 330 + Math.sin(S.t*5 + k*2.1)*14, 26, '#ffd84a');
       B.guard.forEach(function(q){ var c = guardPos(q); if(!spr('fx-bubble', c.x, c.y, c.r*2)){ g.fillStyle = 'rgba(120,220,255,.7)'; g.beginPath(); g.arc(c.x, c.y, c.r, 0, 7); g.fill(); } });
-      if(B.st === 'wind'){ var bolt = B.atk === 'bolt' || B.atk === 'bash'; text(bolt ? 'BLOCK!' : '!', B.x, by - 345 - Math.abs(Math.sin(S.t*10))*8, bolt ? 34 : 54, bolt ? '#7fe3ff' : '#ff5a4a'); }
+      if(B.st === 'wind'){ var bolt = B.atk === 'bolt' || B.atk === 'bash' || B.atk === 'charge'; text(bolt ? 'BLOCK!' : '!', B.x, by - 345 - Math.abs(Math.sin(S.t*10))*8, bolt ? 34 : 54, bolt ? '#7fe3ff' : '#ff5a4a'); }
     }
   }
   S.proj.forEach(function(p){ if(p.t < 0) return; var c = pp(p), n = p.k === 'barrel' ? 'fx-barrel' : p.k === 'bubble' ? 'fx-bubble' : 'fx-shield';
@@ -292,11 +361,12 @@ function drawFight(){
   drawScene();
   if(S.flash > 0){ g.fillStyle = 'rgba(255,255,255,' + Math.min(.7, S.flash*2) + ')'; g.fillRect(0, 0, W, H); }
   if(S.block > 0){ var bi = img.block, by = H - 150 + (.95 - S.block < .08 ? 40 : 0); if(bi){ var bw = 640, bh = bw*bi.height/bi.width; g.drawImage(bi, W/2 - bw/2, by - bh/2 + 60, bw, bh); } else { g.strokeStyle = '#f2a56f'; g.lineWidth = 70; g.lineCap = 'round'; g.beginPath(); g.moveTo(240, H); g.lineTo(600, 380); g.moveTo(720, H); g.lineTo(360, 380); g.stroke(); } }
-  else { drawArm(0); drawArm(1); }
+  else { drawStorm(); drawArm(0); drawArm(1); }
+  if(S.stormT > 0){ g.strokeStyle = 'rgba(255,216,74,' + (.35 + Math.sin(S.t*18)*.2) + ')'; g.lineWidth = 14; g.strokeRect(7, 7, W - 14, H - 14); }
   if(S.inv > 0){ g.fillStyle = 'rgba(255,40,30,' + Math.min(.3, S.inv*.4) + ')'; g.fillRect(0, 0, W, H); }
   // captain's name and health
   g.fillStyle = 'rgba(8,16,30,.72)'; rr(280, 10, 400, 46, 14); g.fill();
-  text(L.bname, 480, 30, 18, '#ffd84a'); g.fillStyle = '#3a1218'; rr(296, 36, 368, 13, 6); g.fill(); g.fillStyle = B.hp < B.max*.3 ? '#ff7a3c' : '#e2334a'; if(B.hp > 0){ rr(296, 36, Math.max(13, 368*B.hp/B.max), 13, 6); g.fill(); }
+  text(L.bname + (L.r ? '  \u2022  round ' + (L.r + 1) : ''), 480, 30, 18, '#ffd84a'); g.fillStyle = '#3a1218'; rr(296, 36, 368, 13, 6); g.fill(); g.fillStyle = B.hp < B.max*.3 ? '#ff7a3c' : '#e2334a'; if(B.hp > 0){ rr(296, 36, Math.max(13, 368*B.hp/B.max), 13, 6); g.fill(); }
   // J-Ton's face and hearts
   g.fillStyle = 'rgba(8,16,30,.72)'; rr(10, 10, 96 + S.max*30, 68, 16); g.fill();
   g.save(); g.beginPath(); g.arc(46, 44, 30, 0, 7); g.clip(); g.fillStyle = '#19b3bf'; g.fillRect(10, 10, 80, 80);
@@ -308,6 +378,12 @@ function drawFight(){
   if(S.combo >= 2) text(S.combo + ' hits!', W - 30, 110, 26, '#ffd84a', 'right');
   // block button
   var ready = S.blockCd <= 0; g.globalAlpha = ready ? 1 : .45; g.fillStyle = S.block > 0 ? '#7fe3ff' : '#1f6fa8'; g.beginPath(); g.arc(BLK.x, BLK.y, BLK.r, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 4; g.stroke(); text('BLOCK', BLK.x, BLK.y + 7, 20, '#fff'); g.globalAlpha = 1;
+  // storm button: fills up as you land hits
+  var full = S.storm >= 1, on = S.stormT > 0, pr = on ? S.stormT/STORM : S.storm, pulse = full ? 1 + Math.sin(S.t*8)*.07 : 1;
+  g.fillStyle = on ? '#ff9a2e' : full ? '#ffc400' : 'rgba(8,16,30,.72)'; g.beginPath(); g.arc(STM.x, STM.y, STM.r*pulse, 0, 7); g.fill();
+  g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 5; g.beginPath(); g.arc(STM.x, STM.y, STM.r*pulse, 0, 7); g.stroke();
+  g.strokeStyle = full || on ? '#fff' : '#ffd84a'; g.lineWidth = 6; g.beginPath(); g.arc(STM.x, STM.y, STM.r*pulse, -1.57, -1.57 + 6.283*pr); g.stroke();
+  g.globalAlpha = full || on ? 1 : .6; if(!spr('fist-big', STM.x, STM.y - 7, 40)) text('\u270A', STM.x, STM.y, 26, '#fff'); text(on ? Math.ceil(S.stormT) + 's' : 'STORM', STM.x, STM.y + 30, 15, '#fff'); g.globalAlpha = 1;
   // aim ring while holding
   if(S.hold && S.block <= 0){ var ch = Math.min(1, S.hold.t/chargeTime()), hy = Math.min(S.hold.y, 470); g.strokeStyle = ch >= 1 ? '#ffd84a' : 'rgba(255,255,255,.8)'; g.lineWidth = ch >= 1 ? 7 : 4; g.beginPath(); g.arc(S.hold.x, hy, 34, -1.57, -1.57 + 6.283*ch); g.stroke(); if(ch >= 1) text('MEGA!', S.hold.x, hy - 46, 22, '#ffd84a'); }
   if(S.msgT > 0){ g.font = 'bold 22px Trebuchet MS, system-ui, sans-serif'; var w = g.measureText(S.msg).width + 40; g.fillStyle = 'rgba(8,16,30,.8)'; rr(W/2 - w/2, 66, w, 36, 18); g.fill(); g.textAlign = 'center'; g.fillStyle = '#fff'; g.fillText(S.msg, W/2, 91); }
@@ -318,6 +394,6 @@ function loop(ts){
   if(S){ if(running) update(dt); if(S) draw(); }
   requestAnimationFrame(loop);
 }
-window.__jton = {start:start, state:function(){ return S; }, step:function(dt){ update(dt); }, punch:punch, block:doBlock, next:advance};
+window.__jton = {start:start, state:function(){ return S; }, step:function(dt){ update(dt); }, punch:punch, block:doBlock, storm:doStorm, next:advance, levels:LEVELS};
 menu(); requestAnimationFrame(loop);
 })();
