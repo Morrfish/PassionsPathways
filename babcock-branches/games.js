@@ -1,4 +1,4 @@
-// The Family Tree: the first family is at the BOTTOM of the tree; the rest are
+// Babcock Branches: the first family is at the BOTTOM of the tree; the rest are
 // its branches, left to right. Each person gets one game case (people = the
 // couple, kids = their children). To finish a game: put it in games/<id>/,
 // its case cover in covers/<id>.png (3:4 portrait), then add title, blurb,
