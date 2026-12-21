@@ -3,7 +3,7 @@
 (function(){
 'use strict';
 var cv = document.getElementById('c'), g = cv.getContext('2d'), W = 960, H = 560;
-var SPRITES = ['bg','lindsey','lindsey-happy','lindsey-gross','cyst','cyst-mid','pop','healed','pimple','splinter','slime','bug','mask'];
+var SPRITES = ['bg','lindsey','lindsey-happy','lindsey-gross','cyst','cyst-mid','pop','healed','pimple','splinter','slime','bug','wart','mask','patient-0','patient-1','patient-2','patient-3'];
 var img = {};
 SPRITES.forEach(function(n){ var i = new Image(); i.onload = function(){ img[n] = i; }; i.src = 'sprites/' + n + '.webp'; });
 var PARTS = [
@@ -44,8 +44,9 @@ function newPatient(){
   while(items.length < count && tries++ < 400){
     var k = allowed[Math.random()*allowed.length|0], r = k === 'cyst' ? rnd(30, 46) : k === 'slime' ? 44 : k === 'pimple' ? 18 : 24;
     var x = rnd(AREA.x + 60, AREA.x + AREA.w - 60), y = rnd(AREA.y + 60, AREA.y + AREA.h - 60);
+    if(x > AREA.x + AREA.w - 190 && y < AREA.y + 170) continue;      // keep the patient's face clear
     if(items.some(function(o){ return Math.hypot(o.x - x, o.y - y) < o.r + r + 16; })) continue;
-    items.push({k:k, x:x, y:y, r:r, p:0, taps:0, a:rnd(0, 6.28), vx:rnd(-30, 30), vy:rnd(-30, 30), dx:0, dy:0, wob:rnd(0, 6)});
+    items.push({k:k, x:x, y:y, r:r, p:0, taps:0, a:rnd(0, 6.28), vx:rnd(-30, 30), vy:rnd(-30, 30), dx:0, dy:0, wob:rnd(0, 6), wart:Math.random() < .5});
   }
   S.p = {part:PARTS[(n + (S.t*7|0)) % PARTS.length], items:items, sleep:1, drain:.045 + n*.007, wake:0, hairs:[]};
   for(var i = 0; i < 26; i++) S.p.hairs.push({x:rnd(AREA.x + 20, AREA.x + AREA.w - 20), y:rnd(AREA.y + 20, AREA.y + AREA.h - 20), a:rnd(-.6, .6)});
@@ -180,8 +181,8 @@ function drawItem(it){
     if(!spr('slime', x, y, r*2.2)){ ell(x, y, r, r*.72, '#7ad04a'); ell(x - r*.5, y + r*.4, r*.4, r*.3, '#7ad04a'); ell(x + r*.55, y - r*.35, r*.35, r*.28, '#7ad04a'); ell(x - r*.2, y - r*.2, r*.3, r*.16, 'rgba(255,255,255,.45)'); }
     g.globalAlpha = 1;
   } else if(it.k === 'bug'){
-    g.save(); g.translate(x, y); g.rotate(it.a);
-    if(!spr('bug', 0, 0, r*2)){ g.strokeStyle = '#2a1c12'; g.lineWidth = 2; for(var i = -1; i <= 1; i++){ var w = Math.sin(S.t*24 + i)*4; g.beginPath(); g.moveTo(i*7, -8); g.lineTo(i*9 + w, -18); g.moveTo(i*7, 8); g.lineTo(i*9 - w, 18); g.stroke(); } ell(0, 0, 15, 10, '#4a3a2a'); ell(13, 0, 6, 6, '#2a1c12'); }
+    g.save(); g.translate(x, y); g.rotate(Math.sin(S.t*9 + it.wob)*.12);
+    if(!spr(it.wart && img.wart ? 'wart' : 'bug', 0, 0, r*2.5)){ g.strokeStyle = '#2a1c12'; g.lineWidth = 2; for(var i = -1; i <= 1; i++){ var w = Math.sin(S.t*24 + i)*4; g.beginPath(); g.moveTo(i*7, -8); g.lineTo(i*9 + w, -18); g.moveTo(i*7, 8); g.lineTo(i*9 - w, 18); g.stroke(); } ell(0, 0, 15, 10, '#4a3a2a'); ell(13, 0, 6, 6, '#2a1c12'); }
     g.restore();
   }
 }
@@ -195,6 +196,8 @@ function draw(){
     g.fillStyle = P.part.skin; rr(AREA.x, AREA.y, AREA.w, AREA.h, 60); g.fill(); g.lineWidth = 4; g.strokeStyle = P.part.shade; g.stroke();
     g.strokeStyle = P.part.shade; g.lineWidth = 2; P.hairs.forEach(function(h){ g.beginPath(); g.moveTo(h.x, h.y); g.lineTo(h.x + Math.sin(h.a)*9, h.y - 9); g.stroke(); });
     P.items.forEach(function(it){ if(!it.gone) drawItem(it); });
+    var pn = 'patient-' + (S.n % 4);                                                                                  // who is on the table
+    if(img[pn]){ var px = AREA.x + AREA.w - 76, py = AREA.y + 70; g.fillStyle = '#e9f4f2'; g.beginPath(); g.arc(px, py, 84, 0, 7); g.fill(); spr(pn, px, py + (P.wake > 0 ? 0 : Math.sin(S.t*1.6)*3), 150); }
     g.restore();
     if(P.finished){ g.fillStyle = 'rgba(255,255,255,.75)'; g.font = 'bold 54px Trebuchet MS'; g.textAlign = 'center'; g.fillText('ALL CLEAN!', AREA.x + AREA.w/2, AREA.y + AREA.h/2); }
   }

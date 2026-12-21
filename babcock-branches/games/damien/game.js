@@ -5,18 +5,22 @@
 'use strict';
 var cv = document.getElementById('c'), g = cv.getContext('2d');
 var W = 960, H = 560, COLS = 9, ROWS = 5, CW = 86, CH = 86, FX = 164, FY = 112;
-var SPRITES = ['bg','damien','damien-throw','zombie','zombie-hardhat','zombie-runner','zombie-brute',
-  'magnet','nailgun','tires','chainsaw','mower','paint','bolt'];
+var SPRITES = ['bg','damien','zombie','zombie-hardhat','zombie-runner','zombie-brute',
+  'magnet','coil','punch','mower','chainsaw','gum','catapult','bolt','zap'];
+// Animated sprites: each picture is a strip of 4 frames. ms = how long each frame shows,
+// s/cx/cy line the first frame up with the spot it is drawn at, a = width/height of the first frame.
+var ANIM = {"zombie": {ms: [165, 165, 165, 165], s: 1.004, cx: 0.017, cy: 0.002, a: 0.786}, "zombie-hardhat": {ms: [135, 135, 135, 135], s: 1.014, cx: -0.009, cy: -0.002, a: 0.761}, "zombie-runner": {ms: [85, 85, 85, 85], s: 1.009, cx: 0.0, cy: -0.001, a: 0.816}, "zombie-brute": {ms: [220, 210, 220, 210], s: 1.022, cx: 0.001, cy: -0.009, a: 1.154}, "damien": {ms: [700, 190, 115, 210], s: 1.0, cx: 0.023, cy: 0.0, a: 0.901}, "magnet": {ms: [480, 145, 180, 330], s: 1.0, cx: -0.01, cy: 0.0, a: 0.728}, "chainsaw": {ms: [95, 95, 95, 95], s: 1.0, cx: 0.037, cy: 0.0, a: 1.551}, "mower": {ms: [125, 115, 110, 115], s: 1.011, cx: 0.028, cy: 0.001, a: 1.038}, "coil": {ms: [520, 165, 110, 160], s: 1.0, cx: -0.026, cy: 0.0, a: 0.986}, "punch": {ms: [550, 100, 135, 115], s: 1.0, cx: -0.319, cy: 0.0, a: 0.848}, "gum": {ms: [540, 160, 105, 175], s: 1.0, cx: -0.07, cy: 0.0, a: 0.876}, "catapult": {ms: [600, 170, 115, 170], s: 1.452, cx: -0.031, cy: 0.135, a: 1.644}};
 var img = {};
 SPRITES.forEach(function(n){ var i = new Image(); i.onload = function(){ img[n] = i; }; i.src = 'sprites/' + n + '.webp'; });
 
 var GADGETS = {
-  magnet:  {name:'Scrap Magnet', cost:50,  cd:5,  hp:150, tip:'Makes scrap'},
-  nailgun: {name:'Nail Gun',     cost:100, cd:5,  hp:150, tip:'Shoots nails'},
-  tires:   {name:'Tire Stack',   cost:50,  cd:14, hp:900, tip:'Blocks zombies'},
-  mower:   {name:'Mower Bomb',   cost:100, cd:14, hp:1,   tip:'Rolls and explodes'},
-  chainsaw:{name:'Flame Saw',    cost:150, cd:10, hp:260, tip:'Shreds up close'},
-  paint:   {name:'Paint Cannon', cost:150, cd:9,  hp:150, tip:'Splashes and slows'}
+  magnet:  {name:'Scrap Magnet',  cost:50,  cd:5,  hp:150, tip:'Makes scrap'},
+  coil:    {name:'Zap Coil',      cost:100, cd:5,  hp:150, tip:'Zaps down the lane'},
+  punch:   {name:'Punch Box',     cost:50,  cd:14, hp:900, tip:'Blocks and punches'},
+  mower:   {name:'Mower Bomb',    cost:100, cd:14, hp:1,   tip:'Rolls and explodes'},
+  chainsaw:{name:'Flame Saw',     cost:150, cd:10, hp:260, tip:'Shreds up close'},
+  gum:     {name:'Gum Cannon',    cost:150, cd:9,  hp:150, tip:'Sticky gum slows them'},
+  catapult:{name:'Tire Catapult', cost:200, cd:12, hp:150, tip:'Lobs heavy tires'}
 };
 var ZTYPES = {
   walker: {hp:200,  sp:17, dps:24, w:1},
@@ -25,9 +29,9 @@ var ZTYPES = {
   brute:  {hp:1500, sp:11, dps:70, w:6}
 };
 var NIGHTS = [
-  {name:'Night 1', len:75,  from:9.5, to:4.2, mix:{walker:1}, late:{walker:3,hardhat:1}, finale:8,  cards:['magnet','nailgun','tires','mower'], scrap:150},
-  {name:'Night 2', len:95,  from:9,   to:3.6, mix:{walker:3,runner:1}, late:{walker:3,hardhat:2,runner:2}, finale:12, cards:['magnet','nailgun','tires','mower','chainsaw'], scrap:150},
-  {name:'Night 3', len:115, from:8,   to:2.6, mix:{walker:3,hardhat:1,runner:1}, late:{walker:3,hardhat:3,runner:3,brute:1}, finale:16, cards:['magnet','nailgun','tires','mower','chainsaw','paint'], scrap:200}
+  {name:'Night 1', len:75,  from:9.5, to:4.2, mix:{walker:1}, late:{walker:3,hardhat:1}, finale:8,  cards:['magnet','coil','punch','mower'], scrap:150},
+  {name:'Night 2', len:95,  from:9,   to:3.6, mix:{walker:3,runner:1}, late:{walker:3,hardhat:2,runner:2}, finale:12, cards:['magnet','coil','punch','mower','chainsaw','gum'], scrap:150},
+  {name:'Night 3', len:115, from:8,   to:2.6, mix:{walker:3,hardhat:1,runner:1}, late:{walker:3,hardhat:3,runner:3,brute:1}, finale:16, cards:['magnet','coil','punch','mower','chainsaw','gum','catapult'], scrap:200}
 ];
 var S = null, selected = null, removing = false, last = 0, running = false;
 var unlocked = 1; try{ unlocked = Math.max(1, +localStorage.getItem('damien-garage-night') || 1); }catch(e){}
@@ -47,7 +51,7 @@ function beep(f, d, type, vol){
 // ---------- game state ----------
 function start(n){
   var L = NIGHTS[n];
-  S = {n:n, L:L, t:0, scrap:L.scrap, grid:[], zombies:[], shots:[], bolts:[], fx:[], cd:{}, row:2, throwT:0, throwAnim:0,
+  S = {n:n, L:L, t:0, scrap:L.scrap, grid:[], zombies:[], shots:[], bolts:[], fx:[], cd:{}, row:2, throwT:0, fireT:-9,
        spawnT:6, boltT:4, finale:false, finaleLeft:0, finaleT:0, over:false, msg:'', msgT:0, shake:0};
   for(var r = 0; r < ROWS; r++){ S.grid.push([]); for(var c = 0; c < COLS; c++) S.grid[r].push(null); }
   L.cards.forEach(function(k){ S.cd[k] = 0; });
@@ -102,25 +106,31 @@ function update(dt){
     G.t += dt; if(G.flash > 0) G.flash -= dt;
     var gx = cx(c), ahead = null;
     for(i = 0; i < S.zombies.length; i++){ z = S.zombies[i]; if(z.row === r && z.x > gx - 20 && z.x < W + 10 && (!ahead || z.x < ahead.x)) ahead = z; }
-    if(G.k === 'magnet' && G.t > 9){ G.t = 0; S.scrap += 25; S.fx.push({k:'txt', x:gx, y:cy(r) - 30, t:0, d:1, s:'+25'}); beep(880, .08, 'triangle'); }
-    if(G.k === 'nailgun' && ahead && G.t > 1.4){ G.t = 0; S.shots.push({k:'nail', row:r, x:gx + 26, y:cy(r) - 8, v:420, dmg:22}); beep(700, .04); }
-    if(G.k === 'paint' && ahead && G.t > 2.6){ G.t = 0; S.shots.push({k:'paint', row:r, x:gx, y:cy(r) - 20, sx:gx, tx:ahead.x - 10, p:0}); beep(300, .1, 'triangle'); }
+    if(G.k === 'magnet' && G.t > 9){ G.t = 0; G.act = S.t; S.scrap += 25; S.fx.push({k:'txt', x:gx, y:cy(r) - 30, t:0, d:1, s:'+25'}); beep(880, .08, 'triangle'); }
+    if(G.k === 'coil' && ahead && G.t > 1.4){ G.t = 0; G.act = S.t; S.shots.push({k:'nail', row:r, x:gx + 26, y:cy(r) - 8, v:420, dmg:22}); beep(700, .04); }
+    if(G.k === 'gum' && ahead && G.t > 2.6){ G.t = 0; G.act = S.t; S.shots.push({k:'gum', row:r, x:gx, y:cy(r) - 20, sx:gx, tx:ahead.x - 10, p:0}); beep(300, .1, 'triangle'); }
+    if(G.k === 'catapult' && ahead && G.t > 4.2){ G.t = 0; G.act = S.t; S.shots.push({k:'tire', row:r, x:gx, y:cy(r) - 20, sx:gx, tx:ahead.x - 14, p:0}); beep(200, .15, 'triangle'); }
+    if(G.k === 'punch' && G.t > 1.5){ var near = null; for(i = 0; i < S.zombies.length; i++){ z = S.zombies[i]; if(z.row === r && z.x > gx - 10 && z.x < gx + 78) near = z; }
+      if(near){ G.t = 0; G.act = S.t; hurt(near, 30); near.x += 30; beep(160, .08, 'square', .05); } }
     if(G.k === 'chainsaw'){ G.on = false; S.zombies.forEach(function(q){ if(q.row === r && q.x > gx - 10 && q.x < gx + CW*1.25){ hurt(q, 95*dt); G.on = true; } }); if(G.on && Math.random() < dt*8) beep(90 + Math.random()*40, .06, 'sawtooth', .03); }
     if(G.hp <= 0){ S.grid[r][c] = null; S.fx.push({k:'puff', x:gx, y:cy(r), t:0, d:.4}); }
   }
 
   // Damien throws wrenches down his lane
-  S.throwT -= dt; if(S.throwAnim > 0) S.throwAnim -= dt;
+  S.throwT -= dt;
   if(S.throwT <= 0 && S.zombies.some(function(q){ return q.row === S.row && q.x < W; })){
-    S.throwT = .95; S.throwAnim = .25; S.shots.push({k:'wrench', row:S.row, x:118, y:cy(S.row) - 14, v:380, dmg:26, a:0}); beep(520, .05, 'triangle');
+    S.throwT = .95; S.fireT = S.t; S.shots.push({k:'wrench', row:S.row, x:118, y:cy(S.row) - 14, v:380, dmg:26, a:0}); beep(520, .05, 'triangle');
   }
 
   // shots
   S.shots.forEach(function(s){
-    if(s.k === 'paint'){
+    if(s.k === 'gum' || s.k === 'tire'){
       s.p += dt*1.5; s.x = s.sx + (s.tx - s.sx)*s.p;
-      if(s.p >= 1){ s.dead = true; S.fx.push({k:'splat', x:s.tx, y:cy(s.row) + 22, t:0, d:.5});
-        S.zombies.forEach(function(q){ if(q.row === s.row && Math.abs(q.x - s.tx) < 75){ hurt(q, 18); q.slow = 4; } }); }
+      if(s.p >= 1){ s.dead = true;
+        if(s.k === 'gum'){ S.fx.push({k:'splat', x:s.tx, y:cy(s.row) + 22, t:0, d:.5});
+          S.zombies.forEach(function(q){ if(q.row === s.row && Math.abs(q.x - s.tx) < 75){ hurt(q, 18); q.slow = 4; } }); }
+        else { S.fx.push({k:'puff', x:s.tx, y:cy(s.row) + 10, t:0, d:.4}); S.shake = .12; beep(90, .15, 'sawtooth', .06);
+          S.zombies.forEach(function(q){ if(q.row === s.row && Math.abs(q.x - s.tx) < 60) hurt(q, 150); }); } }
     } else if(s.k === 'mower'){
       s.x += s.v*dt;
       for(var j = 0; j < S.zombies.length; j++){ var q = S.zombies[j]; if(q.row === s.row && Math.abs(q.x - s.x) < 28){ s.dead = true; boom(s.x, cy(s.row), 135, 420); break; } }
@@ -153,7 +163,7 @@ function win(){
   var more = S.n + 1 < NIGHTS.length;
   end('The garage is safe!', more ? 'Damien held them off. But the next night brings tougher zombies, and a new gadget.' : 'Damien beat every zombie in town. The garage is safe for good!', more ? 'Next night' : 'Play again', function(){ start(more ? S.n + 1 : 0); });
 }
-function lose(){ S.over = true; running = false; beep(90, .7, 'sawtooth', .08); end('The zombies got in!', 'They reached the garage. Build more Nail Guns early and keep a Scrap Magnet or two at the back.', 'Try again', function(){ start(S.n); }); }
+function lose(){ S.over = true; running = false; beep(90, .7, 'sawtooth', .08); end('The zombies got in!', 'They reached the garage. Build more Zap Coils early and keep a Scrap Magnet or two at the back.', 'Try again', function(){ start(S.n); }); }
 
 // ---------- menus ----------
 function show(id){ ['title','end'].forEach(function(k){ document.getElementById(k).classList.toggle('on', k === id); }); }
@@ -170,8 +180,8 @@ function menu(){
 document.getElementById('endB').onclick = menu;
 
 // ---------- input ----------
-function cardRect(i){ return {x:150 + i*92, y:8, w:86, h:84}; }
-var REM = {x:150 + 6*92 + 8, y:8, w:70, h:84};
+function cardRect(i){ return {x:146 + i*80, y:8, w:76, h:84}; }
+var REM = {x:146 + 7*80 + 2, y:8, w:62, h:84};
 function pos(e){ var r = cv.getBoundingClientRect(); return {x:(e.clientX - r.left)*W/r.width, y:(e.clientY - r.top)*H/r.height}; }
 cv.addEventListener('pointerdown', function(e){
   if(!S || S.over || !running) return; e.preventDefault();
@@ -190,7 +200,7 @@ cv.addEventListener('pointerdown', function(e){
   if(!selected){ S.row = c.r; return; }
   var D = GADGETS[selected];
   if(selected === 'mower'){ S.shots.push({k:'mower', row:c.r, x:cx(c.c), v:250}); beep(140, .3, 'sawtooth', .05); }
-  else { if(G){ say('Something is already built there'); return; } S.grid[c.r][c.c] = {k:selected, hp:D.hp, max:D.hp, t:selected === 'magnet' ? 4 : 0, flash:0}; beep(440, .08, 'triangle'); }
+  else { if(G){ say('Something is already built there'); return; } S.grid[c.r][c.c] = {k:selected, hp:D.hp, max:D.hp, t:selected === 'magnet' ? 4 : 0, flash:0, act:-9}; beep(440, .08, 'triangle'); }
   S.scrap -= D.cost; S.cd[selected] = D.cd; selected = null;
 });
 addEventListener('keydown', function(e){
@@ -203,6 +213,10 @@ addEventListener('keydown', function(e){
 // ---------- drawing ----------
 function rr(x, y, w, h, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 function spr(name, x, y, h){ var i = img[name]; if(!i) return false; var w = h*i.width/i.height; g.drawImage(i, x - w/2, y - h/2, w, h); return true; }
+function frameLoop(A, t){ var tot = A.ms[0] + A.ms[1] + A.ms[2] + A.ms[3]; t = (t*1000) % tot; for(var i = 0; i < 4; i++){ if(t < A.ms[i]) return i; t -= A.ms[i]; } return 0; }
+function frameOnce(A, t){ t *= 1000; if(t < 0) return 0; for(var i = 1; i < 4; i++){ if(t < A.ms[i]) return i; t -= A.ms[i]; } return 0; }
+// draw frame f of an animated strip so its first-frame picture is h tall and centred on x, y
+function sprA(name, f, x, y, h){ var i = img[name], A = ANIM[name]; if(!i || !A) return false; var fw = i.width/4, hh = h*A.s, ww = hh*fw/i.height; g.drawImage(i, f*fw, 0, fw, i.height, x - A.cx*hh - ww/2, y - A.cy*hh - hh/2, ww, hh); return true; }
 function ell(x, y, a, b, col){ g.fillStyle = col; g.beginPath(); g.ellipse(x, y, a, b, 0, 0, 7); g.fill(); }
 function outline(){ g.lineWidth = 2.5; g.strokeStyle = '#2a1c12'; g.stroke(); }
 
@@ -223,7 +237,8 @@ function drawBg(){
   g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(138, FY, 6, ROWS*CH);
 }
 function drawDamien(x, y, throwing){
-  if(spr(throwing && img['damien-throw'] ? 'damien-throw' : 'damien', x + 8, y - 6, 104)) return;
+  var since = S.t - S.fireT, f = since < .115 ? 2 : since < .325 ? 3 : (S.throwT < .19 && S.zombies.some(function(q){ return q.row === S.row && q.x < W; })) ? 1 : 0;
+  if(sprA('damien', f, x + 4, y - 6, 100)) return;
   var bob = Math.sin(S.t*4)*1.5; y += bob;
   ell(x, y + 38, 22, 6, 'rgba(0,0,0,.25)');
   g.fillStyle = '#3b4a6b'; rr(x - 11, y + 12, 9, 24, 3); g.fill(); rr(x + 2, y + 12, 9, 24, 3); g.fill();   // jeans
@@ -243,7 +258,9 @@ function drawDamien(x, y, throwing){
 function drawWrench(x, y, a){ g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = '#c9ced6'; g.fillRect(-9, -2, 18, 4); g.beginPath(); g.arc(-10, 0, 5, .6, 5.7); g.arc(10, 0, 5, 3.7, 8.8); g.fill(); g.restore(); }
 function drawZombie(z){
   var T = z.type, x = z.x, y = cy(z.row), big = T === 'brute' ? 1.45 : 1, lean = Math.sin(z.wob)*3;
-  if(spr(T === 'walker' ? 'zombie' : 'zombie-' + T, x, y - 8*big, 96*big)){ bar(z, x, y - 52*big); return; }
+  var zn = T === 'walker' ? 'zombie' : 'zombie-' + T;
+  if(img[zn]){ if(z.slow > 0) ell(x, y + 34*big, 26*big, 8*big, 'rgba(255,120,190,.75)'); if(z.hit > 0) g.globalAlpha = .6;
+    sprA(zn, frameLoop(ANIM[zn], z.wob/5*(z.slow > 0 ? .5 : 1)), x, y - 8*big, 96*big); g.globalAlpha = 1; bar(z, x, y - 60*big); return; }
   g.save(); g.translate(x, y); g.scale(big, big); if(z.hit > 0) g.globalAlpha = .6;
   ell(0, 36, 20, 6, 'rgba(0,0,0,.25)');
   g.fillStyle = '#4b4f63'; rr(-10, 12, 8, 24, 3); g.fill(); rr(2 + lean*.3, 12, 8, 24, 3); g.fill();
@@ -261,7 +278,13 @@ function drawZombie(z){
 function bar(z, x, y){ if(z.hp >= z.max) return; g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(x - 18, y, 36, 4); g.fillStyle = '#e2574c'; g.fillRect(x - 18, y, 36*Math.max(0, z.hp/z.max), 4); }
 function drawGadget(k, x, y, G, small){
   var s = small ? .62 : 1, t = S ? S.t : 0;
-  var I = img[k]; if(I && spr(k, x, y, Math.min(74, 98*I.height/I.width)*s)) return;
+  var A = ANIM[k];
+  if(A && img[k]){ var f = 0;
+    if(!small){ if(k === 'chainsaw' || k === 'mower') f = frameLoop(A, t); else if(G) f = frameOnce(A, S.t - G.act); }
+    if(G && G.flash > 0) g.globalAlpha = .65;
+    sprA(k, f, x, y, Math.min(72, 92/A.a)*s); g.globalAlpha = 1;
+    if(G && G.hp < G.max && !small){ g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(x - 20, y + 36, 40, 4); g.fillStyle = '#7ad04a'; g.fillRect(x - 20, y + 36, 40*Math.max(0, G.hp/G.max), 4); }
+    return; }
   g.save(); g.translate(x, y); g.scale(s, s); if(G && G.flash > 0) g.globalAlpha = .65;
   if(!small) ell(0, 32, 26, 7, 'rgba(0,0,0,.22)');
   if(k === 'magnet'){
@@ -269,10 +292,10 @@ function drawGadget(k, x, y, G, small){
     g.strokeStyle = '#d63b3b'; g.lineWidth = 12; g.beginPath(); g.arc(0, -8, 16, Math.PI, 0); g.stroke();
     g.fillStyle = '#d63b3b'; g.fillRect(-22, -8, 12, 12); g.fillRect(10, -8, 12, 12); g.fillStyle = '#e8e8e8'; g.fillRect(-22, 2, 12, 7); g.fillRect(10, 2, 12, 7);
     g.fillStyle = '#ffd84a'; var a = t*3; for(var i = 0; i < 3; i++) g.fillRect(Math.cos(a + i*2.1)*26 - 2, -8 + Math.sin(a + i*2.1)*18 - 2, 4, 4);
-  } else if(k === 'nailgun'){
+  } else if(k === 'coil'){
     g.fillStyle = '#6b4a2a'; g.fillRect(-4, 6, 8, 26); g.fillRect(-18, 28, 36, 6);
     g.fillStyle = '#f0a020'; rr(-20, -18, 40, 24, 6); g.fill(); outline(); g.fillStyle = '#3a3f47'; g.fillRect(18, -10, 16, 8); g.fillStyle = '#222'; rr(-14, 4, 12, 14, 3); g.fill();
-  } else if(k === 'tires'){
+  } else if(k === 'punch'){
     for(var j = 0; j < 3; j++){ ell(0, 22 - j*20, 28, 12, '#22252b'); outline(); ell(0, 20 - j*20, 12, 5, '#6d727b'); }
   } else if(k === 'chainsaw'){
     g.fillStyle = '#6b4a2a'; g.fillRect(-22, 14, 14, 18);
@@ -285,7 +308,7 @@ function drawGadget(k, x, y, G, small){
     g.fillStyle = '#2f8f3a'; rr(-24, -2, 46, 22, 6); g.fill(); outline();
     ell(-14, 24, 9, 9, '#222'); ell(14, 24, 9, 9, '#222'); g.strokeStyle = '#444'; g.lineWidth = 4; g.beginPath(); g.moveTo(-20, 0); g.lineTo(-34, -26); g.stroke();
     ell(4, -10, 11, 11, '#2b2b2b'); g.strokeStyle = '#c9a24a'; g.lineWidth = 2; g.beginPath(); g.moveTo(8, -19); g.quadraticCurveTo(16, -30, 10, -34); g.stroke(); ell(10, -34, 3, 3, Math.sin(t*20) > 0 ? '#ffd84a' : '#ff7a1a');
-  } else if(k === 'paint'){
+  } else if(k === 'gum' || k === 'catapult'){
     g.fillStyle = '#6b4a2a'; g.fillRect(-20, 18, 40, 14);
     g.save(); g.rotate(-.5); g.fillStyle = '#b9bec6'; rr(-12, -26, 34, 30, 4); g.fill(); outline(); g.fillStyle = '#3aa0e0'; g.fillRect(-12, -14, 34, 8); g.restore();
     ell(18, -30, 6, 6, '#3aa0e0');
@@ -308,7 +331,7 @@ function drawHud(){
     g.fillStyle = selected === k ? '#ffe9a8' : '#e8dcc0'; rr(R.x, R.y, R.w, R.h, 8); g.fill();
     if(selected === k){ g.lineWidth = 4; g.strokeStyle = '#ff9d1a'; g.stroke(); }
     drawGadget(k, R.x + R.w/2, R.y + 30, null, true);
-    g.fillStyle = '#3a2210'; g.font = 'bold 11px Trebuchet MS'; g.textAlign = 'center'; g.fillText(D.name, R.x + R.w/2, R.y + 64);
+    g.fillStyle = '#3a2210'; g.font = 'bold 10px Trebuchet MS'; g.textAlign = 'center'; g.fillText(D.name, R.x + R.w/2, R.y + 64);
     g.fillStyle = '#8a4b0c'; g.font = 'bold 13px Trebuchet MS'; g.fillText(D.cost, R.x + R.w/2, R.y + 79);
     if(!ok){ g.fillStyle = 'rgba(20,14,10,.55)'; rr(R.x, R.y, R.w, R.h, 8); g.fill(); }
     if(S.cd[k] > 0){ g.fillStyle = 'rgba(20,14,10,.6)'; g.fillRect(R.x, R.y, R.w, R.h*S.cd[k]/D.cd); }
@@ -316,7 +339,7 @@ function drawHud(){
   g.fillStyle = removing ? '#ffb0a8' : '#c9b99a'; rr(REM.x, REM.y, REM.w, REM.h, 8); g.fill();
   drawGadget('remove', REM.x + REM.w/2, REM.y + 34, null, true); g.fillStyle = '#3a2210'; g.font = 'bold 11px Trebuchet MS'; g.textAlign = 'center'; g.fillText('Remove', REM.x + REM.w/2, REM.y + 74);
   // night progress
-  var px = 800, pw = 148, p = Math.min(1, S.t/L.len);
+  var px = 782, pw = 166, p = Math.min(1, S.t/L.len);
   g.fillStyle = '#cdbb9d'; g.font = 'bold 13px Trebuchet MS'; g.textAlign = 'left'; g.fillText(L.name, px, 34);
   g.fillStyle = '#3a2a1c'; rr(px, 44, pw, 14, 7); g.fill(); g.fillStyle = S.finale ? '#e2574c' : '#7ad04a'; rr(px, 44, Math.max(14, pw*p), 14, 7); g.fill();
   g.fillStyle = '#cdbb9d'; g.font = '12px Trebuchet MS'; g.fillText(S.finale ? 'Final wave!' : 'Zombies on the way', px, 78);
@@ -328,19 +351,20 @@ function draw(){
   if(selected || removing){ g.fillStyle = 'rgba(255,255,255,.10)'; for(var r0 = 0; r0 < ROWS; r0++) for(var c0 = 0; c0 < COLS; c0++) if(removing ? S.grid[r0][c0] : (selected === 'mower' || !S.grid[r0][c0])){ rr(FX + c0*CW + 4, FY + r0*CH + 4, CW - 8, CH - 8, 8); g.fill(); } }
   for(var r = 0; r < ROWS; r++){
     for(var c = 0; c < COLS; c++){ var G = S.grid[r][c]; if(G) drawGadget(G.k, cx(c), cy(r) - 4, G); }
-    if(S.row === r) drawDamien(104, cy(r) - 2, S.throwAnim > 0);
+    if(S.row === r) drawDamien(104, cy(r) - 2, S.t - S.fireT < .25);
     S.shots.forEach(function(s){ if(s.row !== r) return;
-      if(s.k === 'nail'){ g.fillStyle = '#dfe3ea'; g.fillRect(s.x - 8, s.y - 1.5, 16, 3); }
-      else if(s.k === 'wrench') drawWrench(s.x, s.y, s.a);
+      if(s.k === 'nail'){ if(!spr('zap', s.x, s.y, 22)){ g.fillStyle = '#dfe3ea'; g.fillRect(s.x - 8, s.y - 1.5, 16, 3); } }
+      else if(s.k === 'wrench'){ if(!spr('zap', s.x, s.y, 34)) drawWrench(s.x, s.y, s.a); }
       else if(s.k === 'mower') drawGadget('mower', s.x, cy(r) - 4 + Math.sin(S.t*30)*1.5, null);
-      else if(s.k === 'paint') ell(s.x, s.y - Math.sin(s.p*Math.PI)*70, 9, 9, '#3aa0e0'); });
+      else if(s.k === 'gum'){ ell(s.x, s.y - Math.sin(s.p*Math.PI)*70, 10, 10, '#ff78be'); ell(s.x - 3, s.y - Math.sin(s.p*Math.PI)*70 - 3, 3, 3, '#ffd0e8'); }
+      else if(s.k === 'tire'){ var ty = s.y - Math.sin(s.p*Math.PI)*110; ell(s.x, ty, 15, 15, '#22252b'); ell(s.x, ty, 7, 7, '#8a8f98'); } });
     S.zombies.forEach(function(z){ if(z.row === r) drawZombie(z); });
   }
   S.bolts.forEach(function(b){ drawBolt(b.x, b.y); });
   S.fx.forEach(function(f){ var p = f.t/f.d;
     if(f.k === 'boom'){ ell(f.x, f.y, f.r*p, f.r*p, 'rgba(255,150,30,' + (1 - p) + ')'); ell(f.x, f.y, f.r*p*.6, f.r*p*.6, 'rgba(255,240,150,' + (1 - p) + ')'); }
     else if(f.k === 'puff') ell(f.x, f.y, 14 + p*26, 14 + p*26, 'rgba(230,230,230,' + (.7 - p*.7) + ')');
-    else if(f.k === 'splat') ell(f.x, f.y, 30 + p*30, 10 + p*8, 'rgba(58,160,224,' + (.8 - p*.8) + ')');
+    else if(f.k === 'splat') ell(f.x, f.y, 30 + p*30, 10 + p*8, 'rgba(255,120,190,' + (.8 - p*.8) + ')');
     else if(f.k === 'txt'){ g.fillStyle = 'rgba(255,216,74,' + (1 - p) + ')'; g.font = 'bold 20px Trebuchet MS'; g.textAlign = 'center'; g.fillText(f.s, f.x, f.y - p*30); } });
   g.restore();
   drawHud();
