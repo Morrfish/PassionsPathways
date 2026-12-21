@@ -95,8 +95,15 @@ and the `TEAM` material is recolored blue or red by the game. Until a model has 
 the simple box version from `js/heroes.js`.
 
 ## Textures
-Walls, crates and floors are painted by code in `js/game.js` (`WALLTEX` and `floorTex`): brick, stone, rock, metal, wood, ice, neon panels
-and crates. A map picks its look with `tex` and `floor` in `js/maps.js`. There are no picture files to load.
+Walls and floors use the picture textures in `art/tex/` (`w_*.webp` for walls, `f_*.webp` for floors, 512 pixels square); a map picks
+its look with `tex` and `floor` in `js/maps.js`, and the tables `WPIC` and `FPIC` in `js/game.js` say which picture each name uses.
+Only crates are still painted by code. Each arena's sky is a picture in `art/sky/` (`skyPic` in `js/maps.js`), wrapped around the arena
+twice and mirrored so it has no seam. `dim` darkens a night arena.
+
+Menu art is in `art/ui/`: the title picture, the menu background, the Victory and Defeat banners, one picture per kind of mode and one per
+role. Power pictures are in `art/icons/<hero>_<slot>.webp` (slot is `alt`, `a1`, `a2` or `ult`). The list `ICONS` in `js/heroes.js` says
+which ones exist; a power that is not in the list shows its emoji. To add one: save a 128 pixel webp there and add its slot to the list.
+Hero faces are in `portraits/<hero>.webp`.
 
 ## Files
 - `js/heroes.js` – every hero's numbers (health, weapon, powers), loading the Blender models, and the box version used until they load.
