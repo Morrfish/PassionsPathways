@@ -182,7 +182,9 @@ document.getElementById('endB').onclick = menu;
 // ---------- input ----------
 function cardRect(i){ return {x:146 + i*80, y:8, w:76, h:84}; }
 var REM = {x:146 + 7*80 + 2, y:8, w:62, h:84};
-function pos(e){ var r = cv.getBoundingClientRect(); return {x:(e.clientX - r.left)*W/r.width, y:(e.clientY - r.top)*H/r.height}; }
+function pos(e){ var r = cv.getBoundingClientRect();
+  if(document.documentElement.classList.contains('turn')) return {x:(e.clientY - r.top)*W/r.height, y:(r.right - e.clientX)*H/r.width};   // game is turned sideways
+  return {x:(e.clientX - r.left)*W/r.width, y:(e.clientY - r.top)*H/r.height}; }
 cv.addEventListener('pointerdown', function(e){
   if(!S || S.over || !running) return; e.preventDefault();
   var p = pos(e), i, L = S.L;
@@ -331,8 +333,8 @@ function drawHud(){
     g.fillStyle = selected === k ? '#ffe9a8' : '#e8dcc0'; rr(R.x, R.y, R.w, R.h, 8); g.fill();
     if(selected === k){ g.lineWidth = 4; g.strokeStyle = '#ff9d1a'; g.stroke(); }
     drawGadget(k, R.x + R.w/2, R.y + 30, null, true);
-    g.fillStyle = '#3a2210'; g.font = 'bold 10px Trebuchet MS'; g.textAlign = 'center'; g.fillText(D.name, R.x + R.w/2, R.y + 64);
-    g.fillStyle = '#8a4b0c'; g.font = 'bold 13px Trebuchet MS'; g.fillText(D.cost, R.x + R.w/2, R.y + 79);
+    g.fillStyle = '#3a2210'; g.font = 'bold 11px Trebuchet MS'; g.textAlign = 'center'; g.fillText(D.name, R.x + R.w/2, R.y + 64);
+    g.fillStyle = '#8a4b0c'; g.font = 'bold 15px Trebuchet MS'; g.fillText(D.cost, R.x + R.w/2, R.y + 80);
     if(!ok){ g.fillStyle = 'rgba(20,14,10,.55)'; rr(R.x, R.y, R.w, R.h, 8); g.fill(); }
     if(S.cd[k] > 0){ g.fillStyle = 'rgba(20,14,10,.6)'; g.fillRect(R.x, R.y, R.w, R.h*S.cd[k]/D.cd); }
   });

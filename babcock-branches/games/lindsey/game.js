@@ -110,7 +110,9 @@ function show(id){ ['title','end'].forEach(function(k){ document.getElementById(
 document.getElementById('go').onclick = start;
 
 // ---------- input ----------
-function pos(e){ var r = cv.getBoundingClientRect(); return {x:(e.clientX - r.left)*W/r.width, y:(e.clientY - r.top)*H/r.height}; }
+function pos(e){ var r = cv.getBoundingClientRect();
+  if(document.documentElement.classList.contains('turn')) return {x:(e.clientY - r.top)*W/r.height, y:(r.right - e.clientX)*H/r.width};   // game is turned sideways
+  return {x:(e.clientX - r.left)*W/r.width, y:(e.clientY - r.top)*H/r.height}; }
 function hit(x, y){ var P = S.p, best = null; if(!P) return null;
   P.items.forEach(function(it){ if(it.gone) return; var d = Math.hypot(it.x - x, it.y - y); if(d < it.r + 16 && (!best || d < best.d)) best = {it:it, d:d}; });
   return best && best.it; }
