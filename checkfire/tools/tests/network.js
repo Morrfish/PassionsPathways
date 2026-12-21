@@ -16,7 +16,7 @@ const {chromium}=require('playwright'),{spawn}=require('child_process');
     await p.goto(url);await p.waitForFunction(()=>ASSET.ready,null,{timeout:120000});await p.click('[data-opt=gfx] [data-v=lo]');return p;};   // 'Fast' graphics: two software-rendered browsers share this machine
   try{
     const A=await mk(b1,'http://127.0.0.1:47616/','host');
-    await A.click('#bNet');await A.waitForSelector('#bNetHost');
+    await A.click('#bNet');await A.click('[data-nm=lan]');await A.waitForSelector('#bNetHost');   // the lobby opens on internet play; pick same-network
     out.clientPortClosedBeforeHosting=await fetch('http://127.0.0.1:47620/__net').then(()=>false,()=>true);
     await A.click('#bNetHost');await A.waitForSelector('#bNetCreate',{state:'visible'});
     out.addressesShown=await A.evaluate(()=>[...document.querySelectorAll('.netaddr')].map(e=>e.textContent));
