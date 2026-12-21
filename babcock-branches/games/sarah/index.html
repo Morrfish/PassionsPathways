@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Sarah: Saddle Up</title>
+<meta name="description" content="Pick a horse, name it, and ride Sarah over jumps on 12 courses. Then build your own course and share it.">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#1d2b1a;color:#fff;font-family:"Trebuchet MS",system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#frame{position:relative;flex:none;width:min(100vw,calc(100vh*960/560));width:min(100vw,calc(100dvh*960/560));aspect-ratio:960/560;container-type:inline-size}
+/* phone held upright: the game turns itself sideways so it fills the screen */
+html.turn #frame{width:min(100vh,calc(100vw*960/560));width:min(100dvh,calc(100vw*960/560));transform:rotate(90deg)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:6px}
+.ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:3%;background:rgba(30,18,8,.86);border-radius:6px;z-index:4}
+.ov.on{display:flex}
+.ov h1{margin:0 0 .2em;font-size:clamp(24px,7cqw,62px);color:#ffd84a;text-shadow:0 4px 0 #6b3a0c;letter-spacing:.02em}
+.ov h2{margin:0 0 .3em;font-size:clamp(18px,4.4cqw,40px);color:#ffd84a}
+.ov p{margin:.2em 0 .8em;font-size:clamp(12px,2.4cqw,20px);max-width:36em;line-height:1.4;color:#fff3dc}
+.btn{font:inherit;font-weight:bold;font-size:clamp(15px,3cqw,26px);padding:.5em 1.5em;margin:.25em;border:0;border-radius:999px;background:#c8532b;color:#fff;box-shadow:0 5px 0 #7a2c12;cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #7a2c12}
+.btn.alt{background:#3a6a9a;box-shadow:0 5px 0 #1d3a58}
+.ov h1.logo{line-height:0}.ov h1.logo img{width:min(46%,440px);height:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+.back{position:absolute;left:1.2%;bottom:1.5%;font-size:clamp(10px,1.6cqw,14px);color:#f3e2c0;text-decoration:none;background:rgba(0,0,0,.45);padding:.3em .8em;border-radius:999px;z-index:5;display:none}
+.back.on{display:block}
+#fs{position:absolute;right:1.2%;bottom:1.5%;margin:0;font-size:clamp(11px,2cqw,16px);background:#4a3a2b;box-shadow:0 4px 0 #261d14}
+#name{position:absolute;left:57%;top:71.5%;width:27%;height:9%;display:none;font:inherit;font-weight:bold;font-size:clamp(13px,3cqw,26px);padding:0 .5em;border:.35cqw solid #7a4a1c;border-radius:1.2cqw;background:#fff8e6;color:#3a2410;user-select:text;-webkit-user-select:text;touch-action:auto;z-index:3}
+#name.on{display:block}
+#code{width:84%;height:34%;font:bold clamp(12px,2.4cqw,20px) ui-monospace,Menlo,Consolas,monospace;padding:.5em;border-radius:10px;border:3px solid #7a4a1c;background:#fff8e6;color:#3a2410;resize:none;user-select:text;-webkit-user-select:text;touch-action:auto;word-break:break-all}
+#codeMsg{min-height:1.4em;color:#ffd84a;font-weight:bold}
+</style>
+</head>
+<body>
+<div id="stage"><div id="frame">
+  <canvas id="c" width="960" height="560"></canvas>
+  <input id="name" maxlength="14" placeholder="Name your horse" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done">
+  <a class="back on" id="back" href="../../">&larr; Babcock Branches</a>
+  <div class="ov on" id="title">
+    <h1 id="logo">SARAH: SADDLE UP</h1>
+    <p>Pick a horse, give it a name, and ride Sarah over the jumps on 12 courses. Then build your own course and share it with the family!</p>
+    <p><b>How to play:</b> tap (or press Space) to hop a small jump. HOLD for a big jump over tall or wide ones. Hold the DUCK button (or the Down key) under low branches. Five mistakes and the ride is over.</p>
+    <div><button class="btn" id="play">Saddle up!</button></div>
+    <button class="btn" id="fs">&#x26F6; Full screen</button>
+  </div>
+  <div class="ov" id="share">
+    <h2 id="shareT">Share code</h2>
+    <p id="shareP"></p>
+    <textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+    <p id="codeMsg"></p>
+    <div><button class="btn" id="codeA">Copy</button><button class="btn alt" id="codeB">Close</button></div>
+  </div>
+</div></div>
+<script>
+// Pictures that exist in sprites/ as <name>.webp. Empty for now: the game draws everything itself until the art arrives.
+window.SARAH_ART = [];
+(function(){
+  var m = matchMedia('(orientation:portrait) and (pointer:coarse)'), root = document.documentElement;
+  function f(){ root.classList.toggle('turn', m.matches); }
+  f(); if(m.addEventListener) m.addEventListener('change', f); else m.addListener(f);
+  var b = document.getElementById('fs');
+  if(!root.requestFullscreen) b.style.display = 'none';
+  b.onclick = function(){
+    if(document.fullscreenElement){ document.exitFullscreen(); return; }
+    root.requestFullscreen().then(function(){ if(screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){}); }).catch(function(){});
+  };
+})();
+</script>
+<script src="game.js?v=1"></script>
+</body>
+</html>
