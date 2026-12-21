@@ -98,25 +98,27 @@
       const m = new THREE.Mesh(crate ? unit : boxGeo(w, h, d, kind === 'neon' ? 2 : 3), texMat(kind, b.c)); if (crate) m.scale.set(w, h, d); m.position.set((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, (b.z0 + b.z1) / 2); world.add(m);
       if (M.tex === 'neon' && b.y1 < 6.5) bx(world, w + .06, .1, d + .06, glow(0xffffff, .16), m.position.x, b.y1 - .02, m.position.z);
     }
-    M.spawns.forEach((s, t) => { const c = new THREE.Mesh(new THREE.CircleGeometry(6, 28), glow(TEAM[t], .25)); c.rotation.x = -Math.PI / 2; c.position.set(s[0], .03, s[1]); world.add(c); });
+    M.spawns.forEach((s, t) => { const c = new THREE.Mesh(new THREE.CircleGeometry(6, 28), glow(TEAM[t], .25)); c.rotation.x = -Math.PI / 2; c.position.set(s[0], .03, s[1]); world.add(c); const pad = GC.prop('pad', TEAM[t], 14, .45); if (pad) { pad.scale.y = 2.2; pad.position.set(s[0], 0, s[1]); world.add(pad); } });
     if (S.base === 'control') {
       const p = S.obj.pt || M.point, ring = new THREE.Mesh(new THREE.RingGeometry(p.r - .35, p.r, 40), glow(0xffffff, .9)), disc = new THREE.Mesh(new THREE.CircleGeometry(p.r - .35, 40), glow(0xffffff, .16));
-      ring.rotation.x = disc.rotation.x = -Math.PI / 2; ring.position.set(p.x, .06, p.z); disc.position.set(p.x, .05, p.z); world.add(ring, disc); objV.ring = ring; objV.disc = disc;
+      ring.rotation.x = disc.rotation.x = -Math.PI / 2; ring.position.set(p.x, .06, p.z); disc.position.set(p.x, .05, p.z); world.add(ring, disc); objV.ring = ring; objV.disc = disc; const cr = GC.prop('point', 0xffffff, 10); if (cr) { cr.position.set(p.x, 0, p.z); world.add(cr); objV.crystal = cr; }
     }
     if (S.base === 'escort') {
       const P = M.path;
       for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), horiz = Math.abs(b[0] - a[0]) > .1; bx(world, horiz ? l + .5 : .5, .05, horiz ? .5 : l + .5, glow(0xffe08a, .55), (a[0] + b[0]) / 2, .04, (a[1] + b[1]) / 2); }
       const cp = P[M.checkpoint], en = P[P.length - 1]; bx(world, 3, .06, 3, glow(0xffffff, .5), cp[0], .05, cp[1]); bx(world, 4, .06, 4, glow(0x59e08a, .6), en[0], .05, en[1]);
-      const cart = new THREE.Group(), cm = GC.prop('cart', TEAM[0]);
-      if (cm) cart.add(cm); else { bx(cart, 2.2, 1.1, 3.2, 0x8a8f9c, 0, .9, 0); bx(cart, 2.4, .25, 3.4, TEAM[0], 0, 1.5, 0); bx(cart, 1.2, .7, 1.2, 0xffc93c, 0, 1.95, 0); for (const sx of [-1.15, 1.15]) for (const sz of [-1.1, 1.1]) bx(cart, .3, .7, .7, 0x2b2b33, sx, .35, sz); }
+      const cart = new THREE.Group(), cm = GC.prop('cart', TEAM[0], 1.9);
+      if (cm) { cm.rotation.y = Math.PI / 2; cart.add(cm); } else { bx(cart, 2.2, 1.1, 3.2, 0x8a8f9c, 0, .9, 0); bx(cart, 2.4, .25, 3.4, TEAM[0], 0, 1.5, 0); bx(cart, 1.2, .7, 1.2, 0xffc93c, 0, 1.95, 0); for (const sx of [-1.15, 1.15]) for (const sz of [-1.1, 1.1]) bx(cart, .3, .7, .7, 0x2b2b33, sx, .35, sz); }
       const cr = new THREE.Mesh(new THREE.RingGeometry(6.2, 6.5, 40), glow(0xffffff, .5)); cr.rotation.x = -Math.PI / 2; cr.position.y = .07; cart.add(cr); world.add(cart); objV.cart = cart; objV.cring = cr;
     }
     if (S.base === 'ctf') {
       objV.flags = M.flags.map((f, t) => {
         const pad = new THREE.Mesh(new THREE.RingGeometry(2.2, 2.6, 32), glow(TEAM[t], .8)); pad.rotation.x = -Math.PI / 2; pad.position.set(f[0], .06, f[1]); world.add(pad);
-        const fl = new THREE.Group(), fm = GC.prop('flag', TEAM[t]); if (fm) fl.add(fm); else { bx(fl, .1, 2.6, .1, 0xdddddd, 0, 1.3, 0); bx(fl, 1.1, .7, .06, glow(TEAM[t], 1), .6, 2.2, 0); } world.add(fl); return fl;
+        const fl = new THREE.Group(), fm = GC.prop('flag', TEAM[t], 1.6, .7), base = GC.prop('pad', TEAM[t], 7, .45); if (base) { base.scale.y = 3; base.position.set(f[0], 0, f[1]); world.add(base); } if (fm) fl.add(fm); else { bx(fl, .1, 2.6, .1, 0xdddddd, 0, 1.3, 0); bx(fl, 1.1, .7, .06, glow(TEAM[t], 1), .6, 2.2, 0); } world.add(fl); return fl;
       });
     }
+    /* health kits: one model per spot, shown while the kit is ready */
+    objV.kits = S.kitSpots().map(k => { const g = new THREE.Group(), m = GC.prop('medkit', 0xffffff, .5), d = new THREE.Mesh(new THREE.RingGeometry(1, 1.25, 24), glow(0x59e08a, .7)); if (m) g.add(m); else bx(g, .8, .6, .6, glow(0x59e08a, 1), 0, .3, 0); g.position.set(k[0], .5, k[1]); d.rotation.x = -Math.PI / 2; d.position.set(k[0], .05, k[1]); world.add(g, d); return g; });
     setVM(true);
   }
 
@@ -133,7 +135,8 @@
     let a = actors[p.id];
     if (!a || a.hero !== p.hero || a.team !== p.team || a.model !== GC.hasModel(H[p.hero].id)) {
       if (a) { world.remove(a.g); world.remove(a.beam); }
-      const g = GC.buildHero(H[p.hero], TEAM[p.team]), tag = makeTag(); tag.sp.position.y = H[p.hero].h + .5; g.add(tag.sp);
+      const g = GC.buildHero(H[p.hero], TEAM[p.team]), tag = makeTag(), dm = S.modeId === 'range' && p.bot && p.team === 1 && GC.prop('dummy', 0xffffff, H[p.hero].h / 1.9); if (dm) { g.children.forEach(c => { c.visible = false; }); dm.rotation.y = Math.PI; g.add(dm); }   /* Training Room targets are clockwork dummies */
+      tag.sp.position.y = H[p.hero].h + .5; g.add(tag.sp);
       const beam = new THREE.Mesh(unit, glow(0xffe680, .8)); beam.visible = false; world.add(beam);
       a = actors[p.id] = { g, model: !!g.isModel, hero: p.hero, team: p.team, x: p.x, y: p.y, z: p.z, walk: 0, tag, swing: 0, beam, big: 1 }; world.add(g);
     }
@@ -195,7 +198,7 @@
         if (d.kind === 'barrier') { const m = new THREE.Mesh(new THREE.PlaneGeometry(d.w, d.h), glow(c, .3)); m.material.side = THREE.DoubleSide; m.position.y = d.h / 2; v.add(m); bx(v, d.w, .08, .08, glow(c, .9), 0, d.h, 0); bx(v, d.w, .08, .08, glow(c, .9), 0, .04, 0); }
         else if (d.kind === 'dome') { const m = new THREE.Mesh(new THREE.SphereGeometry(d.r, 24, 14), glow(c, .2)); m.material.side = THREE.DoubleSide; v.add(m); }
         else if (d.kind === 'wall') { bx(v, d.wx, d.h, d.wz, 0x9a7a4a, 0, d.h / 2, 0); bx(v, d.wx + .05, .2, d.wz + .05, c, 0, d.h, 0); bx(v, d.wx + .05, .12, d.wz + .05, 0x6b5232, 0, d.h * .5, 0); }
-        else if ((d.kind === 'sprout' || d.kind === 'turret') && GC.prop(d.kind, c)) v.add(GC.prop(d.kind, c));
+        else if ((d.kind === 'sprout' || d.kind === 'turret') && GC.prop(d.kind, c)) { const m = GC.prop(d.kind, c, .72); m.rotation.y = Math.PI; v.add(m); bx(v, 1.1, .06, 1.1, glow(c, .7), 0, .04, 0); }
         else if (d.kind === 'sprout') { bx(v, .12, .9, .12, 0x4f9a3a, 0, .45, 0); bx(v, .5, .5, .5, 0xff8ac0, 0, 1.1, 0); bx(v, .22, .22, .52, 0xffe34d, 0, 1.1, 0); bx(v, .7, .08, .3, 0x5fbf4a, 0, .3, 0); bx(v, .9, .06, .9, glow(c, .7), 0, .04, 0); }
         else { bx(v, .7, .6, .7, 0x555d6b, 0, .3, 0); bx(v, .5, .4, .5, c, 0, .85, 0); bx(v, .14, .14, .8, 0x2b2b33, 0, .9, -.5); }
         depV.set(d.id, v); world.add(v);
@@ -210,8 +213,9 @@
     }
     for (const [id, v] of zoneV) if (!seen.has(id)) { world.remove(v); zoneV.delete(id); }
     const o = S.obj;
-    if (objV.ring) { if (o.pt) { objV.ring.position.set(o.pt.x, .06, o.pt.z); objV.disc.position.set(o.pt.x, .05, o.pt.z); } const c = o.owner >= 0 ? TEAM[o.owner] : 0xffffff; objV.ring.material.color.setHex(c); objV.disc.material.color.setHex(o.capTeam >= 0 ? TEAM[o.capTeam] : c); objV.disc.material.opacity = o.capTeam >= 0 ? .16 + .3 * o.cap : .16; }
+    if (objV.ring) { if (o.pt) { objV.ring.position.set(o.pt.x, .06, o.pt.z); objV.disc.position.set(o.pt.x, .05, o.pt.z); if (objV.crystal) objV.crystal.position.set(o.pt.x, 0, o.pt.z); } const c = o.owner >= 0 ? TEAM[o.owner] : 0xffffff; objV.ring.material.color.setHex(c); objV.disc.material.color.setHex(o.capTeam >= 0 ? TEAM[o.capTeam] : c); objV.disc.material.opacity = o.capTeam >= 0 ? .16 + .3 * o.cap : .16; }
     if (objV.cart) { objV.cart.position.set(o.x, 0, o.z); objV.cart.rotation.y = o.yaw || 0; objV.cring.material.color.setHex(o.on && o.on[0] && o.on[1] ? 0xffc93c : o.on && o.on[0] ? TEAM[0] : 0xffffff); }
+    if (objV.kits && o.kits) objV.kits.forEach((g, i) => { g.visible = !(o.kits[i] > 0); g.rotation.y += .03; g.position.y = .5 + Math.sin(performance.now() / 400 + i) * .12; });
     if (o.coins || objV.coins) {   /* Coin Rush: one spinning coin for every coin on the ground */
       const cs = objV.coins || (objV.coins = new Map()), seenC = new Set();
       for (const c of o.coins || []) { seenC.add(c[0]); let v = cs.get(c[0]); if (!v) { v = new THREE.Mesh(coinGeo, coinMat); v.position.set(c[1], c[2] + .8, c[3]); v.rotation.x = Math.PI / 2; cs.set(c[0], v); world.add(v); } v.rotation.z += .08; }
@@ -259,6 +263,7 @@
     else if (k === 'cap') { banner(TNAME[e[1]] + ' took the point!', hex(TEAM[e[1]])); m && e[1] === m.team ? SFX.cap() : SFX.bad(); }
     else if (k === 'round') { banner(e[1] === 2 ? 'Round drawn' : TNAME[e[1]] + ' wins the round!', e[1] === 2 ? '#fff' : hex(TEAM[e[1]]), 2.5); m && e[1] === m.team ? SFX.cap() : SFX.bad(); }
     else if (k === 'move') { banner('The point moved!', '#ffc93c'); SFX.cap(); }
+    else if (k === 'kit') { if (e[1] === G.myId) { SFX.cap(); banner('+80 health', '#59e08a'); } }
     else if (k === 'coin') { if (e[1] === G.myId) SFX.cap(); }
     else if (k === 'cp') { banner('Checkpoint! More time added', '#ffc93c'); SFX.cap(); }
     else if (k === 'take') { const p = S.players[e[2]]; banner((p ? p.name : '?') + ' took the ' + TNAME[e[1]] + ' flag!', hex(TEAM[1 - e[1]])); m && e[1] === m.team ? SFX.bad() : SFX.cap(); }

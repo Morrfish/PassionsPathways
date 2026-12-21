@@ -472,6 +472,21 @@
     },
     goal(p) { let b = null, bd = 35; for (const c of S.obj.coins) { const d = Math.hypot(c[1] - p.x, c[3] - p.z); if (d < bd) { bd = d; b = c; } } return b ? [b[1], b[3], .5] : MODE.tdm.goal(p); }
   };
+  /* Health kits: a few fixed spots in every arena. A hurt hero who walks over a ready kit gets 80 health back; the kit returns after 20 seconds. */
+  S.kitSpots = function () {
+    const M = S.map; if (M.kits) return M.kits; const hx = M.half[0], hz = M.half[1], nav = M.nav, out = [];
+    const free = (x, z) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const a = Math.floor(x - nav.ox) + i, b = Math.floor(z - nav.oz) + j; if (a < 0 || b < 0 || a >= nav.nx || b >= nav.nz || nav.grid[a + b * nav.nx]) return false; } return true; };
+    const far = (x, z) => M.spawns.every(s => Math.hypot(s[0] - x, s[1] - z) > 14);
+    for (const [fx, fz] of [[.42, .72], [.42, -.72], [.16, .5], [.16, -.5], [.3, 0], [.6, .3], [.6, -.3], [.5, .5], [.5, -.5]]) { const x = Math.round(fx * hx), z = Math.round(fz * hz); if (out.length < 6 && free(x, z) && free(-x, -z) && far(x, z) && far(-x, -z)) out.push([x, z], [-x, -z]); }
+    return M.kits = out;
+  };
+  function tickKits(dt) {
+    const ks = S.obj.kits, sp = S.kitSpots(); if (!ks) return;
+    for (let i = 0; i < ks.length; i++) {
+      if (ks[i] > 0) { ks[i] = Math.max(0, Math.round((ks[i] - dt) * 100) / 100); continue; }
+      for (const p of S.players) if (p.alive && p.hp < p.maxHp && Math.hypot(p.x - sp[i][0], p.z - sp[i][1]) < 1.8 && p.y < 3) { heal(p, 80, null); ks[i] = 20; ev('kit', p.id); break; }
+    }
+  }
   /* Roaming Point: Hold the Point, but the point moves to a new place every 45 seconds. */
   function roamSpots() {
     const M = S.map, hx = M.half[0], hz = M.half[1], nav = M.nav, out = [];
@@ -512,7 +527,7 @@
     cfg.humans.forEach((hm, i) => { const team = cfg.mode === 'range' ? 0 : hm.team != null ? hm.team : tn[0] <= tn[1] ? 0 : 1; tn[team]++; const p = mkPlayer(S.players.length, hm.name, team, hm.hero || 5, false); p.remote = !!hm.remote; p.key = hm.key; S.players.push(p); });
     if (cfg.bots || cfg.mode === 'range') for (let t = 0; t < 2; t++) { const want = cfg.mode === 'range' ? (t === 0 ? 2 + tn[0] : 5) : size; while (tn[t] < want) { tn[t]++; const p = mkPlayer(S.players.length, '', t, 0, true); S.players.push(p); } }
     assignBots(true);
-    MODE[S.modeId].init();
+    MODE[S.modeId].init(); S.obj.kits = S.kitSpots().map(() => 0);
     S.phase = 'setup'; S.setupT = cfg.mode === 'range' ? 0 : cfg.setup == null ? 30 : cfg.setup;
     for (const p of S.players) { setHero(p, p.hero); spawn(p); }
     S.rosterDirty = true;
@@ -616,6 +631,6 @@
       if (d.t <= 0 || d.hp <= 0) removeDep(i);
     }
     for (let i = S.strikes.length - 1; i >= 0; i--) { const s = S.strikes[i]; s.t -= dt; if (s.t <= 0) { explode(s.x, s.y + .3, s.z, s.r, s.dmg, s.o, { color: s.color, knock: 6 }); S.strikes.splice(i, 1); } }
-    if (live) MODE[S.modeId].tick(dt);
+    if (live) { MODE[S.modeId].tick(dt); tickKits(dt); }
   };
 })();
