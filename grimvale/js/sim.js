@@ -489,6 +489,7 @@
   }
   /* Roaming Point: Hold the Point, but the point moves to a new place every 45 seconds. */
   function roamSpots() {
+    if (S.map.roamSpots) return S.map.roamSpots;
     const M = S.map, hx = M.half[0], hz = M.half[1], nav = M.nav, out = [];
     const free = (x, z) => { for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) { const a = Math.floor(x - nav.ox) + i, b = Math.floor(z - nav.oz) + j; if (a < 0 || b < 0 || a >= nav.nx || b >= nav.nz || nav.grid[a + b * nav.nx]) return false; } return true; };
     for (const [fx, fz] of [[0, 0], [-.3, -.55], [.3, .55], [-.3, .55], [.3, -.55], [0, -.6], [0, .6], [-.18, 0], [.18, 0]]) { const x = fx * hx, z = fz * hz; if (free(x, z)) out.push([x, z]); }

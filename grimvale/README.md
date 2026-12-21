@@ -108,7 +108,11 @@ Hero faces are in `portraits/<hero>.webp`.
 ## Files
 - `js/heroes.js` – every hero's numbers (health, weapon, powers), loading the Blender models, and the box version used until they load.
 - `blender/build_models.py` and `models/` – the Blender script and the models it makes.
-- `js/maps.js` – the arenas as lists of boxes (each says which modes it can host), and the list of game modes.
+- `js/maps.js` – the arenas (each says which modes it can host), and the list of game modes. An arena is a floor plan: it starts as
+  solid rock and `plan(p)` carves rooms, halls and gates out of it on a grid of 4-unit squares, then sets blocks, crates, low walls,
+  ledges with steps and doorways on the floor. Only the left half is drawn; the other half is the same plan turned around the middle.
+  The notes above `plan()` in that file list the commands. Each arena has a start room, a yard or flag room behind a gate, at least
+  two side routes around that gate, and a middle area with cover.
 - `js/sim.js` – the match engine: movement, weapons, the powers (`ABIL`), and each mode's rules (`MODE`).
 - `js/bots.js` – computer players: path finding, aiming, when to use powers. Easy, Normal and Hard.
 - `js/game.js` – the 3D view, HUD, menus, sound, and what the host and guests send each other.
