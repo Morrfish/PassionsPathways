@@ -133,7 +133,7 @@ export function build(meta, scenes) {
     if (sc.card) {
       const dur = sc.opts.dur || 3.2;
       out.scenes.push({ id, dur, in: 'fade', out: 'fade', bg: 'v', layers: [{ kind: 'grad', colors: sc.opts.colors || ['v', 'B', 'b'] }, { kind: 'stars', n: 50, area: [0, 0, W, H] }, ...(sc.opts.layers || [])],
-        text: [{ t: 0.3, dur: dur - 0.5, kind: 'title', text: sc.title, y: sc.sub ? 62 : 84, color: 'Y' }, ...(sc.sub ? [{ t: 0.8, dur: dur - 1, kind: 'label', text: sc.sub, y: 118, size: 2 }] : [])],
+        text: [{ t: 0.3, dur: dur - 0.5, kind: 'title', text: sc.title, y: sc.opts.y ?? (sc.sub ? 62 : 84), color: 'Y' }, ...(sc.sub ? [{ t: 0.8, dur: dur - 1, kind: 'label', text: sc.sub, y: sc.opts.subY ?? 118, size: 2 }] : [])],
         audio: sc.opts.sfx ? [{ t: 0.3, sfx: sc.opts.sfx }] : [] });
       music.push({ song: sc.opts.music || null, start, dur }); start += dur; return;
     }

@@ -30,30 +30,33 @@ export function personOps(p, frame) {
   const o = [];
   const R = (x, y, w, h, c) => { if (c) o.push(['rect', x, y + oy, w, h, c]); };
   const bodyH = 5 - kid, legH = 3 - kid, legY = 9 + bodyH, shoeY = legY + legH, armH = bodyH - 1;
+  // bulky: a big lineman build - wider chest, thick arms and legs
+  const bulk = p.bulky ? 1 : 0, bx = 3 - bulk, bw = 7 + bulk * 2, aw = 1 + bulk, aL = 2 - bulk * 2, aR = 10 + bulk;
 
   if (p.cape) { R(1, 9, 2, bodyH + 2, p.cape); R(2, 9, 9, 1, p.cape); }
   if (p.tail) { R(0, legY - 1, 3, 1, p.tail); R(0, legY - 3, 1, 2, p.tail); }
   // legs
   const lift = { walk1: [1, 0], walk2: [0, 1], jump: [1, 1] }[pose] || [0, 0];
-  [[4, lift[0]], [7, lift[1]]].forEach(([x, l]) => { R(x, legY, 2, legH - l, B); R(x, shoeY - l, 3, 1, F); });
+  [[4 - bulk, lift[0]], [7, lift[1]]].forEach(([x, l]) => { R(x, legY, 2 + bulk, legH - l, B); R(x, shoeY - l, 3 + bulk, 1, F); });
   // body and clothes
-  R(3, 9, 7, bodyH, T);
-  if (p.skirt) R(3, legY - 1, 7, 2, p.skirt === true ? T : p.skirt);
-  if (p.stripe) R(3, 11, 7, 1, p.stripe);
-  if (p.coat) { R(3, 9, 2, bodyH, p.coat); R(8, 9, 2, bodyH, p.coat); }
+  R(bx, 9, bw, bodyH, T);
+  if (p.skirt) R(bx, legY - 1, bw, 2, p.skirt === true ? T : p.skirt);
+  if (p.stripe) R(bx, 11, bw, 1, p.stripe);
+  if (p.coat) { R(bx, 9, 2, bodyH, p.coat); R(8 + bulk, 9, 2, bodyH, p.coat); }
   if (p.apron) R(4, 10, 5, bodyH - 1, p.apron);
-  if (p.collar) R(3, 9, 7, 1, p.collar);
+  if (p.collar) R(bx, 9, bw, 1, p.collar);
   if (p.tie) R(6, 9, 1, 3, p.tie);
   if (p.logo) R(6, 10, 2, 2, p.logo);
   if (p.buttons) { R(6, 10, 1, 1, p.buttons); R(6, 12, 1, 1, p.buttons); }
-  if (p.belt) R(3, legY - 1, 7, 1, p.belt);
+  if (p.belt) R(bx, legY - 1, bw, 1, p.belt);
   // arms
-  const down = (x, short) => { R(x, 9, 1, armH - short, A); R(x, 9 + armH - short, 1, 1, hand); };
-  const up = (x) => { R(x, 5, 1, 5, A); R(x, 4, 1, 1, hand); };
-  if (pose === 'cheer' || pose === 'jump') { up(2); up(10); }
-  else if (pose === 'point') { down(2, 0); R(10, 9, 2, 1, A); R(12, 9, 1, 1, hand); }
-  else if (pose === 'throw1') { up(2); down(10, 0); }
-  else { down(2, pose === 'walk1' ? 1 : 0); down(10, pose === 'walk2' ? 1 : 0); }
+  const down = (x, short) => { R(x, 9, aw, armH - short, A); R(x, 9 + armH - short, aw, 1, hand); };
+  const up = (x) => { R(x, 5, aw, 5, A); R(x, 4, aw, 1, hand); };
+  if (pose === 'cheer' || pose === 'jump') { up(aL); up(aR); }
+  else if (pose === 'point') { down(aL, 0); R(aR, 9, 2, 1 + bulk, A); R(12, 9, 1, 1 + bulk, hand); }
+  else if (pose === 'throw1') { up(aL); down(aR, 0); }
+  else { down(aL, pose === 'walk1' ? 1 : 0); down(aR, pose === 'walk2' ? 1 : 0); }
+  if (bulk) { R(0, 9, 13, 1, A); R(4, 8, 5, 1, S); }
   // head and hair
   R(3, 3, 7, 6, S);
   const st = p.style || 'short';
@@ -82,6 +85,7 @@ export function personOps(p, frame) {
   if (p.blush) { R(4, 6, 1, 1, p.blush); R(9, 6, 1, 1, p.blush); }
   if (p.nose) R(9, 6, 1, 1, p.nose);
   if (p.beard) { R(3, 7, 7, 2, p.beard); R(4, 9, 5, 1, p.beard); }
+  if (p.beard && p.longBeard) { R(3, 6, 1, 1, p.beard); R(9, 6, 1, 1, p.beard); R(4, 10, 5, 1, p.beard); R(5, 11, 3, 1, p.beard); }
   const lip = p.lip || '#7a3b2e';
   if (open || mood === 'scared') R(7, 7, 2, 2, 'k');
   else if (mood === 'happy') { R(6, 7, 4, 1, 'k'); R(7, 7, 2, 1, 'w'); }
