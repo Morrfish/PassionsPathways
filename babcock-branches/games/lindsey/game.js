@@ -16,7 +16,7 @@ var PARTS = [
 ];
 var SAY_GOOD = ['Ooooh, that was a juicy one!', 'So gross. I love it.', 'Nice and clean!', 'Got it!', 'That one had been cooking a while.', 'Pop goes the cyst!'];
 var SAY_WAKE = ['Uh oh, they are waking up!', 'More sleepy gas, quick!'];
-var PATIENTS = 8, AREA = {x:250, y:118, w:470, h:400};
+var SHIFTS = [4,5,5,6,6,7,7,8,8,10], PATIENTS = 4, AREA = {x:250, y:118, w:470, h:400};
 var MASK = {x:848, y:430, r:62};
 var S = null, running = false, last = 0, ptr = {down:false, x:0, y:0, item:null};
 
@@ -33,13 +33,15 @@ function beep(f, d, type, vol, slide){
 function squish(){ beep(260, .18, 'sawtooth', .06, 60); }
 function rnd(a, b){ return a + Math.random()*(b - a); }
 
-function start(){
-  S = {n:0, score:0, hearts:3, combo:0, comboT:0, fx:[], t:0, say:'Next patient, please!', sayT:3, mood:'', moodT:0, p:null, wait:.8, over:false, popped:0};
+var unlocked = 1; try{ unlocked = Math.max(1, Math.min(SHIFTS.length, +localStorage.getItem('lindsey-shift') || 1)); }catch(e){}
+function start(sh){
+  sh = typeof sh === 'number' ? sh : 0; PATIENTS = SHIFTS[sh];
+  S = {sh:sh, n:0, score:0, hearts:3, combo:0, comboT:0, fx:[], t:0, say:'Shift ' + (sh + 1) + '. Next patient, please!', sayT:3, mood:'', moodT:0, p:null, wait:.8, over:false, popped:0};
   running = true; show(null);
 }
 function newPatient(){
-  var n = S.n, count = Math.min(9, 3 + n), kinds = ['cyst','pimple','cyst','splinter','slime','bug'];
-  var allowed = n < 1 ? ['cyst','pimple'] : n < 2 ? ['cyst','pimple','splinter'] : n < 4 ? ['cyst','pimple','splinter','slime'] : kinds;
+  var n = S.n, e = n + S.sh*.8, count = Math.min(10, 3 + Math.round(e)), kinds = ['cyst','pimple','cyst','splinter','slime','bug'];
+  var allowed = e < 1 ? ['cyst','pimple'] : e < 2 ? ['cyst','pimple','splinter'] : e < 4 ? ['cyst','pimple','splinter','slime'] : kinds;
   var items = [], tries = 0;
   while(items.length < count && tries++ < 400){
     var k = allowed[Math.random()*allowed.length|0], r = k === 'cyst' ? rnd(30, 46) : k === 'slime' ? 44 : k === 'pimple' ? 18 : 24;
@@ -48,7 +50,7 @@ function newPatient(){
     if(items.some(function(o){ return Math.hypot(o.x - x, o.y - y) < o.r + r + 16; })) continue;
     items.push({k:k, x:x, y:y, r:r, p:0, taps:0, a:rnd(0, 6.28), vx:rnd(-30, 30), vy:rnd(-30, 30), dx:0, dy:0, wob:rnd(0, 6), wart:Math.random() < .5});
   }
-  S.p = {part:PARTS[(n + (S.t*7|0)) % PARTS.length], items:items, sleep:1, drain:.045 + n*.007, wake:0, hairs:[]};
+  S.p = {part:PARTS[(n + (S.t*7|0)) % PARTS.length], items:items, sleep:1, drain:Math.min(.125, .045 + e*.006), wake:0, hairs:[]};
   for(var i = 0; i < 26; i++) S.p.hairs.push({x:rnd(AREA.x + 20, AREA.x + AREA.w - 20), y:rnd(AREA.y + 20, AREA.y + AREA.h - 20), a:rnd(-.6, .6)});
   speak('Patient ' + (n + 1) + ' has ' + S.p.part.name + ' problem. Eww!', 3);
 }
@@ -100,14 +102,27 @@ function update(dt){
 }
 function finish(won){
   S.over = true; running = false;
-  var stars = won ? (S.hearts === 3 ? 3 : S.hearts === 2 ? 2 : 1) : 0;
-  document.getElementById('endT').textContent = won ? 'Shift complete!' : 'The patients all woke up!';
-  document.getElementById('endP').textContent = (won ? '\u2B50'.repeat(stars) + '  ' : '') + 'Score: ' + S.score + '. Lindsey cleaned up ' + S.popped + ' gross things.' + (won ? '' : ' Keep tapping the gas mask so they stay asleep.');
-  var b = document.getElementById('endA'); b.textContent = won ? 'Another shift' : 'Try again'; b.onclick = start;
+  var stars = won ? (S.hearts === 3 ? 3 : S.hearts === 2 ? 2 : 1) : 0, sh = S.sh, more = sh + 1 < SHIFTS.length;
+  if(won && sh + 2 > unlocked){ unlocked = Math.min(SHIFTS.length, sh + 2); try{ localStorage.setItem('lindsey-shift', unlocked); }catch(e){} }
+  document.getElementById('endT').textContent = won ? (more ? 'Shift ' + (sh + 1) + ' complete!' : 'Every shift complete!') : 'The patients all woke up!';
+  document.getElementById('endP').textContent = (won ? '\u2B50'.repeat(stars) + '  ' : '') + 'Score: ' + S.score + '. Lindsey cleaned up ' + S.popped + ' gross things.' + (won ? (more ? ' The next shift is busier and grosser.' : ' Lindsey is the cleanest nurse in town!') : ' Keep tapping the gas mask so they stay asleep.');
+  var b = document.getElementById('endA'); b.textContent = won ? (more ? 'Next shift' : 'Play again') : 'Try again';
+  b.onclick = function(){ start(won ? (more ? sh + 1 : 0) : sh); };
   show('end'); beep(won ? 880 : 110, .5, won ? 'triangle' : 'sawtooth', .07);
 }
 function show(id){ ['title','end'].forEach(function(k){ document.getElementById(k).classList.toggle('on', k === id); }); }
-document.getElementById('go').onclick = start;
+function menu(){
+  var box = document.getElementById('shifts'); box.innerHTML = '';
+  SHIFTS.forEach(function(c, i){
+    var b = document.createElement('button'), open = i < unlocked; b.className = 'lv' + (open ? (i < unlocked - 1 ? ' done' : ' now') : ' lock');
+    b.textContent = open ? (i + 1) : '\uD83D\uDD12'; b.disabled = !open; b.setAttribute('aria-label', 'Shift ' + (i + 1));
+    b.onclick = function(){ start(i); }; box.appendChild(b);
+  });
+  show('title');
+}
+document.getElementById('endB').onclick = menu;
+menu();
+
 
 // ---------- input ----------
 function pos(e){ var r = cv.getBoundingClientRect();
