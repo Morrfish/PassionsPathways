@@ -61,6 +61,10 @@ a{color:inherit}
 .feat .casewrap{display:flex;justify-content:center;align-items:center;padding:8px 0}
 .feat .casewrap img{max-height:420px;max-width:100%;border-radius:8px;box-shadow:0 14px 40px rgba(0,0,0,.7),0 0 30px rgba(255,200,61,.25);transform:perspective(900px) rotateY(-10deg);transition:transform .4s}
 .feat .casewrap img:hover{transform:perspective(900px) rotateY(0deg)}
+.screen.haslogo img.bg{filter:brightness(.5) saturate(1.15)}
+.screen.haslogo img.lg{position:absolute;left:7%;top:6%;width:86%;height:76%;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.9)) drop-shadow(0 0 2px rgba(0,0,0,.8))}
+.cab:hover .screen.haslogo img.lg{transform:scale(1.07)}
+.screen.haslogo .tl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px 14px 26px;background:radial-gradient(ellipse at 50% 45%,rgba(10,6,20,.6),rgba(10,6,20,.15) 75%);font-family:Impact,"Arial Black",sans-serif;font-size:32px;line-height:1.05;letter-spacing:1px;color:#fff;text-shadow:0 0 6px var(--c),0 0 16px var(--c),0 3px 0 #12082a,0 0 2px #000}
 .screen .ph{height:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;font-family:Impact,sans-serif;font-size:26px;color:var(--c);text-shadow:0 0 12px var(--c)}
 .cab h3{margin:12px 2px 4px;font-size:18px;line-height:1.2}
 .cab p{margin:0 2px 10px;color:var(--dim);font-size:14px;line-height:1.35;flex:1}
@@ -69,6 +73,9 @@ a{color:inherit}
 .play{display:inline-block;font-family:Impact,"Arial Black",sans-serif;letter-spacing:2px;font-size:17px;padding:7px 18px;border-radius:10px;background:var(--c,var(--pink));color:#12082a;box-shadow:0 4px 0 rgba(0,0,0,.45)}
 .btn{display:inline-block;text-decoration:none;font-family:Impact,"Arial Black",sans-serif;letter-spacing:3px;font-size:22px;padding:10px 30px;border-radius:12px;background:var(--gold);color:#2a1300;box-shadow:0 5px 0 #8a5a00,0 0 22px rgba(255,200,61,.5)}
 .btn:hover{filter:brightness(1.1)}
+.pc{position:absolute;right:8px;bottom:8px;z-index:2;font-size:11px;font-weight:bold;letter-spacing:1.5px;padding:3px 9px;border-radius:999px;background:rgba(10,6,20,.82);color:var(--gold);border:1px solid rgba(255,200,61,.5);box-shadow:0 0 10px rgba(255,200,61,.25)}
+.pc:empty{display:none}
+.feat .pc{position:static;display:inline-block;margin-top:10px}
 .empty{color:var(--dim);text-align:center;padding:40px}
 footer{margin-top:40px;text-align:center;color:var(--dim);font-size:13px}
 </style>
@@ -93,7 +100,7 @@ footer{margin-top:40px;text-align:center;color:var(--dim);font-size:13px}
   <footer>Morrfish Games &middot; Made in Mr. Morris' classroom</footer>
 </div>
 
-<script src="games.js?v=4"></script>
+<script src="games.js?v=6"></script>
 <script>
 (function () {
   const games = window.ARCADE_GAMES || [];
@@ -101,15 +108,34 @@ footer{margin-top:40px;text-align:center;color:var(--dim);font-size:13px}
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const col = g => colors[g.genre] || '#b48cff';
 
+  // play counter: every press of Play adds one to that game's count, shared by everyone who visits
+  const PLAYS = 'https://arcade-plays.macknmorris.workers.dev';
+  const gid = g => g.url.replace(/^(\.\.\/)+/, '').replace(/^https?:\/\//, '').replace(/\/?(index\.html)?$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48);
+  let counts = null;
+  const fmt = n => n.toLocaleString() + (n === 1 ? ' PLAY' : ' PLAYS');
+  const plays = g => counts ? fmt(counts[gid(g)] || 0) : '';
+  const showCounts = () => document.querySelectorAll('[data-pc]').forEach(el => { const g = games[+el.dataset.pc]; if (g) el.textContent = plays(g); });
+  fetch(PLAYS + '/counts', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(c => { if (c) { counts = c; showCounts(); } }).catch(() => {});
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[data-g]'); if (!a) return;
+    const g = games[+a.dataset.g]; if (!g) return;
+    const id = gid(g), key = 'arcadePlay:' + id, now = Date.now();
+    try { if (now - (+localStorage.getItem(key) || 0) < 60000) return; localStorage.setItem(key, now); } catch (err) {}   // ignore double clicks
+    if (counts) { counts[id] = (counts[id] || 0) + 1; showCounts(); }
+    const u = PLAYS + '/play/' + id;
+    if (!(navigator.sendBeacon && navigator.sendBeacon(u))) fetch(u, { method: 'POST', keepalive: true, mode: 'cors' }).catch(() => {});
+  });
+
 
   // the featured cabinet: the first game marked new, or else the first game
   const f = games.find(g => g.isNew) || games[0];
   if (f) {
+    const fi = games.indexOf(f);
     const logoSrc = f.logo || (f.url.indexOf('extraordinary-bricks') >= 0 ? '../extraordinary-bricks/img/logo.webp' : '');
     const logo = logoSrc ? '<img class="logo" src="' + esc(logoSrc) + '" alt="' + esc(f.title) + '">' : '<h2 style="text-align:center;margin:0 0 6px">' + esc(f.title) + '</h2>';
     document.getElementById('feat').innerHTML =
-      (f.cover ? '<a class="casewrap" href="' + esc(f.url) + '"><img src="' + esc(f.cover) + '" alt="' + esc(f.title) + ' case"></a>' : f.shot ? '<a href="' + esc(f.url) + '"><img class="shot" src="' + esc(f.shot) + '" alt=""></a>' : '<div></div>') +
-      '<div><div class="label">&#9733; NOW PLAYING &#9733;</div>' + logo + '<p>' + esc(f.blurb) + '</p><div class="go"><a class="btn" href="' + esc(f.url) + '">PLAY</a></div></div>';
+      (f.cover ? '<a class="casewrap" data-g="' + fi + '" href="' + esc(f.url) + '"><img src="' + esc(f.cover) + '" alt="' + esc(f.title) + ' case"></a>' : f.shot ? '<a data-g="' + fi + '" href="' + esc(f.url) + '"><img class="shot" src="' + esc(f.shot) + '" alt=""></a>' : '<div></div>') +
+      '<div><div class="label">&#9733; NOW PLAYING &#9733;</div>' + logo + '<p>' + esc(f.blurb) + '</p><div class="go"><a class="btn" data-g="' + fi + '" href="' + esc(f.url) + '">PLAY</a><br><span class="pc" data-pc="' + fi + '">' + plays(f) + '</span></div></div>';
   } else document.getElementById('feat').remove();
 
   const genres = ['All'].concat(Object.keys(colors).filter(k => games.some(g => g.genre === k)));
@@ -128,10 +154,10 @@ footer{margin-top:40px;text-align:center;color:var(--dim);font-size:13px}
     const list = games.filter(g => (genre === 'All' || g.genre === genre) && (!t || (g.title + ' ' + g.blurb + ' ' + g.genre).toLowerCase().indexOf(t) >= 0));
     document.getElementById('count').textContent = list.length + (list.length === 1 ? ' game' : ' games');
     document.getElementById('grid').innerHTML = list.length ? list.map(g =>
-      '<a class="cab" href="' + esc(g.url) + '" style="--c:' + col(g) + '">' +
+      '<a class="cab" data-g="' + games.indexOf(g) + '" href="' + esc(g.url) + '" style="--c:' + col(g) + '">' +
         '<span class="tag">' + esc((g.genre || 'Game').toUpperCase()) + '</span>' + (g.isNew ? '<span class="new">NEW</span>' : '') +
-        (g.cover ? '<div class="screen case"><div class="blur" style="background-image:url(\'' + esc(g.cover) + '\')"></div><img class="box" loading="lazy" src="' + esc(g.cover) + '" alt="' + esc(g.title) + ' case"></div>'
-          : '<div class="screen">' + (g.shot ? '<img loading="lazy" src="' + esc(g.shot) + '" alt="">' : '<div class="ph">' + esc(g.title) + '</div>') + '</div>') +
+        (g.cover ? '<div class="screen case"><div class="blur" style="background-image:url(\'' + esc(g.cover) + '\')"></div><img class="box" loading="lazy" src="' + esc(g.cover) + '" alt="' + esc(g.title) + ' case"><span class="pc" data-pc="' + games.indexOf(g) + '">' + plays(g) + '</span></div>'
+          : '<div class="screen' + (g.logo || (g.shot && !g.logoInShot) ? ' haslogo' : '') + '">' + (g.shot ? '<img class="bg" loading="lazy" src="' + esc(g.shot) + '" alt="">' : g.logo ? '' : '<div class="ph">' + esc(g.title) + '</div>') + (g.logo ? '<img class="lg" loading="lazy" src="' + esc(g.logo) + '" alt="' + esc(g.title) + '">' : g.shot && !g.logoInShot ? '<div class="tl">' + esc(g.title) + '</div>' : '') + '<span class="pc" data-pc="' + games.indexOf(g) + '">' + plays(g) + '</span></div>') +
         '<h3>' + esc(g.title) + '</h3><p>' + esc(g.blurb) + '</p>' +
         '<div class="foot"><span class="pl">' + esc(g.players || '1 player') + '</span><span class="play">PLAY &#9654;</span></div>' +
       '</a>').join('') : '<div class="empty">No games match. Try another word.</div>';
