@@ -41,7 +41,7 @@ The host picks the arena in the lobby, or leaves it on Any.
 | Role | Hero | Stands for | Weapon | Shift | E | Q (ultimate) |
 |---|---|---|---|---|---|---|
 | Tank | Brickjaw | Arcade brawler | Knuckle Blaster | Shoulder Rush | Tough It Out | Screen Shaker |
-| Tank | Dame Bulwark | Fantasy RPG | Oathhammer | Tower Shield | Shield Bash | Royal Rally |
+| Tank | Dame Bulwark | Fantasy RPG | Oathblade | Tower Shield | Shield Bash | Royal Rally |
 | Tank | Hex-9 | Mech battler | Twin Autocannons | Jump Jets | Micro Missiles | Full Burst |
 | Tank | Kerplunk | Platformer | Bubble Spit | Belly Flop | Tongue Snatch | Power-Up |
 | Tank | Tundra | Survival crafting | Rivet Gun | Quick Wall | Campfire | Stronghold |

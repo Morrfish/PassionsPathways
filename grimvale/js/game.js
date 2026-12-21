@@ -282,7 +282,7 @@
     if (key !== hudKey) {
       hudKey = key;
       $('tAlt').style.display = h.alt ? '' : 'none';
-      $('meIcon').innerHTML = '<img src="portraits/' + h.id + '.webp?v=2" alt="">'; $('meIcon').style.borderColor = hex(TEAM[m.team]); $('team').innerHTML = 'You are on the <span class="t' + m.team + '">' + TNAME[m.team] + '</span> team';
+      $('meIcon').innerHTML = '<img src="portraits/' + h.id + '.webp?v=4" alt="">'; $('meIcon').style.borderColor = hex(TEAM[m.team]); $('team').innerHTML = 'You are on the <span class="t' + m.team + '">' + TNAME[m.team] + '</span> team';
       $('hpNum').innerHTML = Math.ceil(m.hp + m.shield) + ' <small>/ ' + m.maxHp + ' &nbsp;' + esc(h.name) + '</small>';
       const tot = Math.max(m.maxHp, m.hp + m.shield); $('hpFill').style.width = (m.hp / tot * 100) + '%'; $('shFill').style.left = (m.hp / tot * 100) + '%'; $('shFill').style.width = (m.shield / tot * 100) + '%';
       $('meFx').textContent = fxs2.join(' · ');
@@ -335,7 +335,7 @@
 
   /* hero picker */
   let pickSel = G.hero;
-  const face = h => '<img class="face" src="portraits/' + h.id + '.webp?v=2" alt="">';
+  const face = h => '<img class="face" src="portraits/' + h.id + '.webp?v=4" alt="">';
   GC.face = face;
   function pickSub() {
     if (G.browse) return 'Twenty-one heroes. Tap one to see what it does.';
@@ -350,7 +350,7 @@
     const h = H[pickSel], setup = !G.browse && S.phase === 'setup';
     $('pkTitle').textContent = G.browse ? 'The heroes' : 'Choose your hero'; $('pkSub').textContent = pickSub();
     $('pkName').innerHTML = '<span style="color:' + GC.ROLES[h.role].color + '">' + GC.ROLES[h.role].name + '</span><b>' + esc(h.name) + '</b><span style="opacity:.8">' + esc(h.genre) + '</span>';
-    $('pickGrid').innerHTML = ['tank', 'damage', 'support'].map(r => '<div class="role"><h3 style="color:' + GC.ROLES[r].color + '"><img src="art/ui/role_' + r + '.webp?v=1" alt="">' + GC.ROLES[r].name + '</h3><div class="cards">' + H.filter(q => q.role === r).map(q => '<div class="card' + (q.i === pickSel ? ' sel' : '') + '" data-h="' + q.i + '" title="' + esc(q.name) + '"><img src="portraits/' + q.id + '.webp?v=2" alt="' + esc(q.name) + '"></div>').join('') + '</div></div>').join('');
+    $('pickGrid').innerHTML = ['tank', 'damage', 'support'].map(r => '<div class="role"><h3 style="color:' + GC.ROLES[r].color + '"><img src="art/ui/role_' + r + '.webp?v=1" alt="">' + GC.ROLES[r].name + '</h3><div class="cards">' + H.filter(q => q.role === r).map(q => '<div class="card' + (q.i === pickSel ? ' sel' : '') + '" data-h="' + q.i + '" title="' + esc(q.name) + '"><img src="portraits/' + q.id + '.webp?v=4" alt="' + esc(q.name) + '"></div>').join('') + '</div></div>').join('');
     const ab = (key, a, slot) => '<div class="ab"><kbd>' + key + '</kbd><div><b>' + (slot ? GC.icon(h, slot) : a.icon || '') + ' ' + esc(a.name) + '</b><span>' + esc(a.text || '') + '</span></div></div>';
     $('pickText').innerHTML = '<div class="genre">' + h.hp + ' health · ' + esc(GC.ROLES[h.role].text) + '</div><p>' + esc(h.blurb) + '</p>' +
       ab('Click', h.weapon) + (h.alt ? ab('Right click', h.alt, 'alt') : '') + ab('Shift', h.a1, 'a1') + ab('E', h.a2, 'a2') + ab('Q', h.ult, 'ult') + (h.jumps ? '<p>Can jump twice.</p>' : '');
