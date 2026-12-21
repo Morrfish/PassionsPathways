@@ -326,7 +326,13 @@ function drawGadget(k, x, y, G, small){
     g.save(); g.rotate(-.5); g.fillStyle = '#b9bec6'; rr(-12, -26, 34, 30, 4); g.fill(); outline(); g.fillStyle = '#3aa0e0'; g.fillRect(-12, -14, 34, 8); g.restore();
     ell(18, -30, 6, 6, '#3aa0e0');
   } else if(k === 'remove'){
-    g.strokeStyle = '#c9ced6'; g.lineWidth = 6; g.beginPath(); g.moveTo(-14, 16); g.lineTo(8, -8); g.stroke(); g.fillStyle = '#8a8f98'; rr(2, -24, 22, 14, 3); g.fill();
+    g.save(); g.scale(1.5, 1.5); g.rotate(.7); g.lineJoin = 'round';
+    g.strokeStyle = '#2a1a0c'; g.lineWidth = 9; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, -24); g.lineTo(0, 6); g.stroke();
+    g.strokeStyle = '#b8743a'; g.lineWidth = 5; g.beginPath(); g.moveTo(0, -24); g.lineTo(0, 6); g.stroke();
+    g.strokeStyle = '#2a1a0c'; g.lineWidth = 3; g.fillStyle = '#e2574c'; rr(-8, -30, 16, 8, 3); g.fill(); g.stroke();
+    g.fillStyle = '#c9ced6'; g.beginPath(); g.moveTo(-10, 4); g.lineTo(10, 4); g.lineTo(10, 16); g.quadraticCurveTo(0, 30, -10, 16); g.closePath(); g.fill(); g.stroke();
+    g.strokeStyle = '#8a8f98'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, 8); g.lineTo(0, 20); g.stroke();
+    g.restore();
   }
   g.restore();
   if(G && G.hp < G.max && !small){ g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(x - 20, y + 36, 40, 4); g.fillStyle = '#7ad04a'; g.fillRect(x - 20, y + 36, 40*Math.max(0, G.hp/G.max), 4); }
@@ -350,7 +356,7 @@ function drawHud(){
     if(S.cd[k] > 0){ g.fillStyle = 'rgba(20,14,10,.6)'; g.fillRect(R.x, R.y, R.w, R.h*S.cd[k]/D.cd); }
   });
   g.fillStyle = removing ? '#ffb0a8' : '#c9b99a'; rr(REM.x, REM.y, REM.w, REM.h, 8); g.fill();
-  drawGadget('remove', REM.x + REM.w/2, REM.y + 34, null, true); g.fillStyle = '#3a2210'; g.font = 'bold 11px Trebuchet MS, system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('Remove', REM.x + REM.w/2, REM.y + 74);
+  if(img.remove) g.drawImage(img.remove, REM.x + REM.w/2 - 28, REM.y + 5, 56, 56); else drawGadget('remove', REM.x + REM.w/2, REM.y + 34, null, true); g.fillStyle = '#3a2210'; g.font = 'bold 11px Trebuchet MS, system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('Remove', REM.x + REM.w/2, REM.y + 74);
   // night progress
   var px = 782, pw = 166, p = Math.min(1, S.t/L.len);
   g.fillStyle = '#cdbb9d'; g.font = 'bold 13px Trebuchet MS, system-ui, sans-serif'; g.textAlign = 'left'; g.fillText(L.name, px, 34);
