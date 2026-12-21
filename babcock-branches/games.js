@@ -22,7 +22,7 @@ window.FAMILY_TREE = {
         blurb:"Zombies are coming up the driveway! Build Damien's homemade gadgets (zap coils, flame saws, mower bombs) to keep them out of the garage." },
       { id:"j-ton", star:"J-Ton", color:"#e2574c", title:"J-Ton: Captain Stretch", url:"games/j-ton/", cover:"games/j-ton/sprites/cover.webp", banner:"games/j-ton/sprites/banner.webp", titled:true, ready:true,
         blurb:"One bite of a swirly fruit and J-Ton's arms stretch like rubber! See through his eyes, punch five pirate captains, gather a crew and find the Golden Tide." },
-      { id:"dom", star:"Dom", color:"#3fa7d6" }
+      { id:"dom", star:"Dom", color:"#3fa7d6", title:"Dom: Death to Unicorns", url:"games/dom/", cover:"games/dom/tex/cover.webp", banner:"games/dom/tex/banner.webp", titled:true, ready:true, blurb:"The Unicorn King stole Dom's last slice of pizza. A 3D shooter: blast through 10 levels of fluffy, cute things and take his crown!" }
     ]},
     { name: "Andy & Sarah", people: [
       { id:"andy", star:"Andy", color:"#3f7fd6" },
