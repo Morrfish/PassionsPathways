@@ -108,7 +108,7 @@ async function openProject(id) {
   const p = await store.getProject(id);
   if (!p) return showHome();
   P = p; P.removed = P.removed || []; C = P.cartoon = normalize(P.cartoon); R = new Renderer(C);
-  T = 0; sel = null; undo = []; redo = [];
+  T = 0; sel = null; undo = []; redo = []; active = {}; fillMics();
   $('home').hidden = true; $('editor').hidden = false;
   history.replaceState(null, '', '?p=' + id);
   $('title').value = P.title;
@@ -144,10 +144,10 @@ function save() {
   saveTimer = setTimeout(async () => { if (!P) return; P.updated = Date.now(); await store.putProject(P); $('saved').textContent = 'Saved'; }, 400);
 }
 // undo keeps whole copies of the two lists a person can change
-const snap = () => JSON.stringify({ text: C.text, audio: C.audio, removed: P.removed });
+const snap = () => JSON.stringify({ text: C.text, audio: C.audio, removed: P.removed, lines: P.lines || [] });
 function done(before) { if (before !== snap()) { undo.push(before); if (undo.length > 80) undo.shift(); redo = []; } save(); drawAll(); }
 function restore(s) {
-  const o = JSON.parse(s); C.text = o.text; C.audio = o.audio; P.removed = o.removed;
+  const o = JSON.parse(s); C.text = o.text; C.audio = o.audio; P.removed = o.removed; P.lines = o.lines || [];
   if (sel && !findSel()) sel = null;
   if (playing) stopPlay();
   prepareAll().then(drawAll); save();
@@ -243,12 +243,30 @@ let lastScene = null;
 function drawInspectorIfScene() { const s = R.sceneAt(T); if (s !== lastScene && !sel) drawInspector(); }
 
 // ================= recording =================
+async function openMic() {
+  const base = { echoCancellation: true, noiseSuppression: true }, id = localStorage.getItem('pts.mic');
+  if (!navigator.mediaDevices) return null;
+  if (id) { try { return await navigator.mediaDevices.getUserMedia({ audio: { ...base, deviceId: { exact: id } } }); } catch (e) { /* that microphone is unplugged: use the usual one */ } }
+  try { return await navigator.mediaDevices.getUserMedia({ audio: base }); } catch (e) { return null; }
+}
+// the list of microphones; browsers only tell their names after the page is allowed to listen
+async function fillMics(ask) {
+  const box = $('micSel'); if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) { box.hidden = true; return; }
+  let mics = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput');
+  if (ask && !mics.some((d) => d.label)) {
+    const st = await openMic(); if (st) { st.getTracks().forEach((t) => t.stop()); mics = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput'); }
+  }
+  const named = mics.filter((d) => d.label && d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications'), saved = localStorage.getItem('pts.mic') || '';
+  box.replaceChildren(h('option', { value: '' }, 'Usual microphone'),
+    ...named.map((d) => h('option', { value: d.deviceId, selected: d.deviceId === saved }, d.label.replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)$/i, ''))),
+    ...(named.length ? [] : [h('option', { value: '?' }, 'Show my microphones...')]));
+}
 async function startRecording() {
   if (rec) return finishRecording();
   if (playing) stopPlay();
-  let stream;
-  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
-  catch (e) { alert('The microphone could not be used. Allow the microphone for this page, then try again.'); return; }
+  const stream = await openMic();
+  if (!stream) { alert('The microphone could not be used. Allow the microphone for this page, then try again.'); return; }
+  fillMics();
   if (T >= C.duration - 0.2) T = 0;
   const mr = new MediaRecorder(stream), chunks = [];
   mr.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
@@ -266,8 +284,8 @@ function finishRecording() {
     r.stream.getTracks().forEach((t) => t.stop());
     const blob = new Blob(r.chunks, { type: r.mr.mimeType || 'audio/webm' });
     if (blob.size < 800) return;
-    const n = C.audio.filter((x) => x.src && x.track === 'voice').length + 1;
-    await addBlob(blob, 'Voice ' + n, r.t, 'voice');
+    const line = lineFor('voice'), n = C.audio.filter((x) => x.src && x.track === line).length + 1;
+    await addBlob(blob, `${lineOf(line).name} take ${n}`, r.t, line);
   };
   r.mr.stop();
   if (playing) stopPlay();
@@ -279,14 +297,14 @@ async function addBlob(blob, name, t, track) {
   const clip = { id: store.uid('c'), t: snapT(t), src: id, name, vol: 1, track, user: true };
   const buf = await A.prepare(clip, C.songs, getBlob);
   if (!buf) { await store.deleteAudio(id); alert(`"${name}" could not be played as sound. Try an MP3, WAV, M4A or OGG file.`); return null; }
-  if (!track) clip.track = buf.duration > 25 ? 'music' : 'voice';
+  if (!track) clip.track = lineFor(buf.duration > 25 ? 'music' : 'voice');
   C.audio.push(clip); sel = { type: 'audio', id: clip.id };
   done(before);
   return clip;
 }
 async function addBuiltIn(kind, name) {
   const before = snap();
-  const clip = { id: store.uid('c'), t: snapT(T), [kind]: name, vol: kind === 'song' ? 0.5 : 1, track: kind === 'song' ? 'music' : 'sfx', user: true };
+  const clip = { id: store.uid('c'), t: snapT(T), [kind]: name, vol: kind === 'song' ? 0.5 : 1, track: lineFor(kind === 'song' ? 'music' : 'sfx'), user: true };
   await A.prepare(clip, C.songs, getBlob);
   if (kind === 'song') clip.dur = Math.max(1, +(C.duration - clip.t).toFixed(2));
   if (playing) stopPlay();
@@ -303,7 +321,43 @@ function addText(kind) {
 }
 
 // ================= timeline =================
-const ROWS = [['scenes', 'Scenes'], ['text', 'Words'], ['voice', 'Voice'], ['music', 'Music'], ['sfx', 'Sound FX']];
+// Sound lines: every project has Voice, Music and Sound FX, and a person can add more of each.
+const KINDS = [['voice', 'Voice'], ['music', 'Music'], ['sfx', 'Sound FX']];
+let active = {};                  // the line of each kind that new sounds go to
+function allLines() {
+  if (!Array.isArray(P.lines)) P.lines = [];
+  const base = KINDS.map(([k, l]) => P.lines.find((x) => x.id === k) || { id: k, kind: k, name: l });
+  const out = [];
+  for (const b of base) out.push(b, ...P.lines.filter((x) => x.kind === b.kind && x.id !== b.id));
+  return out;
+}
+const lineOf = (track) => allLines().find((l) => l.id === track);
+const kindOf = (track) => (lineOf(track) || {}).kind || String(track).replace(/\d+$/, '');
+const lineFor = (kind) => (lineOf(active[kind]) && kindOf(active[kind]) === kind ? active[kind] : kind);
+function addLine(kind) {
+  const before = snap(), same = allLines().filter((l) => l.kind === kind);
+  let n = same.length + 1; while (lineOf(kind + n)) n++;
+  const label = KINDS.find((k) => k[0] === kind)[1];
+  if (same.length === 1 && !P.lines.some((x) => x.id === kind)) P.lines.push({ id: kind, kind, name: label + ' 1' });
+  P.lines.push({ id: kind + n, kind, name: `${label} ${same.length + 1}` });
+  active[kind] = kind + n;
+  done(before);
+}
+function renameLine(line) {
+  const name = prompt('Name for this line (a character name works well for voices):', line.name);
+  if (name == null || !name.trim()) return;
+  const before = snap();
+  const i = P.lines.findIndex((x) => x.id === line.id);
+  if (i < 0) P.lines.push({ ...line, name: name.trim().slice(0, 24) }); else P.lines[i].name = name.trim().slice(0, 24);
+  done(before);
+}
+function removeLine(line) {
+  const before = snap();
+  P.lines = P.lines.filter((x) => x.id !== line.id);
+  if (active[line.kind] === line.id) delete active[line.kind];
+  done(before);
+}
+const rowList = () => [{ id: 'scenes', kind: 'scenes', name: 'Scenes' }, { id: 'text', kind: 'text', name: 'Words' }, ...allLines()];
 const LANE = 22;
 function fitZoom() { const w = $('tlScroll').clientWidth - 20; pps = clamp(w / C.duration, 8, 400); $('zoom').value = 0; $('zoom').dataset.base = pps; }
 function lanes(items) {           // stack things that overlap in time
@@ -326,7 +380,10 @@ function drawTimeline() {
   for (let t = 0; t <= C.duration; t += step) ruler.append(h('span', { style: `left:${t * pps}px` }, step < 1 ? t.toFixed(1) : String(t)));
   ruler.addEventListener('pointerdown', scrub);
   inner.append(ruler);
-  for (const [key, label] of ROWS) {
+  for (const x of C.audio) if (!lineOf(x.track)) x.track = kindOf(x.track) in { voice: 1, music: 1, sfx: 1 } ? kindOf(x.track) : 'voice';
+  const lines = rowList();
+  for (const line of lines) {
+    const key = line.id, kind = line.kind;
     let items;
     if (key === 'scenes') items = C.scenes.map((s) => ({ t: s.start, len: s.dur, ref: s, name: s.id }));
     else if (key === 'text') items = C.text.map((x) => ({ t: x.t, len: x.dur, ref: x, name: x.text.replace(/\n/g, ' ') }));
@@ -334,11 +391,18 @@ function drawTimeline() {
     const n = lanes(items), rowH = n * LANE + 4;
     const row = h('div', { class: 'row', style: `height:${rowH}px` });
     row.addEventListener('pointerdown', (e) => { if (e.target === row) { if (sel) { sel = null; drawInspector(); } scrub(e); } });
-    labels.append(h('div', { style: `height:${rowH + 1}px` }, label));
+    if (kind === 'scenes' || kind === 'text') labels.append(h('div', { style: `height:${rowH + 1}px` }, line.name));
+    else {
+      const same = lines.filter((l) => l.kind === kind), first = same[0] === line, on = same.length > 1 && lineFor(kind) === key;
+      labels.append(h('div', { class: 'lineLabel' + (on ? ' on' : ''), style: `height:${rowH + 1}px` },
+        h('button', { class: 'lineName', title: same.length > 1 ? 'Click to send new sounds to this line. Double-click to rename it.' : 'Double-click to rename this line', onclick: () => { active[kind] = key; drawTimeline(); }, ondblclick: () => renameLine(line) }, line.name),
+        first ? h('button', { class: 'lineBtn', title: `Add another ${KINDS.find((k) => k[0] === kind)[1]} line`, onclick: () => addLine(kind) }, '+')
+          : !items.length && h('button', { class: 'lineBtn', title: 'Remove this empty line', onclick: () => removeLine(line) }, '\u00d7')));
+    }
     for (const it of items) {
       const type = key === 'scenes' ? 'scene' : key === 'text' ? 'text' : 'audio';
       const on = sel && type === sel.type && it.ref.id === sel.id;
-      const el = h('div', { class: `clip ${key === 'scenes' ? 'scene' : key}${on ? ' sel' : ''}`, tabindex: key === 'scenes' ? null : 0, title: it.name,
+      const el = h('div', { class: `clip ${key === 'scenes' ? 'scene' : kind}${on ? ' sel' : ''}`, tabindex: key === 'scenes' ? null : 0, title: it.name,
         style: `left:${it.t * pps}px;top:${2 + it.lane * LANE}px;width:${Math.max(6, it.len * pps - 1)}px` });
       if (type === 'audio') { const wv = waveCanvas(it.ref, Math.max(6, it.len * pps)); if (wv) el.append(wv); }
       el.append(h('span', null, it.name));
@@ -461,7 +525,7 @@ function drawInspector() {
     h('div', { class: 'two' },
       field('Fade in (s)', num(item.fadeIn || 0, (v) => change(item, () => { item.fadeIn = v; }), { max: 10, step: 0.1 })),
       field('Fade out (s)', num(item.fadeOut || 0, (v) => change(item, () => { item.fadeOut = v; }), { max: 10, step: 0.1 }))),
-    field('Row', h('select', { onchange: (e) => change(item, () => { item.track = e.target.value; }) }, ROWS.slice(2).map(([k, l]) => h('option', { value: k, selected: k === item.track }, l)))),
+    field('Line', h('select', { onchange: (e) => change(item, () => { item.track = e.target.value; }) }, allLines().map((l) => h('option', { value: l.id, selected: l.id === item.track }, l.name)))),
     h('div', { class: 'acts' },
       h('button', { class: 'btn small', onclick: () => A.preview(item) }, 'Listen'),
       !item.song && h('button', { class: 'btn small', title: 'Cut this sound in two at the red line', disabled: !(T > item.t + 0.1 && T < item.t + len - 0.1), onclick: () => {
@@ -583,6 +647,8 @@ $('undo').onclick = doUndo; $('redo').onclick = doRedo;
 $('playBtn').onclick = () => (playing ? stopPlay() : startPlay());
 $('toStart').onclick = () => seek(0);
 $('recBtn').onclick = startRecording;
+$('micSel').onchange = (e) => { if (e.target.value === '?') { fillMics(true); return; } if (e.target.value) localStorage.setItem('pts.mic', e.target.value); else localStorage.removeItem('pts.mic'); };
+if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', () => fillMics());
 $('exportBtn').onclick = exportDialog;
 $('addSfx').onclick = sfxDialog; $('addMusic').onclick = musicDialog;
 $('addFile').onclick = () => pickFiles('audio/*,.mp3,.wav,.m4a,.ogg', true, addSoundFiles);

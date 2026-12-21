@@ -75,7 +75,7 @@ input, select, textarea { background: #0b0f2a; color: var(--ink); border: 2px so
 .tools { padding: 8px 10px; background: var(--panel); border-top: 2px solid var(--line); }
 
 #timeline { flex: none; display: flex; height: 236px; background: #0b0f2a; border-top: 2px solid var(--line); }
-#tlLabels { width: 84px; flex: none; border-right: 2px solid var(--line); font-size: 12px; color: var(--dim); overflow: hidden; }
+#tlLabels { width: 112px; flex: none; border-right: 2px solid var(--line); font-size: 12px; color: var(--dim); overflow: hidden; }
 #tlLabels div { padding: 0 8px; display: flex; align-items: center; border-bottom: 1px solid #1c2350; }
 #tlScroll { flex: 1; overflow: auto; position: relative; }
 #tlInner { position: relative; min-height: 100%; }
@@ -121,3 +121,11 @@ progress { width: 100%; height: 16px; }
 .castGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
 .castItem { background: var(--panel); border: 2px solid var(--line); border-radius: 8px; padding: 8px 4px 6px; text-align: center; font-size: 13px; }
 .castPic { height: 66px; display: flex; align-items: flex-end; justify-content: center; margin-bottom: 4px; }
+
+#micSel { max-width: 190px; }
+#tlLabels .lineLabel { padding: 0 2px 0 6px; gap: 2px; }
+.lineName { flex: 1; min-width: 0; text-align: left; background: none; border: 0; color: inherit; font: inherit; padding: 0; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lineLabel.on .lineName { color: #fff; font-weight: 700; }
+.lineLabel.on .lineName::before { content: '\25B6  '; color: var(--accent); font-size: 9px; }
+.lineBtn { flex: none; width: 18px; height: 18px; line-height: 14px; padding: 0; border-radius: 4px; border: 1px solid var(--line); background: var(--panel); color: #fff; cursor: pointer; }
+.lineBtn:hover { border-color: var(--accent); }
