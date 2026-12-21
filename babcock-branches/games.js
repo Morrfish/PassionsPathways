@@ -1,8 +1,8 @@
 // Babcock Branches: the first family is at the BOTTOM of the tree; the rest are
-// its branches, left to right. Each person gets one game case (people = the
+// its branches, left to right, oldest first. Each person gets one game case (people = the
 // couple, kids = their children). To finish a game: put it in games/<id>/,
-// its case cover in covers/<id>.png (3:4 portrait), then add title, blurb,
-// cover and url to the person and set ready:true.
+// then add title, blurb and url to the person and set ready:true. A case
+// cover in covers/<id>.png (3:4 portrait, set cover:) is optional.
 window.FAMILY_TREE = {
   families: [
     { name: "Shannon & Tim Babcock", people: [
@@ -14,9 +14,11 @@ window.FAMILY_TREE = {
     ]},
     { name: "Luke & Lindsey", people: [
       { id:"luke", star:"Luke", color:"#d98236" },
-      { id:"lindsey", star:"Lindsey", color:"#9b6bd6" }
+      { id:"lindsey", star:"Lindsey", color:"#9b6bd6", title:"Lindsey's Gross-Out Clinic", url:"games/lindsey/", cover:"games/lindsey/sprites/cover.webp", ready:true,
+        blurb:"The waiting room is full of gross problems. Keep each patient asleep while you pop cysts, pull splinters and wipe away slime." }
     ], kids: [
-      { id:"damien", star:"Damien", color:"#2fb5a8" },
+      { id:"damien", star:"Damien", color:"#2fb5a8", title:"Damien's Garage Defense", url:"games/damien/", cover:"games/damien/sprites/cover.webp", ready:true,
+        blurb:"Zombies are coming up the driveway! Build Damien's homemade gadgets (zap coils, flame saws, mower bombs) to keep them out of the garage." },
       { id:"j-ton", star:"J-Ton", color:"#e2574c" },
       { id:"dom", star:"Dom", color:"#3fa7d6" }
     ]},

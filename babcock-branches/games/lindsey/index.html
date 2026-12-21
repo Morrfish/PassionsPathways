@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Lindsey's Gross-Out Clinic</title>
+<meta name="description" content="The waiting room is full of gross problems. Help Lindsey keep each patient asleep while she pops, plucks and wipes.">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#10302c;color:#fff;font-family:"Trebuchet MS",system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#frame{position:relative;width:min(100vw,calc(100vh*960/560));aspect-ratio:960/560}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:6px}
+.ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:3%;background:rgba(10,18,12,.82);border-radius:6px}
+.ov.on{display:flex}
+.ov h1{margin:0 0 .2em;font-size:clamp(22px,6vw,54px);color:#7fe3d4;text-shadow:0 4px 0 #12564c}
+.ov h2{margin:0 0 .3em;font-size:clamp(18px,4.4vw,40px);color:#ffd84a}
+.ov p{margin:.2em 0 .9em;font-size:clamp(12px,2.3vw,19px);max-width:36em;line-height:1.4;color:#e9f5d8}
+.btn{font:inherit;font-weight:bold;font-size:clamp(15px,3vw,24px);padding:.5em 1.5em;margin:.25em;border:0;border-radius:999px;background:#e2574c;color:#fff;box-shadow:0 5px 0 #8f2c25;cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #8f2c25}
+.btn.alt{background:#4d7a2a;box-shadow:0 5px 0 #12564c}
+.face{height:26%;width:auto;margin-bottom:.4em;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+.back{position:absolute;left:1.2%;bottom:1.5%;font-size:clamp(10px,1.6vw,14px);color:#cfe6b8;text-decoration:none;background:rgba(0,0,0,.45);padding:.3em .8em;border-radius:999px;z-index:3}
+#rot{display:none;position:fixed;inset:0;background:#10302c;z-index:9;align-items:center;justify-content:center;text-align:center;font-size:20px;padding:20px}
+@media (orientation:portrait) and (max-width:600px){#rot{display:flex}}
+</style>
+</head>
+<body>
+<div id="stage"><div id="frame">
+  <canvas id="c" width="960" height="560"></canvas>
+  <a class="back" href="../../">&larr; Babcock Branches</a>
+  <div class="ov on" id="title">
+    <img class="face" src="sprites/face.webp" alt="">
+    <h1>Lindsey's Gross-Out Clinic</h1>
+    <p>The waiting room is full and everybody has something GROSS. Lindsey puts each patient to sleep, then it is your job to pop, pluck, pull and wipe until they are all cleaned up.</p>
+    <p><b>How to play:</b> hold down on a cyst until it pops. Tap pimples. Drag splinters out. Rub slime away. Tap the bugs. Watch the sleep meter: tap the gas mask before the patient wakes up!</p>
+    <div><button class="btn" id="go">Start the shift</button></div>
+  </div>
+  <div class="ov" id="end">
+    <h2 id="endT"></h2><p id="endP"></p>
+    <div><button class="btn" id="endA"></button></div>
+  </div>
+</div></div>
+<div id="rot">Turn your phone sideways to play &#128241;</div>
+<script src="game.js?v=2"></script>
+</body>
+</html>
