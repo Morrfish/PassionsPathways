@@ -374,18 +374,22 @@
 
   /* lobby */
   function drawLobby() {
-    $('codeBox').style.display = G.online ? '' : 'none'; $('codeTxt').textContent = Net.code || '';
-    $('plist').innerHTML = G.members.map(m => '<div><span>' + esc(m.name) + '</span><span>' + (m.key === 'host' ? 'host' : '') + '</span></div>').join(''); $('pCount').textContent = G.members.length + ' of 10';
+    $('codeBox').style.display = G.online ? 'flex' : 'none'; $('codeTxt').textContent = Net.code || '';
+    { const n = G.members.length, rows = G.members.map(m => '<div><span>' + esc(m.name) + '</span><small>' + (m.key === 'host' ? 'host' : '') + '</small></div>'); for (let i = n; i < 10; i++) rows.push('<div class="open">' + (G.set.bots ? 'Computer player' : '+') + '</div>'); $('plist').innerHTML = rows.join(''); $('pCount').textContent = 'Members: ' + n + ' of 10'; }
     { const groups = []; for (const k in GC.MODES) if (groups.indexOf(GC.MODES[k].group) < 0) groups.push(GC.MODES[k].group);
+      const m = GC.MODES[G.set.mode]; if (G.tabMode !== G.set.mode || groups.indexOf(G.tab) < 0) { G.tab = m.group; G.tabMode = G.set.mode; }   /* the tab follows the chosen mode until you look at another one */
       const pic = k => 'art/ui/mode_' + (GC.MODES[k].base || k) + '.webp?v=1';
-      $('modes').innerHTML = groups.map(g => '<div class="mrow"><div class="mgroup">' + g + '</div><div class="modes">' + Object.keys(GC.MODES).filter(k => GC.MODES[k].group === g).map(k => '<div class="mode' + (G.set.mode === k ? ' sel' : '') + '" data-m="' + k + '"><img src="' + pic(k) + '" alt=""><b>' + GC.MODES[k].name + '</b></div>').join('') + '</div></div>').join('');
-      const m = GC.MODES[G.set.mode]; $('modeInfo').innerHTML = '<img src="' + pic(G.set.mode) + '" alt=""><div><b>' + m.name + '</b><span>' + m.text + '</span></div>'; }
+      $('lobTabs').innerHTML = groups.map(g => '<div class="tab' + (g === G.tab ? ' sel' : '') + '" data-g="' + g + '"><span>' + g + '</span></div>').join(''); $('lobTitle').textContent = G.tab;
+      $('modes').innerHTML = Object.keys(GC.MODES).filter(k => GC.MODES[k].group === G.tab).map(k => '<div class="mode' + (G.set.mode === k ? ' sel' : '') + '" data-m="' + k + '"><div class="ic"><img src="' + pic(k) + '" alt=""></div><div><b>' + GC.MODES[k].name + '</b><small>' + (G.set.mode === k ? 'Selected' : GC.mapsFor(k).length + ' arena' + (GC.mapsFor(k).length > 1 ? 's' : '')) + '</small></div></div>').join('');
+      $('modeInfo').innerHTML = '<b>' + m.name + '</b>' + m.text;
+      const mk = G.set.map && GC.MAPS[G.set.map] ? G.set.map : null, sp = mk && GC.MAPS[mk].skyPic; $('arenaPic').style.backgroundImage = sp ? 'url(art/sky/' + sp + '.webp?v=1)' : 'url(art/ui/menubg.webp?v=1)'; $('arenaName').textContent = mk ? GC.MAPS[mk].name : 'Any arena'; $('arenaMode').textContent = m.name; }
     $('segMap').innerHTML = '<button data-v="random">Any arena</button>' + GC.mapsFor(G.set.mode).map(k => '<button data-v="' + k + '"' + (GC.MAPS[k].skyPic ? ' style="background-image:url(art/ui/sky_' + GC.MAPS[k].skyPic + '.webp?v=1)"' : '') + '>' + GC.MAPS[k].name + '</button>').join(''); document.querySelectorAll('#segMap button').forEach(b => b.classList.toggle('sel', b.dataset.v === (G.set.map || 'random')));
     document.querySelectorAll('#segBots button').forEach(b => b.classList.toggle('sel', +b.dataset.v === G.set.bots)); document.querySelectorAll('#segDiff button').forEach(b => b.classList.toggle('sel', +b.dataset.v === G.set.diff));
     $('bStart').style.display = G.host ? '' : 'none'; $('lobbyMsg').textContent = G.host ? (G.online ? 'Share the code, then start when everyone is in.' : '') : 'Waiting for the host to start the match.';
   }
   function sendLobby(to) { const m = { t: 'lobby', members: G.members.map(q => ({ key: q.key, name: q.name })), set: G.set, code: Net.code }; if (to) Net.sendTo(to, m); else Net.broadcast(m); }
   function toLobby() { G.state = 'lobby'; unlock(); G.overlay = null; show('lobby'); drawLobby(); if (G.host && G.online) sendLobby(); }
+  $('lobTabs').addEventListener('click', e => { const t = e.target.closest('.tab'); if (t) { G.tab = t.dataset.g; drawLobby(); } });
   $('modes').addEventListener('click', e => { const c = e.target.closest('.mode'); if (c && G.host) { G.set.mode = c.dataset.m; G.set.map = 'random'; drawLobby(); if (G.online) sendLobby(); } });
   for (const [id, k] of [['segBots', 'bots'], ['segDiff', 'diff']]) $(id).addEventListener('click', e => { if (e.target.dataset.v != null && G.host) { G.set[k] = +e.target.dataset.v; drawLobby(); if (G.online) sendLobby(); } });
   $('segMap').addEventListener('click', e => { if (e.target.dataset.v != null && G.host) { G.set.map = e.target.dataset.v; drawLobby(); if (G.online) sendLobby(); } });
