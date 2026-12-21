@@ -244,7 +244,7 @@ function rr(x, y, w, h, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y,
 function ell(x, y, a, b, col){ g.fillStyle = col; g.beginPath(); g.ellipse(x, y, a, b, 0, 0, 7); g.fill(); }
 function spr(n, x, y, h, flip){ var i = img[n]; if(!i) return false; var w = h*i.width/i.height; if(flip){ g.save(); g.translate(x, y); g.scale(-1, 1); g.drawImage(i, -w/2, -h/2, w, h); g.restore(); } else g.drawImage(i, x - w/2, y - h/2, w, h); return true; }
 function sprFit(n, x, y, box){ var i = img[n]; if(!i) return false; var k = Math.min(box/i.width, box/i.height); g.drawImage(i, x - i.width*k/2, y - i.height*k/2, i.width*k, i.height*k); return true; }
-function text(s, x, y, size, col, align){ g.font = 'bold ' + size + 'px Trebuchet MS'; g.textAlign = align || 'center'; g.lineWidth = Math.max(3, size/5); g.strokeStyle = 'rgba(8,12,30,.85)'; g.lineJoin = 'round'; g.strokeText(s, x, y); g.fillStyle = col || '#fff'; g.fillText(s, x, y); }
+function text(s, x, y, size, col, align){ g.font = 'bold ' + size + 'px Trebuchet MS, system-ui, sans-serif'; g.textAlign = align || 'center'; g.lineWidth = Math.max(3, size/5); g.strokeStyle = 'rgba(8,12,30,.85)'; g.lineJoin = 'round'; g.strokeText(s, x, y); g.fillStyle = col || '#fff'; g.fillText(s, x, y); }
 
 function drawBg(){
   if(img.bg){ g.drawImage(img.bg, 0, 0, W, H); return; }
@@ -329,7 +329,7 @@ function draw(){
   drawHud();
   if(S.menu) drawMenu();
   if(S.boon) drawBoons();
-  if(S.msgT > 0 && !S.boon){ g.font = 'bold 22px Trebuchet MS'; var w = g.measureText(S.msg).width + 40; g.fillStyle = 'rgba(8,12,30,.8)'; rr(W/2 - w/2, 62, w, 36, 18); g.fill(); g.textAlign = 'center'; g.fillStyle = '#ffd84a'; g.fillText(S.msg, W/2, 87); }
+  if(S.msgT > 0 && !S.boon){ g.font = 'bold 22px Trebuchet MS, system-ui, sans-serif'; var w = g.measureText(S.msg).width + 40; g.fillStyle = 'rgba(8,12,30,.8)'; rr(W/2 - w/2, 62, w, 36, 18); g.fill(); g.textAlign = 'center'; g.fillStyle = '#ffd84a'; g.fillText(S.msg, W/2, 87); }
 }
 function loop(ts){
   var dt = Math.min(.05, (ts - last)/1000 || 0); last = ts;

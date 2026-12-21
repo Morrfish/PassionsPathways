@@ -337,25 +337,25 @@ function drawHud(){
   var L = S.L;
   g.fillStyle = 'rgba(20,14,10,.82)'; g.fillRect(0, 0, W, 100);
   g.fillStyle = '#3a2a1c'; rr(8, 8, 130, 84, 10); g.fill();
-  drawBolt(40, 38); g.fillStyle = '#ffd84a'; g.font = 'bold 30px Trebuchet MS'; g.textAlign = 'left'; g.fillText(S.scrap, 66, 49);
-  g.fillStyle = '#cdbb9d'; g.font = 'bold 13px Trebuchet MS'; g.fillText('SCRAP', 24, 80);
+  drawBolt(40, 38); g.fillStyle = '#ffd84a'; g.font = 'bold 30px Trebuchet MS, system-ui, sans-serif'; g.textAlign = 'left'; g.fillText(S.scrap, 66, 49);
+  g.fillStyle = '#cdbb9d'; g.font = 'bold 13px Trebuchet MS, system-ui, sans-serif'; g.fillText('SCRAP', 24, 80);
   L.cards.forEach(function(k, i){
     var R = cardRect(i), D = GADGETS[k], ok = S.scrap >= D.cost && S.cd[k] <= 0;
     g.fillStyle = selected === k ? '#ffe9a8' : '#e8dcc0'; rr(R.x, R.y, R.w, R.h, 8); g.fill();
     if(selected === k){ g.lineWidth = 4; g.strokeStyle = '#ff9d1a'; g.stroke(); }
     drawGadget(k, R.x + R.w/2, R.y + 30, null, true);
-    g.fillStyle = '#3a2210'; g.font = 'bold 11px Trebuchet MS'; g.textAlign = 'center'; g.fillText(D.name, R.x + R.w/2, R.y + 64);
-    g.fillStyle = '#8a4b0c'; g.font = 'bold 15px Trebuchet MS'; g.fillText(D.cost, R.x + R.w/2, R.y + 80);
+    g.fillStyle = '#3a2210'; g.font = 'bold 11px Trebuchet MS, system-ui, sans-serif'; g.textAlign = 'center'; g.fillText(D.name, R.x + R.w/2, R.y + 64);
+    g.fillStyle = '#8a4b0c'; g.font = 'bold 15px Trebuchet MS, system-ui, sans-serif'; g.fillText(D.cost, R.x + R.w/2, R.y + 80);
     if(!ok){ g.fillStyle = 'rgba(20,14,10,.55)'; rr(R.x, R.y, R.w, R.h, 8); g.fill(); }
     if(S.cd[k] > 0){ g.fillStyle = 'rgba(20,14,10,.6)'; g.fillRect(R.x, R.y, R.w, R.h*S.cd[k]/D.cd); }
   });
   g.fillStyle = removing ? '#ffb0a8' : '#c9b99a'; rr(REM.x, REM.y, REM.w, REM.h, 8); g.fill();
-  drawGadget('remove', REM.x + REM.w/2, REM.y + 34, null, true); g.fillStyle = '#3a2210'; g.font = 'bold 11px Trebuchet MS'; g.textAlign = 'center'; g.fillText('Remove', REM.x + REM.w/2, REM.y + 74);
+  drawGadget('remove', REM.x + REM.w/2, REM.y + 34, null, true); g.fillStyle = '#3a2210'; g.font = 'bold 11px Trebuchet MS, system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('Remove', REM.x + REM.w/2, REM.y + 74);
   // night progress
   var px = 782, pw = 166, p = Math.min(1, S.t/L.len);
-  g.fillStyle = '#cdbb9d'; g.font = 'bold 13px Trebuchet MS'; g.textAlign = 'left'; g.fillText(L.name, px, 34);
+  g.fillStyle = '#cdbb9d'; g.font = 'bold 13px Trebuchet MS, system-ui, sans-serif'; g.textAlign = 'left'; g.fillText(L.name, px, 34);
   g.fillStyle = '#3a2a1c'; rr(px, 44, pw, 14, 7); g.fill(); g.fillStyle = S.finale ? '#e2574c' : '#7ad04a'; rr(px, 44, Math.max(14, pw*p), 14, 7); g.fill();
-  g.fillStyle = '#cdbb9d'; g.font = '12px Trebuchet MS'; g.fillText(S.finale ? 'Final wave!' : 'Zombies on the way', px, 78);
+  g.fillStyle = '#cdbb9d'; g.font = '12px Trebuchet MS, system-ui, sans-serif'; g.fillText(S.finale ? 'Final wave!' : 'Zombies on the way', px, 78);
 }
 function draw(){
   g.save(); if(S.shake > 0) g.translate((Math.random() - .5)*10, (Math.random() - .5)*10);
@@ -378,10 +378,10 @@ function draw(){
     if(f.k === 'boom'){ ell(f.x, f.y, f.r*p, f.r*p, 'rgba(255,150,30,' + (1 - p) + ')'); ell(f.x, f.y, f.r*p*.6, f.r*p*.6, 'rgba(255,240,150,' + (1 - p) + ')'); }
     else if(f.k === 'puff') ell(f.x, f.y, 14 + p*26, 14 + p*26, 'rgba(230,230,230,' + (.7 - p*.7) + ')');
     else if(f.k === 'splat') ell(f.x, f.y, 30 + p*30, 10 + p*8, 'rgba(255,120,190,' + (.8 - p*.8) + ')');
-    else if(f.k === 'txt'){ g.fillStyle = 'rgba(255,216,74,' + (1 - p) + ')'; g.font = 'bold 20px Trebuchet MS'; g.textAlign = 'center'; g.fillText(f.s, f.x, f.y - p*30); } });
+    else if(f.k === 'txt'){ g.fillStyle = 'rgba(255,216,74,' + (1 - p) + ')'; g.font = 'bold 20px Trebuchet MS, system-ui, sans-serif'; g.textAlign = 'center'; g.fillText(f.s, f.x, f.y - p*30); } });
   g.restore();
   drawHud();
-  if(S.msgT > 0){ g.font = 'bold 26px Trebuchet MS'; g.textAlign = 'center'; var w = g.measureText(S.msg).width + 40; g.fillStyle = 'rgba(20,14,10,.8)'; rr(W/2 - w/2 + 70, 114, w, 40, 20); g.fill(); g.fillStyle = '#ffd84a'; g.fillText(S.msg, W/2 + 70, 142); }
+  if(S.msgT > 0){ g.font = 'bold 26px Trebuchet MS, system-ui, sans-serif'; g.textAlign = 'center'; var w = g.measureText(S.msg).width + 40; g.fillStyle = 'rgba(20,14,10,.8)'; rr(W/2 - w/2 + 70, 114, w, 40, 20); g.fill(); g.fillStyle = '#ffd84a'; g.fillText(S.msg, W/2 + 70, 142); }
 }
 function loop(ts){
   var dt = Math.min(.05, (ts - last)/1000 || 0); last = ts;

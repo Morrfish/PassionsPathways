@@ -216,37 +216,37 @@ function draw(){
     var pn = 'patient-' + (S.n % 4);                                                                                  // who is on the table
     if(img[pn]){ var px = AREA.x + AREA.w - 76, py = AREA.y + 70; g.fillStyle = '#e9f4f2'; g.beginPath(); g.arc(px, py, 84, 0, 7); g.fill(); spr(pn, px, py + (P.wake > 0 ? 0 : Math.sin(S.t*1.6)*3), 150); }
     g.restore();
-    if(P.finished){ g.fillStyle = 'rgba(255,255,255,.75)'; g.font = 'bold 54px Trebuchet MS'; g.textAlign = 'center'; g.fillText('ALL CLEAN!', AREA.x + AREA.w/2, AREA.y + AREA.h/2); }
+    if(P.finished){ g.fillStyle = 'rgba(255,255,255,.75)'; g.font = 'bold 54px Trebuchet MS, system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('ALL CLEAN!', AREA.x + AREA.w/2, AREA.y + AREA.h/2); }
   }
   S.fx.forEach(function(f){ var p = f.t/f.d;
     if(f.k === 'drop') ell(f.x, f.y, f.r, f.r, f.c);
     else if(f.k === 'ring'){ g.strokeStyle = 'rgba(255,255,255,' + (1 - p) + ')'; g.lineWidth = 6; g.beginPath(); g.arc(f.x, f.y, f.r*p, 0, 7); g.stroke(); }
-    else if(f.k === 'txt'){ g.fillStyle = 'rgba(20,80,70,' + (1 - p) + ')'; g.font = 'bold 26px Trebuchet MS'; g.textAlign = 'center'; g.fillText(f.s, f.x, f.y - p*40); }
+    else if(f.k === 'txt'){ g.fillStyle = 'rgba(20,80,70,' + (1 - p) + ')'; g.font = 'bold 26px Trebuchet MS, system-ui, sans-serif'; g.textAlign = 'center'; g.fillText(f.s, f.x, f.y - p*40); }
     else if(f.k === 'spr'){ g.globalAlpha = f.n === 'healed' ? Math.min(1, (1 - p)*3) : 1; spr(f.n, f.x, f.y, f.h); g.globalAlpha = 1; }
-    else if(f.k === 'zzz'){ g.fillStyle = 'rgba(58,110,201,' + (1 - p) + ')'; g.font = 'bold 30px Trebuchet MS'; g.textAlign = 'center'; g.fillText('Zzz', f.x + p*20, f.y - p*50); } });
+    else if(f.k === 'zzz'){ g.fillStyle = 'rgba(58,110,201,' + (1 - p) + ')'; g.font = 'bold 30px Trebuchet MS, system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('Zzz', f.x + p*20, f.y - p*50); } });
   drawLindsey();
   // speech bubble
-  if(S.sayT > 0){ g.font = 'bold 17px Trebuchet MS'; g.textAlign = 'left'; var words = S.say.split(' '), lines = [''], i;
+  if(S.sayT > 0){ g.font = 'bold 17px Trebuchet MS, system-ui, sans-serif'; g.textAlign = 'left'; var words = S.say.split(' '), lines = [''], i;
     for(i = 0; i < words.length; i++){ var t = lines[lines.length - 1] + words[i] + ' '; if(g.measureText(t).width > 190 && lines[lines.length - 1]) lines.push(words[i] + ' '); else lines[lines.length - 1] = t; }
     var bh = 22 + lines.length*21; g.fillStyle = '#fff'; rr(14, 108, 214, bh, 14); g.fill(); g.beginPath(); g.moveTo(90, 108 + bh); g.lineTo(104, 108 + bh + 18); g.lineTo(120, 108 + bh); g.fill();
     g.fillStyle = '#12403a'; lines.forEach(function(l, j){ g.fillText(l, 26, 134 + j*21); }); }
   // top bar
   g.fillStyle = 'rgba(16,48,44,.9)'; g.fillRect(0, 0, W, 92);
-  g.fillStyle = '#7fe3d4'; g.font = 'bold 15px Trebuchet MS'; g.textAlign = 'left'; g.fillText('SCORE', 20, 30); g.fillText('PATIENT', 250, 30); g.fillText('WAKE-UPS LEFT', 480, 30);
-  g.fillStyle = '#fff'; g.font = 'bold 36px Trebuchet MS'; g.fillText(S.score, 20, 70); g.fillText(Math.min(PATIENTS, S.n + 1) + ' / ' + PATIENTS, 250, 70);
+  g.fillStyle = '#7fe3d4'; g.font = 'bold 15px Trebuchet MS, system-ui, sans-serif'; g.textAlign = 'left'; g.fillText('SCORE', 20, 30); g.fillText('PATIENT', 250, 30); g.fillText('WAKE-UPS LEFT', 480, 30);
+  g.fillStyle = '#fff'; g.font = 'bold 36px Trebuchet MS, system-ui, sans-serif'; g.fillText(S.score, 20, 70); g.fillText(Math.min(PATIENTS, S.n + 1) + ' / ' + PATIENTS, 250, 70);
   for(var h = 0; h < 3; h++){ g.fillStyle = h < S.hearts ? '#ff6b7a' : 'rgba(255,255,255,.2)'; var hx = 496 + h*44, hy = 56; g.beginPath(); g.moveTo(hx, hy + 14); g.bezierCurveTo(hx - 26, hy - 6, hx - 10, hy - 24, hx, hy - 8); g.bezierCurveTo(hx + 10, hy - 24, hx + 26, hy - 6, hx, hy + 14); g.fill(); }
-  if(S.comboT > 0 && S.combo > 1){ g.fillStyle = '#ffd84a'; g.font = 'bold 30px Trebuchet MS'; g.fillText('COMBO x' + S.combo, 700, 60); }
+  if(S.comboT > 0 && S.combo > 1){ g.fillStyle = '#ffd84a'; g.font = 'bold 30px Trebuchet MS, system-ui, sans-serif'; g.fillText('COMBO x' + S.combo, 700, 60); }
   // sleep meter + gas mask
   var sl = P ? Math.max(0, P.sleep) : 1, low = sl < .28;
   g.fillStyle = 'rgba(16,48,44,.85)'; rr(770, 104, 170, 440, 20); g.fill();
-  g.fillStyle = '#7fe3d4'; g.font = 'bold 16px Trebuchet MS'; g.textAlign = 'center'; g.fillText('SLEEP METER', 855, 132);
+  g.fillStyle = '#7fe3d4'; g.font = 'bold 16px Trebuchet MS, system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('SLEEP METER', 855, 132);
   g.fillStyle = '#0b2421'; rr(828, 146, 54, 200, 14); g.fill();
   g.fillStyle = low ? (Math.sin(S.t*14) > 0 ? '#ff6b7a' : '#ffb0b8') : '#6fa8ff'; var mh = 192*sl; rr(832, 150 + 192 - mh, 46, Math.max(8, mh), 10); g.fill();
-  g.fillStyle = '#fff'; g.font = 'bold 20px Trebuchet MS'; g.fillText(low ? 'WAKING!' : 'Zzz', 855, 250);
+  g.fillStyle = '#fff'; g.font = 'bold 20px Trebuchet MS, system-ui, sans-serif'; g.fillText(low ? 'WAKING!' : 'Zzz', 855, 250);
   var pr = MASK.r + (low ? Math.sin(S.t*14)*5 : 0);
   ell(MASK.x, MASK.y, pr, pr, low ? '#ff6b7a' : '#3a6ec9'); ell(MASK.x, MASK.y, pr - 8, pr - 8, low ? '#ff8f9b' : '#5b8fe6');
   if(!spr('mask', MASK.x, MASK.y - 2, 100)){ g.fillStyle = '#e9f4f2'; g.beginPath(); g.moveTo(MASK.x - 26, MASK.y - 22); g.quadraticCurveTo(MASK.x, MASK.y - 36, MASK.x + 26, MASK.y - 22); g.lineTo(MASK.x + 18, MASK.y + 14); g.quadraticCurveTo(MASK.x, MASK.y + 26, MASK.x - 18, MASK.y + 14); g.closePath(); g.fill(); g.fillStyle = '#9fb8b4'; rr(MASK.x - 7, MASK.y + 14, 14, 16, 4); g.fill(); }
-  g.fillStyle = '#fff'; g.font = 'bold 15px Trebuchet MS'; g.fillText('TAP FOR SLEEPY GAS', 855, 524);
+  g.fillStyle = '#fff'; g.font = 'bold 15px Trebuchet MS, system-ui, sans-serif'; g.fillText('TAP FOR SLEEPY GAS', 855, 524);
 }
 function loop(ts){ var dt = Math.min(.05, (ts - last)/1000 || 0); last = ts; if(S){ if(running) update(dt); draw(); } requestAnimationFrame(loop); }
 window.__lindsey = {start:start, state:function(){ return S; }, step:function(dt){ update(dt); }};
