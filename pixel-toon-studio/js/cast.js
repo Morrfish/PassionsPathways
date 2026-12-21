@@ -82,6 +82,7 @@ export function personOps(p, frame) {
   if (p.blush) { R(4, 6, 1, 1, p.blush); R(9, 6, 1, 1, p.blush); }
   if (p.nose) R(9, 6, 1, 1, p.nose);
   if (p.beard) { R(3, 7, 7, 2, p.beard); R(4, 9, 5, 1, p.beard); }
+  if (p.beard && p.longBeard) { R(3, 6, 1, 1, p.beard); R(9, 6, 1, 1, p.beard); R(4, 10, 5, 1, p.beard); R(5, 11, 3, 1, p.beard); }
   const lip = p.lip || '#7a3b2e';
   if (open || mood === 'scared') R(7, 7, 2, 2, 'k');
   else if (mood === 'happy') { R(6, 7, 4, 1, 'k'); R(7, 7, 2, 1, 'w'); }
