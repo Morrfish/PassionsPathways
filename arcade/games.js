@@ -11,6 +11,8 @@
      players- optional, e.g. '1-2 players'
    Then put  <script src="../arcade/back.js"></script>  before </body> in the game's page so it gets the "◀ Arcade" button. */
 window.ARCADE_GAMES = [
+  { title: 'Grimvale', url: '../grimvale/', shot: 'shots/grimvale.jpg?v=3', genre: 'Action', players: '1-10 players', isNew: true,
+    blurb: 'A 5 vs 5 hero shooter. Twenty-one heroes from every kind of video game push the cart, hold the point and capture the flag.' },
   { title: 'Promptlands', url: '../promptlands/', shot: 'shots/promptlands.jpg?v=2', logo: '../promptlands/logo.webp', genre: 'Adventure', players: '1-9 players', isNew: true,
     blurb: 'Invent blocks, creatures and weapons with words. Explore biomes, caves, dungeons and portals, build with friends, or try to last the night in Survival.' },
   { title: 'Power Surge', url: '../power-surge/', shot: 'shots/power-surge.jpg', genre: 'Action', isNew: true,

@@ -1,0 +1,225 @@
+{
+  "id": "the-last-cookie",
+  "version": 1,
+  "title": "The Last Cookie",
+  "blurb": "Zip eats Big Bruno's last cookie. Big mistake. (15-second Short)",
+  "size": "tall",
+  "poster": 5.2,
+  "palette": { "T": "#19b5a5", "D": "#0e7d74", "U": "#e8a05c", "1": "#5b6b8c", "2": "#3d4a66", "3": "#4a2a6a", "4": "#3a3340", "5": "#8a3b3b", "6": "#6e2c2c" },
+  "sprites": {
+    "zip": {
+      "scale": 2,
+      "frames": {
+        "up": [
+          "..........", "..........", "..........",
+          "..TTTTTT..", ".TTTTTTTT.", ".TyyyyyyT.", ".TywkywkT.", ".TTTTTTTT.",
+          "ooTTTTTT..", "o.DTTTTD..", "..TTTTTT..", ".TTTyyTTT.", ".y.TTTT.y.", "...TTTT..."
+        ],
+        "stand": { "base": "up", "ops": [["rect", 3, 14, 1, 2, "T"], ["rect", 6, 14, 1, 2, "T"], ["rect", 2, 16, 2, 1, "D"], ["rect", 6, 16, 2, 1, "D"]] },
+        "eat": { "base": "stand", "ops": [["rect", 4, 7, 3, 1, "k"]] },
+        "hang": [
+          "....yy....", "....TT....", "....TT....",
+          "..TTTTTT..", ".TTTTTTTT.", ".TyyyyyyT.", ".TywkywkT.", ".TTTTTTTT.",
+          "ooTTTTTT..", "o.DTTTTD..", "..TTTTTT..", "..TTyyTTT.", "...TTTT.y.", "...TTTT...",
+          "..TT..TT..", "..DD..DD.."
+        ],
+        "hangeat": { "base": "hang", "ops": [["rect", 4, 7, 3, 1, "k"]] }
+      },
+      "anims": { "chew": { "frames": ["hangeat", "hang"], "fps": 8 }, "nom": { "frames": ["eat", "stand"], "fps": 10 } }
+    },
+    "bruno": {
+      "scale": 3,
+      "frames": {
+        "top": [
+          "......www.......", ".....wwwww......", "....nnnnnnnn....",
+          "...UUUUUUUUUU...", "...UUkkUUkkUU...", "...UUwkUUwkUU...", "...UUUUUUUUUU...", "...UUUkkkkUUU...",
+          ".UUbbbbbbbbbbUU.", "UUUUbbbbbbbbUUUU", "UUU.bbybbybb.UUU", "UUU.bbbbbbbb.UUU", "UUU.bbbbbbbb.UUU", "....bbbbbbbb...."
+        ],
+        "stand": { "base": "top", "ops": [["rect", 4, 14, 3, 3, "b"], ["rect", 9, 14, 3, 3, "b"], ["rect", 3, 17, 4, 1, "k"], ["rect", 9, 17, 4, 1, "k"]] },
+        "run1": { "base": "top", "ops": [["rect", 4, 14, 3, 2, "b"], ["rect", 9, 14, 3, 3, "b"], ["rect", 3, 16, 4, 1, "k"], ["rect", 9, 17, 4, 1, "k"]] },
+        "run2": { "base": "top", "ops": [["rect", 4, 14, 3, 3, "b"], ["rect", 9, 14, 3, 2, "b"], ["rect", 3, 17, 4, 1, "k"], ["rect", 9, 16, 4, 1, "k"]] },
+        "happy": { "base": "stand", "ops": [["rect", 5, 4, 2, 1, "U"], ["rect", 9, 4, 2, 1, "U"], ["rect", 6, 7, 4, 1, "w"]] },
+        "happyrun1": { "base": "run1", "ops": [["rect", 5, 4, 2, 1, "U"], ["rect", 9, 4, 2, 1, "U"], ["rect", 6, 7, 4, 1, "w"]] },
+        "happyrun2": { "base": "run2", "ops": [["rect", 5, 4, 2, 1, "U"], ["rect", 9, 4, 2, 1, "U"], ["rect", 6, 7, 4, 1, "w"]] }
+      },
+      "anims": { "run": { "frames": ["run1", "run2"], "fps": 9 }, "happyrun": { "frames": ["happyrun1", "happyrun2"], "fps": 9 } }
+    },
+    "rope": { "size": [2, 240], "ops": [["rect", 0, 0, 2, 240, "l"]] },
+    "cookie": { "scale": 2, "anchor": "center", "rows": [".tttt.", "tNtttt", "ttttNt", "ttNttt", "tttNtt", ".tttt."] },
+    "cake": { "scale": 2, "rows": ["....r....", "..hhhhh..", ".hhhhhhh.", ".hwhhhwh.", ".YYYYYYY.", ".hhhhhhh.", ".YYYYYYY.", "lllllllll"] },
+    "plate": { "ops": [["rect", 0, 0, 18, 2, "w"], ["rect", 3, 2, 12, 1, "l"]] },
+    "table": { "ops": [["rect", 0, 0, 64, 4, "n"], ["rect", 0, 4, 64, 1, "N"], ["rect", 5, 5, 4, 35, "N"], ["rect", 55, 5, 4, 35, "N"]] },
+    "window": { "ops": [["rect", 0, 0, 44, 40, "N"], ["rect", 2, 2, 40, 36, "c"], ["rect", 21, 2, 2, 36, "N"], ["rect", 2, 19, 40, 2, "N"], ["circ", 32, 11, 4, "Y"]] },
+    "sun": { "anchor": "center", "ops": [["circ", 14, 14, 14, "Y"], ["circ", 14, 14, 10, "w"]] },
+    "skyline": { "anchor": "topleft", "size": [180, 90], "ops": [
+      ["rect", 0, 30, 24, 60, "3"], ["rect", 24, 50, 18, 40, "3"], ["rect", 42, 10, 22, 80, "3"], ["rect", 64, 40, 20, 50, "3"],
+      ["rect", 84, 22, 26, 68, "3"], ["rect", 110, 55, 16, 35, "3"], ["rect", 126, 5, 20, 85, "3"], ["rect", 146, 35, 34, 55, "3"],
+      ["rect", 6, 38, 3, 3, "o"], ["rect", 14, 52, 3, 3, "o"], ["rect", 48, 20, 3, 3, "o"], ["rect", 55, 44, 3, 3, "o"], ["rect", 90, 32, 3, 3, "o"],
+      ["rect", 100, 60, 3, 3, "o"], ["rect", 131, 16, 3, 3, "o"], ["rect", 138, 50, 3, 3, "o"], ["rect", 154, 46, 3, 3, "o"], ["rect", 168, 66, 3, 3, "o"]
+    ] },
+    "dash": { "anchor": "topleft", "size": [40, 3], "ops": [["rect", 0, 0, 20, 3, "Y"]] },
+    "building": { "size": [50, 90], "ops": [
+      ["rect", 0, 0, 50, 90, "1"], ["rect", 0, 0, 50, 3, "2"], ["rect", 20, 76, 10, 14, "2"],
+      ["rect", 6, 8, 10, 8, "Y"], ["rect", 20, 8, 10, 8, "Y"], ["rect", 34, 8, 10, 8, "Y"],
+      ["rect", 6, 22, 10, 8, "Y"], ["rect", 20, 22, 10, 8, "2"], ["rect", 34, 22, 10, 8, "Y"],
+      ["rect", 6, 36, 10, 8, "2"], ["rect", 20, 36, 10, 8, "Y"], ["rect", 34, 36, 10, 8, "Y"],
+      ["rect", 6, 50, 10, 8, "Y"], ["rect", 20, 50, 10, 8, "Y"], ["rect", 34, 50, 10, 8, "2"],
+      ["rect", 6, 64, 10, 8, "Y"], ["rect", 34, 64, 10, 8, "Y"]
+    ] },
+    "bakery": { "size": [56, 70], "ops": [
+      ["rect", 0, 8, 56, 62, "h"], ["rect", 0, 4, 56, 4, "R"],
+      ["rect", 13, 10, 30, 16, "w"], ["rect", 27, 12, 2, 2, "r"], ["rect", 23, 14, 10, 4, "h"], ["rect", 24, 18, 8, 5, "t"],
+      ["rect", 0, 30, 8, 6, "r"], ["rect", 8, 30, 8, 6, "w"], ["rect", 16, 30, 8, 6, "r"], ["rect", 24, 30, 8, 6, "w"], ["rect", 32, 30, 8, 6, "r"], ["rect", 40, 30, 8, 6, "w"], ["rect", 48, 30, 8, 6, "r"],
+      ["rect", 6, 42, 20, 16, "c"], ["rect", 10, 50, 5, 6, "t"], ["rect", 17, 48, 5, 8, "Y"],
+      ["rect", 34, 44, 14, 26, "N"], ["rect", 44, 56, 2, 2, "y"]
+    ] }
+  },
+  "sets": {
+    "city": [
+      { "kind": "grad", "h": 272, "colors": ["#2b1a55", "#6a2c7a", "#c2476b", "#f08a4b", "#f7c66b"] },
+      { "sprite": "sun", "x": 128, "y": 206 },
+      { "id": "skyline", "sprite": "skyline", "x": 0, "y": 182, "tile": true, "scroll": [-25, 0] },
+      { "kind": "rect", "y": 270, "h": 50, "color": "4" },
+      { "kind": "rect", "y": 270, "h": 2, "color": "g" },
+      { "id": "dashes", "sprite": "dash", "x": 0, "y": 293, "tile": true, "scroll": [-90, 0] }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "kitchen", "dur": 3.5, "in": "fade", "inDur": 0.3, "out": "wipe", "outDur": 0.25, "bg": "#f2c58a",
+      "layers": [
+        { "kind": "grad", "h": 290, "colors": ["#f7d9a8", "#f5cf98", "#f2c58a"] },
+        { "sprite": "window", "x": 126, "y": 150 },
+        { "kind": "rect", "y": 290, "h": 30, "color": "n" },
+        { "kind": "rect", "y": 290, "h": 2, "color": "N" },
+        { "sprite": "table", "x": 66, "y": 290 },
+        { "sprite": "plate", "x": 66, "y": 250 },
+        { "id": "rope", "sprite": "rope", "x": 66, "y": -44, "do": [
+          { "t": 0.3, "dur": 0.6, "y": 202, "ease": "out" },
+          { "t": 3.0, "dur": 0.4, "y": -44, "ease": "in" }
+        ] },
+        { "id": "zip", "sprite": "zip", "x": 66, "y": -10, "anim": "hang", "z": 5, "do": [
+          { "t": 0.3, "dur": 0.6, "y": 236, "ease": "out", "sfx": "fall", "vol": 0.5 },
+          { "t": 1.25, "anim": "chew" },
+          { "t": 1.9, "anim": "hang" },
+          { "t": 2.4, "say": "Uh oh.", "hold": 0.6 },
+          { "t": 3.0, "dur": 0.4, "y": -10, "ease": "in", "sfx": "rise", "vol": 0.6 }
+        ] },
+        { "id": "cookie", "sprite": "cookie", "x": 66, "y": 244, "z": 6, "do": [
+          { "t": 1.0, "dur": 0.25, "to": "zip", "oy": -21, "sfx": "pop" },
+          { "t": 1.3, "sfx": "step" },
+          { "t": 1.5, "sfx": "step" },
+          { "t": 1.7, "hide": true, "sfx": "step", "burst": { "color": ["t", "N"], "n": 12, "speed": 34, "life": 0.5 } }
+        ] },
+        { "id": "bruno", "sprite": "bruno", "x": 240, "y": 290, "flip": true, "anim": "run", "z": 4, "do": [
+          { "t": 1.75, "dur": 0.3, "x": 138, "ease": "out", "sfx": "thud", "sfxDelay": 0.25 },
+          { "t": 2.05, "anim": "stand", "say": "MY LAST COOKIE!!", "kind": "shout", "hold": 1.2 },
+          { "t": 2.05, "shake": 2, "dur": 1.4 }
+        ] }
+      ],
+      "camera": [{ "t": 2.0, "dur": 0.35, "shake": 4 }],
+      "text": [
+        { "t": 0.05, "dur": 1.2, "kind": "narrator", "text": "Big Bruno's kitchen. One cookie left.", "width": 150 },
+        { "t": 1.0, "dur": 0.7, "kind": "pop", "text": "YOINK!", "x": 90, "y": 150, "color": "T" }
+      ],
+      "audio": [{ "t": 0, "song": "sneaky", "vol": 0.5, "dur": 2.0 }]
+    },
+    {
+      "id": "chase", "dur": 7, "set": "city", "out": "wipe", "outDur": 0.25,
+      "layers": [
+        { "id": "b1", "sprite": "building", "x": 232, "y": 270, "z": 3, "do": [
+          { "t": 0, "dur": 1.4, "x": 106 },
+          { "t": 1.4, "hide": true, "sfx": "crash", "burst": { "color": ["1", "2", "Y", "g"], "n": 30, "speed": 95, "life": 0.9, "oy": -45, "size": 3, "gravity": 200 } }
+        ] },
+        { "id": "b2", "sprite": "building", "x": 232, "y": 270, "z": 3, "swap": { "1": "#8c5b6b", "2": "#5e3a46" }, "do": [
+          { "t": 1.6, "dur": 1.4, "x": 106 },
+          { "t": 3.0, "hide": true, "sfx": "explode", "vol": 0.8, "burst": { "color": ["#8c5b6b", "#5e3a46", "Y", "g"], "n": 30, "speed": 95, "life": 0.9, "oy": -45, "size": 3, "gravity": 200 } }
+        ] },
+        { "id": "bakery", "sprite": "bakery", "x": 235, "y": 270, "z": 3, "do": [
+          { "t": 3.2, "dur": 1.4, "x": 109 },
+          { "t": 4.6, "hide": true, "sfx": "crash", "burst": { "color": ["h", "w", "r", "Y"], "n": 30, "speed": 95, "life": 0.9, "oy": -35, "size": 3, "gravity": 200 } }
+        ] },
+        { "id": "rope", "sprite": "rope", "x": 96, "y": 116, "do": [
+          { "t": 0.0, "dur": 0.9, "x": 146, "arc": -16, "ease": "inout" }, { "t": 0.9, "dur": 0.9, "x": 96, "arc": -16, "ease": "inout" },
+          { "t": 1.8, "dur": 0.9, "x": 146, "arc": -16, "ease": "inout" }, { "t": 2.7, "dur": 0.9, "x": 96, "arc": -16, "ease": "inout" },
+          { "t": 3.6, "dur": 0.9, "x": 146, "arc": -16, "ease": "inout" }, { "t": 4.5, "dur": 0.9, "x": 96, "arc": -16, "ease": "inout" },
+          { "t": 5.4, "dur": 0.9, "x": 146, "arc": -16, "ease": "inout" }, { "t": 6.3, "dur": 0.7, "x": 120, "arc": -10, "ease": "inout" }
+        ] },
+        { "id": "zip", "sprite": "zip", "x": 96, "y": 150, "anim": "hang", "z": 6, "do": [
+          { "t": 0.0, "dur": 0.9, "x": 146, "arc": -16, "ease": "inout", "sfx": "whoosh", "vol": 0.4 }, { "t": 0.9, "dur": 0.9, "x": 96, "arc": -16, "ease": "inout" },
+          { "t": 1.8, "dur": 0.9, "x": 146, "arc": -16, "ease": "inout", "say": "It was ONE cookie!", "hold": 1.2 }, { "t": 2.7, "dur": 0.9, "x": 96, "arc": -16, "ease": "inout" },
+          { "t": 3.6, "dur": 0.9, "x": 146, "arc": -16, "ease": "inout", "sfx": "whoosh", "vol": 0.4 }, { "t": 4.5, "dur": 0.9, "x": 96, "arc": -16, "ease": "inout" },
+          { "t": 5.4, "dur": 0.9, "x": 146, "arc": -16, "ease": "inout" }, { "t": 6.3, "dur": 0.7, "x": 120, "arc": -10, "ease": "inout" },
+          { "t": 5.9, "say": "...Cake?", "kind": "thought", "hold": 0.9 }
+        ] },
+        { "id": "bruno", "sprite": "bruno", "x": 52, "y": 270, "anim": "run", "z": 5, "bob": [1, 0.22], "do": [
+          { "t": 0.15, "say": "COOKIE THIEF!", "kind": "shout", "hold": 1.1 },
+          { "t": 3.3, "say": "MY LAST ONE!", "kind": "shout", "hold": 1.1 },
+          { "t": 4.6, "anim": "happyrun" },
+          { "t": 4.9, "say": "Ooh. Free cake.", "hold": 1.4 }
+        ] },
+        { "id": "cake", "sprite": "cake", "x": 84, "y": 248, "hide": true, "z": 7, "bob": [1, 0.22], "do": [
+          { "t": 4.6, "show": true, "sfx": "ding", "sfxDelay": 0.25 }
+        ] }
+      ],
+      "camera": [
+        { "t": 1.4, "dur": 0.4, "shake": 4 }, { "t": 3.0, "dur": 0.4, "shake": 4 }, { "t": 4.6, "dur": 0.4, "shake": 4 }
+      ],
+      "text": [
+        { "t": 1.4, "dur": 0.7, "kind": "pop", "text": "CRASH!", "x": 100, "y": 196, "color": "w" },
+        { "t": 3.0, "dur": 0.7, "kind": "pop", "text": "BOOM!", "x": 100, "y": 196, "color": "y" },
+        { "t": 4.6, "dur": 0.7, "kind": "pop", "text": "SPLAT!", "x": 100, "y": 196, "color": "h" }
+      ],
+      "audio": [{ "t": 0, "song": "chase", "vol": 0.5, "dur": 7, "fadeOut": 0.3 }]
+    },
+    {
+      "id": "alley", "dur": 4.5, "out": "iris", "outDur": 0.4, "bg": "4",
+      "layers": [
+        { "kind": "grad", "h": 272, "colors": ["#2b1a55", "#6a2c7a", "#c2476b", "#f08a4b", "#f7c66b"] },
+        { "sprite": "sun", "x": 128, "y": 206 },
+        { "sprite": "skyline", "x": 0, "y": 182, "tile": true },
+        { "kind": "rect", "y": 270, "h": 50, "color": "4" },
+        { "kind": "rect", "y": 270, "h": 2, "color": "g" },
+        { "kind": "rect", "x": 0, "y": 90, "w": 30, "h": 180, "color": "5" },
+        { "kind": "rect", "x": 0, "y": 90, "w": 30, "h": 3, "color": "6" },
+        { "kind": "rect", "x": 0, "y": 130, "w": 30, "h": 2, "color": "6" },
+        { "kind": "rect", "x": 0, "y": 170, "w": 30, "h": 2, "color": "6" },
+        { "kind": "rect", "x": 0, "y": 210, "w": 30, "h": 2, "color": "6" },
+        { "kind": "rect", "x": 0, "y": 250, "w": 30, "h": 2, "color": "6" },
+        { "kind": "rect", "x": 28, "y": 90, "w": 2, "h": 180, "color": "6" },
+        { "id": "zip", "sprite": "zip", "x": 50, "y": 270, "anim": "stand", "z": 5, "do": [
+          { "t": 0.0, "shake": 1, "dur": 1.5 },
+          { "t": 0.15, "say": "DON'T SMASH ME!", "kind": "shout", "hold": 1.2 },
+          { "t": 2.35, "say": "For ME?!", "hold": 0.6, "burst": { "color": ["h", "r"], "n": 8, "speed": 22, "life": 0.7, "oy": -30, "gravity": -60 } },
+          { "t": 3.0, "anim": "nom" },
+          { "t": 3.45, "anim": "stand" },
+          { "t": 3.9, "say": "Uh oh.", "hold": 0.6 },
+          { "t": 3.9, "shake": 1, "dur": 0.6 }
+        ] },
+        { "id": "bruno", "sprite": "bruno", "x": 236, "y": 270, "flip": true, "anim": "happyrun", "z": 4, "do": [
+          { "t": 0.0, "dur": 0.9, "x": 128 },
+          { "t": 0.9, "anim": "happy" },
+          { "t": 1.4, "say": "You look hungry. Here.", "hold": 1.0 },
+          { "t": 3.45, "anim": "stand", "say": "THAT WAS TO SHARE!!", "kind": "shout", "hold": 1.05 },
+          { "t": 3.45, "shake": 2, "dur": 1.05 }
+        ] },
+        { "id": "cake", "sprite": "cake", "x": 206, "y": 250, "z": 6, "do": [
+          { "t": 0.0, "dur": 0.9, "x": 98 },
+          { "t": 1.8, "dur": 0.45, "to": "zip", "ox": 20, "oy": -8, "arc": 12, "sfx": "sparkle", "vol": 0.6 },
+          { "t": 3.0, "sfx": "step" },
+          { "t": 3.12, "sfx": "step" },
+          { "t": 3.24, "sfx": "step" },
+          { "t": 3.36, "hide": true, "sfx": "pop", "burst": { "color": ["h", "Y", "w"], "n": 16, "speed": 40, "life": 0.5 } }
+        ] }
+      ],
+      "camera": [{ "t": 0.25, "dur": 0.1, "shake": 2 }, { "t": 0.55, "dur": 0.1, "shake": 2 }, { "t": 0.85, "dur": 0.1, "shake": 3 }, { "t": 3.45, "dur": 0.4, "shake": 4 }],
+      "text": [
+        { "t": 3.0, "dur": 0.45, "kind": "pop", "text": "NOM NOM", "x": 90, "y": 150, "color": "h", "anim": "shake" }
+      ],
+      "audio": [
+        { "t": 0.25, "sfx": "thud" }, { "t": 0.55, "sfx": "thud" }, { "t": 0.85, "sfx": "thud" },
+        { "t": 3.45, "sfx": "rimshot", "vol": 0.9 }
+      ]
+    }
+  ]
+}

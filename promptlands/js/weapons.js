@@ -1,4 +1,4 @@
-/* Promptlands: weapons and tools. Reads a description ("flaming golden sword") into a weapon and draws its little picture.
+/* Promptlands: weapons and tools. Reads a description ("flaming golden sword") into a weapon and draws its picture.
    PL.parseWeapon(text, variant) -> { spec, name, understood, unknown, traits }      PL.weaponIcon(spec, size) -> canvas */
 (function () {
   'use strict';
@@ -10,7 +10,8 @@
     hammer: { words: ['hammer', 'mace', 'club', 'bat', 'maul', 'mallet'], dmg: 8, cd: .85, reach: 4.4, knock: 2, text: 'A hammer: slow, heavy, sends monsters flying', icon: '🔨' },
     spear: { words: ['spear', 'trident', 'lance', 'pike', 'halberd', 'pitchfork'], dmg: 5, cd: .5, reach: 6.8, text: 'A spear: reaches a long way', icon: '🔱' },
     dagger: { words: ['dagger', 'knife', 'shiv', 'claw', 'claws'], dmg: 3, cd: .2, reach: 4, text: 'A dagger: small, but very quick', icon: '🔪' },
-    bow: { words: ['bow', 'crossbow', 'slingshot', 'blaster', 'cannon', 'launcher', 'gun'], dmg: 4, cd: .6, reach: 28, ranged: true, text: 'Shoots from far away', icon: '🏹' },
+    bow: { words: ['bow', 'crossbow', 'slingshot', 'cannon', 'launcher'], dmg: 4, cd: .6, reach: 28, ranged: true, text: 'Shoots arrows that fly and drop', icon: '🏹' },
+    laser: { words: ['laser', 'lasergun', 'raygun', 'blaster', 'phaser', 'zapper', 'gun', 'pistol', 'rifle'], dmg: 3, cd: .22, reach: 36, ranged: true, text: 'A laser gun: zaps a bright beam, very fast', icon: '🔫' },
     wand: { words: ['wand', 'staff', 'scepter', 'sceptre', 'rod', 'spellbook', 'orb'], dmg: 3, cd: .45, reach: 22, ranged: true, text: 'A wand: casts magic from far away', icon: '🪄' }
   };
   const ELEMENTS = {
@@ -61,28 +62,123 @@
   PL.WEAPON_HINTS = { 'What it is': ['sword', 'axe', 'pickaxe', 'hammer', 'spear', 'dagger', 'bow', 'wand'], 'Its power': ['flaming', 'ice', 'lightning', 'poison', 'wind', 'magic'], 'How big': ['giant', 'heavy', 'quick', 'tiny', 'legendary'] };
   PL.elementColor = el => el && ELEMENTS[el] ? ELEMENTS[el].color.map(v => v / 255) : [1, 1, 1];
 
-  /* the little 16x16 picture, drawn along the diagonal from the handle (bottom left) to the tip (top right) */
+  /* ---------- weapons crafted out of blocks: better blocks make better weapons ---------- */
+  //            strength, special power, color of the metal
+  const BLOCKS = {
+    grass: [.7], dirt: [.7], sand: [.75], water: [.7], leaves: [.6], pine: [.6], ladder: [.7], stem: [.7], snow: [.8, 'ice'], mushroom: [.75, 'poison'], mgrass: [.85, 'magic'],
+    log: [.9], planks: [.9], glass: [1], cactus: [1, 'poison'], ice: [1, 'ice'], lamp: [1, 'lightning'], sandstone: [1.05], stone: [1.1], brick: [1.15], chest: [1.2],
+    coal: [1.2, '', [52, 52, 60]], lava: [1.25, 'fire'], dbrick: [1.3], gold: [1.35, '', [246, 206, 58]], iron: [1.45, '', [222, 226, 234]], portal: [1.45, 'magic'], pframe: [1.5, 'magic'], crystal: [1.55, 'magic'], gem: [1.75, 'lightning', [90, 230, 255]]
+  };
+  const PATP = { metal: .35, crystal: .4, ice: .1, stone: .1, brick: .15, tiles: .1, marble: .15, honeycomb: .05, scales: .2, lava: .2, plank: -.1, bark: -.1, cloud: -.3, slime: -.25, liquid: -.3, snow: -.2, leaves: -.4, fur: -.3, woven: -.25, sand: -.25, dirt: -.3 };
+  PL.blockColor = function (m) {                    // the main color of a block, from its own picture
+    const k = BLOCKS[m.key]; if (k && k[2]) return k[2];
+    const px = PL.renderTile(m.spec, 'side', 0); let r = 0, g = 0, b = 0, n = 0;
+    for (let i = 0; i < px.length; i += 4) if (px[i + 3] > 128) { r += px[i]; g += px[i + 1]; b += px[i + 2]; n++; }
+    return n ? [Math.round(r / n), Math.round(g / n), Math.round(b / n)] : [200, 208, 220];
+  };
+  PL.blockPower = function (m) {
+    const k = BLOCKS[m.key], p = m.props || {}, o = { mul: 1, el: '', cd: 1, knock: 1, color: PL.blockColor(m) };
+    if (k) { o.mul = k[0]; o.el = k[1] || ''; if (m.key === 'gold') o.cd = .8; return o; }
+    o.mul += PATP[m.spec.pattern] || 0;
+    if (p.explosive) o.mul += .5; if (p.prickly) { o.mul += .25; o.el = 'poison'; } if (p.falls) o.mul += .15; if (p.scary) o.mul += .2; if (p.glow) o.mul += .1; if (p.liquid) o.mul -= .3; if (p.ghost) o.mul -= .2;
+    if (p.flames || m.spec.pattern === 'lava' || m.spec.pattern === 'fire') o.el = 'fire'; else if (p.slippery) o.el = 'ice'; else if (p.fan || p.floaty) o.el = 'wind'; else if (p.sticky && !o.el) o.el = 'poison'; else if ((p.teleport || p.sparkle) && !o.el) o.el = 'magic'; else if (p.glow && !o.el) o.el = 'lightning';
+    if (p.bouncy || p.launch) o.knock = 1.9; if (p.speedy) o.cd = .75;
+    o.mul = U.clamp(o.mul, .5, 1.8); return o;
+  };
+  const grade = v => v >= 1.6 ? 'legendary' : v >= 1.35 ? 'very strong' : v >= 1.12 ? 'strong' : v >= .95 ? 'solid' : v >= .8 ? 'a bit weak' : 'weak';
+  PL.craftWeapon = function (a, b, type) {
+    const T = TYPES[type] || TYPES.sword, A = PL.blockPower(a), Bp = PL.blockPower(b), hi = Math.max(A.mul, Bp.mul), lo = Math.min(A.mul, Bp.mul), mul = hi * .65 + lo * .35, el = A.el || Bp.el;
+    const words = (a.name + ' ' + b.name).split(/\s+/).filter((x, i, l) => l.findIndex(y => y.toLowerCase() === x.toLowerCase()) === i).join(' ');
+    const spec = { type: TYPES[type] ? type : 'sword', dmg: U.clamp(Math.round(T.dmg * mul * (el === 'magic' ? 1.1 : 1)), 1, 18), cd: U.clamp(T.cd * A.cd * Bp.cd, .15, 1.4), reach: T.reach, ranged: !!T.ranged, mine: !!T.mine, knock: (T.knock || 1) * (el === 'wind' ? 2.5 : 1) * A.knock * Bp.knock, el, c1: A.color, c2: Bp.color, seed: U.hashStr(words + type), big: U.clamp(.85 + mul * .2, .85, 1.25), made: 1 };
+    const traits = PL.weaponTraits(spec);
+    traits.push(['🧱', a.name + ' is ' + grade(A.mul) + (a.id !== b.id ? ', ' + b.name + ' is ' + grade(Bp.mul) : '') + '. Better blocks make a stronger weapon.']);
+    return { spec, name: (words + ' ' + type[0].toUpperCase() + type.slice(1)).slice(0, 28).trim(), traits, mul };
+  };
+
+  /* ---------- the picture: 32x32, drawn along the diagonal from the handle (bottom left) to the tip (top right) ----------
+     t is how far along the weapon a dot is (0 to 34), s is how far to the side (up and left is plus). */
+  PL.WEAPON_GRIP = { sword: 5, dagger: 8, axe: 7, pickaxe: 7, hammer: 10, spear: 13, bow: 17, wand: 6, laser: 9 };
+  /* art a player painted: { pal: up to 16 colors, px: 256 letters for a 16 x 16 picture, '.' for nothing } */
+  PL.cleanArt = function (a) { if (!a || typeof a !== 'object' || typeof a.px !== 'string' || !/^[0-9a-f.]{256}$/.test(a.px) || !Array.isArray(a.pal) || !a.pal.length || a.pal.length > 16) return undefined; return { px: a.px, pal: a.pal.map(c => Array.isArray(c) ? [0, 1, 2].map(i => U.clamp(c[i] | 0, 0, 255)) : [128, 128, 128]) }; };
+  PL.weaponPixels = function (S) {
+    const N = 32, px = new Uint8ClampedArray(N * N * 4), head = new Uint8Array(N * N);
+    if (S.art) { for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const ch = S.art.px[(x >> 1) + (y >> 1) * 16]; if (ch === '.') continue; const c = S.art.pal[parseInt(ch, 16)] || [128, 128, 128], i = (x + y * N) * 4, k = ((x >> 1) + (y >> 1)) % 2 ? 1 : .95; px[i] = c[0] * k; px[i + 1] = c[1] * k; px[i + 2] = c[2] * k; px[i + 3] = 255; } return px; }
+    const c1 = S.c1, c2 = S.c2, wood = [132, 88, 48], glow = S.el && ELEMENTS[S.el] ? ELEMENTS[S.el].color : null, T = S.type;
+    const sh = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
+    const lit = (c, s, w) => sh(c, s > w * .4 ? 1.24 : s < -w * .4 ? .72 : 1);
+    const shaft = (t, s, a, b, c, w) => (t >= a && t <= b && Math.abs(s) <= (w || 1.35)) ? sh(c || wood, (Math.floor(t / 2.6) % 2 ? 1 : .84) * (s > .35 ? 1.14 : s < -.35 ? .8 : 1)) : null;
+    const H = c => { c.h = 1; return c; };
+    const f = function (t, s) {
+      const as = Math.abs(s); let c, w;
+      if (T === 'sword') {
+        w = 3.2 * Math.min(1, (33.6 - t) / 6); if (t >= 10.6 && as <= w) return H(as < .55 && t < 27 ? sh(c1, .86) : lit(c1, s, w));
+        if (t >= 8 && t < 10.6 && as <= 6.4) return sh(c2, t > 9.3 ? 1.15 : .85);
+        if (t < 2.4 && as <= 2.2) return lit(c2, s, 2.2); return shaft(t, s, 2, 8);
+      }
+      if (T === 'dagger') {
+        w = 2.7 * Math.min(1, (25.6 - t) / 5); if (t >= 13 && as <= w) return H(lit(c1, s, w));
+        if (t >= 11 && t < 13 && as <= 4.3) return sh(c2, t > 12 ? 1.15 : .85); if (t >= 4 && t < 5.8 && as <= 2) return lit(c2, s, 2); return shaft(t, s, 5, 11);
+      }
+      if (T === 'spear') {
+        w = t < 28 ? (t - 24) * 1.2 : 4.8 * (34 - t) / 6; if (t >= 24 && t <= 34 && as <= w) return H(as < .5 ? sh(c1, .86) : lit(c1, s, w));
+        if (t >= 21.5 && t < 24.5 && as <= 2.1) return sh(c2, Math.floor(t) % 2 ? 1.1 : .85); return shaft(t, s, 0, 24);
+      }
+      if (T === 'axe') {
+        const dt = Math.abs(t - 25);
+        if (s >= .8 && dt <= 2.8 + s * .6 && s + dt * dt / 34 <= 10.6) return H(s + dt * dt / 34 > 8.6 ? sh(c1, 1.32) : sh(c1, t > 25 ? 1.06 : .8));
+        if (s < -.8 && s >= -4.6 && dt <= 2.4 + s * .45) return H(sh(c1, .78));
+        if (dt <= 3 && as <= 2) return sh(c2, t > 25 ? 1.12 : .85); return shaft(t, s, 0, 32);
+      }
+      if (T === 'pickaxe') {
+        const tc = 30.4 - s * s / 24, th = 2.4 - as * .11; if (as <= 13.4 && Math.abs(t - tc) <= th) return H(sh(c1, t > tc + .3 ? 1.26 : t < tc - .5 ? .74 : 1));
+        if (t >= 27 && t <= 32.6 && as <= 2.3) return sh(c2, s > 0 ? 1.12 : .85); return shaft(t, s, 0, 30);
+      }
+      if (T === 'hammer') {
+        if (t >= 22.6 && t <= 33.4 && as <= 8.6) { if (as > 6.2) return H(sh(c2, s > 0 ? 1.2 : .8)); return H(sh(c1, (t > 31.4 ? 1.28 : t < 24.4 ? .72 : 1) * (Math.abs(t - 28) < .7 ? .86 : 1))); }
+        if (t < 2.2 && as <= 2) return lit(c2, s, 2); return shaft(t, s, 1.5, 27, null, 1.5);
+      }
+      if (T === 'laser') {
+        const g = glow || [90, 240, 255];
+        if (t >= 30 && t <= 33.5 && as <= 1.5) return H(sh(g, 1.2));                                   // the glowing tip
+        if (t >= 22 && t < 30 && as <= 1.7) return H(sh(c1, Math.floor(t) % 3 ? (s > 0 ? 1.15 : .8) : .6));   // barrel
+        if (t >= 10 && t < 22 && s <= 3.6 && s >= -3.2) { if (t > 13 && t < 19 && as < 1.3) return H(sh(g, 1.1)); return H(sh(c1, s > 2 ? 1.25 : s < -1.8 ? .7 : 1)); }
+        if (t >= 14 && t <= 19 && s > 3.6 && s <= 5.6) return sh(c2, 1.1);                                // sight on top
+        if (t >= 9 && t <= 14 && s < -3.2 && s >= -10) return sh(c2, t > 12 ? 1.1 : .8);                   // grip
+        if (t >= 14 && t <= 18 && s < -3.2 && s >= -5.6 && (t > 17 || s < -4.6)) return sh(c2, .7);        // trigger guard
+        return null;
+      }
+      if (T === 'bow') {
+        const sc = 9.6 * Math.sin(Math.PI * (t - 1) / 32) - 3.2;
+        if (as2(t - 17) <= .75 && s >= -3.2 && s <= 13.6) { if (s > 10) return Math.abs(t - 17) <= (13.6 - s) * .8 ? H(sh(glow || c2, 1.1)) : null; return [226, 208, 170]; }
+        if (t >= 1 && t <= 33 && Math.abs(s - sc) <= 1.5) return Math.abs(t - 17) < 3.4 ? sh(c2, s > sc ? 1.15 : .85) : H(sh(c1, s > sc ? 1.2 : .82));
+        if (t >= 1.5 && t <= 32.5 && Math.abs(s + 3.2) <= .55) return [236, 236, 240]; return null;
+      }
+      // wand
+      const dx = t - 28.6, d = Math.hypot(dx, s), g = glow || c1;
+      if (d <= 4.9) return H(Math.hypot(dx - 1.6, s - 1.6) < 1.5 ? [255, 255, 255] : sh(g, d > 3.6 ? (s + dx < 0 ? .7 : 1.05) : 1.2));
+      if (t >= 23.5 && t <= 28 && as >= 4.6 && as <= 6.2) return sh(c2, s > 0 ? 1.15 : .8);
+      if (t >= 22 && t < 24.4 && as <= 5.6) return sh(c2, .9);
+      if (t < 2.2 && as <= 2) return lit(c2, s, 2);
+      c = shaft(t, s, 1.5, 23, sh(c2, .62)); if (c && Math.floor((t + s * 1.6) / 3.2) % 2 === 0) c = sh(c, 1.5); return c;
+    };
+    function as2(v) { return Math.abs(v); }
+    const r = U.rng(S.seed + 11), k = Math.SQRT1_2;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const ax = x + .5 - 4, ay = y + .5 - 28, t = (ax - ay) * k, s = (-ax - ay) * k, c = f(t, s), n = 1 + (r() - .5) * (S.made ? .2 : .1);
+      if (!c) continue; const i = (x + y * N) * 4; px[i] = U.clamp(c[0] * n, 0, 255); px[i + 1] = U.clamp(c[1] * n, 0, 255); px[i + 2] = U.clamp(c[2] * n, 0, 255); px[i + 3] = 255; head[x + y * N] = c.h ? 1 : 0;
+    }
+    const open = (x, y) => x < 0 || y < 0 || x >= N || y >= N || !px[(x + y * N) * 4 + 3];
+    if (glow) {                 // the edge of the blade shines with its power, and a few sparks fly off it
+      const tint = []; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (head[x + y * N] && (open(x + 1, y) || open(x - 1, y) || open(x, y + 1) || open(x, y - 1))) tint.push(x + y * N);
+      tint.forEach(j => { const i = j * 4; px[i] = (px[i] + glow[0] * 1.6) / 2.6; px[i + 1] = (px[i + 1] + glow[1] * 1.6) / 2.6; px[i + 2] = (px[i + 2] + glow[2] * 1.6) / 2.6; });
+      for (let n = 0; n < 7 && tint.length; n++) { const j = tint[Math.floor(r() * tint.length)], x = (j % N) + Math.round((r() - .5) * 5), y = Math.floor(j / N) + Math.round((r() - .5) * 5); if (open(x, y) && x >= 0 && y >= 0 && x < N && y < N) { const i = (x + y * N) * 4; px[i] = glow[0]; px[i + 1] = glow[1]; px[i + 2] = glow[2]; px[i + 3] = 254; } }
+    }
+    return px;
+  };
   PL.weaponIcon = function (S, size) {
-    const px = new Uint8ClampedArray(16 * 16 * 4);
-    const set = (x, y, c, l) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x > 15 || y > 15) return; const i = (x + y * 16) * 4, k = l || 1; px[i] = U.clamp(c[0] * k, 0, 255); px[i + 1] = U.clamp(c[1] * k, 0, 255); px[i + 2] = U.clamp(c[2] * k, 0, 255); px[i + 3] = 255; };
-    const at = t => [1 + t, 14 - t];                                 // a point along the weapon
-    const wood = [128, 84, 44], c1 = S.c1, c2 = S.c2, glow = S.el ? ELEMENTS[S.el].color : null;
-    const shaft = (a, b, c) => { for (let t = a; t <= b; t++) { const p = at(t); set(p[0], p[1], c, t % 2 ? 1 : .85); } };
-    const blade = (a, b, w) => { for (let t = a; t <= b; t++) { const p = at(t); set(p[0], p[1], c1, 1.12); if (w > 1 && t < b) { set(p[0] + 1, p[1], c1, .82); set(p[0], p[1] - 1, c1, 1.25); } } };
-    const T = S.type;
-    if (T === 'sword') { shaft(0, 2, wood); [[-1, -1], [0, 0], [1, 1], [-2, -2], [2, 2]].forEach(o => { const p = at(3.5); set(p[0] + o[0], p[1] + o[1], c2); }); blade(4, 13, 2); }
-    else if (T === 'dagger') { shaft(2, 4, wood); [[-1, -1], [0, 0], [1, 1]].forEach(o => { const p = at(5.5); set(p[0] + o[0], p[1] + o[1], c2); }); blade(6, 10, 2); }
-    else if (T === 'spear') { shaft(0, 10, wood); blade(10, 13, 2); const p = at(10); set(p[0] - 1, p[1] - 1, c1, .9); set(p[0] + 1, p[1] + 1, c1, .9); }
-    else if (T === 'axe') { shaft(0, 12, wood); for (let a = 0; a < 5; a++) for (let b = 0; b < 4 - Math.abs(a - 2); b++) { const p = at(8 + a); set(p[0] + 1 + b, p[1] + 1 + b - (a > 2 ? 0 : 0), c1, b === 3 - Math.abs(a - 2) ? 1.25 : .95); } }
-    else if (T === 'pickaxe') { shaft(0, 11, wood); for (let k = -5; k <= 5; k++) { const p = at(11 - Math.abs(k) * .45); set(p[0] + k * .7, p[1] + k * .7, c1, k % 2 ? 1.1 : .9); set(p[0] + k * .7 + (k > 0 ? 0 : 1), p[1] + k * .7 + (k > 0 ? -1 : 0), c1, 1.2); } }
-    else if (T === 'hammer') { shaft(0, 9, wood); for (let a = -2; a <= 3; a++) for (let b = -2; b <= 2; b++) { const p = at(11); set(p[0] + a * .5 + b, p[1] - a * .5 + b, c1, b === -2 ? 1.25 : b === 2 ? .75 : 1); set(p[0] + a * .5 + b + 1, p[1] - a * .5 + b, c1, b === 2 ? .75 : 1); } }
-    else if (T === 'bow') { for (let k = 0; k <= 12; k++) { const u = k / 12, bx = 2 + u * 11 + Math.sin(u * Math.PI) * 3.2, by = 2 + u * 11 - Math.sin(u * Math.PI) * 3.2; set(bx, by, c1, k % 2 ? 1.1 : .9); set(2 + u * 11, 2 + u * 11, [235, 235, 235]); } shaft(4, 11, [200, 200, 205]); const p = at(12); set(p[0], p[1], c2); set(p[0] - 1, p[1], c2); set(p[0], p[1] + 1, c2); }
-    else { shaft(0, 10, c2.map(v => v * .7)); const p = at(12), g = glow || c1; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) set(p[0] + a, p[1] + b, g, a === -1 && b === -1 ? 1.4 : (a + b > 0 ? .8 : 1.1)); set(p[0] + 2, p[1] - 2, g, 1.4); set(p[0] - 3, p[1] - 1, g, 1.3); }
-    if (glow && T !== 'wand') { const r = U.rng(S.seed + 5); for (let k = 0; k < 5; k++) { const p = at(6 + Math.floor(r() * 8)); set(p[0] + (r() < .5 ? 1 : -1) * (1 + Math.floor(r() * 2)), p[1] + (r() < .5 ? 1 : -1), glow, 1.1); } }
-    // a dark edge so it shows up against anything
-    const out = px.slice();
-    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const i = (x + y * 16) * 4; if (px[i + 3]) continue; let near = false; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(o => { const nx = x + o[0], ny = y + o[1]; if (nx >= 0 && ny >= 0 && nx < 16 && ny < 16 && px[(nx + ny * 16) * 4 + 3]) near = true; }); if (near) { out[i] = 22; out[i + 1] = 18; out[i + 2] = 40; out[i + 3] = 255; } }
-    const small = document.createElement('canvas'); small.width = small.height = 16; small.getContext('2d').putImageData(new ImageData(out, 16, 16), 0, 0);
-    const c = document.createElement('canvas'); c.width = c.height = size || 48; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(small, 0, 0, c.width, c.height); return c;
+    const N = 32, px = PL.weaponPixels(S), out = px.slice();        // a dark edge so it shows up against anything
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = (x + y * N) * 4; if (px[i + 3]) continue; let near = false; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(o => { const nx = x + o[0], ny = y + o[1]; if (nx >= 0 && ny >= 0 && nx < N && ny < N && px[(nx + ny * N) * 4 + 3] === 255) near = true; }); if (near) { out[i] = 22; out[i + 1] = 18; out[i + 2] = 40; out[i + 3] = 255; } }
+    const small = document.createElement('canvas'); small.width = small.height = N; small.getContext('2d').putImageData(new ImageData(out, N, N), 0, 0);
+    const c = document.createElement('canvas'); c.width = c.height = Math.max(N, size || 48); const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(small, 0, 0, c.width, c.height); return c;
   };
 })();

@@ -46,6 +46,26 @@ kbd{display:inline-block;min-width:1.5em;padding:1px 6px;border-radius:5px;backg
 .card{width:min(940px,100%);background:#1b1750;border:3px solid #3b3590;border-radius:22px;padding:18px 22px;box-shadow:0 18px 60px rgba(0,0,0,.5);user-select:text;-webkit-user-select:text}
 .card h2{margin:0 0 4px;font-size:1.7rem;letter-spacing:.3px}
 .card p.sub{margin:0 0 14px;color:#c9c3f5}
+.screen.w .card{position:relative;border:10px solid #0c0a20;outline:3px solid #4a44a0;border-radius:44px;background:radial-gradient(120% 90% at 50% 0%,#262070,#15113f 70%);box-shadow:0 0 0 2px #7af0ff33,0 18px 60px rgba(0,0,0,.6),inset 0 0 40px rgba(122,240,255,.07);margin:46px 0}
+.screen.w .card::before,.screen.w .card::after{content:"";position:absolute;left:27%;right:27%;height:50px;background:repeating-linear-gradient(90deg,#1b1838 0 14px,#232048 14px 28px);border:3px solid #0c0a20;z-index:-1}
+.screen.w .card::before{top:-58px;border-radius:14px 14px 0 0}
+.screen.w .card::after{bottom:-58px;border-radius:0 0 14px 14px}
+.screen.w.rise:not(.hide) .card{animation:wrise .34s cubic-bezier(.2,.9,.3,1.12);transform-origin:8% 110%}
+body.wr .screen.w.rise:not(.hide) .card{transform-origin:92% 110%}
+@keyframes wrise{0%{transform:scale(.08) rotate(-14deg);opacity:.2}100%{transform:none;opacity:1}}
+#watch .card{width:min(620px,100%)}
+#wTop{text-align:center;margin-bottom:12px}
+#wClock{font:800 3rem system-ui;letter-spacing:1px;color:#7af0ff;text-shadow:0 0 18px rgba(122,240,255,.5)}
+#wInfo{color:#c9c3f5;font-weight:700}
+#wApps{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.wapp{background:#262068;border:2px solid transparent;border-radius:20px;padding:12px 6px 10px;text-align:center}
+.wapp:hover,.wapp:focus{border-color:#ffb938;outline:none}
+.wapp.hot{border-color:#ffb938;animation:pulse 1.2s infinite}
+.wapp i{display:block;font-style:normal;font-size:2rem;line-height:1.2}
+.wapp span{display:block;font-size:.82rem;font-weight:800;margin-top:2px}
+#wFoot{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:14px;color:#c9c3f5;font-size:.86rem;flex-wrap:wrap}
+.wback{float:right;font-size:1.2rem;width:38px;height:38px;border-radius:50%;background:#332d85;margin-left:6px}
+.wback:hover{background:#4a44a0}
 .x{float:right;font-size:1.3rem;width:38px;height:38px;border-radius:50%;background:#332d85}
 .x:hover{background:#4a44a0}
 
@@ -119,9 +139,6 @@ button.chip:hover{background:#4a44a0}
 @media(max-width:640px){#hud.surv #held{bottom:92px}}
 #biome{position:absolute;left:50%;top:58px;transform:translateX(-50%);padding:5px 14px;border-radius:999px;background:rgba(18,14,50,.7);font-weight:800;opacity:0;transition:opacity .6s;white-space:nowrap}
 #hurt{position:absolute;inset:0;background:radial-gradient(transparent 40%,rgba(220,20,30,.85));opacity:0;pointer-events:none}
-#hand{position:absolute;right:16%;bottom:70px;width:190px;height:190px;image-rendering:pixelated;transform-origin:80% 90%;transform:rotate(8deg);pointer-events:none}
-#hand.swing{animation:swing .25s ease-out}
-@keyframes swing{0%{transform:rotate(8deg)}40%{transform:rotate(-55deg) translate(-30px,10px)}100%{transform:rotate(8deg)}}
 #cmd{position:absolute;left:50%;bottom:130px;transform:translateX(-50%);width:min(640px,94vw);pointer-events:auto}
 #cmdOut{background:rgba(12,10,40,.88);border-radius:10px 10px 0 0;padding:8px 12px;font-size:.88rem;font-weight:600;line-height:1.4}
 #cmdRow{display:flex}
@@ -130,7 +147,7 @@ button.chip:hover{background:#4a44a0}
 .slot b{position:absolute;right:2px;bottom:0;font-size:.68rem;font-weight:800;text-shadow:0 1px 2px #000,0 0 3px #000}
 .slot.out canvas{opacity:.35}
 body.pad :focus{outline:3px solid #ffb938;outline-offset:2px}
-@media(max-width:640px){#vitals{bottom:64px;font-size:.8rem}#hand{width:120px;height:120px;right:30%;bottom:120px}#cmd{bottom:110px}}
+@media(max-width:640px){#vitals{bottom:64px;font-size:.8rem}#cmd{bottom:110px}}
 #designer{max-height:min(46vh,430px);overflow-y:auto;padding-right:6px;margin-top:8px}
 #designer .seg{margin-bottom:2px}
 #designer .seg button{padding:4px 8px;font-size:.8rem}
@@ -193,6 +210,117 @@ body.touch #thelp{display:block}
 body.touch .cell .del,body.touch .cell .edit{display:block;width:26px;height:26px}
 body.touch #tools button{padding:10px 14px}
 @media(max-width:640px){.slot{width:34px;height:34px}.slot canvas{width:26px;height:26px}#bar{gap:2px;padding:4px}#held{bottom:60px}#joy,#tbtns{bottom:64px}#joy{width:110px;height:110px}#knob{left:28px;top:28px}#tbtns{grid-template-columns:repeat(2,54px);gap:8px}#tbtns button{width:54px;height:54px;font-size:20px}#tools button{padding:6px 9px;font-size:13px}#thelp{top:50px}}
+
+/* friends: chat, voice, gifts */
+#chat{position:absolute;left:10px;bottom:150px;width:min(360px,62vw);display:flex;flex-direction:column;gap:3px;pointer-events:none;font-size:.9rem}
+#chat div{align-self:flex-start;padding:4px 9px;border-radius:10px;background:rgba(18,14,50,.78);transition:opacity .6s;overflow-wrap:anywhere}
+#chat b{color:#7af0ff}
+#voiceChip{position:absolute;right:10px;top:54px;padding:6px 12px;border-radius:999px;background:rgba(18,14,50,.88);border:2px solid #5fe08a;font-weight:700;font-size:.84rem;pointer-events:auto;cursor:pointer}
+#bpBar{position:absolute;left:50%;top:8px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;padding:6px 12px;border-radius:12px;background:rgba(18,14,50,.88);border:2px solid #7af0ff;font-weight:700;font-size:.86rem;pointer-events:auto;max-width:94vw;flex-wrap:wrap;justify-content:center}
+#bpBar button{padding:4px 10px;border-radius:8px;background:#4a44a0;font-weight:700;font-size:.82rem}
+#share{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(10,8,34,.6)}
+#share>div{background:#1c1750;border:3px solid #ffb938;border-radius:16px;padding:16px 18px;min-width:min(300px,90vw);text-align:center}
+#shList{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+#shList button{padding:8px 12px;border-radius:10px;background:#2e2878;font-weight:700}
+#shList button:hover{background:#4a44a0}
+.gift{position:absolute;left:2px;top:2px;font-size:.8rem;cursor:pointer;background:rgba(18,14,50,.8);border-radius:6px;padding:0 3px;line-height:1.4}
+#rRules{margin:8px 0;padding:8px 12px;border-radius:10px;background:#1c1750;font-size:.9rem;text-align:left}
+#rRules label{display:block;margin:3px 0;cursor:pointer}
+/* my character */
+#chMain{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+#chLeft{display:flex;flex-direction:column;align-items:center;gap:6px}
+#chPv{width:260px;height:340px;border-radius:14px;background:radial-gradient(#3a348f,#15113f);cursor:grab;touch-action:none}
+#chRight{flex:1 1 340px;max-height:min(62vh,460px);overflow:auto;text-align:left;padding-right:4px}
+#chSkin{background:#1c1750;border-radius:12px;padding:8px 10px;margin-bottom:6px}
+#chSkin .row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+#chSkin .btn{padding:6px 10px;font-size:.84rem}
+#skWords{flex:1 1 200px;padding:7px 10px;border-radius:9px;border:2px solid #4a44a0;background:#0f0c30;color:#fff;font:inherit}
+#skPre,#bpKits{display:flex;flex-wrap:wrap;gap:6px;max-height:172px;overflow-y:auto;padding-bottom:4px}
+#bpKits{max-height:112px}.skBtn.kit{width:92px}.skBtn.kit canvas{height:44px;width:auto;max-width:80px}
+#skKit{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.82rem;margin:4px 0}#skKit button{cursor:pointer}
+.skBtn{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 6px;border-radius:10px;background:#2e2878;font-size:.7rem;font-weight:700;width:70px}
+.skBtn:hover{background:#4a44a0}.skBtn canvas{image-rendering:pixelated;height:56px;width:28px}
+#skNote{font-size:.8rem;color:#c9c3ff;min-height:1em}
+#chOpts h3{margin:8px 0 4px;font-size:1rem;color:#ffb938}
+.chRow{display:flex;gap:8px;align-items:flex-start;margin:4px 0}
+.chRow>span{flex:0 0 78px;font-size:.82rem;color:#c9c3ff;padding-top:5px}
+.chRow .seg button{padding:3px 7px;font-size:.78rem}
+.seg button.sw{width:24px;height:24px;padding:0;border-radius:50%;border:2px solid #0c0a20}
+.seg button.sw.on{border-color:#fff;box-shadow:0 0 0 2px #ffb938}
+#chWard{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}
+.cost{display:flex;gap:2px;align-items:center;background:#1c1750;border-radius:999px;padding:2px}
+#chSaveRow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+#chSaveRow input,#bpTop input[type=text]{padding:7px 10px;border-radius:9px;border:2px solid #4a44a0;background:#0f0c30;color:#fff;font:inherit}
+#mapCv{width:100%;max-width:640px;border-radius:14px;border:3px solid #4a44a0;cursor:grab;touch-action:none;image-rendering:pixelated;background:#0e0b2c}
+#mapBar{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:8px;font-size:.84rem;color:#c9c3ff}
+#mapBar .btn{padding:6px 12px}
+/* build a creature */
+#cbMain{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;text-align:left}
+#cbLeft{display:flex;flex-direction:column;align-items:center;gap:6px}
+#cbCv{width:min(400px,80vw);aspect-ratio:1;border-radius:14px;background:radial-gradient(#3a348f,#15113f);cursor:pointer;touch-action:none}
+#cbRight{flex:1 1 300px;max-width:420px}
+#cbPal{display:flex;flex-wrap:wrap;gap:4px;max-height:118px;overflow-y:auto}
+.cbSw{width:30px;height:30px;border-radius:7px;border:2px solid #0c0a20;font-size:.8rem;line-height:1;padding:0}
+.cbSw.on{border-color:#fff;box-shadow:0 0 0 2px #ffb938}
+#cbInfo{font-size:.8rem;color:#c9c3ff}
+#cbSave{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+#cbSave input{flex:1 1 150px;padding:7px 10px;border-radius:9px;border:2px solid #4a44a0;background:#0f0c30;color:#fff;font:inherit}
+#cbRight .seg button{padding:4px 8px;font-size:.8rem}
+/* attributes and the weapon builder */
+#atList{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.atItem{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:2px;width:78px;padding:5px;border-radius:10px;background:#2e2878;font-size:.7rem;font-weight:700;border:2px solid transparent}
+.atItem.on{border-color:#ffb938;background:#4a44a0}.atItem canvas{image-rendering:pixelated}
+.atHead{font-weight:800;margin:8px 0;color:#ffb938}
+.atRow{display:flex;gap:10px;align-items:center;background:#1c1750;border-radius:12px;padding:7px 12px;margin:5px 0;text-align:left;flex-wrap:wrap}
+.atRow>div:first-child{flex:1 1 160px}.atRow small{display:block;color:#a9a2e8}
+.atRow>button{width:34px;height:34px;border-radius:50%;background:#332d85}
+.atBar{display:flex;gap:4px}.atBar i{width:22px;height:14px;border-radius:4px;background:#0f0c30;border:2px solid #4a44a0}.atBar i.on{background:#ffb938;border-color:#ffb938}
+.atNow{font-size:.84rem;color:#c9c3ff;margin-top:6px}
+#wbMain{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;text-align:left}
+#wbCv{width:min(352px,80vw);aspect-ratio:1;border-radius:12px;border:3px solid #4a44a0;cursor:crosshair;touch-action:none;image-rendering:pixelated}
+#wbRight{flex:1 1 280px;max-width:400px}
+#wbPal{display:flex;flex-wrap:wrap;gap:4px}
+#wbWhat{font-size:.82rem;color:#c9c3ff;margin:6px 0}
+#wbSave{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#wbPv{width:64px;height:64px;image-rendering:pixelated;background:#1c1750;border-radius:10px}
+#wbSave input{flex:1 1 130px;padding:7px 10px;border-radius:9px;border:2px solid #4a44a0;background:#0f0c30;color:#fff;font:inherit}
+#wbRight .seg button{padding:4px 8px;font-size:.8rem}
+.goBtn{margin-left:10px;padding:3px 10px;border-radius:8px;background:#4a44a0;font-size:.8rem;font-weight:700}
+#lvBar{position:absolute;left:50%;top:44px;transform:translateX(-50%);font-weight:800;font-size:15px;background:rgba(18,14,50,.78);border:2px solid #ffb938;padding:5px 14px;border-radius:999px;white-space:nowrap}
+#lvBar:empty{display:none}
+#lvList{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.lvCard{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px;border-radius:14px;background:#2e2878;border:2px solid transparent;text-align:center}
+.lvCard:hover,.lvCard.on{border-color:#ffb938;background:#4a44a0}.lvCard .ic{font-size:2rem}.lvCard i{font-style:normal;font-size:.72rem;color:#ffb938;font-weight:700}.lvCard small{color:#c9c3ff;font-size:.76rem}
+#wlNow input{flex:1 1 180px;padding:9px 12px;border-radius:10px;border:2px solid #4a44a0;background:#0f0c30;color:#fff;font:inherit}
+#wlList{display:flex;flex-direction:column;gap:6px;margin:10px 0;max-height:44vh;overflow:auto}
+.wlItem{display:flex;gap:8px;align-items:center;background:#1c1750;border:2px solid transparent;border-radius:12px;padding:8px 12px;text-align:left}
+.wlItem.on{border-color:#ffb938}.wlItem>div{flex:1}.wlItem small{display:block;color:#a9a2e8}
+#bpCopyRow{justify-content:flex-start;flex-wrap:wrap}
+/* camera */
+body.photo #hud>*{visibility:hidden}
+body.photo #hud>#toast,body.photo #hud>#touchUI{visibility:visible}
+#camBar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:15;text-align:center;max-width:96vw}
+#camBar .row{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
+#camBar button{padding:7px 12px;border-radius:12px;background:rgba(18,14,50,.85);border:2px solid #4a44a0;font-weight:700;font-size:.86rem;color:#fff}
+#camBar #camSnap{font-size:1.5rem;border-color:#ffb938;border-radius:50%;width:54px;height:54px;padding:0}
+#camKeys{margin-top:6px;font-size:.78rem;color:#fff;text-shadow:0 1px 3px #000}
+#camLast{height:46px;border-radius:8px;border:2px solid #fff}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:14}
+#flash.go{animation:flash .45s ease-out}
+@keyframes flash{0%{opacity:.85}100%{opacity:0}}
+@media(max-width:640px){#camBar{bottom:150px}}
+/* blueprints */
+#bpTop{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;text-align:left}
+#bpPv{width:192px;height:192px;image-rendering:pixelated;border-radius:12px;background:repeating-conic-gradient(#1c1750 0 25%,#231d63 0 50%) 0 0/24px 24px}
+#bpForm{flex:1 1 280px;display:flex;flex-direction:column;gap:7px}
+#bpForm .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.86rem}
+#bpInfo{font-size:.84rem;color:#c9c3ff;min-height:1.2em}
+#bpList{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:32vh;overflow:auto}
+.bpItem{display:flex;gap:8px;align-items:center;background:#1c1750;border-radius:12px;padding:6px 10px;flex-wrap:wrap}
+.bpItem canvas{width:48px;height:48px;image-rendering:pixelated;object-fit:contain}
+.bpItem>div{flex:1;text-align:left;min-width:90px}.bpItem small{display:block;color:#a9a2e8}
+#bpList .none{color:#a9a2e8;font-style:italic}
+@media(max-width:640px){#chat{bottom:120px}#chPv{width:180px;height:236px}}
 </style>
 </head>
 <body>
@@ -204,10 +332,9 @@ body.touch #tools button{padding:10px 14px}
   <div id="toast"></div>
   <div id="mode"></div>
   <div id="netBadge"></div>
+  <div id="lvBar"></div>
   <div id="tools">
-    <button id="bForge" class="pulse">✨ Forge <kbd>F</kbd></button>
-    <button id="bBag">🎒 My Blocks <kbd>E</kbd></button>
-    <button id="bCraft">🔨 Craft <kbd>K</kbd></button>
+    <button id="bForge" class="pulse">⌚ Watch <kbd>Tab</kbd></button>
     <button id="bMenu">☰</button>
   </div>
   <div id="thelp">Drag to look · Tap to place · Hold to break</div>
@@ -225,8 +352,10 @@ body.touch #tools button{padding:10px 14px}
     <b>Copy a block</b> <kbd>C</kbd> &nbsp;<b>Fly</b> <kbd>G</kbd> &nbsp;<b>Day/Night</b> <kbd>T</kbd><br>
     <b>Creatures</b> right click to pet or ride, left click sends it home<br>
     <b>Hop off</b> <kbd>Q</kbd> &nbsp;<b>Back to checkpoint</b> <kbd>R</kbd><br>
-    <b>Craft</b> <kbd>K</kbd> mix two blocks into a new one<br>
+    <b>Watch</b> <kbd>Tab</kbd> forge, mix and everything you own<br>
     <b>Commands</b> <kbd>/</kbd> then type, like <i>/fill stone</i><br>
+    <b>Chat</b> <kbd>Enter</kbd> &nbsp;<b>Mute voice</b> <kbd>M</kbd><br>
+    <b>Block size</b> <kbd>[</kbd> <kbd>]</kbd> &nbsp;<b>Map</b> <kbd>N</kbd> &nbsp;<b>Blueprint</b> <kbd>B</kbd> build it all &nbsp;<kbd>V</kbd> put away<br>
     <b>Weapons</b> left click to hit or shoot<br>
     <b>Hide this</b> <kbd>H</kbd>
   </div>
@@ -234,7 +363,9 @@ body.touch #tools button{padding:10px 14px}
   <div id="vitals" class="hide"><span id="hearts"></span><span id="sparks"></span></div>
   <div id="biome"></div>
   <div id="hurt"></div>
-  <canvas id="hand" width="96" height="96" class="hide"></canvas>
+  <div id="chat"></div>
+  <div id="voiceChip" class="hide"></div>
+  <div id="bpBar" class="hide"><span id="bpTxt"></span><button id="bpTurn">↻ Turn</button><button id="bpDn">⬇ Down</button><button id="bpUp">⬆ Up</button><button id="bpSet">✔ Set down</button><button id="bpGo">⚡ Build it all</button><button id="bpMv">↩ Move it</button><button id="bpStop">✕ Put away</button></div>
   <div id="cmd" class="hide"><div id="cmdOut"></div><div id="cmdRow"><input id="cmdIn" maxlength="80" spellcheck="false" autocomplete="off"><button id="cmdX">✕</button></div></div>
   <div id="look"></div>
   <div id="held"></div>
@@ -248,6 +379,7 @@ body.touch #tools button{padding:10px 14px}
     <div class="row">
       <button class="btn big" id="bPlay">▶ Play</button>
       <button class="btn alt big" id="bNew">🌍 New World</button>
+      <button class="btn alt big" id="bWorlds">📂 My worlds</button>
       <button class="btn alt big" id="bJoin">👥 Play with friends</button>
     </div>
     <div id="how">
@@ -322,7 +454,7 @@ body.touch #tools button{padding:10px 14px}
 <div id="craft" class="screen hide">
   <div class="card">
     <button class="x" data-close>✕</button>
-    <h2>🔨 The Crafting Table</h2>
+    <h2>🔨 The Mixer</h2>
     <p class="sub">Pick two blocks and mix them into something new: a block with the powers of both, or a weapon made out of them.</p>
     <div id="craftRow">
       <button id="cS0" class="cslot"></button><b>+</b><button id="cS1" class="cslot"></button><b>=</b>
@@ -346,6 +478,149 @@ body.touch #tools button{padding:10px 14px}
   </div>
 </div>
 
+<div id="watch" class="screen hide">
+  <div class="card">
+    <button class="x" data-close>✕</button>
+    <div id="wTop"><div id="wClock">12:00</div><div id="wInfo"></div></div>
+    <div id="wApps"></div>
+    <div id="wFoot"><span>Wear your watch on your</span><div class="seg"><button id="wLeft" class="on">Left wrist</button><button id="wRight">Right wrist</button></div></div>
+  </div>
+</div>
+
+<div id="char" class="screen hide">
+  <div class="card">
+    <button class="x" data-close>✕</button>
+    <h2>🧑 My character</h2>
+    <p class="sub">Pick your face, your clothes and your accessories. Friends see you just like this. Drag the picture to turn around.</p>
+    <div id="chMain">
+      <div id="chLeft"><canvas id="chPv" width="260" height="340"></canvas><button class="btn alt" id="chRandom">🎲 Surprise me</button></div>
+      <div id="chRight">
+        <div id="chSkin"><b>🦸 Full skin</b>
+          <div class="row"><input id="skWords" maxlength="60" placeholder="Describe it: green dragon knight with a star" spellcheck="false" autocomplete="off"><button class="btn" id="skGo">✨ Make</button><button class="btn alt" id="skPick">🖼️ From a picture</button><input type="file" id="skFile" accept="image/*" class="hide"><button class="btn alt hide" id="skOff">Take skin off</button></div>
+          <div id="skPre"></div><div id="skKit"></div><div id="skNote"></div>
+        </div>
+        <div id="chOpts"></div>
+      </div>
+    </div>
+    <div id="chSaveRow"><input id="chName" maxlength="16" placeholder="Name this costume" spellcheck="false" autocomplete="off"><button class="btn" id="chSave">💾 Save to my wardrobe</button><button class="btn alt hide" id="chShare">🎁 Give this costume to a friend</button></div>
+    <div id="chWard"></div>
+  </div>
+</div>
+
+<div id="bps" class="screen hide">
+  <div class="card">
+    <button class="x" data-close>✕</button>
+    <h2>📐 Blueprints</h2>
+    <p class="sub">Bring in a picture and it becomes a plan for a building. Add words like <i>purple glowing castle</i> to change how it is made. Then set it down in the world and build it.</p>
+    <div id="bpTop">
+      <canvas id="bpPv" width="192" height="192"></canvas>
+      <div id="bpForm">
+        <div class="row"><button class="btn" id="bpPick">🖼️ Choose a picture</button><input type="file" id="bpFile" accept="image/*" class="hide"></div>
+        <input type="text" id="bpWords" maxlength="60" placeholder="Words (optional): purple castle" spellcheck="false" autocomplete="off">
+        <div class="row"><span>How wide</span><div class="seg" id="bpW"></div></div>
+        <div class="row"><span>How thick</span><div class="seg" id="bpD"></div></div>
+        <label class="row"><input type="checkbox" id="bpCut" checked> Cut out the background</label>
+        <div id="bpInfo"></div>
+        <div class="row"><input type="text" id="bpName" maxlength="20" placeholder="Name" spellcheck="false" autocomplete="off"><button class="btn" id="bpSave" disabled>📐 Save blueprint</button></div>
+      </div>
+    </div>
+    <div class="lbl" style="text-align:left;margin-top:10px">Copy something you built</div>
+    <div class="row" id="bpCopyRow"><button class="chip" id="bpC1">① First corner</button><button class="chip" id="bpC2">② Other corner</button><button class="btn" id="bpCGo">📐 Make a blueprint of it</button></div>
+    <div id="bpCInfo" class="sub" style="margin:2px 0">Look at one corner block of your build, open this and press ①. Look at the opposite corner (the far top one) and press ②. The name box above names it.</div>
+    <div class="lbl" style="text-align:left;margin-top:10px">Ready-made buildings</div>
+    <div id="bpKits"></div>
+    <div id="bpList"></div>
+  </div>
+</div>
+
+<div id="cbuild" class="screen hide">
+  <div class="card">
+    <button class="x" data-close>✕</button>
+    <h2>🧩 Build a creature</h2>
+    <p class="sub">Put blocks together to make your own creature. Click a block to add another one next to it. Drag to turn it around. The arrow shows which way it faces.</p>
+    <div id="cbMain">
+      <div id="cbLeft"><canvas id="cbCv" width="400" height="400"></canvas>
+        <div class="seg" id="cbTools"><button id="cbErase">🧽 Eraser</button><button id="cbMirror">🪞 Both sides match</button><button id="cbClear">🗑️ Clear</button></div><div id="cbInfo"></div></div>
+      <div id="cbRight">
+        <div class="lbl">Paint with</div><div id="cbPal"></div>
+        <div class="lbl">Start from a shape</div><div class="chips" id="cbShapes"></div>
+        <div class="lbl">How it moves</div><div class="seg" id="cbMove"></div>
+        <div class="lbl">How big</div><div class="seg" id="cbSize"></div>
+        <div class="lbl">What it is like</div><div class="seg" id="cbAct"></div>
+        <div id="cbSave"><input id="cbName" maxlength="26" placeholder="Name your creature" spellcheck="false" autocomplete="off"><button class="btn" id="cbGo" disabled>✨ Bring it to life</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="worlds" class="screen hide">
+  <div class="card">
+    <button class="x" id="wlX">✕</button>
+    <h2>📂 My worlds</h2>
+    <p class="sub">Name the world you are in and save it. Then you can start another one and come back to this one any time. Worlds are kept in this browser, on this computer.</p>
+    <div class="row" id="wlNow"><input type="text" id="wlName" maxlength="28" placeholder="Name this world" spellcheck="false" autocomplete="off"><button class="btn" id="wlSave">💾 Save this world</button></div>
+    <div id="wlList"></div>
+    <div class="row"><button class="btn alt" id="wlNew">🌍 Start a new world</button></div>
+  </div>
+</div>
+
+<div id="levels" class="screen hide">
+  <div class="card">
+    <button class="x" data-close>✕</button>
+    <h2>🏁 Levels</h2>
+    <p class="sub">Little games to finish together. Pick one and everyone in your room is whisked there. Finish it for sparks and a prize.</p>
+    <div id="lvList"></div>
+    <p class="sub" id="lvNote"></p>
+    <button class="btn alt hide" id="lvQuit">🚪 Leave this level</button>
+  </div>
+</div>
+
+<div id="attr" class="screen hide">
+  <div class="card">
+    <button class="x" data-close>✕</button>
+    <h2>⭐ Attributes</h2>
+    <p class="sub">Pick one of your creatures or weapons and spend points to make it tougher, faster or stronger.</p>
+    <div id="atList"></div>
+    <div id="atBody"></div>
+  </div>
+</div>
+
+<div id="wbuild" class="screen hide">
+  <div class="card">
+    <button class="x" data-close>✕</button>
+    <h2>🖌️ Build a weapon</h2>
+    <p class="sub">Paint your own weapon dot by dot. Put the handle in the bottom left corner (the gold square): that is where your hand holds it.</p>
+    <div id="wbMain">
+      <canvas id="wbCv" width="352" height="352"></canvas>
+      <div id="wbRight">
+        <div class="lbl">Paint with</div><div id="wbPal"></div>
+        <div class="seg" style="margin-top:6px"><button id="wbErase">🧽 Eraser</button><button id="wbClear">🗑️ Clear</button><button id="wbStart">↩ Start from this kind</button></div>
+        <div class="lbl">What kind of weapon it is</div><div class="seg" id="wbType"></div>
+        <div id="wbWhat"></div>
+        <div id="wbSave"><canvas id="wbPv" width="96" height="96"></canvas><input id="wbName" maxlength="28" placeholder="Name your weapon" spellcheck="false" autocomplete="off"><button class="btn" id="wbGo">⚔️ Make it</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="map" class="screen hide">
+  <div class="card">
+    <button class="x" data-close>✕</button>
+    <h2>🗺️ Map</h2>
+    <p class="sub">Everywhere you have been. The arrow is you. Drag to look around.</p>
+    <canvas id="mapCv" width="640" height="420"></canvas>
+    <div id="mapBar"><button class="btn alt" id="mapOut">➖</button><button class="btn alt" id="mapIn">➕</button><button class="btn" id="mapMe">🎯 Find me</button><span id="mapInfo"></span></div>
+  </div>
+</div>
+
+<div id="flash"></div>
+<div id="camBar" class="hide">
+  <div class="row"><button id="camSnap">📸</button><button id="camMode"></button><button id="camFilter"></button><button id="camPose"></button><button id="camOut">➖</button><button id="camIn">➕</button><button id="camX">✕ Done</button><img id="camLast" class="hide" alt="Your last photo"></div>
+  <div id="camKeys"></div>
+</div>
+
+<div id="share" class="hide"><div><b id="shTitle"></b><div id="shList"></div><button class="btn alt" id="shX">Cancel</button></div></div>
+
 <div id="room" class="screen hide">
   <div class="card">
     <button class="x" id="rBack">✕</button>
@@ -362,6 +637,10 @@ body.touch #tools button{padding:10px 14px}
       <p class="sub" id="rTitle"></p>
       <div id="rCode"></div>
       <ul id="rList"></ul>
+      <div id="rRules" class="hide"><b>You are the host. You decide:</b>
+        <label><input type="checkbox" id="rChat" checked> 💬 Friends can type chat messages</label>
+        <label><input type="checkbox" id="rVoice" checked> 🎙️ Friends can turn on voice chat</label>
+      </div>
       <p class="sub" id="rNote"></p>
       <button class="btn alt" id="rLeave"></button>
     </div>
@@ -383,29 +662,32 @@ body.touch #tools button{padding:10px 14px}
 </div>
 <div id="pause" class="screen hide">
   <div class="card">
-    <h2>Paused</h2>
+    <h2>⚙️ Settings</h2>
     <div class="col">
       <button class="btn big" id="bResume">▶ Keep building</button>
       <label>How far you can see <input type="range" id="view" min="3" max="8" step="1"></label>
       <button class="btn alt" id="bRoom">👥 Build with friends</button>
       <button class="btn alt" id="bCmd">⌨️ Type a command (fill, walls, and more)</button>
+      <button class="btn alt" id="bWorlds2">📂 My worlds: name and save this one</button>
       <button class="btn alt" id="bSave">💾 Save to a file</button>
       <button class="btn alt" id="bLoad">📂 Open a saved file</button>
       <button class="btn alt" id="bReset">🌍 Start a new world</button>
-      <small>Your world saves by itself in this browser. Save to a file to move it to another computer.</small>
+      <small>Your world saves by itself in this browser. Name it in My worlds to keep it when you start another one. Save to a file to move it to another computer.</small>
       <input type="file" id="file" accept=".json,application/json" class="hide">
     </div>
   </div>
 </div>
 
 <script src="js/three.min.js"></script>
-<script src="js/materials.js?v=7"></script>
-<script src="js/world.js?v=7"></script>
+<script src="js/materials.js?v=17"></script>
+<script src="js/world.js?v=17"></script>
 <script src="js/peerjs.min.js"></script>
-<script src="js/net.js?v=7"></script>
-<script src="js/weapons.js?v=7"></script>
-<script src="js/creatures.js?v=7"></script>
-<script src="js/game.js?v=7"></script>
+<script src="js/net.js?v=17"></script>
+<script src="js/weapons.js?v=17"></script>
+<script src="js/creatures.js?v=17"></script>
+<script src="js/people.js?v=17"></script>
+<script src="js/builds.js?v=17"></script>
+<script src="js/game.js?v=17"></script>
 <script src="../arcade/back.js" data-pos="tl"></script>
 </body>
 </html>

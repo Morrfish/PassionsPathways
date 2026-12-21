@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16121d">
+<title>Drum Shadow</title>
+<meta name="description" content="Play guitar or any instrument and a drummer joins in and follows your tempo.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316121d'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%23ffb23e' stroke-width='6'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23ff6a4d'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=4">
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <h1>Drum Shadow</h1>
+    <p>Play. The band follows you.</p>
+  </header>
+
+  <section class="stage" aria-live="polite">
+    <div id="ring" class="ring">
+      <div class="ringInner">
+        <div id="bpm" class="bpm">--</div>
+        <div class="bpmLabel">BPM</div>
+        <div id="chord" class="chord" title="The chord the bass player hears"></div>
+      </div>
+    </div>
+    <div id="dots" class="dots"></div>
+    <div id="status" class="status">Tap Start, then just play.</div>
+    <div class="meter" title="How loud the microphone hears you"><div id="meterFill"></div></div>
+  </section>
+
+  <button id="startBtn" class="big">Start listening</button>
+  <p id="note" class="note" hidden></p>
+
+  <section class="row tools">
+    <button id="halfBtn" class="btn" title="Drums at half the speed">&frac12;&times;</button>
+    <button id="oneBtn" class="btn wide" title="Tap this on the first beat of your bar">This is beat 1</button>
+    <button id="flipBtn" class="btn" title="Move the drums over by half a beat">Flip</button>
+    <button id="dblBtn" class="btn" title="Drums at twice the speed">2&times;</button>
+  </section>
+
+  <section class="card">
+    <h2>Style</h2>
+    <div id="styles" class="chips"></div>
+  </section>
+
+  <section class="card">
+    <h2>Pick the tempo</h2>
+    <p class="dim">Want to choose the speed yourself? Set a tempo and the band counts you in, then holds that tempo while the bass and keyboard still follow your chords.</p>
+    <div class="tempoRow">
+      <button id="bpmDown" class="btn" aria-label="Slower">&minus;</button>
+      <input id="bpmPick" type="number" min="40" max="220" value="100" inputmode="numeric" aria-label="Tempo in beats per minute">
+      <span class="dim">BPM</span>
+      <button id="bpmUp" class="btn" aria-label="Faster">+</button>
+    </div>
+    <input id="bpmSlide" class="full" type="range" min="40" max="220" value="100" aria-label="Tempo">
+    <button id="goBtn" class="btn go">Count me in at this tempo</button>
+    <p class="dim tapHelp">Or tap four times in time and the band starts on the fifth beat.</p>
+    <button id="tapBtn" class="tapPad">Tap</button>
+  </section>
+
+  <section class="card">
+    <h2>Drummer</h2>
+    <label class="field"><span>Kit</span>
+      <select id="kit"></select></label>
+    <label class="field"><span>Volume</span>
+      <input id="vol" type="range" min="0" max="100" value="80"></label>
+    <label class="field"><span>Follows you</span>
+      <select id="follow">
+        <option value="tight">Closely</option>
+        <option value="gentle">Gently</option>
+        <option value="steady">Not at all (holds the tempo)</option>
+      </select></label>
+    <label class="field"><span>Fills</span>
+      <select id="fills">
+        <option value="some">Some</option>
+        <option value="lots">Lots</option>
+        <option value="none">None</option>
+      </select></label>
+    <label class="check"><input id="dynamics" type="checkbox" checked> Plays softer or bigger with you</label>
+    <label class="check"><input id="autoStop" type="checkbox" checked> Stops when you stop</label>
+  </section>
+
+  <section class="card">
+    <h2>Bass player</h2>
+    <label class="check"><input id="bass" type="checkbox" checked> Bass follows my chords</label>
+    <label class="field"><span>Volume</span>
+      <input id="bassVol" type="range" min="0" max="100" value="75"></label>
+    <label class="check"><input id="bassHigh" type="checkbox"> Play an octave higher <span class="dim">(for phone speakers)</span></label>
+    <p class="dim">The bass listens for the chord you are playing and plays its root notes. The first time through a song it can be a beat late on each change; once your chords repeat it learns the pattern and lands on them with you.</p>
+  </section>
+
+  <section class="card">
+    <h2>Keyboard player</h2>
+    <label class="check"><input id="keys" type="checkbox" checked> Keyboard follows my chords</label>
+    <label class="field"><span>Sound</span>
+      <select id="keysSound">
+        <option value="piano">Electric piano</option>
+        <option value="organ">Organ</option>
+        <option value="pad">Soft pad</option>
+      </select></label>
+    <label class="field"><span>Volume</span>
+      <input id="keysVol" type="range" min="0" max="100" value="60"></label>
+  </section>
+
+  <section class="card">
+    <h2>Electric guitar</h2>
+    <label class="check"><input id="gtr" type="checkbox" checked> Rhythm guitar follows my chords</label>
+    <label class="field"><span>Sound</span>
+      <select id="gtrSound">
+        <option value="clean">Clean</option>
+        <option value="crunch">Crunch</option>
+        <option value="heavy">Heavy</option>
+      </select></label>
+    <label class="field"><span>Volume</span>
+      <input id="gtrVol" type="range" min="0" max="100" value="55"></label>
+  </section>
+
+  <section class="card">
+    <h2>Lead guitar</h2>
+    <label class="check"><input id="lead" type="checkbox" checked> Lead guitar plays licks over my chords</label>
+    <label class="field"><span>How much</span>
+      <select id="leadAmount">
+        <option value="little">A little</option>
+        <option value="some">Some</option>
+        <option value="lots">Lots</option>
+      </select></label>
+    <label class="field"><span>Volume</span>
+      <input id="leadVol" type="range" min="0" max="100" value="50"></label>
+    <p class="dim">The lead makes up short phrases from notes that fit the chord you are on, so it changes with you.</p>
+  </section>
+
+  <section class="card">
+    <h2>Sound setup</h2>
+    <label class="check"><input id="headphones" type="checkbox"> I'm using headphones <span class="dim">(tracks you best)</span></label>
+    <p class="dim">On a speaker the microphone also hears the band. The app takes the band's sound back out before working out your chord, but headphones, or the phone close to your guitar and away from its own speaker, still follow chords most reliably.</p>
+    <label class="field"><span>Mic sensitivity</span>
+      <input id="sens" type="range" min="0" max="100" value="50"></label>
+    <label class="field"><span>Timing <b id="latVal"></b></span>
+      <input id="lat" type="range" min="0" max="400" step="5" value="80"></label>
+    <p class="dim">If the drums sound late, slide Timing right. If they rush ahead of you, slide it left. Or let the app measure it: take headphones off, turn the volume up, and press the button.</p>
+    <button id="calBtn" class="btn wide">Measure timing</button>
+  </section>
+
+  <section class="card">
+    <h2>MIDI <span class="dim">(optional)</span></h2>
+    <p class="dim">Plug in a MIDI keyboard, e-drums or a synth. MIDI in lets the drummer follow your notes instead of the microphone. MIDI out sends the drums (channel 10), keyboard (1), bass (2), rhythm guitar (3) and lead guitar (4) to your own gear or music software.</p>
+    <button id="midiBtn" class="btn wide">Turn on MIDI</button>
+    <div id="midiBox" hidden>
+      <label class="field"><span>Follow notes from</span><select id="midiIn"></select></label>
+      <label class="field"><span>Send drums to</span><select id="midiOut"></select></label>
+      <label class="check"><input id="muteInt" type="checkbox"> Mute the built-in drums</label>
+    </div>
+  </section>
+
+  <section class="card how">
+    <h2>How it works</h2>
+    <ol>
+      <li><b>Press Start</b> and allow the microphone.</li>
+      <li><b>Start playing on beat 1</b> and keep a steady strum for about two bars.</li>
+      <li><b>The drummer comes in</b> at your tempo and keeps listening, so it speeds up and slows down with you. The bass, keyboard and guitars join on the chord you are playing. The chord the band hears shows under the tempo.</li>
+      <li><b>Stop playing</b> and the drummer ends with you. Play again and it comes back.</li>
+    </ol>
+    <p class="dim">Drums at double or half your speed? Press &frac12;&times; or 2&times;. Crash landing in the wrong place? Tap "This is beat 1" on your downbeat. Picking a style first helps: a Ballad expects a slow song, Driving Rock a fast one.</p>
+  </section>
+
+  <p class="foot"><a href="../">&larr; PassionsPathways</a></p>
+</main>
+<script src="tracker.js?v=3"></script>
+<script src="chords.js?v=3"></script>
+<script src="styles.js?v=4"></script>
+<script src="drums.js?v=3"></script>
+<script src="app.js?v=4"></script>
+</body>
+</html>
