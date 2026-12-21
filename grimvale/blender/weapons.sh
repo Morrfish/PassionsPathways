@@ -13,5 +13,5 @@ w Winged_Celestial_Scepter mend        1.35 "-90,0,0" ".5,.22,.5"
 w Spicy_Soup_Ladle         saffron     1.05 "-90,0,0" ".5,.2,.5"
 w Jack_o_Reaper            lanternjack 1.8  "-90,0,0" ".75,.18,.5"
 w Azurewing_Blade          bulwark     1.5  "-90,0,0" ".5,.14,.5"
-w Royal_Bastion_Shield     bulwark     1.35 "0,0,90"  ".5,.5,.5" shield
+w Royal_Bastion_Shield     bulwark     1.35 "0,0,-90" ".5,.5,.5" shield
 exit 0
