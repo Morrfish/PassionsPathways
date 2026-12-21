@@ -100,7 +100,7 @@ footer{margin-top:40px;text-align:center;color:var(--dim);font-size:13px}
   <footer>Morrfish Games &middot; Made in Mr. Morris' classroom</footer>
 </div>
 
-<script src="games.js?v=8"></script>
+<script src="games.js?v=10"></script>
 <script>
 (function () {
   const games = window.ARCADE_GAMES || [];
@@ -127,15 +127,18 @@ footer{margin-top:40px;text-align:center;color:var(--dim);font-size:13px}
   });
 
 
-  // the featured cabinet: the first game marked new, or else the first game
-  const f = games.find(g => g.isNew) || games[0];
+  // the featured cabinet: a different game every day, going through the whole list in turn.
+  // The day counts from the visitor's own midnight, so it changes overnight for everyone.
+  const now = new Date();
+  const day = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+  const f = games.length ? games[day % games.length] : null;
   if (f) {
     const fi = games.indexOf(f);
-    const logoSrc = f.logo || (f.url.indexOf('extraordinary-bricks') >= 0 ? '../extraordinary-bricks/img/logo.webp' : '');
+    const logoSrc = f.logo || '';
     const logo = logoSrc ? '<img class="logo" src="' + esc(logoSrc) + '" alt="' + esc(f.title) + '">' : '<h2 style="text-align:center;margin:0 0 6px">' + esc(f.title) + '</h2>';
     document.getElementById('feat').innerHTML =
       (f.cover ? '<a class="casewrap" data-g="' + fi + '" href="' + esc(f.url) + '"><img src="' + esc(f.cover) + '" alt="' + esc(f.title) + ' case"></a>' : f.shot ? '<a data-g="' + fi + '" href="' + esc(f.url) + '"><img class="shot" src="' + esc(f.shot) + '" alt=""></a>' : '<div></div>') +
-      '<div><div class="label">&#9733; NOW PLAYING &#9733;</div>' + logo + '<p>' + esc(f.blurb) + '</p><div class="go"><a class="btn" data-g="' + fi + '" href="' + esc(f.url) + '">PLAY</a><br><span class="pc" data-pc="' + fi + '">' + plays(f) + '</span></div></div>';
+      '<div><div class="label">&#9733; GAME OF THE DAY &#9733;</div>' + logo + '<p>' + esc(f.blurb) + '</p><div class="go"><a class="btn" data-g="' + fi + '" href="' + esc(f.url) + '">PLAY</a><br><span class="pc" data-pc="' + fi + '">' + plays(f) + '</span></div></div>';
   } else document.getElementById('feat').remove();
 
   const genres = ['All'].concat(Object.keys(colors).filter(k => games.some(g => g.genre === k)));
