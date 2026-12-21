@@ -1,11 +1,13 @@
 // The Pirates Save Christmas: the Bluffton Schools principals and superintendent save Christmas.
 import { build, scene, card, say, shout, think, mood, face, walk, run, enter, exit, jump, cheer, point, shake, spin, fall, getUp, hide, show, puff, emote, throwAt, give, put, move, remove, sfx, pop, caption, narrator, label, zoom, unzoom, quake, wait, par, seq, bg, after, fly, grow, bob, fade } from './lib.mjs';
+import { LOGOS } from './bluffton-logo.mjs';
 
 // white button-up shirt, red tie, black pants, white shoes
 const principal = (parts, scale) => ({ scale, person: { top: 'w', tie: 'r', bottom: 'k', shoes: 'w', ...parts } });
 const two = (a, b, scale = 2) => ({ scale, frames: { a, b }, anims: { move: { frames: ['a', 'b'], fps: 5 } } });
 const sprites = {
-  richards: principal({ style: 'bald', beard: 'k', longBeard: true }, 2.25),
+  pirateLogo: LOGOS.pirateLogo,
+  richards: principal({ style: 'bald', beard: 'k', longBeard: true, bulky: true }, 2.25),
   westrick: principal({ hair: 'N', style: 'short', mood: 'angry' }, 2.75),
   minnig: principal({ hair: 'w', style: 'short', glasses: true }, 2.75),
   denecker: principal({ hair: '#a8703c', style: 'short', mood: 'happy' }, 3),
@@ -38,7 +40,7 @@ export default build({
   blurb: 'Four Bluffton Pirates in matching red ties have until the first bell to save Christmas. (about 10 minutes)',
   cast: { jingles: 'elf', e1: 'elf', e2: 'elf', e3: 'elf' }, poster: 250, sprites,
 }, [
-  card('BLUFFTON PIRATES', 'The Pirates Save Christmas', { music: 'jingle', dur: 4 }),
+  card('BLUFFTON PIRATES', 'The Pirates Save Christmas', { music: 'jingle', dur: 4.5, layers: [{ sprite: 'pirateLogo', x: 132, y: 3 }], y: 84, subY: 124 }),
 
   // ---- 1: the office ----
   scene('office', { cast: { westrick: [70, 'right'], richards: [150, 'left', 'happy'], minnig: [236, 'left', 'happy'] }, music: 'bounce' }, [
@@ -298,6 +300,6 @@ export default build({
     par(cheer(R, 2), cheer(D, 2), cheer(M, 2), sfx('win'), pop('MERRY CHRISTMAS, BLUFFTON!', 'r', { d: 2, y: 34 })), wait(2.2),
   ]),
 
-  card('MERRY CHRISTMAS', 'From Bluffton Schools. Go Pirates!', { music: 'jingle', sfx: 'win', dur: 4.5 }),
-  card('THE END', 'Created by: Mr. Morris', { music: 'jingle', dur: 5 }),
+  card('MERRY CHRISTMAS', 'From Bluffton Schools. Go Pirates!', { music: 'jingle', sfx: 'win', dur: 4.5, layers: [{ sprite: 'pirateLogo', x: 132, y: 3 }], y: 84, subY: 124 }),
+  card('THE END', 'Created by: Mr. Morris', { music: 'jingle', dur: 5, layers: [{ sprite: 'pirateLogo', x: 132, y: 3 }], y: 84, subY: 124 }),
 ]);
