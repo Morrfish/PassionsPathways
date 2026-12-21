@@ -225,7 +225,7 @@ function draw(){
   g.fillStyle = '#fff'; g.font = 'bold 20px Trebuchet MS'; g.fillText(low ? 'WAKING!' : 'Zzz', 855, 250);
   var pr = MASK.r + (low ? Math.sin(S.t*14)*5 : 0);
   ell(MASK.x, MASK.y, pr, pr, low ? '#ff6b7a' : '#3a6ec9'); ell(MASK.x, MASK.y, pr - 8, pr - 8, low ? '#ff8f9b' : '#5b8fe6');
-  if(!spr('mask', MASK.x, MASK.y - 4, 70)){ g.fillStyle = '#e9f4f2'; g.beginPath(); g.moveTo(MASK.x - 26, MASK.y - 22); g.quadraticCurveTo(MASK.x, MASK.y - 36, MASK.x + 26, MASK.y - 22); g.lineTo(MASK.x + 18, MASK.y + 14); g.quadraticCurveTo(MASK.x, MASK.y + 26, MASK.x - 18, MASK.y + 14); g.closePath(); g.fill(); g.fillStyle = '#9fb8b4'; rr(MASK.x - 7, MASK.y + 14, 14, 16, 4); g.fill(); }
+  if(!spr('mask', MASK.x, MASK.y - 2, 100)){ g.fillStyle = '#e9f4f2'; g.beginPath(); g.moveTo(MASK.x - 26, MASK.y - 22); g.quadraticCurveTo(MASK.x, MASK.y - 36, MASK.x + 26, MASK.y - 22); g.lineTo(MASK.x + 18, MASK.y + 14); g.quadraticCurveTo(MASK.x, MASK.y + 26, MASK.x - 18, MASK.y + 14); g.closePath(); g.fill(); g.fillStyle = '#9fb8b4'; rr(MASK.x - 7, MASK.y + 14, 14, 16, 4); g.fill(); }
   g.fillStyle = '#fff'; g.font = 'bold 15px Trebuchet MS'; g.fillText('TAP FOR SLEEPY GAS', 855, 524);
 }
 function loop(ts){ var dt = Math.min(.05, (ts - last)/1000 || 0); last = ts; if(S){ if(running) update(dt); draw(); } requestAnimationFrame(loop); }

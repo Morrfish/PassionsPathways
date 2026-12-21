@@ -12,11 +12,11 @@ SPRITES.forEach(function(n){ var i = new Image(); i.onload = function(){ img[n] 
 
 var GADGETS = {
   magnet:  {name:'Scrap Magnet', cost:50,  cd:5,  hp:150, tip:'Makes scrap'},
-  nailgun: {name:'Zap Coil',     cost:100, cd:5,  hp:150, tip:'Zaps zombies'},
-  tires:   {name:'Punch Box',    cost:50,  cd:14, hp:900, tip:'Blocks zombies'},
+  nailgun: {name:'Nail Gun',     cost:100, cd:5,  hp:150, tip:'Shoots nails'},
+  tires:   {name:'Tire Stack',   cost:50,  cd:14, hp:900, tip:'Blocks zombies'},
   mower:   {name:'Mower Bomb',   cost:100, cd:14, hp:1,   tip:'Rolls and explodes'},
   chainsaw:{name:'Flame Saw',    cost:150, cd:10, hp:260, tip:'Shreds up close'},
-  paint:   {name:'Gum Cannon',   cost:150, cd:9,  hp:150, tip:'Splats and slows'}
+  paint:   {name:'Paint Cannon', cost:150, cd:9,  hp:150, tip:'Splashes and slows'}
 };
 var ZTYPES = {
   walker: {hp:200,  sp:17, dps:24, w:1},
@@ -153,7 +153,7 @@ function win(){
   var more = S.n + 1 < NIGHTS.length;
   end('The garage is safe!', more ? 'Damien held them off. But the next night brings tougher zombies, and a new gadget.' : 'Damien beat every zombie in town. The garage is safe for good!', more ? 'Next night' : 'Play again', function(){ start(more ? S.n + 1 : 0); });
 }
-function lose(){ S.over = true; running = false; beep(90, .7, 'sawtooth', .08); end('The zombies got in!', 'They reached the garage. Build more Zap Coils early and keep a Scrap Magnet or two at the back.', 'Try again', function(){ start(S.n); }); }
+function lose(){ S.over = true; running = false; beep(90, .7, 'sawtooth', .08); end('The zombies got in!', 'They reached the garage. Build more Nail Guns early and keep a Scrap Magnet or two at the back.', 'Try again', function(){ start(S.n); }); }
 
 // ---------- menus ----------
 function show(id){ ['title','end'].forEach(function(k){ document.getElementById(k).classList.toggle('on', k === id); }); }
