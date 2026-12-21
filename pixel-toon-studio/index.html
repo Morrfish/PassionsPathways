@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#141c4a">
 <title>Pixel Toon Studio</title>
 <link rel="icon" href="icon.png" type="image/png">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
@@ -39,7 +39,7 @@
       <ol>
         <li><b>Ask for a cartoon.</b> Tell Claude what should happen and it shows up on the shelf above.</li>
         <li><b>Open it.</b> Watch it, and change or add speech bubbles, captions and pop-up words.</li>
-        <li><b>Add sound.</b> Record your voice while the cartoon plays, drop in MP3s, and pick retro sound effects and music.</li>
+        <li><b>Add sound.</b> Record your voice while the cartoon plays, drop in MP3s, and pick retro sound effects and music. Pick your microphone next to the Record button, and press + beside Voice, Music or Sound FX for more lines (one per character works well).</li>
         <li><b>Export.</b> Save a video for YouTube, a vertical Short, or a square post.</li>
       </ol>
     </section>
@@ -67,6 +67,7 @@
         <button id="playBtn" class="btn primary" title="Play or pause (Space)">Play</button>
         <span id="clock">0:00.0 / 0:00.0</span>
         <span class="grow"></span>
+        <select id="micSel" aria-label="Microphone" title="Which microphone to record with"></select>
         <button id="recBtn" class="btn rec" title="Record your voice from the red line">Record voice</button>
         <label class="chk" title="Leave this off unless you wear headphones, or the microphone will record the cartoon's sound too"><input type="checkbox" id="hearRec"> Hear sound while recording</label>
       </div>
@@ -89,6 +90,6 @@
 
 <dialog id="dlg"></dialog>
 <input type="file" id="filePick" hidden>
-<script type="module" src="js/app.js?v=3"></script>
+<script type="module" src="js/app.js?v=4"></script>
 </body>
 </html>

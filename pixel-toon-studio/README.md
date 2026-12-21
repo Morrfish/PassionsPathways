@@ -10,6 +10,10 @@ add voices, music, sound effects and words, then export a video. Runs entirely i
 - **Sound**: Record voice records the microphone while the cartoon plays from the red line. Add sound file (or drag files onto the
   timeline) takes MP3, WAV, M4A and OGG. 33 built-in retro sound effects and 6 chiptune songs. Each clip has loudness, fades, trim
   (drag the edges), split and copy.
+- **Microphone**: the list next to Record voice picks which microphone to use (the browser shows their names once the page is
+  allowed to listen). The choice is remembered on that computer.
+- **More lines**: press + beside Voice, Music or Sound FX on the timeline to add another line. Click a line's name to send new
+  recordings and sounds to it, double-click to rename it (a character's name, say), and move a clip with "Line" in its panel.
 - **Export video**: YouTube HD, 720p, vertical Short or square. MP4 in Chrome and Edge, WebM elsewhere. The cartoon plays once while
   it records, so keep the tab in front.
 - **Save file** writes a `.pixeltoon` file with the project and its recordings (backup, or move to another computer). **Open a file**
