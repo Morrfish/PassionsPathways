@@ -29,7 +29,7 @@
       id: 'bulwark', name: 'Dame Bulwark', role: 'tank', genre: 'Fantasy RPG', icon: '🛡️', hp: 500, speed: 5.0, scale: 1.2,
       blurb: 'A knight from a sword and sorcery quest. Her party always walks behind her.',
       look: { skin: 0xe8b98f, main: 0x9aa6b8, accent: 0x3559c7, dark: 0x4a5266, hat: 'helm', gun: 'hammer' },
-      weapon: { name: 'Oathhammer', kind: 'melee', dmg: 70, rate: .8, range: 3.6, arc: 1.0, color: 0xcfd8ff, text: 'A wide swing that hits everyone in front of you.' },
+      weapon: { name: 'Oathblade', kind: 'melee', dmg: 70, rate: .8, range: 3.6, arc: 1.0, color: 0xcfd8ff, text: 'A wide swing that hits everyone in front of you.' },
       a1: { name: 'Tower Shield', icon: '🛡️', cd: 11, do: 'barrier', follow: true, hp: 700, dur: 6, w: 5.5, h: 3.4, color: 0x6fa8ff, ai: 'combat', text: 'A big shield moves with you and blocks enemy shots.' },
       a2: { name: 'Shield Bash', icon: '⚔️', cd: 7, do: 'dash', speed: 16, dur: .32, dmg: 40, stun: .8, ai: 'engage', aiR: 6, text: 'Lunge forward. The first enemies you hit are stunned.' },
       ult: { name: 'Royal Rally', icon: '👑', do: 'buff', target: 'allies', r: 14, shield: 150, dur: 8, fx: { dr: .3 }, color: 0x6fa8ff, text: 'Your whole team near you gets extra health and armor.' }
@@ -225,10 +225,10 @@
   /* ---------------- models made in Blender (blender/build_models.py). Until one has loaded, the box version below is used. ---------------- */
   GC.models = {}; GC.modelsLoaded = 0;
   const MAINM = new THREE.MeshLambertMaterial({ vertexColors: true }), GLOWM = new THREE.MeshBasicMaterial({ vertexColors: true });
-  const WEAPONS = ['marlow', 'vex', 'hex9', 'kerplunk', 'blitz', 'tundra', 'mend', 'saffron', 'lanternjack'];   /* heroes with a textured weapon model */
+  const WEAPONS = ['bulwark', 'marlow', 'vex', 'hex9', 'kerplunk', 'blitz', 'tundra', 'mend', 'saffron', 'lanternjack'];   /* heroes with a textured weapon model */
   GC.loadModels = function () {
     if (!window.GLTFLoader || /[?&]boxes/.test(location.search)) return; const L = new window.GLTFLoader();
-    GC.HEROES.map(h => h.id).concat(Object.keys(RIGS).map(k => k + '_gear'), WEAPONS.map(k => k + '_weapon'), ['prop_cart', 'prop_turret', 'prop_sprout', 'prop_flag', 'prop_point', 'prop_pad', 'prop_medkit', 'prop_dummy']).forEach(n => L.load('models/' + n + '.glb?v=19', g => { g.scene.animations = g.animations; GC.models[n] = g.scene; GC.modelsLoaded++; }, undefined, () => { }));
+    GC.HEROES.map(h => h.id).concat(Object.keys(RIGS).map(k => k + '_gear'), WEAPONS.map(k => k + '_weapon'), ['bulwark_shield'], ['prop_cart', 'prop_turret', 'prop_sprout', 'prop_flag', 'prop_point', 'prop_pad', 'prop_medkit', 'prop_dummy']).forEach(n => L.load('models/' + n + '.glb?v=20', g => { g.scene.animations = g.animations; GC.models[n] = g.scene; GC.modelsLoaded++; }, undefined, () => { }));
   };
   function paint(o, team) { o.traverse(m => { if (m.isMesh) m.material = m.material.name === 'TEAM' ? mat(team) : m.material.name === 'GLOW' ? GLOWM : MAINM; }); return o; }
   /* a copy of a prop (cart, turret, sprout, flag, point, pad, medkit, dummy), or null if it has not loaded. `size` scales it
@@ -239,10 +239,15 @@
     o.traverse(m => { if (!m.isMesh) return; if (m.material.name === 'TEAM' || m.material.name === 'GLOW' || !m.material.map) { m.material = m.material.name === 'TEAM' ? mat(team) : m.material.name === 'GLOW' ? GLOWM : MAINM; return; } const k = name + (tint ? team + '|' + tint : ''); m.material = propMats[k] || (propMats[k] = new THREE.MeshLambertMaterial({ map: m.material.map, color: new THREE.Color(0xffffff).lerp(new THREE.Color(team), tint || 0), side: THREE.DoubleSide })); });
     return o;
   };
+  /* a textured part (<id>_weapon.glb or <id>_shield.glb, made by blender/build_weapon.py), or null if there is none */
+  function texPart(id, file, name) {
+    const tex = GC.models[id + '_' + file]; if (!tex) return null; const o = tex.getObjectByName(name).clone(true), k = file + id;
+    o.traverse(m => { if (m.isMesh) m.material = propMats[k] || (propMats[k] = new THREE.MeshLambertMaterial({ map: m.material.map, emissive: 0xffffff, emissiveMap: m.material.map, emissiveIntensity: .3, side: THREE.DoubleSide })); });   /* a little of its own light, so the side facing the player is not black */
+    return o;
+  }
   /* a hero's weapon: the textured model <id>_weapon.glb (made by blender/build_weapon.py) when there is one, else the built one */
   function modelGun(h) {
-    const tex = GC.models[h.id + '_weapon'];
-    if (tex) { const o = tex.getObjectByName('gun').clone(true); o.traverse(m => { if (m.isMesh) m.material = propMats['w' + h.id] || (propMats['w' + h.id] = new THREE.MeshLambertMaterial({ map: m.material.map, emissive: 0xffffff, emissiveMap: m.material.map, emissiveIntensity: .3, side: THREE.DoubleSide })); }); return o; }   /* a little of its own light, so the side facing the player is not black */
+    const got = texPart(h.id, 'weapon', 'gun'); if (got) return got;   /* a little of its own light, so the side facing the player is not black */
     const src = GC.models[h.id + '_gear'] || GC.models[h.id], g = src && src.getObjectByName('gun'); return g ? paint(g.clone(true), 0xffffff) : null;
   }
 
@@ -256,7 +261,7 @@
   const MX = n => 'mixamorig' + n, ARM_L = ['LeftShoulder', 'LeftArm', 'LeftForeArm', 'LeftHand'].map(MX), ARM_R = ['RightShoulder', 'RightArm', 'RightForeArm', 'RightHand'].map(MX);
   const RIG = o => Object.assign({ idle: .1, height: 1.86, aim: 1.35, hand: MX('RightHand'), arm: MX('RightArm'), spine: MX('Spine1'), hips: MX('Hips'), hold: ARM_R }, o);
   const RIGS = {
-    bulwark: RIG({ aim: .25, shieldArm: MX('LeftForeArm'), hold: ARM_L }),
+    bulwark: RIG({ aim: .25, wrot: .75, shieldArm: MX('LeftForeArm'), hold: ARM_L }),
     brickjaw: RIG({ height: 1.88 }),
     hex9: RIG({ height: 1.91, two: true, gunHands: true, hold: ARM_R.concat(ARM_L) }),
     kerplunk: RIG({ height: 1.89 }),
@@ -330,8 +335,8 @@
     }
     if (handL) { const w2 = GC.buildWeapon(h); handL.getWorldPosition(_v); w2.position.copy(_v).add(new THREE.Vector3(.035 * k * off, -.095 * k * off, -.02 * k * off)); w2.rotation.x = -1.2; w2.scale.setScalar(k); g.add(w2); g.updateMatrixWorld(true); (R.gunHands ? handL.parent : handL).attach(w2); }
     if (R.gunHands) { hand.scale.setScalar(.001); if (handL) handL.scale.setScalar(.001); }   /* the guns are the hands: they sit on the ends of the arms and the hands are shrunk away */
-    const sh = gear && gear.getObjectByName('shield');
-    if (sh && sArm) { const s = paint(sh.clone(true), team); sArm.getWorldPosition(_v); s.position.copy(_v).add(new THREE.Vector3(-.16 * k, -.1 * k, -.06 * k)); s.scale.setScalar(k); g.add(s); g.updateMatrixWorld(true); sArm.attach(s); }
+    const shT = texPart(h.id, 'shield', 'shield'), sh = shT || (gear && gear.getObjectByName('shield'));
+    if (sh && sArm) { const s = shT || paint(sh.clone(true), team); sArm.getWorldPosition(_v); s.position.copy(_v).add(new THREE.Vector3(-.16 * k, -.1 * k, -.06 * k)); s.scale.setScalar(k); g.add(s); g.updateMatrixWorld(true); sArm.attach(s); }
     if (!fp) { const ring = new THREE.Mesh(new THREE.RingGeometry(.5 * k, .62 * k, 24), new THREE.MeshBasicMaterial({ color: team, transparent: true, opacity: .75, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.y = .04; g.add(ring); }   /* team ring at the feet */
     const w = [1, 0, 0], right = new THREE.Vector3(), sq = spine ? spine.quaternion.clone() : null;
     g.rig = {
