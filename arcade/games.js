@@ -7,7 +7,8 @@
      genre  - one of: Adventure, Action, Horror, Puzzle, Classroom
      blurb  - one short sentence
      isNew  - true puts a NEW badge on it
-     logo   - optional: the game's logo, shown big on its cabinet (over the shot) and on the NOW PLAYING cabinet.
+     logo   - optional: the game's logo, shown big on its cabinet (over the shot) and in the GAME OF THE DAY panel
+              (the panel shows a different game each day, in list order).
               With no logo or case, the cabinet shows the title in neon instead (logoInShot: true skips that
               when the shot already shows the logo)
      players- optional, e.g. '1-2 players'
@@ -15,7 +16,7 @@
 window.ARCADE_GAMES = [
   { title: 'Grimvale', url: '../grimvale/', logo: '../grimvale/logo.webp', shot: 'shots/grimvale.jpg?v=4', genre: 'Action', players: '1-10 players', isNew: true,
     blurb: 'A 5 vs 5 hero shooter. Twenty-one heroes from every kind of video game push the cart, hold the point and capture the flag.' },
-  { title: 'Promptlands', url: '../promptlands/', shot: 'shots/promptlands.jpg?v=3', logo: '../promptlands/logo.webp', genre: 'Adventure', players: '1-9 players', isNew: true,
+  { title: 'Promptlands', url: '../promptlands/', shot: 'shots/promptlands.jpg?v=4', logo: '../promptlands/logo.webp', genre: 'Adventure', players: '1-9 players', isNew: true,
     blurb: 'Invent blocks, creatures and weapons with words. Explore biomes, caves, dungeons and portals, build with friends, or try to last the night in Survival.' },
   { title: 'Power Surge', url: '../power-surge/', logoInShot: true, shot: 'shots/power-surge.jpg?v=2', genre: 'Action', isNew: true,
     blurb: 'Lightning pulls Dex into his TV. Blast through seven eras of video games, from 1977 to VR, with a weapon from each.' },
@@ -23,13 +24,13 @@ window.ARCADE_GAMES = [
     blurb: 'Fight as elements from the periodic table with real chemistry powers. Every element has its own ultimate and home stage. Start with 16 and unlock all 118.' },
   { title: 'Starpipe', url: '../starpipe/', shot: 'shots/starpipe.jpg?v=2', logo: '../starpipe/img/logo.webp', genre: 'Action', isNew: true,
     blurb: 'Run silhouette animals through glowing space tubes, flip onto the walls and jump the void across 60 sectors.' },
-  { title: 'Sunclaw Squad', url: '../sunclaw-squad/', shot: 'shots/sunclaw-squad.jpg?v=2', cover: 'covers/sunclaw-squad.jpg', genre: 'Adventure', players: '1-2 players', isNew: true,
+  { title: 'Sunclaw Squad', url: '../sunclaw-squad/', logo: '../sunclaw-squad/img/logo.webp', shot: 'shots/sunclaw-squad.jpg?v=2', cover: 'covers/sunclaw-squad.jpg', genre: 'Adventure', players: '1-2 players', isNew: true,
     blurb: 'Seven silly cat heroes chase sky-pirate rats and a light-hogging moth across floating islands.' },
-  { title: 'Bethlehem Bricks', url: '../bricks-of-bethlehem/', shot: 'shots/bricks-of-bethlehem.jpg', cover: 'covers/bricks-of-bethlehem.jpg', genre: 'Adventure', players: '1-2 players', isNew: true,
+  { title: 'Bethlehem Bricks', url: '../bricks-of-bethlehem/', logo: '../bricks-of-bethlehem/img/logo.webp', shot: 'shots/bricks-of-bethlehem.jpg', cover: 'covers/bricks-of-bethlehem.jpg', genre: 'Adventure', players: '1-2 players', isNew: true,
     blurb: 'Follow the story of Jesus in bricks, from the manger to the empty tomb. Puzzles, no fighting.' },
-  { title: 'A League of Extraordinary Bricks', url: '../extraordinary-bricks/', shot: 'shots/extraordinary-bricks.jpg', cover: 'covers/extraordinary-bricks.jpg', genre: 'Adventure', players: '1-2 players', isNew: true,
+  { title: 'A League of Extraordinary Bricks', url: '../extraordinary-bricks/', logo: '../extraordinary-bricks/img/logo.webp', shot: 'shots/extraordinary-bricks.jpg', cover: 'covers/extraordinary-bricks.jpg', genre: 'Adventure', players: '1-2 players', isNew: true,
     blurb: 'Seven brick-built heroes of 1899 team up against the masked Phantom and his clockwork army.' },
-  { title: 'Star-Crossed Bricks: Romeo & Juliet', url: '../star-crossed-bricks/', shot: 'shots/star-crossed-bricks.jpg', cover: 'covers/star-crossed-bricks.jpg', genre: 'Adventure', players: '1-2 players', isNew: true,
+  { title: 'Star-Crossed Bricks: Romeo & Juliet', url: '../star-crossed-bricks/', logo: '../star-crossed-bricks/img/logo.webp', shot: 'shots/star-crossed-bricks.jpg', cover: 'covers/star-crossed-bricks.jpg', genre: 'Adventure', players: '1-2 players', isNew: true,
     blurb: "Play all five acts of Shakespeare's Romeo and Juliet as brick-built heroes in fair Verona." },
   { title: 'Pocket Rally', url: '../pocket-rally/', logo: 'logos/pocket-rally.webp', shot: 'shots/pocket-rally.jpg?v=2', genre: 'Adventure',
     blurb: "Drive Pip the mouse's tiny toy buggy through a giant garden, house and playground." },
