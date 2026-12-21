@@ -19,6 +19,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-rad
 .btn{font:inherit;font-weight:bold;font-size:clamp(15px,3vw,24px);padding:.5em 1.5em;margin:.25em;border:0;border-radius:999px;background:#e2574c;color:#fff;box-shadow:0 5px 0 #8f2c25;cursor:pointer}
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #8f2c25}
 .btn.alt{background:#4d7a2a;box-shadow:0 5px 0 #2c4a10}
+.face{height:26%;width:auto;margin-bottom:.4em;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
 .back{position:absolute;left:1.2%;bottom:1.5%;font-size:clamp(10px,1.6vw,14px);color:#cfe6b8;text-decoration:none;background:rgba(0,0,0,.45);padding:.3em .8em;border-radius:999px;z-index:3}
 #rot{display:none;position:fixed;inset:0;background:#16201a;z-index:9;align-items:center;justify-content:center;text-align:center;font-size:20px;padding:20px}
 @media (orientation:portrait) and (max-width:600px){#rot{display:flex}}
@@ -29,17 +30,19 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-rad
   <canvas id="c" width="960" height="560"></canvas>
   <a class="back" href="../../">&larr; Babcock Branches</a>
   <div class="ov on" id="title">
+    <img class="face" src="sprites/face.webp" alt="">
     <h1>Damien's Garage Defense</h1>
     <p>Zombies are shuffling up the driveway! Build Damien's homemade gadgets on the lawn to stop them before they reach the garage.</p>
-    <p><b>How to play:</b> collect falling bolts for scrap. Tap a gadget card, then tap the lawn to build it. Tap a lane beside the garage to send Damien there; he throws wrenches by himself.</p>
+    <p><b>How to play:</b> collect falling bolts for scrap. Tap a gadget card, then tap the lawn to build it. Tap a lane beside the garage to send Damien there; he blasts zombies by himself.</p>
     <div id="nights"></div>
   </div>
   <div class="ov" id="end">
+    <img class="face" id="endI" alt="">
     <h2 id="endT"></h2><p id="endP"></p>
     <div><button class="btn" id="endA"></button><button class="btn alt" id="endB">Pick a night</button></div>
   </div>
 </div></div>
 <div id="rot">Turn your phone sideways to play &#128241;</div>
-<script src="game.js?v=1"></script>
+<script src="game.js?v=2"></script>
 </body>
 </html>

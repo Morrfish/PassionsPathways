@@ -14,11 +14,11 @@ window.FAMILY_TREE = {
     ]},
     { name: "Luke & Lindsey", people: [
       { id:"luke", star:"Luke", color:"#d98236" },
-      { id:"lindsey", star:"Lindsey", color:"#9b6bd6", title:"Lindsey's Gross-Out Clinic", url:"games/lindsey/", ready:true,
+      { id:"lindsey", star:"Lindsey", color:"#9b6bd6", title:"Lindsey's Gross-Out Clinic", url:"games/lindsey/", cover:"games/lindsey/sprites/cover.webp", ready:true,
         blurb:"The waiting room is full of gross problems. Keep each patient asleep while you pop cysts, pull splinters and wipe away slime." }
     ], kids: [
-      { id:"damien", star:"Damien", color:"#2fb5a8", title:"Damien's Garage Defense", url:"games/damien/", ready:true,
-        blurb:"Zombies are coming up the driveway! Build Damien's homemade gadgets (nail guns, flame saws, mower bombs) to keep them out of the garage." },
+      { id:"damien", star:"Damien", color:"#2fb5a8", title:"Damien's Garage Defense", url:"games/damien/", cover:"games/damien/sprites/cover.webp", ready:true,
+        blurb:"Zombies are coming up the driveway! Build Damien's homemade gadgets (zap coils, flame saws, mower bombs) to keep them out of the garage." },
       { id:"j-ton", star:"J-Ton", color:"#e2574c" },
       { id:"dom", star:"Dom", color:"#3fa7d6" }
     ]},

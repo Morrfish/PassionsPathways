@@ -1,11 +1,11 @@
 // Lindsey's Gross-Out Clinic: keep the patient asleep and clean up the gross stuff.
-// Art is drawn in code unless a matching PNG exists in sprites/ (see SPRITES).
+// Art is drawn in code unless a matching picture exists in sprites/ (see SPRITES).
 (function(){
 'use strict';
 var cv = document.getElementById('c'), g = cv.getContext('2d'), W = 960, H = 560;
-var SPRITES = ['bg','lindsey','lindsey-happy','lindsey-gross','cyst','pimple','splinter','slime','bug','mask'];
+var SPRITES = ['bg','lindsey','lindsey-happy','lindsey-gross','cyst','cyst-mid','pop','healed','pimple','splinter','slime','bug','mask'];
 var img = {};
-SPRITES.forEach(function(n){ var i = new Image(); i.onload = function(){ img[n] = i; }; i.src = 'sprites/' + n + '.png'; });
+SPRITES.forEach(function(n){ var i = new Image(); i.onload = function(){ img[n] = i; }; i.src = 'sprites/' + n + '.webp'; });
 var PARTS = [
   {name:'a back',     skin:'#f0c39a', shade:'#dba77c'},
   {name:'a foot',     skin:'#e8b48a', shade:'#cf956a'},
@@ -58,6 +58,7 @@ function splat(x, y, n, cols, big){
 }
 function done(it, pts){
   it.gone = true; S.popped++;
+  if(it.k === 'cyst' || it.k === 'pimple'){ var hh = it.k === 'cyst' ? it.r*3.4 : it.r*3.6; S.fx.push({k:'spr', n:'healed', x:it.x, y:it.y, t:0, d:1.8, h:hh*.62}); S.fx.push({k:'spr', n:'pop', x:it.x, y:it.y - hh*.18, t:0, d:.45, h:hh}); }
   S.combo = S.comboT > 0 ? Math.min(5, S.combo + 1) : 1; S.comboT = 2.2;
   var got = pts*S.combo; S.score += got;
   S.fx.push({k:'txt', x:it.x, y:it.y - 20, t:0, d:1, s:'+' + got + (S.combo > 1 ? '  x' + S.combo : '')});
@@ -143,7 +144,7 @@ function drawBg(){
 }
 function drawLindsey(){
   var mood = S.moodT > 0 ? S.mood : '', x = 118, y = 400, bob = Math.sin(S.t*2.5)*2;
-  if(spr(mood && img['lindsey-' + mood] ? 'lindsey-' + mood : 'lindsey', x, 360, 330)) return;
+  if(spr(mood && img['lindsey-' + mood] ? 'lindsey-' + mood : 'lindsey', 132, 392, 262)) return;
   y += bob;
   g.fillStyle = '#2a9d8f'; rr(x - 52, y - 60, 104, 220, 28); g.fill(); g.lineWidth = 3; g.strokeStyle = '#1b5e57'; g.stroke();          // scrubs
   g.fillStyle = '#23867a'; g.beginPath(); g.moveTo(x - 20, y - 60); g.lineTo(x, y - 26); g.lineTo(x + 20, y - 60); g.fill();            // v-neck
@@ -163,12 +164,12 @@ function drawItem(it){
   var x = it.x, y = it.y, r = it.r;
   if(it.k === 'cyst'){
     var s = 1 + it.p*.45 + Math.sin(it.wob)*.02, sh = it.p > 0 ? Math.sin(S.t*60)*it.p*3 : 0;
-    if(spr('cyst', x + sh, y, r*2.4*s)) return;
+    if(spr(it.p < .5 && img['cyst-mid'] ? 'cyst-mid' : 'cyst', x + sh, y, r*2.6*s)) return;
     ell(x + sh, y, r*1.25*s, r*1.2*s, 'rgba(214,90,90,.45)'); ell(x + sh, y, r*s, r*.95*s, '#e59a8a');
     ell(x + sh, y, r*.62*s, r*.58*s, 'rgb(' + (240 - it.p*10|0) + ',' + (226 - it.p*40|0) + ',' + (140 - it.p*60|0) + ')');
     ell(x + sh - r*.25, y - r*.3, r*.16, r*.11, 'rgba(255,255,255,.7)');
   } else if(it.k === 'pimple'){
-    if(spr('pimple', x, y, r*2.6)) return;
+    if(spr('pimple', x, y, r*3.2)) return;
     ell(x, y, r*1.3, r*1.3, 'rgba(214,80,80,.5)'); ell(x, y, r*(1 - it.taps*.15), r*(1 - it.taps*.15), '#e2675a'); ell(x, y, r*.42, r*.42, '#fff6c9');
   } else if(it.k === 'splinter'){
     g.save(); g.translate(x + it.dx*.5, y + it.dy*.5); g.rotate(it.a);
@@ -201,6 +202,7 @@ function draw(){
     if(f.k === 'drop') ell(f.x, f.y, f.r, f.r, f.c);
     else if(f.k === 'ring'){ g.strokeStyle = 'rgba(255,255,255,' + (1 - p) + ')'; g.lineWidth = 6; g.beginPath(); g.arc(f.x, f.y, f.r*p, 0, 7); g.stroke(); }
     else if(f.k === 'txt'){ g.fillStyle = 'rgba(20,80,70,' + (1 - p) + ')'; g.font = 'bold 26px Trebuchet MS'; g.textAlign = 'center'; g.fillText(f.s, f.x, f.y - p*40); }
+    else if(f.k === 'spr'){ g.globalAlpha = f.n === 'healed' ? Math.min(1, (1 - p)*3) : 1; spr(f.n, f.x, f.y, f.h); g.globalAlpha = 1; }
     else if(f.k === 'zzz'){ g.fillStyle = 'rgba(58,110,201,' + (1 - p) + ')'; g.font = 'bold 30px Trebuchet MS'; g.textAlign = 'center'; g.fillText('Zzz', f.x + p*20, f.y - p*50); } });
   drawLindsey();
   // speech bubble

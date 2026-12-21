@@ -1,5 +1,5 @@
 // Damien's Garage Defense: a lane-defense game.
-// Art: every picture is drawn in code unless a matching PNG exists in sprites/
+// Art: every picture is drawn in code unless a matching picture exists in sprites/
 // (see SPRITES below), so new art can be dropped in without changing the game.
 (function(){
 'use strict';
@@ -8,15 +8,15 @@ var W = 960, H = 560, COLS = 9, ROWS = 5, CW = 86, CH = 86, FX = 164, FY = 112;
 var SPRITES = ['bg','damien','damien-throw','zombie','zombie-hardhat','zombie-runner','zombie-brute',
   'magnet','nailgun','tires','chainsaw','mower','paint','bolt'];
 var img = {};
-SPRITES.forEach(function(n){ var i = new Image(); i.onload = function(){ img[n] = i; }; i.src = 'sprites/' + n + '.png'; });
+SPRITES.forEach(function(n){ var i = new Image(); i.onload = function(){ img[n] = i; }; i.src = 'sprites/' + n + '.webp'; });
 
 var GADGETS = {
   magnet:  {name:'Scrap Magnet', cost:50,  cd:5,  hp:150, tip:'Makes scrap'},
-  nailgun: {name:'Nail Gun',     cost:100, cd:5,  hp:150, tip:'Shoots nails'},
-  tires:   {name:'Tire Stack',   cost:50,  cd:14, hp:900, tip:'Blocks zombies'},
+  nailgun: {name:'Zap Coil',     cost:100, cd:5,  hp:150, tip:'Zaps zombies'},
+  tires:   {name:'Punch Box',    cost:50,  cd:14, hp:900, tip:'Blocks zombies'},
   mower:   {name:'Mower Bomb',   cost:100, cd:14, hp:1,   tip:'Rolls and explodes'},
   chainsaw:{name:'Flame Saw',    cost:150, cd:10, hp:260, tip:'Shreds up close'},
-  paint:   {name:'Paint Cannon', cost:150, cd:9,  hp:150, tip:'Splashes and slows'}
+  paint:   {name:'Gum Cannon',   cost:150, cd:9,  hp:150, tip:'Splats and slows'}
 };
 var ZTYPES = {
   walker: {hp:200,  sp:17, dps:24, w:1},
@@ -153,11 +153,11 @@ function win(){
   var more = S.n + 1 < NIGHTS.length;
   end('The garage is safe!', more ? 'Damien held them off. But the next night brings tougher zombies, and a new gadget.' : 'Damien beat every zombie in town. The garage is safe for good!', more ? 'Next night' : 'Play again', function(){ start(more ? S.n + 1 : 0); });
 }
-function lose(){ S.over = true; running = false; beep(90, .7, 'sawtooth', .08); end('The zombies got in!', 'They reached the garage. Build more Nail Guns early and keep a Scrap Magnet or two at the back.', 'Try again', function(){ start(S.n); }); }
+function lose(){ S.over = true; running = false; beep(90, .7, 'sawtooth', .08); end('The zombies got in!', 'They reached the garage. Build more Zap Coils early and keep a Scrap Magnet or two at the back.', 'Try again', function(){ start(S.n); }); }
 
 // ---------- menus ----------
 function show(id){ ['title','end'].forEach(function(k){ document.getElementById(k).classList.toggle('on', k === id); }); }
-function end(t, p, a, fn){ document.getElementById('endT').textContent = t; document.getElementById('endP').textContent = p; var b = document.getElementById('endA'); b.textContent = a; b.onclick = fn; show('end'); }
+function end(t, p, a, fn){ document.getElementById('endI').src = 'sprites/' + (/got in/.test(t) ? 'damien-scared' : 'damien-win') + '.webp'; document.getElementById('endT').textContent = t; document.getElementById('endP').textContent = p; var b = document.getElementById('endA'); b.textContent = a; b.onclick = fn; show('end'); }
 function menu(){
   var box = document.getElementById('nights'); box.innerHTML = '';
   NIGHTS.forEach(function(L, i){
@@ -223,7 +223,7 @@ function drawBg(){
   g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(138, FY, 6, ROWS*CH);
 }
 function drawDamien(x, y, throwing){
-  if(spr(throwing && img['damien-throw'] ? 'damien-throw' : 'damien', x, y - 4, 92)) return;
+  if(spr(throwing && img['damien-throw'] ? 'damien-throw' : 'damien', x + 8, y - 6, 104)) return;
   var bob = Math.sin(S.t*4)*1.5; y += bob;
   ell(x, y + 38, 22, 6, 'rgba(0,0,0,.25)');
   g.fillStyle = '#3b4a6b'; rr(x - 11, y + 12, 9, 24, 3); g.fill(); rr(x + 2, y + 12, 9, 24, 3); g.fill();   // jeans
@@ -261,7 +261,7 @@ function drawZombie(z){
 function bar(z, x, y){ if(z.hp >= z.max) return; g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(x - 18, y, 36, 4); g.fillStyle = '#e2574c'; g.fillRect(x - 18, y, 36*Math.max(0, z.hp/z.max), 4); }
 function drawGadget(k, x, y, G, small){
   var s = small ? .62 : 1, t = S ? S.t : 0;
-  if(spr(k, x, y, 74*s)) return;
+  var I = img[k]; if(I && spr(k, x, y, Math.min(74, 98*I.height/I.width)*s)) return;
   g.save(); g.translate(x, y); g.scale(s, s); if(G && G.flash > 0) g.globalAlpha = .65;
   if(!small) ell(0, 32, 26, 7, 'rgba(0,0,0,.22)');
   if(k === 'magnet'){
