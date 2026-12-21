@@ -222,9 +222,10 @@
   /* ---------------- models made in Blender (blender/build_models.py). Until one has loaded, the box version below is used. ---------------- */
   GC.models = {}; GC.modelsLoaded = 0;
   const MAINM = new THREE.MeshLambertMaterial({ vertexColors: true }), GLOWM = new THREE.MeshBasicMaterial({ vertexColors: true });
+  const WEAPONS = ['marlow', 'vex', 'hex9', 'kerplunk', 'blitz', 'tundra', 'mend', 'saffron', 'lanternjack'];   /* heroes with a textured weapon model */
   GC.loadModels = function () {
     if (!window.GLTFLoader || /[?&]boxes/.test(location.search)) return; const L = new window.GLTFLoader();
-    GC.HEROES.map(h => h.id).concat(Object.keys(RIGS).map(k => k + '_gear'), ['prop_cart', 'prop_turret', 'prop_sprout', 'prop_flag', 'prop_point', 'prop_pad', 'prop_medkit', 'prop_dummy']).forEach(n => L.load('models/' + n + '.glb?v=14', g => { g.scene.animations = g.animations; GC.models[n] = g.scene; GC.modelsLoaded++; }, undefined, () => { }));
+    GC.HEROES.map(h => h.id).concat(Object.keys(RIGS).map(k => k + '_gear'), WEAPONS.map(k => k + '_weapon'), ['prop_cart', 'prop_turret', 'prop_sprout', 'prop_flag', 'prop_point', 'prop_pad', 'prop_medkit', 'prop_dummy']).forEach(n => L.load('models/' + n + '.glb?v=15', g => { g.scene.animations = g.animations; GC.models[n] = g.scene; GC.modelsLoaded++; }, undefined, () => { }));
   };
   function paint(o, team) { o.traverse(m => { if (m.isMesh) m.material = m.material.name === 'TEAM' ? mat(team) : m.material.name === 'GLOW' ? GLOWM : MAINM; }); return o; }
   /* a copy of a prop (cart, turret, sprout, flag, point, pad, medkit, dummy), or null if it has not loaded. `size` scales it
@@ -235,7 +236,12 @@
     o.traverse(m => { if (!m.isMesh) return; if (m.material.name === 'TEAM' || m.material.name === 'GLOW' || !m.material.map) { m.material = m.material.name === 'TEAM' ? mat(team) : m.material.name === 'GLOW' ? GLOWM : MAINM; return; } const k = name + (tint ? team + '|' + tint : ''); m.material = propMats[k] || (propMats[k] = new THREE.MeshLambertMaterial({ map: m.material.map, color: new THREE.Color(0xffffff).lerp(new THREE.Color(team), tint || 0), side: THREE.DoubleSide })); });
     return o;
   };
-  function modelGun(h) { const src = GC.models[h.id + '_gear'] || GC.models[h.id], g = src && src.getObjectByName('gun'); return g ? paint(g.clone(true), 0xffffff) : null; }
+  /* a hero's weapon: the textured model <id>_weapon.glb (made by blender/build_weapon.py) when there is one, else the built one */
+  function modelGun(h) {
+    const tex = GC.models[h.id + '_weapon'];
+    if (tex) { const o = tex.getObjectByName('gun').clone(true); o.traverse(m => { if (m.isMesh) m.material = propMats['w' + h.id] || (propMats['w' + h.id] = new THREE.MeshLambertMaterial({ map: m.material.map, emissive: 0xffffff, emissiveMap: m.material.map, emissiveIntensity: .3, side: THREE.DoubleSide })); }); return o; }   /* a little of its own light, so the side facing the player is not black */
+    const src = GC.models[h.id + '_gear'] || GC.models[h.id], g = src && src.getObjectByName('gun'); return g ? paint(g.clone(true), 0xffffff) : null;
+  }
 
 
   /* ---------------- heroes with a real skeleton (made by blender/build_rigged.py). The model has Walking and Running animations;

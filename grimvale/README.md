@@ -78,6 +78,10 @@ shrunk by `blender/build_props.py` (`blender -b -P blender/build_props.py -- big
 `GC.prop` in `js/heroes.js` sizes them and washes the flag and pads with the team color. Health kits sit at a few fixed spots in
 every arena (`S.kitSpots` in `js/sim.js`): a hurt hero who walks over one gets 80 health back, and it returns after 20 seconds.
 
+Nine heroes hold a textured weapon model (`models/<id>_weapon.glb`, listed in `WEAPONS` in `js/heroes.js`). `blender/build_weapon.py`
+shrinks one, turns it to point forward and puts the grip at the hand; `blender/weapons.sh` holds the settings for each. A hero
+without one keeps the built weapon.
+
 The heroes and their weapons are built by `blender/build_models.py`
 (run `blender -b -P blender/build_models.py`, or add `-- kiro` to build one). It writes one `.glb` per hero into `models/`.
 All 21 heroes' bodies are rigged, textured models with real Walking and Running animations.
