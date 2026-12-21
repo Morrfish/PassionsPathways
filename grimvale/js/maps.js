@@ -36,7 +36,7 @@
   GC.MAPS = {
     /* Neon Arcade: Hold the Point, Team Battle */
     arcade: make({
-      name: 'Neon Arcade', modes: ['control', 'tdm'], tex: 'neon', floor: 'grid', half: [38, 26], sky: 0x1a1036, fog: 0x2a1850, ground: 0x241a44, line: 0x7a4dff, wall: 0x3a2a66,
+      name: 'Neon Arcade', skyPic: 'neon', modes: ['control', 'tdm'], tex: 'neon', floor: 'grid', half: [38, 26], sky: 0x1a1036, fog: 0x2a1850, ground: 0x241a44, line: 0x7a4dff, wall: 0x3a2a66,
       spawns: [[-33, 0], [33, 0]], point: { x: 0, z: 0, r: 6 },
       build(B, sym) {
         sym(-26, 0, 1.5, 14, 4, 0x4a3a8a);                       /* a wall in front of each start */
@@ -49,7 +49,7 @@
     }),
     /* Castle Courts: Capture the Flag */
     castle: make({
-      name: 'Castle Courts', flagGrow: 2, modes: ['ctf'], tex: 'brick', floor: 'grass', half: [46, 22], sky: 0x7fb4e8, fog: 0x9cc4ec, ground: 0x4f7a45, line: 0x6a9a5a, wall: 0x7d7468,
+      name: 'Castle Courts', skyPic: 'meadow', flagGrow: 2, modes: ['ctf'], tex: 'brick', floor: 'grass', half: [46, 22], sky: 0x7fb4e8, fog: 0x9cc4ec, ground: 0x4f7a45, line: 0x6a9a5a, wall: 0x7d7468,
       spawns: [[-43, 0], [43, 0]], flags: [[-30, 0], [30, 0]],
       build(B, sym) {
         sym(-38, -8, 1.5, 6, 5, 0x8a8175); sym(-38, 8, 1.5, 6, 5, 0x8a8175);       /* the gate house */
@@ -63,7 +63,7 @@
     }),
     /* Canyon Line: Push the Cart. Team 0 pushes from the left to the right. */
     canyon: make({
-      name: 'Canyon Line', modes: ['escort'], tex: 'rock', floor: 'sand', half: [50, 24], sky: 0xf2b872, fog: 0xf0c491, ground: 0xb5764a, line: 0xc98a5a, wall: 0x8a4f33,
+      name: 'Canyon Line', skyPic: 'canyon', modes: ['escort'], tex: 'rock', floor: 'sand', half: [50, 24], sky: 0xf2b872, fog: 0xf0c491, ground: 0xb5764a, line: 0xc98a5a, wall: 0x8a4f33,
       spawns: [[-46, 0], [46, 0]],
       path: [[-38, 0], [-20, 0], [-20, -12], [0, -12], [0, 12], [22, 12], [22, 0], [37, 0]], checkpoint: 4,
       build(B) {
@@ -77,7 +77,7 @@
     }),
     /* Pixel Port: Hold the Point, Team Battle, Capture the Flag */
     port: make({
-      name: 'Pixel Port', modes: ['control', 'tdm', 'ctf'], tex: 'metal', floor: 'concrete', half: [36, 26], sky: 0x86c5e8, fog: 0xa9d6ee, ground: 0x6f7780, line: 0x5b626a, wall: 0x4f5a66,
+      name: 'Pixel Port', skyPic: 'sea', modes: ['control', 'tdm', 'ctf'], tex: 'metal', floor: 'concrete', half: [36, 26], sky: 0x86c5e8, fog: 0xa9d6ee, ground: 0x6f7780, line: 0x5b626a, wall: 0x4f5a66,
       spawns: [[-32, 0], [32, 0]], point: { x: 0, z: 0, r: 6 }, flags: [[-24, 0], [24, 0]],
       build(B, sym) {
         sym(-28.5, 0, 1.5, 12, 4, 0x4f5a66);
@@ -89,7 +89,7 @@
     }),
     /* Paper Dojo: a small arena for Hold the Point and Team Battle */
     dojo: make({
-      name: 'Paper Dojo', modes: ['control', 'tdm'], tex: 'wood', floor: 'tatami', half: [24, 18], sky: 0xf2c9a0, fog: 0xf2d6b8, ground: 0xc9b27a, line: 0x8a7a4a, wall: 0x7a4a2e,
+      name: 'Paper Dojo', skyPic: 'petals', modes: ['control', 'tdm'], tex: 'wood', floor: 'tatami', half: [24, 18], sky: 0xf2c9a0, fog: 0xf2d6b8, ground: 0xc9b27a, line: 0x8a7a4a, wall: 0x7a4a2e,
       spawns: [[-20, 0], [20, 0]], point: { x: 0, z: 0, r: 5 },
       build(B, sym) {
         sym(-15, 0, 1.2, 8, 3.5, 0xf2ead8); sym(-8, -9, 5, 1.2, 3.5, 0xf2ead8); sym(-8, 9, 5, 1.2, 3.5, 0xf2ead8);
@@ -99,7 +99,7 @@
     }),
     /* Jungle Ruins: Capture the Flag, Hold the Point (on top of the middle) is not offered: the point would be out of reach for computer players */
     ruins: make({
-      name: 'Jungle Ruins', flagGrow: 2, modes: ['ctf', 'tdm'], tex: 'stone', floor: 'grass', half: [44, 24], sky: 0x9fd4c0, fog: 0xb5dccb, ground: 0x3f6b3a, line: 0x4f7a45, wall: 0x6b7a5a,
+      name: 'Jungle Ruins', skyPic: 'jungle', flagGrow: 2, modes: ['ctf', 'tdm'], tex: 'stone', floor: 'grass', half: [44, 24], sky: 0x9fd4c0, fog: 0xb5dccb, ground: 0x3f6b3a, line: 0x4f7a45, wall: 0x6b7a5a,
       spawns: [[-40, 0], [40, 0]], flags: [[-31, 0], [31, 0]],
       build(B, sym) {
         sym(-36, -9, 1.5, 7, 5, 0x8a927a); sym(-36, 9, 1.5, 7, 5, 0x8a927a); sym(-24, 0, 2, 9, 3, 0x9aa28a);
@@ -111,7 +111,7 @@
     }),
     /* Snowline Depot: Push the Cart */
     snowline: make({
-      name: 'Snowline Depot', modes: ['escort'], tex: 'ice', floor: 'snow', half: [48, 24], sky: 0xcfe6f5, fog: 0xdcecf7, ground: 0xe6eef5, line: 0xc6d6e2, wall: 0x7d94a8,
+      name: 'Snowline Depot', skyPic: 'snow', modes: ['escort'], tex: 'ice', floor: 'snow', half: [48, 24], sky: 0xcfe6f5, fog: 0xdcecf7, ground: 0xe6eef5, line: 0xc6d6e2, wall: 0x7d94a8,
       spawns: [[-44, 8], [44, 2]],
       path: [[-37, 8], [-24, 8], [-24, -10], [-6, -10], [-6, 4], [12, 4], [12, -12], [30, -12], [30, 2], [38, 2]], checkpoint: 5,
       build(B) {
@@ -123,7 +123,7 @@
     }),
     /* Gloomwood: Hold the Point, Team Battle, Capture the Flag, at night */
     gloomwood: make({
-      name: 'Gloomwood', modes: ['control', 'tdm', 'ctf'], tex: 'stone', floor: 'grass', half: [40, 24], sky: 0x141a30, fog: 0x2a3350, ground: 0x2f4a3a, line: 0x3f5a4a, wall: 0x4a4f66,
+      name: 'Gloomwood', skyPic: 'moon', dim: .75, modes: ['control', 'tdm', 'ctf'], tex: 'stone', floor: 'grass', half: [40, 24], sky: 0x141a30, fog: 0x2a3350, ground: 0x2f4a3a, line: 0x3f5a4a, wall: 0x4a4f66,
       spawns: [[-36, 0], [36, 0]], point: { x: 0, z: 0, r: 6 }, flags: [[-28, 0], [28, 0]],
       build(B, sym) {
         sym(-32.5, 0, 1.5, 10, 4, 0x6a708a);
@@ -135,7 +135,7 @@
     }),
     /* Star Station: a small arena for Hold the Point and Team Battle */
     station: make({
-      name: 'Star Station', modes: ['control', 'tdm'], tex: 'metal', floor: 'tiles', half: [32, 22], sky: 0x05060f, fog: 0x141a2e, ground: 0x39424f, line: 0x58e0ff, wall: 0x2d3a4a,
+      name: 'Star Station', skyPic: 'space', dim: .9, modes: ['control', 'tdm'], tex: 'metal', floor: 'tiles', half: [32, 22], sky: 0x05060f, fog: 0x141a2e, ground: 0x39424f, line: 0x58e0ff, wall: 0x2d3a4a,
       spawns: [[-28, 0], [28, 0]], point: { x: 0, z: 0, r: 5.5 },
       build(B, sym) {
         sym(-23, 0, 1.5, 10, 4, 0x4a5a70); sym(-15, -10, 4, 4, 3, 0x58e0ff); sym(-15, 10, 4, 4, 3, 0xff8a2a);
@@ -146,7 +146,7 @@
     }),
     /* Coral Cove: Capture the Flag, Team Battle */
     cove: make({
-      name: 'Coral Cove', flagGrow: 1.9, modes: ['ctf', 'tdm'], tex: 'rock', floor: 'sand', half: [42, 24], sky: 0x5cc8e8, fog: 0xa8e4ee, ground: 0xe0cf9a, line: 0xc9b680, wall: 0x3f8a8a,
+      name: 'Coral Cove', skyPic: 'tropic', flagGrow: 1.9, modes: ['ctf', 'tdm'], tex: 'coral', floor: 'beach', half: [42, 24], sky: 0x5cc8e8, fog: 0xa8e4ee, ground: 0xe0cf9a, line: 0xc9b680, wall: 0x3f8a8a,
       spawns: [[-38, 0], [38, 0]], flags: [[-29, 0], [29, 0]],
       build(B, sym) {
         sym(-34, -8, 1.5, 7, 5, 0x4f9a9a); sym(-34, 8, 1.5, 7, 5, 0x4f9a9a); sym(-25, -13, 6, 5, 3.5, 0xe8736a); sym(-24, 12, 3, 3, 2.2, 0xb5895a);
@@ -156,7 +156,7 @@
     }),
     /* Ember Forge: Push the Cart */
     forge: make({
-      name: 'Ember Forge', modes: ['escort'], tex: 'rock', floor: 'ash', half: [50, 24], sky: 0x1a0806, fog: 0x4a1c10, ground: 0x3a302c, line: 0xff6a1a, wall: 0x4a3a36,
+      name: 'Ember Forge', skyPic: 'volcano', dim: .85, modes: ['escort'], tex: 'rock', floor: 'ash', half: [50, 24], sky: 0x1a0806, fog: 0x4a1c10, ground: 0x3a302c, line: 0xff6a1a, wall: 0x4a3a36,
       spawns: [[-46, -6], [46, 10]],
       path: [[-38, -6], [-22, -6], [-22, 10], [-4, 10], [-4, -8], [14, -8], [14, 10], [38, 10]], checkpoint: 4,
       build(B) {
@@ -169,7 +169,7 @@
     }),
     /* Market Row: Push the Cart */
     market: make({
-      name: 'Market Row', modes: ['escort'], tex: 'brick', floor: 'cobble', half: [48, 22], sky: 0xf0a868, fog: 0xf2d2a8, ground: 0x9a8f80, line: 0x6a6258, wall: 0x8a5a4a,
+      name: 'Market Row', skyPic: 'town', modes: ['escort'], tex: 'brick', floor: 'cobble', half: [48, 22], sky: 0xf0a868, fog: 0xf2d2a8, ground: 0x9a8f80, line: 0x6a6258, wall: 0x8a5a4a,
       spawns: [[-44, 6], [44, -6]],
       path: [[-37, 6], [-26, 6], [-26, -9], [-8, -9], [-8, 8], [10, 8], [10, -6], [37, -6]], checkpoint: 4,
       build(B) {

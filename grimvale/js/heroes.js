@@ -9,6 +9,9 @@
 (function () {
   'use strict';
   const GC = window.GC = window.GC || {};
+  /* power pictures made so far (art/icons/<hero>_<slot>.webp). A power that is not listed still shows its emoji. */
+  const ICONS = { brickjaw: 'a1 a2 ult', bulwark: 'a1 a2 ult', blitz: 'a1 a2 ult', vex: 'a1', calloway: 'alt a1 a2 ult', tempo: 'a1 a2 ult', quill: 'a2' };
+  GC.icon = (h, slot) => (ICONS[h.id] || '').split(' ').indexOf(slot) >= 0 ? '<img class="aico" src="art/icons/' + h.id + '_' + slot + '.webp?v=1" alt="">' : (h[slot] || {}).icon || '';
   GC.ROLES = { tank: { name: 'Tank', color: '#5aa9ff', text: 'Big health. Goes in first and makes space.' }, damage: { name: 'Damage', color: '#ff6b5a', text: 'Knocks out the other team.' }, support: { name: 'Support', color: '#59e08a', text: 'Heals and powers up the team.' } };
 
   GC.HEROES = [
@@ -225,7 +228,7 @@
   const WEAPONS = ['marlow', 'vex', 'hex9', 'kerplunk', 'blitz', 'tundra', 'mend', 'saffron', 'lanternjack'];   /* heroes with a textured weapon model */
   GC.loadModels = function () {
     if (!window.GLTFLoader || /[?&]boxes/.test(location.search)) return; const L = new window.GLTFLoader();
-    GC.HEROES.map(h => h.id).concat(Object.keys(RIGS).map(k => k + '_gear'), WEAPONS.map(k => k + '_weapon'), ['prop_cart', 'prop_turret', 'prop_sprout', 'prop_flag', 'prop_point', 'prop_pad', 'prop_medkit', 'prop_dummy']).forEach(n => L.load('models/' + n + '.glb?v=15', g => { g.scene.animations = g.animations; GC.models[n] = g.scene; GC.modelsLoaded++; }, undefined, () => { }));
+    GC.HEROES.map(h => h.id).concat(Object.keys(RIGS).map(k => k + '_gear'), WEAPONS.map(k => k + '_weapon'), ['prop_cart', 'prop_turret', 'prop_sprout', 'prop_flag', 'prop_point', 'prop_pad', 'prop_medkit', 'prop_dummy']).forEach(n => L.load('models/' + n + '.glb?v=16', g => { g.scene.animations = g.animations; GC.models[n] = g.scene; GC.modelsLoaded++; }, undefined, () => { }));
   };
   function paint(o, team) { o.traverse(m => { if (m.isMesh) m.material = m.material.name === 'TEAM' ? mat(team) : m.material.name === 'GLOW' ? GLOWM : MAINM; }); return o; }
   /* a copy of a prop (cart, turret, sprout, flag, point, pad, medkit, dummy), or null if it has not loaded. `size` scales it

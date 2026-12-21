@@ -47,55 +47,51 @@
   const glow = (c, o) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o == null ? 1 : o, depthWrite: false });
   function bx(parent, w, h, d, c, x, y, z) { const m = new THREE.Mesh(unit, typeof c === 'number' ? lamb(c) : c); m.scale.set(w, h, d); m.position.set(x, y, z); parent.add(m); return m; }
 
-  /* ---- textures: painted with code, so there are no picture files to load ---- */
-  const TEXS = {}, TMATS = {};
+  /* ---- textures: walls and floors use the pictures in art/tex, the sky uses art/sky. Only crates are still painted with code. ---- */
+  const TEXS = {}, TMATS = {}, PICS = {}, texLoader = new THREE.TextureLoader();
+  const WPIC = { neon: 'w_neon', brick: 'w_brick', stone: 'w_stone', rock: 'w_rock', coral: 'w_coral', metal: 'w_metal', wood: 'f_wood', ice: 'w_ice' };
+  const FPIC = { grid: 'f_grid', grass: 'f_grass', sand: 'f_sand', beach: 'f_beach', concrete: 'f_concrete', tatami: 'f_tatami', ash: 'f_ash', cobble: 'f_cobble', snow: 'f_snow', tiles: 'f_tiles' };
+  function pic(path, mirror) { if (PICS[path]) return PICS[path]; const t = texLoader.load('art/' + path + '.webp?v=1'); t.wrapS = mirror ? THREE.MirroredRepeatWrapping : THREE.RepeatWrapping; t.wrapT = mirror ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping; t.anisotropy = 4; return PICS[path] = t; }
   function paintTex(key, size, draw) {
     if (TEXS[key]) return TEXS[key]; const cv = document.createElement('canvas'); cv.width = cv.height = size; const g = cv.getContext('2d'); let seed = 7;
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, gray = v => 'rgb(' + (v | 0) + ',' + (v | 0) + ',' + (v | 0) + ')';
     draw(g, size, rnd, gray); const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return TEXS[key] = t;
   }
-  const speck = (g, n, rnd, gray, lo, hi, s) => { for (let i = 0; i < 400; i++) { g.fillStyle = gray(lo + rnd() * (hi - lo)); g.fillRect(rnd() * n, rnd() * n, s || 2, s || 2); } };
-  const WALLTEX = {
-    neon(g, n, rnd, gray) { g.fillStyle = gray(200); g.fillRect(0, 0, n, n); g.fillStyle = gray(170); g.fillRect(6, 6, n - 12, n - 12); g.strokeStyle = gray(255); g.lineWidth = 3; g.strokeRect(2, 2, n - 4, n - 4); g.lineWidth = 2; g.strokeStyle = gray(225); for (let i = 0; i < 5; i++) { const x = 14 + rnd() * (n - 40), y = 14 + rnd() * (n - 40); g.beginPath(); g.moveTo(x, y); g.lineTo(x + 18, y); g.lineTo(x + 18, y + 12); g.stroke(); g.fillStyle = gray(255); g.fillRect(x + 16, y + 10, 5, 5); } },
-    brick(g, n, rnd, gray) { g.fillStyle = gray(150); g.fillRect(0, 0, n, n); const rh = n / 4, bw = n / 2; for (let r = 0; r < 4; r++) for (let c = -1; c < 3; c++) { g.fillStyle = gray(200 + rnd() * 50); g.fillRect(c * bw + (r % 2) * bw / 2 + 2, r * rh + 2, bw - 4, rh - 4); } speck(g, n, rnd, gray, 170, 240, 2); },
-    stone(g, n, rnd, gray) { g.fillStyle = gray(140); g.fillRect(0, 0, n, n); const rh = n / 4; for (let r = 0; r < 4; r++) { let x = -rnd() * 30; while (x < n) { const w = 24 + rnd() * 36; g.fillStyle = gray(185 + rnd() * 60); g.fillRect(x + 2, r * rh + 2, w - 4, rh - 4); x += w; } } speck(g, n, rnd, gray, 150, 230, 3); },
-    rock(g, n, rnd, gray) { g.fillStyle = gray(225); g.fillRect(0, 0, n, n); let y = 0; while (y < n) { const h = 6 + rnd() * 16; g.fillStyle = gray(190 + rnd() * 60); g.fillRect(0, y, n, h); y += h; } speck(g, n, rnd, gray, 170, 250, 3); g.strokeStyle = gray(150); g.lineWidth = 2; for (let i = 0; i < 4; i++) { let x = rnd() * n, yy = 0; g.beginPath(); g.moveTo(x, 0); while (yy < n) { yy += 16; x += (rnd() - .5) * 18; g.lineTo(x, yy); } g.stroke(); } },
-    metal(g, n, rnd, gray) { g.fillStyle = gray(215); g.fillRect(0, 0, n, n); const h = n / 2; for (let r = 0; r < 2; r++) for (let c = 0; c < 2; c++) { g.fillStyle = gray(205 + rnd() * 40); g.fillRect(c * h + 2, r * h + 2, h - 4, h - 4); g.fillStyle = gray(140); for (const [dx, dy] of [[7, 7], [h - 9, 7], [7, h - 9], [h - 9, h - 9]]) g.fillRect(c * h + dx - 1, r * h + dy - 1, 4, 4); } g.fillStyle = gray(160); for (let i = 0; i < n; i += 8) g.fillRect(0, i, n, 1); g.strokeStyle = gray(150); g.lineWidth = 2; g.strokeRect(0, 0, n, n); },
-    wood(g, n, rnd, gray) { const pw = n / 6; for (let i = 0; i < 6; i++) { g.fillStyle = gray(200 + rnd() * 50); g.fillRect(i * pw, 0, pw, n); g.fillStyle = gray(150); g.fillRect(i * pw, 0, 1.5, n); g.strokeStyle = gray(180); g.lineWidth = 1; for (let k = 0; k < 3; k++) { const x = i * pw + 4 + rnd() * (pw - 8); g.beginPath(); g.moveTo(x, 0); g.lineTo(x + (rnd() - .5) * 4, n); g.stroke(); } } g.fillStyle = gray(160); g.fillRect(0, n / 2 - 3, n, 6); },
-    ice(g, n, rnd, gray) { g.fillStyle = gray(235); g.fillRect(0, 0, n, n); g.strokeStyle = gray(255); g.lineWidth = 3; for (let i = 0; i < 7; i++) { g.beginPath(); g.moveTo(rnd() * n, rnd() * n); g.lineTo(rnd() * n, rnd() * n); g.stroke(); } g.strokeStyle = gray(190); g.lineWidth = 1.5; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(rnd() * n, rnd() * n); g.lineTo(rnd() * n, rnd() * n); g.stroke(); } g.strokeStyle = gray(170); g.lineWidth = 2; g.strokeRect(0, 0, n, n); },
-    crate(g, n, rnd, gray) { WALLTEX.wood(g, n, rnd, gray); g.strokeStyle = gray(150); g.lineWidth = 12; g.strokeRect(6, 6, n - 12, n - 12); g.lineWidth = 9; g.beginPath(); g.moveTo(8, 8); g.lineTo(n - 8, n - 8); g.stroke(); g.strokeStyle = gray(235); g.lineWidth = 2; g.strokeRect(12, 12, n - 24, n - 24); }
-  };
-  function texMat(kind, color) { const k = kind + color; return TMATS[k] || (TMATS[k] = new THREE.MeshLambertMaterial({ color, map: paintTex('w' + kind, 128, WALLTEX[kind] || WALLTEX.neon) })); }
-  function boxGeo(w, h, d, tile) { const g = new THREE.BoxGeometry(w, h, d), uv = g.attributes.uv, dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]]; for (let f = 0; f < 6; f++) for (let i = 0; i < 4; i++) { const k = f * 4 + i; uv.setXY(k, uv.getX(k) * dims[f][0] / tile, uv.getY(k) * dims[f][1] / tile); } return g; }
-  function floorTex(kind, ground, line) {
-    return paintTex('f' + kind + ground, 128, (g, n, rnd) => {
-      const G0 = new THREE.Color(ground), shade = k => '#' + G0.clone().multiplyScalar(k).getHexString(), dots = (cnt, lo, hi, s) => { for (let i = 0; i < cnt; i++) { g.fillStyle = shade(lo + rnd() * (hi - lo)); g.fillRect(rnd() * n, rnd() * n, s, s); } };
-      g.fillStyle = hex(ground); g.fillRect(0, 0, n, n); g.strokeStyle = hex(line); g.lineWidth = 3;
-      if (kind === 'grid') g.strokeRect(1.5, 1.5, n - 3, n - 3);
-      else if (kind === 'grass') { dots(900, .78, 1.25, 3); g.fillStyle = shade(1.35); for (let i = 0; i < 60; i++) g.fillRect(rnd() * n, rnd() * n, 1.5, 5); }
-      else if (kind === 'sand') { dots(700, .86, 1.14, 3); g.strokeStyle = shade(.72); g.lineWidth = 1.5; for (let i = 0; i < 5; i++) { let x = rnd() * n, y = rnd() * n; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 4; k++) { x += (rnd() - .5) * 40; y += (rnd() - .5) * 40; g.lineTo(x, y); } g.stroke(); } }
-      else if (kind === 'concrete') { dots(600, .88, 1.1, 3); g.lineWidth = 2; g.strokeRect(0, 0, n, n); g.beginPath(); g.moveTo(n / 2, 0); g.lineTo(n / 2, n); g.stroke(); }
-      else if (kind === 'tatami') { for (let i = 0; i < n; i += 4) { g.fillStyle = shade(.9 + rnd() * .2); g.fillRect(0, i, n, 2); } g.lineWidth = 5; g.strokeRect(0, 0, n, n / 2); g.strokeRect(0, n / 2, n, n / 2); }
-      else if (kind === 'ash') { dots(700, .8, 1.15, 3); g.strokeStyle = hex(line); g.lineWidth = 2; for (let i = 0; i < 4; i++) { let x = rnd() * n, y = rnd() * n; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 4; k++) { x += (rnd() - .5) * 44; y += (rnd() - .5) * 44; g.lineTo(x, y); } g.stroke(); } }
-      else if (kind === 'cobble') { g.fillStyle = hex(line); g.fillRect(0, 0, n, n); const q = n / 8; for (let r = 0; r < 8; r++) for (let c = -1; c < 8; c++) { g.fillStyle = shade(.85 + rnd() * .3); g.fillRect(c * q + (r % 2) * q / 2 + 1.5, r * q + 1.5, q - 3, q - 3); } }
-      else if (kind === 'snow') { dots(500, .93, 1.04, 4); g.fillStyle = '#ffffff'; for (let i = 0; i < 80; i++) g.fillRect(rnd() * n, rnd() * n, 2, 2); }
-      else { dots(300, .9, 1.1, 3); g.lineWidth = 2; g.strokeRect(0, 0, n / 2, n / 2); g.strokeRect(n / 2, n / 2, n / 2, n / 2); g.strokeRect(0, n / 2, n / 2, n / 2); g.strokeRect(n / 2, 0, n / 2, n / 2); }
-    });
+  function paintCrate(g, n, rnd, gray) {
+    const pw = n / 6; for (let i = 0; i < 6; i++) { g.fillStyle = gray(200 + rnd() * 50); g.fillRect(i * pw, 0, pw, n); g.fillStyle = gray(150); g.fillRect(i * pw, 0, 1.5, n); }
+    g.strokeStyle = gray(150); g.lineWidth = 12; g.strokeRect(6, 6, n - 12, n - 12); g.lineWidth = 9; g.beginPath(); g.moveTo(8, 8); g.lineTo(n - 8, n - 8); g.stroke(); g.strokeStyle = gray(235); g.lineWidth = 2; g.strokeRect(12, 12, n - 24, n - 24);
   }
+  /* a wall picture keeps its own colors; the box's color only tints it a little. `dim` darkens night arenas. */
+  function texMat(kind, color, dim) {
+    const k = kind + color + dim; if (TMATS[k]) return TMATS[k];
+    return TMATS[k] = kind === 'crate' ? new THREE.MeshLambertMaterial({ color: new THREE.Color(color).multiplyScalar(dim), map: paintTex('crate', 128, paintCrate) })
+      : new THREE.MeshLambertMaterial({ color: new THREE.Color(0xffffff).lerp(new THREE.Color(color), .3).multiplyScalar(dim), map: pic('tex/' + (WPIC[kind] || 'w_metal')) });
+  }
+  function boxGeo(w, h, d, tile) { const g = new THREE.BoxGeometry(w, h, d), uv = g.attributes.uv, dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]]; for (let f = 0; f < 6; f++) for (let i = 0; i < 4; i++) { const k = f * 4 + i; uv.setXY(k, uv.getX(k) * dims[f][0] / tile, uv.getY(k) * dims[f][1] / tile); } return g; }
 
   let actors = [], fxs = [], projV = new Map(), depV = new Map(), zoneV = new Map(), objV = {}, vm = null, vmKey = '', camY = 1.6, kick = 0, vmSwing = 0;
   function buildWorld() {
     scene.remove(world); world = new THREE.Group(); scene.add(world); actors = []; fxs = []; projV = new Map(); depV = new Map(); zoneV = new Map(); objV = {};
     const M = S.map, hx = M.half[0], hz = M.half[1];
     scene.fog = new THREE.Fog(M.fog, 90, 440);
-    const sky = new THREE.Mesh(new THREE.SphereGeometry(330, 20, 12), new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
-    { const pos = sky.geometry.attributes.position, col = new Float32Array(pos.count * 3), top = new THREE.Color(M.sky), low = new THREE.Color(M.fog), c = new THREE.Color(); for (let i = 0; i < pos.count; i++) { c.copy(low).lerp(top, Math.max(0, Math.min(1, pos.getY(i) / 200))); col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; } sky.geometry.setAttribute('color', new THREE.BufferAttribute(col, 3)); }
+    /* sky: a painted picture wrapped around the arena (shown twice, mirrored, so it has no seam), or a plain fade where a map has none */
+    const sky = new THREE.Mesh(new THREE.SphereGeometry(330, 32, 16), new THREE.MeshBasicMaterial(M.skyPic ? { map: pic('sky/' + M.skyPic, true), side: THREE.BackSide, fog: false, depthWrite: false } : { vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
+    { const pos = sky.geometry.attributes.position, uv = sky.geometry.attributes.uv, col = new Float32Array(pos.count * 3), top = new THREE.Color(M.sky), low = new THREE.Color(M.fog), c = new THREE.Color();
+      for (let i = 0; i < pos.count; i++) {
+        c.copy(low).lerp(top, Math.max(0, Math.min(1, pos.getY(i) / 200))); col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+        /* the picture's horizon sits about a fifth of the way up; it is lifted a little so hills and towers show over the arena walls */
+        const el = Math.asin(Math.max(-1, Math.min(1, pos.getY(i) / 330))) * 180 / Math.PI; uv.setXY(i, uv.getX(i) * 2, Math.max(.004, Math.min(1, (el + 6) / 96)));
+      }
+      sky.geometry.setAttribute('color', new THREE.BufferAttribute(col, 3)); }
+    sky.rotation.y = 1.9;   /* keeps the two mirror lines off to the sides, away from the long view down the arena */
     world.add(sky); scene.background = new THREE.Color(M.fog);
-    const ft = floorTex(M.floor || 'grid', M.ground, M.line); ft.repeat.set((hx + 2) / 2, (hz + 2) / 2);
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(hx * 2 + 4, hz * 2 + 4), new THREE.MeshLambertMaterial({ map: ft })); floor.rotation.x = -Math.PI / 2; world.add(floor);
+    const dim = M.dim || 1, FT = 8,   /* the floor faces the light, so it is toned down to keep bright pictures (snow, sand) from washing out */
+      fg = new THREE.PlaneGeometry(hx * 2 + 4, hz * 2 + 4);
+    { const uv = fg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (hx * 2 + 4) / FT, uv.getY(i) * (hz * 2 + 4) / FT); }
+    const floor = new THREE.Mesh(fg, new THREE.MeshLambertMaterial({ color: new THREE.Color(0xffffff).multiplyScalar(.62 * dim), map: pic('tex/' + (FPIC[M.floor] || 'f_tiles')) })); floor.rotation.x = -Math.PI / 2; world.add(floor);
     for (const b of M.boxes) {
       const w = b.x1 - b.x0, h = b.y1 - b.y0, d = b.z1 - b.z0, crate = M.tex !== 'neon' && w <= 3.2 && d <= 3.2 && h <= 2.6, kind = crate ? 'crate' : M.tex || 'neon';
-      const m = new THREE.Mesh(crate ? unit : boxGeo(w, h, d, kind === 'neon' ? 2 : 3), texMat(kind, b.c)); if (crate) m.scale.set(w, h, d); m.position.set((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, (b.z0 + b.z1) / 2); world.add(m);
+      const m = new THREE.Mesh(crate ? unit : boxGeo(w, h, d, 6), texMat(kind, b.c, dim)); if (crate) m.scale.set(w, h, d); m.position.set((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, (b.z0 + b.z1) / 2); world.add(m);
       if (M.tex === 'neon' && b.y1 < 6.5) bx(world, w + .06, .1, d + .06, glow(0xffffff, .16), m.position.x, b.y1 - .02, m.position.z);
     }
     M.spawns.forEach((s, t) => { const c = new THREE.Mesh(new THREE.CircleGeometry(6, 28), glow(TEAM[t], .25)); c.rotation.x = -Math.PI / 2; c.position.set(s[0], .03, s[1]); world.add(c); const pad = GC.prop('pad', TEAM[t], 14, .45); if (pad) { pad.scale.y = 2.2; pad.position.set(s[0], 0, s[1]); world.add(pad); } });
@@ -286,13 +282,13 @@
     if (key !== hudKey) {
       hudKey = key;
       $('tAlt').style.display = h.alt ? '' : 'none';
-      $('meIcon').innerHTML = '<img src="portraits/' + h.id + '.webp?v=1" alt="">'; $('meIcon').style.borderColor = hex(TEAM[m.team]); $('team').innerHTML = 'You are on the <span class="t' + m.team + '">' + TNAME[m.team] + '</span> team';
+      $('meIcon').innerHTML = '<img src="portraits/' + h.id + '.webp?v=2" alt="">'; $('meIcon').style.borderColor = hex(TEAM[m.team]); $('team').innerHTML = 'You are on the <span class="t' + m.team + '">' + TNAME[m.team] + '</span> team';
       $('hpNum').innerHTML = Math.ceil(m.hp + m.shield) + ' <small>/ ' + m.maxHp + ' &nbsp;' + esc(h.name) + '</small>';
       const tot = Math.max(m.maxHp, m.hp + m.shield); $('hpFill').style.width = (m.hp / tot * 100) + '%'; $('shFill').style.left = (m.hp / tot * 100) + '%'; $('shFill').style.width = (m.shield / tot * 100) + '%';
       $('meFx').textContent = fxs2.join(' · ');
       $('ammo').innerHTML = m.reload > 0 ? '<small>Reloading</small>' : w.ammo && !f.noammo ? m.ammo + ' <small>/ ' + w.ammo + '</small>' : '∞'; $('gunName').textContent = w.name;
-      [h.a1, h.a2].forEach((a, i) => { const s = $('s' + i); s.firstElementChild.textContent = a.icon; s.classList.toggle('cd', m.cd[i] > 0); s.children[1].textContent = Math.ceil(m.cd[i]); });
-      const u = $('ultSlot'); u.firstElementChild.textContent = h.ult.icon; u.classList.toggle('cd', m.ult < 100); u.classList.toggle('ready', m.ult >= 100); u.children[1].textContent = Math.floor(m.ult) + '%';
+      [h.a1, h.a2].forEach((a, i) => { const s = $('s' + i); setIcon(s, GC.icon(h, 'a' + (i + 1))); s.classList.toggle('cd', m.cd[i] > 0); s.children[1].textContent = Math.ceil(m.cd[i]); });
+      const u = $('ultSlot'); setIcon(u, GC.icon(h, 'ult')); u.classList.toggle('cd', m.ult < 100); u.classList.toggle('ready', m.ult >= 100); u.children[1].textContent = Math.floor(m.ult) + '%';
       if (m.ult >= 100 && !G.ultWas) SFX.ready(); G.ultWas = m.ult >= 100;
       $('dead').classList.toggle('on', !m.alive && !S.over); if (!m.alive) { $('deadN').textContent = Math.max(1, Math.ceil(m.respawn)); $('deadBy').textContent = G.killer >= 0 && S.players[G.killer] ? 'Knocked out by ' + S.players[G.killer].name : 'Knocked out'; }
     }
@@ -339,7 +335,7 @@
 
   /* hero picker */
   let pickSel = G.hero;
-  const face = h => '<img class="face" src="portraits/' + h.id + '.webp?v=1" alt="">';
+  const face = h => '<img class="face" src="portraits/' + h.id + '.webp?v=2" alt="">';
   GC.face = face;
   function pickSub() {
     if (G.browse) return 'Twenty-one heroes. Tap one to see what it does.';
@@ -354,10 +350,10 @@
     const h = H[pickSel], setup = !G.browse && S.phase === 'setup';
     $('pkTitle').textContent = G.browse ? 'The heroes' : 'Choose your hero'; $('pkSub').textContent = pickSub();
     $('pkName').innerHTML = '<span style="color:' + GC.ROLES[h.role].color + '">' + GC.ROLES[h.role].name + '</span><b>' + esc(h.name) + '</b><span style="opacity:.8">' + esc(h.genre) + '</span>';
-    $('pickGrid').innerHTML = ['tank', 'damage', 'support'].map(r => '<div class="role"><h3 style="color:' + GC.ROLES[r].color + '">' + GC.ROLES[r].name + '</h3><div class="cards">' + H.filter(q => q.role === r).map(q => '<div class="card' + (q.i === pickSel ? ' sel' : '') + '" data-h="' + q.i + '" title="' + esc(q.name) + '"><img src="portraits/' + q.id + '.webp?v=1" alt="' + esc(q.name) + '"></div>').join('') + '</div></div>').join('');
-    const ab = (key, a) => '<div class="ab"><kbd>' + key + '</kbd><div><b>' + (a.icon || '') + ' ' + esc(a.name) + '</b><span>' + esc(a.text || '') + '</span></div></div>';
+    $('pickGrid').innerHTML = ['tank', 'damage', 'support'].map(r => '<div class="role"><h3 style="color:' + GC.ROLES[r].color + '"><img src="art/ui/role_' + r + '.webp?v=1" alt="">' + GC.ROLES[r].name + '</h3><div class="cards">' + H.filter(q => q.role === r).map(q => '<div class="card' + (q.i === pickSel ? ' sel' : '') + '" data-h="' + q.i + '" title="' + esc(q.name) + '"><img src="portraits/' + q.id + '.webp?v=2" alt="' + esc(q.name) + '"></div>').join('') + '</div></div>').join('');
+    const ab = (key, a, slot) => '<div class="ab"><kbd>' + key + '</kbd><div><b>' + (slot ? GC.icon(h, slot) : a.icon || '') + ' ' + esc(a.name) + '</b><span>' + esc(a.text || '') + '</span></div></div>';
     $('pickText').innerHTML = '<div class="genre">' + h.hp + ' health · ' + esc(GC.ROLES[h.role].text) + '</div><p>' + esc(h.blurb) + '</p>' +
-      ab('Click', h.weapon) + (h.alt ? ab('Right click', h.alt) : '') + ab('Shift', h.a1) + ab('E', h.a2) + ab('Q', h.ult) + (h.jumps ? '<p>Can jump twice.</p>' : '');
+      ab('Click', h.weapon) + (h.alt ? ab('Right click', h.alt, 'alt') : '') + ab('Shift', h.a1, 'a1') + ab('E', h.a2, 'a2') + ab('Q', h.ult, 'ult') + (h.jumps ? '<p>Can jump twice.</p>' : '');
     const ready = setup && G.ready === pickSel;
     $('pkGo').innerHTML = '<button class="big" id="bPickGo">' + (G.browse ? 'Back' : ready ? 'Ready ✓' : setup ? 'Ready as ' + esc(h.name) : 'Play as ' + esc(h.name)) + '</button>' + (ready ? '<span>Waiting for the match to start. You can still change your mind.</span>' : '');
     $('bPickGo').onclick = () => { if (G.browse) { G.browse = false; show('title'); return; } chooseHero(pickSel); if (S.phase === 'setup') { G.ready = pickSel; drawPick(); } else closeOverlay(); };
@@ -381,7 +377,7 @@
     $('codeBox').style.display = G.online ? '' : 'none'; $('codeTxt').textContent = Net.code || '';
     $('plist').innerHTML = G.members.map(m => '<div><span>' + esc(m.name) + '</span><span>' + (m.key === 'host' ? 'host' : '') + '</span></div>').join(''); $('pCount').textContent = G.members.length + ' of 10';
     { const groups = []; for (const k in GC.MODES) if (groups.indexOf(GC.MODES[k].group) < 0) groups.push(GC.MODES[k].group);
-      $('modes').innerHTML = groups.map(g => '<div class="mgroup">' + g + '</div><div class="modes">' + Object.keys(GC.MODES).filter(k => GC.MODES[k].group === g).map(k => { const m = GC.MODES[k]; return '<div class="mode' + (G.set.mode === k ? ' sel' : '') + '" data-m="' + k + '"><i>' + m.icon + '</i><b>' + m.name + '</b><span>' + m.text + '</span></div>'; }).join('') + '</div>').join(''); }
+      $('modes').innerHTML = groups.map(g => '<div class="mgroup">' + g + '</div><div class="modes">' + Object.keys(GC.MODES).filter(k => GC.MODES[k].group === g).map(k => { const m = GC.MODES[k]; return '<div class="mode' + (G.set.mode === k ? ' sel' : '') + '" data-m="' + k + '"><img src="art/ui/mode_' + (m.base || k) + '.webp?v=1" alt=""><b>' + m.name + '</b><span>' + m.text + '</span></div>'; }).join('') + '</div>').join(''); }
     $('segMap').innerHTML = '<button data-v="random">Any</button>' + GC.mapsFor(G.set.mode).map(k => '<button data-v="' + k + '">' + GC.MAPS[k].name + '</button>').join(''); document.querySelectorAll('#segMap button').forEach(b => b.classList.toggle('sel', b.dataset.v === (G.set.map || 'random')));
     document.querySelectorAll('#segBots button').forEach(b => b.classList.toggle('sel', +b.dataset.v === G.set.bots)); document.querySelectorAll('#segDiff button').forEach(b => b.classList.toggle('sel', +b.dataset.v === G.set.diff));
     $('bStart').style.display = G.host ? '' : 'none'; $('lobbyMsg').textContent = G.host ? (G.online ? 'Share the code, then start when everyone is in.' : '') : 'Waiting for the host to start the match.';
@@ -417,13 +413,14 @@
     S.setMode(m.mode); S.mapId = GC.MAPS[m.map] ? m.map : GC.pickMap(m.mode); S.map = GC.MAPS[S.mapId]; S.players = []; S.deps = []; S.zones = []; S.projs = []; S.over = null; S.obj = {}; S.phase = 'setup'; S.setupT = 0; applyRoster(m.ro); S.rebuildSolids();
     G.myId = m.you; S.MODE[S.modeId].init(); enterMatch();
   }
+  function setIcon(s, ic) { if (s.dataset.ic !== ic) { s.dataset.ic = ic; s.firstElementChild.innerHTML = ic; } }   /* only touch the picture when it changes */
   function applyRoster(ro) {
     ro.forEach((r, i) => { let p = S.players[i]; if (!p) { p = S.players[i] = S.mkPlayer(i, r[0], r[1], r[2], r[3]); S.setHero(p, r[2]); } p.name = r[0]; p.team = r[1]; p.bot = !!r[3]; if (p.hero !== r[2]) S.setHero(p, r[2]); });
   }
   function enterMatch() { G.state = 'match'; G.killer = -1; G.ultWas = false; feed = []; drawFeed(); hudKey = ''; buildWorld(); const m = me(); camY = m.y + m.eye; G.browse = false; G.ready = null; openOverlay('pick'); }
   function endMatch(winner) {
     if (G.state !== 'match') return; G.state = 'end'; S.over = S.over || { winner }; unlock(); G.overlay = null; const m = me(), won = winner === m.team;
-    $('endTitle').textContent = winner === 2 ? 'DRAW' : S.modeId === 'range' ? 'DONE' : won ? 'VICTORY!' : 'DEFEAT'; $('endTitle').style.color = winner === 2 ? '#fff' : won ? '#ffc93c' : '#ff7a6a';
+    $('endTitle').textContent = winner === 2 ? 'DRAW' : S.modeId === 'range' ? 'DONE' : won ? 'VICTORY!' : 'DEFEAT'; $('endTitle').className = winner === 2 ? '' : won || S.modeId === 'range' ? 'win' : 'lose';
     $('endSub').textContent = winner === 2 ? 'Nobody wins this one.' : TNAME[winner] + ' team wins ' + GC.MODES[S.modeId].name + '.'; $('endBoard').innerHTML = boardHTML();
     $('bAgain').style.display = G.host ? '' : 'none'; $('endMsg').textContent = G.host ? '' : 'Waiting for the host to pick the next match.'; won ? SFX.cap() : SFX.bad(); show('end');
   }
