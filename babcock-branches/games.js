@@ -20,7 +20,8 @@ window.FAMILY_TREE = {
     ], kids: [
       { id:"damien", star:"Damien", color:"#2fb5a8", title:"Damien's Garage Defense", url:"games/damien/", cover:"games/damien/sprites/cover.webp", banner:"games/damien/sprites/banner.webp", titled:true, ready:true,
         blurb:"Zombies are coming up the driveway! Build Damien's homemade gadgets (zap coils, flame saws, mower bombs) to keep them out of the garage." },
-      { id:"j-ton", star:"J-Ton", color:"#e2574c" },
+      { id:"j-ton", star:"J-Ton", color:"#e2574c", title:"J-Ton: Captain Stretch", url:"games/j-ton/", cover:"games/j-ton/sprites/cover.webp", banner:"games/j-ton/sprites/banner.webp", titled:true, ready:true,
+        blurb:"One bite of a swirly fruit and J-Ton's arms stretch like rubber! See through his eyes, punch five pirate captains, gather a crew and find the Golden Tide." },
       { id:"dom", star:"Dom", color:"#3fa7d6" }
     ]},
     { name: "Andy & Sarah", people: [
