@@ -67,7 +67,23 @@ Windows from this environment (only the same code as a Linux build was tested).
 - Network: the swing and bolt are mirrored (`ml`), and a downed King is flagged in the position updates (`ls`).
 - Test: `node tools/tests/king.js`.
 
-## Same-network multiplayer ("Play a friend")
+## Internet play ("Play a friend" → Over the internet)
+- Room codes over **PeerJS** (peer-to-peer), the same way Promptlands and Grimvale do it: `vendor/peerjs.min.js` is inlined
+  by `build.py`; the `P2P` block in `game.src.html` (`p2pHost()`, `p2pJoin()`) opens a room named `checkfire-v1-<5-char code>`
+  and the other browser connects straight to it. Two players only. No accounts, no game server, works from the website.
+- It carries exactly the same game messages as same-network play (`netSend()` picks the transport by `NET.mode`:
+  `'p2p'` or `'lan'`), so moves, duels, rules, the King's melee and Last Stand behave the same on both.
+- `?fakenet` swaps the internet for a BroadcastChannel between two tabs of one browser. Test: `node tools/tests/online.js`
+  (covers everything except the real PeerJS connection, which this environment cannot reach).
+- The lobby opens on internet play, except when the page was opened from a host computer's address (then same-network).
+
+## Logo, Queen and King (Dec 2026)
+- `assets/logo.webp` (Courtnee's logo, cropped and resized) is embedded by `build.py` as `window.__LOGO` and shown on the menu.
+- The Queen and King were redesigned in `blender/figures.py` to read differently at a glance: the Queen is a bell-shaped
+  gown in the accent colour with a veil and a tall silver tiara; the King has a fur collar, beard, cape and a big closed
+  gold crown topped with a cross.
+
+## Same-network multiplayer ("Play a friend" → Same network)
 - **Host side:** `launcher/net.go`. Only after "Host on this network" is clicked in the exe's own window does the launcher
   listen on the network (port 47620): it serves the same page plus `/ws`, a tiny WebSocket relay (standard library only).
   Players pair by a 4-letter room code; the relay just passes messages between the two. No names, no accounts.

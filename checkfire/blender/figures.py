@@ -104,19 +104,41 @@ torus(0.37, 0.045, (0, 0, 1.86), ACC, seg=12)
 box((0.42, 0.14, 0.09), (0, 0.32, 1.72), VISOR, bevel=0.035)
 finish('Fig_body_r')
 
-# ---- queen: helm with crown, cape and skirt
-torso(0.95, cape=True, skirt=True)
-big_helm(0.32)
-box((0.38, 0.12, 0.08), (0, 0.28, 1.72), VISOR, bevel=0.035)
-crown(1.96)
+# The Queen and the King are built to read differently at a glance, even small on the board:
+# the Queen is a bell-shaped gown, a veil and a tall silver tiara with a gem; the King is a caped figure with a fur
+# collar, a beard and a big closed gold crown topped with a cross.
+# ---- queen: smooth helm, tall silver tiara, veil, wide gown in the team's accent colour
+torso(0.92)
+lathe([(0.0, 0.98), (0.27, 0.98), (0.36, 0.74), (0.46, 0.42), (0.5, 0.14), (0.47, 0.1), (0.0, 0.1)], ACC, steps=20, angle=70)   # gown
+torus(0.49, 0.035, (0, 0, 0.14), MAIN, seg=24)                                    # hem
+torus(0.4, 0.022, (0, 0, 0.56), MAIN, seg=24)                                     # gown band
+big_helm(0.31)
+box((0.36, 0.1, 0.07), (0, 0.27, 1.72), VISOR, bevel=0.03)                        # narrow eye slit
+uvs(0.3, (0, -0.2, 1.52), ACC, seg=16, rings=10, scale=(0.95, 0.5, 1.35))         # veil down the back
+lathe([(0.25, 1.95), (0.28, 1.97), (0.28, 2.03), (0.25, 2.03)], SHINE, steps=20)  # tiara band
+for i, (ang, h) in enumerate(((0, 0.36), (38, 0.25), (-38, 0.25), (76, 0.15), (-76, 0.15))):   # spires, tallest at the front
+    a = R(90 + ang)
+    cyl(0.045, h, (math.cos(a) * 0.25, math.sin(a) * 0.25, 2.03 + h / 2), SHINE, verts=8, r2=0.008, bevel=0)
+uvs(0.06, (0, 0.27, 2.0), ACC, seg=12, rings=8)                                   # front gem
+uvs(0.05, (0, 0.25, 2.41), ACC, seg=10, rings=8)                                  # gem on the tallest spire
 finish('Fig_body_q')
 
-# ---- king: great helm with a cross crown, cape, gold trim
-torso(1.05, cape=True)
+# ---- king: great helm, beard, fur collar, cape, big closed gold crown with a cross
+torso(1.08, cape=True)
 big_helm(0.34)
-visor_grill(1.7, 0.38, 3)
-crown(1.98, cross=True)
-torus(0.31, 0.03, (0, 0, 1.42), GOLD, seg=20)
+visor_grill(1.72, 0.38, 3)
+box((0.34, 0.12, 0.2), (0, 0.27, 1.52), SHINE, bevel=0.06)                         # beard
+box((0.2, 0.1, 0.12), (0, 0.29, 1.4), SHINE, bevel=0.045)
+torus(0.36, 0.085, (0, -0.02, 1.47), SHINE, seg=22, mseg=8)                        # fur collar
+lathe([(0.25, 1.97), (0.3, 1.99), (0.31, 2.12), (0.26, 2.13)], GOLD, steps=22)     # crown band
+lathe([(0.0, 2.12), (0.24, 2.12), (0.2, 2.2), (0.0, 2.24)], ACC, steps=18)         # velvet cap inside
+for i in range(4):                                                                # four arches meeting at the top
+    a = i / 4 * math.tau + math.pi / 4
+    tube([(math.cos(a) * 0.28, math.sin(a) * 0.28, 2.12), (math.cos(a) * 0.24, math.sin(a) * 0.24, 2.3), (math.cos(a) * 0.1, math.sin(a) * 0.1, 2.4), (0, 0, 2.42)], 0.03, GOLD, sides=8)
+    uvs(0.04, (math.cos(a) * 0.3, math.sin(a) * 0.3, 2.06), ACC, seg=8, rings=6)   # jewels on the band
+uvs(0.07, (0, 0, 2.44), GOLD, seg=12, rings=8)
+box((0.07, 0.07, 0.3), (0, 0, 2.62), GOLD, bevel=0.018)                            # cross
+box((0.22, 0.07, 0.07), (0, 0, 2.66), GOLD, bevel=0.018)
 finish('Fig_body_k')
 
 # ---- shared limbs (chunky, short)

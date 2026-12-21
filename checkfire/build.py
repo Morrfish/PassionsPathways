@@ -23,6 +23,7 @@ parts = [
     pkg / "examples/js/postprocessing/ShaderPass.js",
     pkg / "examples/js/postprocessing/UnrealBloomPass.js",
     pkg / "examples/js/loaders/GLTFLoader.js",
+    here / "vendor/peerjs.min.js",   # internet play (room codes over PeerJS, as in Promptlands and Grimvale); MIT, see vendor/peerjs.LICENSE.txt
 ]
 lib = "\n;\n".join(p.read_text(encoding="utf-8") for p in parts).replace("</script", "<\\/script")
 src = (here / "game.src.html").read_text(encoding="utf-8")
@@ -40,7 +41,8 @@ thumbs = {}
 for p in sorted((here / "assets" / "thumbs").glob("*.jpg")):
     im = Image.open(p).convert("RGB"); im.thumbnail((400, 225)); buf = io.BytesIO(); im.save(buf, "JPEG", quality=70)
     thumbs[p.stem] = "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
-out = out.replace("<script>/*GLB*/</script>", "<script>window.__GLB=" + json.dumps(glb) + ";window.__THUMBS=" + json.dumps(thumbs) + ";</script>")
+logo = "data:image/webp;base64," + base64.b64encode((here / "assets" / "logo.webp").read_bytes()).decode()   # the game logo on the menu
+out = out.replace("<script>/*GLB*/</script>", "<script>window.__GLB=" + json.dumps(glb) + ";window.__THUMBS=" + json.dumps(thumbs) + ";window.__LOGO=" + json.dumps(logo) + ";</script>")
 (here / "index.html").write_text(out, encoding="utf-8")
 
 print(f"built index.html ({len(out)//1024} KB)")

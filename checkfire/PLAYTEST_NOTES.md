@@ -77,4 +77,11 @@ still flickers or flashes? Which room, and where were you standing? ____________
 - Do hands sit right on the new shapes? (Blaster, and what you were doing.) ____________________
 - Checkmate duel: does a King who keeps winning make games drag on? ____________________
 
-## 11. Anything else
+## 11. Internet play, the logo, and the new Queen and King
+- Internet play needs two real computers on real internet; it could not be tried from the build environment.
+  Did "Make a game" give a code? Did the other player get in? On school Wi-Fi too, or only at home? ____________________
+- Is a duel over the internet smooth enough, or does the other player jump about? ____________________
+- Can you now tell the Queen from the King on the board and in a duel, for both teams? ____________________
+- Does the logo look right on the menu (size, edges)? ____________________
+
+## 12. Anything else
