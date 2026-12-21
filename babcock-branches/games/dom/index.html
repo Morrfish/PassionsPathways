@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Dom: Death to Unicorns</title>
+<meta name="description" content="A 3D shooter starring Dom: ten levels of fluffy, cute things to pop, and the Unicorn King at the end.">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#10160c;color:#fff;font-family:"Trebuchet MS",system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#frame{position:relative;flex:none;width:min(100vw,calc(100vh*960/560));width:min(100vw,calc(100dvh*960/560));aspect-ratio:960/560;container-type:inline-size}
+/* phone held upright: the game turns itself sideways so it fills the screen */
+html.turn #frame{width:min(100vh,calc(100vw*960/560));width:min(100dvh,calc(100vw*960/560));transform:rotate(90deg)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:6px}
+.ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:3%;background:rgba(8,12,30,.84);border-radius:6px}
+.ov.on{display:flex}
+.ov h1{margin:0 0 .2em;font-size:clamp(22px,6cqw,54px);color:#ffd84a;text-shadow:0 4px 0 #5a3a08}
+.ov h2{margin:0 0 .3em;font-size:clamp(18px,4.4cqw,40px);color:#ffd84a}
+.ov p{margin:.2em 0 .9em;font-size:clamp(12px,2.3cqw,19px);max-width:36em;line-height:1.4;color:#e4ecff}
+.btn{font:inherit;font-weight:bold;font-size:clamp(15px,3cqw,24px);padding:.5em 1.5em;margin:.25em;border:0;border-radius:999px;background:#e2574c;color:#fff;box-shadow:0 5px 0 #8f2c25;cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #8f2c25}
+.btn.alt{background:#3a5a9a;box-shadow:0 5px 0 #1d2f58}
+.ov h1.logo{margin:0 0 .1em;line-height:0}.ov h1.logo img{width:min(40%,380px);height:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+.face{height:34%;width:auto;margin-bottom:.4em;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+.back{position:absolute;left:1.2%;bottom:1.5%;font-size:clamp(10px,1.6cqw,14px);color:#cfe6b8;text-decoration:none;background:rgba(0,0,0,.45);padding:.3em .8em;border-radius:999px;z-index:3}
+.lvh{margin:.1em 0 .3em;font-size:clamp(11px,2cqw,17px);color:#ffd84a;font-weight:bold}
+#levels{display:grid;grid-template-columns:repeat(10,1fr);gap:.7cqw;width:min(72%,620px);margin:0 auto .6em}
+.lv{font:inherit;font-weight:bold;font-size:clamp(14px,2.8cqw,24px);padding:.35em 0;border:0;border-radius:12px;background:#c9482f;color:#fff;box-shadow:0 4px 0 #6f2416;cursor:pointer}
+.lv.done{background:#3d6fa8;box-shadow:0 4px 0 #20405f}.lv.lock{background:#3a3f48;box-shadow:0 4px 0 #1c2026;opacity:.6;cursor:default}
+.lv:active{transform:translateY(2px)}
+#fs{position:absolute;right:1.2%;bottom:1.5%;margin:0;font-size:clamp(11px,2cqw,16px);background:#2b3b4a;box-shadow:0 4px 0 #141d26}
+</style>
+</head>
+<body>
+<div id="stage"><div id="frame">
+  <canvas id="c" width="960" height="560"></canvas>
+  <canvas id="hud" width="960" height="560"></canvas>
+  <a class="back" href="../../">&larr; Babcock Branches</a>
+  <div class="ov on" id="title">
+    <h1 class="logo"><img src="tex/logo.webp" alt="Dom: Death to Unicorns"></h1>
+    <p>The Unicorn King stole Dom's last slice of pizza. Blast through 10 levels of fluffy, cute things (they pop into stuffing and glitter) and take his crown!</p>
+    <p id="how"></p>
+    <div class="lvh">Pick a level (win one to open the next)</div>
+    <div id="levels"></div>
+    <button class="btn" id="fs">&#x26F6; Full screen</button>
+  </div>
+  <div class="ov" id="end">
+    <img class="face" id="endI" alt="">
+    <h2 id="endT"></h2><p id="endP"></p>
+    <div><button class="btn" id="endA"></button><button class="btn alt" id="endB">Pick a level</button></div>
+  </div>
+</div></div>
+<script>
+(function(){
+  var m = matchMedia('(orientation:portrait) and (pointer:coarse)'), root = document.documentElement;
+  function f(){ root.classList.toggle('turn', m.matches); }
+  f(); if(m.addEventListener) m.addEventListener('change', f); else m.addListener(f);
+  var b = document.getElementById('fs');
+  if(!root.requestFullscreen) b.style.display = 'none';
+  b.onclick = function(){
+    if(document.fullscreenElement){ document.exitFullscreen(); return; }
+    root.requestFullscreen().then(function(){ if(screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){}); }).catch(function(){});
+  };
+})();
+</script>
+<script>
+window.DOM_TEX = "dom-arm-skin banner dom-camo dom-faces dom-glove logo dom-lose cover dom-win crosshair face-bunny face-chick face-cloud face-fluffington face-king-angry face-king face-kitten face-lamb face-megateddy face-penguin face-poodle face-puppy face-teddy face-unicorn faces-angry fur-bunny fur-chick fur-cloud fur-fluffington fur-king fur-kitten fur-lamb fur-megateddy fur-penguin fur-poodle fur-puppy fur-teddy fur-unicorn fx-enemy-shots fx-explosion fx-flame fx-muzzle fx-pop ground-bridge ground-candy ground-castle ground-cave ground-cloud ground-factory ground-hills ground-meadow ground-swamp ground-village icons sky-candy sky-castle sky-cave sky-day sky-high story-end story-intro tex-ammo tex-cape tex-crate tex-flame-tank tex-gold tex-grenade tex-gungrip tex-gunmetal tex-health tex-rainbow tex-rocket tex-wood wall-candy wall-castle wall-cave wall-cottage wall-factory wall-hedge";
+document.getElementById('how').innerHTML = matchMedia('(pointer:coarse)').matches
+  ? '<b>How to play:</b> drag the left side to walk, drag the right side to look around. Dom shoots by himself when a fluffy is in his sights, or hold FIRE. Tap SWAP or a weapon to change guns. Grab green boxes for ammo and heart boxes for health.'
+  : '<b>How to play:</b> W A S D to walk, mouse to aim, click to shoot (arrow keys and Space work too). 1 to 5 or the mouse wheel change weapons. Grab green boxes for ammo and heart boxes for health.';
+</script>
+<script src="three.min.js"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>
