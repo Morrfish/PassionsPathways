@@ -14,8 +14,8 @@
   button.big:hover { filter: brightness(1.12); } button:disabled { opacity: .45; cursor: default; }
   input { font: inherit; color: #fff; background: #1a1140; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
   .screen { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column; background: radial-gradient(ellipse at 50% 30%, rgba(60, 30, 130, .92), rgba(10, 6, 26, .97)); z-index: 20; overflow: auto; padding: 20px; }
-  #title { background: linear-gradient(rgba(10, 6, 26, .2), rgba(10, 6, 26, .55) 55%, rgba(10, 6, 26, .9)), url(art/ui/keyart.webp?v=1) center / cover; }
-  #lobby { background: linear-gradient(rgba(10, 6, 26, .45), rgba(10, 6, 26, .8)), url(art/ui/menubg.webp?v=1) center / cover; }
+  #title { background: linear-gradient(90deg, rgba(10, 6, 26, .78), rgba(10, 6, 26, .1) 60%), linear-gradient(rgba(10, 6, 26, 0) 55%, rgba(10, 6, 26, .9)), url(art/ui/keyart.webp?v=1) center / cover; }
+  #lobby { background: linear-gradient(rgba(10, 6, 26, .3), rgba(10, 6, 26, .7)), url(art/ui/menubg.webp?v=1) center / cover; }
   .screen.on { display: flex; } .screen.glass { background: rgba(10, 6, 26, .72); }
   h1.logo img { display: block; width: min(86vw, 640px); height: auto; margin: 0 auto; filter: drop-shadow(0 6px 14px rgba(0,0,0,.45)); }
   h1.logo { font-size: clamp(44px, 9vw, 104px); margin: 0; letter-spacing: 2px; font-weight: 900; font-style: italic; line-height: .95; text-align: center;
@@ -24,14 +24,45 @@
   .col { display: flex; flex-direction: column; gap: 12px; align-items: stretch; min-width: 300px; } .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center; }
   .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
   .msg { min-height: 22px; color: #ffd27a; text-align: center; max-width: 520px; }
+  /* menus: a bar of slanted tabs across the top, a big slanted heading, slanted cards */
+  .nav { position: absolute; top: 0; left: 0; right: 0; height: 58px; display: flex; align-items: stretch; gap: 4px; padding: 0 16px 0 132px; background: linear-gradient(rgba(12, 8, 30, .95), rgba(12, 8, 30, .7)); border-bottom: 2px solid rgba(255, 201, 60, .5); z-index: 2; }
+  .nav button, .nav .tab { border: 0; border-radius: 0; background: rgba(255, 255, 255, .07); transform: skewX(-14deg); padding: 0 26px; font-weight: 900; font-style: italic; letter-spacing: 1px; text-transform: uppercase; font-size: 16px; display: flex; align-items: center; cursor: pointer; color: #fff; }
+  .nav button > *, .nav .tab > * { transform: skewX(14deg); display: block; } .nav button:hover, .nav .tab:hover { background: rgba(255, 255, 255, .16); }
+  .nav .tab.sel, .nav button.play { background: linear-gradient(#ff8a2a, #e0531a); } .nav .gap { flex: 1; }
+  .nav input { align-self: center; height: 38px; } .nav .code { font-size: 26px; letter-spacing: 5px; align-self: center; } .nav .lbl { align-self: center; opacity: .8; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; margin-right: 8px; }
+  .slant { font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: 1px; line-height: .95; }
+  #title { justify-content: flex-end; align-items: stretch; padding: 70px 4vw 26px; }
+  #title .hero { margin: auto 0; max-width: 620px; } #title .tag { display: inline-block; background: #5a3fd0; padding: 5px 12px; transform: skewX(-14deg); font-weight: 900; font-size: 13px; letter-spacing: 1px; }
+  #title h1.logo img { margin: 10px 0 0 -10px; width: min(80vw, 520px); } #title .sub { text-align: left; margin: 8px 0 18px; font-size: 19px; max-width: 480px; text-shadow: 0 2px 6px #000; }
+  #title .msg { text-align: left; }
+  .tcards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; max-width: 1180px; width: 100%; margin: 0 auto; }
+  .tcard { position: relative; height: 132px; border: 0; border-radius: 12px; transform: skewX(-8deg); padding: 0; overflow: hidden; background: linear-gradient(160deg, #3a2a86, #1a1140); box-shadow: 0 6px 18px rgba(0, 0, 0, .5); border-bottom: 4px solid transparent; text-align: left; }
+  .tcard:hover, .tcard:focus-within { border-bottom-color: #fff; filter: brightness(1.15); background: linear-gradient(160deg, #3a2a86, #1a1140); } .tcard.main { background: linear-gradient(160deg, #ff8a2a, #b83a12); } .tcard.main:hover { background: linear-gradient(160deg, #ff8a2a, #b83a12); }
+  .tcard > div { transform: skewX(8deg); position: absolute; inset: 0; padding: 12px 22px; display: flex; flex-direction: column; justify-content: flex-end; } .tcard img { position: absolute; right: 14px; top: 8px; width: 84px; height: 84px; opacity: .95; }
+  .tcard b { font-size: 19px; font-style: italic; text-transform: uppercase; font-weight: 900; text-shadow: 0 2px 4px rgba(0, 0, 0, .6); } .tcard small { opacity: .85; font-weight: 400; font-size: 13px; }
+  .tcard input { width: 118px; text-transform: uppercase; text-align: center; letter-spacing: 3px; padding: 6px; margin-bottom: 6px; }
   /* lobby */
-  #lobby .wrap { display: grid; grid-template-columns: minmax(240px, 300px) minmax(300px, 760px); gap: 16px; max-width: 1100px; width: 100%; margin: auto; } #lobby { justify-content: flex-start; }
-  @media (max-width: 760px) { #lobby .wrap { grid-template-columns: 1fr; } }
-  .code { font-size: 40px; letter-spacing: 8px; font-weight: 900; color: var(--gold); text-align: center; }
-  .plist div { padding: 6px 10px; border-radius: 8px; background: rgba(255, 255, 255, .07); margin: 4px 0; display: flex; justify-content: space-between; }
-  .modes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; } .mgroup { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; opacity: .75; margin: 10px 0 4px; } .mgroup:first-child { margin-top: 0; }
-  .mode { text-align: left; padding: 8px 10px; border-radius: 12px; background: rgba(255, 255, 255, .06); border: 2px solid transparent; cursor: pointer; }
-  .mode.sel { border-color: var(--gold); background: rgba(255, 201, 60, .14); } .mode b { display: inline; font-size: 15px; } .mode span { display: block; font-size: 12px; opacity: .8; line-height: 1.25; margin-top: 2px; } .mode img { float: left; width: 40px; height: 40px; margin: 0 8px 0 -2px; }
+  #lobby { justify-content: flex-start; align-items: stretch; padding: 70px 3vw 16px; }
+  .lbHead { display: flex; align-items: flex-end; justify-content: space-between; margin: 6px 0 12px; } .lbHead h2 { margin: 0; font-size: clamp(30px, 5vw, 58px); text-shadow: 0 3px 0 rgba(0, 0, 0, .35); } .lbHead .s { color: #7fe3ff; font-weight: 900; font-size: 15px; letter-spacing: 1px; text-transform: uppercase; }
+  .lbMain { display: grid; grid-template-columns: minmax(250px, 330px) minmax(280px, 1fr) minmax(250px, 340px); gap: 18px; flex: 1; min-height: 0; }
+  #modes { display: flex; flex-direction: column; gap: 8px; }
+  .mode { display: flex; align-items: center; gap: 10px; height: 62px; padding: 0 14px 0 0; background: rgba(20, 14, 48, .88); transform: skewX(-8deg); cursor: pointer; border-left: 6px solid #5a3fd0; }
+  .mode > * { transform: skewX(8deg); } .mode .ic { width: 66px; height: 62px; background: #5a3fd0; display: flex; align-items: center; justify-content: center; transform: none; flex: none; } .mode .ic img { width: 44px; height: 44px; transform: skewX(8deg); }
+  .mode b { display: block; font-size: 17px; font-style: italic; text-transform: uppercase; font-weight: 900; line-height: 1.05; } .mode small { opacity: .7; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+  .mode:hover { background: rgba(50, 36, 110, .95); } .mode.sel { background: #fff; color: #1a1140; border-left-color: #ff8a2a; } .mode.sel .ic { background: #ff8a2a; } .mode.sel small { color: #e0531a; opacity: 1; font-weight: 800; }
+  #modeInfo { margin-top: 12px; padding: 12px 14px; background: rgba(20, 14, 48, .88); border-left: 4px solid var(--gold); font-size: 15px; line-height: 1.35; } #modeInfo b { display: block; color: var(--gold); text-transform: uppercase; font-style: italic; font-size: 13px; letter-spacing: 1px; margin-bottom: 3px; }
+  .arena { display: flex; flex-direction: column; background: rgba(20, 14, 48, .88); border-radius: 6px; overflow: hidden; min-height: 0; }
+  #arenaPic { flex: 1; min-height: 150px; background: #2a2150 center / cover; position: relative; } #arenaPic span { position: absolute; left: 14px; top: 10px; font-size: 22px; text-shadow: 0 2px 6px #000; } #arenaPic i { position: absolute; left: 14px; bottom: 10px; font-style: normal; font-weight: 800; color: #7fe3ff; text-transform: uppercase; letter-spacing: 1px; font-size: 13px; text-shadow: 0 1px 4px #000; }
+  .maps { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; padding: 10px; }
+  .maps button { height: 50px; padding: 0 4px 4px; border-radius: 4px; border: 2px solid transparent; background: #2a2150 center / cover; display: flex; align-items: flex-end; justify-content: center; font-size: 12px; font-weight: 800; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
+  .maps button.sel { border-color: #fff; } .maps button:hover { filter: brightness(1.2); background-color: #2a2150; }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; padding: 0 10px 10px; font-size: 14px; } .opts label { opacity: .85; margin-right: 6px; }
+  .group h3 { margin: 0 0 8px; text-align: right; font-size: 30px; } .group h3 small { display: block; font-size: 12px; font-style: normal; letter-spacing: 1px; opacity: .8; font-weight: 700; }
+  .plist div { height: 44px; padding: 0 14px; background: rgba(20, 14, 48, .88); margin: 0 0 6px; display: flex; align-items: center; justify-content: space-between; font-weight: 800; border-left: 5px solid var(--blue); }
+  .plist div.open { justify-content: center; opacity: .55; font-weight: 400; border-left-color: transparent; background: rgba(20, 14, 48, .6); } .plist div small { opacity: .7; font-weight: 400; text-transform: uppercase; letter-spacing: 1px; font-size: 11px; }
+  .lbBot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; } .lbBot button { border-radius: 0; transform: skewX(-10deg); text-transform: uppercase; font-style: italic; font-weight: 900; letter-spacing: 1px; } .lbBot button.big { padding: 14px 44px; font-size: 22px; }
+  @media (max-width: 900px) { .lbMain { grid-template-columns: 1fr; flex: none; } #lobby { overflow: auto; } .lbBot button.big { padding: 12px 22px; font-size: 17px; white-space: nowrap; } .tcard img { width: 38px !important; height: 38px !important; right: 8px; top: 6px; opacity: .6; } .tcard > div { padding: 8px 14px; } .tcard b { font-size: 15px; } .tcard small { font-size: 11px; } .tcard input { width: 96px; padding: 4px; margin-bottom: 4px; } #bJoin { font-size: 12px; padding: 5px 8px !important; } .tcards { grid-template-columns: 1fr 1fr; } .tcard { height: 104px; } .tcard img { width: 56px; height: 56px; } .nav { padding-left: 110px; } .nav button, .nav .tab { padding: 0 12px; font-size: 12px; } .nav .lbl { display: none; } .nav input { width: 110px; } .nav .code { font-size: 18px; letter-spacing: 2px; } }
+  .code { font-weight: 900; color: var(--gold); }
   .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; } .seg button { border: 0; border-radius: 0; background: transparent; padding: 8px 14px; } .seg button.sel { background: #5a3fd0; }
   /* hero select: its own full screen. The hero stands in the middle, your team's picks sit above the roster. */
   #pick { padding: 0; align-items: stretch; justify-content: flex-start; overflow: hidden; background: linear-gradient(rgba(27, 16, 64, .35), rgba(11, 6, 32, .6)), url(art/ui/menubg.webp?v=1) center / cover; }
@@ -132,38 +163,46 @@
 </div>
 
 <div class="screen on" id="title">
-  <h1 class="logo"><img src="logo.webp?v=1" alt="Grimvale"></h1>
-  <div class="sub">Twenty-one heroes from every kind of video game. Five against five.</div>
-  <div class="col">
-    <input id="nameIn" maxlength="14" placeholder="Your name">
-    <button class="big" id="bSolo">Practice with computer players</button>
-    <button id="bHost">Host a match for friends</button>
-    <div class="row"><input id="codeIn" maxlength="5" placeholder="CODE" style="width:120px;text-transform:uppercase;text-align:center;letter-spacing:3px"><button id="bJoin" style="flex:1">Join with a code</button></div>
-    <button id="bHeroes">Meet the heroes</button>
+  <div class="nav">
+    <button class="play"><span>Play</span></button>
+    <button id="bHeroes"><span>Heroes</span></button>
+    <div class="gap"></div>
+    <span class="lbl">Your name</span><input id="nameIn" maxlength="14" placeholder="Your name">
   </div>
-  <div class="msg" id="titleMsg" style="margin-top:14px"></div>
+  <div class="hero">
+    <span class="tag"><span>FIVE AGAINST FIVE</span></span>
+    <h1 class="logo"><img src="logo.webp?v=1" alt="Grimvale"></h1>
+    <div class="sub">Twenty-one heroes from every kind of video game. Pick one, join a team and win the arena.</div>
+    <div class="msg" id="titleMsg"></div>
+  </div>
+  <div class="tcards">
+    <button class="tcard main" id="bSolo"><div><img src="art/ui/mode_tdm.webp?v=1" alt=""><b>Play now</b><small>You and computer players</small></div></button>
+    <button class="tcard" id="bHost"><div><img src="art/ui/mode_control.webp?v=1" alt=""><b>Host a match</b><small>Get a code for your friends</small></div></button>
+    <div class="tcard"><div><img src="art/ui/mode_ctf.webp?v=1" alt=""><input id="codeIn" maxlength="5" placeholder="CODE"><button id="bJoin" style="align-self:flex-start;padding:6px 14px">Join with a code</button></div></div>
+    <button class="tcard" id="bHeroes2" onclick="document.getElementById('bHeroes').click()"><div><img src="art/ui/role_damage.webp?v=1" alt=""><b>Meet the heroes</b><small>See all 21 and their powers</small></div></button>
+  </div>
 </div>
 
 <div class="screen" id="lobby">
-  <div class="wrap">
-    <div class="panel">
-      <div id="codeBox"><div style="text-align:center;opacity:.8">Friends join with this code</div><div class="code" id="codeTxt"></div></div>
-      <h3 style="margin:10px 0 4px">Players <small id="pCount" style="opacity:.7;font-weight:400"></small></h3>
-      <div class="plist" id="plist"></div>
-      <div class="msg" id="lobbyMsg" style="margin-top:8px"></div>
-    </div>
-    <div class="panel">
-      <h3 style="margin:0 0 8px">Game mode</h3>
-      <div id="modes"></div>
-      <h3 style="margin:14px 0 6px">Arena</h3>
-      <div class="seg" id="segMap" style="flex-wrap:wrap"></div>
-      <div class="row" style="justify-content:space-between;margin-top:14px">
-        <div>Computer players fill empty places <span class="seg" id="segBots"><button data-v="1">On</button><button data-v="0">Off</button></span></div>
-        <div>They are <span class="seg" id="segDiff"><button data-v="0">Easy</button><button data-v="1">Normal</button><button data-v="2">Hard</button></span></div>
-      </div>
-      <div class="row" style="margin-top:18px;justify-content:space-between"><button id="bLobbyBack">Leave</button><button class="big" id="bStart">Start the match</button></div>
-    </div>
+  <div class="nav">
+    <div id="lobTabs" style="display:flex;gap:4px"></div>
+    <div class="gap"></div>
+    <div id="codeBox" style="display:flex"><span class="lbl">Friends join with</span><span class="code" id="codeTxt"></span></div>
   </div>
+  <div class="lbHead"><div><h2 class="slant" id="lobTitle"></h2><div class="s">Select a game mode</div></div><div class="msg" id="lobbyMsg" style="text-align:right"></div></div>
+  <div class="lbMain">
+    <div><div id="modes"></div><div id="modeInfo"></div></div>
+    <div class="arena">
+      <div id="arenaPic"><span class="slant" id="arenaName"></span><i id="arenaMode"></i></div>
+      <div class="maps" id="segMap"></div>
+      <div class="opts">
+        <div><label>Computer players fill empty places</label><span class="seg" id="segBots"><button data-v="1">On</button><button data-v="0">Off</button></span></div>
+        <div><label>They are</label><span class="seg" id="segDiff"><button data-v="0">Easy</button><button data-v="1">Normal</button><button data-v="2">Hard</button></span></div>
+      </div>
+    </div>
+    <div class="group"><h3 class="slant">Group<small id="pCount"></small></h3><div class="plist" id="plist"></div></div>
+  </div>
+  <div class="lbBot"><button id="bLobbyBack">Leave</button><button class="big" id="bStart">Start the match</button></div>
 </div>
 
 <div class="screen" id="pick">
@@ -199,12 +238,12 @@
 <script src="js/GLTFLoader.js"></script>
 <script src="js/peerjs.min.js"></script>
 <script>window.GC = {};</script>
-<script src="js/net.js?v=16"></script>
-<script src="js/heroes.js?v=16"></script>
-<script src="js/maps.js?v=16"></script>
-<script src="js/sim.js?v=16"></script>
-<script src="js/bots.js?v=16"></script>
-<script src="js/game.js?v=16"></script>
+<script src="js/net.js?v=19"></script>
+<script src="js/heroes.js?v=19"></script>
+<script src="js/maps.js?v=19"></script>
+<script src="js/sim.js?v=19"></script>
+<script src="js/bots.js?v=19"></script>
+<script src="js/game.js?v=19"></script>
 <script src="../arcade/back.js" data-pos="tl"></script>
 </body>
 </html>

@@ -228,7 +228,7 @@
   const WEAPONS = ['marlow', 'vex', 'hex9', 'kerplunk', 'blitz', 'tundra', 'mend', 'saffron', 'lanternjack'];   /* heroes with a textured weapon model */
   GC.loadModels = function () {
     if (!window.GLTFLoader || /[?&]boxes/.test(location.search)) return; const L = new window.GLTFLoader();
-    GC.HEROES.map(h => h.id).concat(Object.keys(RIGS).map(k => k + '_gear'), WEAPONS.map(k => k + '_weapon'), ['prop_cart', 'prop_turret', 'prop_sprout', 'prop_flag', 'prop_point', 'prop_pad', 'prop_medkit', 'prop_dummy']).forEach(n => L.load('models/' + n + '.glb?v=16', g => { g.scene.animations = g.animations; GC.models[n] = g.scene; GC.modelsLoaded++; }, undefined, () => { }));
+    GC.HEROES.map(h => h.id).concat(Object.keys(RIGS).map(k => k + '_gear'), WEAPONS.map(k => k + '_weapon'), ['prop_cart', 'prop_turret', 'prop_sprout', 'prop_flag', 'prop_point', 'prop_pad', 'prop_medkit', 'prop_dummy']).forEach(n => L.load('models/' + n + '.glb?v=19', g => { g.scene.animations = g.animations; GC.models[n] = g.scene; GC.modelsLoaded++; }, undefined, () => { }));
   };
   function paint(o, team) { o.traverse(m => { if (m.isMesh) m.material = m.material.name === 'TEAM' ? mat(team) : m.material.name === 'GLOW' ? GLOWM : MAINM; }); return o; }
   /* a copy of a prop (cart, turret, sprout, flag, point, pad, medkit, dummy), or null if it has not loaded. `size` scales it
@@ -250,13 +250,15 @@
   /* ---------------- heroes with a real skeleton (made by blender/build_rigged.py). The model has Walking and Running animations;
      standing still is one held frame of the walk. Gear (weapon, shield) comes from <id>_gear.glb and is fixed to a hand or arm bone.
      idle: which moment of the walk to stand in (0..1). hand / arm: bone names. hold: bones kept as they are when standing, so a shield or gun arm stays steady.
-     aim: how far the weapon arm is raised (0 hangs down, about 1.35 points forward). ---------------- */
+     aim: how far the weapon arm is raised (0 hangs down, about 1.35 points forward). wrot: how the weapon is turned in the hand (1.25 stands it upright).
+     staff: a weapon carried upright like a staff, also in first person. gunHands: the guns are fixed to the ends of the arms in place of hands. support: a point on the weapon (in the weapon's own measures) that the left hand
+     reaches for, so a long gun is held in both hands. bend: how much of the aim is done by the elbow, which brings the gun in to the body. stretch: makes the left arm that much longer so it can reach. ---------------- */
   const MX = n => 'mixamorig' + n, ARM_L = ['LeftShoulder', 'LeftArm', 'LeftForeArm', 'LeftHand'].map(MX), ARM_R = ['RightShoulder', 'RightArm', 'RightForeArm', 'RightHand'].map(MX);
   const RIG = o => Object.assign({ idle: .1, height: 1.86, aim: 1.35, hand: MX('RightHand'), arm: MX('RightArm'), spine: MX('Spine1'), hips: MX('Hips'), hold: ARM_R }, o);
   const RIGS = {
     bulwark: RIG({ aim: .25, shieldArm: MX('LeftForeArm'), hold: ARM_L }),
     brickjaw: RIG({ height: 1.88 }),
-    hex9: RIG({ height: 1.91, two: true, hold: ARM_R.concat(ARM_L) }),
+    hex9: RIG({ height: 1.91, two: true, gunHands: true, hold: ARM_R.concat(ARM_L) }),
     kerplunk: RIG({ height: 1.89 }),
     blitz: RIG({ height: 1.87 }),
     lanternjack: RIG({ height: 1.89, aim: .25, wrot: 1.25 }),
@@ -267,8 +269,8 @@
     jab: RIG({ height: 1.87, two: true, hold: ARM_R.concat(ARM_L) }),
     rosa: RIG({ height: 1.87 }),
     pyra: RIG({ height: 1.87 }),
-    marlow: RIG({ height: 1.87 }), mend: RIG({ height: 1.87 }), tempo: RIG({ height: 1.87 }), sprocket: RIG({ height: 1.87 }),
-    juniper: RIG({ height: 1.87 }), quill: RIG({ height: 1.87 }), saffron: RIG({ height: 1.87 }), pip: RIG({ height: 1.87 })
+    marlow: RIG({ height: 1.87, support: [0, -.03, -.11], bend: 1.15, stretch: 1.45, fp: { arm: .45, fore: .9 }, hold: ARM_R.concat(ARM_L) }), mend: RIG({ height: 1.87, aim: .25, wrot: 1.25, staff: true }), tempo: RIG({ height: 1.87 }), sprocket: RIG({ height: 1.87 }),
+    juniper: RIG({ height: 1.87 }), quill: RIG({ height: 1.87 }), saffron: RIG({ height: 1.87, aim: .25, wrot: 1.25, staff: true }), pip: RIG({ height: 1.87 })
   };
   GC.RIGS = RIGS;
   GC.hasModel = id => !!GC.models[id] && (!RIGS[id] || !!GC.models[id + '_gear']);
@@ -310,15 +312,24 @@
     const walk = mixer.clipAction(wc), run = mixer.clipAction(rc), idle = mixer.clipAction(ic);
     idle.play(); idle.timeScale = 0; idle.time = ic.duration * R.idle; walk.play(); run.play(); walk.setEffectiveWeight(0); run.setEffectiveWeight(0);
     mixer.update(0); g.updateMatrixWorld(true);
-    const melee = h.weapon.kind === 'melee', fore = fp && bone(MX('RightForeArm')), up = new THREE.Vector3(0, 1, 0);
-    const grip = []; inner.traverse(b => { if (b.isBone && /RightHand(Index|Middle|Ring|Pinky)[123]/.test(b.name)) { b.rotation.z += R.curl || 1.1; grip.push(b.name); } });   /* fingers closed on the grip */
+    const melee = h.weapon.kind === 'melee' || R.staff, fore = (fp || R.bend) && bone(MX('RightForeArm')), up = new THREE.Vector3(0, 1, 0);
+    const grip = []; inner.traverse(b => { if (b.isBone && /RightHand(Index|Middle|Ring|Pinky)[123]/.test(b.name)) { b.rotation.z += R.curl || 1.1; grip.push(b.name); } });
+    if (R.support) inner.traverse(b => { if (b.isBone && /LeftHand(Index|Middle|Ring|Pinky)[123]/.test(b.name)) { b.rotation.z -= .7; grip.push(b.name); } });   /* fingers closed on the grip */
     if (fp) { const hd = bone(MX('Neck')) || bone(MX('Head')); if (hd) { hd.scale.setScalar(.001); hd.position.multiplyScalar(-4); } }   /* head shrunk and tucked down into the chest, out of the camera's way */
     const held = (fp ? ARM_R.concat(R.hold || []) : R.hold || []).concat(grip).map(n => bone(n)).filter(Boolean).map(b => [b, b.quaternion.clone()]);
     /* put the gear in place while she stands, then let the bone carry it */
     const dummy = () => new THREE.Object3D(), weapon = GC.buildWeapon(h), k = h.scale;
-    hand.getWorldPosition(_v); weapon.position.copy(_v).add(new THREE.Vector3(-.035 * k, -.095 * k, -.02 * k)); weapon.rotation.x = fp ? (melee ? Math.PI / 2 - GC.FPV.arm - GC.FPV.fore : -GC.FPV.arm - GC.FPV.fore) : R.wrot || -1.2; weapon.scale.setScalar(fp ? k * GC.FPV.w : k); g.add(weapon); g.updateMatrixWorld(true); hand.attach(weapon);
+    hand.getWorldPosition(_v); const off = R.gunHands ? 0 : 1; weapon.position.copy(_v).add(new THREE.Vector3(-.035 * k * off, -.095 * k * off, -.02 * k * off)); const F = Object.assign({}, GC.FPV, R.fp); weapon.rotation.x = fp ? (melee ? Math.PI / 2 - F.arm - F.fore : -F.arm - F.fore) : R.wrot || -1.2; weapon.scale.setScalar(fp ? k * GC.FPV.w : k); g.add(weapon); g.updateMatrixWorld(true); (R.gunHands ? hand.parent : hand).attach(weapon);
     const handL = R.two && bone(MX('LeftHand')), armL = R.two && bone(MX('LeftArm'));
-    if (handL) { const w2 = GC.buildWeapon(h); handL.getWorldPosition(_v); w2.position.copy(_v).add(new THREE.Vector3(.035 * k, -.095 * k, -.02 * k)); w2.rotation.x = -1.2; w2.scale.setScalar(k); g.add(w2); g.updateMatrixWorld(true); handL.attach(w2); }
+    /* a long gun: the left hand reaches for a point under the barrel. Each turn swings one arm bone so the hand moves toward that point. */
+    let reach = null;
+    if (R.support) {
+      const tgt = dummy(); tgt.position.fromArray(R.support); weapon.add(tgt); const chain = [bone(MX('LeftForeArm')), bone(MX('LeftArm'))], hl = bone(MX('LeftHand')); if (R.stretch) { chain[0].position.multiplyScalar(R.stretch); hl.position.multiplyScalar(R.stretch); }   /* a slightly longer arm, so the hand gets there */
+      const a = new THREE.Vector3(), b = new THREE.Vector3(), t = new THREE.Vector3(), q = new THREE.Quaternion();
+      reach = () => { spine.updateMatrixWorld(true); tgt.getWorldPosition(t); for (let i = 0; i < 6; i++) for (const c of chain) { c.getWorldPosition(_v); hl.getWorldPosition(a).sub(_v).normalize(); b.copy(t).sub(_v).normalize(); q.setFromUnitVectors(a, b); c.parent.getWorldQuaternion(_p); c.quaternion.premultiply(_p.clone().invert().multiply(q).multiply(_p)); c.updateMatrixWorld(true); } };
+    }
+    if (handL) { const w2 = GC.buildWeapon(h); handL.getWorldPosition(_v); w2.position.copy(_v).add(new THREE.Vector3(.035 * k * off, -.095 * k * off, -.02 * k * off)); w2.rotation.x = -1.2; w2.scale.setScalar(k); g.add(w2); g.updateMatrixWorld(true); (R.gunHands ? handL.parent : handL).attach(w2); }
+    if (R.gunHands) { hand.scale.setScalar(.001); if (handL) handL.scale.setScalar(.001); }   /* the guns are the hands: they sit on the ends of the arms and the hands are shrunk away */
     const sh = gear && gear.getObjectByName('shield');
     if (sh && sArm) { const s = paint(sh.clone(true), team); sArm.getWorldPosition(_v); s.position.copy(_v).add(new THREE.Vector3(-.16 * k, -.1 * k, -.06 * k)); s.scale.setScalar(k); g.add(s); g.updateMatrixWorld(true); sArm.attach(s); }
     if (!fp) { const ring = new THREE.Mesh(new THREE.RingGeometry(.5 * k, .62 * k, 24), new THREE.MeshBasicMaterial({ color: team, transparent: true, opacity: .75, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.y = .04; g.add(ring); }   /* team ring at the feet */
@@ -330,12 +341,14 @@
         idle.setEffectiveWeight(w[0]); walk.setEffectiveWeight(w[1]); run.setEffectiveWeight(w[2]);
         walk.timeScale = Math.max(.5, speed / 2.2); run.timeScale = Math.max(.6, speed / 5.2);
         if (spine) spine.quaternion.copy(sq);   /* take back last frame's lean: the mixer only rewrites a bone when its animation value changes */
-        mixer.update(dt); if (spine) sq.copy(spine.quaternion); for (const [b, q] of held) b.quaternion.copy(q); g.updateMatrixWorld(true);
+        mixer.update(dt); if (spine) sq.copy(spine.quaternion); for (const [b, q] of held) b.quaternion.copy(q); if (R.gunHands) { hand.scale.setScalar(.001); if (handL) handL.scale.setScalar(.001); } g.updateMatrixWorld(true);
         right.set(1, 0, 0).applyQuaternion(g.getWorldQuaternion(_p));
         if (spine) turn(spine, right, pitch * .45);
-        if (fp) { up.set(0, 1, 0).applyQuaternion(g.getWorldQuaternion(_p)); if (arm) { turn(arm, right, GC.FPV.arm + Math.sin(swing * Math.PI) * .9); turn(arm, up, GC.FPV.in); } if (fore) turn(fore, right, GC.FPV.fore); if (armL) { turn(armL, right, GC.FPV.arm); turn(armL, up, -GC.FPV.in); } return; }
-        if (arm) turn(arm, right, R.aim + pitch * (R.aim > 1 ? 1 : .5) + Math.sin(swing * Math.PI) * 1.5);
+        if (fp) { up.set(0, 1, 0).applyQuaternion(g.getWorldQuaternion(_p)); if (arm) { turn(arm, right, F.arm + Math.sin(swing * Math.PI) * .9); turn(arm, up, F.in); } if (fore) turn(fore, right, F.fore); if (armL) { turn(armL, right, GC.FPV.arm); turn(armL, up, -GC.FPV.in); } if (reach) reach(); return; }
+        if (arm) turn(arm, right, R.aim - (R.bend || 0) + pitch * (R.aim > 1 ? 1 : .5) + Math.sin(swing * Math.PI) * 1.5);
+        if (R.bend && fore) turn(fore, right, R.bend);
         if (armL) turn(armL, right, R.aim + pitch);
+        if (reach) reach();
       }
     };
     g.parts = { inner, legL: dummy(), legR: dummy(), armL: dummy(), armR: dummy(), head: dummy(), body: dummy(), gun: weapon, two: false }; g.isModel = true;
