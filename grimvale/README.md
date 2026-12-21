@@ -73,7 +73,12 @@ A list of every hero with a picture prompt for each, and one for the logo, is in
   X reloads, D-pad up changes hero, D-pad down shows scores, Start pauses. In the hero picker the D-pad moves and A chooses.
 
 ## Models (Blender)
-The heroes, their weapons, the cart, the turret, the healing flower and the flags are built by `blender/build_models.py`
+The props (cart, flag, turret, healing flower, control point crystal, start pad, health kit, training dummy) are textured models
+shrunk by `blender/build_props.py` (`blender -b -P blender/build_props.py -- big.glb cart`) into `models/prop_<name>.glb`;
+`GC.prop` in `js/heroes.js` sizes them and washes the flag and pads with the team color. Health kits sit at a few fixed spots in
+every arena (`S.kitSpots` in `js/sim.js`): a hurt hero who walks over one gets 80 health back, and it returns after 20 seconds.
+
+The heroes and their weapons are built by `blender/build_models.py`
 (run `blender -b -P blender/build_models.py`, or add `-- kiro` to build one). It writes one `.glb` per hero into `models/`.
 All 21 heroes' bodies are rigged, textured models with real Walking and Running animations.
 `blender/build_rigged.py` shrinks the original export (skeleton, mesh, animations, color texture at 1024) into `models/<id>.glb`,

@@ -224,11 +224,17 @@
   const MAINM = new THREE.MeshLambertMaterial({ vertexColors: true }), GLOWM = new THREE.MeshBasicMaterial({ vertexColors: true });
   GC.loadModels = function () {
     if (!window.GLTFLoader || /[?&]boxes/.test(location.search)) return; const L = new window.GLTFLoader();
-    GC.HEROES.map(h => h.id).concat(Object.keys(RIGS).map(k => k + '_gear'), ['prop_cart', 'prop_turret', 'prop_sprout', 'prop_flag']).forEach(n => L.load('models/' + n + '.glb?v=13', g => { g.scene.animations = g.animations; GC.models[n] = g.scene; GC.modelsLoaded++; }, undefined, () => { }));
+    GC.HEROES.map(h => h.id).concat(Object.keys(RIGS).map(k => k + '_gear'), ['prop_cart', 'prop_turret', 'prop_sprout', 'prop_flag', 'prop_point', 'prop_pad', 'prop_medkit', 'prop_dummy']).forEach(n => L.load('models/' + n + '.glb?v=14', g => { g.scene.animations = g.animations; GC.models[n] = g.scene; GC.modelsLoaded++; }, undefined, () => { }));
   };
   function paint(o, team) { o.traverse(m => { if (m.isMesh) m.material = m.material.name === 'TEAM' ? mat(team) : m.material.name === 'GLOW' ? GLOWM : MAINM; }); return o; }
-  /* a copy of a prop (cart, turret, sprout, flag) in a team's color, or null if it has not loaded */
-  GC.prop = function (name, team) { const src = GC.models['prop_' + name]; return src ? paint(src.clone(true), team) : null; };
+  /* a copy of a prop (cart, turret, sprout, flag, point, pad, medkit, dummy), or null if it has not loaded. `size` scales it
+     (the files are about 1.9 across their longest side); `tint` (0 to 1) washes its texture with the team's color */
+  const propMats = {};
+  GC.prop = function (name, team, size, tint) {
+    const src = GC.models['prop_' + name]; if (!src) return null; const o = src.clone(true); o.scale.setScalar(size || 1);
+    o.traverse(m => { if (!m.isMesh) return; if (m.material.name === 'TEAM' || m.material.name === 'GLOW' || !m.material.map) { m.material = m.material.name === 'TEAM' ? mat(team) : m.material.name === 'GLOW' ? GLOWM : MAINM; return; } const k = name + (tint ? team + '|' + tint : ''); m.material = propMats[k] || (propMats[k] = new THREE.MeshLambertMaterial({ map: m.material.map, color: new THREE.Color(0xffffff).lerp(new THREE.Color(team), tint || 0), side: THREE.DoubleSide })); });
+    return o;
+  };
   function modelGun(h) { const src = GC.models[h.id + '_gear'] || GC.models[h.id], g = src && src.getObjectByName('gun'); return g ? paint(g.clone(true), 0xffffff) : null; }
 
 

@@ -511,6 +511,7 @@ PROPS = dict(prop_cart=cart, prop_turret=turret, prop_sprout=sprout, prop_flag=f
 if __name__ == '__main__':
     args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     for name in list(HEROES) + list(PROPS):
+        if name in PROPS and name not in args: continue   # the props now come from build_props.py; build an old one only by name
         if args and name not in args: continue
         bpy.ops.wm.read_factory_settings(use_empty=True)
         if name in HEROES:
