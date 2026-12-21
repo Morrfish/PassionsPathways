@@ -76,6 +76,9 @@ body{font-family:"Trebuchet MS",system-ui,sans-serif;color:var(--ink);min-height
   border-radius:18px;padding:20px;border:3px solid var(--slime);box-shadow:0 20px 60px rgba(0,0,0,.8),0 0 40px rgba(182,255,60,.25);animation:pop .22s ease-out}
 @keyframes pop{from{transform:scale(.85);opacity:0}}
 .open .box{width:100%}
+.open .banner{grid-column:1/-1;width:100%;height:auto;border-radius:10px;display:block}
+.open .banner[hidden]{display:none}
+.open.wide{grid-template-columns:1fr;max-width:620px;text-align:center}.open.wide .box{display:none}.open.wide h2{position:absolute;left:-9999px}
 .open .ribbon .q{font-size:28px}.open .ribbon b{font-size:12px}
 .open h2{margin:0 0 4px;font-size:28px;color:var(--cream)}
 .open .star{color:var(--slime);font-weight:bold;margin:0 0 10px}
@@ -107,6 +110,7 @@ body{font-family:"Trebuchet MS",system-ui,sans-serif;color:var(--ink);min-height
 <div class="grass"></div>
 <div class="veil" id="veil" role="dialog" aria-modal="true" aria-labelledby="oTitle">
   <div class="open">
+    <img class="banner" id="oBanner" alt="" hidden>
     <div class="box" id="oBox"></div>
     <div>
       <h2 id="oTitle"></h2>
@@ -117,7 +121,7 @@ body{font-family:"Trebuchet MS",system-ui,sans-serif;color:var(--ink);min-height
     </div>
   </div>
 </div>
-<script src="games.js?v=7"></script>
+<script src="games.js?v=8"></script>
 <script>
 (function(){
   var T = window.FAMILY_TREE, last = null;
@@ -126,7 +130,7 @@ body{font-family:"Trebuchet MS",system-ui,sans-serif;color:var(--ink);min-height
     var box = el('div','box'), cov = el('div','cover'), im = el('img');
     box.style.setProperty('--c', g.color || '#888');
     im.alt = ''; im.src = (g.ready && g.cover) ? g.cover : 'art/cover-soon.webp'; cov.appendChild(im);
-    if(g.ready && g.cover){ cov.appendChild(el('span','ctitle', g.title)); cov.appendChild(el('b','playtag','PLAY')); }
+    if(g.ready && g.cover){ if(!g.titled) cov.appendChild(el('span','ctitle', g.title)); cov.appendChild(el('b','playtag','PLAY')); }
     if(!(g.ready && g.cover)){ var r = el('div','ribbon'); r.appendChild(el('span','q', g.star)); r.appendChild(el('b',null, g.ready ? 'PLAY NOW' : 'COMING SOON')); cov.appendChild(r); }
     box.appendChild(cov); return box;
   }
@@ -163,6 +167,7 @@ body{font-family:"Trebuchet MS",system-ui,sans-serif;color:var(--ink);min-height
   function show(g, from){
     last = from;
     var box = document.getElementById('oBox'); box.replaceWith(Object.assign(face(g), {id:'oBox'}));
+    var bn = document.getElementById('oBanner'), wide = !!(g.ready && g.banner); bn.hidden = !wide; if(wide) bn.src = g.banner; bn.parentNode.classList.toggle('wide', wide);
     document.getElementById('oTitle').textContent = g.ready ? g.title : g.star + "'s Game";
     document.getElementById('oStar').textContent = 'Starring ' + g.star;
     document.getElementById('oBlurb').textContent = g.ready ? g.blurb : g.star + "'s game is still being made. Check back soon!";
