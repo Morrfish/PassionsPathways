@@ -13,7 +13,8 @@ window.FAMILY_TREE = {
       { id:"tim", star:"Tim", color:"#3fa7d6" }
     ]},
     { name: "Luke & Lindsey", people: [
-      { id:"luke", star:"Luke", color:"#d98236" },
+      { id:"luke", star:"Luke", color:"#d98236", title:"Luke: Throne of Thunder", url:"games/luke/", cover:"games/luke/sprites/cover.webp", banner:"games/luke/sprites/banner.webp", titled:true, ready:true,
+        blurb:"Norse creatures are storming King Luke's throne! Throw axes, call down thunder and build defenses to hold them off for five waves." },
       { id:"lindsey", star:"Lindsey", color:"#9b6bd6", title:"Lindsey's Gross-Out Clinic", url:"games/lindsey/", cover:"games/lindsey/sprites/cover.webp", banner:"games/lindsey/sprites/banner.webp", titled:true, ready:true,
         blurb:"The waiting room is full of gross problems. Keep each patient asleep while you pop cysts, pull splinters and wipe away slime." }
     ], kids: [
