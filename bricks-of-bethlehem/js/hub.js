@@ -210,6 +210,13 @@ function houseRow(x1, z, x2, d, y, colors, face, o) {
 }
 const SANDS = ['#d8c09a', '#c8aa80', '#e0cca8', '#c8b090'];
 
+/* ---------------- town life: people strolling about, animals (donkeys and camels can be ridden) ---------------- */
+function townLife(folk, animals) {
+  if (!W.stroll) return;
+  folk.forEach(([id, x, y, z, r]) => W.stroll(id, x, y, z, r));
+  animals.forEach(([kind, x, y, z, w]) => W.animal(kind, x, z, { y, wander: w, rot: rnd(0, PI * 2), fly: kind === 'dove' }));
+}
+
 /* ================= NAZARETH: a hill town on three terraces ================= */
 function buildNazareth() {
   const G1 = '#cbb68e', G2 = '#c2ad84', GRN = '#8aa860', ROAD = '#b8a070';
@@ -296,6 +303,8 @@ function buildNazareth() {
   person('villager', -6, 3, -24, 0, 'Villager: "Mary? She lives up on the top terrace. Some say an angel has been seen up there!"');
   person('villager2', 50, 1.2, -6, -PI / 2, 'Carpenter: "Joseph is the finest carpenter in Nazareth. Mind the cracked wall at the back of his shop, it needs a strong arm."');
   W.hintZone({ at: [0, 28, 6] }, 'The <b>Caravan Post</b> takes you to other towns once the story reaches them.');
+  townLife([['villager', 0, 0, 2, 8], ['villager2', -16, 0, 10, 6], ['child', 14, 0, 16, 5], ['villager3', -10, 3, -30, 6], ['servant', 10, 3, -25, 5], ['villager2', 0, 6, -50, 5], ['elizabeth', 58, 1.2, 6, 4]],
+    [['donkey', 20, 0, 8, 2], ['donkey', -58, -1.5, -14, 3], ['camel', -24, 0, 30, 1], ['goat', 24, 0, 20, 2], ['dove', -6, 5, 4, 0], ['dove', 10, 6, -30, 0], ['sheep', -66, -1.5, 4, 2], ['sheep', -52, -1.5, 18, 2]]);
   return { start: [0, 0, 20], theme: { sky: '#8cc4ec', fog: '#bcd8ec', fogNear: 55, fogFar: 150, hemi: 0.95, hemiSky: '#fff4e0', hemiGround: '#8a6a4a', sun: '#fff0d0', sunI: 1.1 } };
 }
 
@@ -364,6 +373,8 @@ function buildBethlehem() {
   star('tower', 30, 6, 4, 'Super-jumped to the top of the watchtower');
   W.hintZone({ at: [30, 7, 4], y: 2 }, 'The old watchtower is too tall to climb. A hero with a <b>Super Jump</b> could reach the top.');
   W.studLine(-60, 14, -40, 14, 8, 0, 10); W.studLine(44, 0, 58, 0, 6, -1, 10); W.studLine(-28, -29, 28, -29, 14, 2, 10);
+  townLife([['villager', 0, 2, -10, 6], ['villager3', 15, 2, -12, 5], ['child', -8, 2, 4, 3], ['servant', 0, 2, -29, 6], ['villager2', 50, -1, 22, 6], ['soldier', 8, 2, -2, 3]],
+    [['donkey', 48, -1, -24, 2], ['donkey', -50, 0, 12, 2], ['camel', 46, -1, 30, 1.5], ['dove', 0, 6, -12, 0], ['goat', 44, -1, 8, 2], ['ox', -70, 0, 8, 1]]);
   return { start: [-3, 0, 15], camYaw: 0, theme: { sky: '#9cc8ea', fog: '#d6dccc', fogNear: 55, fogFar: 150, hemi: 0.95, hemiSky: '#fff4e0', hemiGround: '#8a6a4a', sun: '#fff0d0', sunI: 1.1 } };
 }
 
@@ -436,6 +447,8 @@ function buildJerusalem() {
   W.hintZone({ at: [100, -48, 5], y: 2 }, 'A ledge with a Golden Star, out over the drop. A hero who can <b>glide</b> could make it.');
   W.studLine(-36, 2, 36, 2, 18, 0, 10); W.studLine(-24, -36, 24, -36, 12, 5, 10); W.studLine(70, 0, 100, 0, 10, 2, 10);
   person('villager3', 0, 0, 24, PI, 'Market seller: "Figs! Dates! Fresh bread! Everyone comes to Jerusalem for the feasts."');
+  townLife([['villager', -20, 0, 8, 6], ['moneychanger', 0, 0, 18, 4], ['villager3', 24, 0, 16, 6], ['child', -6, 0, 30, 4], ['teacher', -10, 5, -40, 6], ['soldier', -62, 3, -12, 5], ['villager2', 80, 2, 0, 8], ['servant', 14, 0, 4, 5]],
+    [['donkey', -30, 0, 20, 2], ['camel', 36, 0, 0, 1.5], ['donkey', 90, 2, -20, 3], ['dove', 0, 9, -36, 0], ['dove', 20, 5, 10, 0], ['sheep', 84, 2, 10, 2]]);
   return { start: [0, 0, 26], theme: { sky: '#90c4ee', fog: '#c4dcee', fogNear: 55, fogFar: 155, hemi: 0.95, hemiSky: '#fff4e0', hemiGround: '#8a6a4a', sun: '#fff0d0', sunI: 1.1 } };
 }
 
@@ -505,6 +518,10 @@ function buildGalilee() {
   star('mast', 50, 5.4, -32, 'Climbed to the lookout at the top of the mast');
   W.studLine(-60, -12, 60, -12, 24, 0, 10); W.studLine(-60, 20, 60, 20, 20, 1, 10); W.studLine(-100, 20, -82, 20, 6, 6, 10);
   person('andrew', 12, 0, -16, PI, 'Andrew: "We fished all night and caught nothing. Then Jesus said, \'Put your nets down on the other side,\' and the nets nearly burst!"');
+  // a plank from the dock to the moored boat, so you can always get back off it
+  W.plank(45.4, -34.4, 49.2, -34.4, 0.1, 1.4, '#9a7a4a');
+  townLife([['villager', -30, 1, 4, 6], ['villager3', 30, 1, 6, 6], ['child', 14, 1, 28, 3], ['villager2', -40, 0, -18, 6], ['servant', 20, 0, -18, 6], ['james', -8, 0, -16, 4]],
+    [['donkey', 40, 1, 26, 2], ['camel', -50, 1, 20, 1.5], ['sheep', -74, 3, -4, 3], ['sheep', -78, 3, 30, 3], ['dove', -10, 6, 8, 0], ['goat', -84, 6, 4, 2]]);
   return { start: [0, 1, 2], theme: { sky: '#8cc8f0', fog: '#c8e0ec', fogNear: 55, fogFar: 160, hemi: 1.0, hemiSky: '#f4fff0', hemiGround: '#6a7a4a', sun: '#fff4d8', sunI: 1.05 } };
 }
 

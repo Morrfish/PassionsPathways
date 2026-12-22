@@ -307,6 +307,7 @@ G.canSolve = canSolve;
 let toastT = 0;
 function toast(text, time) { const el = $('toast'); el.innerHTML = keyText(text); el.classList.add('on'); toastT = time || 2.6; }
 G.message = toast;
+G.updateHearts = () => updateHearts();
 function hintBar(text) { text = keyText(text); const el = $('hint'); if (el._t !== text) { el._t = text; el.innerHTML = text || ''; el.classList.toggle('on', !!text); } }
 
 /* ---------- studs and hearts ---------- */
@@ -517,7 +518,7 @@ function updatePlayer(a, dt, I) {
   const cy = Math.cos(G.camYaw), sy = Math.sin(G.camYaw);
   const wmx = I.mx * cy + I.mz * sy, wmz = I.mz * cy - I.mx * sy;
   const big = false;
-  const speed = a.def.big && a.def.big < 1 ? 6.0 : 6.3;
+  const speed = (a.def.big && a.def.big < 1 ? 6.0 : 6.3) * (a.riding ? a.riding.speed : 1);
   const tx = wmx * speed, tz = wmz * speed;
   const k = Math.min(1, dt * (a.onGround ? 14 : 5));
   a.vel.x += (tx - a.vel.x) * k; a.vel.z += (tz - a.vel.z) * k;
@@ -525,10 +526,10 @@ function updatePlayer(a, dt, I) {
   a.coyote -= dt;
   if (I.jump) {
     if (a.onGround || a.coyote > 0) { a.vel.y = big ? 9.4 : 10; a.jumps = 1; a.coyote = 0; X.sfx('jump'); }
-    else if (a.jumps < 2 && !big) { a.vel.y = 9; a.jumps = 2; X.sfx('jump'); for (let i = 0; i < 5; i++) W.puff(a.pos.clone(), 0xffffff, 0.3, 0.4, new T.Vector3(rnd(-1, 1), -1, rnd(-1, 1))); }
+    else if (a.jumps < 2 && !big && !a.riding) { a.vel.y = 9; a.jumps = 2; X.sfx('jump'); for (let i = 0; i < 5; i++) W.puff(a.pos.clone(), 0xffffff, 0.3, 0.4, new T.Vector3(rnd(-1, 1), -1, rnd(-1, 1))); }
   }
   a.glide = false;
-  if ((ability(a) === 'glide' || ability(a) === 'all') && !a.onGround && I.jumpHeld && a.vel.y < 0) { a.vel.y = Math.max(a.vel.y, -1.5); a.glide = true; if (Math.random() < 0.3) W.puff(new T.Vector3(a.pos.x + rnd(-0.6, 0.6), a.pos.y + 1, a.pos.z), 0xfff4c0, 0.25, 0.5, null, true); }
+  if ((ability(a) === 'glide' || ability(a) === 'all') && !a.riding && !a.onGround && I.jumpHeld && a.vel.y < 0) { a.vel.y = Math.max(a.vel.y, -1.5); a.glide = true; if (Math.random() < 0.3) W.puff(new T.Vector3(a.pos.x + rnd(-0.6, 0.6), a.pos.y + 1, a.pos.z), 0xfff4c0, 0.25, 0.5, null, true); }
   a.vel.y -= GRAV * dt;
   if (a.vel.y < -30) a.vel.y = -30;
   const was = a.onGround;
@@ -546,6 +547,8 @@ function updatePlayer(a, dt, I) {
   W.builds.forEach(b => W.updateBuild(b, dt, b === nearBuild && building));
   if (building) { a.yaw = Math.atan2(nearBuild.pos.x - a.pos.x, nearBuild.pos.z - a.pos.z); a.attackT = 0.2; a.vel.x *= 0.5; a.vel.z *= 0.5; }
   if (I.attack && !building && tryTask(a)) I.attack = false;
+  // pet animals, ride donkeys and camels, chat with town folk, shake trees, drink at wells (js/life.js)
+  if (I.attack && !building && X.LIFE && X.LIFE.use(a)) I.attack = false;
   if (I.attack && !building) {
     let lever = null;
     for (const l of W.levers) if (!l.pulled && Math.hypot(l.pos.x - a.pos.x, l.pos.z - a.pos.z) < 1.7 && Math.abs(l.pos.y - a.pos.y) < 1.5) lever = l;
@@ -555,7 +558,7 @@ function updatePlayer(a, dt, I) {
       X.sfx(meleeHit(a, 1.5) ? 'punch' : 'whoosh');
     }
   }
-  if (I.special) doSpecial(a);
+  if (I.special) { if (a.riding && X.LIFE) X.LIFE.dismount(a); else doSpecial(a); }
   // hazards
   if (G.inv <= 0) {
     for (const f of W.flames) if (f.on && a.pos.x > f.min.x && a.pos.x < f.max.x && a.pos.z > f.min.y && a.pos.z < f.max.y && a.pos.y < f.y + 1) {
@@ -573,6 +576,7 @@ function updatePlayer(a, dt, I) {
   if (a.pos.y < W.killY) { X.sfx('die'); G.hp -= 1; updateHearts(); if (G.hp <= 0) { killPlayer(a); return; } a.pos.copy(a.lastSafe); a.pos.y += 0.5; a.vel.set(0, 0, 0); G.inv = 1.5; W.sparkle(a.pos, 0xffffff, 10); }
   if (W.waters) for (const w of W.waters) if (a.pos.y < w.y - 0.6 && a.pos.x > w.min.x && a.pos.x < w.max.x && a.pos.z > w.min.z && a.pos.z < w.max.z) { G.splash(a); break; }
   animActor(a, dt);
+  if (a.riding && X.LIFE) X.LIFE.carry(a, dt);
 }
 function inHazard(a) {
   if (W.waters) for (const w of W.waters) if (a.pos.x > w.min.x && a.pos.x < w.max.x && a.pos.z > w.min.z && a.pos.z < w.max.z && Math.abs(a.pos.y - w.y) < 0.2) return true;
@@ -584,7 +588,7 @@ function animActor(a, dt) {
   const r = a.f.root;
   r.rotation.y += ((a.yaw - r.rotation.y + Math.PI * 3) % (Math.PI * 2) - Math.PI) * Math.min(1, dt * 14);
   if (a.spin > 0) { a.spin -= dt; r.rotation.y += dt * 30; }
-  X.animFig(a.f, { speed: Math.hypot(a.vel.x, a.vel.z), air: !a.onGround && !a.glide, glide: a.glide, attack: a.attackT > 0 ? 1 - a.attackT / 0.28 : 0, aim: a.aimT > 0, cheer: a.cheer, kneel: a.kneel, pray: a.pray }, dt);
+  X.animFig(a.f, { speed: Math.hypot(a.vel.x, a.vel.z), air: !a.onGround && !a.glide, glide: a.glide, attack: a.attackT > 0 ? 1 - a.attackT / 0.28 : 0, aim: a.aimT > 0, cheer: a.cheer, kneel: a.kneel, pray: a.pray, ride: !!a.riding, lift: a.riding ? a.riding.lift : 0, rideSpeed: a.riding ? Math.hypot(a.vel.x, a.vel.z) / a.riding.speed : 0 }, dt);
   if (a.isPlayer && G.inv > 0 && !a.dead && G.mode === 'play') r.visible = Math.floor(G.inv * 12) % 2 === 0; else if (!a.dead) r.visible = true;
 }
 
@@ -619,6 +623,7 @@ function updateCompanion(a, dt, lead, slot) {
 G.switchTo = function (i) {
   if (i < 0 || i >= G.party.length || i === G.active || (G.p2 && i === G.p2.idx)) return;
   const old = G.activeActor(); if (old.dead) return;
+  if (old.riding && X.LIFE) X.LIFE.dismount(old);
   old.isPlayer = false; old.f.root.visible = true;
   if (G.p2 && G.p2.idx < 0) { G.active = i; pickP2(old.id); }
   G.active = i;
@@ -711,6 +716,7 @@ function updateHud(dt) {
   }
   W.hintZones.forEach(z => { if (!z.shown && W.inZone(z, a.pos)) { z.shown = true; toast(z.text, 4.5); } });
   W.checkpoints.forEach(c => { if (!c.reached && (c.at ? Math.hypot(a.pos.x - c.x, a.pos.z - c.z) < 5 : a.pos.z < c.z + 0.5)) c.reached = true; });
+  if (!h && X.LIFE && G.mode === 'play') h = X.LIFE.hint(a) || '';
   hintBar(h);
   if (G.boss) {
     $('bossBar').classList.remove('hide'); $('bossName').textContent = G.boss.name;

@@ -12,7 +12,9 @@
      3. Up to the wedding courtyard in Cana: the main stairs, the rooftop route (built stairs, plank, cellar roof,
         plank), or the garden ledges round the west side over an open drop.
      4. Down to Cana's harbor: the stone stairs or the cliff ledges east of the courtyard; then out to the boat
-        along the pier or across the stepping stones (Jesus can just walk on the water). */
+        along the pier or across the stepping stones (Jesus can just walk on the water).
+   Set dressing (end of build): fishermen and nets on both beaches, townsfolk in Capernaum and Cana, wedding guests and
+   tables, a flock on the headland, goats on the hill road, a camel caravan, donkeys, and families picnicking on the hillside. */
 (function (X) {
 'use strict';
 const T = THREE, PI = Math.PI;
@@ -409,9 +411,10 @@ X.LEVELS[4] = {
     W.hintIcon(-98, 9.2, -174, 'james');
     W.cliff(-36, -168, -32, -172, 9, ROCK, { side: '#9a8a68' });
     swingRing(-36.5, 11.5, -170, [-34, 9, -170], 'andrew');
-    // the ravine: a low ledge and a stone lift that rides back up
+    // the ravine: a low ledge, a stone lift that rides back up, and a stepping stone up to terrace 1
     W.cliff(-68, -184, -64, -188, 1.5, ROCK, { base: -12 });
     W.mover(-66, -191.6, -66, -191.6, 1.5, 2.4, 2.4, { y2: 5.5, period: 7, color: '#a89070' });
+    W.stones([[-66, -183, 0.8, 0]], 2.2, ROCK); // (and a stepping stone back up to the meadow, so nobody is stuck down there)
     // the shepherd's hut (John lights the lamp to open it)
     W.box(-44.5, 5.5, -189, 1, 3, 6, '#9a7a5a'); W.box(-37.5, 5.5, -189, 1, 3, 6, '#9a7a5a'); W.box(-41, 5.5, -192.5, 8, 3, 1, '#9a7a5a');
     W.box(-43.3, 5.5, -185.6, 1.4, 3, 0.8, '#9a7a5a'); W.box(-38.7, 5.5, -185.6, 1.4, 3, 0.8, '#9a7a5a');
@@ -480,6 +483,85 @@ X.LEVELS[4] = {
     W.studRing(0, -370, 2.5, 12, 0.6, 100);
     [['villager', -3, -380], ['villager2', 3, -381], ['villager3', -6, -372], ['child', 5, -373]].forEach((n, i) => W.npc(n[0], n[1], 0.6, n[2], PI, { key: 'gen' + i, anim: { cheer: i % 2 === 1 } }));
     W.exitPad(0, -374, { needs: 'walked', y: 0.6 });
+
+    /* =================== life around the lake: hand-placed people, animals and clutter (all decoration, no collision) =================== */
+    // a brick prop from js/props.js (skipped quietly if that prop doesn't exist)
+    const prop = (name, x, y, z, ry, s) => {
+      const make = X.PROPS && X.PROPS[name]; if (!make) return null;
+      let p; try { p = make(); } catch (e) { return null; }
+      const g = new T.Group();
+      p.parts.forEach(q => { const m = new T.Mesh(q[0], X.mat(q[1], 'shiny')); m.applyMatrix4(q[2]); m.castShadow = true; g.add(m); });
+      g.position.set(x, y || 0, z); g.rotation.y = ry || 0; if (s) g.scale.setScalar(s); W.root.add(g); return g;
+    };
+    // townsfolk: [id, x, z, yaw, anim]
+    let folkN = 0;
+    const folk = (list, y) => list.forEach(n => W.npc(n[0], n[1], y || 0, n[2], n[3] || 0, { key: 'life' + (folkN++), anim: n[4] || {} }));
+    // a wooden rack with a net hung out to dry (along x if ax, else along z)
+    const netRack = (x, z, y, ax) => {
+      y = y || 0;
+      [-1, 1].forEach(k => W.deco(new T.CylinderGeometry(0.07, 0.08, 1.9, 6), '#6a4a2a', x + (ax ? k * 1.1 : 0), y + 0.95, z + (ax ? 0 : k * 1.1)));
+      W.deco(new T.BoxGeometry(ax ? 2.4 : 0.08, 0.08, ax ? 0.08 : 2.4), '#7a5a3a', x, y + 1.85, z);
+      W.deco(new T.BoxGeometry(ax ? 2 : 0.04, 1.3, ax ? 0.04 : 2), '#c8b890', x, y + 1.15, z);
+      for (let i = 0; i < 4; i++) W.deco(new T.SphereGeometry(0.07, 6, 4), '#e8c840', x + (ax ? -0.8 + i * 0.55 : 0.05), y + 0.55, z + (ax ? 0.05 : -0.8 + i * 0.55));
+    };
+    // a little table laid with bread, fruit and cups
+    const feastTable = (x, z, y, ax) => {
+      W.box(x, y, z, ax ? 3 : 1.2, 0.8, ax ? 1.2 : 3, '#8a6a40', { solid: false });
+      for (let i = 0; i < 6; i++) W.deco(new T.SphereGeometry(0.13, 8, 6), X.pick(['#e8a030', '#c83a2a', '#8ab83a', '#6a3a8a', '#d8a050']), x + (ax ? -1.1 + i * 0.44 : X.rnd(-0.3, 0.3)), y + 0.9, z + (ax ? X.rnd(-0.3, 0.3) : -1.1 + i * 0.44));
+      [-0.8, 0.8].forEach(k => W.deco(new T.CylinderGeometry(0.1, 0.08, 0.22, 10), '#c8a888', x + (ax ? k : 0.35), y + 0.91, z + (ax ? 0.35 : k)));
+    };
+
+    // A. the beach: fishermen mending nets, a boat pulled up on the sand, nets drying, gulls
+    W.boat(2.5, 0, -20.5, { rot: 0.35, mast: false, len: 5, beam: 2.2, solid: false });
+    netRack(-1, -24, 0, true); netRack(9, -24, 0, true); netRack(11, 6.5, 0, false);
+    folk([['villager3', -7.6, -9.4, -1.4, { kneel: true }], ['villager', -3.4, -13.6, -0.9, { kneel: true }], ['child', 7.4, -22.4, 0.3], ['villager2', -1.6, -16.6, 0.6]]);
+    prop('fishbasket', -10.4, 0, -8.6, 0.4); prop('fishbasket', 4, 0, -21.2, 1.2); prop('oars', 6, 0, -18.4, 0.5); prop('rope', -13.6, 0, -3.4, 0); prop('crates', 9.5, 0, -10.5, -0.3);
+    [[-2, 9.5], [6, -9.5], [-15, -18]].forEach(p => W.animal('dove', p[0], p[1], { rot: X.rnd(0, 6) }));
+    // the headland: a shepherd and his flock graze up top
+    W.npc('villager3', -4.6, 4, -28.6, -2.4, { key: 'shepherdA' });
+    [[-7.5, -29.5, 1.4], [-4.5, -38.5, 1.2], [-10.5, -32, 1]].forEach(p => W.animal('sheep', p[0], p[1], { y: 4, wander: p[2] }));
+    W.animal('sheep', -3.6, -31.2, { y: 4, rot: 2.6, scale: 0.65 });
+    // Capernaum town: a market corner, people at the well, a donkey, a teacher by the synagogue
+    W.stall(17, 1.5, '#5a9a4a', 0, { y: 3 }); W.stall(35.5, -11, '#3a6ab8', 0, { y: 3 });
+    folk([['villager2', 26.4, -5.4, 2.2], ['villager', 29.6, -4.6, -2.4], ['child', 25.2, -8.8, 1.6, { cheer: true }], ['villager3', 17, 3.2, PI], ['teacher', 28.6, -15, 1.2], ['servant', 35.5, -12.6, 0]], 3);
+    W.animal('donkey', 21, 0.5, { y: 3, rot: 1, wander: 1.2 }); W.animal('goat', 34, 8.5, { y: 3, wander: 1.2 }); W.animal('dove', 33, -1, { y: 6.4 });
+    prop('cart', 17.4, 3, -9, 0.8); prop('barrel', 26.6, 3, -21.6, 0); prop('jars', 21.6, 3, -21.6, 0); prop('trough', 22.8, 3, 1.6, 0.2);
+    // the hill road: goats on the grass, a traveller resting under the olive tree
+    W.animal('goat', 22.5, -51.5, { y: 3, wander: 1.4 }); W.animal('goat', 33.5, -45.5, { y: 3, wander: 1 }); W.animal('goat', 21, -46.5, { y: 3, rot: 2, scale: 0.7 });
+    W.npc('villager', 21.4, 3, -56.4, 0.6, { key: 'roadRest', anim: { kneel: true } });
+    // the road to Cana: a camel caravan resting past the boulder
+    W.animal('camel', 57.5, -49.6, { y: 4.5, rot: -1.4 }); W.animal('camel', 59.6, -56.6, { y: 4.5, rot: -1.7 });
+    W.npc('servant', 55.6, 4.5, -49.4, 1.4, { key: 'caravanA' }); prop('sacks', 59.6, 4.5, -51.2, 0.3);
+    // Cana plaza: neighbours chatting, a goat getting into the fruit, a donkey by the houses
+    folk([['villager', 77.8, -47.8, 2.4], ['villager2', 79.2, -46.4, -2.6], ['child', 87.4, -64.4, 0.8, { cheer: true }], ['villager3', 71, -51, -1.2], ['servant', 89, -57, -1.6]], 4.5);
+    W.animal('goat', 85.6, -62.4, { y: 4.5, wander: 1.6 }); W.animal('donkey', 69.5, -71, { y: 4.5, rot: 0.6, wander: 0.8 });
+    W.animal('dove', 63, -49, { y: 7.5 }); prop('cart', 80, 4.5, -60.4, -0.4); prop('crates', 89.4, 4.5, -67.6, 0.2);
+    W.house(90, -73, 5, 4, 3.2, '#d8c4a0', { y: 4.5, face: 'z', plant: false });
+    // the wedding courtyard: more guests, dancers, musicians and tables of food
+    feastTable(78.5, -79.6, 7.5, true); feastTable(90.5, -79.6, 7.5, true);
+    folk([['villager3', 90.6, -82, 0.2, { cheer: true }], ['villager2', 88.4, -82.4, -0.3, { cheer: true }], ['child', 89.5, -84.4, 3, { cheer: true }], ['villager', 77.2, -82, 3], ['servant', 80, -82.2, 3],
+      ['villager2', 74, -91.6, 1], ['teacher', 94.2, -91, -1], ['villager', 72.6, -84.6, 1.6]], 7.5);
+    W.bunting(72, 80, 10, -78, 7); W.bunting(88, 96, 10, -78, 7);
+    // Cana's harbor: fishermen, a boat pulled up, a fish stall
+    W.boat(100.5, 0.5, -117.6, { rot: PI / 2 + 0.2, mast: false, len: 6, solid: false });
+    W.stall(66, -111, '#c84a3a', 0, { y: 0.5 }); netRack(87, -117.5, 0.5, true); netRack(62, -118.4, 0.5, true);
+    folk([['villager', 92, -114.2, -0.6], ['villager3', 94.5, -118.6, -1.4, { kneel: true }], ['villager2', 66, -109.3, PI], ['child', 85.6, -113.6, 0.4]], 0.5);
+    W.animal('dove', 74, -116, { y: 0.5 }); W.animal('donkey', 58.5, -117.5, { y: 0.5, rot: -2.4, wander: 0.8 });
+    prop('fishbasket', 66.5, 0.5, -118.6, 0.3); prop('oars', 76.5, 0.5, -118.8, 0); prop('barrel', 57, 0.5, -110.5, 0);
+    // the hillside: thousands came, so fill the terraces with more families on picnic rugs, and sheep by the shore
+    const sitters = [[-96, -155, 0.6], [-86, -162.5, 0.6], [-78.5, -161.5, 0.6], [-69, -155.5, 0.6], [-55, -161.5, 0.6], [-48, -152.5, 0.6], [-34.5, -155.5, 0.6],
+      [-93, -170.5, 3], [-92.5, -177, 3], [-77, -173.5, 3], [-69.5, -179, 3], [-40, -179.5, 3],
+      [-91.5, -186.5, 5.5], [-78.5, -185.5, 5.5], [-50.5, -185, 5.5], [-45.5, -194, 5.5],
+      [-62, -152, 0.6], [-86, -152.5, 0.6], [-44, -164.5, 0.6], [-82, -180, 3], [-36, -176.5, 3], [-72, -203, 8.5], [-52, -202, 8.5], [-56, -213.5, 8.5]];
+    sitters.forEach((p, i) => W.npc(X.pick(['villager', 'villager2', 'villager3', 'child', 'servant']), p[0], p[2], p[1], X.rnd(-0.6, 0.6) + PI * (p[2] > 5 ? 0 : 1), { key: 'sitB' + i, anim: { kneel: true } }));
+    [[-84, -158, 0.6], [-72, -158, 0.6], [-50, -158, 0.6], [-90, -174, 3], [-74, -176, 3], [-43, -175, 3], [-84, -188, 5.5], [-53, -188, 5.5]].forEach(p => W.rugMat(p[0], p[1], 2.6, 2, null, p[2]));
+    W.animal('sheep', -97, -163.5, { y: 0.6, wander: 1.2 }); W.animal('sheep', -94.5, -163.8, { y: 0.6, wander: 1 }); W.animal('donkey', -38, -152.5, { y: 0.6, rot: 2, wander: 1 });
+    // Gennesaret at dawn: the sick are carried down to meet Jesus
+    W.box(-9.2, 0.6, -368.6, 1.2, 0.08, 2.2, '#c8a860', { solid: false }); W.npc('villager', -9.2, 0.75, -368.6, PI / 2, { key: 'genSick1', anim: { lie: true } });
+    W.box(9.4, 0.6, -369.4, 1.2, 0.08, 2.2, '#c8a860', { solid: false }); W.npc('villager3', 9.4, 0.75, -369.4, -PI / 2, { key: 'genSick2', anim: { lie: true } });
+    folk([['villager2', -7.8, -370.4, 2, { kneel: true }], ['child', 8, -371, -2], ['villager', -12, -366, 1.2]], 0.6);
+    W.stall(-10, -357, '#e8c040', 0, { y: 0.6 }); folk([['villager2', 11, -358, -2.4], ['villager', 12.4, -359.8, -2], ['villager3', -12.4, -370.6, 1.4]], 0.6);
+    W.animal('donkey', 12, -372, { y: 0.6, rot: -2 }); W.boat(7, -0.5, -351, { rot: PI / 2, mast: false, len: 5, solid: false });
     return { start: [0, 0, 4], theme: DAY };
   }
 };

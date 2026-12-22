@@ -462,6 +462,15 @@ X.animFig = function (f, s, dt) {
   f.body.position.y = bob;
   if (f.wings) { const fl = s.glide || s.air ? Math.sin(f.t * 10) * 0.35 : Math.sin(f.t * 2) * 0.08; f.wings.children[0].rotation.y = 0.5 + fl; f.wings.children[1].rotation.y = -0.5 - fl; }
   if (s.kneel) { f.legL.rotation.x = -1.4; f.legR.rotation.x = -1.4; f.body.position.y = -0.38; }
+  // riding an animal: sit astride the saddle (s.lift raises the whole figure onto it), hands forward on the reins, bobbing with the gait
+  if (s.ride) {
+    const g = Math.min(1, (s.rideSpeed || 0) / 6), bb = Math.abs(Math.sin(f.t * 9)) * 0.07 * g;
+    f.body.position.y = (s.lift || 0) + bb;
+    if (!f.def.skirt) { f.legL.rotation.x = -1.35; f.legR.rotation.x = -1.35; f.legL.rotation.z = -0.28; f.legR.rotation.z = 0.28; }
+    f.armL.rotation.x = -0.7; f.armR.rotation.x = -0.7; f.armL.rotation.z = 0.15; f.armR.rotation.z = -0.15;
+  } else if (f.legL.rotation.z) { f.legL.rotation.z *= 0.8; f.legR.rotation.z *= 0.8; if (Math.abs(f.legL.rotation.z) < 0.01) f.legL.rotation.z = f.legR.rotation.z = 0; }
+  // a friendly wave (town folk greeting you)
+  if (s.wave) { f.armR.rotation.x = -2.7; f.armR.rotation.z = 0.35 + Math.sin(f.t * 12) * 0.35; }
   if (s.pray) { f.armL.rotation.x = -1.2; f.armR.rotation.x = -1.2; f.armL.rotation.z = 0.35; f.armR.rotation.z = -0.35; }
   if (s.lie) { f.root.rotation.x = -Math.PI / 2; }
 };
