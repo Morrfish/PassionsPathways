@@ -38,7 +38,7 @@ window.FAMILY_TREE = {
       { id:"siren", star:"Siren", color:"#f0a93b", title:"Siren: Sketchbook World", url:"games/siren/", cover:"games/siren/sprites/cover.webp", banner:"games/siren/sprites/banner.webp", titled:true, ready:true, blurb:"Siren got pulled into her sketchbook! On every page, draw something, build with blocks, then run through your own level to get home." }
     ]},
     { name: "Jacob & Bethany", people: [
-      { id:"jacob", star:"Jacob", color:"#d9573b" },
+      { id:"jacob", star:"Jacob", color:"#2a8cff", title:"Jacob: Help Desk Hero", url:"games/jacob/", cover:"games/jacob/sprites/cover.webp", banner:"games/jacob/sprites/banner.webp", titled:true, ready:true, blurb:"Aliens zapped all the tech! Fix the gear, combine it into gadgets and defend the server room. 12 levels, 3 boss saucers." },
       { id:"bethany", star:"Bethany", color:"#7a6bd6" }
     ]}
   ]

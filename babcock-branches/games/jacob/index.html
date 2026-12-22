@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Jacob: Help Desk Hero</title>
+<meta name="description" content="Aliens broke all the tech! Jacob fixes the gear, combines it into gadgets and defends the building. Twelve levels and three boss saucers.">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0d1830;color:#fff;font-family:"Trebuchet MS",system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#frame{position:relative;flex:none;width:min(100vw,calc(100vh*960/560));width:min(100vw,calc(100dvh*960/560));aspect-ratio:960/560;container-type:inline-size}
+/* phone held upright: the game turns itself sideways so it fills the screen */
+html.turn #frame{width:min(100vh,calc(100vw*960/560));width:min(100dvh,calc(100vw*960/560));transform:rotate(90deg)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:6px}
+.ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2.5%;background:rgba(8,18,40,.9);border-radius:6px}
+.ov.on{display:flex}
+.ov h1{margin:0 0 .15em;font-size:clamp(22px,6cqw,54px);color:#6fe3ff;text-shadow:0 4px 0 #14506a}
+.ov h1.logo{line-height:0}.ov h1.logo img{width:min(38%,360px);height:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+.ov h2{margin:0 0 .3em;font-size:clamp(18px,4.4cqw,40px);color:#6fe3ff}
+.ov p{margin:.15em 0 .6em;font-size:clamp(11px,2.1cqw,18px);max-width:40em;line-height:1.35;color:#f0e8ff}
+.btn{font:inherit;font-weight:bold;font-size:clamp(15px,3cqw,24px);padding:.5em 1.5em;margin:.25em;border:0;border-radius:999px;background:#22b86a;color:#fff;box-shadow:0 5px 0 #0f6a3a;cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #0f6a3a}
+.btn.alt{background:#4a6fd0;box-shadow:0 5px 0 #263f85}
+.back{position:absolute;left:1.2%;bottom:1.5%;font-size:clamp(10px,1.6cqw,14px);color:#ffe9b8;text-decoration:none;background:rgba(0,0,0,.45);padding:.3em .8em;border-radius:999px;z-index:3}
+body.playing .back{display:none}
+.lvh{margin:.1em 0 .3em;font-size:clamp(11px,2cqw,17px);color:#ffd84a;font-weight:bold}
+#levels{display:grid;grid-template-columns:repeat(6,1fr);gap:.8cqw;width:min(78%,680px);margin:0 auto .5em}
+.lv{font:inherit;font-weight:bold;font-size:clamp(13px,2.4cqw,21px);padding:.3em 0;border:0;border-radius:12px;background:#2a8cff;color:#fff;box-shadow:0 4px 0 #134a96;cursor:pointer}
+.lv.done{background:#35b36b;box-shadow:0 4px 0 #1c6a3c}.lv.lock{background:#4a4458;box-shadow:0 4px 0 #26222e;opacity:.6;cursor:default}
+.lv:active{transform:translateY(2px)}
+.lv small{display:block;font-size:.5em;font-weight:normal;line-height:1}
+#fs{position:absolute;right:1.2%;bottom:1.5%;margin:0;font-size:clamp(11px,2cqw,16px);background:#3a2b55;box-shadow:0 4px 0 #1c1430}
+.pic{height:44%;width:auto;border-radius:10px;margin-bottom:.4em}
+.tp{position:absolute;left:9%;top:2.5%;height:18cqw;width:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6));pointer-events:none}
+.rows{width:min(86%,720px);max-height:54%;overflow:auto;margin:0 auto .4em;text-align:left;touch-action:pan-y}
+.row{display:flex;align-items:center;gap:1.2cqw;background:rgba(255,255,255,.08);border-radius:12px;padding:.5cqw 1.4cqw;margin:.5cqw 0;font-size:clamp(11px,2cqw,17px)}
+.row b{flex:none;width:11em;color:#ffd84a}.row span{flex:1;color:#dfe9ff}.row .btn{font-size:clamp(11px,1.9cqw,16px);padding:.35em .9em;margin:0;white-space:nowrap}
+.row .btn[disabled]{background:#4a5266;box-shadow:0 5px 0 #2a2f3c;opacity:.7}
+.row.unk b,.row.unk span{color:#8f9ab8}
+.small{font-size:clamp(11px,2cqw,16px) !important;padding:.4em 1.1em !important}
+</style>
+</head>
+<body>
+<div id="stage"><div id="frame">
+  <canvas id="c" width="960" height="560"></canvas>
+  <a class="back" href="../../">&larr; Babcock Branches</a>
+  <div class="ov on" id="title">
+    <img class="tp" id="tp" alt="Jacob" hidden>
+    <h1 id="logo">Jacob: Help Desk Hero</h1>
+    <p>Alien saucers zapped every gadget in the building! Jacob from IT has to <b>FIX</b> the broken gear, <b>COMBINE</b> it into home-made alien-stoppers, then <b>DEFEND</b> the server room.</p>
+    <p id="how">Tap or drag to fix things. Drag two fixed things together to invent a gadget. In battle, put gadgets on the round pads and tap aliens to throw a wrench.</p>
+    <div class="lvh">Pick a level (finish one to open the next) &nbsp; <span id="bolts"></span></div>
+    <div id="levels"></div>
+    <div><button class="btn alt small" id="upB">Upgrades</button><button class="btn alt small" id="bookB">Recipe book</button></div>
+    <button class="btn" id="fs">&#x26F6; Full screen</button>
+  </div>
+  <div class="ov" id="story">
+    <img class="pic" id="storyI" alt="" hidden>
+    <h2 id="storyT"></h2><p id="storyP"></p>
+    <div><button class="btn" id="storyB">Grab the toolkit!</button></div>
+  </div>
+  <div class="ov" id="end">
+    <img class="pic" id="endI" alt="" hidden>
+    <h2 id="endT"></h2><p id="endP"></p>
+    <div><button class="btn" id="endA"></button><button class="btn alt" id="endU">Upgrades</button><button class="btn alt" id="endB">Levels</button></div>
+  </div>
+  <div class="ov" id="shop">
+    <h2>Upgrades</h2><p id="shopP"></p>
+    <div class="rows" id="shopL"></div>
+    <div><button class="btn" id="shopB">Done</button></div>
+  </div>
+  <div class="ov" id="book">
+    <h2>Recipe book</h2><p>Drag two fixed things together on the workbench to invent these.</p>
+    <div class="rows" id="bookL"></div>
+    <div><button class="btn" id="bookX">Close</button></div>
+  </div>
+</div></div>
+<script>
+// Art that exists in sprites/ (as .webp). Add a name here when its picture is added; everything else is drawn in code.
+window.JACOB_ART = [];
+(function(){
+  var m = matchMedia('(orientation:portrait) and (pointer:coarse)'), root = document.documentElement;
+  function f(){ root.classList.toggle('turn', m.matches); }
+  f(); if(m.addEventListener) m.addEventListener('change', f); else m.addListener(f);
+  var b = document.getElementById('fs');
+  if(!root.requestFullscreen) b.style.display = 'none';
+  b.onclick = function(){
+    if(document.fullscreenElement){ document.exitFullscreen(); return; }
+    root.requestFullscreen().then(function(){ if(screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){}); }).catch(function(){});
+  };
+})();
+</script>
+<script src="game.js?v=1"></script>
+</body>
+</html>
