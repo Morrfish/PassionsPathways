@@ -343,7 +343,7 @@ function moveY(p, dy){
   var c0 = Math.floor(p.x/T), c1 = Math.floor((p.x + p.w - 1)/T), c, r;
   p.ground = false;
   if(dy >= 0){
-    r = Math.floor((p.y + p.h - .001)/T); for(c = c0; c <= c1; c++) if(solid(c, r)){ p.y = r*T - p.h; p.vy = 0; p.ground = true; break; }
+    r = Math.floor((p.y + p.h + .5)/T); for(c = c0; c <= c1; c++) if(solid(c, r)){ p.y = r*T - p.h; p.vy = 0; p.ground = true; break; }
     S.ents.forEach(function(e){ if(e.t === 'lift' && p.x + p.w > e.x + 4 && p.x < e.x + e.w - 4 && feet0 <= e.y + 6 && p.y + p.h >= e.y - .5){ p.y = e.y - p.h; p.vy = 0; p.ground = true; p.ride = e; } });
   } else {
     r = Math.floor(p.y/T); for(c = c0; c <= c1; c++) if(solid(c, r)){ p.y = (r + 1)*T; p.vy = 0; break; }
@@ -812,7 +812,7 @@ function hud(){
 }
 
 // ---------- loop ----------
-function tick(dt){ while(dt > 0){ var s = Math.min(dt, 1/60); refresh(); update(s); quick = {}; quickT = {}; dt -= s; if(!running) break; } }
+function tick(dt){ var n = Math.ceil(dt*45 - 1e-9) || 1, s = dt/n; while(n-- > 0){ refresh(); update(s); quick = {}; quickT = {}; if(!running) break; } }   // equal steps: a tiny leftover step used to lift him off the ground for a frame
 function frame(ts){
   requestAnimationFrame(frame);
   if(!S) return;
