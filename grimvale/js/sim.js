@@ -549,9 +549,11 @@
   /* someone joins while a match is running: they take over a computer player (the smaller team first) */
   S.takeBot = function (name, key) {
     const n = [0, 1].map(t => S.players.filter(p => p.team === t && !p.bot).length), order = n[0] <= n[1] ? [0, 1] : [1, 0];
-    for (const t of order) { const b = S.players.find(p => p.bot && p.team === t); if (b) { b.bot = false; b.ai = null; b.remote = true; b.name = name; b.key = key; b.inp = { mx: 0, mz: 0, jump: false, fire: false, alt: false, press: [] }; b.tpSeq++; S.imp.push([b.id, { tp: [b.x, b.y, b.z, b.yaw], q: b.tpSeq }]); S.rosterDirty = true; return b; } }
+    /* seats whose player dropped are kept for them while any other computer player is free */
+    for (const held of [false, true]) for (const t of order) { const b = S.players.find(p => p.bot && p.team === t && !!p.tok === held); if (b) return S.seat(b, name, key); }
     return null;
   };
+  S.seat = function (b, name, key) { b.bot = false; b.ai = null; b.remote = true; b.name = name; b.key = key; b.inp = { mx: 0, mz: 0, jump: false, fire: false, alt: false, press: [] }; b.tpSeq++; S.imp.push([b.id, { tp: [b.x, b.y, b.z, b.yaw], q: b.tpSeq }]); S.rosterDirty = true; return b; };
   /* someone leaves: a computer player takes their place */
   S.toBot = function (p) { p.bot = true; p.remote = false; p.name = H[p.hero].name; GC.botInit(p, S.diff, p.id); p.inp = { mx: 0, mz: 0, jump: false, fire: false, alt: false, press: [] }; S.rosterDirty = true; };
 

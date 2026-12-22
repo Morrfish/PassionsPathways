@@ -101,7 +101,7 @@
   Net.canVoice = () => !FAKE && !!(Net.peer && Net.peer.call && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
   Net.call = function (id, stream) { try { return Net.peer && Net.peer.call ? Net.peer.call(Net.peerId(id), stream) : null; } catch (e) { return null; } };
   Net.leave = function (quiet) {
-    if (Net.peer) { try { Net.peer.destroy(); } catch (e) { } }
+    if (Net.peer) { const p = Net.peer, end = () => { try { p.destroy(); } catch (e) { } }; if (Net.isHost && Net.online && !FAKE) setTimeout(end, 300); else end(); }
     Net.peer = null; Net.online = false; Net.isHost = false; Net.conns = {}; Net.hostConn = null; Net.code = null;
     if (!quiet) status('offline');
   };
