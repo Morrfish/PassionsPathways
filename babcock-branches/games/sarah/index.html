@@ -22,6 +22,11 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-rad
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #7a2c12}
 .btn.alt{background:#3a6a9a;box-shadow:0 5px 0 #1d3a58}
 .ov h1.logo{line-height:0}.ov h1.logo img{width:min(46%,440px);height:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+/* title with the banner picture: the logo is in the picture, so the words sit in a panel at the bottom */
+.ov.art{background:#1e1208 url(sprites/banner.webp) 12% 0/cover no-repeat;justify-content:flex-end;padding:0 0 1.2%}
+.ov.art h1{display:none}
+.ov.art .tbox{background:rgba(30,18,8,.8);border-radius:1.6cqw;padding:1% 2.5% .6%;max-width:88%}
+.ov.art p{margin:.15em 0 .45em;font-size:clamp(10px,1.9cqw,17px)}
 .back{position:absolute;left:1.2%;bottom:1.5%;font-size:clamp(10px,1.6cqw,14px);color:#f3e2c0;text-decoration:none;background:rgba(0,0,0,.45);padding:.3em .8em;border-radius:999px;z-index:5;display:none}
 .back.on{display:block}
 #fs{position:absolute;right:1.2%;bottom:1.5%;margin:0;font-size:clamp(11px,2cqw,16px);background:#4a3a2b;box-shadow:0 4px 0 #261d14}
@@ -38,9 +43,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-rad
   <a class="back on" id="back" href="../../">&larr; Babcock Branches</a>
   <div class="ov on" id="title">
     <h1 id="logo">SARAH: SADDLE UP</h1>
-    <p>Pick a horse, give it a name, and ride Sarah over the jumps on 12 courses. Then build your own course and share it with the family!</p>
+    <div class="tbox"><p>Pick a horse, give it a name, and ride Sarah over the jumps on 12 courses. Then build your own course and share it with the family!</p>
     <p><b>How to play:</b> tap (or press Space) to hop a small jump. HOLD for a big jump over tall or wide ones. Hold the DUCK button (or the Down key) under low branches. Five mistakes and the ride is over.</p>
-    <div><button class="btn" id="play">Saddle up!</button></div>
+    <div><button class="btn" id="play">Saddle up!</button></div></div>
     <button class="btn" id="fs">&#x26F6; Full screen</button>
   </div>
   <div class="ov" id="share">
@@ -52,8 +57,11 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-rad
   </div>
 </div></div>
 <script>
-// Pictures that exist in sprites/ as <name>.webp. Empty for now: the game draws everything itself until the art arrives.
-window.SARAH_ART = [];
+// Pictures that exist in sprites/ as <name>.webp. Anything not listed here is drawn by the game itself.
+window.SARAH_ART = ['horse-bay', 'horse-black', 'horse-palomino', 'horse-grey', 'horse-chestnut', 'horse-paint', 'horse-stand', 'horse-happy',
+  'jumps-a', 'jumps-b', 'extras', 'fx', 'icons', 'ribbons', 'bows', 'faces', 'portrait', 'win', 'oops', 'logo',
+  'bg-paddock', 'bg-meadow', 'bg-forest', 'bg-beach', 'bg-arena', 'bg-show', 'bg-stable', 'banner'];
+if(window.SARAH_ART.indexOf('banner') >= 0) document.getElementById('title').classList.add('art');
 (function(){
   var m = matchMedia('(orientation:portrait) and (pointer:coarse)'), root = document.documentElement;
   function f(){ root.classList.toggle('turn', m.matches); }
@@ -66,6 +74,6 @@ window.SARAH_ART = [];
   };
 })();
 </script>
-<script src="game.js?v=1"></script>
+<script src="game.js?v=2"></script>
 </body>
 </html>

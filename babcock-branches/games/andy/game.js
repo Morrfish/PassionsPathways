@@ -32,28 +32,38 @@ function tex(n, cb){
 }
 var MATS = {};
 function mat(n, color, rep, opt){
-  var key = n + '|' + color + '|' + (rep || 1); if(MATS[key]) return MATS[key];
+  var rot = opt && opt.rot, key = n + '|' + color + '|' + (rep || 1) + '|' + (rot || 0); if(MATS[key]) return MATS[key];
+  if(rot){ opt = Object.assign({}, opt); delete opt.rot; }
   var m = MATS[key] = new T.MeshLambertMaterial(Object.assign({color:color}, opt || {}));
-  if(n) tex(n, function(t){ if(rep){ t = t.clone(); t.repeat.set(rep, rep); t.needsUpdate = true; } m.map = t; m.color.set(0xffffff); m.needsUpdate = true; });
+  // rep is how many times the picture repeats (one number, or [across, up]); rot turns it
+  if(n) tex(n, function(t){ if(rep || rot){ t = t.clone(); var r = rep || 1; t.repeat.set(r[0] || r, r[1] || r); if(rot){ t.center.set(.5, .5); t.rotation = rot; } t.needsUpdate = true; } m.map = t; m.color.set(0xffffff); m.needsUpdate = true; });
   return m;
 }
 var IMG = {};
-['icons','Andy-faces','finds-a','finds-b','finds-c'].forEach(function(n){ if(!have(n)) return; var i = new Image(); i.onload = function(){ IMG[n] = i; }; i.src = 'tex/' + n + '.webp'; });
+['icons','Andy-faces','finds-a','finds-b','finds-c','fx-sparkle','shapes'].forEach(function(n){ if(!have(n)) return; var i = new Image(); i.onload = function(){ IMG[n] = i; }; i.src = 'tex/' + n + '.webp'; });
 var dot = (function(){ var c = document.createElement('canvas'); c.width = c.height = 64; var x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 2, 32, 32, 31); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.6, 'rgba(255,255,255,.85)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
 
+// 2 by 2 sheets of splashes: one flat picture that always faces you, showing one of the four at a time
+function fxSprite(n, size){
+  if(!have(n)) return null;
+  var m = new T.SpriteMaterial({transparent:true, depthWrite:false, fog:false, opacity:0}), sp = new T.Sprite(m); sp.scale.setScalar(size); sp.visible = false; sp.frustumCulled = false;
+  loader.load('tex/' + n + '.webp', function(t){ t.colorSpace = T.SRGBColorSpace; t.repeat.set(.5, .5); m.map = t; m.opacity = 1; m.needsUpdate = true; });
+  sp.frame = function(i){ if(m.map) m.map.offset.set((i % 2)*.5, i < 2 ? .5 : 0); };
+  return sp;
+}
 // ---------- the kinds of ground ----------
 // hard: how slowly it washes away. spray: how much flies around.
 var GROUND = {
-  grass:   {name:'grass',    c:'#4dab38', s:['#3c922e','#63c148','#57b83e','#479f34'], hard:1.1},
-  topsoil: {name:'topsoil',  c:'#6a4425', s:['#5a381d','#7a5230','#4e2f18','#82603c'], hard:1},
-  clay:    {name:'clay',     c:'#c5643a', s:['#b4572f','#d47648','#a94e2a'], hard:1.6, blob:1},
-  sand:    {name:'sand',     c:'#e6cf8a', s:['#dcc27a','#f0dc9c','#d4b96e'], hard:.7},
-  gravel:  {name:'gravel',   c:'#8f8a7d', s:['#b0aa9a','#6f6b60','#c4b89a','#7d7466','#a39a86'], hard:1.4, blob:2, spray:3},
-  rock:    {name:'rock',     c:'#7b7f88', s:['#6c7078','#8b9098','#5e626a'], hard:3, crack:1, rock:1},
-  mud:     {name:'mud',      c:'#5b3b22', s:['#4d301a','#6a472b','#3f2714'], hard:.6, blob:1},
-  asphalt: {name:'asphalt',  c:'#3b3c41', s:['#2f3034','#4a4b50','#55565a'], hard:2.6},
-  concrete:{name:'concrete', c:'#c9c6bd', s:['#bdbab1','#d4d1c9','#b3b0a6'], hard:2.6, slab:1},
-  snow:    {name:'snow',     c:'#f1f5fa', s:['#e2eaf5','#ffffff','#d8e3f2'], hard:.5}
+  grass:   {name:'grass',    c:'#479d02', s:['#2c8503','#469d02','#66b601'], hard:1.1},
+  topsoil: {name:'topsoil',  c:'#522812', s:['#391a0b','#512711','#6c3719'], hard:1},
+  clay:    {name:'clay',     c:'#d25215', s:['#bd410b','#d55214','#e46221'], hard:1.6, blob:1},
+  sand:    {name:'sand',     c:'#f1c05c', s:['#e5ac47','#f2c059','#fbd475'], hard:.7},
+  gravel:  {name:'gravel',   c:'#76685f', s:['#50433b','#73655c','#a09187'], hard:1.4, blob:2, spray:3},
+  rock:    {name:'rock',     c:'#5b5a5c', s:['#424144','#5b5a5c','#757274'], hard:3, crack:1, rock:1},
+  mud:     {name:'mud',      c:'#5d3c2c', s:['#482b1d','#5d3a29','#715042'], hard:.6, blob:1},
+  asphalt: {name:'asphalt',  c:'#454241', s:['#353539','#3e3d41','#63574a'], hard:2.6},
+  concrete:{name:'concrete', c:'#beb8b0', s:['#ada7a0','#c0bab1','#ccc5bc'], hard:2.6, slab:1},
+  snow:    {name:'snow',     c:'#d8e4f8', s:['#c0d4f0','#dbe6f9','#ecf1fc'], hard:.5}
 };
 var GTEX = {};
 function groundTex(k){
@@ -71,7 +81,8 @@ function groundTex(k){
   var t = GTEX[k] = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping;
   return t;
 }
-function setGround(u, k){ u.value = groundTex(k); tex('ground-' + k, function(t){ u.value = t; }); }
+var GREP = {grass:.62, topsoil:.5, clay:.4, sand:.42, gravel:.5, rock:.36, mud:.42, asphalt:.25, concrete:.4, snow:.3};
+function setGround(u, k, axis){ GU.rp.value[axis] = have('ground-' + k) ? GREP[k] : .33; u.value = groundTex(k); tex('ground-' + k, function(t){ u.value = t; }); }
 
 // ---------- things to find ----------
 // sheet + index: where the picture is on ChatGPT's sheets (4 across, 2 down). dino: a piece of the skeleton.
@@ -215,16 +226,16 @@ var geo = new T.BufferGeometry(), POS = new Float32Array(N*N*3), NOR = new Float
   geo.setAttribute('adep', new T.BufferAttribute(dep, 1)); geo.setAttribute('atgt', new T.BufferAttribute(tgt, 1));
   geo.boundingSphere = new T.Sphere(new T.Vector3(0, 0, 0), HALF*1.6);
 })();
-var GU = {t0:{value:null}, t1:{value:null}, t2:{value:null}, t3:{value:null}, d1:{value:9}, d2:{value:9}, rep:{value:1/3}, sun:{value:SUN}, fogC:{value:new T.Color(0xbfe0ff)}, fogN:{value:40}, fogF:{value:170}, time:{value:0}};
+var GU = {t0:{value:null}, t1:{value:null}, t2:{value:null}, t3:{value:null}, d1:{value:9}, d2:{value:9}, rp:{value:new T.Vector4(.33, .33, .33, .33)}, sun:{value:SUN}, fogC:{value:new T.Color(0xbfe0ff)}, fogN:{value:40}, fogF:{value:170}, time:{value:0}};
 var gmat = new T.ShaderMaterial({uniforms:GU,
-  vertexShader:'attribute float adep; attribute float atgt; uniform float rep; varying vec2 vUv; varying vec3 vN; varying float vD; varying float vT; varying float vF;' +
-    'void main(){ vUv = position.xz*rep; vN = normal; vD = adep; vT = atgt; vec4 mv = modelViewMatrix*vec4(position, 1.); vF = -mv.z; gl_Position = projectionMatrix*mv; }',
-  fragmentShader:'uniform sampler2D t0; uniform sampler2D t1; uniform sampler2D t2; uniform sampler2D t3; uniform float d1; uniform float d2; uniform float time; uniform float fogN; uniform float fogF; uniform vec3 fogC; uniform vec3 sun;' +
+  vertexShader:'attribute float adep; attribute float atgt; varying vec2 vUv; varying vec3 vN; varying float vD; varying float vT; varying float vF;' +
+    'void main(){ vUv = position.xz; vN = normal; vD = adep; vT = atgt; vec4 mv = modelViewMatrix*vec4(position, 1.); vF = -mv.z; gl_Position = projectionMatrix*mv; }',
+  fragmentShader:'uniform sampler2D t0; uniform sampler2D t1; uniform sampler2D t2; uniform sampler2D t3; uniform vec4 rp; uniform float d1; uniform float d2; uniform float time; uniform float fogN; uniform float fogF; uniform vec3 fogC; uniform vec3 sun;' +
     'varying vec2 vUv; varying vec3 vN; varying float vD; varying float vT; varying float vF;' +
-    'void main(){ vec3 c = texture2D(t0, vUv).rgb;' +
-    ' c = mix(c, texture2D(t1, vUv).rgb, smoothstep(.03, .1, vD));' +
-    ' c = mix(c, texture2D(t2, vUv).rgb, smoothstep(d1 - .05, d1 + .05, vD));' +
-    ' c = mix(c, texture2D(t3, vUv).rgb, smoothstep(d2 - .05, d2 + .05, vD));' +
+    'void main(){ vec3 c = texture2D(t0, vUv*rp.x).rgb;' +
+    ' c = mix(c, texture2D(t1, vUv*rp.y).rgb, smoothstep(.03, .1, vD));' +
+    ' c = mix(c, texture2D(t2, vUv*rp.z).rgb, smoothstep(d1 - .05, d1 + .05, vD));' +
+    ' c = mix(c, texture2D(t3, vUv*rp.w).rgb, smoothstep(d2 - .05, d2 + .05, vD));' +
     ' float inside = step(.01, vT), done = inside*smoothstep(vT - .09, vT - .02, vD);' +
     ' c = mix(c, c*vec3(.5, .62, .85) + vec3(0., .02, .06), done*.6);' +          // finished floor looks dark and wet
     ' c += inside*(1. - done)*vec3(.1, .085, 0.)*(.6 + .4*sin(time*3.));' +       // the part still to dig glows a little
@@ -261,50 +272,52 @@ function stepPuffs(dt){ for(var i = 0; i < PN; i++){ if(pl[i] <= 0) continue; pl
 // ---------- the wand in Andy's hands, and the jet ----------
 var wand = new T.Group();
 (function(){
-  var silver = mat('tex-wand', 0xc3cad2), grip = mat('tex-wand-grip', 0x222226), glove = mat('tex-glove', 0xc99a5a), hose = mat('tex-hose', 0xf2c21a), vest = mat('tex-vest', 0xd7f032);
+  var silver = mat('tex-wand', 0xc3cad2), grip = mat('tex-wand-grip', 0x222226), glove = mat('tex-glove', 0xc99a5a), hose = mat('tex-hose', 0xf2c21a, [1, .7], {rot:1.5708}), vest = mat('', 0xe7a478);
   cyl(wand, silver, .022, 1.15, 0, 0, -.35, 1.5708); cyl(wand, grip, .032, .3, 0, 0, .12, 1.5708); cyl(wand, grip, .03, .16, 0, -.07, -.3, 0);
   cone(wand, mat('', 0xe0a020), .045, .12, 0, 0, -.96, -1.5708); cyl(wand, hose, .03, .5, 0, -.14, .38, .6);
   sph(wand, glove, .06, .055, .08, 0, -.01, .12); sph(wand, glove, .058, .055, .07, 0, -.1, -.3);
-  cyl(wand, vest, .055, .5, .05, -.2, .42, .9, 0, -.2); cyl(wand, vest, .055, .5, -.12, -.3, -.02, 1.2, 0, .5);
+  cyl(wand, vest, .05, .5, .05, -.2, .42, .9, 0, -.2); cyl(wand, vest, .05, .5, -.12, -.3, -.02, 1.2, 0, .5);
   wand.position.set(.26, -.26, -.42); wand.rotation.set(-.08, .13, 0); vscene.add(wand);
 })();
 var jetGeo = new T.CylinderGeometry(.15, .03, 1, 8, 1, true); jetGeo.rotateX(Math.PI/2);
 var jet = new T.Mesh(jetGeo, new T.MeshBasicMaterial({color:0xcfefff, transparent:true, opacity:.62, depthWrite:false})), jet2 = new T.Mesh(jetGeo, new T.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:.8, depthWrite:false}));
 jet.visible = jet2.visible = false; jet.frustumCulled = jet2.frustumCulled = false; scene.add(jet); scene.add(jet2);
+var splash = fxSprite('fx-water', 1.3), mudS = fxSprite('fx-mud', 1.1); if(splash) scene.add(splash); if(mudS) scene.add(mudS);
 
 // ---------- scenery ----------
 var sky = new T.Mesh(new T.SphereGeometry(300, 24, 12), new T.MeshBasicMaterial({side:T.BackSide, fog:false, depthWrite:false})); scene.add(sky);
-var SKY = {day:['#2f7fe0', '#8cc4f5', '#d8efff', 0xcfe8fb], sunset:['#4a4a9a', '#f08a5a', '#ffd9a0', 0xf7c9a0], snow:['#9aa7b5', '#c9d2dc', '#eef2f6', 0xe4e9ef]}, SKYT = {};
+var SKY = {day:['#2f7fe0', '#8cc4f5', '#d8efff', 0x9bdcfb], sunset:['#4a4a9a', '#f08a5a', '#ffd9a0', 0xfbc070], snow:['#9aa7b5', '#c9d2dc', '#eef2f6', 0xc3d0e4]}, SKYT = {};
 function skyTex(k){ if(SKYT[k]) return SKYT[k]; var c = document.createElement('canvas'); c.width = 16; c.height = 256; var x = c.getContext('2d'), gr = x.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, SKY[k][0]); gr.addColorStop(.42, SKY[k][1]); gr.addColorStop(.5, SKY[k][2]); gr.addColorStop(1, SKY[k][2]); x.fillStyle = gr; x.fillRect(0, 0, 16, 256); var t = SKYT[k] = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; }
 var world = new T.Group(); scene.add(world);
 function truck(){
-  var G = new T.Group(), white = mat('tex-truck', 0xf2f2ee), stripe = mat('tex-truck-stripe', 0xe8b21a), tank = mat('tex-tank', 0xb9c0c8);
+  var G = new T.Group(), white = mat('tex-truck', 0xf2f2ee), stripe = mat('tex-truck-stripe', 0xe8b21a, [14, 1]), stripe2 = mat('tex-truck-stripe', 0xe8b21a, [3, 2]), tank = mat('tex-tank', 0xb9c0c8, [2, 2]);
   box(G, white, 2.2, 2, 2.3, 2.9, 1.5, 0); box(G, mat('', 0x9fd0ee), 1.2, .8, 2.32, 3.3, 2, 0); box(G, mat('', 0x33363c), 6.6, .4, 2.2, .6, .7, 0);
-  cyl(G, tank, 1.05, 3.8, -.6, 2, 0, 0, 0, 1.5708); box(G, stripe, 6.6, .3, 2.34, .6, 1.02, 0); box(G, stripe, .1, 1.2, 2.3, -2.72, 1.6, 0);
+  cyl(G, tank, 1.05, 3.8, -.6, 2, 0, 0, 0, 1.5708); box(G, stripe, 6.6, .3, 2.34, .6, 1.02, 0); box(G, stripe2, .1, 1.2, 2.3, -2.72, 1.6, 0);
   [-1.9, -.6, 2.8].forEach(function(x){ [-1.05, 1.05].forEach(function(z){ cyl(G, M.black, .5, .35, x, .5, z, 1.5708); }); });
   cyl(G, M.orange, .12, .1, 2.9, 2.55, 0); return G;
 }
 function cone3(x, z){ var G = new T.Group(), m = mat('tex-cone', 0xf2761a); box(G, m, .36, .04, .36, 0, .02, 0); cone(G, m, .14, .5, 0, .29, 0); cyl(G, M.white, .085, .08, 0, .26, 0); G.position.set(x, 0, z); return G; }
+function barrier(x, z, ry){ var G = new T.Group(), leg = mat('', 0x33363c); box(G, mat('tex-vest', 0xd7f032, [2, 1]), 1.6, .5, .05, 0, .78, 0); [-.7, .7].forEach(function(q){ box(G, leg, .06, 1.05, .06, q, .52, .12, .22); box(G, leg, .06, 1.05, .06, q, .52, -.12, -.22); }); G.position.set(x, 0, z); G.rotation.y = ry || 0; return G; }
 function tree(x, z, s, snow){ var G = new T.Group(); cyl(G, mat('', 0x6b4a2a), .22*s, 1.4*s, 0, .7*s, 0); cone(G, mat('', snow ? 0xdfeaf2 : 0x2f8a3a), 1.3*s, 2.4*s, 0, 2.4*s, 0); cone(G, mat('', snow ? 0xf4f8fb : 0x3a9c46), 1*s, 1.9*s, 0, 3.6*s, 0); G.position.set(x, 0, z); return G; }
 
 // ---------- a job ----------
-var LINE = {sand:0xff2a7a, snow:0xff2a7a, concrete:0xff2a7a};
+var LINE = {sand:0xff2a7a, snow:0xff2a7a, concrete:0xff2a7a, grass:0xff2a7a, asphalt:0xff2a7a, gravel:0xff2a7a};
 var S = null, running = false, firing = false, keys = {}, stick = null, look = {x:0, y:0}, locked = false, last = 0;
-function clearWorld(){ while(world.children.length) world.remove(world.children[0]); for(var i = 0; i < PN; i++){ pl[i] = 0; pp[i*3 + 1] = -99; } jet.visible = jet2.visible = false; }
+function clearWorld(){ if(splash) splash.visible = false; if(mudS) mudS.visible = false; while(world.children.length) world.remove(world.children[0]); for(var i = 0; i < PN; i++){ pl[i] = 0; pp[i*3 + 1] = -99; } jet.visible = jet2.visible = false; }
 var mini = document.createElement('canvas'); mini.width = mini.height = N; var mx = mini.getContext('2d'), mdata = mx.createImageData(N, N);
 function start(n){
   audio(); clearWorld(); var L = LEVELS[n], i, j, k;
   S = {n:n, L:L, t:0, P:{x:0, z:0, y:EYE, yaw:0, pitch:-.45, bob:0}, tank:1, wait:0, done:0, mess:0, insN:0, ring:0, doneSum:0, strikes:0, finds:[], pipes:[], got:[], toast:null, warn:0, shake:0, over:false, winT:0, hit:null, dirty:true, mapT:0, spraying:false, sprayT:0};
   S.rad = [.62, .8, .98][lvl('wide')]; S.pow = [.95, 1.3, 1.75][lvl('turbo')]; S.tankMax = [40, 62, 90][lvl('tank')];
   // layers and looks
-  setGround(GU.t0, L.surf); setGround(GU.t1, L.lay[0][0]); setGround(GU.t2, (L.lay[1] || L.lay[0])[0]); setGround(GU.t3, (L.lay[2] || L.lay[1] || L.lay[0])[0]);
+  setGround(GU.t0, L.surf, 'x'); setGround(GU.t1, L.lay[0][0], 'y'); setGround(GU.t2, (L.lay[1] || L.lay[0])[0], 'z'); setGround(GU.t3, (L.lay[2] || L.lay[1] || L.lay[0])[0], 'w');
   GU.d1.value = L.lay[1] ? L.lay[0][1] : 9; GU.d2.value = L.lay[2] ? L.lay[1][1] : 9;
-  var sk = SKY[L.sky]; sky.material.map = skyTex(L.sky); tex('sky-' + L.sky, function(t){ sky.material.map = t; sky.material.needsUpdate = true; }); sky.material.needsUpdate = true;
+  var sk = SKY[L.sky]; sky.material.map = skyTex(L.sky); tex('sky-' + L.sky, function(t){ t.wrapT = T.MirroredRepeatWrapping; t.repeat.set(1, 2); t.offset.set(0, -1); sky.material.map = t; sky.material.needsUpdate = true; }); sky.material.needsUpdate = true;
   GU.fogC.value.set(sk[3]); renderer.setClearColor(sk[3], 1);
   // pipes and cables
   L.pipes.forEach(function(p){
     var q = {x1:p[0], z1:p[1], x2:p[2], z2:p[3], d:p[4], kind:p[5], r:p[5] === 'cable' ? .09 : .14, stress:0, safe:0, seen:false};
-    var len = Math.hypot(q.x2 - q.x1, q.z2 - q.z1), m = cyl(world, p[5] === 'cable' ? mat('tex-cable', 0xf07a1a) : mat('tex-pipe', 0x3f9a8a), q.r, len, (q.x1 + q.x2)/2, -q.d, (q.z1 + q.z2)/2, 1.5708, 0, 0);
+    var len = Math.hypot(q.x2 - q.x1, q.z2 - q.z1), m = cyl(world, p[5] === 'cable' ? mat('tex-cable', 0xf07a1a, [1, Math.round(len)]) : mat('tex-pipe', 0x3f9a8a, [1, Math.max(1, Math.round(len/2))]), q.r, len, (q.x1 + q.x2)/2, -q.d, (q.z1 + q.z2)/2, 1.5708, 0, 0);
     m.rotation.set(0, 0, 0); m.rotation.order = 'YXZ'; m.rotation.y = Math.atan2(q.x2 - q.x1, q.z2 - q.z1); m.rotation.x = 1.5708; S.pipes.push(q);
     if(p[5] === 'pipe') for(var s = 1; s < len; s += 2){ var c = cyl(world, mat('', 0x2f7a6c), q.r*1.25, .12, q.x1 + (q.x2 - q.x1)*s/len, -q.d, q.z1 + (q.z2 - q.z1)*s/len); c.rotation.order = 'YXZ'; c.rotation.y = m.rotation.y; c.rotation.x = 1.5708; }
   });
@@ -328,9 +341,10 @@ function start(n){
   S.box = {x0:minx, x1:maxx, z0:minz, z1:maxz};
   // cones, truck, hose, trees
   [[minx - 1, minz - 1], [maxx + 1, minz - 1], [minx - 1, maxz + 1], [maxx + 1, maxz + 1]].forEach(function(c){ world.add(cone3(c[0], c[1])); });
+  world.add(barrier(minx - 2.2, minz - 1.6, .5)); world.add(barrier(maxx + 2.2, minz - 1.6, -.5));
   var tr = truck(); tr.position.set(-9.5, 0, maxz + 6.5); tr.rotation.y = .5; world.add(tr); S.truck = {x:-9.5, z:maxz + 6.5};
   var curve = new T.CatmullRomCurve3([new T.Vector3(-11, 1.2, maxz + 5.4), new T.Vector3(-10, .12, maxz + 3.6), new T.Vector3(-6.5, .1, maxz + 2.6), new T.Vector3(minx - 1.6, .1, maxz + 1.4), new T.Vector3(minx - .7, .1, (minz + maxz)/2)]);
-  world.add(new T.Mesh(new T.TubeGeometry(curve, 28, .11, 7), mat('tex-hose', 0xf2c21a)));
+  world.add(new T.Mesh(new T.TubeGeometry(curve, 28, .11, 7), mat('tex-hose', 0xf2c21a, [26, 1])));
   var seed = n*97 + 13; function r(){ seed = (seed*1664525 + 1013904223) >>> 0; return seed/4294967296; }
   if(L.surf !== 'asphalt' && L.surf !== 'concrete' && L.surf !== 'sand') for(i = 0; i < 16; i++){ var a = r()*6.283, d = 22 + r()*40; world.add(tree(Math.cos(a)*d, Math.sin(a)*d, .8 + r()*.9, L.sky === 'snow')); }
   else for(i = 0; i < 9; i++){ var a2 = r()*6.283, d2 = 26 + r()*40, hgt = 3 + r()*5, b2 = box(world, mat('', [0xd9c7a8, 0xc9d4dc, 0xe2b48c, 0xb9c4a8][i % 4]), 6 + r()*5, hgt, 6 + r()*5, Math.cos(a2)*d2, hgt/2, Math.sin(a2)*d2); b2.rotation.y = r()*3; }
@@ -381,6 +395,7 @@ function toast(a, b, id){ S.toast = {a:a, b:b, id:id, t:3.2}; }
 function collect(f){
   if(f.got) return; f.got = true; f.fly = 1.4; var F = FIND[f.id], first = found.indexOf(f.id) < 0, pay = first ? F.v : Math.round(F.v*.25);
   if(first){ found.push(f.id); save('andy-finds', found); }
+  if(have('fx-sparkle')){ f.sp = fxSprite('fx-sparkle', 1.2); f.sp.visible = true; world.add(f.sp); }
   S.got.push({id:f.id, pay:pay, first:first}); toast((first ? 'NEW FIND! ' : 'Found: ') + F.name, '+' + pay + ' coins', f.id);
   for(var i = 0; i < 26; i++) puff(f.x + rnd(-.3, .3), -f.d + rnd(0, .4), f.z + rnd(-.3, .3), i % 2 ? '#ffe14a' : '#fff6c0', 1.6, 4.5, rnd(.5, 1.1));
   beep(660, .12, 'triangle', .07); setTimeout(function(){ beep(880, .12, 'triangle', .07); }, 110); setTimeout(function(){ beep(1320, .25, 'triangle', .07); }, 220);
@@ -426,7 +441,7 @@ function update(dt){
   // things coming out of the ground
   for(i = 0; i < S.finds.length; i++){ var F = S.finds[i];
     if(!F.got){ var c = gi(F.z)*N + gi(F.x), a = (dep[c] + dep[c - 1] + dep[c + 1] + dep[c - N] + dep[c + N])/5; if(a >= F.d + .12) collect(F); }
-    else if(F.fly > 0){ F.fly -= dt; F.m.position.y += dt*1.5; F.m.rotation.y += dt*7; F.m.scale.setScalar(.9 + (1.4 - F.fly)*.5); if(F.fly <= 0) world.remove(F.m); }
+    else if(F.fly > 0){ F.fly -= dt; F.m.position.y += dt*1.5; F.m.rotation.y += dt*7; F.m.scale.setScalar(.9 + (1.4 - F.fly)*.5); if(F.sp){ F.sp.position.copy(F.m.position); F.sp.position.y += .25; F.sp.frame((S.t*9|0) % 4); F.sp.scale.setScalar(.8 + (1.4 - F.fly)*.7); if(F.fly <= 0) world.remove(F.sp); } if(F.fly <= 0) world.remove(F.m); }
   }
   if(S.toast){ S.toast.t -= dt; if(S.toast.t <= 0) S.toast = null; }
   stepPuffs(dt);
@@ -461,10 +476,11 @@ function menu(){
   LEVELS.forEach(function(L, i){ var b = document.createElement('button'), open = i < unlocked, st = stars[i] | 0; b.className = 'lv' + (open ? (st ? ' done' : ' now') : ' lock'); b.innerHTML = (open ? (i + 1) : '\uD83D\uDD12') + '<small>' + (st ? '\u2605'.repeat(st) : '') + '</small>'; b.disabled = !open; b.setAttribute('aria-label', 'Job ' + (i + 1) + ', ' + L.name); b.onclick = function(){ start(i); }; boxEl.appendChild(b); });
   $('coins').textContent = '\uD83E\uDE99 ' + coins; $('back').style.display = ''; show('title');
 }
+var ICON = {wide:1, turbo:2, tank:3, finder:4};
 function shop(){
   $('shopC').textContent = 'You have ' + coins + ' coins. Finish jobs and dig up finds to earn more.'; var Lst = $('shopL'); Lst.innerHTML = '';
   UPG.forEach(function(u){ var lv = lvl(u.id), max = lv >= u.cost.length, row = document.createElement('div'); row.className = 'row';
-    row.innerHTML = '<span><b>' + u.name + '</b> ' + (u.cost.length > 1 ? '(level ' + lv + ' of ' + u.cost.length + ')' : (lv ? '(owned)' : '')) + '<br>' + u.what + '</span>';
+    row.innerHTML = (have('icons') ? '<i class="ic" style="background-position:' + ICON[u.id] % 3*50 + '% ' + (ICON[u.id]/3|0)*100 + '%"></i>' : '') + '<span><b>' + u.name + '</b> ' + (u.cost.length > 1 ? '(level ' + lv + ' of ' + u.cost.length + ')' : (lv ? '(owned)' : '')) + '<br>' + u.what + '</span>';
     var b = document.createElement('button'); b.className = 'btn'; b.textContent = max ? 'Got it' : 'Buy: ' + u.cost[lv]; b.disabled = max || coins < u.cost[lv]; b.onclick = function(){ buy(u.id); shop(); }; row.appendChild(b); Lst.appendChild(row); });
   show('shop');
 }
@@ -480,6 +496,9 @@ function book(){
   show('book');
 }
 $('endB').onclick = menu; $('shopB').onclick = shop; $('bookB').onclick = book; $('shopX').onclick = menu; $('bookX').onclick = menu;
+if(have('Andy-hero')){ $('hero').src = 'tex/Andy-hero.webp'; $('hero').hidden = false; $('title').classList.add('hero'); }
+if(have('Andy-portrait')){ $('shopI').src = 'tex/Andy-portrait.webp'; $('shopI').hidden = false; }
+if(have('book')) $('book').classList.add('pic');
 if(have('Andy-logo')) $('logo').innerHTML = '<img src="tex/Andy-logo.webp" alt="Andy: Hydro Dig">';
 
 // ---------- controls ----------
@@ -516,12 +535,15 @@ window.addEventListener('blur', function(){ keys = {}; firing = false; });
 function text(s, x, y, size, col, align, noline){ g.font = 'bold ' + size + 'px "Trebuchet MS", system-ui, sans-serif'; g.textAlign = align || 'center'; g.textBaseline = 'middle'; if(!noline){ g.lineWidth = Math.max(3, size/5); g.strokeStyle = 'rgba(10,10,10,.85)'; g.lineJoin = 'round'; g.strokeText(s, x, y); } g.fillStyle = col || '#fff'; g.fillText(s, x, y); }
 function rr(x, y, w, h, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 function bar(x, y, w, h, f, col, label){ g.fillStyle = 'rgba(0,0,0,.6)'; rr(x - 3, y - 3, w + 6, h + 6, 9); g.fill(); g.fillStyle = '#3a3a3a'; rr(x, y, w, h, 6); g.fill(); if(f > .005){ g.fillStyle = col; rr(x, y, Math.max(12, w*clamp(f, 0, 1)), h, 6); g.fill(); } text(label, x + w/2, y + h/2 + 1, h*.72, '#fff'); }
+var SHAPEI = {'square':0, 'big square':0, 'trench':1, 'L shape':2, 'circle':3, 'star':4, 'T shape':5, 'dinosaur footprint':6, 'heart':7};
+function sheet(n, cols, rows, i, x, y, s){ var im = IMG[n]; if(!im) return; var cw = im.width/cols, ch = im.height/rows; g.drawImage(im, (i % cols)*cw, (i/cols|0)*ch, cw, ch, x - s/2, y - s/2, s, s); }
 function drawHud(){
   g.clearRect(0, 0, W, H); if(!S) return; var L = S.L, P = S.P, i;
   // job name, and what to dig
   g.fillStyle = 'rgba(0,0,0,.5)'; rr(8, 8, 300, 66, 12); g.fill();
   text('Job ' + (S.n + 1) + ': ' + L.name, 18, 28, 21, '#ffd21f', 'left'); text('Dig the ' + L.what + ' ' + L.D.toFixed(1) + ' m deep', 18, 55, 17, '#fff', 'left');
   g.fillStyle = 'rgba(0,0,0,.55)'; rr(MENU.x, MENU.y, MENU.w, MENU.h, 10); g.fill(); text(touch ? '\u2630 Menu' : 'M: Menu', MENU.x + MENU.w/2, MENU.y + MENU.h/2 + 1, 16, '#fff');
+  if(SHAPEI[L.what] != null && IMG.shapes){ g.fillStyle = 'rgba(0,0,0,.5)'; rr(MENU.x + MENU.w + 8, MENU.y - 4, 50, 50, 10); g.fill(); sheet('shapes', 4, 2, SHAPEI[L.what], MENU.x + MENU.w + 33, MENU.y + 21, 42); }
   // progress
   bar(330, 12, 300, 32, S.done/.965, '#3fb950', 'DUG ' + Math.min(100, Math.round(S.done/.965*100)) + '%');
   var nt = neat(); bar(380, 54, 200, 22, nt, nt >= .85 ? '#3d9be0' : nt >= .6 ? '#e0a020' : '#e0503a', 'NEAT ' + Math.round(nt*100) + '%');
@@ -533,7 +555,7 @@ function drawHud(){
   g.lineWidth = 2; g.strokeStyle = LINE[L.surf] ? '#ff2a7a' : '#ffe23a'; L.polys.forEach(function(Pg){ g.beginPath(); Pg.forEach(function(p, j){ if(j) g.lineTo(ox + p[0]*sc, oz + p[1]*sc); else g.moveTo(ox + p[0]*sc, oz + p[1]*sc); }); g.closePath(); g.stroke(); });
   S.pipes.forEach(function(q){ if(!q.seen && !lvl('finder')) return; g.strokeStyle = q.kind === 'cable' ? '#ff8a1a' : '#39c9d8'; g.lineWidth = 4; g.beginPath(); g.moveTo(ox + q.x1*sc, oz + q.z1*sc); g.lineTo(ox + q.x2*sc, oz + q.z2*sc); g.stroke(); });
   g.translate(clamp(ox + P.x*sc, MX + 6, MX + MS - 6), clamp(oz + P.z*sc, MY + 6, MY + MS - 6)); g.rotate(-P.yaw); g.fillStyle = '#fff'; g.strokeStyle = '#111'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -9); g.lineTo(6, 7); g.lineTo(0, 3); g.lineTo(-6, 7); g.closePath(); g.fill(); g.stroke(); g.restore();
-  text('Finds ' + S.got.length + '/' + L.finds.length, MX + MS/2, MY + MS + 18, 17, '#ffe9a8');
+  text('Finds ' + S.got.length + '/' + L.finds.length, MX + MS/2 + (IMG.icons ? 12 : 0), MY + MS + 18, 17, '#ffe9a8'); sheet('icons', 3, 2, 5, MX + MS/2 - 44, MY + MS + 16, 26);
   if(L.pipes.length) text('Pipe hits ' + S.strikes + '/3', MX + MS/2, MY + MS + 40, 17, S.strikes ? '#ff8a6a' : '#fff');
   // crosshair, and how deep it is where you are aiming
   var cx = W/2, cy = H/2; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.6)'; g.beginPath(); g.arc(cx, cy, 11, 0, 7); g.stroke(); g.lineWidth = 2; g.strokeStyle = '#fff'; g.beginPath(); g.arc(cx, cy, 11, 0, 7); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(cx, cy, 2, 0, 7); g.fill();
@@ -543,10 +565,13 @@ function drawHud(){
   if(st > .02){ g.lineWidth = 6; g.strokeStyle = st > .6 ? '#ff3a2a' : '#ffb020'; g.beginPath(); g.arc(cx, cy, 24, -1.5708, -1.5708 + 6.2832*Math.min(1, st)); g.stroke(); }
   if(S.warn > 0 && (S.t*6|0) % 2 === 0) text('CAREFUL! ' + (S.pipes.some(function(q){ return q.kind === 'cable' && q.stress > .02; }) ? 'CABLE' : 'PIPE'), cx, 150, 34, '#ff5a3a');
   // water tank
-  var low = S.tank < .2; bar(W/2 - 130, H - 40, 260, 26, S.tank, low ? '#e0503a' : '#3d9be0', S.tank <= 0 || S.wait > 0 ? 'REFILLING...' : 'WATER');
+  var low = S.tank < .2; bar(W/2 - 130, H - 40, 260, 26, S.tank, low ? '#e0503a' : '#3d9be0', S.tank <= 0 || S.wait > 0 ? 'REFILLING...' : 'WATER'); sheet('icons', 3, 2, 0, W/2 - 148, H - 28, 42);
+  // Andy's face shows how it is going
+  sheet('Andy-faces', 2, 2, S.shake > 0 || (S.over && !S.winT) ? 3 : S.warn > 0 ? 2 : (S.toast && S.toast.id) || S.winT ? 1 : 0, W/2 - 212, H - 44, 80);
   // the find pop-up
   if(S.toast){ var tt = S.toast, a = Math.min(1, tt.t*3, (3.2 - tt.t)*5), w = 430; g.globalAlpha = a; g.fillStyle = 'rgba(20,16,8,.85)'; rr(W/2 - w/2, 196, w, 78, 14); g.fill(); g.strokeStyle = '#ffd21f'; g.lineWidth = 3; g.stroke();
     if(tt.id){ g.fillStyle = '#f3e6c4'; rr(W/2 - w/2 + 9, 205, 60, 60, 8); g.fill(); drawFind(tt.id, W/2 - w/2 + 39, 235, 56); }
+    if(tt.id){ sheet('fx-sparkle', 2, 2, (S.t*6|0) % 4, W/2 - w/2 + 6, 200, 56); sheet('fx-sparkle', 2, 2, (S.t*6 + 2|0) % 4, W/2 + w/2 - 8, 268, 46); }
     text(tt.a, W/2 + (tt.id ? 32 : 0), 222, 22, '#ffd21f'); text(tt.b, W/2 + (tt.id ? 32 : 0), 252, 19, '#fff'); g.globalAlpha = 1; }
   if(S.winT) text('HOLE DONE!', W/2, 120, 54, '#ffd21f');
   // touch controls
@@ -554,7 +579,7 @@ function drawHud(){
     g.lineWidth = 4; g.strokeStyle = 'rgba(255,255,255,.4)'; var bx = stick ? stick.ox : 130, by = stick ? stick.oy : 430; g.beginPath(); g.arc(bx, by, 60, 0, 7); g.stroke();
     g.fillStyle = 'rgba(255,255,255,.4)'; g.beginPath(); g.arc(bx + (stick ? stick.x*60 : 0), by + (stick ? stick.y*60 : 0), 26, 0, 7); g.fill();
     g.fillStyle = firing ? 'rgba(61,155,224,.85)' : 'rgba(61,155,224,.55)'; g.beginPath(); g.arc(FIRE.x, FIRE.y, FIRE.r, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 3; g.stroke(); text('SPRAY', FIRE.x, FIRE.y, 24, '#fff');
-  } else if(S.t < 7 && !locked) text('Click to start. W A S D to walk, mouse to aim, hold the button to spray', W/2, H - 70, 18, '#fff');
+  } else if(S.t < 7 && !locked) text('Click to start. W A S D to walk, mouse to aim, hold the button to spray', W/2, H - 98, 18, '#fff');
 }
 function render(){
   var P = S.P, sh = S.shake > 0 ? S.shake*.08 : 0;
@@ -569,6 +594,10 @@ function render(){
     var len = tmp.distanceTo(tmp2); jet.position.copy(tmp).lerp(tmp2, .5); jet.lookAt(tmp2); jet.scale.set(rnd(.9, 1.15), rnd(.9, 1.15), len);
     jet2.position.copy(jet.position); jet2.quaternion.copy(jet.quaternion); jet2.scale.set(.4, .4, len);
   }
+  // splash where the water lands, and mud flying out of soft ground
+  if(splash){ splash.visible = !!(S.spraying && S.hit); if(splash.visible){ splash.position.set(S.hit.x, S.hit.y + .32, S.hit.z); splash.frame(3); splash.material.rotation = rnd(0, 6.28); splash.scale.setScalar(rnd(.9, 1.3)); } }
+  if(mudS){ var gk = S.spraying && S.hit && S.hit.on ? kindAt(dep[gi(S.hit.z)*N + gi(S.hit.x)]).name : ''; mudS.visible = gk === 'topsoil' || gk === 'clay' || gk === 'mud';
+    if(mudS.visible){ mudS.position.set(S.hit.x, S.hit.y + .42, S.hit.z); mudS.frame((S.t*11|0) % 3); mudS.scale.setScalar(rnd(.9, 1.15)); } }
   renderer.clear(); renderer.render(scene, cam); renderer.clearDepth(); renderer.render(vscene, vcam);
 }
 function loop(ts){

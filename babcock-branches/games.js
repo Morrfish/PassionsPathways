@@ -25,11 +25,11 @@ window.FAMILY_TREE = {
       { id:"dom", star:"Dom", color:"#3fa7d6", title:"Dom: Death to Unicorns", url:"games/dom/", cover:"games/dom/tex/cover.webp", banner:"games/dom/tex/banner.webp", titled:true, ready:true, blurb:"The Unicorn King stole Dom's last slice of pizza. A 3D shooter: blast through 10 levels of fluffy, cute things and take his crown!" }
     ]},
     { name: "Andy & Sarah", people: [
-      { id:"andy", star:"Andy", color:"#3f7fd6" },
-      { id:"sarah", star:"Sarah", color:"#e8739f" }
+      { id:"andy", star:"Andy", color:"#3f7fd6", title:"Andy: Hydro Dig", url:"games/andy/", cover:"games/andy/tex/cover.webp", banner:"games/andy/tex/banner.webp", titled:true, ready:true, blurb:"Grab the hydro wand and blast holes in the ground. A 3D digging game: dig each shape neatly, dodge the pipes and find buried treasure and dino bones!" },
+      { id:"sarah", star:"Sarah", color:"#e8739f", title:"Sarah: Saddle Up", url:"games/sarah/", cover:"games/sarah/sprites/cover.webp", banner:"games/sarah/sprites/banner.webp", titled:true, ready:true, blurb:"Pick your horse, dress it up and name it, then ride 12 jumping courses. Build your own courses and share them with the family!" }
     ], kids: [
       { id:"caden", star:"Caden", color:"#f0a93b" },
-      { id:"bryn", star:"Bryn", color:"#9b6bd6" }
+      { id:"bryn", star:"Bryn", color:"#9b6bd6", title:"Bryn: Gold Medal Gym", url:"games/bryn/", cover:"games/bryn/sprites/cover.webp", banner:"games/bryn/sprites/banner.webp", titled:true, ready:true, blurb:"Ten gymnastics events, from the balance beam to the trampoline. Impress the judges and win gold in every one!" }
     ]},
     { name: "Megan & Courtnee", people: [
       { id:"megan", star:"Megan", color:"#c9508f" },
