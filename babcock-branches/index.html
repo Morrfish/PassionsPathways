@@ -79,8 +79,6 @@ body{font-family:"Trebuchet MS",system-ui,sans-serif;color:var(--ink);min-height
     <p>Our family game library. Pick a case and play!</p>
   </header>
   <main class="lib">
-    <section class="shelf"><h2>Ready to play <small id="nReady"></small></h2><div class="grid" id="ready"></div></section>
-    <section class="shelf" id="soonShelf"><h2>Coming soon <small>a game for everyone in the family</small></h2><div class="grid small" id="soon"></div></section>
   </main>
 </div>
 <div class="veil" id="veil" role="dialog" aria-modal="true" aria-labelledby="oTitle">
@@ -96,7 +94,7 @@ body{font-family:"Trebuchet MS",system-ui,sans-serif;color:var(--ink);min-height
     </div>
   </div>
 </div>
-<script src="games.js?v=14"></script>
+<script src="games.js?v=15"></script>
 <script>
 (function(){
   var T = window.FAMILY_TREE, last = null;
@@ -119,13 +117,18 @@ body{font-family:"Trebuchet MS",system-ui,sans-serif;color:var(--ink);min-height
     c.addEventListener('click', function(){ show(g, c); });
     return c;
   }
-  // Finished games go on the big shelf; everyone else waits on the small one, in family order.
-  var ready = document.getElementById('ready'), soon = document.getElementById('soon'), n = 0;
-  T.families.forEach(function(f){
-    f.people.concat(f.kids || []).forEach(function(g){ if(g.ready){ ready.appendChild(tile(g)); n++; } else soon.appendChild(tile(g)); });
-  });
-  document.getElementById('nReady').textContent = n + (n === 1 ? ' game' : ' games');
-  if(!soon.children.length) document.getElementById('soonShelf').hidden = true;
+  // One shelf per family. Families with a finished game come first, in family order;
+  // families still waiting for their games sit below on small shelves.
+  var lib = document.querySelector('main.lib');
+  function shelf(f){
+    var all = f.people.concat(f.kids || []), n = all.filter(function(g){ return g.ready; }).length;
+    var sec = el('section','shelf'), h = el('h2', null, f.name + ' '), grid = el('div', n ? 'grid' : 'grid small');
+    h.appendChild(el('small', null, n ? n + (n === 1 ? ' game' : ' games') : 'coming soon'));
+    all.forEach(function(g){ grid.appendChild(tile(g)); });
+    sec.appendChild(h); sec.appendChild(grid); return {n:n, sec:sec};
+  }
+  var shelves = T.families.map(shelf);
+  shelves.filter(function(x){ return x.n; }).concat(shelves.filter(function(x){ return !x.n; })).forEach(function(x){ lib.appendChild(x.sec); });
   var veil = document.getElementById('veil'), play = document.getElementById('oPlay');
   function show(g, from){
     last = from;
