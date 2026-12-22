@@ -1,0 +1,40 @@
+# Friday Night Thunder
+
+Hometown high school football in 3D, for 1 to 4 players on one screen.
+
+- **Two styles.** Thunder Ball is 7-on-7 arcade football (20 yards for a first down, no flags, late hits, a Thunder meter). Classic is 11-on-11 with penalties and a running clock.
+- **Any mix of players.** Each controller (and the keyboard) picks a side: four on one team, 2 vs 2, 3 vs 1, or nobody, to watch the computer play.
+- **Hit stick.** Flick the right stick on defense for a big hit. Miss and you are on the turf.
+- **Build everything.** Teams (name, colors, logo upload), home and away uniforms, a helmet designer (logo or number on the sides), players (name, number, stats, neck roll, rib pads, visor, T-shirt or no shirt), and a coaching staff.
+- **Playbooks.** Draw your own offense and defense plays; each team chooses which plays it carries.
+- **Seasons.** Pick the teams, then play or simulate each game. Standings, leaders, playoffs, a champion.
+- **13 local schools built in**, from Hardin, Hancock and Putnam counties.
+
+Everything a player builds is saved in the browser (Settings has a backup file).
+
+## Files
+
+| File | What it does |
+|---|---|
+| `js/data.js` | The schools, rosters, coaches, and the save |
+| `js/plays.js` | The built-in playbook and the play pictures |
+| `js/game.js` | The match: rules, player brains, tackling, passing, kicking, clock |
+| `js/view.js` | Drawing the match, the scoreboard, the camera |
+| `js/models.js` | Loads the models, dresses a player in a uniform, poses him |
+| `js/sim.js` | Simulated games and seasons |
+| `js/ui.js` | Menus and editors |
+| `js/input.js`, `js/audio.js` | Controllers and keyboard; sound |
+| `logos/` | School logos, from each school's own website. `logos.js` lists them |
+| `blender/build_models.py` | Builds every model and texture in `models/` |
+
+## Rebuilding the models
+
+```bash
+blender -b -P friday-night-thunder/blender/build_models.py
+```
+
+The player has no skeleton. Each body part is its own piece with its pivot at the joint, and `models.js` turns the pieces. The game recolors by material name (`Jersey`, `Pants`, `Helmet`, and so on), so keep those names.
+
+## Adding a school
+
+Add a line to `FNT.SCHOOLS` in `js/data.js`, put its logo in `logos/` and list it in `logos/logos.js`.

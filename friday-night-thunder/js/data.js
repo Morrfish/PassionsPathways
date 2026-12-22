@@ -80,19 +80,19 @@ FNT.coach = (team, role) => (team.coaches || []).find(c => c.role === role) || {
    colors: [main, second, third].  conf = the league the team plays in (it can be changed in the team editor). */
 const BVC = 'Blanchard Valley Conference';
 FNT.SCHOOLS = [
-  { id: 'hardin-northern', name: 'Hardin Northern', mascot: 'Polar Bears', abbr: 'HN', town: 'Dola', county: 'Hardin', conf: BVC, colors: ['#111111', '#ffffff', '#c9a227'] },
-  { id: 'ada', name: 'Ada', mascot: 'Bulldogs', abbr: 'ADA', town: 'Ada', county: 'Hardin', conf: 'Northwest Conference', colors: ['#4b2e83', '#ffc72c', '#ffffff'] },
+  { id: 'hardin-northern', name: 'Hardin Northern', mascot: 'Polar Bears', abbr: 'HN', town: 'Dola', county: 'Hardin', conf: BVC, colors: ['#030606', '#ffc638', '#ffffff'] },
+  { id: 'ada', name: 'Ada', mascot: 'Bulldogs', abbr: 'ADA', town: 'Ada', county: 'Hardin', conf: 'Northwest Conference', colors: ['#4b2e83', '#b7a57a', '#ffffff'] },
   { id: 'arlington', name: 'Arlington', mascot: 'Red Devils', abbr: 'ARL', town: 'Arlington', county: 'Hancock', conf: BVC, colors: ['#c8102e', '#111111', '#ffffff'] },
-  { id: 'cory-rawson', name: 'Cory-Rawson', mascot: 'Hornets', abbr: 'CR', town: 'Rawson', county: 'Hancock', conf: BVC, colors: ['#00703c', '#ffc72c', '#ffffff'] },
-  { id: 'arcadia', name: 'Arcadia', mascot: 'Redskins', abbr: 'ARC', town: 'Arcadia', county: 'Hancock', conf: BVC, colors: ['#c8102e', '#ffffff', '#9aa0a6'] },
+  { id: 'cory-rawson', name: 'Cory-Rawson', mascot: 'Hornets', abbr: 'CR', town: 'Rawson', county: 'Hancock', conf: BVC, colors: ['#008000', '#f7cd08', '#ffffff'] },
+  { id: 'arcadia', name: 'Arcadia', mascot: 'Redskins', abbr: 'ARC', town: 'Arcadia', county: 'Hancock', conf: BVC, colors: ['#a6192e', '#ffffff', '#9aa0a6'] },
   { id: 'mccomb', name: 'McComb', mascot: 'Panthers', abbr: 'MCC', town: 'McComb', county: 'Hancock', conf: BVC, colors: ['#c8102e', '#111111', '#ffffff'] },
   { id: 'leipsic', name: 'Leipsic', mascot: 'Vikings', abbr: 'LEI', town: 'Leipsic', county: 'Putnam', conf: BVC, colors: ['#4f2683', '#ffc62f', '#ffffff'] },
-  { id: 'vanlue', name: 'Vanlue', mascot: 'Wildcats', abbr: 'VAN', town: 'Vanlue', county: 'Hancock', conf: BVC, colors: ['#bb0000', '#a7a9ac', '#ffffff'] },
+  { id: 'vanlue', name: 'Vanlue', mascot: 'Wildcats', abbr: 'VAN', town: 'Vanlue', county: 'Hancock', conf: BVC, colors: ['#a51c24', '#a7a9ac', '#ffffff'] },
   { id: 'liberty-benton', name: 'Liberty-Benton', mascot: 'Eagles', abbr: 'LB', town: 'Findlay', county: 'Hancock', conf: BVC, colors: ['#003da5', '#ffffff', '#c8102e'] },
-  { id: 'van-buren', name: 'Van Buren', mascot: 'Black Knights', abbr: 'VB', town: 'Van Buren', county: 'Hancock', conf: BVC, colors: ['#111111', '#f26522', '#ffffff'] },
+  { id: 'van-buren', name: 'Van Buren', mascot: 'Black Knights', abbr: 'VB', town: 'Van Buren', county: 'Hancock', conf: BVC, colors: ['#111111', '#f78429', '#ffffff'] },
   { id: 'usv', name: 'Upper Scioto Valley', mascot: 'Rams', abbr: 'USV', town: 'McGuffey', county: 'Hardin', conf: 'Northwest Central Conference', colors: ['#c8102e', '#111111', '#ffffff'] },
-  { id: 'riverdale', name: 'Riverdale', mascot: 'Falcons', abbr: 'RIV', town: 'Mount Blanchard', county: 'Hancock', conf: BVC, colors: ['#0047ab', '#ffffff', '#a7a9ac'] },
-  { id: 'kenton', name: 'Kenton', mascot: 'Wildcats', abbr: 'KEN', town: 'Kenton', county: 'Hardin', conf: 'Western Buckeye League', colors: ['#c8102e', '#ffffff', '#111111'] }
+  { id: 'riverdale', name: 'Riverdale', mascot: 'Falcons', abbr: 'RIV', town: 'Mount Blanchard', county: 'Hancock', conf: BVC, colors: ['#004687', '#ffffff', '#b8c4ca'] },
+  { id: 'kenton', name: 'Kenton', mascot: 'Wildcats', abbr: 'KEN', town: 'Kenton', county: 'Hardin', conf: 'Western Buckeye League', colors: ['#ed1d25', '#ffffff', '#111111'] }
 ];
 FNT.LOGO_FILES = window.FNT_LOGOS || {};   // school id -> picture in logos/ (filled in by logos/logos.js when the pictures are there)
 
