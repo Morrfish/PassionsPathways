@@ -16,7 +16,7 @@ var $ = function(id){ return document.getElementById(id); };
 // siren-idle: stand wave amazed proud. siren-run: 4 steps. siren-jump: up top fall land. siren-make: draw place cheer dizzy.
 // siren-faces: happy thinking surprised proud. Single pictures: siren-portrait, siren-win, siren-oops, story-intro, story-end.
 var SH = {'blocks-a':[4,2], 'blocks-b':[4,2], 'baddies-a':[3,2], 'baddies-b':[3,2], boss:[2,2], fx:[2,2], icons:[3,2], tools:[4,2], things:[3,2],
-  'siren-idle':[2,2], 'siren-run':[2,2], 'siren-jump':[2,2], 'siren-make':[2,2], 'siren-faces':[2,2]};
+  'siren-idle':[2,2], 'siren-run':[2,2], 'siren-jump':[2,2], 'siren-make':[2,2], 'siren-faces':[2,2], 'siren-climb':[2,2], 'siren-ride':[2,1]};   // siren-climb: a 4-step ladder climb seen from behind. siren-ride: sitting in the boat, sitting on the carpet.
 var img = {};
 (window.SIREN_ART || []).forEach(function(n){ var i = new Image(); i.onload = function(){ img[n] = i; }; i.src = 'sprites/' + n + '.webp'; });
 function cell(n, i, x, y, w, h){
@@ -450,16 +450,17 @@ function girl(x, y, dir, run, air, t, climb){   // code-drawn Siren, feet at x,y
   g.restore();
 }
 // where the top of her head is in each cell: [x from the middle, height above her feet], in cell pixels (cells are 192)
-var HEAD = {'siren-idle':[[-3,175],[-3,175],[-4,174],[-2,175]], 'siren-run':[[4,175],[2,175],[4,175],[4,175]], 'siren-jump':[[1,175],[-4,149],[-8,166],[9,140]], 'siren-make':[[-1,175],[1,134],[0,175],[-4,112]]};
+var HEAD = {'siren-idle':[[-3,175],[-3,175],[-4,174],[-2,175]], 'siren-run':[[4,175],[2,175],[4,175],[4,175]], 'siren-jump':[[1,175],[-4,149],[-8,166],[9,140]], 'siren-make':[[-1,175],[1,134],[0,175],[-4,112]],
+  'siren-climb':[[-2,175],[1,175],[3,175],[-1,175]], 'siren-ride':[[-10,146],[-4,146]]};
 var SZ = 88, BODY = SZ*175/192, HATW = 50, HATH = 40;   // a cell drawn in the run, and how tall she stands in it
 // pose: [sheet, cell, size (1 = run size), hat] where hat false leaves the hat off; returns where the hat goes
 function siren(x, y, dir, run, air, t, climb, pose){
   var n = 'siren-idle', i = 0, k = pose && pose[2] || 1, hx = 1, hy = 56*k, vy = S && S.p ? S.p.vy : 0;
   if(pose){ n = pose[0]; i = pose[1]; }
-  else if(climb){ i = 2; }
+  else if(climb){ if(img['siren-climb']){ n = 'siren-climb'; i = ((Math.floor((S && S.p ? S.p.y : 0)/15) % 4) + 4) % 4; } else i = 2; }   // the climb steps follow how far she has moved, so she holds still when she stops
   else if(air){ n = 'siren-jump'; i = vy < -150 ? 0 : vy < 150 ? 1 : 2; }
   else if(run){ n = 'siren-run'; i = Math.floor(t*10) % 4; }
-  if(img[n]){ var z = SZ*k, a = HEAD[n][i]; g.save(); g.translate(x, y - (climb && !pose ? Math.abs(Math.sin(t*10))*3 : 0)); g.scale(dir, 1); cell(n, i, -z/2, -z + z/96, z, z); g.restore(); hx = a[0]*z/192; hy = a[1]*z/192 - 8*k; }
+  if(img[n]){ var z = SZ*k, a = HEAD[n][i]; g.save(); g.translate(x, y - (climb && !pose && n !== 'siren-climb' ? Math.abs(Math.sin(t*10))*3 : 0)); g.scale(dir, 1); cell(n, i, -z/2, -z + z/96, z, z); g.restore(); hx = a[0]*z/192; hy = a[1]*z/192 - 8*k; }
   else { g.save(); g.translate(x, y); g.scale(1.3*k, 1.3*k); girl(0, 0, dir, run, air, t, climb); g.restore(); }
   if((!pose || pose[3] !== false) && (SV.draw.hat || DR.hat)) drawPic('hat', x + dir*hx, y - hy, HATW*k, HATH*k, dir < 0);
   return {x:x + dir*hx, y:y - hy};
@@ -532,6 +533,7 @@ function drawPlayer(cam){
   if(air) p.wasAir = true; else if(p.wasAir){ p.wasAir = false; p.landT = clock; }
   if(p.inv > 1.15) pose = ['siren-make', 3];
   else if(!air && !p.lad && clock - (p.landT || -9) < .13 && img['siren-jump']) pose = ['siren-jump', 3];
+  else if(p.on && !p.lad && Math.abs(p.vx) < 1 && img['siren-ride']) pose = ['siren-ride', p.on.k === 'boat' ? 0 : 1];   // she sits down for the ride
   siren(x, y, p.dir, p.ground && Math.abs(p.vx) > 1, !p.ground && !p.lad, p.t, p.lad, pose);
   if(P.rain){ g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.moveTo(x + p.dir*20, y - BODY*.5); g.lineTo(x + p.dir*6, y - BODY - 34); g.stroke(); drawPic('umbrella', x + p.dir*5, y - BODY - 30, 84, 50); }
   if(P.dark) drawPic('lantern', x + p.dir*31, y - BODY*.2, 30, 36);

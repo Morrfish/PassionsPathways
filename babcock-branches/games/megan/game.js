@@ -696,8 +696,12 @@ function drawRoom(){
   });
   if(S.beam && !o){ var gr = g.createRadialGradient(S.ptr.x, S.ptr.y, 10, S.ptr.x, S.ptr.y, 100); gr.addColorStop(0, 'rgba(255,230,140,.38)'); gr.addColorStop(1, 'rgba(255,230,140,0)'); g.fillStyle = gr; g.beginPath(); g.arc(S.ptr.x, S.ptr.y, 100, 0, 7); g.fill(); }
   if(r.id === 'stacks'){   // the locked glass box on the left shelf
+    var gb = img['megan-glassbox'];
+    if(gb && !f.p_jum2){ var gw = 124, gh = gw*gb.height/gb.width; g.drawImage(gb, 61 - gw/2, 282 - gh, gw, gh); }   // her own picture of the box while it is still locked
+    else {
     g.fillStyle = 'rgba(190,230,235,.55)'; rr(22, 222, 78, 52, 6); g.fill(); g.lineWidth = 4; g.strokeStyle = '#c89a3a'; g.stroke(); g.fillStyle = '#fff6de'; g.fillRect(40, 236, 42, 28); g.strokeStyle = '#7a4a1c'; g.lineWidth = 1.5; g.strokeRect(40, 236, 42, 28);
     if(!f.p_jum2) cellBox('items', 6, 61, 262, 30, 30);
+    }
   }
   var mx = r.right ? 890 : 70, kx = r.right ? 808 : 152;
   // Megan walks in, then shows what she is up to: stuck with the hint, holding the key Krillan fetched, pointing at a new find, thinking when all is found
