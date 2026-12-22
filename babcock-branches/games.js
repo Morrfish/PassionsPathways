@@ -10,7 +10,7 @@ window.FAMILY_TREE = {
       // { id:"shannon", star:"Shannon", title:"Shannon's Bake-Off", blurb:"Catch the ingredients before the timer dings!",
       //   cover:"covers/shannon.png", url:"games/shannon/", color:"#e2574c", ready:true },
       { id:"shannon", star:"Shannon", color:"#e2574c" },
-      { id:"tim", star:"Tim", color:"#3fa7d6" }
+      { id:"tim", star:"Tim", color:"#e8791e", title:"Tim: Happy Haunting", url:"games/tim/", cover:"games/tim/sprites/cover.webp", banner:"games/tim/sprites/banner.webp", titled:true, ready:true, blurb:"Tim is the friendliest spirit around. Spend Halloween helping the whole family with a little gentle haunting." }
     ]},
     { name: "Luke & Lindsey", people: [
       { id:"luke", star:"Luke", color:"#d98236", title:"Luke: Throne of Thunder", url:"games/luke/", cover:"games/luke/sprites/cover.webp", banner:"games/luke/sprites/banner.webp", titled:true, ready:true,
