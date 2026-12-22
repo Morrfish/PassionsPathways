@@ -12,7 +12,8 @@ function $(id){ return document.getElementById(id); }
 // customers 3x2: grandma, kid, chef, rocker, mayor, robot      parts 4x2: bulb off, bulb on, switch, outlet, breaker, fuse, battery, fan
 // plugs 4x2: red, blue, yellow, green, orange, purple, white, black     tools 3x2: strippers, screwdriver, tester, pliers, tape, flashlight
 // icons 3x2: wires, path, breaker, tester, stopwatch, padlock   fx 2x2: spark, glow, smoke, star
-// Still to come from the doc: caden-portrait, caden-idle 2x2, caden-work 2x2, caden-zap 2x2, caden-faces 2x2, caden-win, caden-oops, story-intro, story-end
+// Caden's own pictures: caden-portrait, caden-idle 2x2 (hips, thumbs up, thinking, pointing), caden-work 2x2 (strip wire, screwdriver, tester, breaker),
+// caden-zap 2x2, caden-faces 2x2 (happy, focused, surprised, proud), caden-win, caden-oops, story-intro, story-end
 var ART = window.CADEN_ART || [], img = {};
 var GRID = {customers:[3, 2], fx:[2, 2], plugs:[4, 2], icons:[3, 2], tools:[3, 2], parts:[4, 2], 'caden-idle':[2, 2], 'caden-work':[2, 2], 'caden-zap':[2, 2], 'caden-faces':[2, 2]};
 ART.forEach(function(n){ var i = new Image(); i.onload = function(){ img[n] = i; if(n === 'logo' || n === 'caden-portrait') logoArt(); }; i.src = 'sprites/' + n + '.webp'; });
@@ -45,6 +46,11 @@ function rr(x, y, w, h, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y,
 function txt(s, x, y, size, col, align, plain){
   g.font = (plain ? '' : 'bold ') + size + 'px ' + FONT; g.textAlign = align || 'center'; g.textBaseline = 'middle';
   g.lineWidth = Math.max(3, size/5); g.strokeStyle = INK; g.lineJoin = 'round'; g.strokeText(s, x, y); g.fillStyle = col || '#fff'; g.fillText(s, x, y);
+}
+function lines(s, maxW){   // how many lines wrap() would use with the current font
+  var words = s.split(' '), line = '', n = 0;
+  for(var i = 0; i < words.length; i++){ var t = line ? line + ' ' + words[i] : words[i]; if(g.measureText(t).width > maxW && line){ n++; line = words[i]; } else line = t; }
+  return n + (line ? 1 : 0);
 }
 function wrap(s, x, y, maxW, lh, size, col){
   g.font = 'bold ' + size + 'px ' + FONT; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillStyle = col;
@@ -362,7 +368,7 @@ function makeFF(R, n){
       }
       i = segAt(p); if(i < 0) return;
       if(i === bad){ fixed = true; for(var q = 0; q <= n; q++) res[q] = true; S.spark = {x:(pts[i].x + pts[i + 1].x)/2, y:(pts[i].y + pts[i + 1].y)/2, t:.6}; beep(660, .1, 'triangle'); say('Swapped the broken piece! Now switch the power ON.'); }
-      else if(!tried[i]){ tried[i] = true; S.miss++; S.t += 10; beep(160, .2, 'sawtooth'); say('That piece was fine! +10 seconds.'); }
+      else if(!tried[i]){ tried[i] = true; S.miss++; S.oopsT = 2.5; S.t += 10; beep(160, .2, 'sawtooth'); say('That piece was fine! +10 seconds.'); }
     },
     move:function(){}, up:function(){},
     solved:function(){ return fixed; },
@@ -416,7 +422,7 @@ function setStage(){
   S.type = d[0]; S.pz = make(d, mulberry(S.job*131 + S.si*17 + 5)); S.on = true; S.hint = null; S.hintT = 0;
 }
 function startJob(j){
-  S = {job:j, si:0, t:0, zaps:0, miss:0, on:true, zapT:0, doneT:0, tripT:0, msg:'', msgT:0, hint:null, hintT:0, over:false, spark:null};
+  S = {job:j, si:0, t:0, zaps:0, miss:0, on:true, zapT:0, doneT:0, tripT:0, oopsT:0, flipT:0, workT:0, actT:0, msg:'', msgT:0, hint:null, hintT:0, over:false, spark:null};
   setStage(); BACK.style.display = 'none'; $('title').classList.remove('on'); $('end').classList.remove('on'); $('story').classList.remove('on'); running = true;
 }
 function begin(j){
@@ -431,17 +437,17 @@ function begin(j){
 }
 function POWER(){ return {t:'tap', x:PW.x + PW.w/2, y:PW.y + PW.h/2}; }
 function zap(){
-  S.zaps++; S.zapT = 1.4; S.t += hasTool(3) ? 2 : 5; S.pz.up({x:0, y:0});
+  S.zaps++; S.zapT = 1.4; S.oopsT = 3; S.t += hasTool(3) ? 2 : 5; S.pz.up({x:0, y:0});
   beep(90, .5, 'sawtooth', .09); setTimeout(function(){ beep(140, .3, 'sawtooth', .07); }, 120);
 }
 function togglePower(){
   if(S.zapT > 0 || S.doneT > 0) return;
-  S.on = !S.on; beep(S.on ? 600 : 300, .08, 'square');
+  S.on = !S.on; S.flipT = .9; S.actT = S.t; beep(S.on ? 600 : 300, .08, 'square');
   if(!S.on){ if(S.type !== 'ff') S.msgT = 0; return; }
   if(S.pz.solved()){ S.doneT = 1.5; S.msgT = 0; beep(660, .12, 'triangle'); setTimeout(function(){ beep(880, .14, 'triangle'); }, 120); setTimeout(function(){ beep(1175, .25, 'triangle'); }, 260); return; }
   if(S.type === 'ff') return;
   var c = S.pz.check ? S.pz.check() : null;
-  if(c && c.trip){ S.miss++; S.tripT = 1; S.on = false; beep(120, .3, 'sawtooth', .08); say(c.msg); }
+  if(c && c.trip){ S.miss++; S.oopsT = 2.5; S.tripT = 1; S.on = false; beep(120, .3, 'sawtooth', .08); say(c.msg); }
   else say(c ? c.msg : 'Not working yet. Switch the power OFF and keep going.');
 }
 function mistakes(){ return S.miss + Math.max(0, S.zaps - (hasTool(4) ? 1 : 0)); }
@@ -502,6 +508,9 @@ function update(dt){
   if(S.tripT > 0) S.tripT -= dt;
   if(S.msgT > 0) S.msgT -= dt;
   if(S.hintT > 0) S.hintT -= dt;
+  if(S.oopsT > 0) S.oopsT -= dt;
+  if(S.flipT > 0) S.flipT -= dt;
+  if(S.workT > 0) S.workT -= dt;
   if(S.spark){ S.spark.t -= dt; if(S.spark.t <= 0) S.spark = null; }
   if(S.doneT > 0){
     S.doneT -= dt;
@@ -526,9 +535,9 @@ function down(p){
   if(hasTool(5) && inR(p, HB)){ S.hint = next(); S.hintT = 2.6; beep(700, .06, 'triangle'); return; }
   if(!inR(p, P)) return;
   if(S.on && S.pz.live(p)){ zap(); return; }
-  held = true; S.pz.down(p);
+  held = true; S.workT = 1.6; S.actT = S.t; S.pz.down(p);
 }
-function move(p){ if(held && S && !S.over && S.zapT <= 0) S.pz.move(p); }
+function move(p){ if(held && S && !S.over && S.zapT <= 0){ S.workT = 1.6; S.actT = S.t; S.pz.move(p); } }
 function up(p){ if(held && S && !S.over) S.pz.up(p); held = false; }
 cv.addEventListener('pointerdown', function(e){ e.preventDefault(); try{ cv.setPointerCapture(e.pointerId); }catch(x){} down(pos(e)); });
 cv.addEventListener('pointermove', function(e){ move(pos(e)); });
@@ -589,18 +598,28 @@ function draw(){
   txt(J.rush ? fmt(left) : fmt(S.t), 640, 24, 26, low ? (Math.floor(S.t*3) % 2 ? '#ff6a5a' : '#fff') : J.rush ? '#ffd84a' : '#fff');
   txt(J.rush ? 'time left' : 'time', 640, 43, 10, '#9fb4d6');
   for(i = 0; i < TOOLS.length; i++) if(prog.un >= TOOLS[i].at) cell('tools', TOOLS[i].i, 700 + i*27, 24, 26, 26);
-  if(S.zaps) txt('zaps ' + S.zaps, 560, 24, 15, '#ff8a7a');
+  var fc = S.doneT > 0 ? 3 : S.oopsT > 0 || S.tripT > 0 || low ? 2 : S.workT > 0 ? 1 : 0, hasFace = cell('caden-faces', fc, 586, 24, 46, 46);
+  if(S.zaps) txt('zaps ' + S.zaps, hasFace ? 526 : 560, 24, 15, '#ff8a7a');
   g.fillStyle = '#3a5a9a'; rr(MB.x, MB.y, MB.w, MB.h, 17); g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke(); txt('Jobs', MB.x + MB.w/2, MB.y + MB.h/2 + 1, 17);
 
   // left column: the customer, what to do, the main switch
   g.fillStyle = 'rgba(8,12,30,.72)'; rr(6, 54, 192, 500, 14); g.fill();
   if(!cell('customers', J.c, 52, 108, 90, 96)){ g.beginPath(); g.arc(58, 108, 40, 0, 7); g.fillStyle = '#f0c090'; g.fill(); g.lineWidth = 4; g.strokeStyle = INK; g.stroke(); }
   g.fillStyle = '#fff8e0'; rr(98, 60, 96, 98, 10); g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke();
-  wrap(J.say, 104, 66, 84, 14, 12, '#3a2a10');
+  var bs = 15; for(; bs > 12; bs--){ g.font = 'bold ' + bs + 'px ' + FONT; if(lines(J.say, 86)*(bs + 2) <= 90) break; }
+  wrap(J.say, 103, 65, 86, bs + 2, bs, '#3a2a10');
   var line = helpLine();
   g.fillStyle = S.on && S.type !== 'ff' ? '#5a1a14' : '#16233f'; rr(12, 166, 180, hasTool(5) ? 224 : 270, 10); g.fill(); g.lineWidth = 3; g.strokeStyle = S.on && S.type !== 'ff' ? '#ff8a7a' : '#5f7396'; g.stroke();
   var yy = wrap(line, 22, 176, 162, 20, 16, '#fff');
-  wrap(S.pz.info(), 22, yy + 8, 162, 19, 15, '#ffd84a');
+  yy = wrap(S.pz.info(), 22, yy + 8, 162, 19, 15, '#ffd84a');
+  // Caden stands in the space under the instructions
+  var boxB = 166 + (hasTool(5) ? 224 : 270), ch = Math.min(170, boxB - yy - 2), sheet = 'caden-idle', pose = 0;
+  if(S.doneT > 0) pose = 1;                                                    // thumbs up
+  else if(S.flipT > 0){ sheet = 'caden-work'; pose = 3; }                      // flipping the breaker
+  else if(S.workT > 0 && (!S.on || S.type === 'ff')){ sheet = 'caden-work'; pose = {wm:0, cp:1, ff:2, bb:3}[S.type] || 0; }
+  else if(S.on && S.type !== 'ff' && !S.pz.solved()) pose = 3;                 // pointing: power off first!
+  else if(S.t - S.actT > 9) pose = 2;                                          // scratching his head
+  if(ch >= 60) cell(sheet, pose, 102, boxB - 2 - ch/2, ch, ch);
   if(hasTool(5)){ g.fillStyle = '#d99a12'; rr(HB.x, HB.y, HB.w, HB.h, 12); g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke(); cell('tools', 5, HB.x + 26, HB.y + HB.h/2, 32, 32); txt('HINT', HB.x + HB.w/2 + 12, HB.y + HB.h/2 + 1, 19); }
   // power switch
   g.fillStyle = S.on ? '#b3261c' : '#1f7a3a'; rr(PW.x, PW.y, PW.w, PW.h, 14); g.fill(); g.lineWidth = 4; g.strokeStyle = INK; g.stroke();
@@ -648,7 +667,7 @@ function draw(){
     g.fillStyle = 'rgba(255,240,120,' + (.55*z + (Math.floor(S.zapT*20) % 2 ? .2 : 0)) + ')'; g.fillRect(0, 0, W, H);
     g.fillStyle = 'rgba(8,12,30,.55)'; g.fillRect(0, 0, W, H);
     for(i = 0; i < 8; i++) bolt(480 + Math.cos(i*.785 + S.zapT*3)*210, 300 + Math.sin(i*.785 + S.zapT*3)*170, 1.5, i*.785);
-    if(!cell('caden-zap', Math.min(3, Math.floor((1.4 - S.zapT)/.35)), 480, 320, 380, 380)) caden(480, 500, 1.55, true, S.zapT);
+    if(!cell('caden-zap', [1, 1, 2, 3][Math.max(0, Math.min(3, Math.floor((1.4 - S.zapT)/.35)))], 480, 320, 380, 380)) caden(480, 500, 1.55, true, S.zapT);
     txt('ZAP!', 480, 70, 76, '#ffe14a'); txt('Switch the POWER off before you touch a wire!', 480, 528, 24, '#fff');
   }
 }
