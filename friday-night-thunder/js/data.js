@@ -156,7 +156,7 @@ FNT.blankTeam = function () {
 /* ---------- the save ---------- */
 const KEY = 'friday-night-thunder-v1';
 FNT.defaultSave = function () {
-  return { v: 1, teams: FNT.SCHOOLS.map(s => FNT.makeTeam(Object.assign({ builtin: true }, s))), plays: [], seasons: [], settings: { mode: 'arcade', quarter: 2, difficulty: 1, camera: 'behind', sound: true, music: true } };
+  return { v: 1, teams: FNT.SCHOOLS.map(s => FNT.makeTeam(Object.assign({ builtin: true }, s))), plays: [], seasons: [], settings: { mode: 'arcade', quarter: 2, difficulty: 1, camera: 'behind', sound: true, music: true, crowd3d: 'full' } };
 };
 FNT.load = function () {
   let s = null;
@@ -174,8 +174,14 @@ FNT.store = function () {
 // a stadium: every part can be changed in the stadium editor. A team without one of its own gets this.
 FNT.defaultStadium = function (name) {
   return { name: name || 'Home Field', time: 'night', turfOn: false, turf: '#2e7d32', stripes: true, midLogo: true, ezOwn: false, ez: '#1d4fb5', ezText: '', lines: '#ffffff',
-    track: true, trackColor: '#8f3a2c', stands: '#9aa3ad', accentOwn: false, accent: '#1d4fb5', crowd: 'full', awayStands: true, pressBox: true, fieldHouse: true, scoreboard: true, lights: true, trees: true, fence: true };
+    track: true, trackColor: '#8f3a2c', stands: '#9aa3ad', accentOwn: false, accent: '#1d4fb5', crowd: 'full', cheer: true, mascots: true, awayStands: true, pressBox: true, fieldHouse: true, scoreboard: true, lights: true, trees: true, fence: true };
 };
+// which costume a team's mascot wears, worked out from the mascot's name unless the team picked one
+FNT.MASCOT_TYPES = [['bear', 'Bear'], ['dog', 'Bulldog'], ['cat', 'Wildcat / Panther'], ['tiger', 'Tiger'], ['devil', 'Devil'], ['hornet', 'Hornet'], ['viking', 'Viking'], ['bird', 'Eagle / Falcon'], ['knight', 'Knight / Trojan'], ['ram', 'Ram'], ['pirate', 'Pirate'], ['rocket', 'Rocket'], ['gopher', 'Gopher'], ['horse', 'Mustang'], ['cowboy', 'Cowboy'], ['lion', 'Lion / Royal'], ['star', 'Comet / Star'], ['ball', 'Football Head']];
+const MASCOT_WORDS = [[/tiger/, 'tiger'], [/bearcat|wildcat|panther|cougar|jaguar|lynx|cat\b|cats\b/, 'cat'], [/bear/, 'bear'], [/dog|husk|wol[fv]/, 'dog'], [/devil|demon/, 'devil'], [/hornet|bee\b|bees\b|wasp|jacket/, 'hornet'], [/viking|norse/, 'viking'],
+  [/eagle|falcon|hawk|bird|jay|cardinal|owl/, 'bird'], [/knight|trojan|spartan|titan|warrior|crusader|lancer|gladiator/, 'knight'], [/\brams?\b/, 'ram'], [/pirate|commodore|raider|buccaneer|laker|sailor|admiral/, 'pirate'], [/rocket|jet\b|jets\b/, 'rocket'],
+  [/gopher|beaver/, 'gopher'], [/mustang|horse|bronco|colt|stallion/, 'horse'], [/roughrider|cowboy|ranger|wrangler/, 'cowboy'], [/royal|lion|king/, 'lion'], [/comet|star|meteor/, 'star']];
+FNT.mascotType = function (t) { if (t.mascotType) return t.mascotType; const n = (t.mascot || '').toLowerCase(); for (const [re, k] of MASCOT_WORDS) if (re.test(n)) return k; return 'ball'; };
 FNT.stadiumOf = t => Object.assign(FNT.defaultStadium(t ? t.name + ' Field' : ''), (t && t.stadium) || {});
 FNT.team = id => FNT.save.teams.find(t => t.id === id);
 FNT.resetTeam = function (id) {

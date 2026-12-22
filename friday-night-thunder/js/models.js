@@ -9,12 +9,13 @@ FNT.SKINS = ['#f3d2b3', '#e2b48c', '#c98f62', '#a56c43', '#7a4a2b', '#4f2f1c'];
 const YD = 1.25;                          // model meters -> field yards (a little oversized, arcade style)
 
 FNT.loadAssets = function (onStep) {
-  const L = new window.GLTFLoader(), names = ['player', 'coach', 'ball', 'goalpost', 'stadium']; let done = 0;
-  const one = n => new Promise(res => L.load('models/' + n + '.glb?v=1', g => { A[n] = g.scene; onStep && onStep(++done / (names.length + 1)); res(); }, undefined, e => { console.warn('model missing', n, e); onStep && onStep(++done / (names.length + 1)); res(); }));
+  const L = new window.GLTFLoader(), names = ['player', 'coach', 'ball', 'goalpost', 'stadium', 'mascot', 'cheer', 'fan']; let done = 0;
+  const one = n => new Promise(res => L.load('models/' + n + '.glb?v=2', g => { A[n] = g.scene; onStep && onStep(++done / (names.length + 1)); res(); }, undefined, e => { console.warn('model missing', n, e); onStep && onStep(++done / (names.length + 1)); res(); }));
   const grass = new Promise(res => { const im = new Image(); im.onload = () => { A.grass = im; res(); }; im.onerror = () => res(); im.src = 'models/tex/grass.jpg?v=1'; });
   return Promise.all(names.map(one).concat([grass]));
 };
-const lam = (color, o) => new T.MeshLambertMaterial(Object.assign({ color }, o || {}));
+// colors typed as '#rrggbb' (team colors) are screen colors: turn them into the renderer's working colors so red stays red
+const lam = (color, o) => { const m = new T.MeshLambertMaterial(Object.assign({ color }, o || {})); if (typeof color === 'string') m.color.convertSRGBToLinear(); return m; };
 // swap every glTF material for a cheap one (school Chromebooks run this), keeping color, picture and glow
 FNT.cheapen = function (root) {
   const seen = new Map();
@@ -57,7 +58,7 @@ FNT.makeLook = function (team, kit) {
   const tex = n => base[n] && base[n].map || null;
   mats.Jersey = lam(k.jersey, { map: tex('Jersey') }); mats.Pants = lam(k.pants, { map: tex('Pants') }); mats.PantStripe = lam(k.pantStripe);
   mats.Sock = lam(k.sock); mats.Shoe = lam(k.shoe || '#111111'); mats.Undershirt = lam(k.undershirt || '#ffffff');
-  mats.Helmet = new T.MeshPhongMaterial({ color: h.shell, shininess: 90, specular: 0x666666 }); mats.Facemask = lam(h.facemask); mats.Stripe = lam(h.stripeColor || '#ffffff');
+  mats.Helmet = new T.MeshPhongMaterial({ color: h.shell, shininess: 90, specular: 0x666666 }); mats.Helmet.color.convertSRGBToLinear(); mats.Facemask = lam(h.facemask); mats.Stripe = lam(h.stripeColor || '#ffffff');
   mats.Pad = lam('#f1f1f1'); mats.Belt = lam('#111111'); mats.Strap = lam('#f1f1f1'); mats.Glove = lam(FNT.lum(k.jersey) > .7 ? k.number : k.jersey); mats.Band = lam(k.number); mats.Towel = lam('#ffffff');
   mats.Visor = new T.MeshPhongMaterial({ color: 0x111827, shininess: 120, transparent: true, opacity: .78 });
   const look = { team, kit, k, h, mats, skins: FNT.SKINS.map(c => lam(c)), nums: {}, logoTex: null };
@@ -108,6 +109,69 @@ FNT.makeCoach = function (team) {
   g.scale.setScalar(YD); return g;
 };
 
+/* ---------- mascots and cheerleaders: same named parts as a player, so pose() moves them too ---------- */
+const HEAD_OF = { tiger: 'cat' }, CAPE = { knight: 1, devil: 1, viking: 1, lion: 1 }, TAIL = { cat: 1, tiger: 1, devil: 1, lion: 1, horse: 1 };
+function mascotColors(team, type) {
+  const n = (team.mascot || '').toLowerCase(), c0 = team.colors[0], c1 = team.colors[1], skin = FNT.SKINS[1 + FNT.hash(team.id) % 3];
+  const c = { Fur: '#8a5a2b', Fur2: '#f1e2c4', Shirt: c0, Trim: c1, Shoe: '#f4f4f4', EyeWhite: '#ffffff', Pupil: '#111111', Nose: '#1a1a1a', Mouth: '#3a0d12', Tongue: '#e0566f', Teeth: '#ffffff', Horn: '#e8dcc0', Metal: '#aab2bd', Plume: c0, Skin: skin, Hair: '#5a3a1c', Beak: '#f2b01e', Stripe: '#1a1a1a', Hat: c0, Wing: '#dff3ff', Cape: c0, Lace: '#ffffff' };
+  const set = o => Object.assign(c, o);
+  switch (type) {
+    case 'bear': set(/polar/.test(n) ? { Fur: '#f4f6f8', Fur2: '#ffffff' } : { Fur: '#7a4a2b', Fur2: '#d9b98c' }); break;
+    case 'dog': set({ Fur: '#e6d6ba', Fur2: '#ffffff' }); break;
+    case 'cat': set(/panther|bearcat/.test(n) ? { Fur: '#26262c', Fur2: '#55555f', Nose: '#d9778a' } : /cougar/.test(n) ? { Fur: '#c49a5a', Fur2: '#f3e2c0' } : { Fur: '#9a6a3a', Fur2: '#ead7b4' }); break;
+    case 'tiger': set({ Fur: '#f08a1c', Fur2: '#ffffff' }); break;
+    case 'devil': set(/blue/.test(n) ? { Fur: '#1f4fd0', Fur2: '#5f86ee', Hair: '#111111' } : { Fur: '#c8102e', Fur2: '#ea5a6c', Hair: '#111111' }); set({ Horn: '#f3ead2', Cape: '#111111' }); break;
+    case 'hornet': set({ Fur: '#f7cd08', Fur2: '#151515', Stripe: '#151515' }); break;
+    case 'viking': set({ Fur: skin, Fur2: skin, Hair: '#c9902f', Metal: '#b8bfc9' }); break;
+    case 'pirate': set({ Fur: skin, Fur2: skin, Hair: '#2a1a10' }); break;
+    case 'cowboy': set({ Fur: skin, Fur2: skin, Hair: '#3b2a1a', Hat: '#8a623a' }); break;
+    case 'bird': set(/eagle/.test(n) ? { Fur: '#5b3a1e', Fur2: '#ffffff' } : /jay|thunder/.test(n) ? { Fur: c0, Fur2: '#ffffff' } : { Fur: '#6b7280', Fur2: '#e5e7eb' }); break;
+    case 'knight': set({ Fur: '#8f98a3', Fur2: '#c4cbd4', Metal: /black/.test(n) ? '#2b2f36' : '#b3bbc6', Shoe: '#3a3f47' }); break;
+    case 'ram': set({ Fur: '#efe9dc', Fur2: '#fffaf0', Horn: '#b79a6a' }); break;
+    case 'rocket': set({ Fur: '#e8ecf2', Fur2: c0, Metal: '#c4cbd4' }); break;
+    case 'gopher': set({ Fur: '#c9902f', Fur2: '#f3dfb0' }); break;
+    case 'horse': set({ Fur: '#8a5a2b', Fur2: '#c59a68', Hair: '#1d1410' }); break;
+    case 'lion': set({ Fur: '#d9a441', Fur2: '#f3e0a8', Hair: '#8a4b12', Metal: '#ffd23a' }); break;
+    case 'star': set({ Fur: '#ffd23a', Fur2: '#fff3b0' }); break;
+    default: set({ Fur: '#8a4b22', Fur2: '#a9683a' });
+  }
+  return c;
+}
+function rig(src, scale) {
+  const root = new T.Group(), body = new T.Group(); root.add(body); const g = src.clone(true); body.add(g);
+  const m = { root, body, n: {}, cur: {}, t: Math.random() * 9 }; PARTS.forEach(k => { m.n[k] = g.getObjectByName(k); });
+  m.hipY = m.n.Hips ? m.n.Hips.position.y : .9; root.scale.setScalar(YD * (scale || 1)); return m;
+}
+const lookCache = {};
+FNT.makeMascot = function (team, scale) {
+  if (!A.mascot) return null; const type = FNT.mascotType(team), m = rig(A.mascot, scale), head = 'Head_' + (HEAD_OF[type] || type);
+  const key = team.id + type + team.colors.join(), mats = lookCache[key] || (lookCache[key] = (c => { const o = {}; for (const k in c) o[k] = lam(c[k], k === 'Wing' ? { transparent: true, opacity: .7, side: T.DoubleSide } : k === 'Cape' ? { side: T.DoubleSide } : null); return o; })(mascotColors(team, type)));
+  m.root.traverse(o => {
+    if (o.isMesh) { const nm = o.material.name; if (mats[nm]) o.material = mats[nm]; }
+    if (o.parent === m.n.Head && /^Head_/.test(o.name)) o.visible = o.name === head;
+    else if (o.name === 'Stripes') o.visible = type === 'tiger'; else if (o.name === 'Wings') o.visible = type === 'hornet'; else if (o.name === 'Cape') o.visible = !!CAPE[type]; else if (o.name === 'Tail') o.visible = !!TAIL[type];
+  });
+  m.mascot = type; return m;
+};
+const HAIRS = ['#2a1a10', '#5a3a1c', '#c9902f', '#111111', '#8a3b1c', '#e3c27a'];
+FNT.makeCheer = function (team, i) {
+  if (!A.cheer) return null; const m = rig(A.cheer, .97 + (i % 3) * .02), c0 = team.colors[0], c1 = team.colors[1];
+  const mats = { Top: lam(c0), Skirt: lam(c0), Trim: lam(c1), Skin: lam(FNT.SKINS[(i * 5 + FNT.hash(team.id)) % FNT.SKINS.length]), Hair: lam(HAIRS[(i * 7 + FNT.hash(team.id)) % HAIRS.length]), Bow: lam(c1), Shoe: lam('#ffffff'), Sock: lam('#ffffff'), Pom: lam(c0), Pom2: lam(FNT.lum(c1) < .12 ? '#ffffff' : c1), EyeWhite: lam('#ffffff'), Pupil: lam('#222222'), Mouth: lam('#a8324a') };
+  m.root.traverse(o => { if (o.isMesh && mats[o.material.name]) o.material = mats[o.material.name]; if (o.name === 'HairPony') o.visible = i % 3 !== 2; else if (o.name === 'HairShort') o.visible = i % 3 === 2; });
+  return m;
+};
+// the crowd is one shape drawn hundreds of times; this joins the model's pieces into the two shapes that needs
+FNT.fanGeo = function (name) {
+  const src = A.fan && A.fan.getObjectByName(name); if (!src) return null; const out = { shirt: null, rest: null }, col = { FanSkin: [.86, .64, .5], FanPants: [.16, .19, .28] };
+  const pos = { s: [], r: [] }, nor = { s: [], r: [] }, colr = [];
+  src.updateWorldMatrix(true, true); const inv = new T.Matrix4().copy(src.matrixWorld).invert(), mm = new T.Matrix4(), v = new T.Vector3(), nm = new T.Matrix3();
+  src.traverse(o => { if (!o.isMesh) return; const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry, p = g.attributes.position, nn = g.attributes.normal, shirt = o.material.name === 'FanShirt', k = shirt ? 's' : 'r';
+    mm.multiplyMatrices(inv, o.matrixWorld); nm.getNormalMatrix(mm);
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(mm); pos[k].push(v.x, v.y, v.z); if (nn) { v.fromBufferAttribute(nn, i).applyMatrix3(nm).normalize(); nor[k].push(v.x, v.y, v.z); } else nor[k].push(0, 1, 0); if (!shirt) colr.push.apply(colr, col[o.material.name] || [1, 1, 1]); } });
+  const mk = (k, c) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos[k], 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor[k], 3)); if (c) g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); return g; };
+  out.shirt = mk('s'); out.rest = mk('r', colr); return out;
+};
+
 /* ---------- poses ----------
    Angles are in radians about each part's X axis unless named otherwise. Positive bends back at a hanging limb,
    negative swings it forward. pose() eases toward the target so changes of action look smooth. */
@@ -142,6 +206,10 @@ function target(anim, t, sp, o) {
     case 'hurdle': o.y = .75 * Math.sin(Math.min(1, t / .55) * Math.PI); o.thL = -1.5; o.shL = .5; o.thR = .9; o.shR = 1.3; o.uaR = -.35; o.faR = -1.9; o.uaL = -1.2; o.lean = .3; break;
     case 'kick': { const k = Math.min(1, t / .3); o.thR = .9 - k * 2.5; o.shR = .9 * (1 - k); o.thL = .15; o.uaL = -1.2; o.uaLz = -.8; o.uaR = .5; o.lean = -.15; break; }
     case 'celebrate': { const f = t * 9; o.uaL = -2.9 + s(f) * .25; o.uaR = -2.9 - s(f) * .25; o.uaLz = -.3; o.uaRz = .3; o.faL = o.faR = -.3; o.y = Math.abs(s(f * .8)) * .35; o.thL = -Math.max(0, s(f * .8)) * .6; o.shL = Math.max(0, s(f * .8)) * .9; break; }
+    case 'cheer': { const f = t * 10; o.uaL = -2.75 + s(f) * .22; o.uaR = -2.75 - s(f) * .22; o.uaLz = -.45; o.uaRz = .45; o.faL = o.faR = -.2; o.y = Math.abs(s(t * 6)) * .28; o.thL = o.thR = -Math.abs(s(t * 6)) * .25; o.shL = o.shR = Math.abs(s(t * 6)) * .5; break; }
+    case 'pom': { const f = t * 3.2, q = s(f); o.uaL = -1.5 - q * 1.2; o.uaR = -1.5 + q * 1.2; o.uaLz = -.35; o.uaRz = .35; o.faL = -.35 - Math.max(0, -q) * .9; o.faR = -.35 - Math.max(0, q) * .9; o.twist = q * .18; o.y = Math.abs(s(f)) * .07; o.thL = -Math.max(0, q) * .35; o.shL = Math.max(0, q) * .6; o.thR = -Math.max(0, -q) * .35; o.shR = Math.max(0, -q) * .6; break; }
+    case 'dance': { const f = t * 4.2, q = s(f); o.twist = q * .45; o.uaL = -1.3 + q * .9; o.uaR = -1.3 - q * .9; o.uaLz = -.6; o.uaRz = .6; o.faL = o.faR = -1.0; o.thL = -Math.max(0, q) * .55; o.shL = Math.max(0, q) * .9; o.thR = -Math.max(0, -q) * .55; o.shR = Math.max(0, -q) * .9; o.y = Math.abs(q) * .1; o.head = s(f * 2) * .12; break; }
+    case 'wave': o.uaR = -2.7; o.uaRz = .35; o.faR = -.45 + s(t * 8) * .45; o.uaL = .05; o.faL = -.2; o.lean = .03; break;
     case 'sad': o.lean = .3; o.head = -.6; o.uaL = o.uaR = .1; break;
     case 'point': o.uaR = -1.5; o.faR = 0; o.uaL = .1; break;
     case 'hike': o.hips = -.3; o.lean = 1.0; o.thL = o.thR = -1.2; o.shL = o.shR = 1.45; o.uaR = -.4; o.uaL = -.9; o.faL = -1.2; o.head = -.75; break;

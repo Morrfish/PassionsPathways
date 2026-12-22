@@ -18,14 +18,17 @@ const MODES = [['arcade', 'Thunder Ball · 7 on 7'], ['classic', 'Classic · 11 
 
 /* =================== main menu =================== */
 function home() {
-  scr().innerHTML = '<div class="title"><h1>Friday Night <span>Thunder</span></h1><p>Hometown football under the lights. Build your teams, draw your plays, hit hard.</p></div><div class="menu">' +
-    '<button class="btn go" onclick="FNT.ui.go(\'play\')">Play Now<small>1 to 4 players on any mix of teams, or watch the computer play</small></button>' +
-    '<button class="btn" onclick="FNT.ui.go(\'seasons\')">Season<small>Build a league, play or simulate every game, win the title</small></button>' +
-    '<button class="btn" onclick="FNT.ui.go(\'teams\')">Teams &amp; Players<small>Names, colors, logos, uniforms, helmets, rosters, coaches</small></button>' +
-    '<button class="btn" onclick="FNT.ui.go(\'stadiums\')">Stadiums<small>Build your own stadiums: day or night, turf, track, stands, end zones</small></button>' +
-    '<button class="btn" onclick="FNT.ui.go(\'plays\')">Playbook<small>Draw your own plays for offense and defense</small></button>' +
-    '<button class="btn" onclick="FNT.ui.go(\'help\')">How to Play<small>Controller and keyboard buttons, the hit stick, the two game styles</small></button>' +
-    '<button class="btn" onclick="FNT.ui.go(\'settings\')">Settings<small>Sound, camera, backup your teams</small></button></div>';
+  const T = S().teams, ft = FNT.team(S().settings.lastTeam) || T[0];
+  const tile = (cls, go, name, sub, extra) => '<button class="tile ' + cls + '" onclick="FNT.ui.go(\'' + go + '\')">' + (extra || '') + '<span class="tl"><b>' + name + '</b><small>' + sub + '</small></span></button>';
+  scr().innerHTML = '<div class="home"><div class="hl"><img class="hlogo" src="art/logo.jpg?v=1" alt="Friday Night Thunder"><p>Hometown football under the lights. Build your teams, draw your plays, hit hard.</p></div><div class="tiles">' +
+    tile('t-play', 'play', 'Play Now', '1 to 4 players on any mix of teams', '<span class="feat">' + FNT.logoHTML(ft, 150) + '</span>') +
+    tile('t-season', 'seasons', 'Season', 'Regular season and state playoffs') +
+    tile('t-teams', 'teams', 'Teams &amp; Players', 'Uniforms, rosters, coaches, mascots') +
+    tile('t-stad', 'stadiums', 'Stadiums', 'Build your own field') +
+    tile('t-plays', 'plays', 'Playbook', 'Draw your own plays') +
+    tile('t-help', 'help', 'How to Play', 'Buttons and the hit stick') +
+    tile('t-set', 'settings', 'Settings', 'Sound, camera, crowd, backups') +
+    '</div></div><div class="foot"><span><i class="kb a">A</i> Select</span><span><i class="kb b">B</i> Back</span><span id="padn"></span></div>';
 }
 U.go = function (name, a, b) { show({ play, seasons, teams, plays: playList, help, settings, stadiums }[name], [a, b]); };
 
@@ -39,7 +42,7 @@ function stadiumForm(st, team) {
     '<h3 style="margin:14px 0 6px">The field</h3><div class="row">' + chk('Colored turf', 'turfOn', st) + (st.turfOn ? scol('Turf color', 'turf', st) : '') + chk('Mowing stripes', 'stripes', st) + chk('Logo at midfield', 'midLogo', st) + scol('Lines and numbers', 'lines', st) + '</div>' +
     '<div class="row" style="margin-top:8px">' + chk('Pick my own end zone color', 'ezOwn', st) + (st.ezOwn ? scol('End zone color', 'ez', st) : '') + '<label class="f">Words in the home end zone<input type="text" maxlength="18" placeholder="' + esc(team ? team.mascot : 'Team name') + '" value="' + esc(st.ezText || '') + '" onchange="FNT.ui.sset(\'ezText\',this.value,2)"></label></div>' +
     '<h3 style="margin:14px 0 6px">Around the field</h3><div class="row">' + chk('Running track', 'track', st) + (st.track ? scol('Track color', 'trackColor', st) : '') + scol('Bleachers', 'stands', st) + chk('Pick my own trim color', 'accentOwn', st) + (st.accentOwn ? scol('Trim color', 'accent', st) : '') + '</div>' +
-    '<div class="row" style="margin-top:8px">' + chk('Visitor bleachers', 'awayStands', st) + chk('Press box', 'pressBox', st) + chk('Scoreboard', 'scoreboard', st) + chk('Light towers', 'lights', st) + chk('Field house', 'fieldHouse', st) + chk('Fence', 'fence', st) + chk('Trees', 'trees', st) + '</div>' +
+    '<div class="row" style="margin-top:8px">' + chk('Cheerleaders', 'cheer', st) + chk('Mascots on the sideline', 'mascots', st) + chk('Visitor bleachers', 'awayStands', st) + chk('Press box', 'pressBox', st) + chk('Scoreboard', 'scoreboard', st) + chk('Light towers', 'lights', st) + chk('Field house', 'fieldHouse', st) + chk('Fence', 'fence', st) + chk('Trees', 'trees', st) + '</div>' +
     '<div class="row" style="margin-top:14px"><button class="btn go" onclick="FNT.ui.sact(\'peek\')">Look at the stadium</button><button class="btn sm" onclick="FNT.ui.sact(\'reset\')">Start over</button></div><p class="muted">The stadium is drawn behind this menu as you change it. A team plays its home games in its own stadium.</p>';
 }
 U.sset = function (k, v, live) {
@@ -76,22 +79,33 @@ U.stad = function (a, id) {
 /* =================== play now =================== */
 function play(ctx) {
   const st = S().settings, T = S().teams;
-  if (!setup || (ctx && ctx.season) || setup.season) setup = { home: T[0].id, away: (T[1] || T[0]).id, mode: st.mode, quarter: st.quarter, difficulty: st.difficulty, pick: null, season: null };
+  if (!setup || (ctx && ctx.season) || setup.season) setup = { home: (FNT.team(st.lastTeam) || T[0]).id, away: (FNT.team(st.lastAway) || T[1] || T[0]).id, mode: st.mode, quarter: st.quarter, difficulty: st.difficulty, pick: null, season: null, who: 'players' };
   if (ctx && ctx.season) Object.assign(setup, { season: ctx.season, game: ctx.game, home: ctx.game.h, away: ctx.game.a, mode: ctx.season.mode, quarter: ctx.season.quarter || st.quarter });
   const h = FNT.team(setup.home) || T[0], a = FNT.team(setup.away) || T[0], lock = !!setup.season;
-  const side = (t, k) => '<div class="side" style="--c:' + t.colors[0] + '">' + FNT.logoHTML(t, 96) + '<h3>' + esc(t.name) + '</h3><div>' + esc(t.mascot) + '</div><div class="muted">' + (k === 'home' ? 'HOME' : 'AWAY') + ' · ' + esc(t.conf) + '</div>' + (lock ? '' : '<button class="btn sm" style="margin-top:8px" onclick="FNT.ui.set(\'pick\',\'' + k + '\')">Change team</button>') + '</div>';
-  let html = bar(lock ? setup.season.name : 'Play Now') + '<div class="card"><div class="vs">' + side(h, 'home') + '<div class="x">VS</div>' + side(a, 'away') + '</div>';
-  if (setup.pick) html += '<h3 style="margin:14px 0 8px">Pick the ' + setup.pick + ' team</h3><div class="tgrid">' + T.map(t => teamCard(t, "FNT.ui.set('" + setup.pick + "','" + t.id + "')", t.id === setup[setup.pick])).join('') + '</div>';
-  html += '<div class="row" style="margin-top:14px"><label class="f">Game style' + (lock ? '<div class="in">' + MODES.find(m => m[0] === setup.mode)[1] + '</div>' : seg('mode', MODES, setup.mode)) + '</label>' +
+  const rate = t => { const r = FNT.teamRating(t, setup.mode), o = Math.round(r.off), d = Math.round(r.def); return [Math.round((o + d) / 2), o, d]; };
+  const side = (t, k) => { const r = rate(t), fg = FNT.lum(t.colors[0]) > .62 ? '#111' : '#fff';
+    return '<div class="half ' + k + '" style="--c:' + t.colors[0] + ';--c2:' + t.colors[1] + ';--fg:' + fg + '"><div class="hd"><span class="tag">' + (k === 'home' ? 'HOME' : 'AWAY') + '</span><span class="conf">' + esc(t.conf) + '</span></div>' +
+      '<div class="rt"><div><b>' + r[0] + '</b><i>OVR</i></div><div><b>' + r[1] + '</b><i>OFF</i></div><div><b>' + r[2] + '</b><i>DEF</i></div>' + (lock ? '' : '<button class="btn sm" onclick="FNT.ui.set(\'pick\',\'' + k + '\')">All<br>teams</button>') + '</div>' +
+      '<img class="helm" id="helm-' + k + '" alt="">' +
+      '<div class="nm"><div><h3>' + esc(t.name) + '</h3><span>' + esc(t.mascot) + '</span></div>' + (lock ? '' : '<div class="ud"><button class="btn sm" title="Previous team" onclick="FNT.ui.cycle(\'' + k + '\',-1)">▲</button><button class="btn sm" title="Next team" onclick="FNT.ui.cycle(\'' + k + '\',1)">▼</button></div>') + '</div>' +
+      '</div>'; };
+  let html = bar(lock ? setup.season.name : 'Play Now') + '<div class="vsx">' + side(a, 'away') + '<div class="mid"><div class="bolt">VS</div>' + FNT.logoHTML(a, 54) + FNT.logoHTML(h, 54) + '</div>' + side(h, 'home') + '</div>';
+  if (setup.pick) html += '<div class="card" style="margin-top:12px"><h3 style="margin:0 0 8px">Pick the ' + setup.pick + ' team</h3><div class="tgrid">' + T.map(t => teamCard(t, "FNT.ui.set('" + setup.pick + "','" + t.id + "')", t.id === setup[setup.pick])).join('') + '</div></div>';
+  html += '<div class="card" style="margin-top:12px"><div class="row"><label class="f">Game style' + (lock ? '<div class="in">' + MODES.find(m => m[0] === setup.mode)[1] + '</div>' : seg('mode', MODES, setup.mode)) + '</label>' +
     '<label class="f">Quarter length' + seg('quarter', [[1, '1 min'], [2, '2 min'], [3, '3 min'], [5, '5 min'], [8, '8 min']], setup.quarter) + '</label>' +
-    '<label class="f">Computer skill' + seg('difficulty', [[0, 'Rookie'], [1, 'Varsity'], [2, 'All-State']], setup.difficulty) + '</label>' +
+    '<label class="f">Computer skill' + seg('difficulty', [[0, 'Rookie'], [1, 'Varsity'], [2, 'All-State']], setup.difficulty) + '</label></div>' +
+    '<div class="row" style="margin-top:10px"><label class="f">Who takes the field' + seg('who', [['players', 'The team'], ['mascots', 'Mascot Mash']], setup.who || 'players') + '</label>' +
     '<label class="f">Field<select onchange="FNT.ui.set(\'stadium\',this.value)">' + opt('', FNT.stadiumOf(h).name + ' (home team)', setup.stadium || '') + S().stadiums.map(x => opt(x.id, x.name, setup.stadium || '')).join('') + '</select></label></div>' +
-    '<p class="muted">' + (setup.mode === 'arcade' ? 'Thunder Ball: fast 7-on-7. 20 yards for a first down, no flags, late hits are fair game, and big plays charge your Thunder meter.' : 'Classic: full 11-on-11 with real rules. 10 yards for a first down, penalties, a running clock and tougher defense.') + '</p>' +
-    '<div class="row"><button class="btn go" onclick="FNT.ui.toLobby()">Next: pick sides ▶</button></div></div>';
+    '<p class="muted">' + (setup.who === 'mascots' ? 'Mascot Mash: every player on the field is the school mascot. Same rules, sillier football. ' : '') + (setup.mode === 'arcade' ? 'Thunder Ball: fast 7-on-7. 20 yards for a first down, no flags, late hits are fair game, and big plays charge your Thunder meter.' : 'Classic: full 11-on-11 with real rules. 10 yards for a first down, penalties, a running clock and tougher defense.') + '</p>' +
+    '<div class="row"><button class="btn go big" onclick="FNT.ui.toLobby()">Next: pick sides ▶</button></div></div>';
   scr().innerHTML = html;
+  [['home', h, -1], ['away', a, 1]].forEach(([k, t, dir]) => FNT.view.helmetShot(t, dir, url => { const e = $('helm-' + k); if (e && e.dataset.t !== t.id + url.length) { e.src = url; e.dataset.t = t.id + url.length; } }));
 }
+U.cycle = function (k, d) { const T = S().teams, i = T.findIndex(t => t.id === setup[k]); setup[k] = T[(i + d + T.length) % T.length].id; setup.pick = null; FNT.sfx('tick'); remember(); again(); };
+function remember() { if (setup && !setup.season) { S().settings.lastTeam = setup.home; S().settings.lastAway = setup.away; FNT.store(); } }
 U.set = function (k, v) {
-  if (k === 'home' || k === 'away') { setup[k] = v; setup.pick = null; }
+  if (k === 'home' || k === 'away') { setup[k] = v; setup.pick = null; remember(); }
+  else if (k === 'who') setup.who = v; else if (k === 'crowd3d') { S().settings.crowd3d = v; FNT.store(); const t = S().teams; FNT.view.showStadium(FNT.stadiumOf(t[0]), t[0], t[1] || t[0]); }
   else if (k === 'pick') setup.pick = setup.pick === v ? null : v;
   else if (k === 'mode') { setup.mode = v; S().settings.mode = v; if (v === 'classic' && setup.quarter < 3) setup.quarter = 3; if (v === 'arcade' && setup.quarter > 3) setup.quarter = 2; }
   else if (k === 'quarter' || k === 'difficulty') { setup[k] = +v; S().settings[k] = +v; }
@@ -115,7 +129,7 @@ U.lobbyMove = function (id, d) { lobby.side[id] = FNT.clamp((lobby.side[id] || 0
 U.kickoff = function () {
   const humans = []; if (lobby) FNT.devices().forEach(d => { const s = lobby.side[d.id] || 0; if (s) humans.push({ dev: d.id, team: s < 0 ? 0 : 1 }); });
   const su = setup, season = su.season, game = su.game; lobby = null; FNT.crowd(true); FNT.clearHits();
-  FNT.startMatch({ home: FNT.team(su.home), away: FNT.team(su.away), mode: su.mode, quarter: su.quarter, difficulty: su.difficulty, humans, stadium: (b => b && Object.assign(FNT.defaultStadium(), b))(S().stadiums.find(x => x.id === su.stadium)),
+  FNT.startMatch({ home: FNT.team(su.home), away: FNT.team(su.away), mode: su.mode, quarter: su.quarter, difficulty: su.difficulty, humans, mascots: su.who === 'mascots', stadium: (b => b && Object.assign(FNT.defaultStadium(), b))(S().stadiums.find(x => x.id === su.stadium)),
     onEnd: res => { FNT.crowd(false); if (season) FNT.recordGame(season, game, res); stack = season ? [[home], [seasons], [seasonView, [season.id]]] : [[home]]; show(boxScore, [res, su.home, su.away, su.mode]); },
     onQuit: () => { FNT.crowd(false); U.back(); } });
   $('pause').innerHTML = '<h3>Paused</h3>' + controlsTable() + '<button class="btn go" onclick="FNT.G().paused=false;FNT.view.pause(false)">Resume</button><button class="btn bad" onclick="FNT.quitMatch()">Quit game</button>';
@@ -195,7 +209,8 @@ function teamEdit(id) {
       '<div class="row" style="margin-top:10px"><label class="f" style="max-width:110px">Short name<input type="text" maxlength="4" value="' + esc(t.abbr) + '" onchange="FNT.ui.tset(\'abbr\',this.value.toUpperCase())"></label><label class="f">Town<input type="text" value="' + esc(t.town || '') + '" onchange="FNT.ui.tset(\'town\',this.value)"></label><label class="f">League / conference<input type="text" list="confs" value="' + esc(t.conf) + '" onchange="FNT.ui.tset(\'conf\',this.value||\'Independent\')"><datalist id="confs">' + confs.map(c => '<option value="' + esc(c) + '">').join('') + '</datalist></label></div>' +
       '<div class="row" style="margin-top:10px">' + col('Main color', 'colors.0', t.colors[0]) + col('Second color', 'colors.1', t.colors[1]) + col('Third color', 'colors.2', t.colors[2] || '#ffffff') + '<button class="btn sm" onclick="FNT.ui.tact(\'recolor\')">Rebuild uniforms from these colors</button></div>' +
       '<div class="row" style="margin-top:16px">' + (t.builtin ? '<button class="btn sm" onclick="FNT.ui.tact(\'reset\')">Reset this school to how it came</button>' : '') + '<button class="btn sm" onclick="FNT.ui.tact(\'copy\')">Make a copy</button><button class="btn sm bad" onclick="FNT.ui.tact(\'delete\')">Delete team</button></div></div>' +
-      '<div class="card" style="text-align:center"><h3>Team logo</h3><div style="margin:12px 0">' + FNT.logoHTML(t, 170) + '</div><p class="muted">The logo shows on the helmet, at midfield and on the scoreboard. PNG pictures with a see-through background look best.</p><div class="row" style="justify-content:center"><label class="btn sm go">Upload a logo picture<input type="file" accept="image/*" style="display:none" onchange="FNT.ui.logo(this)"></label>' + (t.logo ? '<button class="btn sm" onclick="FNT.ui.tact(\'nologo\')">Remove my upload</button>' : '') + '</div></div></div>';
+      '<div class="card" style="text-align:center"><h3>Team logo</h3><div style="margin:12px 0">' + FNT.logoHTML(t, 170) + '</div><p class="muted">The logo shows on the helmet, at midfield and on the scoreboard. PNG pictures with a see-through background look best.</p><div class="row" style="justify-content:center"><label class="btn sm go">Upload a logo picture<input type="file" accept="image/*" style="display:none" onchange="FNT.ui.logo(this)"></label>' + (t.logo ? '<button class="btn sm" onclick="FNT.ui.tact(\'nologo\')">Remove my upload</button>' : '') + '</div></div>' +
+      '<div class="card" style="text-align:center"><h3>Mascot</h3><canvas id="mprev" class="prev" style="height:260px;margin:10px 0"></canvas><label class="f" style="max-width:260px;margin:0 auto">Costume<select onchange="FNT.ui.tset(\'mascotType\',this.value)">' + FNT.MASCOT_TYPES.map(m => opt(m[0], m[1], FNT.mascotType(t))).join('') + '</select></label><p class="muted">The mascot dances on the sideline, and takes the field in Mascot Mash.</p></div></div>';
   } else if (edit.tab === 'uni') {
     const k = edit.kit, u = t.uniform[k], h = t.uniform.helmet;
     html += '<div class="grid g2"><div class="card"><canvas id="prev" class="prev"></canvas><div class="row" style="margin-top:8px;justify-content:center">' + seg2('kit', [['home', 'Home uniform'], ['away', 'Away uniform']], k) + seg2('zoom', [['', 'Whole player'], ['1', 'Helmet close-up']], edit.zoom || '') + '</div><p class="muted" style="text-align:center">Drag the player to turn him.</p></div>' +
@@ -222,11 +237,12 @@ function teamEdit(id) {
   }
   scr().innerHTML = html;
   document.querySelectorAll('canvas[data-p]').forEach(c => { const p = FNT.BUILTIN_PLAYS.concat(S().plays).find(x => x.id === c.dataset.p); if (p) FNT.drawPlay(c, p); });
+  if ($('mprev')) { FNT.previewBusy = false; FNT.view.preview.show($('mprev'), t, null, null, false, 'mascot'); }
   const pv = $('prev'); if (pv) { FNT.previewBusy = true; const p = edit.player ? t.roster.find(x => x.id === edit.player) : t.roster.find(x => x.pos === 'QB') || t.roster[0]; FNT.view.preview.show(pv, t, p, edit.kit, !!edit.zoom); }
 }
 const seg2 = (name, opts, cur) => '<span class="seg">' + opts.map(o => '<button class="' + (String(o[0]) === String(cur) ? 'on' : '') + '" onclick="FNT.ui.eset(\'' + name + '\',\'' + o[0] + '\')">' + esc(o[1]) + '</button>').join('') + '</span>';
 U.eset = function (k, v) { edit[k] = k === 'bsize' ? +v : v; again(); };
-function refreshPrev() { const t = FNT.team(edit.id), pv = $('prev'); if (t && pv) FNT.view.preview.show(pv, t, edit.player ? t.roster.find(x => x.id === edit.player) : t.roster.find(x => x.pos === 'QB') || t.roster[0], edit.kit, !!edit.zoom); }
+function refreshPrev() { const t = FNT.team(edit.id), pv = $('prev'), mp = $('mprev'); if (t && mp) return FNT.view.preview.show(mp, t, null, null, false, 'mascot'); if (t && pv) FNT.view.preview.show(pv, t, edit.player ? t.roster.find(x => x.id === edit.player) : t.roster.find(x => x.pos === 'QB') || t.roster[0], edit.kit, !!edit.zoom); }
 U.tset = function (path, v, live) {
   const t = FNT.team(edit.id), ks = path.split('.'); let o = t; for (let i = 0; i < ks.length - 1; i++) o = o[ks[i]]; o[ks[ks.length - 1]] = v;
   if (live) return refreshPrev(); FNT.store(); if (path.startsWith('uniform') && !/decal$|stripe$/.test(path)) refreshPrev(); else again();
@@ -352,7 +368,7 @@ function help() {
 }
 function settings() {
   const st = S().settings;
-  scr().innerHTML = bar('Settings') + '<div class="card"><div class="row"><label class="f">Sound' + seg('sound', [['1', 'On'], ['0', 'Off']], st.sound ? '1' : '0') + '</label><label class="f">Camera' + seg('camera', [['behind', 'Behind the offense'], ['side', 'Sideline']], st.camera) + '</label></div>' +
+  scr().innerHTML = bar('Settings') + '<div class="card"><div class="row"><label class="f">Sound' + seg('sound', [['1', 'On'], ['0', 'Off']], st.sound ? '1' : '0') + '</label><label class="f">Camera' + seg('camera', [['behind', 'Behind the offense'], ['side', 'Sideline']], st.camera) + '</label><label class="f">Crowd in the stands' + seg('crowd3d', [['full', '3D, packed'], ['light', '3D, lighter (faster)'], ['flat', 'Flat (fastest)']], st.crowd3d || 'full') + '</label></div>' +
     '<h3 style="margin-top:18px">Your teams, players, plays and seasons</h3><p class="muted">Everything you build is saved in this browser on this computer. Save a backup file to move it to another computer or keep it safe.</p><div class="row"><button class="btn" onclick="FNT.ui.backup()">Save a backup file</button><label class="btn">Load a backup file<input type="file" accept=".json,application/json" style="display:none" onchange="FNT.ui.restore(this)"></label><button class="btn bad" onclick="FNT.ui.wipe()">Erase everything and start over</button></div></div>';
 }
 U.backup = function () { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S())], { type: 'application/json' })); a.download = 'friday-night-thunder-backup.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
