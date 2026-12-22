@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Shannon: Cryptid Friends</title>
+<meta name="description" content="Shannon tracks down shy creatures of legend, follows the clues and makes friends with every one of them.">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#10201a;color:#fff;font-family:"Trebuchet MS",system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#frame{position:relative;flex:none;width:min(100vw,calc(100vh*960/560));width:min(100vw,calc(100dvh*960/560));aspect-ratio:960/560;container-type:inline-size}
+/* phone held upright: the game turns itself sideways so it fills the screen */
+html.turn #frame{width:min(100vh,calc(100vw*960/560));width:min(100dvh,calc(100vw*960/560));transform:rotate(90deg)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:6px}
+.ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2% 4%;background:rgba(12,28,22,.9);border-radius:6px}
+.ov.on{display:flex}
+.ov h1{margin:0 0 .2em;font-size:clamp(20px,5cqw,46px);color:#ffe08a;text-shadow:0 3px 0 #3c5a1c}
+.ov h2{margin:0 0 .3em;font-size:clamp(18px,4.4cqw,40px);color:#ffe08a}
+.ov p{margin:.15em 0 .6em;font-size:clamp(11px,2.05cqw,18px);max-width:40em;line-height:1.35;color:#eef5df}
+.btn{font:inherit;font-weight:bold;font-size:clamp(14px,2.8cqw,23px);padding:.45em 1.4em;margin:.25em;border:0;border-radius:999px;background:#5d9a3c;color:#fff;box-shadow:0 5px 0 #2f5a1c;cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #2f5a1c}
+.btn.alt{background:#8a6a3c;box-shadow:0 5px 0 #4a3618}
+.ov h1.logo img{width:min(100%,420px);height:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+.back{position:absolute;left:1.2%;bottom:1.5%;font-size:clamp(10px,1.6cqw,14px);color:#eef5df;text-decoration:none;background:rgba(0,0,0,.45);padding:.3em .8em;border-radius:999px;z-index:3}
+.top{display:flex;align-items:center;justify-content:center;gap:2.5cqw;width:100%}
+#titlePic{line-height:0}#titlePic img{height:17cqw;max-height:215px;width:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+#storyPic,#endPic{line-height:0;margin-bottom:.5em}#storyPic img,#endPic img{height:26cqw;max-height:300px;width:auto;border-radius:10px}
+#fs{position:absolute;right:1.2%;bottom:1.5%;margin:0;font-size:clamp(11px,2cqw,16px);background:#3a4a3a;box-shadow:0 4px 0 #1a241a}
+</style>
+</head>
+<body>
+<div id="stage"><div id="frame">
+  <canvas id="c" width="960" height="560"></canvas>
+  <a class="back" id="back" href="../../">&larr; Babcock Branches</a>
+  <div class="ov on" id="title">
+    <div class="top"><div id="titlePic"></div><h1 class="logo" id="logo">Shannon: Cryptid Friends</h1></div>
+    <p>Bigfoot, the Jackalope, the Lake Monster... Shannon knows they are out there, and she knows they are just shy. Find the clues, track them down and make friends with all ten.</p>
+    <p><b>How to play:</b> pick a <b>tool</b> and tap the scene to find clues. Open the <b>field journal</b> to work out who it is, what snack it likes and when it comes out. Follow its tracks, <b>hold to tiptoe</b> close (let go when it looks back!), then be kind to make a friend.</p>
+    <div><button class="btn" id="play">Play</button><button class="btn alt" id="cabinB">Cabin</button></div>
+    <button class="btn" id="fs">&#x26F6; Full screen</button>
+  </div>
+  <div class="ov" id="story">
+    <div id="storyPic"></div>
+    <h2>The legend hunter</h2>
+    <p>Every night Shannon studies her maps. The old stories say there are strange creatures out in the wild places. Shannon thinks they are only shy, and that all a shy creature needs is a friend who brings the right snack.</p>
+    <button class="btn" id="storyGo">Grab the flashlight</button>
+  </div>
+  <div class="ov" id="end">
+    <div id="endPic"></div>
+    <h2>A cabin full of friends!</h2>
+    <p>All ten cryptids have moved in with Shannon. The legends were true, and every one of them turned out to be a sweetheart. Go back with helpers to find every bonus clue and earn all 30 stars.</p>
+    <div><button class="btn" id="endA">To the cabin</button><button class="btn alt" id="endB">Map</button></div>
+  </div>
+</div></div>
+<script>
+(function(){
+  var m = matchMedia('(orientation:portrait) and (pointer:coarse)'), root = document.documentElement;
+  function f(){ root.classList.toggle('turn', m.matches); }
+  f(); if(m.addEventListener) m.addEventListener('change', f); else m.addListener(f);
+  var b = document.getElementById('fs');
+  if(!root.requestFullscreen) b.style.display = 'none';
+  b.onclick = function(){
+    if(document.fullscreenElement){ document.exitFullscreen(); return; }
+    root.requestFullscreen().then(function(){ if(screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){}); }).catch(function(){});
+  };
+})();
+// Art that exists in sprites/ (as <name>.webp). Add a name here when its picture arrives; everything else is drawn in code.
+window.SHANNON_ART = [];
+</script>
+<script src="game.js?v=1"></script>
+</body>
+</html>
