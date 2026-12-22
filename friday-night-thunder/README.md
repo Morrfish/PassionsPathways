@@ -7,8 +7,9 @@ Hometown high school football in 3D, for 1 to 4 players on one screen.
 - **Hit stick.** Flick the right stick on defense for a big hit. Miss and you are on the turf.
 - **Build everything.** Teams (name, colors, logo upload), home and away uniforms, a helmet designer (logo or number on the sides), players (name, number, stats, neck roll, rib pads, visor, T-shirt or no shirt), and a coaching staff.
 - **Playbooks.** Draw your own offense and defense plays; each team chooses which plays it carries.
-- **Seasons.** Pick the teams, then play or simulate each game. Standings, leaders, playoffs, a champion.
-- **13 local schools built in**, from Hardin, Hancock and Putnam counties.
+- **Stadiums.** Every team has its own stadium to change (day, sunset or night, turf color, end zones, track, bleachers, press box, lights, trees), and the Stadiums menu builds new ones from scratch.
+- **Seasons.** Pick the teams, then play or simulate each game. Standings, leaders, and league playoffs or state playoffs (regionals, state semifinals, State Championship).
+- **47 local schools built in**, from Hardin, Hancock, Allen and the counties around them.
 
 Everything a player builds is saved in the browser (Settings has a backup file).
 

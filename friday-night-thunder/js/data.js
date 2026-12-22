@@ -164,13 +164,19 @@ FNT.load = function () {
   if (!s || !s.teams) s = FNT.defaultSave();
   for (const sc of FNT.SCHOOLS) if (!s.teams.find(t => t.id === sc.id) && !(s.removed || []).includes(sc.id)) s.teams.push(FNT.makeTeam(Object.assign({ builtin: true }, sc)));
   s.settings = Object.assign(FNT.defaultSave().settings, s.settings || {});
-  s.plays = s.plays || []; s.seasons = s.seasons || [];
+  s.plays = s.plays || []; s.seasons = s.seasons || []; s.stadiums = s.stadiums || [];
   FNT.save = s; return s;
 };
 FNT.store = function () {
   try { localStorage.setItem(KEY, JSON.stringify(FNT.save)); return true; }
   catch (e) { FNT.toast && FNT.toast('Could not save: this browser is out of storage space. Try a smaller logo picture.'); return false; }
 };
+// a stadium: every part can be changed in the stadium editor. A team without one of its own gets this.
+FNT.defaultStadium = function (name) {
+  return { name: name || 'Home Field', time: 'night', turfOn: false, turf: '#2e7d32', stripes: true, midLogo: true, ezOwn: false, ez: '#1d4fb5', ezText: '', lines: '#ffffff',
+    track: true, trackColor: '#8f3a2c', stands: '#9aa3ad', accentOwn: false, accent: '#1d4fb5', crowd: 'full', awayStands: true, pressBox: true, fieldHouse: true, scoreboard: true, lights: true, trees: true, fence: true };
+};
+FNT.stadiumOf = t => Object.assign(FNT.defaultStadium(t ? t.name + ' Field' : ''), (t && t.stadium) || {});
 FNT.team = id => FNT.save.teams.find(t => t.id === id);
 FNT.resetTeam = function (id) {
   const sc = FNT.SCHOOLS.find(s => s.id === id); if (!sc) return;

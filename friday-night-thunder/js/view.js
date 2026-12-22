@@ -4,7 +4,7 @@
 'use strict';
 const FNT = window.FNT = window.FNT || {}, T = window.THREE, V = FNT.view = {}, $ = id => document.getElementById(id), esc = s => FNT.esc(s);
 let R, scene, cam, stadium, field, fieldTex, ball, losLine, ftdLine, scoreCv, scoreTex, looks = [], models = {}, holders = [], sprites = {}, coaches = [], sparks = [], G = null, camDir = 1, camSnap = true;
-const focus = new T.Vector3(), camPos = new T.Vector3(), look = new T.Vector3(), tmpV = new T.Vector3();
+const focus = new T.Vector3(), camPos = new T.Vector3(), look = new T.Vector3(), lookNow = new T.Vector3(), tmpV = new T.Vector3();
 const BTN_COL = { a: '#22c55e', b: '#ef4444', x: '#3b82f6', y: '#eab308', rb: '#e5e7eb' };
 
 V.init = function () {
@@ -12,12 +12,12 @@ V.init = function () {
   R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5)); R.outputEncoding = T.sRGBEncoding;
   scene = new T.Scene(); scene.background = new T.Color(0x0a1326); scene.fog = new T.Fog(0x0a1326, 140, 330);
   cam = new T.PerspectiveCamera(38, 16 / 9, .5, 600);
-  scene.add(new T.HemisphereLight(0xdbe7ff, 0x2a3a2a, .95));
-  for (const [x, z] of [[-70, -50], [70, 50], [-70, 50], [70, -50]]) { const l = new T.DirectionalLight(0xffffff, .33); l.position.set(x, 80, z); scene.add(l); }
+  V.hemi = new T.HemisphereLight(0xdbe7ff, 0x2a3a2a, .95); scene.add(V.hemi); V.suns = [];
+  for (const [x, z] of [[-70, -50], [70, 50], [-70, 50], [70, -50]]) { const l = new T.DirectionalLight(0xffffff, .33); l.position.set(x, 80, z); scene.add(l); V.suns.push(l); }
   // stars
   const sg = new T.BufferGeometry(), sp = []; for (let i = 0; i < 500; i++) { const a = Math.random() * 6.283, e = .15 + Math.random() * 1.3, r = 420; sp.push(Math.cos(a) * Math.cos(e) * r, Math.sin(e) * r, Math.sin(a) * Math.cos(e) * r); }
-  sg.setAttribute('position', new T.Float32BufferAttribute(sp, 3)); scene.add(new T.Points(sg, new T.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, fog: false })));
-  if (FNT.assets.stadium) { stadium = FNT.assets.stadium; V.stadiumMats = {}; FNT.cheapen(stadium).forEach(m => { V.stadiumMats[m.name] = m; if (!/Lamp|ScoreScreen|Crowd/.test(m.name)) m.color.multiplyScalar(.42); }); scene.add(stadium); }
+  sg.setAttribute('position', new T.Float32BufferAttribute(sp, 3)); V.stars = new T.Points(sg, new T.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, fog: false })); scene.add(V.stars);
+  if (FNT.assets.stadium) { stadium = FNT.assets.stadium; V.stadiumMats = {}; FNT.cheapen(stadium).forEach(m => { V.stadiumMats[m.name] = m; m.userData.base = m.color.clone(); }); scene.add(stadium); }
   else { const g = new T.Mesh(new T.PlaneGeometry(400, 400), new T.MeshLambertMaterial({ color: 0x1e5a26 })); g.rotation.x = -Math.PI / 2; g.position.y = -.05; scene.add(g); }
   field = new T.Mesh(new T.PlaneGeometry(53.333, 120), new T.MeshLambertMaterial({ color: 0xffffff })); field.rotation.x = -Math.PI / 2; scene.add(field);
   if (FNT.assets.goalpost) { V.posts = [0, 1].map(i => { const g = FNT.assets.goalpost.clone(true); FNT.cheapen(g); g.position.z = i ? 60 : -60; g.rotation.y = i ? Math.PI : 0; scene.add(g); return g; }); }
@@ -27,6 +27,7 @@ V.init = function () {
   losLine = lm(0x38bdf8); ftdLine = lm(0xfacc15); [losLine, ftdLine].forEach(l => { l.rotation.x = -Math.PI / 2; l.position.y = .04; scene.add(l); });
   scoreCv = document.createElement('canvas'); scoreCv.width = 512; scoreCv.height = 256; scoreTex = new T.CanvasTexture(scoreCv); scoreTex.flipY = false; scoreTex.encoding = T.sRGBEncoding;
   const ss = stadium && stadium.getObjectByName('ScoreScreen'); if (ss) ss.traverse(o => { if (o.isMesh) o.material = new T.MeshBasicMaterial({ map: scoreTex }); });
+  V.applyStadium(null);
   addEventListener('resize', size); size();
   let last = performance.now();
   (function loop(now) { requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000); last = now; if (FNT.inGame || (G && G.phase === 'final')) FNT.tick(dt); else { FNT.pollInput(); FNT.menuTick && FNT.menuTick(dt); V.idle(dt); } })(last);
@@ -44,15 +45,32 @@ V.begin = function (g) {
   G = g; V.init(); V.clear();
   const home = G.teams[0].team, away = G.teams[1].team;
   looks = [FNT.makeLook(home, 'home'), FNT.makeLook(away, 'away')];
-  const paint = im => { const c = FNT.drawField(home, away, im); if (fieldTex) fieldTex.dispose(); fieldTex = new T.CanvasTexture(c); fieldTex.encoding = T.sRGBEncoding; fieldTex.anisotropy = R.capabilities.getMaxAnisotropy(); field.material.map = fieldTex; field.material.needsUpdate = true; };
-  paint(null); FNT.logoImage(home, paint);
-  const sm = V.stadiumMats || {}; if (sm.TeamAccent) sm.TeamAccent.color.set(home.colors[0]);
-  if (sm.CrowdHome) sm.CrowdHome.color.set(0xffffff).lerp(new T.Color(home.colors[0]), .35); if (sm.CrowdAway) sm.CrowdAway.color.set(0xffffff).lerp(new T.Color(away.colors[0]), .35);
+  V.showStadium(G.o.stadium || FNT.stadiumOf(home), home, away);
   (V.posts || []).forEach((p, i) => p.traverse(o => { if (o.isMesh && o.material.name === 'PostPad') { o.material = o.material.clone(); o.material.name = 'PostPad'; o.material.color.set(i ? away.colors[0] : home.colors[0]); } }));
   [home, away].forEach((t, i) => { const n = Math.min(4, Math.max(1, (t.coaches || []).length)); for (let k = 0; k < n; k++) { const c = FNT.makeCoach(t); c.position.set((i ? 1 : -1) * 30.5, 0, -12 + k * 8); c.rotation.y = i ? -Math.PI / 2 : Math.PI / 2; scene.add(c); coaches.push(c); } });
   $('hud').classList.remove('hide'); $('menus').classList.add('hide'); V.score(); V.banner(null); V.meter(null); V.huddle(null); V.patChoice(false); V.pause(false);
   $('turbo').innerHTML = G.humans.map(h => '<div class="tb" style="--c:' + h.color + '"><b>P' + (h.idx + 1) + '</b><i><u id="tb' + h.idx + '"></u></i></div>').join('');
   camSnap = true;
+};
+/* ----- the stadium: time of day, colors and which parts are there, all from a stadium description ----- */
+const TOD = { night: { sky: 0x0a1326, dark: .42, hemi: .95, sun: .33 }, dusk: { sky: 0x4a3a66, dark: .68, hemi: 1.0, sun: .42 }, day: { sky: 0x86bdf0, dark: 1, hemi: 1.12, sun: .5 } };
+V.applyStadium = function (st, home, away) {
+  st = st || FNT.defaultStadium(); if (!scene) return; const t = TOD[st.time] || TOD.night, sm = V.stadiumMats || {};
+  scene.background.setHex(t.sky); scene.fog.color.setHex(t.sky); V.hemi.intensity = t.hemi; V.suns.forEach(l => l.intensity = t.sun); V.stars.visible = st.time === 'night' || !st.time;
+  const main = home ? home.colors[0] : '#1d4fb5';
+  for (const k in sm) { const m = sm[k]; m.color.copy(m.userData.base);
+    if (k === 'Track') m.color.set(st.trackColor); else if (k === 'Bleacher') m.color.set(st.stands); else if (k === 'TeamAccent') m.color.set(st.accentOwn ? st.accent : main);
+    else if (k === 'CrowdHome') m.color.set(0xffffff).lerp(new T.Color(main), .35); else if (k === 'CrowdAway') m.color.set(0xffffff).lerp(new T.Color(away ? away.colors[0] : '#888888'), .35);
+    if (!/ScoreScreen|Crowd/.test(k) && !(k === 'Lamp' && st.time !== 'day')) m.color.multiplyScalar(k === 'Ground' || k === 'Leaves' ? Math.min(t.dark, .55) : t.dark); }
+  if (!stadium) return;
+  const vis = { Track: st.track, Fence: st.fence, BleachersAway: st.awayStands, CrowdAway: st.awayStands && st.crowd === 'full', CrowdHome: st.crowd !== 'none', PressBox: st.pressBox, Lights: st.lights, Scoreboard: st.scoreboard, ScoreScreen: st.scoreboard, FieldHouse: st.fieldHouse, Trees: st.trees };
+  stadium.children.forEach(c => { if (c.name in vis) c.visible = vis[c.name] !== false; });
+};
+// dress the stadium and paint the field for these teams (also used by the stadium editor, behind the menus)
+V.showStadium = function (st, home, away) {
+  V.init(); away = away || home; V.applyStadium(st, home, away);
+  const paint = im => { const c = FNT.drawField(home, away, im, st); if (fieldTex) fieldTex.dispose(); fieldTex = new T.CanvasTexture(c); fieldTex.encoding = T.sRGBEncoding; fieldTex.anisotropy = R.capabilities.getMaxAnisotropy(); field.material.map = fieldTex; field.material.needsUpdate = true; };
+  paint(null); const mine = V.fieldJob = {}; FNT.logoImage(home, im => { if (V.fieldJob === mine) paint(im); });
 };
 V.clear = function () {
   holders.forEach(h => scene.remove(h.g)); holders = []; models = {}; coaches.forEach(c => scene.remove(c)); coaches = []; sparks.forEach(s => scene.remove(s)); sparks = [];
@@ -78,14 +96,14 @@ function camera(dt) {
   if (b.state === 'kick' && b.kind !== 'fg') { const k = Math.min(1, b.t / b.dur); tz = b.z + (b.tz - b.z) * .35 * k; }
   if (G.phase === 'huddle' || G.phase === 'presnap' || G.phase === 'pat') { tx = G.ballX; tz = G.los; }
   tx = FNT.clamp(tx, -24, 24); tz = FNT.clamp(tz, -58, 58);
-  const k = camSnap ? 1 : Math.min(1, dt * 4.5); focus.x += (tx - focus.x) * k; focus.z += (tz - focus.z) * k;
+  const k = camSnap ? 1 : 1 - Math.exp(-dt * 3.6); focus.x += (tx - focus.x) * k; focus.z += (tz - focus.z) * k;
   const pre = G.phase === 'presnap' || G.phase === 'huddle', wide = G.size === 11 ? 1.12 : 1, back = (pre ? 17 : 21) * wide, up = (pre ? 9.5 : 12.5) * wide;
   if (side) { camPos.set(-37, 27, focus.z); look.set(6, 0, focus.z); }
   else { camPos.set(focus.x * .55, up, focus.z - camDir * back); look.set(focus.x * .8, 1, focus.z + camDir * 9); }
   if (G.phase === 'final' || G.phase === 'pat') { const a = G.t * .25; camPos.set(focus.x + Math.sin(a) * 26, 12, focus.z + Math.cos(a) * 26); look.set(focus.x, 1.5, focus.z); }
-  const s = camSnap || G.phase === 'final' ? 1 : Math.min(1, dt * 6); cam.position.lerp(camPos, s);
+  const s = camSnap || G.phase === 'final' ? 1 : 1 - Math.exp(-dt * 5); cam.position.lerp(camPos, s); lookNow.lerp(look, camSnap ? 1 : 1 - Math.exp(-dt * 7));
   if (G.shake > 0) { cam.position.x += (Math.random() - .5) * G.shake * 1.6; cam.position.y += (Math.random() - .5) * G.shake * 1.6; }
-  cam.lookAt(look); camSnap = false;
+  cam.lookAt(lookNow); camSnap = false;
 }
 
 /* ----- one frame ----- */
@@ -93,8 +111,11 @@ V.draw = function (g, dt) {
   G = g; if (!R) return; const b = G.ball, live = G.phase === 'live';
   holders.forEach(h => h.used = false);
   for (const pl of G.players) {
-    const h = holder(pl), m = h.m; h.used = true; h.g.visible = true; h.g.position.set(pl.x, 0, pl.z);
-    m.root.rotation.y = pl.face + pl.spinA;
+    const h = holder(pl), m = h.m; h.used = true; h.g.visible = true;
+    // what you see eases toward where the player really is: small bumps and shoves do not show as jitter
+    { const p = h.g.position, far = Math.abs(pl.x - p.x) + Math.abs(pl.z - p.z) > 2.5 || !h.seen || !dt, k = far ? 1 : 1 - Math.exp(-dt * 22); p.x += (pl.x - p.x) * k; p.z += (pl.z - p.z) * k; p.y = 0;
+      let df = pl.face - (h.face === undefined || far ? pl.face : h.face); while (df > Math.PI) df -= 6.2832; while (df < -Math.PI) df += 6.2832; h.face = (h.face === undefined || far ? pl.face : h.face) + df * (far ? 1 : 1 - Math.exp(-dt * 16)); h.seen = true; }
+    m.root.rotation.y = h.face + pl.spinA;
     const sp = Math.hypot(pl.vx, pl.vz); let a;
     switch (pl.state) {
       case 'down': a = pl.downAnim || 'down'; break; case 'getup': a = 'getup'; break; case 'dive': a = 'dive'; break; case 'hitstick': a = 'hitstick'; break; case 'stumble': a = 'stumble'; break;
@@ -103,7 +124,7 @@ V.draw = function (g, dt) {
       default: a = sp > .9 ? (pl.hasBall ? 'carry' : 'run') : G.phase === 'presnap' || G.phase === 'meter' ? pl.stance : (b.state === 'air' && b.target === pl && b.dur - b.t < .4 ? 'catch' : pl.hasBall ? 'idle' : live ? 'ready' : 'idle');
     }
     if (a !== pl.anim) { pl.anim = a; if (pl.state === 'norm') pl.animT = 0; }
-    m.t += dt; FNT.pose(m, a, a === 'run' || a === 'carry' || a === 'idle' || a === 'block' || a === 'stumble' || a === 'celebrate' || a === 'stiff' ? m.t : pl.animT, sp, dt || .016);
+    m.t += dt; m.ph = (m.ph || 0) + dt * (7 + sp * 1.5); FNT.pose(m, a, a === 'run' || a === 'carry' ? m.ph : a === 'idle' || a === 'block' || a === 'stumble' || a === 'celebrate' || a === 'stiff' ? m.t : pl.animT, sp, dt || .016);
     const hu = pl.ctrl; h.ring.visible = !!hu; if (hu) h.ring.material.color.set(hu.color);
     const showBtn = pl.btn && (G.phase === 'presnap' || live && !G.passed && !G.handed && G.playKind === 'pass' && !G.crossed && G.ball.carrier === G.qb) && G.teams[pl.team].humans.length && G.playKind === 'pass';
     if (showBtn) { h.sp.visible = true; h.sp.material = btnSprite(pl.btn); h.sp.scale.set(1.5, 1.5, 1); h.sp.position.y = 3.5; }
@@ -111,9 +132,9 @@ V.draw = function (g, dt) {
     else h.sp.visible = false;
     h.sh.visible = pl.state !== 'down';
   }
-  holders.forEach(h => { if (!h.used) h.g.visible = false; });
+  holders.forEach(h => { if (!h.used) { h.g.visible = false; h.seen = false; } });
   // the ball
-  if (b.carrier && b.state === 'held') { const c = b.carrier, s = Math.sin(c.face), co = Math.cos(c.face), thr = c.state === 'throw'; ball.position.set(c.x + co * -.42 + s * .3, c.state === 'down' ? .4 : thr ? 2.2 : 1.35, c.z + s * .42 + co * .3); ball.rotation.set(0, c.face, 0); }
+  if (b.carrier && b.state === 'held') { const c = b.carrier, hc = holder(c), f = hc.face === undefined ? c.face : hc.face, s = Math.sin(f), co = Math.cos(f), thr = c.state === 'throw', low = c.state === 'down' || c.state === 'dive'; ball.position.set(hc.g.position.x + co * -.42 + s * (low ? .9 : .3), low ? .35 : thr ? 2.2 : 1.35, hc.g.position.z + s * .42 + co * (low ? .9 : .3)); ball.rotation.set(0, f, 0); }
   else { ball.position.set(b.x, b.y, b.z); if (b.state === 'air' || b.state === 'kick') { ball.rotation.set(b.state === 'kick' ? b.spin : 0, Math.atan2(b.tx - b.fx, b.tz - b.fz), b.state === 'air' ? b.spin : 0); } else if (b.state === 'loose') ball.rotation.x = b.spin; else ball.rotation.set(0, 0, 0); }
   const kick = G.playKind === 'kickoff' || G.playKind === 'return' || G.pat; losLine.visible = ftdLine.visible = !kick && G.phase !== 'final'; losLine.position.z = G.los; ftdLine.position.z = G.ftd; if (Math.abs(G.ftd) >= 50) ftdLine.visible = false;
   // thunder glow

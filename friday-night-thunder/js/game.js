@@ -220,7 +220,7 @@ function tryTackle(df, car, kind) {
   if (car.state === 'spin' || car.state === 'hurdle') pf += .04;
   const ang = Math.atan2(car.x - df.x, car.z - df.z);
   car.state = 'down'; car.stT = 9; car.downAnim = big ? 'flatten' : (R() < .5 ? 'down' : 'facedown'); car.animT = 0;
-  if (big) { car.vx = Math.sin(ang) * 9; car.vz = Math.cos(ang) * 9; car.slide = .3; G.shake = .45; G.slow = .22; FNT.sfx('bighit'); FNT.view.spark(car.x, car.z); G.teams[df.team].stats.hits++; ps(df).bigHit++; thunder(df.team, 10); if (df.ctrl) FNT.rumble(FNT.device(df.ctrl.dev), 1, 300); if (car.ctrl) FNT.rumble(FNT.device(car.ctrl.dev), .8, 250); }
+  if (big) { car.vx = Math.sin(ang) * 9; car.vz = Math.cos(ang) * 9; car.slide = .3; G.shake = .4; G.slow = .14; FNT.sfx('bighit'); FNT.view.spark(car.x, car.z); G.teams[df.team].stats.hits++; ps(df).bigHit++; thunder(df.team, 10); if (df.ctrl) FNT.rumble(FNT.device(df.ctrl.dev), 1, 300); if (car.ctrl) FNT.rumble(FNT.device(car.ctrl.dev), .8, 250); }
   else { car.vx *= .2; car.vz *= .2; FNT.sfx('hit'); }
   if (kind !== 'stand') { df.state = 'down'; df.stT = .75; df.downAnim = 'facedown'; df.animT = 0; }
   ps(df).tk++;
@@ -385,7 +385,7 @@ function human(h, dt) {
     if (dv.hit.a) { pl.state = 'spin'; pl.stT = .45; pl.animT = 0; pl.moveCool = .9; FNT.sfx('whoosh'); }
     else if (dv.hit.b) { pl.state = 'stiff'; pl.stT = .7; pl.animT = 0; pl.moveCool = 1.1; }
     else if (dv.hit.y) { pl.state = 'hurdle'; pl.stT = .55; pl.animT = 0; pl.moveCool = 1.1; }
-    else if (dv.hit.x) { pl.state = 'dive'; pl.stT = .4; pl.animT = 0; pl.lunge = [Math.sin(pl.face), Math.cos(pl.face)]; pl.ballDive = true; }
+    else if (dv.hit.x) { pl.state = 'dive'; pl.stT = .45; pl.animT = 0; pl.lunge = [Math.sin(pl.face), Math.cos(pl.face)]; pl.ballDive = true; FNT.sfx('whoosh'); }
     else if (dv.flick) { const jx = rx * dv.flick[0] + fx * -dv.flick[1], jz = rz * dv.flick[0] + fz * -dv.flick[1], side = (jx * Math.cos(pl.face) - jz * Math.sin(pl.face)) >= 0 ? 1 : -1; pl.jukeT = .35; pl.vx += Math.cos(pl.face) * side * 7; pl.vz += -Math.sin(pl.face) * side * 7; pl.moveCool = .8; FNT.sfx('whoosh'); }
     return;
   }
@@ -409,8 +409,8 @@ function movePlayers(dt) {
       else if (!pl.ctrl) pl.wantX = pl.wantZ = 0;
       if (pl.turboOn && pl.ctrl) top *= 1.2; if (pl === b.carrier) top *= (pl.catchSlow = (pl.catchSlow || 0) - dt) > 0 ? .55 : .94;  if (pl.state === 'throw') top *= .3; if (pl.state === 'stiff') top *= .92; if (pl.state === 'jump') top *= .5;
       if (!pl.ctrl && G.diffAdj[pl.team] > 0) top *= 1.03;
-      ax = pl.wantX * top; az = pl.wantZ * top;
-      const acc = Math.min(1, dt * (5 + pl.st.agi * .09)); pl.vx += (ax - pl.vx) * acc; pl.vz += (az - pl.vz) * acc;
+      if (!pl.ctrl) { const e = 1 - Math.exp(-dt * 14); pl.sx = (pl.sx || 0) + (pl.wantX - (pl.sx || 0)) * e; pl.sz = (pl.sz || 0) + (pl.wantZ - (pl.sz || 0)) * e; ax = pl.sx * top; az = pl.sz * top; } else { ax = pl.wantX * top; az = pl.wantZ * top; }
+      const acc = 1 - Math.exp(-dt * (4.2 + pl.st.agi * .075)); pl.vx += (ax - pl.vx) * acc; pl.vz += (az - pl.vz) * acc;
     } else if (pl.state === 'dive' || pl.state === 'hitstick') {
       const s = pl.state === 'hitstick' ? pl.maxV * 2.15 : pl.maxV * 1.5; pl.vx = pl.lunge[0] * s; pl.vz = pl.lunge[1] * s;
       if (pl.state === 'hitstick' && !pl.hitDone) hitContact(pl);
@@ -423,7 +423,7 @@ function movePlayers(dt) {
     else { const f = pl.slide > 0 ? 1 - dt * 2 : 1 - Math.min(1, dt * 9); pl.slide -= dt; pl.vx *= f; pl.vz *= f; }
     pl.x += pl.vx * dt; pl.z += pl.vz * dt;
     const sp = H(pl.vx, pl.vz);
-    if (sp > .7 && pl.state !== 'engaged' && pl.state !== 'blocking' && pl.state !== 'down') { let df = Math.atan2(pl.vx, pl.vz) - pl.face; while (df > Math.PI) df -= 6.283; while (df < -Math.PI) df += 6.283; pl.face += df * Math.min(1, dt * 12); }
+    if (sp > 1.1 && pl.state !== 'engaged' && pl.state !== 'blocking' && pl.state !== 'down') { let df = Math.atan2(pl.vx, pl.vz) - pl.face; while (df > Math.PI) df -= 6.283; while (df < -Math.PI) df += 6.283; pl.face += df * (1 - Math.exp(-dt * 10)); }
     if (pl.state === 'spin') pl.spinA += dt * 14; else pl.spinA = 0;
     if (pl !== b.carrier) { pl.x = clamp(pl.x, -HALF_W - 4, HALF_W + 4); pl.z = clamp(pl.z, -62, 62); }
   }
@@ -431,7 +431,7 @@ function movePlayers(dt) {
   const P = G.players;
   for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
     const a = P[i], c = P[j]; if (a.state === 'down' || c.state === 'down') continue; const dx = c.x - a.x, dz = c.z - a.z, d2 = dx * dx + dz * dz;
-    if (d2 < .81 && d2 > .0001) { const d = Math.sqrt(d2), k = (.9 - d) * .5 / d; a.x -= dx * k; a.z -= dz * k; c.x += dx * k; c.z += dz * k; }
+    if (d2 < .81 && d2 > .0001) { const d = Math.sqrt(d2), k = (.9 - d) * .5 / d * Math.min(1, dt * 18); a.x -= dx * k; a.z -= dz * k; c.x += dx * k; c.z += dz * k; }
   }
 }
 
