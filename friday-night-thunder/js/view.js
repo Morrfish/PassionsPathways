@@ -1,0 +1,199 @@
+/* Friday Night Thunder: drawing the match (the stadium, players, ball, camera) and the on-screen scoreboard and menus
+   that belong to a game in progress. game.js decides what happens; this file shows it. */
+(function () {
+'use strict';
+const FNT = window.FNT = window.FNT || {}, T = window.THREE, V = FNT.view = {}, $ = id => document.getElementById(id), esc = s => FNT.esc(s);
+let R, scene, cam, stadium, field, fieldTex, ball, losLine, ftdLine, scoreCv, scoreTex, looks = [], models = {}, holders = [], sprites = {}, coaches = [], sparks = [], G = null, camDir = 1, camSnap = true;
+const focus = new T.Vector3(), camPos = new T.Vector3(), look = new T.Vector3(), tmpV = new T.Vector3();
+const BTN_COL = { a: '#22c55e', b: '#ef4444', x: '#3b82f6', y: '#eab308', rb: '#e5e7eb' };
+
+V.init = function () {
+  if (R) return; const cv = $('game');
+  R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5)); R.outputEncoding = T.sRGBEncoding;
+  scene = new T.Scene(); scene.background = new T.Color(0x0a1326); scene.fog = new T.Fog(0x0a1326, 140, 330);
+  cam = new T.PerspectiveCamera(38, 16 / 9, .5, 600);
+  scene.add(new T.HemisphereLight(0xdbe7ff, 0x2a3a2a, .95));
+  for (const [x, z] of [[-70, -50], [70, 50], [-70, 50], [70, -50]]) { const l = new T.DirectionalLight(0xffffff, .33); l.position.set(x, 80, z); scene.add(l); }
+  // stars
+  const sg = new T.BufferGeometry(), sp = []; for (let i = 0; i < 500; i++) { const a = Math.random() * 6.283, e = .15 + Math.random() * 1.3, r = 420; sp.push(Math.cos(a) * Math.cos(e) * r, Math.sin(e) * r, Math.sin(a) * Math.cos(e) * r); }
+  sg.setAttribute('position', new T.Float32BufferAttribute(sp, 3)); scene.add(new T.Points(sg, new T.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, fog: false })));
+  if (FNT.assets.stadium) { stadium = FNT.assets.stadium; V.stadiumMats = {}; FNT.cheapen(stadium).forEach(m => { V.stadiumMats[m.name] = m; if (!/Lamp|ScoreScreen|Crowd/.test(m.name)) m.color.multiplyScalar(.42); }); scene.add(stadium); }
+  else { const g = new T.Mesh(new T.PlaneGeometry(400, 400), new T.MeshLambertMaterial({ color: 0x1e5a26 })); g.rotation.x = -Math.PI / 2; g.position.y = -.05; scene.add(g); }
+  field = new T.Mesh(new T.PlaneGeometry(53.333, 120), new T.MeshLambertMaterial({ color: 0xffffff })); field.rotation.x = -Math.PI / 2; scene.add(field);
+  if (FNT.assets.goalpost) { V.posts = [0, 1].map(i => { const g = FNT.assets.goalpost.clone(true); FNT.cheapen(g); g.position.z = i ? 60 : -60; g.rotation.y = i ? Math.PI : 0; scene.add(g); return g; }); }
+  if (FNT.assets.ball) { ball = FNT.assets.ball.clone(true); FNT.cheapen(ball); ball.scale.setScalar(FNT.YD * 1.35); } else ball = new T.Mesh(new T.SphereGeometry(.22, 10, 8), new T.MeshLambertMaterial({ color: 0x7a4a2b }));
+  scene.add(ball);
+  const lm = c => new T.Mesh(new T.PlaneGeometry(53.333, .35), new T.MeshBasicMaterial({ color: c, transparent: true, opacity: .75, depthWrite: false }));
+  losLine = lm(0x38bdf8); ftdLine = lm(0xfacc15); [losLine, ftdLine].forEach(l => { l.rotation.x = -Math.PI / 2; l.position.y = .04; scene.add(l); });
+  scoreCv = document.createElement('canvas'); scoreCv.width = 512; scoreCv.height = 256; scoreTex = new T.CanvasTexture(scoreCv); scoreTex.flipY = false; scoreTex.encoding = T.sRGBEncoding;
+  const ss = stadium && stadium.getObjectByName('ScoreScreen'); if (ss) ss.traverse(o => { if (o.isMesh) o.material = new T.MeshBasicMaterial({ map: scoreTex }); });
+  addEventListener('resize', size); size();
+  let last = performance.now();
+  (function loop(now) { requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000); last = now; if (FNT.inGame || (G && G.phase === 'final')) FNT.tick(dt); else { FNT.pollInput(); FNT.menuTick && FNT.menuTick(dt); V.idle(dt); } })(last);
+};
+function size() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w / h < 1.2 ? 52 : 38; cam.updateProjectionMatrix(); }
+function sprite(key, draw, w, h) {
+  if (!sprites[key]) { const c = document.createElement('canvas'); c.width = w || 64; c.height = h || 64; draw(c.getContext('2d'), c); const t = new T.CanvasTexture(c); sprites[key] = new T.SpriteMaterial({ map: t, depthTest: false, transparent: true }); }
+  return sprites[key];
+}
+const btnSprite = b => sprite('b' + b, g => { g.fillStyle = BTN_COL[b]; g.strokeStyle = '#000'; g.lineWidth = 5; g.beginPath(); g.arc(32, 32, 27, 0, 7); g.fill(); g.stroke(); g.fillStyle = b === 'rb' || b === 'y' ? '#000' : '#fff'; g.font = '900 ' + (b === 'rb' ? 26 : 36) + 'px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(b.toUpperCase(), 32, 34); });
+const tagSprite = h => sprite('h' + h.idx, g => { g.fillStyle = h.color; g.strokeStyle = '#000'; g.lineWidth = 4; g.beginPath(); g.moveTo(8, 6); g.lineTo(88, 6); g.lineTo(88, 40); g.lineTo(58, 40); g.lineTo(48, 58); g.lineTo(38, 40); g.lineTo(8, 40); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#000'; g.font = '900 28px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('P' + (h.idx + 1), 48, 24); }, 96, 64);
+
+/* ----- a match begins ----- */
+V.begin = function (g) {
+  G = g; V.init(); V.clear();
+  const home = G.teams[0].team, away = G.teams[1].team;
+  looks = [FNT.makeLook(home, 'home'), FNT.makeLook(away, 'away')];
+  const paint = im => { const c = FNT.drawField(home, away, im); if (fieldTex) fieldTex.dispose(); fieldTex = new T.CanvasTexture(c); fieldTex.encoding = T.sRGBEncoding; fieldTex.anisotropy = R.capabilities.getMaxAnisotropy(); field.material.map = fieldTex; field.material.needsUpdate = true; };
+  paint(null); FNT.logoImage(home, paint);
+  const sm = V.stadiumMats || {}; if (sm.TeamAccent) sm.TeamAccent.color.set(home.colors[0]);
+  if (sm.CrowdHome) sm.CrowdHome.color.set(0xffffff).lerp(new T.Color(home.colors[0]), .35); if (sm.CrowdAway) sm.CrowdAway.color.set(0xffffff).lerp(new T.Color(away.colors[0]), .35);
+  (V.posts || []).forEach((p, i) => p.traverse(o => { if (o.isMesh && o.material.name === 'PostPad') { o.material = o.material.clone(); o.material.name = 'PostPad'; o.material.color.set(i ? away.colors[0] : home.colors[0]); } }));
+  [home, away].forEach((t, i) => { const n = Math.min(4, Math.max(1, (t.coaches || []).length)); for (let k = 0; k < n; k++) { const c = FNT.makeCoach(t); c.position.set((i ? 1 : -1) * 30.5, 0, -12 + k * 8); c.rotation.y = i ? -Math.PI / 2 : Math.PI / 2; scene.add(c); coaches.push(c); } });
+  $('hud').classList.remove('hide'); $('menus').classList.add('hide'); V.score(); V.banner(null); V.meter(null); V.huddle(null); V.patChoice(false); V.pause(false);
+  $('turbo').innerHTML = G.humans.map(h => '<div class="tb" style="--c:' + h.color + '"><b>P' + (h.idx + 1) + '</b><i><u id="tb' + h.idx + '"></u></i></div>').join('');
+  camSnap = true;
+};
+V.clear = function () {
+  holders.forEach(h => scene.remove(h.g)); holders = []; models = {}; coaches.forEach(c => scene.remove(c)); coaches = []; sparks.forEach(s => scene.remove(s)); sparks = [];
+};
+V.end = function () { $('hud').classList.add('hide'); $('menus').classList.remove('hide'); V.clear(); G = null; };
+function holder(pl) {
+  const key = pl.team + ':' + pl.d.id; let h = models[key];
+  if (!h) {
+    const m = FNT.makePlayer(looks[pl.team], pl.d), g = new T.Group(); g.add(m.root);
+    const sh = new T.Mesh(holder.sg || (holder.sg = new T.CircleGeometry(.75, 16)), holder.sm || (holder.sm = new T.MeshBasicMaterial({ color: 0, transparent: true, opacity: .32, depthWrite: false }))); sh.rotation.x = -Math.PI / 2; sh.position.y = .03; g.add(sh);
+    const ring = new T.Mesh(holder.rg || (holder.rg = new T.RingGeometry(.85, 1.15, 24)), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .9, depthWrite: false, side: T.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.position.y = .05; g.add(ring);
+    const sp = new T.Sprite(btnSprite('a')); sp.position.y = 3.6; sp.renderOrder = 9; g.add(sp);
+    h = models[key] = { g, m, ring, sp, sh }; holders.push(h); scene.add(g);
+  }
+  return h;
+}
+
+/* ----- camera ----- */
+V.cut = function () { if (!G) return; camDir = G.poss === 0 ? 1 : -1; camSnap = true; };
+V.forward = function () { cam.getWorldDirection(tmpV); const m = Math.hypot(tmpV.x, tmpV.z) || 1; return [tmpV.x / m, tmpV.z / m]; };
+function camera(dt) {
+  const b = G.ball, side = FNT.save.settings.camera === 'side'; let tx = b.x, tz = b.z;
+  if (b.state === 'kick' && b.kind !== 'fg') { const k = Math.min(1, b.t / b.dur); tz = b.z + (b.tz - b.z) * .35 * k; }
+  if (G.phase === 'huddle' || G.phase === 'presnap' || G.phase === 'pat') { tx = G.ballX; tz = G.los; }
+  tx = FNT.clamp(tx, -24, 24); tz = FNT.clamp(tz, -58, 58);
+  const k = camSnap ? 1 : Math.min(1, dt * 4.5); focus.x += (tx - focus.x) * k; focus.z += (tz - focus.z) * k;
+  const pre = G.phase === 'presnap' || G.phase === 'huddle', wide = G.size === 11 ? 1.12 : 1, back = (pre ? 17 : 21) * wide, up = (pre ? 9.5 : 12.5) * wide;
+  if (side) { camPos.set(-37, 27, focus.z); look.set(6, 0, focus.z); }
+  else { camPos.set(focus.x * .55, up, focus.z - camDir * back); look.set(focus.x * .8, 1, focus.z + camDir * 9); }
+  if (G.phase === 'final' || G.phase === 'pat') { const a = G.t * .25; camPos.set(focus.x + Math.sin(a) * 26, 12, focus.z + Math.cos(a) * 26); look.set(focus.x, 1.5, focus.z); }
+  const s = camSnap || G.phase === 'final' ? 1 : Math.min(1, dt * 6); cam.position.lerp(camPos, s);
+  if (G.shake > 0) { cam.position.x += (Math.random() - .5) * G.shake * 1.6; cam.position.y += (Math.random() - .5) * G.shake * 1.6; }
+  cam.lookAt(look); camSnap = false;
+}
+
+/* ----- one frame ----- */
+V.draw = function (g, dt) {
+  G = g; if (!R) return; const b = G.ball, live = G.phase === 'live';
+  holders.forEach(h => h.used = false);
+  for (const pl of G.players) {
+    const h = holder(pl), m = h.m; h.used = true; h.g.visible = true; h.g.position.set(pl.x, 0, pl.z);
+    m.root.rotation.y = pl.face + pl.spinA;
+    const sp = Math.hypot(pl.vx, pl.vz); let a;
+    switch (pl.state) {
+      case 'down': a = pl.downAnim || 'down'; break; case 'getup': a = 'getup'; break; case 'dive': a = 'dive'; break; case 'hitstick': a = 'hitstick'; break; case 'stumble': a = 'stumble'; break;
+      case 'jump': a = 'jump'; break; case 'spin': a = 'spin'; break; case 'hurdle': a = 'hurdle'; break; case 'stiff': a = 'stiff'; break; case 'throw': a = 'throw'; break; case 'kick': a = 'kick'; break; case 'celeb': a = 'celebrate'; break;
+      case 'engaged': case 'blocking': a = 'block'; break;
+      default: a = sp > .9 ? (pl.hasBall ? 'carry' : 'run') : G.phase === 'presnap' || G.phase === 'meter' ? pl.stance : (b.state === 'air' && b.target === pl && b.dur - b.t < .4 ? 'catch' : pl.hasBall ? 'idle' : live ? 'ready' : 'idle');
+    }
+    if (a !== pl.anim) { pl.anim = a; if (pl.state === 'norm') pl.animT = 0; }
+    m.t += dt; FNT.pose(m, a, a === 'run' || a === 'carry' || a === 'idle' || a === 'block' || a === 'stumble' || a === 'celebrate' || a === 'stiff' ? m.t : pl.animT, sp, dt || .016);
+    const hu = pl.ctrl; h.ring.visible = !!hu; if (hu) h.ring.material.color.set(hu.color);
+    const showBtn = pl.btn && (G.phase === 'presnap' || live && !G.passed && !G.handed && G.playKind === 'pass' && !G.crossed && G.ball.carrier === G.qb) && G.teams[pl.team].humans.length && G.playKind === 'pass';
+    if (showBtn) { h.sp.visible = true; h.sp.material = btnSprite(pl.btn); h.sp.scale.set(1.5, 1.5, 1); h.sp.position.y = 3.5; }
+    else if (hu) { h.sp.visible = true; h.sp.material = tagSprite(hu); h.sp.scale.set(2.1, 1.4, 1); h.sp.position.y = 3.7; }
+    else h.sp.visible = false;
+    h.sh.visible = pl.state !== 'down';
+  }
+  holders.forEach(h => { if (!h.used) h.g.visible = false; });
+  // the ball
+  if (b.carrier && b.state === 'held') { const c = b.carrier, s = Math.sin(c.face), co = Math.cos(c.face), thr = c.state === 'throw'; ball.position.set(c.x + co * -.42 + s * .3, c.state === 'down' ? .4 : thr ? 2.2 : 1.35, c.z + s * .42 + co * .3); ball.rotation.set(0, c.face, 0); }
+  else { ball.position.set(b.x, b.y, b.z); if (b.state === 'air' || b.state === 'kick') { ball.rotation.set(b.state === 'kick' ? b.spin : 0, Math.atan2(b.tx - b.fx, b.tz - b.fz), b.state === 'air' ? b.spin : 0); } else if (b.state === 'loose') ball.rotation.x = b.spin; else ball.rotation.set(0, 0, 0); }
+  const kick = G.playKind === 'kickoff' || G.playKind === 'return' || G.pat; losLine.visible = ftdLine.visible = !kick && G.phase !== 'final'; losLine.position.z = G.los; ftdLine.position.z = G.ftd; if (Math.abs(G.ftd) >= 50) ftdLine.visible = false;
+  // thunder glow
+  G.teams.forEach((t, i) => { const m = looks[i] && looks[i].mats.Jersey; if (m) { if (t.thunderPlays > 0) m.emissive.setRGB(.35 + Math.sin(G.t * 12) * .2, .3 + Math.sin(G.t * 12) * .15, 0); else m.emissive.setRGB(0, 0, 0); } });
+  for (let i = sparks.length - 1; i >= 0; i--) { const s = sparks[i]; s.userData.t += dt; const k = s.userData.t / .45; s.scale.setScalar(1 + k * 5); s.material.opacity = Math.max(0, .9 * (1 - k)); if (k >= 1) { scene.remove(s); sparks.splice(i, 1); } }
+  camera(dt);
+  R.render(scene, cam);
+  // little things on the scoreboard that change every frame
+  const c = Math.ceil(G.clock), ck = (G.ot ? 'OT' : Math.floor(c / 60) + ':' + String(c % 60).padStart(2, '0'));
+  if (V.lastClock !== ck) { V.lastClock = ck; const e = $('sbclock'); if (e) e.textContent = ck; }
+  for (const h of G.humans) { const e = $('tb' + h.idx); if (e) e.style.width = Math.round(h.turbo * 100) + '%'; }
+  G.teams.forEach((t, i) => { const e = $('th' + i); if (e) { e.style.width = t.thunder + '%'; e.parentNode.classList.toggle('on', t.thunderPlays > 0); } });
+  const st = G.phase + G.down + Math.round(G.los) + Math.round(G.ftd) + G.poss; if (st !== V.lastSit) { V.lastSit = st; V.situation(); }
+};
+// when no game is on: a slow fly-around of the empty stadium behind the menus
+V.idle = function (dt) { if (!R || FNT.previewBusy) return; V.it = (V.it || 0) + dt; const a = V.it * .06; cam.position.set(Math.sin(a) * 75, 26 + Math.sin(a * 2) * 6, Math.cos(a) * 95); cam.lookAt(0, 2, 0); R.render(scene, cam); };
+V.spark = function (x, z) { const s = new T.Mesh(new T.RingGeometry(.5, .8, 20), new T.MeshBasicMaterial({ color: 0xfff7ae, transparent: true, opacity: .9, depthWrite: false, side: T.DoubleSide })); s.rotation.x = -Math.PI / 2; s.position.set(x, .3, z); s.userData.t = 0; scene.add(s); sparks.push(s); const f = $('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); };
+V.pop = function (x, z, text) { tmpV.set(x, 3, z).project(cam); const e = document.createElement('div'); e.className = 'pop'; e.textContent = text; e.style.left = (tmpV.x * .5 + .5) * 100 + '%'; e.style.top = (-tmpV.y * .5 + .5) * 100 + '%'; $('pops').appendChild(e); setTimeout(() => e.remove(), 1100); };
+
+/* ----- scoreboard and overlays ----- */
+const ORD = ['', '1st', '2nd', '3rd', '4th', '4th'];
+V.situation = function () {
+  const e = $('sbsit'); if (!e || !G) return; const d = G.poss === 0 ? 1 : -1, togo = Math.round(d * (G.ftd - G.los)), yl = Math.round(50 - Math.abs(G.los)), sideT = G.los * d < 0 ? G.teams[G.poss] : G.teams[1 - G.poss];
+  if (G.playKind === 'kickoff' && G.phase !== 'huddle' && G.phase !== 'presnap') { e.textContent = 'KICKOFF'; return; }
+  if (G.pat || G.phase === 'pat') { e.textContent = 'EXTRA POINT TRY'; return; }
+  e.innerHTML = '<b>' + ORD[G.down] + ' &amp; ' + (Math.abs(G.ftd) >= 50 ? 'GOAL' : Math.max(1, togo)) + '</b> · ball on ' + (yl === 50 ? '50' : esc(sideT.team.abbr) + ' ' + yl);
+  for (let i = 0; i < 2; i++) { const p = $('sbp' + i); if (p) p.style.visibility = G.poss === i ? 'visible' : 'hidden'; }
+};
+V.score = function () {
+  if (!G) return; const t = G.teams, q = G.ot ? 'OT' + (G.ot.n > 1 ? G.ot.n : '') : 'Q' + G.quarter;
+  const side = i => '<div class="sbt" style="--c:' + t[i].team.colors[0] + ';--d:' + (FNT.lum(t[i].team.colors[0]) > .6 ? '#111' : '#fff') + '">' + FNT.logoHTML(t[i].team, 34) + '<span class="ab">' + esc(t[i].team.abbr) + '</span><span id="sbp' + i + '" class="poss">●</span><span class="sc">' + t[i].score + '</span>' + (G.arcade ? '<i class="th"><u id="th' + i + '"></u></i>' : '') + '</div>';
+  $('sb').innerHTML = side(0) + '<div class="sbm"><span>' + q + '</span><b id="sbclock"></b></div>' + side(1) + '<div id="sbsit"></div>'; V.lastClock = V.lastSit = null;
+  // the big board behind the end zone
+  const g = scoreCv.getContext('2d'); g.fillStyle = '#0b0f14'; g.fillRect(0, 0, 512, 256); g.textAlign = 'center'; g.textBaseline = 'middle';
+  [0, 1].forEach(i => { const x = i ? 384 : 128; g.fillStyle = t[i].team.colors[0]; g.fillRect(i ? 266 : 10, 10, 236, 70); g.fillStyle = FNT.lum(t[i].team.colors[0]) > .6 ? '#111' : '#fff'; g.font = '900 40px Impact, Arial'; g.fillText(t[i].team.name.toUpperCase().slice(0, 12), x, 47, 220); g.fillStyle = '#ffb020'; g.font = '900 120px Impact, Arial'; g.fillText(t[i].score, x, 165); });
+  g.fillStyle = '#fff'; g.font = '900 30px Arial'; g.fillText(q, 256, 120); g.fillStyle = '#ffb020'; g.font = '900 24px Arial'; g.fillText(G.arcade ? 'THUNDER BALL' : 'CLASSIC', 256, 232); scoreTex.needsUpdate = true;
+};
+V.banner = function (m) { const e = $('banner'); if (!m) { e.classList.add('hide'); return; } e.classList.remove('hide'); e.innerHTML = '<b>' + esc(m.big) + '</b>' + (m.small ? '<span>' + esc(m.small) + '</span>' : ''); e.classList.remove('slam'); void e.offsetWidth; e.classList.add('slam'); };
+V.meter = function (m) {
+  const e = $('meter'); if (!m) { e.classList.add('hide'); return; } e.classList.remove('hide');
+  const name = { kickoff: 'KICKOFF', punt: 'PUNT', fg: G.pat ? 'EXTRA POINT' : 'FIELD GOAL' }[m.kind];
+  $('meterlab').textContent = name + ' · ' + (m.stage === 0 ? 'POWER' : 'AIM') + (m.hu ? ' · press A (Space)' : '');
+  e.classList.toggle('aim', m.stage === 1); $('metercur').style.left = (m.stage === 0 ? (m.cur || 0) * 100 : 50 + (m.cur || 0) * 50) + '%';
+};
+V.patChoice = function (on) { const e = $('pat'); e.classList.toggle('hide', !on); if (on && G) { const hu = G.teams[G.patTeam].humans[0]; e.innerHTML = '<h3>' + esc(G.teams[G.patTeam].team.name) + ' touchdown!</h3>' + (hu ? '<button class="btn" onclick="FNT.patPick(false)">A · Kick the extra point (1)</button><button class="btn" onclick="FNT.patPick(true)">X · Go for two (2)</button>' : '<p>The coach is deciding…</p>'); } };
+V.pause = function (on) { $('pause').classList.toggle('hide', !on); };
+V.huddle = function (sel) {
+  const e = $('playsel'); if (!sel) { e.classList.add('hide'); e.innerHTML = ''; return; } e.classList.remove('hide'); const PER = 6; let html = '';
+  [0, 1].forEach(i => {
+    const s = sel[i], t = G.teams[i].team; html += '<div class="psel" style="--c:' + t.colors[0] + '"><h3>' + FNT.logoHTML(t, 30) + esc(t.name) + ' <em>' + (s.side === 'off' ? 'OFFENSE' : 'DEFENSE') + '</em></h3>';
+    if (s.done) html += '<div class="ready">' + (s.hu ? 'READY ✔' : 'Coach has the call') + '</div>';
+    else {
+      const pg = Math.floor(s.cur / PER), pages = Math.ceil(s.list.length / PER); html += '<div class="pgrid">';
+      for (let k = pg * PER; k < Math.min(s.list.length, pg * PER + PER); k++) html += '<button class="pcard' + (k === s.cur ? ' cur' : '') + '" onclick="FNT.choosePlay(' + i + ',' + k + ')"><canvas width="150" height="100" data-t="' + i + '" data-k="' + k + '"></canvas><span>' + esc(s.list[k].name) + '</span></button>';
+      html += '</div><div class="phint">P' + (s.hu.idx + 1) + ': stick to pick · A to call it · LB / RB page ' + (pg + 1) + ' of ' + pages + '</div>';
+    }
+    html += '</div>';
+  });
+  e.innerHTML = html; e.querySelectorAll('canvas').forEach(c => FNT.drawPlay(c, sel[+c.dataset.t].list[+c.dataset.k]));
+};
+
+/* ----- a small turning model for the team and player editors ----- */
+V.preview = (function () {
+  let r, sc, cm, model, look, canvas, raf, t0 = 0, yaw = .5, drag = null;
+  function loop(now) {
+    if (!canvas || !canvas.isConnected) { stop(); return; } raf = requestAnimationFrame(loop);
+    const dt = Math.min(.05, (now - t0) / 1000); t0 = now; if (!drag) yaw += dt * .5;
+    if (model) { model.root.rotation.y = yaw; model.t += dt; FNT.pose(model, 'idle', model.t, 0, dt); }
+    const w = canvas.clientWidth, h = canvas.clientHeight; if (canvas.width !== w || canvas.height !== h) { r.setSize(w, h, false); cm.aspect = w / h; cm.updateProjectionMatrix(); }
+    r.render(sc, cm);
+  }
+  function stop() { cancelAnimationFrame(raf); if (r) { r.dispose(); r.forceContextLoss && r.forceContextLoss(); } r = canvas = model = null; }
+  return {
+    show(cv, team, player, kit, zoomHead) {
+      if (canvas !== cv) { stop(); canvas = cv; r = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); r.outputEncoding = T.sRGBEncoding; sc = new T.Scene(); cm = new T.PerspectiveCamera(30, 1, .1, 50); sc.add(new T.HemisphereLight(0xffffff, 0x445566, 1.05)); const d = new T.DirectionalLight(0xffffff, .55); d.position.set(2, 4, 5); sc.add(d);
+        cv.onpointerdown = e => { drag = [e.clientX, yaw]; cv.setPointerCapture(e.pointerId); }; cv.onpointermove = e => { if (drag) yaw = drag[1] + (e.clientX - drag[0]) * .012; }; cv.onpointerup = () => drag = null; t0 = performance.now(); raf = requestAnimationFrame(loop); }
+      if (model) sc.remove(model.root);
+      look = FNT.makeLook(team, kit || 'home'); model = FNT.makePlayer(look, player); sc.add(model.root);
+      if (zoomHead) { cm.position.set(0, 2.15, 2.6); cm.lookAt(0, 2.1, 0); } else { cm.position.set(0, 1.6, 5.4); cm.lookAt(0, 1.2, 0); }
+    }, stop
+  };
+})();
+})();

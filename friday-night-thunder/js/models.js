@@ -1,0 +1,189 @@
+/* Friday Night Thunder: the 3D side. Loads the Blender models (blender/build_models.py makes them), dresses a player
+   in his team's uniform, and poses him. The models have no skeleton: each body part is its own piece with its pivot
+   at the joint, so the game moves them by turning the pieces (see pose()). */
+(function () {
+'use strict';
+const FNT = window.FNT = window.FNT || {}, T = window.THREE;
+const A = FNT.assets = {};
+FNT.SKINS = ['#f3d2b3', '#e2b48c', '#c98f62', '#a56c43', '#7a4a2b', '#4f2f1c'];
+const YD = 1.25;                          // model meters -> field yards (a little oversized, arcade style)
+
+FNT.loadAssets = function (onStep) {
+  const L = new window.GLTFLoader(), names = ['player', 'coach', 'ball', 'goalpost', 'stadium']; let done = 0;
+  const one = n => new Promise(res => L.load('models/' + n + '.glb?v=1', g => { A[n] = g.scene; onStep && onStep(++done / (names.length + 1)); res(); }, undefined, e => { console.warn('model missing', n, e); onStep && onStep(++done / (names.length + 1)); res(); }));
+  const grass = new Promise(res => { const im = new Image(); im.onload = () => { A.grass = im; res(); }; im.onerror = () => res(); im.src = 'models/tex/grass.jpg?v=1'; });
+  return Promise.all(names.map(one).concat([grass]));
+};
+const lam = (color, o) => new T.MeshLambertMaterial(Object.assign({ color }, o || {}));
+// swap every glTF material for a cheap one (school Chromebooks run this), keeping color, picture and glow
+FNT.cheapen = function (root) {
+  const seen = new Map();
+  root.traverse(o => { if (!o.isMesh) return; const m = o.material; if (!seen.has(m)) { const n = lam(m.color ? m.color.getHex() : 0xffffff, { map: m.map || null, transparent: m.transparent, opacity: m.opacity, side: m.side }); if (m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) > 0) { n.emissive.copy(m.emissive); n.emissiveMap = m.emissiveMap || null; } n.name = m.name; seen.set(m, n); } o.material = seen.get(m); });
+  return seen;
+};
+
+/* ---------- pictures made on a canvas ---------- */
+function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), c); const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.flipY = false; t.anisotropy = 4; return t; }
+function numberTex(num, color, edge) {
+  return canvasTex(128, 128, g => { g.font = '900 ' + (num > 9 ? 92 : 104) + 'px Impact, "Arial Black", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 9; g.strokeStyle = edge; g.strokeText(num, 64, 70); g.fillStyle = color; g.fillText(num, 64, 70); });
+}
+// a badge for teams with no logo picture: the team's letters in a shield
+FNT.badge = function (team, size) {
+  const c = document.createElement('canvas'); c.width = c.height = size || 256; const g = c.getContext('2d'), s = c.width;
+  g.fillStyle = team.colors[0]; g.strokeStyle = team.colors[1]; g.lineWidth = s * .06;
+  g.beginPath(); g.moveTo(s * .5, s * .04); g.lineTo(s * .93, s * .2); g.lineTo(s * .86, s * .7); g.lineTo(s * .5, s * .96); g.lineTo(s * .14, s * .7); g.lineTo(s * .07, s * .2); g.closePath(); g.fill(); g.stroke();
+  const tx = (team.abbr || team.name.slice(0, 2)).toUpperCase().slice(0, 3);
+  g.font = '900 ' + s * (tx.length > 2 ? .3 : .42) + 'px Impact, "Arial Black", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = FNT.lum(team.colors[1]) > FNT.lum(team.colors[0]) + .15 || FNT.lum(team.colors[1]) < FNT.lum(team.colors[0]) - .15 ? team.colors[1] : '#ffffff'; g.fillText(tx, s * .5, s * .5);
+  return c;
+};
+const logoCache = {};
+// the team's logo as a picture element (the uploaded one, the school's, or the letter badge); cb gets a canvas or image
+FNT.logoImage = function (team, cb) {
+  const src = FNT.logoSrc(team); if (!src) return cb(FNT.badge(team));
+  if (logoCache[src]) return cb(logoCache[src]);
+  const im = new Image(); im.onload = () => { logoCache[src] = im; cb(im); }; im.onerror = () => cb(FNT.badge(team)); im.src = src;
+};
+FNT.logoHTML = function (team, px) {
+  const src = FNT.logoSrc(team); px = px || 48;
+  if (src) return '<img class="logo" src="' + FNT.esc(src) + '" style="width:' + px + 'px;height:' + px + 'px" alt="" onerror="this.replaceWith(FNT.badgeEl(\'' + team.id + '\',' + px + '))">';
+  return '<img class="logo" src="' + FNT.badge(team, 128).toDataURL() + '" style="width:' + px + 'px;height:' + px + 'px" alt="">';
+};
+FNT.badgeEl = function (id, px) { const im = new Image(), t = FNT.team(id); if (t) im.src = FNT.badge(t, 128).toDataURL(); im.className = 'logo'; im.style.width = im.style.height = px + 'px'; return im; };
+
+/* ---------- a team's look: one set of materials shared by its players ---------- */
+FNT.makeLook = function (team, kit) {
+  const u = team.uniform, k = u[kit] || u.home, h = u.helmet, mats = {}, base = A.playerMats || {};
+  const tex = n => base[n] && base[n].map || null;
+  mats.Jersey = lam(k.jersey, { map: tex('Jersey') }); mats.Pants = lam(k.pants, { map: tex('Pants') }); mats.PantStripe = lam(k.pantStripe);
+  mats.Sock = lam(k.sock); mats.Shoe = lam(k.shoe || '#111111'); mats.Undershirt = lam(k.undershirt || '#ffffff');
+  mats.Helmet = new T.MeshPhongMaterial({ color: h.shell, shininess: 90, specular: 0x666666 }); mats.Facemask = lam(h.facemask); mats.Stripe = lam(h.stripeColor || '#ffffff');
+  mats.Pad = lam('#f1f1f1'); mats.Belt = lam('#111111'); mats.Strap = lam('#f1f1f1'); mats.Glove = lam(FNT.lum(k.jersey) > .7 ? k.number : k.jersey); mats.Band = lam(k.number); mats.Towel = lam('#ffffff');
+  mats.Visor = new T.MeshPhongMaterial({ color: 0x111827, shininess: 120, transparent: true, opacity: .78 });
+  const look = { team, kit, k, h, mats, skins: FNT.SKINS.map(c => lam(c)), nums: {}, logoTex: null };
+  look.num = function (n) { return look.nums[n] || (look.nums[n] = new T.MeshLambertMaterial({ map: numberTex(n, k.number, FNT.lum(k.number) > .5 ? '#111111' : '#ffffff'), transparent: true, alphaTest: .35 })); };
+  look.helmetNum = function (n) { const key = 'h' + n; return look.nums[key] || (look.nums[key] = new T.MeshLambertMaterial({ map: numberTex(n, h.stripeColor || '#ffffff', 'rgba(0,0,0,0)'), transparent: true, alphaTest: .35 })); };
+  look.logoMat = new T.MeshLambertMaterial({ transparent: true, alphaTest: .3, color: 0xffffff });
+  FNT.logoImage(team, im => { const t = canvasTex(256, 256, g => { const r = Math.min(256 / im.width, 256 / im.height), w = im.width * r, hh = im.height * r; g.drawImage(im, (256 - w) / 2, (256 - hh) / 2, w, hh); }); look.logoMat.map = t; look.logoMat.needsUpdate = true; look.logoTex = t; look.logoImg = im; look.onLogo && look.onLogo(im); });
+  return look;
+};
+
+const PARTS = ['Hips', 'Torso', 'Head', 'UpperArmL', 'UpperArmR', 'ForearmL', 'ForearmR', 'ThighL', 'ThighR', 'ShinL', 'ShinR'];
+const BUILD = { OL: [1.22, 1.02], DL: [1.18, 1.03], LB: [1.08, 1.01], TE: [1.08, 1.03], RB: [1.02, .96], QB: [1, 1.01], WR: [.94, 1.02], DB: [.94, .98], K: [.9, .95] };
+// one player, dressed. Returns { root, n: {the named parts}, ... } ; root.rotation.y is the way he faces.
+FNT.makePlayer = function (look, p) {
+  const src = A.player; const root = new T.Group(), body = new T.Group(); root.add(body);
+  const m = { root, body, n: {}, cur: {}, look, p, t: Math.random() * 9 };
+  if (!src) { const box = new T.Mesh(new T.BoxGeometry(.6, 1.8, .4), look.mats.Jersey); box.position.y = .9; body.add(box); root.scale.setScalar(YD); return m; }
+  const g = src.clone(true); body.add(g);
+  PARTS.forEach(k => { m.n[k] = g.getObjectByName(k); });
+  m.hipY = m.n.Hips ? m.n.Hips.position.y : .95;
+  FNT.dressPlayer(m, look, p);
+  return m;
+};
+FNT.dressPlayer = function (m, look, p) {
+  m.look = look; m.p = p; const acc = p.acc || {}, h = look.h, skin = look.skins[p.skin % look.skins.length];
+  const show = (name, on) => { const o = m.root.getObjectByName(name); if (o) o.visible = !!on; return o; };
+  m.root.traverse(o => {
+    if (!o.isMesh) return; const nm = o.material.name || o.userData.mat; o.userData.mat = nm; o.castShadow = false;
+    if (nm === 'Skin') o.material = skin; else if (nm === 'NumFront' || nm === 'NumBack') o.material = look.num(p.num);
+    else if (nm === 'LogoL' || nm === 'LogoR') o.material = h.decal === 'number' ? look.helmetNum(p.num) : look.logoMat;
+    else if (nm === 'Undershirt') o.material = acc.shirt === 'none' ? skin : look.mats.Undershirt;
+    else if (nm === 'Facemask' && acc.mask) { o.material = lam(acc.mask); }
+    else if (look.mats[nm]) o.material = look.mats[nm];
+  });
+  show('NeckRoll', acc.neckRoll); show('RibPads', acc.ribPads); show('Towel', acc.towel); show('Visor', acc.visor);
+  show('WristbandL', acc.bands); show('WristbandR', acc.bands); show('TeeSleeveL', acc.shirt === 'tee'); show('TeeSleeveR', acc.shirt === 'tee');
+  show('HelmetStripe', h.stripe);
+  const dl = show('LogoL', h.decal !== 'none'), dr = show('LogoR', h.decal !== 'none'), ds = h.decalSize || 1;
+  if (dl) dl.scale.setScalar(ds); if (dr) dr.scale.setScalar(ds);
+  const b = BUILD[p.pos] || [1, 1], sz = p.size || 1;
+  m.root.scale.set(YD * b[0] * sz, YD * b[1] * sz, YD * b[0] * sz);
+  // the look can swap skin tone on the midriff for "no shirt": that band then shows skin under a cropped jersey
+};
+FNT.makeCoach = function (team) {
+  const src = A.coach; if (!src) return new T.Group();
+  const g = src.clone(true), c = { Shirt: lam(team.colors[0]), Cap: lam(team.colors[0]), Slacks: lam(0xb8a988), Skin: lam(FNT.SKINS[1 + FNT.hash(team.id) % 4]), Hair: lam(0x3b2a1a), Shoe: lam(0x222222), Headset: lam(0x111111), Clipboard: lam(0x8b5a2b) };
+  g.traverse(o => { if (o.isMesh && c[o.material.name]) o.material = c[o.material.name]; });
+  g.scale.setScalar(YD); return g;
+};
+
+/* ---------- poses ----------
+   Angles are in radians about each part's X axis unless named otherwise. Positive bends back at a hanging limb,
+   negative swings it forward. pose() eases toward the target so changes of action look smooth. */
+const Z = { hips: 0, lean: 0, twist: 0, head: 0, uaL: 0, uaR: 0, uaLz: 0, uaRz: 0, faL: 0, faR: 0, thL: 0, thR: 0, shL: 0, shR: 0, tilt: 0, roll: 0, y: 0 };
+function target(anim, t, sp, o) {
+  const s = Math.sin, c = Math.cos; Object.assign(o, Z);
+  switch (anim) {
+    case 'run': case 'carry': case 'back': {
+      const f = t * (7 + sp * 1.5), k = anim === 'back' ? -.55 : 1, a = Math.min(1, .35 + sp / 9);
+      o.thL = -s(f) * .95 * a * k; o.thR = s(f) * .95 * a * k; o.shL = Math.max(0, c(f) * 1.3 + .25) * a; o.shR = Math.max(0, -c(f) * 1.3 + .25) * a;
+      o.uaL = s(f) * .8 * a; o.uaR = -s(f) * .8 * a; o.faL = -1.25; o.faR = -1.25; o.lean = anim === 'back' ? -.08 : .22 * a + .08; o.y = Math.abs(s(f)) * .05 * a;
+      if (anim === 'carry') { o.uaR = -.35; o.faR = -1.9; o.uaRz = .15; }
+      break;
+    }
+    case 'idle': o.lean = .04 + s(t * 2) * .02; o.faL = o.faR = -.25; o.uaLz = -.08; o.uaRz = .08; break;
+    case 'ready': o.hips = -.16; o.lean = .42; o.thL = o.thR = -.75; o.shL = o.shR = 1.05; o.uaL = o.uaR = -.5; o.faL = o.faR = -.9; o.head = -.3; break;
+    case 'stance': o.hips = -.3; o.lean = .95; o.thL = -1.25; o.thR = -1.05; o.shL = 1.5; o.shR = 1.35; o.uaR = -1.0; o.faR = -.1; o.uaL = -.5; o.faL = -1.4; o.head = -.75; break;
+    case 'under': o.hips = -.12; o.lean = .5; o.thL = o.thR = -.6; o.shL = o.shR = .8; o.uaL = o.uaR = -.85; o.faL = o.faR = -.35; o.head = -.4; break;
+    case 'block': { const f = t * 11; o.hips = -.14; o.lean = .3; o.thL = -.6 + s(f) * .25; o.thR = -.6 - s(f) * .25; o.shL = o.shR = .85; o.uaL = o.uaR = -1.3; o.faL = o.faR = -.5 + s(f * 1.3) * .2; break; }
+    case 'throw': { const k = Math.min(1, t / .28); o.twist = .5 - k * 1.0; o.uaR = -2.7 + k * 1.5; o.faR = -1.5 + k * 1.3; o.uaRz = .5 - k * .4; o.uaL = -.9; o.faL = -.8; o.thL = -.35; o.thR = .25; o.shR = .3; o.lean = -.1 + k * .3; break; }
+    case 'catch': o.uaL = o.uaR = -2.5; o.faL = o.faR = -.5; o.uaLz = .25; o.uaRz = -.25; o.thL = -.3; o.thR = .25; o.shR = .5; o.head = .3; o.y = .25; break;
+    case 'jump': o.uaL = o.uaR = -3.0; o.faL = o.faR = -.15; o.thL = -.25; o.thR = .2; o.shL = .5; o.shR = .7; o.y = .55 * Math.sin(Math.min(1, t / .5) * Math.PI); break;
+    case 'dive': o.tilt = 1.35; o.y = -.45; o.uaL = o.uaR = -2.9; o.faL = o.faR = -.1; o.thL = .2; o.thR = .05; o.shL = .3; o.shR = .15; break;
+    case 'hitstick': o.tilt = .85; o.y = -.12; o.lean = .2; o.uaL = o.uaR = -1.7; o.uaLz = .5; o.uaRz = -.5; o.faL = o.faR = -1.2; o.thL = .5; o.thR = -.9; o.shL = .4; o.shR = 1.2; o.head = -.5; break;
+    case 'down': o.tilt = -1.5; o.y = -.62; o.uaL = -.4; o.uaR = .3; o.uaLz = -1.1; o.uaRz = 1.2; o.faL = -.5; o.thL = -.25; o.thR = .1; o.shL = .5; o.shR = .15; break;
+    case 'facedown': o.tilt = 1.5; o.y = -.6; o.uaL = -2.6; o.uaR = -2.2; o.uaLz = -.4; o.uaRz = .5; o.shL = .4; break;
+    case 'flatten': { const k = Math.min(1, t / .25); o.tilt = -1.5 * k; o.y = -.62 * k + Math.sin(k * Math.PI) * .9; o.uaL = o.uaR = -2.4; o.uaLz = -.9; o.uaRz = .9; o.thL = -1.1; o.thR = -.7; o.shL = .9; o.shR = .4; break; }
+    case 'getup': { const k = Math.min(1, t / .7); o.tilt = .9 * (1 - k); o.y = -.45 * (1 - k); o.hips = -.2 * (1 - k); o.thL = -1.1 * (1 - k); o.shL = 1.4 * (1 - k); o.uaL = o.uaR = -.8 * (1 - k); break; }
+    case 'stumble': { const f = t * 16; o.lean = .7; o.thL = -s(f) * .7; o.thR = s(f) * .7; o.shL = o.shR = .7; o.uaL = -1.5; o.uaR = -1.2; o.uaLz = -.6; o.uaRz = .6; break; }
+    case 'spin': o.lean = .15; o.uaL = o.uaR = -.5; o.uaLz = -.7; o.uaRz = .3; o.faR = -1.9; o.thL = -.4; o.thR = .3; o.shR = .6; break;
+    case 'stiff': { const f = t * 12; o.thL = -s(f) * .9; o.thR = s(f) * .9; o.shL = Math.max(0, c(f) * 1.2 + .2); o.shR = Math.max(0, -c(f) * 1.2 + .2); o.uaL = -1.5; o.uaLz = -.5; o.faL = -.05; o.uaR = -.35; o.faR = -1.9; o.lean = .2; break; }
+    case 'hurdle': o.y = .75 * Math.sin(Math.min(1, t / .55) * Math.PI); o.thL = -1.5; o.shL = .5; o.thR = .9; o.shR = 1.3; o.uaR = -.35; o.faR = -1.9; o.uaL = -1.2; o.lean = .3; break;
+    case 'kick': { const k = Math.min(1, t / .3); o.thR = .9 - k * 2.5; o.shR = .9 * (1 - k); o.thL = .15; o.uaL = -1.2; o.uaLz = -.8; o.uaR = .5; o.lean = -.15; break; }
+    case 'celebrate': { const f = t * 9; o.uaL = -2.9 + s(f) * .25; o.uaR = -2.9 - s(f) * .25; o.uaLz = -.3; o.uaRz = .3; o.faL = o.faR = -.3; o.y = Math.abs(s(f * .8)) * .35; o.thL = -Math.max(0, s(f * .8)) * .6; o.shL = Math.max(0, s(f * .8)) * .9; break; }
+    case 'sad': o.lean = .3; o.head = -.6; o.uaL = o.uaR = .1; break;
+    case 'point': o.uaR = -1.5; o.faR = 0; o.uaL = .1; break;
+    case 'hike': o.hips = -.3; o.lean = 1.0; o.thL = o.thR = -1.2; o.shL = o.shR = 1.45; o.uaR = -.4; o.uaL = -.9; o.faL = -1.2; o.head = -.75; break;
+  }
+  return o;
+}
+const tmp = {};
+FNT.pose = function (m, anim, animT, speed, dt) {
+  const n = m.n; if (!n.Hips) return;
+  const o = target(anim, animT, speed || 0, tmp), k = Math.min(1, dt * (anim === 'flatten' || anim === 'throw' || anim === 'kick' ? 30 : 14)), c = m.cur;
+  for (const key in Z) c[key] = (c[key] === undefined ? o[key] : c[key] + (o[key] - c[key]) * k);
+  n.Hips.position.y = m.hipY + c.hips; m.body.rotation.x = c.tilt; m.body.position.y = c.y + (Math.abs(c.tilt) > .2 ? Math.abs(Math.sin(c.tilt)) * .3 : 0);
+  n.Torso.rotation.x = c.lean; n.Torso.rotation.y = c.twist; n.Head.rotation.x = c.head;
+  n.UpperArmL.rotation.x = c.uaL; n.UpperArmR.rotation.x = c.uaR; n.UpperArmL.rotation.z = c.uaLz; n.UpperArmR.rotation.z = c.uaRz;
+  n.ForearmL.rotation.x = c.faL; n.ForearmR.rotation.x = c.faR;
+  n.ThighL.rotation.x = c.thL; n.ThighR.rotation.x = c.thR; n.ShinL.rotation.x = c.shL; n.ShinR.rotation.x = c.shR;
+};
+
+/* ---------- the field, drawn on a canvas: 120 x 53.33 yards, 20 pixels to the yard ---------- */
+FNT.drawField = function (home, away, homeLogo) {
+  const PX = 20, W = Math.round(53.333 * PX), H = 120 * PX, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  if (A.grass) { g.fillStyle = g.createPattern(A.grass, 'repeat'); g.fillRect(0, 0, W, H); } else { g.fillStyle = '#2f7a34'; g.fillRect(0, 0, W, H); }
+  for (let i = 0; i < 20; i++) if (i % 2) { g.fillStyle = 'rgba(0,0,0,.09)'; g.fillRect(0, (10 + i * 5) * PX, W, 5 * PX); }
+  // end zones: canvas y = 0 is the home team's own goal (world z = -60)
+  const ez = (y0, team, flip) => {
+    g.fillStyle = team.colors[0]; g.globalAlpha = .88; g.fillRect(0, y0, W, 10 * PX); g.globalAlpha = 1;
+    g.save(); g.translate(W / 2, y0 + 5 * PX); if (flip) g.rotate(Math.PI);
+    g.font = '900 ' + 6.2 * PX + 'px Impact, "Arial Black", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const tx = team.mascot.toUpperCase(); let fs = 6.2 * PX; while (g.measureText(tx).width > W * .9 && fs > 20) { fs -= 4; g.font = '900 ' + fs + 'px Impact, "Arial Black", sans-serif'; }
+    g.lineWidth = 6; g.strokeStyle = FNT.lum(team.colors[1]) > .5 ? '#111' : '#fff'; g.fillStyle = team.colors[1] === team.colors[0] ? '#fff' : team.colors[1]; g.strokeText(tx, 0, 6); g.fillText(tx, 0, 6); g.restore();
+  };
+  ez(0, home, false); ez(110 * PX, away, true);
+  g.strokeStyle = '#fff'; g.fillStyle = '#fff'; g.lineWidth = 4;
+  g.strokeRect(3, 3, W - 6, H - 6);
+  for (let y = 10; y <= 110; y += 5) { g.lineWidth = y === 10 || y === 110 ? 8 : 3; g.beginPath(); g.moveTo(0, y * PX); g.lineTo(W, y * PX); g.stroke(); }
+  g.lineWidth = 2; const hash = 53.333 / 3 * PX;
+  for (let y = 11; y < 110; y++) if (y % 5) for (const x of [8, hash, W - hash, W - 8]) { g.beginPath(); g.moveTo(x - 6, y * PX); g.lineTo(x + 6, y * PX); g.stroke(); }
+  g.font = 'bold ' + 3 * PX + 'px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (let y = 20; y <= 100; y += 10) { const n = String(50 - Math.abs(60 - y)); for (const [x, r] of [[9 * PX, Math.PI / 2], [W - 9 * PX, -Math.PI / 2]]) { g.save(); g.translate(x, y * PX); g.rotate(r); g.fillText(n[0] + ' ' + n[1], 0, 0); g.restore(); } }
+  if (homeLogo) { const s = 14 * PX, r = Math.min(s / homeLogo.width, s / homeLogo.height); g.globalAlpha = .9; g.save(); g.translate(W / 2, 60 * PX); g.rotate(Math.PI); g.drawImage(homeLogo, -homeLogo.width * r / 2, -homeLogo.height * r / 2, homeLogo.width * r, homeLogo.height * r); g.restore(); g.globalAlpha = 1; }
+  return c;
+};
+FNT.YD = YD;
+})();

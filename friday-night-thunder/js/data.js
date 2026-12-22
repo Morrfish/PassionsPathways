@@ -1,0 +1,167 @@
+/* Friday Night Thunder: teams, rosters, coaches and saving.
+   Everything the player can edit lives in one save object (FNT.save) kept in this browser's localStorage. */
+(function () {
+'use strict';
+const FNT = window.FNT = window.FNT || {};
+
+/* ---------- small helpers ---------- */
+FNT.rng = function (seed) {            // seeded random numbers, so the built-in rosters are the same on every computer
+  let a = seed >>> 0;
+  return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+};
+FNT.hash = function (s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+FNT.clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+FNT.uid = () => 'x' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
+FNT.esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ---------- player stats ---------- */
+FNT.STATS = [
+  ['spd', 'Speed'], ['str', 'Strength'], ['agi', 'Agility'], ['thp', 'Throw Power'], ['tha', 'Throw Accuracy'],
+  ['cat', 'Catching'], ['tck', 'Tackling'], ['blk', 'Blocking'], ['kic', 'Kicking'], ['awr', 'Awareness']
+];
+FNT.POSITIONS = ['QB', 'RB', 'WR', 'TE', 'OL', 'DL', 'LB', 'DB', 'K'];
+FNT.POS_NAMES = { QB: 'Quarterback', RB: 'Running Back', WR: 'Wide Receiver', TE: 'Tight End', OL: 'Offensive Line', DL: 'Defensive Line', LB: 'Linebacker', DB: 'Defensive Back', K: 'Kicker' };
+// the typical player at each spot:  spd str agi thp tha cat tck blk kic awr
+const BASE = {
+  QB: [60, 55, 62, 80, 78, 40, 30, 30, 35, 75], RB: [82, 68, 82, 40, 35, 65, 40, 50, 30, 68], WR: [85, 52, 80, 35, 30, 82, 35, 40, 30, 68],
+  TE: [68, 75, 65, 35, 30, 72, 45, 70, 30, 68], OL: [48, 85, 45, 25, 20, 30, 40, 84, 20, 68], DL: [58, 84, 55, 25, 20, 30, 78, 60, 20, 68],
+  LB: [70, 76, 68, 30, 25, 50, 82, 55, 25, 70], DB: [84, 55, 80, 30, 25, 66, 70, 40, 25, 70], K: [55, 50, 50, 45, 40, 35, 30, 30, 84, 68]
+};
+// how much each stat counts toward a player's overall at his spot
+const WEIGHT = {
+  QB: { thp: 3, tha: 4, awr: 2, spd: 1, agi: 1 }, RB: { spd: 4, agi: 3, str: 2, cat: 1, awr: 1 }, WR: { spd: 3, cat: 4, agi: 2, awr: 1 },
+  TE: { cat: 3, blk: 3, str: 2, spd: 1, awr: 1 }, OL: { blk: 5, str: 4, awr: 1 }, DL: { tck: 4, str: 4, spd: 1, awr: 1 },
+  LB: { tck: 4, str: 2, spd: 2, awr: 2 }, DB: { spd: 4, agi: 2, tck: 2, cat: 1, awr: 2 }, K: { kic: 8, awr: 1 }
+};
+FNT.ovr = function (p) {
+  const w = WEIGHT[p.pos] || WEIGHT.WR; let s = 0, n = 0;
+  for (const k in w) { s += (p.stats[k] || 0) * w[k]; n += w[k]; }
+  return Math.round(s / n);
+};
+FNT.baseStats = function (pos) { const o = {}; FNT.STATS.forEach((s, i) => o[s[0]] = BASE[pos][i]); return o; };
+
+const FIRST = 'Jake,Cole,Mason,Eli,Wyatt,Luke,Owen,Caleb,Gavin,Carter,Hunter,Logan,Brady,Tyler,Austin,Blake,Chase,Dylan,Ethan,Garrett,Trent,Isaac,Jaxon,Kaden,Landon,Max,Nolan,Parker,Reid,Seth,Tanner,Wade,Zane,Colt,Drew,Grant,Jace,Levi,Micah,Noah,Bryce,Cody,Dalton,Evan,Griffin,Hayden,Ian,Jonah,Kyle,Marcus,Nate,Riley,Sam,Trey,Will,Xavier,Andre,Darius,Malik,Devin'.split(',');
+const LAST = 'Miller,Baker,Hartman,Schroeder,Crawford,Dillon,Fisher,Gibson,Hoffman,Jenkins,Keller,Lambert,Marshall,Nichols,Osborne,Palmer,Quinn,Reynolds,Stover,Tucker,Underwood,Vance,Walker,Yoder,Zimmerman,Bishop,Carver,Dawson,Ellis,Foster,Graham,Hale,Ingram,Jordan,Knight,Lowe,Mercer,Nash,Ortiz,Price,Rhodes,Sawyer,Tate,Webb,York,Abbott,Barnes,Cross,Drake,Frost,Greer,Holt,Kemp,Lang,Moss,Pruitt,Rowe,Shaw,Thorne,West'.split(',');
+const COACH_LAST = 'Anderson,Bennett,Callahan,Dunn,Ferris,Gallagher,Hensley,Kirkland,Lawson,McBride,Norris,Paxton,Radcliff,Sutter,Tolliver,Wheeler'.split(',');
+const NUMS = { QB: [1, 19], RB: [20, 49], WR: [1, 19, 80, 89], TE: [80, 89], OL: [50, 79], DL: [50, 79, 90, 99], LB: [40, 59], DB: [20, 49], K: [1, 19] };
+
+FNT.newPlayer = function (pos, rnd, used, boost) {
+  rnd = rnd || Math.random; used = used || {}; boost = boost || 0;
+  const stats = {};
+  FNT.STATS.forEach((s, i) => { stats[s[0]] = Math.round(FNT.clamp(BASE[pos][i] + boost + (rnd() + rnd() + rnd() - 1.5) * 12, 15, 99)); });
+  const r = NUMS[pos]; let num = 0;
+  for (let t = 0; t < 60; t++) { const k = Math.floor(rnd() * r.length / 2) * 2; num = r[k] + Math.floor(rnd() * (r[k + 1] - r[k] + 1)); if (!used[num]) break; }
+  used[num] = 1;
+  return {
+    id: FNT.uid() + Math.floor(rnd() * 1e5), name: FIRST[Math.floor(rnd() * FIRST.length)] + ' ' + LAST[Math.floor(rnd() * LAST.length)], num, pos,
+    skin: Math.floor(rnd() * 6), size: 1, stats,
+    acc: { neckRoll: pos === 'LB' && rnd() < .5 || pos === 'DL' && rnd() < .3, ribPads: pos === 'QB' || rnd() < .15, visor: rnd() < .18, towel: rnd() < .25, bands: rnd() < .4, shirt: rnd() < .5 ? 'tee' : 'none' }
+  };
+};
+// a full roster: enough players for 11-on-11 on both sides of the ball
+const ROSTER_SHAPE = { QB: 2, RB: 3, WR: 4, TE: 2, OL: 6, DL: 5, LB: 4, DB: 5, K: 1 };
+FNT.makeRoster = function (seed, boost) {
+  const rnd = FNT.rng(seed), used = {}, out = [];
+  for (const pos of FNT.POSITIONS) for (let i = 0; i < ROSTER_SHAPE[pos]; i++) out.push(FNT.newPlayer(pos, rnd, used, (boost || 0) - i * 3));
+  return out;
+};
+FNT.makeCoaches = function (seed) {
+  const rnd = FNT.rng(seed + 77), nm = () => 'Coach ' + COACH_LAST[Math.floor(rnd() * COACH_LAST.length)];
+  return [
+    { role: 'Head Coach', name: nm(), rating: 65 + Math.floor(rnd() * 20), pass: 50, aggr: 40 + Math.floor(rnd() * 30) },
+    { role: 'Offensive Coordinator', name: nm(), rating: 60 + Math.floor(rnd() * 25), pass: 35 + Math.floor(rnd() * 40), aggr: 50 },
+    { role: 'Defensive Coordinator', name: nm(), rating: 60 + Math.floor(rnd() * 25), pass: 50, aggr: 30 + Math.floor(rnd() * 45) }
+  ];
+};
+FNT.COACH_ROLES = ['Head Coach', 'Offensive Coordinator', 'Defensive Coordinator', 'Special Teams Coach', 'Line Coach', 'Receivers Coach', 'Strength Coach', 'Assistant Coach'];
+FNT.coach = (team, role) => (team.coaches || []).find(c => c.role === role) || { rating: 60, pass: 50, aggr: 50, name: 'Coach' };
+
+/* ---------- the built-in schools ----------
+   colors: [main, second, third].  conf = the league the team plays in (it can be changed in the team editor). */
+const BVC = 'Blanchard Valley Conference';
+FNT.SCHOOLS = [
+  { id: 'hardin-northern', name: 'Hardin Northern', mascot: 'Polar Bears', abbr: 'HN', town: 'Dola', county: 'Hardin', conf: BVC, colors: ['#111111', '#ffffff', '#c9a227'] },
+  { id: 'ada', name: 'Ada', mascot: 'Bulldogs', abbr: 'ADA', town: 'Ada', county: 'Hardin', conf: 'Northwest Conference', colors: ['#4b2e83', '#ffc72c', '#ffffff'] },
+  { id: 'arlington', name: 'Arlington', mascot: 'Red Devils', abbr: 'ARL', town: 'Arlington', county: 'Hancock', conf: BVC, colors: ['#c8102e', '#111111', '#ffffff'] },
+  { id: 'cory-rawson', name: 'Cory-Rawson', mascot: 'Hornets', abbr: 'CR', town: 'Rawson', county: 'Hancock', conf: BVC, colors: ['#00703c', '#ffc72c', '#ffffff'] },
+  { id: 'arcadia', name: 'Arcadia', mascot: 'Redskins', abbr: 'ARC', town: 'Arcadia', county: 'Hancock', conf: BVC, colors: ['#c8102e', '#ffffff', '#9aa0a6'] },
+  { id: 'mccomb', name: 'McComb', mascot: 'Panthers', abbr: 'MCC', town: 'McComb', county: 'Hancock', conf: BVC, colors: ['#c8102e', '#111111', '#ffffff'] },
+  { id: 'leipsic', name: 'Leipsic', mascot: 'Vikings', abbr: 'LEI', town: 'Leipsic', county: 'Putnam', conf: BVC, colors: ['#4f2683', '#ffc62f', '#ffffff'] },
+  { id: 'vanlue', name: 'Vanlue', mascot: 'Wildcats', abbr: 'VAN', town: 'Vanlue', county: 'Hancock', conf: BVC, colors: ['#bb0000', '#a7a9ac', '#ffffff'] },
+  { id: 'liberty-benton', name: 'Liberty-Benton', mascot: 'Eagles', abbr: 'LB', town: 'Findlay', county: 'Hancock', conf: BVC, colors: ['#003da5', '#ffffff', '#c8102e'] },
+  { id: 'van-buren', name: 'Van Buren', mascot: 'Black Knights', abbr: 'VB', town: 'Van Buren', county: 'Hancock', conf: BVC, colors: ['#111111', '#f26522', '#ffffff'] },
+  { id: 'usv', name: 'Upper Scioto Valley', mascot: 'Rams', abbr: 'USV', town: 'McGuffey', county: 'Hardin', conf: 'Northwest Central Conference', colors: ['#c8102e', '#111111', '#ffffff'] },
+  { id: 'riverdale', name: 'Riverdale', mascot: 'Falcons', abbr: 'RIV', town: 'Mount Blanchard', county: 'Hancock', conf: BVC, colors: ['#0047ab', '#ffffff', '#a7a9ac'] },
+  { id: 'kenton', name: 'Kenton', mascot: 'Wildcats', abbr: 'KEN', town: 'Kenton', county: 'Hardin', conf: 'Western Buckeye League', colors: ['#c8102e', '#ffffff', '#111111'] }
+];
+FNT.LOGO_FILES = window.FNT_LOGOS || {};   // school id -> picture in logos/ (filled in by logos/logos.js when the pictures are there)
+
+FNT.lum = function (hex) { const c = parseInt(hex.slice(1), 16); return (0.299 * (c >> 16 & 255) + 0.587 * (c >> 8 & 255) + 0.114 * (c & 255)) / 255; };
+FNT.defaultUniform = function (colors) {
+  const [a, b, c] = colors, light = FNT.lum(a) > .6, onA = FNT.lum(b) > .45 !== light ? b : (light ? '#111111' : '#ffffff');
+  return {
+    home: { jersey: a, number: onA, pants: FNT.lum(b) > .8 ? b : (c || '#ffffff'), pantStripe: a, sock: a, shoe: '#111111', undershirt: '#ffffff' },
+    away: { jersey: '#ffffff', number: a, pants: a === '#ffffff' ? b : a, pantStripe: FNT.lum(b) > .8 ? (c || b) : b, sock: '#ffffff', shoe: '#111111', undershirt: a },
+    helmet: { shell: a, facemask: FNT.lum(b) > .8 ? '#d8dbe0' : b, stripe: true, stripeColor: onA, decal: 'logo', decalSize: 1 }
+  };
+};
+FNT.makeTeam = function (s) {
+  const seed = FNT.hash(s.id);
+  return {
+    id: s.id, name: s.name, mascot: s.mascot, abbr: s.abbr, town: s.town || '', county: s.county || '', conf: s.conf || 'Independent',
+    colors: s.colors.slice(), uniform: FNT.defaultUniform(s.colors), logo: null, builtin: !!s.builtin,
+    roster: FNT.makeRoster(seed, 0), coaches: FNT.makeCoaches(seed), book: { off: [], def: [] }
+  };
+};
+FNT.blankTeam = function () {
+  const t = FNT.makeTeam({ id: FNT.uid(), name: 'New Team', mascot: 'Thunder', abbr: 'NEW', conf: 'Independent', colors: ['#20407a', '#f2c230', '#ffffff'] });
+  t.roster = FNT.makeRoster(Math.floor(Math.random() * 1e9), 0); return t;
+};
+
+/* ---------- the save ---------- */
+const KEY = 'friday-night-thunder-v1';
+FNT.defaultSave = function () {
+  return { v: 1, teams: FNT.SCHOOLS.map(s => FNT.makeTeam(Object.assign({ builtin: true }, s))), plays: [], seasons: [], settings: { mode: 'arcade', quarter: 2, difficulty: 1, camera: 'behind', sound: true, music: true } };
+};
+FNT.load = function () {
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { s = null; }
+  if (!s || !s.teams) s = FNT.defaultSave();
+  for (const sc of FNT.SCHOOLS) if (!s.teams.find(t => t.id === sc.id) && !(s.removed || []).includes(sc.id)) s.teams.push(FNT.makeTeam(Object.assign({ builtin: true }, sc)));
+  s.settings = Object.assign(FNT.defaultSave().settings, s.settings || {});
+  s.plays = s.plays || []; s.seasons = s.seasons || [];
+  FNT.save = s; return s;
+};
+FNT.store = function () {
+  try { localStorage.setItem(KEY, JSON.stringify(FNT.save)); return true; }
+  catch (e) { FNT.toast && FNT.toast('Could not save: this browser is out of storage space. Try a smaller logo picture.'); return false; }
+};
+FNT.team = id => FNT.save.teams.find(t => t.id === id);
+FNT.resetTeam = function (id) {
+  const sc = FNT.SCHOOLS.find(s => s.id === id); if (!sc) return;
+  const i = FNT.save.teams.findIndex(t => t.id === id), t = FNT.makeTeam(Object.assign({ builtin: true }, sc));
+  if (i >= 0) FNT.save.teams[i] = t; else FNT.save.teams.push(t);
+  FNT.store();
+};
+// the picture to show for a team: the uploaded one, else the school's own logo, else none (a letter badge is drawn)
+FNT.logoSrc = t => t.logo || (FNT.LOGO_FILES[t.id] ? 'logos/' + FNT.LOGO_FILES[t.id] : null);
+FNT.teamRating = function (t, mode) {
+  // offense, defense and special teams numbers from the starters, nudged by the coaching staff
+  const size = mode === 'classic' ? 11 : 7, r = t.roster, best = (pos, n) => r.filter(p => p.pos === pos).map(FNT.ovr).sort((a, b) => b - a).slice(0, n);
+  const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 45;
+  const off = size === 11 ? [].concat(best('QB', 1), best('QB', 1), best('RB', 1), best('WR', 3), best('TE', 1), best('OL', 5)) : [].concat(best('QB', 1), best('QB', 1), best('RB', 1), best('WR', 2), best('OL', 3));
+  const def = size === 11 ? [].concat(best('DL', 4), best('LB', 3), best('DB', 4)) : [].concat(best('DL', 2), best('LB', 2), best('DB', 3));
+  const hc = FNT.coach(t, 'Head Coach').rating, oc = FNT.coach(t, 'Offensive Coordinator').rating, dc = FNT.coach(t, 'Defensive Coordinator').rating;
+  return { off: avg(off) + (oc - 70) * .08 + (hc - 70) * .05, def: avg(def) + (dc - 70) * .08 + (hc - 70) * .05, kic: avg(best('K', 1)) };
+};
+// keep uploaded pictures small so many teams fit in the save
+FNT.readLogo = function (file, cb) {
+  const fr = new FileReader();
+  fr.onload = () => { const im = new Image(); im.onload = () => {
+    const m = 256, k = Math.min(1, m / Math.max(im.width, im.height)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k));
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); cb(c.toDataURL('image/png'));
+  }; im.onerror = () => cb(null); im.src = fr.result; };
+  fr.readAsDataURL(file);
+};
+})();
