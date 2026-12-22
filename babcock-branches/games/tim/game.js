@@ -9,13 +9,13 @@ var UI = '"Trebuchet MS", system-ui, sans-serif', INK = '#2a1638', GOLD = '#ffb3
 // Pictures load by fixed name from sprites/<name>.webp, only when listed in window.TIM_ART (index.html). Everything has a code-drawn stand-in.
 //   logo, tim-portrait, tim-win, story-intro, story-end: single pictures
 //   tim-float 2x2 (floating, gliding forward, waving, thumbs up)   tim-haunt 2x2 (wiggly fingers, blowing, pointing, calming hands)
-//   tim-laugh 2x2 (chuckle, big laugh, wave and point, hand on heart)   tim-faces 2x2 (happy, thinking, oops, proud)
+//   tim-laugh 2x2 (chuckle, big laugh, wink and shh, hand on heart)   tim-faces 2x2 (happy, thinking, oops, proud)
 //   treats 2x2 (jack-o'-lantern unlit, lit, candy bowl, candle)   decor 4x4 (porch decorations in scene order)
 //   bg-<scene id>: background   things-<scene id> 4x2: the scene's things in order on the top row, the same things haunted below
 //   who-<scene id> 2x1: the family member worried, then happy   pets 2x2 (Krillan up high, Krillan pouncing, horse nervous, horse happy)
 //   icons 4x1 (tap, hold, drag, star)   fx 2x2 (sparkle burst, leaf swirl, spirit wisp, drop ring)
 var img = {};
-(window.TIM_ART || []).forEach(function(n){ var i = new Image(); i.onload = function(){ img[n] = i; titleArt(); }; i.src = 'sprites/' + n + '.webp'; });
+(window.TIM_ART || []).forEach(function(n){ var i = new Image(); i.onload = function(){ img[n] = i; titleArt(); }; i.src = 'sprites/' + n + '.webp?v=3'; });
 function titleArt(){
   var h = document.getElementById('logo'); if(img.logo && h && !h.querySelector('img')){ h.innerHTML = ''; var l = img.logo.cloneNode(); l.alt = 'Tim: Happy Haunting'; h.appendChild(l); }
   var e = document.getElementById('titlePic'); if(e && img['tim-portrait'] && !e.firstChild){ var p = img['tim-portrait'].cloneNode(); p.alt = 'Tim'; e.appendChild(p); }
@@ -478,7 +478,7 @@ function drawTim(){
   var T = S.tim, x = T.x, y = T.y + Math.sin(S.t*2.4)*6, m = T.mode;
   var gl = g.createRadialGradient(x, y, 10, x, y, 86); gl.addColorStop(0, 'rgba(190,235,255,.5)'); gl.addColorStop(1, 'rgba(190,235,255,0)'); g.fillStyle = gl; g.beginPath(); g.arc(x, y, 86, 0, 7); g.fill();
   var sheet = m === 'haunt' || m === 'oops' ? 'tim-haunt' : (m === 'happy' || m === 'giggle') && img['tim-laugh'] ? 'tim-laugh' : 'tim-float';
-  var fr = m === 'haunt' ? T.pose : m === 'oops' ? 3 : m === 'giggle' ? 0 : m === 'happy' ? (sheet === 'tim-float' ? 3 : S.wonT < 1.5 ? 1 : S.sc.finale ? 2 : 3) : S.go ? 1 : S.t < 1.4 ? 2 : 0;
+  var fr = m === 'haunt' ? T.pose : m === 'oops' ? 3 : m === 'giggle' ? (sheet === 'tim-laugh' && T.modeT < .6 ? 2 : 0) : m === 'happy' ? (sheet === 'tim-float' ? 3 : S.wonT < 1.5 ? 1 : S.sc.finale ? 2 : 3) : S.go ? 1 : S.t < 1.4 ? 2 : 0;
   if(S.go && m === 'idle' && img.fx){ g.save(); g.globalAlpha = .5; cell('fx', 2, 2, 2, x - T.face*52, y + 26, 54, 54, false, T.face > 0); g.restore(); }   // a little wisp trails behind him
   g.save(); g.globalAlpha = .93; var ok = cell(sheet, fr, 2, 2, x, y, 158, 158, false, T.face < 0); g.restore(); if(ok) return;
   g.save(); g.translate(x, y); g.scale(T.face, 1); g.globalAlpha = .82; g.lineWidth = 3; g.strokeStyle = 'rgba(70,110,150,.9)'; g.lineJoin = 'round';

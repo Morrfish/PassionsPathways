@@ -63,7 +63,7 @@ body.playing .back{display:none}
 // Art that exists in sprites/ (as .webp). Add a name here when its picture is added; everything else is drawn in code.
 window.COURTNEE_ART = ['logo','bg-meadow','bg-peaks','bg-canyon','bg-city','bg-kitchen','bg-boss','ground','walls','things','snacks','icons','fx',
   'baddies-a','baddies-b','baddies-plain','boss-yeti','boss-storm','boss-glutton',
-  'hero','faces','portrait','win','oops','story-intro','story-end'];
+  'hero','hero-run','faces','portrait','win','oops','story-intro','story-end'];
 (function(){
   var m = matchMedia('(orientation:portrait) and (pointer:coarse)'), root = document.documentElement;
   function f(){ root.classList.toggle('turn', m.matches); }
@@ -76,6 +76,6 @@ window.COURTNEE_ART = ['logo','bg-meadow','bg-peaks','bg-canyon','bg-city','bg-k
   };
 })();
 </script>
-<script src="game.js?v=4"></script>
+<script src="game.js?v=5"></script>
 </body>
 </html>

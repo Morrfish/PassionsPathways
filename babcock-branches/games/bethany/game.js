@@ -105,6 +105,7 @@ function tmat(n){
 function buildGeo(list, off){
   var bk = {}, names = [];
   list.forEach(function(p){
+    if(p.uv) return;   // the painted face patch is no longer used
     var nf = p.v.length/9, ft = [], r = p.t || [], i, k, v = p.v, px = p.p[0], py = p.p[1], pz = p.p[2], ox = off ? px : 0, oy = off ? py : 0, oz = off ? pz : 0;
     for(i = 0; i < r.length; i += 2) for(k = 0; k < r[i + 1]; k++) ft.push(r[i]);
     for(i = 0; i < nf; i++){
@@ -445,9 +446,9 @@ function aimTarget(range, cone){ var b = null, bs = 1e9, fx = Math.sin(P.yaw), f
   ents.forEach(function(e){ if(e.dead || e.zone !== P.zone) return; var dx = e.x - P.x, dz = e.z - P.z, d = Math.hypot(dx, dz); if(d > range) return; var dotc = (dx*cx + dz*cz)/(d || 1), dotf = (dx*fx + dz*fz)/(d || 1), dot = Math.max(dotc, dotf); if(dot < cone && d > 2.2) return; var s = d*(1.6 - dot); if(s < bs){ bs = s; b = e; } }); return b; }
 function doAttack(){
   if(P.atkCd > 0) return; var p = G.p;
-  if(p.useBow && p.bow){ var t = aimTarget(36, .8), dx, dz, dy = 0; if(t){ dx = t.x - P.x; dz = t.z - P.z; var d = Math.hypot(dx, dz) || 1; dy = ((t.y + t.k.h*.5) - (P.y + 1.3))/d; dx /= d; dz /= d; } else { dx = -Math.sin(camYaw); dz = -Math.cos(camYaw); }
-    P.yaw = Math.atan2(dx, dz); P.atk = .3; P.atkCd = .65; P.atkKind = 'bow'; shot({kind:'arrow', x:P.x + dx*.6, y:P.y + 1.3, z:P.z + dz*.6, vx:dx*32, vz:dz*32, vy:dy*32, dmg:bowDmg(), zone:P.zone, life:1.3}); beep(600, .1, 'triangle', .04, 300); return; }
-  var t2 = aimTarget(4.2, .2); if(t2) P.yaw = Math.atan2(t2.x - P.x, t2.z - P.z); else if(!P.moving) P.yaw = Math.atan2(-Math.sin(camYaw), -Math.cos(camYaw));
+  // no aim help: she swings or shoots the way the camera is looking
+  var dx = -Math.sin(camYaw), dz = -Math.cos(camYaw); P.yaw = Math.atan2(dx, dz);
+  if(p.useBow && p.bow){ P.atk = .3; P.atkCd = .65; P.atkKind = 'bow'; shot({kind:'arrow', x:P.x + dx*.6, y:P.y + 1.3, z:P.z + dz*.6, vx:dx*32, vz:dz*32, vy:0, hug:P.zone !== 'barrow', dmg:bowDmg(), zone:P.zone, life:1.3}); beep(600, .1, 'triangle', .04, 300); return; }
   P.atk = .32; P.atkCd = .52; P.atkKind = 'sword'; P.swung = false; beep(380, .08, 'triangle', .03, 200);
 }
 function swing(){ var fx = Math.sin(P.yaw), fz = Math.cos(P.yaw), any = false; ents.forEach(function(e){ if(e.dead || e.zone !== P.zone) return; var dx = e.x - P.x, dz = e.z - P.z, d = Math.hypot(dx, dz), reach = 2.5 + e.k.s*.5; if(d > reach) return; if(d > .8 && (dx*fx + dz*fz)/d < .25) return; hurtEnt(e, meleeDmg()*(.9 + Math.random()*.2), dx/(d || 1), dz/(d || 1)); any = true; }); if(any) shake = Math.max(shake, .08); }
@@ -480,7 +481,7 @@ function updPlayer(dt){
   if(edge('jump') && P.ground){ P.vy = 8.2; P.ground = false; beep(300, .1, 'sine', .03, 500); }
   P.atkCd -= dt; P.castCd -= dt; P.inv -= dt; P.flash -= dt;
   if(P.atk > 0){ P.atk -= dt; if(P.atkKind === 'sword' && !P.swung && P.atk < .18){ P.swung = true; swing(); } }
-  if(IN.attack) doAttack(); if(edge('cast')) doCast(); if(edge('use')) interact(); if(edge('potion')) usePotion();
+  if(botIn ? IN.attack : edge('attack')) doAttack(); if(edge('cast')) doCast(); if(edge('use')) interact(); if(edge('potion')) usePotion();
   if(edge('swap')){ if(p.bow){ p.useBow = !p.useBow; msg(p.useBow ? BOWS[p.bow].n + ' ready.' : WEAPONS[p.weapon].n + ' ready.'); } else msg('You do not have a bow yet.'); }
   if(edge('next') && p.spells.length){ p.spell = p.spells[(p.spells.indexOf(p.spell) + 1) % p.spells.length]; msg('Spell: ' + SPELLS[p.spell].n); }
   p.mp = Math.min(maxMp(), p.mp + dt*(1.3 + p.sk.lore*.25)*(p.charm === 'fen' ? 2 : 1)); if(!ents.some(function(e){ return !e.dead && e.st !== 'idle' && e.st !== 'home' && e.zone === P.zone; })) p.hp = Math.min(maxHp(), p.hp + dt*1.2);
@@ -507,10 +508,10 @@ function updCam(dt){
 function updShots(dt){
   for(var i = shots.length - 1; i >= 0; i--){ var s = shots[i], hit = false; s.life -= dt;
     if(s.seek && !s.seek.dead){ var dx = s.seek.x - s.x, dz = s.seek.z - s.z, d = Math.hypot(dx, dz) || 1, sp = Math.hypot(s.vx, s.vz); s.vx = lerp(s.vx, dx/d*sp, dt*6); s.vz = lerp(s.vz, dz/d*sp, dt*6); s.y = lerp(s.y, s.seek.y + s.seek.k.h*.5, dt*5); }
-    s.x += s.vx*dt; s.z += s.vz*dt; s.y += (s.vy || 0)*dt; s.mesh.position.set(s.x, s.y, s.z); if(s.kind !== 'arrow') s.mesh.rotation.y += dt*9;
+    s.x += s.vx*dt; s.z += s.vz*dt; s.y += (s.vy || 0)*dt; if(s.hug) s.y = heightW(s.x, s.z) + 1.2; s.mesh.position.set(s.x, s.y, s.z); if(s.kind !== 'arrow') s.mesh.rotation.y += dt*9;
     if(s.zone === 'barrow'){ if(bsolid(Math.floor((s.x - BX)/CELL), Math.floor((s.z - BZ)/CELL))) hit = true; } else if(s.y < heightW(s.x, s.z)) hit = true;
     if(!hit && s.hostile){ if(s.zone === P.zone && dist(s.x, s.z, P.x, P.z) < .8 && Math.abs(s.y - (P.y + 1)) < 1.4){ hurtPlayer(s.dmg); hit = true; } }
-    else if(!hit) for(var j = 0; j < ents.length; j++){ var e = ents[j]; if(e.dead || e.zone !== s.zone) continue; if(dist(s.x, s.z, e.x, e.z) < .6 + e.k.s*.45 && s.y > e.y - .3 && s.y < e.y + e.k.h + .6){ hurtEnt(e, s.dmg, s.vx*.02, s.vz*.02); hit = true; break; } }
+    else if(!hit) for(var j = 0; j < ents.length; j++){ var e = ents[j]; if(e.dead || e.zone !== s.zone) continue; if(dist(s.x, s.z, e.x, e.z) < .6 + e.k.s*.45 && (s.hug ? Math.abs(s.y - e.y) < 4 : s.y > e.y - .3 && s.y < e.y + e.k.h + .6)){ hurtEnt(e, s.dmg, s.vx*.02, s.vz*.02); hit = true; break; } }
     if(hit || s.life <= 0){ scene.remove(s.mesh); shots.splice(i, 1); } }
   for(i = rings.length - 1; i >= 0; i--){ var r = rings[i]; r.t -= dt; var k = 1 - r.t/r.max; r.m.scale.setScalar(r.grow ? Math.max(.1, r.r*k) : r.r); r.m.material.opacity = r.grow ? .8*(1 - k) : .35 + .45*k; if(r.t <= 0){ scene.remove(r.m); r.m.material.dispose(); rings.splice(i, 1); } }
   for(i = floats.length - 1; i >= 0; i--){ floats[i].t -= dt; floats[i].y += dt*1.4; if(floats[i].t <= 0) floats.splice(i, 1); }

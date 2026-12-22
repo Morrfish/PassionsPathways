@@ -9,7 +9,7 @@ function $(id){ return document.getElementById(id); }
 // Sheets: ground 5x2 (top row = walkable top per world, bottom row = fill), walls 4x2 (ice, cracked, water, lift, crate, spikes, mushroom, metal),
 // things 3x2 (star, fork, heart, flag, door, chest), snacks 4x2 and icons 4x2 (fire, ice, rock, zap, wind, bounce, bubble, chef),
 // fx 2x2 (suction swirl, pop, sparkle, puff ball), baddies-a 4x2 and baddies-b 4x2 (top row standing, bottom row second pose), baddies-plain 3x2.
-// hero = every Courtnee pose in one sheet (see HERO below), faces 2x2 (happy, hungry, surprised, smug), portrait, win, oops, story-intro, story-end.
+// hero = every Courtnee pose in one sheet (see HERO below), hero-run = the 4-step running cycle for each power outfit (see HERORUN), faces 2x2 (happy, hungry, surprised, smug), portrait, win, oops, story-intro, story-end.
 var img = {};
 (window.COURTNEE_ART || []).forEach(function(n){ var i = new Image(); i.onload = function(){ img[n] = i; if(n === 'logo') logoArt(); if(n === 'portrait' && $('tp')){ $('tp').src = i.src; $('tp').hidden = false; } }; i.src = 'sprites/' + n + '.webp'; });
 function logoArt(){ var h = $('logo'); h.className = 'logo'; h.innerHTML = ''; var l = img.logo.cloneNode(); l.alt = 'Courtnee: The Big Gulp'; h.appendChild(l); }
@@ -645,7 +645,7 @@ function drawHero(){
   if(p.inv > 0 && Math.floor(S.t*16) % 2 && !S.won) return;
   if(img.hero){
     var fr = heroFrame(p), bob = 0, rot = 0;
-    if(p.power && fr === p.power + '1' && p.ground){ bob = Math.abs(Math.sin(p.run*.6))*-5; rot = Math.sin(p.run*.6)*.07; }   // one running picture per outfit, so it bobs
+    if(p.power && fr === p.power + '1' && p.ground && !HERORUN[p.power + 'r0']){ bob = Math.abs(Math.sin(p.run*.6))*-5; rot = Math.sin(p.run*.6)*.07; }   // one running picture per outfit, so it bobs
     if(p.atk > 0) breath(x, y);
     if(p.gulping) swirl(x + f*24, y - 64, f);
     heroPic(fr, x, y + bob, f, rot);
@@ -681,8 +681,10 @@ function drawHero(){
 function swirl(mx, my, f){ g.save(); g.translate(mx + f*40, my); g.rotate(-S.t*12*f); g.globalAlpha = .7; if(!cell('fx', 0, 2, -55, -55, 110, 110)){ g.strokeStyle = '#bfe6ff'; g.lineWidth = 4; g.beginPath(); g.arc(0, 0, 34, 0, 4.5); g.stroke(); } g.restore(); }
 // Courtnee's own pictures: [x, y, w, h, anchor x, anchor y] in sprites/hero.webp, drawn at half size with the anchor on his feet
 var HERO = {"idle0":[0,0,63,152,20,152],"idle1":[65,0,63,150,20,150],"idle2":[130,0,83,152,34,152],"idle3":[215,0,67,152,14,152],"run0":[284,0,89,122,35,122],"run1":[375,0,70,127,29,127],"run2":[447,0,103,125,49,125],"run3":[552,0,87,116,51,116],"jump0":[641,0,105,159,40,159],"jump1":[748,0,85,141,22,141],"jump2":[835,0,96,156,24,156],"jump3":[933,0,87,134,21,134],"gulp0":[1022,0,86,152,17,152],"gulp1":[1110,0,81,156,18,156],"gulp2":[1193,0,72,152,17,152],"gulp3":[1267,0,96,152,21,152],"hurt0":[1365,0,129,137,45,137],"hurt1":[0,161,122,129,30,129],"fire0":[124,161,115,175,56,175],"fire1":[241,161,129,167,60,167],"fire2":[372,161,150,160,53,160],"fire3":[524,161,195,160,48,160],"ice0":[721,161,75,164,30,164],"ice1":[798,161,118,152,50,152],"ice2":[918,161,132,147,37,147],"ice3":[1052,161,167,153,35,153],"rock0":[1221,161,82,159,33,159],"rock1":[1305,161,122,149,46,149],"rock2":[0,338,152,141,45,141],"rock3":[154,338,167,146,47,146],"zap0":[323,338,74,167,17,167],"zap1":[399,338,112,152,48,152],"zap2":[513,338,167,156,45,156],"zap3":[682,338,198,159,47,159],"wind0":[882,338,71,164,15,164],"wind1":[955,338,114,157,49,157],"wind2":[1071,338,153,143,68,143],"wind3":[1226,338,168,132,61,132],"bounce0":[1396,338,69,155,16,155],"bounce1":[0,507,108,144,46,144],"bounce2":[110,507,90,182,36,134],"bounce3":[202,507,129,182,55,117],"bubble0":[333,507,75,152,23,152],"bubble1":[410,507,107,141,46,141],"bubble2":[519,507,84,144,16,144],"bubble3":[605,507,123,152,16,152],"chef0":[730,507,88,163,17,163],"chef1":[820,507,139,159,41,159],"chef2":[961,507,138,167,45,167],"chef3":[1101,507,198,182,58,182]};
+// running cycles for the power outfits, in sprites/hero-run.webp (same layout as HERO)
+var HERORUN = {"firer0":[0,0,119,167,60,167],"firer1":[121,0,106,167,58,167],"firer2":[229,0,128,167,63,167],"firer3":[359,0,119,167,67,167],"icer0":[480,0,117,167,58,167],"icer1":[599,0,84,167,32,167],"icer2":[685,0,137,167,68,167],"icer3":[824,0,121,167,63,167],"rockr0":[947,0,121,167,69,167],"rockr1":[1070,0,93,167,34,167],"rockr2":[1165,0,134,167,62,167],"rockr3":[1301,0,126,167,64,167],"zapr0":[0,169,120,167,55,167],"zapr1":[122,169,89,167,32,167],"zapr2":[213,169,135,167,54,167],"zapr3":[350,169,125,167,64,167],"windr0":[477,169,116,167,50,167],"windr1":[595,169,87,167,24,167],"windr2":[684,169,131,167,67,167],"windr3":[817,169,125,167,76,167],"bouncer0":[944,169,118,167,64,167],"bouncer1":[1064,169,88,167,31,167],"bouncer2":[1154,169,136,167,65,167],"bouncer3":[1292,169,123,167,69,167],"bubbler0":[0,338,122,167,62,167],"bubbler1":[124,338,95,167,34,167],"bubbler2":[221,338,138,167,63,167],"bubbler3":[361,338,126,167,75,167],"chefr0":[489,338,122,167,51,167],"chefr1":[613,338,98,167,28,167],"chefr2":[713,338,133,167,56,167],"chefr3":[848,338,124,167,47,167]};
 var HS = .56;   // sheet pixels to screen pixels: he stands about 85 tall
-function heroPic(name, x, y, f, rot){ var m = HERO[name]; g.save(); g.translate(x, y); g.scale(f, 1); if(rot) g.rotate(rot); g.drawImage(img.hero, m[0], m[1], m[2], m[3], -m[4]*HS, -m[5]*HS, m[2]*HS, m[3]*HS); g.restore(); }
+function heroPic(name, x, y, f, rot){ var m = HERO[name] || HERORUN[name], sh = HERO[name] ? img.hero : img['hero-run']; g.save(); g.translate(x, y); g.scale(f, 1); if(rot) g.rotate(rot); g.drawImage(sh, m[0], m[1], m[2], m[3], -m[4]*HS, -m[5]*HS, m[2]*HS, m[3]*HS); g.restore(); }
 function heroFrame(p){
   var pw = p.power, run = p.ground && Math.abs(p.vx) > 30;
   if(S.won) return pw ? pw + '0' : 'idle3';
@@ -693,6 +695,7 @@ function heroFrame(p){
     if(pw === 'wind' && !p.ground && K.jump && p.vy > 0) return 'wind2';
     if(p.atk > 0) return pw + (pw === 'zap' || ((pw === 'fire' || pw === 'ice') && p.atkT < .22) ? 2 : 3);
     if(pw === 'bounce' && !p.ground && p.vy < -520) return Math.abs(p.vx) > 60 ? 'bounce3' : 'bounce2';
+    if(run && img['hero-run']) return pw + 'r' + Math.floor(p.run*.75) % 4;
     return !p.ground || run ? pw + '1' : pw + '0';
   }
   if(p.spitT > 0) return 'gulp3';
