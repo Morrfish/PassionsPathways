@@ -14,6 +14,8 @@
      players- optional, e.g. '1-2 players'
    Then put  <script src="../arcade/back.js"></script>  before </body> in the game's page so it gets the "◀ Arcade" button. */
 window.ARCADE_GAMES = [
+  { title: 'Friday Night Thunder', url: '../friday-night-thunder/', shot: 'shots/friday-night-thunder.jpg', genre: 'Action', players: '1-4 players', isNew: true,
+    blurb: 'Hometown high school football. Build teams, players and playbooks, lay big hits with the hit stick, and run a whole season.' },
   { title: 'Grimvale', url: '../grimvale/', logo: '../grimvale/logo.webp', shot: 'shots/grimvale.jpg?v=4', genre: 'Action', players: '1-10 players', isNew: true,
     blurb: 'A 5 vs 5 hero shooter. Twenty-one heroes from every kind of video game push the cart, hold the point and capture the flag.' },
   { title: 'Promptlands', url: '../promptlands/', shot: 'shots/promptlands.jpg?v=4', logo: '../promptlands/logo.webp', genre: 'Adventure', players: '1-9 players', isNew: true,
