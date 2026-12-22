@@ -397,19 +397,34 @@
   $('nameIn').value = G.name;
   $('bSolo').onclick = () => { ac(); Net.leave(true); G.host = true; G.online = false; G.members = [{ key: 'host', name: myName(), hero: G.hero }]; toLobby(); };
   $('bHost').onclick = () => { ac(); $('titleMsg').textContent = 'Opening a match...'; const n = myName(); Net.host(code => { G.host = true; G.online = true; G.members = [{ key: 'host', name: n, hero: G.hero }]; $('titleMsg').textContent = ''; toLobby(); }); };
-  $('bJoin').onclick = () => { ac(); const code = $('codeIn').value.trim().toUpperCase(); if (code.length < 4) { $('titleMsg').textContent = 'Type the code your friend gave you.'; return; } $('titleMsg').textContent = 'Joining...'; const n = myName(); Net.join(code, () => { G.host = false; G.online = true; $('titleMsg').textContent = ''; Net.send({ t: 'hi', name: n, h: G.hero }); }); };
+  $('bJoin').onclick = () => { ac(); const code = $('codeIn').value.trim().toUpperCase(); if (code.length < 4) { $('titleMsg').textContent = 'Type the code your friend gave you.'; return; } $('titleMsg').textContent = 'Joining...'; const n = myName(); G.lastRx = Date.now(); Net.join(code, () => { G.host = false; G.online = true; $('titleMsg').textContent = ''; Net.send({ t: 'hi', name: n, h: G.hero, k: TOK }); }); };
   $('bHeroes').onclick = () => { G.browse = true; pickSel = G.hero; drawPick(); show('pick'); };
   $('bLobbyBack').onclick = () => leave(); $('bLeave').onclick = () => leave(); $('bEndLeave').onclick = () => leave();
   $('bResume').onclick = () => closeOverlay(); $('bPickHero').onclick = () => openOverlay('pick');
   $('sens').value = G.sens; $('sens').oninput = e => { G.sens = +e.target.value; store('sens', G.sens); };
   $('bAgain').onclick = () => { if (G.host) toLobby(); };
-  function leave(msg) { Net.leave(true); G.state = 'menu'; G.online = false; G.host = true; G.overlay = null; unlock(); show('title'); $('titleMsg').textContent = msg || ''; }
+  /* every browser keeps a private seat ticket, so the host can hand a returning player their own spot back */
+  const TOK = (() => { const mk = Math.random().toString(36).slice(2) + Date.now().toString(36); try { const t = sessionStorage.getItem('grimvale.seat'); if (t) return t; sessionStorage.setItem('grimvale.seat', mk); } catch (e) { } return mk; })();
+  let rj = null;
+  const rjOff = () => { if (rj) { clearTimeout(rj.t); rj = null; } $('rejoin').classList.remove('on'); };
+  /* the link to the host dropped without anyone choosing to leave: keep knocking until we are back in */
+  function rejoin() {
+    const code = rj ? rj.code : Net.code; if (!code || G.host) { rjOff(); return leave('Lost the connection to the match.'); }
+    if (!rj) { rj = { code, until: Date.now() + 30000, n: 0 }; $('rejoin').classList.add('on'); }
+    if (Date.now() > rj.until) { rjOff(); leave('Lost the connection to the match. Press Join to try again.'); $('codeIn').value = code; return; }
+    clearTimeout(rj.t); rj.t = setTimeout(() => { if (!rj) return; G.lastRx = Date.now(); Net.join(code, () => { G.host = false; G.online = true; Net.send({ t: 'hi', name: G.name || myName(), h: G.hero, k: TOK }); }); }, rj.n++ ? 1500 : 150);
+  }
+  setInterval(() => {
+    if (!G.online) return;
+    if (G.host) Net.broadcast({ t: 'ka' }); else { Net.send({ t: 'ka' }); if (!rj && G.state !== 'menu' && Date.now() - (G.lastRx || 0) > 10000) rejoin(); }
+  }, 2000);
+  function leave(msg) { rjOff(); if (G.host && G.online) Net.broadcast({ t: 'bye' }); Net.leave(true); G.state = 'menu'; G.online = false; G.host = true; G.overlay = null; unlock(); show('title'); $('titleMsg').textContent = msg || ''; }
 
   /* ================= starting and ending a match ================= */
   const roster = () => S.players.map(p => [p.name, p.team, p.hero, p.bot ? 1 : 0]);
   function hostStart() {
     S.start({ mode: G.set.mode, map: G.set.map, bots: !!G.set.bots, diff: G.set.diff, humans: G.members.map(m => ({ name: m.name, key: m.key, remote: m.key !== 'host', hero: m.hero == null ? 5 : m.hero })) });
-    G.myId = S.players.find(p => p.key === 'host').id;
+    G.myId = S.players.find(p => p.key === 'host').id; for (const q of G.members) { const p = S.players.find(p => p.key === q.key); if (p) p.tok = q.tok || null; }
     for (const p of S.players) if (p.remote) Net.sendTo(p.key, { t: 'start', mode: S.modeId, map: S.mapId, you: p.id, ro: roster() });
     S.rosterDirty = false; enterMatch();
     for (const im of S.imp.splice(0)) { const p = S.players[im[0]]; if (p && p.remote) Net.sendTo(p.key, { t: 'i', m: im[1] }); }
@@ -417,13 +432,13 @@
   $('bStart').onclick = () => { if (G.host) hostStart(); };
   function guestStart(m) {
     S.setMode(m.mode); S.mapId = GC.MAPS[m.map] ? m.map : GC.pickMap(m.mode); S.map = GC.MAPS[S.mapId]; S.players = []; S.deps = []; S.zones = []; S.projs = []; S.over = null; S.obj = {}; S.phase = 'setup'; S.setupT = 0; applyRoster(m.ro); S.rebuildSolids();
-    G.myId = m.you; S.MODE[S.modeId].init(); enterMatch();
+    G.myId = m.you; S.MODE[S.modeId].init(); enterMatch(m.back);
   }
   function setIcon(s, ic) { if (s.dataset.ic !== ic) { s.dataset.ic = ic; s.firstElementChild.innerHTML = ic; } }   /* only touch the picture when it changes */
   function applyRoster(ro) {
     ro.forEach((r, i) => { let p = S.players[i]; if (!p) { p = S.players[i] = S.mkPlayer(i, r[0], r[1], r[2], r[3]); S.setHero(p, r[2]); } p.name = r[0]; p.team = r[1]; p.bot = !!r[3]; if (p.hero !== r[2]) S.setHero(p, r[2]); });
   }
-  function enterMatch() { G.state = 'match'; G.killer = -1; G.ultWas = false; feed = []; drawFeed(); hudKey = ''; buildWorld(); const m = me(); camY = m.y + m.eye; G.browse = false; G.ready = null; openOverlay('pick'); }
+  function enterMatch(back) { G.state = 'match'; G.killer = -1; G.ultWas = false; feed = []; drawFeed(); hudKey = ''; buildWorld(); const m = me(); camY = m.y + m.eye; G.browse = false; G.ready = null; if (back) closeOverlay(); else openOverlay('pick'); }
   function endMatch(winner) {
     if (G.state !== 'match') return; G.state = 'end'; S.over = S.over || { winner }; unlock(); G.overlay = null; const m = me(), won = winner === m.team;
     $('endTitle').textContent = winner === 2 ? 'DRAW' : S.modeId === 'range' ? 'DONE' : won ? 'VICTORY!' : 'DEFEAT'; $('endTitle').className = winner === 2 ? '' : won || S.modeId === 'range' ? 'win' : 'lose';
@@ -473,20 +488,30 @@
   }
   function hostMsg(from, m) {
     if (m.t === 'hi') {
-      if (G.members.length >= 10) { Net.sendTo(from, { t: 'full' }); return; }
       if (G.members.find(q => q.key === from)) return;
-      const name = String(m.name || 'Player').slice(0, 14); G.members.push({ key: from, name, hero: H[m.h] ? m.h : 5 });
-      if (G.state === 'match' && !S.over) { const p = S.takeBot(name, from) || addHuman(name, from); if (p) { S.rosterDirty = false; Net.broadcast({ t: 'r', ro: roster() }, from); Net.sendTo(from, { t: 'start', mode: S.modeId, map: S.mapId, you: p.id, ro: roster() }); addFeed(esc(name) + ' joined'); return; } }
+      const name = String(m.name || 'Player').slice(0, 14), tok = m.k ? String(m.k).slice(0, 40) : null;
+      /* the same player knocking again before we noticed their old link was dead: drop the old link, keep the seat */
+      const old = tok && G.members.find(q => q.tok === tok);
+      if (old) { const c = Net.conns[old.key]; delete Net.conns[old.key]; if (c) { try { c.close(); } catch (e) { } } G.members.splice(G.members.indexOf(old), 1); const op = S.players.find(q => q.key === old.key); if (op) op.key = null; }
+      if (G.members.length >= 10) { Net.sendTo(from, { t: 'full' }); return; }
+      G.members.push({ key: from, name, tok, hero: H[m.h] ? m.h : 5 });
+      if (G.state === 'match' && !S.over) {
+        const mine = tok && S.players.find(q => q.tok === tok && !q.key && q.id !== G.myId);
+        if (mine) { S.seat(mine, name, from); mine.seen = performance.now(); S.rosterDirty = false; Net.broadcast({ t: 'r', ro: roster() }, from); Net.sendTo(from, { t: 'start', mode: S.modeId, map: S.mapId, you: mine.id, ro: roster(), back: 1 }); addFeed(esc(name) + ' is back'); return; }
+        const p = S.takeBot(name, from) || addHuman(name, from); if (p) { p.tok = tok; S.rosterDirty = false; Net.broadcast({ t: 'r', ro: roster() }, from); Net.sendTo(from, { t: 'start', mode: S.modeId, map: S.mapId, you: p.id, ro: roster() }); addFeed(esc(name) + ' joined'); return; } }
       sendLobby(); if (G.state === 'lobby') drawLobby();
     } else if (m.t === 'in') {
       const p = S.players.find(q => q.key === from); if (!p || !m.p) return; p.seen = performance.now();
       if (m.q === p.tpSeq) { const dtn = Math.max(.02, S.time - (p.inT || 0)); p.inT = S.time; p.vx = (m.p[0] - p.x) / dtn; p.vz = (m.p[2] - p.z) / dtn; p.x = +m.p[0] || 0; p.y = +m.p[1] || 0; p.z = +m.p[2] || 0; p.onGround = !!m.g; }
       p.yaw = +m.p[3] || 0; p.pitch = Math.max(-1.55, Math.min(1.55, +m.p[4] || 0)); p.inp.fire = !!(m.b & 1); p.inp.alt = !!(m.b & 2); p.inp.mx = m.m ? +m.m[0] || 0 : 0; p.inp.mz = m.m ? +m.m[1] || 0 : 0;
       if (m.a) for (const s of m.a) if (s >= 0 && s <= 3 && p.inp.press.length < 8) p.inp.press.push(s | 0);
-    } else if (m.t === 'hero') { const p = S.players.find(q => q.key === from), mem = G.members.find(q => q.key === from); if (mem && H[m.h]) mem.hero = m.h; if (p && G.state === 'match') S.pickHero(p, m.h | 0); }
+    } else if (m.t === 'ka') { const p = S.players.find(q => q.key === from); if (p) p.seen = performance.now(); }
+    else if (m.t === 'hero') { const p = S.players.find(q => q.key === from), mem = G.members.find(q => q.key === from); if (mem && H[m.h]) mem.hero = m.h; if (p && G.state === 'match') S.pickHero(p, m.h | 0); }
   }
   function guestMsg(m) {
-    if (m.t === 'lobby') { G.members = m.members; G.set = m.set; Net.code = m.code || Net.code; toLobby(); }
+    if (m.t === 'lobby' || m.t === 'start' || m.t === 'full') rjOff();
+    if (m.t === 'bye') { rjOff(); leave('The host closed the match.'); }
+    else if (m.t === 'lobby') { G.members = m.members; G.set = m.set; Net.code = m.code || Net.code; toLobby(); }
     else if (m.t === 'start') guestStart(m);
     else if (m.t === 'full') leave('That match is full.');
     else if (G.state !== 'match' && G.state !== 'end') return;
@@ -494,9 +519,9 @@
     else if (m.t === 'i') { const p = me(); if (p) S.applyImp(p, m.m); }
     else if (m.t === 'r') applyRoster(m.ro);
   }
-  Net.onMessage = (from, m) => { if (!m || !m.t) return; if (G.host) hostMsg(from, m); else guestMsg(m); };
+  Net.onMessage = (from, m) => { if (!m || !m.t) return; G.lastRx = Date.now(); if (G.host) hostMsg(from, m); else guestMsg(m); };
   Net.onLeave = id => { const i = G.members.findIndex(q => q.key === id); if (i < 0) return; if (Net.conns[id]) { try { Net.conns[id].close(); } catch (e) { } delete Net.conns[id]; } const nm = G.members[i].name; G.members.splice(i, 1); const p = S.players.find(q => q.key === id); if (p && (G.state === 'match' || G.state === 'end')) { p.key = null; S.toBot(p); addFeed(esc(nm) + ' left'); } if (G.state === 'lobby') { drawLobby(); sendLobby(); } };
-  Net.onStatus = (s, msg) => { if (s === 'error') { if (G.state === 'menu' || !G.host) leave(msg); else $('lobbyMsg').textContent = msg; } else if (s === 'closed') leave(msg); };
+  Net.onStatus = (s, msg) => { const lost = !G.host && (rj || (G.online && G.state !== 'menu')); if (s === 'error') { if (lost) rejoin(); else if (G.state === 'menu' || !G.host) leave(msg); else $('lobbyMsg').textContent = msg; } else if (s === 'closed') { if (lost) rejoin(); else leave(msg); } };
 
   /* ================= keys and mouse ================= */
   const PRESS = { ShiftLeft: 0, ShiftRight: 0, KeyE: 1, KeyQ: 2, KeyR: 3 };

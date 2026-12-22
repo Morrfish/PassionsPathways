@@ -113,6 +113,9 @@
   #obj .bar { height: 14px; background: rgba(0, 0, 0, .55); border-radius: 7px; overflow: hidden; position: relative; border: 1px solid rgba(255, 255, 255, .3); margin: 4px 0; } #obj .bar i { position: absolute; top: 0; bottom: 0; }
   #obj .big { font-size: 24px; font-weight: 900; } #obj .t0 { color: var(--blue); } #obj .t1 { color: var(--red); } #obj .note { font-size: 14px; font-weight: 700; }
   #feed { position: absolute; top: 12px; right: 14px; text-align: right; font-size: 14px; font-weight: 700; } #feed div { background: rgba(10, 6, 26, .55); border-radius: 7px; padding: 3px 9px; margin-bottom: 4px; display: inline-block; clear: both; float: right; }
+  #rejoin { display: none; position: fixed; inset: 0; z-index: 60; background: rgba(8,10,18,.78); align-items: center; justify-content: center; text-align: center; font-size: 26px; font-weight: 900; font-style: italic; color: #fff; }
+  #rejoin.on { display: flex; }
+  #rejoin small { display: block; font-size: 15px; font-weight: 600; font-style: normal; opacity: .8; margin-top: 8px; }
   #banner { position: absolute; top: 22%; left: 0; right: 0; text-align: center; font-size: 34px; font-weight: 900; font-style: italic; opacity: 0; transition: opacity .25s; }
   #dead { position: absolute; inset: 0; background: rgba(40, 0, 0, .35); display: none; align-items: center; justify-content: center; flex-direction: column; font-size: 22px; font-weight: 800; } #dead.on { display: flex; } #dead b { font-size: 60px; }
   #tip { position: absolute; bottom: 104px; left: 50%; transform: translateX(-50%); font-size: 13px; opacity: .8; background: rgba(10, 6, 26, .5); padding: 4px 12px; border-radius: 8px; white-space: nowrap; }
@@ -238,12 +241,13 @@
 <script src="js/GLTFLoader.js"></script>
 <script src="js/peerjs.min.js"></script>
 <script>window.GC = {};</script>
-<script src="js/net.js?v=23"></script>
-<script src="js/heroes.js?v=23"></script>
-<script src="js/maps.js?v=23"></script>
-<script src="js/sim.js?v=23"></script>
-<script src="js/bots.js?v=23"></script>
-<script src="js/game.js?v=23"></script>
+<script src="js/net.js?v=24"></script>
+<script src="js/heroes.js?v=24"></script>
+<script src="js/maps.js?v=24"></script>
+<script src="js/sim.js?v=24"></script>
+<script src="js/bots.js?v=24"></script>
+<script src="js/game.js?v=24"></script>
 <script src="../arcade/back.js" data-pos="tl"></script>
+<div id="rejoin"><div>Connection lost<small>Getting you back into the match...</small></div></div>
 </body>
 </html>
