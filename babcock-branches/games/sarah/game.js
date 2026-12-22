@@ -10,11 +10,12 @@ var FONT = '"Trebuchet MS", system-ui, sans-serif';
 // ---------- pictures ----------
 var img = {}, ART = {};
 function loadPic(n){ ART[n] = 2; var im = new Image(); im.onload = function(){ img[n] = im; }; im.src = 'sprites/' + n + '.webp'; }
-(window.SARAH_ART || []).forEach(function(n){ ART[n] = 1; if(!/^horse-(bay|black|palomino|grey|chestnut|paint)$/.test(n)) loadPic(n); });
+(window.SARAH_ART || []).forEach(function(n){ ART[n] = 1; if(!/^(horse|duck|horse-happy)-(bay|black|palomino|grey|chestnut|paint)$/.test(n)) loadPic(n); });   // per-coat pictures load only for the chosen coat
 function pic(n){ if(img[n]) return img[n]; if(ART[n] === 1) loadPic(n); return null; }
 // Where things sit inside the picture sheets (made by the art script).
 var VZ = 1.15;   // with the real pictures a jump is drawn this much higher than the game counts it, so it clears the bigger art
 var HS = {cw:363, ch:331, ax:181, f:.714};                      // riding sheet: 4x2 cells, rider's jacket at ax, hooves on the cell bottom
+var DK = {cw:434, ch:160, ax:239, f:.714, mane:[366, 36, .12]};   // duck frame (one picture per coat): jacket at ax, hooves on the bottom
 var MANE = [[255, 150, -.45], [260, 138, -.45], [262, 142, -.45], [256, 135, -.45], [250, 76, -.55], [245, 134, -.3], [262, 120, -.45], [214, 70, -1.5]];   // mid-mane per frame: x, y, tilt
 var ST = {cw:324, ch:292, f:.8, mane:[228, 68, -.85]};         // standing sheet: 6x1 cells
 var JC = {cw:248, ch:236}, EC = {cw:248, ch:248};              // jump sheets 4x2 and extras 3x2: each thing sits bottom-centre in its cell
@@ -196,7 +197,14 @@ function drawHorse(x, y, s, hs, o){
     g.fillStyle = 'rgba(0,0,0,.2)'; ell(x + 6*s, y + (o.lift || 0) + 2, 86*s*(1 - Math.min(.5, (o.lift || 0)/400)), 9*s); g.fill();
     g.save(); g.translate(x, y + 3*s);
     var fx0 = (fr % 4)*HS.cw, fy0 = Math.floor(fr/4)*HS.ch, my = MANE[fr][1];
-    if(o.duck){   // duck: the legs and body stay, the rider and the horse's head and neck squash down low
+    var dn = 'duck-' + c.id, dk = o.duck && (o.pose || 'gallop') === 'gallop' ? pic(dn) : null;
+    if(dk){   // real ducking picture for this coat
+      var ds = tint(dk, col, dn), z = DK.f*s;
+      g.drawImage(ds, 0, 0, DK.cw, DK.ch, -DK.ax*z, -DK.ch*z, DK.cw*z, DK.ch*z);
+      if(hs.bow && img.bows) deco(hs.bow, col, (DK.mane[0] - DK.ax)*z, (DK.mane[1] - DK.ch)*z, DK.mane[2], 40*s);
+      g.restore(); return;
+    }
+    if(o.duck){   // no duck picture yet: the legs and body stay, the rider and the horse's head and neck squash down low
       var yc = 205, q = .55;
       g.drawImage(sh, fx0, fy0 + yc, HS.cw, HS.ch - yc, -HS.ax*k, -(HS.ch - yc)*k, HS.cw*k, (HS.ch - yc)*k);
       g.drawImage(sh, fx0, fy0, HS.cw, yc, -HS.ax*k, -(HS.ch - yc)*k - yc*q*k, HS.cw*k, yc*q*k + .5);
@@ -497,7 +505,8 @@ function drawResult(){
   if(img[pn]){ txt('Mistakes: ' + R.faults + '    Treats: ' + R.carrots + '/' + R.total, cx, 334, 20, '#3a2410', 'center', null, mw); if(S.hasShoe) txt('Golden horseshoe: ' + (R.shoe ? 'yes!' : 'no'), cx, 360, 20, '#3a2410', 'center', null, mw); if(R.best && R.won) txt('New best!', cx, 386, 20, '#c8532b'); }
   else { txt('Mistakes: ' + R.faults + '     Treats: ' + R.carrots + '/' + R.total + (S.hasShoe ? '     Horseshoe: ' + (R.shoe ? 'yes!' : 'no') : ''), cx, 340, 19, '#3a2410');
     if(R.best && R.won) txt('New best!', cx, 372, 20, '#c8532b'); }
-  if(R.won && img['horse-happy'] && horse.coat === 0){ var hf = R.rib === 0 ? 3 : R.carrots === R.total && R.total ? 2 : 1; g.drawImage(img['horse-happy'], (hf % 2)*224, Math.floor(hf/2)*256, 224, 256, 668, 44, 98, 112); }
+  var hn = horse.coat ? 'horse-happy-' + COATS[horse.coat].id : 'horse-happy';
+  if(R.won && pic(hn)){ var hf = R.rib === 0 ? 3 : R.carrots === R.total && R.total ? 2 : 1; g.drawImage(img[hn], (hf % 2)*224, Math.floor(hf/2)*256, 224, 256, 668, 44, 98, 112); }
   var by = 410;
   if(k === 'build'){ button(250, by, 220, 56, 'Back to builder', function(){ S = null; setMode('build'); }, {size:22}); button(490, by, 220, 56, 'Ride again', function(){ startCustom(curBuild(), 'build'); }, {size:22, bg:'#3a6a9a'}); }
   else if(k === 'my'){ var sl = S.info.slot; button(250, by, 220, 56, 'Ride again', function(){ var c = decode(my[sl]); if(c) startCustom(c, 'my', sl); }, {size:22}); button(490, by, 220, 56, 'Courses', function(){ S = null; setMode('courses'); }, {size:22, bg:'#3a6a9a'}); }
@@ -543,7 +552,7 @@ function drawStable(){
 
 function drawCourses(){
   var i, x, y;
-  drawBg(0, tm*20, img['bg-paddock'] ? GY : 500); pic('horse-' + COATS[horse.coat].id);
+  drawBg(0, tm*20, img['bg-paddock'] ? GY : 500); pic('horse-' + COATS[horse.coat].id); pic('duck-' + COATS[horse.coat].id);
   g.fillStyle = 'rgba(40,24,10,.72)'; rr(14, 8, 932, 44, 12); g.fill();
   txt('Pick a course for ' + hname(), 480, 30, 24, '#ffe14a');
   for(i = 0; i < 12; i++){

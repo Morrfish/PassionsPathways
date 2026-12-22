@@ -40,7 +40,7 @@ function mat(n, color, rep, opt){
   return m;
 }
 var IMG = {};
-['icons','Andy-faces','finds-a','finds-b','finds-c','fx-sparkle','shapes'].forEach(function(n){ if(!have(n)) return; var i = new Image(); i.onload = function(){ IMG[n] = i; }; i.src = 'tex/' + n + '.webp'; });
+['icons','Andy-faces','finds-a','finds-b','finds-c','fx-sparkle','shapes','shapes-2','icon-finder'].forEach(function(n){ if(!have(n)) return; var i = new Image(); i.onload = function(){ IMG[n] = i; }; i.src = 'tex/' + n + '.webp'; });
 var dot = (function(){ var c = document.createElement('canvas'); c.width = c.height = 64; var x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 2, 32, 32, 31); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.6, 'rgba(255,255,255,.85)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
 
 // 2 by 2 sheets of splashes: one flat picture that always faces you, showing one of the four at a time
@@ -480,7 +480,7 @@ var ICON = {wide:1, turbo:2, tank:3, finder:4};
 function shop(){
   $('shopC').textContent = 'You have ' + coins + ' coins. Finish jobs and dig up finds to earn more.'; var Lst = $('shopL'); Lst.innerHTML = '';
   UPG.forEach(function(u){ var lv = lvl(u.id), max = lv >= u.cost.length, row = document.createElement('div'); row.className = 'row';
-    row.innerHTML = (have('icons') ? '<i class="ic" style="background-position:' + ICON[u.id] % 3*50 + '% ' + (ICON[u.id]/3|0)*100 + '%"></i>' : '') + '<span><b>' + u.name + '</b> ' + (u.cost.length > 1 ? '(level ' + lv + ' of ' + u.cost.length + ')' : (lv ? '(owned)' : '')) + '<br>' + u.what + '</span>';
+    row.innerHTML = (u.id === 'finder' && have('icon-finder') ? '<i class="ic" style="background:url(tex/icon-finder.webp) center/contain no-repeat"></i>' : have('icons') ? '<i class="ic" style="background-position:' + ICON[u.id] % 3*50 + '% ' + (ICON[u.id]/3|0)*100 + '%"></i>' : '') + '<span><b>' + u.name + '</b> ' + (u.cost.length > 1 ? '(level ' + lv + ' of ' + u.cost.length + ')' : (lv ? '(owned)' : '')) + '<br>' + u.what + '</span>';
     var b = document.createElement('button'); b.className = 'btn'; b.textContent = max ? 'Got it' : 'Buy: ' + u.cost[lv]; b.disabled = max || coins < u.cost[lv]; b.onclick = function(){ buy(u.id); shop(); }; row.appendChild(b); Lst.appendChild(row); });
   show('shop');
 }
@@ -543,7 +543,9 @@ function drawHud(){
   g.fillStyle = 'rgba(0,0,0,.5)'; rr(8, 8, 300, 66, 12); g.fill();
   text('Job ' + (S.n + 1) + ': ' + L.name, 18, 28, 21, '#ffd21f', 'left'); text('Dig the ' + L.what + ' ' + L.D.toFixed(1) + ' m deep', 18, 55, 17, '#fff', 'left');
   g.fillStyle = 'rgba(0,0,0,.55)'; rr(MENU.x, MENU.y, MENU.w, MENU.h, 10); g.fill(); text(touch ? '\u2630 Menu' : 'M: Menu', MENU.x + MENU.w/2, MENU.y + MENU.h/2 + 1, 16, '#fff');
-  if(SHAPEI[L.what] != null && IMG.shapes){ g.fillStyle = 'rgba(0,0,0,.5)'; rr(MENU.x + MENU.w + 8, MENU.y - 4, 50, 50, 10); g.fill(); sheet('shapes', 4, 2, SHAPEI[L.what], MENU.x + MENU.w + 33, MENU.y + 21, 42); }
+  var SH2 = {'plus sign':0, 'giant U':1};
+  if(SH2[L.what] != null && IMG['shapes-2']){ g.fillStyle = 'rgba(0,0,0,.5)'; rr(MENU.x + MENU.w + 8, MENU.y - 4, 50, 50, 10); g.fill(); sheet('shapes-2', 2, 1, SH2[L.what], MENU.x + MENU.w + 33, MENU.y + 21, 42); }
+  else if(SHAPEI[L.what] != null && IMG.shapes){ g.fillStyle = 'rgba(0,0,0,.5)'; rr(MENU.x + MENU.w + 8, MENU.y - 4, 50, 50, 10); g.fill(); sheet('shapes', 4, 2, SHAPEI[L.what], MENU.x + MENU.w + 33, MENU.y + 21, 42); }
   // progress
   bar(330, 12, 300, 32, S.done/.965, '#3fb950', 'DUG ' + Math.min(100, Math.round(S.done/.965*100)) + '%');
   var nt = neat(); bar(380, 54, 200, 22, nt, nt >= .85 ? '#3d9be0' : nt >= .6 ? '#e0a020' : '#e0503a', 'NEAT ' + Math.round(nt*100) + '%');
