@@ -466,6 +466,14 @@ kbd{border:2px solid var(--line);border-bottom-width:3px;border-radius:6px;paddi
     <div id="netMsg" style="min-height:22px;font-weight:800;color:var(--dim);margin-top:10px"></div>
   </div>
 </div>
+<!-- LOST CONNECTION -->
+<div id="rejoin" class="overlay hidden" style="z-index:60">
+  <div class="card" style="max-width:480px;text-align:center">
+    <h2 class="title" style="margin:0;font-size:32px">Connection lost</h2>
+    <p id="rejoinMsg" style="font-weight:800;color:var(--dim);margin:10px 0 14px">Trying to get you back into the game…</p>
+    <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn" id="bRejoinNow">Try again now</button><button class="btn ghost" id="bRejoinSolo">Play on against the computer</button></div>
+  </div>
+</div>
 <!-- SETTINGS -->
 <div id="settings" class="overlay hidden">
   <div class="card" style="max-width:520px">
@@ -3137,7 +3145,7 @@ function updateTurnLabel(){
 }
 function newGame(opts){
   PID=0;G.st=initialState();G.sel=-1;G.selMoves=[];G.last=null;G.busy=false;G.over=false;G.log=[];G.fallen={w:[],b:[]};
-  G.hist=[];G.half=0;G.sig='';G.skipHist=false;G.story=null;G.net=false;G.rules=menuRules();
+  G.hist=[];G.half=0;G.sig='';G.skipHist=false;G.story=null;G.net=false;G.netGame=null;G.rules=menuRules();
   Object.assign(G,opts);applySkins();
   for(const m of BOARD.meshes.values())BOARD.group.remove(m);BOARD.meshes.clear();BOARD.hpSprites.clear();
   syncBoard();renderLog();renderFallen();resetView();updateTurnLabel();
@@ -3160,6 +3168,7 @@ function resumeGame(s){
 }
 function enterBoard(){G.mode='board';show('menu',false);show('end',false);show('bhud',true);}
 function nextTurn(){
+  if(NET.pendingSync&&netLinkOpen()&&!G.over){netSendSync();}   // the other player is back: hand their side back to them
   updateTurnLabel();refreshMarks();
   if(checkEnd())return;
   if(G.st.turn===G.human){
@@ -3168,10 +3177,13 @@ function nextTurn(){
   }else if(G.net&&NET.on){
     caption(`<span class="${G.st.turn==='w'?'glow-w':'glow-b'}">The other player</span> is thinking…`);
     G.busy=true;NET.waiting=true;netPump();
+  }else if(G.net&&!NET.on){   // I lost the connection: hold the game here until I am back in (or give up)
+    caption('Waiting to get back into the game…');G.busy=true;NET.waiting=true;
   }else{
     caption(`<span class="${G.st.turn==='w'?'glow-w':'glow-b'}">${storyChar()?storyChar().name:'Enemy commander'}</span> is thinking…`);
     G.busy=true;
-    setTimeout(()=>{const m=chooseMove(G.st,G.diff);if(m)performMove(m);},350+DIFF[G.diff].think*500);
+    setTimeout(()=>{if(G.net||G.over||G.st.turn===G.human)return;   // the other player came back while the computer was thinking
+      const m=chooseMove(G.st,G.diff);if(m)performMove(m);},350+DIFF[G.diff].think*500);
   }
 }
 function checkEnd(){
@@ -3197,7 +3209,7 @@ function checkEnd(){
   if(left.length===2){endGame(null,'Only the kings remain.');return true;}
   // draw rules: the same position three times, or fifty moves each with no capture and no pawn move
   if(G.skipHist)G.skipHist=false;
-  else{
+  else if(posKey(G.st)!==G.hist[G.hist.length-1]){   // only count a position once: this can run again without a move (resuming, or a player getting back in)
     const sig=drawSig(G.st);
     if(sig!==G.sig){G.sig=sig;G.half=0;G.hist=[];}else G.half++;   // a capture, lost attack or pawn move: earlier positions can never come back
     G.hist.push(posKey(G.st));
@@ -3214,6 +3226,7 @@ function posKey(st){let k=st.turn+(st.castle.wK?1:0)+(st.castle.wQ?1:0)+(st.cast
 /** Changes whenever a piece leaves the board or a pawn moves (what resets the fifty-move count). */
 function drawSig(st){let n=0,s='';for(let i=0;i<64;i++){const p=st.b[i];if(!p)continue;n++;if(p.t==='p')s+=i+p.c;}return n+s;}
 function endGame(winner,why){
+  if(G.netGame)netForget();   // a finished game has nothing to come back to
   G.over=true;G.busy=true;save();updateTurnLabel();
   const won=winner===G.human;
   const t=document.getElementById('endTitle');
@@ -3449,44 +3462,44 @@ function p2pStop(){
   if(P2P.peer){try{P2P.peer.destroy();}catch(e){}}
   P2P.peer=null;P2P.conn=null;
 }
-function p2pHost(onCode){
+function p2pHost(onCode,fixed){
   p2pStop();
-  if(P2P.FAKE){const code='TEST1',ch=new BroadcastChannel(P2P.PREFIX+code);let guest=null;P2P.peer={destroy(){if(guest)ch.postMessage({to:guest,bye:1});ch.close();}};
+  if(P2P.FAKE){const code=NET.code='TEST1',ch=new BroadcastChannel(P2P.PREFIX+code);let guest=null;P2P.peer={destroy(){if(guest)ch.postMessage({to:guest,bye:1});ch.close();}};
     ch.onmessage=ev=>{const m=ev.data;if(m.to!=='host')return;
-      if(m.hello){if(guest)return;guest=m.from;P2P.conn={open:true,send(d){ch.postMessage({to:guest,d:JSON.parse(JSON.stringify(d))});}};ch.postMessage({to:guest,welcome:1});netStartGame('w');}
+      if(m.hello){if(guest)return;guest=m.from;P2P.conn={open:true,send(d){ch.postMessage({to:guest,d:JSON.parse(JSON.stringify(d))});}};ch.postMessage({to:guest,welcome:1});netOnLink('w');}
       else if(m.bye){guest=null;p2pGone();}else if(m.from===guest)p2pData(m.d);};
     onCode(code);return;}
   if(typeof Peer==='undefined'){netMsgEl('Online play is not available in this copy of the game.');return;}
-  const code=p2pCode();let peer;try{peer=new Peer(P2P.PREFIX+code);}catch(e){netMsgEl('Online play could not start: '+e.message);return;}
-  P2P.peer=peer;netMsgEl('Opening a game…');
+  const code=NET.code=fixed||p2pCode();let peer;try{peer=new Peer(P2P.PREFIX+code);}catch(e){netMsgEl('Online play could not start: '+e.message);return;}
+  P2P.peer=peer;netMsgEl(fixed?'Opening your game again…':'Opening a game…');
   peer.on('open',()=>{netMsgEl('');onCode(code);});
   peer.on('connection',conn=>{
-    conn.on('open',()=>{if(P2P.conn){conn.close();return;}P2P.conn=conn;netStartGame('w');});   // two players only
+    conn.on('open',()=>{if(P2P.conn&&P2P.conn.open){conn.close();return;}P2P.conn=conn;netOnLink('w');});   // two players only; a dropped player may come back
     conn.on('data',d=>{if(P2P.conn===conn)p2pData(d);});
     const gone=()=>{if(P2P.conn===conn)p2pGone();};conn.on('close',gone);conn.on('error',gone);
   });
   peer.on('error',e=>{if(!P2P.conn)netMsgEl(p2pNice(e));});
   peer.on('disconnected',()=>{if(P2P.peer===peer){try{peer.reconnect();}catch(e){}}});
 }
-function p2pJoin(code){
-  p2pStop();
+function p2pJoin(code,quiet){
+  p2pStop();NET.code=code;const say=t=>{if(!quiet)netMsgEl(t);};
   if(P2P.FAKE){const ch=new BroadcastChannel(P2P.PREFIX+code),id='g'+Math.random().toString(36).slice(2,8);P2P.peer={destroy(){ch.postMessage({to:'host',from:id,bye:1});ch.close();}};
-    const timer=setTimeout(()=>{if(!P2P.conn){netMsgEl(p2pNice({type:'peer-unavailable'},code));p2pStop();}},3000);
+    const timer=setTimeout(()=>{if(!P2P.conn){say(p2pNice({type:'peer-unavailable'},code));p2pStop();}},2500);
     ch.onmessage=ev=>{const m=ev.data;if(m.to!==id)return;
-      if(m.welcome){clearTimeout(timer);P2P.conn={open:true,send(d){ch.postMessage({to:'host',from:id,d:JSON.parse(JSON.stringify(d))});}};netStartGame('b');}
+      if(m.welcome){clearTimeout(timer);P2P.conn={open:true,send(d){ch.postMessage({to:'host',from:id,d:JSON.parse(JSON.stringify(d))});}};netOnLink('b');}
       else if(m.bye)p2pGone();else p2pData(m.d);};
     ch.postMessage({to:'host',from:id,hello:1});return;}
   if(typeof Peer==='undefined'){netMsgEl('Online play is not available in this copy of the game.');return;}
   let peer;try{peer=new Peer();}catch(e){netMsgEl('Online play could not start: '+e.message);return;}
-  P2P.peer=peer;netMsgEl('Looking for the game…');
+  P2P.peer=peer;say('Looking for the game…');
   peer.on('open',()=>{
     const conn=peer.connect(P2P.PREFIX+code,{reliable:true,serialization:'json'});
-    const timer=setTimeout(()=>{if(!P2P.conn&&P2P.peer===peer){netMsgEl(p2pNice({type:'peer-unavailable'},code));p2pStop();}},10000);
-    conn.on('open',()=>{clearTimeout(timer);P2P.conn=conn;netMsgEl('');netStartGame('b');});
+    const timer=setTimeout(()=>{if(!P2P.conn&&P2P.peer===peer){say(p2pNice({type:'peer-unavailable'},code));p2pStop();}},10000);
+    conn.on('open',()=>{clearTimeout(timer);P2P.conn=conn;say('');netOnLink('b');});
     conn.on('data',d=>{if(P2P.conn===conn)p2pData(d);});
     const gone=()=>{if(P2P.conn===conn)p2pGone();};conn.on('close',gone);conn.on('error',gone);
   });
-  peer.on('error',e=>{if(!P2P.conn){netMsgEl(p2pNice(e,code));p2pStop();}});
+  peer.on('error',e=>{if(!P2P.conn){say(p2pNice(e,code));p2pStop();}});
 }
 addEventListener('pagehide',()=>{if(P2P.peer)p2pStop();});   // closing the tab tells the other player straight away
 const netShowCode=code=>{document.getElementById('netRoom').innerHTML=`<div style="font-weight:800;color:var(--dim)">Your code</div><div id="netCodeBig" style="font-size:56px;font-weight:900;letter-spacing:10px;color:var(--navy)">${code}</div><div style="font-weight:800;color:var(--dim)">Waiting for a player to type it in…</div>`;netMsgEl('');};
@@ -3535,6 +3548,9 @@ function netRemote(B,dt){
   B.barrier=t.br?Math.max(B.barrier,.15):0;B.over=t.ov?Math.max(B.over,.15):0;B.lastStand=t.ls?1:0;
 }
 function netOnMessage(o){
+  if(o.t==='hi'){netOnHi(o);return;}
+  if(o.t==='sync'){netApplySync(o);return;}
+  if(o.t==='wait'){const t='Connected. The other player is finishing a duel: you will be back in as soon as it ends.';document.getElementById('rejoinMsg').textContent=t;netMsgEl(t);return;}
   if(o.t==='mv'){NET.q.push(o);netPump();return;}
   if(o.t==='rules'){G.rules={fly:!!o.r.fly,starter:!!o.r.starter};logLine('Rules set by the other player: '+(rulesText()||'flying allowed, any blaster')+'.');return;}
   if(!D.active)return;
@@ -3559,18 +3575,107 @@ function netOnMessage(o){
     B.hp=o.hp;if(D.result){if(D.cfg.humanAtk)D.result.defHp=Math.max(1,o.hp);else D.result.atkHp=o.hp;}
   }
 }
-/** The other player closed the game or lost their connection: the computer takes over their side. */
-function netPeerLeft(){
-  const playing=G.net&&NET.on;NET.on=false;NET.q=[];
-  if(!playing){document.getElementById('netRoom').innerHTML='';netMsgEl('The other player left.');return;}
-  G.net=false;toast('The other player left. The computer takes over their side.');
-  if(G.mode==='board'&&!G.over&&NET.waiting){NET.waiting=false;nextTurn();}
-  if(D.active&&!D.fighting&&!D.over&&NET.rdy.me){document.getElementById('bFight').textContent='Enter the room ▶';beginFight();}
+// ---- getting back into a game after a dropped connection
+// The game's code keeps working for the whole game. The player who made it (White) carries on with the computer standing
+// in for the other side, and their copy of the game is the one that counts. The other player's screen holds the game and
+// keeps trying to get back in. Whoever returns says hello ('hi'); whoever holds the game sends it across ('sync').
+const NET_KEY='checkfire-net-v1';
+const netLinkOpen=()=>NET.mode==='p2p'?!!(P2P.conn&&P2P.conn.open):!!(NET.ws&&NET.ws.readyState===1&&NET.linkUp);
+function netRemember(side){
+  G.netGame={code:NET.code,side,mode:NET.mode};
+  const v=JSON.stringify(Object.assign({host:NET.mode==='lan'?location.host:''},G.netGame));
+  try{sessionStorage.setItem(NET_KEY,v);}catch(e){}try{localStorage.setItem(NET_KEY,v);}catch(e){}   // this tab first, then this browser (for a closed tab)
 }
-function netLeave(){
+function netForget(){G.netGame=null;NET.pendingSync=false;clearTimeout(NET.retryT);try{sessionStorage.removeItem(NET_KEY);}catch(e){}try{localStorage.removeItem(NET_KEY);}catch(e){}}
+const netRemembered=()=>{for(const st of ['sessionStorage','localStorage']){try{const o=JSON.parse(window[st].getItem(NET_KEY));if(o&&o.code)return o;}catch(e){}}return null;};
+/** The two players are connected (for the first time, or again). Say whether I am holding a game with this code. */
+function netOnLink(side){
+  NET.side=side;NET.linkUp=true;clearTimeout(NET.retryT);
+  NET.hiMine=!!(G.netGame&&G.netGame.code===NET.code&&G.st&&!G.over&&G.mode!=='menu');
+  netSend({t:'hi',has:NET.hiMine,side});
+}
+function netOnHi(o){
+  const mine=NET.hiMine,theirs=!!o.has;
+  if(!mine&&!theirs){show('rejoin',false);netStartGame(NET.side);return;}         // a brand new game
+  if(mine&&(!theirs||NET.side==='w')){netTrySync();return;}                         // I hold the game (if we both do, White's copy counts)
+  document.getElementById('rejoinMsg').textContent='Connected. Getting the game back…';netMsgEl('Connected. Getting the game back…');
+}
+/** Send my copy of the game across as soon as it is at a safe point (not in the middle of a move or a duel). */
+function netTrySync(){
+  if(D.active&&NET.held){netDropDuel();}                 // my duel was on hold while I was cut off: put the capture back as "not played yet"
+  if(G.mode==='board'&&(!G.busy||NET.waiting)&&!G.over){netSendSync();G.busy=false;NET.waiting=false;nextTurn();}
+  else{NET.pendingSync=true;netSend({t:'wait'});}
+}
+function netSendSync(){
+  NET.pendingSync=false;NET.held=false;show('rejoin',false);
+  G.net=true;NET.on=true;NET.q=[];
+  netSend({t:'sync',st:{b:G.st.b.map(p=>p&&[p.t,p.c,p.hp,p.w||null]),turn:G.st.turn,castle:G.st.castle,ep:G.st.ep},
+    log:G.log.slice(-60),fallen:G.fallen,last:G.last,hist:G.hist,half:G.half,sig:G.sig,rules:G.rules});
+  toast('The other player is back in the game.');
+}
+/** Take the game the other player sent: this is how a dropped player picks up exactly where the game is now. */
+function netApplySync(o){
+  if(D.active)netDropDuel();
+  show('rejoin',false);show('net',false);show('menu',false);show('end',false);applyGfx();
+  NET.on=true;NET.q=[];NET.waiting=false;NET.held=false;NET.pendingSync=false;
+  PID=0;G.st={b:o.st.b.map(a=>a?newPiece(a[0],a[1],a[2],a[3]):null),turn:o.st.turn,castle:o.st.castle,ep:o.st.ep};
+  Object.assign(G,{human:NET.side,diff:1,duelMode:'fps',log:o.log||[],fallen:o.fallen||{w:[],b:[]},last:o.last||null,sel:-1,selMoves:[],busy:false,over:false,
+    hist:o.hist||[],half:o.half||0,sig:o.sig||'',skipHist:!!(o.hist&&o.hist.length),story:null,net:true,rules:o.rules||{fly:true,starter:false}});
+  applySkins();netRemember(NET.side);
+  for(const m of BOARD.meshes.values())BOARD.group.remove(m);BOARD.meshes.clear();BOARD.hpSprites.clear();
+  syncBoard();renderLog();renderFallen();resetView();updateTurnLabel();enterBoard();
+  toast('You are back in the game.');nextTurn();
+}
+/** Leave a duel without a result (the capture it was deciding is treated as not played yet). */
+function netDropDuel(){
+  D.active=false;D.paused=false;D.over=true;G.mode='board';duelResolve=null;
+  if(document.pointerLockElement)document.exitPointerLock();
+  show('dhud',false);show('pause',false);show('intro',false);show('roompick',false);show('armory',false);banner('');
+  if(D.bot&&D.bot.model){duelScene.remove(D.bot.model);}
+  clearFX();show('bhud',true);refreshMarks();G.busy=false;NET.waiting=true;
+}
+/** The connection to the other player dropped. */
+function netPeerLeft(){
+  NET.linkUp=false;
+  const playing=G.net&&NET.on;NET.on=false;NET.q=[];
+  if(!playing){if(!G.net){document.getElementById('netRoom').innerHTML='';netMsgEl('The other player left.');}return;}
+  if(G.over){G.net=false;netForget();return;}
+  if(G.human==='w'){
+    // I made the game: carry on, with the computer standing in, and leave the door open for them to come back with the same code
+    G.net=false;toast(`The other player dropped out. The computer is filling in. They can get back in with the code ${NET.code}.`);
+    if(G.mode==='board'&&NET.waiting){NET.waiting=false;nextTurn();}
+    if(D.active&&!D.fighting&&!D.over&&NET.rdy.me){document.getElementById('bFight').textContent='Enter the room ▶';beginFight();}
+    if(NET.mode==='lan'&&!NET.ws){NET.tries=0;netRetry();}   // same-network play and my own line to the host computer dropped: get back on it
+    return;
+  }
+  // I joined the game: hold it right here and keep trying to get back in
+  NET.held=true;if(D.active)D.paused=true;mouseDown=false;adsDown=false;if(document.pointerLockElement)document.exitPointerLock();
+  document.getElementById('rejoinMsg').textContent='Trying to get you back into the game…';show('rejoin',true);
+  NET.tries=0;netRetry();
+}
+/** Keep trying to reconnect with the same code (every 3 seconds, for about 5 minutes). */
+function netRetry(){
+  clearTimeout(NET.retryT);if(!G.netGame||netLinkOpen())return;
+  NET.tries=(NET.tries||0)+1;
+  if(NET.tries>100){document.getElementById('rejoinMsg').textContent='Could not get back in. Check your internet, then press Try again now.';return;}
+  netReconnect();NET.retryT=setTimeout(netRetry,NET.mode==='p2p'&&!P2P.FAKE?11000:3000);   // a real internet attempt gets time to finish
+}
+function netReconnect(){
+  const g=G.netGame;if(!g||netLinkOpen())return;NET.code=g.code;NET.mode=g.mode;
+  if(g.mode==='p2p'){if(g.side==='w'){if(!P2P.peer||P2P.peer.destroyed)p2pHost(()=>{},g.code);}else p2pJoin(g.code,true);}
+  else netConnect().then(()=>{if(NET.ws&&NET.ws.readyState===1)NET.ws.send('!join '+g.code+' '+g.side);}).catch(()=>{});
+}
+document.getElementById('bRejoinNow').onclick=()=>{NET.tries=0;document.getElementById('rejoinMsg').textContent='Trying to get you back into the game…';netRetry();};
+document.getElementById('bRejoinSolo').onclick=()=>{   // give up on the other player and finish the game against the computer
+  clearTimeout(NET.retryT);show('rejoin',false);const held=NET.held;netLeave();NET.held=false;
+  if(D.active&&held){D.paused=false;if(!fallbackLook)requestLock();}
+  else if(G.mode==='board'&&!G.over&&G.st.turn!==G.human){G.busy=false;nextTurn();}
+  toast('Playing on against the computer.');};
+function netLeave(keep){   // keep = stay able to get back into a remembered game
   if(NET.ws){try{NET.ws.onclose=null;NET.ws.send('!leave');NET.ws.close();}catch(e){}NET.ws=null;}
   p2pStop();
-  NET.on=false;G.net=false;NET.q=[];NET.waiting=false;
+  NET.on=false;G.net=false;NET.q=[];NET.waiting=false;NET.linkUp=false;clearTimeout(NET.retryT);NET.pendingSync=false;
+  if(keep)G.netGame=null;else netForget();
 }
 function netConnect(){
   return new Promise((ok,fail)=>{
@@ -3581,8 +3686,8 @@ function netConnect(){
     ws.onclose=()=>{if(NET.ws===ws){NET.ws=null;netPeerLeft();}};
     ws.onmessage=ev=>{const d=String(ev.data);
       if(d[0]==='!'){const sp=d.indexOf(' '),cmd=sp<0?d:d.slice(0,sp),arg=sp<0?'':d.slice(sp+1);
-        if(cmd==='!room'){document.getElementById('netRoom').innerHTML=`<div style="font-weight:800;color:var(--dim)">Your code</div><div id="netCodeBig" style="font-size:56px;font-weight:900;letter-spacing:10px;color:var(--navy)">${arg}</div><div style="font-weight:800;color:var(--dim)">Waiting for a player to type it in…</div>`;netMsgEl('');}
-        else if(cmd==='!start')netStartGame(arg==='b'?'b':'w');
+        if(cmd==='!room'){NET.code=arg;document.getElementById('netRoom').innerHTML=`<div style="font-weight:800;color:var(--dim)">Your code</div><div id="netCodeBig" style="font-size:56px;font-weight:900;letter-spacing:10px;color:var(--navy)">${arg}</div><div style="font-weight:800;color:var(--dim)">Waiting for a player to type it in…</div>`;netMsgEl('');}
+        else if(cmd==='!start')netOnLink(arg==='b'?'b':'w');
         else if(cmd==='!left')netPeerLeft();
         else if(cmd==='!err')netMsgEl(arg+(NET.info&&NET.info.mode==='host'&&arg.indexOf('No game')===0?' If the code was made on another computer, that computer is the host: go Back and join it instead of hosting here.':''));
         return;}
@@ -3593,6 +3698,7 @@ function netConnect(){
 function netStartGame(side){
   NET.on=true;NET.q=[];NET.waiting=false;show('net',false);applyGfx();
   newGame({human:side,diff:1,duelMode:'fps',story:null,net:true});
+  netRemember(side);
   if(side==='w')netSend({t:'rules',r:G.rules});   // the player who made the game sets the rules
   toast(side==='w'?'A player joined. You are White: your move.':'You joined. You are Black: White moves first.');
 }
@@ -3624,15 +3730,21 @@ function netRenderHost(){
 document.getElementById('bNet').onclick=async()=>{Sound.init();netMsgEl('');document.getElementById('netRoom').innerHTML='';show('net',true);
   NET.info=null;try{if(location.protocol.indexOf('http')===0){const r=await fetch('/__net');if(r.ok){const j=await r.json();if(j&&j.mode)NET.info=j;}}}catch(e){}
   NET.mode=NET.info&&NET.info.mode==='lan'?'lan':'p2p';   // opened from a host computer's address: you are here for same-network play
-  netRenderHost();};
-document.getElementById('netMode').addEventListener('click',e=>{const b=e.target.closest('[data-nm]');if(!b||NET.on)return;netLeave();NET.mode=b.dataset.nm;document.getElementById('netRoom').innerHTML='';netMsgEl('');netRenderHost();});
-document.getElementById('bNetClose').onclick=()=>{netLeave();show('net',false);};
+  netRenderHost();
+  const r=netRemembered();   // a game this browser was in and never finished: offer the way back
+  if(r&&(r.mode==='p2p'||r.host===location.host||(NET.info&&r.mode==='lan')))document.getElementById('netRoom').innerHTML=`<div style="border:3px solid var(--line);border-radius:14px;padding:10px 12px"><div style="font-weight:900;margin-bottom:6px">You were in a game (code ${r.code}).</div><button class="btn big" id="bNetRejoin">Get back into it</button> <button class="btn ghost" id="bNetDrop">Forget it</button></div>`;
+  const rj=document.getElementById('bNetRejoin');
+  if(rj){rj.onclick=()=>{G.netGame={code:r.code,side:r.side,mode:r.mode};NET.mode=r.mode;NET.code=r.code;NET.tries=0;netMsgEl('Getting you back in…');netRetry();};
+    document.getElementById('bNetDrop').onclick=()=>{netForget();document.getElementById('netRoom').innerHTML='';};}
+};
+document.getElementById('netMode').addEventListener('click',e=>{const b=e.target.closest('[data-nm]');if(!b||NET.on)return;netLeave(true);NET.mode=b.dataset.nm;document.getElementById('netRoom').innerHTML='';netMsgEl('');netRenderHost();});
+document.getElementById('bNetClose').onclick=()=>{netLeave(true);show('net',false);};
 document.getElementById('bNetCreate').onclick=async()=>{if(NET.mode==='p2p'){p2pHost(netShowCode);return;}
   try{await netConnect();NET.ws.send('!create');}catch(e){netMsgEl('Could not reach the host computer.');}};
 const netJoin=async()=>{const code=document.getElementById('netCode').value.trim().toUpperCase();
   if(NET.mode==='p2p'){if(code.length!==5){netMsgEl('Type the 5-character code your friend gave you.');return;}p2pJoin(code);return;}
   if(code.length!==4){netMsgEl('Type the 4-letter code first.');return;}
-  try{await netConnect();NET.ws.send('!join '+code);}catch(e){netMsgEl('Could not reach the host computer.');}};
+  NET.code=code;try{await netConnect();NET.ws.send('!join '+code);}catch(e){netMsgEl('Could not reach the host computer.');}};
 document.getElementById('bNetJoin').onclick=netJoin;
 document.getElementById('netCode').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')netJoin();});
 // ---- settings: the practice unlock and other teacher tools sit behind a code
