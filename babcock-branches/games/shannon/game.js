@@ -6,13 +6,13 @@ var UI = '"Trebuchet MS", system-ui, sans-serif', INK = '#2c2416', CREAM = '#fff
 
 // ---------- art ----------
 // Pictures load by fixed name from sprites/<name>.webp, only when listed in window.SHANNON_ART (index.html). Everything has a code-drawn stand-in.
-//   shannon-idle, shannon-walk, shannon-search, shannon-sneak, shannon-kind, shannon-faces: sheets 2x2   shannon-portrait, shannon-win, story-intro, story-end, logo: single
+//   shannon-idle, shannon-walk, shannon-search, shannon-sneak, shannon-kind, shannon-faces: sheets 2x2   shannon-portrait, shannon-win, story-intro, story-end, logo, journal-page: single
 //   cryptid-<id>: sheet 2x2 (shy, startled, happy, resting)   bg-<place>, bg-cabin, bg-map, bg-trail: backgrounds
 //   tracks 5x2 (cryptid order), tracks-other 2x2 (boot, tyre, bird, raccoon), clues 3x2, snacks 5x2 (cryptid order), tools 3x2, times 2x2, spots 3x2, hello 2x2, fx 2x2, icons 3x2
 var img = {};
-(window.SHANNON_ART || []).forEach(function(n){ var i = new Image(); i.onload = function(){ img[n] = i; bgCache = {}; titleArt(); }; i.src = 'sprites/' + n + '.webp'; });
+(window.SHANNON_ART || []).forEach(function(n){ var i = new Image(); i.onload = function(){ img[n] = i; bgCache = {}; titleArt(); }; i.src = 'sprites/' + n + '.webp?v=2'; });
 function titleArt(){
-  [['logo', 'logo', 'Shannon: Cryptid Friends'], ['shannon-portrait', 'titlePic', 'Shannon'], ['story-intro', 'storyPic', 'Shannon at her cabin'], ['story-end', 'endPic', 'Shannon and her friends']].forEach(function(a){
+  [['logo', 'logo', 'Shannon: Cryptid Friends'], ['shannon-portrait', 'titlePic', 'Shannon'], ['story-intro', 'storyPic', 'Shannon at her cabin'], ['story-end', 'endPic', 'Shannon and her friends'], ['shannon-win', 'winPic', 'Shannon and friends on the porch']].forEach(function(a){
     var e = document.getElementById(a[1]); if(e && img[a[0]] && !e.querySelector('img')){ e.innerHTML = ''; var p = img[a[0]].cloneNode(); p.alt = a[2]; e.appendChild(p); } });
 }
 // frame i of an even grid sheet, fitted inside a w x h box centred on x,y (bottom-aligned if foot is true)
@@ -21,6 +21,15 @@ function sheet(name, i, cols, rows, x, y, w, h, foot, flip){
   var cw = im.width/cols, ch = im.height/rows, k = Math.min(w/cw, h/ch), dw = cw*k, dh = ch*k;
   g.save(); g.translate(x, foot ? y - dh/2 : y); if(flip) g.scale(-1, 1); g.drawImage(im, (i % cols)*cw, Math.floor(i/cols)*ch, cw, ch, -dw/2, -dh/2, dw, dh); g.restore(); return true;
 }
+function icon(i, x, y, size, a){ if(!img.icons) return false; g.save(); if(a != null) g.globalAlpha = a; sheet('icons', i, 3, 2, x, y, size, size); g.restore(); return true; }   // 0 journal, 1 cabin, 2 map, 3 star, 4 paw, 5 sun
+function faceIcon(i, x, y, size){ return sheet('shannon-faces', i, 2, 2, x, y, size, size); }   // 0 smile, 1 curious, 2 surprised, 3 delighted
+function fx(i, x, y, size, a){ if(!img.fx) return false; g.save(); if(a != null) g.globalAlpha = a; sheet('fx', i, 2, 2, x, y, size, size); g.restore(); return true; }   // 0 heart, 1 sparkle, 2 !, 3 zzz
+// the open field journal, placed so its two blank pages cover the given box
+function book(px, py, pw, ph){
+  var im = img['journal-page']; if(!im) return false;
+  var w = pw/BOOK.w, h = ph/BOOK.h; g.drawImage(im, px - BOOK.x*w, py - BOOK.y*h, w, h); return true;
+}
+var BOOK = {x:.075, y:.03, w:.85, h:.74};   // where the pages sit inside the picture
 function rr(x, y, w, h, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 function txt(s, x, y, size, col, align, bold){ g.font = (bold === false ? '' : 'bold ') + size + 'px ' + UI; g.textAlign = align || 'center'; g.textBaseline = 'middle'; g.fillStyle = col || '#fff'; g.fillText(s, x, y); }
 function wrap(s, x, y, maxw, lh, size, col, align, bold){
@@ -156,9 +165,10 @@ function $(id){ return document.getElementById(id); }
 function show(id){ ['title', 'story', 'end'].forEach(function(k){ $(k).classList.toggle('on', k === id); }); running = !id; $('back').style.display = id === 'title' ? '' : 'none'; }
 function goMap(){ S = {mode:'map', t:0, msg:'', msgT:0}; show(null); }
 function goCabin(){ S = {mode:'cabin', t:0, msg:'', msgT:0}; show(null); }
+var LOWGROUND = {lake:46, bridge:44, pines:42, canyon:26, hills:14, mountain:10};
 function spots(i){   // where the six clue spots sit in the scene (5 clues + the bonus)
-  var r = rnd(i*97 + 13), base = [[130, 345], [300, 255], [470, 370], [650, 260], [820, 350], [545, 165]];
-  return base.map(function(p){ return [Math.round(p[0] + (r() - .5)*50), Math.round(p[1] + (r() - .5)*36)]; });
+  var r = rnd(i*97 + 13), base = [[240, 388], [358, 336], [482, 392], [608, 338], [738, 390], [868, 338]];
+  return base.map(function(p){ return [Math.round(p[0] + (r() - .5)*44), Math.min(424, Math.round(p[1] + (r() - .5)*24) + (LOWGROUND[CR[i].bg] || 0))]; });   // keep them on the ground of each painted place
 }
 function startExp(i){
   var c = CR[i], r = rnd(i*31 + 7 + Math.floor(Math.random()*1000)), saved = SV.found[c.id] || [];
@@ -322,13 +332,19 @@ function bg(name){
   var im = img['bg-' + name]; if(im){ g.drawImage(im, 0, 0, W, H); return; }
   if(!bgCache[name]) bgCache[name] = makeBg(name); g.drawImage(bgCache[name], 0, 0);
 }
-function tint(time){ var c = {dawn:'rgba(255,150,170,.2)', dusk:'rgba(255,110,30,.26)', night:'rgba(8,12,60,.5)'}[time]; if(c){ g.fillStyle = c; g.fillRect(0, 0, W, H); } }
+var NIGHTBG = {bridge:1, hills:1};
+function tint(time, place){ if(place && NIGHTBG[place] && img['bg-' + place]) return; var c = {dawn:'rgba(255,150,170,.2)', dusk:'rgba(255,110,30,.26)', night:'rgba(8,12,60,.5)'}[time]; if(c){ g.fillStyle = c; g.fillRect(0, 0, W, H); } }
 
 // ---------- characters ----------
+// pose -> [sheet, frame, stand-in pose]
+var POSE = {idle:['shannon-idle', 0], look:['shannon-idle', 1, 'idle'], think:['shannon-idle', 2, 'idle'], point:['shannon-idle', 3, 'idle'], walk:['shannon-walk', 0], sneak:['shannon-sneak', 0],
+  search:['shannon-search', 0], light:['shannon-search', 0, 'search'], peer:['shannon-search', 1, 'search'], cam:['shannon-search', 2, 'search'], hush:['shannon-search', 3, 'idle'],
+  kind:['shannon-kind', 0], wave:['shannon-kind', 1, 'kind'], clap:['shannon-kind', 2, 'kind'], bow:['shannon-kind', 3, 'kind']};
+var TOOLPOSE = {hand:'look', flashlight:'light', magnifier:'peer', camera:'cam', recorder:'think', goggles:'look'};
 function shannon(x, y, s, pose, t, flip){   // feet at x,y, about 150*s tall
-  var names = {idle:'shannon-idle', walk:'shannon-walk', sneak:'shannon-sneak', kind:'shannon-kind', search:'shannon-search'}, n = names[pose] || 'shannon-idle';
-  var fr = pose === 'walk' || pose === 'sneak' ? Math.floor(t*7) % 4 : 0;
-  if(sheet(n, fr, 2, 2, x, y, 150*s, 150*s, true, flip)) return;
+  var P = POSE[pose] || POSE.idle, n = P[0], fr = pose === 'walk' || pose === 'sneak' ? Math.floor(t*7) % 4 : P[1];
+  if(sheet(n, fr, 2, 2, x, y, 600*s, 150*s, true, flip)) return;
+  pose = P[2] || pose;
   g.save(); g.translate(x, y); g.scale((flip ? -1 : 1)*s, s); if(pose === 'sneak'){ g.translate(0, 0); g.scale(1, .86); g.rotate(.12); }
   var sw = pose === 'walk' || pose === 'sneak' ? Math.sin(t*9)*10 : 0;
   g.lineCap = 'round'; g.strokeStyle = '#6a5a3a'; g.lineWidth = 13; g.beginPath(); g.moveTo(-7, -62); g.lineTo(-7 - sw, -8); g.moveTo(7, -62); g.lineTo(7 + sw, -8); g.stroke();
@@ -354,7 +370,13 @@ var LOOK = {bigfoot:{col:'#8a5230', k:1.25}, jackalope:{col:'#c9a678', k:.6}, se
   chupacabra:{col:'#c9a070', k:.7}, pinedevil:{col:'#9a6a4a', k:.75}, thunderbird:{col:'#4a6aa8', k:1.3}, wampus:{col:'#8a8a94', k:.95, eye:'#3fbf5a'}, yeti:{col:'#f4f8ff', k:1.3}};
 function critter(id, x, y, s, mood, t, flip){   // feet at x,y; mood: shy, alert, happy, rest
   var L = LOOK[id], k = s*L.k, mi = {shy:0, alert:1, happy:2, rest:3}[mood] || 0;
-  if(sheet('cryptid-' + id, mi, 2, 2, x, y, 170*k, 170*k, true, flip)) return;
+  if(sheet('cryptid-' + id, mi, 2, 2, x, y, 600*k, 170*k, true, flip)){
+    var fs = Math.max(16, 32*Math.min(1, s*1.2));
+    if(mood === 'happy' && !fx(0, x + 50*k, y - 168*k + Math.sin(t*4)*4, fs)) heart(x + 46*k, y - 150*k - 6 + Math.sin(t*4)*4, 12, '#ff6a8a');
+    if(mood === 'alert') fx(2, x - 52*k, y - 170*k + 4, fs*1.3);
+    if(mood === 'rest') fx(3, x + 46*k, y - 112*k + Math.sin(t*2)*3, fs*1.2, .9);
+    return;
+  }
   var m = mood === 'rest' ? 'happy' : mood, bob = mood === 'happy' ? Math.abs(Math.sin(t*5))*-6 : mood === 'shy' ? Math.sin(t*14)*1.2 : 0, c = L.col;
   g.save(); g.translate(x, y + bob); g.scale((flip ? -1 : 1)*k, k);
   g.lineCap = 'round';
@@ -400,7 +422,7 @@ function star(x, y, r, on){ g.fillStyle = on ? '#ffd23a' : 'rgba(0,0,0,.22)'; g.
 function track(kind, x, y, s){   // a footprint about 80*s across
   var ti = CR.map(function(c){ return c.id; }).indexOf(kind), di = DECOY.indexOf(kind);
   if(ti >= 0 && sheet('tracks', ti, 5, 2, x, y, 90*s, 90*s)) return;
-  if(di >= 0 && sheet('tracks-other', di, 2, 2, x, y, 90*s, 90*s)) return;
+  if(di >= 0 && img['tracks-other']){ if(kind === 'bird'){ sheet('tracks-other', di, 2, 2, x - 22*s, y + 10*s, 42*s, 42*s); sheet('tracks-other', di, 2, 2, x + 20*s, y - 14*s, 42*s, 42*s); } else sheet('tracks-other', di, 2, 2, x, y, 90*s, 90*s); return; }   // little bird prints stay little
   var c = '#4a3622', q; g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = c; g.strokeStyle = c; g.lineCap = 'round';
   if(kind === 'bigfoot'){ ell(0, 8, 20, 32, c); for(q = 0; q < 5; q++) circ(-18 + q*9, -30 + Math.abs(q - 1.5)*3, 6 - q*.5, c); }
   else if(kind === 'yeti'){ ell(0, 8, 28, 28, c); for(q = 0; q < 4; q++) circ(-21 + q*14, -28, 8, c); }
@@ -453,8 +475,13 @@ function toolIcon(t, x, y, s){
   else if(t === 'goggles'){ g.fillStyle = '#3a3a4a'; rr(-26, -10, 52, 14, 5); g.fill(); circ(-11, 0, 12, '#22262a'); circ(11, 0, 12, '#22262a'); circ(-11, 0, 8, '#4fd86a'); circ(11, 0, 8, '#4fd86a'); }
   g.restore();
 }
-function clueIcon(kind, x, y, s){
+function clueIcon(kind, x, y, s, tool){
   var k = {trace:0, sound:4, time:3, bonus:5}[kind];
+  if(img.clues){   // pictures: 0 fur, 1 scale, 2 note, 3 photo, 4 recording, 5 feather
+    if(kind === 'bonus'){ if(sheet('spots', 5, 3, 2, x, y, 80*s, 80*s)) return; }
+    else if(tool === 'camera') k = 3; else if(tool === 'recorder') k = 4; else if(kind === 'time' || kind === 'sound') k = 2;
+    else if(kind === 'trace') k = {serpent:1, frogman:1, mothman:5, thunderbird:5}[S.c.id] || 0;
+  }
   if(kind === 'track'){ track(S.c.id, x, y, s); return; }
   if(kind === 'snack'){ snack(S.c.snack, x, y, s); return; }
   if(sheet('clues', k, 3, 2, x, y, 80*s, 80*s)) return;
@@ -474,13 +501,14 @@ function button(id, x, y, w, h, label, fn, col, size){
   txt(label, x + w/2, y + h/2 + 1, size || 20, '#fff'); hit(id, x, y, w, h, fn);
 }
 function panel(x, y, w, h, col){ g.fillStyle = 'rgba(0,0,0,.28)'; rr(x + 4, y + 6, w, h, 18); g.fill(); g.fillStyle = col || CREAM; rr(x, y, w, h, 18); g.fill(); g.strokeStyle = '#b8935a'; g.lineWidth = 3; g.stroke(); }
+function mapButton(){ if(img.icons){ button('map', 8, 6, 90, 32, '     Map', goMap, '#8a6a3c', 16); icon(2, 28, 22, 30); } else button('map', 8, 6, 84, 32, '\u2630 Map', goMap, '#8a6a3c', 16); }
 function topBar(title){
   g.fillStyle = 'rgba(20,34,24,.78)'; g.fillRect(0, 0, W, 44);
-  button('map', 8, 6, 84, 32, '\u2630 Map', goMap, '#8a6a3c', 16);
+  mapButton();
   txt(title, 110, 23, 20, GOLD, 'left');
   // daylight
   txt('Daylight', 700, 23, 15, '#fff', 'right');
-  for(var k = 0; k < 10; k++){ g.fillStyle = k < S.day ? '#ffd23a' : 'rgba(255,255,255,.2)'; rr(710 + k*24, 14, 20, 16, 5); g.fill(); }
+  for(var k = 0; k < 10; k++){ if(icon(5, 720 + k*24, 22, 25, k < S.day ? 1 : .22)) continue; g.fillStyle = k < S.day ? '#ffd23a' : 'rgba(255,255,255,.2)'; rr(710 + k*24, 14, 20, 16, 5); g.fill(); }
 }
 function message(y){
   if(S.msgT <= 0 || !S.msg) return;
@@ -494,10 +522,10 @@ function drawMap(){
   if(img['bg-map']) g.drawImage(img['bg-map'], 0, 0, W, H);
   else { g.fillStyle = '#ecd9a6'; g.fillRect(0, 0, W, H); var r = rnd(5); g.fillStyle = 'rgba(120,90,40,.12)'; for(var q = 0; q < 60; q++) circ(r()*W, r()*H, 4 + r()*30, 'rgba(120,90,40,.07)'); }
   g.fillStyle = 'rgba(20,34,24,.78)'; g.fillRect(0, 0, W, 50);
-  txt('Pick an expedition', 24, 26, 24, GOLD, 'left'); star(700, 25, 13, true); txt(totalStars() + ' / 30', 720, 26, 20, '#fff', 'left');
-  button('cabin', 800, 8, 146, 34, 'Cabin (' + friends() + ')', goCabin, '#8a6a3c', 17);
+  txt('Pick an expedition', 24, 26, 24, GOLD, 'left'); if(!icon(3, 698, 25, 34)) star(700, 25, 13, true); txt(totalStars() + ' / 30', 720, 26, 20, '#fff', 'left');
+  button('cabin', 800, 8, 146, 34, (img.icons ? '     ' : '') + 'Cabin (' + friends() + ')', goCabin, '#8a6a3c', 17); icon(1, 822, 25, 32);
   var pos = CR.map(function(c, i){ return [112 + (i % 5)*184, i < 5 ? 170 : 370]; });
-  g.strokeStyle = '#9a7a45'; g.lineWidth = 5; g.setLineDash([4, 12]); g.lineCap = 'round'; g.beginPath(); pos.forEach(function(p, i){ if(i === 5){ g.lineTo(880, 270); g.lineTo(80, 270); } g.lineTo(p[0], p[1]); }); g.stroke(); g.setLineDash([]);
+  if(!img['bg-map']){ g.strokeStyle = '#9a7a45'; g.lineWidth = 5; g.setLineDash([4, 12]); g.lineCap = 'round'; g.beginPath(); pos.forEach(function(p, i){ if(i === 5){ g.lineTo(880, 270); g.lineTo(80, 270); } g.lineTo(p[0], p[1]); }); g.stroke(); g.setLineDash([]); }
   CR.forEach(function(c, i){
     var p = pos[i], ok = open(i), st = SV.st[c.id] || 0;
     g.fillStyle = 'rgba(0,0,0,.25)'; rr(p[0] - 80, p[1] - 72 + 5, 160, 150, 16); g.fill(); g.fillStyle = ok ? CREAM : '#c9bfa5'; rr(p[0] - 80, p[1] - 72, 160, 150, 16); g.fill(); g.strokeStyle = st ? GREEN : '#b8935a'; g.lineWidth = st ? 5 : 3; g.stroke();
@@ -510,7 +538,9 @@ function drawMap(){
     if(ok) hit('exp-' + i, p[0] - 80, p[1] - 72, 160, 150, function(){ startExp(i); });
   });
   var h = SV.helper ? BYID[SV.helper] : null;
-  txt(h ? 'Helper: ' + h.nick + ' (can ' + h.skill + ')' : friends() ? 'No helper with you. Pick one at the cabin.' : 'Make a friend to get a helper.', 480, 500, 16, '#5a4a2a');
+  var ht = h ? 'Helper: ' + h.nick + ' (can ' + h.skill + ')' : friends() ? 'No helper with you. Pick one at the cabin.' : 'Make a friend to get a helper.';
+  if(img['bg-map']){ g.font = 'bold 16px ' + UI; var hw = g.measureText(ht).width + 36; g.fillStyle = 'rgba(255,246,220,.9)'; rr(480 - hw/2, 486, hw, 28, 14); g.fill(); }
+  txt(ht, 480, 500, 16, '#5a4a2a');
   button('title', 400, 518, 160, 32, 'How to play', function(){ show('title'); }, '#8a6a3c', 15);
 }
 function spotDraw(k, x, y){
@@ -530,8 +560,8 @@ function drawSearch(){
   bg(c.bg);
   if(S.tool === 'goggles'){ g.fillStyle = 'rgba(20,90,40,.55)'; g.fillRect(0, 44, W, 420); }
   S.sp.forEach(function(p, i){ spotDraw(i, p[0], p[1]); hit('spot-' + i, p[0] - 44, p[1] - 44, 88, 88, function(){ S.use = .3; tapSpot(i); }); });
-  shannon(60, 452, .62, 'search', S.t, false);
-  if(SV.helper) critter(SV.helper, 122, 452, .36, 'happy', S.t, false);
+  shannon(70, 458, 1.1, TOOLPOSE[S.tool] || 'search', S.t, false);
+  if(SV.helper) critter(SV.helper, 166, 458, .4, 'happy', S.t, false);
   topBar(c.place + '   Clues ' + need() + ' / 5' + (S.found[5] ? '  + bonus' : ''));
   // tool belt
   g.fillStyle = 'rgba(20,34,24,.78)'; g.fillRect(0, 464, W, 96);
@@ -541,7 +571,7 @@ function drawSearch(){
     if(ok){ toolIcon(t, x, 502, .95); txt(TOOLNAME[t], x, 540, 11.5, INK); hit('tool-' + t, x - 42, 472, 84, 80, function(){ S.tool = t; beep(500, .06, 'square', .03); say(TOOLNAME[t] + ' ready.', 1.5); }); }
     else { txt('?', x, 502, 30, '#3a3a36'); txt(TOOLAT[t] + ' friends', x, 540, 11.5, '#2a2a26'); hit('tool-' + t, x - 42, 472, 84, 80, function(){ say('The ' + TOOLNAME[t].toLowerCase() + ' joins your pack after ' + TOOLAT[t] + ' friends.', 3); }); }
   });
-  if(need() >= 5){ var pu = 1 + Math.sin(S.t*5)*.04; g.save(); g.translate(828, 512); g.scale(pu, pu); g.translate(-828, -512); button('journal', 724, 484, 208, 56, 'Open journal \u25B6', function(){ S.mode = 'deduce'; say('Read the clues. Who is it, what does it eat, and when is it out?', 6); }, GREEN, 21); g.restore(); }
+  if(need() >= 5){ var pu = 1 + Math.sin(S.t*5)*.04; g.save(); g.translate(828, 512); g.scale(pu, pu); g.translate(-828, -512); button('journal', 724, 484, 208, 56, (img.icons ? '      ' : '') + 'Open journal \u25B6', function(){ S.mode = 'deduce'; say('Read the clues. Who is it, what does it eat, and when is it out?', 6); }, GREEN, img.icons ? 19 : 21); icon(0, 752, 512, 46); g.restore(); }
   else { txt('Find ' + (5 - need()) + ' more', 828, 502, 17, '#fff'); txt('to open the journal', 828, 524, 13, '#cfd8c0', 'center', false); }
   message(440);
   if(S.card) drawCard();
@@ -552,19 +582,20 @@ function drawCard(){
   panel(230, 110, 500, 330);
   txt(d.kind === 'bonus' ? 'Bonus clue!' : 'Clue found!', 480, 142, 16, '#8a6a3c');
   txt(d.title, 480, 172, 26, INK);
-  circ(480, 252, 52, '#f0e2b8'); clueIcon(d.kind, 480, 252, 1);
+  circ(480, 252, 52, '#f0e2b8'); clueIcon(d.kind, 480, 252, 1, d.tool);
+  fx(1, 406, 222, 30 + Math.sin(S.t*5)*5); fx(1, 556, 280, 24 + Math.cos(S.t*5)*5); faceIcon(d.kind === 'bonus' ? 3 : 2, 276, 150, 92);
   wrap(d.text, 480, 326, 440, 23, 17, '#3a3020', 'center', false);
   button('card-ok', 380, 384, 200, 44, 'Add to journal', function(){ S.card = null; if(need() >= 5 && !S.told){ S.told = 1; say('That is enough to work it out. Open the journal!', 5); } }, GREEN, 19);
 }
 function drawDeduce(){
   var c = S.c, y, k;
   g.fillStyle = '#6a4a2a'; g.fillRect(0, 0, W, H);
+  if(!book(10, 36, 940, 518)){ panel(16, 54, 446, 496); panel(476, 54, 468, 496); }
   topBar('Field journal: ' + c.place);
-  panel(16, 54, 446, 496); panel(476, 54, 468, 496);
   txt('Clues', 239, 76, 19, '#8a6a3c'); y = 94;
   [0, 1, 2, 3, 4, 5].forEach(function(i){
     if(!S.found[i]) return; var cl = i < 5 ? c.clues[i] : ['', 'bonus', c.bonus[1], c.bonus[2]];
-    circ(52, y + 24, 26, '#f0e2b8'); clueIcon(cl[1], 52, y + 24, .55);
+    circ(52, y + 24, 26, '#f0e2b8'); clueIcon(cl[1], 52, y + 24, .55, cl[0]);
     txt(cl[2], 88, y + 6, 14, INK, 'left'); wrap(cl[3], 88, y + 25, 356, 16, 12.5, '#4a3f2a', 'left', false);
     y += 66;
   });
@@ -586,7 +617,7 @@ function drawDeduce(){
   });
   if(S.ans.who && S.ans.snack && S.ans.when){
     g.fillStyle = 'rgba(10,20,14,.45)'; g.fillRect(0, 44, W, H); hits = hits.filter(function(h){ return h.id === 'map'; });
-    panel(250, 190, 460, 190); txt('Mystery solved!', 480, 224, 26, INK);
+    panel(250, 190, 460, 190); txt('Mystery solved!', 480, 224, 26, INK); faceIcon(3, 268, 204, 84);
     wrap('It is the ' + c.name + '. Pack the ' + c.snack.toLowerCase() + ' and set out at ' + c.time + '.', 480, 262, 410, 23, 17, '#3a3020', 'center', false);
     button('setout', 380, 318, 200, 46, 'Follow the tracks', function(){ startFork(0); }, GREEN, 19);
   } else button('back-search', 470, 6, 150, 32, '\u25C0 Look again', function(){ S.mode = 'search'; }, '#8a6a3c', 15);
@@ -600,26 +631,26 @@ function drawFork(){
   txt('Which way did it go? Tap the ' + c.name + '\'s tracks.', 480, 78, 22, '#fff');
   f.opts.forEach(function(kind, k){
     var x = 110 + k*260, dead = f.dead[k], go = f.walk > 0 && k === f.good;
-    g.fillStyle = 'rgba(0,0,0,.3)'; rr(x + 4, 116, 220, 290, 18); g.fill(); g.fillStyle = go ? '#cdeab8' : dead ? '#b8ad98' : '#e4d0a0'; rr(x, 110, 220, 290, 18); g.fill(); g.strokeStyle = go ? GREEN : '#9a7a45'; g.lineWidth = 4; g.stroke();
-    g.save(); if(dead) g.globalAlpha = .35; track(kind, x + 110, 200, 1.35); track(kind, x + 80, 320, .8); track(kind, x + 140, 345, .8); g.restore();
-    txt(['Left path', 'Middle path', 'Right path'][k], x + 110, 384, 16, dead ? '#7a705e' : INK);
-    hit('path-' + k, x, 110, 220, 290, function(){ pickPath(k); });
+    g.fillStyle = 'rgba(0,0,0,.3)'; rr(x + 4, 116, 220, 270, 18); g.fill(); g.fillStyle = go ? '#cdeab8' : dead ? '#b8ad98' : '#e4d0a0'; rr(x, 110, 220, 270, 18); g.fill(); g.strokeStyle = go ? GREEN : '#9a7a45'; g.lineWidth = 4; g.stroke();
+    g.save(); if(dead) g.globalAlpha = .35; track(kind, x + 110, 192, 1.3); track(kind, x + 78, 292, .7); track(kind, x + 142, 314, .7); g.restore();
+    txt(['Left path', 'Middle path', 'Right path'][k], x + 110, 362, 16, dead ? '#7a705e' : INK);
+    hit('path-' + k, x, 110, 220, 270, function(){ pickPath(k); });
   });
-  shannon(480 + (f.walk > 0 ? (f.good - 1)*260*(1 - f.walk/.9) : 0), 540, .7, f.walk > 0 ? 'walk' : 'idle', S.t, false);
-  message(440);
+  shannon(480 + (f.walk > 0 ? (f.good - 1)*260*(1 - f.walk/.9) : 0), 548, .86, f.walk > 0 ? 'walk' : 'think', S.t, f.walk > 0 && f.good === 0);
+  message(402);
 }
 function drawSneak(){
   var c = S.c, s = S.sn, x = 110 + (1 - s.d/100)*540, mood = s.st === 'look' ? 'alert' : 'shy';
-  bg(c.bg); tint(c.time);
+  bg(c.bg); tint(c.time, c.bg);
   topBar('Tiptoe closer');
   // the snack waiting on the trail
   snack(c.snack, 730, 436, .7);
-  critter(c.id, 820, 452, 1, s.st === 'look' ? 'alert' : 'shy', S.t, s.st !== 'look');
+  critter(c.id, 820, 452, 1, s.st === 'look' ? 'alert' : 'shy', S.t, img['cryptid-' + c.id] ? false : s.st !== 'look');
   if(s.st === 'warn') txt('?', 820, 452 - 170*LOOK[c.id].k - 14, 40, '#ffd23a');
-  shannon(x, 452, .8, holding ? 'sneak' : 'idle', holding ? s.step : 0, false);
+  shannon(x, 452, 1.25, holding ? 'sneak' : 'hush', holding ? s.step : 0, false);
   if(s.flash > 0){ g.fillStyle = 'rgba(255,80,80,' + (s.flash*.35) + ')'; g.fillRect(0, 0, W, H); }
   // status
-  panel(280, 56, 400, 62, 'rgba(255,246,220,.94)');
+  panel(280, 56, 400, 62, 'rgba(255,246,220,.94)'); faceIcon(s.st === 'look' ? 2 : s.st === 'warn' ? 1 : 0, 252, 86, 76);
   txt(s.st === 'look' ? 'It is LOOKING. Freeze!' : s.st === 'warn' ? 'Its ears perk up...' : 'It is not looking. Hold to tiptoe.', 480, 78, 18, s.st === 'look' ? '#c23a3a' : s.st === 'warn' ? '#b87a1a' : '#3a6a2a');
   for(var k = 0; k < 3; k++) paw(440 + k*40, 102, 8, k < s.spooks ? '#c23a3a' : '#cfc4a8');
   g.fillStyle = 'rgba(20,34,24,.78)'; rr(330, 490, 300, 50, 25); g.fill(); txt(holding ? 'Tiptoeing...' : 'HOLD anywhere to tiptoe', 480, 516, 19, holding ? GOLD : '#fff');
@@ -627,13 +658,14 @@ function drawSneak(){
 }
 function drawBefriend(){
   var c = S.c, b = S.bf, k;
-  bg(c.bg); tint(c.time);
+  bg(c.bg); tint(c.time, c.bg);
   topBar('Make friends with the ' + c.name);
-  shannon(250, 452, .95, 'kind', S.t, false);
+  var sp = img['cryptid-' + c.id];
+  shannon(250, 452, 1.3, b.type === 'offer' ? 'kind' : b.lit >= 0 ? ['wave', 'idle', 'clap', 'bow'][b.lit] : b.phase === 'input' || b.phase === 'show' ? 'idle' : 'clap', S.t, false);
   if(b.type === 'offer'){
-    snack(c.snack, 300, 356, .7);
-    critter(c.id, 640 - b.hearts*22, 452, 1.1, b.flash < 0 ? 'alert' : b.hearts >= 3 ? 'happy' : 'shy', S.t, true);
-    for(k = 0; k < 5; k++) heart(400 + k*40, 78, 13, k < b.hearts ? '#ff6a8a' : 'rgba(255,255,255,.4)');
+    if(img['shannon-kind']) snack(c.snack, 330, 348, .55); else snack(c.snack, 300, 356, .7);
+    critter(c.id, 640 - b.hearts*22, 452, 1.1, b.flash < 0 ? 'alert' : b.hearts >= 3 ? 'happy' : 'shy', S.t, !(sp && b.flash < 0));
+    for(k = 0; k < 5; k++) if(!fx(0, 400 + k*40, 78, 30, k < b.hearts ? 1 : .3)) heart(400 + k*40, 78, 13, k < b.hearts ? '#ff6a8a' : 'rgba(255,255,255,.4)');
     g.fillStyle = 'rgba(20,34,24,.8)'; rr(180, 470, 600, 40, 20); g.fill();
     g.fillStyle = '#6fd060'; rr(190 + (b.zone - b.wz/2)*580, 476, b.wz*580, 28, 12); g.fill();
     g.fillStyle = '#fff'; rr(190 + b.p*580 - 6, 468, 12, 44, 6); g.fill();
@@ -641,7 +673,7 @@ function drawBefriend(){
     hit('offer', 0, 44, W, 420, offer);
   } else {
     critter(c.id, 640, 452, 1.1, b.phase === 'input' ? 'shy' : 'happy', S.t, true);
-    for(k = 0; k < 3; k++) heart(440 + k*40, 78, 13, k < b.round ? '#ff6a8a' : 'rgba(255,255,255,.4)');
+    for(k = 0; k < 3; k++) if(!fx(0, 440 + k*40, 78, 30, k < b.round ? 1 : .3)) heart(440 + k*40, 78, 13, k < b.round ? '#ff6a8a' : 'rgba(255,255,255,.4)');
     var showing = b.phase === 'show' && b.show >= 0 ? Math.floor(b.show/.7) : -1, lit = showing >= 0 && showing < b.seq.length && (b.show % .7) < .5 ? b.seq[showing] : -1;
     txt(b.phase === 'show' ? 'Watch...' : b.phase === 'input' ? 'Your turn: ' + b.inp + ' / ' + b.seq.length : 'Lovely!', 480, 120, 22, '#fff');
     HELLO.forEach(function(name, i){
@@ -661,8 +693,8 @@ function drawResult(){
   panel(180, 40, 600, 480);
   txt(r.isNew ? 'New friend!' : 'Friends again!', 480, 76, 20, '#8a6a3c');
   txt(c.nick + ' the ' + c.name, 480, 110, 32, INK);
-  critter(c.id, 400, 312, .76/Math.max(1, LOOK[c.id].k*.85), 'happy', S.t, false); shannon(560, 312, .8, 'kind', S.t, true);
-  for(k = 0; k < 3; k++) star(420 + k*60, 340, 24, k < r.stars && r.t > .3 + k*.35);
+  critter(c.id, 400, 312, .76/Math.max(1, LOOK[c.id].k*.85), 'happy', S.t, false); shannon(570, 312, 1.12, 'wave', S.t, true);
+  for(k = 0; k < 3; k++) if(!(k < r.stars && r.t > .3 + k*.35 && icon(3, 420 + k*60, 340, 54))) star(420 + k*60, 340, 24, k < r.stars && r.t > .3 + k*.35);
   txt('\u2605 Made a friend', 480, 384, 15, '#3a6a2a');
   txt((r.all ? '\u2605 ' : '\u2606 ') + (r.all ? 'Found every clue, bonus included' : 'Bonus clue still out there: bring ' + (SV.st[c.need] ? BYID[c.need].nick : 'a friend who can ' + BYID[c.need].skill)), 480, 406, 15, r.all ? '#3a6a2a' : '#8a7a5a');
   txt((r.day ? '\u2605 ' : '\u2606 ') + (r.day ? 'Plenty of daylight left' : 'Finish with 6 or more daylight'), 480, 428, 15, r.day ? '#3a6a2a' : '#8a7a5a');
@@ -673,24 +705,24 @@ function drawResult(){
 function drawCabin(){
   bg('cabin');
   g.fillStyle = 'rgba(20,34,24,.78)'; g.fillRect(0, 0, W, 44);
-  button('map', 8, 6, 84, 32, '\u2630 Map', goMap, '#8a6a3c', 16);
+  mapButton();
   txt('Shannon\'s cabin   ' + friends() + ' / 10 friends', 110, 23, 20, GOLD, 'left');
   if(!friends()) txt('Nobody has moved in yet. Go and make a friend!', 480, 250, 22, '#fff6dc');
   CR.forEach(function(c, i){
-    var x = 112 + (i % 5)*184, y = i < 5 ? 300 : 500, here = !!SV.st[c.id];
-    ell(x, y - 2, 62, 16, here ? '#8a5a3a' : 'rgba(60,30,14,.45)');
-    if(here){ critter(c.id, x, y, .72, SV.helper === c.id ? 'happy' : 'rest', S.t + i, i % 2 === 1); txt(c.nick, x, y + 22, 15, '#fff6dc'); if(SV.helper === c.id){ g.fillStyle = GOLD; rr(x - 38, y - 178, 76, 22, 11); g.fill(); txt('Helper', x, y - 166, 13, INK); }
+    var x = 112 + (i % 5)*184, y = i < 5 ? 312 : 500, here = !!SV.st[c.id];
+    ell(x, y - 2, 62, 16, img['bg-cabin'] ? 'rgba(40,20,8,.28)' : here ? '#8a5a3a' : 'rgba(60,30,14,.45)');
+    if(here){ critter(c.id, x, y, .72, SV.helper === c.id ? 'happy' : 'rest', S.t + i, i % 2 === 1); if(img['bg-cabin']){ g.font = 'bold 15px ' + UI; var nw = g.measureText(c.nick).width + 22; g.fillStyle = 'rgba(30,18,8,.62)'; rr(x - nw/2, y + 11, nw, 22, 11); g.fill(); } txt(c.nick, x, y + 22, 15, '#fff6dc'); if(SV.helper === c.id){ g.fillStyle = GOLD; rr(x - 38, y - 178, 76, 22, 11); g.fill(); txt('Helper', x, y - 166, 13, INK); }
       hit('friend-' + i, x - 70, y - 150, 140, 180, function(){ S.mode = 'page'; S.pg = i; }); }
     else txt('?', x, y - 40, 40, 'rgba(255,246,220,.35)');
   });
-  shannon(204, 420, .7, 'idle', S.t, false);
+  shannon(204, 424, 1.05, 'idle', S.t, false);
   message(70);
 }
 function drawPage(){
   var c = CR[S.pg], f = SV.found[c.id] || [], n = f.filter(Boolean).length, isH = SV.helper === c.id;
   g.fillStyle = '#6a4a2a'; g.fillRect(0, 0, W, H);
-  panel(40, 30, 880, 500);
-  g.strokeStyle = '#d9c9a0'; g.lineWidth = 3; g.beginPath(); g.moveTo(480, 44); g.lineTo(480, 516); g.stroke();
+  if(!book(34, 22, 892, 516)){ panel(40, 30, 880, 500);
+  g.strokeStyle = '#d9c9a0'; g.lineWidth = 3; g.beginPath(); g.moveTo(480, 44); g.lineTo(480, 516); g.stroke(); }
   circ(260, 250, 150, '#f0e2b8'); critter(c.id, 260, 360, 1.15/Math.max(1, LOOK[c.id].k*.9), 'happy', S.t, false);
   txt(c.nick, 260, 72, 34, INK); txt('the ' + c.name, 260, 104, 17, '#8a6a3c');
   for(var k = 0; k < 3; k++) star(220 + k*40, 440, 15, k < (SV.st[c.id] || 0));
@@ -699,7 +731,7 @@ function drawPage(){
   wrap(c.facts, 510, 112, 380, 23, 17, '#3a3020', 'left', false);
   snack(c.snack, 540, 220, .7); txt('Favourite snack: ' + c.snack, 580, 220, 16, INK, 'left');
   timeIcon(c.time, 540, 280, .7); txt('Comes out at ' + c.time, 580, 280, 16, INK, 'left');
-  paw(540, 338, 14, '#8a6a3c'); txt('Helper skill: can ' + c.skill, 580, 340, 16, INK, 'left');
+  if(!icon(4, 540, 340, 44)) paw(540, 338, 14, '#8a6a3c'); txt('Helper skill: can ' + c.skill, 580, 340, 16, INK, 'left');
   txt('Clues in the journal: ' + n + ' / 6', 510, 392, 15, '#6a5a3a', 'left');
   button('bring', 510, 426, 240, 46, isH ? 'Stay at the cabin' : 'Bring ' + c.nick + ' along', function(){ SV.helper = isH ? null : c.id; save(); chime(); }, isH ? '#8a6a3c' : GREEN, 18);
   button('page-back', 770, 426, 120, 46, 'Back', function(){ S.mode = 'cabin'; }, '#8a6a3c', 18);

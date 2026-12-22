@@ -25,7 +25,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-rad
 .back{position:absolute;left:1.2%;bottom:1.5%;font-size:clamp(10px,1.6cqw,14px);color:#eef5df;text-decoration:none;background:rgba(0,0,0,.45);padding:.3em .8em;border-radius:999px;z-index:3}
 .top{display:flex;align-items:center;justify-content:center;gap:2.5cqw;width:100%}
 #titlePic{line-height:0}#titlePic img{height:17cqw;max-height:215px;width:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
-#storyPic,#endPic{line-height:0;margin-bottom:.5em}#storyPic img,#endPic img{height:26cqw;max-height:300px;width:auto;border-radius:10px}
+#storyPic,#endPic,#winPic{line-height:0;margin-bottom:.5em}#storyPic img,#endPic img{height:26cqw;max-height:300px;width:auto;border-radius:10px}
+.pics{display:flex;align-items:flex-end;justify-content:center;gap:2cqw}#winPic img{height:24cqw;max-height:280px;width:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+#title{background:linear-gradient(rgba(12,28,22,.74),rgba(12,28,22,.9)),url(sprites/bg-forest.webp?v=2) center/cover}
+#story,#end{background:linear-gradient(rgba(12,28,22,.86),rgba(12,28,22,.93)),url(sprites/bg-cabin.webp?v=2) center/cover}
 #fs{position:absolute;right:1.2%;bottom:1.5%;margin:0;font-size:clamp(11px,2cqw,16px);background:#3a4a3a;box-shadow:0 4px 0 #1a241a}
 </style>
 </head>
@@ -47,7 +50,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-rad
     <button class="btn" id="storyGo">Grab the flashlight</button>
   </div>
   <div class="ov" id="end">
-    <div id="endPic"></div>
+    <div class="pics"><div id="winPic"></div><div id="endPic"></div></div>
     <h2>A cabin full of friends!</h2>
     <p>All ten cryptids have moved in with Shannon. The legends were true, and every one of them turned out to be a sweetheart. Go back with helpers to find every bonus clue and earn all 30 stars.</p>
     <div><button class="btn" id="endA">To the cabin</button><button class="btn alt" id="endB">Map</button></div>
@@ -66,8 +69,11 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-rad
   };
 })();
 // Art that exists in sprites/ (as <name>.webp). Add a name here when its picture arrives; everything else is drawn in code.
-window.SHANNON_ART = [];
+window.SHANNON_ART = ['logo', 'shannon-portrait', 'shannon-idle', 'shannon-walk', 'shannon-search', 'shannon-sneak', 'shannon-kind', 'shannon-faces', 'shannon-win', 'story-intro', 'story-end', 'journal-page',
+  'cryptid-bigfoot', 'cryptid-jackalope', 'cryptid-serpent', 'cryptid-mothman', 'cryptid-frogman', 'cryptid-chupacabra', 'cryptid-pinedevil', 'cryptid-thunderbird', 'cryptid-wampus', 'cryptid-yeti',
+  'bg-forest', 'bg-prairie', 'bg-lake', 'bg-bridge', 'bg-swamp', 'bg-ranch', 'bg-pines', 'bg-canyon', 'bg-hills', 'bg-mountain', 'bg-cabin', 'bg-map', 'bg-trail',
+  'tracks', 'tracks-other', 'clues', 'snacks', 'tools', 'times', 'spots', 'hello', 'fx', 'icons'];
 </script>
-<script src="game.js?v=1"></script>
+<script src="game.js?v=2"></script>
 </body>
 </html>
