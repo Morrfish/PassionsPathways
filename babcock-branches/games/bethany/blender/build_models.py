@@ -32,18 +32,32 @@ def cone(loc, r1, r2, h, seg=6, rot=(0, 0, 0)):
 
 def hexcol(c): return ((c >> 16) & 255, (c >> 8) & 255, c & 255)
 
+# Which painted texture (a file in ../tex) each flat colour stands for. The game lays the texture over the face
+# and tints it with the colour; where a texture is missing it just shows the colour.
+TEXNAMES = ['', 'tex-plaster', 'tex-thatch', 'tex-roof-moss', 'tex-wood', 'tex-stone', 'tex-stone-dark', 'tex-metal', 'tex-bark', 'tex-pine', 'tex-leaves', 'tex-moss-fur', 'tex-cloth', 'tex-golem', 'tex-ember', 'ground-rock', 'ground-grass']
+TEXMAP = {}
+for _t, _cols in (('tex-plaster', (0xe8dcc0, 0xd9c8a8)), ('tex-thatch', (0xb8923a, 0xd9b55a)), ('tex-roof-moss', (0x8a6a3a, 0x4a6a4a, 0x6a3a2a, 0x4a6a8a)),
+                  ('tex-wood', (0x5a3a22, 0x7a5a36, 0x6a4a2c, 0x8a6a42, 0xb8925a, 0x7a5230, 0x8a6238, 0x4a3020, 0x6a5a48)),
+                  ('tex-stone', (0x7a7468, 0x8a8478, 0xa8a294, 0xb8b2a4, 0xb0aa9c, 0x9a9486, 0x6a665e, 0x9a988e, 0x7a7870)), ('ground-rock', (0x8a8880,)),
+                  ('tex-stone-dark', (0x6a6a72, 0x7a7a84, 0x7a7a86)), ('tex-metal', (0x3a3a44, 0x3a3a40, 0x4a4046)),
+                  ('tex-bark', (0x5a3f28, 0x6a4a2e, 0x4a4238)), ('tex-pine', (0x2f6a3a, 0x37783f, 0x3f8646)), ('tex-leaves', (0x4f9a3a, 0x5fae44, 0x448a34, 0x4a8a3a, 0x5a9a44, 0x8fd05a, 0x6a8a5a, 0x5a7a4f)),
+                  ('tex-moss-fur', (0x5f8a4a, 0x5f9a3a, 0x7ab648)), ('ground-grass', (0x5a7a44,)), ('tex-cloth', (0xc94a3a, 0x6a1f2a, 0x7a2f4f))):
+    for _c in _cols: TEXMAP[_c] = _t
+
 class Model:
     def __init__(self, name):
         self.name = name; self.parts = {}; self.order = []; MODELS[name] = self; self.part('body')
     def part(self, n, pivot=(0, 0, 0), par=None):
-        self.parts[n] = {'pivot': Vector(pivot), 'par': par, 'v': [], 'c': []}; self.order.append(n); self.cur = n; return self
-    def add(self, bm, color, part=None, shade=.07):
+        self.parts[n] = {'pivot': Vector(pivot), 'par': par, 'v': [], 'c': [], 't': [], 'uv': []}; self.order.append(n); self.cur = n; return self
+    def add(self, bm, color, part=None, shade=.07, tex=None, uv=None):
         bmesh.ops.triangulate(bm, faces=bm.faces[:])
         P = self.parts[part or self.cur]; base = hexcol(color)
         for f in bm.faces:
             k = 1 + rng.uniform(-shade, shade)
             for v in f.verts: P['v'].append(v.co.copy())
             P['c'].append(tuple(max(0, min(255, int(x*k))) for x in base))
+            P['t'].append(TEXNAMES.index(tex if tex is not None else TEXMAP.get(color, '')))
+            if uv: P['uv'] += [round(q, 3) for v in f.verts for q in uv(v.co)]
         bm.free(); return self
     def data(self):
         out = []
@@ -56,6 +70,13 @@ class Model:
             c = [x for t in P['c'] for x in t]
             e = {'n': n, 'p': [round(piv.x, 3), round(piv.z, 3), round(-piv.y, 3)], 'v': v, 'c': c}
             if P['par']: e['par'] = P['par']
+            if any(P['t']):
+                runs = []
+                for t in P['t']:
+                    if runs and runs[-2] == t: runs[-1] += 1
+                    else: runs += [t, 1]
+                e['t'] = runs
+            if P['uv']: e['uv'] = P['uv']
             out.append(e)
         return out
 
@@ -74,8 +95,24 @@ def person(name, skin=0xe8b894, hair=0x6b4226, top=0x3f7d5a, legs=0x5b4632, boot
     m.part('head', (0, 0, 1.38))
     m.add(cube((0, 0, 1.41), (.11, .11, .08)), skin)
     m.add(ico((0, 0, 1.57), .165, (1, 1, 1.08), 2), skin, shade=.03)
-    m.add(cube((-.06, -.155, 1.585), (.035, .02, .04)), 0x2a2018, shade=0)
-    m.add(cube((.06, -.155, 1.585), (.035, .02, .04)), 0x2a2018, shade=0)
+    if hero:
+        # a curved patch that hugs the front of the head and carries tex/Bethany-face.webp
+        bm = bmesh.new(); N = 5; R = .171; grid = []
+        for j in range(N + 1):
+            row = []
+            for i in range(N + 1):
+                x = (i/N - .5)*.25; z = (j/N - .5)*.31
+                y = -math.sqrt(max(1e-4, 1 - (x/R)**2 - (z/(R*1.08))**2))*R
+                row.append(bm.verts.new((x, y - .004, 1.572 + z)))
+            grid.append(row)
+        for j in range(N):
+            for i in range(N): bm.faces.new((grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]))
+        m.part('face', (0, 0, 1.38), par='head')
+        m.add(bm, 0xffffff, shade=0, tex='', uv=lambda co: ((co.x/.25 + .5), ((co.z - 1.572)/.31 + .5)))
+        m.cur = 'head'
+    else:
+        m.add(cube((-.06, -.155, 1.585), (.035, .02, .04)), 0x2a2018, shade=0)
+        m.add(cube((.06, -.155, 1.585), (.035, .02, .04)), 0x2a2018, shade=0)
     if hairstyle != 'bald':
         m.add(ico((0, .03, 1.62), .182, (1.02, 1.02, .95), 2), hair)
         m.add(cube((0, -.125, 1.70), (.3, .08, .09), rot=(18, 0, 0)), hair)
@@ -123,7 +160,7 @@ def hero_gear(m):
     m.part('quiver', (0, 0, 0), par='body')
     m.add(cone((.12, .19, .95), .06, .07, .42, 6, rot=(0, 18, 0)), 0x6a4a2c); m.add(cube((.25, .19, 1.39), (.02, .02, .12), rot=(0, 18, 0)), 0xe8e2c8)
 
-person('bethany', hair=0x7a4a24, top=0x2f8f7f, legs=0x5a4636, boots=0x3a2a1c, cloak=0x7a2f4f, hat='circlet', extra=hero_gear, hero=True)
+person('bethany', skin=0xe2a882, hair=0x5a3418, top=0x1f7a72, legs=0x5c4230, boots=0x6a4428, cloak=0x7a2f4f, belt=0x6a4426, hat='circlet', extra=hero_gear, hero=True)
 person('elder', hair=0xd9d9d9, top=0x6a4a9a, robe=0x5a3f86, hairstyle='bun', skin=0xdcae8c)
 person('smith', hair=0x3a2a20, top=0x8a8f96, legs=0x4a3a2e, hairstyle='beard', skin=0xc98f6a, robe=None, extra=lambda m: m.add(cube((0, -.13, .9), (.34, .03, .62)), 0x5a3a24, 'body'))
 person('healer', hair=0xc9783a, top=0xe9e4d2, robe=0x5fa86a, hairstyle='long', skin=0xf0c4a2)
@@ -141,53 +178,60 @@ m.add(ico((0, .04, .62), .26, (1.05, 1, .6), 1, jit=.1), 0x7ab648)
 m.add(cube((-.13, -.3, .47), (.09, .05, .1)), 0xffe36a, shade=0); m.add(cube((.13, -.3, .47), (.09, .05, .1)), 0xffe36a, shade=0)
 m.add(cube((0, -.33, .3), (.2, .04, .05)), 0x2a3a1a, shade=0)
 m.add(cone((-.25, 0, .7), .09, 0, .3, 4, rot=(0, -35, 0)), 0x8fd05a); m.add(cone((.25, 0, .7), .09, 0, .3, 4, rot=(0, 35, 0)), 0x8fd05a)
-m.add(cone((0, .1, .74), .05, 0, .2, 4), 0xe86a8a)
+m.add(cone((0, .1, .74), .05, 0, .2, 4), 0xe86a8a); m.add(ico((0, -.02, .78), .07, (1.3, 1.3, .5), 1), 0xf08aa0, shade=.03)
+m.add(cone((.3, -.1, .3), .02, .02, .1, 5), 0xe8d8b0); m.add(cone((.3, -.1, .38), .09, .01, .07, 6), 0xe08a2a, shade=.03); m.add(ico((-.3, .1, .45), .1, (1, 1.6, .5), 1), 0x9a3a5a)
 for sx, pn in ((-1, 'legL'), (1, 'legR')):
     m.part(pn, (sx*.16, 0, .16)); m.add(cube((sx*.16, -.02, .07), (.14, .2, .14)), 0x4a6a2a)
 
 m = Model('thornback')
-m.add(ico((0, .1, .62), .46, (.85, 1.45, .8), 2, jit=.05), 0x7a5a3c)
-m.add(ico((0, -.62, .58), .3, (.95, 1.1, .9), 1), 0x8a6848)
-m.add(cube((0, -.93, .5), (.2, .16, .16)), 0x5a4030)
+m.add(ico((0, .1, .62), .46, (.85, 1.45, .8), 2, jit=.05), 0x8a4f2a)
+m.add(ico((0, -.62, .58), .3, (.95, 1.1, .9), 1), 0x96592f)
+m.add(cube((0, -.93, .5), (.2, .16, .16)), 0xc9706a)
+m.add(ico((.3, .2, .8), .12, (.5, 1.6, 1), 1), 0xa8324a); m.add(ico((-.32, -.1, .78), .1, (.5, 1.6, 1), 1), 0xd0562a); m.add(ico((0, .35, .98), .2, (1.2, 1.4, .4), 1, jit=.2), 0x6a9a2a, tex='tex-moss-fur')
 m.add(cone((-.13, -.9, .46), .04, 0, .22, 4, rot=(40, -20, 0)), 0xf0ead8, shade=0); m.add(cone((.13, -.9, .46), .04, 0, .22, 4, rot=(40, 20, 0)), 0xf0ead8, shade=0)
 m.add(cube((-.14, -.84, .68), (.06, .03, .05)), 0xff5a3a, shade=0); m.add(cube((.14, -.84, .68), (.06, .03, .05)), 0xff5a3a, shade=0)
 for i in range(7):
-    y = -.55 + i*.21; m.add(cone((rng.uniform(-.08, .08), y, .93 - abs(i - 3)*.035), .075, 0, .34 + rng.uniform(0, .12), 4, rot=(rng.uniform(-15, 15) + 12, rng.uniform(-18, 18), 0)), 0x3f5a2a)
+    y = -.55 + i*.21; m.add(cone((rng.uniform(-.08, .08), y, .93 - abs(i - 3)*.035), .075, 0, .34 + rng.uniform(0, .12), 4, rot=(rng.uniform(-15, 15) + 12, rng.uniform(-18, 18), 0)), 0x7a9a2a)
 for i, (sx, y) in enumerate(((-1, -.45), (1, -.45), (-1, .5), (1, .5))):
-    m.part('leg' + str(i + 1), (sx*.25, y, .42)); m.add(cube((sx*.25, y, .2), (.15, .17, .42)), 0x5a4030)
+    m.part('leg' + str(i + 1), (sx*.25, y, .42)); m.add(cube((sx*.25, y, .2), (.15, .17, .42)), 0x6a3c22); m.add(cube((sx*.25, y - .01, .04), (.16, .19, .08)), 0x2a2018)
 
 m = Model('fenhopper')
 m.add(ico((0, 0, .42), .42, (1.15, 1.2, .62), 2, jit=.05), 0x2f8a86)
-m.add(ico((0, .05, .56), .3, (1.1, 1.1, .5), 1), 0x3fb0a2)
+m.add(ico((0, .1, .58), .34, (1.15, 1.1, .5), 1), 0x2a6f6a); m.add(ico((0, .12, .7), .2, (1.3, 1.2, .35), 1, jit=.2), 0x6a9a2a, tex='tex-moss-fur'); m.add(ico((.38, .1, .5), .12, (.5, 2.2, .8), 1), 0x7a3a5a); m.add(ico((-.38, .1, .5), .12, (.5, 2.2, .8), 1), 0x7a3a5a)
+m.add(cone((.1, .2, .76), .015, .015, .08, 5), 0xe8d8b0); m.add(cone((.1, .2, .82), .07, .01, .06, 6), 0xe8862a, shade=.03)
 m.add(cube((0, -.42, .36), (.5, .12, .06)), 0xe8d8a8, shade=0)
 for sx in (-1, 1):
-    m.add(cone((sx*.2, -.3, .55), .05, .05, .22, 5), 0x2f8a86); m.add(ico((sx*.2, -.3, .82), .09, sub=1), 0xfff0a0, shade=0)
+    m.add(cone((sx*.2, -.3, .55), .05, .05, .22, 5), 0x2f8a86); m.add(ico((sx*.2, -.3, .82), .09, sub=1), 0xf0a428, shade=0)
     m.add(cube((sx*.2, -.37, .82), (.05, .03, .08)), 0x1a1a1a, shade=0)
 for sx, pn in ((-1, 'legL'), (1, 'legR')):
     m.part(pn, (sx*.42, .2, .34))
-    m.add(cube((sx*.5, .1, .34), (.14, .5, .16), rot=(25, 0, 0)), 0x236a68); m.add(cube((sx*.52, -.05, .08), (.2, .5, .08)), 0xe0a84a)
+    m.add(cube((sx*.5, .1, .34), (.14, .5, .16), rot=(25, 0, 0)), 0x236a68); m.add(cube((sx*.52, -.05, .08), (.2, .5, .08)), 0xe8862a)
 
 for nm, big in (('wisp', False), ('wispmother', True)):
     m = Model(nm); m.parts['body']['v'] = []
     m.part('glowcore', (0, 0, .9))
-    m.add(ico((0, 0, .9), .26, (1, 1, 1.3), 2, jit=.06), 0x9af4ff, shade=.02)
-    m.add(cone((0, 0, 1.12), .16, 0, .42, 5), 0xd8fbff, shade=0)
+    m.add(ico((0, 0, .9), .26, (1, 1, 1.3), 2, jit=.06), 0x7fd0e0 if not big else 0xb078d8, shade=.02)
+    m.add(ico((0, -.08, .88), .19, (1, 1, 1.2), 2), 0xfff2c8 if not big else 0xffc890, shade=0)
+    m.add(cone((0, 0, 1.12), .16, 0, .42, 5), 0x8a3a6a if not big else 0x9a5ac8, shade=0); m.add(cone((.03, 0, 1.38), .07, 0, .22, 4, rot=(0, 30, 0)), 0xe0642a if not big else 0xc98aff, shade=0)
     m.add(cube((-.09, -.23, .95), (.06, .03, .1)), 0x16324a, shade=0); m.add(cube((.09, -.23, .95), (.06, .03, .1)), 0x16324a, shade=0)
     m.part('glowring', (0, 0, .9))
     for i in range(6 if not big else 9):
         a = i*math.pi*2/(6 if not big else 9)
-        m.add(ico((math.cos(a)*.5, math.sin(a)*.5, .9 + (i % 2)*.14 - .07), .07, (1, 1, 1.6), 1), 0x5ad0ff if not big else 0xc98aff, shade=0)
+        m.add(ico((math.cos(a)*.5, math.sin(a)*.5, .9 + (i % 2)*.14 - .07), .07, (1, 1, 1.6), 1), 0xe0703a, shade=0)
     if big:
         m.part('crown', (0, 0, .9))
         for i in range(5):
             a = i*math.pi*2/5; m.add(cone((math.cos(a)*.2, math.sin(a)*.2, 1.25), .06, 0, .3, 4), 0xe2c14a)
+        m.add(cone((0, 0, .34), .5, .2, .4, 7), 0x7a8a3a, tex='tex-leaves', shade=.12); m.add(ico((0, -.25, .72), .05, sub=1), 0xc8324a, shade=0)
     m.part('tail', (0, 0, .9))
-    for i in range(3): m.add(ico((0, .05*i, .58 - i*.17), .13 - i*.035, sub=1), 0x6ab8e8)
+    for i in range(3): m.add(ico((0, .05*i, .58 - i*.17), .13 - i*.035, sub=1), 0x5aa0c0 if not big else 0xc070c8)
 
 def golem(name, stone, moss, glow, crown=False):
-    m = Model(name)
+    m = Model(name); _add = m.add
+    m.add = lambda bm, color, part=None, shade=.07, tex=None, uv=None: _add(bm, color, part, shade, tex if tex is not None else {stone: 'tex-ember' if crown else 'tex-golem', moss: 'tex-moss-fur'}.get(color), uv)
     m.add(cube((0, 0, 1.5), (1.1, .7, .95), taper=.85), stone); m.add(cube((0, 0, .98), (.8, .58, .3)), stone)
     m.add(cube((0, -.36, 1.5), (.34, .05, .34), rot=(0, 45, 0)), glow, shade=0)
+    if not crown: m.add(cube((0, -.31, .72), (.34, .04, .52)), 0xb8405a, tex='tex-cloth'); m.add(cube((0, 0, .96), (.84, .62, .08)), 0x8a5a30)
     m.add(ico((.38, .1, 1.98), .2, (1, 1, .6), 1, jit=.2), moss); m.add(ico((-.3, .2, 1.96), .16, (1, 1, .6), 1, jit=.2), moss)
     m.part('head', (0, 0, 1.98))
     m.add(cube((0, -.02, 2.2), (.52, .5, .44), taper=.85), stone)
@@ -203,8 +247,8 @@ def golem(name, stone, moss, glow, crown=False):
         m.part(pn, (sx*.27, 0, .86)); m.add(cube((sx*.27, 0, .5), (.34, .4, .72)), stone); m.add(cube((sx*.27, -.05, .12), (.42, .56, .24)), stone)
     if crown:
         m.part('cape', (0, .36, 1.95), par='body'); m.add(cube((0, .4, 1.2), (.95, .06, 1.6), taper=.7), 0x6a1f2a)
-golem('sentinel', 0x8f8f86, 0x5f8a4a, 0x6af0ff)
-golem('warden', 0x4a4046, 0x8a3a2a, 0xffa23a, crown=True)
+golem('sentinel', 0xb0a48a, 0x6a9a2a, 0x3ae0c0)
+golem('warden', 0x6a5a5a, 0x5a8a2a, 0xffa23a, crown=True)
 
 m = Model('goat')
 m.add(cube((0, .05, .52), (.3, .7, .32)), 0xf2ede0); m.add(cube((0, .43, .62), (.08, .1, .1), rot=(-30, 0, 0)), 0xf2ede0)
@@ -346,7 +390,7 @@ m.add(cube((0, 0, .25), (1.3, 3.2, .5), taper=1.25), 0x7a5230); m.add(cube((0, 0
 out = {k: v.data() for k, v in MODELS.items()}
 tris = sum(len(p['v'])//9 for v in out.values() for p in v)
 with open(OUT, 'w') as f:
-    f.write('// Made by blender/build_models.py (Blender ' + bpy.app.version_string + '). Do not edit by hand.\nwindow.BETHANY_MODELS = ' + json.dumps(out, separators=(',', ':')) + ';\n')
+    f.write('// Made by blender/build_models.py (Blender ' + bpy.app.version_string + '). Do not edit by hand.\nwindow.BETHANY_MODELS = ' + json.dumps(out, separators=(',', ':')) + ';\nwindow.BETHANY_MODEL_TEX = ' + json.dumps(TEXNAMES) + ';\n')
 print('MODELS', len(out), 'TRIS', tris)
 
 if BLEND:

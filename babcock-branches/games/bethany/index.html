@@ -30,7 +30,29 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-rad
 .por{height:30%;width:auto;margin-bottom:.3em;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
 /* talking box */
 #dlg{position:absolute;left:4%;right:4%;bottom:3%;display:none;background:rgba(18,28,24,.95);border:.35cqw solid #c9a24a;border-radius:1.6cqw;padding:1.4cqw 2cqw;z-index:4;text-align:left}
-#dlg.on{display:block}
+#dlg.on{display:flex;gap:1.6cqw;align-items:flex-start}
+#dlgM{flex:1;min-width:0}
+#dlgP,#dlgB{flex:none;width:13cqw;height:13cqw;background-repeat:no-repeat;border-radius:1.2cqw;background-color:rgba(255,255,255,.06)}
+#dlgB{width:9cqw;height:9cqw;align-self:flex-end}
+.ic{display:inline-block;flex:none;width:1.9em;height:1.9em;vertical-align:middle;background-repeat:no-repeat;margin:-.3em .1em -.2em 0}
+.ic.big{width:4.2em;height:4.2em;margin:0}
+.ic.l{float:left;width:2.6em;height:2.6em;margin:0 .6em 0 0}
+#lvl{position:absolute;left:50%;top:17%;transform:translateX(-50%);display:none;align-items:center;gap:1.4cqw;background:rgba(18,28,24,.93);border:.3cqw solid #c9a24a;border-radius:1.6cqw;padding:1cqw 2cqw 1cqw 1cqw;z-index:3;pointer-events:none;text-align:left;font-size:clamp(10px,1.8cqw,17px);line-height:1.5;color:#eef3e6;white-space:nowrap}
+#lvl.on{display:flex}
+#lvl b{color:#f2c95a;font-size:1.5em}
+#lvl .ic.big{width:9cqw;height:9cqw}
+#title.art{align-items:flex-start;text-align:left;padding-left:36%;background:radial-gradient(ellipse at 18% 55%,#3a2416 0,#14100c 55%,#0c1210 100%)}
+#title.art h1 img{margin:0;width:min(74%,560px)}
+#heroBig{position:absolute;left:1%;bottom:0;height:98%;width:auto;max-width:35%;object-fit:contain;object-position:bottom}
+#book.art{background:#0e0a08 url(tex/panel.webp) center/100% 100% no-repeat;padding:6.5% 9.5% 10.5%}
+#book.art #bookX{right:11%;bottom:2.5%;top:auto}
+#tabs .ic{width:1.5em;height:1.5em}
+#tabs .btn{padding:.42em .85em}
+#page .gear{display:flex;flex-wrap:wrap;gap:1.6cqw;text-align:center;font-size:.9em;margin:.4em 0}
+#page .gear div{background:rgba(255,255,255,.07);border-radius:1cqw;padding:.8cqw 1.2cqw;min-width:8em}
+#page .doll{float:right;height:16em;width:auto;margin:0 0 .5em 1em;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+#page .av{height:2em;width:2em;object-fit:cover;object-position:50% 18%;border-radius:50%;vertical-align:middle;border:.12em solid #c9a24a;background:#243}
+#page .q::after{content:"";display:block;clear:both}
 #dlgN{font-weight:bold;color:#f2c95a;font-size:clamp(12px,2.3cqw,21px);margin-bottom:.2em}
 #dlgT{font-size:clamp(11px,2.05cqw,19px);line-height:1.36;color:#eef3e6;margin-bottom:.6em;white-space:pre-line}
 #dlgO{display:flex;flex-wrap:wrap;gap:.8cqw}
@@ -61,21 +83,22 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-rad
   <canvas id="hud" width="960" height="560"></canvas>
   <a class="back" id="back" href="../../">&larr; Babcock Branches</a>
   <div class="ov on" id="title">
-    <img id="hero" class="por" alt="" hidden>
+    <img id="heroBig" alt="" hidden><img id="hero" class="por" alt="" hidden>
     <h1 id="logo">BETHANY<small>ISLE OF EMBERMOSS</small></h1>
     <p>The Great Lantern of Embermoss has gone dark, and strange creatures are creeping out of the wood and the fen. Explore the island, help the people of Hearthwick, grow stronger, and light the lantern again.</p>
     <p id="how"></p>
     <div><button class="btn" id="contB">Continue</button><button class="btn alt" id="newB">New adventure</button></div>
     <button class="btn" id="fs">&#x26F6; Full screen</button>
   </div>
-  <div class="ov" id="story"><h2 id="storyH"></h2><p id="storyP"></p><button class="btn" id="storyB">Go</button></div>
+  <div class="ov" id="story"><img id="storyI" class="por" alt="" hidden><h2 id="storyH"></h2><p id="storyP"></p><button class="btn" id="storyB">Go</button></div>
   <div class="ov" id="dead"><img id="deadI" class="por" alt="" hidden><h2>Bethany was knocked out!</h2><p id="deadP"></p><button class="btn" id="deadB">Wake up in Hearthwick</button></div>
   <div class="ov" id="book">
     <div id="tabs"><button class="btn alt" data-t="quests">Quests</button><button class="btn alt" data-t="hero">Bethany</button><button class="btn alt" data-t="map">Map</button><button class="btn alt" data-t="help">Help</button></div>
     <div id="page"></div>
     <button class="btn" id="bookX">Close</button>
   </div>
-  <div id="dlg"><div id="dlgN"></div><div id="dlgT"></div><div id="dlgO"></div></div>
+  <div id="dlg"><i id="dlgP"></i><div id="dlgM"><div id="dlgN"></div><div id="dlgT"></div><div id="dlgO"></div></div><i id="dlgB"></i></div>
+  <div id="lvl"></div>
 </div></div>
 <script>
 (function(){
@@ -92,13 +115,13 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-rad
 </script>
 <script>
 // Pictures that exist in tex/ (as .webp). Anything not listed here is drawn in flat colours instead.
-window.BETHANY_TEX = "";
+window.BETHANY_TEX = "ground-grass ground-path ground-sand ground-marsh ground-rock ground-forest ground-ruins ground-barrow water sky-day sky-dusk sky-night tex-stone tex-stone-dark tex-wood tex-plaster tex-thatch tex-roof-moss tex-bark tex-leaves tex-pine tex-metal tex-cloth tex-moss-fur tex-golem tex-ember Bethany-logo Bethany-portrait Bethany-hero Bethany-win Bethany-oops Bethany-faces Bethany-face Bethany-turnaround icons-items icons-items-2 icons-skills icons-finds npc-portraits-a npc-portraits-b creatures map-parchment panel story-intro story-end";
 document.getElementById('how').innerHTML = matchMedia('(pointer:coarse)').matches
   ? '<b>How to play:</b> left thumb walks, drag the right side to look around. Buttons: ATTACK, SPELL, JUMP and TALK. The book button opens your quests, skills and map.'
   : '<b>How to play:</b> W A S D to walk, click the game then move the mouse to look (or use the arrow keys). Click or F to attack, R to cast a spell, E to talk, Space to jump, Q for a potion, 1 to swap sword and bow, 2 to change spell, J for the journal, M for the map.';
 </script>
 <script src="three.min.js"></script>
-<script src="models.js?v=1"></script>
-<script src="game.js?v=1"></script>
+<script src="models.js?v=2"></script>
+<script src="game.js?v=2"></script>
 </body>
 </html>

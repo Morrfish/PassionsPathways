@@ -69,44 +69,83 @@ function resize(){ var w = cv.clientWidth, h = cv.clientHeight; if(!w || (w === 
 
 // ---------- pictures ----------
 var loader = new T.TextureLoader();
-function tex(n, cb){ if(!have(n)) return; loader.load('tex/' + n + '.webp', function(t){ t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; cb(t); }); }
+function tex(n, cb){ if(!have(n)) return; loader.load('tex/' + n + '.webp', function(t){ t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy()); cb(t); }); }
 function cmat(color, name, rep, opt){ var m = new T.MeshLambertMaterial(Object.assign({color:color}, opt || {})); if(name) tex(name, function(t){ if(rep) t.repeat.set(rep, rep); m.map = t; m.color.set(0xffffff); m.needsUpdate = true; }); return m; }
 var IMG = {};
-['Bethany-faces', 'icons-items', 'icons-items-2', 'icons-skills', 'icons-finds', 'npc-portraits-a', 'npc-portraits-b', 'map-parchment'].forEach(function(n){ if(!have(n)) return; var i = new Image(); i.onload = function(){ IMG[n] = i; }; i.src = 'tex/' + n + '.webp'; });
+var SHEET = {'icons-items':[4, 2], 'icons-items-2':[4, 2], 'icons-skills':[4, 2], 'icons-finds':[4, 2], 'npc-portraits-a':[3, 2], 'npc-portraits-b':[3, 1], 'Bethany-faces':[4, 1], 'creatures':[7, 1]};
+function sprCss(sh, i){ var d = SHEET[sh], c = i % d[0], r = Math.floor(i/d[0]); return 'background-image:url(tex/' + sh + '.webp);background-size:' + d[0]*100 + '% ' + d[1]*100 + '%;background-position:' + (d[0] > 1 ? c*100/(d[0] - 1) : 0) + '% ' + (d[1] > 1 ? r*100/(d[1] - 1) : 0) + '%'; }
+function spr(sh, i, cls){ return have(sh) ? '<i class="ic' + (cls ? ' ' + cls : '') + '" style="' + sprCss(sh, i) + '"></i>' : ''; }
+function drawSpr(ctx, sh, i, x, y, w){ var im = IMG[sh]; if(!im) return false; var d = SHEET[sh], cw = im.width/d[0], ch = im.height/d[1]; ctx.drawImage(im, (i % d[0])*cw, Math.floor(i/d[0])*ch, cw, ch, x, y, w, w); return true; }
+var PORT = {elder:['npc-portraits-a', 0], smith:['npc-portraits-a', 1], healer:['npc-portraits-a', 2], farmer:['npc-portraits-a', 3], hunter:['npc-portraits-a', 4], witch:['npc-portraits-a', 5], merchant:['npc-portraits-b', 0], keeper:['npc-portraits-b', 1]};
+var QICON = {blade:['icons-items', 1], moss:['icons-finds', 4], hermit:['icons-finds', 6], key:['icons-items-2', 7], lantern:['icons-finds', 7], goat:['icons-finds', 3], glow:['icons-finds', 0], bow:['icons-items-2', 0], bounty:['icons-items-2', 3], runes:['icons-finds', 1]};
+var SKICON = {might:0, aim:1, lore:2, vigor:3}, SPICON = {spark:4, mend:5, frost:6}, CHICON = {moss:4, fen:5, ember:6}, FINDICON = {glowcap:0, rune:1, chest:2, goat:3, lantern:7};
+// the picture for a line of shop or reward text, found by the name of the thing in it
+function textIcon(s){ var i;
+  for(i = 0; i < WEAPONS.length; i++) if(s.indexOf(WEAPONS[i].n) >= 0) return spr('icons-items', i);
+  for(i = 0; i < ARMOURS.length; i++) if(s.indexOf(ARMOURS[i].n) >= 0) return spr('icons-items', 4 + i);
+  for(i = 1; i < BOWS.length; i++) if(s.indexOf(BOWS[i].n) >= 0) return spr('icons-items-2', i - 1);
+  for(i in CHARMS) if(i !== 'none' && s.indexOf(CHARMS[i].n) >= 0) return spr('icons-items-2', CHICON[i]);
+  for(i in SPELLS) if(s.indexOf('learn ' + SPELLS[i].n) >= 0 || s.indexOf('Learn ' + SPELLS[i].n) >= 0) return spr('icons-skills', SPICON[i]);
+  if(/potion/i.test(s)) return spr('icons-items-2', 2); return ''; }
+['Bethany-faces', 'icons-items-2', 'icons-skills', 'icons-finds', 'map-parchment'].forEach(function(n){ if(!have(n)) return; var i = new Image(); i.onload = function(){ IMG[n] = i; }; i.src = 'tex/' + n + '.webp'; });
 
 // ---------- models from Blender ----------
 var MAT_V = new T.MeshLambertMaterial({vertexColors:true}), MAT_G = new T.MeshBasicMaterial({vertexColors:true});
 var GEO = {}, tmpC = new T.Color();
-function partGeo(p){
-  var geo = new T.BufferGeometry(), n = p.v.length/3, col = new Float32Array(n*3), i, k;
-  for(i = 0; i < n/3; i++){ tmpC.setRGB(p.c[i*3]/255, p.c[i*3 + 1]/255, p.c[i*3 + 2]/255, T.SRGBColorSpace); for(k = 0; k < 3; k++){ col[(i*3 + k)*3] = tmpC.r; col[(i*3 + k)*3 + 1] = tmpC.g; col[(i*3 + k)*3 + 2] = tmpC.b; } }
-  geo.setAttribute('position', new T.BufferAttribute(new Float32Array(p.v), 3)); geo.setAttribute('color', new T.BufferAttribute(col, 3)); geo.computeVertexNormals(); return geo;
+// metres one copy of each texture covers on a model, and its average colour (so a face's own colour can tint it)
+var TEXI = {'tex-plaster':[3, 232, 190, 134], 'tex-thatch':[2.4, 201, 124, 38], 'tex-roof-moss':[2.4, 103, 71, 37], 'tex-wood':[1.8, 137, 67, 26], 'tex-stone':[2.6, 145, 139, 79], 'tex-stone-dark':[2.6, 80, 57, 53], 'tex-metal':[1.3, 58, 53, 47],
+  'tex-bark':[1.5, 123, 67, 33], 'tex-pine':[.95, 38, 61, 32], 'tex-leaves':[1.05, 70, 87, 24], 'tex-moss-fur':[1.3, 101, 125, 8], 'tex-cloth':[.55, 95, 23, 43], 'tex-golem':[1.7, 87, 100, 91], 'tex-ember':[1.7, 93, 53, 52], 'ground-rock':[1.8, 112, 102, 85], 'ground-grass':[2.5, 99, 116, 30]};
+var TN = window.BETHANY_MODEL_TEX || [], TMAT = {};
+function tmat(n){
+  if(!n) return MAT_V;
+  if(!TMAT[n]){ var face = n === 'Bethany-face', m = TMAT[n] = new T.MeshLambertMaterial(face ? {transparent:true, alphaTest:.04} : {vertexColors:true}); tex(n, function(t){ if(face) t.wrapS = t.wrapT = T.ClampToEdgeWrapping; m.map = t; m.needsUpdate = true; }); }
+  return TMAT[n];
+}
+// one geometry for a list of model parts; faces are grouped by texture. off: add each part's pivot (for whole, unjointed models)
+function buildGeo(list, off){
+  var bk = {}, names = [];
+  list.forEach(function(p){
+    var nf = p.v.length/9, ft = [], r = p.t || [], i, k, v = p.v, px = p.p[0], py = p.p[1], pz = p.p[2], ox = off ? px : 0, oy = off ? py : 0, oz = off ? pz : 0;
+    for(i = 0; i < r.length; i += 2) for(k = 0; k < r[i + 1]; k++) ft.push(r[i]);
+    for(i = 0; i < nf; i++){
+      var tn = p.uv ? 'Bethany-face' : (TN[ft[i] || 0] || ''), cr = p.c[i*3], cg = p.c[i*3 + 1], cb = p.c[i*3 + 2], a = i*9, I = null;
+      if(tn && !have(tn)){ if(p.uv){ cr = 226; cg = 168; cb = 130; } tn = ''; }
+      if(tn && !p.uv){ I = TEXI[tn]; cr = clamp(1 + (cr/I[1] - 1)*.55, .45, 1.3)*255; cg = clamp(1 + (cg/I[2] - 1)*.55, .45, 1.3)*255; cb = clamp(1 + (cb/I[3] - 1)*.55, .45, 1.3)*255; }
+      var b = bk[tn]; if(!b){ b = bk[tn] = {pos:[], col:[], uv:[]}; names.push(tn); }
+      tmpC.setRGB(cr/255, cg/255, cb/255, T.SRGBColorSpace);
+      var ux = v[a + 3] - v[a], uy = v[a + 4] - v[a + 1], uz = v[a + 5] - v[a + 2], wx = v[a + 6] - v[a], wy = v[a + 7] - v[a + 1], wz = v[a + 8] - v[a + 2];
+      var nx = Math.abs(uy*wz - uz*wy), ny = Math.abs(uz*wx - ux*wz), nz = Math.abs(ux*wy - uy*wx);
+      for(k = 0; k < 3; k++){ var x = v[a + k*3], y = v[a + k*3 + 1], z = v[a + k*3 + 2]; b.pos.push(x + ox, y + oy, z + oz); b.col.push(tmpC.r, tmpC.g, tmpC.b);
+        if(p.uv) b.uv.push(p.uv[i*6 + k*2], p.uv[i*6 + k*2 + 1]); else if(I){ x += px; y += py; z += pz; if(ny >= nx && ny >= nz) b.uv.push(x/I[0], z/I[0]); else if(nx >= nz) b.uv.push(z/I[0], y/I[0]); else b.uv.push(x/I[0], y/I[0]); } else b.uv.push(0, 0); }
+    }
+  });
+  var pos = [], col = [], uv = [], geo = new T.BufferGeometry(), mats = [];
+  names.forEach(function(n, mi){ var b = bk[n]; geo.addGroup(pos.length/3, b.pos.length/3, mi); pos = pos.concat(b.pos); col = col.concat(b.col); uv = uv.concat(b.uv); mats.push(tmat(n)); });
+  geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new T.Float32BufferAttribute(col, 3)); geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); geo.computeVertexNormals();
+  return {geo:geo, mats:mats};
 }
 function model(name, s){
-  var def = window.BETHANY_MODELS[name], grp = new T.Group(), parts = {}; if(!GEO[name]) GEO[name] = def.map(partGeo);
-  def.forEach(function(p, i){ var pg = new T.Group(); pg.add(new T.Mesh(GEO[name][i], p.n.indexOf('glow') === 0 ? MAT_G : MAT_V)); parts[p.n] = pg; pg.userData.piv = p.p; });
+  var def = window.BETHANY_MODELS[name], grp = new T.Group(), parts = {}; if(!GEO[name]) GEO[name] = def.map(function(p){ return buildGeo([p]); });
+  def.forEach(function(p, i){ var pg = new T.Group(), q = GEO[name][i]; pg.add(new T.Mesh(q.geo, p.n.indexOf('glow') === 0 ? MAT_G : q.mats)); parts[p.n] = pg; pg.userData.piv = p.p; });
   def.forEach(function(p){ var pg = parts[p.n], par = p.par && parts[p.par]; if(par){ var q = par.userData.piv; pg.position.set(p.p[0] - q[0], p.p[1] - q[1], p.p[2] - q[2]); par.add(pg); } else { pg.position.set(p.p[0], p.p[1], p.p[2]); grp.add(pg); } });
   grp.parts = parts; if(s) grp.scale.setScalar(s); return grp;
 }
-function mergedGeo(name){
-  var def = window.BETHANY_MODELS[name], pos = [], col = [];
-  def.forEach(function(p){ var gq = partGeo(p), a = gq.attributes.position.array, c = gq.attributes.color.array; for(var i = 0; i < a.length; i += 3){ pos.push(a[i] + p.p[0], a[i + 1] + p.p[1], a[i + 2] + p.p[2]); col.push(c[i], c[i + 1], c[i + 2]); } });
-  var geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new T.Float32BufferAttribute(col, 3)); geo.computeVertexNormals(); return geo;
-}
+function mergedGeo(name){ return buildGeo(window.BETHANY_MODELS[name], true); }
 var COLL = [];   // things you cannot walk through on the island: circles {x, z, r}
 var dummy = new T.Object3D();
 function scatter(name, list){
-  if(!list.length) return; var im = new T.InstancedMesh(mergedGeo(name), MAT_V, list.length);
+  if(!list.length) return; var mg = mergedGeo(name), im = new T.InstancedMesh(mg.geo, mg.mats, list.length);
   list.forEach(function(o, i){ dummy.position.set(o.x, o.y !== undefined ? o.y : heightW(o.x, o.z) - .05, o.z); dummy.rotation.set(0, o.yaw || 0, 0); dummy.scale.setScalar(o.s || 1); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); if(o.r) COLL.push({x:o.x, z:o.z, r:o.r}); });
   im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; scene.add(im); return im;
 }
 function place(name, x, z, yaw, s, r){ var m = model(name, s); m.position.set(x, x > 300 ? 0 : heightW(x, z) - .03, z); m.rotation.y = yaw || 0; scene.add(m); if(r) COLL.push({x:x, z:z, r:r}); return m; }
 
 // ---------- build the island ----------
+var SKY = null;
 (function(){
   var N = 130, S = 260, geo = new T.PlaneGeometry(S, S, N, N); geo.rotateX(-Math.PI/2);
   var pos = geo.attributes.position, n = pos.count, col = new Float32Array(n*3), uv = geo.attributes.uv, i;
-  for(i = 0; i < n; i++){ var x = pos.getX(i), z = pos.getZ(i), h = heightW(x, z); pos.setY(i, h); var s = .82 + hash(x*1.7, z*1.3)*.18 + clamp(h*.012, -.05, .1); col[i*3] = col[i*3 + 1] = col[i*3 + 2] = s; uv.setXY(i, x/9, z/9); }
+  for(i = 0; i < n; i++){ var x = pos.getX(i), z = pos.getZ(i), h = heightW(x, z); pos.setY(i, h); var s = .82 + hash(x*1.7, z*1.3)*.18 + clamp(h*.012, -.05, .1); col[i*3] = col[i*3 + 1] = col[i*3 + 2] = s; uv.setXY(i, x/4.5, z/4.5); }
   geo.setAttribute('color', new T.BufferAttribute(col, 3));
   var idx = geo.index.array, by = {}; REGN.forEach(function(k){ by[k] = []; });
   for(i = 0; i < idx.length; i += 3){ var a = idx[i], b = idx[i + 1], c = idx[i + 2], cx = (pos.getX(a) + pos.getX(b) + pos.getX(c))/3, cz = (pos.getZ(a) + pos.getZ(b) + pos.getZ(c))/3, ch = (pos.getY(a) + pos.getY(b) + pos.getY(c))/3; if(ch < -2.6) continue; by[region(cx, cz, ch)].push(a, b, c); }
@@ -114,7 +153,9 @@ function place(name, x, z, yaw, s, r){ var m = model(name, s); m.position.set(x,
   geo.setIndex(all); geo.computeVertexNormals(); scene.add(new T.Mesh(geo, mats));
   var sea = new T.Mesh(new T.PlaneGeometry(700, 700), cmat(0x3f9ab0, 'water', 60, {transparent:true, opacity:.86})); sea.rotation.x = -Math.PI/2; sea.position.y = 0; scene.add(sea);
   var pond = new T.Mesh(new T.CircleGeometry(39, 24), cmat(0x3a7a78, 'water', 8, {transparent:true, opacity:.72})); pond.rotation.x = -Math.PI/2; pond.position.set(FEN.x, .72, FEN.z); scene.add(pond);
-  if(have('sky-day')){ var sky = new T.Mesh(new T.SphereGeometry(280, 16, 10), new T.MeshBasicMaterial({side:T.BackSide, fog:false})); tex('sky-day', function(t){ sky.material.map = t; sky.material.needsUpdate = true; scene.add(sky); }); }
+  if(have('sky-day') && have('sky-dusk') && have('sky-night')){ SKY = {m:[], t:{}, cur:[null, null]};
+    for(var si = 0; si < 2; si++){ var sm = new T.Mesh(new T.SphereGeometry(240 - si*5, 24, 12, 0, 6.2832, 0, 1.8), new T.MeshBasicMaterial({side:T.BackSide, fog:false, depthWrite:false, transparent:si === 1})); sm.renderOrder = si - 5; sm.visible = false; scene.add(sm); SKY.m.push(sm); }
+    ['sky-day', 'sky-dusk', 'sky-night'].forEach(function(nm){ tex(nm, function(t){ SKY.t[nm] = t; }); }); }
 })();
 function clearOf(x, z, r){ for(var i = 0; i < KEEP.length; i++) if(dist(x, z, KEEP[i][0], KEEP[i][1]) < KEEP[i][2] + r) return false; return !onPath(x, z, 2.6 + r); }
 var KEEP = [[VIL.x, VIL.z, 22], [RUI.x, RUI.z, 31], [BAR.x, BAR.z, 9], [SHR.x, SHR.z, 7], [CAMP.x, CAMP.z, 6], [66, 41, 6], [-78, -8, 4], [-80, 28, 4], [-55, -25, 3], [80, 20, 3], [-35, -55, 3]];
@@ -203,8 +244,12 @@ function meleeDmg(){ return WEAPONS[G.p.weapon].d*(1 + G.p.sk.might*.1)*dmgMul()
 function bowDmg(){ return BOWS[G.p.bow] ? BOWS[G.p.bow].d*(1 + G.p.sk.aim*.14)*dmgMul() : 0; }
 function spellPow(){ return (1 + G.p.sk.lore*.16)*dmgMul(); }
 function xpNeed(l){ return 30 + l*40; }
+var lvlT = 0, lvlTimer = 0;
+function lvlCard(){ var el = $('lvl'); lvlT = Date.now() + 4000; if(!el || !have('Bethany-faces')) return false;
+  el.innerHTML = spr('Bethany-faces', 1, 'big') + '<div><b>Level ' + G.p.lvl + '!</b><br>Health and mana refilled. One skill point to spend:<br>' + Object.keys(SKILLS).map(function(k){ return spr('icons-skills', SKICON[k]) + ' ' + SKILLS[k][0]; }).join(' &nbsp; ') + '</div>';
+  el.classList.add('on'); clearTimeout(lvlTimer); lvlTimer = setTimeout(function(){ el.classList.remove('on'); }, 4200); return true; }
 function msg(s, big){ msgs.push({s:s, t:big ? 4.5 : 3.2, big:big}); if(msgs.length > 4) msgs.shift(); }
-function addXp(n){ G.p.xp += n; while(G.p.lvl < 12 && G.p.xp >= xpNeed(G.p.lvl)){ G.p.xp -= xpNeed(G.p.lvl); G.p.lvl++; G.p.pts++; G.p.hp = maxHp(); G.p.mp = maxMp(); msg('Level ' + G.p.lvl + '! You have a skill point to spend (open the book).', true); beep(520, .5, 'triangle', .07, 1040); } }
+function addXp(n){ G.p.xp += n; while(G.p.lvl < 12 && G.p.xp >= xpNeed(G.p.lvl)){ G.p.xp -= xpNeed(G.p.lvl); G.p.lvl++; G.p.pts++; G.p.hp = maxHp(); G.p.mp = maxMp(); if(!lvlCard()) msg('Level ' + G.p.lvl + '! You have a skill point to spend (open the book).', true); beep(520, .5, 'triangle', .07, 1040); } }
 
 // ---------- quests ----------
 // each stage: t = what the journal says, at = where the marker points
@@ -471,11 +516,14 @@ function updShots(dt){
   for(i = floats.length - 1; i >= 0; i--){ floats[i].t -= dt; floats[i].y += dt*1.4; if(floats[i].t <= 0) floats.splice(i, 1); }
   for(i = msgs.length - 1; i >= 0; i--){ msgs[i].t -= dt; if(msgs[i].t <= 0) msgs.splice(i, 1); }
 }
-var DAY = [[0, 0x1a2440, .5, .25], [.12, 0xe8a070, 1.0, .9], [.2, 0x9fc8d8, 1.7, 1.6], [.62, 0x9fc8d8, 1.7, 1.6], [.72, 0xe89a6a, 1.2, 1.0], [.8, 0x26304e, .62, .3], [1, 0x1a2440, .5, .25]], cA = new T.Color(), cB = new T.Color();
+var DAY = [[0, 0x1e2846, .55, .28, 'sky-night'], [.12, 0xe89d6d, 1.0, .9, 'sky-dusk'], [.2, 0x9fc8d8, 1.7, 1.6, 'sky-day'], [.62, 0x9fc8d8, 1.7, 1.6, 'sky-day'], [.72, 0xe89d6d, 1.2, 1.0, 'sky-dusk'], [.8, 0x1e2846, .62, .3, 'sky-night'], [1, 0x1e2846, .55, .28, 'sky-night']], cA = new T.Color(), cB = new T.Color();
+function skyMap(i, n){ var t = SKY.t[n], m = SKY.m[i]; if(t && SKY.cur[i] !== n){ SKY.cur[i] = n; m.material.map = t; m.material.needsUpdate = true; } return !!t && SKY.cur[i] === n; }
 function updSky(){
+  if(SKY){ SKY.m[0].visible = SKY.m[1].visible = false; }
   if(P.zone === 'barrow'){ scene.background.set(0x07070c); scene.fog.color.set(0x07070c); hemi.intensity = .9; sun.intensity = .25; return; }
   var t = G.time % 1, i = 0; while(i < DAY.length - 2 && DAY[i + 1][0] <= t) i++; var a = DAY[i], b = DAY[i + 1], k = (t - a[0])/(b[0] - a[0]);
   cA.set(a[1]); cB.set(b[1]); cA.lerp(cB, k); scene.background.copy(cA); scene.fog.color.copy(cA); hemi.intensity = lerp(a[2], b[2], k); sun.intensity = lerp(a[3], b[3], k);
+  if(SKY){ SKY.m[0].position.set(cam.position.x, 0, cam.position.z); SKY.m[1].position.copy(SKY.m[0].position); SKY.m[0].visible = skyMap(0, a[4]); SKY.m[1].visible = SKY.m[0].visible && a[4] !== b[4] && k > .01 && skyMap(1, b[4]); SKY.m[1].material.opacity = k; }
 }
 function update(dt){
   if(!running) return;
@@ -535,7 +583,8 @@ function botTalk(){ if(!solver || !DLG) return; var o = DLG.o, i, pick = -1; for
 var DLG = null;
 function openTalk(n, node){ node = node || TALK[n.id](); var o = (node.o || []).slice(); o.push(['Goodbye.', null, 'bye']); DLG = {n:n, o:o}; paused = true; if(document.exitPointerLock) document.exitPointerLock();
   $('dlgN').textContent = n.n; $('dlgT').textContent = node.t; var box = $('dlgO'); box.innerHTML = '';
-  o.forEach(function(op, i){ var b = document.createElement('button'); b.className = 'btn' + (op[2] === 'q' ? ' q' : op[2] === 'bye' ? ' bye' : op[2] === 'no' ? ' alt' : ' alt'); b.textContent = op[0]; if(op[2] === 'no') b.disabled = true; b.onclick = function(){ chooseTalk(i); }; box.appendChild(b); });
+  o.forEach(function(op, i){ var b = document.createElement('button'); b.className = 'btn' + (op[2] === 'q' ? ' q' : op[2] === 'bye' ? ' bye' : op[2] === 'no' ? ' alt' : ' alt'); b.innerHTML = textIcon(op[0]) + '<span></span>'; b.lastChild.textContent = op[0]; if(op[2] === 'no') b.disabled = true; b.onclick = function(){ chooseTalk(i); }; box.appendChild(b); });
+  var pt = PORT[n.id], dp = $('dlgP'), db = $('dlgB'); dp.style.cssText = pt && have(pt[0]) ? sprCss(pt[0], pt[1]) : 'display:none'; db.style.cssText = have('Bethany-faces') ? sprCss('Bethany-faces', node.o ? (G.p.hp < maxHp()*.35 ? 2 : 0) : 1) : 'display:none';
   $('dlg').classList.add('on'); }
 function closeTalk(){ DLG = null; paused = false; $('dlg').classList.remove('on'); for(var k in IN){ IN[k] = 0; PREV[k] = 1; } }
 function chooseTalk(i){ if(!DLG) return; var op = DLG.o[i], n = DLG.n, r; if(!op || op[1] === null){ closeTalk(); return; }
@@ -552,17 +601,18 @@ function drawBook(){
   var pg = $('page'), p = G.p, h = ''; Array.prototype.forEach.call(document.querySelectorAll('#tabs .btn'), function(b){ b.classList.toggle('cur', b.dataset.t === tab); });
   if(tab === 'quests'){ var act = QORDER.filter(function(id){ return qActive(id); }), done = QORDER.filter(qDone);
     h += '<h3>Quests (tap one to follow it)</h3>'; if(!act.length) h += '<p>No quests right now. Talk to the people of Hearthwick.</p>';
-    act.forEach(function(id){ var q = G.q[id], S = QUESTS[id].st[q.st]; h += '<div class="q' + (G.track === id ? ' cur' : '') + '" data-q="' + id + '"><b>' + QUESTS[id].n + (QUESTS[id].main ? ' (main story)' : '') + '</b><br>' + S.t + (S.n > 1 ? ' (' + q.n + ' of ' + S.n + ')' : '') + '</div>'; });
-    if(done.length){ h += '<h3>Finished</h3>'; done.forEach(function(id){ h += '<div class="q done"><b>' + QUESTS[id].n + '</b><br>' + QUESTS[id].done + '</div>'; }); } }
+    act.forEach(function(id){ var q = G.q[id], S = QUESTS[id].st[q.st]; h += '<div class="q' + (G.track === id ? ' cur' : '') + '" data-q="' + id + '">' + spr(QICON[id][0], QICON[id][1], 'l') + '<b>' + QUESTS[id].n + (QUESTS[id].main ? ' (main story)' : '') + '</b><br>' + S.t + (S.n > 1 ? ' (' + q.n + ' of ' + S.n + ')' : '') + '</div>'; });
+    if(done.length){ h += '<h3>Finished</h3>'; done.forEach(function(id){ h += '<div class="q done">' + spr(QICON[id][0], QICON[id][1], 'l') + '<b>' + QUESTS[id].n + '</b><br>' + QUESTS[id].done + '</div>'; }); } }
   else if(tab === 'hero'){
-    h += '<h3>Bethany, level ' + p.lvl + '</h3><p>Health ' + Math.ceil(p.hp) + ' of ' + maxHp() + ' &nbsp; Mana ' + Math.floor(p.mp) + ' of ' + maxMp() + ' &nbsp; Gold ' + p.gold + ' &nbsp; Potions ' + p.pot + '<br>' + (p.lvl < 12 ? 'Experience ' + p.xp + ' of ' + xpNeed(p.lvl) : 'Top level reached') + '</p>';
+    if(have('Bethany-turnaround')) h += '<img class="doll" src="tex/Bethany-turnaround.webp" alt="">';
+    h += '<h3>' + (have('Bethany-portrait') ? '<img class="av" src="tex/Bethany-portrait.webp" alt=""> ' : '') + 'Bethany, level ' + p.lvl + '</h3><p>' + spr('icons-skills', 3) + ' Health ' + Math.ceil(p.hp) + ' of ' + maxHp() + ' &nbsp; Mana ' + Math.floor(p.mp) + ' of ' + maxMp() + ' &nbsp; ' + spr('icons-items-2', 3) + ' Gold ' + p.gold + ' &nbsp; ' + spr('icons-items-2', 2) + ' Potions ' + p.pot + '<br>' + (p.lvl < 12 ? 'Experience ' + p.xp + ' of ' + xpNeed(p.lvl) : 'Top level reached') + '</p>';
     h += '<h3>Skills' + (p.pts ? ' (' + p.pts + ' point' + (p.pts > 1 ? 's' : '') + ' to spend)' : '') + '</h3>';
-    Object.keys(SKILLS).forEach(function(k){ h += '<div class="row"><span><b>' + SKILLS[k][0] + ' ' + p.sk[k] + '</b> &nbsp; ' + SKILLS[k][1] + '</span><button class="btn" data-sk="' + k + '"' + (p.pts ? '' : ' disabled') + '>+1</button></div>'; });
-    h += '<h3>Gear</h3><p>Sword: ' + WEAPONS[p.weapon].n + '<br>Bow: ' + (p.bow ? BOWS[p.bow].n : 'none yet') + '<br>Armour: ' + ARMOURS[p.armour].n + '</p>';
-    if(p.charms.length){ h += '<h3>Charm</h3>'; p.charms.forEach(function(c){ h += '<div class="row"><span><b>' + CHARMS[c].n + '</b> &nbsp; ' + CHARMS[c].t + '</span><button class="btn" data-ch="' + c + '"' + (p.charm === c ? ' disabled' : '') + '>' + (p.charm === c ? 'Wearing' : 'Wear') + '</button></div>'; }); }
-    h += '<h3>Spells</h3>' + (p.spells.length ? '' : '<p>None yet. The fen hermit knows some.</p>'); p.spells.forEach(function(s){ h += '<div class="row"><span><b>' + SPELLS[s].n + '</b> (' + SPELLS[s].cost + ' mana) &nbsp; ' + SPELLS[s].t + '</span><button class="btn" data-sp="' + s + '"' + (p.spell === s ? ' disabled' : '') + '>' + (p.spell === s ? 'Ready' : 'Use') + '</button></div>'; }); }
+    Object.keys(SKILLS).forEach(function(k){ h += '<div class="row">' + spr('icons-skills', SKICON[k]) + '<span><b>' + SKILLS[k][0] + ' ' + p.sk[k] + '</b> &nbsp; ' + SKILLS[k][1] + '</span><button class="btn" data-sk="' + k + '"' + (p.pts ? '' : ' disabled') + '>+1</button></div>'; });
+    h += '<h3>Gear</h3><div class="gear"><div>' + spr('icons-items', p.weapon, 'big') + '<br>' + WEAPONS[p.weapon].n + '</div><div>' + (p.bow ? spr('icons-items-2', p.bow - 1, 'big') + '<br>' + BOWS[p.bow].n : '<i class="ic big"></i><br>No bow yet') + '</div><div>' + spr('icons-items', 4 + p.armour, 'big') + '<br>' + ARMOURS[p.armour].n + '</div>' + (G.flags.key ? '<div>' + spr('icons-items-2', 7, 'big') + '<br>Crown Key</div>' : '') + '</div>';
+    if(p.charms.length){ h += '<h3>Charm</h3>'; p.charms.forEach(function(c){ h += '<div class="row">' + spr('icons-items-2', CHICON[c]) + '<span><b>' + CHARMS[c].n + '</b> &nbsp; ' + CHARMS[c].t + '</span><button class="btn" data-ch="' + c + '"' + (p.charm === c ? ' disabled' : '') + '>' + (p.charm === c ? 'Wearing' : 'Wear') + '</button></div>'; }); }
+    h += '<h3>Spells</h3>' + (p.spells.length ? '' : '<p>None yet. The fen hermit knows some.</p>'); p.spells.forEach(function(s){ h += '<div class="row">' + spr('icons-skills', SPICON[s]) + '<span><b>' + SPELLS[s].n + '</b> (' + SPELLS[s].cost + ' mana) &nbsp; ' + SPELLS[s].t + '</span><button class="btn" data-sp="' + s + '"' + (p.spell === s ? ' disabled' : '') + '>' + (p.spell === s ? 'Ready' : 'Use') + '</button></div>'; }); }
   else if(tab === 'map'){ h = '<canvas id="mapc" width="520" height="520"></canvas>'; }
-  else h = '<h3>How to play</h3><p>' + $('how').innerHTML + '</p><p>Talk to people with a gold ! over their heads. Follow the golden beam of light to your quest. Buy better gear from Dorrin and Quill, potions from Pella. If you are knocked out you wake up in the village.</p><p><button class="btn alt" id="quitB">Save and go to the title screen</button></p>';
+  else h = '<h3>How to play</h3><p>' + $('how').innerHTML + '</p><p>Talk to people with a gold ! over their heads. Follow the golden beam of light to your quest. Buy better gear from Dorrin and Quill, potions from Pella. If you are knocked out you wake up in the village.</p>' + (have('creatures') ? '<h3>Creatures of the isle</h3><div class="gear">' + ['mossling', 'thornback', 'fenhopper', 'wisp', 'sentinel', 'wispmother', 'warden'].map(function(k, i){ return '<div>' + spr('creatures', i, 'big') + '<br>' + KIND[k].n + '</div>'; }).join('') + '</div>' : '') + '<p><button class="btn alt" id="quitB">Save and go to the title screen</button></p>';
   pg.innerHTML = h; if(tab === 'map') drawMap($('mapc'));
 }
 $('page').addEventListener('click', function(e){ var t = e.target, q = t.closest ? t.closest('[data-q]') : null, p = G.p;
@@ -571,13 +621,13 @@ Array.prototype.forEach.call(document.querySelectorAll('#tabs .btn'), function(b
 $('bookX').onclick = function(){ if(Date.now() - bookAt > 450) closeBook(); };   // the tap that opened the book must not also close it
 var mapImg = null;
 function mapBase(){ if(mapImg) return mapImg; var c = document.createElement('canvas'), n = 130; c.width = c.height = n; var x = c.getContext('2d'), im = x.createImageData(n, n), col = new T.Color();
-  for(var j = 0; j < n; j++) for(var i = 0; i < n; i++){ var wx = (i/n - .5)*260, wz = (j/n - .5)*260, h = heightW(wx, wz), o = (j*n + i)*4; if(h < 0) col.set(0x3f8aa0); else { col.set(REG[region(wx, wz, h)].c); col.multiplyScalar(.8 + clamp(h*.03, 0, .3)); } im.data[o] = col.r*255; im.data[o + 1] = col.g*255; im.data[o + 2] = col.b*255; im.data[o + 3] = 255; }
+  for(var j = 0; j < n; j++) for(var i = 0; i < n; i++){ var wx = (i/n - .5)*260, wz = (j/n - .5)*260, h = heightW(wx, wz), o = (j*n + i)*4; if(h < 0) col.set(0x3f8aa0); else { col.set(REG[region(wx, wz, h)].c); col.multiplyScalar(.8 + clamp(h*.03, 0, .3)); } im.data[o] = col.r*255; im.data[o + 1] = col.g*255; im.data[o + 2] = col.b*255; im.data[o + 3] = h < 0 && have('map-parchment') ? 0 : 255; }
   x.putImageData(im, 0, 0); mapImg = c; return c; }
 function drawMap(c){ var x = c.getContext('2d'), S = c.width, k = S/260; x.imageSmoothingEnabled = true; if(IMG['map-parchment']) x.drawImage(IMG['map-parchment'], 0, 0, S, S); else { x.fillStyle = '#d9c79a'; x.fillRect(0, 0, S, S); }
-  x.drawImage(mapBase(), 0, 0, S, S); x.font = 'bold 14px ' + FONT; x.textAlign = 'center'; x.lineWidth = 3; x.strokeStyle = 'rgba(20,20,20,.8)'; x.fillStyle = '#fff';
+  var par = !!IMG['map-parchment'], mo = par ? S*.085 : 0; x.save(); if(par){ x.textAlign = 'center'; x.font = 'bold ' + S*.04 + 'px ' + FONT; x.fillStyle = '#4a2a12'; x.fillText('Isle of Embermoss', S/2, S*.105); x.globalAlpha = .9; x.translate(mo, mo*1.55); x.scale(1 - mo*2/S, 1 - mo*2.45/S); } x.drawImage(mapBase(), 0, 0, S, S); x.font = 'bold 14px ' + FONT; x.textAlign = 'center'; x.lineWidth = 3; x.strokeStyle = 'rgba(20,20,20,.8)'; x.fillStyle = '#fff';
   [['Hearthwick', VIL], ['Mossback Wood', FOR], ['Glimmerfen', FEN], ['Sunken Crown', RUI], ['Hollowbarrow', BAR], ['Old Shrine', SHR], ["Kessa's camp", CAMP]].forEach(function(l){ var px = (l[1].x + 130)*k, pz = (l[1].z + 130)*k; x.strokeText(l[0], px, pz - 8); x.fillText(l[0], px, pz - 8); x.beginPath(); x.arc(px, pz, 3, 0, 7); x.fill(); });
   var m = marker(); if(m){ var mx = m.zone === 'world' ? m.x : BAR.x, mz = m.zone === 'world' ? m.z : BAR.z; x.fillStyle = '#ffd84a'; x.beginPath(); x.arc((mx + 130)*k, (mz + 130)*k, 7, 0, 7); x.fill(); x.stroke(); }
-  var px2 = P.zone === 'world' ? P.x : BAR.x, pz2 = P.zone === 'world' ? P.z : BAR.z; x.save(); x.translate((px2 + 130)*k, (pz2 + 130)*k); x.rotate(-P.yaw + Math.PI); x.fillStyle = '#ff5a4a'; x.beginPath(); x.moveTo(0, -11); x.lineTo(7, 8); x.lineTo(-7, 8); x.closePath(); x.fill(); x.stroke(); x.restore(); }
+  var px2 = P.zone === 'world' ? P.x : BAR.x, pz2 = P.zone === 'world' ? P.z : BAR.z; x.save(); x.translate((px2 + 130)*k, (pz2 + 130)*k); x.rotate(-P.yaw + Math.PI); x.fillStyle = '#ff5a4a'; x.beginPath(); x.moveTo(0, -11); x.lineTo(7, 8); x.lineTo(-7, 8); x.closePath(); x.fill(); x.stroke(); x.restore(); x.restore(); }
 
 // ---------- the screen on top of the 3D ----------
 var BTN = {attack:{x:880, y:470, r:56, s:'ATTACK'}, cast:{x:770, y:505, r:42, s:'SPELL'}, jump:{x:905, y:352, r:40, s:'JUMP'}, use:{x:795, y:398, r:42, s:'TALK'}, potion:{x:690, y:520, r:30, s:'POTION'}, swap:{x:932, y:262, r:26, s:'BOW'}, next:{x:700, y:452, r:26, s:'NEXT'}, book:{x:925, y:36, r:26, s:'BOOK'}};
@@ -593,10 +643,11 @@ function drawHud(){
   if(P.zone === 'world') NPCS.forEach(function(n){ var d = dist(n.x, n.z, P.x, P.z); if(d > 45) return; var s = proj(n.x, heightW(n.x, n.z) + 2.5, n.z); if(!s) return; var mk = npcMark(n.id); if(mk){ g.font = 'bold 30px ' + FONT; g.textAlign = 'center'; g.lineWidth = 5; g.strokeStyle = '#3a2a08'; g.fillStyle = mk === '?' ? '#8fe0c8' : '#ffd84a'; g.strokeText(mk, s.x, s.y); g.fillText(mk, s.x, s.y); } if(d < 9){ g.font = 'bold 13px ' + FONT; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.7)'; g.fillStyle = '#fff'; g.strokeText(n.n, s.x, s.y + 16); g.fillText(n.n, s.x, s.y + 16); } });
   floats.forEach(function(f){ var s = proj(f.x, f.y, f.z); if(!s) return; g.font = 'bold 20px ' + FONT; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.75)'; g.fillStyle = f.c; g.globalAlpha = clamp(f.t*2, 0, 1); g.strokeText(f.s, s.x, s.y); g.fillText(f.s, s.x, s.y); g.globalAlpha = 1; });
   // bars
-  bar(16, 14, 230, 16, p.hp/maxHp(), '#e2574c', Math.ceil(p.hp) + ' / ' + maxHp()); bar(16, 36, 180, 13, p.mp/maxMp(), '#4a9ae8', Math.floor(p.mp) + ' / ' + maxMp()); bar(16, 55, 180, 7, p.lvl < 12 ? p.xp/xpNeed(p.lvl) : 1, '#f2c95a');
-  g.font = 'bold 14px ' + FONT; g.textAlign = 'left'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.7)'; g.fillStyle = '#fff'; var l1 = 'Level ' + p.lvl + '   Gold ' + p.gold + '   Potions ' + p.pot; g.strokeText(l1, 16, 82); g.fillText(l1, 16, 82);
-  var l2 = (p.useBow && p.bow ? BOWS[p.bow].n : WEAPONS[p.weapon].n) + (p.spell ? '   Spell: ' + SPELLS[p.spell].n : ''); g.fillStyle = '#cfe8dc'; g.strokeText(l2, 16, 100); g.fillText(l2, 16, 100);
-  if(p.pts){ g.fillStyle = '#ffd84a'; var l3 = 'Skill point to spend! Open the book' + (showTouch ? '' : ' (J)'); g.strokeText(l3, 16, 118); g.fillText(l3, 16, 118); }
+  var hx = 16; if(IMG['Bethany-faces']){ g.fillStyle = 'rgba(10,16,14,.6)'; g.beginPath(); g.arc(45, 41, 34, 0, 7); g.fill(); g.save(); g.beginPath(); g.arc(45, 41, 32, 0, 7); g.clip(); drawSpr(g, 'Bethany-faces', P.flash > 0 || p.hp < maxHp()*.3 ? 2 : P.atk > 0 ? 3 : lvlT > Date.now() ? 1 : 0, 9, 3, 72); g.restore(); g.lineWidth = 2.5; g.strokeStyle = '#c9a24a'; g.beginPath(); g.arc(45, 41, 33, 0, 7); g.stroke(); hx = 88; }
+  bar(hx, 14, 230, 16, p.hp/maxHp(), '#e2574c', Math.ceil(p.hp) + ' / ' + maxHp()); bar(hx, 36, 180, 13, p.mp/maxMp(), '#4a9ae8', Math.floor(p.mp) + ' / ' + maxMp()); bar(hx, 55, 180, 7, p.lvl < 12 ? p.xp/xpNeed(p.lvl) : 1, '#f2c95a');
+  g.font = 'bold 14px ' + FONT; g.textAlign = 'left'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.7)'; g.fillStyle = '#fff'; var l1 = 'Level ' + p.lvl, gx = hx + g.measureText(l1 + '  ').width; g.strokeText(l1, hx, 82); g.fillText(l1, hx, 82); [[3, p.gold, 'Gold '], [2, p.pot, 'Potions ']].forEach(function(q){ var s2 = drawSpr(g, 'icons-items-2', q[0], gx, 65, 22) ? ' ' + q[1] : q[2] + q[1]; if(s2.charAt(0) === ' ') gx += 22; g.strokeText(s2, gx, 82); g.fillText(s2, gx, 82); gx += g.measureText(s2 + '   ').width; });
+  var l2 = (p.useBow && p.bow ? BOWS[p.bow].n : WEAPONS[p.weapon].n) + (p.spell ? '   Spell: ' + SPELLS[p.spell].n : ''); g.fillStyle = '#cfe8dc'; g.strokeText(l2, hx, 100); g.fillText(l2, hx, 100);
+  if(p.pts){ g.fillStyle = '#ffd84a'; var l3 = 'Skill point to spend! Open the book' + (showTouch ? '' : ' (J)'); g.strokeText(l3, hx, 118); g.fillText(l3, hx, 118); }
   // boss bar
   var boss = null; ents.forEach(function(e){ if(e.k.boss && !e.dead && e.zone === P.zone && e.st !== 'idle' && e.st !== 'home') boss = e; });
   if(boss){ bar(280, 40, 400, 16, boss.hp/boss.k.hp, '#c9508f', boss.k.n); }
@@ -608,7 +659,7 @@ function drawHud(){
   // messages
   g.textAlign = 'center'; msgs.forEach(function(m2, j){ g.font = 'bold ' + (m2.big ? 22 : 17) + 'px ' + FONT; g.globalAlpha = clamp(m2.t, 0, 1); g.lineWidth = 5; g.strokeStyle = 'rgba(0,0,0,.8)'; g.fillStyle = m2.big ? '#ffd84a' : '#fff'; g.strokeText(m2.s, W/2, 150 + j*28); g.fillText(m2.s, W/2, 150 + j*28); g.globalAlpha = 1; });
   // what you can do here
-  var nt = paused ? null : nearThing(); if(nt){ var lab = (showTouch ? '' : 'E: ') + (nt.label || 'Talk to ' + nt.n); g.font = 'bold 18px ' + FONT; var tw = g.measureText(lab).width + 30; g.fillStyle = 'rgba(10,16,14,.75)'; rr(W/2 - tw/2, H - 150, tw, 32, 16); g.fill(); g.fillStyle = '#ffe9a8'; g.fillText(lab, W/2, H - 128); }
+  var nt = paused ? null : nearThing(); if(nt){ var lab = (showTouch ? '' : 'E: ') + (nt.label || 'Talk to ' + nt.n); g.font = 'bold 18px ' + FONT; var tw = g.measureText(lab).width + 30; g.fillStyle = 'rgba(10,16,14,.75)'; rr(W/2 - tw/2, H - 150, tw, 32, 16); g.fill(); g.fillStyle = '#ffe9a8'; g.fillText(lab, W/2, H - 128); if(FINDICON[nt.kind] !== undefined) drawSpr(g, 'icons-finds', FINDICON[nt.kind], W/2 - tw/2 - 46, H - 158, 46); }
   if(!showTouch && !paused && document.pointerLockElement !== cv && G.clock < 25){ g.font = '14px ' + FONT; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText('Click the game to look around with the mouse (Esc lets go). Arrow keys turn too.', W/2, H - 20); }
   // touch buttons
   if(showTouch && !paused){ for(var k in BTN){ var b = BTN[k]; if(k === 'use' && !nt) continue; if(k === 'swap' && !p.bow) continue; if(k === 'next' && p.spells.length < 2) continue; if(k === 'cast' && !p.spell) continue; if(k === 'potion' && !p.pot) continue;
@@ -668,7 +719,7 @@ function begin(state){
   shots.forEach(function(s){ scene.remove(s.mesh); }); shots = []; floats = []; msgs = []; G.dead = false; G.clock = 0;
   resetP(); resetEnts(); running = true; paused = false; show(null); for(var k in IN){ IN[k] = 0; PREV[k] = 1; }
 }
-function story(h, p, pic, cb){ $('storyH').textContent = h; $('storyP').innerHTML = p; var s = $('story'); s.classList.toggle('pic', have(pic)); s.style.backgroundImage = have(pic) ? 'linear-gradient(rgba(8,14,12,.55),rgba(8,14,12,.8)),url(tex/' + pic + '.webp)' : ''; paused = true; show('story'); $('storyB').onclick = function(){ paused = false; show(null); if(cb) cb(); }; }
+function story(h, p, pic, cb){ $('storyH').textContent = h; $('storyP').innerHTML = p; var s = $('story'); s.classList.toggle('pic', have(pic)); s.style.backgroundImage = have(pic) ? 'linear-gradient(rgba(8,14,12,.55),rgba(8,14,12,.8)),url(tex/' + pic + '.webp)' : ''; var si = $('storyI'), wn = pic === 'story-end' && have('Bethany-win'); si.hidden = !wn; if(wn) si.src = 'tex/Bethany-win.webp'; paused = true; show('story'); $('storyB').onclick = function(){ paused = false; show(null); if(cb) cb(); }; }
 function ending(){ if(document.exitPointerLock) document.exitPointerLock(); story('The Great Lantern is lit!', 'Golden light pours over the Isle of Embermoss. The mosslings scurry back to their burrows, the fen falls quiet, and down in Hearthwick the whole village is cheering your name.<br><br>You finished the main story, Bethany. You can keep exploring, finish the other quests and find every chest.', 'story-end'); beep(392, 1.2, 'triangle', .07, 784); }
 function menu(){ running = false; if(document.exitPointerLock) document.exitPointerLock(); $('contB').style.display = load() ? '' : 'none'; show('title'); }
 $('newB').onclick = function(){ if(load() && !confirm('Start a new adventure? Your saved one will be replaced.')) return; begin(fresh()); save();
@@ -676,7 +727,9 @@ $('newB').onclick = function(){ if(load() && !confirm('Start a new adventure? Yo
 $('contB').onclick = function(){ var s = load(); if(s) begin(s); };
 $('deadB').onclick = revive;
 if(have('Bethany-logo')) $('logo').innerHTML = '<img src="tex/Bethany-logo.webp" alt="Bethany: Isle of Embermoss">';
-if(have('Bethany-portrait')){ $('hero').src = 'tex/Bethany-portrait.webp'; $('hero').hidden = false; }
+if(have('Bethany-hero')){ $('heroBig').src = 'tex/Bethany-hero.webp'; $('heroBig').hidden = false; $('title').classList.add('art'); } else if(have('Bethany-portrait')){ $('hero').src = 'tex/Bethany-portrait.webp'; $('hero').hidden = false; }
+if(have('panel')) $('book').classList.add('art');
+Array.prototype.forEach.call(document.querySelectorAll('#tabs .btn'), function(b){ var q = {quests:['icons-finds', 5], hero:['icons-skills', 3], map:['icons-finds', 4], help:['icons-finds', 7]}[b.dataset.t]; if(q) b.innerHTML = spr(q[0], q[1]) + ' ' + b.innerHTML; });
 if(have('Bethany-oops')){ $('deadI').src = 'tex/Bethany-oops.webp'; $('deadI').hidden = false; }
 
 // ---------- the loop ----------
@@ -693,12 +746,14 @@ menu(); requestAnimationFrame(frame);
 addEventListener('pagehide', save);
 
 // ---------- for testing ----------
+var showM = null;
 window.__bethany = {
   start:function(cont){ manual = true; begin(cont ? (load() || fresh()) : fresh()); }, manual:function(b){ manual = !!b; }, solver:function(b){ solver = !!b; botIn = null; for(var k in IN) IN[k] = 0; }, menu:menu,
   step:function(dt){ step(dt); }, draw:render, key:function(k, d){ hook[k] = d ? 1 : 0; }, look:function(yaw, pitch){ camYaw = yaw; if(pitch !== undefined) camPitch = pitch; },
   teleport:function(x, z, zone){ if(zone && zone !== P.zone) setZone(zone, x, z); else { P.x = x; P.z = z; P.y = height(x, z, P.zone); camSnap = true; } },
   talk:function(id){ openTalk(npcBy(id)); }, choose:chooseTalk, book:openBook, closeBook:closeBook, save:save, give:function(o){ for(var k in o) G.p[k] = o[k]; }, hurt:function(d){ hurtPlayer(d); }, revive:revive, place:function(name){ return {VIL:VIL, FOR:FOR, FEN:FEN, RUI:RUI, BAR:BAR, SHR:SHR, CAMP:CAMP, GATE:GATE}[name]; },
-  height:heightW,
+  height:heightW, time:function(t){ G.time = t; }, zoom:function(d){ camDist = d; }, face:function(y){ P.yaw = y; hero.rotation.y = y; },
+  showModel:function(name, sc, dx, dz){ if(showM) scene.remove(showM); showM = null; if(name){ showM = model(name, sc || 1); showM.position.set(P.x + dx, P.y, P.z + dz); showM.rotation.y = Math.atan2(-dx, -dz); scene.add(showM); } }, xp:function(n){ addXp(n); }, ending:ending,
   state:function(){ var p = G.p, m = marker(); return {running:running, paused:paused, dead:!!G.dead, atk:P.atk > 0, useBow:G.p.useBow, spell:G.p.spell, overlay:['title', 'story', 'dead', 'book'].filter(function(k){ return $(k).classList.contains('on'); })[0] || null, zone:P.zone, x:P.x, y:P.y, z:P.z, yaw:P.yaw, camYaw:camYaw, hp:p.hp, maxHp:maxHp(), mp:p.mp, lvl:p.lvl, xp:p.xp, pts:p.pts, sk:p.sk, gold:p.gold, pot:p.pot, weapon:WEAPONS[p.weapon].n, armour:ARMOURS[p.armour].n, bow:p.bow, spells:p.spells.slice(), charm:p.charm, track:G.track,
     quests:QORDER.map(function(id){ var q = G.q[id]; return id + ':' + (!q ? '-' : q.done ? 'done' : q.st + '/' + q.n); }), done:QORDER.filter(qDone).length, total:QORDER.length, flags:Object.keys(G.flags), kills:G.kills, deaths:G.deaths || 0, clock:G.clock, time:G.time, marker:m, dialog:DLG ? {who:DLG.n.id, text:$('dlgT').textContent, opts:DLG.o.map(function(o){ return o[0]; })} : null,
     near:(function(){ var t = nearThing(); return t ? (t.label || t.n) : null; })(), ents:ents.filter(function(e){ return !e.dead && e.zone === P.zone && dist(e.x, e.z, P.x, P.z) < 40; }).map(function(e){ return {kind:e.kind, x:e.x, z:e.z, hp:e.hp, st:e.st}; })}; }
