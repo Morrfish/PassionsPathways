@@ -68,9 +68,33 @@ body{font-family:"Trebuchet MS",system-ui,sans-serif;color:var(--ink);min-height
 .x{background:none;border:0;font:inherit;color:#cbb8ea;cursor:pointer;margin-left:10px;text-decoration:underline}
 @media (max-width:600px){.grid.small .ribbon .q{font-size:12px}.grid{grid-template-columns:1fr 1fr;gap:16px 12px}.grid.small{grid-template-columns:repeat(4,1fr);gap:10px 8px}.shelf{padding:12px 12px 16px}.name{font-size:14px}.open{grid-template-columns:1fr}.open .box{max-width:190px;margin:0 auto}}
 @media (prefers-reduced-motion:reduce){.box,.open{transition:none;animation:none}}
+/* splash: shown once per visit before the library */
+.splash{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2vh;overflow:hidden;cursor:pointer;
+  background:var(--night) url(art/bg-sky.webp) center/cover no-repeat;transition:opacity .5s,transform .5s}
+html.splashing .splash{display:flex}html.splashing body{overflow:hidden}
+.splash.bye{opacity:0;transform:scale(1.06);pointer-events:none}
+.splash .sl{width:min(760px,92vw,78vh);height:auto;filter:drop-shadow(0 12px 22px rgba(0,0,0,.7));animation:spop .9s cubic-bezier(.2,1.4,.4,1) both}
+.splash p{margin:0;font-weight:bold;font-size:clamp(15px,3vw,22px);color:var(--cream);text-shadow:0 2px 6px #000;animation:sfade .6s .5s both;text-align:center;padding:0 12px}
+.splash .btn{font-size:clamp(18px,3.4vw,26px);padding:.5em 1.6em;animation:sfade .6s .8s both,spulse 1.6s 1.6s infinite}
+.splash .strip{position:absolute;left:0;bottom:2vh;display:flex;gap:14px;width:max-content;animation:sroll 60s linear infinite;opacity:.9}
+.splash .strip img{height:min(17vh,150px);width:auto;border-radius:8px;box-shadow:0 6px 14px rgba(0,0,0,.6);display:block}
+.splash{padding-bottom:calc(min(17vh,150px) + 5vh)}
+@media (max-height:520px){.splash .strip{display:none}.splash{padding-bottom:0}.splash .sl{width:min(760px,92vw,105vh)}}
+@keyframes spop{from{transform:scale(.3) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes sfade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes spulse{50%{transform:scale(1.07)}}
+@keyframes sroll{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.splash .sl,.splash p,.splash .btn,.splash .strip{animation:none}}
 </style>
+<script>try{ if(!sessionStorage.getItem('bb-splash')) document.documentElement.className += ' splashing'; }catch(e){}</script>
 </head>
 <body>
+<div class="splash" id="splash" role="dialog" aria-label="Welcome to Babcock Branches">
+  <img class="sl" src="art/logo.webp" alt="Babcock Branches" width="1000" height="667">
+  <p>Our family game library: 16 games, one starring each of us.</p>
+  <button class="btn" id="splashGo" type="button">&#9654; Come on in</button>
+  <div class="strip" id="splashStrip" aria-hidden="true"></div>
+</div>
 <div class="wrap">
   <div class="top"><a href="../">&larr; Home</a></div>
   <header class="logo">
@@ -94,7 +118,7 @@ body{font-family:"Trebuchet MS",system-ui,sans-serif;color:var(--ink);min-height
     </div>
   </div>
 </div>
-<script src="games.js?v=26"></script>
+<script src="games.js?v=27"></script>
 <script>
 (function(){
   var T = window.FAMILY_TREE, last = null;
@@ -146,6 +170,15 @@ body{font-family:"Trebuchet MS",system-ui,sans-serif;color:var(--ink);min-height
   veil.addEventListener('click', function(e){ if(e.target === veil) hide(); });
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && veil.classList.contains('on')) hide(); });
 })();
+  // splash: once per visit; tap, click or any key lets you in
+  (function(){
+    var sp = document.getElementById('splash'), root = document.documentElement; if(!sp || !/splashing/.test(root.className)) return;
+    var strip = document.getElementById('splashStrip'), covers = [];
+    window.FAMILY_TREE.families.forEach(function(f){ f.people.concat(f.kids || []).forEach(function(g){ if(g.ready && g.cover) covers.push(g.cover); }); });
+    covers.concat(covers).forEach(function(c){ var i = new Image(); i.src = c; i.alt = ''; strip.appendChild(i); });
+    function go(){ try{ sessionStorage.setItem('bb-splash', '1'); }catch(e){} sp.classList.add('bye'); document.removeEventListener('keydown', go); setTimeout(function(){ root.className = root.className.replace(' splashing', ''); }, 520); }
+    sp.addEventListener('click', go); document.addEventListener('keydown', go); document.getElementById('splashGo').focus();
+  })();
 </script>
 </body>
 </html>
