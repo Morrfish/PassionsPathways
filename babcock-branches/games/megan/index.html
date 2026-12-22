@@ -28,6 +28,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-rad
 .lv{font:inherit;font-weight:bold;font-size:clamp(10px,1.9cqw,17px);padding:.5em .2em;border:0;border-radius:12px;background:#a8542a;color:#fff;box-shadow:0 4px 0 #5f2a12;cursor:pointer}
 .lv.done{background:#3d6a58;box-shadow:0 4px 0 #1f3a30}.lv.lock{background:#3a332c;box-shadow:0 4px 0 #1c1814;opacity:.6;cursor:default}
 .lv:active{transform:translateY(2px)}
+.top{display:flex;align-items:center;justify-content:center;gap:2.5cqw;width:100%}.top h1.logo{flex:0 0 42%;max-width:400px}.top h1.logo img{width:100%}
+#titlePic{line-height:0}#titlePic img{height:17cqw;max-height:215px;width:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+#end{background:rgba(22,12,6,.96)}#endPic{height:52%;margin-bottom:.4em}#endPic img{height:100%;width:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
 #fs{position:absolute;right:1.2%;bottom:1.5%;margin:0;font-size:clamp(11px,2cqw,16px);background:#4a3a2a;box-shadow:0 4px 0 #241a10}
 </style>
 </head>
@@ -36,7 +39,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-rad
   <canvas id="c" width="960" height="560"></canvas>
   <a class="back" id="back" href="../../">&larr; Babcock Branches</a>
   <div class="ov on" id="title">
-    <h1 class="logo" id="logo">Megan: The Locked Library</h1>
+    <div class="top"><div id="titlePic"></div><h1 class="logo" id="logo">Megan: The Locked Library</h1></div>
     <p>Megan read too late and the old library locked itself! With her cat Krillan and his sun charm, search eight rooms and solve word puzzles to find the way out.</p>
     <p><b>How to play:</b> tap things to search. Solve word hunts, crosswords and jumbles to find each door's secret word. The <b>cat</b> button sends Krillan where Megan can't go, the <b>sun</b> button shines a beam that shows hidden writing, and the <b>charm</b> gives a hint.</p>
     <div class="lvh">Pick a room (escape one to open the next)</div>
@@ -44,6 +47,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-rad
     <button class="btn" id="fs">&#x26F6; Full screen</button>
   </div>
   <div class="ov" id="end">
+    <div id="endPic"></div>
     <h2 id="endT"></h2><p id="endP"></p>
     <div><button class="btn" id="endA">Play again</button><button class="btn alt" id="endB">Rooms</button></div>
   </div>
@@ -62,10 +66,11 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-rad
 })();
 // Art that exists in sprites/ (as <name>.webp). Add a name here when its picture arrives; everything else is drawn in code.
 window.MEGAN_ART = ['logo','bg-reading','bg-kids','bg-map','bg-stacks','bg-office','bg-clock','bg-study','bg-hall','bg-vent','bg-undershelf','bg-shelftop',
-  'cat-things','charm','cube-tray','fx','icons','items','krillan-faces','krillan-moves','krillan-portrait','krillan-walk','letter-tile','objects','paper'];
+  'cat-things','charm','cube-tray','fx','icons','items','krillan-faces','krillan-moves','krillan-portrait','krillan-walk','letter-tile','objects','paper',
+  'megan-idle','megan-walk','megan-solve','megan-faces','megan-portrait','megan-win','megan-stuck','megan-krillan','story-intro','story-end'];
 </script>
-<script src="sprites/meta.js?v=1"></script>
+<script src="sprites/meta.js?v=2"></script>
 <script src="words.js?v=1"></script>
-<script src="game.js?v=1"></script>
+<script src="game.js?v=2"></script>
 </body>
 </html>
