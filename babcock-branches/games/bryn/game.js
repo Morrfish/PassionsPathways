@@ -169,7 +169,12 @@ function bridge(x, y, s){   // backbend, hands and feet on the floor at y
   g.restore();
 }
 function poseFig(k, x, y, s){   // 0 chalk, 1 splits, 2 bridge, 3 stretch. y = floor
-  if(figBox('bryn-poses', [2, 0, 1, 3][k], x, y, 290*s, 160*s)) return;
+  var ci = [2, 0, 1, 3][k], pf = frm('bryn-poses', ci);
+  if(pf && s > 1){   // big picture: every pose at the same body size (the bridge cell is drawn larger in the art)
+    var pk = .8*[1, .72, 1, 1][ci], pw = pf[2]*pk, ph = pf[3]*pk;
+    g.drawImage(img['bryn-poses'], pf[0], pf[1], pf[2], pf[3], x - pw/2, y - ph, pw, ph); return;
+  }
+  if(figBox('bryn-poses', ci, x, y, 290*s, 160*s)) return;
   if(k === 0){ standing(x, y, s, PO.chalk); g.fillStyle = 'rgba(255,255,255,.85)'; [[34, -92, 13], [48, -104, 9], [26, -108, 8]].forEach(function(c){ g.beginPath(); g.arc(x + c[0]*s, y + c[1]*s, c[2]*s, 0, 7); g.fill(); }); }
   else if(k === 1) girl(x, y - 8*s, s, PO.splits);
   else if(k === 2) bridge(x, y, s);
@@ -619,7 +624,7 @@ EV.push({id:'chalk', name:'Chalk and Stretch', how:'Bryn does a move. Tap the bu
   },
   draw:function(e){
     gym('floor', '#5a3a1a', '#d0a04a', '#3a4fa8', 380);
-    if(e.ph === 'wait'){ if(!fig('bryn-idle', 1, 480, 406, 205)) standing(480, 380, 1.4, PO.stand); txt('Ready...', 480, 120, 36); }
+    if(e.ph === 'wait'){ if(!fig('bryn-idle', 1, 480, 406, 234)) standing(480, 380, 1.4, PO.stand); txt('Ready...', 480, 120, 36); }
     else {
       poseFig(e.want, 480, frm('bryn-poses', 0) ? 406 : 385, 1.45); txt(POSE[e.want] + '!', 480, 120, 46, '#ffd84a');
       if(e.ph === 'go'){ g.fillStyle = 'rgba(0,0,0,.45)'; rr(330, 150, 300, 16, 8); g.fill(); g.fillStyle = '#4ad66d'; rr(330, 150, Math.max(16, 300*(1 - e.rt/e.tl)), 16, 8); g.fill(); }
