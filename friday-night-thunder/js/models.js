@@ -116,7 +116,7 @@ function target(anim, t, sp, o) {
   const s = Math.sin, c = Math.cos; Object.assign(o, Z);
   switch (anim) {
     case 'run': case 'carry': case 'back': {
-      const f = t * (7 + sp * 1.5), k = anim === 'back' ? -.55 : 1, a = Math.min(1, .35 + sp / 9);
+      const f = t, k = anim === 'back' ? -.55 : 1, a = Math.min(1, .35 + sp / 9);
       o.thL = -s(f) * .95 * a * k; o.thR = s(f) * .95 * a * k; o.shL = Math.max(0, c(f) * 1.3 + .25) * a; o.shR = Math.max(0, -c(f) * 1.3 + .25) * a;
       o.uaL = s(f) * .8 * a; o.uaR = -s(f) * .8 * a; o.faL = -1.25; o.faR = -1.25; o.lean = anim === 'back' ? -.08 : .22 * a + .08; o.y = Math.abs(s(f)) * .05 * a;
       if (anim === 'carry') { o.uaR = -.35; o.faR = -1.9; o.uaRz = .15; }
@@ -148,12 +148,18 @@ function target(anim, t, sp, o) {
   }
   return o;
 }
-const tmp = {};
+const tmp = {}, box = new T.Box3(), v3 = new T.Vector3();
 FNT.pose = function (m, anim, animT, speed, dt) {
   const n = m.n; if (!n.Hips) return;
   const o = target(anim, animT, speed || 0, tmp), k = Math.min(1, dt * (anim === 'flatten' || anim === 'throw' || anim === 'kick' ? 30 : 14)), c = m.cur;
   for (const key in Z) c[key] = (c[key] === undefined ? o[key] : c[key] + (o[key] - c[key]) * k);
   n.Hips.position.y = m.hipY + c.hips; m.body.rotation.x = c.tilt; m.body.position.y = c.y + (Math.abs(c.tilt) > .2 ? Math.abs(Math.sin(c.tilt)) * .3 : 0);
+  // a body that is leaning over or lying down is measured and set on the grass, so nobody sinks into the field
+  if (Math.abs(c.tilt) > .25 || c.y < -.04 || c.hips < -.02) {
+    m.root.updateWorldMatrix(true, true); box.setFromObject(m.body); const base = m.root.getWorldPosition(v3).y, low = box.min.y - base, sy = m.root.scale.y || 1;
+    const lying = anim === 'down' || anim === 'facedown' || (anim === 'flatten' && animT > .3);
+    if (low < .02 || lying) m.body.position.y += (.02 - low) / sy;
+  }
   n.Torso.rotation.x = c.lean; n.Torso.rotation.y = c.twist; n.Head.rotation.x = c.head;
   n.UpperArmL.rotation.x = c.uaL; n.UpperArmR.rotation.x = c.uaR; n.UpperArmL.rotation.z = c.uaLz; n.UpperArmR.rotation.z = c.uaRz;
   n.ForearmL.rotation.x = c.faL; n.ForearmR.rotation.x = c.faR;
@@ -161,28 +167,30 @@ FNT.pose = function (m, anim, animT, speed, dt) {
 };
 
 /* ---------- the field, drawn on a canvas: 120 x 53.33 yards, 20 pixels to the yard ---------- */
-FNT.drawField = function (home, away, homeLogo) {
+FNT.drawField = function (home, away, homeLogo, st) {
+  st = st || FNT.defaultStadium();
   const PX = 20, W = Math.round(53.333 * PX), H = 120 * PX, c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
   if (A.grass) { g.fillStyle = g.createPattern(A.grass, 'repeat'); g.fillRect(0, 0, W, H); } else { g.fillStyle = '#2f7a34'; g.fillRect(0, 0, W, H); }
-  for (let i = 0; i < 20; i++) if (i % 2) { g.fillStyle = 'rgba(0,0,0,.09)'; g.fillRect(0, (10 + i * 5) * PX, W, 5 * PX); }
+  if (st.turfOn) { g.globalAlpha = .82; g.fillStyle = st.turf; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
+  if (st.stripes !== false) for (let i = 0; i < 20; i++) if (i % 2) { g.fillStyle = 'rgba(0,0,0,.09)'; g.fillRect(0, (10 + i * 5) * PX, W, 5 * PX); }
   // end zones: canvas y = 0 is the home team's own goal (world z = -60)
   const ez = (y0, team, flip) => {
-    g.fillStyle = team.colors[0]; g.globalAlpha = .88; g.fillRect(0, y0, W, 10 * PX); g.globalAlpha = 1;
+    g.fillStyle = st.ezOwn ? st.ez : team.colors[0]; g.globalAlpha = .88; g.fillRect(0, y0, W, 10 * PX); g.globalAlpha = 1;
     g.save(); g.translate(W / 2, y0 + 5 * PX); if (flip) g.rotate(Math.PI);
     g.font = '900 ' + 6.2 * PX + 'px Impact, "Arial Black", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    const tx = team.mascot.toUpperCase(); let fs = 6.2 * PX; while (g.measureText(tx).width > W * .9 && fs > 20) { fs -= 4; g.font = '900 ' + fs + 'px Impact, "Arial Black", sans-serif'; }
+    const tx = ((!flip && st.ezText) || team.mascot).toUpperCase(); let fs = 6.2 * PX; while (g.measureText(tx).width > W * .9 && fs > 20) { fs -= 4; g.font = '900 ' + fs + 'px Impact, "Arial Black", sans-serif'; }
     g.lineWidth = 6; g.strokeStyle = FNT.lum(team.colors[1]) > .5 ? '#111' : '#fff'; g.fillStyle = team.colors[1] === team.colors[0] ? '#fff' : team.colors[1]; g.strokeText(tx, 0, 6); g.fillText(tx, 0, 6); g.restore();
   };
   ez(0, home, false); ez(110 * PX, away, true);
-  g.strokeStyle = '#fff'; g.fillStyle = '#fff'; g.lineWidth = 4;
+  g.strokeStyle = g.fillStyle = st.lines || '#fff'; g.lineWidth = 4;
   g.strokeRect(3, 3, W - 6, H - 6);
   for (let y = 10; y <= 110; y += 5) { g.lineWidth = y === 10 || y === 110 ? 8 : 3; g.beginPath(); g.moveTo(0, y * PX); g.lineTo(W, y * PX); g.stroke(); }
   g.lineWidth = 2; const hash = 53.333 / 3 * PX;
   for (let y = 11; y < 110; y++) if (y % 5) for (const x of [8, hash, W - hash, W - 8]) { g.beginPath(); g.moveTo(x - 6, y * PX); g.lineTo(x + 6, y * PX); g.stroke(); }
   g.font = 'bold ' + 3 * PX + 'px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
   for (let y = 20; y <= 100; y += 10) { const n = String(50 - Math.abs(60 - y)); for (const [x, r] of [[9 * PX, Math.PI / 2], [W - 9 * PX, -Math.PI / 2]]) { g.save(); g.translate(x, y * PX); g.rotate(r); g.fillText(n[0] + ' ' + n[1], 0, 0); g.restore(); } }
-  if (homeLogo) { const s = 14 * PX, r = Math.min(s / homeLogo.width, s / homeLogo.height); g.globalAlpha = .9; g.save(); g.translate(W / 2, 60 * PX); g.rotate(Math.PI); g.drawImage(homeLogo, -homeLogo.width * r / 2, -homeLogo.height * r / 2, homeLogo.width * r, homeLogo.height * r); g.restore(); g.globalAlpha = 1; }
+  if (homeLogo && st.midLogo !== false) { const s = 14 * PX, r = Math.min(s / homeLogo.width, s / homeLogo.height); g.globalAlpha = .9; g.save(); g.translate(W / 2, 60 * PX); g.rotate(Math.PI); g.drawImage(homeLogo, -homeLogo.width * r / 2, -homeLogo.height * r / 2, homeLogo.width * r, homeLogo.height * r); g.restore(); g.globalAlpha = 1; }
   return c;
 };
 FNT.YD = YD;

@@ -50,7 +50,7 @@ FNT.newSeason = function (name, teamIds, o) {
     for (let i = 0; i < n / 2; i++) { const a = ids[i], b = ids[n - 1 - i]; if (a && b) games.push((w + i) % 2 ? { h: a, a: b } : { h: b, a: a }); }
     weeks.push(games); ids.splice(1, 0, ids.pop());
   }
-  return { id: FNT.uid(), name, mode: o.mode || 'arcade', quarter: o.quarter, teams: teamIds.slice(), weeks, week: 0, playoffs: null, champ: null, playoffSize: Math.min(o.playoffs == null ? 4 : o.playoffs, teamIds.length >= 4 ? 4 : teamIds.length >= 2 ? 2 : 0), pstats: {} };
+  return { id: FNT.uid(), name, mode: o.mode || 'arcade', quarter: o.quarter, teams: teamIds.slice(), weeks, week: 0, playoffs: null, champ: null, playoffSize: (() => { let want = o.playoffs == null ? 4 : o.playoffs, n = teamIds.length; while (want > n) want /= 2; return want < 2 ? 0 : want; })(), state: !!o.state, pstats: {} };
 };
 FNT.standings = function (s) {
   const m = {}; s.teams.forEach(id => m[id] = { id, w: 0, l: 0, pf: 0, pa: 0 });
@@ -70,11 +70,14 @@ FNT.advanceSeason = function (s) {
     if (s.week < s.weeks.length) return;
     const st = FNT.standings(s);
     if (s.playoffSize < 2) { s.champ = st[0].id; return; }
-    s.playoffs = [s.playoffSize === 4 ? [{ h: st[0].id, a: st[3].id, seed: [1, 4] }, { h: st[1].id, a: st[2].id, seed: [2, 3] }] : [{ h: st[0].id, a: st[1].id, seed: [1, 2] }]]; return;
+    // seed 1 hosts the last seed, 2 hosts the next to last, and so on; winners then meet so the top seeds stay apart
+    const n = s.playoffSize, rd = []; for (let i = 0; i < n / 2; i++) rd.push({ h: st[i].id, a: st[n - 1 - i].id, seed: [i + 1, n - i] }); s.playoffs = [rd]; return;
   }
   const rd = s.playoffs[s.playoffs.length - 1]; if (!rd.every(g => g.score)) return;
   const win = rd.map(g => g.score[0] > g.score[1] ? g.h : g.a);
-  if (win.length === 1) s.champ = win[0]; else s.playoffs.push([{ h: win[0], a: win[1] }]);
+  if (win.length === 1) s.champ = win[0]; else { const nx = []; for (let i = 0; i < win.length / 2; i++) nx.push({ h: win[i], a: win[win.length - 1 - i] }); s.playoffs.push(nx); }
 };
+// what a playoff round is called, by how many games it has
+FNT.roundName = function (s, games) { const n = games.length; return s.state ? (n === 1 ? 'State Championship' : n === 2 ? 'State Semifinals' : n === 4 ? 'Regional Finals' : 'Regional Semifinals') : (n === 1 ? 'Championship game' : n === 2 ? 'Semifinals' : n === 4 ? 'Quarterfinals' : 'First round'); };
 FNT.simSeasonGame = function (s, g) { const h = FNT.team(g.h), a = FNT.team(g.a); if (!h || !a) { g.score = h ? [2, 0] : [0, 2]; FNT.advanceSeason(s); return; } FNT.recordGame(s, g, FNT.simGame(h, a, s.mode)); };
 })();
