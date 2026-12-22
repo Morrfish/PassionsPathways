@@ -3,7 +3,7 @@
 (function () {
 'use strict';
 const FNT = window.FNT = window.FNT || {}, T = window.THREE, V = FNT.view = {}, $ = id => document.getElementById(id), esc = s => FNT.esc(s);
-let R, scene, cam, stadium, field, fieldTex, ball, losLine, ftdLine, scoreCv, scoreTex, looks = [], models = {}, holders = [], sprites = {}, coaches = [], sparks = [], G = null, camDir = 1, camSnap = true;
+let R, scene, cam, stadium, field, fieldTex, ball, losLine, ftdLine, scoreCv, scoreTex, looks = [], models = {}, holders = [], sprites = {}, coaches = [], sparks = [], extras = [], crowd = null, hype = [0, 0], sadT = [0, 0], lastScore = [0, 0], G = null, camDir = 1, camSnap = true;
 const focus = new T.Vector3(), camPos = new T.Vector3(), look = new T.Vector3(), lookNow = new T.Vector3(), tmpV = new T.Vector3();
 const BTN_COL = { a: '#22c55e', b: '#ef4444', x: '#3b82f6', y: '#eab308', rb: '#e5e7eb' };
 
@@ -27,7 +27,7 @@ V.init = function () {
   losLine = lm(0x38bdf8); ftdLine = lm(0xfacc15); [losLine, ftdLine].forEach(l => { l.rotation.x = -Math.PI / 2; l.position.y = .04; scene.add(l); });
   scoreCv = document.createElement('canvas'); scoreCv.width = 512; scoreCv.height = 256; scoreTex = new T.CanvasTexture(scoreCv); scoreTex.flipY = false; scoreTex.encoding = T.sRGBEncoding;
   const ss = stadium && stadium.getObjectByName('ScoreScreen'); if (ss) ss.traverse(o => { if (o.isMesh) o.material = new T.MeshBasicMaterial({ map: scoreTex }); });
-  V.applyStadium(null);
+  { const t = FNT.save && FNT.save.teams; if (t && t.length) V.showStadium(FNT.stadiumOf(t[0]), t[0], t[1] || t[0]); else V.applyStadium(null); }
   addEventListener('resize', size); size();
   let last = performance.now();
   (function loop(now) { requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000); last = now; if (FNT.inGame || (G && G.phase === 'final')) FNT.tick(dt); else { FNT.pollInput(); FNT.menuTick && FNT.menuTick(dt); V.idle(dt); } })(last);
@@ -46,11 +46,11 @@ V.begin = function (g) {
   const home = G.teams[0].team, away = G.teams[1].team;
   looks = [FNT.makeLook(home, 'home'), FNT.makeLook(away, 'away')];
   V.showStadium(G.o.stadium || FNT.stadiumOf(home), home, away);
-  (V.posts || []).forEach((p, i) => p.traverse(o => { if (o.isMesh && o.material.name === 'PostPad') { o.material = o.material.clone(); o.material.name = 'PostPad'; o.material.color.set(i ? away.colors[0] : home.colors[0]); } }));
+  (V.posts || []).forEach((p, i) => p.traverse(o => { if (o.isMesh && o.material.name === 'PostPad') { o.material = o.material.clone(); o.material.name = 'PostPad'; o.material.color.set(i ? away.colors[0] : home.colors[0]).convertSRGBToLinear(); } }));
   [home, away].forEach((t, i) => { const n = Math.min(4, Math.max(1, (t.coaches || []).length)); for (let k = 0; k < n; k++) { const c = FNT.makeCoach(t); c.position.set((i ? 1 : -1) * 30.5, 0, -12 + k * 8); c.rotation.y = i ? -Math.PI / 2 : Math.PI / 2; scene.add(c); coaches.push(c); } });
   $('hud').classList.remove('hide'); $('menus').classList.add('hide'); V.score(); V.banner(null); V.meter(null); V.huddle(null); V.patChoice(false); V.pause(false);
   $('turbo').innerHTML = G.humans.map(h => '<div class="tb" style="--c:' + h.color + '"><b>P' + (h.idx + 1) + '</b><i><u id="tb' + h.idx + '"></u></i></div>').join('');
-  camSnap = true;
+  camSnap = true; lastScore = [0, 0]; hype = [0, 0]; sadT = [0, 0];
 };
 /* ----- the stadium: time of day, colors and which parts are there, all from a stadium description ----- */
 const TOD = { night: { sky: 0x0a1326, dark: .42, hemi: .95, sun: .33 }, dusk: { sky: 0x4a3a66, dark: .68, hemi: 1.0, sun: .42 }, day: { sky: 0x86bdf0, dark: 1, hemi: 1.12, sun: .5 } };
@@ -59,16 +59,18 @@ V.applyStadium = function (st, home, away) {
   scene.background.setHex(t.sky); scene.fog.color.setHex(t.sky); V.hemi.intensity = t.hemi; V.suns.forEach(l => l.intensity = t.sun); V.stars.visible = st.time === 'night' || !st.time;
   const main = home ? home.colors[0] : '#1d4fb5';
   for (const k in sm) { const m = sm[k]; m.color.copy(m.userData.base);
-    if (k === 'Track') m.color.set(st.trackColor); else if (k === 'Bleacher') m.color.set(st.stands); else if (k === 'TeamAccent') m.color.set(st.accentOwn ? st.accent : main);
+    if (k === 'Track') m.color.set(st.trackColor); else if (k === 'Bleacher') m.color.set(st.stands); else if (k === 'TeamAccent') m.color.set(st.accentOwn ? st.accent : main).convertSRGBToLinear();
     else if (k === 'CrowdHome') m.color.set(0xffffff).lerp(new T.Color(main), .35); else if (k === 'CrowdAway') m.color.set(0xffffff).lerp(new T.Color(away ? away.colors[0] : '#888888'), .35);
     if (!/ScoreScreen|Crowd/.test(k) && !(k === 'Lamp' && st.time !== 'day')) m.color.multiplyScalar(k === 'Ground' || k === 'Leaves' ? Math.min(t.dark, .55) : t.dark); }
+  buildCrowd(); const flat = !crowd || crowd.flat;
+  if (crowd && !crowd.flat) crowd.sides.forEach((sd, i) => { const on = i ? st.awayStands !== false && st.crowd === 'full' : st.crowd !== 'none'; sd.meshes.forEach(m => m.visible = on); crowdColors(sd, i ? (away || home) : home); });
   if (!stadium) return;
-  const vis = { Track: st.track, Fence: st.fence, BleachersAway: st.awayStands, CrowdAway: st.awayStands && st.crowd === 'full', CrowdHome: st.crowd !== 'none', PressBox: st.pressBox, Lights: st.lights, Scoreboard: st.scoreboard, ScoreScreen: st.scoreboard, FieldHouse: st.fieldHouse, Trees: st.trees };
+  const vis = { Track: st.track, Fence: st.fence, BleachersAway: st.awayStands, CrowdAway: flat && st.awayStands && st.crowd === 'full', CrowdHome: flat && st.crowd !== 'none', PressBox: st.pressBox, Lights: st.lights, Scoreboard: st.scoreboard, ScoreScreen: st.scoreboard, FieldHouse: st.fieldHouse, Trees: st.trees };
   stadium.children.forEach(c => { if (c.name in vis) c.visible = vis[c.name] !== false; });
 };
 // dress the stadium and paint the field for these teams (also used by the stadium editor, behind the menus)
 V.showStadium = function (st, home, away) {
-  V.init(); away = away || home; V.applyStadium(st, home, away);
+  V.init(); away = away || home; V.applyStadium(st, home, away); sideline(st, home, away);
   const paint = im => { const c = FNT.drawField(home, away, im, st); if (fieldTex) fieldTex.dispose(); fieldTex = new T.CanvasTexture(c); fieldTex.encoding = T.sRGBEncoding; fieldTex.anisotropy = R.capabilities.getMaxAnisotropy(); field.material.map = fieldTex; field.material.needsUpdate = true; };
   paint(null); const mine = V.fieldJob = {}; FNT.logoImage(home, im => { if (V.fieldJob === mine) paint(im); });
 };
@@ -79,7 +81,7 @@ V.end = function () { $('hud').classList.add('hide'); $('menus').classList.remov
 function holder(pl) {
   const key = pl.team + ':' + pl.d.id; let h = models[key];
   if (!h) {
-    const m = FNT.makePlayer(looks[pl.team], pl.d), g = new T.Group(); g.add(m.root);
+    const m = (G.o.mascots && FNT.makeMascot(looks[pl.team].team, .95)) || FNT.makePlayer(looks[pl.team], pl.d), g = new T.Group(); g.add(m.root);
     const sh = new T.Mesh(holder.sg || (holder.sg = new T.CircleGeometry(.75, 16)), holder.sm || (holder.sm = new T.MeshBasicMaterial({ color: 0, transparent: true, opacity: .32, depthWrite: false }))); sh.rotation.x = -Math.PI / 2; sh.position.y = .03; g.add(sh);
     const ring = new T.Mesh(holder.rg || (holder.rg = new T.RingGeometry(.85, 1.15, 24)), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .9, depthWrite: false, side: T.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.position.y = .05; g.add(ring);
     const sp = new T.Sprite(btnSprite('a')); sp.position.y = 3.6; sp.renderOrder = 9; g.add(sp);
@@ -87,6 +89,70 @@ function holder(pl) {
   }
   return h;
 }
+
+/* ----- the sidelines and the stands: mascots, cheerleaders and a crowd that reacts ----- */
+const STANDS = [{ s: -1, x0: 40.6, rows: 14, L: 80, aisles: [-20, 0, 20] }, { s: 1, x0: 40.6, rows: 8, L: 50, aisles: [-8.3, 8.3] }], dummy = new T.Object3D(), tint = new T.Color();
+function buildCrowd() {
+  const mode = (FNT.save && FNT.save.settings.crowd3d) || 'full'; if (crowd && crowd.mode === mode) return;
+  if (crowd) crowd.sides.forEach(sd => sd.meshes.forEach(m => { scene.remove(m); m.dispose(); }));
+  crowd = { mode, sides: [], flat: true }; const down = FNT.fanGeo('Fan'), up = FNT.fanGeo('FanUp'); if (mode === 'flat' || !down) return;
+  crowd.flat = false; const fill = mode === 'light' ? .36 : .8; let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  STANDS.forEach(S => {
+    const seats = [];
+    for (let i = 0; i < S.rows; i++) for (let z = -S.L / 2 + .7; z < S.L / 2 - .6; z += .8) { if (S.aisles.some(a => Math.abs(z - a) < 1) || rnd() > fill) continue; seats.push({ x: S.s * (S.x0 + i * .9 + .52), y: 1.2 + i * .45 - .34, z: z + (rnd() - .5) * .2, ph: rnd() * 6.283, k: .78 + rnd() * .16, r: rnd(), r2: rnd() }); }
+    const n = seats.length, a = new T.InstancedMesh(down.shirt, new T.MeshLambertMaterial({ color: 0xffffff }), n), b = new T.InstancedMesh(down.rest, new T.MeshLambertMaterial({ vertexColors: true }), n);
+    const sd = { S, seats, meshes: [a, b], down, up, arms: false, moving: true }; a.frustumCulled = b.frustumCulled = false;
+    seats.forEach((q, i) => { const v = .62 + q.r2 * .38; b.setColorAt(i, tint.setRGB(v, v * .97, v * .95)); a.setColorAt(i, tint.setRGB(1, 1, 1)); });
+    scene.add(a, b); crowd.sides.push(sd); place(sd, 0, 0);
+  });
+}
+function place(sd, h, t) {
+  const rot = -sd.S.s * Math.PI / 2, [a, b] = sd.meshes;
+  sd.seats.forEach((q, i) => { dummy.position.set(q.x, q.y + (h > 0 ? Math.abs(Math.sin(t * 7 + q.ph)) * .42 * Math.min(1, h) * (.4 + q.r) : 0), q.z); dummy.rotation.set(0, rot + (q.r2 - .5) * .3, 0); dummy.scale.setScalar(q.k * FNT.YD * .78); dummy.updateMatrix(); a.setMatrixAt(i, dummy.matrix); b.setMatrixAt(i, dummy.matrix); });
+  a.instanceMatrix.needsUpdate = b.instanceMatrix.needsUpdate = true;
+}
+const NEUTRAL = ['#f2f2f2', '#c9ccd2', '#3b4252', '#1f2937', '#6b7280', '#d8c9a8'];
+function crowdColors(sd, team) {
+  const key = team.id + team.colors.join(); if (sd.key === key) return; sd.key = key; const a = sd.meshes[0];
+  sd.seats.forEach((q, i) => a.setColorAt(i, tint.set(q.r < .58 ? team.colors[0] : q.r < .74 ? team.colors[1] : NEUTRAL[Math.floor(q.r2 * NEUTRAL.length)]).convertSRGBToLinear()));
+  a.instanceColor.needsUpdate = true;
+}
+function sideline(st, home, away) {
+  extras.forEach(e => scene.remove(e.m.root)); extras = [];
+  [home, away].forEach((t, i) => {
+    const sx = i ? 1 : -1, face = -sx * Math.PI / 2; if (i && away === home) return;
+    if (st.mascots !== false) { const m = FNT.makeMascot(t); if (m) extras.push({ m, team: i, kind: 'mascot', x: sx * 30.4, z: i ? 22 : -22, face }); }
+    if (st.cheer !== false && (!i || st.awayStands !== false)) for (let k = 0; k < 6; k++) { const m = FNT.makeCheer(t, k); if (m) extras.push({ m, team: i, kind: 'cheer', x: sx * 36.4, z: (k - 2.5) * 2.7, face, k }); }
+  });
+  extras.forEach(e => { e.m.root.position.set(e.x, 0, e.z); e.m.root.rotation.y = e.face; scene.add(e.m.root); });
+}
+let liveT = 0;
+function lively(dt) {
+  liveT += dt;
+  for (let i = 0; i < 2; i++) { hype[i] = Math.max(0, hype[i] - dt); sadT[i] = Math.max(0, sadT[i] - dt); }
+  if (crowd && !crowd.flat) crowd.sides.forEach((sd, i) => { const h = hype[i]; if (h > 0 || sd.moving) { const up = h > .25; if (up !== sd.arms && sd.up) { sd.arms = up; sd.meshes[0].geometry = (up ? sd.up : sd.down).shirt; sd.meshes[1].geometry = (up ? sd.up : sd.down).rest; } place(sd, h, liveT); sd.moving = h > 0; } });
+  for (const e of extras) {
+    const h = hype[e.team] > 0, sad = sadT[e.team] > 0; let a;
+    if (e.kind === 'cheer') a = h ? 'cheer' : sad ? 'idle' : 'pom';
+    else { a = h ? 'celebrate' : sad ? 'sad' : ['dance', 'wave', 'dance', 'idle'][Math.floor(liveT / 4.5 + e.team) % 4]; e.m.root.position.z = e.z + Math.sin(liveT * .25 + e.team * 2) * 7; }
+    e.m.t += dt; FNT.pose(e.m, a, e.m.t, 0, dt || .016);
+  }
+}
+V.debug = () => ({ cam, scene, R });
+V.cheerFor = function (team, secs) { hype[team] = Math.max(hype[team], secs || 3); };
+// a picture of a team's helmet for the menus. dir 1 = facing right, -1 = facing left. cb can be called twice (again once the logo has loaded)
+V.helmetShot = (function () {
+  let r, sc, cm; const cache = {};
+  return function (team, dir, cb) {
+    const key = team.id + dir + JSON.stringify(team.uniform.helmet) + String(FNT.logoSrc(team) || '').slice(-48); if (cache[key]) return cb(cache[key]);
+    if (!FNT.assets.player) return;
+    if (!r) { const cv = document.createElement('canvas'); cv.width = cv.height = 512; r = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true }); r.outputEncoding = T.sRGBEncoding; sc = new T.Scene(); cm = new T.PerspectiveCamera(20, 1, .1, 20); sc.add(new T.HemisphereLight(0xffffff, 0x2a3a55, 1.0)); const d = new T.DirectionalLight(0xffffff, .75); d.position.set(1, 3, 5); sc.add(d); cm.position.set(0, .2, 1.75); cm.lookAt(0, .15, 0); }
+    const look = FNT.makeLook(team, 'home'), m = FNT.makePlayer(look, { num: 1, pos: 'QB', skin: 0, acc: { visor: true } }), head = m.n.Head; if (!head) return;
+    const g = new T.Group(); head.position.set(0, 0, 0); head.rotation.set(0, dir * 1.12, 0); g.add(head); head.traverse(o => { if (o.isMesh && o.userData.mat === 'Skin') o.visible = false; });
+    const shoot = () => { sc.add(g); r.render(sc, cm); sc.remove(g); cb(cache[key] = r.domElement.toDataURL()); };
+    shoot(); look.onLogo = shoot;
+  };
+})();
 
 /* ----- camera ----- */
 V.cut = function () { if (!G) return; camDir = G.poss === 0 ? 1 : -1; camSnap = true; };
@@ -140,6 +206,8 @@ V.draw = function (g, dt) {
   // thunder glow
   G.teams.forEach((t, i) => { const m = looks[i] && looks[i].mats.Jersey; if (m) { if (t.thunderPlays > 0) m.emissive.setRGB(.35 + Math.sin(G.t * 12) * .2, .3 + Math.sin(G.t * 12) * .15, 0); else m.emissive.setRGB(0, 0, 0); } });
   for (let i = sparks.length - 1; i >= 0; i--) { const s = sparks[i]; s.userData.t += dt; const k = s.userData.t / .45; s.scale.setScalar(1 + k * 5); s.material.opacity = Math.max(0, .9 * (1 - k)); if (k >= 1) { scene.remove(s); sparks.splice(i, 1); } }
+  G.teams.forEach((t, i) => { if (t.score > lastScore[i]) { hype[i] = 6; sadT[1 - i] = 4; } lastScore[i] = t.score; });
+  lively(dt);
   camera(dt);
   R.render(scene, cam);
   // little things on the scoreboard that change every frame
@@ -150,7 +218,7 @@ V.draw = function (g, dt) {
   const st = G.phase + G.down + Math.round(G.los) + Math.round(G.ftd) + G.poss; if (st !== V.lastSit) { V.lastSit = st; V.situation(); }
 };
 // when no game is on: a slow fly-around of the empty stadium behind the menus
-V.idle = function (dt) { if (!R || FNT.previewBusy) return; V.it = (V.it || 0) + dt; const a = V.it * .06; cam.position.set(Math.sin(a) * 75, 26 + Math.sin(a * 2) * 6, Math.cos(a) * 95); cam.lookAt(0, 2, 0); R.render(scene, cam); };
+V.idle = function (dt) { if (!R || FNT.previewBusy) return; V.it = (V.it || 0) + dt; const a = V.it * .06; if (Math.floor(V.it / 9) !== Math.floor((V.it - dt) / 9)) hype[Math.floor(V.it / 9) % 2] = 2.6; lively(dt); cam.position.set(Math.sin(a) * 75, 26 + Math.sin(a * 2) * 6, Math.cos(a) * 95); cam.lookAt(0, 2, 0); R.render(scene, cam); };
 V.spark = function (x, z) { const s = new T.Mesh(new T.RingGeometry(.5, .8, 20), new T.MeshBasicMaterial({ color: 0xfff7ae, transparent: true, opacity: .9, depthWrite: false, side: T.DoubleSide })); s.rotation.x = -Math.PI / 2; s.position.set(x, .3, z); s.userData.t = 0; scene.add(s); sparks.push(s); const f = $('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); };
 V.pop = function (x, z, text) { tmpV.set(x, 3, z).project(cam); const e = document.createElement('div'); e.className = 'pop'; e.textContent = text; e.style.left = (tmpV.x * .5 + .5) * 100 + '%'; e.style.top = (-tmpV.y * .5 + .5) * 100 + '%'; $('pops').appendChild(e); setTimeout(() => e.remove(), 1100); };
 
@@ -202,18 +270,18 @@ V.preview = (function () {
   function loop(now) {
     if (!canvas || !canvas.isConnected) { stop(); return; } raf = requestAnimationFrame(loop);
     const dt = Math.min(.05, (now - t0) / 1000); t0 = now; if (!drag) yaw += dt * .5;
-    if (model) { model.root.rotation.y = yaw; model.t += dt; FNT.pose(model, 'idle', model.t, 0, dt); }
+    if (model) { model.root.rotation.y = yaw; model.t += dt; FNT.pose(model, model.anim || 'idle', model.t, 0, dt); }
     const w = canvas.clientWidth, h = canvas.clientHeight; if (canvas.width !== w || canvas.height !== h) { r.setSize(w, h, false); cm.aspect = w / h; cm.updateProjectionMatrix(); }
     r.render(sc, cm);
   }
   function stop() { cancelAnimationFrame(raf); if (r) { r.dispose(); r.forceContextLoss && r.forceContextLoss(); } r = canvas = model = null; }
   return {
-    show(cv, team, player, kit, zoomHead) {
+    show(cv, team, player, kit, zoomHead, kind) {
       if (canvas !== cv) { stop(); canvas = cv; r = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); r.outputEncoding = T.sRGBEncoding; sc = new T.Scene(); cm = new T.PerspectiveCamera(30, 1, .1, 50); sc.add(new T.HemisphereLight(0xffffff, 0x445566, 1.05)); const d = new T.DirectionalLight(0xffffff, .55); d.position.set(2, 4, 5); sc.add(d);
         cv.onpointerdown = e => { drag = [e.clientX, yaw]; cv.setPointerCapture(e.pointerId); }; cv.onpointermove = e => { if (drag) yaw = drag[1] + (e.clientX - drag[0]) * .012; }; cv.onpointerup = () => drag = null; t0 = performance.now(); raf = requestAnimationFrame(loop); }
       if (model) sc.remove(model.root);
-      look = FNT.makeLook(team, kit || 'home'); model = FNT.makePlayer(look, player); sc.add(model.root);
-      if (zoomHead) { cm.position.set(0, 2.15, 2.6); cm.lookAt(0, 2.1, 0); } else { cm.position.set(0, 1.6, 5.4); cm.lookAt(0, 1.2, 0); }
+      if (kind === 'mascot' && FNT.assets.mascot) { model = FNT.makeMascot(team, .8); model.anim = 'dance'; } else { look = FNT.makeLook(team, kit || 'home'); model = FNT.makePlayer(look, player); } sc.add(model.root);
+      if (kind === 'mascot') { cm.position.set(0, 1.45, 5.2); cm.lookAt(0, 1.2, 0); } else if (zoomHead) { cm.position.set(0, 2.15, 2.6); cm.lookAt(0, 2.1, 0); } else { cm.position.set(0, 1.6, 5.4); cm.lookAt(0, 1.2, 0); }
     }, stop
   };
 })();
