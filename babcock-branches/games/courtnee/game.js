@@ -535,14 +535,14 @@ function throwBall(kind, x, y, vx, vy, bounce){ var e = mkBad(kind, x, y); e.vx 
 function updBoss(dt, pb){
   var B = S.boss, p = S.p, pcx = p.x + p.w/2;
   if(B.dead){ B.tmr -= dt; return; }
-  B.inv -= dt; B.t += dt;
+  B.inv -= dt; B.t += dt; B.thr -= dt; B.zap -= dt;
   if(!B.awake){ if(pcx > B.a - 40){ B.awake = true; say(HINT.boss, 4); } else return; }
   B.tmr -= dt;
   if(B.kind === 'yeti'){
     B.dir = pcx < B.x ? -1 : 1;
     if(B.st === 'idle'){
       if(Math.abs(pcx - B.x) > 130) B.x += B.dir*55*dt;
-      if(B.tmr <= 0){ B.n++; if(B.n % 3 === 0){ B.st = 'crouch'; B.tmr = .7; } else { throwBall('snowball', B.x + B.dir*50, B.y - 50, B.dir*250, -200, 0); B.tmr = B.hp <= 3 ? 1.6 : 2.3; beep(260, .1, 'sine', .04); } }
+      if(B.tmr <= 0){ B.n++; if(B.n % 3 === 0){ B.st = 'crouch'; B.tmr = .7; } else { throwBall('snowball', B.x + B.dir*50, B.y - 50, B.dir*250, -200, 0); B.thr = .45; B.tmr = B.hp <= 3 ? 1.6 : 2.3; beep(260, .1, 'sine', .04); } }
     } else if(B.st === 'crouch'){ if(B.tmr <= 0){ B.st = 'leap'; B.vy = -780; B.vx = Math.max(-330, Math.min(330, (pcx - B.x)/.87)); } }
     else if(B.st === 'leap'){ B.vy += 1800*dt; B.y += B.vy*dt; B.x += B.vx*dt; if(B.y >= GR*T){ B.y = GR*T; B.st = 'idle'; B.tmr = 1.4; S.shake = .25; beep(90, .3, 'square', .07, 40); puff(B.x, B.y, '#fff', 12, 260); } }
     B.x = Math.max(B.a + 60, Math.min(B.b - 60, B.x));
@@ -551,7 +551,7 @@ function updBoss(dt, pb){
     var ty = low ? 400 : 300; B.y += Math.max(-140*dt, Math.min(140*dt, ty - B.y));
     if(B.sw <= -6) B.sw = 3.2;
     B.x = (B.a + B.b)/2 + Math.sin(B.t*.55 + 1.2)*((B.b - B.a)/2 - 130);
-    if(B.tele){ B.tele.t -= dt; if(B.tele.t <= 0){ if(Math.abs(pcx - B.tele.x) < 46) hurt(false); S.fx.push({x:B.tele.x, y:0, vx:0, vy:0, life:.25, max:.25, bolt:1}); beep(1200, .2, 'sawtooth', .06, 100); S.shake = .12; B.tele = null; } }
+    if(B.tele){ B.tele.t -= dt; if(B.tele.t <= 0){ if(Math.abs(pcx - B.tele.x) < 46) hurt(false); S.fx.push({x:B.tele.x, y:0, vx:0, vy:0, life:.25, max:.25, bolt:1}); beep(1200, .2, 'sawtooth', .06, 100); S.shake = .12; B.zap = .35; B.tele = null; } }
     else if(B.tmr <= 0){ B.tele = {x:pcx, t:.9}; B.tmr = B.hp <= 4 ? 1.9 : 2.7; beep(700, .08, 'square', .03); }
     B.bug -= dt;
     if(B.bug <= 0){ B.bug = 6; var nb = 0; S.ents.forEach(function(e){ if(e.fromBoss && !e.dead) nb++; }); if(nb < 2){ var sb = mkBad('spark', B.x, 330); sb.fromBoss = true; sb.hx = Math.max(B.a + 130, Math.min(B.b - 130, B.x)); sb.hy = 350; S.ents.push(sb); } }
@@ -722,10 +722,13 @@ function drawBad(e){
 }
 function drawBoss(){
   var B = S.boss, x = B.x - S.cam, y = B.y - CAMY;
-  if(B.dead){ if(B.tmr > 1){ g.globalAlpha = B.tmr - 1; } else return; }
+  if(B.dead){ if(B.tmr > 0){ g.globalAlpha = Math.min(1, B.tmr*1.6); } else return; }
   if(B.inv > 0 && Math.floor(S.t*20) % 2) g.globalAlpha = .45;
-  var im = img['boss-' + B.kind], sc = B.kind === 'yeti' ? 175 : B.kind === 'storm' ? 150 : 215, sq = B.st === 'crouch' ? .85 : 1;
-  if(im){ var w = im.width*sc/im.height, flip = B.kind === 'glutton' || (B.kind === 'yeti' && B.dir > 0); g.save(); g.translate(x, y + (B.kind === 'storm' ? 34 : 6)); g.scale(flip ? -1 : 1, sq); if(B.st === 'suck') g.translate(Math.sin(S.t*40)*2, 0); g.drawImage(im, -w/2, -sc, w, sc); g.restore(); }
+  // boss sheets are 2x2: waiting, attacking, hurt, beaten. All three are drawn facing left. D = size of one cell on screen.
+  var im = img['boss-' + B.kind], D = B.kind === 'yeti' ? 178 : B.kind === 'storm' ? 183 : 255, sq = B.st === 'crouch' ? .85 : 1;
+  var pose = B.dead ? 3 : B.inv > 0 ? 2 : (B.kind === 'yeti' ? B.thr > 0 : B.kind === 'storm' ? !!B.tele || B.zap > 0 : B.st === 'suck' || B.st === 'spit' || B.st === 'wave') ? 1 : 0;
+  if(im){ var cs = im.width/2, flip = B.kind === 'yeti' && B.dir > 0; g.save(); g.translate(x, y + (B.kind === 'storm' ? 34 : 6)); g.scale(flip ? -1 : 1, sq); if(B.st === 'suck') g.translate(Math.sin(S.t*40)*2, 0);
+    g.drawImage(im, (pose % 2)*cs, Math.floor(pose/2)*cs, cs, cs, -D/2, B.kind === 'storm' ? -150 : -D, D, D); g.restore(); }
   else { g.fillStyle = B.kind === 'yeti' ? '#eef' : B.kind === 'storm' ? '#77a' : '#c33'; g.strokeStyle = '#2a1238'; g.lineWidth = 4; rr(x - B.w/2, y - B.h, B.w, B.h, 30); g.fill(); g.stroke(); }
   g.globalAlpha = 1;
   if(B.tele){ var tx = B.tele.x - S.cam; g.fillStyle = 'rgba(255,230,60,' + (.25 + .25*Math.sin(S.t*30)) + ')'; g.fillRect(tx - 40, 0, 80, GR*T - CAMY); txt('!', tx, GR*T - CAMY - 20, 40, '#ffd21f'); }
@@ -827,7 +830,7 @@ window.__courtnee = {
   start:function(n){ manual = true; start(n); }, auto:function(){ manual = false; }, menu:menu,
   step:function(dt){ if(running) tick(dt); }, draw:function(){ if(S) draw(); },
   key:function(k, d){ hook[k] = d ? 1 : 0; }, keys:function(o){ for(var k in o) hook[k] = o[k] ? 1 : 0; },
-  give:function(pw){ S.p.power = pw; S.p.meter = 4; }, set:function(o){ for(var k in o) S.p[k] = o[k]; }, hurt:function(){ hurt(false); }, tile:function(c, r){ return tile(c, r); },
+  give:function(pw){ S.p.power = pw; S.p.meter = 4; }, set:function(o){ for(var k in o) S.p[k] = o[k]; }, hurt:function(){ hurt(false); }, boss:function(o){ for(var k in o) S.boss[k] = o[k]; }, tile:function(c, r){ return tile(c, r); },
   levels:LEVELS.length, prog:function(){ return prog; }, result:function(){ return hook.result; },
   state:function(){
     var p = S.p, B = S.boss;
