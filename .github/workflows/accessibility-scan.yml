@@ -1,0 +1,45 @@
+# Runs the free website accessibility check (accessibility-scan/) on every site in
+# accessibility-scan/prospects.csv and saves the one-page reports as a download
+# ("accessibility-reports") on the run's page. Nothing is published to the website
+# and nothing is emailed. Reports are kept 5 days.
+# Runs only when started by hand (Actions tab, Run workflow); a push never starts a scan.
+name: Accessibility scan
+run-name: "Accessibility scan ${{ inputs.only && format('(first {0})', inputs.only) || '' }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      only: { description: Scan only the first N rows (leave empty for all), required: false }
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: accessibility-scan
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the scanner
+        run: |
+          npm ci
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Scan the sites
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          if [ -n "$ONLY" ]; then node scan.js prospects.csv --only "$ONLY"; else node scan.js prospects.csv; fi
+      - name: Save the reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: accessibility-reports
+          path: accessibility-scan/out
+          retention-days: 5
