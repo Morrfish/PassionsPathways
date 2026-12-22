@@ -409,7 +409,7 @@ function movePlayers(dt) {
       else if (!pl.ctrl) pl.wantX = pl.wantZ = 0;
       if (pl.turboOn && pl.ctrl) top *= 1.2; if (pl === b.carrier) top *= (pl.catchSlow = (pl.catchSlow || 0) - dt) > 0 ? .55 : .94;  if (pl.state === 'throw') top *= .3; if (pl.state === 'stiff') top *= .92; if (pl.state === 'jump') top *= .5;
       if (!pl.ctrl && G.diffAdj[pl.team] > 0) top *= 1.03;
-      if (!pl.ctrl) { const e = 1 - Math.exp(-dt * 14); pl.sx = (pl.sx || 0) + (pl.wantX - (pl.sx || 0)) * e; pl.sz = (pl.sz || 0) + (pl.wantZ - (pl.sz || 0)) * e; ax = pl.sx * top; az = pl.sz * top; } else { ax = pl.wantX * top; az = pl.wantZ * top; }
+      if (!pl.ctrl) { const e = 1 - Math.exp(-dt * 14); pl.easeX = (pl.easeX || 0) + (pl.wantX - (pl.easeX || 0)) * e; pl.easeZ = (pl.easeZ || 0) + (pl.wantZ - (pl.easeZ || 0)) * e; ax = pl.easeX * top; az = pl.easeZ * top; } else { ax = pl.wantX * top; az = pl.wantZ * top; }
       const acc = 1 - Math.exp(-dt * (4.2 + pl.st.agi * .075)); pl.vx += (ax - pl.vx) * acc; pl.vz += (az - pl.vz) * acc;
     } else if (pl.state === 'dive' || pl.state === 'hitstick') {
       const s = pl.state === 'hitstick' ? pl.maxV * 2.15 : pl.maxV * 1.5; pl.vx = pl.lunge[0] * s; pl.vz = pl.lunge[1] * s;
