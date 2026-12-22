@@ -1,5 +1,15 @@
 // Builds the one-page report a clerk or superintendent can read in two minutes.
 const PLAIN = require('./plain-language');
+const fs = require('fs');
+const path = require('path');
+
+// The business logo (assets/logo-mark.png and assets/logo-text.png), built into the report when present.
+const logo = name => {
+  const file = path.join(__dirname, 'assets', name);
+  return fs.existsSync(file) ? 'data:image/png;base64,' + fs.readFileSync(file).toString('base64') : '';
+};
+const LOGO_MARK = logo('logo-mark.png');
+const LOGO_TEXT = logo('logo-text.png');
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const plural = (n, one, many) => `${n.toLocaleString('en-US')} ${n === 1 ? one : (many || one + 's')}`;
@@ -61,6 +71,10 @@ function buildReport(r, config) {
   p { margin: 4pt 0; }
   .note { font-size: 9pt; color: #333; border-top: 1pt solid #c9d3dd; margin-top: 8pt; padding-top: 5pt; }
   .note p { margin: 2pt 0; }
+  footer { display: flex; align-items: center; gap: 9pt; margin-top: 7pt; padding-top: 6pt; border-top: 3pt solid #14406b; font-size: 9.5pt; }
+  footer .mark { height: 40pt; }
+  footer .wordmark { height: 26pt; display: block; }
+  footer p { margin: 2pt 0 0; }
 </style>
 </head>
 <body>
@@ -87,8 +101,14 @@ ${pdfHtml}
 <div class="note">
   <p><strong>What this check is and is not.</strong> It is an automated test of ${plural(r.pages.length, 'page')}, using the open-source axe-core checker. Automated tests find only part of the accessibility problems on a site; a full review also needs a person using a keyboard and a screen reader. This report is not legal advice and does not say whether the site complies with the law.</p>
   <p>Pages checked: ${r.pages.map(p => esc(p.url.replace(/^https?:\/\//, ''))).join(', ')}</p>
-  ${contact.length ? `<p><strong>Questions, or want the full list?</strong> ${contact.map(esc).join(' &middot; ')}</p>` : ''}
 </div>
+${contact.length ? `<footer>
+  ${LOGO_MARK ? `<img class="mark" src="${LOGO_MARK}" alt="">` : ''}
+  <div>
+    ${LOGO_TEXT ? `<img class="wordmark" src="${LOGO_TEXT}" alt="${esc(config.businessName)}">` : `<p><strong>${esc(config.businessName)}</strong></p>`}
+    <p><strong>Questions, or want the full list?</strong> ${[config.contactName, config.contactEmail, config.contactPhone, config.website].filter(Boolean).map(esc).join(' &middot; ')}</p>
+  </div>
+</footer>` : ''}
 </main>
 </body>
 </html>`;
