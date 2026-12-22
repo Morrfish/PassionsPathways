@@ -10,6 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       only: { description: Scan only the first N rows (leave empty for all), required: false }
+      list: { description: Which list to scan, required: false, default: prospects.csv }
 
 permissions:
   contents: read
@@ -34,8 +35,10 @@ jobs:
       - name: Scan the sites
         env:
           ONLY: ${{ inputs.only }}
+          LIST: ${{ inputs.list || 'prospects.csv' }}
         run: |
-          if [ -n "$ONLY" ]; then node scan.js prospects.csv --only "$ONLY"; else node scan.js prospects.csv; fi
+          case "$LIST" in *[!A-Za-z0-9._-]*|*.*.*) echo "Bad list name"; exit 1;; esac
+          if [ -n "$ONLY" ]; then node scan.js "$LIST" --only "$ONLY"; else node scan.js "$LIST"; fi
       - name: Save the reports
         if: always()
         uses: actions/upload-artifact@v4

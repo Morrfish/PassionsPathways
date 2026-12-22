@@ -29,7 +29,7 @@ function buildReport(r, config) {
   else pdfHtml = `<p>The pages checked link to <strong>${plural(r.pdfLinksFound, 'PDF document')}</strong>. Of the ${r.pdfs.length} opened, <strong>${untagged} ${untagged === 1 ? 'is' : 'are'} not tagged</strong> for screen readers${scanned ? `, and ${scanned} ${scanned === 1 ? 'appears' : 'appear'} to be a scanned picture with no readable text` : ''}. An untagged PDF is read aloud out of order or not at all. The rule covers documents posted on the website, such as minutes, handbooks and forms.</p>`;
 
   const more = r.issues.length - top.length;
-  const contact = [config.contactName, config.businessName, config.contactEmail, config.contactPhone].filter(Boolean);
+  const contact = [config.contactName, config.businessName, config.contactEmail, config.contactPhone, config.website].filter(Boolean);
 
   return `<!DOCTYPE html>
 <html lang="en">

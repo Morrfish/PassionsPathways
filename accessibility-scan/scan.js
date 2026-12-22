@@ -58,7 +58,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function checkPage(context, url) {
   const page = await context.newPage();
   try {
-    const resp = await page.goto(url, { waitUntil: 'load', timeout: 45000 });
+    // Some sites never finish loading every tracker and video; fall back to "page is readable".
+    const resp = await page.goto(url, { waitUntil: 'load', timeout: 30000 })
+      .catch(() => page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 }));
     if (resp && resp.status() >= 400) throw new Error('HTTP ' + resp.status());
     await page.waitForTimeout(1500); // let menus and slideshows finish loading
     await page.evaluate(AXE);
@@ -107,7 +109,7 @@ async function checkPdf(context, url) {
 async function scanSite(browser, org) {
   const started = new Date();
   const context = await browser.newContext({ userAgent: USER_AGENT, bypassCSP: true, viewport: { width: 1280, height: 800 }, ignoreHTTPSErrors: true });
-  const result = { ...org, scannedOn: started.toISOString().slice(0, 10), pages: [], pdfs: [], pdfLinksFound: 0, issues: [], error: '' };
+  const result = { ...org, scannedOn: started.toISOString().slice(0, 10), pages: [], pdfs: [], pdfLinksFound: 0, issues: [], skipped: [], linksOnHome: 0, error: '' };
   try {
     const home = await checkPage(context, org.url);
     result.screenshot = (await home.page.screenshot({ type: 'jpeg', quality: 55 })).toString('base64');
@@ -130,6 +132,8 @@ async function scanSite(browser, org) {
       seen.add(key);
       candidates.push({ url: u.origin + u.pathname + u.search, key: KEY_PAGES.test(l.text + ' ' + u.pathname) });
     }
+    result.linksOnHome = home.links.length;
+    result.sameSiteLinks = candidates.length;
     candidates.sort((a, b) => b.key - a.key);
     for (const c of candidates.slice(0, Math.max(0, config.pagesPerSite - 1))) {
       await sleep(1000); // go easy on small servers
@@ -138,7 +142,7 @@ async function scanSite(browser, org) {
         await p.page.close();
         collectPdfs(p.links);
         result.pages.push({ url: p.url, title: p.title, violations: p.violations });
-      } catch { /* a page that will not load is skipped */ }
+      } catch (e) { result.skipped.push({ url: c.url, why: String(e.message || e).split('\n')[0] }); }
     }
 
     result.pdfLinksFound = pdfLinks.size;
