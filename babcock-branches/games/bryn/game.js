@@ -17,7 +17,7 @@ var SHEETS = {
   'bryn-beam':[3,2],       // step, wobble left, wobble right, split leap, arabesque, falling
   'bryn-bars':[2,2],       // hang, swing forward, swing back, flying
   'bryn-air':[2,2],        // straight, tuck, straddle, twist
-  'bryn-handstand':[2,2],  // straight handstand, side bend, side bend, tumbling (only 0 and 3 are used)
+  'bryn-handstand':[2,2],  // straight handstand, tipping left, tipping right, tumbling
   'bryn-ribbon':[2,2],     // wand down, wand up, wand out to the side, spin
   'bryn-poses':[2,2],      // splits, bridge, chalk, stretch
   'bryn-win':[1,1], 'bryn-oops':[1,1],
@@ -40,9 +40,9 @@ var img = {};
 var META = window.BRYN_META || {};
 // Bryn is drawn at a different size on each sheet. [frame, factor]: that frame's height * factor = her standing height there.
 var STAND = {'bryn-idle':[1, 1], 'bryn-run':[0, 1], 'bryn-tumble':[5, .93], 'bryn-beam':[0, 1], 'bryn-bars':[0, .9], 'bryn-air':[0, .96],
-  'bryn-handstand':[1, 1], 'bryn-ribbon':[0, 1], 'bryn-poses':[2, 1]};
+  'bryn-handstand':[0, 1], 'bryn-ribbon':[0, 1], 'bryn-poses':[2, 1]};
 // frames that ChatGPT drew much bigger than the rest of their sheet are scaled down
-var FSC = {'bryn-tumble':{3:.62}, 'bryn-air':{1:.68}, 'bryn-handstand':{3:.62}};
+var FSC = {'bryn-tumble':{3:1.35}};   // the tucked ball is drawn true to size, which reads too small in flight
 function frm(name, i){ var m = META[name]; return img[name] && m && m.f[i] ? m.f[i] : null; }
 // Draw frame i. hs = Bryn's standing height on screen (for other sheets: the frame's own height).
 // an = [ax, ay] the point of the frame (0..1) that lands on x,y; default bottom centre. Returns false if the art is not there.
@@ -54,6 +54,13 @@ function fig(name, i, x, y, hs, an, rot, flip){
   return true;
 }
 // Draw frame i as big as fits in w x h, bottom centre at x,y (stretch = fill the box exactly).
+// Handstand at lean r (radians, + = tipping right). Past a small lean the art's own tipping frames
+// (drawn about .28 rad over) take over, turned so the lean stays continuous; hands stay on the mat.
+function hstand(r){
+  if(!frm('bryn-handstand', 0)) return false;
+  if(Math.abs(r) < .14) return fig('bryn-handstand', 0, 480, 468, 225, null, r);
+  return r < 0 ? fig('bryn-handstand', 1, 480, 468, 225, [.63, 1], r + .28) : fig('bryn-handstand', 2, 480, 468, 225, [.33, 1], r - .28);
+}
 function figBox(name, i, x, y, w, h, stretch){
   var f = frm(name, i); if(!f) return false;
   var k = Math.min(w/f[2], h/f[3]), dw = stretch ? w : f[2]*k, dh = stretch ? h : f[3]*k;
@@ -447,11 +454,11 @@ EV.push({id:'tramp', name:'Trampoline', how:'In the air, swipe the way the arrow
     var j = Math.floor(e.t/e.T), u = e.t/e.T - j;
     if(e.t < 0 || j >= e.n || e.tr[j] != null || u < .08 || u > .82) return;
     e.tr[j] = dir === e.want[j] ? 1 : .3; e.did = dir;
-    if(e.tr[j] === 1){ say(TRICK[dir] + '!'); good(); } else { say('Wrong way', '#ff9a9a'); bad(); }
+    if(e.tr[j] === 1){ say(TRICK[dir] + '!', null, 535); good(); } else { say('Wrong way', '#ff9a9a', 535); bad(); }
   },
   land:function(e){
     var L = e.ld.length; if(L >= e.n) return false; var d = Math.abs(e.t - (L + 1)*e.T); if(d >= .25) return false;
-    e.ld.push(d < .12 ? 1 : .6); e.pow = Math.min(1, e.pow + (d < .12 ? .14 : .07)); say(d < .12 ? 'ON THE X!' : 'Good bounce', d < .12 ? '#ffd84a' : '#fff'); beep(160, .25, 'sine', .08, 500); spark(480, 450, 8); return true;
+    e.ld.push(d < .12 ? 1 : .6); e.pow = Math.min(1, e.pow + (d < .12 ? .14 : .07)); say(d < .12 ? 'ON THE X!' : 'Good bounce', d < .12 ? '#ffd84a' : '#fff', 535); beep(160, .25, 'sine', .08, 500); spark(480, 450, 8); return true;
   },
   down:function(e, p){ if(!this.land(e)) e.sw = {x:p.x, y:p.y}; },
   move:function(e, p){ if(!e.sw) return; var dx = p.x - e.sw.x, dy = p.y - e.sw.y; if(Math.hypot(dx, dy) > 45){ e.sw = null; this.swipe(e, Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 2 : 3) : (dy < 0 ? 0 : 1)); } },
@@ -461,7 +468,7 @@ EV.push({id:'tramp', name:'Trampoline', how:'In the air, swipe the way the arrow
     var j0 = Math.floor(e.t/e.T); e.t += dt; var j = Math.floor(e.t/e.T), u = e.t/e.T - j;
     if(j !== j0){ e.did = -1; }
     if(e.t >= 0 && j < e.n && e.tr[j] == null && u > .82) e.tr[j] = 0;
-    if(e.ld.length < e.n && e.t > (e.ld.length + 1)*e.T + .25){ e.ld.push(0); say('Missed the X', '#ff9a9a'); }
+    if(e.ld.length < e.n && e.t > (e.ld.length + 1)*e.T + .25){ e.ld.push(0); say('Missed the X', '#ff9a9a', 535); }
     if(e.ld.length >= e.n) done(.6*avg(e.tr, e.n) + .4*avg(e.ld, e.n));
   },
   draw:function(e){
@@ -481,7 +488,7 @@ EV.push({id:'tramp', name:'Trampoline', how:'In the air, swipe the way the arrow
     if(!fig('bryn-air', d === 0 ? 1 : d === 1 ? 2 : d === 2 ? 3 : 0, 480, y - 98, 190, [.5, .5], rot)) girl(480, y - 54*s, s, P, rot);
     g.restore();
     if(e.t < 0) txt('Get ready...', 480, 110, 34);
-    else if(j < e.n && e.tr[j] == null && u < .82){ g.fillStyle = 'rgba(20,10,50,.7)'; rr(380, 52, 200, 110, 22); g.fill(); if(!fig('arrows', Math.min(2, e.want[j]), 480, 96, 66, [.5, .5], e.want[j] === 3 ? Math.PI : 0)) arrowG(480, 96, 30, e.want[j]); txt('SWIPE: ' + TRICK[e.want[j]], 480, 144, 19, '#ffd84a'); }
+    else if(j < e.n && e.tr[j] == null && u < .82){ g.fillStyle = 'rgba(20,10,50,.7)'; rr(70, 150, 220, 130, 22); g.fill(); if(!fig('arrows', Math.min(2, e.want[j]), 180, 202, 80, [.5, .5], e.want[j] === 3 ? Math.PI : 0)) arrowG(180, 202, 36, e.want[j]); txt('SWIPE: ' + TRICK[e.want[j]], 180, 260, 21, '#ffd84a'); }
     S.hud = 'Bounce ' + Math.min(e.n, Math.max(1, j + 1)) + ' / ' + e.n;
   }
 });
@@ -589,7 +596,7 @@ EV.push({id:'hand', name:'Handstand Hold', how:'Hold the left or right button to
     g.fillStyle = '#3d7bd6'; rr(280, 462, 400, 16, 6); g.fill();
     var s = 1.3, fr = Math.abs(e.a) > .4 ? (e.a < 0 ? 1 : 2) : 0;
     if(e.fall > 0){ if(!fig('bryn-handstand', 3, 480, 476, 190)) girl(500, 430, s, PO.sit, 0, 'oops'); }
-    else if(!fig('bryn-handstand', 0, 480, 468, 225, null, e.a*.6)){ var r = e.a*.6; girl(480 + Math.sin(r)*84*s, 462 - Math.cos(r)*84*s, s, PO.layout, Math.PI + r, Math.abs(e.a) > .6 ? 'oops' : ''); }
+    else if(!hstand(e.a*.6)){ var r = e.a*.6; girl(480 + Math.sin(r)*84*s, 462 - Math.cos(r)*84*s, s, PO.layout, Math.PI + r, Math.abs(e.a) > .6 ? 'oops' : ''); }
     var self = this;
     e.d.forEach(function(d){
       var q = self.dpos(d), art = fig('distract', d.k, q.x, q.y, 84, [.5, .5]);

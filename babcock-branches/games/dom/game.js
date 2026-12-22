@@ -40,7 +40,7 @@ function faceMat(n, cols, i){
 }
 function sheetTex(n, cols, i, cb){ tex(n, function(t){ t = t.clone(); t.repeat.set(1/cols, 1/cols); t.offset.set((i % cols)/cols, 1 - ((i/cols|0) + 1)/cols); t.needsUpdate = true; cb(t); }); }
 var IMG = {};
-['dom-faces','icons','crosshair','story-intro','story-end','icon-sniper'].forEach(function(n){ if(!have(n)) return; var i = new Image(); i.onload = function(){ IMG[n] = i; }; i.src = 'tex/' + n + '.webp'; });
+['dom-faces','icons','crosshair','story-intro','story-end','icon-sniper','tex-scope'].forEach(function(n){ if(!have(n)) return; var i = new Image(); i.onload = function(){ IMG[n] = i; }; i.src = 'tex/' + n + '.webp'; });
 var dot = (function(){ var c = document.createElement('canvas'); c.width = c.height = 64; var x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 2, 32, 32, 31); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.6, 'rgba(255,255,255,.85)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
 
 // ---------- sound ----------
@@ -481,7 +481,8 @@ function drawHud(){
     g.font = '20px Trebuchet MS, system-ui, sans-serif'; g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText('The Unicorn King galloped off with Dom\u2019s last slice, and every fluffy thing in the land laughed.', 40, H - 74); g.fillText('Nobody laughs at Dom. Time to pop some fluff.', 40, H - 46);
     if((S.t*2|0) % 2 === 0) text(touch ? 'Tap to start \u25B6' : 'Click to start \u25B6', W - 30, 40, 20, '#fff', 'right'); return; }
   if(S.hurt > 0){ var gr = g.createRadialGradient(W/2, H/2, 180, W/2, H/2, 560); gr.addColorStop(0, 'rgba(255,60,120,0)'); gr.addColorStop(1, 'rgba(255,60,120,' + Math.min(.6, S.hurt*2) + ')'); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
-  if(S.zoom){ g.fillStyle = '#05070a'; g.beginPath(); g.rect(0, 0, W, H); g.arc(W/2, H/2, 235, 0, 7); g.fill('evenodd'); g.strokeStyle = '#05070a'; g.lineWidth = 10; g.beginPath(); g.arc(W/2, H/2, 235, 0, 7); g.stroke(); g.lineWidth = 2; g.beginPath(); g.moveTo(W/2 - 235, H/2); g.lineTo(W/2 + 235, H/2); g.moveTo(W/2, H/2 - 235); g.lineTo(W/2, H/2 + 235); g.stroke(); }
+  if(S.zoom && IMG['tex-scope']){ var zs = 498; g.fillStyle = '#000'; g.fillRect(0, 0, W/2 - zs/2 + 2, H); g.fillRect(W/2 + zs/2 - 2, 0, W/2 - zs/2 + 2, H); g.fillRect(0, 0, W, H/2 - zs/2 + 2); g.fillRect(0, H/2 + zs/2 - 2, W, H/2 - zs/2 + 2); g.drawImage(IMG['tex-scope'], W/2 - zs/2, H/2 - zs/2, zs, zs); }
+  else if(S.zoom){ g.fillStyle = '#05070a'; g.beginPath(); g.rect(0, 0, W, H); g.arc(W/2, H/2, 235, 0, 7); g.fill('evenodd'); g.strokeStyle = '#05070a'; g.lineWidth = 10; g.beginPath(); g.arc(W/2, H/2, 235, 0, 7); g.stroke(); g.lineWidth = 2; g.beginPath(); g.moveTo(W/2 - 235, H/2); g.lineTo(W/2 + 235, H/2); g.moveTo(W/2, H/2 - 235); g.lineTo(W/2, H/2 + 235); g.stroke(); }
   // crosshair
   var hc = S.hitm > 0 ? '#ff4a4a' : S.auto ? '#ffd84a' : '#fff';
   if(IMG.crosshair && S.hitm <= 0 && !S.auto) g.drawImage(IMG.crosshair, W/2 - 20, H/2 - 20, 40, 40); else { g.strokeStyle = 'rgba(0,0,0,.8)'; g.lineWidth = 6; for(i = 0; i < 2; i++){ g.beginPath(); g.moveTo(W/2 - 16, H/2); g.lineTo(W/2 - 5, H/2); g.moveTo(W/2 + 5, H/2); g.lineTo(W/2 + 16, H/2); g.moveTo(W/2, H/2 - 16); g.lineTo(W/2, H/2 - 5); g.moveTo(W/2, H/2 + 5); g.lineTo(W/2, H/2 + 16); g.stroke(); g.strokeStyle = hc; g.lineWidth = 3; } }
