@@ -7,13 +7,20 @@ var INK = '#3b2412', GOLD = '#ffd27a';
 
 // ---------- art ----------
 // Pictures load by fixed name from sprites/<name>.webp, only when listed in window.MEGAN_ART (index.html).
-// Sheets still to come (grid across x down, frames in order), each has a code-drawn stand-in:
+// Megan's sheets (grid across x down, frames in order), each still has a code-drawn stand-in if the picture is missing:
 //   megan-idle 2x2 (standing with book, looking around, thinking, pointing)   megan-walk 2x2   megan-solve 2x2 (writing, aha, key, door)
 //   megan-faces 2x2 (happy, puzzled, surprised, delighted)   megan-portrait, megan-win, megan-stuck, megan-krillan, story-intro, story-end: single
 var img = {}, META = window.MEGAN_META || {};
-(window.MEGAN_ART || []).forEach(function(n){ var i = new Image(); i.onload = function(){ img[n] = i; if(n === 'logo') titleArt(); }; i.src = 'sprites/' + n + '.webp'; });
+(window.MEGAN_ART || []).forEach(function(n){ var i = new Image(); i.onload = function(){ img[n] = i; if(n === 'logo' || n === 'megan-portrait' || n === 'megan-win') titleArt(); }; i.src = 'sprites/' + n + '.webp'; });
 var WORDS = new Set((window.MEGAN_WORDS || '').split(' '));
-function titleArt(){ var h = document.getElementById('logo'); if(!img.logo || !h) return; h.innerHTML = ''; var l = img.logo.cloneNode(); l.alt = 'Megan: The Locked Library'; h.appendChild(l); }
+function titleArt(){ var h = document.getElementById('logo'); if(img.logo && h && !h.querySelector('img')){ h.innerHTML = ''; var l = img.logo.cloneNode(); l.alt = 'Megan: The Locked Library'; h.appendChild(l); }
+  [['megan-portrait', 'titlePic', 'Megan'], ['megan-win', 'endPic', 'Megan and Krillan']].forEach(function(a){ var e = document.getElementById(a[1]); if(e && img[a[0]] && !e.firstChild){ var p = img[a[0]].cloneNode(); p.alt = a[2]; e.appendChild(p); } });
+}
+// a whole picture drawn h tall with its bottom centre at x,y
+function pic(name, x, y, h, flip){
+  var im = img[name]; if(!im) return false; var w = im.width*h/im.height;
+  g.save(); g.translate(x, y); if(flip) g.scale(-1, 1); g.drawImage(im, -w/2, -h, w, h); g.restore(); return true;
+}
 // frame i of a sheet, drawn h tall with its bottom centre at x,y
 function cell(name, i, x, y, h, flip, alpha){
   var m = META[name], im = img[name]; if(!im || !m || !m[i]) return false;
@@ -182,7 +189,7 @@ function box(s){ return {x:s.r[0]/2, y:s.r[1]*H/1080, w:s.r[2]/2, h:s.r[3]*H/108
 function mid(s){ var b = box(s); return {x:b.x + b.w/2, y:b.y + b.h/2}; }
 function avail(s){ return !s.need || has(s.need); }
 function done(s){ var f = F(); if(s.open) return !!f['p_' + s.open]; if(s.cat) return !!f['c_' + s.cat]; if(s.set) return !!f[s.set]; return true; }
-function say(m, t){ S.msg = m; S.msgT = t || 9; }
+function say(m, t, pose){ S.msg = m; S.msgT = t || 9; S.pose = pose || ''; }
 function note(n){ if(!n) return; var a = SAVE.n[S.ri] || (SAVE.n[S.ri] = []); if(a.indexOf(n) < 0) a.push(n); }
 function spark(x, y){ S.fx.push({x:x, y:y, t:0, d:.9}); }
 
@@ -245,16 +252,16 @@ function tapRoom(p){
 }
 function act(s){
   var f = F(), m = mid(s);
-  if(s.cat){ f[s.set] = 1; say(s.say); spark(m.x, m.y); chime(); save(); return; }
+  if(s.cat){ f[s.set] = 1; say(s.say, 0, 'point'); spark(m.x, m.y); chime(); save(); return; }
   if(s.set && !f[s.set]){ f[s.set] = 1; spark(m.x, m.y); chime(); }
   if(s.open){ openPuzzle(s.open); save(); return; }
-  note(s.note); say(s.say); save();
+  note(s.note); say(s.say, 0, 'point'); save();
 }
 function hud(k){
   if(k === 'lock') return openLock();
   if(k === 'notes'){ S.ov = {k:'notes'}; if(S.ri === 7 && S.beam && has('p_hunt8')) shine(); return; }
   if(k === 'beam'){ S.beam = !S.beam; beep(S.beam ? 900 : 500, .12); say(S.beam ? "Krillan's charm shines a warm beam. Move it around (or tap) to look for hidden writing." : 'Beam off.', 6); return; }
-  if(k === 'hint') return hint();
+  if(k === 'hint'){ hint(); S.pose = 'stuck'; return; }
   if(k === 'cat'){
     var s = R().spots.filter(function(x){ return x.cat; })[0], f = F();
     if(s && f[s.set] && !f['c_' + s.cat]) return startCat(s.cat);
@@ -301,7 +308,7 @@ function solved(id){
 function closeOv(){
   var o = S.ov; if(!o) return;
   if(o.k === 'spines') { solvedQuiet('spines'); }
-  if(o.id && F()['p_' + o.id]) say(o.P.done, 12);
+  if(o.id && F()['p_' + o.id]) say(o.P.done, 12, 'aha');
   S.ov = null; save();
 }
 function solvedQuiet(id){ var f = F(); if(!f['p_' + id]){ f['p_' + id] = 1; note(PUZ[id].note); chime(); } }
@@ -441,7 +448,7 @@ function catKey(k, on){ var c = S.cat; if(!c || c.nap > 0 || c.fin > 0) return; 
 function swipe(){ var c = S.cat; c.things.forEach(function(t){ if(t.off) return; var dx = (t.x - c.x)*c.dir; if(dx > -20 && dx < 110 && (t.k === 'books' || t.k === 'bunny')){ t.off = true; S.fx.push({x:t.x, y:GROUND - 30, t:0, d:.6, puff:1, world:1}); beep(t.k === 'books' ? 140 : 800, .12, 'square', .05); } }); }
 function catUpdate(dt){
   var c = S.cat, D = c.D; c.t += dt; if(c.msgT > 0) c.msgT -= dt;
-  if(c.fin > 0){ c.fin += dt; if(c.fin > 1.4){ var f = F(); f['c_' + c.id] = 1; note(D.note); S.mode = 'room'; S.cat = null; say(D.done, 12); fanfare(); save(); } return; }
+  if(c.fin > 0){ c.fin += dt; if(c.fin > 1.4){ var f = F(); f['c_' + c.id] = 1; note(D.note); S.mode = 'room'; S.cat = null; say(D.done, 12, 'key'); fanfare(); save(); } return; }
   if(c.nap > 0){ c.nap -= dt; if(c.nap <= 0) startCat(c.id); return; }
   var duck = !!c.keys.d && c.y === 0, sp = (duck ? 130 : 240)*((c.keys.r ? 1 : 0) - (c.keys.l ? 1 : 0)), ox = c.x;
   if(sp) c.dir = sp > 0 ? 1 : -1; c.duck = duck; c.moving = !!sp;
@@ -485,8 +492,11 @@ function update(dt){
 }
 
 // ---------- drawing ----------
-function megan(x, y, s, mood){   // stand-in Megan, feet at x,y
-  if(img['megan-idle'] && cell('megan-idle', mood === 'think' ? 2 : 0, x, y, 190*s)) return;
+function megan(x, y, s, mood, flip){   // Megan, feet at x,y. mood: '', look, think, point, write, aha, key, door, walk
+  var hh = 190*s, sv = {write:0, aha:1, key:2, door:3}[mood];
+  if(mood === 'walk' && cell('megan-walk', Math.floor(S.t*7) % 4, x, y, hh, flip)) return;
+  if(sv != null && cell('megan-solve', sv, x, y, hh, flip)) return;
+  if(cell('megan-idle', {look:1, think:2, point:3}[mood] || 0, x, y, hh, flip)) return;
   g.save(); g.translate(x, y); g.scale(s, s); g.lineJoin = 'round'; g.lineCap = 'round'; g.lineWidth = 3; g.strokeStyle = INK;
   g.fillStyle = '#3d5a80'; rr(-20, -78, 17, 74, 6); g.fill(); g.stroke(); rr(3, -78, 17, 74, 6); g.fill(); g.stroke();          // jeans
   g.fillStyle = '#6b3f22'; rr(-24, -10, 22, 10, 5); g.fill(); g.stroke(); rr(2, -10, 22, 10, 5); g.fill(); g.stroke();          // shoes
@@ -552,7 +562,7 @@ function drawOv(){
   if(o.k === 'lock'){
     var w = R().lock, n = w.length, s = Math.min(64, 620/n), x0 = 480 - n*s/2 + s/2, sh = o.bad > 0 ? Math.sin(o.t*60)*8 : 0;
     panel('The door lock');
-    cellBox('items', 6, 480, 150, 130, 130);
+    cellBox('items', 6, 480, 150, 130, 130); cellBox('megan-faces', o.bad > 0 ? 1 : 0, 330, 150, 110, 120);
     for(i = 0; i < n; i++) slot(o.typed[i] || '', x0 + i*s + sh, 270, s, o.bad > 0 ? 2 : 0);
     wrap(o.bad > 0 ? 'The lock rattles. That is not the word.' : 'This door opens with a ' + n + '-letter word. Solve the puzzles in this room to find it. (The notes button keeps every clue.)', 480, 336, 780, 22, 17, o.bad > 0 ? '#8a3a12' : INK, 'center');
     drawKb(); return;
@@ -560,8 +570,9 @@ function drawOv(){
   if(o.k === 'notes'){
     panel('My notebook: ' + R().name);
     var y = 100, notes = SAVE.n[S.ri] || [];
-    if(!notes.length) wrap('Nothing yet. Tap around the room to search for clues.', 80, y, 800, 22, 17, INK), y += 30;
-    notes.slice(-9).forEach(function(t){ g.fillStyle = '#a8542a'; g.beginPath(); g.arc(78, y, 4, 0, 7); g.fill(); y += wrap(t, 92, y, 780, 21, 16, INK, 'left', UI, false)*21 + 7; });
+    var nw = cell('megan-solve', 0, 852, 530, 150) ? 716 : 780;   // Megan writing in her notebook, kept clear of the words
+    if(!notes.length) wrap('Nothing yet. Tap around the room to search for clues.', 80, y, nw, 22, 17, INK), y += 30;
+    notes.slice(-9).forEach(function(t){ g.fillStyle = '#a8542a'; g.beginPath(); g.arc(78, y, 4, 0, 7); g.fill(); y += wrap(t, 92, y, nw, 21, 16, INK, 'left', UI, false)*21 + 7; });
     var ws = ROOMS.filter(function(r, k){ return SAVE.done[k] && k < 7; }).map(function(r){ return r.lock; });
     if(ws.length){
       var lit = S.ri === 7 && has('shine') && S.beam;
@@ -650,8 +661,10 @@ function drawOv(){
     tipLine(o, 430, 'Turn the wheel with + and \u2212 until the letters make a real word. How many steps? Another clue in this room knows.');
   }
   if(o.win){
-    g.fillStyle = 'rgba(40,24,8,.9)'; rr(190, 200, 580, 150, 20); g.fill(); g.lineWidth = 4; g.strokeStyle = GOLD; g.stroke();
-    txt('Solved!', 480, 232, 30, GOLD, 'center', SERIF); wrap(P.done, 480, 270, 530, 21, 16, '#fff6de', 'center', UI, false); txt('Tap to go on', 480, 334, 14, '#e0c890');
+    var mk = img['megan-krillan'] ? 1 : 0, tx = mk ? 566 : 480;   // Megan and Krillan read the clue together
+    g.fillStyle = 'rgba(40,24,8,.92)'; rr(mk ? 130 : 190, mk ? 190 : 200, mk ? 700 : 580, mk ? 180 : 150, 20); g.fill(); g.lineWidth = 4; g.strokeStyle = GOLD; g.stroke();
+    if(mk) pic('megan-krillan', 232, 364, 166);
+    txt('Solved!', tx, mk ? 226 : 232, 30, GOLD, 'center', SERIF); wrap(P.done, tx, mk ? 266 : 270, mk ? 460 : 530, 21, 16, '#fff6de', 'center', UI, false); txt('Tap to go on', tx, mk ? 350 : 334, 14, '#e0c890');
   }
 }
 function drawBg(name, dx){
@@ -660,7 +673,9 @@ function drawBg(name, dx){
 }
 function msgBar(m, x){
   g.fillStyle = 'rgba(30,16,6,.88)'; rr(x, 474, 744, 76, 16); g.fill(); g.lineWidth = 3; g.strokeStyle = '#c89a3a'; g.stroke();
-  wrap(m, x + 18, 494, 712, 20, 16, '#fff6de', 'left', UI, false);
+  var fc = img['megan-faces'] && META['megan-faces'] ? 70 : 0;
+  if(fc) cellBox('megan-faces', {stuck:1, aha:3, key:3, point:2}[S.pose] || 0, x + 42, 512, 62, 70);
+  wrap(m, x + 18 + fc, 494, 712 - fc, 20, 16, '#fff6de', 'left', UI, false);
 }
 function drawRoom(){
   var r = R(), f = F(), o = S.ov;
@@ -685,8 +700,14 @@ function drawRoom(){
     if(!f.p_jum2) cellBox('items', 6, 61, 262, 30, 30);
   }
   var mx = r.right ? 890 : 70, kx = r.right ? 808 : 152;
-  megan(mx, 552, .92, nextStep() ? '' : 'think');
-  if(!cell('krillan-moves', 0, kx, 552, 86, !!r.right)){ g.fillStyle = '#e8862a'; g.beginPath(); g.ellipse(kx, 520, 24, 32, 0, 0, 7); g.fill(); g.beginPath(); g.arc(kx, 482, 18, 0, 7); g.fill(); }
+  // Megan walks in, then shows what she is up to: stuck with the hint, holding the key Krillan fetched, pointing at a new find, thinking when all is found
+  var fl = !!r.right, walkIn = Math.max(0, 1 - S.t/1.1), talk = S.msgT > 0 && S.msg && !o, pose = S.pose || '';
+  if(!talk) pose = '';
+  var duo = pose === 'stuck' && img['megan-stuck'] && !walkIn;
+  if(duo) pic('megan-stuck', r.right ? 880 : 114, 554, r.right ? 176 : 212, fl);
+  else if(walkIn) megan(mx + (fl ? 1 : -1)*walkIn*150, 552, 1.04, 'walk', fl);
+  else megan(mx, 552, 1.04, pose && pose !== 'stuck' ? pose : !nextStep() ? 'think' : Math.floor(S.t/3.5) % 3 === 2 ? 'look' : '', fl);
+  if(duo){} else if(!cell('krillan-moves', 0, kx, 552, 86, !!r.right)){ g.fillStyle = '#e8862a'; g.beginPath(); g.ellipse(kx, 520, 24, 32, 0, 0, 7); g.fill(); g.beginPath(); g.arc(kx, 482, 18, 0, 7); g.fill(); }
   g.fillStyle = 'rgba(30,16,6,.55)'; rr(626, 4, 326, 88, 20); g.fill();
   // top bar
   g.fillStyle = 'rgba(30,16,6,.8)'; rr(8, 10, 100, 40, 20); g.fill(); g.lineWidth = 2; g.strokeStyle = '#c89a3a'; g.stroke(); txt('\u2630 Rooms', 58, 31, 16, '#fff6de');
@@ -706,7 +727,7 @@ function drawRoom(){
   if(S.msgT > 0 && S.msg && !o) msgBar(S.msg, r.right ? 20 : 196);
   if(o) drawOv();
   if(S.won){
-    g.fillStyle = 'rgba(20,10,4,.78)'; g.fillRect(0, 0, W, H); cellBox('items', 0, 480, 150, 150, 150);
+    g.fillStyle = 'rgba(20,10,4,.78)'; g.fillRect(0, 0, W, H); if(!cell('megan-solve', 3, 480, 240, 222)) cellBox('items', 0, 480, 150, 150, 150);
     txt('The door swings open!', 480, 270, 40, GOLD, 'center', SERIF); txt('"' + r.lock + '" was the word.', 480, 318, 22, '#fff6de', 'center', SERIF);
     if(S.won > 1){ g.fillStyle = '#c8862a'; rr(350, 372, 260, 56, 28); g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke(); txt(S.ri + 1 < ROOMS.length ? 'Next room \u25B6' : 'Step outside \u25B6', 480, 401, 22, '#fff'); }
   }

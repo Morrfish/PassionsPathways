@@ -12,8 +12,9 @@ var $ = function(id){ return document.getElementById(id); };
 // sheets: [columns, rows]. blocks-a: grass dirt stone wood / brick sand cloud ice. blocks-b: ladder spring plank torch / glass crate star door.
 // baddies-a: blob eraser drip / plane staple ball. baddies-b: jelly lava alien / crab cactus cloud. boss: grin throw / angry dizzy.
 // fx: sparkle dust / splash swirl. icons: pencil block shoe / star lock frame. tools: pencil crayon marker brush / eraser bucket undo tick.
-// things: star heart pencil / key corner pot. Still to come (single pictures or 2x2 sheets): siren-idle, siren-run, siren-jump, siren-make,
-// siren-faces, siren-portrait, siren-win, siren-oops, story-intro, story-end.
+// things: star heart pencil / key corner pot. Siren (2x2 sheets, she faces right, feet at the bottom middle of each cell):
+// siren-idle: stand wave amazed proud. siren-run: 4 steps. siren-jump: up top fall land. siren-make: draw place cheer dizzy.
+// siren-faces: happy thinking surprised proud. Single pictures: siren-portrait, siren-win, siren-oops, story-intro, story-end.
 var SH = {'blocks-a':[4,2], 'blocks-b':[4,2], 'baddies-a':[3,2], 'baddies-b':[3,2], boss:[2,2], fx:[2,2], icons:[3,2], tools:[4,2], things:[3,2],
   'siren-idle':[2,2], 'siren-run':[2,2], 'siren-jump':[2,2], 'siren-make':[2,2], 'siren-faces':[2,2]};
 var img = {};
@@ -402,6 +403,8 @@ function endCard(won){
   $('endA').onclick = function(){ if(won){ if(last) menu(); else openPage(S.page + 1); } else { $('end').classList.remove('on'); startRun(); } };
   $('endB').textContent = 'Build again'; $('endB').onclick = function(){ $('end').classList.remove('on'); mode = 'build'; };
   $('endC').onclick = menu;
+  var pic = won ? 'siren-win' : 'siren-oops', im = $('endI');
+  if((window.SIREN_ART || []).indexOf(pic) >= 0){ im.src = 'sprites/' + pic + '.webp'; im.style.display = 'block'; } else im.style.display = 'none';
   $('end').classList.add('on');
 }
 function menu(){
@@ -446,12 +449,22 @@ function girl(x, y, dir, run, air, t, climb){   // code-drawn Siren, feet at x,y
   g.strokeStyle = '#f2b400'; g.lineWidth = 3; g.beginPath(); g.moveTo(-4, -46); g.lineTo(-11, -37); g.stroke();
   g.restore();
 }
-function siren(x, y, dir, run, air, t, climb){
-  var n = air ? 'siren-jump' : run ? 'siren-run' : 'siren-idle', im = img[n];
-  if(im){ g.save(); g.translate(x, y); g.scale(dir, 1); cell(n, run ? Math.floor(t*10) % 4 : air ? (S && S.p && S.p.vy < 0 ? 0 : 2) : 0, -30, -58, 60, 60); g.restore(); }
-  else { g.save(); g.translate(x, y); g.scale(1.3, 1.3); girl(0, 0, dir, run, air, t, climb); g.restore(); }
-  if(SV.draw.hat || DR.hat) drawPic('hat', x + dir*1, y - 56, 42, 34, dir < 0);
+// where the top of her head is in each cell: [x from the middle, height above her feet], in cell pixels (cells are 192)
+var HEAD = {'siren-idle':[[-3,175],[-3,175],[-4,174],[-2,175]], 'siren-run':[[4,175],[2,175],[4,175],[4,175]], 'siren-jump':[[1,175],[-4,149],[-8,166],[9,140]], 'siren-make':[[-1,175],[1,134],[0,175],[-4,112]]};
+var SZ = 88, BODY = SZ*175/192, HATW = 50, HATH = 40;   // a cell drawn in the run, and how tall she stands in it
+// pose: [sheet, cell, size (1 = run size), hat] where hat false leaves the hat off; returns where the hat goes
+function siren(x, y, dir, run, air, t, climb, pose){
+  var n = 'siren-idle', i = 0, k = pose && pose[2] || 1, hx = 1, hy = 56*k, vy = S && S.p ? S.p.vy : 0;
+  if(pose){ n = pose[0]; i = pose[1]; }
+  else if(climb){ i = 2; }
+  else if(air){ n = 'siren-jump'; i = vy < -150 ? 0 : vy < 150 ? 1 : 2; }
+  else if(run){ n = 'siren-run'; i = Math.floor(t*10) % 4; }
+  if(img[n]){ var z = SZ*k, a = HEAD[n][i]; g.save(); g.translate(x, y - (climb && !pose ? Math.abs(Math.sin(t*10))*3 : 0)); g.scale(dir, 1); cell(n, i, -z/2, -z + z/96, z, z); g.restore(); hx = a[0]*z/192; hy = a[1]*z/192 - 8*k; }
+  else { g.save(); g.translate(x, y); g.scale(1.3*k, 1.3*k); girl(0, 0, dir, run, air, t, climb); g.restore(); }
+  if((!pose || pose[3] !== false) && (SV.draw.hat || DR.hat)) drawPic('hat', x + dir*hx, y - hy, HATW*k, HATH*k, dir < 0);
+  return {x:x + dir*hx, y:y - hy};
 }
+function face(i, x, y, s){ return cell('siren-faces', i, x, y, s, s); }
 function drawBg(P, cam){
   g.fillStyle = P.night ? '#1c1a4a' : PAPER; g.fillRect(0, 0, W, H);
   var im = img[P.bg];
@@ -513,11 +526,15 @@ function drawPlayer(cam){
   // the friend who follows
   if(S.friend){ var f = S.trail.length > 24 ? S.trail[S.trail.length - 24] : {x:p.x - 30, y:y, d:1}; drawPic('friend', f.x - cam, f.y - 4 + Math.sin(clock*7)*3, 34, 34, f.d < 0); }
   if(p.inv > 0 && Math.floor(p.inv*12) % 2) return;
-  if(P.dbl) drawPic('rocket', x - p.dir*16, y - 14, 26, 36, p.dir < 0);
-  if(P.glide){ var ky = p.gliding ? y - 74 : y - 30, kx = p.gliding ? x : x - p.dir*18; if(p.gliding){ g.strokeStyle = INK; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x - 12, y - 44); g.lineTo(kx - 16, ky - 4); g.moveTo(x + 12, y - 44); g.lineTo(kx + 16, ky - 4); g.stroke(); } drawPic('kite', kx, ky, p.gliding ? 64 : 26, p.gliding ? 46 : 26); }
-  siren(x, y, p.dir, p.ground && Math.abs(p.vx) > 1, !p.ground && !p.lad, p.t, p.lad);
-  if(P.rain){ g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.moveTo(x + p.dir*13, y - 28); g.lineTo(x + p.dir*4, y - 64); g.stroke(); drawPic('umbrella', x + p.dir*3, y - 62, 70, 44); }
-  if(P.dark) drawPic('lantern', x + p.dir*21, y - 8, 26, 32);
+  if(P.dbl) drawPic('rocket', x - p.dir*24, y - BODY*.28, 30, 42, p.dir < 0);
+  if(P.glide){ var ky = p.gliding ? y - BODY - 46 : y - BODY*.42, kx = p.gliding ? x : x - p.dir*27; if(p.gliding){ g.strokeStyle = INK; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x - 14, y - BODY*.55); g.lineTo(kx - 20, ky - 4); g.moveTo(x + 14, y - BODY*.55); g.lineTo(kx + 20, ky - 4); g.stroke(); } drawPic('kite', kx, ky, p.gliding ? 76 : 30, p.gliding ? 54 : 30); }
+  var air = !p.ground && !p.lad && !p.on, pose = null;
+  if(air) p.wasAir = true; else if(p.wasAir){ p.wasAir = false; p.landT = clock; }
+  if(p.inv > 1.15) pose = ['siren-make', 3];
+  else if(!air && !p.lad && clock - (p.landT || -9) < .13 && img['siren-jump']) pose = ['siren-jump', 3];
+  siren(x, y, p.dir, p.ground && Math.abs(p.vx) > 1, !p.ground && !p.lad, p.t, p.lad, pose);
+  if(P.rain){ g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.moveTo(x + p.dir*20, y - BODY*.5); g.lineTo(x + p.dir*6, y - BODY - 34); g.stroke(); drawPic('umbrella', x + p.dir*5, y - BODY - 30, 84, 50); }
+  if(P.dark) drawPic('lantern', x + p.dir*31, y - BODY*.2, 30, 36);
 }
 function drawFx(cam){
   S.fx.forEach(function(f){
@@ -549,9 +566,10 @@ function drawRun(){
   drawPlayer(cam); drawFx(cam);
   if(P.rain){ g.strokeStyle = 'rgba(30,30,50,.75)'; g.lineWidth = 2.5; g.beginPath(); S.rain.forEach(function(d){ g.moveTo(d.x - cam, d.y); g.lineTo(d.x - cam + 4, d.y - 14); }); g.stroke(); }
   if(P.dark){ g.fillStyle = 'rgba(20,10,45,.9)'; g.beginPath(); g.rect(0, 0, W, H); g.arc(p.x + 11 - cam, p.y + 10, 150 + Math.sin(clock*5)*4, 0, 7); g.fill('evenodd'); g.strokeStyle = 'rgba(255,220,120,.35)'; g.lineWidth = 10; g.beginPath(); g.arc(p.x + 11 - cam, p.y + 10, 150, 0, 7); g.stroke(); }
-  // top bar
-  for(i = 0; i < 3; i++){ g.globalAlpha = i < S.hearts ? 1 : .22; if(!cell('things', 1, 10 + i*38, 6, 38, 38)){ g.fillStyle = '#e2574c'; g.beginPath(); g.arc(29 + i*38, 25, 13, 0, 7); g.fill(); } g.globalAlpha = 1; }
-  for(i = 0; i < 3; i++){ g.globalAlpha = i < S.got ? 1 : .25; if(!cell('things', 0, 136 + i*36, 6, 38, 38)){ g.fillStyle = '#ffd84a'; g.beginPath(); g.arc(155 + i*36, 25, 13, 0, 7); g.fill(); } g.globalAlpha = 1; }
+  // top bar: her face shows how it is going
+  var hx0 = face(p.inv > 0 ? 2 : S.got >= 3 ? 3 : 0, 4, 1, 52) ? 58 : 10;
+  for(i = 0; i < 3; i++){ g.globalAlpha = i < S.hearts ? 1 : .22; if(!cell('things', 1, hx0 + i*38, 6, 38, 38)){ g.fillStyle = '#e2574c'; g.beginPath(); g.arc(hx0 + 19 + i*38, 25, 13, 0, 7); g.fill(); } g.globalAlpha = 1; }
+  for(i = 0; i < 3; i++){ g.globalAlpha = i < S.got ? 1 : .25; if(!cell('things', 0, hx0 + 126 + i*36, 6, 38, 38)){ g.fillStyle = '#ffd84a'; g.beginPath(); g.arc(hx0 + 145 + i*36, 25, 13, 0, 7); g.fill(); } g.globalAlpha = 1; }
   txt((S.page + 1) + '. ' + P.name, 480, 26, 22, '#fff');
   btn(RB.build, 'Build', '#ffd84a', 20); btn(RB.pages, 'Pages', '#fff', 20);
   if(S.msg){ g.font = 'bold 22px ' + F; var w = Math.min(900, g.measureText(S.msg.s).width + 40); g.fillStyle = 'rgba(255,255,255,.92)'; rr(480 - w/2, 62, w, 40, 14); g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke(); txt(S.msg.s, 480, 83, 22, INK, 'center', w - 20); }
@@ -570,7 +588,7 @@ function drawBuild(){
   g.strokeStyle = 'rgba(43,43,51,.2)'; g.lineWidth = 1; g.beginPath();
   for(x = -(cam % T); x <= W; x += T){ g.moveTo(x, 0); g.lineTo(x, 560); } for(y = 0; y <= 560; y += T){ g.moveTo(0, y); g.lineTo(W, y); } g.stroke();
   drawTiles(P, cam, S.pl); drawThings(cam, false);
-  siren(50 + 11 - cam, startRow()*T, 1, false, false, 0);
+  siren(50 + 11 - cam, startRow()*T, 1, false, false, 0, false, img['siren-make'] ? ['siren-make', P.sol.every(function(q){ return S.pl[q[1] + ',' + q[2]]; }) ? 2 : 1] : null);
   if(S.L.boss){ var bx = S.L.boss.x - cam; g.save(); g.translate(bx, 200); g.scale(-1, 1); cell('boss', 0, -85, -85, 170, 170); g.restore(); }
   // where the trouble is
   var done = {}, pulse = .5 + Math.sin(clock*5)*.3;
@@ -583,7 +601,7 @@ function drawBuild(){
   g.restore();
   // top
   g.fillStyle = 'rgba(255,255,255,.92)'; rr(8, 4, 832, 52, 14); g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke();
-  cell('icons', 1, 12, 6, 48, 48);
+  if(!face(1, 11, 5, 50)) cell('icons', 1, 12, 6, 48, 48);
   txt((S.page + 1) + '. ' + P.name + ': BUILD', 66, 19, 19, INK, 'left');
   txt(P.tip, 66, 41, 15, '#55606e', 'left', 766);
   btn(BB.pages, 'Pages', '#fff', 20);
@@ -634,16 +652,17 @@ function drawDraw(){
   btn({x:DB.clear.x + 4, y:DB.clear.y + 8, w:76, h:44}, 'Clear', '#fff', 17);
   btn(DB.done, '', '#7ad66d'); cell('tools', 7, DB.done.x + 8, DB.done.y + 8, 60, 60); txt('Done', DB.done.x + 116, DB.done.y + 39, 28, INK);
   // how it will look
-  if(D.kind === 'hat'){ g.save(); g.translate(60, 540); g.scale(1.7, 1.7); girl(0, 0, 1, false, false, 0); g.restore(); if(D.used){ var hc = crop(D.pc); if(hc){ var hs = Math.min(56/hc.width, 46/hc.height); g.drawImage(hc, 62 - hc.width*hs/2, 467 - hc.height*hs, hc.width*hs, hc.height*hs); } } }
+  if(D.kind === 'hat'){ var hp = siren(62, 550, 1, false, false, 0, false, ['siren-idle', 3, 1.45, false]); if(D.used){ var hc = crop(D.pc); if(hc){ var hs = Math.min(HATW*1.45/hc.width, HATH*1.45/hc.height); g.drawImage(hc, hp.x - hc.width*hs/2, hp.y - hc.height*hs, hc.width*hs, hc.height*hs); } } }
+  else if(img['siren-make']) siren(58, 550, 1, false, false, 0, false, ['siren-make', 0, 1.45]);
 }
 // ---------- story and gallery ----------
 function drawStory(){
   var out = S.story === 'out', n = out ? 'story-end' : 'story-intro';
   if(img.page) g.drawImage(img.page, 0, 0, W, H*960/933); else { g.fillStyle = PAPER; g.fillRect(0, 0, W, H); }
-  if(img[n]){ g.drawImage(img[n], 180, 90, 600, 338); g.lineWidth = 4; g.strokeStyle = INK; g.strokeRect(180, 90, 600, 338); }
+  if(img[n]){ g.drawImage(img[n], 180, 72, 600, 338); g.lineWidth = 4; g.strokeStyle = INK; g.strokeRect(180, 72, 600, 338); }
   else { g.save(); g.translate(480, 300); g.scale(3.2, 3.2); girl(0, 0, 1, false, !out, 0); g.restore(); if(!out){ g.strokeStyle = '#2f8fe8'; g.lineWidth = 5; g.beginPath(); for(var a = 0; a < 14; a += .2) g.lineTo(480 + Math.cos(a + clock*3)*(30 + a*12), 250 + Math.sin(a + clock*3)*(20 + a*8)); g.stroke(); } else for(var i = 0; i < 3; i++) cell('things', 0, 330 + i*110, 110 + Math.sin(clock*3 + i)*8, 80, 80); }
-  var y = img[n] ? 452 : 370;
-  wrap(out ? 'The Scribble Monster ran away and the last page turned. WHOOSH! Siren was back at her desk, with a sketchbook full of her own drawings.' : 'Siren was drawing in her sketchbook when... WHOOSH! The page pulled her right in. To get home she has to finish every page.', 480, y, 23, 760, INK, 30);
+  var y = img[n] ? 432 : 370;
+  wrap(out ? 'The Scribble Monster ran away and the last page turned. WHOOSH! Siren was back at her desk, with a sketchbook full of her own drawings.' : 'Siren was drawing in her sketchbook when... WHOOSH! The page pulled her right in. To get home she has to finish every page.', 480, y, 22, 760, INK, 28);
   txt('Tap to go on', 480, 528, 18, '#e2574c');
 }
 var GL = ['Hat', 'Friend', 'Lantern', 'Boat', 'Kite', 'Umbrella', 'Rocket pack', 'Key', 'Flying carpet', 'Scary thing'];
@@ -704,6 +723,8 @@ addEventListener('keydown', function(e){ keys[e.code] = 1; if(mode === 'run' && 
 addEventListener('keyup', function(e){ keys[e.code] = 0; });
 addEventListener('blur', function(){ keys = {}; ptr = {}; touchSet(); });
 $('gal').onclick = function(){ $('title').classList.remove('on'); mode = 'gallery'; running = true; };
+['port', 'endI'].forEach(function(id){ $(id).onerror = function(){ this.style.display = 'none'; }; });
+if((window.SIREN_ART || []).indexOf('siren-portrait') >= 0){ $('port').src = 'sprites/siren-portrait.webp'; $('port').style.display = 'block'; }
 if((window.SIREN_ART || []).indexOf('logo') >= 0){ var lg = $('logo'); lg.innerHTML = '<img src="sprites/logo.webp" alt="Siren: Sketchbook World">'; lg.className = 'logo'; }
 
 // ---------- test hook ----------

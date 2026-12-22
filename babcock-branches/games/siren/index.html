@@ -30,6 +30,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-rad
 .lv b{font-size:clamp(15px,3.2cqw,28px)}.lv span{font-size:clamp(10px,1.9cqw,17px);color:#f2b400;text-shadow:0 1px 0 #2b2b33}
 .lv.done{background:#d8f5d2}.lv.lock{background:#d5d2c8;opacity:.65;cursor:default}
 .lv:active{transform:translateY(2px)}
+.port{display:none;position:absolute;right:1.5%;bottom:11%;width:15%;height:auto;pointer-events:none}
+.endI{display:none;height:26cqw;width:auto;margin-bottom:.3cqw;pointer-events:none}
 #fs{position:absolute;right:1.2%;bottom:1.5%;margin:0;font-size:clamp(11px,2cqw,16px);background:#fff}
 </style>
 </head>
@@ -42,19 +44,21 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-rad
     <div class="lvh">Pick a page (finish one to open the next)</div>
     <div id="pages"></div>
     <div><button class="btn alt" id="gal">My drawings</button></div>
+    <img id="port" class="port" alt="">
     <a class="back" href="../../">&larr; Babcock Branches</a>
     <button class="btn" id="fs">&#x26F6; Full screen</button>
   </div>
   <div class="ov" id="end">
+    <img id="endI" class="endI" alt="">
     <h2 id="endT"></h2><div class="stars" id="endS"></div><p id="endP"></p>
     <div><button class="btn" id="endA"></button><button class="btn alt" id="endB"></button><button class="btn pl" id="endC">Pages</button></div>
   </div>
 </div></div>
 <script>
 // Pictures the game may ask for, as sprites/<name>.webp. Add a name here when its picture arrives; anything missing is drawn in code.
-// Still to come: siren-idle, siren-run, siren-jump, siren-make, siren-faces, siren-portrait, siren-win, siren-oops, story-intro, story-end.
 window.SIREN_ART = ['logo', 'page', 'draw-frame', 'blocks-a', 'blocks-b', 'baddies-a', 'baddies-b', 'boss', 'fx', 'icons', 'tools', 'things',
-  'bg-meadow', 'bg-hills', 'bg-caves', 'bg-sea', 'bg-city', 'bg-storm', 'bg-space', 'bg-volcano', 'bg-desert', 'bg-castle'];
+  'bg-meadow', 'bg-hills', 'bg-caves', 'bg-sea', 'bg-city', 'bg-storm', 'bg-space', 'bg-volcano', 'bg-desert', 'bg-castle',
+  'siren-idle', 'siren-run', 'siren-jump', 'siren-make', 'siren-faces', 'siren-portrait', 'siren-win', 'siren-oops', 'story-intro', 'story-end'];
 (function(){
   var m = matchMedia('(orientation:portrait) and (pointer:coarse)'), root = document.documentElement;
   function f(){ root.classList.toggle('turn', m.matches); }
@@ -67,6 +71,6 @@ window.SIREN_ART = ['logo', 'page', 'draw-frame', 'blocks-a', 'blocks-b', 'baddi
   };
 })();
 </script>
-<script src="game.js?v=1"></script>
+<script src="game.js?v=2"></script>
 </body>
 </html>

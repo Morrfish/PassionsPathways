@@ -9,10 +9,9 @@ function $(id){ return document.getElementById(id); }
 // Sheets: ground 5x2 (top row = walkable top per world, bottom row = fill), walls 4x2 (ice, cracked, water, lift, crate, spikes, mushroom, metal),
 // things 3x2 (star, fork, heart, flag, door, chest), snacks 4x2 and icons 4x2 (fire, ice, rock, zap, wind, bounce, bubble, chef),
 // fx 2x2 (suction swirl, pop, sparkle, puff ball), baddies-a 4x2 and baddies-b 4x2 (top row standing, bottom row second pose), baddies-plain 3x2.
-// Still to come from ChatGPT (drawn in code until then): courtnee-idle/run/jump/gulp 2x2, courtnee-hurt 2x1, power-<name> 2x2
-// (stand, run, use, use big), courtnee-faces 2x2, portrait, win, oops, story-intro, story-end.
+// hero = every Courtnee pose in one sheet (see HERO below), faces 2x2 (happy, hungry, surprised, smug), portrait, win, oops, story-intro, story-end.
 var img = {};
-(window.COURTNEE_ART || []).forEach(function(n){ var i = new Image(); i.onload = function(){ img[n] = i; if(n === 'logo') logoArt(); }; i.src = 'sprites/' + n + '.webp'; });
+(window.COURTNEE_ART || []).forEach(function(n){ var i = new Image(); i.onload = function(){ img[n] = i; if(n === 'logo') logoArt(); if(n === 'portrait' && $('tp')){ $('tp').src = i.src; $('tp').hidden = false; } }; i.src = 'sprites/' + n + '.webp'; });
 function logoArt(){ var h = $('logo'); h.className = 'logo'; h.innerHTML = ''; var l = img.logo.cloneNode(); l.alt = 'Courtnee: The Big Gulp'; h.appendChild(l); }
 function cell(name, i, cols, x, y, w, h, flip){
   var im = img[name]; if(!im) return false;
@@ -200,7 +199,7 @@ function start(n){
     S.ents.push(o);
   });
   S.p = {x:1.5*T, y:GR*T - 44, w:30, h:44, vx:0, vy:0, face:1, ground:false, hearts:5, inv:0, power:null, mouth:null, gulping:false, meter:4, cd:0, atk:0, coy:0, buf:0,
-    knock:0, slam:false, run:0, floating:false, ride:null};
+    knock:0, slam:false, run:0, floating:false, ride:null, atkT:0, spitT:0, swT:0};
   S.safe = {x:S.p.x, y:S.p.y}; S.cp = {x:S.p.x, y:S.p.y};
   if(S.bossDef) bossSpawn();
   for(var k in K) K[k] = 0; P = {};
@@ -251,7 +250,15 @@ function die(){
   S.safe = {x:p.x, y:p.y}; S.shots = [];
   if(S.boss && !S.boss.dead) bossSpawn();
   say('Whoops! Back to the flag.', 2.5);
+  if(!manual){   // a clear "you lost" screen with his picture; play goes on from the flag
+    running = false; document.body.classList.remove('playing'); endPic('oops');
+    $('endT').textContent = 'Whoops! Out of hearts.';
+    $('endP').textContent = 'Courtnee needs a breather. He starts again at the last flag with five fresh hearts.';
+    $('endA').textContent = 'Try again'; $('endA').onclick = function(){ $('end').classList.remove('on'); running = true; last = 0; document.body.classList.add('playing'); };
+    $('end').classList.add('on');
+  }
 }
+function endPic(n){ var I = $('endI'); if(!I) return; if(img[n]){ I.src = img[n].src; I.hidden = false; } else I.hidden = true; }
 function killBad(e, flip){ e.dead = true; spr(1, e.x, e.y - e.h/2, 80); puff(e.x, e.y - e.h/2, KIND[e.kind].col, 6); beep(flip ? 520 : 330, .12, 'square', .04, flip ? 900 : 160); }
 function breakTile(c, r){ var ch = S.grid[c][r]; S.grid[c][r] = '.'; puff((c + .5)*T, (r + .5)*T, ch === 'I' ? '#bfe9ff' : ch === 'K' ? '#b9a9a0' : '#c98a3a', 7); }
 function breakCrates(c, r){ var st = [[c, r]], n = 0; while(st.length && n < 30){ var q = st.pop(); if(tile(q[0], q[1]) !== 'C') continue; breakTile(q[0], q[1]); n++; st.push([q[0], q[1] - 1], [q[0], q[1] + 1], [q[0] - 1, q[1]], [q[0] + 1, q[1]]); } if(n) beep(140, .15, 'square', .05, 60); }
@@ -349,7 +356,7 @@ function update(dt){
   var p = S.p, i;
   S.t += dt; if(S.msgT > 0) S.msgT -= dt; if(S.shake > 0) S.shake -= dt;
   if(S.won){ S.wonT -= dt; if(S.wonT <= 0 && running) finish(); for(var k0 in K) P[k0] = K[k0]; return; }
-  p.inv -= dt; p.cd -= dt; p.knock -= dt; p.atk -= dt;
+  p.inv -= dt; p.cd -= dt; p.knock -= dt; p.atkT = p.atk > 0 ? (p.atkT || 0) + dt : 0; p.atk -= dt; p.spitT -= dt; p.swT -= dt;
 
   // lifts move first and carry the rider
   S.ents.forEach(function(e){
@@ -368,10 +375,10 @@ function update(dt){
     if(edge('power') || edge('down')){
       if(p.mouth.power){ p.power = p.mouth.power; p.meter = 4; say(PINFO[p.power].name + ' power! ' + PINFO[p.power].use, 4.5); beep(520, .3, 'square', .05, 1040); puff(p.x + 15, p.y, PINFO[p.power].col, 14); }
       else { if(p.hearts < 5) p.hearts++; say('Yum!', 1.2); beep(440, .15, 'square', .04, 660); }
-      p.mouth = null; usedPower = true; p.cd = .3;
+      p.mouth = null; usedPower = true; p.cd = .3; p.swT = .45;
     } else if(edge('gulp')){
       S.shots.push({kind:'spit', x:p.x + (p.face > 0 ? p.w : 0), y:p.y + 16, vx:p.face*640, vy:0, life:.8, r:15});
-      p.mouth = null; p.cd = .25; beep(300, .15, 'square', .05, 600);
+      p.mouth = null; p.cd = .25; p.spitT = .3; beep(300, .15, 'square', .05, 600);
     }
   }
   // gulp: pull in small things in front
@@ -438,7 +445,7 @@ function update(dt){
   var wasGround = p.ground, vy0 = p.vy;
   moveX(p, p.vx*dt); moveY(p, p.vy*dt);
   if(p.ground && Math.abs(p.vx) > 20) p.run += dt*Math.abs(p.vx)/22;
-  if(p.ground && p.slam){ p.slam = false; pound(); S.shake = .2; }
+  if(p.ground && p.slam){ p.slam = false; p.atk = .2; pound(); S.shake = .2; }
 
   // hazards, safe spot, falling out
   var b = pbox(), hz = false;
@@ -566,7 +573,7 @@ function finish(){
   }
   hook.result = {won:true, n:n, stars:S.stars, total:S.total, fork:S.fork, tries:S.tries};
   if(n === LEVELS.length - 1){ story('end'); return; }
-  $('endT').textContent = S.L.name + ' cleared!';
+  endPic('win'); $('endT').textContent = S.L.name + ' cleared!';
   $('endP').textContent = 'Stars: ' + S.stars + ' of ' + S.total + '.  Golden fork: ' + (S.fork ? 'found!' : 'still hidden.') + (S.tries ? '  Tries: ' + (S.tries + 1) + '.' : '');
   $('endA').textContent = 'Next level'; $('endA').onclick = function(){ start(typeof n === 'number' ? n + 1 : 0); };
   $('end').classList.add('on');
@@ -636,17 +643,15 @@ var HAT = {
 function drawHero(){
   var p = S.p, x = p.x + p.w/2 - S.cam, y = p.y + p.h - CAMY, f = p.face;
   if(p.inv > 0 && Math.floor(S.t*16) % 2 && !S.won) return;
-  // real art, when it arrives: power-<name> sheet (stand, run, use, use big) or the plain sheets
-  var sh = p.power && img['power-' + p.power] ? 'power-' + p.power : null, fr = 0;
-  if(sh){ fr = p.atk > 0 || p.floating ? 2 : (p.ground && Math.abs(p.vx) > 30 ? 1 : 0); }
-  else if(!p.power){
-    if(p.knock > 0 && img['courtnee-hurt']){ g.save(); g.translate(x, y); g.scale(f, 1); g.drawImage(img['courtnee-hurt'], 0, 0, img['courtnee-hurt'].width/2, img['courtnee-hurt'].height, -34, -68, 68, 68); g.restore(); return; }
-    if((p.gulping || p.mouth) && img['courtnee-gulp']){ sh = 'courtnee-gulp'; fr = p.mouth ? 1 : 0; }
-    else if(!p.ground && img['courtnee-jump']){ sh = 'courtnee-jump'; fr = p.vy < -150 ? 0 : p.vy < 150 ? 1 : 2; }
-    else if(Math.abs(p.vx) > 30 && img['courtnee-run']){ sh = 'courtnee-run'; fr = Math.floor(p.run) % 4; }
-    else if(img['courtnee-idle']){ sh = 'courtnee-idle'; fr = 0; }
+  if(img.hero){
+    var fr = heroFrame(p), bob = 0, rot = 0;
+    if(p.power && fr === p.power + '1' && p.ground){ bob = Math.abs(Math.sin(p.run*.6))*-5; rot = Math.sin(p.run*.6)*.07; }   // one running picture per outfit, so it bobs
+    if(p.atk > 0) breath(x, y);
+    if(p.gulping) swirl(x + f*24, y - 64, f);
+    heroPic(fr, x, y + bob, f, rot);
+    if(p.floating) bubbleRing(x, y - 42);
+    return;
   }
-  if(sh){ cell(sh, fr, 2, x - 44, y - 86, 88, 88, f < 0); breath(x, y); if(p.floating) bubbleRing(x, y - 34); return; }
   g.save(); g.translate(x, y); g.scale(f*1.3, 1.3);   // drawn a little bigger than his hit box so he is easy to see
   var run = p.ground && Math.abs(p.vx) > 30 ? Math.sin(p.run) : 0, air = !p.ground, full = !!p.mouth, body = p.power ? PINFO[p.power].col : '#2a9fd6';
   g.lineJoin = 'round'; g.strokeStyle = '#2a1238'; g.lineWidth = 3;
@@ -670,12 +675,37 @@ function drawHero(){
   if(p.power === 'chef' && p.atk > 0){ g.fillStyle = '#333'; g.beginPath(); g.ellipse(34, -30, 13, 9, -.3, 0, 7); g.fill(); g.strokeStyle = '#d33'; g.lineWidth = 4; g.beginPath(); g.moveTo(22, -27); g.lineTo(12, -22); g.stroke(); }
   if(p.power === 'rock' && p.atk > 0){ g.fillStyle = '#8a8580'; g.beginPath(); g.arc(26, -26, 10, 0, 7); g.fill(); }
   g.restore();
-  if(p.gulping){ var mx = x + f*30, my = y - 30; g.save(); g.translate(mx + f*40, my); g.rotate(-S.t*12*f); g.globalAlpha = .7; if(!cell('fx', 0, 2, -55, -55, 110, 110)){ g.strokeStyle = '#bfe6ff'; g.lineWidth = 4; g.beginPath(); g.arc(0, 0, 34, 0, 4.5); g.stroke(); } g.restore(); }
+  if(p.gulping) swirl(x + f*30, y - 30, f);
   breath(x, y); if(p.floating) bubbleRing(x, y - 34);
+}
+function swirl(mx, my, f){ g.save(); g.translate(mx + f*40, my); g.rotate(-S.t*12*f); g.globalAlpha = .7; if(!cell('fx', 0, 2, -55, -55, 110, 110)){ g.strokeStyle = '#bfe6ff'; g.lineWidth = 4; g.beginPath(); g.arc(0, 0, 34, 0, 4.5); g.stroke(); } g.restore(); }
+// Courtnee's own pictures: [x, y, w, h, anchor x, anchor y] in sprites/hero.webp, drawn at half size with the anchor on his feet
+var HERO = {"idle0":[0,0,63,152,20,152],"idle1":[65,0,63,150,20,150],"idle2":[130,0,83,152,34,152],"idle3":[215,0,67,152,14,152],"run0":[284,0,89,122,35,122],"run1":[375,0,70,127,29,127],"run2":[447,0,103,125,49,125],"run3":[552,0,87,116,51,116],"jump0":[641,0,105,159,40,159],"jump1":[748,0,85,141,22,141],"jump2":[835,0,96,156,24,156],"jump3":[933,0,87,134,21,134],"gulp0":[1022,0,86,152,17,152],"gulp1":[1110,0,81,156,18,156],"gulp2":[1193,0,72,152,17,152],"gulp3":[1267,0,96,152,21,152],"hurt0":[1365,0,129,137,45,137],"hurt1":[0,161,122,129,30,129],"fire0":[124,161,115,175,56,175],"fire1":[241,161,129,167,60,167],"fire2":[372,161,150,160,53,160],"fire3":[524,161,195,160,48,160],"ice0":[721,161,75,164,30,164],"ice1":[798,161,118,152,50,152],"ice2":[918,161,132,147,37,147],"ice3":[1052,161,167,153,35,153],"rock0":[1221,161,82,159,33,159],"rock1":[1305,161,122,149,46,149],"rock2":[0,338,152,141,45,141],"rock3":[154,338,167,146,47,146],"zap0":[323,338,74,167,17,167],"zap1":[399,338,112,152,48,152],"zap2":[513,338,167,156,45,156],"zap3":[682,338,198,159,47,159],"wind0":[882,338,71,164,15,164],"wind1":[955,338,114,157,49,157],"wind2":[1071,338,153,143,68,143],"wind3":[1226,338,168,132,61,132],"bounce0":[1396,338,69,155,16,155],"bounce1":[0,507,108,144,46,144],"bounce2":[110,507,90,182,36,134],"bounce3":[202,507,129,182,55,117],"bubble0":[333,507,75,152,23,152],"bubble1":[410,507,107,141,46,141],"bubble2":[519,507,84,144,16,144],"bubble3":[605,507,123,152,16,152],"chef0":[730,507,88,163,17,163],"chef1":[820,507,139,159,41,159],"chef2":[961,507,138,167,45,167],"chef3":[1101,507,198,182,58,182]};
+var HS = .56;   // sheet pixels to screen pixels: he stands about 85 tall
+function heroPic(name, x, y, f, rot){ var m = HERO[name]; g.save(); g.translate(x, y); g.scale(f, 1); if(rot) g.rotate(rot); g.drawImage(img.hero, m[0], m[1], m[2], m[3], -m[4]*HS, -m[5]*HS, m[2]*HS, m[3]*HS); g.restore(); }
+function heroFrame(p){
+  var pw = p.power, run = p.ground && Math.abs(p.vx) > 30;
+  if(S.won) return pw ? pw + '0' : 'idle3';
+  if(p.knock > 0) return 'hurt0';
+  if(pw){
+    if(p.floating) return 'bubble3';
+    if(p.slam) return 'rock2';
+    if(pw === 'wind' && !p.ground && K.jump && p.vy > 0) return 'wind2';
+    if(p.atk > 0) return pw + (pw === 'zap' || ((pw === 'fire' || pw === 'ice') && p.atkT < .22) ? 2 : 3);
+    if(pw === 'bounce' && !p.ground && p.vy < -520) return Math.abs(p.vx) > 60 ? 'bounce3' : 'bounce2';
+    return !p.ground || run ? pw + '1' : pw + '0';
+  }
+  if(p.spitT > 0) return 'gulp3';
+  if(p.gulping) return 'gulp0';
+  if(p.mouth) return 'gulp1';
+  if(p.swT > 0) return 'gulp2';
+  if(!p.ground) return p.vy < 0 ? 'jump1' : 'jump2';
+  if(run) return 'run' + Math.floor(p.run*.75) % 4;
+  return S.t % 7 > 5.6 ? 'idle2' : 'idle0';
 }
 function breath(x, y){
   var p = S.p, f = p.face; if(p.atk <= 0 || (p.power !== 'fire' && p.power !== 'ice')) return;
-  var fire = p.power === 'fire', len = fire ? 150 : 190, x0 = x + f*22, y0 = y - 46, wob = Math.sin(S.t*40)*6;
+  var fire = p.power === 'fire', len = fire ? 150 : 190, x0 = x + f*(img.hero ? 30 : 22), y0 = y - (img.hero ? 62 : 46), wob = Math.sin(S.t*40)*6;
   g.globalAlpha = .75; g.fillStyle = fire ? '#ff6a1a' : '#bfeaff';
   g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(x0 + f*len*.6, y0 - 38 + wob, x0 + f*len, y0 + (fire ? -6 : 30)); g.quadraticCurveTo(x0 + f*len*.6, y0 + 40 - wob, x0, y0 + 6); g.fill();
   g.fillStyle = fire ? '#ffe04a' : '#ffffff';
@@ -751,10 +781,12 @@ function draw(){
 }
 function hud(){
   var p = S.p, i;
-  for(i = 0; i < 5; i++){ g.globalAlpha = i < p.hearts ? 1 : .25; if(!cell('things', 2, 3, 12 + i*32, 8, 30, 30)){ g.fillStyle = '#f33'; g.beginPath(); g.arc(27 + i*32, 23, 11, 0, 7); g.fill(); } }
+  var hx = 0;
+  if(img.faces){ hx = 50; g.fillStyle = 'rgba(20,8,36,.6)'; g.beginPath(); g.arc(30, 24, 23, 0, 7); g.fill(); cell('faces', p.knock > 0 || p.inv > 0 ? 2 : p.gulping || p.mouth ? 1 : p.power ? 3 : 0, 2, 9, 3, 42, 42); }
+  for(i = 0; i < 5; i++){ g.globalAlpha = i < p.hearts ? 1 : .25; if(!cell('things', 2, 3, hx + 12 + i*32, 8, 30, 30)){ g.fillStyle = '#f33'; g.beginPath(); g.arc(hx + 27 + i*32, 23, 11, 0, 7); g.fill(); } }
   g.globalAlpha = 1;
-  cell('things', 0, 3, 184, 8, 30, 30); txt(S.stars + '/' + S.total, 220, 31, 20, '#ffe46a', 'left');
-  if(S.fork) cell('things', 1, 3, 296, 6, 32, 32);
+  cell('things', 0, 3, hx + 184, 8, 30, 30); txt(S.stars + '/' + S.total, hx + 220, 31, 20, '#ffe46a', 'left');
+  if(S.fork) cell('things', 1, 3, hx + 296, 6, 32, 32);
   if(!(S.boss && S.boss.awake && !S.boss.dead)) txt(S.L.name, W/2, 30, 20, '#fff');
   // power badge
   g.fillStyle = 'rgba(20,8,36,.6)'; rr(10, 46, 150, 40, 20); g.fill();
@@ -795,7 +827,7 @@ window.__courtnee = {
   start:function(n){ manual = true; start(n); }, auto:function(){ manual = false; }, menu:menu,
   step:function(dt){ if(running) tick(dt); }, draw:function(){ if(S) draw(); },
   key:function(k, d){ hook[k] = d ? 1 : 0; }, keys:function(o){ for(var k in o) hook[k] = o[k] ? 1 : 0; },
-  give:function(pw){ S.p.power = pw; S.p.meter = 4; }, tile:function(c, r){ return tile(c, r); },
+  give:function(pw){ S.p.power = pw; S.p.meter = 4; }, set:function(o){ for(var k in o) S.p[k] = o[k]; }, hurt:function(){ hurt(false); }, tile:function(c, r){ return tile(c, r); },
   levels:LEVELS.length, prog:function(){ return prog; }, result:function(){ return hook.result; },
   state:function(){
     var p = S.p, B = S.boss;
