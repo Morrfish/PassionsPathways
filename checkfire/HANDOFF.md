@@ -77,6 +77,21 @@ Windows from this environment (only the same code as a Linux build was tested).
   (covers everything except the real PeerJS connection, which this environment cannot reach).
 - The lobby opens on internet play, except when the page was opened from a host computer's address (then same-network).
 
+## Getting back into a game after a dropped connection
+- A game's code keeps working for the whole game, in both internet and same-network play.
+- The player who made the game (White) carries on with the computer filling in, and their copy of the game is the one that
+  counts. The other player's screen holds the game ("Connection lost") and retries by itself; "Play on against the
+  computer" gives up. A closed or reloaded page gets "You were in a game — Get back into it" on the Play a friend screen
+  (the code and side are remembered in session/local storage under `checkfire-net-v1`).
+- On every (re)connection both sides say `hi` (do I hold this game?). Whoever holds it sends `sync` (the whole board,
+  health, history and rules) at the next safe point; if both hold one, White's wins. A returning player waits (`wait`)
+  while the other finishes a duel; a duel that was on hold on the cut-off side is dropped and its capture is "not played yet".
+  Code: `netOnLink()`, `netOnHi()`, `netTrySync()`, `netSendSync()`, `netApplySync()`, `netPeerLeft()`, `netRetry()`.
+- The exe's relay (`launcher/net.go`) keeps a room open while one player is in it and lets a returning player take their
+  old seat (`!join CODE w|b`).
+- `checkEnd()` now counts a position only once in a row, so handing a game back cannot cause a false draw by repetition.
+- Tests: `tools/tests/online.js` (drop, joiner reload, maker reload, give up) and `tools/tests/network.js` (guest reload).
+
 ## Logo, Queen and King (Dec 2026)
 - `assets/logo.webp` (Courtnee's logo, cropped and resized) is embedded by `build.py` as `window.__LOGO` and shown on the menu.
 - The Queen and King were redesigned in `blender/figures.py` to read differently at a glance: the Queen is a bell-shaped

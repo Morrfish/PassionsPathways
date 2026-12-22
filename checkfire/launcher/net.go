@@ -269,35 +269,57 @@ func (p *peer) control(msg string) {
 		roomsMu.Unlock()
 		p.send("!room " + code)
 	case "!join":
+		// "!join CODE" joins a game as the second player. "!join CODE w" or "!join CODE b" is a player getting back into a
+		// game after a dropped connection: they take their old seat again (and the game is opened again if nobody is left in it).
 		if len(f) < 2 {
 			p.send("!err Type the 4-letter code first.")
 			return
 		}
 		p.leave()
-		roomsMu.Lock()
-		r := rooms[strings.ToUpper(f[1])]
-		if r == nil || r.a == nil {
-			roomsMu.Unlock()
-			p.send("!err No game with that code. Check the letters and try again.")
-			return
+		code := strings.ToUpper(f[1])
+		seat := ""
+		if len(f) > 2 && (f[2] == "w" || f[2] == "b") {
+			seat = f[2]
 		}
-		if r.b != nil {
+		roomsMu.Lock()
+		r := rooms[code]
+		if r == nil {
+			if seat == "" || len(code) != 4 {
+				roomsMu.Unlock()
+				p.send("!err No game with that code. Check the letters and try again.")
+				return
+			}
+			r = &room{code: code}
+			rooms[code] = r
+		}
+		switch {
+		case seat == "w" && r.a == nil:
+			r.a = p
+		case r.b == nil && seat != "w":
+			r.b = p
+		case r.a == nil:
+			r.a = p
+		case r.b == nil:
+			r.b = p
+		default:
 			roomsMu.Unlock()
 			p.send("!err That game already has two players.")
 			return
 		}
-		r.b = p
 		p.room = r
-		host := r.a
+		a2, b2 := r.a, r.b
 		roomsMu.Unlock()
-		host.send("!start w") // the player who made the game plays White
-		p.send("!start b")
+		if a2 != nil && b2 != nil { // both seats filled, for the first time or again
+			a2.send("!start w") // the player who made the game plays White
+			b2.send("!start b")
+		}
 	case "!leave":
 		p.leave()
 	}
 }
 
-// leave takes the player out of their room and tells the other player.
+// leave takes the player out of their room and tells the other player. The room stays open while one player is
+// still in it, so the one who dropped can come back with the same code.
 func (p *peer) leave() {
 	roomsMu.Lock()
 	r := p.room
@@ -307,14 +329,15 @@ func (p *peer) leave() {
 	}
 	var other *peer
 	if r.a == p {
+		r.a = nil
 		other = r.b
-	} else {
+	} else if r.b == p {
+		r.b = nil
 		other = r.a
 	}
-	delete(rooms, r.code)
 	p.room = nil
-	if other != nil {
-		other.room = nil
+	if r.a == nil && r.b == nil {
+		delete(rooms, r.code)
 	}
 	roomsMu.Unlock()
 	if other != nil {

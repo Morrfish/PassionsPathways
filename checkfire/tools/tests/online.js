@@ -52,8 +52,45 @@ const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),pat
     await turn(B,'b');
     out.afterDuel={boardsMatch:(await board(A))===(await board(B)),captured:await A.evaluate(()=>G.st.b.filter(Boolean).length)===31,makerResult:await A.evaluate(()=>D.result),joinerResult:await B.evaluate(()=>D.result)};
     await B.bringToFront();await move(B,57,42);await turn(A,'w');out.boardsMatchAfterReply=(await board(A))===(await board(B));
-    await B.close();await A.bringToFront();await A.waitForTimeout(1500);
-    out.afterJoinerLeft={stillPlaying:await A.evaluate(()=>G.mode==='board'&&!G.over),computerTookOver:await A.evaluate(()=>!G.net)};
+    // ---- getting back in after a dropped connection
+    const quiet=p=>p.evaluate(()=>{const C=window.__checkfire;const m=C.legalMoves(G.st).find(m=>m.cap<0&&!m.promo);C.performMove(m);});   // any quiet move by the player to move
+    const settle=async()=>{for(let i=0;i<200;i++){await A.bringToFront();await A.waitForTimeout(250);await B.bringToFront();await B.waitForTimeout(250);
+      const ok=p=>p.evaluate(()=>G.net&&NET.on&&G.mode==='board'&&(!G.busy||NET.waiting)&&document.getElementById('rejoin').classList.contains('hidden'));
+      if(await ok(A)&&await ok(B)&&(await board(A))===(await board(B)))return true;}return false;};
+    const R=out.rejoin={};
+    // 1. the joiner's connection drops; the maker carries on against the computer; the joiner gets back in by itself
+    await B.evaluate(()=>{P2P.peer.destroy();p2pGone();});
+    R.joinerSeesLostConnection=await B.evaluate(()=>!document.getElementById('rejoin').classList.contains('hidden')&&G.busy!==false||!document.getElementById('rejoin').classList.contains('hidden'));
+    await A.bringToFront();await quiet(A);await A.waitForTimeout(600);   // the joiner's screen retries at once, so it is usually back within a moment
+    R.backInAfterDrop=await settle();
+    R.sidesKept={maker:await A.evaluate(()=>G.human),joiner:await B.evaluate(()=>G.human)};
+    await A.screenshot({path:'online-rejoined.png'});
+    // the game still works both ways afterwards
+    for(let i=0;i<2;i++){const side=await A.evaluate(()=>G.st.turn);const p=side==='w'?A:B;await p.bringToFront();await quiet(p);await settle();}
+    R.movesStillSyncAfterwards=(await board(A))===(await board(B));
+    // 2. the joiner's page is closed and opened again: "Get back into it" on the Play a friend screen
+    await B.bringToFront();await B.reload();await B.waitForFunction(()=>ASSET.ready,null,{timeout:120000});await B.click('[data-opt=gfx] [data-v=lo]');
+    await A.bringToFront();await A.waitForTimeout(900);
+    R.makerPlaysOnWithComputerWhileJoinerIsGone=await A.evaluate(()=>!G.net&&G.mode==='board'&&!G.over);
+    await B.bringToFront();
+    await B.click('#bNet');await B.waitForSelector('#bNetRejoin',{timeout:20000});await B.screenshot({path:'online-rejoin-offer.png'});await B.click('#bNetRejoin');
+    R.backInAfterReload=await settle();
+    R.joinerStillBlack=await B.evaluate(()=>G.human)==='b';
+    // 3. the maker's page is closed and opened again: the joiner's screen holds the game and gives it back
+    await A.bringToFront();await A.reload();await A.waitForFunction(()=>ASSET.ready,null,{timeout:120000});await A.click('[data-opt=gfx] [data-v=lo]');
+    await B.bringToFront();await B.waitForTimeout(800);
+    R.joinerHoldsGameWhileMakerIsGone=await B.evaluate(()=>G.net&&!NET.on&&!document.getElementById('rejoin').classList.contains('hidden'));
+    const before=await board(B);
+    await A.bringToFront();await A.click('#bNet');await A.waitForSelector('#bNetRejoin',{timeout:20000});await A.click('#bNetRejoin');
+    R.makerBackAfterReload=await settle();
+    R.makerStillWhite=await A.evaluate(()=>G.human)==='w';
+    R.gameUnchangedByMakerReload=(await board(A))===before;
+    // 4. "Play on against the computer" lets a cut-off player finish alone
+    await A.evaluate(()=>{P2P.peer.destroy();});await B.bringToFront();await B.waitForTimeout(900);
+    await B.click('#bRejoinSolo');await B.waitForTimeout(500);
+    R.soloAfterGivingUp=await B.evaluate(()=>!G.net&&!G.over&&G.mode==='board'&&document.getElementById('rejoin').classList.contains('hidden'));
+    if(!R.soloAfterGivingUp)R.soloDebug=await B.evaluate(()=>({net:G.net,over:G.over,mode:G.mode,rejoinHidden:document.getElementById('rejoin').classList.contains('hidden'),on:NET.on,held:NET.held,end:document.getElementById('endText').textContent.slice(0,80)}));
+    await B.close();
   }catch(e){out.failed=String(e&&e.stack||e).slice(0,600);}
   out.errors=errs;console.log(JSON.stringify(out,null,1));await b.close();srv.close();
 })();

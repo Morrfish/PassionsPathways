@@ -84,4 +84,9 @@ still flickers or flashes? Which room, and where were you standing? ____________
 - Can you now tell the Queen from the King on the board and in a duel, for both teams? ____________________
 - Does the logo look right on the menu (size, edges)? ____________________
 
-## 12. Anything else
+## 12. Getting back into a game
+- Turn the Wi-Fi off and on again on one computer in the middle of a game. Did that player get back in by itself? How long did it take? ____________________
+- Close the tab on one computer and open the game again. Did "Get back into it" put them back in the same game, same side? ____________________
+- Try both of those in the middle of a duel. What happened to the duel? ____________________
+
+## 13. Anything else

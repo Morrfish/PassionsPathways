@@ -75,6 +75,13 @@ const {chromium}=require('playwright'),{spawn}=require('child_process');
     if(ba!==bb)out.afterDuel.boards=[ba,bb];
     // guest replies with a move, then leaves: the computer takes over for the host
     await move(B,57,42);await turn(A,'w');out.boardsMatchAfterReply=(await board(A))===(await board(B));
+    // the guest's page is closed and opened again: they get back into the same game with the same code
+    await B.reload();await B.waitForFunction(()=>ASSET.ready,null,{timeout:120000});await B.click('[data-opt=gfx] [data-v=lo]');
+    await A.waitForTimeout(1500);out.rejoin={hostPlaysOnMeanwhile:await A.evaluate(()=>!G.net&&G.mode==='board'&&!G.over)};
+    await B.click('#bNet');await B.waitForSelector('#bNetRejoin',{timeout:20000});await B.click('#bNetRejoin');
+    let back=false;for(let i=0;i<120&&!back;i++){await A.waitForTimeout(500);
+      const ok=p=>p.evaluate(()=>G.net&&NET.on&&G.mode==='board'&&(!G.busy||NET.waiting));back=await ok(A)&&await ok(B)&&(await board(A))===(await board(B));}
+    out.rejoin.guestBackInSameGame=back;out.rejoin.guestStillBlack=await B.evaluate(()=>G.human)==='b';
     await b2.close();await A.waitForTimeout(1500);
     out.afterGuestLeft={hostStillPlaying:await A.evaluate(()=>G.mode==='board'&&!G.over),netOff:await A.evaluate(()=>!G.net)};
     await move(A,36,53);await A.waitForTimeout(6000);
