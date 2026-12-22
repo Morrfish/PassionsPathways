@@ -39,7 +39,7 @@ window.FAMILY_TREE = {
     ]},
     { name: "Jacob & Bethany", people: [
       { id:"jacob", star:"Jacob", color:"#2a8cff", title:"Jacob: Help Desk Hero", url:"games/jacob/", cover:"games/jacob/sprites/cover.webp", banner:"games/jacob/sprites/banner.webp", titled:true, ready:true, blurb:"Aliens zapped all the tech! Fix the gear, combine it into gadgets and defend the server room. 12 levels, 3 boss saucers." },
-      { id:"bethany", star:"Bethany", color:"#7a6bd6" }
+      { id:"bethany", star:"Bethany", color:"#7a6bd6", title:"Bethany: Isle of Embermoss", url:"games/bethany/", cover:"games/bethany/tex/cover.webp", banner:"games/bethany/tex/banner.webp", titled:true, ready:true, blurb:"The Great Lantern has gone dark. Explore the isle, help the villagers, grow stronger and light it again." }
     ]}
   ]
 };

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Bethany: Isle of Embermoss</title>
+<meta name="description" content="A 3D fantasy adventure starring Bethany: explore the Isle of Embermoss, take on quests, level up, and relight the Great Lantern.">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0e1412;color:#fff;font-family:"Trebuchet MS",system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#frame{position:relative;flex:none;width:min(100vw,calc(100vh*960/560));width:min(100vw,calc(100dvh*960/560));aspect-ratio:960/560;container-type:inline-size}
+/* phone held upright: the game turns itself sideways so it fills the screen */
+html.turn #frame{width:min(100vh,calc(100vw*960/560));width:min(100dvh,calc(100vw*960/560));transform:rotate(90deg)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:6px}
+.ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2.5%;background:rgba(10,18,16,.88);border-radius:6px;z-index:4}
+.ov.on{display:flex}
+.ov.pic{background-size:cover;background-position:center}
+.ov h1{margin:0 0 .15em;font-size:clamp(22px,5.6cqw,54px);color:#f2c95a;text-shadow:0 .07em 0 #1a2a22;letter-spacing:.02em;line-height:1.05}
+.ov h1 small{display:block;font-size:.5em;color:#8fe0c8;letter-spacing:.12em}
+.ov h1 img{width:min(52%,480px);height:auto;display:block;margin:0 auto}
+.ov h2{margin:0 0 .25em;font-size:clamp(18px,4.2cqw,38px);color:#f2c95a}
+.ov p{margin:.15em 0 .6em;font-size:clamp(11px,2.05cqw,19px);max-width:40em;line-height:1.38;color:#eef3e6}
+.btn{font:inherit;font-weight:bold;font-size:clamp(13px,2.5cqw,22px);padding:.42em 1.15em;margin:.2em;border:0;border-radius:999px;background:#e0a23a;color:#1c1608;box-shadow:0 .2em 0 #8a5c06;cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #8a5c06}
+.btn.alt{background:#2f7f72;color:#fff;box-shadow:0 .2em 0 #174a42}
+.btn:disabled{opacity:.4;cursor:default}
+.back{position:absolute;left:1.2%;bottom:1.5%;font-size:clamp(10px,1.6cqw,14px);color:#e6f0d8;text-decoration:none;background:rgba(0,0,0,.45);padding:.3em .8em;border-radius:999px;z-index:5}
+#fs{position:absolute;right:1.2%;bottom:1.5%;margin:0;font-size:clamp(11px,2cqw,16px);background:#2b3b4a;color:#fff;box-shadow:0 4px 0 #141d26}
+.por{height:30%;width:auto;margin-bottom:.3em;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+/* talking box */
+#dlg{position:absolute;left:4%;right:4%;bottom:3%;display:none;background:rgba(18,28,24,.95);border:.35cqw solid #c9a24a;border-radius:1.6cqw;padding:1.4cqw 2cqw;z-index:4;text-align:left}
+#dlg.on{display:block}
+#dlgN{font-weight:bold;color:#f2c95a;font-size:clamp(12px,2.3cqw,21px);margin-bottom:.2em}
+#dlgT{font-size:clamp(11px,2.05cqw,19px);line-height:1.36;color:#eef3e6;margin-bottom:.6em;white-space:pre-line}
+#dlgO{display:flex;flex-wrap:wrap;gap:.8cqw}
+#dlgO .btn{margin:0;font-size:clamp(11px,1.95cqw,18px);padding:.4em .95em;text-align:left;border-radius:1.2cqw}
+#dlgO .btn.q{background:#f2c95a}
+#dlgO .btn.bye{background:#4a5a55;color:#fff;box-shadow:0 .2em 0 #26302d}
+/* journal */
+#book{justify-content:flex-start;padding-top:2%}
+#tabs{display:flex;gap:1cqw;margin-bottom:1cqw}
+#tabs .btn{margin:0;font-size:clamp(11px,2cqw,18px)}
+#tabs .btn.cur{background:#f2c95a}
+#page{flex:1;width:92%;overflow:auto;text-align:left;font-size:clamp(11px,1.95cqw,18px);line-height:1.35;color:#eef3e6;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#page h3{margin:.5em 0 .15em;color:#f2c95a;font-size:1.1em}
+#page .q{background:rgba(255,255,255,.07);border-radius:1cqw;padding:.7cqw 1.2cqw;margin:.6cqw 0;cursor:pointer}
+#page .q.cur{box-shadow:inset 0 0 0 .25cqw #f2c95a}
+#page .q.done{opacity:.55}
+#page .q b{color:#8fe0c8}
+#page .row{display:flex;align-items:center;gap:1.2cqw;background:rgba(255,255,255,.07);border-radius:1cqw;padding:.6cqw 1.2cqw;margin:.5cqw 0}
+#page .row span{flex:1}
+#page .row .btn{margin:0;font-size:clamp(11px,1.9cqw,17px);padding:.3em .9em}
+#mapc{display:block;height:100%;aspect-ratio:1;margin:0 auto;position:static;border-radius:1cqw}
+#bookX{position:absolute;right:2%;top:2%;margin:0}
+</style>
+</head>
+<body>
+<div id="stage"><div id="frame">
+  <canvas id="c" width="960" height="560"></canvas>
+  <canvas id="hud" width="960" height="560"></canvas>
+  <a class="back" id="back" href="../../">&larr; Babcock Branches</a>
+  <div class="ov on" id="title">
+    <img id="hero" class="por" alt="" hidden>
+    <h1 id="logo">BETHANY<small>ISLE OF EMBERMOSS</small></h1>
+    <p>The Great Lantern of Embermoss has gone dark, and strange creatures are creeping out of the wood and the fen. Explore the island, help the people of Hearthwick, grow stronger, and light the lantern again.</p>
+    <p id="how"></p>
+    <div><button class="btn" id="contB">Continue</button><button class="btn alt" id="newB">New adventure</button></div>
+    <button class="btn" id="fs">&#x26F6; Full screen</button>
+  </div>
+  <div class="ov" id="story"><h2 id="storyH"></h2><p id="storyP"></p><button class="btn" id="storyB">Go</button></div>
+  <div class="ov" id="dead"><img id="deadI" class="por" alt="" hidden><h2>Bethany was knocked out!</h2><p id="deadP"></p><button class="btn" id="deadB">Wake up in Hearthwick</button></div>
+  <div class="ov" id="book">
+    <div id="tabs"><button class="btn alt" data-t="quests">Quests</button><button class="btn alt" data-t="hero">Bethany</button><button class="btn alt" data-t="map">Map</button><button class="btn alt" data-t="help">Help</button></div>
+    <div id="page"></div>
+    <button class="btn" id="bookX">Close</button>
+  </div>
+  <div id="dlg"><div id="dlgN"></div><div id="dlgT"></div><div id="dlgO"></div></div>
+</div></div>
+<script>
+(function(){
+  var m = matchMedia('(orientation:portrait) and (pointer:coarse)'), root = document.documentElement;
+  function f(){ root.classList.toggle('turn', m.matches); }
+  f(); if(m.addEventListener) m.addEventListener('change', f); else m.addListener(f);
+  var b = document.getElementById('fs');
+  if(!root.requestFullscreen) b.style.display = 'none';
+  b.onclick = function(){
+    if(document.fullscreenElement){ document.exitFullscreen(); return; }
+    root.requestFullscreen().then(function(){ if(screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){}); }).catch(function(){});
+  };
+})();
+</script>
+<script>
+// Pictures that exist in tex/ (as .webp). Anything not listed here is drawn in flat colours instead.
+window.BETHANY_TEX = "";
+document.getElementById('how').innerHTML = matchMedia('(pointer:coarse)').matches
+  ? '<b>How to play:</b> left thumb walks, drag the right side to look around. Buttons: ATTACK, SPELL, JUMP and TALK. The book button opens your quests, skills and map.'
+  : '<b>How to play:</b> W A S D to walk, click the game then move the mouse to look (or use the arrow keys). Click or F to attack, R to cast a spell, E to talk, Space to jump, Q for a potion, 1 to swap sword and bow, 2 to change spell, J for the journal, M for the map.';
+</script>
+<script src="three.min.js"></script>
+<script src="models.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>
