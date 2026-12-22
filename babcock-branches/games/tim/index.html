@@ -21,7 +21,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-rad
 .btn{font:inherit;font-weight:bold;font-size:clamp(14px,2.7cqw,22px);padding:.45em 1.3em;margin:.25em;border:0;border-radius:999px;background:#e8791e;color:#fff;box-shadow:0 5px 0 #8a3f08;cursor:pointer}
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #8a3f08}
 .btn.alt{background:#5a3f8a;box-shadow:0 5px 0 #2c1c4c}
-.ov h1.logo img{width:min(100%,400px);height:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+.ov h1.logo img{height:13cqw;max-height:170px;width:auto;display:block;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
 .back{position:absolute;left:1.2%;bottom:1.5%;font-size:clamp(10px,1.6cqw,14px);color:#f6e9d6;text-decoration:none;background:rgba(0,0,0,.45);padding:.3em .8em;border-radius:999px;z-index:3}
 .lvh{margin:.1em 0 .3em;font-size:clamp(11px,2cqw,17px);color:#ffb347;font-weight:bold}
 #scenes{display:grid;grid-template-columns:repeat(8,1fr);gap:.7cqw;width:min(94%,860px);margin:0 auto .4em}
@@ -31,10 +31,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-rad
 .lv:active{transform:translateY(2px)}
 .top{display:flex;align-items:center;justify-content:center;gap:2.5cqw;width:100%}
 .pic{line-height:0}.pic img{width:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
-#titlePic img{height:15cqw;max-height:190px}
+#titlePic img{height:14cqw;max-height:180px}
+#title h1.logo{margin:0;line-height:0}#title p{margin:.1em 0 .3em;font-size:clamp(10px,1.8cqw,16px);line-height:1.28;max-width:46em}#title{justify-content:flex-start;padding-top:1.2%}
 #storyPic{height:48%}#storyPic img{height:100%;border-radius:10px}
 #endPic{height:34%}#endPic img{height:100%}
 #stars{font-size:clamp(22px,5cqw,48px);color:#ffd84a;letter-spacing:.1em;margin:0}
+#stars img.st{height:clamp(30px,7cqw,64px);width:auto;vertical-align:middle;margin:0 .1em;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}#stars img.off{filter:grayscale(1) brightness(.45);opacity:.6}
 #fs{position:absolute;right:1.2%;bottom:1.5%;margin:0;font-size:clamp(11px,2cqw,16px);background:#4a3a6a;box-shadow:0 4px 0 #241a3a}
 </style>
 </head>
@@ -74,8 +76,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-rad
   };
 })();
 // Art that exists in sprites/ (as <name>.webp). Add a name here when its picture arrives; everything else is drawn in code.
-window.TIM_ART = [];
+window.TIM_ART = ["logo","tim-portrait","tim-win","story-intro","story-end","tim-float","tim-haunt","tim-laugh","tim-faces","treats","decor","icons","fx","pets","bg-shannon","bg-lindsey","bg-andy","bg-caden","bg-jacob","bg-sarah","bg-bryn","bg-courtnee","bg-megan","bg-siren","bg-jton","bg-dom","bg-damien","bg-luke","bg-bethany","bg-porch","things-shannon","things-lindsey","things-andy","things-caden","things-jacob","things-sarah","things-bryn","things-courtnee","things-megan","things-siren","things-jton","things-dom","things-damien","things-luke","things-bethany","things-porch","who-shannon","who-lindsey","who-andy","who-caden","who-jacob","who-sarah","who-bryn","who-courtnee","who-megan","who-siren","who-jton","who-dom","who-damien","who-luke","who-bethany"];
 </script>
-<script src="game.js?v=1"></script>
+<script src="game.js?v=2"></script>
 </body>
 </html>

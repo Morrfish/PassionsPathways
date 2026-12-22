@@ -9,10 +9,11 @@ var UI = '"Trebuchet MS", system-ui, sans-serif', INK = '#2a1638', GOLD = '#ffb3
 // Pictures load by fixed name from sprites/<name>.webp, only when listed in window.TIM_ART (index.html). Everything has a code-drawn stand-in.
 //   logo, tim-portrait, tim-win, story-intro, story-end: single pictures
 //   tim-float 2x2 (floating, gliding forward, waving, thumbs up)   tim-haunt 2x2 (wiggly fingers, blowing, pointing, calming hands)
-//   tim-faces 2x2 (happy, thinking, oops, proud)   treats 2x2 (jack-o'-lantern unlit, lit, candy bowl, candle)   decor 4x4 (porch decorations in scene order)
-//   bg-<scene id>: background   things-<scene id> 4x2: the scene's things in order on the top row, the same things haunted (glowing) below
-//   who-<scene id> 2x1: the family member worried, then happy
-//   Also asked for in the Drive prompt doc and not wired in yet: tim-laugh 2x2, icons 4x1, fx 2x2, pets 2x2 (Krillan up high, Krillan pouncing, horse nervous, horse happy), tim-poster, tim-banner.
+//   tim-laugh 2x2 (chuckle, big laugh, wave and point, hand on heart)   tim-faces 2x2 (happy, thinking, oops, proud)
+//   treats 2x2 (jack-o'-lantern unlit, lit, candy bowl, candle)   decor 4x4 (porch decorations in scene order)
+//   bg-<scene id>: background   things-<scene id> 4x2: the scene's things in order on the top row, the same things haunted below
+//   who-<scene id> 2x1: the family member worried, then happy   pets 2x2 (Krillan up high, Krillan pouncing, horse nervous, horse happy)
+//   icons 4x1 (tap, hold, drag, star)   fx 2x2 (sparkle burst, leaf swirl, spirit wisp, drop ring)
 var img = {};
 (window.TIM_ART || []).forEach(function(n){ var i = new Image(); i.onload = function(){ img[n] = i; titleArt(); }; i.src = 'sprites/' + n + '.webp'; });
 function titleArt(){
@@ -191,11 +192,11 @@ function decoCount(){ return SV.deco.filter(Boolean).length; }
 
 // ---------- state ----------
 var S = null, running = false, manual = false, MAXE = 4, HOLD = 1.3;
-var REFILL = {x:92, y:404}, PX = 830, PY = 446;
+var REFILL = {x:92, y:388}, PX = 830, PY = 446;
 function start(n){
   var sc = SCENES[n];
   S = {n:n, sc:sc, t:0, step:0, energy:MAXE, spook:0, wrong:0, gentle:0, hinted:0, cool:0, won:false, wonT:0, hintT:0, deco:false, fx:[],
-    tim:{x:58, y:292, face:1, mode:'idle', modeT:0}, go:null, hold:null, drag:null, bubble:sc.problem, bubbleT:0, lit:0,
+    tim:{x:58, y:292, face:1, mode:'idle', modeT:0, pose:0}, pics:[], go:null, hold:null, drag:null, bubble:sc.problem, bubbleT:0, lit:0,
     objs:sc.objs.map(function(a, i){ return {i:i, id:a[0], label:a[1], shape:a[2], col:a[3], x:a[4], y:a[5], hx:a[4], hy:a[5], kind:a[6], oops:a[7], done:false, wig:0}; })};
   S.msg = sc.steps[0].clue; running = true;
   ['title', 'story', 'end'].forEach(function(id){ document.getElementById(id).classList.remove('on'); });
@@ -203,6 +204,7 @@ function start(n){
 }
 function obj(id){ for(var i = 0; i < S.objs.length; i++) if(S.objs[i].id === id) return S.objs[i]; }
 function sparkle(x, y, n, col){ for(var i = 0; i < n; i++){ var a = Math.random()*6.28, v = 40 + Math.random()*120; S.fx.push({x:x, y:y, vx:Math.cos(a)*v, vy:Math.sin(a)*v - 40, life:.9, max:.9, col:col || (Math.random() < .5 ? '#ffd84a' : '#ff9a3a'), r:3 + Math.random()*4}); } }
+function pic(i, x, y, size, life){ S.pics.push({i:i, x:x, y:y, size:size, life:life, max:life}); }   // a picture effect from the fx sheet
 function leafBurst(x, y, n){ for(var i = 0; i < n; i++) S.fx.push({x:x + (Math.random() - .5)*80, y:y + (Math.random() - .5)*40, vx:120 + Math.random()*260, vy:-160 + Math.random()*120, life:2.2, max:2.2, col:['#e8791e', '#c0392b', '#e8c020'][i % 3], r:6, leaf:1}); }
 
 // haunt a thing (Tim is there, the tap / hold / drag has been done)
@@ -210,17 +212,18 @@ function act(o){
   var sc = S.sc, cur = sc.steps[S.step];
   if(o.done){ S.msg = 'Tim already helped there. ' + cur.clue; return false; }
   if(S.energy <= 0){ S.msg = 'Tim is all out of spirit energy. Float over to the ' + (sc.finale ? 'candy bowl' : "jack-o'-lantern") + ' to fill back up.'; beep(180, .2, 'sine', .04); return false; }
-  S.energy--; S.tim.mode = 'haunt'; S.tim.modeT = .9; o.wig = .6;
+  S.energy--; S.tim.mode = 'haunt'; S.tim.modeT = .9; S.tim.pose = o.kind === 'hold' ? 1 : o.kind === 'drag' ? 2 : 0; o.wig = .6;
   if(cur.o === o.id){
     o.done = true; S.step++; if(!sc.finale) S.spook += .16;
     if(cur.to){ o.x = cur.to[0]; o.y = cur.to[1]; }
-    S.bubble = cur.say; S.bubbleT = 0; sparkle(o.x, o.y, 16); beep(520, .14, 'triangle', .05, 880);
-    if(sc.finale && o.id === 'leaves') leafBurst(o.x - 200, o.y, 40);
+    S.bubble = cur.say; S.bubbleT = 0; sparkle(o.x, o.y, 16); pic(0, o.x, o.y, 150, .55); beep(520, .14, 'triangle', .05, 880);
+    if(sc.finale && o.id === 'leaves'){ leafBurst(o.x - 200, o.y, 40); pic(1, o.x, o.y, 190, 1.2); }
     if(S.step >= sc.steps.length){ S.won = true; S.wonT = 0; S.bubble = sc.thanks; S.msg = sc.tim; S.tim.mode = 'happy'; S.tim.modeT = 9; beep(660, .5, 'triangle', .05, 1320); }
     else S.msg = sc.steps[S.step].clue;
     return true;
   }
   S.wrong++; S.spook += .38; beep(220, .18, 'sine', .04, 160);
+  S.tim.mode = 'giggle'; S.tim.modeT = 1.3;
   if(o.oops){ S.msg = o.oops; S.bubble = 'Ha! What was that?'; }
   else { S.msg = 'A little early for that one. ' + cur.clue; S.bubble = 'Hm? Must be the wind.'; }
   S.bubbleT = 0;
@@ -235,10 +238,17 @@ function finish(){
   if(manual) return;
   showEnd(n, st);
 }
+var starURL = null;
+function starPic(){   // the star from the icons sheet, cut out once for the end panel
+  if(starURL || !img.icons) return starURL; var im = img.icons, cw = im.width/4, c = document.createElement('canvas'); c.width = c.height = 96;
+  c.getContext('2d').drawImage(im, cw*3, 0, cw, im.height, 0, 0, 96, 96); try{ starURL = c.toDataURL(); }catch(e){} return starURL;
+}
 function showEnd(n, st){
   var sc = SCENES[n], last = n === SCENES.length - 1;
   document.getElementById('endT').textContent = sc.thanks;
-  document.getElementById('stars').textContent = '\u2605\u2605\u2605'.slice(0, st) + '\u2606\u2606\u2606'.slice(0, 3 - st);
+  var se = document.getElementById('stars'), su = starPic();
+  if(su){ se.textContent = ''; for(var q = 0; q < 3; q++){ var si = new Image(); si.src = su; si.alt = q < st ? 'star' : 'no star'; si.className = q < st ? 'st' : 'st off'; se.appendChild(si); } se.setAttribute('aria-label', st + ' of 3 stars'); }
+  else se.textContent = '\u2605\u2605\u2605'.slice(0, st) + '\u2606\u2606\u2606'.slice(0, 3 - st);
   document.getElementById('endP').textContent = (S.deco || sc.finale ? 'You found ' + sc.deco + ' for the family porch! ' : 'There was a Halloween decoration hiding in this scene. Look for the sparkle next time. ') + 'Porch decorations: ' + decoCount() + ' of ' + SCENES.length + '.';
   var a = document.getElementById('endA'); a.textContent = last ? 'The end' : 'Next: ' + SCENES[n + 1].who; a.onclick = function(){ if(last) story('end', menu); else start(n + 1); };
   document.getElementById('endC').onclick = function(){ start(n); };
@@ -275,7 +285,7 @@ function pos(e){ var r = cv.getBoundingClientRect();
   return {x:(e.clientX - r.left)*W/r.width, y:(e.clientY - r.top)*H/r.height}; }
 function inBtn(p, b){ return p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h; }
 function hit(p){
-  var best = null, bd = 58; S.objs.forEach(function(o){ var d = Math.hypot(p.x - o.x, p.y - o.y); if(d < bd){ bd = d; best = o; } });
+  var best = null, bd = 60; S.objs.forEach(function(o){ var d = Math.hypot(p.x - o.x, p.y - o.y); if(d < bd){ bd = d; best = o; } });
   return best;
 }
 var ptr = null;
@@ -293,7 +303,7 @@ function down(p){
     else S.go = {x:o.x - 60, y:o.y - 30};
     return;
   }
-  if(Math.hypot(p.x - REFILL.x, p.y - REFILL.y) < 56){ S.go = {x:REFILL.x + 50, y:REFILL.y - 40, refill:1}; return; }
+  if(Math.hypot(p.x - REFILL.x, p.y - REFILL.y) < 58){ S.go = {x:REFILL.x + 50, y:REFILL.y - 40, refill:1}; return; }
   if(!S.deco && !S.sc.finale && Math.hypot(p.x - S.sc.dx, p.y - S.sc.dy) < 46){ S.go = {x:S.sc.dx - 40, y:S.sc.dy - 10, deco:1}; return; }
   if(p.y > 60 && p.y < 468) S.go = {x:p.x, y:p.y};   // just float there
 }
@@ -337,8 +347,8 @@ function update(dt){
     if(d <= v){
       T.x = S.go.x; T.y = S.go.y; var G = S.go;
       if(G.act){ S.go = null; T.face = 1; act(G.act); }
-      else if(G.refill){ S.go = null; T.face = -1; if(S.energy < MAXE){ S.energy = MAXE; S.lit = 1.5; sparkle(REFILL.x, REFILL.y - 10, 14); beep(440, .25, 'triangle', .05, 990); S.msg = (S.sc.finale ? 'Mmm, candy corn. ' : 'Ahh, pumpkin power. ') + 'Tim is full of spirit again. ' + S.sc.steps[Math.min(S.step, S.sc.steps.length - 1)].clue; } else S.msg = 'Tim is already full of spirit energy.'; }
-      else if(G.deco){ S.go = null; S.deco = true; sparkle(S.sc.dx, S.sc.dy, 20, '#b46bff'); beep(880, .3, 'triangle', .05, 1760); S.msg = 'Tim found ' + S.sc.deco + ' for the family porch! ' + S.sc.steps[Math.min(S.step, S.sc.steps.length - 1)].clue; }
+      else if(G.refill){ S.go = null; T.face = -1; if(S.energy < MAXE){ S.energy = MAXE; S.lit = 1.5; sparkle(REFILL.x, REFILL.y - 10, 14); pic(2, REFILL.x + 44, REFILL.y - 44, 90, .9); beep(440, .25, 'triangle', .05, 990); S.msg = (S.sc.finale ? 'Mmm, candy corn. ' : 'Ahh, pumpkin power. ') + 'Tim is full of spirit again. ' + S.sc.steps[Math.min(S.step, S.sc.steps.length - 1)].clue; } else S.msg = 'Tim is already full of spirit energy.'; }
+      else if(G.deco){ S.go = null; S.deco = true; sparkle(S.sc.dx, S.sc.dy, 20, '#b46bff'); pic(1, S.sc.dx, S.sc.dy, 130, 1); beep(880, .3, 'triangle', .05, 1760); S.msg = 'Tim found ' + S.sc.deco + ' for the family porch! ' + S.sc.steps[Math.min(S.step, S.sc.steps.length - 1)].clue; }
       else if(!S.hold && !S.drag) S.go = null;
     } else { T.x += dx/d*v; T.y += dy/d*v; }
   }
@@ -347,6 +357,7 @@ function update(dt){
     var o = S.hold.o; if(Math.hypot(T.x - (o.x - 60), T.y - (o.y - 30)) < 30){ S.hold.t += dt; T.mode = 'haunt'; T.modeT = .3; T.face = 1; if(S.hold.t >= HOLD){ S.hold = null; S.go = null; ptr = null; act(o); } }
   }
   if(S.lit > 0) S.lit -= dt;
+  for(i = S.pics.length - 1; i >= 0; i--){ S.pics[i].life -= dt; if(S.pics[i].life <= 0) S.pics.splice(i, 1); }
   for(i = S.fx.length - 1; i >= 0; i--){ var f = S.fx[i]; f.life -= dt; f.x += f.vx*dt; f.y += f.vy*dt; f.vy += (f.leaf ? 60 : 160)*dt; if(f.life <= 0) S.fx.splice(i, 1); }
   if(S.won){ S.wonT += dt; if(Math.random() < dt*6) sparkle(PX - 20 + (Math.random() - .5)*200, PY - 120, 2); if(S.wonT > (S.sc.finale ? 4.5 : 3.2) && running) finish(); }
 }
@@ -354,7 +365,8 @@ function update(dt){
 // ---------- drawing ----------
 function sky(h){ return h < 9 ? ['#ffcf8a', '#cfe9ff'] : h < 16 ? ['#7ec4f2', '#dff2ff'] : h < 18.6 ? ['#ff8a3a', '#ffd08a'] : ['#161038', '#4a2a6a']; }
 function bg(sc){
-  var bi = img['bg-' + sc.id]; if(bi){ var bk = Math.max(W/bi.width, H/bi.height); g.drawImage(bi, (W - bi.width*bk)/2, (H - bi.height*bk)/2, bi.width*bk, bi.height*bk); return; }
+  var bi = img['bg-' + sc.id]; if(bi){ var bk = Math.max(W/bi.width, H/bi.height); g.drawImage(bi, (W - bi.width*bk)/2, (H - bi.height*bk)/2, bi.width*bk, bi.height*bk);
+    if(sc.dark && !(S.objs[2] && S.objs[2].done)){ g.fillStyle = 'rgba(10,6,24,.5)'; g.fillRect(0, 0, W, H); } return; }
   var k = sky(sc.hour), gr, i;
   if(sc.bg === 'out'){
     gr = g.createLinearGradient(0, 0, 0, 380); gr.addColorStop(0, k[0]); gr.addColorStop(1, k[1]); g.fillStyle = gr; g.fillRect(0, 0, W, H);
@@ -396,34 +408,45 @@ function shape(o, x, y, s){
   }
   g.restore();
 }
-function drawObj(o){
+function drawObj(o, part){   // part 1: the picture, part 2: its label (labels go on top of every picture)
   var s = 30, x = o.x + (o.wig > 0 ? Math.sin(S.t*40)*4 : 0), y = o.y, isCur = !S.won && S.sc.steps[S.step] && S.sc.steps[S.step].o === o.id;
-  if(o.done){ var gl = g.createRadialGradient(x, y, 6, x, y, 62); gl.addColorStop(0, 'rgba(255,190,80,.75)'); gl.addColorStop(1, 'rgba(255,190,80,0)'); g.fillStyle = gl; g.beginPath(); g.arc(x, y, 62, 0, 7); g.fill(); }
-  if(S.hintT > 0 && isCur){ g.strokeStyle = '#7dff9a'; g.lineWidth = 5; g.setLineDash([10, 8]); g.beginPath(); g.arc(x, y, 52 + Math.sin(S.t*6)*4, 0, 7); g.stroke(); g.setLineDash([]); }
-  if(!cell('things-' + S.sc.id, o.i + (o.done ? 4 : 0), 4, 2, x, y, 96, 92)) shape(o, x, y, s);
-  // label and how to haunt it
-  var lab = o.label, kind = o.done ? 'done' : o.kind; g.font = 'bold 14px ' + UI; var w = Math.max(g.measureText(lab).width + 16, 64);
-  g.fillStyle = 'rgba(28,14,44,.82)'; rr(x - w/2, y + 40, w, 36, 9); g.fill();
-  txt(lab, x, y + 51, 14, '#fff'); txt(kind === 'done' ? '\u2605 helped' : kind === 'tap' ? 'tap' : kind === 'hold' ? 'press and hold' : 'drag', x, y + 67, 11, kind === 'done' ? '#ffd84a' : '#ffb347');
+  var art = img['things-' + S.sc.id];
+  if(part !== 2){
+  if(o.done){ var gl = g.createRadialGradient(x, y, 6, x, y, 70); gl.addColorStop(0, 'rgba(255,190,80,.7)'); gl.addColorStop(1, 'rgba(255,190,80,0)'); g.fillStyle = gl; g.beginPath(); g.arc(x, y, 70, 0, 7); g.fill(); }
+  else if(art){ g.fillStyle = 'rgba(20,10,34,.28)'; g.beginPath(); g.ellipse(x, y + 46, 40, 9, 0, 0, 7); g.fill(); }   // soft shadow so it sits on the painting
+  if(S.hintT > 0 && isCur){ g.strokeStyle = '#7dff9a'; g.lineWidth = 5; g.setLineDash([10, 8]); g.beginPath(); g.arc(x, y, 60 + Math.sin(S.t*6)*4, 0, 7); g.stroke(); g.setLineDash([]); }
+  if(!cell('things-' + S.sc.id, o.i + (o.done ? 4 : 0), 4, 2, x, y + (o.done ? Math.sin(S.t*3 + o.i)*2 : 0), 104, 104)) shape(o, x, y, s);
+  }
+  if(part === 1) return;
+  // label and how to haunt it (dark backing keeps it readable over the painting)
+  var lab = o.label, kind = o.done ? 'done' : o.kind, ic = img.icons ? 20 : 0; g.font = 'bold 14px ' + UI; var how = kind === 'done' ? (ic ? 'helped' : '\u2605 helped') : kind === 'tap' ? 'tap' : kind === 'hold' ? 'press and hold' : 'drag';
+  var w = Math.max(g.measureText(lab).width + 18, 74, how.length*6.2 + ic + 22), ly = y + (art ? 50 : 40);
+  g.fillStyle = 'rgba(28,14,44,.86)'; rr(x - w/2, ly, w, 38, 9); g.fill(); g.strokeStyle = 'rgba(255,179,71,.55)'; g.lineWidth = 1.5; g.stroke();
+  txt(lab, x, ly + 12, 14, '#fff');
+  g.font = 'bold 11px ' + UI; var hw = g.measureText(how).width;
+  if(ic) cell('icons', kind === 'done' ? 3 : kind === 'tap' ? 0 : kind === 'hold' ? 1 : 2, 4, 1, x - hw/2 - 3, ly + 27, ic, ic);
+  txt(how, x + (ic ? 9 : 0), ly + 28, 11, kind === 'done' ? '#ffd84a' : '#ffb347');
 }
 function drawRefill(){
   var x = REFILL.x, y = REFILL.y, lit = S.lit > 0 || S.energy === MAXE, candy = S.sc.finale;
-  if(candy){ if(!cell('treats', 2, 2, 2, x, y, 92, 92)){ g.lineWidth = 3; g.strokeStyle = INK; var cc = ['#ff8a1e', '#b46bff', '#7dff9a', '#ffd84a', '#ff5a7a']; for(var q = 0; q < 5; q++){ g.fillStyle = cc[q]; g.beginPath(); g.arc(x - 24 + q*12, y - 10 - (q % 2)*8, 9, 0, 7); g.fill(); g.stroke(); } g.fillStyle = '#5a3f8a'; g.beginPath(); g.arc(x, y - 6, 40, 0, Math.PI); g.closePath(); g.fill(); g.stroke(); } }
-  else if(!cell('treats', lit ? 1 : 0, 2, 2, x, y, 92, 92)){
+  if(candy){ if(!cell('treats', 2, 2, 2, x, y, 100, 100)){ g.lineWidth = 3; g.strokeStyle = INK; var cc = ['#ff8a1e', '#b46bff', '#7dff9a', '#ffd84a', '#ff5a7a']; for(var q = 0; q < 5; q++){ g.fillStyle = cc[q]; g.beginPath(); g.arc(x - 24 + q*12, y - 10 - (q % 2)*8, 9, 0, 7); g.fill(); g.stroke(); } g.fillStyle = '#5a3f8a'; g.beginPath(); g.arc(x, y - 6, 40, 0, Math.PI); g.closePath(); g.fill(); g.stroke(); } }
+  else if(!cell('treats', lit ? 1 : 0, 2, 2, x, y, 100, 100)){
     if(lit){ var gl = g.createRadialGradient(x, y, 6, x, y, 70); gl.addColorStop(0, 'rgba(255,200,80,.6)'); gl.addColorStop(1, 'rgba(255,200,80,0)'); g.fillStyle = gl; g.beginPath(); g.arc(x, y, 70, 0, 7); g.fill(); }
     g.lineWidth = 3; g.strokeStyle = INK; g.fillStyle = '#ff8a1e'; g.beginPath(); g.ellipse(x, y, 38, 30, 0, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.ellipse(x, y, 18, 30, 0, 0, 7); g.stroke();
     g.fillStyle = '#4a8a3a'; g.fillRect(x - 5, y - 40, 10, 13); g.fillStyle = lit ? '#fff2a0' : '#5a2a08';
     g.beginPath(); g.moveTo(x - 18, y - 6); g.lineTo(x - 6, y - 6); g.lineTo(x - 12, y - 17); g.closePath(); g.fill(); g.beginPath(); g.moveTo(x + 18, y - 6); g.lineTo(x + 6, y - 6); g.lineTo(x + 12, y - 17); g.closePath(); g.fill();
     g.beginPath(); g.arc(x, y + 3, 17, .15, Math.PI - .15); g.closePath(); g.fill();
   }
-  g.fillStyle = 'rgba(28,14,44,.82)'; rr(x - 58, y + 36, 116, 34, 9); g.fill(); txt(candy ? 'Candy bowl' : "Jack-o'-lantern", x, y + 46, 13, '#fff'); txt('tap to fill up', x, y + 61, 11, GOLD);
+  var ry = y + (img.treats ? 48 : 36); g.fillStyle = 'rgba(28,14,44,.86)'; rr(x - 58, ry, 116, 34, 9); g.fill(); txt(candy ? 'Candy bowl' : "Jack-o'-lantern", x, ry + 10, 13, '#fff'); txt('tap to fill up', x, ry + 25, 11, GOLD);
 }
 function drawDeco(){
-  var sc = S.sc; if(sc.finale || S.deco) return; var x = sc.dx, y = sc.dy, a = .5 + Math.sin(S.t*4)*.35;
-  g.save(); g.translate(x, y); g.rotate(S.t); g.globalAlpha = a; g.fillStyle = '#e0c8ff'; for(var i = 0; i < 4; i++){ g.rotate(Math.PI/2); g.beginPath(); g.moveTo(0, -16); g.lineTo(4, -4); g.lineTo(0, 0); g.lineTo(-4, -4); g.closePath(); g.fill(); } g.restore();
+  var sc = S.sc; if(sc.finale) return; var x = sc.dx, y = sc.dy, a = .5 + Math.sin(S.t*4)*.35;
+  if(S.deco){ if(img.decor) decoIcon(S.n, x, y + Math.sin(S.t*2.5)*3, 1.25); return; }
+  g.save(); g.translate(x, y); g.rotate(S.t); g.globalAlpha = a; g.fillStyle = '#e0c8ff'; g.shadowColor = '#3a1a5a'; g.shadowBlur = 6; for(var i = 0; i < 4; i++){ g.rotate(Math.PI/2); g.beginPath(); g.moveTo(0, -16); g.lineTo(4, -4); g.lineTo(0, 0); g.lineTo(-4, -4); g.closePath(); g.fill(); } g.restore();
 }
 function person(sc, x, y, k, happy, label){
-  if(cell('who-' + sc.id, happy ? 1 : 0, 2, 1, x, y, 150*k, 190*k, true)){ if(label) tag(sc.who, x, y + 4); return; }
+  if(img['who-' + sc.id]){ g.fillStyle = 'rgba(20,10,34,.3)'; g.beginPath(); g.ellipse(x, y - 2, 46*k, 9*k, 0, 0, 7); g.fill(); }
+  if(cell('who-' + sc.id, happy ? 1 : 0, 2, 1, x, y + (happy ? -Math.abs(Math.sin(S.t*6 + x))*5*k : 0), 260*k, 200*k, true)){ if(label) tag(sc.who, x, y + 4); return; }
   g.save(); g.translate(x, y); g.scale(k, k); g.lineWidth = 3; g.strokeStyle = INK; g.lineJoin = 'round';
   var bob = happy ? Math.abs(Math.sin(S.t*6))*-8 : 0; g.translate(0, bob);
   g.fillStyle = '#34406a'; g.fillRect(-16, -44, 13, 44); g.fillRect(3, -44, 13, 44);
@@ -438,6 +461,13 @@ function person(sc, x, y, k, happy, label){
 }
 function tag(s, x, y){ g.font = 'bold 14px ' + UI; var w = g.measureText(s).width + 18; g.fillStyle = 'rgba(28,14,44,.82)'; rr(x - w/2, y, w, 22, 9); g.fill(); txt(s, x, y + 11, 14, '#fff'); }
 function pet(kind, x, y){
+  if(img.pets){
+    if(kind === 'cat'){ var dn = S.objs[2].done;
+      if(dn){ g.fillStyle = 'rgba(20,10,34,.3)'; g.beginPath(); g.ellipse(x - 120, y + 300, 44, 8, 0, 0, 7); g.fill(); cell('pets', 1, 2, 2, x - 120, y + 300 - Math.abs(Math.sin(S.t*5))*10, 120, 110, true); }
+      else { g.fillStyle = '#6a4424'; g.strokeStyle = INK; g.lineWidth = 3; rr(x - 66, y + 14, 132, 12, 4); g.fill(); g.stroke(); g.fillRect(x - 46, y + 26, 8, 16); g.fillRect(x + 38, y + 26, 8, 16); cell('pets', 0, 2, 2, x, y + 16, 118, 96, true); }
+    } else { var calm = S.won || S.step >= 2; g.fillStyle = 'rgba(20,10,34,.3)'; g.beginPath(); g.ellipse(x, y - 2, 70, 11, 0, 0, 7); g.fill(); cell('pets', calm ? 3 : 2, 2, 2, x + (calm ? 0 : Math.sin(S.t*9)*2), y, 190, 176, true); }
+    return;
+  }
   g.save(); g.translate(x, y); g.lineWidth = 3; g.strokeStyle = INK;
   if(kind === 'cat'){ var down = S.objs[2].done; if(!down){ g.fillStyle = '#6a4424'; g.fillRect(-60, 16, 130, 12); g.strokeRect(-60, 16, 130, 12); } g.translate(down ? -120 : 0, down ? 268 : 0); g.fillStyle = '#e8922a'; g.beginPath(); g.ellipse(0, 0, 26, 16, 0, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.arc(24, -12, 13, 0, 7); g.fill(); g.stroke();
     g.beginPath(); g.moveTo(15, -22); g.lineTo(18, -34); g.lineTo(25, -24); g.moveTo(26, -24); g.lineTo(33, -34); g.lineTo(35, -20); g.fill(); g.stroke(); g.fillStyle = '#3d8a3a'; g.fillRect(14, -4, 18, 4); g.fillStyle = '#ffd84a'; g.beginPath(); g.arc(23, 2, 4, 0, 7); g.fill(); }
@@ -447,8 +477,10 @@ function pet(kind, x, y){
 function drawTim(){
   var T = S.tim, x = T.x, y = T.y + Math.sin(S.t*2.4)*6, m = T.mode;
   var gl = g.createRadialGradient(x, y, 10, x, y, 86); gl.addColorStop(0, 'rgba(190,235,255,.5)'); gl.addColorStop(1, 'rgba(190,235,255,0)'); g.fillStyle = gl; g.beginPath(); g.arc(x, y, 86, 0, 7); g.fill();
-  var sheet = m === 'haunt' || m === 'oops' ? 'tim-haunt' : 'tim-float', fr = m === 'haunt' ? Math.floor(S.t*5) % 2 : m === 'oops' ? 3 : m === 'happy' ? 3 : S.go ? 1 : 0;
-  g.save(); g.globalAlpha = .9; var ok = cell(sheet, fr, 2, 2, x, y, 130, 130, false, T.face < 0); g.restore(); if(ok) return;
+  var sheet = m === 'haunt' || m === 'oops' ? 'tim-haunt' : (m === 'happy' || m === 'giggle') && img['tim-laugh'] ? 'tim-laugh' : 'tim-float';
+  var fr = m === 'haunt' ? T.pose : m === 'oops' ? 3 : m === 'giggle' ? 0 : m === 'happy' ? (sheet === 'tim-float' ? 3 : S.wonT < 1.5 ? 1 : S.sc.finale ? 2 : 3) : S.go ? 1 : S.t < 1.4 ? 2 : 0;
+  if(S.go && m === 'idle' && img.fx){ g.save(); g.globalAlpha = .5; cell('fx', 2, 2, 2, x - T.face*52, y + 26, 54, 54, false, T.face > 0); g.restore(); }   // a little wisp trails behind him
+  g.save(); g.globalAlpha = .93; var ok = cell(sheet, fr, 2, 2, x, y, 158, 158, false, T.face < 0); g.restore(); if(ok) return;
   g.save(); g.translate(x, y); g.scale(T.face, 1); g.globalAlpha = .82; g.lineWidth = 3; g.strokeStyle = 'rgba(70,110,150,.9)'; g.lineJoin = 'round';
   // wispy body
   g.fillStyle = '#e4f4ff'; g.beginPath(); g.moveTo(-24, -10); g.quadraticCurveTo(-30, 30, -10, 44); g.quadraticCurveTo(-2, 56, -16, 66); g.quadraticCurveTo(14, 60, 20, 36); g.quadraticCurveTo(30, 10, 24, -10); g.closePath(); g.fill(); g.stroke();
@@ -485,39 +517,43 @@ function draw(){
   bg(sc);
   if(sc.finale){
     // the porch fills with the decorations found during the day, and the whole family is there
-    for(i = 0; i < SCENES.length - 1; i++) if(SV.deco[i]) decoIcon(i, 512 + i*30, 166 + (i % 2)*10, .62);
-    if(S.objs[1].done){ for(i = 0; i < 22; i++){ g.fillStyle = ['#ffd84a', '#ff8a1e', '#b46bff', '#7dff9a'][i % 4]; g.globalAlpha = .6 + Math.sin(S.t*5 + i)*.4; g.beginPath(); g.arc(500 + i*21, 136 + Math.sin(i*.9)*8, 6, 0, 7); g.fill(); } g.globalAlpha = 1; }
-    for(i = 0; i < 15; i++){ var p = SCENES[i]; person(p, 560 + (i % 8)*50 + (i >= 8 ? 24 : 0), i < 8 ? 432 : 466, p.kid ? .42 : .52, happy || S.step > 0 && (i + S.step) % 3 === 0, false); }
+    var pb = !!img['bg-porch'];
+    for(i = 0; i < SCENES.length - 1; i++) if(SV.deco[i]){ if(pb) decoIcon(i, 172 + i*44, 112 + (i % 2)*16, 1); else decoIcon(i, 512 + i*30, 166 + (i % 2)*10, .62); }
+    if(S.objs[1].done){ for(i = 0; i < 22; i++){ g.fillStyle = ['#ffd84a', '#ff8a1e', '#b46bff', '#7dff9a'][i % 4]; g.globalAlpha = .6 + Math.sin(S.t*5 + i)*.4; g.beginPath(); if(pb) g.arc(158 + i*30.5, 84 + Math.sin(i*.9)*5, 5, 0, 7); else g.arc(500 + i*21, 136 + Math.sin(i*.9)*8, 6, 0, 7); g.fill(); } g.globalAlpha = 1; }
+    for(i = 0; i < 15; i++){ var p = SCENES[i]; person(p, 572 + (i % 8)*48 + (i >= 8 ? 25 : 0), i < 8 ? 436 : 472, p.kid ? .5 : .62, happy || S.step > 0 && (i + S.step) % 3 === 0, false); }
   } else {
-    if(sc.pet) pet(sc.pet, sc.pet === 'cat' ? 590 : 690, sc.pet === 'cat' ? 128 : 446);
+    if(sc.pet) pet(sc.pet, sc.pet === 'cat' ? 590 : img.pets ? 662 : 690, sc.pet === 'cat' ? 128 : 446);
     person(sc, PX, PY, sc.kid ? .82 : 1, happy, true);
   }
   drawDeco(); drawRefill();
   // where a dragged thing goes
   if(S.drag || (S.hintT > 0 && sc.steps[S.step] && sc.steps[S.step].to)){
     var to = S.drag ? stepFor(S.drag.o) : sc.steps[S.step].to;
-    if(to){ g.strokeStyle = '#ffd84a'; g.lineWidth = 5; g.setLineDash([12, 9]); g.beginPath(); g.arc(to[0], to[1], 50 + Math.sin(S.t*6)*4, 0, 7); g.stroke(); g.setLineDash([]); txt('drop here', to[0], to[1], 13, '#fff'); }
+    if(to){ var rs = 128 + Math.sin(S.t*6)*8; if(!cell('fx', 3, 2, 2, to[0], to[1], rs, rs)){ g.strokeStyle = '#ffd84a'; g.lineWidth = 5; g.setLineDash([12, 9]); g.beginPath(); g.arc(to[0], to[1], 50 + Math.sin(S.t*6)*4, 0, 7); g.stroke(); g.setLineDash([]); }
+      g.fillStyle = 'rgba(28,14,44,.8)'; rr(to[0] - 38, to[1] - 11, 76, 22, 9); g.fill(); txt('drop here', to[0], to[1], 13, '#fff'); }
   }
-  S.objs.forEach(function(o){ if(!S.drag || S.drag.o !== o) drawObj(o); });
+  S.objs.forEach(function(o){ if(!S.drag || S.drag.o !== o) drawObj(o, 1); });
+  S.objs.forEach(function(o){ if(!S.drag || S.drag.o !== o) drawObj(o, 2); });
   if(S.drag) drawObj(S.drag.o);
-  if(S.hold){ var o = S.hold.o; g.strokeStyle = 'rgba(255,255,255,.4)'; g.lineWidth = 8; g.beginPath(); g.arc(o.x, o.y, 50, 0, 7); g.stroke(); g.strokeStyle = '#7dff9a'; g.beginPath(); g.arc(o.x, o.y, 50, -Math.PI/2, -Math.PI/2 + 6.283*Math.min(1, S.hold.t/HOLD)); g.stroke(); }
+  if(S.hold){ var o = S.hold.o; g.strokeStyle = 'rgba(255,255,255,.4)'; g.lineWidth = 8; g.beginPath(); g.arc(o.x, o.y, 60, 0, 7); g.stroke(); g.strokeStyle = '#7dff9a'; g.beginPath(); g.arc(o.x, o.y, 60, -Math.PI/2, -Math.PI/2 + 6.283*Math.min(1, S.hold.t/HOLD)); g.stroke(); }
   drawTim();
+  S.pics.forEach(function(f){ var q = 1 - f.life/f.max; g.save(); g.globalAlpha = Math.min(1, (1 - q)*2.2); cell('fx', f.i, 2, 2, f.x, f.y, f.size*(.55 + q*.6), f.size*(.55 + q*.6)); g.restore(); });
   S.fx.forEach(function(f){ g.globalAlpha = Math.max(0, f.life/f.max); g.fillStyle = f.col; if(f.leaf){ g.save(); g.translate(f.x, f.y); g.rotate(f.life*5); g.beginPath(); g.ellipse(0, 0, 9, 5, 0, 0, 7); g.fill(); g.restore(); } else { g.beginPath(); g.arc(f.x, f.y, f.r, 0, 7); g.fill(); } }); g.globalAlpha = 1;
-  if(sc.finale) bubble(S.bubble, 720, 300); else bubble(S.bubble, PX - 20, PY - (sc.kid ? 150 : 178));
+  if(sc.finale) bubble(S.bubble, 740, 286); else bubble(S.bubble, PX - 20, PY - (img['who-' + sc.id] ? (sc.kid ? 184 : 220) : sc.kid ? 150 : 178));
   // top bar
   g.fillStyle = 'rgba(28,14,44,.88)'; g.fillRect(0, 0, W, 56);
   g.fillStyle = '#5a3f8a'; rr(BTN.menu.x, BTN.menu.y, BTN.menu.w, BTN.menu.h, 12); g.fill(); txt('Menu', BTN.menu.x + BTN.menu.w/2, 29, 16);
   g.fillStyle = '#e8791e'; rr(BTN.hint.x, BTN.hint.y, BTN.hint.w, BTN.hint.h, 12); g.fill(); txt('Hint', BTN.hint.x + BTN.hint.w/2, 29, 16);
   txt(sc.time + ' \u00b7 ' + sc.title, 112, 20, 17, GOLD, 'left'); txt(sc.place, 112, 41, 13, '#e6d8f2', 'left');
-  txt('Spirit', 470, 16, 12, '#e6d8f2', 'left'); for(i = 0; i < MAXE; i++){ g.fillStyle = i < S.energy ? '#9fe8ff' : 'rgba(255,255,255,.18)'; g.beginPath(); g.arc(480 + i*26, 38, 10, 0, 7); g.fill(); }
+  txt('Spirit', 470, 16, 12, '#e6d8f2', 'left'); for(i = 0; i < MAXE; i++){ g.save(); g.globalAlpha = i < S.energy ? 1 : .22; var cd = cell('treats', 3, 2, 2, 482 + i*27, 37, 27, 27); g.restore(); if(!cd){ g.fillStyle = i < S.energy ? '#9fe8ff' : 'rgba(255,255,255,.18)'; g.beginPath(); g.arc(480 + i*26, 38, 10, 0, 7); g.fill(); } }
   txt(sc.finale ? 'Spooky is welcome tonight!' : 'Spooky meter', 600, 16, 12, '#e6d8f2', 'left');
   if(!sc.finale){ g.fillStyle = 'rgba(255,255,255,.18)'; rr(600, 28, 230, 18, 9); g.fill(); var sp = Math.min(1, S.spook); if(sp > .01){ g.fillStyle = sp < .5 ? '#7dff9a' : sp < .8 ? '#ffd84a' : '#ff8a1e'; rr(600, 28, Math.max(18, 230*sp), 18, 9); g.fill(); } txt('too spooky', 826, 37, 10, '#fff', 'right'); }
   else { for(i = 0; i < 8; i++){ g.fillStyle = i % 2 ? '#ff8a1e' : '#b46bff'; g.beginPath(); g.arc(612 + i*28, 38, 8, 0, 7); g.fill(); } }
   // Tim's idea
   g.fillStyle = 'rgba(28,14,44,.92)'; rr(8, 476, W - 16, 76, 16); g.fill(); g.strokeStyle = GOLD; g.lineWidth = 2; g.stroke();
-  g.fillStyle = '#35506a'; g.beginPath(); g.arc(50, 514, 30, 0, 7); g.fill();
-  if(!cell('tim-faces', S.won ? 3 : S.cool > 0 ? 2 : S.tim.mode === 'haunt' ? 0 : 1, 2, 2, 50, 514, 58, 58)){ g.fillStyle = '#f2faff'; g.beginPath(); g.arc(50, 516, 20, 0, 7); g.fill(); g.fillStyle = '#8aa0b8'; g.beginPath(); g.arc(50, 510, 20, Math.PI*1.05, Math.PI*1.95); g.closePath(); g.fill(); g.fillStyle = '#35506a'; g.beginPath(); g.arc(43, 516, 2.5, 0, 7); g.arc(57, 516, 2.5, 0, 7); g.fill(); g.strokeStyle = '#35506a'; g.lineWidth = 2.5; g.beginPath(); g.arc(50, 521, 8, .15, Math.PI - .15); g.stroke(); }
-  var ls = lines(S.msg || '', W - 130, 17), y0 = 514 - (Math.min(3, ls.length) - 1)*10.5; for(i = 0; i < Math.min(3, ls.length); i++) txt(ls[i], 94, y0 + i*21, 17, '#fff', 'left');
+  if(!img['tim-faces']){ g.fillStyle = '#35506a'; g.beginPath(); g.arc(50, 514, 30, 0, 7); g.fill(); }
+  if(!cell('tim-faces', S.won ? 3 : S.cool > 0 ? 2 : S.tim.mode === 'haunt' || S.tim.mode === 'giggle' ? 0 : 1, 2, 2, 50, 514, 70, 70)){ g.fillStyle = '#f2faff'; g.beginPath(); g.arc(50, 516, 20, 0, 7); g.fill(); g.fillStyle = '#8aa0b8'; g.beginPath(); g.arc(50, 510, 20, Math.PI*1.05, Math.PI*1.95); g.closePath(); g.fill(); g.fillStyle = '#35506a'; g.beginPath(); g.arc(43, 516, 2.5, 0, 7); g.arc(57, 516, 2.5, 0, 7); g.fill(); g.strokeStyle = '#35506a'; g.lineWidth = 2.5; g.beginPath(); g.arc(50, 521, 8, .15, Math.PI - .15); g.stroke(); }
+  var ls = lines(S.msg || '', W - 130, 17), y0 = 514 - (Math.min(3, ls.length) - 1)*10.5; for(i = 0; i < Math.min(3, ls.length); i++) txt(ls[i], 96, y0 + i*21, 17, '#fff', 'left');
 }
 
 // ---------- loop ----------
