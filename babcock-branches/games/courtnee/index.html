@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Courtnee: The Big Gulp</title>
+<meta name="description" content="Courtnee gulps down snacks and critters to borrow their powers. Ten levels, eight powers and the Great Glutton to beat.">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#1b0f2e;color:#fff;font-family:"Trebuchet MS",system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#frame{position:relative;flex:none;width:min(100vw,calc(100vh*960/560));width:min(100vw,calc(100dvh*960/560));aspect-ratio:960/560;container-type:inline-size}
+/* phone held upright: the game turns itself sideways so it fills the screen */
+html.turn #frame{width:min(100vh,calc(100vw*960/560));width:min(100dvh,calc(100vw*960/560));transform:rotate(90deg)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:6px}
+.ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2.5%;background:rgba(24,10,44,.86);border-radius:6px}
+.ov.on{display:flex}
+.ov h1{margin:0 0 .15em;font-size:clamp(22px,6cqw,54px);color:#ffd84a;text-shadow:0 4px 0 #7a2a6a}
+.ov h1.logo{line-height:0}.ov h1.logo img{width:min(38%,360px);height:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+.ov h2{margin:0 0 .3em;font-size:clamp(18px,4.4cqw,40px);color:#ffd84a}
+.ov p{margin:.15em 0 .6em;font-size:clamp(11px,2.1cqw,18px);max-width:40em;line-height:1.35;color:#f0e8ff}
+.btn{font:inherit;font-weight:bold;font-size:clamp(15px,3cqw,24px);padding:.5em 1.5em;margin:.25em;border:0;border-radius:999px;background:#ff4f9a;color:#fff;box-shadow:0 5px 0 #a02460;cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #a02460}
+.btn.alt{background:#4a6fd0;box-shadow:0 5px 0 #263f85}
+.back{position:absolute;left:1.2%;bottom:1.5%;font-size:clamp(10px,1.6cqw,14px);color:#ffe9b8;text-decoration:none;background:rgba(0,0,0,.45);padding:.3em .8em;border-radius:999px;z-index:3}
+body.playing .back{display:none}
+.lvh{margin:.1em 0 .3em;font-size:clamp(11px,2cqw,17px);color:#ffd84a;font-weight:bold}
+#levels{display:grid;grid-template-columns:repeat(10,1fr);gap:.8cqw;width:min(78%,680px);margin:0 auto .5em}
+.lv{font:inherit;font-weight:bold;font-size:clamp(14px,2.8cqw,24px);padding:.35em 0;border:0;border-radius:12px;background:#ff8a2a;color:#fff;box-shadow:0 4px 0 #a04c0a;cursor:pointer}
+.lv.done{background:#35b36b;box-shadow:0 4px 0 #1c6a3c}.lv.lock{background:#4a4458;box-shadow:0 4px 0 #26222e;opacity:.6;cursor:default}
+.lv:active{transform:translateY(2px)}
+.lv small{display:block;font-size:.5em;font-weight:normal;line-height:1}
+#fs{position:absolute;right:1.2%;bottom:1.5%;margin:0;font-size:clamp(11px,2cqw,16px);background:#3a2b55;box-shadow:0 4px 0 #1c1430}
+.pic{height:44%;width:auto;border-radius:10px;margin-bottom:.4em}
+</style>
+</head>
+<body>
+<div id="stage"><div id="frame">
+  <canvas id="c" width="960" height="560"></canvas>
+  <a class="back" href="../../">&larr; Babcock Branches</a>
+  <div class="ov on" id="title">
+    <h1 id="logo">Courtnee: The Big Gulp</h1>
+    <p>A giant vacuum robot has sucked up all the food in town, even Courtnee's sandwich! Luckily Courtnee has a bottomless appetite: he gulps snacks and critters and borrows their powers.</p>
+    <p id="how"></p>
+    <div class="lvh">Pick a level (finish one to open the next)</div>
+    <div id="levels"></div>
+    <button class="btn" id="fs">&#x26F6; Full screen</button>
+  </div>
+  <div class="ov" id="story">
+    <img class="pic" id="storyI" alt="" hidden>
+    <h2 id="storyT"></h2><p id="storyP"></p>
+    <div><button class="btn" id="storyB">Let's eat!</button></div>
+  </div>
+  <div class="ov" id="end">
+    <h2 id="endT"></h2><p id="endP"></p>
+    <div><button class="btn" id="endA"></button><button class="btn alt" id="endB">Levels</button></div>
+  </div>
+</div></div>
+<script>
+// Art that exists in sprites/ (as .webp). Add a name here when its picture is added; everything else is drawn in code.
+window.COURTNEE_ART = ['logo','bg-meadow','bg-peaks','bg-canyon','bg-city','bg-kitchen','bg-boss','ground','walls','things','snacks','icons','fx',
+  'baddies-a','baddies-b','baddies-plain','boss-yeti','boss-storm','boss-glutton'];
+(function(){
+  var m = matchMedia('(orientation:portrait) and (pointer:coarse)'), root = document.documentElement;
+  function f(){ root.classList.toggle('turn', m.matches); }
+  f(); if(m.addEventListener) m.addEventListener('change', f); else m.addListener(f);
+  var b = document.getElementById('fs');
+  if(!root.requestFullscreen) b.style.display = 'none';
+  b.onclick = function(){
+    if(document.fullscreenElement){ document.exitFullscreen(); return; }
+    root.requestFullscreen().then(function(){ if(screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){}); }).catch(function(){});
+  };
+})();
+</script>
+<script src="game.js?v=1"></script>
+</body>
+</html>

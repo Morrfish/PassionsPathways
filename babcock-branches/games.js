@@ -28,14 +28,14 @@ window.FAMILY_TREE = {
       { id:"andy", star:"Andy", color:"#3f7fd6", title:"Andy: Hydro Dig", url:"games/andy/", cover:"games/andy/tex/cover.webp", banner:"games/andy/tex/banner.webp", titled:true, ready:true, blurb:"Grab the hydro wand and blast holes in the ground. A 3D digging game: dig each shape neatly, dodge the pipes and find buried treasure and dino bones!" },
       { id:"sarah", star:"Sarah", color:"#e8739f", title:"Sarah: Saddle Up", url:"games/sarah/", cover:"games/sarah/sprites/cover.webp", banner:"games/sarah/sprites/banner.webp", titled:true, ready:true, blurb:"Pick your horse, dress it up and name it, then ride 12 jumping courses. Build your own courses and share them with the family!" }
     ], kids: [
-      { id:"caden", star:"Caden", color:"#f0a93b" },
+      { id:"caden", star:"Caden", color:"#f0a93b", title:"Caden: Live Wire", url:"games/caden/", cover:"games/caden/sprites/cover.webp", banner:"games/caden/sprites/banner.webp", titled:true, ready:true, blurb:"The whole town has gone dark and only Caden can fix it. 15 wiring puzzles: match the wires, route the power and remember to switch the breaker off first!" },
       { id:"bryn", star:"Bryn", color:"#9b6bd6", title:"Bryn: Gold Medal Gym", url:"games/bryn/", cover:"games/bryn/sprites/cover.webp", banner:"games/bryn/sprites/banner.webp", titled:true, ready:true, blurb:"Ten gymnastics events, from the balance beam to the trampoline. Impress the judges and win gold in every one!" }
     ]},
     { name: "Megan & Courtnee", people: [
-      { id:"megan", star:"Megan", color:"#c9508f" },
-      { id:"courtnee", star:"Courtnee", color:"#2fb5a8" }
+      { id:"megan", star:"Megan", color:"#c9508f", title:"Megan: The Locked Library", url:"games/megan/", cover:"games/megan/sprites/cover.webp", banner:"games/megan/sprites/banner.webp", titled:true, ready:true, blurb:"Locked in the library overnight! Solve word hunts, crosswords and jumbles to open 8 rooms, and switch to Krillan the cat to sneak where Megan cannot reach." },
+      { id:"courtnee", star:"Courtnee", color:"#2fb5a8", title:"Courtnee: The Big Gulp", url:"games/courtnee/", cover:"games/courtnee/sprites/cover.webp", banner:"games/courtnee/sprites/banner.webp", titled:true, ready:true, blurb:"A giant vacuum robot stole all the food. Gulp down snacks and baddies to take their powers and get it back, across 10 levels and 3 bosses!" }
     ], kids: [
-      { id:"siren", star:"Siren", color:"#f0a93b" }
+      { id:"siren", star:"Siren", color:"#f0a93b", title:"Siren: Sketchbook World", url:"games/siren/", cover:"games/siren/sprites/cover.webp", banner:"games/siren/sprites/banner.webp", titled:true, ready:true, blurb:"Siren got pulled into her sketchbook! On every page, draw something, build with blocks, then run through your own level to get home." }
     ]},
     { name: "Jacob & Bethany", people: [
       { id:"jacob", star:"Jacob", color:"#d9573b" },
