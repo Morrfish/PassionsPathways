@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Andy: Hydro Dig</title>
+<meta name="description" content="A 3D digging game starring Andy: blast holes in the ground with a hydro wand, dig the shape, and find buried treasure and dinosaur bones.">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#14110c;color:#fff;font-family:"Trebuchet MS",system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#frame{position:relative;flex:none;width:min(100vw,calc(100vh*960/560));width:min(100vw,calc(100dvh*960/560));aspect-ratio:960/560;container-type:inline-size}
+/* phone held upright: the game turns itself sideways so it fills the screen */
+html.turn #frame{width:min(100vh,calc(100vw*960/560));width:min(100dvh,calc(100vw*960/560));transform:rotate(90deg)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:6px}
+.ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2.5%;background:rgba(20,16,8,.86);border-radius:6px}
+.ov.on{display:flex}
+.ov h1{margin:0 0 .15em;font-size:clamp(22px,6cqw,56px);color:#ffd21f;text-shadow:0 .08em 0 #1a1a1a;letter-spacing:.02em}
+.ov h1 img{width:min(46%,420px);height:auto;display:block;margin:0 auto}
+.ov h2{margin:0 0 .25em;font-size:clamp(18px,4.4cqw,40px);color:#ffd21f}
+.ov p{margin:.15em 0 .6em;font-size:clamp(11px,2.1cqw,19px);max-width:38em;line-height:1.35;color:#f1ead8}
+.btn{font:inherit;font-weight:bold;font-size:clamp(13px,2.6cqw,23px);padding:.45em 1.2em;margin:.2em;border:0;border-radius:999px;background:#f0a81c;color:#1c1608;box-shadow:0 .2em 0 #8a5c06;cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #8a5c06}
+.btn.alt{background:#3a6f9a;color:#fff;box-shadow:0 .2em 0 #1d3c58}
+.btn:disabled{opacity:.45;cursor:default}
+.back{position:absolute;left:1.2%;bottom:1.5%;font-size:clamp(10px,1.6cqw,14px);color:#f1e3b8;text-decoration:none;background:rgba(0,0,0,.45);padding:.3em .8em;border-radius:999px;z-index:3}
+.lvh{margin:.1em 0 .3em;font-size:clamp(11px,2cqw,17px);color:#ffd21f;font-weight:bold}
+#levels{display:grid;grid-template-columns:repeat(6,1fr);gap:.8cqw;width:min(74%,640px);margin:0 auto .5em}
+.lv{font:inherit;font-weight:bold;font-size:clamp(13px,2.6cqw,23px);line-height:1.05;padding:.25em 0 .2em;border:0;border-radius:12px;background:#d98a14;color:#fff;box-shadow:0 4px 0 #7a4a06;cursor:pointer}
+.lv small{display:block;font-size:.55em;color:#fff3b0;letter-spacing:.1em;min-height:1.1em}
+.lv.done{background:#3d7fa8;box-shadow:0 4px 0 #20405f}.lv.lock{background:#3d3a33;box-shadow:0 4px 0 #1f1c18;opacity:.6;cursor:default}
+.lv:active{transform:translateY(2px)}
+#fs{position:absolute;right:1.2%;bottom:1.5%;margin:0;font-size:clamp(11px,2cqw,16px);background:#2b3b4a;color:#fff;box-shadow:0 4px 0 #141d26}
+#coins{position:absolute;right:1.5%;top:2%;font-weight:bold;font-size:clamp(13px,2.6cqw,22px);color:#ffd21f;background:rgba(0,0,0,.45);padding:.2em .7em;border-radius:999px}
+.face{height:30%;width:auto;margin-bottom:.3em;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+#stars{font-size:clamp(26px,7cqw,64px);line-height:1;color:#ffd21f;text-shadow:0 .06em 0 #1a1a1a;margin-bottom:.1em}
+#stars i{font-style:normal;color:#5a5345}
+.rows{width:min(86%,720px)}
+.row{display:flex;align-items:center;gap:1.2cqw;text-align:left;background:rgba(255,255,255,.08);border-radius:12px;padding:.6cqw 1.4cqw;margin:.6cqw 0;font-size:clamp(11px,2.1cqw,18px)}
+.row b{color:#ffd21f}.row span{flex:1;line-height:1.25}.row .btn{font-size:clamp(11px,2.1cqw,18px);margin:0;white-space:nowrap}
+#grid{display:grid;grid-template-columns:repeat(8,1fr);gap:.7cqw;width:min(92%,800px);margin:.2em auto .4em}
+.cell{aspect-ratio:1;border-radius:10px;background:#f3e6c4 center/contain no-repeat;position:relative;overflow:hidden;box-shadow:inset 0 0 0 2px #b79a5a}
+.cell.no{background:#4a4234;box-shadow:inset 0 0 0 2px #2c261c}
+.cell.no::after{content:"?";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(16px,4cqw,36px);color:#7d725c;font-weight:bold}
+.cell em{position:absolute;left:0;right:0;bottom:0;font-style:normal;font-weight:bold;font-size:clamp(7px,1.25cqw,12px);line-height:1.1;color:#3a2a10;background:rgba(255,246,214,.85);padding:1px 0}
+#dino{font-size:clamp(11px,2.1cqw,18px);color:#ffe9a8;font-weight:bold;margin:0 0 .3em}
+#dinoI{max-height:22%;width:auto}
+#hero{position:absolute;left:1%;bottom:8%;height:68%;width:auto;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6));pointer-events:none}
+#title.hero{padding-left:24%}
+.por{height:17%;width:auto;margin-bottom:.2em;filter:drop-shadow(0 3px 5px rgba(0,0,0,.6))}
+.ic{flex:none;width:5.4cqw;aspect-ratio:1;background:url(tex/icons.webp) 0 0/300% 200% no-repeat}
+#book.pic{background:#2a1c10 url(tex/book.webp) center/cover}
+#book.pic h2,#book.pic #dino{color:#5a3210;text-shadow:0 1px 0 rgba(255,246,214,.7)}
+#book.pic #grid{width:min(70%,640px)}
+</style>
+</head>
+<body>
+<div id="stage"><div id="frame">
+  <canvas id="c" width="960" height="560"></canvas>
+  <canvas id="hud" width="960" height="560"></canvas>
+  <a class="back" id="back" href="../../">&larr; Babcock Branches</a>
+  <div class="ov on" id="title">
+    <div id="coins"></div>
+    <img id="hero" alt="" hidden>
+    <h1 id="logo">ANDY: HYDRO DIG</h1>
+    <p>Andy's hydro wand blasts holes in the ground with water. Dig out the glowing shape, keep the edges neat, watch out for pipes, and see what is buried down there!</p>
+    <p id="how"></p>
+    <div class="lvh">Pick a job (finish one to open the next)</div>
+    <div id="levels"></div>
+    <div><button class="btn alt" id="shopB">Upgrades</button><button class="btn alt" id="bookB">Collection book</button></div>
+    <button class="btn" id="fs">&#x26F6; Full screen</button>
+  </div>
+  <div class="ov" id="shop">
+    <img id="shopI" class="por" alt="" hidden>
+    <h2>Upgrades</h2>
+    <p id="shopC"></p>
+    <div class="rows" id="shopL"></div>
+    <button class="btn" id="shopX">Back</button>
+  </div>
+  <div class="ov" id="book">
+    <h2>Collection book</h2>
+    <div id="grid"></div>
+    <p id="dino"></p>
+    <img id="dinoI" alt="" hidden>
+    <button class="btn" id="bookX">Back</button>
+  </div>
+  <div class="ov" id="end">
+    <img class="face" id="endI" alt="" hidden>
+    <div id="stars"></div>
+    <h2 id="endT"></h2><p id="endP"></p>
+    <div><button class="btn" id="endA"></button><button class="btn alt" id="endB">Pick a job</button></div>
+  </div>
+</div></div>
+<script>
+(function(){
+  var m = matchMedia('(orientation:portrait) and (pointer:coarse)'), root = document.documentElement;
+  function f(){ root.classList.toggle('turn', m.matches); }
+  f(); if(m.addEventListener) m.addEventListener('change', f); else m.addListener(f);
+  var b = document.getElementById('fs');
+  if(!root.requestFullscreen) b.style.display = 'none';
+  b.onclick = function(){
+    if(document.fullscreenElement){ document.exitFullscreen(); return; }
+    root.requestFullscreen().then(function(){ if(screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){}); }).catch(function(){});
+  };
+})();
+</script>
+<script>
+// Pictures that exist in tex/ (as .webp). Anything not listed here is drawn in code instead.
+window.ANDY_TEX = "Andy-faces Andy-hero Andy-logo Andy-oops Andy-portrait Andy-win book dino-complete finds-a finds-b finds-c fx-mud fx-sparkle fx-water ground-asphalt ground-clay ground-concrete ground-grass ground-gravel ground-mud ground-rock ground-sand ground-snow ground-topsoil icons shapes sky-day sky-snow sky-sunset tex-bone tex-cable tex-cone tex-glove tex-gold tex-hose tex-pipe tex-tank tex-truck-stripe tex-truck tex-vest tex-wand-grip tex-wand tex-wood";
+document.getElementById('how').innerHTML = matchMedia('(pointer:coarse)').matches
+  ? '<b>How to play:</b> drag the left side to walk, drag the right side to look. Hold SPRAY to dig (you can drag while you hold it to sweep the water around).'
+  : '<b>How to play:</b> W A S D to walk, mouse to aim, hold the mouse button to spray (arrow keys and Space work too). M goes back to the menu.';
+</script>
+<script src="three.min.js"></script>
+<script src="game.js?v=2"></script>
+</body>
+</html>

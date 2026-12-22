@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Bryn: Gold Medal Gym</title>
+<meta name="description" content="Bryn is the star gymnast at the big meet. Play 10 quick gymnastics events and win a medal in each one.">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#1a1040;color:#fff;font-family:"Trebuchet MS",system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#frame{position:relative;flex:none;width:min(100vw,calc(100vh*960/560));width:min(100vw,calc(100dvh*960/560));aspect-ratio:960/560;container-type:inline-size}
+/* phone held upright: the game turns itself sideways so it fills the screen */
+html.turn #frame{width:min(100vh,calc(100vw*960/560));width:min(100dvh,calc(100vw*960/560));transform:rotate(90deg)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:6px}
+.ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2.5%;background:rgba(22,10,54,.9);border-radius:6px}
+.ov.on{display:flex}
+.ov.low{background:none;justify-content:flex-end;padding-bottom:2%;pointer-events:none}.ov.low .btn{pointer-events:auto}
+.ov h1{margin:0 0 .1em;font-size:clamp(20px,5.4cqw,50px);color:#ffd84a;text-shadow:0 4px 0 #7a2aa0}
+.ov h1.logo{line-height:0;display:flex;align-items:center;justify-content:center;gap:2%;width:100%}.ov h1.logo img.lg{width:min(36%,350px);height:auto}.ov h1.logo img.pt{width:min(11%,104px);height:auto}
+.ov p{margin:.2em 0 .6em;font-size:clamp(11px,2.1cqw,18px);max-width:40em;line-height:1.35;color:#efe6ff}
+.btn{font:inherit;font-weight:bold;font-size:clamp(14px,2.8cqw,23px);padding:.5em 1.4em;margin:.25em;border:0;border-radius:999px;background:#e0449a;color:#fff;box-shadow:0 5px 0 #8a1f5a;cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #8a1f5a}
+.btn.alt{background:#4a5fc0;box-shadow:0 5px 0 #26337a}
+.back{position:absolute;left:1.2%;bottom:1.5%;font-size:clamp(10px,1.6cqw,14px);color:#e6d8ff;text-decoration:none;background:rgba(0,0,0,.45);padding:.3em .8em;border-radius:999px;z-index:3}
+#frame.play .back{display:none}
+.lvh{margin:.1em 0 .4em;font-size:clamp(11px,2cqw,17px);color:#ffd84a;font-weight:bold}
+#events{display:grid;grid-template-columns:repeat(5,1fr);gap:1cqw;width:92%;margin:0 auto .5em}
+.lv{font:inherit;font-weight:bold;font-size:clamp(9px,1.75cqw,16px);line-height:1.15;padding:.5em .2em;min-height:5.2em;border:0;border-radius:14px;background:#a63fd6;color:#fff;box-shadow:0 4px 0 #5d1f80;cursor:pointer}
+.lv b{display:block;font-size:1.7em}
+.lv .ic{display:block;width:3.3em;height:3.3em;margin:0 auto .1em;background:url(sprites/icons.webp) 0 0/500% 200% no-repeat}.lv.lock .ic{filter:grayscale(1)}
+@media (max-height:440px) and (orientation:landscape){.lv .ic{width:2.5em;height:2.5em}}
+.lv.done{background:#2f9c8f;box-shadow:0 4px 0 #17574f}.lv.lock{background:#3d3856;box-shadow:0 4px 0 #1f1c30;opacity:.65;cursor:default}
+.lv:active{transform:translateY(2px)}
+#fs{position:absolute;right:1.2%;bottom:1.5%;margin:0;font-size:clamp(11px,1.9cqw,15px);padding:.4em 1em;background:#3a2f66;box-shadow:0 4px 0 #1c1636}
+</style>
+</head>
+<body>
+<div id="stage"><div id="frame">
+  <canvas id="c" width="960" height="560"></canvas>
+  <a class="back" href="../../">&larr; Babcock Branches</a>
+  <div class="ov on" id="title">
+    <h1 id="logo">Bryn: Gold Medal Gym</h1>
+    <p>Bryn is the star gymnast at the big meet! Play 10 quick events. Three judges give a score out of 10. Win a medal to open the next event.</p>
+    <div class="lvh">Pick an event</div>
+    <div id="events"></div>
+    <button class="btn" id="fs">&#x26F6; Full screen</button>
+  </div>
+  <div class="ov low" id="end">
+    <div><button class="btn" id="endA"></button><button class="btn alt" id="endB">Pick an event</button></div>
+  </div>
+</div></div>
+<script>
+// Art that is in sprites/ as <name>.webp. Only names in this list are loaded (anything else is drawn in code).
+window.BRYN_ART = ['bryn-logo', 'bryn-portrait', 'bryn-faces', 'bryn-idle', 'bryn-run', 'bryn-tumble', 'bryn-beam', 'bryn-bars', 'bryn-air', 'bryn-handstand', 'bryn-ribbon', 'bryn-poses', 'bryn-win', 'bryn-oops',
+  'bg-floor', 'bg-beam', 'bg-vault', 'bg-bars', 'bg-trampoline', 'bg-ribbon', 'bg-dash', 'bg-final',
+  'gear', 'dash-things', 'distract', 'judges', 'judges-react', 'medals', 'trophy', 'icons', 'fx', 'arrows'];
+(function(){
+  var m = matchMedia('(orientation:portrait) and (pointer:coarse)'), root = document.documentElement;
+  function f(){ root.classList.toggle('turn', m.matches); }
+  f(); if(m.addEventListener) m.addEventListener('change', f); else m.addListener(f);
+  var b = document.getElementById('fs');
+  if(!root.requestFullscreen) b.style.display = 'none';
+  b.onclick = function(){
+    if(document.fullscreenElement){ document.exitFullscreen(); return; }
+    root.requestFullscreen().then(function(){ if(screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){}); }).catch(function(){});
+  };
+})();
+</script>
+<script src="sprites/meta.js?v=2"></script>
+<script src="game.js?v=2"></script>
+</body>
+</html>
