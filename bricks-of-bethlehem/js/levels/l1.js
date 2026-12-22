@@ -12,13 +12,39 @@
    2. The ridge road splits: the high road with open edges, or steps down to the olive terraces below, a hop to the
       lower ledge and the steps back up to the rest stop (studs, pots, a heart pot).
    3. Up to Elizabeth's village: wake the camel in the pass, or take the goat track along the east cliff (rising
-      shelves, a gap jump and a plank; studs and a heart pot). */
+      shelves, a gap jump and a plank; studs and a heart pot).
+   Set dressing (end of build): neighbours, a rideable donkey, sheep, goats, stalls, carts and stores on every terrace, by
+   the ravine and in Elizabeth's village; props come from the prop kit (js/props.js) through propAt(). */
 (function (X) {
 'use strict';
 const T = THREE, PI = Math.PI;
 const DAY = { sky: '#8cc4ec', fog: '#bcd8ec', fogNear: 45, fogFar: 130, hemi: 0.95, hemiSky: '#fff4e0', hemiGround: '#8a6a4a', sun: '#fff0d0', sunI: 1.1 };
 const NIGHT = { sky: '#121a3a', fog: '#121a3a', fogNear: 30, fogFar: 90, hemi: 0.6, hemiSky: '#8a9ad8', hemiGround: '#3a2a1a', sun: '#b8c4ff', sunI: 0.45 };
 const DAWN = { sky: '#f0b888', fog: '#e8c0a0', fogNear: 40, fogFar: 120, hemi: 0.9, hemiSky: '#ffe0c0', hemiGround: '#7a5a4a', sun: '#ffd0a0', sunI: 1.0 };
+
+// a hand-placed prop from the prop kit in js/props.js (cart, crates, barrel, hay, trough, table, bench, scene...), merged
+// into one mesh. o.solid = [w, h, d]: an axis-aligned box you bump into (and can hop onto). o.s = scale.
+let propMat = null;
+function propAt(W, kind, x, y, z, ry, o) {
+  if (!X.PROPS || !X.PROPS[kind]) return null;
+  o = o || {}; y = y || 0;
+  const pos = [], nor = [], col = [], c = new T.Color(), v = new T.Vector3(), nm = new T.Matrix3();
+  X.PROPS[kind]().parts.forEach(([g, colour, m]) => {
+    nm.getNormalMatrix(m); c.set(colour);
+    const pa = g.attributes.position, na = g.attributes.normal;
+    for (let i = 0; i < pa.count; i++) {
+      v.fromBufferAttribute(pa, i).applyMatrix4(m); pos.push(v.x, v.y, v.z);
+      v.fromBufferAttribute(na, i).applyMatrix3(nm).normalize(); nor.push(v.x, v.y, v.z); col.push(c.r, c.g, c.b);
+    }
+  });
+  const geo = new T.BufferGeometry();
+  geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); geo.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+  geo.computeBoundingSphere();
+  const mesh = new T.Mesh(geo, propMat || (propMat = new T.MeshPhongMaterial({ vertexColors: true, shininess: 45, specular: 0x333333 })));
+  mesh.position.set(x, y, z); mesh.rotation.y = ry || 0; if (o.s) mesh.scale.setScalar(o.s); mesh.castShadow = true; W.root.add(mesh);
+  if (o.solid) W.addSolid(x - o.solid[0] / 2, y, z - o.solid[2] / 2, x + o.solid[0] / 2, y + o.solid[1], z + o.solid[2] / 2, mesh);
+  return mesh;
+}
 
 X.LEVELS[0] = {
   name: 'The Angel Comes to Mary', place: 'Nazareth in Galilee', party: ['mary', 'gabriel', 'joseph'], startParty: ['mary'], joins: ['mary', 'gabriel', 'joseph'],
@@ -347,6 +373,33 @@ X.LEVELS[0] = {
         { narr: 'And so Joseph took Mary home to be his wife, just as the angel had told him.' }
       ] });
     });
+    /* ================= set dressing: neighbours, animals, carts and clutter all over the hill ================= */
+    // the lower courtyard: a cart, a donkey you can ride, two neighbours chatting, a sheep in the goat pen
+    propAt(W, 'cart', 11, 0, -2.6, 0, { solid: [1.6, 0.8, 1.2] });
+    W.animal('donkey', 7, -3.2, { wander: 1.4 }); W.animal('sheep', 23, 8.2, { rot: 2 });
+    W.npc('villager3', -14, 0, -3.4, 0.9, { key: 'gossipA' }); W.npc('villager2', -12.7, 0, -4.4, -2.3, { key: 'gossipB' });
+    propAt(W, 'jars', -16, 0, -5.3, 0); propAt(W, 'barrel', 12.6, 0, 12.6, 0); propAt(W, 'crates', -1.5, 0, 12.8, 0.2, { solid: [1.4, 1, 1.4] });
+    // the market terrace: a third stall with a shopper, a cart by the potter's house, two friends by the west houses
+    W.stall(-17, -8.6, '#5a9a4a', 0, { y: 2.4 }); W.npc('child', -17.2, 2.4, -10.2, PI, { key: 'shopper' });
+    propAt(W, 'cart', 6.6, 2.4, -24.6, PI / 2, { solid: [1.2, 0.8, 1.6] }); W.animal('goat', 7.4, -30, { y: 2.4, wander: 0.8 });
+    W.npc('villager', -0.8, 2.4, -30.2, 0.7, { key: 'marketA' }); W.npc('servant', 0.5, 2.4, -31, -2.4, { key: 'marketB' });
+    // the upper terrace around Mary's house: a neighbour, a sheep, stores stacked by the walls
+    W.npc('villager2', 24, 4.8, -21, -2.2, { key: 'neighbour' }); W.animal('sheep', 21.5, -17.5, { y: 4.8, wander: 1 });
+    propAt(W, 'crates', 11.8, 4.8, -31.5, 0, { solid: [1.4, 1, 1.4] }); propAt(W, 'jars', 11.8, 4.8, -34.4, PI / 2); propAt(W, 'woodpile', 28.2, 4.8, -33, -PI / 2);
+    // the lower ledge below the rest stop: a bench and a goat
+    propAt(W, 'scene', 33, 2.2, -64.6, 0.4); W.animal('goat', 38.5, -72, { y: 2.2, wander: 1 });
+    // over the ravine: a shepherd and his sheep
+    W.npc('villager3', 74, HY, -49.5, -2, { key: 'ravineShepherd' });
+    W.animal('sheep', 72, -46, { y: HY, wander: 1 }); W.animal('sheep', 76.5, -53, { y: HY, wander: 1 }); W.animal('sheep', 69.5, -56, { y: HY, rot: 1 });
+    // Elizabeth's village: a stall, neighbours, a sheep pen, a donkey and goats
+    W.stall(78, -87.5, '#c84a3a', 0, { y: PY }); W.npc('villager', 78, PY, -89.2, PI, { key: 'villageShopper' });
+    W.npc('villager2', 87.6, PY, -99.4, 2.4, { key: 'villageA' }); W.npc('child', 88.8, PY, -100.6, -0.8, { key: 'villageB', anim: { cheer: true } });
+    W.npc('villager3', 64.5, PY, -96, -1.2, { key: 'villageC' });
+    W.fence(66, -108, 72, -108, { y: PY }); W.fence(66, -108, 66, -111.5, { y: PY }); W.fence(72, -108, 72, -111.5, { y: PY });
+    W.animal('sheep', 68, -110, { y: PY, wander: 0.7 }); W.animal('sheep', 70.4, -109.8, { y: PY, rot: 2 });
+    W.animal('donkey', 58.5, -87, { y: PY, wander: 1 }); W.animal('goat', 57, -94, { y: PY, wander: 0.8 });
+    propAt(W, 'cart', 89, PY, -107.5, 0, { solid: [1.6, 0.8, 1.2] }); propAt(W, 'trough', 69, PY, -107.2, 0);
+
     W.exitPad(-8, -26.5, { needs: READY, y: 2.4 });
     return { start: [0, 0, 6], theme: DAY };
   }

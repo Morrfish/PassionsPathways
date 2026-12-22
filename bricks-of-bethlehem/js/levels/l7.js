@@ -11,7 +11,10 @@
    2. Terrace 1 down to terrace 3: the steps through the middle terrace, or the shepherds' cliff path down the west side (a rail-less plank, a lower ledge, pots and a heart).
    3. Temple courts to the upper city: the old stone bridge, or along the top of the city wall from the Royal Porch onto the rooftops (studs, banners, a heart).
    4. Gethsemane: the steps up to the high garden, or over the tall lamp rock and along a narrow plank (after building its steps; studs, a heart).
-   (The courtyard in F already splits: sneak along the ground, or take the high walkway on the wall.) */
+   (The courtyard in F already splits: sneak along the ground, or take the high walkway on the wall.)
+   Life in every area (see the end of build; people and animals have no collision, the one extra house is solid):
+   neighbours, goats, sheep and a camel in Bethphage; once the colt is untied, people with palm branches line the road from the mountain to the temple; listeners, pilgrims with lambs and doves
+   in the temple courts; townsfolk, a donkey, washing lines and bunting in the upper city; Gethsemane stays quiet (just trees). */
 (function (X) {
 'use strict';
 const T = THREE, PI = Math.PI;
@@ -539,6 +542,78 @@ X.LEVELS[6] = {
       W.trigger('denial');
     }, goal: 'Go back out through the courtyard door.' });
     W.exitPad(128, 55, { needs: 'denial', y: 1 });
+
+    /* ======================= Life and set dressing (people, animals and props have no collision; kept clear of paths and tasks) ======================= */
+    let folkN = 0;
+    const folk = (id, x, y, z, yaw, anim) => W.npc(id, x, y, z, yaw, { key: 'l7folk' + (folkN++), anim: anim || {} });
+    // someone holding up a palm branch
+    const palmFolk = (id, x, y, z, yaw, cheer) => { const n = folk(id, x, y, z, yaw, cheer ? { cheer: true } : {}); const p = W.itemModel('palm'); p.scale.setScalar(1.3); p.position.set(0.42, 1.0, 0.15); p.rotation.z = -0.25; n.f.root.add(p); return n; };
+    // a pole standing at (x, z) from height y0 up to y
+    const pole = (x, z, y0, y) => W.deco(new T.CylinderGeometry(0.06, 0.07, y - y0, 6), '#6a4a2a', x, (y0 + y) / 2, z);
+    // a string of little coloured flags between two points
+    const bunting = (x1, z1, x2, z2, y) => {
+      const len = Math.hypot(x2 - x1, z2 - z1), n = Math.max(3, Math.round(len / 0.9)), yaw = Math.atan2(x2 - x1, z2 - z1);
+      W.deco(new T.BoxGeometry(0.03, 0.03, len), '#e8dcc0', (x1 + x2) / 2, y, (z1 + z2) / 2).rotation.y = yaw;
+      for (let i = 0; i < n; i++) { const k = (i + 0.5) / n, f = W.deco(new T.ConeGeometry(0.2, 0.45, 3), ['#c84a3a', '#e8c040', '#3a6ab8', '#5a9a4a', '#f2efe6'][i % 5], X.lerp(x1, x2, k), y - 0.25 - Math.sin(k * PI) * 0.3, X.lerp(z1, z2, k)); f.rotation.set(PI, yaw, 0); }
+    };
+    // a washing line with cloths hung out to dry
+    const washLine = (x1, z1, x2, z2, y) => {
+      const len = Math.hypot(x2 - x1, z2 - z1), yaw = Math.atan2(x2 - x1, z2 - z1);
+      W.deco(new T.BoxGeometry(0.03, 0.03, len), '#d8ccb0', (x1 + x2) / 2, y, (z1 + z2) / 2).rotation.y = yaw;
+      for (let k = 0.2; k < 0.85; k += 0.22) W.deco(new T.BoxGeometry(0.05, 0.7, 0.6), X.pick(['#e8e0d0', '#b83a3a', '#3a6ab8', '#d8a030', '#8a3a8a']), X.lerp(x1, x2, k), y - 0.37, X.lerp(z1, z2, k)).rotation.y = yaw;
+    };
+
+    // A. Bethphage: neighbours chatting at the well, goats, a little sheep pen and a resting camel
+    folk('marybethany', -1.6, 8, -6.6, PI * 0.8); folk('villager3', -6.4, 8, -1.6, -PI * 0.3);
+    folk('asher', -19.5, 8, 9, PI * 0.6); folk('innkeeper', -10, 8, -18, -2.1);
+    W.animal('goat', -21, 8.5, { y: 8, wander: 1.2 }); W.animal('goat', -20, 11.5, { y: 8, rot: 2 });
+    W.fence(15, 6, 22, 6, { y: 8 }); W.fence(15, 11, 22, 11, { y: 8 }); W.fence(22, 6, 22, 11, { y: 8 }); W.fence(15, 6, 15, 7.8, { y: 8 }); W.fence(15, 9.6, 15, 11, { y: 8 });
+    W.animal('sheep', 18, 8, { y: 8, rot: 1 }); W.animal('sheep', 20, 9.6, { y: 8, rot: -2 }); W.box(21, 8, 10, 1.2, 0.5, 0.8, '#c8a860', { solid: false });
+    W.animal('camel', -12.6, -19.6, { y: 8, rot: PI / 2 });
+    washLine(-17.5, 4.5, -17.5, 9.5, 10.2); pole(-17.5, 9.5, 8, 10.3);
+    bunting(-12, -9, -1, -9, 11.6); pole(-12, -9, 8, 11.7); pole(-1, -9, 8, 11.7); bunting(4.5, -11.5, 9.5, -3, 11); pole(9.5, -3, 8, 11.1);
+    // when the colt is untied, the whole village comes out with palm branches, all the way down the mountain to the temple
+    W.on('coltFound', () => {
+      [[-31, 5.5, -24.5, 1.2], [10.5, 5.5, -24.5, -2.4], [-33, 5.5, -34, 1.6], [15.5, 3, -41.5, -2.2], [-11, 3, -41.5, 2.4],
+       [-31.5, 0.5, -60.5, 1.4], [12, 0.5, -60.5, -2.2], [-31.5, 0.5, -76.5, 1.8], [11.5, 0.5, -75, -1.6], [-16.8, 0.5, -77.9, 2.6], [-11.2, 0.5, -77.9, -2.6],
+       [-20, 0.5, -93, 2.6], [-8.5, 0.5, -92.6, -2.8], [9, 0.5, -92.6, 2.8], [16, 0.5, -93, -2.6]]
+        .forEach((p, i) => palmFolk(['villager3', 'martha', 'innkeeper', 'asher', 'bartimaeus', 'marybethany', 'zacchaeus', 'lazarus'][i % 8], p[0], p[1], p[2], p[3], i % 3 === 0));
+    });
+
+    // B. The olive slopes: pickers in the grove, a shepherd's sheep on the island, a donkey grazing on the lowest terrace
+    folk('villager3', -16, 5.5, -30.5, -PI / 2); folk('martha', -14, 5.5, -30.8, PI / 2);
+    W.animal('sheep', 32, -52.5, { y: 3, wander: 1 }); W.animal('sheep', 35.5, -45.5, { y: 3, rot: 2.5 });
+    W.animal('donkey', -27, -63.5, { y: 0.5, wander: 1, rot: 1 });
+    W.animal('goat', -48, -45, { y: 5.5, rot: -1 });
+
+    // C. The temple courts: a teacher in the colonnade with listeners, pilgrims bringing lambs, a merchant's camel, doves round the temple
+    folk('teacher', 28.5, 3.5, -120, -PI / 2); folk('innkeeper', 26.4, 3.5, -118.6, PI / 2 + 0.3); folk('ezra', 26.4, 3.5, -121.6, PI / 2 - 0.3);
+    folk('villager3', -9, 0.5, -142, 0.4); W.animal('sheep', -10.5, -142.6, { y: 0.5, scale: 0.7, rot: 0.6 });
+    folk('asher', 8.5, 0.5, -142, -0.4); W.animal('sheep', 10, -142.6, { y: 0.5, scale: 0.7, rot: -0.6 });
+    folk('moneychanger', 21, 0.5, -140.5, -PI / 2); W.animal('camel', 21.5, -143.4, { y: 0.5, rot: -PI / 2 });
+    folk('teacher', -28, 3.5, -122, PI / 2);
+    for (let i = 0; i < 4; i++) W.animal('dove', -6 + i * 4, -162 - (i % 2) * 6, { fly: true, y: 13 + i });
+
+    // D. The upper city: women at the well, neighbours chatting, a donkey by the houses, an extra house, washing lines and bunting
+    folk('martha', -62.3, 0.5, -144.6, -2.4); folk('marybethany', -65.8, 0.5, -147.8, 0.8);
+    folk('asher', -55.5, 0.5, -132.5, 2); folk('zacchaeus', -54, 0.5, -134.2, -1.2);
+    folk('villager3', -79.5, 0.5, -136.4, PI); folk('innkeeper', -63.5, 0.5, -134.4, 0);
+    W.animal('donkey', -91, -130.6, { y: 0.5, wander: 0.8, rot: PI / 2 });
+    W.animal('goat', -60, -160.5, { y: 0.5, rot: 1 });
+    W.house(-93, -157, 5, 5, 3, null, { y: 0.5, face: 1 });
+    washLine(-61, -127, -67, -127, 4.6); washLine(-69, -156, -63, -156, 4.9); pole(-69, -156, 4, 5); pole(-63, -156, 4, 5); bunting(-60.8, -152, -70, -144, 5.2); pole(-60.8, -152, 4, 5.3); pole(-70, -144, 0.5, 5.3);
+    W.rugMat(-72, -133.5, 2.4, 1.6, '#3a5a9a', 0.5);
+
+    // E. Gethsemane at night: more old olive trees, the olive press by lamp B, and flowers among the rocks (no people: it is a quiet place)
+    [[86, -29, 1], [57.5, -48, 2.5], [90, -54, 2.5], [79, -64, 5.5], [99, -74, 5.5]].forEach(p => W.olive(p[0], p[1], p[2], 1.15));
+    W.deco(new T.CylinderGeometry(0.9, 1, 0.6, 16), '#7a7a6a', 108.4, 5.8, -66.2); W.deco(new T.CylinderGeometry(0.55, 0.55, 0.3, 14), '#8a8a7a', 108.4, 6.5, -66.2).rotation.x = PI / 2;
+    W.deco(new T.CylinderGeometry(0.06, 0.06, 1.6, 6), '#5a4a3a', 108.4, 6.5, -66.2).rotation.z = PI / 2;
+    for (let i = 0; i < 10; i++) W.bush(rnd(60, 98), rnd(-38, -54), 2.5, X.pick(['#3a5a3a', '#4a6a4a', '#8a7aa8', '#c8c8d8']));
+
+    // F. Outside the high priest's house: a tethered donkey and a water carrier in the street; inside, two more servants warming up by the fire
+    W.animal('donkey', 165, 58.5, { y: 1, rot: -PI / 2 }); W.deco(new T.CylinderGeometry(0.08, 0.1, 1.2, 6), '#5a3a1a', 166.6, 1.6, 58.5);
+    folk('innkeeper', 158, 1, 56, PI); W.box(156.2, 1, 55.8, 1, 0.6, 0.8, '#7a5a3a', { solid: false });
+    folk('villager3', 143.4, 1, 20.6, PI * 0.9); folk('moneychanger', 148.8, 1, 20.4, -PI * 0.85);
 
     return { start: [0, 8, 9], theme: DAY };
   }

@@ -10,7 +10,9 @@
    3. Herod's garden: past the guards and the lookout, or Balthazar breaks a cracked stone at the west end of the garden wall
       and takes the servants' path behind the palms, up the back stair to the terrace (and a jump to the treasure tower);
    4. the dunes in the flight to Egypt: calm the donkey in the narrow pass (Mary), or climb the east dune and walk the top of
-      the rocks (anyone). */
+      the rocks (anyone).
+   Set dressing (end of build): caravan folk, townsfolk, free-roaming animals, tents, carts and crates in every area, kept clear of
+   the task circles, guard routes, lookouts, cutscene landing points and paths. */
 (function (X) {
 'use strict';
 const T = THREE, PI = Math.PI;
@@ -18,6 +20,29 @@ const DUSK = { sky: '#d8905a', fog: '#c89070', fogNear: 40, fogFar: 120, hemi: 0
 const NIGHT = { sky: '#141c40', fog: '#18204a', fogNear: 34, fogFar: 95, hemi: 0.62, hemiSky: '#9aa8e8', hemiGround: '#3a2a1a', sun: '#c0caff', sunI: 0.5 };
 const NILE = { sky: '#0e1a38', fog: '#16284a', fogNear: 34, fogFar: 100, hemi: 0.6, hemiSky: '#8ab0e0', hemiGround: '#3a3020', sun: '#b0c8ff', sunI: 0.5 };
 const SAND = '#d8b878', SAND2 = '#c8a468', ROCK = '#b07a50', ROCK2 = '#9a6a48', STONE = '#d8c8a8', HEDGE = '#3a6a3a';
+
+// one of the shared props (js/props.js X.PROPS) as a single mesh, standing at height y; o.solid = [w, h, d] makes it solid
+let propMat = null;
+function propAt(W, kind, x, y, z, ry, o) {
+  if (!X.PROPS || !X.PROPS[kind]) return null;
+  o = o || {}; y = y || 0;
+  const pos = [], nor = [], col = [], c = new T.Color(), v = new T.Vector3(), nm = new T.Matrix3();
+  X.PROPS[kind]().parts.forEach(([g, colour, m]) => {
+    nm.getNormalMatrix(m); c.set(colour);
+    const pa = g.attributes.position, na = g.attributes.normal;
+    for (let i = 0; i < pa.count; i++) {
+      v.fromBufferAttribute(pa, i).applyMatrix4(m); pos.push(v.x, v.y, v.z);
+      v.fromBufferAttribute(na, i).applyMatrix3(nm).normalize(); nor.push(v.x, v.y, v.z); col.push(c.r, c.g, c.b);
+    }
+  });
+  const geo = new T.BufferGeometry();
+  geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); geo.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+  geo.computeBoundingSphere();
+  const mesh = new T.Mesh(geo, propMat || (propMat = new T.MeshPhongMaterial({ vertexColors: true, shininess: 45, specular: 0x333333 })));
+  mesh.position.set(x, y, z); mesh.rotation.y = ry || 0; if (o.s) mesh.scale.setScalar(o.s); mesh.castShadow = true; W.root.add(mesh);
+  if (o.solid) W.addSolid(x - o.solid[0] / 2, y, z - o.solid[2] / 2, x + o.solid[0] / 2, y + o.solid[1], z + o.solid[2] / 2, mesh);
+  return mesh;
+}
 
 X.LEVELS[2] = {
   name: 'The Star in the East', place: 'From the East to Jerusalem, Bethlehem and Egypt', party: ['melchior', 'caspar', 'balthazar', 'mary', 'joseph'],
@@ -389,6 +414,57 @@ X.LEVELS[2] = {
     W.breakable('amphora', -6, -310); W.breakable('basketp', 7, -312); W.breakable('fruit', -8, -326); W.breakable('sack', 8, -327);
     W.studLine(0, -306, 0, -318, 6); W.studRing(0, -322, 2.6, 12, 0, 100);
     W.exitPad(0, -322);
+
+    /* =============== set dressing: caravan folk, townsfolk, animals, carts and tents all along the way =============== */
+    const CART = [1.4, 0.8, 1], CARTR = [1, 0.8, 1.4];
+    // A the camp: the wise men's servants, more tents, a second fire, packs and a free donkey and camel out by the canyon
+    W.npc('servant', 4.6, 0, -3.4, -2.2, { key: 'campCook' }); W.npc('villager3', -4.4, 0, -2.6, 1.9, { key: 'campGuide' });
+    tentAt(-20, 0, 4.5, '#c8784a', 0.6); tentAt(20, 0, 6.5, '#d8c060', -0.6); tentAt(-24, 0, -27, '#8a5a8a', 1.2); tentAt(24, 0, -24, '#e8dcc0', -1.4);
+    W.rugMat(18, 1.6, 3, 2, '#3a5a9a'); propAt(W, 'jars', 17.2, 0, 3.2, 0.4); propAt(W, 'sacks', 19.8, 0, 2.6, 0);
+    propAt(W, 'cart', 16, 0, -4, 0.2, { solid: CART }); propAt(W, 'hay', 14.2, 0, -5.2, 0.9);
+    propAt(W, 'crates', -21, 0, 8.4, 0.3, { solid: [1.4, 1, 1.4] }); propAt(W, 'barrel', -19.2, 0, 8.6, 0); propAt(W, 'sacks', -23.6, 0, 7.6, 0.7);
+    W.animal('goat', 24.5, 1, { wander: 1.2 }); W.animal('donkey', -24, 0, { rot: 0.8 });
+    W.campfire(-21, -32.5); W.npc('servant', -22.4, 0, -31.2, 2.4, { key: 'campFireA' }); W.npc('villager', -19.4, 0, -33.6, -0.7, { key: 'campFireB' });
+    W.animal('camel', -14, -27, { wander: 1.5 }); W.animal('donkey', 18, -30, { wander: 1.2 });
+    W.palm(-26, 9, 0, 4.6); W.palm(26, 9, 0, 4.2);
+    // B the canyon road: a traveller and his donkey on the landing, a goat on the canyon floor, folk resting at the oasis
+    W.npc('villager2', -12.4, 0, -54.4, -2.6, { key: 'roadMan' }); W.animal('donkey', -11.6, -57.4, { rot: PI });
+    W.animal('goat', -22, -71, { y: -2, wander: 1 }); propAt(W, 'rocks', -27, -2, -67.5, 0.3);
+    W.npc('villager3', -44.5, 0, -73, 0.5, { key: 'canyonRest' }); propAt(W, 'sacks', -43, 0, -74.4, 0.2);
+    tentAt(-48, 0, -91.5, '#e8dcc0', PI / 2);
+    W.npc('villager2', -35.4, 0, -93.8, -0.6, { key: 'oasisA' }); W.npc('child', -36.6, 0, -94.8, 0.4, { key: 'oasisB', anim: { cheer: true } });
+    W.animal('goat', -33, -85.5, { wander: 1 }); propAt(W, 'jars', -33.5, 0, -97.2, 0);
+    // C Jerusalem: neighbours chatting in the street at night, a cart and a donkey, crates by the walls, a well and bunting
+    W.npc('villager3', -57.5, 2, -109.5, 2.2, { key: 'jerA' }); W.npc('child', -56.2, 2, -110.6, -0.9, { key: 'jerB' });
+    W.npc('servant', -23.5, 2, -121.6, -0.4, { key: 'jerC' }); W.npc('villager', -21.8, 2, -109, -2.4, { key: 'jerD' });
+    propAt(W, 'cart', -57, 2, -121.6, PI / 2, { solid: CARTR }); W.animal('donkey', -54.8, -121.4, { y: 2, rot: -PI / 2 });
+    propAt(W, 'crates', -19.5, 2, -107, 0, { solid: [1.4, 1, 1.4] }); propAt(W, 'barrel', -21, 2, -106.8, 0); propAt(W, 'jars', -58.5, 2, -107, 0.5);
+    W.well(-46, -121.5, { y: 2 }); W.bunting(-58, -22, 6.4, -109.5, 16);
+    // D Bethlehem: a sheep pen, women at the well, a shepherd, children, another house and stall, carts and a free donkey
+    W.fence(31, -157.6, 39, -157.6, { y: 2 }); W.fence(39, -157.6, 39, -165, { y: 2 }); W.fence(31, -165, 39, -165, { y: 2 }); W.fence(31, -160.5, 31, -165, { y: 2 });
+    propAt(W, 'trough', 37.4, 2, -164.2, 0); W.npc('villager', 40.6, 2, -160, -1.6, { key: 'bethShep' }); W.animal('sheep', 37, -159, { y: 2, rot: 2 });
+    W.npc('villager2', 31.8, 2, -153.9, -0.6, { key: 'wellA' }); W.npc('villager3', 28.3, 2, -153.6, 0.7, { key: 'wellB' }); propAt(W, 'jars', 30, 2, -154.6, 0);
+    W.npc('child', 46.5, 2, -151, 0.3, { key: 'bethKidA', anim: { cheer: true } }); W.npc('child', 47.8, 2, -152.4, -2.6, { key: 'bethKidB' });
+    W.house(46, -164, 5, 5, 3.5, null, { y: 2, face: 'z', lit: true });
+    W.stall(33.5, -134.5, '#5a9a4a', 0, { y: 2 }); W.npc('villager3', 33.5, 2, -133.2, PI, { key: 'bethSeller' });
+    propAt(W, 'cart', 49, 2, -155, 0.4, { solid: CART }); W.animal('donkey', 50.5, -158.5, { y: 2, wander: 1 });
+    W.npc('servant', 51, 2, -129, 2.4, { key: 'bethNA' }); W.npc('villager', 49.6, 2, -130.4, -0.8, { key: 'bethNB' }); W.animal('goat', 46, -133, { y: 2, wander: 1 });
+    propAt(W, 'crates', 53.5, 2, -122, 0.2, { solid: [1.4, 1, 1.4] }); propAt(W, 'barrel', 52, 2, -121.5, 0); W.palm(54, -126, 2, 4.2);
+    W.lampPost(33, -147, 2); W.palm(21.5, -123, 2, 4.4); W.palm(21.5, -160, 2, 4);
+    W.npc('villager2', 48, 0.5, -180.5, -0.4, { key: 'oliveFarmer' }); W.animal('goat', 42, -176.5, { y: 0.5, wander: 1 }); propAt(W, 'basket', 49.2, 0.5, -181.5, 0);
+    W.animal('sheep', 33, -192, { y: -1.5, wander: 1.2 });
+    // E the flight: an empty camp by the road (everyone asleep), crates and a cart; the dunes: a caravan resting, palms and a free camel
+    tentAt(-11.5, 0, -226, '#a87a5a', 0.4); tentAt(11.5, 0, -226.5, '#8a5a8a', -0.4); W.campfire(-8, -228.5);
+    propAt(W, 'cart', 9, 0, -230, PI / 2, { solid: CARTR }); propAt(W, 'crates', -13.5, 0, -234, 0); propAt(W, 'sacks', 13.6, 0, -235, 0.4);
+    tentAt(-14.5, 0, -277.5, '#c8784a', 0.2); W.npc('villager3', -11.6, 0, -276.6, -1.2, { key: 'duneMan' }); W.campfire(-12, -274.4);
+    W.animal('camel', -7.5, -276, { wander: 1 }); propAt(W, 'sacks', -17, 0, -275, 0);
+    W.palm(-18.5, -262, 0, 4.4); W.palm(22.5, -262, 0, 4); W.palm(-18.5, -286, 0, 4.6);
+    // Egypt: neighbours, a stall, more houses, an ox, goats and a free donkey
+    W.npc('villager', -6, 0, -313.5, 1.2, { key: 'egyA' }); W.npc('villager2', -4.6, 0, -314.4, -2, { key: 'egyB' }); W.npc('servant', 7.5, 0, -315.5, -1.4, { key: 'egyC' });
+    W.house(-20, -329, 6, 5, 3.5, '#e8dcc0', { face: 'z', lit: true }); W.house(21, -329, 6, 5, 3, '#e0d0b0', { face: 'z', lit: true });
+    W.stall(-17.5, -309, '#e8c040', PI / 2); W.animal('ox', 20, -308.5, { rot: -1.2 }); W.animal('donkey', 18, -314, { wander: 1 });
+    W.animal('goat', -21, -322, { wander: 1 }); W.animal('goat', -22.5, -318, { wander: 0.8 });
+    propAt(W, 'cart', 15.5, 0, -308.5, PI / 2, { solid: CARTR });
     return { start: [0, 0, 2], theme: DUSK };
   }
 };

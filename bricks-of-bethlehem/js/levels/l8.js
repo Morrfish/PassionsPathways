@@ -4,7 +4,7 @@
    A. Golgotha road (Friday, dark)        x -12..44,   z 12..-46    cliffs over a deep valley, lamps, a frightened donkey
    B. The garden tomb (Friday -> Sunday)  x -46..46,   z -54..-112  three garden terraces, islands, a mover; Big Moment: spices
    C. The road to Emmaus (Sunday)         x 186..282,  z 12..-100   a winding hill road, broken bridge, lower meadow; Big Moment: supper
-   D. Jerusalem rooftops (night)          x -230..-150, z 12..-50   rooftops at different heights; find Thomas
+   D. Jerusalem rooftops (night)          x -230..-150, z 12..-50   rooftops at different heights; find Thomas (the low street has steps back up)
    E. The Sea of Galilee (morning)        x -34..58,   z -276..-370 beach, headland, dock, boats, islands; Big Moment: the catch
    F. The Mount of Olives                 x 160..250,  z -280..-376 a switchback climb to the summit: the ascension
    Quiet branching paths (all optional; the plain way is always there, and each one rejoins it):
@@ -12,7 +12,11 @@
    B. Up to the tomb: the stone steps through the garden, or over the plank bridge to the island and up the east garden path.
    C. From the high rock, a cliff-top path joins the upper road (no need to go back down);
       and after the bridge: the ridge road to Emmaus, or down the steps through the sheep meadow.
-   F. The switchback road, or the long quiet path from the olive grove up the west terraces to the summit. */
+   F. The switchback road, or the long quiet path from the olive grove up the west terraces to the summit.
+   Life (see the end of build; people and animals have no collision, the few extra houses and the stall are solid and kept off
+   the paths): no extra people on the road below Golgotha or in the tomb garden, only quiet scenery; flower beds and doves in the garden; travellers, sheep, goats, a donkey and two more houses on the Emmaus road; a few lit
+   windows and houses in Jerusalem at night; the other disciples, fishermen's houses and boats at the Sea of Galilee;
+   followers, shepherds, sheep and donkeys on the Mount of Olives. */
 (function (X) {
 'use strict';
 const T = THREE, PI = Math.PI;
@@ -346,7 +350,10 @@ X.LEVELS[7] = {
     W.starfield(400);
     W.cliff(-230, 12, -170, -50, 0, '#a89878', { side: '#7a6a58' });
     W.cliff(-170, 12, -150, -30, -3, '#9a8a6a', { side: '#7a6a58' });
-    W.steps(-160, -29.8, -160, -34, -3, 0, 2.4, '#a89878'); W.cliff(-170, -30, -150, -38, 0, '#a89878', { side: '#7a6a58' });
+    W.cliff(-170, -30, -150, -38, 0, '#a89878', { side: '#7a6a58' });
+    // two ways back up from the low street (the drop from the square is too high to climb): steps up to the south end, and steps up to the square
+    W.steps(-160, -21.4, -160, -30, -3, 0, 2.4, '#a89878');
+    W.steps(-161.6, 6, -170, 6, -3, 0, 2.4, '#a89878');
     W.checkpoint(4, -200, 0);
     // houses round the square (solid boxes you can stand on)
     const roof = (x, z, w, d, h, c) => { W.box(x, 0, z, w, h, d, c || X.pick(['#d8c09a', '#c8aa80', '#e0cca8'])); W.box(x, h, z - d / 2 + 0.15, w, 0.3, 0.3, '#b89a70', { solid: false }); W.deco(new T.BoxGeometry(0.06, 1.9, 1.1), '#5a3a1a', x + w / 2 + 0.02, 0.95, z); };
@@ -506,6 +513,67 @@ X.LEVELS[7] = {
     ], post: () => { W.removeNpc('ang1', true); W.removeNpc('ang2', true); W.removeNpc('ascJesus'); cloud.visible = false; W.trigger('ascended'); },
     goal: 'Step onto the golden pad to finish the story.' });
     W.exitPad(200, -371, { y: 9.5, needs: 'ascended' });
+
+    /* =============== Life and set dressing (people, animals and props have no collision; houses and the stall are solid; all kept clear of paths, tasks and story spots) =============== */
+    // The sad parts (the road below Golgotha, the burial) get no extra people: only quiet scenery.
+    let folkN = 0;
+    const folk = (id, x, y, z, yaw, anim) => W.npc(id, x, y, z, yaw, { key: 'l8folk' + (folkN++), anim: anim || {} });
+    const flowerBed = (x, z, w, d, y) => {
+      W.box(x, y, z, w, 0.18, d, '#6a4a30', { solid: false, cast: false });
+      for (let i = 0; i < Math.round(w * d * 2.2); i++) W.deco(new T.SphereGeometry(X.rnd(0.09, 0.15), 6, 5), X.pick(['#e8343a', '#f2f2f2', '#f0c830', '#d860a8', '#8a6ae0', '#f08a40']), x + X.rnd(-w / 2 + 0.15, w / 2 - 0.15), y + 0.32, z + X.rnd(-d / 2 + 0.15, d / 2 - 0.15));
+      for (let i = 0; i < Math.round(w * d); i++) W.deco(new T.ConeGeometry(0.05, 0.3, 4), '#4a8a3a', x + X.rnd(-w / 2 + 0.1, w / 2 - 0.1), y + 0.3, z + X.rnd(-d / 2 + 0.1, d / 2 - 0.1));
+    };
+    const litWindow = (x, y, z, alongX) => W.deco(new T.BoxGeometry(alongX ? 0.55 : 0.06, 0.55, alongX ? 0.06 : 0.55), '#ffd27a', x, y, z, 'glow');
+
+    // A. The road below Golgotha: rocks split by the earthquake, dry thorn bushes
+    [[-6, -7.5, 0], [8.5, -1.5, 0], [29.5, -15, -2.5], [21, -30, -2.5], [30, -42, -2.5]].forEach(p => { W.rock(p[0] - 0.35, p[1], 0.6, { y: p[2], color: '#8a7a64' }); W.rock(p[0] + 0.35, p[1] + 0.2, 0.55, { y: p[2], color: '#8a7a64' }); });
+    [[-10.5, -2, 0], [10, 2, 0], [20, -2, -2.5], [31, -24.5, -2.5], [20.5, -33, -2.5]].forEach(p => W.bush(p[0], p[1], p[2], X.pick(['#5a5a3a', '#4a4a32', '#6a5a3a'])));
+
+    // B. The garden tomb: flower beds, garden doves, more blossom (it is a garden, and on Sunday it is spring)
+    flowerBed(-12, -75, 4, 1.4, 0); flowerBed(17, -77.5, 4, 1.4, 0); flowerBed(-20, -90, 3.4, 1.2, 2.5); flowerBed(17, -97, 3.4, 1.2, 2.5);
+    flowerBed(-12, -104.5, 3, 1.2, 2.5); flowerBed(12, -104.5, 3, 1.2, 2.5); flowerBed(-43.5, -86, 2.4, 1.2, 5);
+    W.animal('dove', -10, -77.5, { y: 0, rot: 1 }); W.animal('dove', 15, -80, { y: 0, rot: -2 }); W.animal('dove', 20, -94, { y: 2.5, rot: 2.6 });
+    W.animal('dove', 0, -92, { fly: true, y: 9 }); W.animal('dove', 18, -70, { fly: true, y: 7 });
+    W.fence(-30, -66.6, -20, -66.6); W.fence(20, -66.6, 30, -66.6);
+    [[-27, -100], [27, -100], [-6, -88], [8, -110]].forEach(p => W.palm(p[0], p[1], 2.5, 3.6));
+
+    // C. The road to Emmaus: travellers, a shepherd with more sheep and goats, a free donkey and more houses in the village
+    folk('villager', 240, 0, -1.6, PI / 2); folk('villager2', 241.6, 0, -1.2, -PI / 2);
+    folk('villager3', 263, 1, -6, PI); W.animal('goat', 259, 1.5, { y: 1, wander: 1 }); W.animal('goat', 268.5, -1, { y: 1, rot: 2 });
+    folk('servant', 220, 0.5, -55, PI / 2);
+    W.animal('sheep', 233, -48.5, { y: 0.5, wander: 1.5 }); W.animal('sheep', 218, -57, { y: 0.5, wander: 1.5 }); W.animal('goat', 249, -56, { y: 0.5, rot: 1 });
+    W.house(190, -85.5, 5, 5, 3.2, null, { y: 3.5, face: 1, awning: '#5a9a4a' });
+    W.house(229, -86.5, 5, 5, 3.4, null, { y: 3.5, face: -1 });
+    folk('villager3', 199.5, 3.5, -78, -PI / 2); folk('child', 219, 3.5, -92.6, 2.2); folk('servant', 214.6, 3.5, -81.6, 0.6);
+    W.animal('donkey', 202, -97, { y: 3.5, wander: 1.2 }); W.animal('camel', 230.5, -72.5, { y: 3.5, rot: -PI / 2 });
+    W.stall(196.6, -72.6, '#e8c040', PI, { y: 3.5 });
+    W.palm(188.5, -71.5, 3.5, 3.8); W.palm(231, -98, 3.5, 3.6);
+
+    // D. Jerusalem at night: the town is quiet and afraid, so only a couple of lit doorways, more houses round the square, washing lines
+    W.house(-226, -12, 6, 6, 4, null, { y: 0, face: 1, lit: true });
+    W.house(-214, 6, 6, 6, 3.8, null, { y: 0, face: 'z' });
+    W.house(-166.5, -14, 5, 6, 3, null, { y: -3, face: 1, lit: true });
+    litWindow(-214, 2.2, 9.04, true); litWindow(-203, 2.6, -37.47, true); litWindow(-192, 2.8, -9.98, true);
+    folk('villager3', -219.4, 0, -12, PI / 2); folk('servant', -175.5, 0, 9.6, PI);
+    W.animal('donkey', -228, -20, { y: 0, rot: 0.4 });
+    [[-221, 4, -217, 4, 3.2], [-223, -12.5, -216, -12.5, 3.6]].forEach(l => { W.deco(new T.BoxGeometry(Math.abs(l[2] - l[0]) + 0.03, 0.03, Math.abs(l[3] - l[1]) + 0.03), '#c8bca0', (l[0] + l[2]) / 2, l[4], (l[1] + l[3]) / 2); for (let k = 0.2; k < 0.9; k += 0.25) W.deco(new T.BoxGeometry(l[0] === l[2] ? 0.05 : 0.6, 0.65, l[0] === l[2] ? 0.6 : 0.05), X.pick(['#e8e0d0', '#8a3a3a', '#3a5a8a']), X.lerp(l[0], l[2], k), l[4] - 0.35, X.lerp(l[1], l[3], k)); });
+
+    // E. The Sea of Galilee: the other disciples on the beach, two fishermen's houses, boats out on the water, gulls
+    folk('andrew', 10.5, 0, -293.6, PI * 0.9); folk('matthew', -4.6, 0, -292.4, -PI * 0.8);
+    W.house(-8, -278.6, 6, 4, 3.2, null, { y: 0, face: 'z' }); W.house(10, -278.6, 5, 4, 3, null, { y: 0, face: 'z', awning: '#3a6ab8' });
+    W.boat(42, -0.3, -350, { rot: 0.6, solid: false }); W.boat(-56, -0.3, -338, { rot: -0.4, solid: false }); W.boat(70, -0.3, -310, { rot: 1.2, solid: false, mast: false });
+    for (let i = 0; i < 4; i++) W.animal('dove', -10 + i * 14, -330 - (i % 2) * 10, { fly: true, y: 6 + i });
+    W.palm(34, -280, 3, 3.6); W.palm(48, -306, 3, 4); W.animal('goat', 46, -284, { y: 3, wander: 1 });
+    W.net(-18, -296); W.net(16, -290);
+
+    // F. The Mount of Olives: followers and shepherds on the lower meadows, free donkeys, sheep in the olive grove, flowers on the summit
+    folk('villager', 186, 0, -294, 0.4); folk('villager2', 188, 0, -293.6, -0.6); folk('child', 205, 0, -294.5, PI);
+    W.animal('donkey', 192, -292, { y: 0, wander: 1.2 }); W.animal('donkey', 229, -288.5, { y: 1.5, wander: 1 });
+    folk('villager3', 173, 2, -300, PI / 2);
+    W.animal('sheep', 166, -302, { y: 2, wander: 1.4 }); W.animal('sheep', 168, -308, { y: 2, wander: 1.2 }); W.animal('sheep', 175, -312, { y: 2, wander: 1 });
+    folk('servant', 247, 3.5, -318, -PI / 2); W.animal('goat', 240, -314, { y: 3.5, rot: 1 });
+    [[187, -356], [213, -356], [189, -375], [211, -375]].forEach(p => flowerBed(p[0], p[1], 2.6, 1.6, 9.5));
+
     return { start: [0, 0, 4], theme: DARK };
   }
 };

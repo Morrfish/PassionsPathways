@@ -9,7 +9,10 @@
    3. On to Bethlehem: up the switchback terraces and over the high plank, or the gully trail below it (a stone hop,
       the gully floor, and steps up to the overlook; studs, pots, a heart pot).
    4. Into town: down the steps and through the streets, or along a high plank onto the rooftops of the south row,
-      roof to roof, and a plank onto the Olive Tree inn's terrace (studs, pots, a heart pot). */
+      roof to roof, and a plank onto the Olive Tree inn's terrace (studs, pots, a heart pot).
+   Every drop has a way back up (the secret ledge below the hilltop has a rock step; the riverbed is water, which sends
+   you back to the bank). Set dressing (end of build): travellers, townsfolk, free donkeys and camels, goats, carts and
+   stalls along the road, in town, at the stable and in the fields (no extra sheep out there, so the lost flock stands out). */
 (function (X) {
 'use strict';
 const T = THREE, PI = Math.PI;
@@ -18,6 +21,30 @@ const makeWater = typeof X.W.water === 'function' ? X.W.water : null;
 const AFTERNOON = { sky: '#9cc8ea', fog: '#d6dccc', fogNear: 45, fogFar: 135, hemi: 0.95, hemiSky: '#fff4e0', hemiGround: '#8a6a4a', sun: '#fff0d0', sunI: 1.1 };
 const DUSK = { sky: '#e8a070', fog: '#c8907a', fogNear: 40, fogFar: 125, hemi: 0.8, hemiSky: '#ffc8a0', hemiGround: '#5a3a3a', sun: '#ffb080', sunI: 0.85 };
 const NIGHT = { sky: '#0e1634', fog: '#101a3a', fogNear: 38, fogFar: 110, hemi: 0.62, hemiSky: '#8a9ad8', hemiGround: '#2a2a3a', sun: '#b8c4ff', sunI: 0.5 };
+
+// a hand-placed prop from the prop kit in js/props.js (cart, crates, barrel, hay, trough, table, bench, scene...), merged
+// into one mesh. o.solid = [w, h, d]: an axis-aligned box you bump into (and can hop onto). o.s = scale.
+let propMat = null;
+function propAt(W, kind, x, y, z, ry, o) {
+  if (!X.PROPS || !X.PROPS[kind]) return null;
+  o = o || {}; y = y || 0;
+  const pos = [], nor = [], col = [], c = new T.Color(), v = new T.Vector3(), nm = new T.Matrix3();
+  X.PROPS[kind]().parts.forEach(([g, colour, m]) => {
+    nm.getNormalMatrix(m); c.set(colour);
+    const pa = g.attributes.position, na = g.attributes.normal;
+    for (let i = 0; i < pa.count; i++) {
+      v.fromBufferAttribute(pa, i).applyMatrix4(m); pos.push(v.x, v.y, v.z);
+      v.fromBufferAttribute(na, i).applyMatrix3(nm).normalize(); nor.push(v.x, v.y, v.z); col.push(c.r, c.g, c.b);
+    }
+  });
+  const geo = new T.BufferGeometry();
+  geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); geo.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+  geo.computeBoundingSphere();
+  const mesh = new T.Mesh(geo, propMat || (propMat = new T.MeshPhongMaterial({ vertexColors: true, shininess: 45, specular: 0x333333 })));
+  mesh.position.set(x, y, z); mesh.rotation.y = ry || 0; if (o.s) mesh.scale.setScalar(o.s); mesh.castShadow = true; W.root.add(mesh);
+  if (o.solid) W.addSolid(x - o.solid[0] / 2, y, z - o.solid[2] / 2, x + o.solid[0] / 2, y + o.solid[1], z + o.solid[2] / 2, mesh);
+  return mesh;
+}
 
 // a stable like W.stable, but standing at height y (W.stable always sits on y = 0). Open side faces +z.
 function stableAt(W, x, y, z, o) {
@@ -72,6 +99,7 @@ X.LEVELS[1] = {
     // a secret ledge just below the hilltop's west edge, with studs
     W.cliff(-18, -2, -12, -10, -2.5, GRASS, { side: ROCK });
     W.studLine(-15.5, -3, -15.5, -9, 4, -2.5, 50);
+    W.box(-12.9, -2.5, -6, 1.8, 1.2, 2, ROCK);                            // a rock step back up to the hilltop
 
     /* =============== A2. The cliff road east (x 12..40), with an upper path above it =============== */
     W.cliff(12, -4, 26, -12, 0, GRASS, { side: ROCK, grass: 12 });
@@ -385,6 +413,47 @@ X.LEVELS[1] = {
     W.cliff(-109.5, -59, -106.5, -62, 6.6, ROCK, { side: ROCK });
     W.artifact(-108, 6.6, -60.5, 2);
     W.checkpoint(-30, -98, -3); W.checkpoint(-60, -97, 4);
+
+    /* =============== set dressing: travellers, townsfolk, animals and carts all along the way =============== */
+    // A1 the hilltop camp: another family on the road, a cart, a goat and a sheep
+    W.tent(-8, -4.5, '#8a5a8a', PI / 2, 0.8);
+    W.npc('villager2', -5.4, 0, -5.6, -2.2, { key: 'campMum' }); W.npc('child', -4.2, 0, -7, 0.9, { key: 'campKid', anim: { cheer: true } });
+    propAt(W, 'cart', -9.6, 0, 1.2, PI / 2, { solid: [1.2, 0.8, 1.6] }); propAt(W, 'hay', 4.6, 0, 6.9, 0.4);
+    W.animal('goat', 6, 8.2, { wander: 1.2 }); W.animal('sheep', 3.5, -10.5, { wander: 1 });
+    // A2 a traveller resting at the east end of the cliff road, and a goat up on the high path
+    W.npc('villager3', 39, 0, -5.5, -2.4, { key: 'roadMan' }); propAt(W, 'sacks', 39.2, 0, -7, 0);
+    W.animal('goat', 34, -18, { y: 2.5, rot: 2 });
+    // A3 the ford: a family waiting on the west bank, travellers round the fire on the east bank, a camel and a free donkey
+    propAt(W, 'cart', 42, 0, -20, 0, { solid: [1.6, 0.8, 1.2] });
+    W.npc('villager3', 42.4, 0, -26.4, 1.4, { key: 'fordDad' }); W.npc('child', 43.7, 0, -27.6, -0.6, { key: 'fordKid' });
+    W.animal('sheep', 44.5, -35, { wander: 0.8 });
+    W.npc('servant', 63.6, 0, -16.8, -2.2, { key: 'fireA' }); W.npc('villager', 61.1, 0, -16.4, 2.5, { key: 'fireB' });
+    W.animal('camel', 64, -11, { rot: PI }); W.animal('donkey', 63.5, -29.5, { wander: 1.2 });
+    propAt(W, 'crates', 64.5, 0, -3, 0, { solid: [1.4, 1, 1.4] }); propAt(W, 'barrel', 63, 0, -3.4, 0);
+    // A4 the terraces: a shepherd and his sheep at the bottom, a goat in the middle, a camp fire at the top
+    W.npc('villager2', 66.5, 0, -51, 0.6, { key: 'terraceShepherd' });
+    W.animal('sheep', 64.5, -49.5, { wander: 1 }); W.animal('sheep', 68.5, -48.5, { wander: 1.2 }); W.animal('sheep', 70, -51, { rot: 1 });
+    W.animal('goat', 77, -60.5, { y: 2, rot: -2 });
+    W.campfire(64.5, -72, { y: 4 }); W.npc('villager3', 63.2, 4, -70.9, 2.3, { key: 'terraceCamp' });
+    W.animal('donkey', 70, -65.5, { y: 4, wander: 1 });
+    // A5 the overlook: a bench under the olive tree, looking out at Bethlehem
+    propAt(W, 'bench', 38.5, 4, -65.2, PI / 2);
+    // B Bethlehem: two more stalls, chatting neighbours, a sheep pen, and a camel caravan by the east edge
+    W.stall(15, -61.5, '#5a9a4a', 0); W.stall(-18, -60, '#8a3a8a', 0);
+    [['villager2', -2.2, -78, 0.9], ['villager3', -0.8, -79.2, -2.2], ['servant', 8, -104, 1], ['child', 9.3, -103, -2.1], ['villager', 18, -60, PI]].forEach((n, i) => W.npc(n[0], n[1], 0, n[2], n[3], { key: 'town' + i }));
+    W.fence(-22, -100, -16, -100); W.fence(-16, -100, -16, -106); W.fence(-22, -106, -16, -106); W.fence(-22, -100, -22, -103);
+    W.animal('sheep', -19.5, -102.5, { wander: 0.8 }); W.animal('sheep', -18, -104.5, { rot: 2 }); propAt(W, 'trough', -20.5, 0, -105.3, 0);
+    W.animal('camel', 20.5, -90, { rot: PI }); W.animal('donkey', 20, -95, { wander: 1 });
+    propAt(W, 'cart', 20.5, 0, -85.5, PI / 2, { solid: [1.2, 0.8, 1.6] }); propAt(W, 'scene', 6, 0, -70, 0.3);
+    W.rugMat(8, -92, 3, 2);
+    // C by the stable: a sheep, a goat and a water trough
+    W.animal('sheep', -19, -122.5, { y: -3, wander: 0.8 }); W.animal('goat', -0.5, -127, { y: -3, rot: 2.6 });
+    propAt(W, 'trough', -18.5, -3, -119.6, PI / 2);
+    // D the fields: a second camp fire with two more shepherds, a donkey, goats and a cart (no extra sheep, so the lost ones stand out)
+    W.campfire(-112, -15); W.npc('villager', -110.7, 0, -14, -2.2, { key: 'shepA' }); W.npc('servant', -113.4, 0, -16.2, 0.9, { key: 'shepB' });
+    W.animal('donkey', -119, -31, { wander: 1.2 }); W.animal('goat', -118, -8, { wander: 1 }); W.animal('goat', -120, -38.5, { y: 2.5, wander: 0.8 });
+    propAt(W, 'cart', -107, 0, -11, PI / 2, { solid: [1.2, 0.8, 1.6] });
+    W.olive(-119, -47, 2.5, 0.8); W.olive(-102, -21, -3, 0.7);
 
     // the end: back at the stable
     W.exitPad(2, -121.5, { y: -3, needs: 'visited' });

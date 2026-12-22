@@ -11,7 +11,9 @@
      2. Crossroads to Jericho: the steps down by the west signpost, or a high route across stones and flat roofs
         (lands on the roof with one of Zacchaeus's money bags).
      3. Crossroads to the hill village: the plank, a moving ledge to the north, or stepping stones dipping low to the south.
-     4. Bethany's hillside: the moving ledge and Peter's boulder, or climb the rock stack from terrace 1 straight up to the tomb. */
+     4. Bethany's hillside: the moving ledge and Peter's boulder, or climb the rock stack from terrace 1 straight up to the tomb.
+   Set dressing (end of build): fishermen, a stall and a house by Capernaum's shore, a caravan camp, tents and a flock at the
+   Crossroads, market stalls and camels in Jericho, an extra house and goats in the hill village, mourners and a stall in Bethany. */
 (function (X) {
 'use strict';
 const T = THREE, PI = Math.PI;
@@ -450,6 +452,62 @@ X.LEVELS[5] = {
     ] }) });
     W.exitPad(7, -160, { needs: 'lazarus', y: 8 });
     W.studLine(-8, -150, 8, -150, 8, 8, 100);
+
+    /* =============== life on every road: hand-placed people, animals and clutter (decoration; only the extra houses, stalls and tents are solid) =============== */
+    // a brick prop from js/props.js (skipped quietly if that prop doesn't exist)
+    const prop = (name, x, y, z, ry, s) => {
+      const make = X.PROPS && X.PROPS[name]; if (!make) return null;
+      let p; try { p = make(); } catch (e) { return null; }
+      const g = new T.Group();
+      p.parts.forEach(q => { const m = new T.Mesh(q[0], X.mat(q[1], 'shiny')); m.applyMatrix4(q[2]); m.castShadow = true; g.add(m); });
+      g.position.set(x, y || 0, z); g.rotation.y = ry || 0; if (s) g.scale.setScalar(s); W.root.add(g); return g;
+    };
+    // a wooden rack with a net hung out to dry (along x if ax, else along z)
+    const netRack = (x, z, y, ax) => {
+      y = y || 0;
+      [-1, 1].forEach(k => W.deco(new T.CylinderGeometry(0.07, 0.08, 1.9, 6), '#6a4a2a', x + (ax ? k * 1.1 : 0), y + 0.95, z + (ax ? 0 : k * 1.1)));
+      W.deco(new T.BoxGeometry(ax ? 2.4 : 0.08, 0.08, ax ? 0.08 : 2.4), '#7a5a3a', x, y + 1.85, z);
+      W.deco(new T.BoxGeometry(ax ? 2 : 0.04, 1.3, ax ? 0.04 : 2), '#c8b890', x, y + 1.15, z);
+    };
+    // townsfolk: [id, x, z, yaw, anim]
+    let folkN = 0;
+    const folk = (list, y) => list.forEach(n => W.npc(n[0], n[1], y || 0, n[2], n[3] || 0, { key: 'life' + (folkN++), anim: n[4] || {} }));
+    // a traveller's tent standing on raised ground (W.tent only stands at y 0)
+    const tentAt = (x, z, y, color, rotY, s) => {
+      s = s || 1;
+      W.deco(new T.ConeGeometry(2 * s, 2.4 * s, 4), color, x, y + 1.2 * s, z).rotation.y = rotY + PI / 4;
+      W.deco(new T.BoxGeometry(0.8 * s, 1.2 * s, 0.06), '#2a1a10', x + Math.sin(rotY) * 1.05 * s, y + 0.6 * s, z + Math.cos(rotY) * 1.05 * s).rotation.y = rotY;
+      W.addSolid(x - 1.2 * s, y, z - 1.2 * s, x + 1.2 * s, y + 1.8 * s, z + 1.2 * s);
+    };
+    // A. Capernaum: fishermen by the water, women at the well, children playing, a goat and a donkey
+    W.house(19, -24, 5, 6, 3.4, '#d8c09a', { face: -1, awning: '#5a9a4a' });
+    W.stall(17, -11.5, '#e8c040', 0); netRack(20.4, -1, 0, false); netRack(20.4, -7.5, 0, false);
+    folk([['villager', 19.6, -16.8, 1.6], ['villager3', 19.8, -13.4, 1.4, { kneel: true }], ['villager2', -10.6, -6, 1], ['villager3', -5.6, -6.4, -1.2], ['child', 4.6, -7.6, 2.4], ['child', 6, -9.2, -0.8], ['servant', 17, -10, PI]]);
+    W.npc('villager', 33, 0.1, -32, 0.4, { key: 'lifeBoat1', anim: { kneel: true } }); W.npc('villager3', 48, 0.1, 4, -1.2, { key: 'lifeBoat2' });
+    W.animal('goat', -13, -31, { wander: 1 }); W.animal('donkey', 0, -35.5, { rot: 1.2, wander: 1.4 }); W.animal('dove', -8, -2.2, { y: 0.9 });
+    prop('fishbasket', 18.6, 0, -14.8, 0.6); prop('crates', 13.4, 0, -27, 0.2); prop('cart', -2, 0, -31, 0.5); prop('barrel', 12, 0, -20, 0);
+    // B. the Crossroads: a camel caravan camping on the way through, a shepherd and his flock, a donkey
+    tentAt(-11, -89.4, HY, '#c8784a', 0.6); tentAt(13, -66, HY, '#e8dcc0', -2.2, 0.9);
+    W.campfire(-8, -82.5, { y: HY }); W.animal('camel', -15, -80.5, { y: HY, rot: 0.4 }); W.animal('camel', -16, -84, { y: HY, rot: 0.1 });
+    folk([['servant', -9.6, -81, 2.2, { kneel: true }], ['villager', -6.4, -84, -1.6], ['villager3', -10.4, -64.4, 0.8], ['villager2', 12, -81, -2], ['child', 13.2, -82.4, -2.2]], HY);
+    [[-8, -63, 1.4], [-12.5, -67.5, 1.2], [-6, -67, 1]].forEach(p => W.animal('sheep', p[0], p[1], { y: HY, wander: p[2] }));
+    W.animal('donkey', 7.5, -83.5, { y: HY, rot: -0.6, wander: 1.2 }); W.olive(14, -70, HY, 0.85); W.olive(-17, -91, HY, 0.8);
+    prop('sacks', 15.2, HY, -63.5, 0.6); prop('woodpile', -5.8, HY, -80.6, 0.4);
+    // C. Jericho: a busy market, camels by the gate, a donkey
+    W.stall(-62, -59.6, '#c84a3a', 0); W.stall(-39.6, -84, '#3a6ab8', 0);
+    folk([['villager2', -62, -61.2, PI], ['child', -60, -61.6, 2.6, { cheer: true }], ['villager', -39.6, -85.6, PI], ['villager3', -56, -60.4, -1.8], ['villager2', -54.4, -60.8, 1.6]]);
+    W.animal('camel', -80, -84, { rot: 0.2 }); W.animal('camel', -79.5, -88.5, { rot: -0.3 }); W.animal('donkey', -63.5, -69, { rot: 1, wander: 1 });
+    prop('jars', -64.6, 0, -59.2, 0); prop('crates', -42, 0, -86.4, 0.4);
+    // D. the hill village: another house, goats, a donkey, a woman fetching water
+    W.house(54.5, -88, 5, 5, 3.2, null, { y: HY, face: -1 });
+    folk([['villager2', 50, -62, 0.4], ['child', 52, -76, -1.2, { cheer: true }], ['villager', 55.6, -80, -1.6]], HY);
+    W.animal('goat', 54.6, -77, { y: HY, wander: 1.2 }); W.animal('goat', 34.5, -73, { y: HY, rot: 1.6, scale: 0.7 }); W.animal('donkey', 34, -85, { y: HY, rot: 0.8, wander: 0.8 });
+    prop('trough', 49.6, HY, -72.6, 0); prop('cart', 37, HY, -88.6, 1.4);
+    // E. Bethany: more friends mourning with the family, a donkey, a stall, and a goat up on the hill
+    W.stall(9, -126.6, '#8a6ab8', 0, { y: BY });
+    folk([['villager', -7.6, -117.6, 1.4, { kneel: true }], ['villager3', -6, -116, 2, { pray: true }], ['servant', 11.4, -110, -1.2], ['child', 9, -125, PI]], BY);
+    W.animal('donkey', -10, -107, { y: BY, rot: 0.4, wander: 1 }); W.animal('goat', 18, -141, { y: 6, wander: 1 });
+    prop('jars', -15.4, BY, -114.6, 0.3); prop('sacks', 16.6, BY, -108.4, 0);
 
     return { start: [0, 0, 4], theme: DAY };
   }

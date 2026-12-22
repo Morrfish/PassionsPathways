@@ -15,7 +15,9 @@
       hooks the ring to pull the old ford bridge across at the south end;
    4. the gorge: glide straight across, or hop the low stepping stones to the south;
    5. to the stony plateau: the plank past the cracked rock, or a mighty leap onto the tall rock and a high plank;
-   6. the mountain: the rising platform and a mighty leap, or the goat trail round the north face. */
+   6. the mountain: the rising platform and a mighty leap, or the goat trail round the north face.
+   Set dressing (end of build): Passover crowds, worshippers, a lamb pen, tents, carts and animals; only wild goats and acacias
+   in the wilderness, where Jesus is alone. The pool and the Jordan riverbed are under water (falling in splashes you back). */
 (function (X) {
 'use strict';
 const T = THREE, PI = Math.PI;
@@ -23,6 +25,37 @@ const FEAST = { sky: '#90c4ee', fog: '#c4dcee', fogNear: 40, fogFar: 110, hemi: 
 const RIVER = { sky: '#9ed0e8', fog: '#cfe4e0', fogNear: 40, fogFar: 110, hemi: 1.0, hemiSky: '#f4fff0', hemiGround: '#6a7a4a', sun: '#fff4d8', sunI: 1.05 };
 const DESERT = { sky: '#e8b07a', fog: '#e0b890', fogNear: 40, fogFar: 115, hemi: 0.9, hemiSky: '#ffe0b8', hemiGround: '#8a5a3a', sun: '#ffcc90', sunI: 1.1 };
 const DUSK = { sky: '#6a4a7a', fog: '#8a6a7a', fogNear: 30, fogFar: 90, hemi: 0.75, hemiSky: '#ffc8a0', hemiGround: '#4a3a4a', sun: '#ffb080', sunI: 0.8 };
+
+// one of the shared props (js/props.js X.PROPS) as a single mesh, standing at height y; o.solid = [w, h, d] makes it solid
+let propMat = null;
+function propAt(W, kind, x, y, z, ry, o) {
+  if (!X.PROPS || !X.PROPS[kind]) return null;
+  o = o || {}; y = y || 0;
+  const pos = [], nor = [], col = [], c = new T.Color(), v = new T.Vector3(), nm = new T.Matrix3();
+  X.PROPS[kind]().parts.forEach(([g, colour, m]) => {
+    nm.getNormalMatrix(m); c.set(colour);
+    const pa = g.attributes.position, na = g.attributes.normal;
+    for (let i = 0; i < pa.count; i++) {
+      v.fromBufferAttribute(pa, i).applyMatrix4(m); pos.push(v.x, v.y, v.z);
+      v.fromBufferAttribute(na, i).applyMatrix3(nm).normalize(); nor.push(v.x, v.y, v.z); col.push(c.r, c.g, c.b);
+    }
+  });
+  const geo = new T.BufferGeometry();
+  geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); geo.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+  geo.computeBoundingSphere();
+  const mesh = new T.Mesh(geo, propMat || (propMat = new T.MeshPhongMaterial({ vertexColors: true, shininess: 45, specular: 0x333333 })));
+  mesh.position.set(x, y, z); mesh.rotation.y = ry || 0; if (o.s) mesh.scale.setScalar(o.s); mesh.castShadow = true; W.root.add(mesh);
+  if (o.solid) W.addSolid(x - o.solid[0] / 2, y, z - o.solid[2] / 2, x + o.solid[0] / 2, y + o.solid[1], z + o.solid[2] / 2, mesh);
+  return mesh;
+}
+
+// a tent that can stand on raised ground (W.tent always puts its solid at y = 0)
+function tentAt(W, x, y, z, color, rot) {
+  rot = rot || 0;
+  const m = W.deco(new T.ConeGeometry(2, 2.4, 4), color, x, y + 1.2, z); m.rotation.y = rot + PI / 4;
+  W.deco(new T.BoxGeometry(0.8, 1.2, 0.06), '#2a1a10', x + Math.sin(rot) * 1.05, y + 0.6, z + Math.cos(rot) * 1.05).rotation.y = rot;
+  W.addSolid(x - 1.2, y, z - 1.2, x + 1.2, y + 1.8, z + 1.2);
+}
 
 // build decorative-only scenery (no collision) with its bottom raised by dy
 function lifted(W, dy, fn) {
@@ -179,7 +212,7 @@ X.LEVELS[3] = {
     W.colonnade(13, -46.5, -52, 3, { step: 2.5 });
     W.npc('villager3', 22, -4, -49, PI, { key: 'poolMan' });
     W.studLine(19, -38.5, 19.5, -43.6, 4, -3.6, 25); W.studLine(30, -39, 33, -42.5, 3, -3.6, 50);
-    W.breakable('pot', 34, -49, { y: -4 }); W.breakable('basketp', 36, -48, { y: -4 }); W.breakable('amphora', 15, -33, { y: -4 });
+    W.breakable('pot', 34, -49, { y: -4 }); W.breakable('basketp', 36, -48, { y: -4 }); W.breakable('amphora', 14.5, -33, { y: -4 });
     W.cineZone({ at: [22, -48.5, 2.6], y: -4, lines: [
       { who: 'villager3', text: 'A boy from Nazareth? Oh yes. He sat here with me. Nobody ever sits with me.' },
       { who: 'villager3', text: 'He told me God loves me. Then he said he had to go, because he must be in his Father\'s house.' },
@@ -467,6 +500,45 @@ X.LEVELS[3] = {
         narr: 'And angels came and took care of him.' }
     ], post: () => W.trigger('temptDone') });
     W.exitPad(-124.5, -182, { needs: 'temptDone', y: 14 });
+
+
+    /* =================================================================================
+       set dressing: crowds, animals, carts and tents (kept clear of tasks, scrolls and paths)
+       ================================================================================= */
+    const CART = [1.4, 0.8, 1], CARTR = [1, 0.8, 1.4];
+    // A the plaza: more Passover crowds, a camel by the great stairs, a goat
+    W.npc('servant', 8, 0, -22, -2, { key: 'plazaA' }); W.npc('villager3', 6.8, 0, -23.2, 1, { key: 'plazaB' });
+    W.npc('child', 9.5, 0, 6, -2.2, { key: 'plazaKid', anim: { cheer: true } });
+    W.animal('camel', 9, -30.5, { rot: PI / 2 }); W.animal('goat', -10, -31, { rot: 0.6 });
+    propAt(W, 'crates', -10.6, 0, 12.6, 0, { solid: [1.4, 1, 1.4] }); propAt(W, 'barrel', 10.8, 0, 12.8, 0); propAt(W, 'sacks', 11, 0, 11.2, 0.4);
+    // the market terrace: shoppers at the stalls, a pack donkey, crates
+    W.npc('villager3', -16, 3, 0.2, PI, { key: 'shopA' }); W.npc('child', -26, 3, 0.4, PI, { key: 'shopB' }); W.npc('villager', -19.5, 3, -13.4, 0.4, { key: 'shopC' });
+    W.animal('donkey', -17.5, -21.5, { y: 3, rot: 0.4 }); propAt(W, 'crates', -32.5, 3, -14, 0.3, { solid: [1.4, 1, 1.4] }); propAt(W, 'jars', -32.8, 3, -11.8, 0);
+    // the lower city: neighbours chatting, a goat, a cart
+    W.npc('villager2', 30.5, -2, -8, -1.6, { key: 'lowA' }); W.npc('child', 29.2, -2, -9.4, 0.9, { key: 'lowB' });
+    W.animal('goat', 17, -18, { y: -2, wander: 1 }); propAt(W, 'cart', 36.5, -2, -5.5, PI / 2, { solid: CARTR }); propAt(W, 'hay', 37, -2, -2.5, 0.3);
+    // the pool: women with water jars on the near ledge
+    W.npc('villager3', 18, -4, -34, PI, { key: 'poolA' }); W.npc('villager2', 19.4, -4, -33.2, -2.6, { key: 'poolB' }); propAt(W, 'jars', 20.8, -4, -34.2, 0);
+    // B the Temple courts: worshippers before the sanctuary, a lamb pen and dove sellers, pilgrims chatting
+    W.npc('villager3', -1.5, 5, -82.6, PI, { key: 'pray0' }); W.npc('villager2', 1.2, 5, -82.8, PI, { key: 'pray1' }); W.npc('servant', 10.5, 5, -83.5, PI + 0.4, { key: 'pray2' });
+    W.fence(19, -89, 25, -89, { y: 5 }); W.fence(25, -89, 25, -96, { y: 5 }); W.fence(19, -96, 25, -96, { y: 5 }); W.fence(19, -92, 19, -96, { y: 5 });
+    W.animal('sheep', 21.5, -92.5, { y: 5, wander: 0.8 }); W.animal('sheep', 23.2, -94.6, { y: 5, rot: 2 }); W.npc('villager', 17.6, 5, -93, PI / 2, { key: 'lambSeller' });
+    propAt(W, 'crates', 4.5, 5, -51.5, 0.2); propAt(W, 'crates', 12.2, 5, -45.2, -0.3); W.npc('servant', 8, 5, -50.8, 0.6, { key: 'doveSeller' }); W.animal('dove', 5, -51.5, { fly: true, y: 6.6 });
+    W.npc('villager2', -9, 5, -70, 1.2, { key: 'pilgA' }); W.npc('child', -7.8, 5, -71, -2, { key: 'pilgB' });
+    W.npc('villager', 4, 5, -57.6, -0.4, { key: 'pilgC' }); W.npc('child', 3, 5, -58.6, 0.5, { key: 'pilgD' });
+    W.lampStand(-10, -82, 5); W.lampStand(10, -79, 5);
+    // C the Jordan: more people round the fire, tents on the terrace, a shepherd with sheep on the high bank, a free donkey and goats
+    W.npc('villager3', 25.6, 2.6, -181.6, 2.3, { key: 'fireMan' });
+    tentAt(W, 29.5, 2.6, -213, '#c8a878', -0.3); tentAt(W, 29.5, 2.6, -176, '#8a5a8a', 0.2);
+    W.animal('donkey', 14, -224, { wander: 1.2 }); W.animal('goat', 26.5, -231, { y: 2.6, wander: 1 });
+    W.npc('villager3', -18, 3.5, -172, 0.6, { key: 'bankShep' });
+    W.animal('sheep', -16, -166, { y: 3.5, wander: 1.5 }); W.animal('sheep', -22, -177, { y: 3.5, wander: 1.2 }); W.animal('sheep', -13.5, -174, { y: 3.5, rot: 1 });
+    tentAt(W, -22, 3.5, -243, '#a87a5a', 0.5); W.npc('servant', -19, 3.5, -241, -2.4, { key: 'bankCamp' });
+    propAt(W, 'jars', 8.5, 0, -253, 0); propAt(W, 'net', 6.5, 0, -164, 0.5);
+    // D the wilderness: wild goats on the rocks and a few thorny acacia trees (Jesus is alone out here)
+    W.animal('goat', -48, -198, { y: 3, wander: 1 }); W.animal('goat', -57.5, -189, { y: 6.5, rot: 2.2 });
+    W.animal('goat', -125, -205, { y: 7.5, wander: 0.8 }); W.animal('goat', -108, -222.5, { y: 4.5, rot: -0.8 }); W.animal('goat', -76, -219, { y: 4.5, wander: 0.8 });
+    W.tree(-58, -196, 3, 'acacia'); W.tree(-46, -217, 3, 'acacia'); W.tree(-87, -194, 4.5, 'acacia'); W.tree(-104, -190, 4.5, 'acacia');
 
     return { start: [0, 0, 6], theme: FEAST };
   }

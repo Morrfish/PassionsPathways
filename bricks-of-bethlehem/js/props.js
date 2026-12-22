@@ -283,7 +283,7 @@ W.dress = function (levelIdx, cfg) {
         used.set(usedKey(x, z), 1);
         break;
       }
-      if (!wall && chance(green ? 0.16 : 0.11)) {
+      if (!wall && chance(green ? 0.27 : 0.2)) {
         let kind = weighted(mix.open);
         if (green && chance(0.5)) kind = pick(['grass', 'flowers', 'grass']);
         if (!green && (kind === 'flowers') && mixName !== 'garden') kind = 'rocks';
@@ -292,7 +292,7 @@ W.dress = function (levelIdx, cfg) {
         if (!flatAt(x, z, y, big ? 2.0 : 0.7) || (big && !flatAt(x, z, y, 1.2)) || blockedAbove(x, z, y, big ? 1.4 : 0.3, big ? 2.8 : 1.2) || occupied(x, z, y, big ? 1.5 : 0.4, big ? 2.6 : 1.0)) continue;
         placed.push([PROPS[kind](), x, y, z, rr(0, PI * 2)]);
         // grass, flowers and stones come in little drifts
-        if (kind === 'grass' || kind === 'flowers' || kind === 'rocks') for (let k = 0; k < 3; k++) { const ax = x + rr(-1.1, 1.1), az = z + rr(-1.1, 1.1); if (flatAt(ax, az, y, 0.4) && !kept(ax, az, y) && !blockedAbove(ax, az, y, 0.25, 1) && !occupied(ax, az, y, 0.3, 0.8)) placed.push([PROPS[chance(0.7) ? kind : pick(['grass', 'rocks'])](), ax, y, az, rr(0, PI * 2)]); }
+        if (kind === 'grass' || kind === 'flowers' || kind === 'rocks') for (let k = 0; k < 5; k++) { const ax = x + rr(-1.1, 1.1), az = z + rr(-1.1, 1.1); if (flatAt(ax, az, y, 0.4) && !kept(ax, az, y) && !blockedAbove(ax, az, y, 0.25, 1) && !occupied(ax, az, y, 0.3, 0.8)) placed.push([PROPS[chance(0.7) ? kind : pick(['grass', 'rocks'])](), ax, y, az, rr(0, PI * 2)]); }
         used.set(usedKey(x, z), 1);
         break;
       }
@@ -322,9 +322,9 @@ W.dress = function (levelIdx, cfg) {
   }
 
   // too many for one level? thin them out evenly, so no part of the level is left bare
-  const CAP = 950;
+  const CAP = 1500;
   while (placed.length > CAP) placed.splice(Math.floor(rand() * placed.length), 1);
-  if (tiles.length > 2600) { const keepT = 2600 / tiles.length; for (let i = tiles.length - 1; i >= 0; i--) if (rand() > keepT) tiles.splice(i, 1); }
+  if (tiles.length > 3400) { const keepT = 3400 / tiles.length; for (let i = tiles.length - 1; i >= 0; i--) if (rand() > keepT) tiles.splice(i, 1); }
 
   /* ---------- merge everything into a few meshes per area ---------- */
   const CH = 40, chunks = new Map();
