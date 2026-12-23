@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Claire's World</title>
+<meta name="description" content="Three games in one starring Claire: backyard softball, an art studio with a gallery, and a beauty salon.">
+<meta name="theme-color" content="#12a5a5">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- TITLE -->
+<section class="scr on" id="scr-title">
+  <div class="title-box">
+    <img id="titleLogo" alt="Claire's World" hidden>
+    <h1 id="titleText">Claire's World</h1>
+    <p class="sub">Softball, art and a salon. Three games in one!</p>
+    <button class="big pink" id="btnPlay">Play</button>
+    <div class="row">
+      <button class="pill" id="btnTitleSound">Sound: on</button>
+      <a class="pill" href="../../#shelf">Back to the library</a>
+    </div>
+  </div>
+</section>
+
+<!-- BEDROOM MENU -->
+<section class="scr" id="scr-room">
+  <div class="room-wrap">
+    <div class="room" id="room">
+      <canvas id="roomBg"></canvas>
+      <button class="door" id="door-softball" style="left:24.4%;top:22.5%;width:16.6%;height:48.5%" aria-label="Backyard Softball"></button>
+      <button class="door" id="door-art" style="left:42.6%;top:22.5%;width:17.2%;height:48.5%" aria-label="Art Studio"></button>
+      <button class="door" id="door-salon" style="left:62%;top:22.5%;width:17.2%;height:48.5%" aria-label="Beauty Salon"></button>
+      <span class="sign" style="left:22.6%;top:11.2%;width:17.2%">Softball</span>
+      <span class="sign" style="left:41.8%;top:11.2%;width:17.6%">Art Studio</span>
+      <span class="sign" style="left:61.8%;top:11.2%;width:17.6%">Salon</span>
+      <img class="room-claire" id="roomClaire" alt="">
+    </div>
+    <div class="room-side">
+      <h2>Pick a door, Claire!</h2>
+      <div class="cards">
+        <button class="card c-soft" data-go="softball"><b>Backyard Softball</b><span class="cstars" id="cs-softball"></span></button>
+        <button class="card c-art" data-go="art"><b>Art Studio</b><span class="cstars" id="cs-art"></span></button>
+        <button class="card c-salon" data-go="salon"><b>Beauty Salon</b><span class="cstars" id="cs-salon"></span></button>
+      </div>
+      <div class="row wrap">
+        <button class="pill" id="btnGallery">Gallery</button>
+        <button class="pill" id="btnCustom">My Style</button>
+        <button class="pill" id="btnRoomSound">Sound: on</button>
+        <a class="pill" href="../../#shelf">Library</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LEVEL PICKER -->
+<section class="scr" id="scr-levels">
+  <div class="panel">
+    <div class="phead"><button class="pill back" data-back="room">&#8592; Bedroom</button><h2 id="lvTitle"></h2></div>
+    <div class="lvlist" id="lvList"></div>
+    <div class="row wrap" id="lvExtra"></div>
+  </div>
+</section>
+
+<!-- CUSTOMIZE -->
+<section class="scr" id="scr-custom">
+  <div class="panel">
+    <div class="phead"><button class="pill back" data-back="room">&#8592; Bedroom</button><h2>My Style</h2></div>
+    <div class="cust">
+      <div class="custprev"><canvas id="custPrev" width="260" height="380"></canvas></div>
+      <div class="custopts">
+        <h3>Softball uniform</h3><div class="sw" id="swUni"></div>
+        <h3>Trim, visor and socks</h3><div class="sw" id="swTrim"></div>
+        <h3>Number</h3>
+        <div class="row"><button class="pill" id="numDown" aria-label="Lower number">&#8722;</button><b id="numVal" class="numval">7</b><button class="pill" id="numUp" aria-label="Higher number">+</button></div>
+        <h3>Bedroom color</h3><div class="sw" id="swRoom"></div>
+        <h3>Salon walls</h3><div class="sw" id="swSalon"></div>
+        <h3>Salon trim</h3><div class="sw" id="swSalon2"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOFTBALL -->
+<section class="scr game" id="scr-softball">
+  <canvas id="sbCanvas"></canvas>
+  <div class="sb-top">
+    <button class="menu-btn" data-pause aria-label="Pause">II</button>
+    <div class="score" id="sbScore"></div>
+  </div>
+  <div class="sb-hint" id="sbHint"></div>
+  <div class="sb-pitches" id="sbPitches" hidden></div>
+</section>
+
+<!-- ART STUDIO -->
+<section class="scr game" id="scr-art">
+  <div class="art-top">
+    <button class="menu-btn" data-pause aria-label="Pause">II</button>
+    <div class="subject" id="artSubject"></div>
+    <div class="art-timer" id="artTimer" hidden></div>
+    <button class="pill done" id="artDone">Done!</button>
+  </div>
+  <div class="art-mid">
+    <div class="paper-wrap" id="paperWrap">
+      <canvas id="paper" width="800" height="600"></canvas>
+      <canvas id="stroke" width="800" height="600"></canvas>
+    </div>
+  </div>
+  <div class="art-tools" id="artTools"></div>
+  <div class="art-opts">
+    <div class="sizes" id="artSizes"></div>
+    <div class="stamps" id="artStamps" hidden></div>
+    <button class="pill sm" id="artUndo">Undo</button>
+    <button class="pill sm" id="artClear">Clear</button>
+  </div>
+  <div class="art-colors" id="artColors"></div>
+</section>
+
+<!-- JUDGING -->
+<section class="scr" id="scr-judge">
+  <canvas id="judgeCanvas"></canvas>
+  <div class="judge-ui">
+    <div class="jtext" id="judgeText"></div>
+    <div class="row wrap" id="judgeBtns"></div>
+  </div>
+</section>
+
+<!-- HANG IT -->
+<section class="scr" id="scr-hang">
+  <div class="panel">
+    <div class="phead"><h2>Hang it up!</h2></div>
+    <div class="hang">
+      <canvas id="hangPrev" width="480" height="380"></canvas>
+      <div class="hangopts">
+        <h3>Pick a frame</h3><div class="frames" id="hangFrames"></div>
+        <h3>Give it a title</h3>
+        <input id="hangTitle" maxlength="24" autocomplete="off" aria-label="Title">
+        <div class="ideas" id="hangIdeas"></div>
+        <div class="row wrap"><button class="big pink" id="hangGo">Pick a spot &#8594;</button><button class="pill" id="hangSkip">Don't hang it</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section class="scr" id="scr-gallery">
+  <div class="gal-top">
+    <button class="pill back" id="galBack">&#8592; Back</button>
+    <h2 id="galTitle">Claire's Gallery</h2>
+    <span class="galhint" id="galHint"></span>
+  </div>
+  <div class="gal-scroll" id="galScroll"><div class="gal-wall" id="galWall"></div></div>
+  <div class="gal-view" id="galView" hidden>
+    <div class="gv-box">
+      <canvas id="gvCanvas" width="640" height="500"></canvas>
+      <div class="gv-info"><b id="gvTitle"></b><span id="gvBy"></span>
+        <div class="gv-stars" id="gvStars"></div>
+        <div class="row wrap">
+          <button class="pill" id="gvSave">Save picture</button>
+          <button class="pill" id="gvDelete">Take down</button>
+          <button class="pill pinkp" id="gvClose">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DRAW WITH FRIENDS -->
+<section class="scr" id="scr-party">
+  <div class="panel">
+    <div class="phead"><button class="pill back" id="partyBack">&#8592; Back</button><h2 id="partyTitle">Draw with friends</h2></div>
+    <div id="partyBody"></div>
+  </div>
+</section>
+
+<!-- SALON -->
+<section class="scr game" id="scr-salon">
+  <div class="sal-top">
+    <button class="menu-btn" data-pause aria-label="Pause">II</button>
+    <button class="reqcard" id="salReq"></button>
+    <div class="art-timer" id="salTimer" hidden></div>
+    <button class="pill done" id="salDone">Done!</button>
+  </div>
+  <div class="sal-mid"><canvas id="salCanvas"></canvas></div>
+  <div class="sal-tabs" id="salTabs"></div>
+  <div class="sal-tools" id="salTools"></div>
+  <div class="sal-opts" id="salOpts"></div>
+</section>
+
+<!-- shared overlays -->
+<div class="ov" id="ovPause">
+  <div class="ovbox">
+    <h2>Paused</h2>
+    <button class="big pink" id="pzResume">Keep playing</button>
+    <button class="pill" id="pzSound">Sound: on</button>
+    <button class="pill" id="pzQuit">Back to the bedroom</button>
+    <a class="pill" href="../../#shelf">Back to the library</a>
+  </div>
+</div>
+<div class="ov" id="ovMsg"><div class="ovbox" id="msgBox"></div></div>
+<div id="toast" role="status"></div>
+
+<script src="sprites/manifest.js"></script>
+<script src="js/core.js"></script>
+<script src="js/online.js"></script>
+<script src="js/softball.js"></script>
+<script src="js/studio.js"></script>
+<script src="js/salon.js"></script>
+<script src="js/menu.js"></script>
+<script src="js/gamepad.js"></script>
+</body>
+</html>

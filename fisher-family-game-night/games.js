@@ -4,15 +4,19 @@
 // without a cover the case shows the star's face from art/faces/.
 window.FISHER_GAMES = [
   { id:"gideon", star:"Gideon", title:"Gideon: The Game", face:"art/faces/gideon.webp", color:"#ba0c2f",
-    blurb:"Fifteen football mini games against That Team Up North, and Gideon wins every one." },
+    url:"games/gideon/", ready:true, cover:"games/gideon/sprites/cover.webp", banner:"games/gideon/sprites/banner.webp",
+    blurb:"Gideon, the biggest Buckeye fan there is, takes on the Wolverines from That Team Up North in 15 different football mini games, and wins every single one." },
   { id:"erica", star:"Erica", title:"Erica: Hometown Hero", face:"art/faces/erica.webp", color:"#8a1538",
     blurb:"Build the house, lay out the town, and use ten super powers to fix whatever goes wrong." },
   { id:"claire", star:"Claire", title:"Claire's World", face:"art/faces/claire.webp", color:"#0f8a8a",
-    blurb:"Backyard softball, an art studio with a gallery to vote in, and a beauty salon." },
+    url:"games/claire/", ready:true, cover:"games/claire/sprites/cover.webp", banner:"games/claire/sprites/banner.webp",
+    blurb:"Hit home runs in the backyard, paint for the gallery, and run your own salon: three games in one, starring Claire." },
   { id:"caleb", star:"Caleb", title:"Caleb's Power Quest", face:"art/faces/caleb.webp", color:"#1f5fbf",
     blurb:"A long run-and-jump adventure: six powers, gear to equip and fifteen bosses." },
   { id:"corbin", star:"Corbin", title:"Corbin's Kart Clash", face:"art/faces/corbin.webp", color:"#d9731a",
-    blurb:"Kart racing for up to four players: ten tracks, battles, knockouts and a track builder." },
+    url:"games/corbin/", ready:true, cover:"games/corbin/sprites/cover.webp", banner:"games/corbin/sprites/banner.webp",
+    blurb:"Race Corbin and the whole family (plus Sir Waffles, Disco Sloth and other oddballs) around ten cartoon tracks, throw Buckeye Bombs, battle with balloons, and build your own track." },
   { id:"toby", star:"Toby", title:"Toby Rules the House", face:"art/toby/face.webp", color:"#c9691c",
-    blurb:"Be Toby the cat. Nap in sunbeams, knock things off shelves and get the zoomies." }
+    url:"games/toby/", ready:true, cover:"games/toby/sprites/cover.webp", banner:"games/toby/sprites/banner.webp",
+    blurb:"Be Toby, the very old and very dignified orange tabby who runs the Fisher house: nap everywhere, knock things off shelves, and boss the whole family through 15 silly cat jobs." }
 ];

@@ -1,0 +1,462 @@
+// Claire's World, challenge 1: Backyard Softball. Bat in a home run derby, then pitch, back and forth.
+(function () {
+  "use strict";
+  var $ = CW.$, clamp = CW.clamp, rand = CW.rand;
+  var cv = $("sbCanvas"), x = cv.getContext("2d");
+  var VW = 1536, VH = 1024;
+
+  var LEVELS = CW.SB_LEVELS = [
+    { name: "Backyard Warm-Up", desc: "vs Corbin. Short fence!", opp: "corbin", innings: 2, n: 6, fence: 150, win: .23, speed: 1.5, wind: 0, tricks: 0, skill: .17, bg: "bg-backyard-bat" },
+    { name: "Sibling Showdown", desc: "vs Caleb. The wind starts blowing.", opp: "caleb", innings: 2, n: 6, fence: 168, win: .215, speed: 1.35, wind: 1, tricks: 0, skill: .26, bg: "bg-backyard-bat" },
+    { name: "Mom's Turn", desc: "vs Erica. Watch for trick pitches!", opp: "erica", innings: 3, n: 5, fence: 178, win: .2, speed: 1.3, wind: 1, tricks: 1, skill: .33, bg: "bg-backyard-bat" },
+    { name: "Dad's Big Swing", desc: "vs Gideon. Far fence at sunset.", opp: "gideon", innings: 3, n: 5, fence: 200, win: .195, speed: 1.2, wind: 1, tricks: 1, skill: .4, bg: "bg-backyard-bat", sunset: 1 },
+    { name: "Under the Lights", desc: "Night game vs the neighborhood champ for the trophy!", opp: "champ", innings: 3, n: 6, fence: 192, win: .185, speed: 1.1, wind: 1, tricks: 1, skill: .46, bg: "bg-backyard-night" }
+  ];
+  var NAMES = { claire: "Claire", corbin: "Corbin", caleb: "Caleb", erica: "Erica", gideon: "Gideon", champ: "The Champ" };
+  var SHIRT = { corbin: "#ffffff", caleb: "#1a9c9c", erica: "#e8306e", gideon: "#178f8f", claire: "#178f8f" };
+  var PITCHES = [
+    { id: "fast", name: "Fastball", tip: "straight", lap: 1.3, t: .62 },
+    { id: "change", name: "Change-up", tip: "slow", lap: 1.2, t: .95 },
+    { id: "rise", name: "Rise ball", tip: "climbs", lap: 1.05, t: .72 },
+    { id: "drop", name: "Drop ball", tip: "sinks", lap: 1.05, t: .72 },
+    { id: "curve", name: "Curve", tip: "bends", lap: 1.0, t: .78 }
+  ];
+  var ART = ["bg-backyard-bat", "bg-backyard-pitch", "bg-backyard-night", "claire-bat-0", "claire-bat-1", "claire-bat-2", "claire-bat-3",
+    "claire-pitch-0", "claire-pitch-1", "claire-pitch-2", "claire-pitch-3", "claire-cheer", "claire-shrug", "claire-uniform",
+    "corbin-stance", "caleb-stance", "erica-stance", "gideon-stance", "corbin-swing", "caleb-swing", "erica-swing", "gideon-swing",
+    "champ-stance", "champ-hit", "champ-swing", "champ-pitch", "champ-point", "champ-clap", "ball", "trampoline", "shed", "pool",
+    "face-corbin", "face-caleb", "face-erica", "face-gideon", "face-claire"];
+
+  var G = null, raf = 0, last = 0, T = 0, lastNow = 0;
+  var sc = 1, ox = 0, oy = 0, cw = 0, ch = 0, dpr = 1;
+
+  function layout() {
+    dpr = CW.fit(cv); cw = cv.width; ch = cv.height;
+    sc = Math.max(cw / VW, Math.min(ch / VH, cw / 700));
+    var vw = cw / sc, vh = ch / sc;
+    ox = clamp(VW / 2 - vw / 2, 0, Math.max(0, VW - vw));
+    oy = vh >= VH ? 0 : clamp((G && G.half === "pitch" ? 484 : 575) - vh / 2, 0, VH - vh);
+  }
+  function toV(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * dpr / sc + ox, y: (e.clientY - r.top) * dpr / sc + oy }; }
+
+  // ---------- start ----------
+  CW.startSoftball = function (opt) {
+    var L = opt.two ? { name: "Two Player Derby", opp: opt.p2, innings: 3, n: 5, fence: 172, win: .21, speed: 1.3, wind: 1, tricks: 0, skill: 0, bg: "bg-backyard-bat" } : LEVELS[opt.level];
+    if (CW.debug && /fast/.test(location.search)) L = Object.assign({}, L, { innings: 1, n: 3 });
+    G = { L: L, level: opt.two ? -1 : opt.level, two: !!opt.two, opp: L.opp, score: [0, 0], bonus: 0, inning: 1, half: "bat", batter: 0, left: L.n,
+      phase: "intro", pt: 0, wind: 0, fx: [], msg: null, lastType: null, pitchSel: 0, aim: 4, extra: 0, innings: L.innings, perfects: 0 };
+    CW.show("softball");
+    CW.loadArt(ART, function () {});
+    newHalf(true);
+    CW.onPause(function (p) { if (!p) { last = 0; } });
+    cancelAnimationFrame(raf); last = 0; raf = requestAnimationFrame(loop);
+  };
+  function who(i) { return i === 0 ? "claire" : G.opp; }
+  function newHalf(first) {
+    G.left = G.extra ? 3 : G.L.n; G.phase = "intro"; G.pt = 0; G.ball = null; G.swing = null; G.lastType = null;
+    G.wind = G.L.wind ? Math.round(rand(-1, 1) * 2) / 2 : 0;
+    if (G.level === 0) G.wind = 0;
+    var nm = NAMES[G.half === "bat" ? who(G.batter) : "claire"];
+    G.msg = { big: G.half === "bat" ? nm + " bats!" : "Claire pitches!", small: G.half === "bat" ? "Hit it over the fence!" : "Don't let " + NAMES[G.opp] + " hit a home run!", t: 0, dur: 1.8 };
+    $("sbPitches").hidden = true;
+    layout(); hud();
+  }
+  function hud() {
+    var me = G.score[0], op = G.score[1];
+    var a = G.half === "bat" && G.batter === 0 || G.half === "pitch" ? "" : "";
+    var inn = G.extra ? "Extra inning" : "Inning " + G.inning + " of " + G.innings;
+    var h = '<span class="inn">' + inn + '</span><span class="' + (G.half === "bat" && G.batter === 0 ? "me" : "") + '">Claire #' + CW.S.custom.number + ": " + me +
+      '</span><span class="' + (G.half === "pitch" || G.batter === 1 ? "me" : "") + '">' + NAMES[G.opp] + ": " + op + "</span><span>" + (G.half === "bat" ? "Swings" : "Pitches") + " left: " + G.left + "</span>";
+    if (G.wind) h += "<span>Wind " + (G.wind < 0 ? "&#9664;" : "") + (Math.abs(G.wind) > .5 ? " strong " : " light ") + (G.wind > 0 ? "&#9654;" : "") + "</span>";
+    $("sbScore").innerHTML = h;
+  }
+  function hint(s) { $("sbHint").textContent = s || ""; }
+
+  // ---------- batting ----------
+  var PLATE = { x: 790, y: 835 }, MOUND = { x: 768, y: 548 };
+  function batPitch() {
+    var L = G.L, type = "fast";
+    if (L.tricks && Math.random() < .6) type = CW.pick(["change", "curve", "rise", "drop"]);
+    var dur = L.speed * (type === "change" ? 1.3 : 1) * rand(.96, 1.04);
+    G.ball = { type: type, t0: T, dur: dur, state: "in" };
+    G.swing = null; G.phase = "flight"; G.pt = 0;
+    CW.sfx("throw_");
+  }
+  function ballIn(b, u) { // position of an incoming pitch, u 0..1
+    var px = MOUND.x + (PLATE.x - MOUND.x) * u, py = 470 + (PLATE.y - 470) * (u * u * .55 + u * .45), r = 7 + 24 * u * u;
+    var s = Math.sin(Math.PI * u);
+    if (b.type === "curve") px += s * 95;
+    if (b.type === "rise") py -= s * 60;
+    if (b.type === "drop") py += s * 45 - 30 * s * (1 - u);
+    return { x: px, y: py, r: r };
+  }
+  function doSwing(dirSwipe) {
+    if (!G || G.phase !== "flight" || G.swing || CW.paused) return;
+    var now = T + (performance.now() - lastNow) / 1000;
+    G.swing = { t: now, dt: now - (G.ball.t0 + G.ball.dur), dir: dirSwipe, done: false };
+    CW.sfx("whiff");
+  }
+  function resolveSwing() {
+    var s = G.swing, L = G.L, b = G.ball; s.done = true;
+    var q = 1 - Math.abs(s.dt) / L.win;
+    if (q <= 0) { b.state = "by"; return endPitch(s.dt < 0 ? "Too early!" : "Too late!", "Strike", 0); }
+    var dir = s.dir != null ? s.dir : clamp(s.dt / L.win * 1.25, -1.3, 1.3);
+    dir += G.wind * .28;
+    var dist = 80 + 200 * q + rand(-8, 8), f = dist / L.fence;
+    b.state = "hit"; b.t0 = T; b.sx = PLATE.x; b.sy = PLATE.y - 20;
+    CW.sfx(q > .25 ? "crack" : "tip");
+    if (q > .85) G.perfects++;
+    b.label = q > .85 ? "PERFECT!" : q > .6 ? "Great hit!" : q > .3 ? "Good hit!" : "Just a piece.";
+    if (Math.abs(dir) > 1.02) { // foul
+      b.kind = "foul"; b.lx = PLATE.x + (dir < 0 ? -520 : 520); b.ly = 760; b.apex = 200; b.dur = .9; b.rEnd = 16; return;
+    }
+    dir = clamp(dir, -1, 1);
+    var ff = Math.min(f, 1), lx = 768 + dir * (100 + 250 * ff), ly = 880 - (880 - 478) * Math.pow(ff, .8);
+    b.lx = lx; b.ly = ly; b.apex = 120 + 260 * q; b.dur = .9 + .9 * ff; b.rEnd = 30 - 22 * ff; b.kind = "in";
+    if (f >= 1) { b.kind = "hr"; b.ly = 300 - 40 * Math.min(1, f - 1); b.lx = 768 + dir * 330; b.apex = 230; b.rEnd = 5; b.dur = 1.7; if (Math.abs(b.lx - 1020) < 70) b.kind = "pool"; }
+    else if (Math.hypot(lx - 990, (ly - 612) * 2) < 105) b.kind = "tramp";
+    else if (ff > .78 && Math.abs(lx - 490) < 90) { b.kind = "shed"; b.ly = 330; b.lx = 490 + (lx - 490) * .5; }
+  }
+  function endPitch(big, small, runs, kind) {
+    G.left--; G.phase = "show"; G.pt = 0;
+    var side = G.half === "bat" ? G.batter : 1;
+    G.score[side] += runs; if (runs > 1 && side === 0) G.bonus++;
+    G.msg = { big: big, small: small, t: 0, dur: runs ? 1.9 : 1.25, good: G.half === "bat" ? runs > 0 : runs === 0, kind: kind };
+    if (runs) {
+      var good = G.two || side === 0;
+      CW.sfx(good ? "homer" : "aww"); if (good) setTimeout(function () { CW.sfx("cheer"); }, 250);
+      if (good && !CW.reduced) for (var i = 0; i < 40; i++) G.fx.push({ x: 768 + rand(-300, 300), y: 380 + rand(-80, 60), vx: rand(-160, 160), vy: rand(-320, -60), life: rand(.8, 1.6), c: CW.pick(["#ff3e8f", "#ffd23f", "#12a5a5", "#fff"]) });
+    }
+    hud();
+  }
+  function hitDone() {
+    var b = G.ball, k = b.kind;
+    if (k === "hr") endPitch("HOME RUN!", b.label + " Over the fence!", 1, "hr");
+    else if (k === "pool") { CW.sfx("splash"); endPitch("SPLASH! +2", "Home run into the neighbor's pool!", 2, "hr"); }
+    else if (k === "tramp") { CW.sfx("boing"); endPitch("BOING! HOME RUN!", "It bounced off the trampoline and over!", 1, "hr"); }
+    else if (k === "shed") { CW.sfx("mitt"); endPitch("ROOF SHOT! +2", "Off the shed roof and out of the yard!", 2, "hr"); }
+    else if (k === "foul") endPitch("Foul ball", "Try swinging a little " + (G.swing.dt < 0 ? "later" : "sooner"), 0);
+    else endPitch("In the yard", b.label + (G.swing && Math.abs(G.swing.dt) > G.L.win * .35 ? (G.swing.dt < 0 ? " A bit early." : " A bit late.") : " So close!"), 0);
+  }
+
+  // ---------- pitching ----------
+  var ZONE = { x: 650, y: 170, s: 300 }, METER = { x: 975, y: 690, r: 110 };
+  function cellPos(i) { return { x: ZONE.x + (i % 3 + .5) * ZONE.s / 3, y: ZONE.y + (Math.floor(i / 3) + .5) * ZONE.s / 3 }; }
+  function pitchButtons() {
+    var el = $("sbPitches"); el.innerHTML = ""; el.hidden = false;
+    PITCHES.forEach(function (p, i) {
+      var b = document.createElement("button"); b.innerHTML = p.name + "<small>" + p.tip + "</small>"; if (i === G.pitchSel) b.className = "sel";
+      b.onclick = function () { if (G.phase !== "choose") return; G.pitchSel = i; CW.sfx("tap"); pitchButtons(); };
+      el.appendChild(b);
+    });
+  }
+  function startMeter(cell) {
+    if (G.phase !== "choose" || CW.paused) return;
+    G.aim = cell; G.phase = "meter"; G.pt = 0; $("sbPitches").hidden = true; CW.sfx("pick");
+    hint("Tap when the ball is in the green at the bottom!");
+  }
+  function meterAngle() { return (G.pt / PITCHES[G.pitchSel].lap) * Math.PI * 2 - Math.PI / 2; }
+  function release(auto) {
+    if (G.phase !== "meter" || CW.paused) return;
+    if (!auto && G.pt < .15) return;
+    var a = meterAngle() + (performance.now() - lastNow) / 1000 / PITCHES[G.pitchSel].lap * Math.PI * 2;
+    var err = Math.abs(((a - Math.PI / 2) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI);
+    var acc = auto ? .15 : clamp(1 - err / 1.25, 0, 1), p = PITCHES[G.pitchSel], L = G.L;
+    var c = G.aim, corner = (c % 2 === 0 && c !== 4), m = 1.65 - 1.2 * acc;
+    m *= c === 4 ? 1.3 : corner ? .75 : .9;
+    if (G.lastType === p.id) m *= 1.4;
+    m *= p.id === "fast" ? 1 : p.id === "change" ? (G.lastType === "fast" ? .65 : 1) : p.id === "curve" ? .84 : .88;
+    var pHR = clamp(L.skill * m, .03, .85), r = Math.random(), out;
+    if (r < pHR) out = "hr"; else { var r2 = Math.random(); out = r2 < .5 ? "miss" : r2 < .85 ? "in" : "foul"; }
+    var tp = cellPos(c);
+    if (acc < .5) { tp.x += (ZONE.x + ZONE.s / 2 - tp.x) * (1 - acc * 2) ; tp.y += (ZONE.y + ZONE.s / 2 - tp.y) * (1 - acc * 2); }
+    G.repeat = G.lastType === p.id; G.lastType = p.id;
+    G.throw = { acc: acc, out: out, tx: tp.x, ty: tp.y, type: p.id, dur: p.t, label: acc > .86 ? "Perfect pitch!" : acc > .55 ? "Nice pitch" : acc > .3 ? "A little off" : "Right down the middle..." };
+    G.phase = "throw"; G.pt = 0; hint(""); CW.sfx("throw_");
+  }
+  function throwPos(u) {
+    var th = G.throw, sx = 735, sy = 800, px = sx + (th.tx - sx) * u, py = sy + (th.ty - sy) * u - Math.sin(Math.PI * u) * 60, s = Math.sin(Math.PI * u);
+    if (th.type === "curve") px -= s * 110; if (th.type === "rise") py += s * 70 * (1 - u); if (th.type === "drop") py -= s * 80 * (1 - u * .4);
+    return { x: px, y: py, r: 30 - 21 * u };
+  }
+  function afterThrow() {
+    var th = G.throw, nm = NAMES[G.opp];
+    G.phase = "presult"; G.pt = 0;
+    if (th.out === "miss") { CW.sfx("whiff"); setTimeout(function () { CW.sfx("mitt"); }, 120); }
+    else CW.sfx(th.out === "foul" ? "tip" : "crack");
+    G.pball = { out: th.out, dir: rand(-1, 1) };
+  }
+  function presultDone() {
+    var th = G.throw, nm = NAMES[G.opp], tip = G.repeat ? " Mix up your pitches!" : "";
+    if (th.out === "hr") endPitch(nm + " homers!", th.label + tip, 1, "hr");
+    else if (th.out === "miss") endPitch("STRIKE!", th.label + " Swing and a miss!", 0);
+    else if (th.out === "foul") endPitch("Foul ball", th.label, 0);
+    else endPitch("Stays in the yard!", th.label + " No home run.", 0);
+  }
+
+  // ---------- flow ----------
+  function nextStep() {
+    G.msg = null;
+    if (G.left > 0) { G.phase = G.half === "bat" ? "wait" : "choose"; G.pt = 0; if (G.half === "pitch") { pitchButtons(); hint("Pick a pitch, then tap the square you want to throw to."); } return; }
+    // half over
+    if (G.two) { if (G.batter === 0) { G.batter = 1; } else { G.batter = 0; G.inning++; if (G.inning > G.innings) return gameOver(); } return newHalf(); }
+    if (G.half === "bat") { G.half = "pitch"; return newHalf(); }
+    G.half = "bat"; G.inning++;
+    if (G.inning > G.innings) return gameOver();
+    newHalf();
+  }
+  function gameOver() {
+    var me = G.score[0], op = G.score[1];
+    if (me === op && G.extra < 2) { G.extra++; G.inning = G.innings; G.half = "bat"; G.batter = 0; CW.toast("Tied! Extra inning: 3 swings each."); return newHalf(); }
+    G.phase = "over"; cancelAnimationFrame(raf); hint(""); $("sbPitches").hidden = true;
+    var L = G.L, lv = G.level, html, btns = [];
+    if (G.two) {
+      CW.sfx("win");
+      html = "<h2>" + (me === op ? "It's a tie!" : (me > op ? "Claire" : NAMES[G.opp]) + " wins the derby!") + "</h2><p>Claire " + me + " &nbsp;-&nbsp; " + NAMES[G.opp] + " " + op + "</p>";
+      btns = [["Play again", function () { CW.startSoftball({ two: true, p2: G.opp }); }, "pink"], ["Back", function () { CW.openLevels("softball"); }]];
+    } else {
+      var stars = me > op ? (me - op >= 3 || G.bonus > 0 ? 3 : 2) : me === op ? 1 : 0;
+      if (stars) { CW.setStars("softball", lv, stars); CW.sfx("win"); } else CW.sfx("aww");
+      var pose = CW.has(stars ? "claire-cheer" : "claire-shrug") ? '<img class="pose" src="' + CW.url(stars ? "claire-cheer" : "claire-shrug") + '" alt="">' : "";
+      html = pose + "<h2>" + (me > op ? "Claire wins!" : me === op ? "A tie game!" : NAMES[G.opp] + " wins this one") + "</h2><p>Claire " + me + " &nbsp;-&nbsp; " + NAMES[G.opp] + " " + op +
+        '</p><div class="bigstars">' + CW.starsHTML(stars) + "</div>";
+      if (stars && lv === 4) { CW.S.trophy = true; CW.save(); html += (CW.has("award-trophy") ? '<img class="pose" style="height:110px" src="' + CW.url("award-trophy") + '" alt="">' : "") + "<p>Claire wins the golden Backyard Trophy!</p>"; }
+      else if (stars === 2) html += "<p>Win by 3, or hit a bonus target, for 3 stars.</p>";
+      else if (!stars) html += "<p>So close. Watch the rings and tap right when they meet!</p>";
+      if (stars && lv < 4) btns.push(["Next game", function () { CW.startSoftball({ level: lv + 1 }); }, "pink"]);
+      btns.push([stars ? "Play again" : "Try again", function () { CW.startSoftball({ level: lv }); }, stars && lv < 4 ? "" : "pink"]);
+      btns.push(["Back", function () { CW.openLevels("softball"); }]);
+    }
+    CW.msg(html, btns);
+  }
+
+  function step(dt) {
+    G.pt += dt;
+    var i, p;
+    for (i = G.fx.length - 1; i >= 0; i--) { p = G.fx[i]; p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 500 * dt; if (p.life <= 0) G.fx.splice(i, 1); }
+    if (G.msg) { G.msg.t += dt; }
+    switch (G.phase) {
+      case "intro": if (G.pt > 1.8) { G.msg = null; G.phase = G.half === "bat" ? "wait" : "choose"; G.pt = 0;
+        if (G.half === "pitch") { pitchButtons(); hint("Pick a pitch, then tap the square you want to throw to."); } else hint("Tap when the rings meet! Swipe left or right to aim."); } break;
+      case "wait": if (G.pt > .7) { G.phase = "windup"; G.pt = 0; } break;
+      case "windup": if (G.pt > .8) batPitch(); break;
+      case "flight":
+        var b = G.ball, s = G.swing;
+        if (b.state === "in") {
+          if (s && !s.done && T - s.t > .09) resolveSwing();
+          else if (!s && T > b.t0 + b.dur + G.L.win) { b.state = "by"; CW.sfx("mitt"); endPitch("Strike!", "No swing. Tap when the rings meet!", 0); }
+          else if (T > b.t0 + b.dur + .12 && b.state === "in" && s && s.done) b.state = "by";
+        } else if (b.state === "hit" && T - b.t0 > b.dur) hitDone();
+        break;
+      case "show": if (G.pt > G.msg.dur) nextStep(); break;
+      case "meter": if (G.pt > PITCHES[G.pitchSel].lap * 2.75) release(true); break;
+      case "throw": if (G.pt > G.throw.dur) afterThrow(); break;
+      case "presult": if (G.pt > (G.pball.out === "miss" ? .7 : 1.5)) presultDone(); break;
+    }
+  }
+
+  // ---------- drawing ----------
+  function V(fn) { x.save(); x.setTransform(sc, 0, 0, sc, -ox * sc, -oy * sc); fn(); x.restore(); }
+  function spr(im, cx, feet, h, flip, alpha) {
+    if (!im) return;
+    var w = h * im.width / im.height; x.save(); if (alpha != null) x.globalAlpha = alpha;
+    if (flip) { x.translate(cx, 0); x.scale(-1, 1); x.drawImage(im, -w / 2, feet - h, w, h); } else x.drawImage(im, cx - w / 2, feet - h, w, h);
+    x.restore();
+  }
+  function shadow(cx, cy, rx) { x.fillStyle = "rgba(0,0,0,.22)"; x.beginPath(); x.ellipse(cx, cy, rx, rx * .22, 0, 0, 7); x.fill(); }
+  function ball(px, py, r) {
+    var im = CW.img("ball"); if (im) x.drawImage(im, px - r, py - r, r * 2, r * 2); else CW.softball(x, px, py, r);
+  }
+  function bgDraw(name, dirt) {
+    var im = CW.img(name);
+    x.fillStyle = dirt; x.fillRect(0, 0, cw, ch);
+    if (im) x.drawImage(im, -ox * sc, -oy * sc, VW * sc, VH * sc);
+    else { x.fillStyle = "#3aa13c"; x.fillRect(0, 0, cw, Math.min(ch, VH * sc)); }
+    var bottom = (VH - oy) * sc;
+    if (bottom < ch) { var g = x.createLinearGradient(0, bottom - 2, 0, ch); g.addColorStop(0, dirt); g.addColorStop(1, CW.shade(dirt.length === 7 ? dirt : "#a8683a", -.25)); x.fillStyle = g; x.fillRect(0, bottom - 2, cw, ch - bottom + 2); }
+  }
+  function bigText(big, small, t, good) {
+    var k = CW.reduced ? 1 : Math.min(1, t * 5), cy = 300;
+    x.save(); x.translate(768, cy); x.scale(.6 + .4 * k, .6 + .4 * k); x.textAlign = "center"; x.lineJoin = "round";
+    var fs = 96; x.font = "900 " + fs + "px 'Trebuchet MS',sans-serif";
+    while (x.measureText(big).width > 820 && fs > 40) { fs -= 6; x.font = "900 " + fs + "px 'Trebuchet MS',sans-serif"; }
+    x.lineWidth = 18; x.strokeStyle = "#23314a"; x.strokeText(big, 0, 0); x.fillStyle = good === false ? "#fff" : "#ffd23f"; x.fillText(big, 0, 0);
+    if (small) {
+      fs = 40; x.font = "800 " + fs + "px 'Trebuchet MS',sans-serif";
+      while (x.measureText(small).width > 840 && fs > 22) { fs -= 2; x.font = "800 " + fs + "px 'Trebuchet MS',sans-serif"; }
+      x.lineWidth = 10; x.strokeText(small, 0, 62); x.fillStyle = "#fff"; x.fillText(small, 0, 62);
+    }
+    x.restore();
+  }
+  // a little pitcher on the mound: real art for the champ and Claire, a drawn body with the family's faces
+  function pitcher(id, wind, rel) {
+    var mx = MOUND.x, my = MOUND.y, bob = wind > 0 && wind < 1 ? Math.sin(wind * Math.PI) * 6 : 0;
+    shadow(mx, my, 60);
+    if (id === "champ" && CW.img("champ-pitch")) spr(CW.img("champ-pitch"), mx, my + 6, 205 + bob);
+    else if (id === "claire" && CW.uni("claire-uniform")) spr(CW.uni("claire-uniform"), mx, my + 4, 200 + bob);
+    else {
+      var col = SHIRT[id] || "#888"; x.save(); x.translate(mx, my - bob); x.lineWidth = 4; x.strokeStyle = "#23314a"; x.lineJoin = "round";
+      x.fillStyle = "#3b5b9a"; CW.rr(x, -26, -78, 22, 70, 8); x.fill(); x.stroke(); CW.rr(x, 4, -78, 22, 70, 8); x.fill(); x.stroke();
+      x.fillStyle = "#fff"; CW.rr(x, -32, -14, 30, 16, 7); x.fill(); x.stroke(); CW.rr(x, 2, -14, 30, 16, 7); x.fill(); x.stroke();
+      x.fillStyle = "#f2c9a0"; CW.rr(x, -48, -134, 16, 52, 8); x.fill(); x.stroke();
+      x.fillStyle = col; CW.rr(x, -34, -140, 68, 72, 16); x.fill(); x.stroke(); CW.rr(x, -50, -140, 22, 26, 9); x.fill(); x.stroke(); CW.rr(x, 28, -140, 22, 26, 9); x.fill(); x.stroke();
+      x.fillStyle = "#ba0c2f"; x.fillRect(-32, -112, 64, 8);
+      var f = CW.img("face-" + id);
+      if (f) { var fh = 92, fw = fh * f.width / f.height; x.drawImage(f, 0, 0, f.width, f.height * .74, -fw / 2, -212, fw, fh * .74); }
+      else { x.fillStyle = "#f2c9a0"; x.beginPath(); x.arc(0, -170, 34, 0, 7); x.fill(); x.stroke(); }
+      x.restore();
+    }
+    // windmill arm: the ball circles the shoulder and lets go at the bottom
+    if (wind >= 0 && wind < 1) {
+      var a = -Math.PI / 2 + wind * Math.PI * 2 + Math.PI, sx = mx + 34, sy = my - 128, bx = sx + Math.cos(a) * 46, by = sy + Math.sin(a) * 46;
+      x.strokeStyle = "#23314a"; x.lineWidth = 13; x.lineCap = "round"; x.beginPath(); x.moveTo(sx, sy); x.lineTo(bx, by); x.stroke();
+      x.strokeStyle = "#f2c9a0"; x.lineWidth = 7; x.beginPath(); x.moveTo(sx, sy); x.lineTo(bx, by); x.stroke();
+      ball(bx, by, 8);
+    }
+  }
+  function drawBat() {
+    var L = G.L, b = G.ball, ph = G.phase;
+    bgDraw(L.bg, L.bg === "bg-backyard-night" ? "#7a4a2a" : "#b0703f");
+    V(function () {
+      // bonus targets
+      var pool = CW.img("pool"), shed = CW.img("shed"), tr = CW.img("trampoline");
+      if (pool) { var pw = 210, phh = pw * pool.height / pool.width; x.drawImage(pool, 0, 0, pool.width, pool.height * .5, 1020 - pw / 2, 345 - phh * .5, pw, phh * .5); }
+      else { x.fillStyle = "#3aa0f0"; x.strokeStyle = "#23314a"; x.lineWidth = 4; x.beginPath(); x.ellipse(1020, 338, 95, 22, 0, Math.PI, 0); x.fill(); x.stroke(); }
+      if (shed) spr(shed, 490, 492, 200); else { x.fillStyle = "#1a9c9c"; x.fillRect(370, 330, 170, 160); x.fillStyle = "#555"; x.beginPath(); x.moveTo(355, 335); x.lineTo(455, 280); x.lineTo(555, 335); x.fill(); }
+      if (tr) { var tw = 210, thh = tw * tr.height / tr.width; x.drawImage(tr, 990 - tw / 2, 655 - thh, tw, thh); }
+      else { x.fillStyle = "#333"; x.strokeStyle = "#12a5a5"; x.lineWidth = 12; x.beginPath(); x.ellipse(990, 612, 95, 28, 0, 0, 7); x.fill(); x.stroke(); }
+      if (L.sunset) { var g = x.createLinearGradient(0, 0, 0, VH); g.addColorStop(0, "rgba(255,120,60,.45)"); g.addColorStop(.5, "rgba(255,170,70,.22)"); g.addColorStop(1, "rgba(120,60,90,.2)"); x.fillStyle = g; x.fillRect(0, 0, VW, VH + 600); }
+      // fence distance sign
+      x.font = "800 26px 'Trebuchet MS',sans-serif"; x.textAlign = "center"; x.fillStyle = "#fff"; x.strokeStyle = "#23314a"; x.lineWidth = 6; x.lineJoin = "round";
+      x.strokeText(L.fence + " ft", 768, 425); x.fillText(L.fence + " ft", 768, 425);
+      // pitcher
+      var pid = G.two ? who(1 - G.batter) : G.opp;
+      pitcher(pid, ph === "windup" ? G.pt / .8 : -1);
+      // timing rings
+      if (ph === "flight" && b.state === "in") {
+        var u = (T - b.t0) / b.dur, rem = b.t0 + b.dur - T;
+        x.lineWidth = 7; x.strokeStyle = "rgba(255,255,255,.95)"; x.beginPath(); x.arc(PLATE.x, PLATE.y, 44, 0, 7); x.stroke();
+        x.fillStyle = "rgba(255,255,255,.18)"; x.fill();
+        if (rem > -G.L.win) {
+          var rr = 44 + Math.max(0, rem) * 190 / b.dur * 1.2;
+          x.strokeStyle = Math.abs(rem) < G.L.win * .45 ? "#39e36b" : "#ffd23f"; x.lineWidth = 9; x.beginPath(); x.arc(PLATE.x, PLATE.y, rr, 0, 7); x.stroke();
+        }
+        if (u <= 1.25) { var p = ballIn(b, Math.min(u, 1.25)); shadow(p.x, Math.min(900, p.y + 40 + (1 - u) * 60), p.r); ball(p.x, p.y, p.r); }
+      }
+      // batter
+      var bid = who(G.batter), s = G.swing, fr = 0;
+      if (s) { var st = T - s.t; fr = st < .05 ? 1 : st < .16 ? 2 : 3; }
+      if (ph === "show" && G.msg && G.msg.kind === "hr" && !G.swing) fr = 0;
+      shadow(590, 1002, 120);
+      if (bid === "claire") spr(CW.uni("claire-bat-" + fr), 600, 1010, 510);
+      else spr(CW.img(bid === "champ" ? (fr >= 2 ? "champ-swing" : "champ-stance") : bid + (fr >= 2 ? "-swing" : "-stance")), 590, 1010, 480);
+      // hit ball
+      if (b && b.state === "hit") {
+        var t = Math.min(1, (T - b.t0) / b.dur), gx = b.sx + (b.lx - b.sx) * t, gy = b.sy + (b.ly - b.sy) * t, hgt = b.apex * 4 * t * (1 - t), r = 30 + (b.rEnd - 30) * t;
+        if (b.kind === "in" || b.kind === "tramp") shadow(gx, gy, r);
+        ball(gx, gy - hgt, r);
+      }
+      G.fx.forEach(function (p) { x.globalAlpha = Math.min(1, p.life * 2); x.fillStyle = p.c; x.fillRect(p.x - 7, p.y - 7, 14, 14); }); x.globalAlpha = 1;
+      if (G.msg) bigText(G.msg.big, G.msg.small, G.msg.t, G.msg.good);
+    });
+  }
+  function drawPitch() {
+    var ph = G.phase, th = G.throw;
+    bgDraw(G.L.bg === "bg-backyard-night" ? "bg-backyard-pitch" : "bg-backyard-pitch", "#b0703f");
+    V(function () {
+      if (G.L.bg === "bg-backyard-night") { x.fillStyle = "rgba(10,20,70,.45)"; x.fillRect(0, 0, VW, VH + 600); }
+      if (G.L.sunset) { x.fillStyle = "rgba(255,140,60,.2)"; x.fillRect(0, 0, VW, VH + 600); }
+      // batter at the plate
+      var id = G.opp, swung = ph === "presult" || (ph === "show" && G.msg && G.pball), im;
+      if (id === "champ") im = CW.img(swung ? (G.pball.out === "miss" ? "champ-swing" : "champ-hit") : "champ-stance");
+      else im = CW.img(id + (swung ? "-swing" : "-stance"));
+      shadow(640, 492, 70); spr(im, 640, 498, 250);
+      // strike zone
+      if (ph === "choose" || ph === "meter" || ph === "throw") {
+        x.lineWidth = 5; x.strokeStyle = "rgba(255,255,255,.95)"; x.fillStyle = "rgba(20,30,60,.28)";
+        CW.rr(x, ZONE.x, ZONE.y, ZONE.s, ZONE.s, 14); x.fill(); x.stroke();
+        x.lineWidth = 3; x.beginPath();
+        for (var i = 1; i < 3; i++) { x.moveTo(ZONE.x + i * ZONE.s / 3, ZONE.y); x.lineTo(ZONE.x + i * ZONE.s / 3, ZONE.y + ZONE.s); x.moveTo(ZONE.x, ZONE.y + i * ZONE.s / 3); x.lineTo(ZONE.x + ZONE.s, ZONE.y + i * ZONE.s / 3); }
+        x.stroke();
+        var c = cellPos(G.aim);
+        if (ph !== "choose" || G.kbAim) { x.fillStyle = "rgba(255,210,63,.75)"; CW.rr(x, c.x - 46, c.y - 46, 92, 92, 10); x.fill(); x.strokeStyle = "#23314a"; x.stroke(); }
+        else if (!CW.reduced) { x.fillStyle = "rgba(255,255,255," + (.12 + .1 * Math.sin(T * 5)) + ")"; x.fillRect(ZONE.x, ZONE.y, ZONE.s, ZONE.s); }
+      }
+      // Claire
+      var fr = 0;
+      if (ph === "meter") { var lapu = (G.pt / PITCHES[G.pitchSel].lap) % 1; fr = lapu < .25 ? 0 : lapu < .6 ? 1 : 2; }
+      if (ph === "throw" || ph === "presult" || ph === "show") fr = 3;
+      shadow(520, 1004, 150); spr(CW.uni("claire-pitch-" + fr), 520, 1014, 600);
+      // number on a little tag
+      // meter
+      if (ph === "meter") {
+        var M = METER, a = meterAngle();
+        x.lineWidth = 30; x.strokeStyle = "rgba(20,30,60,.6)"; x.beginPath(); x.arc(M.x, M.y, M.r, 0, 7); x.stroke();
+        x.strokeStyle = "#ffd23f"; x.beginPath(); x.arc(M.x, M.y, M.r, Math.PI / 2 - .62, Math.PI / 2 + .62); x.stroke();
+        x.strokeStyle = "#39e36b"; x.beginPath(); x.arc(M.x, M.y, M.r, Math.PI / 2 - .22, Math.PI / 2 + .22); x.stroke();
+        x.lineWidth = 4; x.strokeStyle = "#fff"; x.beginPath(); x.arc(M.x, M.y, M.r + 17, 0, 7); x.stroke(); x.beginPath(); x.arc(M.x, M.y, M.r - 17, 0, 7); x.stroke();
+        ball(M.x + Math.cos(a) * M.r, M.y + Math.sin(a) * M.r, 24);
+        x.font = "800 30px 'Trebuchet MS',sans-serif"; x.textAlign = "center"; x.fillStyle = "#fff"; x.strokeStyle = "#23314a"; x.lineWidth = 7; x.lineJoin = "round";
+        var tapT = CW.padOn ? "PRESS A!" : "TAP!"; x.strokeText(tapT, M.x, M.y + 10); x.fillText(tapT, M.x, M.y + 10);
+      }
+      if (ph === "throw") { var p = throwPos(Math.min(1, G.pt / th.dur)); ball(p.x, p.y, p.r); }
+      if (ph === "presult" && G.pball) {
+        var o = G.pball.out, u = Math.min(1, G.pt / 1.4);
+        if (o === "hr") ball(th.tx + G.pball.dir * 260 * u, th.ty - 520 * u + 200 * u * u, 9 + 150 * u * u);
+        else if (o === "in") ball(th.tx + G.pball.dir * 330 * u, th.ty - 260 * 4 * u * (1 - u) + 250 * u, 9 + 20 * u);
+        else if (o === "foul") ball(th.tx + (G.pball.dir < 0 ? -1 : 1) * 700 * u, th.ty - 300 * u, 9 + 10 * u);
+      }
+      G.fx.forEach(function (p) { x.globalAlpha = Math.min(1, p.life * 2); x.fillStyle = p.c; x.fillRect(p.x - 7, p.y - 7, 14, 14); }); x.globalAlpha = 1;
+      if (G.msg) bigText(G.msg.big, G.msg.small, G.msg.t, G.msg.good);
+    });
+  }
+  function loop(now) {
+    raf = requestAnimationFrame(loop);
+    if (!G || CW.screen() !== "softball") { cancelAnimationFrame(raf); return; }
+    var dt = last ? Math.min(.05, (now - last) / 1000) : 0; last = now; lastNow = performance.now();
+    if (!CW.paused && G.phase !== "over") { T += dt; step(dt); pad(); }
+    if (G.phase === "over") return;
+    layout(); x.setTransform(1, 0, 0, 1, 0, 0);
+    if (G.half === "bat") drawBat(); else drawPitch();
+  }
+
+  // ---------- input ----------
+  var down = null;
+  cv.addEventListener("pointerdown", function (e) {
+    if (!G || CW.paused) return; e.preventDefault();
+    try { cv.setPointerCapture(e.pointerId); } catch (er) {}
+    if (G.half === "bat") { down = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId }; doSwing(null); }
+    else if (G.phase === "choose") {
+      var p = toV(e);
+      if (p.x >= ZONE.x - 20 && p.x <= ZONE.x + ZONE.s + 20 && p.y >= ZONE.y - 20 && p.y <= ZONE.y + ZONE.s + 20) {
+        var cx = clamp(Math.floor((p.x - ZONE.x) / (ZONE.s / 3)), 0, 2), cy = clamp(Math.floor((p.y - ZONE.y) / (ZONE.s / 3)), 0, 2);
+        startMeter(cy * 3 + cx);
+      }
+    } else if (G.phase === "meter") release();
+  });
+  cv.addEventListener("pointermove", function (e) {
+    if (!down || e.pointerId !== down.id || !G || !G.swing || G.swing.done) return;
+    var dx = e.clientX - down.x, dy = e.clientY - down.y, d = Math.hypot(dx, dy);
+    if (d > 22) G.swing.dir = clamp(dx / d * 1.1, -1, 1);
+  });
+  cv.addEventListener("pointerup", function () { down = null; });
+  cv.addEventListener("pointercancel", function () { down = null; });
+  window.addEventListener("keydown", function (e) {
+    if (!G || CW.screen() !== "softball" || G.phase === "over") return;
+    var k = e.key;
+    if (k === "Escape" || k === "p") { CW.pause(!CW.paused); return; }
+    if (CW.paused || e.repeat) return;
+    if (G.half === "bat") {
+      if (k === " " || k === "Enter" || k === "ArrowUp") { e.preventDefault(); doSwing(null); }
+      else if (k === "ArrowLeft") doSwing(-.6); else if (k === "ArrowRight") doSwing(.6);
+    } else if (G.phase === "choose") {
+      if (k >= "1" && k <= "5") { G.pitchSel = +k - 1; pitchButtons(); }
+      else if (k === "ArrowLeft" && G.aim % 3 > 0) { G.aim--; G.kbAim = 1; } else if (k === "ArrowRight" && G.aim % 3 < 2) { G.aim++; G.kbAim = 1; }
+      else if (k === "ArrowUp" && G.aim > 2) { G.aim -= 3; G.kbAim = 1; } else if (k === "ArrowDown" && G.aim < 6) { G.aim += 3; G.kbAim = 1; }
+      else if (k === " " || k === "Enter") { e.preventDefault(); startMeter(G.aim); }
+    } else if (G.phase === "meter" && (k === " " || k === "Enter")) { e.preventDefault(); release(); }
+  });
+  function pad() {} // the controller is read in gamepad.js, which presses the same keys as the keyboard
+  window.addEventListener("resize", function () { if (G && CW.screen() === "softball") layout(); });
+  CW.sbDebug = function () { return { G: G, T: T }; };
+})();
