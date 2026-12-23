@@ -4,7 +4,8 @@
 // without a cover the case shows the star's face from art/faces/.
 window.FISHER_GAMES = [
   { id:"gideon", star:"Gideon", title:"Gideon: The Game", face:"art/faces/gideon.webp", color:"#ba0c2f",
-    blurb:"Fifteen football mini games against That Team Up North, and Gideon wins every one." },
+    url:"games/gideon/", ready:true, cover:"games/gideon/sprites/cover.webp", banner:"games/gideon/sprites/banner.webp",
+    blurb:"Gideon, the biggest Buckeye fan there is, takes on the Wolverines from That Team Up North in 15 different football mini games, and wins every single one." },
   { id:"erica", star:"Erica", title:"Erica: Hometown Hero", face:"art/faces/erica.webp", color:"#8a1538",
     blurb:"Build the house, lay out the town, and use ten super powers to fix whatever goes wrong." },
   { id:"claire", star:"Claire", title:"Claire's World", face:"art/faces/claire.webp", color:"#0f8a8a",
