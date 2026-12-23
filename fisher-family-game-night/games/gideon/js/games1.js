@@ -10,31 +10,38 @@ G.reg({name:'Tailgate Toss', loser:'w-fan-sad', winText:'GIDEON WINS THE TOSS!',
   make:function(){
     var W = G.W, H = G.H, gy = H - 60, gx = 74, bx = Math.min(W - 95, gx + 430), hx = bx - 23, hy = gy - 80, ox = gx + 46, oy = gy - 78;
     var ang = .95, pow = 360, bag = null, fan = null, me = 0, them = 0, drag = null, wait = 0, pose = 0, lay = [], fanPose = 0, unc = 0, uncPose = 'cheer', WIN = 21;
+    // whose turn: turn slides 0 -> 1 as the rival fan walks up to the front to throw and Gideon steps back, then 1 -> 0 again. ft: 0 Gideon's turn, 1 fan walking in, 2 fan's bag in the air, 3 fan about to step back
+    var turn = 0, tt = 0, ft = 0, hold = 0, myT = 0;
+    function ready(){ return !bag && !fan && wait <= 0 && ft === 0 && turn < .05; }
+    function fanAt(){ return {x:lerp(gx - 40, gx + 16, turn), y:lerp(gy + 2, gy + 32, turn), h:lerp(118, 172, turn)}; }
     function path(t){ return {x:ox + Math.cos(ang) * pow * t, y:oy - Math.sin(ang) * pow * t + 450 * t * t}; }
-    function toss(){ if(bag || fan || wait > 0) return; bag = {x:ox, y:oy, vx:Math.cos(ang) * pow, vy:-Math.sin(ang) * pow, rot:0}; pose = .35; G.sfx('throw'); }
+    function toss(){ if(!ready()) return; bag = {x:ox, y:oy, vx:Math.cos(ang) * pow, vy:-Math.sin(ang) * pow, rot:0}; pose = .35; G.sfx('throw'); }
     function landed(pts, b){
       me += pts; lay.push({x:b.x, y:b.y, blue:false, in:pts === 3}); if(lay.length > 7) lay.shift();
       if(pts === 3){ G.toast('IN THE HOLE! +3', '#ffd84a'); G.sfx('good'); G.sfx('cheer'); unc = 1.5; uncPose = 'jump'; } else if(pts === 1){ G.toast('On the board! +1'); G.sfx('good'); unc = 1.1; uncPose = 'cheer'; } else { G.toast(b.x < hx ? 'Short!' : 'Long!', '#cfd6da', .8); G.sfx('tap'); }
       bag = null; if(me >= WIN){ wait = 9; unc = 9; uncPose = 'jump'; setTimeout(G.win, 700); return; }
-      wait = .7; setTimeout(fanToss, 700);
+      wait = .45; ft = 1; tt = 1;
     }
     function fanToss(){
       var hit = them < 4 && Math.random() < .3, tx = hit ? bx + rnd(-30, 40) : (Math.random() < .5 ? bx - rnd(110, 190) : bx + rnd(90, 150));
-      fan = {t:0, x0:gx - 22, y0:gy - 70, tx:Math.min(W + 30, tx), ty:hit ? gy - 50 : gy - 6, hit:hit}; fanPose = .4; G.sfx('throw');
+      var fa = fanAt(); fan = {t:0, x0:fa.x + fa.h * .3, y0:fa.y - fa.h * .55, tx:Math.min(W + 30, tx), ty:hit ? gy - 50 : gy - 6, hit:hit}; fanPose = .4; G.sfx('throw');
     }
     return {
-      dbg:function(){ return {me:me, them:them, busy:!!(bag || fan || wait > 0), ang:ang, pow:pow, ox:ox, oy:oy, hx:hx, hy:hy}; },
+      dbg:function(){ return {me:me, them:them, busy:!ready(), turn:turn, ft:ft, ang:ang, pow:pow, ox:ox, oy:oy, hx:hx, hy:hy}; },
       hud:function(){ return 'Gideon ' + me + '  -  Wolverine fan ' + them + '  (first to ' + WIN + ')'; },
-      down:function(x, y){ if(!bag && !fan && wait <= 0) drag = {x:x, y:y, ok:false}; },
+      down:function(x, y){ if(ready()) drag = {x:x, y:y, ok:false}; },
       move:function(x, y){ if(!drag) return; var dx = x - drag.x, dy = y - drag.y, l = Math.sqrt(dx * dx + dy * dy); if(l > 14){ drag.ok = true; pow = clamp(l * 4.4, 250, 820); ang = clamp(Math.atan2(dy, -dx), .3, 1.35); } drag.cx = x; drag.cy = y; },
       up:function(){ if(drag && drag.ok) toss(); drag = null; },
       press:function(b){ if(b === 'a') toss(); },
       update:function(dt){
         wait -= dt; pose -= dt; fanPose -= dt; unc -= dt;
+        if(wait <= 0 || ft !== 1) turn += clamp(tt - turn, -dt / .55, dt / .55);
+        if(ft === 1 && turn >= 1){ ft = 2; fanToss(); } else if(ft === 3){ hold -= dt; if(hold <= 0){ ft = 0; tt = 0; myT = 1.5; } }
+        myT -= dt;
         if(!bag && !fan){ ang = clamp(ang - G.ay * dt * .9, .3, 1.35); pow = clamp(pow + G.ax * dt * 260, 250, 820); }
         if(bag){ for(var i = 0; i < 3 && bag; i++){ var h = dt / 3; bag.vy += 900 * h; bag.x += bag.vx * h; bag.y += bag.vy * h; bag.rot += h * 6;
           if(bag.vy > 0){ var dx = bag.x - hx, dy = bag.y - hy; if(dx * dx + dy * dy < 19 * 19) landed(3, {x:hx, y:hy}); else if(bag.x > bx - 62 && bag.x < bx + 58 && bag.y >= gy - 52 - (bag.x - bx) * .25) landed(1, bag); else if(bag.y >= gy - 4 || bag.x > W + 40) landed(0, bag); } } }
-        if(fan){ fan.t += dt / .9; if(fan.t >= 1){ if(fan.hit){ them++; G.toast('The fan sneaks one on. +1', '#9db4ff', .9); } lay.push({x:fan.tx, y:fan.ty, blue:true}); if(lay.length > 7) lay.shift(); fan = null; wait = .25; } }
+        if(fan){ fan.t += dt / .9; if(fan.t >= 1){ if(fan.hit){ them++; G.toast('The fan sneaks one on. +1', '#9db4ff', .9); } lay.push({x:fan.tx, y:fan.ty, blue:true}); if(lay.length > 7) lay.shift(); fan = null; wait = .25; ft = 3; hold = .45; } }
       },
       draw:function(c){
         G.bg('bg-tailgate');
@@ -43,9 +50,13 @@ G.reg({name:'Tailgate Toss', loser:'w-fan-sad', winText:'GIDEON WINS THE TOSS!',
         G.shadow(bx, gy + 8, 70); G.spr('i-board', bx, gy + 12, 112);
         G.ring(hx, hy, 15 + Math.sin(G.t * 5) * 2, 'rgba(255,216,74,.9)', 3);
         lay.forEach(function(b){ if(!b.in) G.spr(b.blue ? 'i-bag-blue' : 'i-bag', b.x, b.y + 8, 22); });
-        G.shadow(gx - 34, gy + 2, 34); G.spr(fanPose > 0 ? 'w-fan-toss' : (me >= 15 ? 'w-fan-sad' : 'w-fan-toss'), gx - 40, gy + 2, 118, {a:.96});
-        G.shadow(gx, gy + 6, 40); G.spr('f-toss', gx + (pose > 0 ? 6 : 0), gy + 8, 150); G.tag(gx, gy + 26);
-        if(!bag && !fan && wait <= 0){
+        var fa = fanAt(), mx = lerp(gx, gx - 46, turn), my = lerp(gy + 8, gy - 4, turn), mh = lerp(150, 130, turn), step = turn > .02 && turn < .98 && !G.RM ? Math.abs(Math.sin(G.t * 16)) * 4 : 0;
+        function drawFan(){ G.shadow(fa.x + 6, fa.y, fa.h * .29); G.spr(fanPose > 0 || turn > .5 ? 'w-fan-toss' : (me >= 15 ? 'w-fan-sad' : 'w-fan-toss'), fa.x + (fanPose > 0 ? 6 : 0), fa.y - step, fa.h, {a:turn > .5 ? 1 : .96}); }
+        function drawMe(){ G.shadow(mx, my - 2, mh * .27); G.spr('f-toss', mx + (pose > 0 ? 6 : 0), my - step, mh); if(turn < .3) G.tag(mx, gy + 26); }
+        if(turn > .5){ drawMe(); drawFan(); } else { drawFan(); drawMe(); }   // whoever is throwing stands in front
+        if(turn > .05 || ft){ var lw = Math.min(W - 16, 250), lx = (W - lw) / 2, lb = W > H ? 58 : 92; c.globalAlpha = clamp(turn * 3 + (ft ? .4 : 0), 0, 1); G.rr(lx, lb, lw, 30, 12, 'rgba(29,43,79,.92)', '#fff', 2); var rw = G.rival(lx + 14, lb + 16, 18, 'left'); G.text("FAN'S TURN", lx + 22 + rw, lb + 16, 18, '#ffd84a', 'left', 0); c.globalAlpha = 1; }
+        else if(myT > 0){ var gw = 190; c.globalAlpha = clamp(myT * 3, 0, 1); G.rr((W - gw) / 2, W > H ? 58 : 92, gw, 30, 12, 'rgba(186,12,47,.92)', '#fff', 2); G.text("GIDEON'S TURN", W / 2, (W > H ? 58 : 92) + 16, 18, '#fff', 'center', 0); c.globalAlpha = 1; }
+        if(ready()){
           c.fillStyle = '#fff'; for(var i = 1; i <= 11; i++){ var p = path(i * .075); if(p.y > gy) break; c.globalAlpha = 1 - i * .06; c.beginPath(); c.arc(p.x, p.y, 4.5, 0, 7); c.fill(); } c.globalAlpha = 1;
           G.spr('i-bag', ox, oy + 12, 24);
           G.bar(W / 2 - 70, 66, 140, 18, (pow - 250) / 570, '#BA0C2F', 'POWER');
@@ -62,7 +73,7 @@ G.reg({name:'Out of the Tunnel', loser:'w-mascot-mad', winText:'HERE COME THE BU
   how:'Lead the team out of the tunnel! Jump over the water coolers and cables. Slide under the TV cameras. Three trips and you line up again.',
   ctl:{t:'Tap the right side to JUMP. Tap the left side to SLIDE.', k:'<kbd>&uarr;</kbd> or <kbd>Space</kbd> jumps, <kbd>&darr;</kbd> slides.', p:'<kbd>A</kbd> jumps, <kbd>B</kbd> or d-pad down slides.'},
   make:function(){
-    var W = G.W, H = G.H, gy = H - 52, px = Math.min(110, W * .22), LEN = 15000, half = false, d = 0, v = 235, y = 0, vy = 0, slide = 0, inv = 0, obs = [], next = 700, done = 0, self;
+    var W = G.W, H = G.H, gy = H - 52, px = Math.min(110, W * .22), LEN = 15000, half = 0, d = 0, v = 235, y = 0, vy = 0, slide = 0, inv = 0, obs = [], next = 700, done = 0, self;
     function jump(){ if(y === 0 && slide <= 0 && !done){ vy = -590; y = -1; G.sfx('jump'); } }
     function sl(){ if(y === 0 && !done){ slide = .62; G.sfx('throw'); } }
     return self = {
@@ -72,7 +83,7 @@ G.reg({name:'Out of the Tunnel', loser:'w-mascot-mad', winText:'HERE COME THE BU
       press:function(b){ if(b === 'a' || b === 'up') jump(); else if(b === 'b' || b === 'x' || b === 'down') sl(); },
       update:function(dt){
         if(done){ done += dt; d += v * dt; return; }
-        v = Math.min(330, v + dt * 2.2); d += v * dt; inv -= dt; slide -= dt; if(!half && d > LEN / 2){ half = true; G.heartBack(self); }
+        v = Math.min(330, v + dt * 2.2); d += v * dt; inv -= dt; slide -= dt; if(half < 2 && d > LEN * (half + 1) / 3){ half++; G.heartBack(self); }
         if(y < 0 || vy < 0){ vy += 1500 * dt; y += vy * dt; if(y >= 0){ y = 0; vy = 0; } }
         if(d + W > next && next < LEN - 500){ var r = Math.random(), t = r < .36 ? 'cooler' : r < .64 ? 'cable' : 'camera'; obs.push({x:next + W, t:t}); next += rnd(400, 560) + v * .25; }
         obs.forEach(function(o){
@@ -110,14 +121,14 @@ G.reg({name:'Kickoff Return', loser:'w-dizzy', winText:'TOUCHDOWN BUCKEYES!',
   how:'Gideon catches the kickoff. Weave up the field past the Wolverine tacklers, all the way to the scarlet end zone!',
   ctl:{t:'Slide your finger left and right. Gideon follows it.', k:'<kbd>&larr;</kbd> <kbd>&rarr;</kbd> to weave.', p:'Left stick or d-pad to weave.'},
   make:function(){
-    var W = G.W, H = G.H, fw = Math.min(W, 560), x0 = (W - fw) / 2, D = 12000, half = false, d = 0, x = W / 2, tx = null, v = 215, ts = [], next = 500, inv = 0, done = false, py = H - 125, self;
+    var W = G.W, H = G.H, fw = Math.min(W, 560), x0 = (W - fw) / 2, D = 12000, half = 0, d = 0, x = W / 2, tx = null, v = 215, ts = [], next = 500, inv = 0, done = false, py = H - 125, self;
     return self = {
       hearts:3, dbg:function(){ return {x:x, d:d, x0:x0, fw:fw, ts:ts.filter(function(t){ return !t.out; }).map(function(t){ return [t.x, t.y - d - 125]; })}; },
       hud:function(){ return Math.max(0, Math.round((D - d - 125) / 119)) + ' yards to go'; },
       down:function(px){ tx = px; }, move:function(px){ tx = px; }, up:function(){ tx = null; },
       update:function(dt){
         if(done){ d += v * dt * .5; return; }
-        v = Math.min(300, v + dt * 2.5); d += v * dt; inv -= dt; if(!half && d > D / 2){ half = true; G.heartBack(self); }
+        v = Math.min(300, v + dt * 2.5); d += v * dt; inv -= dt; if(half < 2 && d > D * (half + 1) / 3){ half++; G.heartBack(self); }
         if(tx != null) x += clamp(tx - x, -520 * dt, 520 * dt); x += G.ax * 380 * dt; x = clamp(x, x0 + 34, x0 + fw - 34);
         if(d + H > next && next < D - 500){ var n = d > 2500 && Math.random() < .45 ? 2 : 1; for(var i = 0; i < n; i++) ts.push({x:x0 + 40 + Math.random() * (fw - 80), y:next + H * .15 + i * 70, vx:0, sp:rnd(40, 110), home:rnd(30, 75 + Math.min(d, 6400) / 90)}); next += rnd(210, 330); }
         ts.forEach(function(t){
@@ -159,7 +170,7 @@ G.reg({name:'Quarterback Challenge', loser:'w-coach', winText:'TOUCHDOWN PASS!',
         thr -= dt; lock -= dt;
         rec.forEach(function(r, i){ r.x = r.bx + Math.sin(G.t * 1.3 + r.ph) * fw * .07; r.y = r.by + Math.cos(G.t * 1.7 + r.ph) * 22; r.off = lerp(r.off, open === i ? 1 : 0, Math.min(1, dt * 9)); });
         if(ball){ ball.t += dt / .42; if(ball.t >= 1){
-          if(ball.ok){ got++; G.sfx('good'); G.toast(got >= 20 ? 'TOUCHDOWN!' : 'Caught it!', '#ffd84a', .7); pocket = 1; if(got === 10) G.heartBack(self); if(got >= 20){ lock = 9; G.sfx('cheer'); setTimeout(G.win, 600); } }
+          if(ball.ok){ got++; G.sfx('good'); G.toast(got >= 20 ? 'TOUCHDOWN!' : 'Caught it!', '#ffd84a', .7); pocket = 1; if(got === 7 || got === 14) G.heartBack(self); if(got >= 20){ lock = 9; G.sfx('cheer'); setTimeout(G.win, 600); } }
           else { self.hearts--; G.sfx('bad'); G.toast('Batted down! Wait for the green ring.', '#ffd84a', 1); pocket = 1; if(self.hearts <= 0) G.retry('Huddle up! Try again!'); }
           ball = null; open = -1; ot = .5; lock = Math.max(lock, .3); } return; }
         if(lock > 5) return;
@@ -203,7 +214,7 @@ G.reg({name:'Catch Everything', loser:'w-mascot-cry', winText:'HANDS LIKE GLUE!'
           b.y += b.vy * dt; b.rot += b.vr * dt;
           if(!b.dead && Math.abs(b.x - x) < 46 && b.y > gy - 128 && b.y < gy - 70){ b.dead = true;
             if(b.blue){ self.hearts--; streak = 0; G.sfx('bad'); G.shake(6); G.toast('Yuck! Let the blue ones drop!', '#9db4ff', .9); if(self.hearts <= 0) G.retry('Too many blue ones! Again!'); }
-            else { got++; streak++; pop = .18; G.sfx('good'); if(got === 18) G.heartBack(self); if(got >= 36){ done = true; G.sfx('cheer'); setTimeout(G.win, 500); } } }
+            else { got++; streak++; pop = .18; G.sfx('good'); if(got === 12 || got === 24) G.heartBack(self); if(got >= 36){ done = true; G.sfx('cheer'); setTimeout(G.win, 500); } } }
           if(!b.dead && b.y > gy - 8){ b.dead = true; if(!b.blue) streak = 0; }
         });
         balls = balls.filter(function(b){ return !b.dead; });
