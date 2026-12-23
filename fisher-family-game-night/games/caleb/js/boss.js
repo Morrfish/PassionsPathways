@@ -5,6 +5,7 @@
 let boss = null, BDT = 0, AR = null;
 const BOSS_IH = [300, 300, 300, 300, 300, 300, 300, 340, 420, 300, 300, 300, 300, 360, 360];   // tallest pose in the picture files
 const BOSS_BOX = [[70, 130], [170, 118], [110, 90], [50, 112], [150, 105], [60, 118], [70, 100], [190, 165], [300, 360], [90, 122], [130, 100], [46, 88], [80, 128], [190, 236], [90, 160]];
+const BOSS_GUARD = [0, 0, 0, 5, 4, 4, 3.5, 3, 2.8, 3, 1.2, 2.5, 2.2, 1.8, 1];   // seconds of guard after a shot lands
 const px = () => P.x + P.w / 2, py = () => P.y + P.h / 2, F = () => AR.floor;
 function face(b) { b.face = sign(px() - b.x) || b.face; }
 function* wait(s) { let t = 0; while (t < s) { t += BDT; yield; } }
@@ -304,7 +305,7 @@ function startBoss() {
 }
 function resetBoss() {
   const b = boss;
-  Object.assign(b, { x: AR.x1 - 140, y: AR.floor, face: -1, pose: 0, inv: 0, vuln: true, contact: true, scale: 1, alpha: 1, hidden: false, dizzy: 0, icon: -1, line: false, hurtT: 0, lava: 0, dead: false, deadT: 0, msg: '', msgT: 0 });
+  Object.assign(b, { x: AR.x1 - 140, y: AR.floor, face: -1, pose: 0, inv: 0, guard: 0, blockT: 0, vuln: true, contact: true, scale: 1, alpha: 1, hidden: false, dizzy: 0, icon: -1, line: false, hurtT: 0, lava: 0, dead: false, deadT: 0, msg: '', msgT: 0 });
   b.script = SCRIPTS[b.idx](b); BDT = 0; b.script.next();
 }
 // After a retry (normal mode): the first three bosses keep every hit you landed. Later ones get a little health
@@ -334,6 +335,11 @@ function bossHit(dmg, x, y, r, kind) {
   if (!(x + r > bx.x && x - r < bx.x + bx.w && y + r > bx.y && y - r < bx.y + bx.h)) return false;
   if (b.inv > 0) return true;
   if (!b.vuln) { sfx('clang'); b.inv = 0.2; puff(x, y, 5, '#fff', 120, 4); return true; }
+  // polish round: far-away shots were too strong. From boss 4 on, a shot that lands makes the boss put up a
+  // glowing guard for a few seconds: shots bounce off it, jumping on him, dashing and punching still work.
+  const ranged = kind === 'aura' || kind === 'fire' || kind === 'ice' || kind === 'wave' || kind === 'line', gt = BOSS_GUARD[b.idx];
+  if (ranged && b.guard > 0) { sfx('clang'); b.inv = 0.15; puff(x, y, 6, ['#fff', '#9fe8ff'], 150, 4); if (!(b.blockT > 0)) { floatText('Blocked!', b.x, bx.y - 10, '#9fe8ff'); b.blockT = 0.6; } return true; }
+  if (ranged && gt && dmg >= 3) dmg -= 1;
   if (b.shield > 0 && (kind === 'stomp' || (x - b.x) * b.face > -12)) {
     b.shield -= dmg >= 3 ? 2 : 1; b.inv = 0.3; sfx('clang'); puff(x, y, 8, ['#fff', '#ffd84a'], 180, 5);
     if (b.shield <= 0) { b.shield = 0; b.hurtT = 1.2; b.k *= 1.2; say('His shield is broken! Now hit him!', '#ffeb3b'); sfx('boom'); addShake(8); puff(b.x, b.y - 60, 24, ['#b71c1c', '#9e9e9e'], 260, 8); }
@@ -341,6 +347,7 @@ function bossHit(dmg, x, y, r, kind) {
     return true;
   }
   if (b.spots) { const s = b.spots[b.spot]; dmg = Math.min(dmg, s.hp); s.hp -= dmg; if (s.hp <= 0 && b.spot < 2) { b.spot++; b.k *= 1.1; say('Crystal smashed! Now the ' + b.spots[b.spot].n + '!', '#80deea'); addShake(8); sfx('boom'); puff(x, y, 24, ['#80deea', '#fff'], 280, 7); } }
+  if (ranged && gt && !(b.shield > 0)) { b.guard = gt; if (!b.guardSaid) { b.guardSaid = true; say('Guard up! Shots bounce off. Jump on him, or wait for the glow to fade.', '#9fe8ff'); b.msgT = 3.5; } }
   b.hp -= dmg; b.inv = 0.55; b.hurtT = Math.max(b.hurtT, 0.3); sfx('bosshit'); addShake(4);
   puff(x, y, 10, ['#fff', '#ffd84a'], 200, 6); floatText('-' + dmg, b.x + rnd(-20, 20), bx.y - 8, '#ffeb3b');
   if (b.hp <= 0) bossDie();
@@ -366,6 +373,7 @@ function updBoss(dt) {
   if (b.intro > 0) { b.intro -= dt; return; }
   if (P.state === 'dead') return;
   BDT = dt; b.script.next();
+  if (b.guard > 0) b.guard -= dt; if (b.blockT > 0) b.blockT -= dt;
   if (b.inv > 0) b.inv -= dt; if (b.hurtT > 0) b.hurtT -= dt; if (b.megaCD > 0) b.megaCD -= dt;
   if (b.lava > 0 && P.y + P.h > AR.floor - b.lava + 8 && P.megaT <= 0) { hurtPlayer(1, px()); if (P.state !== 'dead') { P.vy = -640; P.onGround = false; P.air = 0; } }
   if (b.hidden) return;
@@ -393,6 +401,7 @@ function drawBoss() {
   if (b.spots && !b.dead) {
     b.spots.forEach((s, i) => { const x = b.x + s.dx, y = b.y + s.dy; if (i < b.spot) { ctx.fillStyle = 'rgba(30,30,30,.75)'; ctx.beginPath(); ctx.arc(x, y, 22, 0, 6.3); ctx.fill(); } else if (i === b.spot) { ctx.strokeStyle = 'rgba(128,222,234,' + (0.6 + 0.4 * Math.sin(b.t * 8)) + ')'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(x, y, 34 + 4 * Math.sin(b.t * 8), 0, 6.3); ctx.stroke(); txt('HIT', x, y - 52, 16, '#80deea', 'center'); } });
   }
+  if (b.guard > 0 && !b.dead) { const r = bossRect(), gx = r.x + r.w / 2, gy = r.y + r.h / 2, R = Math.max(r.w, r.h) * 0.62 + 10, f = Math.min(1, b.guard / 0.6); ctx.save(); ctx.globalAlpha = 0.36 * f; ctx.fillStyle = '#9fe8ff'; ctx.beginPath(); ctx.arc(gx, gy, R, 0, 6.3); ctx.fill(); ctx.globalAlpha = (0.6 + (REDUCED ? 0 : 0.3 * Math.sin(b.t * 10))) * f; ctx.strokeStyle = '#e8fbff'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(gx, gy, R, 0, 6.3); ctx.stroke(); ctx.restore(); }
   if (b.dizzy > 0) for (let i = 0; i < 3; i++) { const an = b.t * 6 + i * 2.1; spr('item/star', b.x + Math.cos(an) * 34, b.y - b.h * b.scale - 6 + Math.sin(an) * 8, 18, { color: '#ffd84a', aspect: 1 }); }
   if (b.icon >= 0 && !b.dead) { const y = b.y - b.h * b.scale - 22; ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.arc(b.x, y - 18, 24, 0, 6.3); ctx.fill(); spr('orb/' + b.icon, b.x, y, 36, { color: POWERS[b.icon].color, aspect: 1 }); }
   if (b.line) { ctx.strokeStyle = '#14101e'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(b.x + b.face * 40, b.y - b.h * 0.6); ctx.lineTo(px(), py()); ctx.stroke(); ctx.strokeStyle = '#ce93d8'; ctx.lineWidth = 2.5; ctx.setLineDash([10, 8]); ctx.stroke(); ctx.setLineDash([]); }

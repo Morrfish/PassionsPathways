@@ -12,6 +12,7 @@ const lvName = i => (Math.floor(i / 3) + 1) + '-' + (i % 3 + 1);
 
 function setState(s) {
   state = s;
+  { const t = $('toast'); if (t) t.classList.remove('show'); }
   document.querySelectorAll('.ov').forEach(o => o.classList.remove('show'));
   if (OV[s]) { const o = $(OV[s]); o.classList.add('show'); o.scrollTop = 0; }
   document.body.classList.toggle('playing', s === 'play');
@@ -46,7 +47,7 @@ function toMap() {
     h += '<div class="world" style="background:' + W.sky[0] + '"><h3>World ' + (w + 1) + ': ' + W.name + '</h3><div class="lvls">';
     for (let k = 0; k < 3; k++) {
       const i = w * 3 + k, sv = lvSave(i), open = i < save.unlocked || DEBUG, nb = sv.badges.filter(Boolean).length;
-      h += '<button class="lv' + (sv.done ? ' done' : '') + '" data-lv="' + i + '"' + (open ? '' : ' disabled') + '><b>' + lvName(i) + '</b>' + (open ? esc(LEVELS[i].name) + '<small>' + '◆'.repeat(nb) + '◇'.repeat(3 - nb) + (sv.best ? ' · ' + fmt(sv.best) : '') + '</small>' : 'Locked<small>Beat ' + lvName(i - 1) + '</small>') + '</button>';
+      h += '<button class="lv' + (sv.done ? ' done' : '') + (open ? '' : ' locked') + '" data-lv="' + i + '"' + (open ? '' : ' aria-disabled="true" data-note="Level ' + lvName(i) + ' is locked. Beat level ' + lvName(i - 1) + ' first."') + '><b>' + lvName(i) + '</b>' + (open ? esc(LEVELS[i].name) + '<small>' + '◆'.repeat(nb) + '◇'.repeat(3 - nb) + (sv.best ? ' · ' + fmt(sv.best) : '') + '</small>' : 'Locked<small>Beat ' + lvName(i - 1) + '</small>') + '</button>';
     }
     h += '</div></div>';
   }
@@ -78,8 +79,8 @@ function levelComplete() {
     if (i < 14) { startLevel(i + 1, { rush: true }); return; }
     const best = !save.rush || rush.time < save.rush; if (best) save.rush = rush.time; store();
     $('doneTitle').textContent = 'Boss Rush complete!';
-    $('doneBody').innerHTML = '<div class="donepics"><img src="' + heroPic() + '" alt=""><img src="sprites/gm/thumb.webp" alt="Uncle Courtnee gives a thumbs up"></div><p><b>All fifteen bosses in ' + fmt(rush.time) + '</b></p>' + (best ? '<p>New best time!</p>' : '<p>Best: ' + fmt(save.rush) + '</p>');
-    $('bDoneNext').style.display = 'none'; setState('done'); return;
+    $('doneBody').innerHTML = '<div class="donepics"><img src="' + heroPic() + '" alt=""><img src="sprites/gm/thumb.webp" alt="Uncle Courtnee gives a thumbs up"></div><div class="donetxt"><p><b>All fifteen bosses in ' + fmt(rush.time) + '</b></p>' + (best ? '<p>New best time!</p>' : '<p>Best: ' + fmt(save.rush) + '</p>') + '<p class="gmsay">Uncle Courtnee: "Fifteen in a row. Amazing, ' + esc(heroName()) + '!"</p></div>';
+    $('bDoneNext').style.display = 'none'; $('bDoneMap').setAttribute('data-padfirst', '1'); setState('done'); return;
   }
   const sv = lvSave(i), t = L.time, best = !sv.best || t < sv.best, first = !sv.done;
   sv.done = true; if (best) sv.best = t;
@@ -93,9 +94,10 @@ function levelComplete() {
   if (got >= 0) h += '<p class="gmsay">Uncle Courtnee: "I kept this safe for you, ' + esc(heroName()) + '!"</p><div class="item"><img src="sprites/gear/' + got + '.webp" alt=""><div class="grow"><b>New gear: ' + esc(GEAR[got].name) + '</b><small>' + esc(GEAR[got].how) + '</small></div><button id="bWearDone">Wear it</button></div>';
   else h += '<p class="gmsay">Uncle Courtnee: "' + ['Great job, ', 'Way to go, ', 'That is how it is done, '][i % 3] + esc(heroName()) + '!"</p>';
   if (first && i % 3 === 2) { const ns = SUITS.findIndex(q => q.need === Math.floor(i / 3)); if (ns > 0) h += '<div class="item"><img src="sprites/suit/' + ns + '.webp" alt=""><div class="grow"><b>New suit: ' + esc(SUITS[ns].name) + '</b><small>Put it on in Make your hero.</small></div></div>'; }
+  h = h.replace('</div><p><b>', '</div><div class="donetxt"><p><b>') + '</div>';
   getGear = got;
   $('doneTitle').textContent = 'Level ' + lvName(i) + ' complete!'; $('doneBody').innerHTML = h;
-  $('bDoneNext').style.display = i < 14 ? '' : 'none';
+  $('bDoneNext').style.display = i < 14 ? '' : 'none'; if (i < 14) $('bDoneMap').removeAttribute('data-padfirst'); else $('bDoneMap').setAttribute('data-padfirst', '1');
   const key = i % 3 === 2 ? 'w' + (Math.floor(i / 3) + 1) : null;
   if (key && !save.seen[key]) { save.seen[key] = 1; store(); playStory(key, () => setState('done')); } else setState('done');
 }
@@ -152,7 +154,7 @@ const HUES = [0, 40, 130, 200, 235, 285, 320], AURAS = ['#ffc928', '#3da5ff', '#
 function drawCustom() {
   const mk = (id, list, cur, col, key) => { $(id).innerHTML = list.map((v, i) => '<button class="sw' + (v === cur ? ' sel' : '') + '" style="background:' + col(v) + '" data-' + key + '="' + i + '" aria-label="colour ' + (i + 1) + '" aria-pressed="' + (v === cur) + '"></button>').join(''); };
   const cs = curSuit();
-  $('swSuit').innerHTML = SUITS.map((q, i) => { const open = suitOpen(i); return '<button class="suitb' + (i === cs ? ' sel' : '') + '" data-suit="' + i + '"' + (open ? '' : ' disabled') + ' aria-pressed="' + (i === cs) + '"><img src="sprites/suit/' + i + '.webp" alt="">' + esc(q.name) + (open ? '' : '<small>Beat World ' + (q.need + 1) + '</small>') + '</button>'; }).join('');
+  $('swSuit').innerHTML = SUITS.map((q, i) => { const open = suitOpen(i); return '<button class="suitb' + (i === cs ? ' sel' : '') + (open ? '' : ' locked') + '" data-suit="' + i + '"' + (open ? '' : ' aria-disabled="true" data-note="The ' + esc(q.name) + ' is locked. Beat World ' + (q.need + 1) + ' to unlock it."') + ' aria-pressed="' + (i === cs) + '"><img src="sprites/suit/' + i + '.webp" alt="">' + esc(q.name) + (open ? '' : '<small>Beat World ' + (q.need + 1) + '</small>') + '</button>'; }).join('');
   $('jacketWrap').style.display = cs === 0 ? '' : 'none';
   $('suitNote').textContent = cs === 0 ? '' : 'In the levels your hero wears the ' + SUITS[cs].name + ' colours.';
   mk('swJacket', HUES, save.colors.jacket, h => 'hsl(' + ((348 + h) % 360) + ',86%,39%)', 'j');
@@ -176,12 +178,16 @@ function pauseGame() {
   setState('pause'); music(null);
 }
 
+let toastT = 0;
+function toast(msg) { const t = $('toast'); if (!t) return; t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600); }
+
 /* ---------------- buttons ---------------- */
 function bindUi() {
   document.addEventListener('click', e => {
     const b = e.target.closest('button, a.btn'); if (!b) return;
     audioStart(); if (!b.classList.contains('tb')) sfx('click');
     const d = b.dataset;
+    if (b.getAttribute('aria-disabled') === 'true') { sfx('no'); toast(d.note || 'Locked.'); return; }
     if (d.go === 'back') { if (backTo === 'map') toMap(); else setState('title'); }
     else if (d.go === 'map') toMap();
     else if (d.lv !== undefined) startLevel(+d.lv);

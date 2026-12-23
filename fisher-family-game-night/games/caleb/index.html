@@ -98,7 +98,11 @@ input[type=text] { font: 900 20px "Trebuchet MS", system-ui, sans-serif; padding
 .suitb { min-height: 0; padding: 6px 6px 4px; font-size: 12px; line-height: 1.15; width: 92px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .suitb img { height: 74px; max-width: 78px; object-fit: contain; }
 .suitb.sel { background: var(--gold); outline: 4px solid var(--scarlet); outline-offset: 2px; }
-.suitb:disabled img { filter: grayscale(1) brightness(.55); }
+.suitb.locked img { filter: grayscale(1) brightness(.55); }
+.locked { opacity: .55; box-shadow: none; }
+.locked.padfocus { opacity: .85; }
+#toast { position: fixed; left: 50%; top: max(10px, env(safe-area-inset-top)); transform: translateX(-50%); z-index: 30; display: none; max-width: 92vw; background: #fff; color: var(--ink); border: 4px solid var(--scarlet); border-radius: 14px; padding: 9px 14px; font-weight: 900; font-size: 15px; text-align: center; box-shadow: 0 5px 0 rgba(0,0,0,.45); pointer-events: none; }
+#toast.show { display: block; }
 .suitb small { font-size: 10px; font-weight: 700; }
 #mapHero { height: 84px; width: auto; }
 .donepics { display: flex; justify-content: center; align-items: flex-end; gap: 22px; margin-bottom: 4px; }
@@ -124,6 +128,22 @@ body.pad #tJump::after { content: "(A)"; } body.pad #tPower::after { content: "(
   #oTitle .col a.btn { grid-column: 1 / 3; }
   #oTitle button, #oTitle .btn { min-height: 46px; padding: 6px 10px; font-size: 16px; }
   #oTitle button.primary { min-height: 54px; font-size: 21px; }
+  /* level complete: card on the left, buttons on the right, nothing to scroll */
+  #oDone, body.pad #oDone { padding-top: 4px; padding-bottom: 4px; }
+  #oDone .box { display: grid; grid-template-columns: minmax(0, 1fr) 200px; grid-template-rows: auto minmax(0, 1fr); gap: 2px 12px; max-width: 920px; height: 100%; align-items: center; }
+  #oDone h2 { grid-column: 1 / 3; margin: 0; font-size: 18px; }
+  #oDone .card { margin: 0; padding: 8px 10px; display: flex; gap: 10px; align-items: center; text-align: left; font-size: 14px; max-height: 100%; overflow: hidden; }
+  #oDone .card p { margin: 2px 0; line-height: 1.25; }
+  #oDone .donepics { flex: none; margin: 0; gap: 4px; }
+  #oDone .donepics img { height: min(30vh, 118px); max-width: none; }
+  #oDone .donetxt { flex: 1; min-width: 0; }
+  #oDone .item { padding: 3px 0; gap: 8px; }
+  #oDone .item img { width: 38px; height: 38px; }
+  #oDone .item small { font-size: 12px; }
+  #oDone .item button { min-height: 38px; min-width: 76px; font-size: 14px; padding: 4px 8px; }
+  #oDone .col { margin: 0; max-width: none; gap: 8px; }
+  #oDone .col button { min-height: 44px; padding: 6px 8px; font-size: 15px; }
+  #oDone .col button.primary { font-size: 18px; min-height: 50px; }
 }
 </style>
 </head>
@@ -137,6 +157,7 @@ body.pad #tJump::after { content: "(A)"; } body.pad #tPower::after { content: "(
   <button class="tb" id="tJump" data-k="jump" tabindex="-1">JUMP</button>
 </div>
 
+<div id="toast" role="status" aria-live="polite"></div>
 <div id="padHint">D-pad: move <i style="background:#5fd35f">A</i>pick <i style="background:#ff6b6b">B</i>back</div>
 
 <div class="ov show" id="oLoad"><div class="box"><div class="logotxt">Caleb's Power Quest</div><div id="bar"><div id="barIn"></div></div><p class="center" id="loadMsg">Loading...</p></div></div>
