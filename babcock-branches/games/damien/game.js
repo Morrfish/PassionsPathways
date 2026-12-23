@@ -218,8 +218,10 @@ cv.addEventListener('pointerdown', function(e){
 });
 addEventListener('keydown', function(e){
   if(!S || S.over) return;
+  if(e.key === 'Escape' && running){ menu(); return; }   // Esc (Start on a controller) goes back to the level list
   if(e.key === 'ArrowUp' || e.key === 'w'){ S.row = Math.max(0, S.row - 1); e.preventDefault(); }
   if(e.key === 'ArrowDown' || e.key === 's'){ S.row = Math.min(ROWS - 1, S.row + 1); e.preventDefault(); }
+  if((e.key === 'c' || e.key === 'C') && running && S.bolts.length){ collect(S.bolts[0]); return; }   // C (X on a controller) grabs a scrap bolt without pointing at it
   var n = +e.key; if(n >= 1 && n <= S.L.cards.length){ var k = S.L.cards[n - 1]; if(S.cd[k] <= 0 && S.scrap >= GADGETS[k].cost) selected = k; }
 });
 

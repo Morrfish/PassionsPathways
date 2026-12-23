@@ -270,6 +270,7 @@ function release(e){
 cv.addEventListener('pointerup', release); cv.addEventListener('pointercancel', function(e){ if(S && S.hold && S.hold.id === e.pointerId) S.hold = null; });
 addEventListener('keydown', function(e){
   if(!S || S.over || !running) return;
+  if(e.key === 'Escape' && running){ menu(); return; }   // Esc (Start on a controller) goes back to the level list
   if(e.key === ' ' || e.key === 'b' || e.key === 'B' || e.key === 'ArrowDown'){ e.preventDefault(); if(S.mode === 'fight') doBlock(); else if(S.wait <= 0) advance(); }
   else if(e.key === 'Enter' || e.key === 's' || e.key === 'S' || e.key === 'x' || e.key === 'X'){ if(S.mode === 'fight') doStorm(); else if(e.key === 'Enter' && S.wait <= 0) advance(); }
 });

@@ -163,9 +163,9 @@ html.splashing .splash{display:flex}html.splashing body{overflow:hidden}
     document.getElementById('oBlurb').textContent = g.ready ? g.blurb : g.star + "'s game is still being made. Check back soon!";
     if(g.ready){ play.href = g.url; play.className = 'btn'; play.innerHTML = '&#9654; Play'; play.removeAttribute('aria-disabled'); }
     else { play.removeAttribute('href'); play.className = 'btn off'; play.textContent = 'Coming soon'; play.setAttribute('aria-disabled','true'); }
-    veil.classList.add('on'); (g.ready ? play : document.getElementById('oClose')).focus();
+    veil.classList.add('on'); var first = g.ready ? play : document.getElementById('oClose'); first.focus(); if(window.__bbpad && __bbpad.to) setTimeout(function(){ __bbpad.to(first); }, 60);   // a controller's pointer lands on Play
   }
-  function hide(){ veil.classList.remove('on'); if(last) last.focus(); }
+  function hide(){ veil.classList.remove('on'); if(last){ last.focus(); if(window.__bbpad && __bbpad.to) __bbpad.to(last); } }
   document.getElementById('oClose').addEventListener('click', hide);
   veil.addEventListener('click', function(e){ if(e.target === veil) hide(); });
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && veil.classList.contains('on')) hide(); });
@@ -180,5 +180,6 @@ html.splashing .splash{display:flex}html.splashing body{overflow:hidden}
     sp.addEventListener('click', go); document.addEventListener('keydown', go); document.getElementById('splashGo').focus();
   })();
 </script>
+<script src="gamepad.js?v=2" data-game="library"></script>
 </body>
 </html>

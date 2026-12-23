@@ -602,7 +602,7 @@ function drawBook(){
   var pg = $('page'), p = G.p, h = ''; Array.prototype.forEach.call(document.querySelectorAll('#tabs .btn'), function(b){ b.classList.toggle('cur', b.dataset.t === tab); });
   if(tab === 'quests'){ var act = QORDER.filter(function(id){ return qActive(id); }), done = QORDER.filter(qDone);
     h += '<h3>Quests (tap one to follow it)</h3>'; if(!act.length) h += '<p>No quests right now. Talk to the people of Hearthwick.</p>';
-    act.forEach(function(id){ var q = G.q[id], S = QUESTS[id].st[q.st]; h += '<div class="q' + (G.track === id ? ' cur' : '') + '" data-q="' + id + '">' + spr(QICON[id][0], QICON[id][1], 'l') + '<b>' + QUESTS[id].n + (QUESTS[id].main ? ' (main story)' : '') + '</b><br>' + S.t + (S.n > 1 ? ' (' + q.n + ' of ' + S.n + ')' : '') + '</div>'; });
+    act.forEach(function(id){ var q = G.q[id], S = QUESTS[id].st[q.st]; h += '<div class="q' + (G.track === id ? ' cur' : '') + '" data-pad data-q="' + id + '">' + spr(QICON[id][0], QICON[id][1], 'l') + '<b>' + QUESTS[id].n + (QUESTS[id].main ? ' (main story)' : '') + '</b><br>' + S.t + (S.n > 1 ? ' (' + q.n + ' of ' + S.n + ')' : '') + '</div>'; });
     if(done.length){ h += '<h3>Finished</h3>'; done.forEach(function(id){ h += '<div class="q done">' + spr(QICON[id][0], QICON[id][1], 'l') + '<b>' + QUESTS[id].n + '</b><br>' + QUESTS[id].done + '</div>'; }); } }
   else if(tab === 'hero'){
     if(have('Bethany-turnaround')) h += '<img class="doll" src="tex/Bethany-turnaround.webp" alt="">';
@@ -723,7 +723,10 @@ function begin(state){
 function story(h, p, pic, cb){ $('storyH').textContent = h; $('storyP').innerHTML = p; var s = $('story'); s.classList.toggle('pic', have(pic)); s.style.backgroundImage = have(pic) ? 'linear-gradient(rgba(8,14,12,.55),rgba(8,14,12,.8)),url(tex/' + pic + '.webp)' : ''; var si = $('storyI'), wn = pic === 'story-end' && have('Bethany-win'); si.hidden = !wn; if(wn) si.src = 'tex/Bethany-win.webp'; paused = true; show('story'); $('storyB').onclick = function(){ paused = false; show(null); if(cb) cb(); }; }
 function ending(){ if(document.exitPointerLock) document.exitPointerLock(); story('The Great Lantern is lit!', 'Golden light pours over the Isle of Embermoss. The mosslings scurry back to their burrows, the fen falls quiet, and down in Hearthwick the whole village is cheering your name.<br><br>You finished the main story, Bethany. You can keep exploring, finish the other quests and find every chest.', 'story-end'); beep(392, 1.2, 'triangle', .07, 784); }
 function menu(){ running = false; if(document.exitPointerLock) document.exitPointerLock(); $('contB').style.display = load() ? '' : 'none'; show('title'); }
-$('newB').onclick = function(){ if(load() && !confirm('Start a new adventure? Your saved one will be replaced.')) return; begin(fresh()); save();
+var newArm = 0;
+$('newB').onclick = function(){
+  if(load() && Date.now() > newArm){ newArm = Date.now() + 5000; $('newB').style.minWidth = $('newB').offsetWidth + 'px'; $('newB').textContent = 'Erase save?'; setTimeout(function(){ if(Date.now() >= newArm){ newArm = 0; $('newB').textContent = 'New adventure'; } }, 5100); return; }   // a second press confirms (works with touch and a controller)
+  newArm = 0; $('newB').textContent = 'New adventure'; begin(fresh()); save();
   story('The Isle of Embermoss', 'Your little boat scrapes onto the southern beach. Up the path lies the village of Hearthwick, and above it, on the northern hill, the Great Lantern that has always shone over the island.<br><br>Tonight it is dark. Elder Maren sent for you. Find her in the village.', 'story-intro'); };
 $('contB').onclick = function(){ var s = load(); if(s) begin(s); };
 $('deadB').onclick = revive;

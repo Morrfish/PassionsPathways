@@ -548,7 +548,9 @@ function drawStable(){
   txt('Name', 522, 386, 18, '#ffe14a', 'left');
   button(826, 400, 108, 52, 'Ride!', function(){ saveHorse(); setMode('courses'); }, {size:24});
   txt('Tap the box to type a name', 547, 468, 15, '#f3e2c0', 'left');
+  button(760, 458, 174, 36, 'Pick one for me', function(){ var n; do { n = HNAMES[Math.floor(Math.random()*HNAMES.length)]; } while(n === horse.name); horse.name = n; $('name').value = n; saveHorse(); beep(820, .08, 'sine', .05); }, {size:16, r:10});   // no keyboard needed (controller, TV)
 }
+var HNAMES = ['Biscuit', 'Clover', 'Maple', 'Pepper', 'Daisy', 'Comet', 'Honey', 'Willow', 'Thunder', 'Peaches', 'Juniper', 'Scout', 'Buttercup', 'Shadow', 'Cinnamon', 'Star'];
 
 function drawCourses(){
   var i, x, y;
@@ -664,12 +666,16 @@ function bUp(p){
 // ---------- share code box ----------
 function openShare(show){
   $('share').classList.add('on'); $('codeMsg').textContent = '';
-  var ta = $('code');
+  var ta = $('code'); $('codeP').style.display = show ? 'none' : '';
   if(show){ $('shareT').textContent = 'Share your course'; $('shareP').textContent = 'Send this code to the family. They tap Load code in the builder and paste it in.'; ta.value = my[Bd.slot] || encode(curBuild()); ta.readOnly = true; $('codeA').textContent = 'Copy'; $('codeA').onclick = function(){ ta.select(); var ok = false; try{ ok = document.execCommand('copy'); }catch(e){} if(navigator.clipboard) navigator.clipboard.writeText(ta.value).then(function(){ $('codeMsg').textContent = 'Copied!'; }, function(){}); $('codeMsg').textContent = ok ? 'Copied!' : 'Press and hold the code to copy it.'; }; }
   else { $('shareT').textContent = 'Load a course code'; $('shareP').textContent = 'Paste a code someone sent you, then tap Load. It replaces the course in this slot.'; ta.value = ''; ta.readOnly = false; $('codeA').textContent = 'Load';
     $('codeA').onclick = function(){ var c = decode(ta.value); if(!c){ $('codeMsg').textContent = 'That code does not look right. Check it and try again.'; return; } Bd.items = c.items; Bd.bg = c.bg; Bd.sp = c.sp; Bd.scroll = 300; Bd.dirty = true; bSave(); $('share').classList.remove('on'); bMsg('Course loaded!'); }; }
 }
 $('codeB').onclick = function(){ $('share').classList.remove('on'); };
+$('codeP').onclick = function(){   // paste without a keyboard (controller, TV, phone)
+  var no = function(){ $('codeMsg').textContent = 'Could not read the clipboard here. Tap the box and paste the code in.'; };
+  if(navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(function(t){ if(t){ $('code').value = t.trim(); $('codeMsg').textContent = 'Pasted. Now press Load.'; } else no(); }, no); else no();
+};
 
 // ---------- loop ----------
 function draw(){
