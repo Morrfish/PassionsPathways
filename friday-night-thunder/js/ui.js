@@ -20,7 +20,7 @@ const MODES = [['arcade', 'Thunder Ball · 7 on 7'], ['classic', 'Classic · 11 
 function home() {
   const T = S().teams, ft = FNT.team(S().settings.lastTeam) || T[0];
   const tile = (cls, go, name, sub, extra) => '<button class="tile ' + cls + '" onclick="FNT.ui.go(\'' + go + '\')">' + (extra || '') + '<span class="tl"><b>' + name + '</b><small>' + sub + '</small></span></button>';
-  scr().innerHTML = '<div class="home"><div class="hl"><img class="hlogo" src="art/logo.webp?v=2" alt="Friday Night Thunder"><p>Hometown football under the lights. Build your teams, draw your plays, hit hard.</p></div><div class="tiles">' +
+  scr().innerHTML = '<div class="home"><div class="hl"><img class="hlogo" src="art/logo.webp?v=3" alt="Friday Night Thunder"><p>Hometown football under the lights. Build your teams, draw your plays, hit hard.</p></div><div class="tiles">' +
     tile('t-play', 'play', 'Play Now', '1 to 4 players on any mix of teams', '<span class="feat">' + FNT.logoHTML(ft, 92) + '</span>') +
     tile('t-season', 'seasons', 'Season', 'Regular season and state playoffs') +
     tile('t-teams', 'teams', 'Teams &amp; Players', 'Uniforms, rosters, coaches, mascots') +
