@@ -20,17 +20,19 @@ const MODES = [['arcade', 'Thunder Ball · 7 on 7'], ['classic', 'Classic · 11 
 function home() {
   const T = S().teams, ft = FNT.team(S().settings.lastTeam) || T[0];
   const tile = (cls, go, name, sub, extra) => '<button class="tile ' + cls + '" onclick="FNT.ui.go(\'' + go + '\')">' + (extra || '') + '<span class="tl"><b>' + name + '</b><small>' + sub + '</small></span></button>';
-  scr().innerHTML = '<div class="home"><div class="hl"><img class="hlogo" src="art/logo.jpg?v=1" alt="Friday Night Thunder"><p>Hometown football under the lights. Build your teams, draw your plays, hit hard.</p></div><div class="tiles">' +
-    tile('t-play', 'play', 'Play Now', '1 to 4 players on any mix of teams', '<span class="feat">' + FNT.logoHTML(ft, 150) + '</span>') +
+  scr().innerHTML = '<div class="home"><div class="hl"><img class="hlogo" src="art/logo.webp?v=2" alt="Friday Night Thunder"><p>Hometown football under the lights. Build your teams, draw your plays, hit hard.</p></div><div class="tiles">' +
+    tile('t-play', 'play', 'Play Now', '1 to 4 players on any mix of teams', '<span class="feat">' + FNT.logoHTML(ft, 92) + '</span>') +
     tile('t-season', 'seasons', 'Season', 'Regular season and state playoffs') +
     tile('t-teams', 'teams', 'Teams &amp; Players', 'Uniforms, rosters, coaches, mascots') +
     tile('t-stad', 'stadiums', 'Stadiums', 'Build your own field') +
+    tile('t-mash', 'mash', 'Mascot Mash', 'Play as the mascots') +
     tile('t-plays', 'plays', 'Playbook', 'Draw your own plays') +
     tile('t-help', 'help', 'How to Play', 'Buttons and the hit stick') +
     tile('t-set', 'settings', 'Settings', 'Sound, camera, crowd, backups') +
     '</div></div><div class="foot"><span><i class="kb a">A</i> Select</span><span><i class="kb b">B</i> Back</span><span id="padn"></span></div>';
 }
-U.go = function (name, a, b) { show({ play, seasons, teams, plays: playList, help, settings, stadiums }[name], [a, b]); };
+function mash(a, b) { if (!setup) play(a, b); setup.who = 'mascots'; return play(a, b); }
+U.go = function (name, a, b) { show({ play, mash, seasons, teams, plays: playList, help, settings, stadiums }[name], [a, b]); };
 
 /* =================== stadiums =================== */
 let stEdit = null;
@@ -173,7 +175,7 @@ function seasonView(id) {
   const gameRow = g => '<tr><td>' + nm(g.a) + '</td><td class="num"><b>' + (g.score ? g.score[1] : '') + '</b></td><td style="text-align:center" class="muted">at</td><td>' + nm(g.h) + '</td><td class="num"><b>' + (g.score ? g.score[0] : '') + '</b></td><td class="num">' + (g.score ? '<span class="muted">Final' + (g.ot ? ' (OT)' : '') + '</span>' : '<button class="btn sm go" onclick="FNT.ui.sg(\'' + id + '\',\'play\',\'' + gi(g) + '\')">Play</button> <button class="btn sm" onclick="FNT.ui.sg(\'' + id + '\',\'sim\',\'' + gi(g) + '\')">Sim</button>') + '</td></tr>';
   const lead = (k, lab) => { const p = Object.values(s.pstats).filter(x => x[k] > 0).sort((a, b) => b[k] - a[k]).slice(0, 3); return p.length ? '<tr><th colspan="3">' + lab + '</th></tr>' + p.map(x => '<tr><td>' + esc(x.name) + '</td><td class="muted">' + esc((FNT.team(x.team) || {}).abbr || '') + '</td><td class="num">' + x[k] + '</td></tr>').join('') : ''; };
   let html = bar(s.name, s.champ ? '' : '<button class="btn sm" onclick="FNT.ui.sg(\'' + id + '\',\'week\')">Sim ' + (s.playoffs ? 'this round' : 'this week') + '</button><button class="btn sm" onclick="FNT.ui.sg(\'' + id + '\',\'all\')">Sim the rest</button>');
-  if (s.champ) { const c = FNT.team(s.champ); html += '<div class="card" style="text-align:center;margin-bottom:12px"><div class="ovr" style="font-size:54px">🏆 ' + (s.state ? 'State Champions' : 'Champions') + '</div>' + (c ? FNT.logoHTML(c, 110) + '<h2>' + esc(c.name) + ' ' + esc(c.mascot) + '</h2>' : '') + '</div>'; }
+  if (s.champ) { const c = FNT.team(s.champ); html += '<div class="card champ" style="text-align:center;margin-bottom:12px"><div class="ovr" style="font-size:54px">🏆 ' + (s.state ? 'State Champions' : 'Champions') + '</div>' + (c ? FNT.logoHTML(c, 110) + '<h2>' + esc(c.name) + ' ' + esc(c.mascot) + '</h2>' : '') + '</div>'; }
   html += '<div class="grid g2"><div class="card"><h3>' + (s.champ ? 'Final games' : s.playoffs ? FNT.roundName(s, games) : 'Week ' + (s.week + 1) + ' of ' + s.weeks.length) + '</h3><table>' + (s.champ ? (s.playoffs || [s.weeks[s.weeks.length - 1]]).slice(-1)[0] : games).map(gameRow).join('') + '</table>' +
     (s.playoffs ? s.playoffs.slice(0, s.champ ? -1 : -1).reverse().map(rd => '<h3 style="margin-top:12px">' + FNT.roundName(s, rd) + '</h3><table>' + rd.map(gameRow).join('') + '</table>').join('') : '') + '</div>' +
     '<div class="card"><h3>Standings</h3><table><tr><th>#</th><th>Team</th><th class="num">W</th><th class="num">L</th><th class="num">PF</th><th class="num">PA</th></tr>' + st.map((r, i) => '<tr><td>' + (i + 1) + '</td><td>' + nm(r.id) + '</td><td class="num">' + r.w + '</td><td class="num">' + r.l + '</td><td class="num">' + r.pf + '</td><td class="num">' + r.pa + '</td></tr>').join('') + '</table></div>' +
@@ -403,6 +405,6 @@ function focusMove(dir) {
 FNT.load();
 FNT.loadAssets(p => { const e = $('loadmsg'); if (e) e.textContent = 'Loading the stadium… ' + Math.round(p * 100) + '%'; }).then(() => {
   const pm = {}; if (FNT.assets.player) FNT.assets.player.traverse(o => { if (o.isMesh) pm[o.material.name] = o.material; }); FNT.assets.playerMats = pm;
-  FNT.view.init(); show(home, []);
+  FNT.view.init(); $('menus').classList.remove('loading'); show(home, []);
 });
 })();

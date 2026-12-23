@@ -16,6 +16,7 @@ input,select{font:inherit}
 .logo{object-fit:contain;vertical-align:middle;flex:none}
 
 /* ---------- menus ---------- */
+#menus.loading{background:linear-gradient(180deg,rgba(4,8,20,.35),rgba(4,8,20,.82)),url(art/loading-bg.jpg) center/cover no-repeat #050a18}#menus.loading #screen{margin:auto}
 #menus.peek{background:none;cursor:pointer}#menus.peek #screen{visibility:hidden}
 #menus{position:fixed;inset:0;z-index:10;display:flex;align-items:stretch;justify-content:center;background:radial-gradient(ellipse at 50% 20%,rgba(10,22,52,.5),rgba(4,8,20,.9));overflow:auto;padding:38px 14px 18px}
 #screen{width:min(1180px,100%);margin:auto}
@@ -85,20 +86,22 @@ tr.click{cursor:pointer}tr.click:hover{background:#1c2c52}
 
 /* ---------- home screen and matchup screen ---------- */
 .home{display:grid;grid-template-columns:minmax(240px,.8fr) 1.6fr;gap:22px;align-items:center}
-.hl{text-align:center}.hlogo{width:100%;max-width:470px;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 78%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 78%,transparent 100%)}
+.hl{text-align:center}.hlogo{width:100%;max-width:470px;filter:drop-shadow(0 10px 22px rgba(0,0,0,.6))}
 .hl p{color:#c9d6f2;font-size:15px;margin:2px 12px 0}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:118px;gap:10px}
-.tile{position:relative;overflow:hidden;border:3px solid rgba(255,255,255,.14);border-radius:12px;padding:0;text-align:left;color:#fff;background:linear-gradient(180deg,rgba(3,8,20,0) 30%,rgba(3,8,20,.93)),var(--img) center/cover no-repeat,linear-gradient(135deg,var(--a),var(--b));transition:transform .1s,border-color .12s,box-shadow .12s}
+.tile{position:relative;overflow:hidden;border:3px solid rgba(255,255,255,.14);border-radius:12px;padding:0;text-align:left;color:#fff;background:linear-gradient(180deg,rgba(3,8,20,0) 38%,rgba(3,8,20,.9)),var(--img) var(--pos,center)/cover no-repeat,linear-gradient(135deg,var(--a),var(--b));background-origin:border-box;transition:transform .1s,border-color .12s,box-shadow .12s}
 .tile:hover,.tile:focus-visible{border-color:#ffd23a;outline:none;transform:scale(1.025);box-shadow:0 0 0 3px rgba(255,210,58,.25),0 10px 28px rgba(0,0,0,.55);z-index:1}
 .tile .tl{position:absolute;left:12px;right:10px;bottom:9px;display:flex;flex-direction:column}
 .tile b{font-family:Impact,"Arial Narrow Bold","Arial Black",sans-serif;font-weight:400;font-size:24px;letter-spacing:.04em;text-transform:uppercase;text-shadow:0 2px 4px #000}
 .tile small{font-size:12px;color:#d3dcf2;text-shadow:0 1px 3px #000}
 .t-play{grid-column:span 2;grid-row:span 2;--img:url(art/tile-play.jpg);--a:#0c3a8f;--b:#050b1c}.t-play b{font-size:46px;color:#ffd23a}.t-play small{font-size:14px}
-.t-play .feat{position:absolute;right:14px;top:14px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.7))}
-.t-season{grid-column:span 2;--img:url(art/tile-season.jpg);--a:#8a5a00;--b:#1a1204}
-.t-teams{--img:url(art/tile-teams.jpg);--a:#7a1020;--b:#16060a}.t-stad{--img:url(art/tile-stadiums.jpg);--a:#0f5a34;--b:#04140c}
-.t-plays{grid-column:span 2;--img:url(art/tile-playbook.jpg);--a:#1d3f2a;--b:#07120c}
-.t-help{--img:url(art/tile-howto.jpg);--a:#3b2a78;--b:#0c0820}.t-set{--img:url(art/tile-settings.jpg);--a:#33415c;--b:#0a0f1a}
+.t-play .feat{position:absolute;right:12px;top:12px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.7))}
+.t-season{grid-column:span 2;--pos:center 42%;--img:url(art/tile-season.jpg);--a:#8a5a00;--b:#1a1204}
+.t-teams{--pos:20% 55%;--img:url(art/tile-teams.jpg);--a:#7a1020;--b:#16060a}.t-stad{--pos:center 40%;--img:url(art/tile-stadiums.jpg);--a:#0f5a34;--b:#04140c}
+.t-mash{--pos:center 30%;--img:url(art/tile-mascots.jpg);--a:#5a2a7a;--b:#12081c}
+.champ{background:linear-gradient(180deg,rgba(4,8,20,.25),rgba(4,8,20,.9) 78%),url(art/champions-bg.jpg) center 12%/cover no-repeat;padding-top:230px!important;border-color:#ffd23a!important}
+.t-plays{--pos:center 38%;--img:url(art/tile-playbook.jpg);--a:#1d3f2a;--b:#07120c}
+.t-help{--pos:center 35%;--img:url(art/tile-howto.jpg);--a:#3b2a78;--b:#0c0820}.t-set{--pos:center 60%;--img:url(art/tile-settings.jpg);--a:#33415c;--b:#0a0f1a}
 .foot{display:flex;gap:18px;justify-content:flex-end;margin-top:14px;color:#c9d6f2;font-size:13px;font-weight:700}
 .kb{display:inline-flex;width:22px;height:22px;border-radius:50%;align-items:center;justify-content:center;font-style:normal;font-size:12px;color:#fff;margin-right:4px}.kb.a{background:#16a34a}.kb.b{background:#dc2626}
 .vsx{display:grid;grid-template-columns:1fr 92px 1fr;min-height:360px;border-radius:16px;overflow:hidden;background:#05080f;box-shadow:0 12px 40px rgba(0,0,0,.5)}
@@ -175,20 +178,20 @@ tr.click{cursor:pointer}tr.click:hover{background:#1c2c52}
   <div id="pat" class="hide"></div>
   <div id="pause" class="hide"></div>
 </div>
-<div id="menus"><div id="screen"><div class="title"><img class="hlogo" src="art/logo.jpg?v=1" alt="Friday Night Thunder" style="max-width:520px"><p id="loadmsg">Loading the stadium…</p></div></div></div>
+<div id="menus" class="loading"><div id="screen"><div class="title"><img class="hlogo" src="art/logo.webp?v=2" alt="Friday Night Thunder" style="max-width:520px"><p id="loadmsg">Loading the stadium…</p></div></div></div>
 <div id="toast" class="hide"></div>
 <script src="js/three.min.js"></script>
 <script src="js/GLTFLoader.js"></script>
-<script src="logos/logos.js?v=6"></script>
-<script src="js/data.js?v=6"></script>
-<script src="js/plays.js?v=6"></script>
-<script src="js/input.js?v=6"></script>
-<script src="js/audio.js?v=6"></script>
-<script src="js/sim.js?v=6"></script>
-<script src="js/models.js?v=6"></script>
-<script src="js/game.js?v=6"></script>
-<script src="js/view.js?v=6"></script>
-<script src="js/ui.js?v=6"></script>
+<script src="logos/logos.js?v=7"></script>
+<script src="js/data.js?v=7"></script>
+<script src="js/plays.js?v=7"></script>
+<script src="js/input.js?v=7"></script>
+<script src="js/audio.js?v=7"></script>
+<script src="js/sim.js?v=7"></script>
+<script src="js/models.js?v=7"></script>
+<script src="js/game.js?v=7"></script>
+<script src="js/view.js?v=7"></script>
+<script src="js/ui.js?v=7"></script>
 <script src="../arcade/back.js"></script>
 </body>
 </html>

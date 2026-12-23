@@ -10,7 +10,7 @@ Hometown high school football in 3D, for 1 to 4 players on one screen.
 - **Stadiums.** Every team has its own stadium to change (day, sunset or night, turf color, end zones, track, bleachers, press box, lights, trees), and the Stadiums menu builds new ones from scratch.
 - **Seasons.** Pick the teams, then play or simulate each game. Standings, leaders, and league playoffs or state playoffs (regionals, state semifinals, State Championship).
 - **Mascots, cheerleaders and a crowd.** Each team's mascot (worked out from its mascot name, or picked in the team editor) dances on the sideline with a cheer squad, and a 3D crowd in team colors jumps up when its team scores. Mascot Mash in Play Now puts the mascots on the field as the players.
-- **Menu art.** The home screen tiles and matchup screen use pictures from `art/` when they are there (`tile-play.jpg`, `tile-season.jpg`, `tile-teams.jpg`, `tile-stadiums.jpg`, `tile-playbook.jpg`, `tile-howto.jpg`, `tile-settings.jpg`, `versus-bg.jpg`) and plain colors until then.
+- **Menu art.** The home screen tiles and matchup screen use pictures from `art/` (`loading-bg.jpg`, `champions-bg.jpg`, `tile-mascots.jpg`, `tile-play.jpg`, `tile-season.jpg`, `tile-teams.jpg`, `tile-stadiums.jpg`, `tile-playbook.jpg`, `tile-howto.jpg`, `tile-settings.jpg`, `versus-bg.jpg`). They were made in ChatGPT from the prompts in the owner's Drive folder "Friday Night Thunder Art"; a missing picture falls back to a plain color.
 - **47 local schools built in**, from Hardin, Hancock, Allen and the counties around them.
 
 Everything a player builds is saved in the browser (Settings has a backup file).
