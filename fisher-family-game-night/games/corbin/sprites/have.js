@@ -1,0 +1,1 @@
+KC.HAVE = {courtnee:false};

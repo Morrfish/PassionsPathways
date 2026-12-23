@@ -13,7 +13,8 @@ window.FISHER_GAMES = [
   { id:"caleb", star:"Caleb", title:"Caleb's Power Quest", face:"art/faces/caleb.webp", color:"#1f5fbf",
     blurb:"A long run-and-jump adventure: six powers, gear to equip and fifteen bosses." },
   { id:"corbin", star:"Corbin", title:"Corbin's Kart Clash", face:"art/faces/corbin.webp", color:"#d9731a",
-    blurb:"Kart racing for up to four players: ten tracks, battles, knockouts and a track builder." },
+    url:"games/corbin/", ready:true, cover:"games/corbin/sprites/cover.webp", banner:"games/corbin/sprites/banner.webp",
+    blurb:"Race Corbin and the whole family (plus Sir Waffles, Disco Sloth and other oddballs) around ten cartoon tracks, throw Buckeye Bombs, battle with balloons, and build your own track." },
   { id:"toby", star:"Toby", title:"Toby Rules the House", face:"art/toby/face.webp", color:"#c9691c",
     url:"games/toby/", ready:true, cover:"games/toby/sprites/cover.webp", banner:"games/toby/sprites/banner.webp",
     blurb:"Be Toby, the very old and very dignified orange tabby who runs the Fisher house: nap everywhere, knock things off shelves, and boss the whole family through 15 silly cat jobs." }

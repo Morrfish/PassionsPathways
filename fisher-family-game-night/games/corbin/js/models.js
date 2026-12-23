@@ -1,0 +1,239 @@
+// Corbin's Kart Clash - the 3D karts, racers and hats, all built from simple shapes in code.
+// Each kart is one merged mesh and each racer another, to keep the number of draw calls small.
+'use strict';
+(function(){
+  var PI = Math.PI;
+  function shade(hex, k){ var c = new T.Color(hex); c.multiplyScalar(k); return '#' + c.getHexString(); }
+
+  // ---- 12 kart bodies. c1 paint, c2 second colour, dk dark trim. Forward is +z.
+  var BODY = [
+    function(b, c1, c2, dk){ // 0 classic go-kart
+      b.box(1.5, 0.2, 2.9, 0, 0.36, 0, dk); b.box(0.9, 0.34, 1.1, 0, 0.6, 1.0, c1); b.add('box', 0.86, 0.3, 0.7, 0, 0.72, 0.55, c1, -0.5, 0, 0);
+      b.box(2.0, 0.24, 0.32, 0, 0.36, 1.55, c2); b.box(0.32, 0.32, 1.3, -0.86, 0.5, 0.05, c1); b.box(0.32, 0.32, 1.3, 0.86, 0.5, 0.05, c1);
+      b.box(0.9, 1.0, 0.2, 0, 0.95, -0.72, dk); b.box(0.9, 0.5, 0.6, 0, 0.6, -1.2, '#8d9399'); b.add('tor', 0.5, 0.5, 0.5, 0, 1.3, -0.86, c2, 0, 0, 0);
+      return {hood:[0.79, 1.05, 0], rear:[0.62, -1.52]};
+    },
+    function(b, c1, c2, dk){ // 1 off-road buggy
+      b.box(1.6, 0.6, 2.7, 0, 0.72, 0, c1); b.box(1.2, 0.3, 0.9, 0, 1.1, 0.85, c1); b.box(1.9, 0.2, 0.3, 0, 0.6, 1.5, '#8d9399');
+      [[-0.75, 0.2], [0.75, 0.2], [-0.75, -1.1], [0.75, -1.1]].forEach(function(p){ b.cyl(0.07, 1.3, p[0], 1.65, p[1], c2, 0, 0, 0, 'cyl6'); });
+      b.box(1.6, 0.12, 0.12, 0, 2.3, 0.2, c2); b.box(1.6, 0.12, 0.12, 0, 2.3, -1.1, c2); b.box(0.12, 0.12, 1.4, -0.75, 2.3, -0.45, c2); b.box(0.12, 0.12, 1.4, 0.75, 2.3, -0.45, c2);
+      for(var i = -1; i <= 1; i++) b.sph(0.17, i*0.4, 2.48, 0.2, '#ffe08a', 1, 1);
+      b.box(0.9, 0.9, 0.2, 0, 1.2, -0.75, dk);
+      return {hood:[1.26, 0.85, 0], rear:[0.75, -1.37], lift:0.18, rs:1.15};
+    },
+    function(b, c1, c2, dk){ // 2 sleek low racer
+      b.box(1.8, 0.3, 3.1, 0, 0.42, 0, c1); b.add('box', 1.3, 0.3, 1.4, 0, 0.62, 0.85, c1, 0.16, 0, 0); b.box(1.9, 0.12, 0.5, 0, 0.3, 1.6, c2);
+      b.box(0.3, 0.3, 1.6, -0.8, 0.62, -0.5, c1); b.box(0.3, 0.3, 1.6, 0.8, 0.62, -0.5, c1); b.box(0.9, 0.8, 0.2, 0, 0.9, -0.72, dk);
+      b.box(0.1, 0.7, 0.3, -0.6, 1.0, -1.4, c2); b.box(0.1, 0.7, 0.3, 0.6, 1.0, -1.4, c2); b.box(2.0, 0.1, 0.55, 0, 1.4, -1.42, c1);
+      return {hood:[0.82, 0.9, 0.16], rear:[0.5, -1.57]};
+    },
+    function(b, c1, c2, dk){ // 3 bathtub
+      b.box(1.7, 0.9, 2.8, 0, 0.82, 0, c1); b.box(1.84, 0.16, 2.94, 0, 1.3, 0, c2); b.box(1.4, 0.1, 2.5, 0, 1.33, 0, dk);
+      b.cyl(0.07, 1.5, 0.5, 2.0, -1.3, '#c9ccd2', 0, 0, 0, 'cyl6'); b.add('cyl6', 0.07, 0.6, 0.07, 0.5, 2.72, -1.05, '#c9ccd2', PI/2, 0, 0); b.cyl(0.22, 0.12, 0.5, 2.62, -0.78, '#c9ccd2');
+      [[-0.7, 1.1], [0.7, 1.1], [-0.7, -1.1], [0.7, -1.1]].forEach(function(p){ b.sph(0.2, p[0], 0.32, p[1], '#e8c860', 1, 1); });
+      return {hood:[1.4, 1.0, 0], rear:[0.85, -1.42], seat:0.1};
+    },
+    function(b, c1, c2, dk){ // 4 sneaker
+      b.box(1.8, 0.3, 3.2, 0, 0.38, 0, '#f4f4f4'); b.box(1.6, 0.8, 1.9, 0, 0.92, -0.6, c1); b.add('sph', 0.82, 0.55, 0.95, 0, 0.72, 0.9, c2, 0, 0, 0);
+      b.add('box', 1.2, 0.3, 1.0, 0, 1.1, 0.25, c1, 0.55, 0, 0); for(var i = 0; i < 3; i++) b.add('box', 0.9, 0.08, 0.12, 0, 1.0 + i*0.14, 0.52 - i*0.2, '#f4f4f4', 0.55, 0, 0);
+      b.add('tor', 0.22, 0.22, 0.22, 0, 1.55, -1.55, c2, 0, PI/2, 0); b.box(1.62, 0.2, 0.4, 0, 1.3, -1.4, c2);
+      return {hood:[1.0, 0.95, 0.3], rear:[0.9, -1.56]};
+    },
+    function(b, c1, c2, dk){ // 5 wagon
+      b.box(1.8, 0.62, 2.9, 0, 0.78, 0, c1); b.box(1.9, 0.12, 3.0, 0, 1.12, 0, c2); b.box(1.5, 0.1, 2.6, 0, 1.14, 0, dk);
+      b.add('cyl6', 0.07, 1.9, 0.07, 0, 1.8, -1.7, dk, -0.35, 0, 0); b.add('tor', 0.24, 0.24, 0.24, 0, 2.75, -2.0, dk, 0, 0, 0);
+      return {hood:[1.2, 1.05, 0], rear:[0.78, -1.47], seat:0.05};
+    },
+    function(b, c1, c2, dk){ // 6 tractor
+      b.box(1.0, 0.85, 1.6, 0, 0.98, 0.75, c1); b.box(0.9, 0.7, 0.1, 0, 0.95, 1.57, dk); b.box(1.5, 0.3, 2.0, 0, 0.5, -0.5, dk);
+      b.cyl(0.09, 1.1, 0.3, 1.9, 1.1, '#3a3f4a', 0, 0, 0, 'cyl6'); b.cyl(0.13, 0.25, 0.3, 2.5, 1.1, '#3a3f4a', 0, 0, 0, 'cyl6');
+      b.add('box', 0.5, 0.14, 1.3, -0.95, 1.38, -1.0, c1, 0, 0, 0); b.add('box', 0.5, 0.14, 1.3, 0.95, 1.38, -1.0, c1, 0, 0, 0);
+      b.box(0.9, 0.8, 0.2, 0, 1.0, -0.8, c2); b.sph(0.14, -0.38, 1.1, 1.6, '#ffe08a', 1, 1); b.sph(0.14, 0.38, 1.1, 1.6, '#ffe08a', 1, 1);
+      return {hood:[1.42, 0.75, 0], rear:[0.9, -0.92], rs:1.55, lift:0.05};
+    },
+    function(b, c1, c2, dk){ // 7 rocket
+      b.add('cyl', 0.72, 2.5, 0.72, 0, 0.9, -0.1, c1, PI/2, 0, 0); b.add('cone', 0.72, 1.1, 0.72, 0, 0.9, 1.7, c2, PI/2, 0, 0); b.add('cyl', 0.55, 0.5, 0.55, 0, 0.9, -1.55, '#3a3f4a', PI/2, 0, 0);
+      b.add('box', 0.12, 1.0, 0.9, 0, 1.75, -1.1, c2, -0.4, 0, 0); b.add('box', 1.0, 0.12, 0.9, -1.0, 0.8, -1.0, c2, 0, 0.4, 0); b.add('box', 1.0, 0.12, 0.9, 1.0, 0.8, -1.0, c2, 0, -0.4, 0);
+      b.sph(0.2, -0.7, 0.95, 0.6, '#9fe0ff', 1, 1); b.sph(0.2, 0.7, 0.95, 0.6, '#9fe0ff', 1, 1);
+      return {hood:[1.63, 0.6, 0], rear:[0.9, -1.82], seat:0.15};
+    },
+    function(b, c1, c2, dk){ // 8 shopping cart
+      b.box(1.6, 0.14, 2.4, 0, 0.62, 0, c1);
+      [[-0.8, 1.2], [0.8, 1.2], [-0.8, -1.2], [0.8, -1.2]].forEach(function(p){ b.cyl(0.06, 1.3, p[0], 1.25, p[1], c1, 0, 0, 0, 'cyl6'); });
+      for(var i = 0; i < 3; i++){ var y = 1.0 + i*0.42; b.box(1.66, 0.08, 0.08, 0, y, 1.2, c1); b.box(1.66, 0.08, 0.08, 0, y, -1.2, c1); b.box(0.08, 0.08, 2.4, -0.8, y, 0, c1); b.box(0.08, 0.08, 2.4, 0.8, y, 0, c1); }
+      for(i = -2; i <= 2; i++){ b.box(0.06, 1.2, 0.06, -0.8, 1.25, i*0.45, c1); b.box(0.06, 1.2, 0.06, 0.8, 1.25, i*0.45, c1); }
+      b.add('cyl6', 0.07, 0.8, 0.07, -0.8, 2.1, -1.45, c1, -0.6, 0, 0); b.add('cyl6', 0.07, 0.8, 0.07, 0.8, 2.1, -1.45, c1, -0.6, 0, 0); b.add('cyl', 0.1, 1.8, 0.1, 0, 2.42, -1.68, c2, 0, 0, PI/2);
+      return {hood:[0.72, 0.6, 0], rear:[1.3, -1.25], seat:0.12};
+    },
+    function(b, c1, c2, dk){ // 9 hot dog
+      b.add('sph', 0.8, 0.55, 1.75, -0.42, 0.75, 0, '#e2a23a', 0, 0, 0); b.add('sph', 0.8, 0.55, 1.75, 0.42, 0.75, 0, '#e2a23a', 0, 0, 0);
+      b.add('sph', 0.5, 0.45, 1.95, 0, 1.0, 0.1, c1, 0, 0, 0);
+      for(var i = 0; i < 5; i++) b.add('box', 0.5, 0.08, 0.14, 0, 1.44 - Math.abs(i - 1)*0.03, 1.5 - i*0.3, '#f2c400', 0, i % 2 ? 0.7 : -0.7, 0);
+      return {hood:[1.3, 1.6, 0.3], rear:[0.8, -1.7], seat:0.12, nohood:1};
+    },
+    function(b, c1, c2, dk){ // 10 school bus
+      b.box(1.8, 1.0, 2.3, 0, 0.95, -0.4, c1); b.box(1.6, 0.7, 0.9, 0, 0.8, 1.15, c1); b.box(1.9, 0.14, 2.4, 0, 0.62, -0.4, dk); b.box(1.4, 0.5, 0.08, 0, 0.8, 1.61, dk);
+      for(var i = 0; i < 3; i++){ b.box(0.06, 0.38, 0.5, -0.91, 1.15, -1.15 + i*0.7, '#2c3a4a'); b.box(0.06, 0.38, 0.5, 0.91, 1.15, -1.15 + i*0.7, '#2c3a4a'); }
+      b.box(1.7, 0.5, 0.08, 0, 1.7, 0.72, '#9fd0ff'); b.box(1.82, 0.12, 0.2, 0, 1.5, -1.5, c2); b.sph(0.13, -0.6, 0.85, 1.62, '#ffe08a', 1, 1); b.sph(0.13, 0.6, 0.85, 1.62, '#ffe08a', 1, 1);
+      b.box(1.86, 0.1, 2.36, 0, 0.75, -0.4, dk);
+      return {hood:[1.17, 1.15, 0], rear:[0.95, -1.57], seat:0.1};
+    },
+    function(b, c1, c2, dk){ // 11 football helmet
+      b.add('sph', 1.25, 1.15, 1.5, 0, 1.0, -0.35, c1, 0, 0, 0); b.box(1.9, 0.5, 2.6, 0, 0.5, 0, dk); b.add('box', 0.3, 0.1, 2.3, 0, 2.12, -0.4, c2, 0.06, 0, 0);
+      for(var i = 0; i < 3; i++) b.box(1.9, 0.1, 0.1, 0, 0.7 + i*0.38, 1.36, '#c9ccd2');
+      b.box(0.1, 0.9, 0.1, -0.5, 1.05, 1.36, '#c9ccd2'); b.box(0.1, 0.9, 0.1, 0.5, 1.05, 1.36, '#c9ccd2'); b.box(0.1, 0.1, 1.0, -0.95, 1.1, 0.9, '#c9ccd2'); b.box(0.1, 0.1, 1.0, 0.95, 1.1, 0.9, '#c9ccd2');
+      return {hood:[2.17, -0.3, 0.06], rear:[0.9, -1.84], seat:-0.05, inside:1, nohood:1};
+    }
+  ];
+
+  function wheels(b, w, info){
+    var rs = info.rs || 1, tire = w.tire || '#2a2c30';
+    [[-1, 1.0, 1], [1, 1.0, 1], [-1, -1.05, rs], [1, -1.05, rs]].forEach(function(p){
+      var r = w.r*p[2], x = p[0]*(0.98 + w.w/2);
+      b.add('cyl', r, w.w, r, x, r, p[1], tire, 0, 0, PI/2); b.add('cyl', r*0.55, w.w + 0.06, r*0.55, x, r, p[1], w.hub, 0, 0, PI/2);
+    });
+  }
+
+  // ---- hats (1-8): cx, y is the top of the head, r the head radius
+  function hat(b, id, y, r, z, c){
+    z = z || 0;
+    if(id === 1){ b.sph(r*1.16, 0, y - r*0.92, z, c || '#f4f4f4', 1, 1); b.box(r*1.5, r*0.5, 0.2, 0, y - r*0.85, z + r*1.02, '#22262c'); }
+    else if(id === 2){ b.add('dome', r*1.06, r*0.95, r*1.06, 0, y - r*0.55, z, c || '#f4f4f4'); b.box(r*1.3, 0.08, r*0.9, 0, y - r*0.5, z + r*1.2, c || '#f4f4f4'); }
+    else if(id === 3){ b.cyl(r*1.9, 0.1, 0, y - r*0.35, z, '#9a6234'); b.cyl(r*0.95, r*0.9, 0, y + r*0.05, z, '#8a5630'); b.cyl(r*0.97, 0.14, 0, y - r*0.2, z, '#5a3418'); }
+    else if(id === 4){ b.add('dome', r*1.05, r*0.9, r*1.05, 0, y - r*0.5, z, '#e02b2b'); b.add('dome', r*1.07, r*0.6, r*0.5, 0, y - r*0.5, z, '#ffd23a'); b.cyl(0.05, 0.3, 0, y + r*0.5, z, '#e02b2b', 0, 0, 0, 'cyl6'); b.box(r*1.6, 0.05, 0.22, 0, y + r*0.82, z, '#ffd23a', 0.5); }
+    else if(id === 5){ b.cyl(r*0.9, r*0.5, 0, y - r*0.1, z, '#ffd23a'); for(var i = 0; i < 5; i++){ var a = i*PI*2/5; b.sph(r*0.2, Math.sin(a)*r*0.85, y + r*0.3, z + Math.cos(a)*r*0.85, '#ffd23a', 1, 1); } b.cyl(r*0.7, r*0.3, 0, y + r*0.1, z, '#c8102e'); }
+    else if(id === 6){ b.cyl(r*0.8, r*0.8, 0, y, z, '#f8f8f8'); b.sph(r*1.05, 0, y + r*0.75, z, '#f8f8f8', 0.7, 1); }
+    else if(id === 7){ b.add('dome', r*1.08, r*1.0, r*1.08, 0, y - r*0.55, z, '#9a9da4'); b.cyl(r*1.1, 0.16, 0, y - r*0.45, z, '#e8b83a'); b.add('cone', r*0.25, r*1.0, r*0.25, -r*1.15, y, z, '#f4ecd0', 0, 0, 0.6); b.add('cone', r*0.25, r*1.0, r*0.25, r*1.15, y, z, '#f4ecd0', 0, 0, -0.6); }
+    else if(id === 8){ b.add('dome', r*1.1, r*1.1, r*1.1, 0, y - r*0.5, z, '#6b2f16'); b.cyl(r*0.55, 0.1, 0, y + r*0.52, z, '#d9b27a'); for(var k = 0; k < 4; k++){ var a2 = k*PI/2 + 0.6; b.add('sphLo', r*0.5, 0.08, r*0.25, Math.sin(a2)*r*1.05, y - r*0.45, z + Math.cos(a2)*r*1.05, '#3f9a3a', 0, a2, 0); } }
+  }
+
+  function person(b, R, suit, trim, hatId, hatC){
+    var sk = R.skin, y0 = 0.55;
+    b.cyl(0.36, 0.72, 0, y0 + 0.4, 0, suit); b.box(0.2, 0.6, 0.06, 0, y0 + 0.42, 0.35, trim); b.box(0.86, 0.14, 0.4, 0, y0 + 0.76, 0, '#f2c400');
+    b.add('box', 0.18, 0.18, 0.75, -0.42, y0 + 0.5, 0.32, suit, 0.35, 0.25, 0); b.add('box', 0.18, 0.18, 0.75, 0.42, y0 + 0.5, 0.32, suit, 0.35, -0.25, 0);
+    b.sph(0.13, -0.3, y0 + 0.38, 0.66, sk, 1, 1, true); b.sph(0.13, 0.3, y0 + 0.38, 0.66, sk, 1, 1, true);
+    var hy = y0 + 1.28, hr = 0.5;
+    b.sph(hr, 0, hy, 0, sk, 1, 1); b.sph(0.1, -hr, hy - 0.03, 0, sk, 1, 1, true); b.sph(0.1, hr, hy - 0.03, 0, sk, 1, 1, true);
+    b.sph(0.06, -0.17, hy + 0.04, 0.46, '#2a1a12', 1, 1, true); b.sph(0.06, 0.17, hy + 0.04, 0.46, '#2a1a12', 1, 1, true);
+    b.box(0.22, 0.05, 0.05, 0, hy - 0.2, 0.46, '#a8443a');
+    if(R.style === 'short' || R.style === 'long' || R.style === 'curly') b.add('dome', hr*1.06, hr*1.04, hr*1.08, 0, hy + 0.02, -0.04, R.hair, -0.25, 0, 0);
+    if(R.style === 'long'){ b.box(0.9, 0.95, 0.3, 0, hy - 0.4, -0.38, R.hair); b.box(0.2, 0.7, 0.5, -0.47, hy - 0.3, -0.1, R.hair); b.box(0.2, 0.7, 0.5, 0.47, hy - 0.3, -0.1, R.hair); }
+    if(R.style === 'curly'){ for(var i = 0; i < 9; i++){ var a = i/9*PI*2; b.sph(0.26, Math.sin(a)*0.5, hy + (i % 2)*0.2 - 0.05, Math.cos(a)*0.42 - 0.1, R.hair, 1, 1, true); } b.sph(0.3, 0, hy + 0.42, -0.05, R.hair, 1, 1, true); }
+    if(R.style === 'bald'){ b.add('tor', hr*0.98, hr*0.98, hr*1.3, 0, hy - 0.05, -0.06, R.hair, PI/2 + 0.3, 0, 0); }
+    if(R.beard){ b.add('sphLo', 0.36, 0.26, 0.2, 0, hy - 0.3, 0.3, R.hair, 0, 0, 0); }
+    if(R.glasses){ b.box(0.22, 0.16, 0.04, -0.18, hy + 0.04, 0.49, R.glasses); b.box(0.22, 0.16, 0.04, 0.18, hy + 0.04, 0.49, R.glasses); b.box(0.16, 0.04, 0.04, 0, hy + 0.06, 0.49, R.glasses); b.sph(0.05, -0.18, hy + 0.04, 0.5, '#2a1a12', 1, 1, true); b.sph(0.05, 0.18, hy + 0.04, 0.5, '#2a1a12', 1, 1, true); }
+    if(R.id === 'courtnee'){ b.box(0.22, 0.12, 0.05, -0.16, y0 + 0.56, 0.36, '#5dff3b'); }   // the game controller patch
+    if(R.id === 'erica'){ b.sph(0.1, 0, y0 + 0.6, 0.36, '#f2c400', 1, 0.3, true); }
+    if(hatId) hat(b, hatId, hy + hr, hr, 0, hatC);
+  }
+  function eyes(b, x, y, z, r, c){ b.sph(r, -x, y, z, '#ffffff', 1, 0.6, true); b.sph(r, x, y, z, '#ffffff', 1, 0.6, true); b.sph(r*0.5, -x, y, z + r*0.5, c || '#2a1a12', 1, 0.6, true); b.sph(r*0.5, x, y, z + r*0.5, c || '#2a1a12', 1, 0.6, true); }
+  var WEIRD = {
+    waffles:function(b, R, suit, trim, h){
+      b.add('cyl', 0.62, 0.34, 0.62, 0, 1.45, 0, '#e2a23a', PI/2, 0, 0); for(var i = -1; i <= 1; i++){ b.box(0.05, 1.0, 0.36, i*0.3, 1.45, 0, '#c4822a'); b.box(1.0, 0.05, 0.36, 0, 1.45 + i*0.3, 0, '#c4822a'); }
+      eyes(b, 0.2, 1.6, 0.2, 0.12); b.box(0.3, 0.1, 0.05, 0, 1.3, 0.2, '#a8443a');
+      b.box(0.7, 0.5, 0.4, 0, 0.75, 0, suit); b.box(0.26, 0.2, 0.26, -0.6, 1.2, 0, '#ffe066'); b.box(0.26, 0.2, 0.26, 0.6, 1.2, 0, '#ffe066'); b.box(0.9, 0.9, 0.06, 0, 1.0, -0.26, '#c8102e');
+      b.cyl(0.05, 1.8, 0.82, 1.3, 0.3, '#9a9da4', 0, 0, 0, 'cyl6'); b.sph(0.16, 0.82, 2.2, 0.3, '#e08a1e', 1.6, 1, true);
+      if(!h){ b.add('dome', 0.5, 0.5, 0.4, 0, 1.92, 0, '#b8bec4'); b.sph(0.22, 0, 2.5, -0.2, '#c8102e', 1.4, 1.6, true); }
+      return [2.2, 0.45];
+    },
+    sloth:function(b, R, suit, trim, h){
+      b.sph(0.52, 0, 0.95, 0, '#8a5a34', 1.1, 0.9); b.sph(0.46, 0, 1.75, 0, '#8a5a34', 1, 1); b.sph(0.36, 0, 1.72, 0.2, '#d9b88a', 0.9, 0.7);
+      b.box(0.3, 0.26, 0.06, -0.2, 1.8, 0.47, '#ffd23a'); b.box(0.3, 0.26, 0.06, 0.2, 1.8, 0.47, '#ffd23a'); b.box(0.18, 0.14, 0.07, -0.2, 1.8, 0.48, '#5a2a8a'); b.box(0.18, 0.14, 0.07, 0.2, 1.8, 0.48, '#5a2a8a');
+      b.sph(0.08, 0, 1.66, 0.5, '#2a1a12', 1, 1, true); b.box(0.5, 0.6, 0.94, 0, 1.0, 0, suit); b.sph(0.12, 0, 1.15, 0.5, '#d8dce4', 1, 1, true);
+      b.add('box', 0.2, 0.2, 0.8, -0.5, 1.05, 0.3, '#8a5a34', 0.35, 0.2, 0); b.add('box', 0.2, 0.2, 0.8, 0.5, 1.05, 0.3, '#8a5a34', 0.35, -0.2, 0);
+      return [2.2, 0.46];
+    },
+    grandma:function(b, R, suit, trim, h){
+      b.cyl(0.32, 0.6, 0, 0.9, 0, suit); b.box(0.16, 0.5, 0.06, 0, 0.9, 0.31, trim); b.sph(0.44, 0, 1.6, 0, '#f2c8a8', 1, 1);
+      if(!h){ for(var i = 0; i < 7; i++){ var a = i/7*PI*2; b.sph(0.24, Math.sin(a)*0.4, 1.78, Math.cos(a)*0.36 - 0.1, '#e4e4ea', 1, 1, true); } b.sph(0.26, 0, 2.08, -0.1, '#e4e4ea', 1, 1, true); }
+      b.box(0.2, 0.16, 0.04, -0.17, 1.64, 0.43, '#22262c'); b.box(0.2, 0.16, 0.04, 0.17, 1.64, 0.43, '#22262c'); b.box(0.2, 0.05, 0.05, 0, 1.44, 0.42, '#a8443a');
+      b.cyl(0.2, 0.7, -0.3, 1.0, -0.42, '#c8102e'); b.cyl(0.2, 0.7, 0.3, 1.0, -0.42, '#c8102e'); b.cone(0.2, 0.3, -0.3, 1.5, -0.42, '#c8102e'); b.cone(0.2, 0.3, 0.3, 1.5, -0.42, '#c8102e'); b.cyl(0.16, 0.14, -0.3, 0.6, -0.42, '#ffd23a'); b.cyl(0.16, 0.14, 0.3, 0.6, -0.42, '#ffd23a');
+      b.add('box', 0.16, 0.16, 0.7, -0.38, 1.0, 0.3, suit, 0.35, 0.25, 0); b.add('box', 0.16, 0.16, 0.7, 0.38, 1.0, 0.3, suit, 0.35, -0.25, 0);
+      return [2.06, 0.44];
+    },
+    pickle:function(b, R, suit, trim, h){
+      b.cyl(0.4, 1.0, 0, 1.3, 0, '#5f9a2c'); b.sph(0.4, 0, 1.8, 0, '#5f9a2c', 1, 1); b.sph(0.4, 0, 0.8, 0, '#5f9a2c', 1, 1);
+      for(var i = 0; i < 6; i++) b.sph(0.07, Math.sin(i*2.1)*0.39, 1.0 + i*0.16, Math.cos(i*2.1)*0.39, '#4a7f20', 1, 1, true);
+      b.sph(0.1, 0.16, 1.8, 0.36, '#ffffff', 1, 0.5, true); b.sph(0.05, 0.16, 1.8, 0.42, '#2a1a12', 1, 1, true); b.box(0.2, 0.16, 0.05, -0.16, 1.8, 0.4, '#22262c'); b.box(0.84, 0.05, 0.84, 0, 1.92, 0, '#22262c'); b.box(0.26, 0.08, 0.05, 0, 1.56, 0.4, '#a8443a');
+      b.cyl(0.46, 0.6, 0, 0.9, 0, suit); b.box(0.1, 0.5, 0.06, 0, 0.9, 0.46, trim);
+      b.add('box', 0.18, 0.18, 0.7, -0.5, 1.0, 0.3, suit, 0.35, 0.25, 0); b.add('box', 0.18, 0.18, 0.7, 0.5, 1.0, 0.3, suit, 0.35, -0.25, 0);
+      if(!h){ b.box(1.3, 0.12, 0.7, 0, 2.2, 0, '#2a2c30'); b.add('cone', 0.5, 0.5, 0.3, 0, 2.5, 0, '#2a2c30', 0, 0, 0); b.box(1.32, 0.06, 0.72, 0, 2.26, 0, '#f2c400'); }
+      return [2.2, 0.4];
+    },
+    bigfoot:function(b, R, suit, trim, h){
+      b.sph(0.66, 0, 1.05, 0, '#7a4a26', 1.15, 0.9); b.sph(0.52, 0, 2.0, 0, '#7a4a26', 1, 1); b.sph(0.36, 0, 1.96, 0.26, '#e0aa80', 0.9, 0.6);
+      eyes(b, 0.15, 2.06, 0.5, 0.08); b.sph(0.09, 0, 1.94, 0.56, '#d09070', 1, 1, true); b.box(0.3, 0.06, 0.05, 0, 1.78, 0.5, '#a8443a');
+      b.box(0.56, 0.7, 1.1, -0.34, 1.15, 0, suit); b.box(0.56, 0.7, 1.1, 0.34, 1.15, 0, suit); b.sph(0.4, 0, 1.1, 0.34, '#96633a', 1.2, 0.5, true);
+      b.add('box', 0.26, 0.26, 0.9, -0.72, 1.15, 0.3, '#7a4a26', 0.35, 0.2, 0); b.add('box', 0.26, 0.26, 0.9, 0.72, 1.15, 0.3, '#7a4a26', 0.35, -0.2, 0);
+      if(!h){ b.add('dome', 0.34, 0.3, 0.34, 0, 2.42, 0, '#c8102e'); b.box(0.4, 0.05, 0.3, 0, 2.44, 0.34, '#a7b1b7'); }
+      return [2.52, 0.5];
+    },
+    cluck:function(b, R, suit, trim, h){
+      b.sph(0.56, 0, 1.0, 0, '#a7b1b7', 1, 1); b.sph(0.46, 0, 1.78, 0.05, '#b8bec4', 1, 1); eyes(b, 0.2, 1.88, 0.4, 0.15);
+      b.add('cone', 0.16, 0.36, 0.16, 0, 1.7, 0.6, '#f2c400', PI/2, 0, 0); b.sph(0.1, 0, 1.52, 0.46, '#c8102e', 1.4, 1, true);
+      if(!h){ for(var i = -1; i <= 1; i++) b.sph(0.16, 0, 2.3 - Math.abs(i)*0.06, i*0.2, '#e8243a', 1.3, 1, true); }
+      b.box(0.3, 0.26, 0.06, 0, 1.0, 0.55, '#ffd23a'); b.add('box', 0.12, 0.6, 0.5, -0.6, 1.0, 0, '#c8102e', 0.3, 0, 0); b.add('box', 0.12, 0.6, 0.5, 0.6, 1.0, 0, '#c8102e', 0.3, 0, 0);
+      b.add('box', 0.1, 0.5, 0.5, 0, 1.3, -0.62, '#c8102e', -0.6, 0, 0); b.sph(0.1, -0.5, 1.8, 0.05, '#8d9399', 1, 1, true); b.sph(0.1, 0.5, 1.8, 0.05, '#8d9399', 1, 1, true);
+      return [2.24, 0.46];
+    },
+    noodle:function(b, R, suit, trim, h){
+      b.add('dome', 0.6, 0.6, 0.6, 0, 2.0, 0, '#f4f1e8', PI, 0, 0); b.cyl(0.62, 0.1, 0, 2.0, 0, '#d11f3a');
+      if(!h){ for(var i = 0; i < 7; i++){ var a = i/7*PI*2; b.add('tor', 0.2, 0.2, 0.2, Math.sin(a)*0.3, 2.14, Math.cos(a)*0.3, '#f2c94a', PI/2 + 0.4, a, 0); } b.sph(0.16, 0.2, 2.24, -0.1, '#ffffff', 0.6, 1, true); b.sph(0.08, 0.2, 2.3, -0.1, '#f2a41e', 0.6, 1, true); }
+      eyes(b, 0.17, 1.76, 0.44, 0.09, '#2f7d3a'); b.box(0.26, 0.2, 0.03, -0.17, 1.76, 0.5, '#22262c'); b.box(0.26, 0.2, 0.03, 0.17, 1.76, 0.5, '#22262c'); b.box(0.2, 0.05, 0.05, 0, 1.56, 0.4, '#a8443a');
+      b.cyl(0.34, 0.7, 0, 0.95, 0, suit); b.box(0.24, 0.12, 0.06, 0, 1.24, 0.33, '#d11f3a');
+      b.add('cyl6', 0.07, 0.75, 0.07, -0.42, 1.0, 0.3, '#f2c94a', PI/2 - 0.35, 0, 0); b.add('cyl6', 0.07, 0.75, 0.07, 0.42, 1.0, 0.3, '#f2c94a', PI/2 - 0.35, 0, 0); b.add('cyl6', 0.03, 1.0, 0.03, 0.62, 1.5, 0.3, '#8a5a2c', 0.2, 0, -0.3);
+      return [2.2, 0.56];
+    },
+    zib:function(b, R, suit, trim, h){
+      b.sph(0.56, 0, 1.72, 0, '#8fd61f', 0.8, 0.9); b.add('cone', 0.14, 0.5, 0.1, -0.68, 1.74, 0, '#8fd61f', 0, 0, PI/2); b.add('cone', 0.14, 0.5, 0.1, 0.68, 1.74, 0, '#8fd61f', 0, 0, -PI/2);
+      for(var i = -1; i <= 1; i++){ b.sph(0.13, i*0.26, 1.82 + (i ? 0 : 0.05), 0.42, '#ffffff', 1, 0.6, true); b.sph(0.065, i*0.26, 1.82 + (i ? 0 : 0.05), 0.5, '#2f7d3a', 1, 0.6, true); }
+      b.box(0.28, 0.07, 0.05, 0, 1.52, 0.44, '#a8443a');
+      if(!h){ b.cyl(0.03, 0.4, 0, 2.3, 0, '#8fd61f', 0, 0, 0, 'cyl6'); b.sph(0.1, 0, 2.54, 0, '#ffe24a', 1, 1, true); }
+      b.cyl(0.3, 0.62, 0, 0.9, 0, suit); b.box(0.16, 0.5, 0.06, 0, 0.9, 0.29, trim); b.box(0.5, 0.56, 0.3, 0, 0.95, -0.42, '#c8102e'); b.box(0.3, 0.2, 0.06, 0, 0.9, -0.58, '#f2c400');
+      b.add('box', 0.14, 0.14, 0.7, -0.36, 0.95, 0.3, '#8fd61f', 0.35, 0.25, 0); b.add('box', 0.14, 0.14, 0.7, 0.36, 0.95, 0.3, '#8fd61f', 0.35, -0.25, 0);
+      return [2.18, 0.5];
+    }
+  };
+
+  var shadowGeo = null, shadowMat = null, stickerMats = {}, bubbleGeo = null;
+  // a full kart with its racer. prof: {racer, suit, hat, kart, wheels, paint, pattern, sticker, trail}
+  KC.makeKart = function(prof){
+    var R = KC.racer(prof.racer), g = new T.Group(), tilt = new T.Group(), b = new KC.Batch();
+    var c1 = prof.paint || R.paint, pat = prof.pattern || 0, c2 = pat === 2 ? '#f4f4f4' : shade(c1, 0.62), dk = '#2a2c30';
+    var ki = prof.kart == null ? R.kart : prof.kart, info = BODY[ki](b, c1, c2, dk);
+    var lift = info.lift || 0;
+    if(pat === 1 && !info.nohood){ b.add('box', 0.3, 0.04, 1.1, 0, info.hood[0] + 0.01, info.hood[1], '#f4f4f4', -(info.hood[2] || 0), 0, 0); }
+    wheels(b, KC.WHEELS[prof.wheels || 0], info);
+    b.add('cyl6', 0.04, 0.6, 0.04, 0, 1.0 + (info.seat || 0), 0.5, dk, 0.9, 0, 0); b.add('tor', 0.26, 0.26, 0.2, 0, 1.22 + (info.seat || 0), 0.72, dk, -0.65, 0, 0);
+    var body = b.mesh(); tilt.add(body);
+    var rb = new KC.Batch(), hatId = prof.hat == null ? (R.hat || 0) : prof.hat, top;
+    if(WEIRD[R.id]) top = WEIRD[R.id](rb, R, prof.suit || R.suit, R.trim, hatId); else { person(rb, R, prof.suit || R.suit, R.trim, hatId, hatId === 2 && R.id === 'courtnee' ? '#1b1d22' : null); top = null; }
+    if(top && hatId) hat(rb, hatId, top[0], top[1], 0);
+    var racer = rb.mesh(); racer.position.set(0, (info.seat || 0) - 0.02, -0.25); tilt.add(racer);
+    // sticker: flat on the hood and upright on the back
+    if(prof.sticker){
+      var sm = stickerMats[prof.sticker] || (stickerMats[prof.sticker] = new T.MeshBasicMaterial({map:KC.tex('sprites/sticker-' + prof.sticker + '.webp', false), transparent:true, alphaTest:0.3, side:T.DoubleSide}));
+      if(!info.nohood){ var s1 = new T.Mesh(new T.PlaneGeometry(0.75, 0.75), sm); s1.rotation.x = -PI/2 + (info.hood[2] ? -info.hood[2] : 0); s1.rotation.z = PI; s1.position.set(0, info.hood[0] + 0.03, info.hood[1]); tilt.add(s1); }
+      var s2 = new T.Mesh(new T.PlaneGeometry(0.8, 0.8), sm); s2.rotation.y = PI; s2.position.set(0, info.rear[0] + 0.1, info.rear[1] - 0.03); tilt.add(s2);
+    }
+    tilt.position.y = lift; g.add(tilt);
+    if(!shadowGeo){ shadowGeo = new T.CircleGeometry(1.5, 14); shadowMat = new T.MeshBasicMaterial({color:'#000000', transparent:true, opacity:0.28, depthWrite:false}); }
+    var sh = new T.Mesh(shadowGeo, shadowMat); sh.rotation.x = -PI/2; sh.position.y = 0.09; sh.scale.set(1, 1.25, 1); g.add(sh);
+    // drift sparks and boost flame share one small unlit mesh each
+    var fb = new KC.Batch(); fb.box(0.3, 0.3, 0.5, -1.1, 0.25, -1.3, '#ffffff').box(0.3, 0.3, 0.5, 1.1, 0.25, -1.3, '#ffffff');
+    var sparks = fb.mesh(new T.MeshBasicMaterial({color:'#5dd6ff'})); sparks.visible = false; g.add(sparks);
+    var fl = new KC.Batch(); fl.add('cone', 0.42, 1.8, 0.42, 0, 0.7, -2.5, '#ffffff', -PI/2, 0, 0);
+    var flame = fl.mesh(new T.MeshBasicMaterial({color:prof.trail || '#ffd23a', transparent:true, opacity:0.85})); flame.visible = false; g.add(flame);
+    return {group:g, tilt:tilt, body:body, racer:racer, shadow:sh, sparks:sparks, flame:flame, top:(top ? top[0] : 2.33) + lift, info:info};
+  };
+  KC.bubbleMesh = function(){
+    if(!bubbleGeo) bubbleGeo = new T.SphereGeometry(2.1, 12, 8);
+    return new T.Mesh(bubbleGeo, new T.MeshBasicMaterial({color:'#9fe8ff', transparent:true, opacity:0.32, depthWrite:false}));
+  };
+  KC.balloons = function(color){
+    var b = new KC.Batch(), g = new T.Group(), out = [];
+    for(var i = 0; i < 3; i++){ var bb = new KC.Batch(); bb.sph(0.5, 0, 0, 0, color, 1.2, 1); bb.cyl(0.02, 1.3, 0, -1.2, 0, '#ffffff', 0, 0, 0, 'cyl6'); var m = bb.mesh(); m.position.set((i - 1)*0.75, 3.6 + (i % 2)*0.35, -1.1); g.add(m); out.push(m); }
+    g.userData.list = out; return g;
+  };
+  KC.PCOL = ['#ff3b4f', '#3b8bff', '#ffd23a', '#3fd65a'];
+})();
