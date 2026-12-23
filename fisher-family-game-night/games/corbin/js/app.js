@@ -137,7 +137,7 @@
     A.grid = {cols:cols, rows:rows};
     A.views.forEach(function(v, i){
       var c = i % cols, r = Math.floor(i/cols); v.x = Math.round(A.fw*c/cols); v.y = Math.round(A.fh*r/rows); v.w = Math.round(A.fw/cols); v.h = Math.round(A.fh/rows);
-      if(v.el){ v.el.style.cssText = 'left:' + v.x + 'px;top:' + v.y + 'px;width:' + v.w + 'px;height:' + v.h + 'px;--v:' + (Math.min(v.h, v.w*0.62)/100) + 'px'; v.el.className = 'vp' + (c < cols - 1 ? ' line-r' : '') + (r < rows - 1 ? ' line-b' : '') + (n > 1 ? ' small' : ''); }
+      if(v.el){ v.el.style.cssText = 'left:' + v.x + 'px;top:' + v.y + 'px;width:' + v.w + 'px;height:' + v.h + 'px;--v:' + (Math.min(v.h, v.w*0.62)/100) + 'px'; v.el.className = 'vp' + (c < cols - 1 ? ' line-r' : '') + (r < rows - 1 ? ' line-b' : '') + (n > 1 ? ' small' : '') + (n > 1 && r === 0 && c === cols - 1 ? ' tr' : ''); }
       if(v.cam){ v.cam.aspect = v.w/v.h; v.baseFov = v.cam.aspect < 1 ? 78 : v.cam.aspect < 1.5 ? 68 : 60; v.cam.updateProjectionMatrix(); }
       if(v.map){ var ms = Math.round(Math.min(v.h, v.w*0.62)*0.3); v.map.width = v.map.height = Math.min(220, Math.max(90, ms)); v.mapDirty = true; }
     });
@@ -184,7 +184,7 @@
   KC.reactSrc = function(id, kind){
     if(KC.HAVE && KC.HAVE.react && kind){
       if(id === 'courtnee') return 'sprites/face-courtnee-' + kind + '.webp';
-      if(FAMILY[id] && kind !== 'lose') return 'sprites/face-' + id + '-' + kind + '.webp';
+      if(FAMILY[id] && (kind !== 'lose' || KC.HAVE.lose)) return 'sprites/face-' + id + '-' + kind + '.webp';
     }
     return KC.faceSrc(id);
   };
@@ -290,6 +290,19 @@
     renderer.setScissorTest(false); renderer.clear(); frame.style.backgroundImage = '';
     if(!keepUi) KC.music('menu');
   };
+  // A still picture of the race as it stands, from behind and above one kart: the results screen puts it behind the
+  // dancing winner. Returns a data URL, or null if anything goes wrong (the garage picture is used then).
+  A.snapshot = function(k){
+    var G = A.race; if(!G || !k) return null;
+    try{
+      var c = A.snapCam || (A.snapCam = new T.PerspectiveCamera(58, 1, 1, 1400)), sn = Math.sin(k.h), cs = Math.cos(k.h);
+      c.aspect = A.fw/A.fh; c.updateProjectionMatrix(); c.up.set(0, 1, 0); c.position.set(k.x - sn*15 + cs*5, k.y + 9, k.z - cs*15 - sn*5); c.lookAt(k.x + sn*10, k.y + 1, k.z + cs*10);
+      G.tr.sky.position.x = c.position.x; G.tr.sky.position.z = c.position.z; if(G.tr.def.sky !== 'room') G.tr.sky.position.y = c.position.y - 40;
+      renderer.setScissorTest(false); renderer.setViewport(0, 0, A.fw, A.fh); renderer.clear(); renderer.render(G.scene, c);
+      return cv.toDataURL('image/jpeg', 0.72);
+    }catch(e){ return null; }
+  };
+  A.backdrop = function(url){ frame.style.backgroundImage = url ? 'url(' + url + ')' : ''; };
   A.pause = function(p){ if(!A.race || A.race.state === 'done') return; A.paused = p; if(p){ A.show('pause'); KC.engine(0, false); } else A.show(null); };
   $('pauseB').addEventListener('click', function(){ A.pause(true); });
 
@@ -328,7 +341,7 @@
       });
       if(A.views.length === 3){ var gx = A.fw/2, tv = A.tvCam || (A.tvCam = new T.PerspectiveCamera(50, 1, 1, 1400)), lead = G.order[0]; tv.aspect = (A.fw/2)/(A.fh/2); tv.updateProjectionMatrix(); tv.position.set(lead.x - 18, lead.y + 46, lead.z - 18); tv.up.set(0, 1, 0); tv.lookAt(lead.x, lead.y, lead.z); renderer.setViewport(gx, 0, A.fw/2, A.fh/2); renderer.setScissor(gx, 0, A.fw/2, A.fh/2); renderer.clear(); renderer.render(G.scene, tv); }
     } else if(PV.on && PV.model){
-      if(PV.dance >= 0){ PV.t += dt; KC.dance(PV.model, PV.dance, PV.t, KC.reduced); } else PV.model.group.rotation.y += dt*PV.spin;
+      if(PV.dance >= 0){ PV.t += dt; KC.dance(PV.model, PV.dance, PV.t, KC.reduced); } else { PV.model.group.rotation.y += dt*PV.spin; KC.spinWheels(PV.model, 0, 0, performance.now()/1000); }
       var r = PV.rect, x = r[0]*A.fw, w = r[2]*A.fw, h = r[3]*A.fh, y2 = A.fh - r[1]*A.fh - h;
       renderer.setScissorTest(true); renderer.setViewport(x, y2, w, h); renderer.setScissor(x, y2, w, h); renderer.clear();
       PV.cam.aspect = w/h; PV.cam.fov = PV.cam.aspect < 1 ? 46 : 36; PV.cam.updateProjectionMatrix(); PV.cam.position.set(0, 2.9, (PV.cam.aspect < 1.25 ? 10.4 : 8.2)*(PV.dance >= 0 ? 1.12 : 1)); PV.cam.lookAt(0, PV.dance >= 0 ? 1.15 : 0.9, 0);
