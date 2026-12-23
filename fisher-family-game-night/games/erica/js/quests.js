@@ -9,7 +9,7 @@ function near(p, r, yr){ return W.dist(p, pl) < r && Math.abs((p.y || 0) - pl.y)
 // ---------- step types ----------
 var TY = {
   talk:{
-    begin:function(st, s){ var n = st.npc = W.npc(s.who); if(!n) return done(); if(s.at){ var p = W.loc(s.at, 2); W.placeNpc(n, p.x, p.z); } else if(n.fam && n.state !== 'follow'){ n.path = null; n.state = 'stay'; } W.setMark(n, s.icon || 'problem'); },
+    begin:function(st, s){ var n = st.npc = W.npc(s.who); if(!n) return done(); if(s.at){ var p = W.loc(s.at, 2); W.placeNpc(n, p.x, p.z); } else if(n.fam && n.state !== 'follow'){ W.settle(n); n.state = 'stay'; } W.setMark(n, s.icon || 'problem'); },
     target:function(st){ return st.npc; },
     interact:function(st, s){ var n = st.npc; if(n && near(n, 3.4, 4)) return {label:'Talk', fn:function(){ E.ui.say(s.lines, done); }}; },
     end:function(st){ if(st.npc){ W.setMark(st.npc, null); if(st.npc.fam && st.npc.state === 'stay') st.npc.state = 'idle'; } }
@@ -162,21 +162,25 @@ var CHAT = {
   corbin:[['corbin', 'happy', 'Vroom vroom! I\u2019m the fastest racer in Ohio!'], ['corbin', 'happy', 'Mom, watch this! ...Okay, you missed it. Watch again!']],
   farmer:[['farmer', '', 'Corn\u2019s knee-high by the Fourth of July. Good year so far.'], ['farmer', '', 'If you ever need a tractor moved, well... I hear you\u2019re mighty strong.']],
   teacher:[['teacher', '', 'Your kids are a joy, Erica. Mostly. Corbin did bring a frog to class.']], mail:[['mail', '', 'Neither rain nor snow nor loose dogs. Well, sometimes loose dogs.']],
-  cook:[['cook', '', 'Pie of the day is cherry, hon. It\u2019s always cherry.']], busdriver:[['busdriver', '', 'Thirty years driving this route and I have never been late. Okay, twice.']], mayor:[['mayor', '', 'This town is lucky to have you, Erica. Don\u2019t think we haven\u2019t noticed.']]
+  cook:[['cook', '', 'Pie of the day is cherry, hon. It\u2019s always cherry.']], busdriver:[['busdriver', '', 'Thirty years driving this route and I have never been late. Okay, twice.']], mayor:[['mayor', '', 'This town is lucky to have you, Erica. Don\u2019t think we haven\u2019t noticed.']],
+  courtnee:[['courtnee', 'happy', 'Welcome to the Game Shop! Every game on these shelves was made for somebody I love.'], ['courtnee', 'talking', 'I made a game for each one of you, you know. Yours is my favorite. Don\u2019t tell the others.'], ['courtnee', 'laughing', 'Corbin beat me at checkers again. I let him win. That is my story and I am sticking to it.'], ['courtnee', 'thankful', 'Best part of running a game shop? Family game night. Tell Gideon to bring the popcorn.']]
 };
+var VISIT = [['courtnee', 'happy', 'Just dropped by to say hi! I brought a new board game for the kids.'], ['courtnee', 'laughing', 'I was in the neighborhood. Okay, I walked here on purpose. Is there pie?'], ['courtnee', 'thankful', 'This house looks great, Erica. You built a real home here.']];
+function wantish(n){ return n.fam || n.id === 'courtnee'; }
 Q.talk = function(n){
-  if(Q.cur){ E.ui.say([CHAT[n.id][0]]); return; }
-  if(n.pending){ var p = n.pending; n.pending = null; W.setMark(n, null); startSide(p, n.fam ? 'want' : 'small', n); return; }
-  var L = CHAT[n.id]; E.ui.say([L[Math.floor(Math.random()*L.length)]]);
+  var L = n.id === 'courtnee' && n.visiting ? VISIT : CHAT[n.id];
+  if(Q.cur){ E.ui.say([L[0]]); return; }
+  if(n.pending){ var p = n.pending; n.pending = null; W.setMark(n, null); startSide(p, wantish(n) ? 'want' : 'small', n); return; }
+  E.ui.say([L[Math.floor(Math.random()*L.length)]]);
 };
-function eligible(list){ return list.filter(function(d){ return (d.req || []).every(E.hasPower) && (!d.need || W.T.anchors[d.need]); }); }
+function eligible(list){ return list.filter(function(d){ return (d.req || []).every(E.hasPower) && (!d.need || d.need.split('|').some(function(k){ return !!W.T.anchors[k]; })); }); }
 Q.update = function(dt, frozen){
   var c = Q.cur;
   if(!c){
     var pend = null; W.npcs.forEach(function(n){ if(n.pending) pend = n; });
     W.target = pend && W.dist(pend, pl) > 4 ? pend : null;
-    if(!pend){ Q.idleT -= dt; if(Q.idleT <= 0){ Q.idleT = 30; var fam = Math.random() < .5, pool = W.npcs.filter(function(n){ return n.fam === fam; }), n = pool[Math.floor(Math.random()*pool.length)];
-        if(n){ var list = eligible(fam ? Q.WANTS.filter(function(d){ return !d.who || d.who === n.id; }) : Q.SMALL.filter(function(d){ return !d.who || d.who === n.id; })); if(list.length){ n.pending = list[Math.floor(Math.random()*list.length)]; W.setMark(n, fam ? 'heart' : 'problem'); E.sfx('ding'); E.ui.toast(fam ? '\u2665 ' + E.NAMES[n.id] + ' wants something.' : '! ' + E.NAMES[n.id] + ' needs help.'); } } } }
+    if(!pend){ Q.idleT -= dt; if(Q.idleT <= 0){ Q.idleT = 30; var fam = Math.random() < .5, pool = W.npcs.filter(function(n){ return !!wantish(n) === fam; }), n = pool[Math.floor(Math.random()*pool.length)];
+        if(n){ var list = eligible(fam ? Q.WANTS.filter(function(d){ return d.who ? d.who === n.id : n.fam; }) : Q.SMALL.filter(function(d){ return !d.who || d.who === n.id; })); if(list.length){ n.pending = list[Math.floor(Math.random()*list.length)]; W.setMark(n, fam ? 'heart' : 'problem'); if(n.fam) W.settle(n); E.sfx('ding'); E.ui.toast(fam ? '\u2665 ' + E.NAMES[n.id] + ' wants something.' : '! ' + E.NAMES[n.id] + ' needs help.'); } } } }
     return;
   }
   var st = c.st; if(!st) return;
@@ -313,7 +317,7 @@ Q.SMALL = [
  {title:'Runaway dog', req:['speed'], intro:L(['mail', '', 'That dog is loose again! He\u2019s too quick for me.']), who:'mail', steps:[{t:'catch', obj:'dog', at:'npc:mail', follow:1, need:'speed', text:'Catch the runaway dog'}, {t:'talk', who:'mail', text:'Bring him back to Joe', lines:L(['mail', '', 'Good boy. Bad boy. Good boy.'])}]},
  {title:'Tree across the road', req:['strength'], intro:L(['farmer', '', 'A tree came down across the road. Nobody can get through!']), who:'farmer', steps:[{t:'carry', obj:'log', heavy:1, from:'road', to:'lawn', need:'strength', text:'Lift the tree and carry it off the road'}]},
  {title:'Tractor in the mud', req:['strength'], need:'barn', intro:L(['farmer', '', 'Got the tractor stuck clear up to the axles.']), who:'farmer', steps:[{t:'carry', obj:'tractor', heavy:1, from:'field', to:'b:barn', under:'mud', rad:2.2, need:'strength', text:'Carry the tractor back to the barn'}]},
- {title:'Cat up high', req:['flight'], intro:L(['teacher', '', 'There\u2019s a kitten stuck way up high, and she won\u2019t come down!']), who:'teacher', steps:[{t:'carry', obj:'cat', arg:0x8a8a90, from:'top:watertower|elevator|church|school|shop', to:'npc:teacher', need:'flight', text:'Fly up, get the kitten and bring her to Miss Penny'}]},
+ {title:'Cat up high', req:['flight'], need:'watertower|elevator|church|school|shop', intro:L(['teacher', '', 'There\u2019s a kitten stuck way up high, and she won\u2019t come down!']), who:'teacher', steps:[{t:'carry', obj:'cat', arg:0x8a8a90, from:'top:watertower|elevator|church|school|shop', to:'npc:teacher', need:'flight', text:'Fly up, get the kitten and bring her to Miss Penny'}]},
  {title:'Street lamps out', req:['fixit'], intro:L(['mayor', '', 'Two street lamps have gone dark.']), who:'mayor', steps:[{t:'fix', obj:'lampfix', n:2, at:'main', spread:14, need:'fixit', sparkY:3.4, text:'Fix the street lamps'}]},
  {title:'Flat bus tire', req:['fixit'], need:'school', intro:L(['busdriver', '', 'Flat tire, and the kids get out in ten minutes!']), who:'busdriver', steps:[{t:'fix', obj:'tire', at:'b:school', need:'fixit', sparkY:.3, text:'Fix the flat tire at the school'}]},
  {title:'Elevator jam', req:['fixit', 'flight'], need:'elevator', intro:L(['farmer', '', 'The grain elevator\u2019s jammed up at the very top again.']), who:'farmer', steps:[{t:'fix', obj:'gear', at:'top:elevator', need:'fixit', sparkY:.6, text:'Fly to the top of the elevator and fix the gear'}]},
@@ -339,6 +343,14 @@ Q.WANTS = [
  {title:'Lights out', intro:L(['caleb', 'upset', 'The power went out! My game didn\u2019t save!']), who:'caleb', steps:[{t:'use', obj:'breaker', at:'home.yard', verb:'Flip', text:'Flip the breaker outside the house'}], thanks:'And we\u2019re back!'},
  {title:'Raccoon in the attic', req:['speed'], intro:L(['corbin', 'upset', 'There\u2019s a raccoon! It was in the attic and now it\u2019s in the yard!']), who:'corbin', steps:[{t:'catch', obj:'raccoon', at:'home.yard', need:'speed', speed:8, text:'Catch the raccoon'}], thanks:'It went back to the woods.'},
  {title:'Guests are coming', intro:L(['gideon', 'upset', 'People are coming over and the house is a mess!']), who:'gideon', steps:[{t:'tidy', n:6, at:'home.in', text:'Tidy up the house (pick things up, or use Telekinesis)'}], thanks:'Spotless!'},
+ // Uncle Courtnee and his game shop
+ {title:'Board game delivery', who:'courtnee', intro:L(['courtnee', 'worried', 'The delivery truck left my new board games way down the street. Three big boxes! Could you help me carry them?'], ['erica', 'happy', 'Of course. What are uncles for? Wait. What are nieces for?']), steps:[{t:'carry', obj:'box', n:3, from:'away:npc:courtnee', to:'npc:courtnee', spread:3, text:'Carry the boxes of board games to Uncle Courtnee'}], thanks:'Game night is saved!'},
+ {title:'Family game night', who:'courtnee', intro:L(['courtnee', 'happy', 'Game night is tonight and I want the whole family there. Would you invite them for me?']), steps:[
+   {t:'talk', who:'gideon', icon:'heart', text:'Invite Gideon to game night', lines:L(['erica', 'happy', 'Uncle Courtnee is having game night tonight. You in?'], ['gideon', 'happy', 'Is there popcorn? Then I am in.'])},
+   {t:'talk', who:'corbin', icon:'heart', text:'Invite the kids to game night', lines:L(['corbin', 'happy', 'GAME NIGHT! I call the race car piece!'], ['claire', 'happy', 'We\u2019re coming! I\u2019ll bring my lucky dice.'])},
+   {t:'talk', who:'courtnee', icon:'heart', text:'Tell Uncle Courtnee everyone is coming', lines:L(['erica', 'laughing', 'They said yes before I finished asking.'], ['courtnee', 'laughing', 'Ha! That\u2019s my family. I\u2019ll set up the big table.'])}], thanks:'See you at game night!'},
+ {title:'Calling all players', who:'courtnee', req:['shout'], intro:L(['courtnee', 'talking', 'The game is set up and the snacks are out, but nobody is here yet. If only someone had a really loud voice...'], ['erica', 'laughing', 'I might know somebody.']), steps:[{t:'shout', need:'shout', text:'Use Super Mom Shout to call the family to game night'}], thanks:'Everybody\u2019s here. Roll the dice!'},
+ {title:'The missing game piece', who:'courtnee', req:['xray'], intro:L(['courtnee', 'surprised', 'I dropped a game piece and it rolled away somewhere. I can\u2019t sell a game with a piece missing!']), steps:[{t:'find', obj:'toy', arg:0xba0c2f, at:'npc:courtnee', spread:10, need:'xray', text:'Use X-Ray Vision to find the lost game piece near Uncle Courtnee'}], thanks:'You have a good eye!'},
  {title:'Broken furnace', req:['fixit'], intro:L(['claire', 'upset', 'Mom, it\u2019s freezing in here. I think the furnace broke!']), who:'claire', steps:[{t:'fix', obj:'furnace', wx:'snow', at:'home.yard', need:'fixit', smoke:1, text:'Fix the furnace unit beside the house'}], thanks:'Toasty warm.'}
 ];
 })();

@@ -22,7 +22,31 @@ E.OUTFIT = {
   pants:[0x2f4a7a, 0x3a3a44, 0x8a6a4a, 0xa7b1b7, 0x4a7a4a, 0x7a2a3a], cape:[0xba0c2f, 0xf2c400, 0x2f5ad0, 0x8a3ab0, 0x2f9a5a, 0xe86a9a, 0xffffff, 0x20b0c0, 0xf07a20, 0x2a2a30]
 };
 E.outfitLock = function(kind, i){ var need = kind === 'cape' ? [0, 0, 2, 3, 4, 5, 6, 7, 8, 9][i] : kind === 'pants' ? [0, 0, 2, 3, 4, 6][i] : [0, 0, 0, 2, 3, 4, 5, 7][i]; return E.heartLevel().lvl < need ? need : 0; };
-E.ericaDef = function(){ var d = {}, b = G.PEOPLE.erica, o = E.S.outfit, k; for(k in b) d[k] = b[k]; d.shirt = E.OUTFIT.shirt[o.shirt] || b.shirt; d.sleeve = E.OUTFIT.sleeve[o.sleeve] || b.sleeve; d.pants = E.OUTFIT.pants[o.pants] || b.pants; return d; };
+// whole outfits (the pictures on the closet cards). 'Everyday' is the raglan shirt and jeans whose colours the player picks.
+var JEANS = 0x34507e, JCUFF = 0x5f7dab;
+E.LOOKS = [
+  {id:'classic', n:'Everyday', need:0},
+  {id:'sweater', n:'Cozy sweater', need:0, def:{shirt:0xefe6d2, sleeve:0xefe6d2, lower:0xefe6d2, ribs:0xdccfb4, hem:0xe4d9c0, pants:JEANS, cuff:JCUFF, shoes:0xf5f5f5}},
+  {id:'gameday', n:'Game day', need:0, def:{shirt:0xba0c2f, sleeve:0x8d9199, lower:0x8d9199, armStripes:[0xba0c2f, 0xffffff], wrist:0xba0c2f, hem:0x9a0a26, zip:0xe8e8e8, scarf:[0xba0c2f, 0xa7b1b7], pants:JEANS, cuff:JCUFF, shoes:0xf5f5f5}},
+  {id:'sundress', n:'Sundress', need:2, def:{shirt:0xc8262e, sleeve:0xc8262e, short:1, skirt:{col:0xc8262e, len:.5, flare:.37}, dots:0xfff0d8, belt:0xa3141e, bow:1, vneck:1, bare:1, sandal:1, shoes:0x9a5a30}},
+  {id:'workout', n:'Workout', need:3, def:{shirt:0x8a8d94, sleeve:0x8a8d94, lower:0x8a8d94, zip:0x5a5d64, tee:0xba0c2f, hem:0x7c7f86, pants:0x2a2a30, shoes:0x9da0a8, sole:0xba0c2f}},
+  {id:'garden', n:'Gardener', need:4, def:{shirt:0xd96a66, sleeve:0xd96a66, plaid:[0xf6ead8, 0xa83030], apron:{col:0x5f7a3a, pocket:0x4f6a2e, len:.4, stuff:'garden'}, hat:{col:0xe6c878, band:0x3a3a44}, gloves:0xe8dcc0, pants:JEANS, cuff:JCUFF, boot:0x7a5a38, shoes:0x7a5a38}},
+  {id:'evening', n:'Evening dress', need:6, def:{shirt:0x1f2a55, sleeve:0x36437a, lower:0x36437a, skirt:{col:0x1f2a55, len:.68, flare:.43}, belt:0x2c3a70, vneck:1, necklace:0xf2c400, bare:1, shoes:0x1f2a55}}
+];
+E.CAPES = [{id:'cape-long', n:'Long cape', need:0}, {id:'cape-short', n:'Short cape', need:2}, {id:'cape-hood', n:'Hooded cloak', need:5}, {id:'cape-scarf', n:'Hero scarf', need:3}];
+E.EXTRAS = [{id:'mask', n:'Mask', need:0}, {id:'tiara', n:'Tiara', need:3}, {id:'heart', n:'Heart badge', need:0}, {id:'star', n:'Star badge', need:4}];
+E.needLock = function(need){ return E.heartLevel().lvl < need ? need : 0; };
+// old saves have no look / cape style / extras: they read as 0 (the outfit they already had)
+E.ericaDef = function(){
+  var d = {}, b = G.PEOPLE.erica, o = E.S.outfit, k, look = E.LOOKS[o.look | 0] || E.LOOKS[0];
+  for(k in b) d[k] = b[k];
+  if(look.def){ for(k in look.def) d[k] = look.def[k]; }
+  else { d.shirt = E.OUTFIT.shirt[o.shirt] || b.shirt; d.sleeve = E.OUTFIT.sleeve[o.sleeve] || b.sleeve; d.pants = E.OUTFIT.pants[o.pants] || b.pants; d.cuff = undefined; }
+  var hc = E.OUTFIT.cape[o.cape] || E.OUTFIT.cape[0];
+  if(o.mask) d.mask = hc; if(o.tiara) d.tiara = 0xf2c400; if(o.badge) d.emblem = {t:o.badge === 2 ? 'star' : 'heart', col:hc === d.shirt ? 0xf2c400 : hc};
+  return d;
+};
+E.dressErica = function(P2){ var o = E.S.outfit; P2.setCape(o.capeOn ? E.OUTFIT.cape[o.cape] : null, o.capeStyle | 0); };
 
 var scene, camera, renderer, sun, hemi, skyMesh, sparks, beam, beacon, wxPts, wxPos, snowPlane, icoTex = {};
 var solids = [], plates = [], hash = {}, HS = 8;
@@ -108,7 +132,7 @@ W.unload = function(){
   W.ents.slice().forEach(function(e){ W.removeEnt(e); }); W.npcs.forEach(function(n){ scene.remove(n.P.g); G.dispose(n.P.g); }); W.npcs = [];
   ['Tg', 'h1', 'h2', 'hr'].forEach(function(k){ if(W[k]){ G.dispose(W[k]); W[k] = null; } });
   if(pl.P){ scene.remove(pl.P.g); G.dispose(pl.P.g); pl.P = null; }
-  decor = []; solids = []; plates = []; hash = {}; chan = null; beam.visible = false; W.target = null; pl.carry = null; pl.veh = null; pl.fly = false; pl.speedOn = false; W.loaded = false;
+  decor = []; solids = []; plates = []; hash = {}; chan = null; beam.visible = false; W.target = null; W.gameShop = null; pl.carry = null; pl.veh = null; pl.fly = false; pl.speedOn = false; W.loaded = false;
   if(W.xray){ W.xray = false; G.setXray(false); } W.freezeT = 0; followT = 0;
 };
 function yardTown(){ var t = {id:'yard', name:'Your yard', w:12, h:12, tiles:new Uint8Array(144), blds:[{t:'home', x:4, y:4, r:0, c:0}]}; [[1, 1], [9, 2], [2, 9], [10, 9], [0, 5], [6, 0]].forEach(function(p, i){ t.blds.push({t:i % 3 ? 'tree' : 'pine', x:p[0], y:p[1], r:0, c:i}); }); for(var i = 0; i < 12; i++) t.tiles[11*12 + i] = 1; return t; }
@@ -121,7 +145,7 @@ W.load = function(id, opt){
   solids = Tb.solids.concat(H.solids); plates = H.plates; hash = {}; solids.forEach(addHash);
   W.half = {x:town.w*TW.CELL/2 + 70, z:town.h*TW.CELL/2 + 70};
   // Erica
-  pl.P = G.person(E.ericaDef()); pl.P.setCape(E.S.outfit.capeOn ? E.OUTFIT.cape[E.S.outfit.cape] : null); scene.add(pl.P.g);
+  pl.P = G.person(E.ericaDef()); E.dressErica(pl.P); scene.add(pl.P.g);
   var ddx = H.door.x - H.door.ix, ddz = H.door.z - H.door.iz, ddl = Math.hypot(ddx, ddz) || 1;
   var sp = opt.inside ? {x:H.door.ix, z:H.door.iz} : W.freeSpot(H.door.x + ddx/ddl*3, H.door.z + ddz/ddl*3, .5);
   pl.x = sp.x; pl.z = sp.z; pl.y = 0; pl.vy = 0; pl.yaw = Math.atan2(ddx, ddz); cam.yaw = pl.yaw + Math.PI; cam.pitch = .22; cam.fp = !!E.S.fp; cam.k = 1;
@@ -137,12 +161,49 @@ W.load = function(id, opt){
     for(k in spots){ var a2 = null; spots[k].some(function(tp, j){ var L = A[tp]; if(L && L.length){ a2 = L[(used + j) % L.length]; return true; } return false; }); used++;
       var q = a2 ? W.freeSpot(a2.front.x + (used % 3 - 1)*2.2, a2.front.z + (used % 2)*1.5, .5) : W.freeSpot(hp.x + 20 + used*3, hp.z + 16, .5);
       addNpc(k, q.x, q.z, false); }
+    gameShop(A, hp);
   }
   // the family
   ['gideon', 'claire', 'caleb', 'corbin'].forEach(function(id2, i){ var c = H.free.length ? H.free[(i*7 + 3) % H.free.length] : {x:H.door.x + i - 1.5, z:H.door.z + 1}; addNpc(id2, c.x, c.z, true); });
   W.setWx('day'); W.loaded = true; pl.inside = 0;
   if(E.Q) E.Q.onLoad();
   W.syncHud(); pl.P.g.position.set(pl.x, pl.y, pl.z); pl.P.g.rotation.y = pl.yaw; updateCamera(0);
+};
+// Uncle Courtnee's Game Shop: the first Main Street shop gets his sign (a little stand by Erica's house if the town has no shop), and he stands out front.
+var signTex = null;
+function shopSign(){
+  if(signTex) return signTex;
+  var c = document.createElement('canvas'); c.width = 512; c.height = 96; var x = c.getContext('2d');
+  x.fillStyle = '#f6ecd2'; x.fillRect(0, 0, 512, 96); x.strokeStyle = '#ba0c2f'; x.lineWidth = 8; x.strokeRect(6, 6, 500, 84);
+  x.fillStyle = '#ba0c2f'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = 'bold 21px "Trebuchet MS", "Segoe UI", sans-serif'; x.fillText('UNCLE COURTNEE\u2019S', 256, 30);
+  x.fillStyle = '#2b2f36'; x.font = 'bold 37px "Trebuchet MS", "Segoe UI", sans-serif'; x.fillText('GAME SHOP', 256, 63);
+  [[40, 48, '#ba0c2f'], [472, 48, '#2f5ad0']].forEach(function(d){ x.fillStyle = '#fff'; x.strokeStyle = d[2]; x.lineWidth = 4; x.beginPath(); x.rect(d[0] - 17, d[1] - 17, 34, 34); x.fill(); x.stroke(); x.fillStyle = d[2]; [[-8, -8], [8, 8], [0, 0], [-8, 8], [8, -8]].forEach(function(q){ x.beginPath(); x.arc(d[0] + q[0], d[1] + q[1], 3.4, 0, 7); x.fill(); }); });
+  signTex = new T.CanvasTexture(c); signTex.colorSpace = T.SRGBColorSpace; signTex.anisotropy = 4; return signTex;
+}
+var signMat = null, signGeo = null;
+function gameShop(A, hp){
+  var a = A.shop && A.shop[0], g = new T.Group(), pos, yaw, stand;
+  if(!signMat){ signMat = new T.MeshBasicMaterial({map:shopSign()}); signGeo = new T.PlaneGeometry(1, 1); signGeo.userData.shared = true; }
+  var sign = new T.Mesh(signGeo, signMat);
+  if(a){ yaw = Math.atan2(a.dir.x, a.dir.z); g.position.set(a.cx, 0, a.cz); g.rotation.y = yaw; sign.scale.set(6.4, 1.2, 1); sign.position.set(0, 4.25, 4.5);
+    stand = {x:a.cx + a.dir.x*6.9 + a.dir.z*1.7, z:a.cz + a.dir.z*6.9 - a.dir.x*1.7}; }
+  else { var q = W.freeSpot(hp.x - 13, hp.z + 11, 1.6); yaw = 0; g.position.set(q.x, 0, q.z); g.add(G.prop('booth', 0x2f5ad0)); sign.scale.set(2.4, .45, 1); sign.position.set(0, 2.72, .62); stand = {x:q.x + 1.9, z:q.z + .9}; }
+  g.add(sign);
+  // a big die and a stack of game boxes by the door
+  g.add(G.one(function(b){ var ox = a ? 2.9 : -1.6, oz = a ? 5.5 : .9;
+    b.box('plain', 0xffffff, ox, .3, oz, .6, .6, .6); [[0, 0], [-.17, .17], [.17, -.17]].forEach(function(d){ b.sph('plain', 0xba0c2f, ox + d[0], .3 + d[1], oz + .3, .06, 1, 1, .4); b.sph('plain', 0x2f5ad0, ox + d[0], .6, oz + d[1], .06, 1, .4, 1); });
+    b.box('plain', 0x2f5ad0, ox - .1, .68, oz, .5, .14, .36, 0, .2); b.box('plain', 0xf2c400, ox - .05, .82, oz, .46, .12, .34, 0, -.25); b.box('plain', 0x3a8a5a, ox - .1, .95, oz, .42, .12, .3, 0, .1); }));
+  W.Tg.add(g);
+  var p = W.freeSpot(stand.x, stand.z, .4), n = addNpc('courtnee', p.x, p.z, false); n.yaw = yaw; n.shop = {x:p.x, z:p.z, yaw:yaw};
+  W.gameShop = {x:g.position.x, z:g.position.z};
+  if(Math.random() < .28) W.courtneeVisit(true);
+}
+// he drops by the house sometimes
+W.courtneeVisit = function(on){
+  var n = W.npc('courtnee'); if(!n) return; var H = W.home, p;
+  if(on){ var dx = H.door.x - H.door.ix, dz = H.door.z - H.door.iz, l = Math.hypot(dx, dz) || 1; p = W.freeSpot(H.door.x + dx/l*2.2 - dz/l*1.8, H.door.z + dz/l*2.2 + dx/l*1.8, .4); n.yaw = Math.atan2(dx, dz); }
+  else { p = n.shop; n.yaw = n.shop.yaw; }
+  n.x = p.x; n.z = p.z; n.y = 0; n.home = {x:p.x, z:p.z}; n.visiting = !!on; n.P.g.position.set(n.x, 0, n.z);
 };
 function addNpc(id, x, z, fam){
   var Pm = G.person(id), n = {id:id, P:Pm, x:x, y:0, z:z, yaw:Math.random()*6, fam:fam, state:'idle', wait:1 + Math.random()*5, path:null, home:{x:x, z:z}, speed:fam ? (id === 'gideon' ? 1.5 : 2) : 1.2, mark:null, moving:false};
@@ -191,6 +252,11 @@ W.loc = function(spec, i){
   if(k === 'park') return W.loc('b:shelter|playground|ballfield|garden', i);
   if(k === 'road' || k === 'field' || k === 'lawn'){ a = tilePick(k === 'road' ? 1 : k === 'field' ? 2 : 0, i); if(!a) return fallback(); if(k !== 'field'){ p = W.freeSpot(a.x, a.z, 1); a.x = p.x; a.z = p.z; } return a; }
   if(k === 'player') return {x:pl.x, y:0, z:pl.z};
+  if(k === 'away'){ // a clear spot on the ground a short walk (about 30 m) from another place
+    var base = W.loc(spec.slice(5), i), best2 = null;
+    for(var tr = 0; tr < 16 && !best2; tr++){ var ang = hsh(i + tr*3)*6.283, dd2 = 30 - (tr >> 2)*5, qx = base.x + Math.cos(ang)*dd2, qz = base.z + Math.sin(ang)*dd2, tt = tileAt(qx, qz); if(tt === -1 || tt === 3 || tt === 5 || blockedAt(qx, qz, 2.5) || P.insideAt(H, qx, qz)) continue; best2 = {x:qx, y:0, z:qz}; }
+    if(!best2){ p = W.freeSpot(base.x + 14, base.z + 6, 1); best2 = {x:p.x, y:0, z:p.z}; }
+    return best2; }
   if(k === 'npc'){ a = W.npc(arg); return a ? {x:a.x, y:a.y, z:a.z} : fallback(); }
   return fallback();
 };
@@ -205,7 +271,7 @@ W.syncHud = function(){
   if(E.S.sel) $('powimg').src = 'sprites/icon/' + E.S.sel + '.webp';
   $('bCam').firstChild.nodeValue = cam.fp ? '\uD83D\uDC64' : '\uD83D\uDC41';
 };
-W.addHeart = function(n){ var b = E.heartLevel().lvl; E.S.heart += n; E.saveNow(); var a = E.heartLevel().lvl; W.syncHud(); if(a > b){ E.sfx('fanfare'); E.ui.toast('\u2665 Heart level ' + a + '! New colors in Erica\'s Closet.', 3200); } else E.sfx('heart'); sparks.burst(pl.x, pl.y + 1.8, pl.z, 14, 0xff6a8a, 2.5); };
+W.addHeart = function(n){ var b = E.heartLevel().lvl; E.S.heart += n; E.saveNow(); var a = E.heartLevel().lvl; W.syncHud(); if(a > b){ E.sfx('fanfare'); E.ui.toast('\u2665 Heart level ' + a + '! New things in Erica\'s Closet.', 3200); } else E.sfx('heart'); sparks.burst(pl.x, pl.y + 1.8, pl.z, 14, 0xff6a8a, 2.5); };
 var lastAct = '';
 function setAct(label){ if(label === lastAct) return; lastAct = label; $('actlbl').textContent = label || ''; $('bAct').classList.toggle('off', !label); }
 
@@ -359,27 +425,43 @@ function updateEnts(dt, frozen){
     if(e.veh && !e.carried) e.mesh.rotation.y = e.yaw;
   }
 }
+// where a family member heads next: mostly to the things they like (couch, toy box, desk, their bed...), on either floor; sometimes the yard.
+var FAVS = {gideon:['couch', 'tv', 'fridge', 'armchair', 'bed', 'table'], claire:['desk', 'piano', 'shelf', 'table', 'kidbed', 'plant'], caleb:['tv', 'desk', 'kidbed', 'couch', 'fridge'], corbin:['toybox', 'kidbed', 'rug', 'tub', 'couch', 'table']};
+function famTarget(n, i){
+  var H = W.home, r = Math.random(), down = n.pending || n.mark, pool = H.free.concat(down ? [] : H.free2 || []), M = P.MARGIN - 1;
+  if(r < .15 || !pool.length) return {x:H.ox + (Math.random() - .5)*(H.plan.w + M*2), z:H.oz + H.plan.h/2 + .5 + Math.random()*(M - .5), l:0};
+  if(r < .7){ var fv = FAVS[n.id] || [], t = fv[Math.floor(Math.random()*fv.length)], L = H.items[t];
+    if(L && L.length){ var it = L[Math.floor(Math.random()*L.length)], best = null, bd = 1e9; if(!(down && it.l)) pool.forEach(function(c){ if((c.l || 0) !== it.l) return; var d = (c.x - it.x)*(c.x - it.x) + (c.z - it.z)*(c.z - it.z) + Math.random()*.8; if(d < bd){ bd = d; best = c; } }); if(best && bd < 9) return {x:best.x, z:best.z, l:best.l || 0}; } }
+  var c2 = pool[Math.floor(Math.random()*pool.length)]; return {x:c2.x, z:c2.z, l:c2.l || 0};
+}
+// someone the player needs should not be upstairs: walk them down to the ground floor (used when a story step or a want starts)
+W.settle = function(n){
+  var H = W.home; n.path = null; if(!n.fam || n.y < 1.5 || !H.free.length) return;
+  var c = H.free[Math.floor(Math.random()*H.free.length)], p = P.path3(H, {x:n.x, z:n.z, l:1}, {x:c.x, z:c.z, l:0});
+  if(p) n.path = p; else { n.x = c.x; n.z = c.z; n.y = 0; }
+};
 function updateNpcs(dt, frozen){
   var t = W.time, H = W.home; if(followT > 0) followT -= dt;
   for(var i = 0; i < W.npcs.length; i++){
     var n = W.npcs[i], moving = false;
     if(!frozen){
-      if(n.state === 'follow'){
+      if(n.state === 'follow'){ n.path = null;
         var d = W.dist(n, pl); if(followT <= 0 && !n.hold){ n.state = 'idle'; n.wait = 2; if(n.fam && d > 0){ var onLot = Math.abs(n.x - W.lot.x) < 13 && Math.abs(n.z - W.lot.z) < 13; if(!onLot){ var c0 = H.free.length ? H.free[(i*5 + 1) % H.free.length] : H.door; sparks.burst(n.x, n.y + 1, n.z, 8, 0xffffff, 2); n.x = c0.x; n.z = c0.z; n.y = 0; } } }
         else if(d > 2.6 + (i % 3)*.7){ var a = Math.atan2(pl.x - n.x, pl.z - n.z), sp = Math.min(Math.max(2.5, d*1.6), 20), c = collide(n.x + Math.sin(a)*sp*dt, n.z + Math.cos(a)*sp*dt, n.y, .3); n.x = c[0]; n.z = c[1]; n.yaw = a; moving = true; var g = groundAt(n.x, n.z, n.y + .2).y; n.y = pl.fly ? Math.min(g, n.y) : g; if(d > 45 || Math.abs(pl.y - n.y) > 3.5 && !pl.fly && d < 6){ var p = W.freeSpot(pl.x - Math.sin(pl.yaw)*2, pl.z - Math.cos(pl.yaw)*2, .4); n.x = p.x; n.z = p.z; n.y = W.groundAt(p.x, p.z, pl.y); } }
         else n.yaw = angLerp(n.yaw, Math.atan2(pl.x - n.x, pl.z - n.z), .1);
+      } else if(n.fam && n.path && n.path.length){   // walking a route through the house (also when asked to wait: they finish coming downstairs first)
+        var w = n.path[0], dx = w.x - n.x, dz = w.z - n.z, dd = Math.hypot(dx, dz), stp = n.speed*dt;
+        if(dd > 6) n.path = null; else if(dd <= Math.max(.15, stp)){ n.path.shift(); } else { n.x += dx/dd*stp; n.z += dz/dd*stp; n.yaw = angLerp(n.yaw, Math.atan2(dx, dz), .25); moving = true; }
+        n.y = groundAt(n.x, n.z, n.y + .25).y;
       } else if(n.fam && n.state !== 'stay'){
-        if(n.path && n.path.length){ var w = n.path[0], dx = w.x - n.x, dz = w.z - n.z, dd = Math.hypot(dx, dz); if(dd < .15) n.path.shift(); else { n.x += dx/dd*n.speed*dt; n.z += dz/dd*n.speed*dt; n.yaw = angLerp(n.yaw, Math.atan2(dx, dz), .25); moving = true; } }
-        else { n.wait -= dt; if(n.wait <= 0){ n.wait = 4 + Math.random()*9; var M = P.MARGIN - 1, tx, tz;
-            if(Math.random() < .7 && H.free.length){ var fc = H.free[Math.floor(Math.random()*H.free.length)]; tx = fc.x; tz = fc.z; } else { tx = H.ox + (Math.random() - .5)*(H.plan.w + M*2); tz = H.oz + H.plan.h/2 + .5 + Math.random()*(M - .5); }
-            var onGrid = Math.abs(n.x - H.ox) < H.plan.w/2 + P.MARGIN && Math.abs(n.z - H.oz) < H.plan.h/2 + P.MARGIN && n.y < 1;
-            if(onGrid && !blockedAt(tx, tz, .3) || P.insideAt(H, tx, tz)) n.path = onGrid ? P.path(H, n.x, n.z, tx, tz) : null; if(n.path && n.path.length > 40) n.path = null; } }
+        n.wait -= dt; if(n.wait <= 0){ n.wait = 5 + Math.random()*10; var tgt = famTarget(n, i), onGrid = Math.abs(n.x - H.ox) < H.plan.w/2 + P.MARGIN && Math.abs(n.z - H.oz) < H.plan.h/2 + P.MARGIN;
+          if(tgt && onGrid){ n.path = P.path3(H, {x:n.x, z:n.z, l:n.y > 1.5 ? 1 : 0}, tgt); if(n.path && n.path.length > 60) n.path = null; } }
       } else if(Math.abs(n.x - pl.x) < 7 && Math.abs(n.z - pl.z) < 7) n.yaw = angLerp(n.yaw, Math.atan2(pl.x - n.x, pl.z - n.z), .08);
     }
     n.P.g.position.set(n.x, n.y, n.z); n.P.g.rotation.y = n.yaw; n.P.pose(t, n.state === 'follow' && moving ? 'run' : 'walk', moving, frozen ? 0 : dt);
     if(n.mark) n.mark.position.y = n.P.h + .75 + Math.sin(t*3 + i)*.08;
     // family upstairs or indoors are hidden with the storey that is hidden
-    n.P.g.visible = !(n.hiddenNpc);
+    n.P.g.visible = !(n.hiddenNpc) && (n.y < 1.5 || W.h2.visible);
   }
 }
 function updateFx(dt){
@@ -437,7 +519,7 @@ W.preview = function(dt){
   camera.position.set(tx - fx*4.2 + fz*off, pl.y + 1.5 + (off ? 0 : .9), tz - fz*4.2 - fx*off); tmpV.set(tx + fz*off, pl.y + (off ? 1 : .2), tz - fx*off); camera.lookAt(tmpV);
   W.hr.visible = true; W.h2.visible = true; skyMesh.position.set(camera.position.x, -30, camera.position.z); sparks.update(dt);
 };
-W.refreshErica = function(){ if(!pl.P) return; var g = pl.P.g; scene.remove(g); G.dispose(g); pl.P = G.person(E.ericaDef()); pl.P.setCape(E.S.outfit.capeOn ? E.OUTFIT.cape[E.S.outfit.cape] : null); scene.add(pl.P.g); };
+W.refreshErica = function(){ if(!pl.P) return; var g = pl.P.g; scene.remove(g); G.dispose(g); pl.P = G.person(E.ericaDef()); E.dressErica(pl.P); scene.add(pl.P.g); };
 W.unstick = function(){ var p = W.freeSpot(W.home.door.x, W.home.door.z, .5); if(pl.veh) pl.veh = null; pl.x = p.x; pl.z = p.z; pl.y = 0; pl.vy = 0; pl.fly = false; };
 W.debugState = function(){ return {x:pl.x, y:pl.y, z:pl.z, yaw:pl.yaw, fly:pl.fly, veh:!!pl.veh, carry:pl.carry ? pl.carry.prop : null, inside:pl.inside, town:W.id, wx:W.wx, ents:W.ents.length, npcs:W.npcs.length, calls:renderer.info.render.calls, tris:renderer.info.render.triangles, act:lastAct, fp:cam.fp}; };
 })();

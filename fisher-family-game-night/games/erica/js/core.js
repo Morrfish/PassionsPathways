@@ -123,7 +123,7 @@ ui.card = function(o){
   ui.open('card');
 };
 // talking scene: lines = [[who, mood, text], ...]
-var NAMES = {erica:'Erica', gideon:'Gideon', claire:'Claire', caleb:'Caleb', corbin:'Corbin', farmer:'Farmer Walt', teacher:'Miss Penny', mail:'Mailman Joe', cook:'Dot the cook', busdriver:'Mr. Hank', mayor:'Mayor June'};
+var NAMES = {erica:'Erica', gideon:'Gideon', claire:'Claire', caleb:'Caleb', corbin:'Corbin', farmer:'Farmer Walt', teacher:'Miss Penny', mail:'Mailman Joe', cook:'Dot the cook', busdriver:'Mr. Hank', mayor:'Mayor June', courtnee:'Uncle Courtnee'};
 E.NAMES = NAMES;
 var dlg = {lines:null, i:0, done:null};
 ui.say = function(lines, done){
@@ -132,7 +132,7 @@ ui.say = function(lines, done){
 };
 function showLine(){
   var l = dlg.lines[dlg.i], who = l[0], mood = l[1], f = $('dlgface');
-  var file = who === 'erica' ? 'erica-' + (mood || 'happy') : NAMES[who] && ['gideon', 'claire', 'caleb', 'corbin'].indexOf(who) >= 0 ? who + '-' + (mood === 'upset' ? 'upset' : 'happy') : who;
+  var file = who === 'erica' ? 'erica-' + (mood || 'happy') : who === 'courtnee' ? 'courtnee-' + (mood || 'happy') : NAMES[who] && ['gideon', 'claire', 'caleb', 'corbin'].indexOf(who) >= 0 ? who + '-' + (mood === 'upset' ? 'upset' : 'happy') : who;
   f.style.visibility = 'visible'; f.onerror = function(){ f.style.visibility = 'hidden'; }; f.src = 'sprites/face/' + file + '.webp';
   $('dlgname').textContent = NAMES[who] || who; $('dlgtxt').textContent = l[2];
 }
