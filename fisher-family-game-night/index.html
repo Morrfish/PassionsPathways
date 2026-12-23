@@ -87,10 +87,6 @@ footer{padding:14px;text-align:center;color:#fff;background:var(--ink);font-size
   -webkit-tap-highlight-color:transparent;filter:drop-shadow(0 5px 3px #0007);will-change:transform}
 #toby img{height:100%;width:auto;pointer-events:none;user-select:none;-webkit-user-drag:none}
 #toby.flip img{transform:scaleX(-1)}
-#toby.step img{animation:step .5s infinite}
-#toby.flip.step img{animation-name:stepf}
-@keyframes step{50%{transform:translateY(-4%) rotate(-1.5deg)}}
-@keyframes stepf{0%,100%{transform:scaleX(-1)}50%{transform:scaleX(-1) translateY(-4%) rotate(-1.5deg)}}
 .fx{position:absolute;z-index:6;pointer-events:none;animation:floatup 1.5s ease-out forwards}
 @keyframes floatup{from{opacity:0;transform:translateY(10px) scale(.5)}20%{opacity:1;transform:none}to{opacity:0;transform:translateY(-70px) scale(1.1)}}
 #tobySay{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -229,11 +225,11 @@ pop.addEventListener('click', function(e){ if(e.target === pop) pop.close(); });
 var Toby = (function(){
   var el = $('toby'), img = el.querySelector('img'), wrap = $('case-wrap'), say = $('tobySay'), toggle = $('tobyToggle');
   // height of each picture compared with Toby standing up
-  var SIZE = { stand:.95, sit:1, lick:.95, loaf:.62, stretch:.74, belly:.62, front:1, paw:1, jump:.92, wake:.72 };
-  var W = { stand:267/260, sit:178/260, lick:219/260, loaf:266/216, stretch:312/259, belly:270/242, front:194/260, paw:267/260, jump:270/260, wake:299/260 };
+  var SIZE = { stand:.95, sit:1, lick:.95, loaf:.62, stretch:.74, belly:.62, front:1, paw:1, jump:.92, wake:.72, walk:1.05, zoom:.8, nap:.9 };
+  var W = { stand:267/260, sit:178/260, lick:219/260, loaf:266/216, stretch:312/259, belly:270/242, front:194/260, paw:267/260, jump:270/260, wake:299/260, walk:307/260, zoom:404/260, nap:289/260 };
   var on = store.get('ffgn-toby') !== 'off', started = false, timer = 0, raf = 0;
   var x = 0, shelf = 0, dir = 1, pose = 'sit', busy = false, pointer = null, lastT = 0, walk = null;
-  ['stand','sit','lick','loaf','stretch','belly','front','paw-0','paw-1','paw-2','paw-3','jump-0','jump-1','jump-2','jump-3','wake-0','wake-1','wake-2','wake-3']
+  ['stand','sit','lick','loaf','stretch','belly','front','paw-0','paw-1','paw-2','paw-3','jump-0','jump-1','jump-2','jump-3','wake-0','wake-1','wake-2','wake-3','walk-0','walk-1','walk-2','walk-3','zoom-0','zoom-1','zoom-2','zoom-3','nap-0','nap-1','nap-2','nap-3']
     .forEach(function(n){ new Image().src = 'art/toby/' + n + '.webp'; });
 
   function rows(){ return shelves.querySelectorAll('.shelf'); }
@@ -271,21 +267,23 @@ var Toby = (function(){
   function walkTo(tx, speed, then){
     var b = bounds(); tx = Math.max(b[0], Math.min(b[1], tx));
     if(Math.abs(tx - x) < 4){ then(); return; }
-    face(tx > x ? 1 : -1); show('stand'); el.classList.add('step');
-    walk = { tx:tx, v:unit() * (speed || .55), then:then }; lastT = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(stepWalk);
+    var fast = (speed || .55) > 2;
+    face(tx > x ? 1 : -1); show(fast ? 'zoom' : 'walk', 0);
+    walk = { tx:tx, v:unit() * (speed || .55), then:then, set:fast ? 'zoom' : 'walk', ms:fast ? 90 : 190, f:0 }; lastT = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(stepWalk);
   }
   function stepWalk(t){
     if(!walk) return;
     var dt = lastT ? Math.min(.05, (t - lastT) / 1000) : 0; lastT = t;
     x += dir * walk.v * dt;
-    if((dir > 0 && x >= walk.tx) || (dir < 0 && x <= walk.tx)){ x = walk.tx; var fn = walk.then; walk = null; el.classList.remove('step'); place(); fn(); return; }
+    var f = Math.floor(t / walk.ms) % 4; if(f !== walk.f){ walk.f = f; img.src = 'art/toby/' + walk.set + '-' + f + '.webp'; }
+    if((dir > 0 && x >= walk.tx) || (dir < 0 && x <= walk.tx)){ x = walk.tx; var fn = walk.then; walk = null; place(); fn(); return; }
     place(); raf = requestAnimationFrame(stepWalk);
   }
-  function stopWalk(){ walk = null; cancelAnimationFrame(raf); el.classList.remove('step'); }
+  function stopWalk(){ walk = null; cancelAnimationFrame(raf); }
   function rest(name, ms, effect){ show(name); if(effect) wait(ms * .3, function(){ fx(effect); wait(ms * .7, next); }); else wait(ms, next); }
   function nap(){
-    show('wake', 0); var z = 0;
-    (function snore(){ if(z++ >= 4){ show('wake', 1); wait(700, function(){ show('wake', 2); wait(900, function(){ show('wake', 3); wait(800, next); }); }); return; } fx('zzz'); wait(1700, snore); })();
+    show('nap', 0); var z = 0;
+    wait(700, function snore(){ if(z === 0) show('nap', 1); if(z++ >= 8){ show('wake', 1); wait(700, function(){ show('wake', 2); wait(900, function(){ show('wake', 3); wait(800, next); }); }); return; } if(z > 1) show('nap', 2 + z % 2); wait(900, snore); });
   }
   function pawCase(){
     var c = nearestCase(); if(!c){ next(); return; }
@@ -359,9 +357,53 @@ var Toby = (function(){
     },
     relayout:function(){
       if(!started) return; var n = rows().length; if(shelf >= n) shelf = n - 1;
-      var b = bounds(); x = Math.max(b[0], Math.min(b[1], x)); if(on && !walk) show(pose === 'paw' || pose === 'jump' || pose === 'wake' ? 'sit' : pose);
+      var b = bounds(); x = Math.max(b[0], Math.min(b[1], x)); if(on && !walk) show(/^(paw|jump|wake|walk|zoom|nap)$/.test(pose) ? 'sit' : pose);
     }
   };
+})();
+
+/* ---------- game controller: d-pad or stick moves between buttons, A presses, B goes back, X pets Toby ---------- */
+(function(){
+  var was = {}, raf = 0;
+  function targets(){
+    if(!splash.hidden && !splash.classList.contains('gone')) return [$('start')];
+    var root = pop.open ? pop : library;
+    return Array.prototype.filter.call(root.querySelectorAll('button, a[href]'), function(e){ return e.id !== 'toby' && e.getClientRects().length && !e.disabled; });
+  }
+  function centre(e){ var r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
+  function move(dx, dy){
+    var list = targets(), cur = document.activeElement;
+    if(!list.length) return;
+    if(list.indexOf(cur) < 0){ list[0].focus(); return; }
+    var c = centre(cur), best = null, bs = 1e9;
+    list.forEach(function(e){
+      if(e === cur) return; var p = centre(e), ax = p[0] - c[0], ay = p[1] - c[1], along = ax * dx + ay * dy, off = Math.abs(ax * dy) + Math.abs(ay * dx);
+      if(along < 8) return; var score = along + off * 2.5; if(score < bs){ bs = score; best = e; }
+    });
+    if(best){ best.focus(); best.scrollIntoView({ block:'nearest', inline:'nearest' }); }
+  }
+  function press(name, down, fn){ if(down && !was[name]) fn(); was[name] = down; }
+  function poll(){
+    raf = requestAnimationFrame(poll);
+    var pads = navigator.getGamepads ? navigator.getGamepads() : [], pad = null;
+    for(var i = 0; i < pads.length; i++) if(pads[i] && pads[i].connected !== false){ pad = pads[i]; break; }
+    if(!pad) return;
+    var b = function(n){ return !!(pad.buttons[n] && pad.buttons[n].pressed); }, ax = pad.axes || [];
+    press('l', b(14) || ax[0] < -.6, function(){ move(-1, 0); });
+    press('r', b(15) || ax[0] > .6, function(){ move(1, 0); });
+    press('u', b(12) || ax[1] < -.6, function(){ move(0, -1); });
+    press('d', b(13) || ax[1] > .6, function(){ move(0, 1); });
+    press('a', b(0) || b(9), function(){
+      var list = targets(), cur = document.activeElement;
+      if(list.indexOf(cur) < 0){ if(list[0]) list[0].focus(); if(list.length !== 1) return; cur = list[0]; }
+      cur.click();
+    });
+    press('b', b(1), function(){ if(pop.open) pop.close(); });
+    press('x', b(2), function(){ var t = $('toby'); if(!t.hidden && !pop.open && !library.hidden) t.click(); });
+  }
+  window.addEventListener('gamepadconnected', function(){ if(!raf) poll(); });
+  if(navigator.getGamepads && Array.prototype.some.call(navigator.getGamepads(), Boolean)) poll();
+  window.__ffgnPad = function(){ if(!raf) poll(); };   // lets a test start the polling
 })();
 
 if(location.hash === '#shelf') openLibrary();
