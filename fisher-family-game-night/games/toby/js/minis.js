@@ -486,6 +486,7 @@
       T.bg('bg-living', 0.5, 0.18);
       var fam = [['gideon', -215, 200], ['erica', -120, 186], ['claire', 125, 178], ['caleb', 205, 164], ['corbin', 60, 142]];
       fam.forEach(function(f, i){ T.spr('p-' + f[0], cx + f[1]*big, FL + 6 + Math.sin(m.t*1.5 + i)*1.5, {h:f[2]*big}); });
+      T.spr('uc-stand', cx + 268*big, FL + 6 + Math.sin(m.t*1.5 + 5)*1.5, {h:188*big}, true);     // Uncle Courtnee came to the party too
       var b = Math.sin(m.t*1.4)*1.5; T.toby(Math.floor(m.t*0.8) % 2 ? 'nap-3' : 'nap-2', cx - 30*big, FL - 104*big + b*0 , 1, 1.1*big, {head:'partyhat', neck:S.wear.neck, body:''});
       for(var i = 0; i < 9; i++){ var hx = cx + Math.sin(i*2.1 + m.t*0.3)*VW*0.4, hy = 420 - ((m.t*26 + i*53) % 420); g.globalAlpha = 0.8; T.text('♥', hx, hy, 14 + (i % 3)*4, i % 2 ? '#ff5a7a' : '#ffd23a', 'center', '#fff'); g.globalAlpha = 1; }
       var lines = ['Best. Cat. Ever.', 'Toby is very old, very wise, and completely in charge.', 'He has napped in every sunbeam and knocked over every cup.', 'And he is very, very loved.', 'The End.  (Toby still has a house to run.)'];
@@ -608,10 +609,10 @@
     var save = S.wear.head; W.party = true; W.place('living', 300);
     W.toast('Happy Best Cat Day, Toby! Pop a balloon in every room.', 4);
     return { pts:function(){ return bal; }, hud:function(){ return step === 0 ? 'Party tour: ' + got + ' of 8 balloons' : 'Everyone is waiting on the big red couch!'; },
-      end:function(){ W.party = false; W.people.forEach(function(p){ p.strip = p.homeStrip; p.x = p.home; p.lap = false; }); },
+      end:function(){ W.ucParty(false); W.party = false; W.people.forEach(function(p){ p.strip = p.homeStrip; p.x = p.home; p.lap = false; }); },
       update:function(dt){ var t = W.t;
         if(step === 0) bal.forEach(function(b){ if(!b.got && b.strip === t.strip && Math.abs(b.x - t.x) < 30 && Math.abs(b.y - (t.y - 40)) < 60){ b.got = true; got++; T.sfx('pop'); T.sfx('yay'); W.puff(b.x, b.y, 10, b.c); W.pop(b.x, b.y - 30, b.room + '!  ' + got + ' of 8', '#ffe27a');
-          if(got >= 8){ step = 1; W.toast('Every room visited. Now home to the big red couch!', 4); var xs = [470, 1230, 1330, 380, 1420]; W.people.forEach(function(p, i){ p.strip = 'down'; p.x = L.ox + xs[i]*F; p.lap = false; }); } } });
+          if(got >= 8){ step = 1; W.toast('Every room visited. Now home to the big red couch!', 4); var xs = [470, 1230, 1330, 380, 1420]; W.people.forEach(function(p, i){ p.strip = 'down'; p.x = L.ox + xs[i]*F; p.lap = false; }); W.ucParty(true, L.ox + 1530*F); } } });
         if(step === 1 && t.strip === 'down' && t.on && t.on !== 'floor' && Math.abs(t.y - 590*F) < 4 && t.x > L.ox + 560*F && t.x < L.ox + 1120*F){ step = 2; T.sfx('win'); setTimeout(function(){ T.subMini('ending', function(){ W.questDone(3, 'Toby is very old, very wise, and very, very loved. The house is still his to run: go anywhere, any time.'); }); }, 600); } },
       drawWorld:function(cam, VW){ var t = W.t; bal.forEach(function(b){ if(b.got || b.strip !== t.strip) return; var y = b.y + Math.sin(W.time*2 + b.x)*5;
           g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(b.x, y + 20); g.quadraticCurveTo(b.x + 6, y + 44, b.x, y + 72); g.stroke();

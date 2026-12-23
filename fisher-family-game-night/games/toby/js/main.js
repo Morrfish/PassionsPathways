@@ -12,7 +12,8 @@
   var WISHES = [
     {k:'nap', goal:3, text:'Take 3 naps'}, {k:'treat', goal:25, text:'Eat 25 treats'}, {k:'knock', goal:4, text:'Knock 4 things onto the floor'},
     {k:'pet', goal:3, text:'Get pets 3 times'}, {k:'zoom', goal:1, text:'Get the zoomies'}, {k:'stare', goal:2, text:'Give The Stare twice'},
-    {k:'room', goal:6, text:'Visit 6 different places'}, {k:'job', goal:1, text:'Do one big job'}, {k:'nap', goal:5, text:'Take 5 naps'}, {k:'treat', goal:40, text:'Eat 40 treats'}
+    {k:'room', goal:6, text:'Visit 6 different places'}, {k:'job', goal:1, text:'Do one big job'}, {k:'nap', goal:5, text:'Take 5 naps'}, {k:'treat', goal:40, text:'Eat 40 treats'},
+    {k:'uclap', goal:1, text:'Nap on Uncle Courtnee'}, {k:'ucwow', goal:1, text:'Startle Uncle Courtnee'}
   ];
   function wishes(){
     var d = T.today();
@@ -94,6 +95,7 @@
     '<p><b>PAW</b> (X) does whatever makes sense: nap in a nap spot, get pets, knock a thing off a shelf, pick up a gift, start a big job at a numbered paw sign.</p>' +
     '<p><b>Nap Meter</b>: naps fill it. When it is full, press ZOOM (Z) for <b>the Zoomies</b>: super speed and super jumps, for the highest shelves.</p>' +
     '<p><b>The Stare</b> (hold STARE or C): stare at a family member and they sit down so you can nap on their lap. Stare again for treats.</p>' +
+    '<p><b>Uncle Courtnee</b> knocks on the front door now and then and wanders the living room and kitchen. Stare at him for a treat (then he sits on the big red couch), nap on his lap, bring him the jingle ball from the kitchen, or startle him: knock something off a shelf near him or zoom past his feet.</p>' +
     '<p><b>Controller</b>: stick or d-pad walks, A jumps, X is the paw, hold Y to stare, RB zooms, Start opens the menu. In menus the d-pad moves the gold ring, A presses and B goes back.</p>' +
     '<p>Find 20 nap spots, 60 hidden toys and 5 gifts to deliver. Do all 15 big jobs. Toby can never lose: if something goes wrong he flops, sighs and tries again.</p>';
   $('mHow').onclick = $('tHow').onclick = function(){ panel(HOW); };
@@ -111,7 +113,8 @@
   $('mList').onclick = listPanel;
 
   $('mBook').onclick = function(){
-    var h = '<h2>Toby\'s Scrapbook</h2><p>Nap spots ' + T.count(S.naps) + '/20 &nbsp; Hidden toys ' + T.count(S.toys) + '/60 &nbsp; Gifts delivered ' + T.count(S.gifts) + '/5 &nbsp; Things knocked over ' + S.knocked + '</p><div class="book">';
+    var h = '<h2>Toby\'s Scrapbook</h2><p>Nap spots ' + T.napCount() + '/20 &nbsp; Hidden toys ' + T.count(S.toys) + '/60 &nbsp; Gifts delivered ' + T.giftCount() + '/5 &nbsp; Things knocked over ' + S.knocked + '</p>' +
+      '<p>Uncle Courtnee bonus: lap nap ' + (S.naps['lap-courtnee'] ? '✓' : '○') + ' &nbsp; jingle-ball gift ' + (S.gifts.jingle ? '✓' : '○') + '</p><div class="book">';
     for(var n = 1; n <= 15; n++){ var a = T.ACTS[n], d = S.done[n];
       if(d) h += '<div class="snap"><div class="pic" style="background-image:url(sprites/' + a.bg + '.webp)"><img src="sprites/' + a.pose + '.webp" alt=""></div>' + a.name + '<br><span style="color:#e8a200">' + '★★★'.slice(0, d) + '</span></div>';
       else h += '<div class="snap empty"><div class="pic">?</div>' + n + '. not yet</div>'; }

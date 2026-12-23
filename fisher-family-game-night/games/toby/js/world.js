@@ -99,7 +99,7 @@
   // ---------- things in the world ----------
   var t = W.t = {strip:'down', x:0, y:0, vx:0, vy:0, dir:1, on:null, state:'idle', st:0, walkT:0, zoomT:0, nap:60, ignore:null, ignT:0, carry:null, batT:0, landT:0, idleT:0, napAt:null};
   var treats = [], toys = [], naps = [], people = [], marks = [], knocks = [], gifts = [], fx = [], critters = [];
-  W.people = people; W.fx = fx; W.toys = toys; W.naps = naps; W.marks = marks;
+  W.people = people; W.fx = fx; W.toys = toys; W.naps = naps; W.marks = marks; W.treats = treats; W.gifts = gifts; W.knocks = knocks;
   var toast = {s:'', t:0}, roomNote = {s:'', t:0}, lastRoom = null, fade = 0, says = [];
   W.toast = function(s, secs){ toast.s = s; toast.t = secs || 3; };
   W.say = function(x, y, s, secs, strip){ says = says.filter(function(q){ return Math.abs(q.x - x) > 40; }); says.push({x:x, y:y, s:s, t:secs || 3, strip:strip || t.strip}); };
@@ -128,11 +128,89 @@
     {id:'sock2', spr:'t-sock', room:'bedroom', x:1100, to:'caleb', what:'a sock', line:'Whoa, the missing sock! Toby, you legend.'},
     {id:'leaf', spr:'leaf', room:'yard', x:905, to:'claire', what:'a leaf', line:"A leaf! I'm going to paint this."},
     {id:'mouse', spr:'t-mouse', room:'living', x:1345, to:'erica', what:'one sad toy mouse', line:'Oh. A toy mouse. In my hand. ...Thank you, Toby.'},
-    {id:'wand', spr:'t-wand', room:'stairs', x:930, to:'corbin', what:'a feather wand', line:'My feather wand! Wanna play, Toby?'}
+    {id:'wand', spr:'t-wand', room:'stairs', x:930, to:'corbin', what:'a feather wand', line:'My feather wand! Wanna play, Toby?'},
+    {id:'jingle', spr:'t-jingle', room:'kitchen', x:420, to:'courtnee', bonus:1, what:'a jingle ball', line:'A jingle ball? For ME? Best cat ever, Toby.'}
   ];
   T.GIFTS = GIFTS; T.NAPS = NAPS; T.PEOPLE = PEOPLE;
   var TOYSPR = ['t-mouse', 't-yarn', 't-jingle', 't-catnip', 't-wand'];
   var TOYN = {street:7, yard:8, stairs:7, living:8, kitchen:8, laundry:7, kids:8, bedroom:7};
+
+  // ---------- Uncle Courtnee, the visitor: he drops in now and then and Toby gets to boss him around ----------
+  // He walks the front hall, the living room and the kitchen, and sits at the end of the big red couch.
+  var UCH = 188, UCSIT = 352, UCLAP = 302;          // standing height (Gideon is 190); where his chair sits on the couch; where Toby naps
+  var UC = W.uc = {id:'courtnee', name:'Uncle Courtnee', strip:'down', x:0, y:0, dir:1, h:UCH, lh:187, here:false, st:'away', tt:25, stay:0, tx:0, goal:'', lap:false, lapT:0, li:0, wt:0, cool:0, back:'',
+    lines:["There's the boss of the house!", "Hey, Toby. I made you a whole game, you know.", "Who's a handsome old man? You are.", "Chin scratches, coming right up."]};
+  function ucDoor(){ return ROOM.stairs.ox + 217*F; }
+  function ucCouch(){ return ROOM.living.ox + 1095*F; }
+  function ucOn(){ return UC.here && (W.party ? UC.st === 'party' : (!W.quest && !W.night)); }   // is he in the house right now?
+  function ucFloor(){ UC.y = W.roomAt('down', UC.x).fl; }
+  function ucWants(){ return (t.carry && t.carry.d.to === 'courtnee') || (S.wish && S.wish.items || []).some(function(w){ return !w.done && (w.k === 'uclap' || w.k === 'ucwow'); }); }
+  function ucGo(x, goal, fast){ UC.st = 'walk'; UC.tx = x; UC.goal = goal || ''; UC.fast = !!fast; UC.lap = false; ucFloor(); }
+  function ucSay(s, secs){ W.say(UC.x, UC.y - (UC.lap ? UC.lh : UC.h) - 6, s, secs || 3, 'down'); }
+  function ucSit(){ UC.st = 'sit'; UC.lap = true; UC.lapT = 45; UC.x = ucCouch(); UC.y = UCSIT; UC.dir = 1; }
+  function ucStartle(){
+    if(!ucOn() || UC.st === 'wow' || UC.st === 'party' || UC.cool > 0 || (t.state === 'nap' && t.napAt && t.napAt.lap === UC)) return;
+    UC.back = UC.st === 'sit' ? 'sit' : 'stand'; UC.st = 'wow'; UC.tt = 1.6; UC.cool = 5; UC.lap = false; UC.dir = t.x < UC.x ? -1 : 1;
+    ucSay(['WHOA! Toby!!', 'Gah! You got me, cat.', 'Yikes! ...Good one, Toby.'][Math.floor(Math.random()*3)], 2.2); T.sfx('pop'); T.sfx('mew'); pop(UC.x, UC.y - UC.h - 30, 'Startled!'); T.wish('ucwow', 1);
+  }
+  W.ucStartle = ucStartle;
+  W.ucParty = function(on, x){ if(on){ UC.here = true; UC.st = 'party'; UC.lap = false; UC.x = x; UC.dir = -1; ucFloor(); } else { UC.here = false; UC.st = 'away'; UC.tt = 30; UC.lap = false; } };
+  W.ucVisit = function(){ UC.tt = 0; UC.here = false; UC.st = 'away'; };      // (debug and tests) knock on the door right now
+  function ucUpdate(dt){
+    if(W.party || W.quest || W.night) return;                // the visit waits while a big job is going on
+    UC.cool = Math.max(0, UC.cool - dt);
+    if(!UC.here){
+      UC.tt -= dt*(ucWants() ? 4 : 1);
+      if(UC.tt <= 0){ UC.here = true; UC.x = ucDoor(); UC.dir = 1; UC.stay = T.rnd(150, 210); UC.li = 0; ucGo(ROOM.living.ox + T.rnd(250, 520)*F, '');
+        W.toast('Knock knock! Uncle Courtnee is visiting.', 3.5); T.sfx('door'); if(t.strip === 'down' && Math.abs(t.x - UC.x) < 500) ucSay('Hello, hello! Where is that cat?', 3); }
+      return;
+    }
+    var onLap = t.state === 'nap' && t.napAt && t.napAt.lap === UC;
+    if(!onLap && !ucWants()) UC.stay -= dt;
+    if(UC.st === 'walk'){
+      var sp = UC.fast ? 125 : 62, d = UC.tx - UC.x; UC.dir = d > 0 ? 1 : -1; UC.wt += dt*(UC.fast ? 1.7 : 1);
+      if(Math.abs(d) <= sp*dt){ UC.x = UC.tx;
+        if(UC.goal === 'sit'){ ucSit(); if(t.strip === 'down' && Math.abs(t.x - UC.x) < 420) ucSay("Ahh. Lap's open, Toby.", 3); }
+        else if(UC.goal === 'leave'){ UC.here = false; UC.st = 'away'; UC.tt = T.rnd(70, 120); T.sfx('door'); if(t.strip === 'down' && Math.abs(t.x - UC.x) < 500) W.toast('Uncle Courtnee headed home. He will be back.', 3); }
+        else { UC.st = 'stand'; UC.tt = T.rnd(3, 7); }
+      } else UC.x += UC.dir*sp*dt;
+      if(UC.st === 'walk' || UC.st === 'stand') ucFloor();
+      // Toby zooming right past his ankles
+      if(UC.st === 'walk' && t.zoomT > 0 && t.strip === 'down' && Math.abs(t.vx) > 200 && Math.abs(t.x - UC.x) < 36 && Math.abs(t.y - UC.y) < 70) ucStartle();
+    } else if(UC.st === 'stand'){
+      UC.tt -= dt;
+      if(t.zoomT > 0 && t.strip === 'down' && Math.abs(t.vx) > 200 && Math.abs(t.x - UC.x) < 36 && Math.abs(t.y - UC.y) < 70) ucStartle();
+      else if(UC.tt <= 0){
+        if(UC.stay <= 0){ ucGo(ucDoor(), 'leave'); if(t.strip === 'down' && Math.abs(t.x - UC.x) < 420) ucSay('Gotta run. Be good, Toby!', 3); }
+        else if(Math.random() < 0.45) ucGo(ucCouch(), 'sit');
+        else { var kit = Math.random() < 0.4; ucGo(kit ? ROOM.kitchen.ox + T.rnd(260, 1500)*F : ROOM.living.ox + T.rnd(200, 1650)*F, ''); }
+      }
+    } else if(UC.st === 'sit'){
+      if(!onLap){ UC.lapT -= dt; if(UC.lapT <= 0){ UC.lap = false; UC.st = 'stand'; UC.tt = 1.5; ucFloor(); } }
+      if(t.zoomT > 0 && t.strip === 'down' && Math.abs(t.vx) > 200 && Math.abs(t.x - UC.x) < 36 && Math.abs(t.y - UC.y) < 70) ucStartle();
+    } else if(UC.st === 'wow'){
+      UC.tt -= dt; if(UC.tt <= 0){ if(UC.back === 'sit') { ucSit(); UC.lapT = 30; } else { UC.st = 'stand'; UC.tt = 2; ucFloor(); } }
+    } else if(UC.st === 'treat'){
+      UC.tt -= dt; if(UC.tt <= 0){ ucGo(ucCouch(), 'sit', true); ucSay("Alright, alright. I'll go sit down.", 2.5); }
+    }
+  }
+  function ucStare(){
+    if(UC.st === 'sit'){ UC.lapT = 45; ucSay('You drive a hard bargain, Toby. Here.', 3); for(var i = 0; i < 2; i++) treats.push({strip:'down', x:UC.x + (t.x < UC.x ? -1 : 1)*(100 + i*22), y:ROOM.living.fl - 16, fresh:1}); T.sfx('coin'); return; }
+    UC.st = 'treat'; UC.tt = 2.6; UC.lap = false; UC.dir = t.x < UC.x ? -1 : 1; ucFloor();
+    ucSay('Okay, okay! A treat for the boss.', 2.6); T.sfx('coin'); puff(UC.x, UC.y - 30, 5);
+    for(var k = 0; k < 3; k++) treats.push({strip:'down', x:UC.x + UC.dir*(62 + k*20), y:UC.y - 16, fresh:1});
+  }
+  function ucDraw(time){
+    var n = 'uc-stand', k = 1, fl = UC.dir < 0, y = UC.y + 6, x = UC.x;
+    if(UC.st === 'walk'){ var f = Math.floor(UC.wt/0.26) % 2; n = f ? 'uc-walk' : 'uc-stand'; y -= f ? 0 : 2; }
+    else if(UC.st === 'sit'){ n = (t.state === 'nap' && t.napAt && t.napAt.lap === UC) ? 'uc-pet' : 'uc-sit'; fl = false; y = UC.y; }
+    else if(UC.st === 'wow'){ n = 'uc-wow'; y -= Math.max(0, UC.tt - 1.3)*30; }
+    else if(UC.st === 'treat'){ n = 'uc-treat'; k = 0.8; }
+    else if(UC.st === 'party'){ y += Math.sin(time*1.5)*1.5; }
+    if(!T.ok(n) || !T.ok('uc-stand')) return;
+    if(UC.st !== 'sit'){ g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.ellipse(x, UC.y + 2, 26, 5, 0, 0, 7); g.fill(); }
+    T.spr(n, x, y, {h:T.IMG[n].naturalHeight*UCH/T.IMG['uc-stand'].naturalHeight*k}, fl);
+  }
 
   W.init = function(){
     build(); treats.length = toys.length = naps.length = people.length = marks.length = knocks.length = gifts.length = critters.length = 0;
@@ -150,6 +228,8 @@
     NAPS.forEach(function(n){ var r = ROOM[n[1]]; naps.push({id:n[0], strip:r.strip, x:r.ox + n[2]*F, y:W.ry(n[1], n[3]), name:n[4], q:n[5], prop:n[6], pw:n[7]}); });
     PEOPLE.forEach(function(p){ var r = ROOM[p.room]; var o = {id:p.id, name:p.name, strip:r.strip, x:r.ox + p.x*F, y:r.fl, h:p.h, lh:p.lh, lines:p.lines, lap:false, lapT:0, li:0, home:r.ox + p.x*F, homeStrip:r.strip, room:p.room};
       people.push(o); naps.push({id:'lap-' + p.id, strip:o.strip, x:o.x, y:o.y - 50, name:p.name + "'s Lap", q:1, lap:o}); });
+    naps.push({id:'lap-courtnee', strip:'down', x:ucCouch() + 5, y:UCLAP, name:"Uncle Courtnee's Lap", q:1, lap:UC, bonus:1});
+    UC.here = false; UC.st = 'away'; UC.tt = 25; UC.lap = false;
     MARKS.forEach(function(m){ var r = ROOM[m[1]]; marks.push({n:m[0], strip:r.strip, x:r.ox + m[2]*F, y:r.fl, room:m[1]}); });
     KNOCKS.forEach(function(k){ var r = ROOM[k[0]]; knocks.push({spr:k[1], strip:r.strip, hx:r.ox + k[2]*F, hy:W.ry(k[0], k[3]), x:0, y:0, vx:0, vy:0, rot:0, st:0, tt:0, fl:r.fl}); });
     knocks.forEach(function(k){ k.x = k.hx; k.y = k.hy; });
@@ -182,19 +262,21 @@
       marks.forEach(function(m){ if(near(m, 34, 50) && !(m.n === 15 && !unlocked(15))){ c = {k:'mark', o:m, label:unlocked(m.n) ? 'PLAY' : 'LOCKED'}; } });
       if(c) return c;
     }
-    if(t.carry){ var p = people.filter(function(p){ return near(p, 60, 200); })[0]; if(p) return {k:'give', o:p, label:'GIVE'}; }
+    var folks = ucOn() ? people.concat([UC]) : people;
+    if(t.carry){ var p = folks.filter(function(p){ return near(p, 60, 200); })[0]; if(p) return {k:'give', o:p, label:'GIVE'}; }
     for(var i = 0; i < gifts.length; i++){ var gf = gifts[i]; if(!S.gifts[gf.d.id] && !t.carry && near(gf, 30, 40)) return {k:'gift', o:gf, label:'TAKE'}; }
-    naps.forEach(function(n){ if(n.lap && !n.lap.lap) return; var d = Math.abs(n.x - t.x); if(n.strip === t.strip && d < (n.lap ? 55 : 44) && Math.abs(n.y - t.y) < (n.lap ? 80 : 30) && d < bd){ bd = d; best = n; } });
+    naps.forEach(function(n){ if(n.lap && !n.lap.lap) return; if(n.bonus && !ucOn()) return; var d = Math.abs(n.x - t.x); if(n.strip === t.strip && d < (n.lap ? 55 : 44) && Math.abs(n.y - t.y) < (n.bonus ? 125 : n.lap ? 80 : 30) && d < bd){ bd = d; best = n; } });
     if(best && !W.noNap) return {k:'nap', o:best, label:'NAP'};
     for(i = 0; i < knocks.length; i++){ var kn = knocks[i]; if(kn.st === 0 && near(kn, 42, 30)) return {k:'knock', o:kn, label:'KNOCK'}; }
-    var pp = people.filter(function(p){ return near(p, 55, 200); })[0]; if(pp) return {k:'pet', o:pp, label:'PETS'};
+    var pp = folks.filter(function(p){ return near(p, 55, 200); })[0]; if(pp) return {k:'pet', o:pp, label:'PETS'};
     return {k:'bat', label:'PAW'};
   }
   W.ctx = null;
 
   function startNap(n){
     t.state = 'nap'; t.st = 0; t.vx = t.vy = 0; t.napAt = n; t.x = n.x; t.y = n.y; t.on = 'nap';
-    if(!S.naps[n.id]){ S.naps[n.id] = 1; T.save(); var c = T.count(S.naps); W.toast('New nap spot: ' + n.name + '!  ' + c + ' of 20', 3.5); T.sfx('toy'); T.wish('napnew', 1);
+    if(n.bonus){ if(!S.naps[n.id]){ S.naps[n.id] = 1; S.treats += 10; T.save(); W.toast("Bonus nap spot: Uncle Courtnee's Lap!  +10 treats", 3.5); T.sfx('toy'); } else W.toast(n.name, 1.8); hearts(n.x, n.y - 40, 4); T.wish('uclap', 1); }
+    else if(!S.naps[n.id]){ S.naps[n.id] = 1; T.save(); var c = T.napCount(); W.toast('New nap spot: ' + n.name + '!  ' + c + ' of 20', 3.5); T.sfx('toy'); T.wish('napnew', 1);
       if(c === 20) setTimeout(function(){ W.toast('All 20 nap spots found. Toby is a nap master.', 4); S.treats += 50; }, 3600); }
     else W.toast(n.name, 1.8);
     T.wish('nap', 1); T.sfx('purr');
@@ -202,11 +284,11 @@
   function doPaw(c){
     if(c.k === 'mark'){ if(unlocked(c.o.n)) T.offer(c.o.n); else { W.toast(c.o.n === 15 ? 'Finish all the other jobs first.' : 'Finish another job first to open this one.', 2.5); T.sfx('no'); } return; }
     if(c.k === 'nap'){ startNap(c.o); return; }
-    if(c.k === 'gift'){ t.carry = c.o; T.sfx('pop'); var who = people.filter(function(p){ return p.id === c.o.d.to; })[0]; W.toast('Toby found ' + c.o.d.what + '. A gift for ' + who.name + '!', 3.5); return; }
+    if(c.k === 'gift'){ t.carry = c.o; T.sfx('pop'); var who = people.concat([UC]).filter(function(p){ return p.id === c.o.d.to; })[0]; W.toast('Toby found ' + c.o.d.what + '. A gift for ' + who.name + '!' + (who === UC && !ucOn() ? ' He will knock on the front door soon.' : ''), 4); return; }
     if(c.k === 'give'){
       var gf = t.carry; t.carry = null; t.batT = 0.3;
       if(gf.d.to === c.o.id){ S.gifts[gf.d.id] = 1; S.treats += 5; T.save(); W.say(c.o.x, c.o.y - (c.o.lap ? c.o.lh : c.o.h) - 6, gf.d.line, 4); hearts(c.o.x, c.o.y - 120, 6); T.sfx('yay'); pop(t.x, t.y - 80, '+5 treats'); T.wish('gift', 1);
-        if(T.count(S.gifts) === GIFTS.length) setTimeout(function(){ W.toast('Every gift delivered. What a generous cat.', 4); }, 3000); }
+        if(!gf.d.bonus && T.giftCount() === 5) setTimeout(function(){ W.toast('Every gift delivered. What a generous cat.', 4); }, 3000); }
       else { W.say(c.o.x, c.o.y - (c.o.lap ? c.o.lh : c.o.h) - 6, "For me? I think that's for someone else, Toby.", 3); gf.x = t.x + t.dir*24; gf.strip = t.strip; gf.y = W.room().fl; }
       return;
     }
@@ -296,8 +378,10 @@
   function stareHit(){
     var hit = null, bd = 260;
     people.forEach(function(p){ if(p.strip === t.strip && Math.abs(p.x - t.x) < bd){ bd = Math.abs(p.x - t.x); hit = p; } });
+    if(ucOn() && t.strip === 'down' && Math.abs(UC.x - t.x) < bd && UC.st !== 'wow' && UC.st !== 'treat' && UC.st !== 'party'){ bd = Math.abs(UC.x - t.x); hit = UC; }
     T.wish('stare', 1);
     if(W.quest && W.quest.onStare && W.quest.onStare()) return;
+    if(hit === UC){ ucStare(); return; }
     if(hit){
       if(!hit.lap){ hit.lap = true; hit.lapT = 40; W.say(hit.x, hit.y - hit.lh - 6, 'Okay, okay, Toby. Come sit with me.', 3); T.sfx('pop'); puff(hit.x, hit.y - 40, 6); }
       else { W.say(hit.x, hit.y - hit.lh - 6, 'Treats? Is that what the stare means?', 3); for(var i = 0; i < 3; i++) treats.push({strip:t.strip, x:hit.x + (t.x < hit.x ? -1 : 1)*(40 + i*22), y:hit.y - 16, fresh:1}); T.sfx('coin'); }
@@ -315,8 +399,9 @@
       S.toys[o.id] = 1; T.save(); T.sfx('toy'); var c = T.count(S.toys); W.toast('Hidden toy found!  ' + c + ' of 60', 2.5); puff(o.x, o.y - 10, 8, '#ffe27a'); T.wish('toy', 1);
       if(c === 60){ S.treats += 100; setTimeout(function(){ W.toast('All 60 toys! Toby has the best toy pile in Ohio.', 5); }, 2600); } } }
     for(i = 0; i < knocks.length; i++){ o = knocks[i];
-      if(o.st === 1){ o.vy += 600*dt; o.x += o.vx*dt; o.y += o.vy*dt; o.rot += dt*7; if(o.y >= o.fl - 8){ o.y = o.fl - 8; o.st = 2; o.tt = 0; T.sfx('crash'); puff(o.x, o.y, 5); pop(o.x, o.y - 30, ['Oops.', 'Gravity works.', 'It was in the way.', 'Whoops.'][Math.floor(Math.random()*4)]); S.treats += 2; T.save(); } }
+      if(o.st === 1){ o.vy += 600*dt; o.x += o.vx*dt; o.y += o.vy*dt; o.rot += dt*7; if(o.y >= o.fl - 8){ o.y = o.fl - 8; o.st = 2; o.tt = 0; T.sfx('crash'); puff(o.x, o.y, 5); if(o.strip === 'down' && Math.abs(o.x - UC.x) < 300) ucStartle(); pop(o.x, o.y - 30, ['Oops.', 'Gravity works.', 'It was in the way.', 'Whoops.'][Math.floor(Math.random()*4)]); S.treats += 2; T.save(); } }
       else if(o.st === 2){ o.tt += dt; if(o.tt > 25 && (o.strip !== t.strip || Math.abs(o.hx - t.x) > 300)){ o.st = 0; o.x = o.hx; o.y = o.hy; o.rot = 0; } } }
+    ucUpdate(dt);
     people.forEach(function(p){ if(p.lap && !(t.state === 'nap' && t.napAt && t.napAt.lap === p)){ p.lapT -= dt; if(p.lapT <= 0 && !W.party) p.lap = false; } });
     for(i = fx.length - 1; i >= 0; i--){ o = fx[i]; o.t -= dt; o.x += o.vx*dt; o.y += o.vy*dt; if(o.t <= 0) fx.splice(i, 1); }
     for(i = says.length - 1; i >= 0; i--){ says[i].t -= dt; if(says[i].t <= 0) says.splice(i, 1); }
@@ -363,11 +448,12 @@
     if(t.strip === 'down'){ var sx = ROOM.stairs.ox + 1000*F, sy = 700*F; if(Math.abs(t.x - sx) < 120 && t.y > 300){ T.text('▲ hold UP to climb the stairs', sx + 30, sy - 60 + Math.sin(time*3)*3, 13, '#fff'); } }
     naps.forEach(function(n){ if(n.prop && vis(n)) T.spr(n.prop, n.x, n.y + (n.id === 'laptop' || n.id === 'clothes' ? 2 : 6), {w:n.pw}); });
     if(!W.night || W.party) people.forEach(function(p){ if(!vis(p)) return; if(p.lap) T.spr('lap-' + p.id, p.x, p.y + 4, {h:p.lh}); else T.spr('p-' + p.id, p.x, p.y + 6, {h:p.h}); });
+    if(ucOn() && vis(UC)) ucDraw(time);
     critters.forEach(function(c){ if(!vis(c) || W.night) return; var by = c.fly ? Math.sin(time*2 + c.bob)*30 : (c.dog ? 0 : Math.abs(Math.sin(time*1.3 + c.bob)) > 0.97 ? -3 : 0), bx = c.fly ? Math.sin(time*0.7)*90 : 0;
       T.spr(c.spr, c.x + bx, c.y + by, {h:c.h}, c.fly && Math.cos(time*0.7) > 0); });
     // nap spots not found yet glow a little; found ones show a small Z
-    naps.forEach(function(n){ if(!vis(n) || (n.lap && !n.lap.lap)) return; var near = Math.abs(n.x - t.x) < 60;
-      if(!S.naps[n.id] || near){ g.globalAlpha = 0.55 + 0.3*Math.sin(time*3); T.text('z', n.x + 4, n.y - 34 - (n.lap ? 60 : 0), 16, S.naps[n.id] ? '#fff' : '#ffe27a'); T.text('Z', n.x + 14, n.y - 48 - (n.lap ? 60 : 0), 20, S.naps[n.id] ? '#fff' : '#ffe27a'); g.globalAlpha = 1; } });
+    naps.forEach(function(n){ if(!vis(n) || (n.lap && !n.lap.lap) || (n.bonus && !ucOn())) return; var near = Math.abs(n.x - t.x) < 60;
+      if(!S.naps[n.id] || near){ g.globalAlpha = 0.55 + 0.3*Math.sin(time*3); var zy = n.bonus ? 130 : n.lap ? 60 : 0; T.text('z', n.x + 4, n.y - 34 - zy, 16, S.naps[n.id] ? '#fff' : '#ffe27a'); T.text('Z', n.x + 14, n.y - 48 - zy, 20, S.naps[n.id] ? '#fff' : '#ffe27a'); g.globalAlpha = 1; } });
     if(!W.quest || W.quest.free) marks.forEach(function(m){ if(!vis(m)) return; var ok = unlocked(m.n), done = S.done[m.n], y = m.y - 62 + Math.sin(time*2.5 + m.n)*4, near = Math.abs(m.x - t.x) < 34 && Math.abs(m.y - t.y) < 50;
       if(m.n === 15 && !ok) return;
       g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(m.x, m.y - 2, 16, 4, 0, 0, 7); g.fill();
