@@ -38,6 +38,7 @@ function endStory() { const cb = storyCb; storyQ = null; storyCb = null; if (cb)
 function toMap() {
   L = null; boss = null; rush = null;
   $('mapTitle').textContent = heroName() + "'s Power Quest";
+  { const mh = $('mapHero'); if (mh) mh.src = heroPic(); }
   $('mapStars').textContent = '★ ' + save.stars + ' Power Stars' + (save.hard ? '  ·  HARD MODE' : '');
   let h = '';
   for (let w = 0; w < 5; w++) {
@@ -77,10 +78,10 @@ function levelComplete() {
     if (i < 14) { startLevel(i + 1, { rush: true }); return; }
     const best = !save.rush || rush.time < save.rush; if (best) save.rush = rush.time; store();
     $('doneTitle').textContent = 'Boss Rush complete!';
-    $('doneBody').innerHTML = '<p><b>All fifteen bosses in ' + fmt(rush.time) + '</b></p>' + (best ? '<p>New best time!</p>' : '<p>Best: ' + fmt(save.rush) + '</p>');
+    $('doneBody').innerHTML = '<div class="donepics"><img src="' + heroPic() + '" alt=""><img src="sprites/gm/thumb.webp" alt="Uncle Courtnee gives a thumbs up"></div><p><b>All fifteen bosses in ' + fmt(rush.time) + '</b></p>' + (best ? '<p>New best time!</p>' : '<p>Best: ' + fmt(save.rush) + '</p>');
     $('bDoneNext').style.display = 'none'; setState('done'); return;
   }
-  const sv = lvSave(i), t = L.time, best = !sv.best || t < sv.best;
+  const sv = lvSave(i), t = L.time, best = !sv.best || t < sv.best, first = !sv.done;
   sv.done = true; if (best) sv.best = t;
   save.unlocked = Math.max(save.unlocked, Math.min(15, i + 2));
   const gi = BOSS_GEAR[i]; let got = -1;
@@ -88,8 +89,10 @@ function levelComplete() {
   if (i === 14) save.finished = true;
   store();
   const nb = sv.badges.filter(Boolean).length;
-  let h = '<p><b>' + esc(BOSSES[i].name) + ' is beaten!</b></p><p>Time: ' + fmt(t) + (best ? ' (new best!)' : ' · best ' + fmt(sv.best)) + '</p><p>Power Stars this level: ★ ' + L.starsGot + '</p><p>Hero Badges: ' + '◆'.repeat(nb) + '◇'.repeat(3 - nb) + (nb < 3 ? ' (some are still hiding)' : ' All found!') + '</p>';
-  if (got >= 0) h += '<div class="item"><img src="sprites/gear/' + got + '.webp" alt=""><div class="grow"><b>New gear: ' + esc(GEAR[got].name) + '</b><small>' + esc(GEAR[got].how) + '</small></div><button id="bWearDone">Wear it</button></div>';
+  let h = '<div class="donepics"><img src="' + heroPic() + '" alt=""><img src="sprites/gm/' + (got >= 0 ? 'chest' : 'thumb') + '.webp" alt="Uncle Courtnee"></div><p><b>' + esc(BOSSES[i].name) + ' is beaten!</b></p><p>Time: ' + fmt(t) + (best ? ' (new best!)' : ' · best ' + fmt(sv.best)) + '</p><p>Power Stars this level: ★ ' + L.starsGot + '</p><p>Hero Badges: ' + '◆'.repeat(nb) + '◇'.repeat(3 - nb) + (nb < 3 ? ' (some are still hiding)' : ' All found!') + '</p>';
+  if (got >= 0) h += '<p class="gmsay">Uncle Courtnee: "I kept this safe for you, ' + esc(heroName()) + '!"</p><div class="item"><img src="sprites/gear/' + got + '.webp" alt=""><div class="grow"><b>New gear: ' + esc(GEAR[got].name) + '</b><small>' + esc(GEAR[got].how) + '</small></div><button id="bWearDone">Wear it</button></div>';
+  else h += '<p class="gmsay">Uncle Courtnee: "' + ['Great job, ', 'Way to go, ', 'That is how it is done, '][i % 3] + esc(heroName()) + '!"</p>';
+  if (first && i % 3 === 2) { const ns = SUITS.findIndex(q => q.need === Math.floor(i / 3)); if (ns > 0) h += '<div class="item"><img src="sprites/suit/' + ns + '.webp" alt=""><div class="grow"><b>New suit: ' + esc(SUITS[ns].name) + '</b><small>Put it on in Make your hero.</small></div></div>'; }
   getGear = got;
   $('doneTitle').textContent = 'Level ' + lvName(i) + ' complete!'; $('doneBody').innerHTML = h;
   $('bDoneNext').style.display = i < 14 ? '' : 'none';
@@ -148,9 +151,13 @@ function wear(gi) { save.equip[GEAR[gi].slot] = gi; store(); calcMods(); sfx('po
 const HUES = [0, 40, 130, 200, 235, 285, 320], AURAS = ['#ffc928', '#3da5ff', '#ff5252', '#58e05a', '#c77dff', '#ffffff'], TRAILS = ['#3da5ff', '#ffc928', '#ff5252', '#58e05a', '#c77dff', '#ffffff'];
 function drawCustom() {
   const mk = (id, list, cur, col, key) => { $(id).innerHTML = list.map((v, i) => '<button class="sw' + (v === cur ? ' sel' : '') + '" style="background:' + col(v) + '" data-' + key + '="' + i + '" aria-label="colour ' + (i + 1) + '" aria-pressed="' + (v === cur) + '"></button>').join(''); };
+  const cs = curSuit();
+  $('swSuit').innerHTML = SUITS.map((q, i) => { const open = suitOpen(i); return '<button class="suitb' + (i === cs ? ' sel' : '') + '" data-suit="' + i + '"' + (open ? '' : ' disabled') + ' aria-pressed="' + (i === cs) + '"><img src="sprites/suit/' + i + '.webp" alt="">' + esc(q.name) + (open ? '' : '<small>Beat World ' + (q.need + 1) + '</small>') + '</button>'; }).join('');
+  $('jacketWrap').style.display = cs === 0 ? '' : 'none';
+  $('suitNote').textContent = cs === 0 ? '' : 'In the levels your hero wears the ' + SUITS[cs].name + ' colours.';
   mk('swJacket', HUES, save.colors.jacket, h => 'hsl(' + ((348 + h) % 360) + ',86%,39%)', 'j');
   mk('swAura', AURAS, save.colors.aura, c => c, 'a'); mk('swTrail', TRAILS, save.colors.trail, c => c, 't');
-  const c = $('prev'), x = c.getContext('2d'), im = PIMG.idle; x.clearRect(0, 0, 300, 340);
+  const c = $('prev'), x = c.getContext('2d'), im = (cs > 0 && IMG['suit/' + cs]) || PIMG.idle; x.clearRect(0, 0, 300, 340);
   x.globalAlpha = 0.45; x.fillStyle = save.colors.aura; x.beginPath(); x.arc(150, 170, 120, 0, 6.3); x.fill();
   x.globalAlpha = 0.8; x.fillStyle = save.colors.trail; for (let i = 0; i < 5; i++) x.fillRect(14 + i * 14, 250 - i * 22, 60 - i * 8, 10);
   x.globalAlpha = 1;
@@ -181,6 +188,7 @@ function bindUi() {
     else if (d.up !== undefined) { const i = +d.up; buy(UP_COST[save.up.p[i]], () => save.up.p[i]++); }
     else if (d.xup) { const u = EXTRA_UPS.find(q => q.id === d.xup); buy(u.cost[save.up[u.id]], () => save.up[u.id]++); }
     else if (d.g !== undefined) { const gi = +d.g, g = GEAR[gi]; if (save.gear.indexOf(gi) >= 0) { if (save.equip[g.slot] === gi) save.equip[g.slot] = -1; else { save.equip[g.slot] = gi; sfx('power'); } store(); calcMods(); } drawGear(gi); }
+    else if (d.suit !== undefined) { if (suitOpen(+d.suit)) { save.suit = +d.suit; store(); tintPlayer(); sfx('power'); } drawCustom(); }
     else if (d.j !== undefined) { save.colors.jacket = HUES[+d.j]; store(); tintPlayer(); drawCustom(); }
     else if (d.a !== undefined) { save.colors.aura = AURAS[+d.a]; store(); drawCustom(); }
     else if (d.t !== undefined) { save.colors.trail = TRAILS[+d.t]; store(); drawCustom(); }

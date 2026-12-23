@@ -95,6 +95,15 @@ input[type=text] { font: 900 20px "Trebuchet MS", system-ui, sans-serif; padding
 #stWho { font-weight: 900; color: var(--scarlet); font-size: 18px; }
 #stText { font-size: 18px; font-weight: 700; min-height: 76px; }
 #getPic { display: block; width: 120px; height: 120px; object-fit: contain; margin: 0 auto; }
+.suitb { min-height: 0; padding: 6px 6px 4px; font-size: 12px; line-height: 1.15; width: 92px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.suitb img { height: 74px; max-width: 78px; object-fit: contain; }
+.suitb.sel { background: var(--gold); outline: 4px solid var(--scarlet); outline-offset: 2px; }
+.suitb:disabled img { filter: grayscale(1) brightness(.55); }
+.suitb small { font-size: 10px; font-weight: 700; }
+#mapHero { height: 84px; width: auto; }
+.donepics { display: flex; justify-content: center; align-items: flex-end; gap: 22px; margin-bottom: 4px; }
+.donepics img { height: min(24vh, 132px); width: auto; max-width: 46%; object-fit: contain; }
+.gmsay { font-weight: 900; color: var(--scarlet); }
 .center { text-align: center; }
 .keys { font-size: 14px; }
 .keys b { background: #fff; border: 2px solid var(--ink); border-radius: 6px; padding: 1px 6px; display: inline-block; margin: 1px; }
@@ -162,7 +171,8 @@ body.pad #tJump::after { content: "(A)"; } body.pad #tPower::after { content: "(
   <div class="card">
     <canvas id="prev" width="300" height="340"></canvas>
     <p class="center"><label for="iName"><b>Hero name</b></label><br><input type="text" id="iName" maxlength="12" autocomplete="off" spellcheck="false"><br><button id="bName" style="margin-top:8px">Pick a name for me</button></p>
-    <h3>Jacket</h3><div class="row" id="swJacket"></div>
+    <h3>Suit</h3><div class="row" id="swSuit"></div><p class="center" id="suitNote" style="font-size:14px;font-weight:700"></p>
+    <div id="jacketWrap"><h3>Hoodie colour</h3><div class="row" id="swJacket"></div></div>
     <h3>Aura</h3><div class="row" id="swAura"></div>
     <h3>Speed trail</h3><div class="row" id="swTrail"></div>
   </div>
@@ -171,7 +181,7 @@ body.pad #tJump::after { content: "(A)"; } body.pad #tPower::after { content: "(
 
 <div class="ov" id="oMap"><div class="box">
   <h2 id="mapTitle">Pick a level</h2>
-  <div class="stars" id="mapStars"></div>
+  <div class="row" style="margin:2px 0"><img id="mapHero" alt=""><div class="stars" id="mapStars"></div></div>
   <div class="row">
     <button class="gold" id="bShop">Corbin's Upgrade Shack</button>
     <button id="bGear">Gear</button>

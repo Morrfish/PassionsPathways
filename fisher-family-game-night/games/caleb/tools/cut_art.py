@@ -173,8 +173,19 @@ run_frames()
 poses("caleb-moves.png", 3, 2, ["player/idle", "player/jump", "player/fall", "player/slide", "player/wall", "player/hurt"], 200,
       crop={"player/wall": (0.345, 0, 1, 1), "player/jump": (0, 0, 1, 0.80), "player/fall": (0.16, 0, 1, 1), "player/slide": (0.2, 0, 1, 1), "player/hurt": (0.3, 0, 1, 1)})
 blob_poses(load("caleb-powers-a.png", 150, 235), 3, ["player/ball", "player/charge", "player/blast", "player/glide", "player/dive", "player/hover"], 240, 21)
-pb = white_key("caleb-powers-b.png")
-blob_poses(pb, 3, ["player/fire", "player/ice", "player/grapple", "player/swing", "player/mega-stomp", "player/mega-punch"], 240, 41)
+# Round 2: caleb-powers-b was re-made with real transparency (the first one came on a white page; white_key()
+# above is kept for that draft). Cut it the same way as sheet a.
+PB = ["player/fire", "player/ice", "player/grapple", "player/swing", "player/mega-stomp", "player/mega-punch"]
+_pb = Image.open(os.path.join(src, "caleb-powers-b.png")).convert("RGBA") if os.path.exists(os.path.join(src, "caleb-powers-b.png")) else None
+if _pb is None: print("MISSING caleb-powers-b.png")
+elif np.asarray(_pb)[..., 3].min() > 200: blob_poses(white_key("caleb-powers-b.png"), 3, PB, 240, 41)
+else: blob_poses(load("caleb-powers-b.png", 150, 235), 3, PB, 240, 31)
+# Round 2: six hero suits (standing only: shown on the hero screen, map and level-complete screen; in play the
+# suit is a re-tint of Caleb's own sprites) and Uncle Courtnee the Game Master (3x2).
+im = load("caleb-suits.png", 150, 235)
+if im: blob_poses(im, 3, ["suit/%d" % i for i in range(6)], 300, 21)
+else: print("MISSING caleb-suits.png")
+poses("courtnee-gamemaster.png", 3, 2, ["gm/proud", "gm/point", "gm/chest", "gm/thumb", "gm/talk", "gm/wow"], 320, lo=150, hi=235, blob=False)
 poses("caleb-win.png", 2, 2, ["player/win-0", "player/win-1", "player/win-2", "player/win-3"], 240, blob=False)
 poses("caleb-ref.png", 3, 2, ["player/front", None, None, "face/smile", "face/battle", "face/surprise"], 220)
 im = load("family.png")
