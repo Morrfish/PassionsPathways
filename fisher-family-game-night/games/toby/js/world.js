@@ -120,7 +120,7 @@
   ];
   var MARKS = [
     [1,'bedroom',300],[2,'living',215],[3,'stairs',1010],[4,'kitchen',250],[5,'kitchen',1050],[6,'stairs',700],[7,'kids',880],[8,'living',1250],
-    [9,'laundry',1180],[10,'kids',1180],[11,'living',1010],[12,'yard',1130],[13,'street',900],[14,'bedroom',1560],[15,'living',700]
+    [9,'laundry',1180],[10,'kids',1180],[11,'living',880],[12,'yard',1130],[13,'street',900],[14,'bedroom',1560],[15,'living',700]
   ];
   var KNOCKS = [['living','k-remote',150,548],['living','k-cup',985,638],['kitchen','k-mail',1090,630],['kitchen','k-salt',1300,432],['bedroom','k-balm',900,535],['bedroom','k-frame',1250,437],['kids','k-pen',1100,540],['stairs','k-plant',1420,540]];
   var GIFTS = [
@@ -137,11 +137,11 @@
 
   // ---------- Uncle Courtnee, the visitor: he drops in now and then and Toby gets to boss him around ----------
   // He walks the front hall, the living room and the kitchen, and sits at the end of the big red couch.
-  var UCH = 188, UCSIT = 352, UCLAP = 302;          // standing height (Gideon is 190); where his chair sits on the couch; where Toby naps
-  var UC = W.uc = {id:'courtnee', name:'Uncle Courtnee', strip:'down', x:0, y:0, dir:1, h:UCH, lh:187, here:false, st:'away', tt:25, stay:0, tx:0, goal:'', lap:false, lapT:0, li:0, wt:0, cool:0, back:'',
+  var UCH = 188, UCSIT = 361, UCLAP = 306;          // standing height (Gideon is 190); where his feet are when he sits on the couch; where Toby naps
+  var UC = W.uc = {id:'courtnee', name:'Uncle Courtnee', strip:'down', x:0, y:0, dir:1, h:UCH, lh:185, here:false, st:'away', tt:25, stay:0, tx:0, goal:'', lap:false, lapT:0, li:0, wt:0, cool:0, back:'',
     lines:["There's the boss of the house!", "Hey, Toby. I made you a whole game, you know.", "Who's a handsome old man? You are.", "Chin scratches, coming right up."]};
   function ucDoor(){ return ROOM.stairs.ox + 217*F; }
-  function ucCouch(){ return ROOM.living.ox + 1095*F; }
+  function ucCouch(){ return ROOM.living.ox + 1056*F; }   // the right-hand seat of the big red couch: his hand lands on the couch arm
   function ucOn(){ return UC.here && (W.party ? UC.st === 'party' : (!W.quest && !W.night)); }   // is he in the house right now?
   function ucFloor(){ UC.y = W.roomAt('down', UC.x).fl; }
   function ucWants(){ return (t.carry && t.carry.d.to === 'courtnee') || (S.wish && S.wish.items || []).some(function(w){ return !w.done && (w.k === 'uclap' || w.k === 'ucwow'); }); }
@@ -150,7 +150,7 @@
   function ucSit(){ UC.st = 'sit'; UC.lap = true; UC.lapT = 45; UC.x = ucCouch(); UC.y = UCSIT; UC.dir = 1; }
   function ucStartle(){
     if(!ucOn() || UC.st === 'wow' || UC.st === 'party' || UC.cool > 0 || (t.state === 'nap' && t.napAt && t.napAt.lap === UC)) return;
-    UC.back = UC.st === 'sit' ? 'sit' : 'stand'; UC.st = 'wow'; UC.tt = 1.6; UC.cool = 5; UC.lap = false; UC.dir = t.x < UC.x ? -1 : 1;
+    UC.back = UC.st === 'sit' ? 'sit' : 'stand'; UC.st = 'wow'; ucFloor(); UC.tt = 1.6; UC.cool = 5; UC.lap = false; UC.dir = t.x < UC.x ? -1 : 1;
     ucSay(['WHOA! Toby!!', 'Gah! You got me, cat.', 'Yikes! ...Good one, Toby.'][Math.floor(Math.random()*3)], 2.2); T.sfx('pop'); T.sfx('mew'); pop(UC.x, UC.y - UC.h - 30, 'Startled!'); T.wish('ucwow', 1);
   }
   W.ucStartle = ucStartle;
@@ -202,14 +202,23 @@
   }
   function ucDraw(time){
     var n = 'uc-stand', k = 1, fl = UC.dir < 0, y = UC.y + 6, x = UC.x;
-    if(UC.st === 'walk'){ var f = Math.floor(UC.wt/0.26) % 2; n = f ? 'uc-walk' : 'uc-stand'; y -= f ? 0 : 2; }
-    else if(UC.st === 'sit'){ n = (t.state === 'nap' && t.napAt && t.napAt.lap === UC) ? 'uc-pet' : 'uc-sit'; fl = false; y = UC.y; }
+    var size = {}, rot = 0;
+    if(UC.st === 'walk'){
+      // two drawn poses (stride, feet together); the in-between is faked: he rises as the feet pass, dips as a foot lands,
+      // leans into the walk, and the stride pose opens and closes a little
+      var u = (UC.wt/0.26) % 1, f = Math.floor(UC.wt/0.26) % 2, s2 = Math.sin(u*Math.PI);
+      n = f ? 'uc-walk' : 'uc-stand';
+      if(!T.reduced){ y -= f ? 0.6*s2 : 1 + 2.2*s2; rot = UC.dir*(0.022 + (f ? 0.014*s2 : 0)); if(f) size.sx = 0.93 + 0.07*s2; size.sy = 1 - (f ? 0.012*(1 - s2) : 0); x += f ? UC.dir*(u - 0.5)*3 : 0; }
+      else y -= f ? 0 : 2;
+    }
+    else if(UC.st === 'sit'){ var pet = t.state === 'nap' && t.napAt && t.napAt.lap === UC; n = pet ? 'uc-pet' : 'uc-sit'; fl = false; y = UC.y; x += pet ? 16 : 13; }   // the cut-outs are not centred on his body
     else if(UC.st === 'wow'){ n = 'uc-wow'; y -= Math.max(0, UC.tt - 1.3)*30; }
     else if(UC.st === 'treat'){ n = 'uc-treat'; k = 0.8; }
     else if(UC.st === 'party'){ y += Math.sin(time*1.5)*1.5; }
     if(!T.ok(n) || !T.ok('uc-stand')) return;
-    if(UC.st !== 'sit'){ g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.ellipse(x, UC.y + 2, 26, 5, 0, 0, 7); g.fill(); }
-    T.spr(n, x, y, {h:T.IMG[n].naturalHeight*UCH/T.IMG['uc-stand'].naturalHeight*k}, fl);
+    if(UC.st !== 'sit'){ g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.ellipse(UC.x, UC.y + 2, 26, 5, 0, 0, 7); g.fill(); }
+    size.h = T.IMG[n].naturalHeight*UCH/T.IMG['uc-stand'].naturalHeight*k;
+    T.spr(n, x, y, size, fl, null, rot);
   }
 
   W.init = function(){
@@ -228,7 +237,7 @@
     NAPS.forEach(function(n){ var r = ROOM[n[1]]; naps.push({id:n[0], strip:r.strip, x:r.ox + n[2]*F, y:W.ry(n[1], n[3]), name:n[4], q:n[5], prop:n[6], pw:n[7]}); });
     PEOPLE.forEach(function(p){ var r = ROOM[p.room]; var o = {id:p.id, name:p.name, strip:r.strip, x:r.ox + p.x*F, y:r.fl, h:p.h, lh:p.lh, lines:p.lines, lap:false, lapT:0, li:0, home:r.ox + p.x*F, homeStrip:r.strip, room:p.room};
       people.push(o); naps.push({id:'lap-' + p.id, strip:o.strip, x:o.x, y:o.y - 50, name:p.name + "'s Lap", q:1, lap:o}); });
-    naps.push({id:'lap-courtnee', strip:'down', x:ucCouch() + 5, y:UCLAP, name:"Uncle Courtnee's Lap", q:1, lap:UC, bonus:1});
+    naps.push({id:'lap-courtnee', strip:'down', x:ucCouch() + 4, y:UCLAP, name:"Uncle Courtnee's Lap", q:1, lap:UC, bonus:1});
     UC.here = false; UC.st = 'away'; UC.tt = 25; UC.lap = false;
     MARKS.forEach(function(m){ var r = ROOM[m[1]]; marks.push({n:m[0], strip:r.strip, x:r.ox + m[2]*F, y:r.fl, room:m[1]}); });
     KNOCKS.forEach(function(k){ var r = ROOM[k[0]]; knocks.push({spr:k[1], strip:r.strip, hx:r.ox + k[2]*F, hy:W.ry(k[0], k[3]), x:0, y:0, vx:0, vy:0, rot:0, st:0, tt:0, fl:r.fl}); });
@@ -265,7 +274,7 @@
     var folks = ucOn() ? people.concat([UC]) : people;
     if(t.carry){ var p = folks.filter(function(p){ return near(p, 60, 200); })[0]; if(p) return {k:'give', o:p, label:'GIVE'}; }
     for(var i = 0; i < gifts.length; i++){ var gf = gifts[i]; if(!S.gifts[gf.d.id] && !t.carry && near(gf, 30, 40)) return {k:'gift', o:gf, label:'TAKE'}; }
-    naps.forEach(function(n){ if(n.lap && !n.lap.lap) return; if(n.bonus && !ucOn()) return; var d = Math.abs(n.x - t.x); if(n.strip === t.strip && d < (n.lap ? 55 : 44) && Math.abs(n.y - t.y) < (n.bonus ? 125 : n.lap ? 80 : 30) && d < bd){ bd = d; best = n; } });
+    naps.forEach(function(n){ if(n.lap && !n.lap.lap) return; if(n.bonus && !ucOn()) return; var d = Math.abs(n.x - t.x); if(n.strip === t.strip && d < (n.bonus ? 40 : n.lap ? 55 : 44) && Math.abs(n.y - t.y) < (n.bonus ? 125 : n.lap ? 80 : 30) && d < bd){ bd = d; best = n; } });
     if(best && !W.noNap) return {k:'nap', o:best, label:'NAP'};
     for(i = 0; i < knocks.length; i++){ var kn = knocks[i]; if(kn.st === 0 && near(kn, 42, 30)) return {k:'knock', o:kn, label:'KNOCK'}; }
     var pp = folks.filter(function(p){ return near(p, 55, 200); })[0]; if(pp) return {k:'pet', o:pp, label:'PETS'};
@@ -310,7 +319,7 @@
     if(t.state === 'nap'){
       t.st += dt; var n = t.napAt; t.nap = Math.min(100, t.nap + (7 + 11*n.q)*dt);
       if(Math.floor(t.st*0.7) !== Math.floor((t.st - dt)*0.7) && t.st > 1) fx.push({x:t.x + 22, y:t.y - 50, vx:8, vy:-22, t:1.6, k:'text', s:'z', col:'#fff'});
-      if(t.st > 0.8 && (I.pJump || I.pPaw || I.pL || I.pR || I.pUp || (t.st > 5 && t.nap >= 100))){ t.state = 'idle'; t.on = null; t.st = 0; t.stretchT = 0.5; if(n.lap) n.lap.lapT = Math.min(n.lap.lapT, 6); T.flush(); }
+      if(t.st > 0.8 && (I.pJump || I.pPaw || I.pL || I.pR || I.pUp || (t.st > 5 && t.nap >= 100))){ t.state = 'idle'; t.on = null; t.st = 0; t.stretchT = 0.5; if(n.bonus) t.y = 296; if(n.lap) n.lap.lapT = Math.min(n.lap.lapT, 6); T.flush(); }
       upd(dt); return;
     }
     if(t.state === 'flop'){ t.st += dt; if(t.st > 1.1){ t.state = 'idle'; } upd(dt); return; }

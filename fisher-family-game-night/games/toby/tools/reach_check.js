@@ -26,7 +26,7 @@ const { chromium } = require('playwright');
           if(o.k === 'toy'){ if(dx < 26 && Math.abs(o.y - y) < 40) got[o.id] = 1; }
           else if(o.k === 'treat'){ if(dx < 24 && o.y > y - 70 && o.y < y + 12) got[o.id] = 1; }
           else if(!standing) continue;
-          else if(o.k === 'nap'){ if(dx < (o.lap ? 55 : 44) && Math.abs(o.y - y) < (o.bonus ? 125 : o.lap ? 80 : 30)) got[o.id] = 1; }
+          else if(o.k === 'nap'){ if(dx < (o.bonus ? 40 : o.lap ? 55 : 44) && Math.abs(o.y - y) < (o.bonus ? 125 : o.lap ? 80 : 30)) got[o.id] = 1; }
           else if(o.k === 'gift'){ if(dx < 30 && Math.abs(o.y - y) < 40) got[o.id] = 1; }
           else if(o.k === 'mark'){ if(dx < 34 && Math.abs(o.y - y) < 50) got[o.id] = 1; }
           else if(o.k === 'knock'){ if(dx < 42 && Math.abs(o.y - y) < 30) got[o.id] = 1; } }
