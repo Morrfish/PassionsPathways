@@ -64,9 +64,9 @@ for sheet in ("paw", "jump", "wake", "walk", "zoom", "nap"):
     anim("toby-%s.png" % sheet, "toby/" + sheet)
 
 for name, dest, h, q in (("logo.png", "logo.webp", 512, 88), ("title.png", "title.webp", 640, 88),
-                         ("splash.png", "splash.webp", 1024, 80), ("splash-phone.png", "splash-phone.webp", 1536, 80),
-                         ("shelf-bg.png", "shelf-bg.webp", 1024, 80), ("family-couch.png", "family-couch.webp", 700, 86),
-                         ("coming-soon.png", "coming-soon.webp", 600, 82), ("case-blank.png", "case-blank.webp", 600, 86)):
+                         ("splash.png", "splash.webp", 1024, 80), ("splash-phone.png", "splash-phone.webp", 1200, 78),
+                         ("family-couch.png", "family-couch.webp", 520, 84),
+                         ("coming-soon.png", "coming-soon.webp", 720, 80)):
     im = load(name)
     if not im: continue
     if im.getchannel("A").getextrema()[0] < 250:
@@ -74,8 +74,43 @@ for name, dest, h, q in (("logo.png", "logo.webp", 512, 88), ("title.png", "titl
     else:
         im = im.convert("RGB")
     print(dest, save(im, os.path.join(out, dest), h, q))
-im = load("logo.png")
+
+# library dressing: the shelf plank (margins trimmed), the wood back wall of the bookcase (one clear stretch
+# of shelf-bg.png between two shelves, away from the lamp and the props), buttons and buckeye bits.
+# None in a name list = that cell is not used on the page. case-blank.png is not used either.
+im = load("shelf-plank.png")
+if im: print("plank", save(im.crop(bbox(im, 128)), os.path.join(out, "plank.webp"), 96, 86))
+im = load("shelf-bg.png")
 if im:
-    b = bbox(im); im = im.crop(b)
-    print("icon", save(im, os.path.join(out, "icon-192.webp"), 192, 90))
-    im.resize((180, round(180*im.height/im.width)), Image.LANCZOS).save(os.path.join(out, "icon-180.png"))
+    k = im.width / 1536
+    print("shelf-back", save(im.convert("RGB").crop(tuple(round(v * k) for v in (160, 340, 1215, 486))), os.path.join(out, "shelf-back.webp"), 110, 74))
+def sheet(name, cols, rows, names, height):
+    im = load(name)
+    if not im: return
+    for cell, n in zip(cells(im, cols, rows), names):
+        b = bbox(cell)
+        if n and b: print(n, save(cell.crop(b), os.path.join(out, n + ".webp"), height, 84))
+sheet("buttons.png", 3, 2, ["btn-play", "btn-back", None, "btn-blank", None, None], 220)
+sheet("buckeye-bits.png", 3, 2, ["bits/nut", "bits/leaf", "bits/football", "bits/pennant", "bits/finger", "bits/candy"], 150)
+
+# app icon: icon.png (square art with black outside its rounded gray rim) if it is there, else the logo
+im = load("icon.png")
+if im:
+    from PIL import ImageDraw, ImageFilter
+    rgb = im.convert("RGB"); key = (255, 0, 255)
+    rim = rgb.getpixel((rgb.width // 2, round(rgb.height * .022)))
+    for xy in ((0, 0), (rgb.width - 1, 0), (0, rgb.height - 1), (rgb.width - 1, rgb.height - 1)):
+        if max(rgb.getpixel(xy)) < 60: ImageDraw.floodfill(rgb, xy, key, thresh=90)
+    mask = Image.new("L", rgb.size, 255)
+    mask.putdata([0 if p == key else 255 for p in rgb.getdata()])
+    mask = mask.filter(ImageFilter.MinFilter(7))            # shave the dark fringe off the rim
+    clear = im.convert("RGB").convert("RGBA"); clear.putalpha(mask)
+    print("icon", save(clear, os.path.join(out, "icon-192.webp"), 192, 90))
+    solid = Image.new("RGBA", im.size, rim + (255,)); solid.alpha_composite(clear)   # phones round it themselves
+    solid.convert("RGB").resize((180, 180), Image.LANCZOS).save(os.path.join(out, "icon-180.png"), optimize=True)
+else:
+    im = load("logo.png")
+    if im:
+        b = bbox(im); im = im.crop(b)
+        print("icon", save(im, os.path.join(out, "icon-192.webp"), 192, 90))
+        im.resize((180, round(180*im.height/im.width)), Image.LANCZOS).save(os.path.join(out, "icon-180.png"))
