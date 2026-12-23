@@ -21,7 +21,7 @@ function buildTools(){
 }
 function setTool(n){
   tool = n; Array.prototype.forEach.call($('ttools').children, function(b){ b.classList.toggle('sel', b.dataset.tool === n); });
-  var info = TOOLS.filter(function(x){ return x[0] === n; })[0]; $('thint').textContent = info[1] + ': ' + info[3];
+  var info = TOOLS.filter(function(x){ return x[0] === n; })[0]; $('thint').textContent = info[1] + ': ' + info[3] + (E.inp.usedPad ? '  \u2022  Controller: LB/RB tool, LT/RT options, stick + A on the plan' : '');
   var o = $('topts'); o.innerHTML = '';
   function ob(label, on, fn, css){ var b = document.createElement('button'); b.className = 'ob' + (on ? ' sel' : ''); if(css) b.style.background = css; b.innerHTML = label; b.onclick = function(){ E.sfx('click'); fn(); setTool(tool); draw(); }; o.appendChild(b); return b; }
   if(n === 'paint') TW.TILES.forEach(function(d, i){ var b = ob('<span style="background:rgba(0,0,0,.45);border-radius:.3em;padding:.1em .3em">' + d.n + '</span>', sel.tile === i, function(){ sel.tile = i; }, d.css); b.style.color = '#fff'; });

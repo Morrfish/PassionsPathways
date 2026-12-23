@@ -89,20 +89,47 @@ ui.refocus = function(){
   var t = $(ui.top()), pref = t.querySelector('.btn.go:not(:disabled), .sel');
   ui.setFocus(pref && it.indexOf(pref) >= 0 ? pref : it[0]);
 };
-ui.move = function(dx, dy){
-  var it = ui.items(); if(!it.length) return; var shown = E.inp.navShown; E.inp.navShown = true;
-  if(!ui.focusEl || it.indexOf(ui.focusEl) < 0){ ui.setFocus(it[0]); return; }
-  if(!shown && !cursorMode()){ ui.setFocus(ui.focusEl); return; }
-  var r = ui.focusEl.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2, best = null, bs = 1e9;
-  it.forEach(function(b){
-    if(b === ui.focusEl) return; var q = b.getBoundingClientRect(), x = q.left + q.width/2, y = q.top + q.height/2, ox = x - cx, oy = y - cy;
+// the button of a list that lies in a direction from another one
+function pick(list, from, dx, dy){
+  var r = from.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2, best = null, bs = 1e9;
+  list.forEach(function(b){
+    if(b === from) return; var q = b.getBoundingClientRect(), x = q.left + q.width/2, y = q.top + q.height/2, ox = x - cx, oy = y - cy;
     var along = ox*dx + oy*dy, across = Math.abs(ox*dy) + Math.abs(oy*dx); var ovl = dx ? !(q.bottom < r.top + 2 || q.top > r.bottom - 2) : !(q.right < r.left + 2 || q.left > r.right - 2); if(!ovl && across > along*(dx ? 1 : 3)) return;
     // overlap in the cross direction counts as "in line"
     if(dx && !(q.bottom < r.top + 2 || q.top > r.bottom - 2)) across *= .15;
     if(dy && !(q.right < r.left + 2 || q.left > r.right - 2)) across *= .15;
     if(along < 4) return; var s = along + across*2.2; if(s < bs){ bs = s; best = b; }
   });
-  if(best){ ui.setFocus(best); E.sfx('click'); if(cursorMode()){ var q = best.getBoundingClientRect(); vc.x = q.left + q.width/2; vc.y = q.top + q.height/2; showCur(); } }
+  return best;
+}
+// the builders have three groups of buttons: the top bar, the tools and the options of the tool
+function desGroups(){ var t = $(ui.top()); return [t.querySelector('.top'), t.querySelector('.tools'), t.querySelector('.opts')].map(function(c){ return c ? Array.prototype.filter.call(c.querySelectorAll('button'), function(b){ return !b.disabled && b.offsetParent !== null; }) : []; }); }
+function desWhere(el){ var gs = desGroups(), at = null; gs.forEach(function(g, i){ var k = g.indexOf(el); if(k >= 0) at = {g:i, i:k}; }); return at; }
+function desLand(g){ return g.filter(function(b){ return b.classList.contains('sel'); })[0] || g[0]; }
+function desFocus(el, withCursor){ E.inp.navShown = true; ui.setFocus(el); if(withCursor){ var q = el.getBoundingClientRect(); vc.x = q.left + q.width/2; vc.y = q.top + q.height/2; showCur(); } }
+// click a builder button and keep the highlight where it was, even when the click rebuilt the row
+function desClick(el){ var at = desWhere(el); el.click(); if(ui.top() && cursorMode() && at && !el.isConnected){ var g = desGroups()[at.g]; if(g.length){ var n = g[Math.min(at.i, g.length - 1)]; ui.setFocus(n); } } }
+// d-pad in a builder: move inside the group; at its edge (up/down) step to the group above or below
+function desMove(dx, dy){
+  var gs = desGroups(), at = ui.focusEl && desWhere(ui.focusEl), best = null;
+  if(!at) best = desLand(gs[1].length ? gs[1] : gs[0]);
+  else { best = pick(gs[at.g], ui.focusEl, dx, dy);
+    if(!best && dy){ for(var ni = at.g + dy; ni >= 0 && ni < 3; ni += dy) if(gs[ni].length){ best = at.g === 0 || ni === 0 ? (pick(gs[ni].concat([ui.focusEl]), ui.focusEl, dx, dy) || desLand(gs[ni])) : desLand(gs[ni]); break; } } }
+  if(best){ desFocus(best, true); E.sfx('click'); }
+}
+// shoulder buttons in a builder: LB/RB change the tool, LT/RT step along the tool's options (A picks one)
+function desShoulder(kind, d){
+  var gs = desGroups(), g = gs[kind === 'tool' ? 1 : 2]; if(!g.length) return;
+  if(kind === 'tool'){ var i = g.indexOf(desLand(g)), n = g[(i + d + g.length) % g.length]; n.click(); desFocus(n, false); }
+  else { var at = ui.focusEl && desWhere(ui.focusEl), k = at && at.g === 2 ? E.clamp(at.i + d, 0, g.length - 1) : g.indexOf(desLand(g)); desFocus(g[k], true); E.sfx('click'); }
+}
+ui.move = function(dx, dy){
+  var it = ui.items(); if(!it.length) return; var shown = E.inp.navShown; E.inp.navShown = true;
+  if(cursorMode()){ desMove(dx, dy); return; }
+  if(!ui.focusEl || it.indexOf(ui.focusEl) < 0){ ui.setFocus(it[0]); return; }
+  if(!shown){ ui.setFocus(ui.focusEl); return; }
+  var best = pick(it, ui.focusEl, dx, dy);
+  if(best){ ui.setFocus(best); E.sfx('click'); }
 };
 ui.press = function(){ var it = ui.items(); if(ui.focusEl && it.indexOf(ui.focusEl) >= 0){ ui.focusEl.click(); } else ui.refocus(); };
 ui.back = function(){ var t = ui.top(); if(!t) return false; var b = $(t).querySelector('[data-back]'); if(b && !b.disabled){ b.click(); return true; } return false; };
@@ -232,10 +259,11 @@ E.pollPad = function(dt){
     if(ax || ay){ if(!vc.on){ var r = $(ui.top()).querySelector('canvas').getBoundingClientRect(); vc.x = r.left + r.width/2; vc.y = r.top + r.height/2; } vc.x = E.clamp(vc.x + ax*520*dt, 2, innerWidth - 2); vc.y = E.clamp(vc.y + ay*520*dt, 2, innerHeight - 2); showCur(); if(vc.downEl) ptr('pointermove', vc.downEl, true); else { var u = document.elementFromPoint(vc.x, vc.y); if(u && u.tagName === 'CANVAS') ptr('pointermove', u, false); } }
     var a = b(0), wasA = pv[0]; pv[0] = a;
     if(a && !wasA){
-      if(!vc.on){ ui.press(); }
-      else { var el = document.elementFromPoint(vc.x, vc.y); if(el && el.tagName === 'CANVAS'){ vc.downEl = el; ptr('pointerdown', el, true); } else if(el){ var bt = el.closest('button, a'); if(bt) bt.click(); } }
+      if(!vc.on){ if(ui.focusEl && ui.focusEl.isConnected) desClick(ui.focusEl); else ui.refocus(); }
+      else { var el = document.elementFromPoint(vc.x, vc.y); if(el && el.tagName === 'CANVAS'){ vc.downEl = el; ptr('pointerdown', el, true); } else if(el){ var bt = el.closest('button, a'); if(bt){ ui.setFocus(bt); desClick(bt); } } }
     }
     if(!a && wasA && vc.downEl){ ptr('pointerup', vc.downEl, false); vc.downEl = null; }
+    if(!vc.downEl){ if(edge(4)) desShoulder('tool', -1); if(edge(5)) desShoulder('tool', 1); if(edge(6)) desShoulder('opt', -1); if(edge(7)) desShoulder('opt', 1); }
   } else {
     if(!dir){ if(ay < -.6) dir = 'u'; else if(ay > .6) dir = 'd'; else if(ax < -.6) dir = 'l'; else if(ax > .6) dir = 'r'; }
     if(edge(0)){ inp.navShown = true; if(ui.top() === 'dialog') $('dlgbox').click(); else ui.press(); }

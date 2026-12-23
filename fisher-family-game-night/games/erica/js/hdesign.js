@@ -22,7 +22,7 @@ function buildTools(){
 }
 function setTool(t){
   tool = t; Array.prototype.forEach.call($('htools').children, function(b){ b.classList.toggle('sel', b.dataset.tool === t); });
-  var info = TOOLS.filter(function(x){ return x[0] === t; })[0]; $('hhint').textContent = info[1] + ': ' + info[3];
+  var info = TOOLS.filter(function(x){ return x[0] === t; })[0]; $('hhint').textContent = info[1] + ': ' + info[3] + (E.inp.usedPad ? '  \u2022  Controller: LB/RB tool, LT/RT options, stick + A on the plan' : '');
   $('hLevel').textContent = lvl ? 'Floor 2 \u21C5' : 'Floor 1 \u21C5';
   var o = $('hopts'); o.innerHTML = '';
   function ob(label, selOn, fn, css, cls){ var b = document.createElement('button'); b.className = 'ob' + (cls ? ' ' + cls : '') + (selOn ? ' sel' : ''); if(css) b.style.background = css; b.innerHTML = label; b.onclick = function(){ E.sfx('click'); fn(); setTool(tool); draw(); }; o.appendChild(b); return b; }
@@ -166,6 +166,13 @@ function check(){ // gentle fixes so a house can always be walked into
 // stairs only work if there is floor to step onto at the top and no wall across either end: quietly make it so
 function fixStairs(){
   var U = plan.lv[1], L = plan.lv[0], changed = false; if(!Object.keys(U.f).length) return false;
+  var moved = 0, removed = 0, keep = [{}, {}];   // keep: the tiles at the foot and the head of every staircase
+  L.it.forEach(function(it){ if(it.t !== 'stairs') return; var r = it.r; keep[0][r === 0 ? it.x + ',' + (it.y + 3) : r === 2 ? it.x + ',' + (it.y - 1) : r === 1 ? (it.x + 3) + ',' + it.y : (it.x - 1) + ',' + it.y] = 1; keep[1][r === 0 ? it.x + ',' + (it.y - 1) : r === 2 ? it.x + ',' + (it.y + 3) : r === 1 ? (it.x - 1) + ',' + it.y : (it.x + 3) + ',' + it.y] = 1; });
+  function fits(lv, o, x, y){ var Lv = plan.lv[lv], f = P.foot(o), a, b2, i, well = lv === 1 ? P.stairCells(plan) : {}; if(x < 0 || y < 0 || x + f[0] > P.W || y + f[1] > P.H) return false;
+    for(b2 = 0; b2 < f[1]; b2++) for(a = 0; a < f[0]; a++){ var k2 = (x + a) + ',' + (y + b2); if(!Lv.f[k2] || keep[lv][k2] || well[k2]) return false; }
+    for(i = 0; i < Lv.it.length; i++){ var o2 = Lv.it[i], g = P.foot(o2); if(o2 === o || o2.t === 'rug') continue; if(x < o2.x + g[0] && o2.x < x + f[0] && y < o2.y + g[1] && o2.y < y + f[1]) return false; }
+    return true; }
+  function nearestFree(lv, o){ var best = null, bd = 1e9, x, y; for(y = 0; y < P.H; y++) for(x = 0; x < P.W; x++){ var dd = (x - o.x)*(x - o.x) + (y - o.y)*(y - o.y); if(dd < bd && fits(lv, o, x, y)){ bd = dd; best = [x, y]; } } return best; }
   function ek(a, b){ return a[0] !== b[0] ? Math.max(a[0], b[0]) + ',' + a[1] + ',v' : a[0] + ',' + Math.max(a[1], b[1]) + ',h'; }
   L.it.forEach(function(it){ if(it.t !== 'stairs') return; var bot, top, bs, ts;
     if(it.r === 0){ bot = [it.x, it.y + 3]; bs = [it.x, it.y + 2]; top = [it.x, it.y - 1]; ts = [it.x, it.y]; }
@@ -177,18 +184,18 @@ function fixStairs(){
     if(!U.f[tk]){ U.f[tk] = sel.floor || 1; changed = true; }
     k = ek(top, ts); if(U.e[k] === 1 || U.e[k] === 3){ delete U.e[k]; changed = true; }
     k = ek(bot, bs); if(L.e[k] === 1 || L.e[k] === 3){ L.e[k] = 2; changed = true; }
-    // furniture standing right at the top or the bottom of the stairs is moved out of the way (removed)
-    var n0 = U.it.length, n1 = L.it.length;
-    U.it = U.it.filter(function(o){ var d = P.ITEMS[o.t], f = P.foot(o); return !(d.h > 0 && top[0] >= o.x && top[1] >= o.y && top[0] < o.x + f[0] && top[1] < o.y + f[1]); });
-    L.it = L.it.filter(function(o){ var d = P.ITEMS[o.t], f = P.foot(o); return !(d.h > 0 && !d.stairs && bot[0] >= o.x && bot[1] >= o.y && bot[0] < o.x + f[0] && bot[1] < o.y + f[1]); });
-    if(U.it.length !== n0 || L.it.length !== n1) changed = true;
+    // furniture standing right at the top or the bottom of the stairs moves to the nearest free tile (it is only removed if the floor is full)
+    [[1, top], [0, bot]].forEach(function(q){ var lv = q[0], c = q[1], Lv = plan.lv[lv];
+      Lv.it.slice().forEach(function(o){ var d = P.ITEMS[o.t], f = P.foot(o); if(!(d.h > 0) || d.stairs || !(c[0] >= o.x && c[1] >= o.y && c[0] < o.x + f[0] && c[1] < o.y + f[1])) return;
+        var spot = nearestFree(lv, o); if(spot){ o.x = spot[0]; o.y = spot[1]; moved++; } else { Lv.it.splice(Lv.it.indexOf(o), 1); removed++; } changed = true; }); });
   });
+  fixStairs.note = removed ? 'I cleared the way at the stairs so Erica can get upstairs (one thing had no room and was put away).' : moved ? 'I slid the furniture off the stair landing so Erica can get upstairs.' : 'I cleared the way at the stairs so Erica can get upstairs.';
   return changed;
 }
 $('hLevel').onclick = function(){ E.sfx('click'); if(lvl === 0 && !Object.keys(P.stairCells(plan)).length){ $('hhint').textContent = 'Tip: put Stairs (in Furniture) on Floor 1 so Erica can get upstairs.'; } lvl = 1 - lvl; if(sel.item === 'stairs' && lvl === 1) sel.item = 'bed'; setTool(tool); if(lvl === 0 && !Object.keys(P.stairCells(plan)).length) $('hhint').textContent = 'Floor 1.'; draw(); };
 $('hUndo').onclick = function(){ if(!undo.length){ E.sfx('no'); return; } E.sfx('click'); plan = JSON.parse(undo.pop()); P.cur = plan; setTool(tool); draw(); };
 $('hMore').onclick = function(){ E.sfx('click'); E.ui.confirm('House plans', 'Start over with an empty lot, or bring back the starter house?', [['Keep building', null, 'go', 1], ['Empty lot', function(){ snap(); plan = P.blank(); P.cur = plan; lvl = 0; setTool(tool); draw(); }, 'alt'], ['Starter house', function(){ snap(); plan = P.starter(); P.cur = plan; lvl = 0; setTool(tool); draw(); }, 'alt']]); };
-function ready(fn){ var r = check(); if(r === 'empty'){ E.sfx('no'); E.ui.confirm('No house yet', 'Draw at least one room first: pick Room and drag a box on the grid.', [['OK', null, 'go', 1], ['Use the starter house', function(){ plan = P.starter(); P.cur = plan; draw(); }, 'alt']]); return; } if(r === 'door'){ fixStairs(); draw(); E.ui.toast('I added a front door so Erica can get in.'); } else if(r === 'stairs'){ draw(); E.ui.toast('I cleared the way at the stairs so Erica can get upstairs.'); } fn(); }
+function ready(fn){ var r = check(); if(r === 'empty'){ E.sfx('no'); E.ui.confirm('No house yet', 'Draw at least one room first: pick Room and drag a box on the grid.', [['OK', null, 'go', 1], ['Use the starter house', function(){ plan = P.starter(); P.cur = plan; draw(); }, 'alt']]); return; } if(r === 'door'){ fixStairs(); draw(); E.ui.toast('I added a front door so Erica can get in.'); } else if(r === 'stairs'){ draw(); E.ui.toast(fixStairs.note); } fn(); }
 $('hWalk').onclick = function(){ E.sfx('click'); ready(function(){ commit(); E.ui.close('hdes'); E.main.walkHouse(HD.from); }); };
 $('hBack').onclick = function(){ E.sfx('click'); ready(close); };
 })();
