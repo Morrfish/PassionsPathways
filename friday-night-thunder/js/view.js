@@ -163,9 +163,10 @@ function camera(dt) {
   if (G.phase === 'huddle' || G.phase === 'presnap' || G.phase === 'pat') { tx = G.ballX; tz = G.los; }
   tx = FNT.clamp(tx, -24, 24); tz = FNT.clamp(tz, -58, 58);
   const k = camSnap ? 1 : 1 - Math.exp(-dt * 3.6); focus.x += (tx - focus.x) * k; focus.z += (tz - focus.z) * k;
-  const pre = G.phase === 'presnap' || G.phase === 'huddle', wide = G.size === 11 ? 1.12 : 1, back = (pre ? 17 : 21) * wide, up = (pre ? 9.5 : 12.5) * wide;
+  const pre = G.phase === 'presnap' || G.phase === 'huddle', wide = G.size === 11 ? 1.12 : 1, high = FNT.save.settings.camera === 'high', back = (high ? (pre ? 17 : 21) : (pre ? 10.5 : 14)) * wide, up = (high ? (pre ? 9.5 : 12.5) : (pre ? 4.6 : 6.6)) * wide;
   if (side) { camPos.set(-37, 27, focus.z); look.set(6, 0, focus.z); }
-  else { camPos.set(focus.x * .55, up, focus.z - camDir * back); look.set(focus.x * .8, 1, focus.z + camDir * 9); }
+  else { camPos.set(focus.x * .55, up, focus.z - camDir * back); look.set(focus.x * .8, high ? 1 : 1.6, focus.z + camDir * (high ? 9 : 11)); }
+  if (!side && !high && b.state === 'held' && b.carrier && (b.carrier.team === 0 ? 1 : -1) !== camDir) { camPos.set(focus.x * .55, 11 * wide, focus.z - camDir * 19 * wide); look.set(focus.x * .8, 1, focus.z + camDir * 2); }   // a return comes toward the camera: pull up so the runner's path shows
   if (G.phase === 'final' || G.phase === 'pat') { const a = G.t * .25; camPos.set(focus.x + Math.sin(a) * 26, 12, focus.z + Math.cos(a) * 26); look.set(focus.x, 1.5, focus.z); }
   const s = camSnap || G.phase === 'final' ? 1 : 1 - Math.exp(-dt * 5); cam.position.lerp(camPos, s); lookNow.lerp(look, camSnap ? 1 : 1 - Math.exp(-dt * 7));
   if (G.shake > 0) { cam.position.x += (Math.random() - .5) * G.shake * 1.6; cam.position.y += (Math.random() - .5) * G.shake * 1.6; }
