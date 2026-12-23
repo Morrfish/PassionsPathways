@@ -136,6 +136,65 @@ sheet("vacuum.png", 3, 1, ["v-robot", "v-monster", "v-off"], 300, extras=0.01)
 # ---- Uncle Courtnee, the visitor (round 2) ----
 # 3x2: standing, walking, sitting in a red chair, petting toward his lap, surprised, crouching with a treat.
 # Every pose is saved at ONE scale so the game can size him from the standing pose alone.
+# The two sitting poses were drawn in a red armchair. The game seats him on the real couch, so the chair is cut away:
+# the drawing is split into the flat-colour areas between its black outlines, and every red or wood-brown area is chair
+# unless it holds one of the points below (his hood, sleeves and cuffs are the same red as the chair).
+HIS_RED = {"uc-sit": [(1243, 158), (1165, 170), (1336, 218), (1148, 188), (1390, 245)],
+           "uc-pet": [(223, 658), (186, 726), (320, 715), (364, 764), (395, 760), (217, 769)]}
+def unchair(im, box, seeds):
+    a = np.asarray(im).copy(); x0, y0, x1, y1 = [int(v) for v in box]
+    c = a[y0:y1, x0:x1].astype(int); H, W = c.shape[:2]
+    op = c[..., 3] > 150; ink = op & (c[..., :3].sum(2) / 3 < 75); flat = op & ~ink
+    lab = np.zeros((H, W), np.int32); cls = np.zeros((H, W), np.int8); sleeve = np.zeros((H, W), bool); k = 0      # cls: 1 = him, 2 = chair
+    for sy, sx in zip(*np.nonzero(flat)):
+        if lab[sy, sx]: continue
+        k += 1; lab[sy, sx] = k; q = deque([(sy, sx)]); px = [(sy, sx)]
+        while q:
+            y, x = q.popleft()
+            for ny, nx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+                if 0 <= ny < H and 0 <= nx < W and flat[ny, nx] and not lab[ny, nx]: lab[ny, nx] = k; q.append((ny, nx)); px.append((ny, nx))
+        if len(px) < 150: continue                       # specks are decided by their neighbours below
+        ys = np.array([p[0] for p in px]); xs = np.array([p[1] for p in px]); col = c[ys, xs, :3].mean(0)
+        red = col[0] > 140 and col[1] < 70; wood = 120 < col[0] < 180 and 70 < col[1] < 110 and col[2] < 70
+        mine = any(lab[py - y0, px_ - x0] == k for (px_, py) in seeds)
+        cls[ys, xs] = 2 if (wood or (red and not mine)) else 1
+        if red and mine: sleeve[ys, xs] = True
+    # Everything left over (outlines, specks, shading) is his if it joins on to him: freely through his own colours
+    # (blue, gray, skin, white), but only 6 px deep through black ink, so chair outlines do not come along,
+    # and never through chair red or wood.
+    lum = c[..., :3].sum(2) / 3; black = lum < 52
+    redpx = ((c[..., 0] > 105) & (c[..., 1] < 75) & ~black) | ((c[..., 0] > 120) & (c[..., 1] > 70) & (c[..., 1] < 110) & (c[..., 2] < 70))
+    # first the shaded folds of his red sleeves: leftover red within 16 px of a sleeve, reached through red only
+    grow = np.where(sleeve, 0, 99).astype(np.int32); q = deque(zip(*np.nonzero(sleeve)))
+    while q:
+        y, x = q.popleft()
+        if grow[y, x] >= 16: continue
+        for ny, nx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+            if 0 <= ny < H and 0 <= nx < W and op[ny, nx] and cls[ny, nx] == 0 and redpx[ny, nx] and grow[ny, nx] > grow[y, x] + 1:
+                grow[ny, nx] = grow[y, x] + 1; q.append((ny, nx))
+    cls[(grow < 99) & (cls == 0)] = 1
+    kept = cls == 1; dist = np.where(kept, 0, 99).astype(np.int32); q = deque(zip(*np.nonzero(kept)))
+    while q:
+        y, x = q.popleft(); d = dist[y, x]
+        for ny, nx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+            if not (0 <= ny < H and 0 <= nx < W) or not op[ny, nx] or cls[ny, nx] == 2 or redpx[ny, nx]: continue
+            nd = d + 1 if black[ny, nx] else d
+            if nd <= 6 and nd < dist[ny, nx]:
+                dist[ny, nx] = nd; kept[ny, nx] = True
+                if nd == d: q.appendleft((ny, nx))
+                else: q.append((ny, nx))
+    # little shaded specks inside his sleeves were skipped above: anything fully walled in by him is his too
+    out = np.zeros((H, W), bool); q = deque()
+    for y in range(H):
+        for x in ((0, W - 1) if 0 < y < H - 1 else range(W)):
+            if not kept[y, x]: out[y, x] = True; q.append((y, x))
+    while q:
+        y, x = q.popleft()
+        for ny, nx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+            if 0 <= ny < H and 0 <= nx < W and not kept[ny, nx] and not out[ny, nx]: out[ny, nx] = True; q.append((ny, nx))
+    c[out] = 0
+    a[y0:y1, x0:x1] = c.astype(np.uint8)
+    return Image.fromarray(a, "RGBA")
 def visitor(name, names, scale=0.62):
     if ONLY and ONLY not in name: return
     im = load(name)
@@ -147,7 +206,12 @@ def visitor(name, names, scale=0.62):
         mine = [b for b in blobs if int(b["cx"] // cw) == c and int(b["cy"] // ch) == r and b["n"] >= 6]
         if not mine: print("EMPTY CELL", name, n); continue
         box = (min(b["box"][0] for b in mine), min(b["box"][1] for b in mine), max(b["box"][2] for b in mine), max(b["box"][3] for b in mine))
-        cell = keep(im, lab, [b["id"] for b in mine]).crop(box)
+        cell = keep(im, lab, [b["id"] for b in mine])
+        if n in HIS_RED:
+            cell = unchair(cell, box, HIS_RED[n])
+            bb = cell.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox()
+            print("   %s: chair cut away; his box is %s inside the old chair box %s" % (n, bb, box)); box = bb
+        cell = cell.crop(box)
         cell = cell.resize((round(cell.width * scale), round(cell.height * scale)), Image.LANCZOS)
         save(cell, n)
 visitor("courtnee-home.png", ["uc-stand", "uc-walk", "uc-sit", "uc-pet", "uc-wow", "uc-treat"])

@@ -148,6 +148,47 @@ grid("faces-family-react.png", 6, 2, ["face-%s-happy" % n for n in FAM] + ["_ski
 grid("courtnee-react.png", 3, 1, ["face-courtnee-happy", "face-courtnee-lose", "face-courtnee-dizzy"], 240)
 for junk in ["_skip.webp"]:
     if os.path.exists(os.path.join(SP, junk)): os.remove(os.path.join(SP, junk))
+# The family sheet has no losing face, so one is made here from each everyday portrait.
+def lose_face(im):
+    """A 'well, that went badly' face made from the everyday portrait: greyed a little, head tipped,
+    gloomy lines over one side and a big sweat drop on the other."""
+    S = 3
+    im = im.convert("RGBA")
+    w, h = im.size
+    grey = Image.merge("RGBA", [im.convert("L")]*3 + [im.getchannel("A")])
+    cool = Image.blend(im, grey, 0.5)
+    r, g, b, a = cool.split()
+    cool = Image.merge("RGBA", (r.point(lambda v: int(v*0.86)), g.point(lambda v: int(v*0.9)), b.point(lambda v: min(255, int(v*1.02))), a))
+    big = cool.resize((w*S, h*S), Image.LANCZOS)
+    W, H = big.size
+    d = ImageDraw.Draw(big)
+    # gloom lines hang down over the top left of the head (only where there is head to draw on)
+    lines = Image.new("RGBA", big.size, (0, 0, 0, 0)); ld = ImageDraw.Draw(lines)
+    for i, ln in enumerate([0.20, 0.27, 0.23, 0.15]):
+        x = int(W*(0.13 + i*0.075)); ld.rounded_rectangle([x, int(H*0.02), x + int(W*0.022), int(H*(0.06 + ln))], radius=int(W*0.011), fill=(38, 52, 110, 150))
+    lines.putalpha(ImageChops.multiply(lines.getchannel("A"), big.getchannel("A")))
+    big = Image.alpha_composite(big, lines); d = ImageDraw.Draw(big)
+    # the sweat drop, on the right temple
+    cx, cy, rr = W*0.80, H*0.33, W*0.075
+    ol, fill = (30, 60, 120, 255), (120, 205, 255, 255)
+    def drop(grow, col):
+        d.polygon([(cx, cy - rr*2.3 - grow*1.6), (cx - rr*0.92 - grow, cy - rr*0.25), (cx + rr*0.92 + grow, cy - rr*0.25)], fill=col)
+        d.ellipse([cx - rr - grow, cy - rr - grow, cx + rr + grow, cy + rr + grow], fill=col)
+    drop(W*0.012, ol); drop(0, fill)
+    d.ellipse([cx - rr*0.55, cy - rr*0.35, cx - rr*0.1, cy + rr*0.3], fill=(235, 250, 255, 255))
+    big = big.rotate(-8, resample=Image.BICUBIC, expand=True)
+    out = big.resize((big.width//S, big.height//S), Image.LANCZOS)
+    out = out.crop(out.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox())
+    # the tilt leaves a slanted bottom edge: trim to the lowest row that is about as wide as the shoulders above it
+    al = out.getchannel("A").point(lambda v: 255 if v > 40 else 0)
+    def filled(y): return al.crop((0, y, out.width, y + 1)).histogram()[255]
+    want = sorted(filled(y) for y in range(int(out.height*0.78), int(out.height*0.88)))[5]*0.93
+    y = out.height - 1
+    while y > out.height*0.8 and filled(y) < want: y -= 1
+    return out.crop((0, 0, out.width, y + 1))
+for n in FAM:
+    p = os.path.join(SP, "face-" + n + ".webp")
+    if os.path.exists(p): save(lose_face(Image.open(p)), os.path.join(SP, "face-" + n + "-lose.webp"), 240)
 # reference sheets (the turnarounds) are only looked at while modelling; nothing is cut from them.
 
 # ---- karts, items, parts
@@ -162,6 +203,28 @@ grid("hats.png", 4, 2, ["hat-1", "hat-2", "hat-3", "hat-4", "hat-5", "hat-6", "h
 grid("stickers.png", 4, 2, ["sticker-1", "sticker-2", "sticker-3", "sticker-4", "sticker-5", "sticker-6", "sticker-7", "sticker-8"], 128, square=True, byruns=True)
 grid("trophies.png", 3, 2, ["trophy-buckeye", "trophy-lightning", "trophy-fisher", "medal-1", "medal-2", "medal-3"], 220)
 grid("builder-pieces.png", 4, 2, ["piece-straight", "piece-gentle", "piece-sharp", "piece-hill", "piece-jump", "piece-loop", "piece-tunnel", "piece-boost"], 96)
+# the Bridge piece has no drawing of its own, so its button is put together from two that do
+def bridge_piece(sheet):
+    """The builder's Bridge button: the hill piece standing over a straight piece that passes underneath it."""
+    cw, ch = sheet.width//4, sheet.height//2
+    def cell(c, r):
+        im = clean(sheet.crop((c*cw, r*ch, (c + 1)*cw, (r + 1)*ch))); return im.crop(bbox(im))
+    road, hill = cell(0, 0), cell(3, 0)
+    road = road.resize((round(road.width*0.9), round(road.height*0.9)), Image.LANCZOS)
+    W, H = hill.width + 160, hill.height + 330
+    out = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    hx, hy = 120, 62
+    # the low road runs from the far side (up and to the right), under the arch, and out towards the front:
+    # two copies of the straight piece end to end along its own slant, with the bridge hiding the join
+    rx, ry, f = hx + hill.width//2 - road.width//2 - 8, 0, 0.62
+    out.alpha_composite(road, (rx - round(road.height*f*0.385), ry + round(road.height*f)))
+    out.alpha_composite(road, (rx, ry))
+    # a soft shadow where the bridge crosses it
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); sh.paste((20, 22, 30, 110), (hx, hy + 14), hill.getchannel("A")); out = Image.alpha_composite(out, sh.filter(ImageFilter.GaussianBlur(5)))
+    out.alpha_composite(hill, (hx, hy))
+    return out.crop(bbox(out))
+bp = load("builder-pieces.png")
+if bp: save(bridge_piece(bp), os.path.join(SP, "piece-bridge.webp"), 96)
 for i in range(1, 11):
     whole("track-%02d.png" % i, os.path.join(SP, "track-%02d.webp" % i), 480, q=78)
 
@@ -181,6 +244,8 @@ def there(n): return os.path.exists(os.path.join(SP, n + ".webp"))
 have = there("face-courtnee")
 react = all(there("face-%s-%s" % (n, k)) for n in FAM for k in ("happy", "dizzy")) and all(there("face-courtnee-" + k) for k in ("happy", "lose", "dizzy"))
 wheels = all(there("wheel-%d" % i) for i in range(8))
+lose = all(there("face-%s-lose" % n) for n in FAM)
+bridge = there("piece-bridge")
 with open(os.path.join(SP, "have.js"), "w") as f:
-    f.write("KC.HAVE = {courtnee:%s, react:%s, wheels:%s};\n" % tuple("true" if v else "false" for v in (have, react, wheels)))
+    f.write("KC.HAVE = {courtnee:%s, react:%s, wheels:%s, lose:%s, bridge:%s};\n" % tuple("true" if v else "false" for v in (have, react, wheels, lose, bridge)))
 print("have.js: courtnee portrait", "found" if have else "not there yet (stand-in is drawn in code)")

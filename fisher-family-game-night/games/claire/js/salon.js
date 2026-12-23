@@ -610,7 +610,7 @@
     CW.show("salon"); ui(); need = true; cancelAnimationFrame(raf); loop.l = 0; raf = requestAnimationFrame(loop);
     if (d.req) {
       var img = C.w.face && CW.has("face-" + C.id) ? '<img class="pose" style="height:110px" src="' + CW.url("face-" + C.id) + '" alt="">' : "";
-      CW.msg(img + "<h2>" + C.w.name + (S.clients.length > 1 ? " <small>(" + (S.ci + 1) + " of " + S.clients.length + ")</small>" : "") + "</h2><p>\u201c" + d.say + "\u201d</p>" + reqList() + "<p><small>Tap the card at the top any time to see this list.</small></p>", [["Let's go!", null, "pink"]]);
+      CW.msg(CW.poses(img, true) + "<h2>" + C.w.name + (S.clients.length > 1 ? " <small>(" + (S.ci + 1) + " of " + S.clients.length + ")</small>" : "") + "</h2><p>\u201c" + d.say + "\u201d</p>" + reqList() + "<p><small>Tap the card at the top any time to see this list.</small></p>", [["Let's go!", null, "pink"]]);
     }
   }
   function photo() {
@@ -646,7 +646,7 @@
     var pose = CW.has("claire-present") ? '<img class="pose" src="' + CW.url("claire-present") + '" alt="">' : "", btns = [];
     if (stars && lv < 4) btns.push(["Next level", function () { CW.startSalon({ level: lv + 1 }); }, "pink"]);
     btns.push([stars ? "Play again" : "Try again", function () { CW.startSalon({ level: lv }); }, stars && lv < 4 ? "" : "pink"]); btns.push(["Back", function () { CW.openLevels("salon"); }]);
-    CW.msg(pose + "<h2>" + L.name + (stars ? " done!" : "") + "</h2><div class='bigstars'>" + CW.starsHTML(stars) + "</div><p>" + S.got + " of " + S.of + " requests matched." + (S.timeUp ? " The clock ran out!" : "") + "</p>" + (stars ? "" : "<p>Read each card and tick off the list. You can do it!</p>"), btns);
+    CW.msg(CW.poses(pose) + "<h2>" + L.name + (stars ? " done!" : "") + "</h2><div class='bigstars'>" + CW.starsHTML(stars) + "</div><p>" + S.got + " of " + S.of + " requests matched." + (S.timeUp ? " The clock ran out!" : "") + "</p>" + (stars ? "" : "<p>Read each card and tick off the list. You can do it!</p>"), btns);
     S = null; C = null;
   }
   CW.salonDebug = function () { return { S: S, C: C, changed: changed, count: count }; };

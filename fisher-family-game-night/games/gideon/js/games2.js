@@ -20,7 +20,7 @@ G.reg({name:'Break the Line', loser:'w-dizzy', winText:'HE BROKE THE LINE!',
       update:function(dt){
         if(done) return; run += dt; inv -= dt; juke *= Math.pow(.001, dt); lx = lerp(lx, lane, Math.min(1, dt * 14)); zs = Math.min(.74, zs + dt * .008); next -= dt;
         if(next <= 0 && made < TOTAL){ var two = made > 5 && Math.random() < .5, open = Math.floor(Math.random() * 3), ls = [0, 1, 2].filter(function(l){ return two ? l !== open : l === (open + 1) % 3 || (made > 14 && Math.random() < .25 && l !== open); });
-          if(!ls.length) ls = [(open + 1) % 3]; rows.push({z:0, ls:ls}); made++; if(made === 22) G.heartBack(self); next = Math.max(.85, 1.35 - made * .02); }
+          if(!ls.length) ls = [(open + 1) % 3]; rows.push({z:0, ls:ls}); made++; if(made === 15 || made === 30) G.heartBack(self); next = Math.max(.85, 1.35 - made * .02); }
         rows.forEach(function(r){ r.z += zs * dt * (.35 + r.z); if(!r.hit && r.z > .9 && r.z < 1.06 && r.ls.indexOf(lane) >= 0 && inv <= 0){ r.hit = true; self.hearts--; inv = 1; G.sfx('hit'); G.shake(9); G.toast('Stuffed! Find the gap!', '#ffd84a', .8); if(self.hearts <= 0) G.retry('Hand it off again!'); }
           if(!r.past && r.z >= 1.06){ r.past = true; if(!r.hit) G.sfx('tap'); } });
         rows = rows.filter(function(r){ return r.z < 1.5; });
@@ -98,7 +98,7 @@ G.reg({name:'Sack Attack', loser:'w-qb', winText:'SACKED AGAIN AND AGAIN!',
     for(var r = 0; r < rws; r++) for(var q = 0; q < cols; q++) sp.push({x:x0 + fw * (q + .5) / cols, y:lerp(land ? 150 : 190, H - (land ? 60 : 110), rws === 1 ? 0 : r / (rws - 1)), who:null, t:0, pop:0});
     function hit(i){
       if(done || stun > 0) return; var s = sp[i]; sel = i;
-      if(s.who === 'qb'){ s.who = 'down'; s.t = .55; got++; gid = {x:gid.tx, y:gid.ty, tx:s.x - 30, ty:s.y - 6, t:0}; G.sfx('hit'); G.shake(6); G.toast(got >= 34 ? 'SACK NUMBER 34!' : 'SACK!', '#ffd84a', .5); if(got === 17) G.heartBack(self); if(got >= 34){ done = true; G.sfx('cheer'); setTimeout(G.win, 700); } }
+      if(s.who === 'qb'){ s.who = 'down'; s.t = .55; got++; gid = {x:gid.tx, y:gid.ty, tx:s.x - 30, ty:s.y - 6, t:0}; G.sfx('hit'); G.shake(6); G.toast(got >= 34 ? 'SACK NUMBER 34!' : 'SACK!', '#ffd84a', .5); if(got === 11 || got === 22) G.heartBack(self); if(got >= 34){ done = true; G.sfx('cheer'); setTimeout(G.win, 700); } }
       else if(s.who === 'mate'){ stun = .6; G.sfx('bad'); G.toast("Oops, that's our guy!", '#fff', .8); }
     }
     return self = {

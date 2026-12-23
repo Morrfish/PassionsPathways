@@ -99,6 +99,7 @@
   var scr = A.addScreen('builder', 'dim');
   scr.innerHTML = '<div id="bwrap"><div id="bmap"><canvas></canvas><div id="bmsg"></div></div><div id="bside"><div id="bpieces"></div><div class="row" id="brow1"></div><div class="row" id="brow2"></div><div id="bslots"></div></div></div>';
   var cv = scr.querySelector('canvas'), msg = scr.querySelector('#bmsg'), pcs = scr.querySelector('#bpieces'), row1 = scr.querySelector('#brow1'), row2 = scr.querySelector('#brow2'), slots = scr.querySelector('#bslots'), pcBtns = {}, flipB, themeB, testB, saveB;
+  // stand-in drawing, only used if sprites/piece-bridge.webp has not been made by tools/cut_art.py
   function bridgeIcon(){
     var c = document.createElement('canvas'); c.width = 128; c.height = 96; var x = c.getContext('2d');
     x.lineCap = 'round'; x.strokeStyle = '#2c3138'; x.lineWidth = 30; x.beginPath(); x.moveTo(64, 92); x.lineTo(64, 6); x.stroke(); x.strokeStyle = '#6a7079'; x.lineWidth = 24; x.stroke();
@@ -109,7 +110,7 @@
     return c.toDataURL();
   }
   ORDER.forEach(function(k){
-    var b = KC.btn('<img alt="" src="' + (k === 'bridge' ? bridgeIcon() : 'sprites/' + (k === 'items' ? 'item-box' : 'piece-' + k) + '.webp') + '">' + PIECES[k].n, 'pc', function(){ if(B.cur.pieces.length >= 40){ KC.toast('That is a lot of road! 40 pieces is the most.'); return; } B.cur.pieces.push({k:k, l:B.flip ? 1 : 0}); B.dirty = true; refresh(); }, pcs); pcBtns[k] = b;
+    var b = KC.btn('<img alt="" src="' + (k === 'bridge' && !(KC.HAVE && KC.HAVE.bridge) ? bridgeIcon() : 'sprites/' + (k === 'items' ? 'item-box' : 'piece-' + k) + '.webp') + '">' + PIECES[k].n, 'pc', function(){ if(B.cur.pieces.length >= 40){ KC.toast('That is a lot of road! 40 pieces is the most.'); return; } B.cur.pieces.push({k:k, l:B.flip ? 1 : 0}); B.dirty = true; refresh(); }, pcs); pcBtns[k] = b;
   });
   flipB = KC.btn('', 'pc', function(){ B.flip = !B.flip; refresh(); }, pcs);
   KC.btn('Undo', 'btn alt sm', function(){ B.cur.pieces.pop(); B.dirty = true; refresh(); }, row1);

@@ -80,25 +80,32 @@ G.reg({name:'Snow Game', loser:'w-mascot-cry', winText:'SNOW PROBLEM!',
 
 // ---------- 13. Two-Minute Drill: read the defense, pick the play. ----------
 G.reg({name:'Two-Minute Drill', loser:'w-coach', winText:'TOUCHDOWN WITH NO TIME LEFT!',
-  how:'Two minutes on the clock and 90 yards to go. Coach tells you what the Wolverine defense is doing. Pick the play that beats it, again and again, and march down the field before time runs out.',
+  how:'Two minutes on the clock and 90 yards to go. Coach tells you what the Wolverine defense is doing. Pick the play that beats it, then SNAP the ball: stop the marker in the green for extra yards. Call it right again and again and march down the field before time runs out.',
   ctl:{t:'Read what Coach says, then tap the play that beats it.', k:'<kbd>&uarr;</kbd> <kbd>&darr;</kbd> pick a play (or keys <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>), <kbd>Space</kbd> runs it.', p:'Stick or d-pad picks a play, <kbd>A</kbd> runs it.'},
   make:function(){
-    var W = G.W, H = G.H, land = W > H, READS = [{say:'They are ALL rushing at you!', look:'blitz', right:0}, {say:'Their defenders are WAY back deep!', look:'deep', right:1}, {say:'They are all bunched in the MIDDLE!', look:'middle', right:2}, {say:'Nobody is guarding DEEP!', look:'up', right:3}];
-    var PLAYS = [{n:'QUICK PASS', s:'gets rid of it before a rush'}, {n:'RUN UP THE MIDDLE', s:'when they back way off'}, {n:'SWEEP OUTSIDE', s:'goes around a crowd in the middle'}, {n:'DEEP BOMB', s:'when nobody is guarding deep'}];
-    var yard = 10, clock = 120, read, opts, sel = 0, st = 'pick', rt = 0, res = null, lastLook = '', cards = [], done = false, from = 10;
-    function deal(){ do{ read = G.pick(READS); } while(read.look === lastLook); lastLook = read.look; var o = [0, 1, 2, 3].filter(function(i){ return i !== read.right; }); o.splice(Math.floor(Math.random() * 3), 1); o.push(read.right); o.sort(function(){ return Math.random() - .5; }); opts = o; sel = 0; st = 'pick'; }
-    function choose(i){ if(st !== 'pick' || done) return; sel = i; var ok = opts[i] === read.right, g = ok ? Math.round(read.right === 3 ? rnd(12, 16) : rnd(7, 10)) : Math.round(rnd(0, 2)); from = yard; res = {ok:ok, g:Math.min(g, 100 - yard)}; clock -= ok ? 3 : 6; st = 'run'; rt = 0; G.sfx(ok ? 'good' : 'bad'); if(ok) G.sfx('throw'); }
+    var W = G.W, H = G.H, land = W > H, READS = [{say:'They are ALL rushing at you!', look:'blitz', right:0}, {say:'Their defenders are WAY back deep!', look:'deep', right:1}, {say:'They are all bunched in the MIDDLE!', look:'middle', right:2}, {say:'Nobody is guarding DEEP!', look:'up', right:3},
+      {say:'One SIDE of the field is wide open!', look:'side', right:4}, {say:'They keep JUMPING around before the snap!', look:'jumpy', right:5}];
+    var PLAYS = [{n:'QUICK PASS', s:'gets rid of it before a rush'}, {n:'RUN UP THE MIDDLE', s:'when they back way off'}, {n:'SWEEP OUTSIDE', s:'goes around a crowd in the middle'}, {n:'DEEP BOMB', s:'when nobody is guarding deep'},
+      {n:'PASS TO THE SIDELINE', s:'when one side is left open'}, {n:'HARD COUNT', s:'tricks jumpy defenders into a penalty'}];
+    var yard = 10, clock = 120, read, opts, sel = 0, st = 'pick', rt = 0, res = null, lastLook = '', cards = [], done = false, from = 10, m = 0, md = 1, snapT = 0;
+    function deal(){ do{ read = G.pick(READS); } while(read.look === lastLook); lastLook = read.look; var o = [0, 1, 2, 3, 4, 5].filter(function(i){ return i !== read.right; }); o.sort(function(){ return Math.random() - .5; }); o.length = 2; o.push(read.right); o.sort(function(){ return Math.random() - .5; }); opts = o; sel = 0; st = 'pick'; }
+    function choose(i){ if(st !== 'pick' || done) return; sel = i; var ok = opts[i] === read.right, g = ok ? (read.right === 5 ? 5 : Math.round(read.right === 3 ? rnd(8, 11) : rnd(4, 6))) : Math.round(rnd(0, 2)); from = yard; res = {ok:ok, g:Math.min(g, 100 - yard), flag:ok && read.right === 5}; clock -= ok ? 1 : 5; G.sfx(ok ? 'good' : 'bad');
+      if(ok && !res.flag){ st = 'snap'; m = 0; md = 1; snapT = 0; } else { st = 'run'; rt = 0; } }
+    // after the right call: snap the ball. Stopping the marker in the green is a perfect snap, worth 2 more yards; any snap still runs the play
+    function snap(){ if(st !== 'snap') return; if(Math.abs(m - .5) < .17){ res.bonus = 2; res.g = Math.min(res.g + 2, 100 - from); G.sfx('good'); } st = 'run'; rt = 0; G.sfx('throw'); }
     deal();
     var D = {};
     return {
-      dbg:function(){ return {st:st, right:opts.indexOf(read.right), sel:sel, yard:yard, cards:cards}; },
+      dbg:function(){ return {st:st, right:opts.indexOf(read.right), sel:sel, yard:yard, cards:cards, m:m}; },
+      hint:function(){ return st === 'snap' ? G.say({t:'SNAP IT! Tap when the marker is in the green', k:'SNAP IT! Space when the marker is in the green', p:'SNAP IT! A when the marker is in the green'}) : null; },
       hud:function(){ var s = Math.max(0, Math.ceil(clock)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2) + '   ' + Math.max(0, 100 - Math.round(yard)) + ' yds to go'; },
-      tap:function(x, y){ cards.forEach(function(r, i){ if(x > r.x && x < r.x + r.w && y > r.y && y < r.y + r.h) choose(i); }); },
+      tap:function(x, y){ if(st === 'snap'){ snap(); return; } cards.forEach(function(r, i){ if(x > r.x && x < r.x + r.w && y > r.y && y < r.y + r.h) choose(i); }); },
       key:function(c){ var i = ['Digit1', 'Digit2', 'Digit3'].indexOf(c); if(i >= 0){ choose(i); return true; } return false; },
-      press:function(b){ if(b === 'up' || b === 'left') sel = (sel + 2) % 3; else if(b === 'down' || b === 'right') sel = (sel + 1) % 3; else if(b === 'a') choose(sel); },
+      press:function(b){ if(b === 'up' || b === 'left') sel = (sel + 2) % 3; else if(b === 'down' || b === 'right') sel = (sel + 1) % 3; else if(b === 'a'){ if(st === 'snap') snap(); else choose(sel); } },
       update:function(dt){
         if(done) return;
-        if(st === 'pick'){ clock -= dt * .9; }
+        if(st === 'pick'){ clock -= dt * .6; }
+        else if(st === 'snap'){ snapT += dt; m += md * dt * 1.25; if(m >= 1){ m = 1; md = -1; } else if(m <= 0){ m = 0; md = 1; } if(snapT > 4) snap(); }
         else { rt += dt; yard = from + res.g * clamp(rt / .8, 0, 1); if(rt > 1.5){ yard = from + res.g; if(yard >= 100){ done = true; G.toast('TOUCHDOWN!', '#ffd84a'); G.sfx('cheer'); setTimeout(G.win, 700); return; } deal(); } }
         if(clock <= 0 && !done){ done = true; G.retry('Out of time! Run the drill again!'); }
       },
@@ -112,7 +119,7 @@ G.reg({name:'Two-Minute Drill', loser:'w-coach', winText:'TOUCHDOWN WITH NO TIME
         var ch = Math.min(96, ah * .34); G.spr('b-coach', ax + ch * .5, ay + ch, ch);
         var sx = ax + ch + 6, sw = aw - ch - 8; G.rr(sx, ay, sw, ch - 6, 12, '#fff', '#111', 3); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(sx + 2, ay + ch * .5); c.lineTo(sx - 12, ay + ch * .62); c.lineTo(sx + 2, ay + ch * .7); c.fill();
         c.save(); c.font = 'bold ' + Math.min(19, sw / 11) + 'px "Trebuchet MS",system-ui,sans-serif'; c.fillStyle = '#16181b'; c.textAlign = 'center'; c.textBaseline = 'middle';
-        var words = (st === 'pick' ? read.say : res.ok ? 'YES! ' + res.g + ' yards!' : 'Stuffed. Only ' + res.g + '. Listen to what I see!').split(' '), lines = [''], mw = sw - 16; words.forEach(function(w){ var t = lines[lines.length - 1] + (lines[lines.length - 1] ? ' ' : '') + w; if(c.measureText(t).width > mw && lines[lines.length - 1]) lines.push(w); else lines[lines.length - 1] = t; });
+        var words = (st === 'pick' ? read.say : st === 'snap' ? 'Good call! Now snap it!' : res.flag ? 'They jumped! Penalty: ' + res.g + ' free yards!' : res.ok ? (res.bonus ? 'Perfect snap! ' : 'YES! ') + res.g + ' yards!' : 'Stuffed. Only ' + res.g + '. Listen to what I see!').split(' '), lines = [''], mw = sw - 16; words.forEach(function(w){ var t = lines[lines.length - 1] + (lines[lines.length - 1] ? ' ' : '') + w; if(c.measureText(t).width > mw && lines[lines.length - 1]) lines.push(w); else lines[lines.length - 1] = t; });
         lines.forEach(function(l, i){ c.fillText(l, sx + sw / 2, ay + (ch - 6) / 2 + (i - (lines.length - 1) / 2) * 21); }); c.restore();
         var wy = ay + ch + 4, wh = ah - ch - 6; G.rr(ax, wy, aw, wh, 10, '#f4f6f7', '#8d979d', 5);
         var mx = ax + aw / 2, ly = wy + wh * .72; c.strokeStyle = '#9aa3a8'; c.lineWidth = 2; c.setLineDash([6, 6]); c.beginPath(); c.moveTo(ax + 12, ly - 14); c.lineTo(ax + aw - 12, ly - 14); c.stroke(); c.setLineDash([]);
@@ -123,6 +130,8 @@ G.reg({name:'Two-Minute Drill', loser:'w-coach', winText:'TOUCHDOWN WITH NO TIME
         if(k === 'blitz') for(i = -3; i <= 3; i++) X(mx + i * u * .9, lineY - (Math.abs(i) % 2) * 12, true);
         else if(k === 'deep'){ for(i = -1; i <= 1; i++) X(mx + i * u, lineY); for(i = 0; i < 4; i++) X(mx + (i - 1.5) * u * 1.7, deepY); }
         else if(k === 'middle'){ for(i = 0; i < 7; i++) X(mx + ((i % 3) - 1) * u * .55 + (i > 5 ? u * .3 : 0), lineY - Math.floor(i / 3) * 20); }
+        else if(k === 'side'){ for(i = 0; i < 7; i++) X(mx - u * (.2 + (i % 4) * .85), lineY - Math.floor(i / 4) * 20); var sx0 = mx + u * 1.3, sw0 = ax + aw - 14 - sx0; c.strokeStyle = '#35a853'; c.lineWidth = 3; c.setLineDash([7, 6]); c.strokeRect(sx0, wy + 10, sw0, Math.max(18, ly - 20 - (wy + 10))); c.setLineDash([]); G.small('wide open', sx0 + sw0 / 2, wy + 24, 13, '#1e7a36'); }
+        else if(k === 'jumpy'){ for(i = -3; i <= 3; i++){ var jy = G.RM ? (Math.abs(i) % 2) * 9 : Math.max(0, Math.sin(G.t * 9 + i * 2.1)) * 12; X(mx + i * u * .95, lineY - jy); G.small('!', mx + i * u * .95 + 9, lineY - jy - 13, 13, '#e3123c'); } }
         else { for(i = -3; i <= 3; i++) X(mx + i * u * 1.15, lineY - (Math.abs(i) % 2) * 22); c.strokeStyle = '#35a853'; c.lineWidth = 3; c.setLineDash([7, 6]); c.strokeRect(ax + 20, wy + 8, aw - 40, Math.max(18, (lineY - 40) - (wy + 8))); c.setLineDash([]); G.small('wide open', mx, wy + 22, 13, '#1e7a36'); }
         G.small('X = Wolverines   O = Buckeyes', mx, wy + wh - 11, 12, '#555');
         // right / bottom: three play cards
@@ -131,53 +140,59 @@ G.reg({name:'Two-Minute Drill', loser:'w-coach', winText:'TOUCHDOWN WITH NO TIME
           G.rr(r.x, r.y, r.w, r.h, 12, good ? '#d9f7e0' : chosen ? '#ffd9df' : '#fff', (G.dev === 'pad' || G.dev === 'key') && sel === i && st === 'pick' ? '#ffd84a' : '#BA0C2F', (G.dev === 'pad' || G.dev === 'key') && sel === i && st === 'pick' ? 7 : 4);
           G.text(PLAYS[pi].n, r.x + 46, r.y + r.h * .36, Math.min(22, r.w / 13), '#BA0C2F', 'left', 0); G.small(PLAYS[pi].s, r.x + 46, r.y + r.h * .72, Math.min(14, r.w / 19), '#33383d', 'left');
           G.rr(r.x + 8, r.y + r.h / 2 - 15, 30, 30, 8, '#16181b'); G.small(String(i + 1), r.x + 23, r.y + r.h / 2 + 1, 17); });
+        if(st === 'snap'){ var py = cy0 + chh + 8, pw = cw, phh = chh, bw2 = pw - 40, bx2 = cx0 + 20, by2 = py + phh * .56;   // the snap meter sits over the middle card
+          G.rr(cx0, py, pw, phh, 12, '#16181b', '#ffd84a', 4); G.text('SNAP IT!', cx0 + pw / 2, py + phh * .26, Math.min(22, phh * .3), '#ffd84a', 'center', 0);
+          G.rr(bx2, by2, bw2, phh * .3, 8, '#0c0d0f', '#fff', 2); c.fillStyle = '#35a853'; c.fillRect(bx2 + bw2 * .33, by2 + 3, bw2 * .34, phh * .3 - 6); c.fillStyle = '#ffd84a'; c.fillRect(bx2 + m * (bw2 - 8), by2 - 5, 8, phh * .3 + 10); }
       }
     };
   }});
 
 // ---------- 14. Hail Mary: one long throw over the defenders. ----------
 G.reg({name:'Hail Mary', loser:'w-fan-sad', winText:'CAUGHT IT! UNBELIEVABLE!',
-  how:'Three plays left and a long way to go. Gideon heaves it down the field... where Gideon is waiting to catch it! Every throw is longer than the last, and the third one is for the end zone. Hold to build power and watch the little map: let go when the gold dot is in the green zone. Keep it high over the jumping Wolverines.',
+  how:'Five plays left and a long way to go. Gideon heaves it down the field... where Gideon is waiting to catch it! Every throw is longer than the last, some Wolverines run back and forth, and the fifth throw is for the end zone. Hold to build power and watch the little map: let go when the gold dot is in the green zone. Keep it high over the jumping Wolverines.',
   ctl:{t:'Hold to build power, slide up or down to aim, let go to throw.', k:'<kbd>&uarr;</kbd> <kbd>&darr;</kbd> aim, hold <kbd>Space</kbd> for power, let go to throw.', p:'Stick up/down aims, hold <kbd>A</kbd> for power, let go to throw.'},
   make:function(){
     var W = G.W, H = G.H, gy = H - 40, QX = 110, GR = 800, WORLD = 1700, EZ = 1500, rn = 0, nextT = 0,
-      RND = [{tx:900, defs:[{x:560, ph:0}]}, {tx:1200, defs:[{x:600, ph:0}, {x:930, ph:2}]}, {tx:1500, defs:[{x:820, ph:0}, {x:1070, ph:2}, {x:1290, ph:4}]}], TX = RND[0].tx, defs = RND[0].defs, ang = .9, pw = 0, charging = false, cdir = 1, ball = null, cam = 0, intro = 2.4, res = 0, caught = false, sy0 = 0, a0 = 0, thr = 0, last = null;
+      LAST = 4,   // mv: how far a defender runs side to side
+      RND = [{tx:820, defs:[{x:520, ph:0}]}, {tx:1000, defs:[{x:480, ph:0}, {x:760, ph:2}]}, {tx:1180, defs:[{x:640, ph:1, mv:90}, {x:940, ph:3}]},
+        {tx:1340, defs:[{x:560, ph:0}, {x:860, ph:2, mv:110}, {x:1120, ph:4}]}, {tx:1500, defs:[{x:780, ph:0, mv:70}, {x:1070, ph:2}, {x:1290, ph:4, mv:60}]}], TX = RND[0].tx, defs = RND[0].defs, ang = .9, pw = 0, charging = false, cdir = 1, ball = null, cam = 0, intro = 2.4, res = 0, caught = false, sy0 = 0, a0 = 0, thr = 0, last = null;
     function camTo(){ return clamp(TX - W * .62, 0, WORLD - W); }
     cam = camTo();
     function vel(){ return 700 + pw * 560; }
     function landX(){ var v = vel(), vx = Math.cos(ang) * v, vy = -Math.sin(ang) * v, y0 = -95, yT = -120, disc = vy * vy - 2 * GR * (y0 - yT), t = (-vy + Math.sqrt(Math.max(0, disc))) / GR; return QX + 20 + vx * t; }
+    function dx(d){ return d.x + (d.mv ? Math.sin(G.t * 1.2 + d.ph * 1.7) * d.mv : 0); }
     function reach(d){ return 150 + Math.max(0, Math.sin(G.t * 2.6 + d.ph)) * 105; }
     function start(){ if(ball || res > 0 || intro > 0 || caught) return; charging = true; pw = 0; cdir = 1; }
     function fire(){ if(!charging) return; charging = false; var v = vel(); ball = {x:QX + 20, y:gy - 95, vx:Math.cos(ang) * v, vy:-Math.sin(ang) * v, rot:0}; thr = .4; G.sfx('throw'); }
     function fail(msg){ last = ball.x; ball = null; res = 1.6; G.sfx('bad'); G.toast(msg, '#fff', 1.4); }
     return {
       dbg:function(){ return {land:landX(), TX:TX, rn:rn, charging:charging, ball:!!ball, res:res, intro:intro, ang:ang, pw:pw, caught:caught, reach:defs.map(reach)}; },
-      hud:function(){ return caught ? 'CAUGHT!' : ['Three plays left!', 'Two plays left!', 'One play left!'][rn]; },
+      hud:function(){ return caught ? 'CAUGHT!' : ['Five plays left!', 'Four plays left!', 'Three plays left!', 'Two plays left!', 'One play left!'][rn]; },
       hint:function(){ return intro > 0 ? 'That is a long way...' : null; },
       down:function(x, y){ sy0 = y; a0 = ang; start(); }, move:function(x, y){ if(charging) ang = clamp(a0 + (sy0 - y) * .005, .5, 1.25); }, up:function(){ fire(); },
       press:function(b){ if(b === 'a') start(); }, release:function(b){ if(b === 'a') fire(); },
       update:function(dt){
         thr -= dt; if(intro > 0){ intro -= dt; cam = lerp(0, camTo(), clamp((intro - .4) / 1.6, 0, 1)); return; }
-        if(caught){ if(rn < 2){ nextT -= dt; if(nextT <= 0){ rn++; TX = RND[rn].tx; defs = RND[rn].defs; caught = false; intro = 2.2; pw = 0; last = null; } } return; }
+        if(caught){ if(rn < LAST){ nextT -= dt; if(nextT <= 0){ rn++; TX = RND[rn].tx; defs = RND[rn].defs; caught = false; intro = 2.2; pw = 0; last = null; } } return; }
         if(res > 0){ res -= dt; if(res <= 0){ cam = 0; pw = 0; } return; }
         if(!ball){ ang = clamp(ang - G.ay * dt * .7, .5, 1.25); cam = lerp(cam, 0, Math.min(1, dt * 6));
           if(charging){ pw += cdir * dt * .62; if(pw >= 1){ pw = 1; cdir = -1; } else if(pw <= 0){ pw = 0; cdir = 1; } } return; }
         for(var i = 0; i < 2 && ball; i++){ var h = dt / 2; ball.vy += GR * h; ball.x += ball.vx * h; ball.y += ball.vy * h; ball.rot += h * 10;
-          for(var j = 0; j < defs.length && ball; j++){ var d = defs[j]; if(Math.abs(ball.x - d.x) < 28 && ball.y > gy - reach(d) && ball.y < gy - 30){ G.shake(6); G.sfx('hit'); fail('Batted down! Flag on the Wolverines: one more play. Throw it higher!'); } }
-          if(ball && ball.vy > 0 && ball.y >= gy - 120){ if(Math.abs(ball.x - TX) < 62){ caught = true; ball = null; G.sfx('good'); G.sfx('cheer'); if(rn < 2){ nextT = 1.6; G.toast(rn === 0 ? 'CAUGHT! Now throw it farther!' : 'CAUGHT! One more: the end zone!', '#ffd84a', 1.4); } else { G.toast('HE THREW IT TO HIMSELF!', '#ffd84a', 1.2); setTimeout(G.win, 1100); } } else if(ball.y >= gy - 10 || Math.abs(ball.x - TX) > 62){ if(ball.y >= gy - 10) fail(ball.x < TX ? 'Too short! Flag on the Wolverines: one more play.' : 'Too far! Flag on the Wolverines: one more play.'); } } }
+          for(var j = 0; j < defs.length && ball; j++){ var d = defs[j]; if(Math.abs(ball.x - dx(d)) < 28 && ball.y > gy - reach(d) && ball.y < gy - 30){ G.shake(6); G.sfx('hit'); fail('Batted down! Flag on the Wolverines: one more play. Throw it higher!'); } }
+          if(ball && ball.vy > 0 && ball.y >= gy - 120){ if(Math.abs(ball.x - TX) < 62){ caught = true; ball = null; G.sfx('good'); G.sfx('cheer'); if(rn < LAST){ nextT = 1.6; G.toast(rn < LAST - 1 ? 'CAUGHT! Now throw it farther!' : 'CAUGHT! One more: the end zone!', '#ffd84a', 1.4); } else { G.toast('HE THREW IT TO HIMSELF!', '#ffd84a', 1.2); setTimeout(G.win, 1100); } } else if(ball.y >= gy - 10 || Math.abs(ball.x - TX) > 62){ if(ball.y >= gy - 10) fail(ball.x < TX ? 'Too short! Flag on the Wolverines: one more play.' : 'Too far! Flag on the Wolverines: one more play.'); } } }
         if(ball) cam = clamp(ball.x - W * .45, 0, WORLD - W);
       },
       draw:function(c){
         G.bg('bg-field-side', {scroll:cam});
         var ez = EZ - 110 - cam; c.fillStyle = 'rgba(186,12,47,.8)'; c.fillRect(ez, gy - 62, WORLD, 200); c.fillStyle = '#fff'; c.fillRect(ez - 3, gy - 62, 6, 200); if(ez < W) G.text('END ZONE', ez + 120, gy - 28, 24, '#fff');
-        defs.forEach(function(d){ var sx = d.x - cam, j = reach(d) - 150; G.shadow(sx, gy, 30 - j * .08); G.spr('w-top', sx, gy - j - 60, 118, {mid:true, rot:0}); });
+        defs.forEach(function(d){ var sx = dx(d) - cam, j = reach(d) - 150; G.shadow(sx, gy, 30 - j * .08); G.spr('w-top', sx, gy - j - 60, 118, {mid:true, rot:0}); });
         var tx = TX - cam; G.shadow(tx, gy, 30); G.spr(caught ? 'g-jump' : 'g-catch', tx, gy + 2 - (caught ? 20 : 0), caught ? 150 : 124); G.ring(tx, gy - 118, 28 + Math.sin(G.t * 6) * 3, 'rgba(53,224,106,.9)', 4);
         var qx = QX - cam; G.shadow(qx, gy, 30); G.spr('g-throw-' + (thr > .2 ? 2 : thr > 0 ? 3 : charging ? 1 : 0), qx, gy + 2, 124); G.tag(qx, gy + 18);
         if(!ball && res <= 0 && intro <= 0 && !caught){ var v = vel(); c.fillStyle = '#fff'; for(var i = 1; i <= 9; i++){ var t = i * .07, x = QX + 20 + Math.cos(ang) * v * t - cam, y = gy - 95 - Math.sin(ang) * v * t + GR / 2 * t * t; c.globalAlpha = 1 - i * .09; c.beginPath(); c.arc(x, y, 4.5, 0, 7); c.fill(); } c.globalAlpha = 1; }
         if(ball) G.spr('i-ball', ball.x - cam, ball.y, 30, {mid:true, rot:ball.rot});
         // the little map
         var mw = Math.min(W - 24, 420), mx = (W - mw) / 2, my = 66, sc = mw / WORLD; G.rr(mx, my, mw, 24, 8, '#2f8a2c', '#fff', 2); c.fillStyle = '#35e06a'; c.fillRect(mx + (TX - 62) * sc, my + 2, 124 * sc, 20);
-        defs.forEach(function(d){ c.fillStyle = '#1d2b4f'; c.fillRect(mx + d.x * sc - 3, my + 4, 6, 16); }); c.fillStyle = '#BA0C2F'; c.beginPath(); c.arc(mx + QX * sc, my + 12, 6, 0, 7); c.fill();
+        defs.forEach(function(d){ c.fillStyle = '#1d2b4f'; c.fillRect(mx + dx(d) * sc - 3, my + 4, 6, 16); }); c.fillStyle = '#BA0C2F'; c.beginPath(); c.arc(mx + QX * sc, my + 12, 6, 0, 7); c.fill();
         if(last != null){ c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.arc(mx + clamp(last, 0, WORLD) * sc, my + 12, 4, 0, 7); c.fill(); }
         var px = ball ? ball.x : landX(); if(!caught && intro <= 0){ c.fillStyle = '#ffd84a'; c.strokeStyle = '#111'; c.lineWidth = 2; c.beginPath(); c.arc(mx + clamp(px, 0, WORLD) * sc, my + 12, 7, 0, 7); c.fill(); c.stroke(); }
         if(!ball && intro <= 0 && !caught) G.bar(W / 2 - 65, 96, 130, 18, pw, pw > .05 ? '#BA0C2F' : '#555', 'POWER');

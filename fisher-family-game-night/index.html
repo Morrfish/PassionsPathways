@@ -424,10 +424,12 @@ var Toby = (function(){
     if(!list.length) return;
     if(list.indexOf(cur) < 0){ list[0].focus(); return; }
     var c = centre(cur), best = null, bs = 1e9;
-    list.forEach(function(e){
+    // sideways only reaches things roughly level with you; up and down fall back to anything in that direction
+    function scan(cone){ list.forEach(function(e){
       if(e === cur) return; var p = centre(e), ax = p[0] - c[0], ay = p[1] - c[1], along = ax * dx + ay * dy, off = Math.abs(ax * dy) + Math.abs(ay * dx);
-      if(along < 8) return; var score = along + off * 2.5; if(score < bs){ bs = score; best = e; }
-    });
+      if(along < 8 || off > along * cone) return; var score = along + off * 2.5; if(score < bs){ bs = score; best = e; }
+    }); }
+    scan(dx ? 0.6 : 2); if(!best && dy) scan(1e9);
     if(best){ best.focus(); best.scrollIntoView({ block:'nearest', inline:'nearest' }); }
   }
   function press(name, down, fn){ if(down && !was[name]) fn(); was[name] = down; }

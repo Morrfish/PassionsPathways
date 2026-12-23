@@ -72,7 +72,7 @@
     if(G.battle === 'potato'){ G.potT = 0; var pb = new KC.Batch(); pb.sph(0.7, 0, 0, 0, '#b07a3a', 0.75, 1.2); pb.sph(0.12, 0.3, 0.3, 0.3, '#8a5a2c', 1, 1, true); G.potMesh = pb.mesh(new T.MeshBasicMaterial({vertexColors:true})); G.scene.add(G.potMesh); newPotato(G); }
     // time trial: three sodas and the ghost of the best run
     if(cfg.mode === 'tt'){ G.karts[0].item = 'triple'; G.karts[0].itemN = 3; G.rec = []; G.recT = 0;
-      if(cfg.ghost && cfg.ghost.d){ var gk = KC.makeKart(cfg.ghost.prof || G.karts[0].prof), gm = new T.MeshLambertMaterial({vertexColors:true, transparent:true, opacity:0.4, depthWrite:false}); gk.body.material = gm; gk.racer.material = gm; gk.shadow.visible = false; G.scene.add(gk.group); G.ghost = {m:gk, d:cfg.ghost.d}; } }
+      if(cfg.ghost && cfg.ghost.d){ var gk = KC.makeKart(cfg.ghost.prof || G.karts[0].prof), gm = new T.MeshLambertMaterial({vertexColors:true, transparent:true, opacity:0.4, depthWrite:false}); gk.body.material = gm; gk.racer.material = gm; gk.wheels.front.concat(gk.wheels.rear).forEach(function(wm){ wm.material = gm; }); if(gk.wheels.glow) gk.wheels.glow.forEach(function(h){ h.visible = false; }); gk.shadow.visible = false; G.scene.add(gk.group); G.ghost = {m:gk, d:cfg.ghost.d}; } }
     rankKarts(G);
     G.karts.forEach(function(k){ place(G, k, 0); });
   };
@@ -175,17 +175,17 @@
   function special(G, k){
     var id = k.R.id, t = ahead(G, k), i;
     say(G, k, k.R.sp + '!', 'good', 'happy');
-    if(id === 'corbin'){ poof(G, k.x, k.y, k.z, 9, '#ffe066'); G.karts.forEach(function(q){ if(q !== k && Math.hypot(q.x - k.x, q.z - k.z) < 10) hit(G, q, 'spin', k); }); boost(k, 1.6); }
+    if(id === 'corbin'){ poof(G, k.x, k.y, k.z, 9, '#ffe066'); G.karts.forEach(function(q){ if(q !== k && Math.hypot(q.x - k.x, q.z - k.z) < 10 && Math.abs(q.y - k.y) < 5) hit(G, q, 'spin', k); }); boost(k, 1.6); }
     else if(id === 'caleb'){ boost(k, 3); k.invuln = 3; k.heroT = 3; }
     else if(id === 'claire'){ splat(G, k, 'glitter'); boost(k, 0.9); }
     else if(id === 'erica'){ k.shield = 14; boost(k, 1.6); near(k, 'shield'); }
     else if(id === 'gideon'){ for(i = -1; i <= 1; i++) throwThing(G, k, 'bomb', {side:i*3.4, spread:i*0.25}); }
     else if(id === 'courtnee'){ if(t && t.shield <= 0 && t.mega <= 0){ t.scramble = 4.5; say(G, t, 'GLITCHED! Steering is backwards!', 'bad'); sfx(t, 'glitch'); } near(k, 'glitch'); boost(k, 0.8); }
     else if(id === 'waffles'){ for(i = 0; i < 3; i++) throwThing(G, k, 'pancake', {back:i*2.5, side:(i - 1)*3}); }
-    else if(id === 'sloth'){ poof(G, k.x, k.y, k.z, 12, '#b05cff'); G.karts.forEach(function(q){ if(q !== k && !q.out && Math.hypot(q.x - k.x, q.z - k.z) < 22 && q.mega <= 0 && q.shield <= 0){ q.dance = 2.5; say(G, q, 'Disco Fever! You have to dance!', 'bad', 'dizzy'); } }); boost(k, 2); }
+    else if(id === 'sloth'){ poof(G, k.x, k.y, k.z, 12, '#b05cff'); G.karts.forEach(function(q){ if(q !== k && !q.out && Math.hypot(q.x - k.x, q.z - k.z) < 22 && Math.abs(q.y - k.y) < 5 && q.mega <= 0 && q.shield <= 0){ q.dance = 2.5; say(G, q, 'Disco Fever! You have to dance!', 'bad', 'dizzy'); } }); boost(k, 2); }
     else if(id === 'grandma'){ k.fly = 3.2; boost(k, 3.2); }
     else if(id === 'pickle') throwThing(G, k, 'bomb', {big:true});
-    else if(id === 'bigfoot'){ poof(G, k.x, k.y, k.z, 13, '#c9a070'); near(k, 'boom'); G.karts.forEach(function(q){ if(q !== k && Math.hypot(q.x - k.x, q.z - k.z) < 14) hit(G, q, 'stomp', k); }); }
+    else if(id === 'bigfoot'){ poof(G, k.x, k.y, k.z, 13, '#c9a070'); near(k, 'boom'); G.karts.forEach(function(q){ if(q !== k && Math.hypot(q.x - k.x, q.z - k.z) < 14 && Math.abs(q.y - k.y) < 5) hit(G, q, 'stomp', k); }); }
     else if(id === 'cluck'){ var targets = G.karts.filter(function(q){ return q !== k && !q.out && !q.finished && (G.battle || q.rank < k.rank); }).sort(function(a, b){ return b.rank - a.rank; }); for(i = 0; i < 3; i++) throwThing(G, k, 'chicken', {target:targets[i % Math.max(1, targets.length)] || null, side:(i - 1)*2.5, spread:(i - 1)*0.4}); }
     else if(id === 'noodle'){ if(t){ k.magnet = 3.2; k.magT = t; t.speed *= 0.6; say(G, t, 'Lassoed by Professor Noodle!', 'bad'); } boost(k, 2); }
     else if(id === 'zib'){ if(G.tr.arena){ k.invuln = 2; boost(k, 2); } else { poof(G, k.x, k.y, k.z, 5, '#8fd61f'); var q2 = G.tr.at(k.s + 42, clamp(k.d, -G.tr.hw + 2, G.tr.hw - 2), 0, tmp); k.prog += 42; k.x = q2.p.x; k.y = q2.p.y; k.z = q2.p.z; k.h = k.va = Math.atan2(q2.t.x, q2.t.z); k.idx = q2.i; k.rail = false; tr_sync(G, k); poof(G, k.x, k.y, k.z, 5, '#8fd61f'); } near(k, 'shield'); }
@@ -416,6 +416,7 @@
     if(k.rail){ var q = tr.at(k.s, k.d, 0, tmp); g.quaternion.setFromRotationMatrix(m4.makeBasis(v3.copy(q.n), q.u, q.t)); }
     else { var pitch = k.air ? clamp(-k.vy*0.03, -0.4, 0.4) : -Math.asin(clamp(k.slope || 0, -0.9, 0.9)); g.rotation.set(pitch, k.h + k.tilt + (k.spin > 0 ? k.spinA : 0), 0, 'YXZ'); }
     k.model.tilt.rotation.z = k.drift ? k.drift.dir*0.1 : 0;
+    k.wsteer = lerp(k.wsteer || 0, k.air || k.rail ? 0 : -k.inp.steer*0.38, Math.min(1, 12*dt + 0.001)); KC.spinWheels(k.model, k.speed*dt/(k.scale || 1), k.wsteer, G.time);
     k.model.shadow.visible = !k.rail && k.fall <= 0; k.model.shadow.position.y = 0.09 + ((k.gy == null ? k.y : Math.min(k.gy, k.y)) - k.y - hop - bob)/k.scale;
     var sp = k.model.sparks; sp.visible = !!(k.drift && k.drift.lvl > 0); if(sp.visible){ sp.material.color.set(['#fff', '#5dd6ff', '#ffa02e', '#ff4fd8'][k.drift.lvl]); sp.scale.y = 0.6 + Math.random()*1.4; }
     var fl = k.model.flame; fl.visible = k.boost > 0 || k.fly > 0; if(fl.visible) fl.scale.set(1, 1, 0.7 + Math.random()*0.6);
@@ -508,7 +509,7 @@
     if(G.state === 'end'){ G.endT -= dt; if(G.endT <= 0){ G.state = 'done'; finish(G); } }
     // time-trial ghost
     if(G.rec && G.state === 'run'){ G.recT -= dt; if(G.recT <= 0){ G.recT += 0.1; var kk0 = G.karts[0]; G.rec.push(Math.round(kk0.x*10), Math.round(kk0.y*10), Math.round(kk0.z*10), Math.round(kk0.h*100)); } }
-    if(G.ghost){ var gd = G.ghost.d, fi = G.time/0.1, i0 = Math.floor(fi), fr = fi - i0, gm = G.ghost.m.group; if(i0*4 + 7 < gd.length){ gm.visible = true; gm.position.set(lerp(gd[i0*4], gd[i0*4 + 4], fr)/10, lerp(gd[i0*4 + 1], gd[i0*4 + 5], fr)/10, lerp(gd[i0*4 + 2], gd[i0*4 + 6], fr)/10); gm.rotation.y = gd[i0*4 + 3]/100 + wrapA(gd[i0*4 + 7]/100 - gd[i0*4 + 3]/100)*fr; } else gm.visible = false; }
+    if(G.ghost){ var gd = G.ghost.d, fi = G.time/0.1, i0 = Math.floor(fi), fr = fi - i0, gm = G.ghost.m.group; if(i0*4 + 7 < gd.length){ gm.visible = true; gm.position.set(lerp(gd[i0*4], gd[i0*4 + 4], fr)/10, lerp(gd[i0*4 + 1], gd[i0*4 + 5], fr)/10, lerp(gd[i0*4 + 2], gd[i0*4 + 6], fr)/10); gm.rotation.y = gd[i0*4 + 3]/100 + wrapA(gd[i0*4 + 7]/100 - gd[i0*4 + 3]/100)*fr; KC.spinWheels(G.ghost.m, G.ghost.p ? Math.min(3, gm.position.distanceTo(G.ghost.p)) : 0, 0); (G.ghost.p || (G.ghost.p = new T.Vector3())).copy(gm.position); } else gm.visible = false; }
   };
   function finish(G){
     rankKarts(G);

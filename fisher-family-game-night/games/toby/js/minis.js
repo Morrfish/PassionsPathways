@@ -485,8 +485,10 @@
       var VW = V.VW, cx = VW/2, big = Math.min(1, VW/620);
       T.bg('bg-living', 0.5, 0.18);
       var fam = [['gideon', -215, 200], ['erica', -120, 186], ['claire', 125, 178], ['caleb', 205, 164], ['corbin', 60, 142]];
-      fam.forEach(function(f, i){ T.spr('p-' + f[0], cx + f[1]*big, FL + 6 + Math.sin(m.t*1.5 + i)*1.5, {h:f[2]*big}); });
-      T.spr('uc-stand', cx + 268*big, FL + 6 + Math.sin(m.t*1.5 + 5)*1.5, {h:188*big}, true);     // Uncle Courtnee came to the party too
+      // on a phone held sideways the stick and buttons sit over both ends of the picture: pull the group in between them
+      var tight = T.touch && !V.portrait, sq = tight ? Math.min(0.86, (VW - 420)/(483*big)) : 1, off = tight ? -32*big : 0;
+      fam.forEach(function(f, i){ T.spr('p-' + f[0], cx + off + f[1]*big*sq, FL + 6 + Math.sin(m.t*1.5 + i)*1.5, {h:f[2]*big}); });
+      T.spr('uc-stand', cx + off + 268*big*sq, FL + 6 + Math.sin(m.t*1.5 + 5)*1.5, {h:188*big}, true);     // Uncle Courtnee came to the party too
       var b = Math.sin(m.t*1.4)*1.5; T.toby(Math.floor(m.t*0.8) % 2 ? 'nap-3' : 'nap-2', cx - 30*big, FL - 104*big + b*0 , 1, 1.1*big, {head:'partyhat', neck:S.wear.neck, body:''});
       for(var i = 0; i < 9; i++){ var hx = cx + Math.sin(i*2.1 + m.t*0.3)*VW*0.4, hy = 420 - ((m.t*26 + i*53) % 420); g.globalAlpha = 0.8; T.text('♥', hx, hy, 14 + (i % 3)*4, i % 2 ? '#ff5a7a' : '#ffd23a', 'center', '#fff'); g.globalAlpha = 1; }
       var lines = ['Best. Cat. Ever.', 'Toby is very old, very wise, and completely in charge.', 'He has napped in every sunbeam and knocked over every cup.', 'And he is very, very loved.', 'The End.  (Toby still has a house to run.)'];

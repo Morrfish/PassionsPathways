@@ -61,61 +61,119 @@ function levelList(i) {
   for (let k = 0; k < 6; k++) a.push('boss/' + n + '-' + k);
   return a;
 }
-// Hero suits (round 2). Index = picture number in sprites/suit/. The suit pictures are standing poses only, so in
-// play a suit is a re-colouring of Caleb's own sprites: j = what the scarlet parts (jacket, shoes) turn into,
-// l = what the navy parts (jeans) turn into, each as [hue in degrees, saturation x, brightness x].
-// need = the world (0-4) that must be beaten first, -1 = open from the start.
+// Hero suits. Index = picture number in sprites/suit/. The suit pictures are standing poses only, so in play a
+// suit is Caleb's own sprites re-coloured part by part, plus a few small extras drawn in code (suitExtras below).
+// j = hoodie, sh = shoes, l = trousers: [hue in degrees, saturation x, brightness x]. tr = the grey trim on the
+// hoodie (sleeve bolt, zip): [hue, saturation, brightness x]. need = the world (0-4) to beat first, -1 = open.
 const SUITS = [
   { name: 'Red Hoodie',   need: -1 },
-  { name: 'Bolt Suit',    need: -1, j: [214, 1, 0.9],     l: [218, 2, 1.15] },
-  { name: 'Dojo Gi',      need: 2,  j: [16, 1, 1.02],     l: [18, 2.2, 2.3] },
-  { name: 'Captain C',    need: 0,                        l: [357, 2, 1.15] },
-  { name: 'Shadow Ninja', need: 1,  j: [350, 0.3, 0.36],  l: [240, 0.4, 0.72] },
-  { name: 'Star Armor',   need: 3,  j: [0, 0.06, 1.25],   l: [223, 0.35, 1.9] }
+  { name: 'Bolt Suit',    need: -1, j: [214, 1, 0.9],    sh: [212, 0.9, 1.05], l: [218, 2, 1.15],    tr: [0, 0, 1.3] },
+  { name: 'Dojo Gi',      need: 2,  j: [16, 1, 1.02],                          l: [18, 2.2, 2.3],    tr: [225, 0.6, 0.5] },
+  { name: 'Captain C',    need: 0,                                             l: [357, 2, 1.15],    tr: [0, 0, 1.15] },
+  { name: 'Shadow Ninja', need: 1,  j: [350, 0.3, 0.36], sh: [352, 0.55, 0.5], l: [240, 0.4, 0.72],  tr: [355, 0.85, 1.0] },
+  { name: 'Star Armor',   need: 3,  j: [0, 0.06, 1.25],  sh: [24, 0.95, 1.25], l: [223, 0.35, 1.9],  tr: [190, 0.75, 1.25] }
 ];
 function suitOpen(i) { const s = SUITS[i]; if (!s) return false; return s.need < 0 || DEBUG || !!(save.levels[s.need * 3 + 2] && save.levels[s.need * 3 + 2].done); }
 function curSuit() { const i = save.suit | 0; return i > 0 && suitOpen(i) ? i : 0; }
+// Look at one of Caleb's pictures once: which pixels are hoodie, shoes, trousers and trim, and where his head
+// and chest are (so the extras can be pinned to them in every pose).
+const PARTS = new Map();
+function partsOf(im) {
+  if (PARTS.has(im)) return PARTS.get(im);
+  const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height, c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+  let d = null; try { d = x.getImageData(0, 0, w, h); } catch (e) {}
+  if (!d) { PARTS.set(im, null); return null; }
+  const p = d.data, cls = new Uint8Array(w * h);            // 1 red, 2 navy, 3 hair, 4 light grey
+  for (let i = 0, k = 0; i < p.length; i += 4, k++) {
+    if (p[i + 3] < 8) continue;
+    const r = p[i] / 255, g = p[i + 1] / 255, b = p[i + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), dl = mx - mn;
+    if (mx < 0.12) continue;
+    const s = dl / mx;
+    if (s < 0.16) { if (mx > 0.5 && mx < 0.93 && p[i + 3] > 200) cls[k] = 4; continue; }
+    if (dl < 0.05) continue;
+    if (r === mx) {
+      let hh = ((g - b) / dl) * 60; if (hh < 0) hh += 360;
+      if ((hh <= 14 || hh >= 338) && dl >= 0.28 && mx >= 0.22 && s >= 0.6) cls[k] = 1;
+      else if (hh >= 18 && hh <= 45 && s >= 0.3 && s <= 0.86 && mx >= 0.35 && mx <= 0.88 && !(s < 0.42 && mx > 0.78)) cls[k] = 3;
+    } else if (b === mx) { const hh = 240 + ((r - g) / dl) * 60; if (s >= 0.2 && mx <= 0.6 && hh >= 200 && hh <= 252) cls[k] = 2; }
+  }
+  // connected blobs of one class, biggest first
+  const blobs = want => { const seen = new Uint8Array(w * h), out = [], st = []; for (let k0 = 0; k0 < w * h; k0++) { if (cls[k0] !== want || seen[k0]) continue; const px = []; let sx = 0, sy = 0; seen[k0] = 1; st.push(k0); while (st.length) { const k = st.pop(), xx = k % w, yy = (k - xx) / w; px.push(k); sx += xx; sy += yy; if (xx > 0 && cls[k - 1] === want && !seen[k - 1]) { seen[k - 1] = 1; st.push(k - 1); } if (xx < w - 1 && cls[k + 1] === want && !seen[k + 1]) { seen[k + 1] = 1; st.push(k + 1); } if (yy > 0 && cls[k - w] === want && !seen[k - w]) { seen[k - w] = 1; st.push(k - w); } if (yy < h - 1 && cls[k + w] === want && !seen[k + w]) { seen[k + w] = 1; st.push(k + w); } } out.push({ px, cx: sx / px.length, cy: sy / px.length }); } return out.sort((q, r) => r.px.length - q.px.length); };
+  const part = new Uint8Array(w * h), reds = blobs(1), hair = blobs(3);   // part: 1 hoodie, 2 shoes, 3 trousers, 4 trim
+  const white = new Uint8Array(w * h); for (let i = 0, k = 0; i < p.length; i += 4, k++) if (p[i + 3] > 200 && p[i] > 236 && p[i + 1] > 236 && p[i + 2] > 236) white[k] = 1;
+  reds.forEach((bl, n) => { let shoe = false; if (n > 0) { let x0 = w, x1 = 0, y0 = h, y1 = 0; for (const k of bl.px) { const xx = k % w, yy = (k - xx) / w; if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; } const m = Math.round(w * 0.03); let nw = 0; for (let yy = Math.max(0, y0 - m); yy <= Math.min(h - 1, y1 + m); yy++) for (let xx = Math.max(0, x0 - m); xx <= Math.min(w - 1, x1 + m); xx++) nw += white[yy * w + xx]; shoe = nw > bl.px.length * 0.3; } for (const k of bl.px) part[k] = shoe ? 2 : 1; });
+  for (let k = 0; k < w * h; k++) if (cls[k] === 2) part[k] = 3;
+  const reach = Math.round(w * 0.16);
+  for (let yy = 0; yy < h; yy++) { let lastHood = -1e9; const row = yy * w, nextHood = new Int32Array(w); let nx = 1e9; for (let xx = w - 1; xx >= 0; xx--) { if (part[row + xx] === 1) nx = xx; nextHood[xx] = nx; } for (let xx = 0; xx < w; xx++) { const k = row + xx; if (part[k] === 1) lastHood = xx; else if (cls[k] === 4 && xx - lastHood < reach && nextHood[xx] - xx < reach) part[k] = 4; } }
+  const res = { w, h, part, head: hair[0] && hair[0].px.length > w * h * 0.004 ? { x: hair[0].cx / w, y: hair[0].cy / h } : null, chest: reds[0] && reds[0].px.length > w * h * 0.01 ? { x: reds[0].cx / w, y: reds[0].cy / h } : null };
+  PARTS.set(im, res); return res;
+}
 // re-colour one picture for the chosen suit (or, in the Red Hoodie, the chosen jacket colour)
 function tintOne(im) {
-  const suit = SUITS[curSuit()], hue = curSuit() ? 0 : save.colors.jacket | 0, J = suit.j, Lg = suit.l;
-  if (!im || (!hue && !J && !Lg)) return im;
-  const c = document.createElement('canvas'); c.width = im.naturalWidth || im.width; c.height = im.naturalHeight || im.height;
+  const suit = SUITS[curSuit()], hue = curSuit() ? 0 : save.colors.jacket | 0;
+  if (!im || (!hue && !suit.j && !suit.l && !suit.sh && !suit.tr)) return im;
+  const P0 = partsOf(im); if (!P0) return im;
+  const c = document.createElement('canvas'); c.width = P0.w; c.height = P0.h;
   const x = c.getContext('2d'); x.drawImage(im, 0, 0);
-  let d; try { d = x.getImageData(0, 0, c.width, c.height); } catch (e) { return im; }
-  const p = d.data;
+  const d = x.getImageData(0, 0, c.width, c.height), p = d.data, part = P0.part;
   const put = (i, nh, s, v) => {
     nh = ((nh % 360) + 360) % 360; s = s > 1 ? 1 : s; v = v > 1 ? 1 : v;
     const cc = v * s, hp = nh / 60, xx = cc * (1 - Math.abs(hp % 2 - 1)), m = v - cc; let R = 0, G = 0, B = 0;
     if (hp < 1) { R = cc; G = xx; } else if (hp < 2) { R = xx; G = cc; } else if (hp < 3) { G = cc; B = xx; } else if (hp < 4) { G = xx; B = cc; } else if (hp < 5) { R = xx; B = cc; } else { R = cc; B = xx; }
     p[i] = (R + m) * 255; p[i + 1] = (G + m) * 255; p[i + 2] = (B + m) * 255;
   };
-  for (let i = 0; i < p.length; i += 4) {
-    if (p[i + 3] < 8) continue;
-    const r = p[i] / 255, g = p[i + 1] / 255, b = p[i + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), dl = mx - mn;
-    if (mx < 0.12 || dl < 0.05) continue;
-    const s = dl / mx;
-    if (r === mx) {                                            // the scarlet parts (jacket, shoes)
-      if (dl < 0.28 || mx < 0.22 || s < 0.6) continue;
+  for (let k = 0, i = 0; k < part.length; k++, i += 4) {
+    const pt = part[k]; if (!pt) continue;
+    const r = p[i] / 255, g = p[i + 1] / 255, b = p[i + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), dl = mx - mn, s = mx ? dl / mx : 0;
+    if (pt === 1 || pt === 2) {
       let h = ((g - b) / dl) * 60; if (h < 0) h += 360;
-      if (h > 14 && h < 338) continue;
-      if (J) put(i, J[0] + (h > 180 ? h - 357 : h + 3), s * J[1], mx * J[2]); else if (hue) put(i, h + hue, s, mx);
-    } else if (b === mx && Lg) {                               // the navy parts (jeans)
-      if (s < 0.2 || mx > 0.6) continue;
-      const h = 240 + ((r - g) / dl) * 60;
-      if (h < 200 || h > 252) continue;
-      put(i, Lg[0] + (h - 223), s * Lg[1], mx * Lg[2]);
-    }
+      const C = pt === 1 ? suit.j : suit.sh;
+      if (C) put(i, C[0] + (h > 180 ? h - 357 : h + 3), s * C[1], mx * C[2]); else if (hue) put(i, h + hue, s, mx);
+    } else if (pt === 3) { if (suit.l) put(i, suit.l[0] + (240 + ((r - g) / dl) * 60 - 223), s * suit.l[1], mx * suit.l[2]); }
+    else if (suit.tr) put(i, suit.tr[0], suit.tr[1], mx * suit.tr[2]);
   }
   x.putImageData(d, 0, 0); return c;
 }
-const PIMG = {};
-function tintPlayer() { PLAYER_SPR.forEach(n => { PIMG[n] = tintOne(IMG['player/' + n]) || null; }); }
+const PIMG = {}, PANCH = {}, NO_EXTRAS = ['ball', 'glide', 'dive', 'hover', 'charge', 'hurt'];   // poses with their own cape or glow: no extras there
+function tintPlayer() { PLAYER_SPR.forEach(n => { const im = IMG['player/' + n]; PIMG[n] = tintOne(im) || null; const q = im && partsOf(im); PANCH[n] = q && q.head && q.chest && NO_EXTRAS.indexOf(n) < 0 ? q : null; }); }
 // the picture of the hero for menus: the real suit picture, or the hoodie in the chosen colour
 function heroPic() {
   const s = curSuit();
   if (!IMG['suit/' + s]) return 'sprites/player/idle.webp';
   if (s === 0 && (save.colors.jacket | 0)) { const c = tintOne(IMG['suit/0']); try { if (c && c.toDataURL) return c.toDataURL(); } catch (e) {} }
   return 'sprites/suit/' + s + '.webp';
+}
+// The hero in play: his picture plus the suit's extras, pinned to his head and chest in whatever pose he is in.
+// o is what spr() takes (ax, ay, flip, flipY, rot, alpha); mv = how fast he is going (0-1), for the flutter.
+function drawHero(n, x, y, h, o, mv) {
+  const im = PIMG[n], A = PANCH[n], su = curSuit(), ex = im && A && su > 0;
+  if (ex && n !== 'wall') suitExtras(su, A, im, x, y, h, o, 0, mv || 0);
+  spr(im, x, y, h, Object.assign({ color: '#ba0c2f', aspect: 0.5 }, o));
+  if (ex) suitExtras(su, A, im, x, y, h, o, 1, mv || 0);
+}
+function suitExtras(su, A, im, x, y, h, o, layer, mv) {
+  const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, w = h * iw / ih, ax = o.ax === undefined ? 0.5 : o.ax, ay = o.ay === undefined ? 1 : o.ay;
+  const hx = (A.head.x - ax) * w, hy = (A.head.y - ay) * h, cx = (A.chest.x - ax) * w, cy = (A.chest.y - ay) * h, d = Math.hypot(cx - hx, cy - hy) || h * 0.3;
+  const t = REDUCED ? 0 : performance.now() / 1000, fl = Math.sin(t * 9) * (0.05 + 0.1 * mv), fl2 = Math.sin(t * 9 + 1.3) * (0.05 + 0.1 * mv);
+  const nx = hx + (cx - hx) * 0.52, ny = hy + (cy - hy) * 0.52;          // neck, between head and chest
+  ctx.save(); ctx.translate(x, y); if (o.rot) ctx.rotate(o.rot); ctx.scale(o.flip ? -1 : 1, o.flipY ? -1 : 1); if (o.alpha !== undefined) ctx.globalAlpha *= o.alpha;
+  ctx.lineJoin = 'round'; ctx.strokeStyle = '#14101e'; ctx.lineWidth = Math.max(1.2, d * 0.07);
+  const ribbon = (x0, y0, len, drop, wid, col, f) => { const ex = x0 - len, ey = y0 + drop + f * d; ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x0, y0 - wid * 0.4); ctx.quadraticCurveTo(x0 - len * 0.5, y0 - wid * 0.9 + f * d * 0.5, ex, ey - wid * 0.5); ctx.lineTo(ex + wid * 0.25, ey + wid * 0.1); ctx.lineTo(ex, ey + wid * 0.6); ctx.quadraticCurveTo(x0 - len * 0.5, y0 + wid * 0.5 + f * d * 0.5, x0, y0 + wid * 0.4); ctx.closePath(); ctx.fill(); ctx.stroke(); };
+  if (layer === 0) {
+    if (su === 3) {                                            // Captain C: a cape from the shoulders, trailing behind
+      const sw = mv * 0.5, tipx = nx - d * (0.95 + sw * 1.5), tipy = Math.min(ny + d * (1.9 - sw * 1.0), ay === 1 ? -d * 0.3 : 1e9);
+      ctx.fillStyle = '#a3142a'; ctx.beginPath(); ctx.moveTo(nx + d * 0.2, ny - d * 0.05); ctx.lineTo(nx - d * 0.45, ny - d * 0.02);
+      ctx.quadraticCurveTo(nx - d * (1.0 + sw), ny + d * 0.6, tipx + fl * d, tipy); ctx.lineTo(tipx + d * 0.55 + fl2 * d, tipy + d * 0.22); ctx.lineTo(tipx + d * 1.0 + fl * d, tipy + d * 0.05);
+      ctx.quadraticCurveTo(nx + d * 0.05, ny + d * 1.1, nx + d * 0.2, ny + d * 0.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else if (su === 4) ribbon(nx - d * 0.2, ny + d * 0.14, d * (0.85 + mv * 0.45), d * (0.4 - mv * 0.35), d * 0.2, '#c2182f', fl);   // Shadow Ninja: red scarf tail
+    else if (su === 2) { ribbon(hx - d * 0.3, hy + d * 0.2, d * (0.8 + mv * 0.3), d * (0.45 - mv * 0.3), d * 0.17, '#f07a1c', fl); ribbon(hx - d * 0.3, hy + d * 0.24, d * (0.6 + mv * 0.3), d * (0.7 - mv * 0.35), d * 0.15, '#d9620f', fl2); }   // Dojo Gi: headband tails
+  } else {
+    if (su === 4) { ctx.fillStyle = '#c2182f'; ctx.beginPath(); ctx.ellipse(nx + d * 0.02, ny + d * 0.14, d * 0.3, d * 0.1, 0.12, 0, 6.3); ctx.fill(); ctx.stroke(); }   // scarf wrap at the neck
+    else if (su === 1) { const bx = cx + d * 0.12, by = cy - d * 0.12, u = d * 0.2; ctx.fillStyle = '#ffe14a'; ctx.beginPath(); ctx.moveTo(bx + u * 0.5, by - u * 1.5); ctx.lineTo(bx - u * 0.9, by + u * 0.2); ctx.lineTo(bx - u * 0.05, by + u * 0.2); ctx.lineTo(bx - u * 0.5, by + u * 1.5); ctx.lineTo(bx + u * 0.9, by - u * 0.25); ctx.lineTo(bx + u * 0.05, by - u * 0.25); ctx.closePath(); ctx.fill(); ctx.stroke(); }   // Bolt Suit: chest bolt
+    else if (su === 5) { const g = 0.75 + 0.25 * Math.sin(t * 5); ctx.fillStyle = 'rgba(94,231,255,' + g + ')'; ctx.beginPath(); ctx.arc(cx + d * 0.22, cy - d * 0.12, d * 0.15, 0, 6.3); ctx.fill(); ctx.stroke(); }   // Star Armor: glowing chest light
+  }
+  ctx.restore();
 }
 // draw a picture `h` tall with its anchor point (ax, ay) at x, y. Missing picture -> a labelled stand-in block.
 function spr(im, x, y, h, o) {

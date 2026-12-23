@@ -41,7 +41,7 @@ E.ericaDef = function(){
   var d = {}, b = G.PEOPLE.erica, o = E.S.outfit, k, look = E.LOOKS[o.look | 0] || E.LOOKS[0];
   for(k in b) d[k] = b[k];
   if(look.def){ for(k in look.def) d[k] = look.def[k]; }
-  else { d.shirt = E.OUTFIT.shirt[o.shirt] || b.shirt; d.sleeve = E.OUTFIT.sleeve[o.sleeve] || b.sleeve; d.pants = E.OUTFIT.pants[o.pants] || b.pants; d.cuff = undefined; }
+  else { d.shirt = E.OUTFIT.shirt[o.shirt] || b.shirt; d.sleeve = E.OUTFIT.sleeve[o.sleeve] || b.sleeve; d.pants = E.OUTFIT.pants[o.pants] || b.pants; d.cuff = new T.Color(d.pants).lerp(new T.Color(0xffffff), .28).getHex(); }   // rolled jeans cuffs, like her picture
   var hc = E.OUTFIT.cape[o.cape] || E.OUTFIT.cape[0];
   if(o.mask) d.mask = hc; if(o.tiara) d.tiara = 0xf2c400; if(o.badge) d.emblem = {t:o.badge === 2 ? 'star' : 'heart', col:hc === d.shirt ? 0xf2c400 : hc};
   return d;
@@ -203,7 +203,7 @@ W.courtneeVisit = function(on){
   var n = W.npc('courtnee'); if(!n) return; var H = W.home, p;
   if(on){ var dx = H.door.x - H.door.ix, dz = H.door.z - H.door.iz, l = Math.hypot(dx, dz) || 1; p = W.freeSpot(H.door.x + dx/l*2.2 - dz/l*1.8, H.door.z + dz/l*2.2 + dx/l*1.8, .4); n.yaw = Math.atan2(dx, dz); }
   else { p = n.shop; n.yaw = n.shop.yaw; }
-  n.x = p.x; n.z = p.z; n.y = 0; n.home = {x:p.x, z:p.z}; n.visiting = !!on; n.P.g.position.set(n.x, 0, n.z);
+  n.x = p.x; n.z = p.z; n.y = 0; n.home = {x:p.x, z:p.z}; n.visiting = !!on; n.P.g.position.set(n.x, 0, n.z); if(n.P.apron) n.P.apron.visible = !on;   // the apron stays at the shop
 };
 function addNpc(id, x, z, fam){
   var Pm = G.person(id), n = {id:id, P:Pm, x:x, y:0, z:z, yaw:Math.random()*6, fam:fam, state:'idle', wait:1 + Math.random()*5, path:null, home:{x:x, z:z}, speed:fam ? (id === 'gideon' ? 1.5 : 2) : 1.2, mark:null, moving:false};
@@ -516,7 +516,8 @@ W.preview = function(dt){
   if(!W.loaded) return; W.time += dt; var tx = pl.x, tz = pl.z, a = W.time*.6;
   pl.P.g.visible = true; pl.P.g.position.set(pl.x, pl.y, pl.z); pl.P.g.rotation.y = a; pl.P.pose(W.time, 'walk', false, dt);
   var off = innerWidth > innerHeight ? -1.3 : 0, fx = Math.sin(cam.yaw), fz = Math.cos(cam.yaw);
-  camera.position.set(tx - fx*4.2 + fz*off, pl.y + 1.5 + (off ? 0 : .9), tz - fz*4.2 - fx*off); tmpV.set(tx + fz*off, pl.y + (off ? 1 : .2), tz - fx*off); camera.lookAt(tmpV);
+  // on a tall screen the closet panel covers the lower half, so the camera looks low and Erica stands whole in the upper half
+  camera.position.set(tx - fx*(off ? 4.2 : 4.6) + fz*off, pl.y + (off ? 1.5 : 1.15), tz - fz*(off ? 4.2 : 4.6) - fx*off); tmpV.set(tx + fz*off, pl.y + (off ? 1 : -.95), tz - fx*off); camera.lookAt(tmpV);
   W.hr.visible = true; W.h2.visible = true; skyMesh.position.set(camera.position.x, -30, camera.position.z); sparks.update(dt);
 };
 W.refreshErica = function(){ if(!pl.P) return; var g = pl.P.g; scene.remove(g); G.dispose(g); pl.P = G.person(E.ericaDef()); E.dressErica(pl.P); scene.add(pl.P.g); };

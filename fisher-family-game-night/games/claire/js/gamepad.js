@@ -32,7 +32,7 @@
     bat: sg(G.a, "swing") + sg(G.k("Stick"), "hold left or right to aim") + sg(G.k("Start"), "pause"),
     choose: sg(G.x + G.y, "change the pitch") + sg(G.k("Stick"), "aim") + sg(G.a, "wind up"),
     meter: sg(G.a, "let go in the green!"),
-    pick2: sg(G.k("D-pad"), "choose the pitch") + sg(G.a, "throw it"),
+    pick2: sg(G.k("D-pad"), "choose a secret pitch") + sg(G.a, "throw it"),
     watch: sg(G.k("Start"), "pause"),
     art: sg(G.k("Stick"), "move") + sg(G.a, "draw") + sg(G.k("LB") + G.k("RB"), "tool") + sg(G.x, "color") + sg(G.b, "undo") + sg(G.y, "done"),
     salon: sg(G.k("Stick"), "move") + sg(G.a, "rub or tap") + sg(G.k("LB") + G.k("RB"), "tool") + sg(G.x, "next choice") + sg(G.y, "done")

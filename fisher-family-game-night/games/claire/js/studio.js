@@ -543,7 +543,7 @@
     t.tools = L.tools; t.bonus = L.bonus || 0;
     if (face) { t.face = face; t.subject = "Paint a portrait of " + face.charAt(0).toUpperCase() + face.slice(1); t.ideas = [face.charAt(0).toUpperCase() + face.slice(1), "My " + ({ erica: "Mom", gideon: "Dad" }[face] || "Brother")]; }
     var n = L.tasks.length;
-    CW.msg("<h2>" + L.name + "</h2><p>Picture " + (ti + 1) + " of " + n + "</p><p style='font-size:20px'>" + t.subject + "</p>" + (t.twist ? "<p style='color:#d81b70'>" + TWIST[t.twist] + (t.time ? " " + Math.floor(t.time / 60) + ":" + ("0" + t.time % 60).slice(-2) + " on the clock." : "") + "</p>" : t.hint ? "<p>" + t.hint + "</p>" : ""),
+    CW.msg((ti ? "" : CW.poses("")) + "<h2>" + L.name + "</h2><p>Picture " + (ti + 1) + " of " + n + "</p><p style='font-size:20px'>" + t.subject + "</p>" + (t.twist ? "<p style='color:#d81b70'>" + TWIST[t.twist] + (t.time ? " " + Math.floor(t.time / 60) + ":" + ("0" + t.time % 60).slice(-2) + " on the clock." : "") + "</p>" : t.hint ? "<p>" + t.hint + "</p>" : ""),
       [["Start drawing", function () {
         openStudio(t, function (pic, st) {
           got.push(RV[st.ribbon] || 1);
@@ -561,7 +561,7 @@
     var btns = [];
     if (lv < 4) btns.push(["Next level", function () { CW.startArt({ level: lv + 1 }); }, "pink"]);
     btns.push(["See the gallery", function () { CW.openGallery(function () { CW.openLevels("art"); }); }, lv < 4 ? "" : "pink"]); btns.push(["Back", function () { CW.openLevels("art"); }]);
-    CW.msg(pose + "<h2>" + L.name + " done!</h2><div class='bigstars'>" + CW.starsHTML(stars) + "</div>" + extra, btns);
+    CW.msg(CW.poses(pose) + "<h2>" + L.name + " done!</h2><div class='bigstars'>" + CW.starsHTML(stars) + "</div>" + extra, btns);
   }
   function freeDraw() {
     openStudio({ subject: "Free draw", hint: "Anything you like!" }, function (pic, st) {

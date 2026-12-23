@@ -255,4 +255,20 @@ h1,h2,h3{margin:0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 @media (max-height:480px){#sbKit{display:none}}
-@media (max-height:480px){.tpkeys{grid-template-columns:repeat(10,minmax(34px,42px))}.tpval{min-height:36px;padding:3px 14px}}
+.tp{display:flex;flex-direction:column;gap:10px;align-items:center}
+.tphead{display:flex;flex-direction:column;gap:8px;align-items:center}
+.poses{align-items:flex-end;gap:14px}
+/* short landscape screens (a phone on its side): the letter picker lies in two columns so nothing scrolls */
+@media (max-height:480px) and (min-width:560px){
+  .tp{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"head head" "ideas keys" "ideas row";gap:6px 12px;align-items:start;width:100%}
+  .ovbox:has(.tp){max-width:min(94vw,720px);width:min(94vw,720px)}
+  .tphead{grid-area:head;flex-direction:row;justify-content:center;gap:12px}.tphead h2{font-size:19px}
+  .tpval{min-height:32px;padding:2px 14px;font-size:17px}
+  .tp .ideas{grid-area:ideas;gap:4px;align-content:flex-start}.tp .ideas button{min-height:30px;padding:3px 9px;font-size:12px}
+  .tpkeys{grid-area:keys;grid-template-columns:repeat(8,minmax(28px,34px));gap:4px}.tpkeys button{min-height:31px;font-size:15px}
+  .tp #tpRow{grid-area:row}.tp #tpRow .big{min-height:40px;padding:4px 22px;font-size:18px}.tp #tpRow .pill{min-height:38px}
+  .ovbox .poses img.pose{height:min(26vh,150px)}
+}
+/* short landscape screens: the win and intro pop-ups fit without scrolling */
+@media (max-height:480px){.ovbox{gap:6px;padding:10px 16px}.ovbox .bigstars{font-size:34px}.ovbox img.pose{height:min(27vh,150px)}.ovbox h2{font-size:23px}}
+@media (max-height:480px){.ovbox .poses img.opt{display:none}}

@@ -69,22 +69,107 @@ if(!ART.extras) EXTRAS = [];
 function hasX(e){ return G.debug || wins() >= e.need; }
 function wornX(e){ return hasX(e) && !save.gearOff[e.id]; }
 function isWorn(id){ for(var i = 0; i < EXTRAS.length; i++) if(EXTRAS[i].id === id) return wornX(EXTRAS[i]); return false; }
+// Where ChatGPT printed a "1" on each action picture: [x, y, height, width, tilt, redraw]. x and y are the middle of the digit as
+// parts of the picture's width and height; height and width are parts of the picture's height; tilt is in radians. Entries with
+// redraw 1 are the chest or back number (painted over, then the player's number is drawn there); 0 are small shoulder numbers
+// (only painted over). Pictures where the digit is mostly hidden (g-throw-0/2/3, g-run-3, f-toss) are not listed and keep their paint.
+var NUMS = {
+  'f-bench':[[0.5338,0.4799,0.1291,0.0625,0.039,1]],
+  'f-dance':[[0.5391,0.4084,0.1202,0.0532,-0.151,1],[0.7376,0.3055,0.0952,0.0249,0.826,0]],
+  'f-drum':[[0.4894,0.464,0.1004,0.0441,-0.189,1]],
+  'f-finger':[[0.5705,0.4788,0.1064,0.0499,0.01,1]],
+  'f-trophy':[[0.5247,0.5219,0.0913,0.0445,-0.049,1]],
+  'g-back':[[0.4969,0.3777,0.1452,0.0634,-0.039,1]],
+  'g-catch':[[0.4823,0.5296,0.1171,0.0535,0.011,1],[0.6318,0.351,0.0534,0.0178,-1.334,0],[0.3046,0.3559,0.0497,0.0189,1.267,0]],
+  'g-cheer-0':[[0.444,0.4504,0.1217,0.0595,-0.032,1],[0.282,0.2827,0.0587,0.0185,1.168,0],[0.5949,0.2761,0.0645,0.0163,-1.179,0]],
+  'g-cheer-1':[[0.3892,0.3926,0.1178,0.0534,-0.016,1]],
+  'g-cheer-2':[[0.447,0.5872,0.0949,0.0528,-0.025,1],[0.6556,0.4728,0.0642,0.0311,-0.945,0]],
+  'g-cheer-3':[[0.4353,0.4807,0.1184,0.0535,-0.023,1]],
+  'g-dive':[[0.4797,0.4242,0.2438,0.1011,1.338,1],[0.4974,0.3161,0.1081,0.0326,-1.46,0]],
+  'g-front':[[0.626,0.4085,0.133,0.0572,-0.046,1]],
+  'g-juke':[[0.435,0.469,0.1339,0.0611,-0.327,1],[0.501,0.2146,0.0556,0.0263,1.359,0],[0.205,0.2969,0.0624,0.0254,1.341,0]],
+  'g-jump':[[0.6609,0.4754,0.1071,0.0373,-0.102,1]],
+  'g-kick-0':[[0.5365,0.3785,0.1366,0.0607,-0.03,1]],
+  'g-kick-1':[[0.4851,0.4128,0.1412,0.0634,0.087,1],[0.6298,0.3194,0.0524,0.0179,-1.144,0]],
+  'g-kick-2':[[0.4551,0.3775,0.1409,0.0574,0.028,1],[0.5751,0.7866,0.0844,0.019,-1.399,0]],
+  'g-kick-3':[[0.4114,0.3659,0.1486,0.0571,-0.222,1],[0.5309,0.7993,0.0839,0.0082,-1.482,0]],
+  'g-push':[[0.5904,0.4757,0.1561,0.0472,0.717,1]],
+  'g-run-0':[[0.6787,0.4835,0.1389,0.0373,0.239,1],[0.5096,0.2946,0.052,0.0286,0.993,0]],
+  'g-run-1':[[0.6288,0.4745,0.1199,0.038,0.255,1],[0.4685,0.2863,0.0514,0.0272,1.059,0]],
+  'g-run-2':[[0.652,0.4679,0.1313,0.033,0.269,1],[0.5132,0.3009,0.0519,0.0307,0.988,0]],
+  'g-run-3':[[0.5377,0.3056,0.0526,0.0281,0.674,0]],
+  'g-side':[[0.8257,0.4054,0.1252,0.0286,-0.021,1],[0.2867,0.2737,0.0394,0.0256,0.375,0]],
+  'g-slide':[[0.4239,0.5399,0.1559,0.0747,-0.556,1],[0.2128,0.3891,0.0753,0.035,1.063,0]],
+  'g-throw-1':[[0.5183,0.418,0.1315,0.0501,-0.148,1]],
+  'g-up-0':[[0.5449,0.3725,0.1373,0.0538,-0.021,1]],
+  'g-up-1':[[0.4228,0.3741,0.1389,0.0578,-0.062,1]],
+  'g-up-2':[[0.561,0.3615,0.1432,0.0574,-0.034,1]],
+  'g-up-3':[[0.4206,0.3676,0.1481,0.0611,-0.05,1]]
+};
+// pants colour that goes with each jersey (none = the gray pants in the pictures)
+JERSEYS[1].pants = [176, 16, 44]; JERSEYS[2].pants = [44, 46, 50]; JERSEYS[3].pants = [206, 182, 138];
 function tinted(n){
-  var j = JERSEYS[save.jersey], im = imgs[n];
-  if(!j.f || !/^[gf]-/.test(n) || !im || im.bad) return im;
-  var k = n + '|' + save.jersey; if(tintCache[k]) return tintCache[k];
-  var c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; var x = c.getContext('2d'); x.drawImage(im, 0, 0);
-  var d = x.getImageData(0, 0, c.width, c.height), p = d.data;
-  for(var i = 0; i < p.length; i += 4){
-    if(p[i + 3] < 20) continue; var r = p[i] / 255, g = p[i + 1] / 255, b = p[i + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), dl = mx - mn;
-    if(mx !== r || dl < .2 || dl / mx < .55) continue;
-    var h = ((g - b) / dl) * 60; if(h < 0) h += 360; if(h > 6 && h < 336) continue;
-    var o = j.f(dl / mx, mx), s = o[0], v = o[1], hh = (h % 360) / 60, ii = Math.floor(hh), f = hh - ii, a = v * (1 - s), q = v * (1 - s * f), t = v * (1 - s * (1 - f));
-    var rgb = ii === 0 ? [v, t, a] : ii === 5 ? [v, a, q] : [v, a, a];
-    p[i] = rgb[0] * 255; p[i + 1] = rgb[1] * 255; p[i + 2] = rgb[2] * 255;
+  var j = JERSEYS[save.jersey], im = imgs[n], T = NUMS[n];
+  if(!/^[gf]-/.test(n) || !im || im.bad) return im;
+  if(!j.f && !(T && save.num !== 1)) return im;                      // scarlet with the printed 1: the picture as it is
+  if(tintCache[n]) return tintCache[n];
+  var W = im.naturalWidth, H = im.naturalHeight, N = W * H, c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d'); x.drawImage(im, 0, 0);
+  var d = x.getImageData(0, 0, W, H), p = d.data, cls = new Uint8Array(N), i, q;   // cls: 1 scarlet, 2 pants gray, 3 leaf green
+  for(i = 0; i < N; i++){
+    q = i * 4; if(p[q + 3] < 20) continue; var r = p[q] / 255, g = p[q + 1] / 255, b = p[q + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), dl = mx - mn;
+    if(mx === r && dl >= .2 && dl / mx >= .55){ var h = ((g - b) / dl) * 60; if(h < 0) h += 360; if(!(h > 6 && h < 336)) cls[i] = 1; }
+    else if(p[q + 3] > 200 && dl < .1 && mx > .4 && mx < .86) cls[i] = 2;
+    else if(mx === g && g - r > .12 && g - b > .08) cls[i] = 3;
   }
-  x.putImageData(d, 0, 0); c.naturalWidth = c.width; c.naturalHeight = c.height; tintCache[k] = c; return c;
+  // connected blobs of one class -> label per pixel and the size of each blob
+  function blobs(k){ var lab = new Int32Array(N), size = [0], box = [null], st = [], n = 0; for(var s0 = 0; s0 < N; s0++){ if(cls[s0] !== k || lab[s0]) continue; n++; lab[s0] = n; st.push(s0); var a = 0, bx = [W, H, 0, 0];
+      while(st.length){ var e = st.pop(), ex = e % W, ey = (e - ex) / W; a++; if(ex < bx[0]) bx[0] = ex; if(ex > bx[2]) bx[2] = ex; if(ey < bx[1]) bx[1] = ey; if(ey > bx[3]) bx[3] = ey; if(ex > 0 && cls[e - 1] === k && !lab[e - 1]){ lab[e - 1] = n; st.push(e - 1); } if(ex < W - 1 && cls[e + 1] === k && !lab[e + 1]){ lab[e + 1] = n; st.push(e + 1); }
+        if(e >= W && cls[e - W] === k && !lab[e - W]){ lab[e - W] = n; st.push(e - W); } if(e < N - W && cls[e + W] === k && !lab[e + W]){ lab[e + W] = n; st.push(e + W); } } size.push(a); box.push(bx); } return {lab:lab, size:size, box:box}; }
+  // the jersey is the big scarlet blobs; helmet stripe, wristbands, sock and pants stripes are small ones and stay scarlet
+  var R = blobs(1), big = 0, jm = new Uint8Array(N); for(i = 1; i < R.size.length; i++) big = Math.max(big, R.size[i]);
+  for(i = 0; i < N; i++) if(cls[i] === 1 && R.size[R.lab[i]] >= big * .2) jm[i] = 1;
+  // paint over the printed digits with the jersey colour around them
+  if(T) T.forEach(function(e){
+    if(e[5] && save.num === 1) return;
+    var cx = e[0] * W, cy = e[1] * H, hh = e[2] * H / 2 + 2.5, ww = e[3] * H / 2 + 2.5, vx = -Math.sin(e[4]), vy = Math.cos(e[4]), rad = Math.ceil(Math.max(hh, ww)) + 1, sr = 0, sg = 0, sb = 0, sn = 0, list = [];
+    for(var yy = Math.max(0, Math.floor(cy - rad)); yy <= Math.min(H - 1, cy + rad); yy++) for(var xx = Math.max(0, Math.floor(cx - rad)); xx <= Math.min(W - 1, cx + rad); xx++){
+      var dx = xx - cx, dy = yy - cy; if(Math.abs(dx * vx + dy * vy) > hh || Math.abs(dx * vy - dy * vx) > ww) continue; var k = yy * W + xx, o = k * 4;
+      if(jm[k]){ sr += p[o]; sg += p[o + 1]; sb += p[o + 2]; sn++; } else if(p[o + 3] > 200 && p[o] > 150 && p[o + 1] > 70) list.push(k); }   // white, and the pink edge of the white
+    if(!sn){ sr = 176; sg = 18; sb = 44; sn = 1; }
+    var near = [];   // the pink rim and the dark outline drawn round the white go too, or a ghost of the old digit shows through
+    list.forEach(function(k){ var x0 = k % W, y0 = (k - x0) / W; for(var ny = y0 - 2; ny <= y0 + 2; ny++) for(var nx = x0 - 2; nx <= x0 + 2; nx++){ if(nx < 0 || ny < 0 || nx >= W || ny >= H) continue; var k2 = ny * W + nx, o3 = k2 * 4; if(p[o3 + 3] > 200 && (jm[k2] || Math.max(p[o3], p[o3 + 1], p[o3 + 2]) < 120)) near.push(k2); } });
+    list.concat(near).forEach(function(k){ var o = k * 4; p[o] = sr / sn; p[o + 1] = sg / sn; p[o + 2] = sb / sn; jm[k] = 1; });
+  });
+  if(j.f) for(i = 0; i < N; i++){
+    if(!jm[i]) continue; q = i * 4; r = p[q] / 255; g = p[q + 1] / 255; b = p[q + 2] / 255; mx = Math.max(r, g, b); mn = Math.min(r, g, b); dl = mx - mn; if(dl < .01) continue;
+    h = ((g - b) / dl) * 60; if(h < 0) h += 360; var o2 = j.f(dl / mx, mx), s = o2[0], v = o2[1], hh2 = (h % 360) / 60, ii = Math.floor(hh2), f = hh2 - ii, a2 = v * (1 - s), q2 = v * (1 - s * f), t2 = v * (1 - s * (1 - f));
+    var rgb = ii === 0 ? [v, t2, a2] : ii === 5 ? [v, a2, q2] : [v, a2, a2]; p[q] = rgb[0] * 255; p[q + 1] = rgb[1] * 255; p[q + 2] = rgb[2] * 255;
+  }
+  // pants: the big gray blobs that are not the helmet (the helmet is the gray that touches the green leaf stickers)
+  if(j.pants && !NOPANTS[n]){
+    var P = blobs(2), hel = {}, pb = 0; for(i = 0; i < N; i++) if(cls[i] === 3){ var gx = i % W; for(var oy = -3; oy <= 3; oy++) for(var ox = -3; ox <= 3; ox++){ var k2 = i + oy * W + ox; if(k2 >= 0 && k2 < N && gx + ox >= 0 && gx + ox < W && cls[k2] === 2) hel[P.lab[k2]] = 1; } }
+    for(i = 1; i < P.size.length; i++){ var bb = P.box[i]; if(bb[1] > H * .8 && bb[3] - bb[1] < (bb[2] - bb[0]) * .3) hel[i] = 1; }   // a flat gray blob at the bottom is the shadow on the ground, not pants
+    if(n === 'f-bench') for(i = 1; i < P.size.length; i++) if(P.box[i][3] > H * .9) hel[i] = 1;   // the bench he sits on is gray too
+    for(i = 1; i < P.size.length; i++) if(!hel[i]) pb = Math.max(pb, P.size[i]);
+    for(i = 0; i < N; i++){ if(cls[i] !== 2 || hel[P.lab[i]] || P.size[P.lab[i]] < pb * .22) continue; q = i * 4; var m = Math.min(1.3, Math.max(p[q], p[q + 1], p[q + 2]) / 255 / .68); p[q] = Math.min(255, j.pants[0] * m); p[q + 1] = Math.min(255, j.pants[1] * m); p[q + 2] = Math.min(255, j.pants[2] * m); }
+  }
+  x.putImageData(d, 0, 0);
+  // the player's number, drawn where the printed one was and kept inside the jersey (so an arm or the ball still covers it)
+  if(T && T[0][5] && save.num !== 1){
+    var e = T[0], tc = document.createElement('canvas'); tc.width = W; tc.height = H; var tx = tc.getContext('2d'), str = String(save.num), fs = e[2] * H * 1.12;
+    tx.font = 'bold ' + fs + 'px Impact,"Arial Black",system-ui,sans-serif'; tx.textAlign = 'center'; tx.textBaseline = 'middle'; tx.fillStyle = j.nc || '#fff';
+    tx.translate(e[0] * W, e[1] * H); tx.rotate(e[4]); var tw = tx.measureText(str).width, lim = e[2] * H * 1.25; if(tw > lim) tx.scale(lim / tw, 1); tx.fillText(str, 0, fs * .04);
+    var td = tx.getImageData(0, 0, W, H).data, dd = x.getImageData(0, 0, W, H), pp = dd.data;
+    for(i = 0; i < N; i++){ q = i * 4; var al = td[q + 3] / 255; if(!al || !jm[i]) continue; pp[q] += (td[q] - pp[q]) * al; pp[q + 1] += (td[q + 1] - pp[q + 1]) * al; pp[q + 2] += (td[q + 2] - pp[q + 2]) * al; }
+    x.putImageData(dd, 0, 0);
+  }
+  c.naturalWidth = W; c.naturalHeight = H; tintCache[n] = c; return c;
 }
+var NOPANTS = {};   // pictures where the pants cannot be told from the helmet
+G.retint = function(){ tintCache = {}; };
+// recolour the pictures a few at a time while a menu is up, so no level stutters the first time a pose is shown
+var warmT = 0;
+function warm(){ clearTimeout(warmT); var list = Object.keys(imgs).filter(function(n){ return /^[gf]-/.test(n); }), i = 0; (function step(){ if(i >= list.length) return; try{ tinted(list[i++]); }catch(e){} warmT = setTimeout(step, 25); })(); }
 G.img = tinted;
 // draw a picture h tall with its feet (bottom middle) at x,y.  o: flip, rot, a (alpha), mid (x,y is the middle), ctx
 G.spr = function(n, x, y, h, o){
@@ -146,8 +231,8 @@ G.tag = function(x, y){ var s = '#' + save.num, j = JERSEYS[save.jersey]; G.rr(x
 G.uncle = function(pose, x, y, h, o){ if(!ART.courtnee) return 0; return G.spr('uc-' + pose, x, y, h, o); };
 G.nameTag = function(s, x, y, c){ c = c || ctx; c.save(); c.font = 'bold 12px "Trebuchet MS",system-ui,sans-serif'; var w = c.measureText(s).width + 14; x = G.clamp(x, w / 2 + 2, (c === ctx ? G.W : c.canvas.width) - w / 2 - 2);
   c.fillStyle = 'rgba(10,12,14,.72)'; c.beginPath(); c.rect(x - w / 2, y - 9, w, 18); c.fill(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s, x, y + 1); c.restore(); };
-// a level that got longer hands one leaf back at half way, so it is no harder to finish than before
-G.heartBack = function(g){ if(g.hearts < (g.maxHearts || 3)){ g.hearts++; G.toast('Half way! +1 leaf', '#35e06a', .8); G.sfx('good'); } };
+// a level that got longer hands a leaf back a third and two thirds of the way, so it is no harder to finish than before
+G.heartBack = function(g){ if(g.hearts < (g.maxHearts || 3)){ g.hearts++; G.toast('Keep it up! +1 leaf', '#35e06a', .8); G.sfx('good'); } };
 G.ctx = function(){ return ctx; };
 // which words to show for the controls, by what the player last used
 G.say = function(o){ return G.dev === 'pad' ? (o.p || o.k || o.t) : G.dev === 'key' ? (o.k || o.t) : o.t; };
@@ -155,12 +240,12 @@ G.say = function(o){ return G.dev === 'pad' ? (o.p || o.k || o.t) : G.dev === 'k
 function plain(s){ return s.replace(/<[^>]+>/g, '').replace(/&larr;/g, '←').replace(/&rarr;/g, '→').replace(/&uarr;/g, '↑').replace(/&darr;/g, '↓').replace(/&[a-z]+;/g, ''); }
 // ---------- sound (all made in code) ----------
 var AC = null, master = null;
-function audio(){ if(AC) return AC; try{ AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = save.mute ? 0 : .5; master.connect(AC.destination); }catch(e){ AC = null; } return AC; }
-function wake(){ var a = audio(); if(a && a.state === 'suspended') a.resume(); if(a && !mus.timer){ mus.gain = a.createGain(); mus.gain.gain.value = .8; mus.gain.connect(master); mus.timer = setInterval(musicTick, 70); } }
+function audio(){ if(AC) return AC; try{ AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = save.mute ? 0 : .5; master.connect(AC.destination); AC.onstatechange = function(){ if(AC.state === 'running') sndHint(false); }; }catch(e){ AC = null; } return AC; }
+function wake(){ var a = audio(); if(a && a.state === 'suspended') a.resume(); if(a && !mus.timer){ mus.gain = a.createGain(); mus.gain.gain.value = MUSV; mus.gain.connect(master); mus.timer = setInterval(musicTick, 70); } }
 G.tone = function(f, d, type, vol, when, slide){
   var a = audio(); if(!a) return; var t = a.currentTime + (when || 0), o = a.createOscillator(), g = a.createGain();
   o.type = type || 'square'; o.frequency.setValueAtTime(f, t); if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, slide), t + d);
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol || .2, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + d);
+  g.gain.value = 0; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol || .2, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + d);
   o.connect(g); g.connect(master); o.start(t); o.stop(t + d + .02);
 };
 G.noise = function(d, vol, when, lp){
@@ -189,29 +274,47 @@ var PH = [
   {m:[79,0,79,81,79,0,76,0, 77,0,77,79,77,0,74,0, 76,0,72,0,74,0,67,0, 72,0,72,0,72,0,-1,0], b:[48,43,48,43, 43,50,43,47, 48,48,43,43, 48,43,48,-1]},
   {m:[67,0,72,0,72,74,76,0, 74,0,72,0,74,0,67,0, 69,0,74,0,74,76,77,0, 76,0,74,0,72,0,0,0], b:[48,43,48,43, 43,50,43,47, 50,45,50,45, 43,47,48,48]}];
 // menu: easy going. a / b: the two play versions (faster, another key, the phrases in another order, a brassier lead).
-var SONGS = {menu:{bpm:104, tr:0, seq:[0, 1], lead:'square', vol:.8}, a:{bpm:128, tr:2, seq:[1, 0, 2, 0], lead:'sawtooth', vol:.62}, b:{bpm:120, tr:-3, seq:[2, 0, 1, 0], lead:'square', vol:.62}};
-var mus = {name:null, step:0, next:0, gain:null, timer:null, nb:null};
-function mnote(midi, t, d, type, vol){
-  var o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .012); g.gain.setValueAtTime(vol, t + d * .7); g.gain.linearRampToValueAtTime(.0001, t + d);
-  o.connect(g); g.connect(mus.gain); o.start(t); o.stop(t + d + .03);
+var SONGS = {menu:{bpm:104, tr:0, seq:[0, 1], lead:'square', vol:.8}, a:{bpm:124, tr:2, seq:[1, 0, 2, 0], lead:'sawtooth', vol:.7}, b:{bpm:116, tr:-3, seq:[2, 0, 1, 0], lead:'square', vol:.7}};
+var MUSV = .34;   // the music bus: set so the march peaks at about a third of the loudest sound effects (checked by rendering it offline)
+var mus = {name:null, step:0, next:0, gain:null, timer:null};
+// every note fades in and out (no clicks): a = the audio context it plays in, dest = where it goes
+function mnote(a, dest, midi, t, d, type, vol){
+  var o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+  g.gain.value = 0; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .012); g.gain.setValueAtTime(vol, t + d * .7); g.gain.linearRampToValueAtTime(0, t + d);   // starts and ends silent
+  o.connect(g); g.connect(dest); o.start(t); o.stop(t + d + .03);
 }
-function mdrum(t, vol, hp, d){
-  if(!mus.nb){ var n = Math.floor(AC.sampleRate * .25); mus.nb = AC.createBuffer(1, n, AC.sampleRate); var ch = mus.nb.getChannelData(0); for(var i = 0; i < n; i++) ch[i] = Math.random() * 2 - 1; }
-  var s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = mus.nb; f.type = 'highpass'; f.frequency.value = hp;
-  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + d); s.connect(f); f.connect(g); g.connect(mus.gain); s.start(t); s.stop(t + d + .02);
+function mdrum(a, dest, t, vol, hp, d){
+  if(!a._nb){ var n = Math.floor(a.sampleRate * .25); a._nb = a.createBuffer(1, n, a.sampleRate); var ch = a._nb.getChannelData(0); for(var i = 0; i < n; i++) ch[i] = Math.random() * 2 - 1; }
+  var s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = a._nb; f.type = 'highpass'; f.frequency.value = hp;
+  g.gain.value = 0; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .003); g.gain.exponentialRampToValueAtTime(.001, t + d); g.gain.linearRampToValueAtTime(0, t + d + .01); s.connect(f); f.connect(g); g.connect(dest); s.start(t); s.stop(t + d + .03);
+}
+// one eighth-note step of a song, at time t. The loop is seq.length phrases of 32 steps (4 bars each), so it always ends on a bar line.
+function musStep(a, dest, so, step, t){
+  var sd = 30 / so.bpm, v = so.vol, st = step % (so.seq.length * 32), ph = PH[so.seq[st >> 5]], i = st & 31, n = ph.m[i];
+  if(n > 0){ var len = 1; while(i + len < 32 && ph.m[i + len] === 0) len++; mnote(a, dest, n + so.tr, t, sd * len * .92, so.lead, .045 * v); mnote(a, dest, n + so.tr - 12, t, sd * len * .92, 'triangle', .06 * v); }
+  if(i % 2 === 0){ var bn = ph.b[i >> 1]; if(bn > 0) mnote(a, dest, bn + so.tr - 12, t, sd * 1.5, 'triangle', .13 * v); }
+  if(i % 4 === 0) mnote(a, dest, 31, t, .12, 'sine', .16 * v);                      // bass drum on every beat
+  if(i % 4 === 2 || i >= 28){ mdrum(a, dest, t, .07 * v, 1800, .07); if(i >= 28) mdrum(a, dest, t + sd / 2, .05 * v, 1800, .05); }   // snare on the off-beats, a roll into the next phrase
 }
 function musicTick(){
   if(!AC || AC.state !== 'running' || !mus.name || save.mute || document.hidden){ mus.next = 0; return; }
-  var so = SONGS[mus.name], sd = 30 / so.bpm, now = AC.currentTime, v = so.vol; if(mus.next < now) mus.next = now + .06;
-  while(mus.next < now + .3){
-    var st = mus.step % (so.seq.length * 32), ph = PH[so.seq[st >> 5]], i = st & 31, t = mus.next, n = ph.m[i];
-    if(n > 0){ var len = 1; while(i + len < 32 && ph.m[i + len] === 0) len++; mnote(n + so.tr, t, sd * len * .92, so.lead, .045 * v); mnote(n + so.tr - 12, t, sd * len * .92, 'triangle', .06 * v); }
-    if(i % 2 === 0){ var bn = ph.b[i >> 1]; if(bn > 0) mnote(bn + so.tr - 12, t, sd * 1.5, 'triangle', .13 * v); }
-    if(i % 4 === 0) mnote(31, t, .12, 'sine', .16 * v);                      // bass drum on every beat
-    if(i % 4 === 2 || i >= 28){ mdrum(t, .07 * v, 1800, .07); if(i >= 28) mdrum(t + sd / 2, .05 * v, 1800, .05); }   // snare on the off-beats, a roll into the next phrase
-    mus.next += sd; mus.step++;
-  }
+  var so = SONGS[mus.name], sd = 30 / so.bpm, now = AC.currentTime; if(mus.next < now) mus.next = now + .06;
+  while(mus.next < now + .3){ musStep(AC, mus.gain, so, mus.step, mus.next); mus.next += sd; mus.step++; }
+}
+// for checking the music without ears (used by the tests, not by the game): renders a song, and any sound effects on top of its
+// first beat, to samples exactly as the game would play them. -> Promise of {data, rate, loop (seconds in one loop), song}
+G._render = function(name, loops, sfx){
+  var so = SONGS[name], sd = so ? 30 / so.bpm : 0, steps = so ? so.seq.length * 32 * (loops || 1) : 0, rate = 44100, off = new OfflineAudioContext(1, Math.ceil(rate * (steps * sd + 2)), rate);
+  var m = off.createGain(); m.gain.value = .5; m.connect(off.destination); var g = off.createGain(); g.gain.value = MUSV; g.connect(m);
+  for(var i = 0; i < steps; i++) musStep(off, g, so, i, i * sd);
+  var AC0 = AC, m0 = master; AC = off; master = m; try{ (sfx || []).forEach(function(n){ SFX[n](); }); } finally { AC = AC0; master = m0; }
+  return off.startRendering().then(function(buf){ return {data:buf.getChannelData(0), rate:rate, loop:so ? so.seq.length * 32 * sd : 0, song:so, phrases:PH}; });
+};
+// a controller button does not count as a "tap" for sound in some browsers: say so, once
+var hinted = false;
+function sndHint(on){
+  var el = $('sndHint'); if(!el) return; if(on === false){ el.style.display = 'none'; return; }
+  if(hinted) return; setTimeout(function(){ if(hinted || !AC || AC.state === 'running' || save.mute) return; hinted = true; el.style.display = 'block'; setTimeout(function(){ el.style.display = 'none'; }, 9000); }, 600);
 }
 G.music = function(name){ if(mus.name !== name){ mus.name = name; mus.step = 0; mus.next = 0; } };
 
@@ -263,7 +366,7 @@ function openLocker(){
   var el = $('locker'); el.classList.toggle('img', !!ART.locker); el.classList.toggle('css', !ART.locker); if(ART.locker) el.style.backgroundImage = 'url(sprites/bg-locker.webp)';
   show('locker');
 }
-function openHow(i){
+function openHow(i){ warm();
   li = i; def = G.defs[i]; hideAll(); mode = 'menu'; G.music('menu');
   $('howN').textContent = 'LEVEL ' + (i + 1) + ' OF 15'; $('howT').textContent = def.name.toUpperCase(); $('howD').innerHTML = def.how.replace('{R}', G.rivalHTML()); $('howC').innerHTML = G.say(def.ctl);
   show('how');
@@ -276,7 +379,7 @@ function openCustom(){
   var from = topOv(); $('custom').dataset.from = from ? from.id : 'title';
   function draw(){
     var j = $('optJersey'); j.innerHTML = ''; JERSEYS.forEach(function(o, i){ var b = document.createElement('button'); b.className = 'opt' + (save.jersey === i ? ' sel' : ''); b.innerHTML = '<span class="sw" style="background:' + o.c + '"></span>' + o.n; b.setAttribute('aria-pressed', save.jersey === i);
-      b.onclick = function(){ save.jersey = i; store(); draw(); j.children[i].focus(); }; j.appendChild(b); });
+      b.onclick = function(){ save.jersey = i; store(); G.retint(); draw(); j.children[i].focus(); }; j.appendChild(b); });
     var d = $('optDance'); d.innerHTML = ''; var n = wins(); DANCES.forEach(function(o, i){ var b = document.createElement('button'); b.className = 'opt' + (save.dance === i ? ' sel' : ''); b.disabled = n < o.need && !G.debug; b.textContent = o.n + (b.disabled ? ' (win ' + o.need + ')' : ''); b.setAttribute('aria-pressed', save.dance === i);
       b.onclick = function(){ save.dance = i; store(); draw(); d.children[i].focus(); }; d.appendChild(b); });
     var x = $('optGear'); x.innerHTML = ''; var worn = 0, got = 0; EXTRAS.forEach(function(o, i){ var b = document.createElement('button'), has = hasX(o), on = wornX(o); if(has) got++; if(on) worn++; b.className = 'opt' + (on ? ' sel' : ''); b.disabled = !has;
@@ -285,7 +388,7 @@ function openCustom(){
     $('gearBox').style.display = EXTRAS.length ? '' : 'none'; $('gearLine').textContent = got ? 'Earned ' + got + ' of ' + EXTRAS.length + '. Tap a piece to put it on or take it off.' : 'Win a level to earn the first piece.';
     $('numV').textContent = save.num; $('stickLine').textContent = 'Helmet stickers: ' + n + ' of 15. Win a level to earn a buckeye leaf.';
   }
-  $('numDn').onclick = function(){ save.num = (save.num + 99) % 100; store(); draw(); }; $('numUp').onclick = function(){ save.num = (save.num + 1) % 100; store(); draw(); };
+  $('numDn').onclick = function(){ save.num = (save.num + 99) % 100; store(); G.retint(); draw(); }; $('numUp').onclick = function(){ save.num = (save.num + 1) % 100; store(); G.retint(); draw(); };
   draw(); show('custom');
 }
 // Gideon standing in the real uniform picture, with the chosen number painted on his chest and the gear he can really wear
@@ -454,7 +557,7 @@ function pollPad(dt){
   var now = {}, sx = p.axes[0] || 0, sy = p.axes[1] || 0, DEAD = .3;
   for(var b = 0; b < p.buttons.length; b++) now[b] = !!(p.buttons[b] && (p.buttons[b].pressed || p.buttons[b].value > .5));
   now.sl = sx < -.55; now.sr = sx > .55; now.su = sy < -.55; now.sd = sy > .55;
-  var any = false; for(var k in now) if(now[k]) any = true; if(any){ setDev('pad'); wake(); }
+  var any = false; for(var k in now) if(now[k]) any = true; if(any){ setDev('pad'); wake(); if(AC && AC.state !== 'running') sndHint(); }
   padAx = Math.abs(sx) > DEAD ? sx : (now[15] ? 1 : 0) - (now[14] ? 1 : 0); padAy = Math.abs(sy) > DEAD ? sy : (now[13] ? 1 : 0) - (now[12] ? 1 : 0);
   function edge(k){ return now[k] && !pprev[k]; }
   var ov = topOv();

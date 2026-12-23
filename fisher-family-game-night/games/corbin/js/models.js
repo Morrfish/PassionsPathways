@@ -87,53 +87,83 @@
   ];
 
   // ---- wheels, built to match the eight wheel pictures in the garage. The axle runs along x; sg is the outer side.
-  function wheels(b, w, info){
-    var rs = info.rs || 1, GREY = '#b9bec6';
-    [[-1, 1.0, 1], [1, 1.0, 1], [-1, -1.05, rs], [1, -1.05, rs]].forEach(function(p){
-      var r = w.r*p[2], W = w.w, sg = p[0], x = sg*(0.98 + W/2), z = p[1], xo = x + sg*W/2, i, a, k = w.k;
-      function disc(rr, ww, c, dx){ b.add('cyl', rr, ww, rr, x + sg*(dx || 0), r, z, c, 0, 0, PI/2); }
-      function ring(rr, wide, c, dx){ b.add('tor', rr, rr, wide*4, x + sg*(dx || 0), r, z, c, 0, PI/2, 0); }   // rr: middle of the tube, which is rr/4 thick
-      function spoke(ang, from, to, th, c, dx){ var m = (from + to)/2; b.add('box', 0.05, to - from, th, xo + sg*(dx || 0.02), r + Math.cos(ang)*m, z + Math.sin(ang)*m, c, ang, 0, 0); }
-      function stud(ang, rad, sz, c, dx){ b.sph(sz, xo + sg*(dx || 0.02), r + Math.cos(ang)*rad, z + Math.sin(ang)*rad, c, 1, 1, true); }
-      function cap(sz){ b.sph(sz, xo + sg*0.04, r, z, GREY, 1, 1, true); }
-      if(k === 'knob' || k === 'lug'){           // chunky off-road and tractor tyres
-        var nk = k === 'knob' ? 12 : 10; disc(r*0.9, W, w.tire);
-        for(i = 0; i < nk; i++){ a = i/nk*PI*2; b.add('box', W*(k === 'knob' ? 0.46 : 1.04), r*0.2, r*0.3, x + (k === 'knob' ? (i % 2 ? 1 : -1)*W*0.27 : 0), r + Math.cos(a)*r*0.92, z + Math.sin(a)*r*0.92, shade(w.tire, k === 'knob' ? 1.3 : 1.2), a, k === 'lug' ? sg*0.5 : 0, 0); }
-        disc(r*0.56, W + 0.05, w.rim); disc(r*0.43, W + 0.08, w.dish);
-        for(i = 0; i < 5; i++) spoke(i/5*PI*2, 0, r*0.5, r*0.13, w.hub, 0.045);
-        if(k === 'lug') for(i = 0; i < 8; i++) stud(i/8*PI*2 + 0.2, r*0.5, r*0.045, GREY, 0.03);
-        cap(r*0.13);
-      } else if(k === 'bike'){                  // thin spoked wheels
-        ring(r*0.9, W*0.5, w.tire); ring(r*0.76, W*0.3, w.rim);
-        for(i = 0; i < 8; i++){ a = i/8*PI; b.add('box', 0.03, r*1.5, 0.03, x, r, z, GREY, a, 0, 0); }
-        disc(r*0.1, W + 0.1, GREY);
-      } else if(k === 'pizza'){
-        disc(r, W, '#c9853a'); disc(r*0.9, W + 0.015, '#d6452e'); disc(r*0.86, W + 0.03, '#f2c84a');
-        for(i = 0; i < 6; i++){ stud(i/6*PI*2, r*0.55, r*0.17, '#c8281e', -0.02); if(i % 2 === 0) stud(i/6*PI*2 + 0.55, r*0.5, r*0.08, '#3f9a3a', 0.001); }
-        cap(r*0.16);
-      } else if(k === 'donut'){
-        ring(r*0.8, W*0.5, '#d9a45a'); ring(r*0.8, W*0.42, '#ff5c8a', W*0.12);
-        var SPR = ['#ffffff', '#ffd23a', '#3aa0ff'];
-        for(i = 0; i < 9; i++){ a = i/9*PI*2; b.add('box', 0.05, r*0.2, r*0.07, x + sg*W*0.31, r + Math.cos(a)*r*(0.72 + (i % 3)*0.08), z + Math.sin(a)*r*(0.72 + (i % 3)*0.08), SPR[i % 3], a + 0.9*(i % 2 ? 1 : -1), 0, 0); }
-        disc(r*0.2, W*0.5, '#7a7f86'); b.sph(r*0.2, x + sg*W*0.25, r, z, GREY, 1, 1, true);
-      } else if(k === 'wagon'){
-        ring(r*0.89, W*0.5, '#8d9399'); ring(r*0.74, W*0.36, '#8a5a2c');
-        for(i = 0; i < 5; i++){ a = i/5*PI; b.add('box', W*0.5, r*1.5, r*0.13, x, r, z, '#a8703a', a, 0, 0); }
-        for(i = 0; i < 8; i++) stud(i/8*PI*2 + 0.2, r*0.89, r*0.05, '#5a5f66', -W*0.2);
-        disc(r*0.2, W + 0.08, '#7a4a22'); cap(r*0.12);
-      } else if(k === 'glow'){
-        disc(r, W, '#2f9bff'); ring(r*0.84, W*0.3, '#8fe9ff', W*0.42); ring(r*0.84, W*0.3, '#8fe9ff', -W*0.42);
-        disc(r*0.55, W + 0.05, '#f2c400'); disc(r*0.3, W + 0.08, '#7a7f86');
-        for(i = 0; i < 6; i++) stud(i/6*PI*2, r*0.43, r*0.07, '#b98a00', 0.02);
-        cap(r*0.14);
-      } else {                                  // the standard smooth tyre
-        disc(r*0.9, W, w.tire); ring(r*0.8, W*0.5, w.tire);
-        disc(r*0.6, W + 0.04, w.rim); disc(r*0.5, W + 0.07, w.dish);
-        for(i = 0; i < 5; i++) spoke(i/5*PI*2, 0, r*0.52, r*0.15, w.hub, 0.04);
-        cap(r*0.14);
-      }
-    });
+  // One wheel, built around its own centre with the outside face on +x, so it can spin on its axle.
+  function wheelGeo(b, w, r){
+    var GREY = '#b9bec6', W = w.w, sg = 1, x = 0, z = 0, xo = W/2, i, a, k = w.k;
+    function disc(rr, ww, c, dx){ b.add('cyl', rr, ww, rr, x + (dx || 0), 0, z, c, 0, 0, PI/2); }
+    function ring(rr, wide, c, dx){ b.add('tor', rr, rr, wide*4, x + (dx || 0), 0, z, c, 0, PI/2, 0); }   // rr: middle of the tube, which is rr/4 thick
+    function spoke(ang, from, to, th, c, dx){ var m = (from + to)/2; b.add('box', 0.05, to - from, th, xo + (dx || 0.02), Math.cos(ang)*m, z + Math.sin(ang)*m, c, ang, 0, 0); }
+    function stud(ang, rad, sz, c, dx){ b.sph(sz, xo + (dx || 0.02), Math.cos(ang)*rad, z + Math.sin(ang)*rad, c, 1, 1, true); }
+    function cap(sz){ b.sph(sz, xo + 0.04, 0, z, GREY, 1, 1, true); }
+    if(k === 'knob' || k === 'lug'){           // chunky off-road and tractor tyres
+      var nk = k === 'knob' ? 12 : 10; disc(r*0.9, W, w.tire);
+      for(i = 0; i < nk; i++){ a = i/nk*PI*2; b.add('box', W*(k === 'knob' ? 0.46 : 1.04), r*0.2, r*0.3, x + (k === 'knob' ? (i % 2 ? 1 : -1)*W*0.27 : 0), Math.cos(a)*r*0.92, z + Math.sin(a)*r*0.92, shade(w.tire, k === 'knob' ? 1.3 : 1.2), a, k === 'lug' ? sg*0.5 : 0, 0); }
+      disc(r*0.56, W + 0.05, w.rim); disc(r*0.43, W + 0.08, w.dish);
+      for(i = 0; i < 5; i++) spoke(i/5*PI*2, 0, r*0.5, r*0.13, w.hub, 0.045);
+      if(k === 'lug') for(i = 0; i < 8; i++) stud(i/8*PI*2 + 0.2, r*0.5, r*0.045, GREY, 0.03);
+      cap(r*0.13);
+    } else if(k === 'bike'){                  // thin spoked wheels
+      ring(r*0.9, W*0.5, w.tire); ring(r*0.76, W*0.3, w.rim);
+      for(i = 0; i < 8; i++){ a = i/8*PI; b.add('box', 0.03, r*1.5, 0.03, x, 0, z, GREY, a, 0, 0); }
+      disc(r*0.1, W + 0.1, GREY);
+    } else if(k === 'pizza'){
+      disc(r, W, '#c9853a'); disc(r*0.9, W + 0.015, '#d6452e'); disc(r*0.86, W + 0.03, '#f2c84a');
+      for(i = 0; i < 6; i++){ stud(i/6*PI*2, r*0.55, r*0.17, '#c8281e', -0.02); if(i % 2 === 0) stud(i/6*PI*2 + 0.55, r*0.5, r*0.08, '#3f9a3a', 0.001); }
+      cap(r*0.16);
+    } else if(k === 'donut'){
+      ring(r*0.8, W*0.5, '#d9a45a'); ring(r*0.8, W*0.42, '#ff5c8a', W*0.12);
+      var SPR = ['#ffffff', '#ffd23a', '#3aa0ff'];
+      for(i = 0; i < 9; i++){ a = i/9*PI*2; b.add('box', 0.05, r*0.2, r*0.07, x + W*0.31, Math.cos(a)*r*(0.72 + (i % 3)*0.08), z + Math.sin(a)*r*(0.72 + (i % 3)*0.08), SPR[i % 3], a + 0.9*(i % 2 ? 1 : -1), 0, 0); }
+      disc(r*0.2, W*0.5, '#7a7f86'); b.sph(r*0.2, x + W*0.25, 0, z, GREY, 1, 1, true);
+    } else if(k === 'glow'){                  // drawn unlit (see wheelSet), so these colours show at full strength
+      disc(r, W, '#1c6fe0'); ring(r*0.84, W*0.3, '#c8f8ff', W*0.42); ring(r*0.84, W*0.3, '#c8f8ff', -W*0.42);
+      for(i = 0; i < 6; i++){ a = i/6*PI*2; b.add('box', W*1.02, r*0.1, r*0.2, x, Math.cos(a)*r*0.97, z + Math.sin(a)*r*0.97, '#eaffff', a, 0, 0); }   // bright bars across the tread, so the spin shows
+      disc(r*0.55, W + 0.05, '#ffd83a'); disc(r*0.3, W + 0.08, '#8a9098');
+      for(i = 0; i < 6; i++) stud(i/6*PI*2, r*0.43, r*0.07, '#c89a10', 0.02);
+      cap(r*0.14);
+    } else if(k === 'wagon'){
+      ring(r*0.89, W*0.5, '#8d9399'); ring(r*0.74, W*0.36, '#8a5a2c');
+      for(i = 0; i < 5; i++){ a = i/5*PI; b.add('box', W*0.5, r*1.5, r*0.13, x, 0, z, '#a8703a', a, 0, 0); }
+      for(i = 0; i < 8; i++) stud(i/8*PI*2 + 0.2, r*0.89, r*0.05, '#5a5f66', -W*0.2);
+      disc(r*0.2, W + 0.08, '#7a4a22'); cap(r*0.12);
+    } else {                                  // the standard smooth tyre
+      disc(r*0.9, W, w.tire); ring(r*0.8, W*0.5, w.tire);
+      disc(r*0.6, W + 0.04, w.rim); disc(r*0.5, W + 0.07, w.dish);
+      for(i = 0; i < 5; i++) spoke(i/5*PI*2, 0, r*0.52, r*0.15, w.hub, 0.04);
+      cap(r*0.14);
+    }
   }
+  // The four wheels as three meshes that turn on their axles: two front wheels (they also steer) and the back pair.
+  // Returns {front:[left, right], rear, r, rr, glow:[...]}; KC.spinWheels moves them.
+  var glowMat = null, haloMat = null, haloGeo = null, poolGeo = null, poolMat = null;
+  function wheelSet(parent, w, info){
+    var rs = info.rs || 1, r = w.r, rr = w.r*rs, X = 0.98 + w.w/2, glow = w.k === 'glow', mat, out = {front:[], rear:null, r:r, rr:rr, glow:null, a:0, ar:0};
+    if(glow){ mat = glowMat || (glowMat = new T.MeshBasicMaterial({vertexColors:true})); }
+    var fb = new KC.Batch(); wheelGeo(fb, w, r); var fg = fb.geometry();
+    [-1, 1].forEach(function(sg){ var m = new T.Mesh(fg, mat || KC.vcMat()); m.rotation.order = 'YXZ'; m.position.set(sg*X, r, 1.0); m.userData.side = sg; if(sg < 0) m.rotation.y = PI; parent.add(m); out.front.push(m); });
+    var bb = new KC.Batch();
+    [-1, 1].forEach(function(sg){ bb.xf = new T.Matrix4().makeRotationY(sg < 0 ? PI : 0).setPosition(sg*X, 0, 0); wheelGeo(bb, w, rr); });
+    bb.xf = null; bb.add('cyl6', 0.05, X*2, 0.05, 0, 0, 0, '#2a2c30', 0, 0, PI/2);
+    out.rear = bb.mesh(mat); out.rear.position.set(0, rr, -1.05); parent.add(out.rear);
+    if(glow){
+      // a soft light ring round each wheel and a pool of light on the road under the kart
+      if(!haloMat){ haloMat = new T.MeshBasicMaterial({color:'#5fd8ff', transparent:true, opacity:0.5, blending:T.AdditiveBlending, depthWrite:false, side:T.DoubleSide}); haloGeo = new T.RingGeometry(0.72, 1.38, 20); poolGeo = new T.CircleGeometry(1, 18); }
+      out.glow = [];
+      out.front.forEach(function(m){ var h = new T.Mesh(haloGeo, haloMat.clone()); h.rotation.y = PI/2; h.position.x = w.w/2 + 0.07; h.scale.setScalar(r); m.add(h); out.glow.push(h); });
+      [-1, 1].forEach(function(sg){ var h = new T.Mesh(haloGeo, haloMat.clone()); h.rotation.y = PI/2; h.position.x = sg*(X + w.w/2 + 0.07); h.scale.setScalar(rr); out.rear.add(h); out.glow.push(h); });
+      if(!poolMat){ var pc = document.createElement('canvas'); pc.width = pc.height = 64; var px = pc.getContext('2d'), pg = px.createRadialGradient(32, 32, 2, 32, 32, 32); pg.addColorStop(0, 'rgba(255,255,255,1)'); pg.addColorStop(0.55, 'rgba(255,255,255,0.45)'); pg.addColorStop(1, 'rgba(255,255,255,0)'); px.fillStyle = pg; px.fillRect(0, 0, 64, 64); poolMat = new T.MeshBasicMaterial({map:new T.CanvasTexture(pc), color:'#35c8ff', transparent:true, opacity:0.5, blending:T.AdditiveBlending, depthWrite:false}); }
+      var pool = new T.Mesh(poolGeo, poolMat.clone()); pool.rotation.x = -PI/2; pool.position.set(0, 0.12, 0); pool.scale.set(2.7, 3.1, 1); parent.add(pool); out.glow.push(pool); out.pool = pool;
+    }
+    return out;
+  }
+  // roll the wheels on by `dist` metres of road and point the front pair `steer` radians to the side; t makes the glow breathe
+  KC.spinWheels = function(m, dist, steer, t){
+    var w = m && m.wheels; if(!w) return;
+    w.a = (w.a + dist/w.r) % (PI*2); w.ar = (w.ar + dist/w.rr) % (PI*2);
+    for(var i = 0; i < 2; i++){ var f = w.front[i], sg = f.userData.side; f.rotation.y = (sg < 0 ? PI : 0) + (steer || 0); f.rotation.x = sg < 0 ? -w.a : w.a; }
+    w.rear.rotation.x = w.ar;
+    if(w.glow && t != null){ var p = KC.reduced ? 0.5 : 0.42 + Math.sin(t*5)*0.14; for(i = 0; i < w.glow.length; i++) w.glow[i].material.opacity = w.glow[i] === w.pool ? p*1.1 : p; }
+  };
 
   // ---- hats (1-8): cx, y is the top of the head, r the head radius
   function hat(b, id, y, r, z, c){
@@ -260,9 +290,9 @@
     var ki = prof.kart == null ? R.kart : prof.kart, info = BODY[ki](b, c1, c2, dk);
     var lift = info.lift || 0;
     if(pat === 1 && !info.nohood){ b.add('box', 0.3, 0.04, 1.1, 0, info.hood[0] + 0.01, info.hood[1], '#f4f4f4', -(info.hood[2] || 0), 0, 0); }
-    wheels(b, KC.WHEELS[prof.wheels || 0], info);
     b.add('cyl6', 0.04, 0.6, 0.04, 0, 1.0 + (info.seat || 0), 0.5, dk, 0.9, 0, 0); b.add('tor', 0.26, 0.26, 0.2, 0, 1.22 + (info.seat || 0), 0.72, dk, -0.65, 0, 0);
     var body = b.mesh(); tilt.add(body);
+    var wset = wheelSet(tilt, KC.WHEELS[prof.wheels || 0] || KC.WHEELS[0], info);
     var rb = new KC.Batch(), hatId = prof.hat == null ? (R.hat || 0) : prof.hat, top;
     if(WEIRD[R.id]) top = WEIRD[R.id](rb, R, prof.suit || R.suit, R.trim, hatId); else { person(rb, R, prof.suit || R.suit, R.trim, hatId, hatId === 2 && R.id === 'courtnee' ? '#1b1d22' : null, prof.cheer); top = null; }
     if(top && hatId) hat(rb, hatId, top[0], top[1], 0);
@@ -286,7 +316,7 @@
     var sparks = fb.mesh(new T.MeshBasicMaterial({color:'#5dd6ff'})); sparks.visible = false; g.add(sparks);
     var fl = new KC.Batch(); fl.add('cone', 0.42, 1.8, 0.42, 0, 0.7, -2.5, '#ffffff', -PI/2, 0, 0);
     var flame = fl.mesh(new T.MeshBasicMaterial({color:prof.trail || '#ffd23a', transparent:true, opacity:0.85})); flame.visible = false; g.add(flame);
-    return {group:g, tilt:tilt, body:body, racer:racer, shadow:sh, sparks:sparks, flame:flame, top:(top ? top[0] : 2.33) + lift, info:info, arms:arms, lift:lift, racerY:(info.seat || 0) - 0.02};
+    return {group:g, tilt:tilt, body:body, racer:racer, shadow:sh, sparks:sparks, flame:flame, top:(top ? top[0] : 2.33) + lift, info:info, arms:arms, wheels:wset, lift:lift, racerY:(info.seat || 0) - 0.02};
   };
   KC.bubbleMesh = function(){
     if(!bubbleGeo) bubbleGeo = new T.SphereGeometry(2.1, 12, 8);
@@ -313,6 +343,9 @@
     } else {                     // Donuts: round and round in a tight circle, leaning in
       var an = t*2.6; g.position.set(s(an)*0.75, 0, Math.cos(an)*0.75); g.rotation.y = an + PI/2 + 0.35; ti.rotation.z = -0.16; rc.rotation.z = 0.1; sp = 5;
     }
+    // the wheels join in: they roll for the wheelie and the donuts, and the front pair waggles for the wiggle
+    var dtt = Math.min(0.1, Math.max(0, t - (m.wt == null ? t : m.wt))); m.wt = t;
+    KC.spinWheels(m, calm ? 0 : dtt*(kind === 3 ? 9 : kind === 4 ? 6.5 : kind === 0 ? 3 : 0), calm ? 0 : kind === 2 ? s(t*7)*0.3 : kind === 4 ? 0.33 : 0, t);
     if(m.arms) m.arms.forEach(function(arm){ var sd = arm.userData.side, ph = sd > 0 ? 0 : PI*(kind === 1 ? 1 : 0.5); arm.rotation.z = -sd*(a0 + (0.5 + 0.5*s(t*(calm ? 3 : sp) + ph))*wave*(calm ? 0.6 : 1)); });
   };
   KC.PCOL = ['#ff3b4f', '#3b8bff', '#ffd23a', '#3fd65a'];

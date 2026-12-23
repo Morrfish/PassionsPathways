@@ -17,7 +17,7 @@
     ["scr-levels", "scr-custom", "scr-hang", "scr-party"].forEach(function (id) { if (CW.has("bg-studio")) $(id).style.backgroundImage = "linear-gradient(rgba(18,165,165,.55),rgba(18,165,165,.55)),url(" + CW.url("bg-studio") + ")"; });
     roomClaire();
     paintRoom();
-    CW.loadArt(CW.OUTFITS.map(function (o) { return o[1]; }).concat(CW.KITART), roomClaire);
+    CW.loadArt(CW.OUTFITS.map(function (o) { return o[1]; }).concat(CW.KITART, CW.DRESSART), roomClaire);
   });
   $("btnPlay").onclick = function () { CW.sfx("pick"); CW.show("room"); };
   function sound() { CW.setMute(!S.mute); CW.sfx("tap"); }
@@ -28,8 +28,9 @@
   // Claire in the outfit picked in My Style (the softball ones in her uniform colors)
   var roomKey = "";
   function roomClaire() {
-    var n = CW.outfitArt(), key = n + "/" + S.custom.uni + "/" + S.custom.trim, el = $("roomClaire"), pic = CW.outfitPic(n);
-    if (!pic && n !== "claire-everyday") { n = "claire-everyday"; pic = CW.img(n); }
+    var n = CW.outfitArt(), key = n + "/" + S.custom.uni + "/" + S.custom.trim, el = $("roomClaire"), pic = CW.claire(n);
+    key += "/" + CW.gloveCol() + "/" + CW.bowCol() + (pic && pic.toDataURL ? "c" : "p");
+    if (!pic && n !== "claire-everyday") { n = "claire-everyday"; pic = CW.claire(n); }
     if (!CW.has(n) || key === roomKey && el.getAttribute("src")) return;
     if (!pic) { el.src = CW.url(n); return; }                 // not loaded yet: the plain file will do for now
     roomKey = key; el.src = pic.toDataURL ? pic.toDataURL() : CW.url(n);
@@ -88,7 +89,7 @@
     // things that open with stars: a locked one says what it needs
     function lockTap(need) { CW.sfx("back"); CW.toast("Earn " + CW.needText(need) + " to open this one! You have " + CW.totalStars(need.g) + ".", 2600); }
     function gearSw(el, list, key) {
-      CW.swatches(el, list, c[key], function (i) { if (CW.locked(list[i][2])) return lockTap(list[i][2]); set(key)(i); }, function (it) { return it[1]; });
+      CW.swatches(el, list, c[key], function (i) { if (CW.locked(list[i][2])) return lockTap(list[i][2]); set(key, roomClaire)(i); }, function (it) { return it[1] || "linear-gradient(45deg,#fff 44%,#e0304f 44%,#e0304f 56%,#fff 56%)"; });
       list.forEach(function (it, i) { if (CW.locked(it[2])) { el.children[i].classList.add("lock"); el.children[i].setAttribute("aria-label", it[0] + ", locked: " + CW.needText(it[2])); } });
     }
     gearSw($("swGlove"), CW.GLOVES, "glove"); gearSw($("swBow"), CW.BOWS, "bow");
@@ -105,7 +106,7 @@
     picks($("pkOutfit"), CW.OUTFITS, "outfit", function (it) { return it[1]; }, roomClaire);
     picks($("pkBat"), CW.BATS, "bat", function (it) { return it[1] ? "gear-bat-" + it[1] : "bat"; });
     // the card: her outfit, her uniform with the number, and the softball kit underneath
-    var cv = $("custPrev"), q = cv.getContext("2d"), im = CW.uni("claire-uniform"), ou = CW.outfitPic(CW.outfitArt()), h = 300, w; q.clearRect(0, 0, 340, 470);
+    var cv = $("custPrev"), q = cv.getContext("2d"), im = CW.claire("claire-uniform"), ou = CW.claire(CW.outfitArt()), h = 300, w; q.clearRect(0, 0, 340, 470);
     if (ou) { w = h * ou.width / ou.height; q.drawImage(ou, 88 - w / 2, 14, w, h); }
     if (im) { w = h * im.width / im.height; q.drawImage(im, 248 - w / 2, 14, w, h); }
     q.fillStyle = "#fff"; q.strokeStyle = "#23314a"; q.lineWidth = 4; CW.rr(q, 274, 262, 60, 52, 12); q.fill(); q.stroke();
@@ -114,7 +115,7 @@
     q.fillStyle = "#23314a"; q.font = "800 17px 'Trebuchet MS',sans-serif"; q.fillText("My softball kit", 170, 348);
     CW.kit(q, 14, 356, 312, 98);
   }
-  CW.onShow("custom", function () { custom(); CW.loadArt(CW.OUTFITS.map(function (o) { return o[1]; }).concat(CW.KITART), custom); });
+  CW.onShow("custom", function () { custom(); CW.loadArt(CW.OUTFITS.map(function (o) { return o[1]; }).concat(CW.KITART, CW.DRESSART), custom); });
   $("numUp").onclick = function () { S.custom.number = S.custom.number >= 99 ? 0 : S.custom.number + 1; CW.save(); CW.sfx("tap"); custom(); };
   $("numDown").onclick = function () { S.custom.number = S.custom.number <= 0 ? 99 : S.custom.number - 1; CW.save(); CW.sfx("tap"); custom(); };
 

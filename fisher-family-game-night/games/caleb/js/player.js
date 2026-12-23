@@ -377,7 +377,7 @@ function drawPlayer() {
   if (p.lineT > 0) { ctx.strokeStyle = '#14101e'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(cx, p.lineY); ctx.lineTo(p.lineX, p.lineY); ctx.stroke(); ctx.strokeStyle = '#b0bec5'; ctx.lineWidth = 2.5; ctx.stroke(); }
   if (p.mode === 1 && p.charge > 0) { ctx.globalAlpha = 0.35 + 0.3 * Math.sin(p.t * 30); ctx.fillStyle = save.colors.aura; ctx.beginPath(); ctx.arc(cx, p.y + p.h / 2, 26 + p.charge * 26, 0, 6.3); ctx.fill(); ctx.globalAlpha = 1; }
   let alpha = 1; if (p.inv > 0 && p.state !== 'dead' && Math.floor(p.t * 16) % 2 && !REDUCED) alpha = 0.45; else if (p.inv > 0 && REDUCED) alpha = 0.7;
-  spr(im, cx, y, sp[0] * scale, { ax: sp[1], ay, flip, flipY: gd < 0 && ay === 1, rot, alpha, color: '#ba0c2f', aspect: 0.5 });
+  drawHero(n, cx, y, sp[0] * scale, { ax: sp[1], ay, flip, flipY: gd < 0 && ay === 1, rot, alpha }, p.state === 'dead' || p.state === 'win' ? 0 : clamp(Math.hypot(p.vx, p.vy) / 420, 0, 1));
   if (mods.shield && p.shieldT <= 0 && p.state !== 'dead') { ctx.strokeStyle = 'rgba(127,212,255,.8)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, p.y + p.h / 2, p.h * 0.75, 0, 6.3); ctx.stroke(); }
   if (DEBUG && window.BOXES) { ctx.strokeStyle = '#0f0'; ctx.lineWidth = 1; ctx.strokeRect(p.x, p.y, p.w, p.h); }
 }

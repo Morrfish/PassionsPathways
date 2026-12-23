@@ -9,6 +9,12 @@
   // ---- saved things
   var profs = KC.load('profiles', null) || ['corbin', 'caleb', 'claire', 'erica'].map(function(id){ return {racer:id, looks:{}}; });
   function saveProfs(){ KC.save('profiles', profs); }
+  // One time only: the wheel shelf was restocked, and three slots now hold a different kind of wheel. Karts saved before
+  // that keep the closest look (old Slicks and Minis -> Standard, old Gold -> Off-Road with its gold rims). Each profile
+  // is stamped wv:1 when done, so a wheel picked afterwards is never touched.
+  (function(){ var MAP = {1:0, 3:0, 4:1}, had = KC.load('profiles', null) != null, ch = false;
+    profs.forEach(function(p){ if(!p || p.wv) return; if(had && p.looks) for(var id in p.looks){ var L = p.looks[id]; if(L && MAP[L.wheels] != null) L.wheels = MAP[L.wheels]; } p.wv = 1; ch = true; });
+    if(ch && had) saveProfs(); })();
   function look(p, id){ var P = profs[p], R = KC.racer(id || P.racer), L = P.looks[R.id]; if(!L) L = P.looks[R.id] = {suit:R.suit, hat:R.hat || 0, kart:R.kart, wheels:0, paint:R.paint, pattern:0, sticker:0, trail:'#ffd23a', horn:0}; return L; }
   M.profile = function(p){ var L = look(p), o = {racer:profs[p].racer}; for(var k in L) o[k] = L[k]; return o; };
   function unlockedN(){ if(KC.debug && q.has('unlock')) return 99; var t = KC.load('tokens', {}), c = KC.load('cups', {}), n = 0, k; for(k in t) n++; for(k in c) if(c[k].place === 1) n += 2; return n; }
@@ -193,7 +199,10 @@
   // ---- results
   var results = A.addScreen('results', 'dim');
   function showResults(rows, G, o){
-    if(A.race) A.stop(true);   // the race is over: the garage picture comes back and the winner's kart dances on it
+    // the race is over: a last picture of the track stays up as the backdrop and the winner's kart dances on it
+    var snap = A.race && rows[0].kart ? A.snapshot(rows[0].kart) : null;
+    if(A.race) A.stop(true);
+    A.backdrop(snap); results.snap = !!snap;
     var win = rows[0], wprof = win.kart ? win.kart.prof : win.human >= 0 ? M.profile(win.human) : KC.aiProfile(win.racer);
     results.innerHTML = '<div id="resTop">' + (o.img ? '<img alt="" src="' + o.img + '">' : '') + '<h2>' + o.title + '</h2></div><div id="resWrap"><div id="resWin"><div class="who"><img alt="" src="' + KC.reactSrc(win.racer, 'happy') + '"><span><small>' + (G && G.mode === 'tt' ? 'Victory dance: ' : 'Winner! Dance: ') + KC.DANCES[KC.danceOf(win.racer)] + '</small>' + win.name + '</span></div></div><div id="resList"></div></div>';
     var list = results.querySelector('#resList'), ord = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'];
@@ -202,7 +211,7 @@
       if(G && G.battle) extra = G.battle === 'coins' ? r.coins + ' coins' : r.out ? 'out' : r.balloons + ' balloons';
       else if(G && G.mode === 'tt') extra = 'best lap ' + (r.best ? KC.fmtTime(r.best) : '-');
       else if(G) extra = r.time != null ? KC.fmtTime(r.time) : r.out ? 'knocked out' : '';
-      el('div', 'res' + (r.human >= 0 ? ' me' : ''), '<span class="pl">' + ord[i] + '</span><img alt="" src="' + KC.reactSrc(r.racer, i === 0 || (i < 3 && rows.length > 4) ? 'happy' : i === rows.length - 1 && rows.length > 1 ? (r.racer === 'courtnee' ? 'lose' : 'dizzy') : i > 2 ? 'lose' : '') + '">' + '<span>' + r.name + (r.human >= 0 && S.n > 1 ? ' <b style="color:' + KC.PCOL[r.human] + ';text-shadow:0 1px 2px #000">P' + (r.human + 1) + '</b>' : '') + '</span><span>' + extra + '</span><span class="pt">' + (r.total != null ? (r.add != null ? '+' + r.add + ' = ' : '') + r.total + ' pts' : '') + '</span>', list);
+      el('div', 'res' + (r.human >= 0 ? ' me' : ''), '<span class="pl">' + ord[i] + '</span><img alt="" src="' + KC.reactSrc(r.racer, i === 0 || (i < 3 && rows.length > 4) ? 'happy' : (i === rows.length - 1 && rows.length > 1) || i > 2 ? 'lose' : '') + '">' + '<span>' + r.name + (r.human >= 0 && S.n > 1 ? ' <b style="color:' + KC.PCOL[r.human] + ';background:#14161e;border-radius:.5em;padding:0 .35em;font-size:.85em">P' + (r.human + 1) + '</b>' : '') + '</span><span>' + extra + '</span><span class="pt">' + (r.total != null ? (r.add != null ? '+' + r.add + ' = ' : '') + r.total + ' pts' : '') + '</span>', list);
     });
     var bar = el('div', 'row', null, results);
     if(o.next) btn(o.nextLabel, 'btn go', o.next, bar);
@@ -252,6 +261,7 @@
   }
   var showBase = A.show;
   A.show = function(id, keep){
+    if(id !== 'results' && results.snap){ results.snap = false; A.backdrop(null); }
     if(id === 'pause'){
       var G = A.race, cfg = G.cfg; pause.innerHTML = '<h2>Paused</h2>'; var body = el('div', '', null, pause); body.style.cssText = 'flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3em';
       var r = el('div', 'row', null, body);
