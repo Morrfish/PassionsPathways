@@ -121,10 +121,20 @@
       b.onclick = function () { A.color = col; CW.sfx("tap"); buildUI(); }; el.appendChild(b);
     });
     if (t.twist !== "three") {
-      var lab = document.createElement("label"); lab.className = "colany"; lab.title = "Any color"; lab.setAttribute("aria-label", "Pick any color");
-      var inp = document.createElement("input"); inp.type = "color"; inp.value = /^#[0-9a-f]{6}$/i.test(A.color) ? A.color : "#ff3e8f";
-      inp.oninput = function () { A.color = inp.value; var s = document.querySelectorAll(".colb.sel"); for (var i = 0; i < s.length; i++) s[i].classList.remove("sel"); lab.style.boxShadow = "0 0 0 5px " + inp.value; };
-      lab.appendChild(inp); el.appendChild(lab);
+      // any color at all: a wall of color buttons (works with a controller), and inside it the device's own color box
+      var more = document.createElement("button"), custom = A.palette.indexOf(A.color) < 0; more.className = "colb colmore" + (custom ? " sel" : ""); more.title = "More colors"; more.setAttribute("aria-label", "More colors");
+      if (custom) more.style.boxShadow = "0 0 0 5px " + A.color;
+      more.onclick = function () {
+        CW.sfx("tap");
+        var lab = document.createElement("label"); lab.className = "colany"; lab.title = "Any color"; lab.setAttribute("aria-label", "Pick any color");
+        var inp = document.createElement("input"); inp.type = "color"; inp.value = /^#[0-9a-f]{6}$/i.test(A.color) ? A.color : "#ff3e8f";
+        inp.oninput = function () { A.color = inp.value; lab.style.boxShadow = "0 0 0 5px " + inp.value; };
+        inp.onchange = function () { A.color = inp.value; CW.closeMsg(); buildUI(); };
+        lab.appendChild(inp);
+        CW.pickColor(A.color, function (c) { A.color = c; buildUI(); }, lab);
+        var cl = $("msgBox").querySelector("[data-padback]"); if (cl) cl.addEventListener("click", buildUI);
+      };
+      el.appendChild(more);
     }
     var T2 = toolOf(A.tool); stroke.style.opacity = T2.alpha;
   }
@@ -325,10 +335,12 @@
   // ---------- gallery visitors (drawn; real art by name when it exists) ----------
   var PEOPLE = [{ art: "visitor-judge", coat: "#5b3fa8", hair: "#3a2a22", skin: "#f2c9a0", hat: 1 }, { art: "visitor-gasp", coat: "#ff7a1a", hair: "#7a3b12", skin: "#d9a070", mood: "o" },
     { art: "visitor-think", coat: "#2f8fe0", hair: "#222", skin: "#a8724a", mood: "h" }, { art: "visitor-clap", coat: "#1c9a55", hair: "#d9b24a", skin: "#f7d7b8" },
-    { art: "visitor-kid", coat: "#ffd23f", hair: "#b0481e", skin: "#f2c9a0", kid: 1, mood: "o" }];
+    { art: "visitor-kid", coat: "#ffd23f", hair: "#b0481e", skin: "#f2c9a0", kid: 1, mood: "o" },
+    { art: "courtnee-admire", coat: "#ba0c2f", hair: "#555", skin: "#f0b890" }];   // 5: Uncle Courtnee (takes the thinking visitor's spot when his pictures are there)
+  var UNCLE_SAYS = ["That's my niece!", "Claire, you did it again!", "I'm hanging this one at my house!", "Best one yet, kiddo!", "Now that is a Fisher original!"];
   function person(c, i, cx, feet, h, bob, art) {
     var P = PEOPLE[i], im = (art && CW.img(art)) || CW.img(P.art);
-    if (im) { if (P.kid) h *= .8; var w = h * im.width / im.height; c.drawImage(im, cx - w / 2, feet - h - bob, w, h); return; }
+    if (im) { if (P.kid) h *= .8; var m = (window.CLAIRE_META || {})[art || P.art]; if (m) h *= m[1]; var w = h * im.width / im.height; c.drawImage(im, cx - (m ? m[0] : .5) * w, feet - h - bob, w, h); return; }
     if (P.kid) h *= .72;
     var u = h / 100; c.save(); c.translate(cx, feet - bob); c.scale(u, u); c.lineWidth = 2.2; c.strokeStyle = "#23314a"; c.lineJoin = "round";
     c.fillStyle = "#3a3f55"; CW.rr(c, -13, -32, 11, 31, 4); c.fill(); c.stroke(); CW.rr(c, 2, -32, 11, 31, 4); c.fill(); c.stroke();
@@ -351,8 +363,10 @@
     J = { pic: pic, ribbon: ribbon, t: 0, said: [], opts: opts || {}, done: done, shown: false };
     var lines = CW.shuffle(NICE).slice(0, 2);
     J.script = [{ at: .7, who: 1, text: lines[0] }, { at: 2.0, who: 3, text: lines[1] }, { at: 3.3, who: 0, text: (opts && opts.judgeLine) || JUDGE[ribbon] || "Thank you for sharing!", ribbon: true }];
+    J.uncle = CW.has("courtnee-admire"); J.end = 4.3;
+    if (J.uncle) { J.script.splice(2, 0, { at: 3.2, who: 5, text: CW.pick(UNCLE_SAYS) }); J.script[3].at = 4.5; J.end = 5.5; }
     $("judgeText").textContent = ""; $("judgeBtns").innerHTML = "";
-    CW.loadArt(["bg-gallery", "frame-0", "frame-1", "frame-2", "frame-3", "frame-4", "frame-5", "visitor-judge", "visitor-judge-ribbon", "visitor-gasp", "visitor-think", "visitor-clap", "visitor-kid", "award-blue", "award-red", "award-white"]);
+    CW.loadArt(["bg-gallery", "frame-0", "frame-1", "frame-2", "frame-3", "frame-4", "frame-5", "visitor-judge", "visitor-judge-ribbon", "visitor-gasp", "visitor-think", "visitor-clap", "visitor-kid", "award-blue", "award-red", "award-white", "courtnee-admire", "courtnee-clap", "courtnee-point"]);
     CW.show("judge");
     var skip = document.createElement("button"); skip.className = "pill"; skip.textContent = "Skip"; skip.onclick = function () { J.t = 99; }; $("judgeBtns").appendChild(skip);
     cancelAnimationFrame(jraf); var last = 0;
@@ -360,8 +374,8 @@
       if (!J || CW.screen() !== "judge") return;
       jraf = requestAnimationFrame(loop);
       var dt = last ? Math.min(.05, (now - last) / 1000) : 0; last = now; J.t += dt; drawJudge();
-      J.script.forEach(function (s, i) { if (J.t >= s.at && !J.said[i]) { J.said[i] = 1; $("judgeText").textContent = (s.who === 0 ? "Judge: " : "Visitor: ") + s.text; CW.sfx(s.ribbon ? "star" : "pop"); if (s.ribbon) J.shown = true; } });
-      if (J.t > 4.3 && !J.over) { J.over = true; if (J.ribbon === "blue") CW.sfx("win"); buttons(); }
+      J.script.forEach(function (s, i) { if (J.t >= s.at && !J.said[i]) { J.said[i] = 1; $("judgeText").textContent = (s.who === 0 ? "Judge: " : s.who === 5 ? "Uncle Courtnee: " : "Visitor: ") + s.text; CW.sfx(s.ribbon ? "star" : "pop"); if (s.ribbon) J.shown = true; } });
+      if (J.t > J.end && !J.over) { J.over = true; if (J.ribbon === "blue") CW.sfx("win"); buttons(); }
     })(0);
   };
   function buttons() {
@@ -385,8 +399,13 @@
     var feet = H * (portrait ? .8 : .86), ph = Math.min(H * .3, W * .28), n = 5, xs = portrait ? [.14, .32, .5, .68, .86] : [.08, .19, .5, .81, .92], order = [0, 1, 4, 2, 3];
     for (var i = 0; i < n; i++) {
       if (!portrait && i === 2) continue;
-      var who = order[i], talk = J.script.some(function (s2, k) { return s2.who === who && J.said[k] && J.t - s2.at < 1.2; });
-      person(c, who, W * xs[i], feet, ph, talk && !CW.reduced ? Math.abs(Math.sin(J.t * 9)) * ph * .06 : 0, who === 0 && J.shown && J.ribbon === "blue" ? "visitor-judge-ribbon" : null);
+      var who = order[i]; if (who === 2 && J.uncle) who = 5;
+      var talk = J.script.some(function (s2, k) { return s2.who === who && J.said[k] && J.t - s2.at < 1.2; }), bobY = talk && !CW.reduced ? Math.abs(Math.sin(J.t * 9)) * ph * .06 : 0;
+      if (who === 5) {   // Uncle Courtnee admires, points at the picture while he talks, and claps for the ribbon. He stands right of it, so he is turned to face it.
+        var pose = talk ? "courtnee-point" : J.shown ? "courtnee-clap" : "courtnee-admire", clap = pose === "courtnee-clap" && !CW.reduced ? Math.abs(Math.sin(J.t * 11)) * ph * .025 : 0;
+        c.save(); c.translate(W * xs[i], 0); c.scale(-1, 1); person(c, 5, 0, feet, ph * .97, bobY + clap, CW.img(pose) ? pose : null); c.restore();
+      } else
+      person(c, who, W * xs[i], feet, ph, bobY, who === 0 && J.shown && J.ribbon === "blue" ? "visitor-judge-ribbon" : null);
     }
   }
 
@@ -398,6 +417,10 @@
     if (CW.gallery.length >= SLOTS) { CW.msg("<h2>The gallery is full!</h2><p>Take a picture down in the gallery to make room.</p>", [["Open the gallery", function () { CW.openGallery(function () { CW.hang(o); }); }, "pink"], ["Never mind", function () { o.done && o.done(null); }]]); return; }
     $("hangTitle").value = o.title || (o.ideas && o.ideas[0]) || "My Masterpiece";
     var el = $("hangIdeas"); el.innerHTML = "";
+    Hg.allIdeas = (o.ideas || []).concat(["Untitled", "For Mom and Dad", "My Masterpiece", "Rainbow Day", "Home Run", "Best Day Ever", "For Uncle Courtnee", "Toby the Cat", "Silly Faces", "Sunshine"]).filter(function (t, i, a) { return a.indexOf(t) === i; });
+    var spell = document.createElement("button"); spell.id = "hangSpell"; spell.textContent = "\u270e Spell a title"; spell.style.background = "#d9f3f1";
+    spell.onclick = function () { CW.sfx("tap"); CW.pickText({ title: "Give it a title", value: $("hangTitle").value, ideas: Hg.allIdeas, max: 24 }, function (v) { $("hangTitle").value = v || "Untitled"; }); };
+    el.appendChild(spell);
     (o.ideas || []).concat(["Untitled", "For Mom and Dad"]).slice(0, 5).forEach(function (t) { var b = document.createElement("button"); b.textContent = t; b.onclick = function () { $("hangTitle").value = t; CW.sfx("tap"); }; el.appendChild(b); });
     CW.loadArt(["frame-0", "frame-1", "frame-2", "frame-3", "frame-4", "frame-5"], drawHang);
     CW.show("hang"); drawHang();
@@ -465,7 +488,6 @@
     CW.gallery.push(e);
     if (!CW.saveGallery()) { CW.gallery.pop(); CW.msg("<h2>Out of room</h2><p>This device has no space left to save pictures. Take one down first.</p>"); return; }
     CW.sfx("star"); picking = null; Hg = null;
-    CW.FamilyGallery.offerShare(e);
     $("galTitle").textContent = "Hung in the gallery!"; $("galHint").textContent = "\u201c" + e.title + "\u201d is on the wall."; $("galBack").textContent = "Next \u2192";
     galBack = function () { if (o.done) o.done(e); };
     buildWall();
@@ -560,7 +582,7 @@
     var h = "<p><b>How many artists?</b></p><div class='row'>";
     [2, 3, 4].forEach(function (n) { h += '<button class="pill' + (P.n === n ? " sel" : "") + '" data-n="' + n + '">' + n + "</button>"; });
     h += "</div><div class='names'>";
-    for (var i = 0; i < P.n; i++) h += '<input maxlength="12" data-i="' + i + '" value="' + P.names[i].replace(/"/g, "") + '" aria-label="Player ' + (i + 1) + ' name">';
+    for (var i = 0; i < P.n; i++) h += '<div class="nrow"><input maxlength="12" data-i="' + i + '" value="' + P.names[i].replace(/"/g, "") + '" aria-label="Player ' + (i + 1) + ' name"><button class="pill sm" data-pk="' + i + '" aria-label="Choose a name for player ' + (i + 1) + '">Pick</button></div>';
     h += "</div><p><b>Everybody draws:</b> <span id='pSub' style='color:#d81b70;font-size:19px'>" + P.subject + "</span></p><div class='row wrap'><button class='pill' id='pNew'>Another idea</button>" +
       "<button class='pill" + (P.time ? " sel" : "") + "' id='pTime'>" + (P.time ? "2 minutes each" : "No time limit") + "</button></div><button class='big pink' id='pGo'>Start!</button>";
     var b = body(h);
@@ -568,6 +590,10 @@
     var ns = b.querySelectorAll("[data-n]"); for (var j = 0; j < ns.length; j++) ns[j].onclick = function () { keep(); P.n = +this.dataset.n; CW.sfx("tap"); setup(); };
     $("pNew").onclick = function () { keep(); var s; do { s = CW.pick(PARTY_SUBJECTS); } while (s === P.subject); P.subject = s; CW.sfx("tap"); setup(); };
     $("pTime").onclick = function () { keep(); P.time = P.time ? 0 : 120; CW.sfx("tap"); setup(); };
+    var pk = b.querySelectorAll("[data-pk]"); for (j = 0; j < pk.length; j++) pk[j].onclick = function () {   // names without typing
+      keep(); var who = +this.dataset.pk; CW.sfx("tap");
+      CW.pickText({ title: "Artist " + (who + 1), value: P.names[who], ideas: ["Claire", "Caleb", "Corbin", "Mom", "Dad", "Uncle Courtnee", "Grandma", "Grandpa", "Friend"], max: 12 }, function (v) { P.names[who] = v || "Player " + (who + 1); setup(); });
+    };
     $("pGo").onclick = function () { keep(); P.pics = []; P.votes = []; CW.sfx("pick"); pass(0); };
   }
   function pass(i) {

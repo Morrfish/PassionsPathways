@@ -12,7 +12,9 @@
     { name: "Dad's Big Swing", desc: "vs Gideon. Far fence at sunset.", opp: "gideon", innings: 3, n: 5, fence: 200, win: .195, speed: 1.2, wind: 1, tricks: 1, skill: .4, bg: "bg-backyard-bat", sunset: 1 },
     { name: "Under the Lights", desc: "Night game vs the neighborhood champ for the trophy!", opp: "champ", innings: 3, n: 6, fence: 192, win: .185, speed: 1.1, wind: 1, tricks: 1, skill: .46, bg: "bg-backyard-night" }
   ];
-  var NAMES = { claire: "Claire", corbin: "Corbin", caleb: "Caleb", erica: "Erica", gideon: "Gideon", champ: "The Champ" };
+  var NAMES = { claire: "Claire", corbin: "Corbin", caleb: "Caleb", erica: "Erica", gideon: "Gideon", champ: "The Champ", courtnee: "Uncle Courtnee" };
+  // An extra game outside the five levels (its stars are kept apart, in S.uncle.sb). Uncle Courtnee is the one family opponent with pitching pictures.
+  var UNCLE = { name: "Uncle Courtnee's Challenge", opp: "courtnee", innings: 3, n: 5, fence: 185, win: .2, speed: 1.25, wind: 1, tricks: 1, skill: .36, bg: "bg-backyard-bat" };
   var SHIRT = { corbin: "#ffffff", caleb: "#1a9c9c", erica: "#e8306e", gideon: "#178f8f", claire: "#178f8f" };
   var PITCHES = [
     { id: "fast", name: "Fastball", tip: "straight", lap: 1.3, t: .62 },
@@ -25,7 +27,9 @@
     "claire-pitch-0", "claire-pitch-1", "claire-pitch-2", "claire-pitch-3", "claire-cheer", "claire-shrug", "claire-uniform",
     "corbin-stance", "caleb-stance", "erica-stance", "gideon-stance", "corbin-swing", "caleb-swing", "erica-swing", "gideon-swing",
     "champ-stance", "champ-hit", "champ-swing", "champ-pitch", "champ-point", "champ-clap", "ball", "trampoline", "shed", "pool",
-    "face-corbin", "face-caleb", "face-erica", "face-gideon", "face-claire"];
+    "face-corbin", "face-caleb", "face-erica", "face-gideon", "face-claire",
+    "courtnee-stance", "courtnee-swing", "courtnee-miss", "courtnee-windup", "courtnee-release", "courtnee-cheer", "face-courtnee",
+    "claire-nobat-0", "claire-nobat-1", "claire-nobat-2", "claire-nobat-3"].concat(CW.KITART);
 
   var G = null, raf = 0, last = 0, T = 0, lastNow = 0;
   var sc = 1, ox = 0, oy = 0, cw = 0, ch = 0, dpr = 1;
@@ -41,12 +45,12 @@
 
   // ---------- start ----------
   CW.startSoftball = function (opt) {
-    var L = opt.two ? { name: "Two Player Derby", opp: opt.p2, innings: 3, n: 5, fence: 172, win: .21, speed: 1.3, wind: 1, tricks: 0, skill: 0, bg: "bg-backyard-bat" } : LEVELS[opt.level];
+    var L = opt.two ? { name: "Two Player Derby", opp: opt.p2, innings: 3, n: 5, fence: 172, win: .21, speed: 1.3, wind: 1, tricks: 0, skill: 0, bg: "bg-backyard-bat" } : opt.uncle ? UNCLE : LEVELS[opt.level];
     if (CW.debug && /fast/.test(location.search)) L = Object.assign({}, L, { innings: 1, n: 3 });
-    G = { L: L, level: opt.two ? -1 : opt.level, two: !!opt.two, opp: L.opp, score: [0, 0], bonus: 0, inning: 1, half: "bat", batter: 0, left: L.n,
+    G = { L: L, level: opt.two ? -1 : opt.uncle ? -2 : opt.level, two: !!opt.two, uncle: !!opt.uncle, bat: CW.batId(), opp: L.opp, score: [0, 0], bonus: 0, inning: 1, half: "bat", batter: 0, left: L.n,
       phase: "intro", pt: 0, wind: 0, fx: [], msg: null, lastType: null, pitchSel: 0, aim: 4, extra: 0, innings: L.innings, perfects: 0 };
     CW.show("softball");
-    CW.loadArt(ART, function () {});
+    CW.loadArt(ART.concat(G.bat ? [0, 1, 2, 3].map(function (i) { return "batov-" + G.bat + "-" + i; }) : []), function () {});
     newHalf(true);
     CW.onPause(function (p) { if (!p) { last = 0; } });
     cancelAnimationFrame(raf); last = 0; raf = requestAnimationFrame(loop);
@@ -76,8 +80,9 @@
   var PLATE = { x: 790, y: 835 }, MOUND = { x: 768, y: 548 };
   function batPitch() {
     var L = G.L, type = "fast";
-    if (L.tricks && Math.random() < .6) type = CW.pick(["change", "curve", "rise", "drop"]);
-    var dur = L.speed * (type === "change" ? 1.3 : 1) * rand(.96, 1.04);
+    if (G.two) { type = G.pick2 || "fast"; G.pick2 = null; }             // two players: the other player picked this pitch
+    else if (L.tricks && Math.random() < .6) type = CW.pick(["change", "curve", "rise", "drop"]);
+    var dur = L.speed * (type === "change" ? 1.3 : G.two && type === "fast" ? .86 : 1) * rand(.96, 1.04);
     G.ball = { type: type, t0: T, dur: dur, state: "in" };
     G.swing = null; G.phase = "flight"; G.pt = 0;
     CW.sfx("throw_");
@@ -146,9 +151,19 @@
     var el = $("sbPitches"); el.innerHTML = ""; el.hidden = false;
     PITCHES.forEach(function (p, i) {
       var b = document.createElement("button"); b.innerHTML = p.name + "<small>" + p.tip + "</small>"; if (i === G.pitchSel) b.className = "sel";
-      b.onclick = function () { if (G.phase !== "choose") return; G.pitchSel = i; CW.sfx("tap"); pitchButtons(); };
+      b.onclick = function () { if (G.phase === "pick2") return pick2(i); if (G.phase !== "choose") return; G.pitchSel = i; CW.sfx("tap"); pitchButtons(); };
       el.appendChild(b);
     });
+  }
+  // two players: the one who is not batting throws. They pick the pitch (tap it, keys 1 to 5, or d-pad and A), then the batter swings.
+  function askPitch() {
+    G.phase = "pick2"; G.pt = 0; pitchButtons();
+    hint(NAMES[who(1 - G.batter)] + ": pick your pitch!  " + NAMES[who(G.batter)] + ": get ready to swing.");
+  }
+  function pick2(i) {
+    if (!G || G.phase !== "pick2" || CW.paused) return;
+    G.pitchSel = i; G.pick2 = PITCHES[i].id; G.phase = "windup"; G.pt = 0; $("sbPitches").hidden = true; CW.sfx("pick");
+    hint(NAMES[who(G.batter)] + ": tap when the rings meet!");
   }
   function startMeter(cell) {
     if (G.phase !== "choose" || CW.paused) return;
@@ -209,17 +224,25 @@
     var me = G.score[0], op = G.score[1];
     if (me === op && G.extra < 2) { G.extra++; G.inning = G.innings; G.half = "bat"; G.batter = 0; CW.toast("Tied! Extra inning: 3 swings each."); return newHalf(); }
     G.phase = "over"; cancelAnimationFrame(raf); hint(""); $("sbPitches").hidden = true;
-    var L = G.L, lv = G.level, html, btns = [];
+    var L = G.L, lv = G.level, html, btns = [], kitHTML = CW.has("gear-glove") ? '<canvas id="sbKit" width="330" height="72" style="width:min(100%,260px);height:auto" aria-label="Claire\'s softball kit"></canvas>' : "";
     if (G.two) {
       CW.sfx("win");
       html = "<h2>" + (me === op ? "It's a tie!" : (me > op ? "Claire" : NAMES[G.opp]) + " wins the derby!") + "</h2><p>Claire " + me + " &nbsp;-&nbsp; " + NAMES[G.opp] + " " + op + "</p>";
       btns = [["Play again", function () { CW.startSoftball({ two: true, p2: G.opp }); }, "pink"], ["Back", function () { CW.openLevels("softball"); }]];
+    } else if (G.uncle) {
+      var us = me > op ? (me - op >= 3 || G.bonus > 0 ? 3 : 2) : me === op ? 1 : 0;
+      if (us > (CW.S.uncle.sb || 0)) { CW.S.uncle.sb = us; CW.save(); }
+      CW.sfx(us ? "win" : "aww");
+      var up = us ? "claire-cheer" : "courtnee-cheer";
+      html = (CW.has(up) ? '<img class="pose" src="' + CW.url(up) + '" alt="">' : "") + "<h2>" + (me > op ? "Claire beats Uncle Courtnee!" : me === op ? "A tie with Uncle Courtnee!" : "Uncle Courtnee wins this one") + "</h2><p>Claire " + me + " &nbsp;-&nbsp; Uncle Courtnee " + op +
+        '</p><div class="bigstars">' + CW.starsHTML(us) + "</div><p>\u201c" + (me > op ? "Great game, Claire! You've got some arm." : me === op ? "Even steven! One more?" : "Good game, kiddo. Rematch any time!") + "\u201d</p>" + kitHTML;
+      btns = [[us ? "Play again" : "Rematch", function () { CW.startSoftball({ uncle: true }); }, "pink"], ["Back", function () { CW.openLevels("softball"); }]];
     } else {
       var stars = me > op ? (me - op >= 3 || G.bonus > 0 ? 3 : 2) : me === op ? 1 : 0;
       if (stars) { CW.setStars("softball", lv, stars); CW.sfx("win"); } else CW.sfx("aww");
       var pose = CW.has(stars ? "claire-cheer" : "claire-shrug") ? '<img class="pose" src="' + CW.url(stars ? "claire-cheer" : "claire-shrug") + '" alt="">' : "";
       html = pose + "<h2>" + (me > op ? "Claire wins!" : me === op ? "A tie game!" : NAMES[G.opp] + " wins this one") + "</h2><p>Claire " + me + " &nbsp;-&nbsp; " + NAMES[G.opp] + " " + op +
-        '</p><div class="bigstars">' + CW.starsHTML(stars) + "</div>";
+        '</p><div class="bigstars">' + CW.starsHTML(stars) + "</div>" + (stars ? kitHTML : "");
       if (stars && lv === 4) { CW.S.trophy = true; CW.save(); html += (CW.has("award-trophy") ? '<img class="pose" style="height:110px" src="' + CW.url("award-trophy") + '" alt="">' : "") + "<p>Claire wins the golden Backyard Trophy!</p>"; }
       else if (stars === 2) html += "<p>Win by 3, or hit a bonus target, for 3 stars.</p>";
       else if (!stars) html += "<p>So close. Watch the rings and tap right when they meet!</p>";
@@ -228,6 +251,7 @@
       btns.push(["Back", function () { CW.openLevels("softball"); }]);
     }
     CW.msg(html, btns);
+    if ($("sbKit")) CW.kit($("sbKit").getContext("2d"), 4, 2, 322, 68);
   }
 
   function step(dt) {
@@ -238,7 +262,8 @@
     switch (G.phase) {
       case "intro": if (G.pt > 1.8) { G.msg = null; G.phase = G.half === "bat" ? "wait" : "choose"; G.pt = 0;
         if (G.half === "pitch") { pitchButtons(); hint("Pick a pitch, then tap the square you want to throw to."); } else hint("Tap when the rings meet! Swipe left or right to aim."); } break;
-      case "wait": if (G.pt > .7) { G.phase = "windup"; G.pt = 0; } break;
+      case "wait": if (G.pt > .7) { if (G.two) askPitch(); else { G.phase = "windup"; G.pt = 0; } } break;
+      case "pick2": if (G.pt > 9) pick2(Math.floor(Math.random() * PITCHES.length)); break;
       case "windup": if (G.pt > .8) batPitch(); break;
       case "flight":
         var b = G.ball, s = G.swing;
@@ -262,6 +287,11 @@
     var w = h * im.width / im.height; x.save(); if (alpha != null) x.globalAlpha = alpha;
     if (flip) { x.translate(cx, 0); x.scale(-1, 1); x.drawImage(im, -w / 2, feet - h, w, h); } else x.drawImage(im, cx - w / 2, feet - h, w, h);
     x.restore();
+  }
+  // Uncle Courtnee's pictures keep their real sizes: base = how tall a 400px-high drawing is on screen, and his feet land on cx
+  function cspr(name, cx, feet, base) {
+    var im = CW.img(name), m = (window.CLAIRE_META || {})[name] || [.5, 1]; if (!im) return false;
+    var h = base * m[1], w = h * im.width / im.height; x.drawImage(im, cx - m[0] * w, feet - h, w, h); return true;
   }
   function shadow(cx, cy, rx) { x.fillStyle = "rgba(0,0,0,.22)"; x.beginPath(); x.ellipse(cx, cy, rx, rx * .22, 0, 0, 7); x.fill(); }
   function ball(px, py, r) {
@@ -292,6 +322,10 @@
   function pitcher(id, wind, rel) {
     var mx = MOUND.x, my = MOUND.y, bob = wind > 0 && wind < 1 ? Math.sin(wind * Math.PI) * 6 : 0;
     shadow(mx, my, 60);
+    if (id === "courtnee" && CW.img("courtnee-windup")) {   // his own pictures: crouched with the ball, then letting it go
+      if (rel) cspr("courtnee-release", mx + 4, my + 6, 186); else cspr("courtnee-windup", mx, my + 6, 186 + bob);
+      return;
+    }
     if (id === "champ" && CW.img("champ-pitch")) spr(CW.img("champ-pitch"), mx, my + 6, 205 + bob);
     else if (id === "claire" && CW.uni("claire-uniform")) spr(CW.uni("claire-uniform"), mx, my + 4, 200 + bob);
     else {
@@ -331,7 +365,7 @@
       x.strokeText(L.fence + " ft", 768, 425); x.fillText(L.fence + " ft", 768, 425);
       // pitcher
       var pid = G.two ? who(1 - G.batter) : G.opp;
-      pitcher(pid, ph === "windup" ? G.pt / .8 : -1);
+      pitcher(pid, ph === "windup" ? G.pt / .8 : -1, (ph === "flight" || ph === "show") && b);
       // timing rings
       if (ph === "flight" && b.state === "in") {
         var u = (T - b.t0) / b.dur, rem = b.t0 + b.dur - T;
@@ -348,7 +382,12 @@
       if (s) { var st = T - s.t; fr = st < .05 ? 1 : st < .16 ? 2 : 3; }
       if (ph === "show" && G.msg && G.msg.kind === "hr" && !G.swing) fr = 0;
       shadow(590, 1002, 120);
-      if (bid === "claire") spr(CW.uni("claire-bat-" + fr), 600, 1010, 510);
+      if (bid === "claire") {
+        // the bat picked in My Style goes in first, then Claire (with the painted bat rubbed out) on top, so her hands hold it
+        var bo = G.bat && CW.img("batov-" + G.bat + "-" + fr), nb = bo && CW.uni("claire-nobat-" + fr);
+        if (bo && nb) { spr(bo, 600, 1010, 510); spr(nb, 600, 1010, 510); } else spr(CW.uni("claire-bat-" + fr), 600, 1010, 510);
+      }
+      else if (bid === "courtnee" && CW.img("courtnee-stance")) cspr(fr >= 2 ? (s && s.done && b && b.state !== "hit" ? "courtnee-miss" : "courtnee-swing") : "courtnee-stance", 590, 1010, 430);
       else spr(CW.img(bid === "champ" ? (fr >= 2 ? "champ-swing" : "champ-stance") : bid + (fr >= 2 ? "-swing" : "-stance")), 590, 1010, 480);
       // hit ball
       if (b && b.state === "hit") {
@@ -370,7 +409,9 @@
       var id = G.opp, swung = ph === "presult" || (ph === "show" && G.msg && G.pball), im;
       if (id === "champ") im = CW.img(swung ? (G.pball.out === "miss" ? "champ-swing" : "champ-hit") : "champ-stance");
       else im = CW.img(id + (swung ? "-swing" : "-stance"));
-      shadow(640, 492, 70); spr(im, 640, 498, 250);
+      shadow(640, 492, 70);
+      if (id === "courtnee" && CW.img("courtnee-stance")) cspr(!swung ? "courtnee-stance" : G.pball.out === "miss" ? "courtnee-miss" : ph === "show" && G.pball.out === "hr" ? "courtnee-cheer" : "courtnee-swing", 640, 498, 222);
+      else spr(im, 640, 498, 250);
       // strike zone
       if (ph === "choose" || ph === "meter" || ph === "throw") {
         x.lineWidth = 5; x.strokeStyle = "rgba(255,255,255,.95)"; x.fillStyle = "rgba(20,30,60,.28)";
@@ -446,7 +487,11 @@
     var k = e.key;
     if (k === "Escape" || k === "p") { CW.pause(!CW.paused); return; }
     if (CW.paused || e.repeat) return;
-    if (G.half === "bat") {
+    if (G.phase === "pick2") {
+      if (k >= "1" && k <= "5") pick2(+k - 1);
+      else if (k === "ArrowLeft") { G.pitchSel = (G.pitchSel + 4) % 5; pitchButtons(); } else if (k === "ArrowRight") { G.pitchSel = (G.pitchSel + 1) % 5; pitchButtons(); }
+      else if (k === "Enter") { e.preventDefault(); pick2(G.pitchSel); }   // not Space: that is the batter's key
+    } else if (G.half === "bat") {
       if (k === " " || k === "Enter" || k === "ArrowUp") { e.preventDefault(); doSwing(null); }
       else if (k === "ArrowLeft") doSwing(-.6); else if (k === "ArrowRight") doSwing(.6);
     } else if (G.phase === "choose") {
@@ -456,7 +501,23 @@
       else if (k === " " || k === "Enter") { e.preventDefault(); startMeter(G.aim); }
     } else if (G.phase === "meter" && (k === " " || k === "Enter")) { e.preventDefault(); release(); }
   });
-  function pad() {} // the controller is read in gamepad.js, which presses the same keys as the keyboard
+  // The first controller is read in gamepad.js, which presses the same keys as the keyboard.
+  // Two players can each hold one: any other controller may pick the pitch (d-pad, A) and swing (A) too.
+  var padPrev = {};
+  function pad() {
+    if (!G.two || !navigator.getGamepads) return;
+    var l = navigator.getGamepads(), first = true;
+    for (var i = 0; i < l.length; i++) {
+      var p = l[i]; if (!p || p.connected === false || !p.buttons || !p.buttons.length) continue;
+      if (first) { first = false; continue; }
+      var pv = padPrev[i] || {}, now = { a: !!(p.buttons[0] && p.buttons[0].pressed), l: !!(p.buttons[14] && p.buttons[14].pressed) || p.axes[0] < -.6, r: !!(p.buttons[15] && p.buttons[15].pressed) || p.axes[0] > .6 };
+      if (G.phase === "pick2") {
+        if (now.l && !pv.l) { G.pitchSel = (G.pitchSel + 4) % 5; pitchButtons(); } if (now.r && !pv.r) { G.pitchSel = (G.pitchSel + 1) % 5; pitchButtons(); }
+        if (now.a && !pv.a) pick2(G.pitchSel);
+      } else if (now.a && !pv.a) doSwing(null);
+      padPrev[i] = now;
+    }
+  }
   window.addEventListener("resize", function () { if (G && CW.screen() === "softball") layout(); });
   CW.sbDebug = function () { return { G: G, T: T }; };
 })();

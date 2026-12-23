@@ -32,6 +32,7 @@
     bat: sg(G.a, "swing") + sg(G.k("Stick"), "hold left or right to aim") + sg(G.k("Start"), "pause"),
     choose: sg(G.x + G.y, "change the pitch") + sg(G.k("Stick"), "aim") + sg(G.a, "wind up"),
     meter: sg(G.a, "let go in the green!"),
+    pick2: sg(G.k("D-pad"), "choose the pitch") + sg(G.a, "throw it"),
     watch: sg(G.k("Start"), "pause"),
     art: sg(G.k("Stick"), "move") + sg(G.a, "draw") + sg(G.k("LB") + G.k("RB"), "tool") + sg(G.x, "color") + sg(G.b, "undo") + sg(G.y, "done"),
     salon: sg(G.k("Stick"), "move") + sg(G.a, "rub or tap") + sg(G.k("LB") + G.k("RB"), "tool") + sg(G.x, "next choice") + sg(G.y, "done")
@@ -40,7 +41,7 @@
   var hintT = 0;
   function hint(k) {
     if (k === hintKey) return; hintKey = k; hintEl.innerHTML = HINTS[k] || HINTS.menu; hintEl.style.opacity = "1"; clearTimeout(hintT);
-    if (!/^(bat|choose|meter|watch)$/.test(k)) hintT = setTimeout(function () { hintEl.style.opacity = "0"; }, 6000);
+    if (!/^(bat|choose|meter|watch|pick2)$/.test(k)) hintT = setTimeout(function () { hintEl.style.opacity = "0"; }, 6000);
   }
   // ----- which buttons can be reached right now -----
   function layer() {
@@ -115,7 +116,8 @@
       ring.style.display = dot.style.display = "none";
       if (edge(9)) CW.pause(true);
       else if (!CW.paused) {
-        if (sb.half === "bat") { hint(sb.phase === "wait" || sb.phase === "throw" || sb.phase === "pitch" ? "bat" : "bat"); if (edge(0) || edge(2) || edge(7)) key(lx < -.45 ? "ArrowLeft" : lx > .45 ? "ArrowRight" : " "); }
+        if (sb.phase === "pick2") { hint("pick2"); if (go && d > 1) key(d === 2 ? "ArrowLeft" : "ArrowRight"); if (edge(0)) key("Enter"); }
+        else if (sb.half === "bat") { hint(sb.phase === "wait" || sb.phase === "throw" || sb.phase === "pitch" ? "bat" : "bat"); if (edge(0) || edge(2) || edge(7)) key(lx < -.45 ? "ArrowLeft" : lx > .45 ? "ArrowRight" : " "); }
         else if (sb.phase === "choose") { hint("choose"); if (go) key(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"][d]);
           if (edge(2) || edge(4)) key(String((sb.pitchSel + 4) % 5 + 1)); if (edge(3) || edge(5)) key(String((sb.pitchSel + 1) % 5 + 1)); if (edge(0)) key(" "); }
         else if (sb.phase === "meter") { hint("meter"); if (edge(0) || edge(2) || edge(7)) key(" "); }

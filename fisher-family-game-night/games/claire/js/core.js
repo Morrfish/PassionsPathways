@@ -25,11 +25,13 @@
   // ---------- save ----------
   var KEY = "ffgn-claire-save", GKEY = "ffgn-claire-gallery";
   var def = { stars: { softball: [0, 0, 0, 0, 0], art: [0, 0, 0, 0, 0], salon: [0, 0, 0, 0, 0] },
-    custom: { uni: 0, trim: 0, number: 7, room: 0, salon: 1, salon2: 0 }, mute: false, trophy: false };
+    custom: { uni: 0, trim: 0, number: 7, room: 0, salon: 1, salon2: 0, bat: 0, glove: 0, bow: 0, outfit: 0 }, mute: false, trophy: false,
+    uncle: { sb: 0, salon: 0 } };   // uncle: best stars against / for Uncle Courtnee (extras, outside the 15 per game)
   var S;
   try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
   for (var k in def) if (S[k] == null) S[k] = JSON.parse(JSON.stringify(def[k]));
   for (k in def.custom) if (S.custom[k] == null) S.custom[k] = def.custom[k];
+  for (k in def.uncle) if (S.uncle[k] == null) S.uncle[k] = def.uncle[k];
   CW.S = S;
   CW.save = function () { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
   CW.setStars = function (game, lv, n) { if (n > (S.stars[game][lv] || 0)) { S.stars[game][lv] = n; CW.save(); } };
@@ -93,6 +95,48 @@
       { from: 160, to: 200, minS: .3, hue: CW.UNI[S.custom.uni][1] },
       { from: 310, to: 352, minS: .45, hue: CW.TRIM[S.custom.trim][1] }]);
   };
+
+  // ---------- My Style: gear and outfits ----------
+  // need: null = free, {g:"softball", n:4} = stars in one game, {n:15} = stars in all three together
+  CW.BATS = [["Classic stripes", null, null], ["Snow white", "snow", null], ["Flame", "flame", { n: 5 }], ["Rainbow", "rainbow", { n: 12 }], ["Pink glitter", "glitter", { n: 20 }]];
+  CW.GLOVES = [["Brown", "#b9783f", null], ["Pink", "#ff6fae", null], ["Teal", "#2fc4bd", null], ["Purple", "#a878f0", { g: "softball", n: 3 }], ["Scarlet", "#e0304f", { g: "softball", n: 6 }], ["Gold", "#f5c531", { g: "softball", n: 10 }]];
+  CW.BOWS = [["Pink", "#ff6fae", null], ["Teal", "#2fc4bd", null], ["White", "#ffffff", null], ["Yellow", "#ffd84a", { n: 4 }], ["Purple", "#a878f0", { n: 8 }], ["Scarlet", "#e0304f", { n: 16 }]];
+  CW.OUTFITS = [["Everyday", "claire-everyday", null], ["Teal hoodie", "outfit-hoodie", null], ["Softball uniform", "outfit-uniform", null], ["Summer uniform", "outfit-shorts", { g: "softball", n: 4 }],
+    ["Painter overalls", "outfit-painter", { g: "art", n: 4 }], ["Party dress", "outfit-party", { g: "salon", n: 4 }], ["Game day", "outfit-gameday", { n: 15 }]];
+  CW.totalStars = function (g) {
+    function sum(a) { return (a || []).reduce(function (p, q) { return p + (q || 0); }, 0); }
+    return g ? sum(S.stars[g]) : sum(S.stars.softball) + sum(S.stars.art) + sum(S.stars.salon);
+  };
+  CW.locked = function (need) { return !!need && !CW.debug && CW.totalStars(need.g) < need.n; };
+  CW.needText = function (need) { return need.n + (need.g ? " " + { softball: "softball", art: "art studio", salon: "salon" }[need.g] : "") + " stars" + (need.g ? "" : " in all"); };
+  // a choice that is missing, out of range or still locked falls back to the first one
+  function choice(list, key) { var i = S.custom[key]; return list[i] && !CW.locked(list[i][2]) ? i : 0; }
+  CW.batId = function () { var b = CW.BATS[choice(CW.BATS, "bat")][1]; return b && CW.has("batov-" + b + "-0") && CW.has("claire-nobat-0") ? b : null; };
+  CW.outfitArt = function () { var o = CW.OUTFITS[choice(CW.OUTFITS, "outfit")][1]; return CW.has(o) ? o : "claire-everyday"; };
+  CW.gloveCol = function () { return CW.GLOVES[choice(CW.GLOVES, "glove")][1]; };
+  CW.bowCol = function () { return CW.BOWS[choice(CW.BOWS, "bow")][1]; };
+  CW.trimCol = function () { var t = CW.TRIM[S.custom.trim][1]; return t == null ? "#ff4f96" : t < 0 ? "#a7b1b7" : "hsl(" + t + ",85%,58%)"; };
+  // the white gear pictures (glove, visor, bow, cleats) in a color
+  var tintCache = {};
+  CW.tint = function (name, col) {
+    var k = name + col, im = CW.img(name); if (tintCache[k]) return tintCache[k]; if (!im) return null;
+    var c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; var q = c.getContext("2d");
+    q.drawImage(im, 0, 0); q.globalCompositeOperation = "multiply"; q.fillStyle = col; q.fillRect(0, 0, c.width, c.height);
+    q.globalCompositeOperation = "destination-in"; q.drawImage(im, 0, 0);
+    return tintCache[k] = c;
+  };
+  // Claire's softball kit in a row: bat, glove, visor, bow, cleats. Used on the My Style card and the softball win screen.
+  CW.KITART = ["gear-bat-snow", "gear-bat-flame", "gear-bat-rainbow", "gear-bat-glitter", "bat", "gear-glove", "gear-visor", "gear-bow", "gear-cleats"];
+  CW.kit = function (q, x0, y0, w, h) {
+    var b = CW.BATS[choice(CW.BATS, "bat")][1], items = [CW.img(b ? "gear-bat-" + b : "bat"), CW.tint("gear-glove", CW.gloveCol()), CW.tint("gear-visor", CW.trimCol()), CW.tint("gear-bow", CW.bowCol()), CW.tint("gear-cleats", CW.trimCol())];
+    var cw = w / items.length;
+    items.forEach(function (im, i) {
+      if (!im) return; var k = Math.min(cw * .9 / im.width, h / im.height), dw = im.width * k, dh = im.height * k;
+      q.drawImage(im, x0 + cw * i + (cw - dw) / 2, y0 + (h - dh) / 2, dw, dh);
+    });
+  };
+  // the picture of an outfit, with the softball ones in her uniform colors
+  CW.outfitPic = function (name) { return /^outfit-(uniform|shorts)$/.test(name) ? CW.uni(name) : CW.img(name); };
 
   // ---------- sound (all made in code) ----------
   var AC = null, master = null;
@@ -177,6 +221,40 @@
     b.appendChild(row); $("ovMsg").classList.add("on");
   };
   CW.closeMsg = function () { $("ovMsg").classList.remove("on"); };
+  // Choose or spell a short text with buttons only (so a controller, or a finger with no keyboard, can do it).
+  // o: {title, value, ideas:[...], max}; cb(text) when Done is pressed.
+  CW.pickText = function (o, cb) {
+    var b = $("msgBox"), val = (o.value || "").slice(0, o.max || 24), max = o.max || 24;
+    b.innerHTML = "<h2>" + o.title + '</h2><div class="tpval" id="tpVal" aria-live="polite"></div><div class="ideas" id="tpIdeas"></div><div class="tpkeys" id="tpKeys"></div>';
+    function show() { $("tpVal").textContent = val || "\u00a0"; }
+    function btn(el, label, fn, cls, aria) { var x = document.createElement("button"); x.textContent = label; if (cls) x.className = cls; if (aria) x.setAttribute("aria-label", aria); x.onclick = function () { CW.sfx("tap"); fn(); show(); }; el.appendChild(x); return x; }
+    (o.ideas || []).forEach(function (t) { btn($("tpIdeas"), t, function () { val = t.slice(0, max); }); });
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").concat(["'", "!"]).forEach(function (ch) {
+      btn($("tpKeys"), ch, function () { if (val.length >= max) return; var up = !val || /[ ]$/.test(val); val += up ? ch : ch.toLowerCase(); });
+    });
+    btn($("tpKeys"), "Space", function () { if (val && val.length < max && !/ $/.test(val)) val += " "; }, "wide");
+    btn($("tpKeys"), "\u232b", function () { val = val.slice(0, -1); }, "wide", "Delete a letter");
+    btn($("tpKeys"), "Clear", function () { val = ""; }, "wide");
+    var row = document.createElement("div"); row.className = "row wrap";
+    var ok = document.createElement("button"); ok.className = "big pink"; ok.textContent = "Done"; ok.onclick = function () { CW.closeMsg(); CW.sfx("pick"); cb(val.trim()); };
+    var no = document.createElement("button"); no.className = "pill"; no.textContent = "Cancel"; no.setAttribute("data-padback", "1"); no.onclick = function () { CW.closeMsg(); CW.sfx("back"); };
+    row.appendChild(ok); row.appendChild(no); b.appendChild(row); show(); $("ovMsg").classList.add("on");
+  };
+  // A wall of colors to pick from with buttons (the system color box cannot be worked with a controller). cb(hex)
+  CW.pickColor = function (cur, cb, extra) {
+    var b = $("msgBox"); b.innerHTML = '<h2>More colors</h2><div class="cgrid" id="cGrid"></div>';
+    function hex(rgb) { return "#" + rgb.map(function (v) { v = Math.round(v).toString(16); return v.length < 2 ? "0" + v : v; }).join(""); }
+    var cols = [], i, j, L = [.82, .64, .48, .32];
+    for (j = 0; j < 4; j++) for (i = 0; i < 12; i++) cols.push(hex(hsl2rgb(i * 30, j === 0 ? .95 : .85, L[j])));
+    ["#ffffff", "#d9dde2", "#a7b1b7", "#6b7480", "#3a3f48", "#000000", "#8b5a2b", "#5a3a22", "#f2c9a0", "#c98d5e", "#ba0c2f", "#12a5a5"].forEach(function (c) { cols.push(c); });
+    cols.forEach(function (c) {
+      var x = document.createElement("button"); x.style.background = c; x.setAttribute("aria-label", "Color " + c); if (c === cur) x.className = "sel";
+      x.onclick = function () { CW.closeMsg(); CW.sfx("pick"); cb(c); }; $("cGrid").appendChild(x);
+    });
+    var row = document.createElement("div"); row.className = "row wrap"; if (extra) row.appendChild(extra);
+    var no = document.createElement("button"); no.className = "pill"; no.textContent = "Close"; no.setAttribute("data-padback", "1"); no.onclick = function () { CW.closeMsg(); CW.sfx("back"); };
+    row.appendChild(no); b.appendChild(row); $("ovMsg").classList.add("on");
+  };
   CW.starsHTML = function (n, of) {
     var s = ""; for (var i = 0; i < (of || 3); i++) s += '<span class="st' + (i < n ? " on" : "") + '">&#9733;</span>'; return s;
   };
