@@ -35,6 +35,7 @@ button:focus,a:focus{outline:none}
 #locker.css{background:linear-gradient(rgba(20,6,10,.25),rgba(20,6,10,.6)),repeating-linear-gradient(90deg,#8d0a24 0 6px,#BA0C2F 6px 84px,#8d0a24 84px 90px,#5c0717 90px 96px)}
 #locker.img::before{content:"";position:fixed;inset:0;background:rgba(18,8,10,.55)}
 #locker>*{position:relative}
+#lockCv{width:min(420px,64vh);max-width:100%;height:auto;margin:2px auto;border-radius:12px;background:rgba(12,13,15,.55)}
 .sb{display:inline-flex;align-items:stretch;background:#0c0d0f;border:3px solid var(--gy);border-radius:12px;overflow:hidden;margin:6px auto;font-size:clamp(17px,3.4vmin,28px)}
 .sb div{padding:.25em .6em;display:flex;align-items:center;gap:.5em}
 .sb .n{background:#000;color:#ffd84a;min-width:2.2em;justify-content:center;font-variant-numeric:tabular-nums}
@@ -76,7 +77,7 @@ kbd{display:inline-block;min-width:1.5em;padding:0 .3em;border-radius:.4em;backg
 <div class="ov" id="title">
   <div class="shade"></div>
   <img class="logo" src="sprites/logo.webp" alt="Gideon: The Game">
-  <p class="tag">The biggest Buckeye fan there is takes on the Wolverines from That Team Up North. 15 football games. He wins every one.</p>
+  <p class="tag">The biggest Buckeye fan there is takes on the Wolverines from That Team Up North, with his tailgate buddy Uncle Courtnee cheering him on. 15 football games. He wins every one.</p>
   <div class="row">
     <button class="btn" id="bPlay" data-primary>Play</button>
     <button class="btn g" id="bCustomT">Gideon's gear</button>
@@ -91,6 +92,7 @@ kbd{display:inline-block;min-width:1.5em;padding:0 .3em;border-radius:.4em;backg
 <div class="ov" id="locker">
   <h2 class="blk" style="margin:.2em 0 0;font-size:clamp(22px,4.6vmin,36px)">LOCKER ROOM</h2>
   <div class="sb blk" id="sbLocker"></div>
+  <canvas id="lockCv" width="560" height="210" aria-label="Gideon in his uniform with Uncle Courtnee and the gear he has earned"></canvas>
   <div class="small" id="pantsLine"></div>
   <div class="grid" id="grid"></div>
   <div class="row">
@@ -108,6 +110,7 @@ kbd{display:inline-block;min-width:1.5em;padding:0 .3em;border-radius:.4em;backg
     <p><b>Number</b></p>
     <div class="row"><button class="opt" id="numDn" aria-label="Number down">&minus;</button><span class="blk" id="numV" style="font-size:34px;min-width:2.2em;color:#BA0C2F">1</span><button class="opt" id="numUp" aria-label="Number up">+</button></div>
     <p><b>Touchdown dance</b></p><div class="row" id="optDance"></div>
+    <div id="gearBox"><p><b>Extra gear</b></p><p class="small" id="gearLine" style="margin-top:0"></p><div class="row" id="optGear"></div></div>
     <p class="small" id="stickLine"></p>
     <button class="btn" id="bCustomDone" data-back data-primary>Done</button>
   </div>
