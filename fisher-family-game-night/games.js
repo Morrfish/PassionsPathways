@@ -1,0 +1,18 @@
+// Fisher Family Game Night: one game case per family member, in shelf order.
+// To finish a game: put it in games/<id>/, set url and ready:true here.
+// cover: (3:4 portrait picture) and banner: (wide picture for the pop-up) are optional;
+// without a cover the case shows the star's face from art/faces/.
+window.FISHER_GAMES = [
+  { id:"gideon", star:"Gideon", title:"Gideon: The Game", face:"art/faces/gideon.webp", color:"#ba0c2f",
+    blurb:"Fifteen football mini games against That Team Up North, and Gideon wins every one." },
+  { id:"erica", star:"Erica", title:"Erica: Hometown Hero", face:"art/faces/erica.webp", color:"#8a1538",
+    blurb:"Build the house, lay out the town, and use ten super powers to fix whatever goes wrong." },
+  { id:"claire", star:"Claire", title:"Claire's World", face:"art/faces/claire.webp", color:"#0f8a8a",
+    blurb:"Backyard softball, an art studio with a gallery to vote in, and a beauty salon." },
+  { id:"caleb", star:"Caleb", title:"Caleb's Power Quest", face:"art/faces/caleb.webp", color:"#1f5fbf",
+    blurb:"A long run-and-jump adventure: six powers, gear to equip and fifteen bosses." },
+  { id:"corbin", star:"Corbin", title:"Corbin's Kart Clash", face:"art/faces/corbin.webp", color:"#d9731a",
+    blurb:"Kart racing for up to four players: ten tracks, battles, knockouts and a track builder." },
+  { id:"toby", star:"Toby", title:"Toby Rules the House", face:"art/toby/face.webp", color:"#c9691c",
+    blurb:"Be Toby the cat. Nap in sunbeams, knock things off shelves and get the zoomies." }
+];
