@@ -72,6 +72,7 @@ function buildLevel(idx, opts) {
   for (let k = 0; k < 2; k++) { for (let y = 0; y < ROWS; y++) g[y][x0] = '#'; x0++; }
   lv.w = x0; lv.badgeN = badgeN;
   lv.floorY = (ROWS - 2) * T;
+  lv.enemies = lv.enemies.filter(e => e.x > 9 * T);   // round 2: no enemy on top of the starting spot (worlds 2-5 began with one a step away)
   return lv;
 }
 function spawnEnemy(lv, kind, px, bottom, inLava) {
@@ -375,6 +376,10 @@ function drawThings() {
   for (const f of L.flags) if (vis(f.x, 160)) {
     spr('item/flag', f.x, f.y, 86, { color: '#ba0c2f', aspect: 0.6, alpha: f.on ? 1 : 0.75 });
     if (f.on) spr('family/claire', f.x - 54, f.y, 92, { color: '#0f8a8a' });
+  }
+  if (L.idx % 3 === 0 && !L.rush && IMG['gm/point'] && vis(52, 140)) {         // Uncle Courtnee points the way at the start of every world
+    spr('gm/point', 52, L.floorY + 3, 104);
+    if (P && P.x < 520) { const s = 'This way, ' + (save.name || 'Caleb') + '!'; ctx.font = '900 14px "Trebuchet MS", system-ui, sans-serif'; const w = ctx.measureText(s).width + 20, bx = Math.max(cam.x + 6, 52 - w / 2 + 14), by = L.floorY - 144; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#14101e'; ctx.lineWidth = 3; rr(bx, by, w, 28, 10); ctx.fill(); ctx.stroke(); txt(s, bx + w / 2, by + 15, 14, '#ba0c2f', 'center', false); }
   }
   for (const it of L.items) {
     if (it.got || !vis(it.x)) continue;

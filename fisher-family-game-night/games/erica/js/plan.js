@@ -14,6 +14,8 @@ P.EXT = [{n:'White', col:0xffffff, mat:'siding'}, {n:'Cream', col:0xf3e6c4, mat:
 P.INT = [{n:'Cream', col:0xf5efe0}, {n:'White', col:0xffffff}, {n:'Blue', col:0xd3e4f5}, {n:'Pink', col:0xf7dce0}, {n:'Green', col:0xdcefd0}, {n:'Yellow', col:0xf8ecba}, {n:'Lilac', col:0xe2d8f0}, {n:'Gray', col:0xd4d4d4}];
 P.ROOFC = [{n:'Gray shingles', col:0xffffff, mat:'shingles'}, {n:'Red', col:0xa8483c, mat:'bplain'}, {n:'Green', col:0x4f7a54, mat:'bplain'}, {n:'Brown', col:0x7a5638, mat:'bplain'}, {n:'Blue', col:0x4f6a94, mat:'bplain'}];
 P.ROOFS = ['gable', 'hip', 'flat'];
+// wallpaper for the inside walls (0 = plain paint). The pattern is tinted by the wall colour. need = Heart level.
+P.WALLP = [{n:'Plain paint'}, {n:'Stripes', mat:'wp-stripes', uvw:1.25, need:0}, {n:'Dots', mat:'wp-dots', uvw:1.2, need:0}, {n:'Plaid', mat:'wp-plaid', uvw:1.3, need:2}, {n:'Diamonds', mat:'wp-diamonds', uvw:1.35, need:3}, {n:'Stars', mat:'wp-stars', uvw:1.1, need:4}, {n:'Vines', mat:'wp-vines', uvw:2.6, need:5}];
 function hex(c){ return '#' + ('00000' + c.toString(16)).slice(-6); }
 P.hex = hex;
 
@@ -85,7 +87,7 @@ P.build = function(plan, ox, oz){
   function wx(x){ return ox + x - hw; } function wz(y){ return oz + y - hh; }
   var minx = 99, miny = 99, maxx = -1, maxy = -1, tl = has2 ? 1 : 0;
   for(var l = 0; l < 2; l++){
-    var L = plan.lv[l], b = g[l], Y = l*LH, ic = (P.INT[plan.int[l]] || P.INT[0]).col, k, pr, x, y;
+    var L = plan.lv[l], b = g[l], Y = l*LH, ic = (P.INT[plan.int[l]] || P.INT[0]).col, wp = P.WALLP[(plan.wp || [])[l] | 0] || P.WALLP[0], k, pr, x, y;
     for(k in L.f){
       pr = k.split(','); x = +pr[0]; y = +pr[1]; var F = P.FLOORS[L.f[k] - 1] || P.FLOORS[0];
       if(l === 1 && well[k]) continue;
@@ -100,8 +102,8 @@ P.build = function(plan, ox, oz){
       for(var s = 0; s < segs.length; s++){
         var y0 = Y + segs[s][0], y1 = Y + segs[s][1], cy = (y0 + y1)/2, sh = y1 - y0;
         for(var side = 0; side < 2; side++){
-          var inn = side ? inB : inA, m = inn ? 'wall' : ext.mat, c = inn ? ic : ext.col, o = side ? .04 : -.04;
-          if(hz) b.box(m, c, x + .5 - hw, cy, y - hh + o, 1.16, sh, .08, inn ? 0 : 2); else b.box(m, c, x - hw + o, cy, y + .5 - hh, .08, sh, 1.16, inn ? 0 : 2);
+          var inn = side ? inB : inA, m = inn ? (wp.mat || 'wall') : ext.mat, c = inn ? ic : ext.col, o = side ? .04 : -.04, uw = inn ? (wp.mat ? wp.uvw : 0) : 2;
+          if(hz) b.box(m, c, x + .5 - hw, cy, y - hh + o, 1.16, sh, .08, uw); else b.box(m, c, x - hw + o, cy, y + .5 - hh, .08, sh, 1.16, uw);
         }
       }
       if(t === 3){ if(hz){ b.box('glass', 0, x + .5 - hw, Y + 1.5, y - hh, 1, 1.2, .03); b.box('plain', 0xffffff, x + .5 - hw, Y + 1.5, y - hh, 1, .05, .2); b.box('plain', 0xffffff, x + .5 - hw, Y + .92, y - hh, 1.04, .05, .24); b.box('plain', 0xffffff, x + .5 - hw, Y + 1.5, y - hh, .05, 1.2, .2); }
@@ -152,12 +154,52 @@ P.build = function(plan, ox, oz){
   // free floor cells on the ground floor (not under furniture) for family wandering and for placing problems
   var blocked = {}; plan.lv[0].it.forEach(function(it){ var d = P.ITEMS[it.t]; if(d.h > 0 || d.stairs){ var f = P.foot(it); for(var yy = 0; yy < f[1]; yy++) for(var xx = 0; xx < f[0]; xx++) blocked[(it.x + xx) + ',' + (it.y + yy)] = 1; } });
   out.free = out.cells.filter(function(c){ return !blocked[c.cx + ',' + c.cy]; }); out.blocked = blocked;
+  // the same for upstairs, and where each staircase starts and ends, so the family can use the whole house
+  var blocked2 = {}; plan.lv[1].it.forEach(function(it){ var d = P.ITEMS[it.t]; if(d && d.h > 0){ var f = P.foot(it); for(var yy = 0; yy < f[1]; yy++) for(var xx = 0; xx < f[0]; xx++) blocked2[(it.x + xx) + ',' + (it.y + yy)] = 1; } });
+  out.blocked2 = blocked2; out.free2 = []; out.stairs = [];
+  if(has2){
+    for(var k2 in plan.lv[1].f){ if(well[k2] || blocked2[k2]) continue; var q2 = k2.split(','); out.free2.push({x:wx(+q2[0] + .5), z:wz(+q2[1] + .5), cx:+q2[0], cy:+q2[1], l:1}); }
+    plan.lv[0].it.forEach(function(it){ if(it.t !== 'stairs') return;
+      var bot, top, bs, ts;   // bottom / top cells just off the stairs, and the stair cells they touch
+      if(it.r === 0){ bot = [it.x, it.y + 3]; bs = [it.x, it.y + 2]; top = [it.x, it.y - 1]; ts = [it.x, it.y]; }
+      else if(it.r === 2){ bot = [it.x, it.y - 1]; bs = [it.x, it.y]; top = [it.x, it.y + 3]; ts = [it.x, it.y + 2]; }
+      else if(it.r === 1){ bot = [it.x + 3, it.y]; bs = [it.x + 2, it.y]; top = [it.x - 1, it.y]; ts = [it.x, it.y]; }
+      else { bot = [it.x - 1, it.y]; bs = [it.x, it.y]; top = [it.x + 3, it.y]; ts = [it.x + 2, it.y]; }
+      function wall(e, a, b){ var k3 = a[0] !== b[0] ? Math.max(a[0], b[0]) + ',' + a[1] + ',v' : a[0] + ',' + Math.max(a[1], b[1]) + ',h', t = e[k3]; return t === 1 || t === 3; }
+      var tk = top[0] + ',' + top[1], bk = bot[0] + ',' + bot[1];
+      if(!plan.lv[1].f[tk] || well[tk] || blocked2[tk] || blocked[bk] || wall(plan.lv[0].e, bot, bs) || wall(plan.lv[1].e, top, ts)) return;
+      out.stairs.push({bot:bot, top:top});
+    });
+  }
   return out;
 };
 // which storeys have a floor at this world spot: returns -1 (outside), or bit mask
 P.insideAt = function(home, x, z){
   if(!home || home.empty) return 0; var cx = Math.floor(x - home.ox + home.plan.w/2), cy = Math.floor(z - home.oz + home.plan.h/2), k = cx + ',' + cy;
   return (home.plan.lv[0].f[k] ? 1 : 0) | (home.plan.lv[1].f[k] ? 2 : 0);
+};
+// breadth-first path through the whole house: the ground floor and the yard cells around the plan (l 0), upstairs (l 1), joined by the stairs.
+// from / to: {x, z, l}. Returns world points {x, z, l}, or null.
+P.path3 = function(home, from, to){
+  var M = P.MARGIN, plan = home.plan, W = plan.w + M*2, H = plan.h + M*2, N = W*H, f1 = plan.lv[1].f, well = P.stairCells(plan);
+  function cell(p){ return (p.l ? N : 0) + E.clamp(Math.floor(p.z - home.oz + plan.h/2) + M, 0, H - 1)*W + E.clamp(Math.floor(p.x - home.ox + plan.w/2) + M, 0, W - 1); }
+  function id(l, c){ return (l ? N : 0) + (c[1] + M)*W + c[0] + M; }
+  var a = cell(from), goal = cell(to), prev = new Int16Array(N*2).fill(-1), q = [a], qi = 0, link = {}; prev[a] = a;
+  (home.stairs || []).forEach(function(s){ var b = id(0, s.bot), t = id(1, s.top); (link[b] = link[b] || []).push(t); (link[t] = link[t] || []).push(b); });
+  function open(l, x, y, nx, ny){
+    var px = x - M, py = y - M, qx = nx - M, qy = ny - M, k = nx !== x ? Math.max(px, qx) + ',' + py + ',v' : px + ',' + Math.max(py, qy) + ',h', t = plan.lv[l].e[k], qk = qx + ',' + qy;
+    if(t === 1 || t === 3) return false;
+    if(l) return !!f1[qk] && !well[qk] && !home.blocked2[qk];
+    return !home.blocked[qk];
+  }
+  while(qi < q.length){
+    var c = q[qi++]; if(c === goal) break; var l = c >= N ? 1 : 0, r = c - l*N, x = r % W, y = (r - x)/W;
+    [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(d){ var nx = x + d[0], ny = y + d[1]; if(nx < 0 || ny < 0 || nx >= W || ny >= H) return; var n = l*N + ny*W + nx; if(prev[n] >= 0) return; if(!open(l, x, y, nx, ny)) return; prev[n] = c; q.push(n); });
+    (link[c] || []).forEach(function(n){ if(prev[n] < 0){ prev[n] = c; q.push(n); } });
+  }
+  if(prev[goal] < 0) return null;
+  var pts = [], c2 = goal; while(c2 !== prev[c2]){ var l2 = c2 >= N ? 1 : 0, r2 = c2 - l2*N, x2 = r2 % W, y2 = (r2 - x2)/W; pts.unshift({x:home.ox + x2 - M - plan.w/2 + .5, z:home.oz + y2 - M - plan.h/2 + .5, l:l2}); c2 = prev[c2]; }
+  return pts;
 };
 // breadth-first path on the ground floor (and the yard cells around the plan). Returns world points.
 P.path = function(home, ax, az, bx, bz){

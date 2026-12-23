@@ -76,7 +76,8 @@
   function openGarage(from){
     gFrom = from; var p = S.p, P = profs[p], L = look(p), R = KC.racer(P.racer), tabs = garage.querySelector('#gtabs'), body = garage.querySelector('#gbody'), hint = garage.querySelector('#ghint'), bar = garage.querySelector('#gbar');
     garage.querySelector('#gname').innerHTML = (from === 'title' ? '<span style="color:' + KC.PCOL[p] + '">Player ' + (p + 1) + '</span> &middot; ' : '') + R.name;
-    function redo(){ saveProfs(); A.preview.set(M.profile(p)); }
+    var hintNext = '';
+    function redo(){ saveProfs(); A.preview.set(M.profile(p)); hint.textContent = hintNext; hintNext = ''; }
     function opts(titleText, n, cur, cell, pick, kind, cls){
       el('h3', '', titleText, body); var g = el('div', 'opts', null, body);
       for(var i = 0; i < n; i++)(function(i){ var lk = kind && locked(kind, i), b = btn(cell(i), 'opt ' + (cls || '') + (i === cur() ? ' sel' : '') + (lk ? ' lock' : ''), function(){ if(lk){ hint.textContent = 'Locked! Find hidden tokens on the tracks or win a cup to open it.'; return; } pick(i); Array.prototype.forEach.call(g.children, function(c){ c.classList.remove('sel'); }); b.classList.add('sel'); hint.textContent = ''; redo(); }, g); if(!b.textContent.trim() && !b.querySelector('img[alt]:not([alt=""])')) b.setAttribute('aria-label', titleText + ' ' + (i + 1)); })(i);
@@ -90,7 +91,7 @@
         opts('Hat', KC.HATS.length, function(){ return L.hat; }, function(i){ return i ? '<img alt="' + KC.HATS[i] + '" src="sprites/hat-' + i + '.webp">' : 'None'; }, function(i){ L.hat = i; }, 'hat');
       } else if(gTab === 1){
         opts('Kart', KC.KARTS.length, function(){ return L.kart; }, function(i){ return '<img alt="' + KC.KARTS[i] + '" src="sprites/kart-' + i + '.webp">'; }, function(i){ L.kart = i; }, 'kart');
-        opts('Wheels', KC.WHEELS.length, function(){ return L.wheels; }, function(i){ return KC.WHEELS[i].n; }, function(i){ L.wheels = i; }, 'wheel');
+        opts('Wheels', KC.WHEELS.length, function(){ return L.wheels; }, function(i){ return KC.HAVE && KC.HAVE.wheels ? '<img alt="' + KC.WHEELS[i].n + '" src="sprites/wheel-' + i + '.webp">' : KC.WHEELS[i].n; }, function(i){ L.wheels = i; hintNext = KC.WHEELS[i].n; }, 'wheel', KC.HAVE && KC.HAVE.wheels ? 'wh' : '');
       } else {
         opts('Paint', KC.PAINTS.length, function(){ return KC.PAINTS.indexOf(L.paint); }, function(i){ return sw(KC.PAINTS[i]); }, function(i){ L.paint = KC.PAINTS[i]; }, null, 'sw');
         opts('Pattern', KC.PATTERNS.length, function(){ return L.pattern; }, function(i){ return KC.PATTERNS[i]; }, function(i){ L.pattern = i; }, null, 'sw');
@@ -111,9 +112,32 @@
   var pick = A.addScreen('pick', 'dim');
   function head(text, sub){ pick.innerHTML = '<h2>' + text + '</h2>' + (sub ? '<p class="sub">' + sub + '</p>' : ''); var g = el('div', 'grid', null, pick); var bar = el('div', 'row', null, pick); btn('Back', 'btn alt sm', function(){ S.p = S.n - 1; openRacers(); }, bar).setAttribute('data-back', ''); return g; }
   function openCups(){
-    var g = head('Pick a cup', KC.CLASSES[S.cls].n + ' speed' + (S.mirror ? ', mirror tracks' : '')), cups = KC.load('cups', {}); g.style.gridTemplateColumns = 'repeat(3,1fr)'; g.style.alignContent = 'center';
+    var g = head('Pick a cup', KC.CLASSES[S.cls].n + ' speed' + (S.mirror ? ', mirror tracks' : '')), cups = KC.load('cups', {}); g.style.gridTemplateColumns = 'repeat(4,1fr)'; g.style.alignContent = 'center';
     KC.CUPS.forEach(function(c){ var best = cups[c.id], b = btn('<img alt="" src="sprites/' + c.img + '.webp">' + (best && best.place <= 3 ? '<img class="medal" alt="" src="sprites/medal-' + best.place + '.webp">' : '') + '<span class="t">' + c.name + '</span><small>' + c.tracks.length + ' races' + (best ? ' &middot; best: ' + ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'][best.place - 1] : '') + '</small>', 'card cup', function(){ startGP(c); }, g); });
+    btn('<img alt="" src="sprites/item-box.webp"><span class="t">My Cup</span><small>Pick 3 to 5 tracks,<br>your own ones too</small>', 'card cup', function(){ openMyCup(); }, g);
     A.show('pick');
+  }
+  // every track that can be raced: the ten built-in ones and the ones saved in the Track Builder
+  function allTracks(){
+    var out = KC.TRACKS.map(function(t, i){ return {def:t, key:t.id, img:'sprites/track-' + (i < 9 ? '0' : '') + (i + 1) + '.webp', tag:'' + (i + 1)}; });
+    KC.Builder.list().forEach(function(t, i){ var def = KC.Builder.def(t, i); if(def.ok) out.push({def:def, key:def.id, img:KC.Builder.thumb(t, 240, 160), tag:'My'}); });
+    return out;
+  }
+  // My Cup: tap 3 to 5 tracks in the order to race them
+  function openMyCup(){
+    var all = allTracks(), sel = (KC.load('mycup', []) || []).filter(function(k){ return all.some(function(t){ return t.key === k; }); }).slice(0, 5), cards = {};
+    pick.innerHTML = '<h2>My Cup</h2><p class="sub" id="mcsub"></p>'; var g = el('div', 'grid', null, pick); g.style.gridTemplateColumns = 'repeat(5,1fr)';
+    var bar = el('div', 'row', null, pick), sub = pick.querySelector('#mcsub');
+    btn('Back', 'btn alt sm', function(){ openCups(); }, bar).setAttribute('data-back', '');
+    btn('Clear', 'btn alt sm', function(){ sel = []; sync(); }, bar);
+    var go = btn('Start My Cup', 'btn go sm', function(){ if(sel.length < 3) return; KC.save('mycup', sel); startGP({id:'mycup', own:true, name:'My Cup', img:'medal-1', tracks:sel.map(function(k){ return all.filter(function(t){ return t.key === k; })[0].def; })}); }, bar);
+    function sync(){
+      all.forEach(function(t){ var n = sel.indexOf(t.key), c = cards[t.key]; c.classList.toggle('sel', n >= 0); c.setAttribute('aria-pressed', n >= 0); c.querySelector('.ord').textContent = n >= 0 ? n + 1 : ''; });
+      go.disabled = sel.length < 3;
+      sub.textContent = sel.length < 3 ? 'Tap 3 to 5 tracks in the order you want to race them. ' + sel.length + ' picked so far.' : sel.length + ' races picked. ' + (sel.length < 5 ? 'Add more or start!' : 'That is a full cup. Start!');
+    }
+    all.forEach(function(t){ cards[t.key] = btn('<img alt="" src="' + t.img + '"><span class="n">' + t.tag + '</span><span class="ord"></span><span class="t">' + t.def.name + '</span>', 'card', function(){ var n = sel.indexOf(t.key); if(n >= 0) sel.splice(n, 1); else if(sel.length < 5) sel.push(t.key); else KC.toast('Five tracks is a full cup. Tap one to take it out.'); sync(); }, g); });
+    sync(); A.show('pick');
   }
   function openPick(kind){
     var arena = kind === 'arena', g = head(arena ? 'Pick an arena' : 'Pick a track', arena ? '' : MODES[S.mode] + ' &middot; ' + KC.CLASSES[S.cls].n), recs = KC.load('records', {}); g.style.gridTemplateColumns = arena ? 'repeat(3,1fr)' : 'repeat(5,1fr)'; if(arena) g.style.alignContent = 'center';
@@ -139,7 +163,7 @@
   function startBattle(a){ S.def = a; A.start({mode:'battle', battle:S.battle, def:a, cls:1, players:players(), quit:toMenu, restart:function(){ startBattle(a); }, onEnd:function(res, G){ showResults(res, G, {title:(res[0].human >= 0 ? (S.n > 1 ? 'Player ' + (res[0].human + 1) : 'You') + ' won!' : res[0].name + ' wins!'), again:function(){ startBattle(a); }}); }}); }
   function startGP(cup){ S.gp = {cup:cup, i:0, pts:{}, field:null}; gpRace(); }
   function gpRace(){
-    var gp = S.gp, def = KC.TRACKS[gp.cup.tracks[gp.i]];
+    var gp = S.gp, def = gp.cup.tracks[gp.i]; if(typeof def === 'number') def = KC.TRACKS[def];
     A.start({mode:'gp', def:def, cls:S.cls, mirror:S.mirror, players:players(), field:gp.field, quit:toMenu, onEnd:function(res, G){
       gp.field = G.field; res.forEach(function(r, i){ r.add = KC.POINTS[i] || 0; gp.pts[r.racer] = (gp.pts[r.racer] || 0) + r.add; r.total = gp.pts[r.racer]; });
       saveRecord(res, G); gp.i++;
@@ -150,9 +174,9 @@
   function gpEnd(){
     var gp = S.gp, rows = Object.keys(gp.pts).map(function(id){ return {racer:id, name:KC.racer(id).name, total:gp.pts[id], human:-1}; }).sort(function(a, b){ return b.total - a.total; });
     var best = 9; for(var i = 0; i < S.n; i++) rows.forEach(function(r, j){ if(r.racer === profs[i].racer){ r.human = i; best = Math.min(best, j + 1); } });
-    var cups = KC.load('cups', {}), old = cups[gp.cup.id], before = unlockedN(); if(!old || best < old.place) cups[gp.cup.id] = {place:best, cls:S.cls}; KC.save('cups', cups);
+    var cups = KC.load('cups', {}), old = cups[gp.cup.id], before = unlockedN(); if(!gp.cup.own && (!old || best < old.place)){ cups[gp.cup.id] = {place:best, cls:S.cls}; KC.save('cups', cups); }   // My Cup wins no trophies or parts
     A.stop(); KC.sfx(best <= 3 ? 'finish' : 'lose');
-    showResults(rows, null, {title:gp.cup.name + ': ' + (best === 1 ? 'You won the cup!' : best <= 3 ? 'On the podium!' : 'Final standings'), img:best <= 3 ? 'sprites/' + (best === 1 ? gp.cup.img : 'medal-' + best) + '.webp' : null, final:true, again:function(){ startGP(gp.cup); }});
+    showResults(rows, null, {title:gp.cup.name + ': ' + (best === 1 ? 'You won the cup!' : best <= 3 ? 'On the podium!' : 'Final standings'), img:best <= 3 ? 'sprites/' + (best === 1 && !gp.cup.own ? gp.cup.img : 'medal-' + best) + '.webp' : null, final:true, again:function(){ startGP(gp.cup); }});
     if(unlockedN() > before) KC.toast('New kart parts unlocked in the Garage!', 4);
   }
   function saveRecord(res, G){
@@ -169,14 +193,16 @@
   // ---- results
   var results = A.addScreen('results', 'dim');
   function showResults(rows, G, o){
-    results.innerHTML = '<div id="resTop">' + (o.img ? '<img alt="" src="' + o.img + '">' : '') + '<h2>' + o.title + '</h2></div><div id="resList"></div>';
+    if(A.race) A.stop(true);   // the race is over: the garage picture comes back and the winner's kart dances on it
+    var win = rows[0], wprof = win.kart ? win.kart.prof : win.human >= 0 ? M.profile(win.human) : KC.aiProfile(win.racer);
+    results.innerHTML = '<div id="resTop">' + (o.img ? '<img alt="" src="' + o.img + '">' : '') + '<h2>' + o.title + '</h2></div><div id="resWrap"><div id="resWin"><div class="who"><img alt="" src="' + KC.reactSrc(win.racer, 'happy') + '"><span><small>' + (G && G.mode === 'tt' ? 'Victory dance: ' : 'Winner! Dance: ') + KC.DANCES[KC.danceOf(win.racer)] + '</small>' + win.name + '</span></div></div><div id="resList"></div></div>';
     var list = results.querySelector('#resList'), ord = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'];
     rows.forEach(function(r, i){
       var extra = '';
       if(G && G.battle) extra = G.battle === 'coins' ? r.coins + ' coins' : r.out ? 'out' : r.balloons + ' balloons';
       else if(G && G.mode === 'tt') extra = 'best lap ' + (r.best ? KC.fmtTime(r.best) : '-');
       else if(G) extra = r.time != null ? KC.fmtTime(r.time) : r.out ? 'knocked out' : '';
-      el('div', 'res' + (r.human >= 0 ? ' me' : ''), '<span class="pl">' + ord[i] + '</span>' + faceImg(r.racer) + '<span>' + r.name + (r.human >= 0 && S.n > 1 ? ' <b style="color:' + KC.PCOL[r.human] + ';text-shadow:0 1px 2px #000">P' + (r.human + 1) + '</b>' : '') + '</span><span>' + extra + '</span><span class="pt">' + (r.total != null ? (r.add != null ? '+' + r.add + ' = ' : '') + r.total + ' pts' : '') + '</span>', list);
+      el('div', 'res' + (r.human >= 0 ? ' me' : ''), '<span class="pl">' + ord[i] + '</span><img alt="" src="' + KC.reactSrc(r.racer, i === 0 || (i < 3 && rows.length > 4) ? 'happy' : i === rows.length - 1 && rows.length > 1 ? (r.racer === 'courtnee' ? 'lose' : 'dizzy') : i > 2 ? 'lose' : '') + '">' + '<span>' + r.name + (r.human >= 0 && S.n > 1 ? ' <b style="color:' + KC.PCOL[r.human] + ';text-shadow:0 1px 2px #000">P' + (r.human + 1) + '</b>' : '') + '</span><span>' + extra + '</span><span class="pt">' + (r.total != null ? (r.add != null ? '+' + r.add + ' = ' : '') + r.total + ' pts' : '') + '</span>', list);
     });
     var bar = el('div', 'row', null, results);
     if(o.next) btn(o.nextLabel, 'btn go', o.next, bar);
@@ -184,7 +210,10 @@
     if(!o.next && !o.final && S.mode !== 'gp') btn(S.mode === 'battle' ? 'Other arena' : 'Other track', 'btn alt', function(){ A.stop(); openPick(S.mode === 'battle' ? 'arena' : 'track'); }, bar);
     btn('Menu', 'btn alt', toMenu, bar).setAttribute('data-back', '');
     A.show('results');
+    A.preview.set(wprof, KC.danceOf(win.racer)); A.preview.show(true, [0.01, 0.14, 0.36, 0.6]);
   }
+
+  if(KC.debug) M.showResults = showResults;   // lets a test put up the results screen without racing
 
   // ---- trophies and records
   var troph = A.addScreen('trophies', 'dim');
@@ -231,7 +260,7 @@
       btn(cfg.mode === 'test' ? 'Back to the builder' : 'Quit to menu', 'btn alt', function(){ A.stop(); (cfg.quit || toMenu)(); }, r);
       soundRows(body); el('p', 'sub', BACK, body);
     }
-    if(id !== 'garage') A.preview.show(false);
+    if(id !== 'garage' && id !== 'results') A.preview.show(false);
     showBase(id, keep);
   };
   A.addScreen('loading', 'dim').innerHTML = '<div style="flex:1;display:flex;align-items:center"><h2>Get ready...</h2></div>';
@@ -242,7 +271,7 @@
   document.addEventListener('visibilitychange', function(){ if(document.hidden && A.race && !A.paused && A.race.state === 'run') A.pause(true); });
   var t = q.get('race');
   if(KC.debug && t){   // testing shortcut: ?debug&race=<track or arena id>&mode=..&n=2&auto&speed=4
-    var def = KC.TRACKS.filter(function(d){ return d.id === t; })[0] || KC.ARENAS.filter(function(d){ return d.id === t; })[0] || KC.TRACKS[0];
+    var def = KC.TRACKS.filter(function(d){ return d.id === t; })[0] || KC.ARENAS.filter(function(d){ return d.id === t; })[0] || (/^custom\d$/.test(t) && KC.Builder.list()[+t.slice(6)] ? KC.Builder.def(KC.Builder.list()[+t.slice(6)], +t.slice(6)) : KC.TRACKS[0]);
     S.n = +(q.get('n') || 1); S.mode = q.get('mode') || 'race'; S.cls = +(q.get('cls') || 1); S.def = def; S.battle = q.get('battle') || 'balloon';
     if(S.mode === 'battle') startBattle(def); else if(S.mode === 'gp') startGP(KC.CUPS[0]); else startRace(def);
   } else A.show('title');

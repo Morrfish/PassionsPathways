@@ -14,6 +14,7 @@ var T = {};
     'c-mouse c-cardinal c-bluejay c-butterfly c-dog c-squirrel v-robot v-monster v-off ' +
     'k-cup k-pen k-plant k-remote k-mail k-salt k-balm k-frame t-treat t-mouse t-yarn t-jingle t-wand t-catnip t-sock t-bowl ' +
     'n-bed n-basket n-box n-sill n-laptop n-clothes b-big b-medium b-shoe b-tissue b-bowl b-gift ' +
+    'uc-stand uc-walk uc-sit uc-pet uc-wow uc-treat ' +
     'bg-living bg-kitchen bg-bedroom bg-kids bg-laundry bg-stairs bg-yard bg-street bg-night').split(' ');
   var IMG = T.IMG = {};
   T.load = function(done){
@@ -34,6 +35,9 @@ var T = {};
   var saveT = 0;
   T.save = function(){ if(saveT) return; saveT = setTimeout(function(){ saveT = 0; try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }, 300); };
   T.count = function(o){ var n = 0; for(var k in o) if(o[k]) n++; return n; };
+  // Uncle Courtnee's lap and his gift are bonuses: they never count toward the 20 nap spots or the 5 gifts
+  T.napCount = function(){ return T.count(S.naps) - (S.naps['lap-courtnee'] ? 1 : 0); };
+  T.giftCount = function(){ return T.count(S.gifts) - (S.gifts.jingle ? 1 : 0); };
 
   // ---------- sound (all made in code) ----------
   var AC = null, master = null;

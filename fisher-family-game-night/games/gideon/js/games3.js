@@ -5,26 +5,27 @@ var G = window.G, clamp = G.clamp, lerp = G.lerp, rnd = G.rnd;
 
 // ---------- 11. Goal Line Stand: tap fast to shove them back. ----------
 G.reg({name:'Goal Line Stand', loser:'w-dizzy', winText:'THEY SHALL NOT PASS!',
-  how:'The Wolverines are one yard from the end zone. Not today! Tap as fast as you can to shove their line back, three downs in a row. They push harder every down.',
+  how:'The Wolverines are one yard from the end zone. Not today! Tap as fast as you can to shove their line back, five downs in a row. Uncle Courtnee is yelling from the end zone. They push harder every down.',
   ctl:{t:'Tap, tap, tap anywhere as fast as you can!', k:'Hammer <kbd>Space</kbd> as fast as you can!', p:'Hammer <kbd>A</kbd> as fast as you can!'},
   make:function(){
-    var W = G.W, H = G.H, gy = H - 38, p = .45, n = 0, RATE = [.085, .115, .145], t = 0, rest = 1, puff = [], done = false, taps = 0;
+    var W = G.W, H = G.H, gy = H - 38, P0 = .3, p = P0, n = 0, DOWNS = 5, RATE = [.075, .085, .095, .105, .115], fails = 0, t = 0, rest = 1, puff = [], done = false, taps = 0;
     function push(){ if(done || rest > 0) return; p += .034; taps++; puff.push({x:lerp(W * .2, W * .8, p), y:gy - rnd(0, 20), t:0}); if(taps % 2 === 0) G.tone(180 + p * 200, .05, 'square', .1); }
     return {
       dbg:function(){ return {p:p, n:n, rest:rest}; },
-      hud:function(){ return 'Down ' + Math.min(3, n + 1) + ' of 3'; },
+      hud:function(){ return 'Down ' + Math.min(DOWNS, n + 1) + ' of ' + DOWNS; },
       hint:function(){ return rest > 0 || done ? null : G.say({t:'TAP TAP TAP!', k:'Hammer SPACE!', p:'Hammer A!'}); },
       down:function(){ push(); }, press:function(b){ if(b === 'a' || b === 'b' || b === 'x' || b === 'y') push(); },
       update:function(dt){
         t += dt; puff.forEach(function(q){ q.t += dt; }); puff = puff.filter(function(q){ return q.t < .4; });
         if(done) return; if(rest > 0){ rest -= dt; if(rest <= 0) G.sfx('whistle'); return; }
-        p -= RATE[n] * (1 + .7 * Math.sin(t * 1.9)) * dt;
-        if(p >= 1){ n++; G.sfx('good'); G.sfx('cheer'); G.shake(6); if(n >= 3){ done = true; G.toast('STOPPED THEM COLD!', '#ffd84a'); setTimeout(G.win, 800); } else { G.toast('STOPPED! Down ' + (n + 1) + ' is coming...', '#ffd84a', 1.1); p = .45; rest = 1.3; } }
-        else if(p <= 0){ G.sfx('bad'); G.toast('Flag on the Wolverines! Replay the down. Dig in!', '#fff', 1.2); p = .45; rest = 1.3; }
+        p -= RATE[n] * Math.pow(.82, fails) * (1 + .7 * Math.sin(t * 1.9)) * dt;   // every replayed down they push a little less hard, so nobody gets stuck
+        if(p >= 1){ n++; G.sfx('good'); G.sfx('cheer'); G.shake(6); if(n >= DOWNS){ done = true; G.toast('STOPPED THEM COLD!', '#ffd84a'); setTimeout(G.win, 800); } else { G.toast('STOPPED! Down ' + (n + 1) + ' is coming...', '#ffd84a', 1.1); p = P0; rest = 1.3; } }
+        else if(p <= 0){ G.sfx('bad'); G.toast('Flag on the Wolverines! Replay the down. Dig in!', '#fff', 1.2); fails++; p = P0; rest = 1.3; }
       },
       draw:function(c){
         G.bg('bg-field-side'); var ex = W * .2, cx = lerp(ex, W * .8, clamp(p, 0, 1)), sh = rest > 0 || done || G.RM ? 0 : Math.sin(t * 40) * 1.5;
         c.fillStyle = 'rgba(186,12,47,.7)'; c.fillRect(0, gy - 64, ex, H); c.fillStyle = '#fff'; c.fillRect(ex - 3, gy - 64, 6, H); c.save(); c.translate(ex / 2, gy - 44); G.text('O-H-I-O', 0, 0, Math.min(20, ex * .26), '#fff'); c.restore();
+        G.uncle('cheer', Math.max(34, ex * .45), gy - 60 - (G.RM ? 0 : Math.abs(Math.sin(t * 7)) * 8), 92);   // Uncle Courtnee, on the sideline behind the end zone
         G.spr('w-line', cx + 200, gy + 4, 104, {a:.95}); G.spr('w-run-' + (Math.floor(t * 8) % 4), cx + 128 - sh, gy + 4, 108); G.spr('b-rec-run', cx - 120 + sh, gy + 2, 100);
         G.shadow(cx + 52, gy, 34); G.spr('w-tackler', cx + 56 - sh, gy + 4, 112);
         G.shadow(cx - 42, gy, 34); G.spr('g-push', cx - 44 + sh, gy + 4, 124); G.tag(cx - 44, gy + 20);
@@ -41,12 +42,12 @@ G.reg({name:'Snow Game', loser:'w-mascot-cry', winText:'SNOW PROBLEM!',
   how:'It is a blizzard! The field is slippery, so Gideon cannot stop quickly. Run for 100 yards before the clock runs out, but be going SLOW when you cross the shiny blue ice or you will slip.',
   ctl:{t:'Hold to run. Let go to slide. Hold the BRAKE corner to slow down faster.', k:'Hold <kbd>&rarr;</kbd> or <kbd>Space</kbd> to run, <kbd>&larr;</kbd> to brake.', p:'Hold <kbd>A</kbd> or stick right to run, <kbd>B</kbd> or stick left to brake.'},
   make:function(){
-    var W = G.W, H = G.H, gy = H - 40, px = Math.min(130, W * .28), LEN = 8200, SAFE = 215, d = 0, v = 0, time = 55, hold = false, brake = false, ice = [], fall = 0, done = false, flakes = [], x = 900;
+    var W = G.W, H = G.H, gy = H - 40, px = Math.min(130, W * .28), LEN = 11000, SAFE = 215, d = 0, v = 0, time = 75, hold = false, brake = false, ice = [], fall = 0, done = false, flakes = [], x = 900;
     while(x < LEN - 500){ var l = rnd(170, 250); ice.push({x:x, l:l}); x += l + rnd(520, 820); }
     for(var i = 0; i < (G.RM ? 0 : 50); i++) flakes.push({x:Math.random(), y:Math.random(), s:rnd(.2, .6), r:rnd(1.5, 3.5)});
     return {
       dbg:function(){ var nx = 1e9; ice.forEach(function(p){ if(!p.used && p.x + p.l > d) nx = Math.min(nx, p.x - d); }); return {v:v, d:d, ice:nx, time:time, fall:fall}; },
-      hud:function(){ return Math.max(0, Math.round((LEN - d) / 82)) + ' yds   ' + Math.max(0, Math.ceil(time)) + ' s'; },
+      hud:function(){ return Math.max(0, Math.round((LEN - d) / 110)) + ' yds   ' + Math.max(0, Math.ceil(time)) + ' s'; },
       down:function(px_, py_){ if(px_ < 130 && py_ > H - 270 && py_ < H - 180) brake = true; else hold = true; }, up:function(){ hold = false; brake = false; },
       update:function(dt){
         if(done) return; time -= dt; if(time <= 0){ G.retry('Out of time! Line up again!'); done = true; return; }
@@ -86,7 +87,7 @@ G.reg({name:'Two-Minute Drill', loser:'w-coach', winText:'TOUCHDOWN WITH NO TIME
     var PLAYS = [{n:'QUICK PASS', s:'gets rid of it before a rush'}, {n:'RUN UP THE MIDDLE', s:'when they back way off'}, {n:'SWEEP OUTSIDE', s:'goes around a crowd in the middle'}, {n:'DEEP BOMB', s:'when nobody is guarding deep'}];
     var yard = 10, clock = 120, read, opts, sel = 0, st = 'pick', rt = 0, res = null, lastLook = '', cards = [], done = false, from = 10;
     function deal(){ do{ read = G.pick(READS); } while(read.look === lastLook); lastLook = read.look; var o = [0, 1, 2, 3].filter(function(i){ return i !== read.right; }); o.splice(Math.floor(Math.random() * 3), 1); o.push(read.right); o.sort(function(){ return Math.random() - .5; }); opts = o; sel = 0; st = 'pick'; }
-    function choose(i){ if(st !== 'pick' || done) return; sel = i; var ok = opts[i] === read.right, g = ok ? Math.round(read.right === 3 ? rnd(20, 28) : rnd(12, 18)) : Math.round(rnd(0, 2)); from = yard; res = {ok:ok, g:Math.min(g, 100 - yard)}; clock -= ok ? 5 : 10; st = 'run'; rt = 0; G.sfx(ok ? 'good' : 'bad'); if(ok) G.sfx('throw'); }
+    function choose(i){ if(st !== 'pick' || done) return; sel = i; var ok = opts[i] === read.right, g = ok ? Math.round(read.right === 3 ? rnd(12, 16) : rnd(7, 10)) : Math.round(rnd(0, 2)); from = yard; res = {ok:ok, g:Math.min(g, 100 - yard)}; clock -= ok ? 3 : 6; st = 'run'; rt = 0; G.sfx(ok ? 'good' : 'bad'); if(ok) G.sfx('throw'); }
     deal();
     var D = {};
     return {
@@ -97,7 +98,7 @@ G.reg({name:'Two-Minute Drill', loser:'w-coach', winText:'TOUCHDOWN WITH NO TIME
       press:function(b){ if(b === 'up' || b === 'left') sel = (sel + 2) % 3; else if(b === 'down' || b === 'right') sel = (sel + 1) % 3; else if(b === 'a') choose(sel); },
       update:function(dt){
         if(done) return;
-        if(st === 'pick'){ clock -= dt * 2; }
+        if(st === 'pick'){ clock -= dt * .9; }
         else { rt += dt; yard = from + res.g * clamp(rt / .8, 0, 1); if(rt > 1.5){ yard = from + res.g; if(yard >= 100){ done = true; G.toast('TOUCHDOWN!', '#ffd84a'); G.sfx('cheer'); setTimeout(G.win, 700); return; } deal(); } }
         if(clock <= 0 && !done){ done = true; G.retry('Out of time! Run the drill again!'); }
       },
@@ -136,10 +137,13 @@ G.reg({name:'Two-Minute Drill', loser:'w-coach', winText:'TOUCHDOWN WITH NO TIME
 
 // ---------- 14. Hail Mary: one long throw over the defenders. ----------
 G.reg({name:'Hail Mary', loser:'w-fan-sad', winText:'CAUGHT IT! UNBELIEVABLE!',
-  how:'One play left. Gideon heaves it all the way to the end zone... where Gideon is waiting to catch it! Hold to build power and watch the little map: let go when the gold dot is in the green zone. Keep it high over the jumping Wolverines.',
+  how:'Three plays left and a long way to go. Gideon heaves it down the field... where Gideon is waiting to catch it! Every throw is longer than the last, and the third one is for the end zone. Hold to build power and watch the little map: let go when the gold dot is in the green zone. Keep it high over the jumping Wolverines.',
   ctl:{t:'Hold to build power, slide up or down to aim, let go to throw.', k:'<kbd>&uarr;</kbd> <kbd>&darr;</kbd> aim, hold <kbd>Space</kbd> for power, let go to throw.', p:'Stick up/down aims, hold <kbd>A</kbd> for power, let go to throw.'},
   make:function(){
-    var W = G.W, H = G.H, gy = H - 40, QX = 110, TX = 1500, GR = 800, WORLD = 1700, ang = .9, pw = 0, charging = false, cdir = 1, ball = null, cam = WORLD - W, intro = 2.4, defs = [{x:820, ph:0}, {x:1070, ph:2}, {x:1290, ph:4}], res = 0, caught = false, sy0 = 0, a0 = 0, thr = 0, last = null;
+    var W = G.W, H = G.H, gy = H - 40, QX = 110, GR = 800, WORLD = 1700, EZ = 1500, rn = 0, nextT = 0,
+      RND = [{tx:900, defs:[{x:560, ph:0}]}, {tx:1200, defs:[{x:600, ph:0}, {x:930, ph:2}]}, {tx:1500, defs:[{x:820, ph:0}, {x:1070, ph:2}, {x:1290, ph:4}]}], TX = RND[0].tx, defs = RND[0].defs, ang = .9, pw = 0, charging = false, cdir = 1, ball = null, cam = 0, intro = 2.4, res = 0, caught = false, sy0 = 0, a0 = 0, thr = 0, last = null;
+    function camTo(){ return clamp(TX - W * .62, 0, WORLD - W); }
+    cam = camTo();
     function vel(){ return 700 + pw * 560; }
     function landX(){ var v = vel(), vx = Math.cos(ang) * v, vy = -Math.sin(ang) * v, y0 = -95, yT = -120, disc = vy * vy - 2 * GR * (y0 - yT), t = (-vy + Math.sqrt(Math.max(0, disc))) / GR; return QX + 20 + vx * t; }
     function reach(d){ return 150 + Math.max(0, Math.sin(G.t * 2.6 + d.ph)) * 105; }
@@ -147,25 +151,25 @@ G.reg({name:'Hail Mary', loser:'w-fan-sad', winText:'CAUGHT IT! UNBELIEVABLE!',
     function fire(){ if(!charging) return; charging = false; var v = vel(); ball = {x:QX + 20, y:gy - 95, vx:Math.cos(ang) * v, vy:-Math.sin(ang) * v, rot:0}; thr = .4; G.sfx('throw'); }
     function fail(msg){ last = ball.x; ball = null; res = 1.6; G.sfx('bad'); G.toast(msg, '#fff', 1.4); }
     return {
-      dbg:function(){ return {land:landX(), TX:TX, charging:charging, ball:!!ball, res:res, intro:intro, ang:ang, pw:pw, caught:caught, reach:defs.map(reach)}; },
-      hud:function(){ return caught ? 'CAUGHT!' : 'One play left!'; },
+      dbg:function(){ return {land:landX(), TX:TX, rn:rn, charging:charging, ball:!!ball, res:res, intro:intro, ang:ang, pw:pw, caught:caught, reach:defs.map(reach)}; },
+      hud:function(){ return caught ? 'CAUGHT!' : ['Three plays left!', 'Two plays left!', 'One play left!'][rn]; },
       hint:function(){ return intro > 0 ? 'That is a long way...' : null; },
       down:function(x, y){ sy0 = y; a0 = ang; start(); }, move:function(x, y){ if(charging) ang = clamp(a0 + (sy0 - y) * .005, .5, 1.25); }, up:function(){ fire(); },
       press:function(b){ if(b === 'a') start(); }, release:function(b){ if(b === 'a') fire(); },
       update:function(dt){
-        thr -= dt; if(intro > 0){ intro -= dt; cam = lerp(0, WORLD - W, clamp((intro - .4) / 1.6, 0, 1)); return; }
-        if(caught) return;
+        thr -= dt; if(intro > 0){ intro -= dt; cam = lerp(0, camTo(), clamp((intro - .4) / 1.6, 0, 1)); return; }
+        if(caught){ if(rn < 2){ nextT -= dt; if(nextT <= 0){ rn++; TX = RND[rn].tx; defs = RND[rn].defs; caught = false; intro = 2.2; pw = 0; last = null; } } return; }
         if(res > 0){ res -= dt; if(res <= 0){ cam = 0; pw = 0; } return; }
         if(!ball){ ang = clamp(ang - G.ay * dt * .7, .5, 1.25); cam = lerp(cam, 0, Math.min(1, dt * 6));
           if(charging){ pw += cdir * dt * .62; if(pw >= 1){ pw = 1; cdir = -1; } else if(pw <= 0){ pw = 0; cdir = 1; } } return; }
         for(var i = 0; i < 2 && ball; i++){ var h = dt / 2; ball.vy += GR * h; ball.x += ball.vx * h; ball.y += ball.vy * h; ball.rot += h * 10;
           for(var j = 0; j < defs.length && ball; j++){ var d = defs[j]; if(Math.abs(ball.x - d.x) < 28 && ball.y > gy - reach(d) && ball.y < gy - 30){ G.shake(6); G.sfx('hit'); fail('Batted down! Flag on the Wolverines: one more play. Throw it higher!'); } }
-          if(ball && ball.vy > 0 && ball.y >= gy - 120){ if(Math.abs(ball.x - TX) < 62){ caught = true; ball = null; G.sfx('good'); G.sfx('cheer'); G.toast('HE THREW IT TO HIMSELF!', '#ffd84a', 1.2); setTimeout(G.win, 1100); } else if(ball.y >= gy - 10 || Math.abs(ball.x - TX) > 62){ if(ball.y >= gy - 10) fail(ball.x < TX ? 'Too short! Flag on the Wolverines: one more play.' : 'Too far! Flag on the Wolverines: one more play.'); } } }
+          if(ball && ball.vy > 0 && ball.y >= gy - 120){ if(Math.abs(ball.x - TX) < 62){ caught = true; ball = null; G.sfx('good'); G.sfx('cheer'); if(rn < 2){ nextT = 1.6; G.toast(rn === 0 ? 'CAUGHT! Now throw it farther!' : 'CAUGHT! One more: the end zone!', '#ffd84a', 1.4); } else { G.toast('HE THREW IT TO HIMSELF!', '#ffd84a', 1.2); setTimeout(G.win, 1100); } } else if(ball.y >= gy - 10 || Math.abs(ball.x - TX) > 62){ if(ball.y >= gy - 10) fail(ball.x < TX ? 'Too short! Flag on the Wolverines: one more play.' : 'Too far! Flag on the Wolverines: one more play.'); } } }
         if(ball) cam = clamp(ball.x - W * .45, 0, WORLD - W);
       },
       draw:function(c){
         G.bg('bg-field-side', {scroll:cam});
-        var ez = TX - 110 - cam; c.fillStyle = 'rgba(186,12,47,.8)'; c.fillRect(ez, gy - 62, WORLD, 200); c.fillStyle = '#fff'; c.fillRect(ez - 3, gy - 62, 6, 200); if(ez < W) G.text('END ZONE', ez + 120, gy - 28, 24, '#fff');
+        var ez = EZ - 110 - cam; c.fillStyle = 'rgba(186,12,47,.8)'; c.fillRect(ez, gy - 62, WORLD, 200); c.fillStyle = '#fff'; c.fillRect(ez - 3, gy - 62, 6, 200); if(ez < W) G.text('END ZONE', ez + 120, gy - 28, 24, '#fff');
         defs.forEach(function(d){ var sx = d.x - cam, j = reach(d) - 150; G.shadow(sx, gy, 30 - j * .08); G.spr('w-top', sx, gy - j - 60, 118, {mid:true, rot:0}); });
         var tx = TX - cam; G.shadow(tx, gy, 30); G.spr(caught ? 'g-jump' : 'g-catch', tx, gy + 2 - (caught ? 20 : 0), caught ? 150 : 124); G.ring(tx, gy - 118, 28 + Math.sin(G.t * 6) * 3, 'rgba(53,224,106,.9)', 4);
         var qx = QX - cam; G.shadow(qx, gy, 30); G.spr('g-throw-' + (thr > .2 ? 2 : thr > 0 ? 3 : charging ? 1 : 0), qx, gy + 2, 124); G.tag(qx, gy + 18);
@@ -198,7 +202,7 @@ G.reg({name:'The Game', loser:'c-down', winText:'BUCKEYES WIN THE GAME!',
     }
     return self = {
       hearts:3, dbg:function(){ return {ph:ph, count:count, gx:gx, cx:cx, aimX:aimX, meter:meter, kickT:kickT, prog:prog, intro:intro, dizzy:dizzy, shots:shots.map(function(s){ return [s.tx, s.t]; }), t:t}; },
-      hud:function(){ return ['Dodge ' + count + ' of 8', 'Hits ' + count + ' of 3', 'Kicks ' + count + ' of 2', 'Push to the end zone!'][Math.min(3, ph)]; },
+      hud:function(){ return ['Dodge ' + count + ' of 10', 'Hits ' + count + ' of 4', 'Kicks ' + count + ' of 3', 'Push to the end zone!'][Math.min(3, ph)]; },
       hint:function(){ if(intro > 0 || done) return null; return [G.say({t:'Slide left and right to dodge his throws', k:'Arrows: dodge his throws', p:'Stick: dodge his throws'}), G.say({t:'Tap where he is GOING to be', k:'Arrows aim the gold mark, Space throws', p:'Stick aims the gold mark, A throws'}), G.say({t:'Tap when the marker is in the green', k:'Space when the marker is in the green', p:'A when the marker is in the green'}), G.say({t:'TAP TAP TAP!', k:'Hammer SPACE!', p:'Hammer A!'})][Math.min(3, ph)]; },
       down:function(x){ if(ph === 0) tx = x; else if(ph === 3) act(); }, move:function(x){ if(ph === 0) tx = x; }, up:function(){ tx = null; },
       tap:function(x){ if(ph === 1 || ph === 2) act(x); },
@@ -207,17 +211,17 @@ G.reg({name:'The Game', loser:'c-down', winText:'BUCKEYES WIN THE GAME!',
         t += dt; thr -= dt; dizzy -= dt; if(done) return; if(intro > 0){ intro -= dt; return; }
         if(ph === 0){
           if(tx != null) gx += clamp(tx - gx, -560 * dt, 560 * dt); gx += G.ax * 420 * dt; gx = clamp(gx, 40, W - 40); cx = lerp(cx, W / 2 + Math.sin(t * .9) * W * .2, dt * 3);
-          nextT -= dt; if(nextT <= 0 && count + shots.length < 8){ shots.push({t:0, x0:cx - 40, tx:clamp(gx + rnd(-20, 20), 30, W - 30)}); nextT = Math.max(.8, 1.3 - count * .05); G.sfx('throw'); }
+          nextT -= dt; if(nextT <= 0 && count + shots.length < 10){ shots.push({t:0, x0:cx - 40, tx:clamp(gx + rnd(-20, 20), 30, W - 30)}); nextT = Math.max(.8, 1.3 - count * .05); G.sfx('throw'); }
           shots.forEach(function(s){ s.t += dt / .95; if(s.t >= 1 && !s.end){ s.end = true; if(Math.abs(s.tx - gx) < 44){ self.hearts--; G.sfx('hit'); G.shake(9); G.toast('Ouch! Keep moving!', '#ffd84a', .7); if(self.hearts <= 0){ self.hearts = 3; count = 0; shots = []; nextT = 1.6; G.toast('Shake it off! Round 1 again!', '#ffd84a', 1.2); } } else { count++; G.sfx('tap'); } } });
-          shots = shots.filter(function(s){ return s.t < 1.25; }); if(count >= 8) nextPhase();
+          shots = shots.filter(function(s){ return s.t < 1.25; }); if(count >= 10) nextPhase();
         } else if(ph === 1){
-          gx = lerp(gx, W / 2, dt * 4); if(dizzy <= 0) cx = W / 2 + Math.sin(t * (1.3 + count * .3)) * W * .34; aimX = clamp(aimX + G.ax * 520 * dt, 30, W - 30);
+          gx = lerp(gx, W / 2, dt * 4); if(dizzy <= 0) cx = W / 2 + Math.sin(t * (1.3 + count * .22)) * W * .34; aimX = clamp(aimX + G.ax * 520 * dt, 30, W - 30);
           balls.forEach(function(b){ b.t += dt / .5; if(b.t >= 1 && !b.end){ b.end = true; if(Math.abs(b.tx - cx) < 74 && dizzy <= 0){ count++; dizzy = .7; G.sfx('hit'); G.shake(7); G.toast('BONK!', '#ffd84a', .5); } } });
-          balls = balls.filter(function(b){ return b.t < 1; }); if(count >= 3) nextPhase();
+          balls = balls.filter(function(b){ return b.t < 1; }); if(count >= 4) nextPhase();
         } else if(ph === 2){
           cx = lerp(cx, W / 2, dt * 4); gx = lerp(gx, W / 2, dt * 4);
-          if(kickT < 0){ meter += mdir * dt * (1.15 + count * .35); if(meter >= 1){ meter = 1; mdir = -1; } else if(meter <= 0){ meter = 0; mdir = 1; } }
-          else { kickT += dt; if(kickT > .95){ if(self.kickOk){ count++; dizzy = .8; G.sfx('hit'); G.shake(9); G.toast('RIGHT IN THE HELMET!', '#ffd84a', .7); } else { G.sfx('bad'); G.toast('He swatted it! Wait for the green.', '#fff', .9); } kickT = -1; if(count >= 2) nextPhase(); } }
+          if(kickT < 0){ meter += mdir * dt * (1.15 + count * .25); if(meter >= 1){ meter = 1; mdir = -1; } else if(meter <= 0){ meter = 0; mdir = 1; } }
+          else { kickT += dt; if(kickT > .95){ if(self.kickOk){ count++; dizzy = .8; G.sfx('hit'); G.shake(9); G.toast('RIGHT IN THE HELMET!', '#ffd84a', .7); } else { G.sfx('bad'); G.toast('He swatted it! Wait for the green.', '#fff', .9); } kickT = -1; if(count >= 3) nextPhase(); } }
         } else if(ph === 3){
           gx = lerp(gx, W / 2, dt * 4); prog = Math.max(0, prog - dt * .13);
           if(prog >= 1){ done = true; hp = 0; G.toast('TOUCHDOWN!!!', '#ffd84a', 1.3); G.sfx('cheer'); G.shake(10); setTimeout(G.win, 1200); }
@@ -233,7 +237,7 @@ G.reg({name:'The Game', loser:'c-down', winText:'BUCKEYES WIN THE GAME!',
           G.shadow(gx, gyy, 30 * sc); G.spr('g-up-' + (Math.floor(t * 10) % 4), gx, gyy + 4, 128 * sc); G.tag(gx, gyy + 18);
           var bw = Math.min(W - 40, 340); G.bar((W - bw) / 2, H * .3, bw, 24, prog, '#BA0C2F', 'PUSH!');
         } else {
-          G.shadow(cx, cy, chh * .3); G.spr(pose, cx, cy + 4, done ? chh * .55 : chh, {rot:wob, flip:ph === 1 && Math.cos(t * (1.3 + count * .3)) > 0});
+          G.shadow(cx, cy, chh * .3); G.spr(pose, cx, cy + 4, done ? chh * .55 : chh, {rot:wob, flip:ph === 1 && Math.cos(t * (1.3 + count * .22)) > 0});
           shots.forEach(function(q){ var k = Math.min(1, q.t); c.strokeStyle = 'rgba(227,18,60,' + (.4 + k * .6) + ')'; c.lineWidth = 5; c.beginPath(); c.ellipse(q.tx, gy - 4, 40 * (1.4 - k * .4), 13, 0, 0, 7); c.stroke(); if(q.t < 1) G.spr('i-ball-blue', lerp(q.x0, q.tx, k), lerp(cy - chh * .8, gy - 50, k) - Math.sin(k * Math.PI) * 70, lerp(18, 42, k), {mid:true, rot:k * 12}); });
           if(ph === 1 && (G.dev === 'pad' || G.dev === 'key')){ c.strokeStyle = '#ffd84a'; c.lineWidth = 5; c.beginPath(); c.arc(aimX, cy - chh * .5, 22, 0, 7); c.moveTo(aimX - 32, cy - chh * .5); c.lineTo(aimX + 32, cy - chh * .5); c.moveTo(aimX, cy - chh * .5 - 32); c.lineTo(aimX, cy - chh * .5 + 32); c.stroke(); }
           balls.forEach(function(b){ var k = Math.min(1, b.t); G.spr('i-ball', lerp(b.x0, b.tx, k), lerp(gy - 90, cy - chh * .5, k) - Math.sin(k * Math.PI) * 50, lerp(34, 18, k), {mid:true, rot:k * 14}); });

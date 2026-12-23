@@ -76,8 +76,8 @@
     var gi = d === 'solo' ? 0 : d.slice(0, 2) === 'gp' ? parseInt(d.slice(2), 10) : -1, p = gi >= 0 ? padN(gi) : null;
     if(p){
       var ax = p.axes[0] || 0; if(Math.abs(ax) > 0.16) analog = clamp((Math.abs(ax) - 0.16)/0.8, 0, 1)*(ax > 0 ? 1 : -1);
-      L |= pb(p, 14); R |= pb(p, 15); gas |= pb(p, 0) || pb(p, 7); brake |= pb(p, 1) || pb(p, 6); drift |= pb(p, 5) || pb(p, 2);
-      var it = pb(p, 4) || pb(p, 3), st = pb(p, 9), hn = pb(p, 12); if(it && !v.pIt) item = 1; v.pIt = it; if(st && !v.pSt) start = true; v.pSt = st; if(hn && !v.pHn) horn = 1; v.pHn = hn;
+      L |= pb(p, 14); R |= pb(p, 15); gas |= pb(p, 0) || pb(p, 7); brake |= pb(p, 1) || pb(p, 6); drift |= pb(p, 5) || pb(p, 3);   // RB (or Y) drifts
+      var it = pb(p, 2) || pb(p, 4), st = pb(p, 9), hn = pb(p, 12); if(it && !v.pIt) item = 1; v.pIt = it; if(st && !v.pSt) start = true; v.pSt = st; if(hn && !v.pHn) horn = 1; v.pHn = hn;
     }
     if(d === 'solo' && touchIn.on){
       if(Math.abs(touchIn.steer) > 0.02) analog = touchIn.steer;
@@ -145,9 +145,10 @@
   function buildHud(G){
     Array.prototype.slice.call(hud.querySelectorAll('.vp')).forEach(function(e){ e.remove(); });
     A.views = G.humans.map(function(k, i){
-      var e = KC.el('div', 'vp', '<div class="mud"></div><div class="flash"></div><div class="lap"></div><div class="extra"></div><button class="item" type="button" aria-label="Use item"><img alt=""><b></b><i class="gl gX">X</i><span></span></button><canvas class="map"></canvas><div class="wrong">WRONG WAY!</div><div class="big"></div><div class="msg"></div><div class="pos"></div>', hud);
+      var e = KC.el('div', 'vp', '<div class="mud"></div><div class="flash"></div><div class="lap"></div><div class="extra"></div><button class="item" type="button" aria-label="Use item"><img alt=""><b></b><i class="gl gX">X</i><span></span></button><canvas class="map"></canvas><div class="wrong">WRONG WAY!</div><div class="big"></div><div class="msg"></div><div class="react"><img alt=""></div><div class="pos"></div>', hud);
       var v = {kart:k, el:e, dev:G.cfg.devs[i], cam:new T.PerspectiveCamera(60, 1.6, 0.4, 1400), camH:k.h, F:new T.Vector3(Math.sin(k.h), 0, Math.cos(k.h)), U:new T.Vector3(0, 1, 0), fov:60, baseFov:60, c:{}, msgT:0, orbit:0};
-      ['mud', 'flash', 'lap', 'extra', 'item', 'map', 'wrong', 'big', 'msg', 'pos'].forEach(function(n){ v[n] = e.querySelector('.' + n); });
+      ['mud', 'flash', 'lap', 'extra', 'item', 'map', 'wrong', 'big', 'msg', 'pos', 'react'].forEach(function(n){ v[n] = e.querySelector('.' + n); });
+      v.reactImg = v.react.querySelector('img'); v.reactT = 0; v.lastRank = 0; v.leadT = 0;
       v.itemImg = v.item.querySelector('img'); v.itemN = v.item.querySelector('b'); v.itemT = v.item.querySelector('span');
       v.item.addEventListener('pointerdown', function(ev){ k.inp.itemTap = true; ev.preventDefault(); });
       return v;
@@ -177,6 +178,24 @@
   // sprites/have.js (written by tools/cut_art.py) says whether the real picture of Uncle Courtnee exists yet
   if(KC.HAVE && KC.HAVE.courtnee) faceCache.c = 'sprites/face-courtnee.webp';
 
+  // reaction faces: kind is 'happy', 'dizzy' or 'lose'. The family have happy and dizzy pictures, Uncle Courtnee has
+  // all three, and the weird racers (or a missing picture) fall back to the everyday portrait.
+  var FAMILY = {corbin:1, caleb:1, claire:1, erica:1, gideon:1};
+  KC.reactSrc = function(id, kind){
+    if(KC.HAVE && KC.HAVE.react && kind){
+      if(id === 'courtnee') return 'sprites/face-courtnee-' + kind + '.webp';
+      if(FAMILY[id] && kind !== 'lose') return 'sprites/face-' + id + '-' + kind + '.webp';
+    }
+    return KC.faceSrc(id);
+  };
+  // pop a racer's face up on a player's view for a moment
+  function react(v, kind){
+    if(!v || !v.react) return; var id = v.kart.R.id, src = KC.reactSrc(id, kind);
+    if(v.reactSrc !== src){ v.reactSrc = src; v.reactImg.src = src; }
+    v.react.className = 'react on ' + kind + (src === KC.faceSrc(id) ? ' plain' : ''); v.reactT = kind === 'dizzy' ? 1.6 : 1.3;
+  }
+  A.react = function(h, kind){ react(A.views[h], kind); };
+
   var ICONS = ['soda', 'bomb', 'pancake', 'chicken', 'mud', 'bubble', 'sneeze', 'mallow', 'magnet', 'triple'];
   function itemSrc(k, it){ return it === 'special' ? KC.faceSrc(k.R.id) : 'sprites/item-' + it + '.webp'; }
   function updateHud(G, v, dt){
@@ -204,6 +223,11 @@
     else if(G.state === 'end' || G.state === 'done') big = G.battle ? (k.rank === 1 ? 'WINNER!' : 'Game over') : '';
     set(v, 'big', big, function(t){ v.big.style.display = t ? 'block' : 'none'; v.big.innerHTML = t; v.big.style.fontSize = t.length > 4 ? 'calc(var(--v)*15)' : ''; });
     if(v.msgT > 0){ v.msgT -= dt; if(v.msgT <= 0) v.msg.style.opacity = 0; }
+    if(v.reactT > 0){ v.reactT -= dt; if(v.reactT <= 0) v.react.className = 'react'; }
+    // taking the lead in a race: a happy face (not more than once every few seconds)
+    v.leadT -= dt;
+    if(!G.battle && G.mode !== 'tt' && G.state === 'run' && G.time > 4 && !k.finished && !k.out){ if(k.rank === 1 && v.lastRank > 1 && v.leadT <= 0 && k.spin <= 0){ v.leadT = 8; react(v, 'happy'); v.msg.textContent = 'You took the lead!'; v.msg.className = 'msg good'; v.msg.style.opacity = 1; v.msgT = 1.8; } v.lastRank = k.rank; }
+    if(k.finished && !v.finFace && !G.battle){ v.finFace = true; react(v, G.mode === 'tt' || k.rank <= 3 ? 'happy' : 'lose'); v.reactT = 3; }
     v.flash.style.opacity = G.flash > 0 && !KC.reduced ? G.flash*2 : 0;
     // map
     v.mapT = (v.mapT || 0) - dt; if(v.mapT <= 0){ v.mapT = 0.09; drawMap(G, v); }
@@ -217,6 +241,8 @@
     else {
       x.lineJoin = 'round'; x.beginPath(); for(i = 0; i < tr.n; i += 2){ var p = tr.S[i].p; if(i) x.lineTo(X(p.x), Y(p.z)); else x.moveTo(X(p.x), Y(p.z)); } x.closePath();
       x.strokeStyle = 'rgba(0,0,0,.6)'; x.lineWidth = 7; x.stroke(); x.strokeStyle = '#fff'; x.lineWidth = 3.4; x.stroke();
+      var on = false, any = false; x.beginPath(); for(i = 0; i <= tr.n; i++){ var sb = tr.S[i % tr.n]; if(sb.bridge && !sb.loop){ if(on) x.lineTo(X(sb.p.x), Y(sb.p.z)); else { x.moveTo(X(sb.p.x), Y(sb.p.z)); on = true; any = true; } } else on = false; }
+      if(any){ x.lineCap = 'butt'; x.strokeStyle = 'rgba(0,0,0,.75)'; x.lineWidth = 7.5; x.stroke(); x.strokeStyle = '#ffe9a0'; x.lineWidth = 3.4; x.stroke(); }
       var s0 = tr.S[0]; x.strokeStyle = '#ffd23a'; x.lineWidth = 3; x.beginPath(); x.moveTo(X(s0.p.x - s0.n.x*9), Y(s0.p.z - s0.n.z*9)); x.lineTo(X(s0.p.x + s0.n.x*9), Y(s0.p.z + s0.n.z*9)); x.stroke();
     }
     for(i = G.order.length - 1; i >= 0; i--){ var k = G.order[i]; if(k.out) continue; var me = k === v.kart, r = me ? 5 : k.human >= 0 ? 4.4 : 3.2; x.beginPath(); x.arc(X(k.x), Y(k.z), r, 0, 7); x.fillStyle = k.human >= 0 ? KC.PCOL[k.human] : k.potato ? '#ff7a1a' : '#cfd6de'; x.fill(); x.lineWidth = me ? 2 : 1; x.strokeStyle = me ? '#fff' : '#20242c'; x.stroke(); }
@@ -224,7 +250,7 @@
   }
   function pushMsgs(G){
     while(G.msgs.length){ var m = G.msgs.shift(); if(m.h < 0){ var a = $('hudAll'); a.textContent = m.text; a.style.opacity = 1; clearTimeout(a._t); a._t = setTimeout(function(){ a.style.opacity = 0; }, 2200); continue; }
-      var v = A.views[m.h]; if(!v) continue; v.msg.textContent = m.text; v.msg.className = 'msg ' + m.cls; v.msg.style.opacity = 1; v.msgT = 2.2; }
+      var v = A.views[m.h]; if(!v) continue; if(m.face) react(v, m.face); v.msg.textContent = m.text; v.msg.className = 'msg ' + m.cls; v.msg.style.opacity = 1; v.msgT = 2.2; }
   }
 
   // ---- camera: behind the kart, swinging round to the front after the finish
@@ -271,7 +297,7 @@
   var PV = A.preview = {scene:new T.Scene(), cam:new T.PerspectiveCamera(36, 1, 0.5, 100), on:false, model:null, rect:[0, 0, 0.5, 1], spin:0.6};
   PV.scene.add(new T.HemisphereLight('#ffffff', '#8a8f9a', 2.2)); var pl = new T.DirectionalLight('#fff4dc', 2.2); pl.position.set(4, 8, 6); PV.scene.add(pl);
   (function(){ var b = new KC.Batch(); b.cyl(3.1, 0.3, 0, -0.15, 0, '#f2c400').cyl(2.8, 0.32, 0, -0.14, 0, '#3a3f48'); PV.scene.add(b.mesh()); })();
-  PV.set = function(prof){ if(PV.model){ PV.scene.remove(PV.model.group); PV.model.group.traverse(function(o){ if(o.geometry && o.geometry.type === 'BufferGeometry') o.geometry.dispose(); }); } PV.model = KC.makeKart(prof); PV.model.shadow.visible = false; PV.scene.add(PV.model.group); };
+  PV.set = function(prof, dance){ PV.dance = dance == null ? -1 : dance; PV.t = 0; if(PV.model){ PV.scene.remove(PV.model.group); PV.model.group.traverse(function(o){ if(o.geometry && o.geometry.type === 'BufferGeometry') o.geometry.dispose(); }); } if(PV.dance >= 0){ var cp = {cheer:true}; for(var ck in prof) cp[ck] = prof[ck]; prof = cp; } PV.model = KC.makeKart(prof); PV.model.shadow.visible = false; PV.scene.add(PV.model.group); };
   PV.show = function(on, rect){ PV.on = on; if(rect) PV.rect = rect; if(!on){ renderer.setScissorTest(false); renderer.clear(); } };
 
   // ---- main loop
@@ -302,10 +328,10 @@
       });
       if(A.views.length === 3){ var gx = A.fw/2, tv = A.tvCam || (A.tvCam = new T.PerspectiveCamera(50, 1, 1, 1400)), lead = G.order[0]; tv.aspect = (A.fw/2)/(A.fh/2); tv.updateProjectionMatrix(); tv.position.set(lead.x - 18, lead.y + 46, lead.z - 18); tv.up.set(0, 1, 0); tv.lookAt(lead.x, lead.y, lead.z); renderer.setViewport(gx, 0, A.fw/2, A.fh/2); renderer.setScissor(gx, 0, A.fw/2, A.fh/2); renderer.clear(); renderer.render(G.scene, tv); }
     } else if(PV.on && PV.model){
-      PV.model.group.rotation.y += dt*PV.spin;
+      if(PV.dance >= 0){ PV.t += dt; KC.dance(PV.model, PV.dance, PV.t, KC.reduced); } else PV.model.group.rotation.y += dt*PV.spin;
       var r = PV.rect, x = r[0]*A.fw, w = r[2]*A.fw, h = r[3]*A.fh, y2 = A.fh - r[1]*A.fh - h;
       renderer.setScissorTest(true); renderer.setViewport(x, y2, w, h); renderer.setScissor(x, y2, w, h); renderer.clear();
-      PV.cam.aspect = w/h; PV.cam.fov = PV.cam.aspect < 1 ? 46 : 36; PV.cam.updateProjectionMatrix(); PV.cam.position.set(0, 2.9, PV.cam.aspect < 1.25 ? 10.4 : 8.2); PV.cam.lookAt(0, 0.9, 0);
+      PV.cam.aspect = w/h; PV.cam.fov = PV.cam.aspect < 1 ? 46 : 36; PV.cam.updateProjectionMatrix(); PV.cam.position.set(0, 2.9, (PV.cam.aspect < 1.25 ? 10.4 : 8.2)*(PV.dance >= 0 ? 1.12 : 1)); PV.cam.lookAt(0, PV.dance >= 0 ? 1.15 : 0.9, 0);
       renderer.render(PV.scene, PV.cam);
     }
     pressed = {};

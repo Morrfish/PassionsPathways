@@ -133,6 +133,25 @@ sheet("family-react.png", 5, 2, ["bed-gideon", "bed-erica", "bed-claire", "bed-c
                                  "lap-gideon", "lap-erica", "lap-claire", "lap-caleb", "lap-corbin"], 260)
 sheet("critters.png", 3, 2, ["c-mouse", "c-cardinal", "c-bluejay", "c-butterfly", "c-dog", "c-squirrel"], 200)
 sheet("vacuum.png", 3, 1, ["v-robot", "v-monster", "v-off"], 300, extras=0.01)
+# ---- Uncle Courtnee, the visitor (round 2) ----
+# 3x2: standing, walking, sitting in a red chair, petting toward his lap, surprised, crouching with a treat.
+# Every pose is saved at ONE scale so the game can size him from the standing pose alone.
+def visitor(name, names, scale=0.62):
+    if ONLY and ONLY not in name: return
+    im = load(name)
+    if im is None: return
+    lab, blobs = label(im)
+    cw, ch = im.width / 3, im.height / 2
+    for i, n in enumerate(names):
+        c, r = i % 3, i // 3
+        mine = [b for b in blobs if int(b["cx"] // cw) == c and int(b["cy"] // ch) == r and b["n"] >= 6]
+        if not mine: print("EMPTY CELL", name, n); continue
+        box = (min(b["box"][0] for b in mine), min(b["box"][1] for b in mine), max(b["box"][2] for b in mine), max(b["box"][3] for b in mine))
+        cell = keep(im, lab, [b["id"] for b in mine]).crop(box)
+        cell = cell.resize((round(cell.width * scale), round(cell.height * scale)), Image.LANCZOS)
+        save(cell, n)
+visitor("courtnee-home.png", ["uc-stand", "uc-walk", "uc-sit", "uc-pet", "uc-wow", "uc-treat"])
+
 # ---- things ----
 sheet("knockables.png", 4, 2, ["k-cup", "k-pen", "k-plant", "k-remote", "k-mail", "k-salt", "k-balm", "k-frame"], 130)
 sheet("toys-treats.png", 4, 2, ["t-treat", "t-mouse", "t-yarn", "t-jingle", "t-wand", "t-catnip", "t-sock", "t-bowl"], 120)

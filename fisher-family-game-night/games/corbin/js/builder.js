@@ -4,9 +4,12 @@
   var A = KC.App, PI = Math.PI, B = KC.Builder = {cur:null, flip:false};
   var PIECES = B.PIECES = {
     straight:{n:'Straight', len:32}, gentle:{n:'Easy turn', turn:PI/4, r:44}, sharp:{n:'Sharp turn', turn:PI/2, r:24}, hill:{n:'Hill', len:56, hill:6.5},
-    jump:{n:'Jump', len:40, feat:'jump'}, loop:{n:'Loop', len:84, feat:'loop'}, tunnel:{n:'Tunnel', len:36, feat:'tunnel'}, boost:{n:'Boost', len:26, feat:'boost'}, items:{n:'Items', len:26, feat:'items'}
+    jump:{n:'Jump', len:40, feat:'jump'}, loop:{n:'Loop', len:84, feat:'loop'}, tunnel:{n:'Tunnel', len:36, feat:'tunnel'}, boost:{n:'Boost', len:26, feat:'boost'}, items:{n:'Items', len:26, feat:'items'},
+    bridge:{n:'Bridge', len:124, bridge:8}   // up a ramp, a long flat top that other road may pass under, and down again
   };
-  var ORDER = ['straight', 'gentle', 'sharp', 'hill', 'jump', 'loop', 'tunnel', 'boost', 'items'];
+  var ORDER = ['straight', 'gentle', 'sharp', 'hill', 'bridge', 'jump', 'loop', 'tunnel', 'boost', 'items'];
+  var CLEAR = 6;   // road this much higher than the road under it counts as a bridge, not a crash
+  function ramp(u){ var e = u < 0.3 ? u/0.3 : u > 0.7 ? (1 - u)/0.3 : 1; return e*e*(3 - 2*e); }
   B.list = function(){ return KC.load('tracks', []); };
   function blank(){ return {name:'My Track ' + (B.list().length + 1), theme:'backyard', pieces:[]}; }
 
@@ -20,6 +23,7 @@
       var P = PIECES[pc.k], s0 = s;
       if(P.turn){ var arc = P.turn*P.r, n = Math.round(arc/STEP), d = arc/n, dh = P.turn/n*(pc.l ? 1 : -1); for(k = 0; k < n; k++){ h += dh/2; x += Math.sin(h)*d; z += Math.cos(h)*d; h += dh/2; s += d; put(0); } }
       else if(P.hill) fwd(P.len, function(u){ return P.hill*Math.pow(Math.sin(PI*u), 2); });
+      else if(P.bridge) fwd(P.len, function(u){ return P.bridge*ramp(u); });
       else fwd(P.len);
       if(P.feat === 'jump') feats.push({t:'jump', s:s0 + P.len*0.45});
       else if(P.feat === 'loop') feats.push({t:'loop', s:s0 + 8});
@@ -41,9 +45,9 @@
     if(t.pieces.length < 3){ ok = false; why = 'Add at least 3 pieces.'; }
     else if(minR < 13){ ok = false; why = 'The way back to the start is too tight. Add or undo a piece.'; }
     else {
-      // the road may not run over itself
+      // the road may not run into itself; it may cross under the high flat top of a bridge
       var W2 = 19*19;
-      outer: for(i = 0; i < pts.length; i += 2){ for(var j = i + 2; j < pts.length; j += 2){ var along = Math.min(pts[j][3] - pts[i][3], s - (pts[j][3] - pts[i][3])); if(along < 46) continue; var dx = pts[i][0] - pts[j][0], dz = pts[i][1] - pts[j][1]; if(dx*dx + dz*dz < W2){ ok = false; why = 'The road runs into itself (red). Undo or turn the other way.'; B.clash = [pts[i], pts[j]]; break outer; } } }
+      outer: for(i = 0; i < pts.length; i += 2){ for(var j = i + 2; j < pts.length; j += 2){ var along = Math.min(pts[j][3] - pts[i][3], s - (pts[j][3] - pts[i][3])); if(along < 46) continue; var dx = pts[i][0] - pts[j][0], dz = pts[i][1] - pts[j][1]; if(dx*dx + dz*dz < W2 && Math.abs(pts[i][2] - pts[j][2]) < CLEAR){ ok = false; why = pts[i][2] > 1 || pts[j][2] > 1 ? 'Cross under the flat top of the bridge, not its ramps (red).' : 'The road runs into itself (red). Undo, turn the other way, or go over it with a Bridge.'; B.clash = [pts[i], pts[j]]; break outer; } } }
     }
     if(ok) B.clash = null;
     return {pts:pts, feats:feats, L:s, open:open, ok:ok, why:why};
@@ -74,6 +78,9 @@
     // the way back (dashed until the track is good)
     path(lay.open - 1, p.length); x.lineTo(X(0), Y(0)); x.strokeStyle = lay.ok ? '#fff' : 'rgba(255,255,255,.55)'; x.lineWidth = rw + 3; if(!lay.ok && !small) x.setLineDash([rw*0.8, rw*0.9]); x.stroke(); x.strokeStyle = lay.ok ? (t.theme === 'star' ? '#4a6ae8' : '#555b66') : 'rgba(60,66,76,.6)'; x.lineWidth = rw; x.stroke(); x.setLineDash([]);
     path(0, lay.open); x.strokeStyle = '#fff'; x.lineWidth = rw + 3; x.stroke(); x.strokeStyle = t.theme === 'star' ? '#4a6ae8' : t.theme === 'snow' ? '#9fc4e0' : '#555b66'; x.lineWidth = rw; x.stroke();
+    // a bridge top is drawn again on top, with dark edges, so it reads as going over the road below
+    var hi = false, anyHi = false; x.beginPath(); for(i = 0; i < lay.open; i++){ if(p[i][2] >= CLEAR){ if(hi) x.lineTo(X(p[i][0]), Y(p[i][1])); else { x.moveTo(X(p[i][0]), Y(p[i][1])); hi = true; anyHi = true; } } else hi = false; }
+    if(anyHi){ x.lineCap = 'butt'; x.strokeStyle = '#20242c'; x.lineWidth = rw + 5; x.stroke(); x.strokeStyle = '#ffe9a0'; x.lineWidth = rw + 1.5; x.stroke(); x.strokeStyle = t.theme === 'star' ? '#6a86ff' : '#7a808c'; x.lineWidth = rw - 1; x.stroke(); x.lineCap = 'round'; }
     // features
     function at(s){ for(var j = 1; j < p.length; j++) if(p[j][3] >= s) return p[j]; return p[p.length - 1]; }
     lay.feats.forEach(function(f){ var q = at(f.s != null ? f.s : (f.s0 + f.s1)/2), cx = X(q[0]), cy = Y(q[1]), r = Math.max(3, rw*0.42); x.beginPath();
@@ -92,8 +99,17 @@
   var scr = A.addScreen('builder', 'dim');
   scr.innerHTML = '<div id="bwrap"><div id="bmap"><canvas></canvas><div id="bmsg"></div></div><div id="bside"><div id="bpieces"></div><div class="row" id="brow1"></div><div class="row" id="brow2"></div><div id="bslots"></div></div></div>';
   var cv = scr.querySelector('canvas'), msg = scr.querySelector('#bmsg'), pcs = scr.querySelector('#bpieces'), row1 = scr.querySelector('#brow1'), row2 = scr.querySelector('#brow2'), slots = scr.querySelector('#bslots'), pcBtns = {}, flipB, themeB, testB, saveB;
+  function bridgeIcon(){
+    var c = document.createElement('canvas'); c.width = 128; c.height = 96; var x = c.getContext('2d');
+    x.lineCap = 'round'; x.strokeStyle = '#2c3138'; x.lineWidth = 30; x.beginPath(); x.moveTo(64, 92); x.lineTo(64, 6); x.stroke(); x.strokeStyle = '#6a7079'; x.lineWidth = 24; x.stroke();
+    x.strokeStyle = '#fff'; x.lineWidth = 3; x.setLineDash([8, 8]); x.beginPath(); x.moveTo(64, 92); x.lineTo(64, 6); x.stroke(); x.setLineDash([]);
+    x.fillStyle = '#8d9399'; x.fillRect(22, 58, 9, 30); x.fillRect(97, 58, 9, 30);
+    x.strokeStyle = '#7a1a22'; x.lineWidth = 34; x.beginPath(); x.moveTo(4, 70); x.quadraticCurveTo(64, 14, 124, 70); x.stroke(); x.strokeStyle = '#c8102e'; x.lineWidth = 28; x.stroke(); x.strokeStyle = '#59606a'; x.lineWidth = 20; x.stroke();
+    x.strokeStyle = '#ffd23a'; x.lineWidth = 3; x.setLineDash([9, 8]); x.beginPath(); x.moveTo(4, 70); x.quadraticCurveTo(64, 14, 124, 70); x.stroke();
+    return c.toDataURL();
+  }
   ORDER.forEach(function(k){
-    var b = KC.btn('<img alt="" src="sprites/' + (k === 'items' ? 'item-box' : 'piece-' + k) + '.webp">' + PIECES[k].n, 'pc', function(){ if(B.cur.pieces.length >= 40){ KC.toast('That is a lot of road! 40 pieces is the most.'); return; } B.cur.pieces.push({k:k, l:B.flip ? 1 : 0}); B.dirty = true; refresh(); }, pcs); pcBtns[k] = b;
+    var b = KC.btn('<img alt="" src="' + (k === 'bridge' ? bridgeIcon() : 'sprites/' + (k === 'items' ? 'item-box' : 'piece-' + k) + '.webp') + '">' + PIECES[k].n, 'pc', function(){ if(B.cur.pieces.length >= 40){ KC.toast('That is a lot of road! 40 pieces is the most.'); return; } B.cur.pieces.push({k:k, l:B.flip ? 1 : 0}); B.dirty = true; refresh(); }, pcs); pcBtns[k] = b;
   });
   flipB = KC.btn('', 'pc', function(){ B.flip = !B.flip; refresh(); }, pcs);
   KC.btn('Undo', 'btn alt sm', function(){ B.cur.pieces.pop(); B.dirty = true; refresh(); }, row1);
@@ -106,7 +122,7 @@
   function save(){
     var list = B.list(); if(!B.layout(B.cur).ok){ KC.toast('Finish the loop first: ' + B.layout(B.cur).why); return false; }
     if(B.slot >= 0 && list[B.slot]) list[B.slot] = B.cur; else { if(list.length >= 8){ KC.toast('All 8 save spots are full. Delete one first.'); return false; } list.push(B.cur); B.slot = list.length - 1; }
-    KC.save('tracks', list); B.dirty = false; KC.toast('Saved "' + B.cur.name + '". Find it in Single Race, Knockout and Time Trial.'); refresh(); return true;
+    KC.save('tracks', list); B.dirty = false; KC.toast('Saved "' + B.cur.name + '". Find it in Single Race, Knockout, Time Trial and My Cup.'); refresh(); return true;
   }
   function refresh(){
     var r = cv.parentNode.getBoundingClientRect(), w = A.turn ? r.height : r.width, h = A.turn ? r.width : r.height; if(w < 10) return;

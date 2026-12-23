@@ -290,7 +290,7 @@ s_gusts: [
 
 /* ------------------------------ WORLD 4: LAVA FORTRESS ------------------------------ */
 l_hall: [
-"         o o          o o          o o        ",
+"         o o          oHo          o o        ",
 "                                              ",
 "   1          1             3            1    ",
 "########^^^#######^^^^########^^^^^###########",
@@ -346,7 +346,7 @@ l_slide: [
 "#########################################",
 "#########################################"],
 l_gauntlet: [
-"       o o       o o       o o         ",
+"       o o       oHo       o o         ",
 "      ====      ====      ====         ",
 "                                       ",
 "   1        3         3          1     ",
@@ -652,6 +652,8 @@ const STORY = {
     ['Lord Glitch', 'boss/15-1', 'BZZZT! I am LORD GLITCH! I am bored of being stuck inside this game. So you can all be stuck in here WITH me!'],
     ['Erica', 'family/erica', 'Hold on to each other! Corbin! Claire! Caleb...'],
     ['{N}', 'face/surprise', 'Whoa. I am... inside the game. And my jacket is glowing!'],
+    ['Uncle Courtnee', 'gm/talk', '{N}! It is me, Uncle Courtnee. In here they call me the Game Master. I built this whole game world for our family.'],
+    ['Uncle Courtnee', 'gm/wow', 'And Lord Glitch has scrambled every bit of it! I cannot fight him. But I can point the way, and I will keep the boss gear safe for you.'],
     ['Corbin', 'family/corbin', '{N}! Over here! I landed in a shack full of gadgets. Bring me Power Stars and I will upgrade your powers.'],
     ['Claire', 'family/claire', 'And I will wait at the checkpoint flags with hints. Dad and Mom got zapped deeper in. Go get them, {N}!'],
     ['{N}', 'face/battle', 'Fifteen levels. Fifteen bosses. One Power Quest. Let\'s go!']
@@ -659,7 +661,8 @@ const STORY = {
   w1: [
     ['{N}', 'face/smile', 'King Crow is down. The farm is safe!'],
     ['Claire', 'family/claire', 'Nice! The next gate goes to a city made of neon. I can hear a train.'],
-    ['Corbin', 'family/corbin', 'Come by the Shack first. I have upgrades with your name on them.']
+    ['Corbin', 'family/corbin', 'Come by the Shack first. I have upgrades with your name on them.'],
+    ['Uncle Courtnee', 'gm/proud', 'One world un-scrambled! Look for me at the start of every world, {N}. I will be pointing the way.']
   ],
   w2: [
     ['Gideon', 'family/gideon', '{N}! You found me! That copycat had me locked in a billboard.'],
@@ -681,6 +684,7 @@ const STORY = {
     ['{N}', 'face/battle', 'Game over, Glitch. Game night is for playing TOGETHER.'],
     ['', 'player/win-3', 'The screen flashed white. And then: the couch. The blankets. The popcorn, still warm.'],
     ['Gideon', 'family/gideon', 'Did that really just happen?'],
+    ['Uncle Courtnee', 'gm/proud', 'You put my whole game world back together, {N}. Best hero a Game Master could ask for.'],
     ['Corbin', 'family/corbin', 'Can we do it AGAIN?'],
     ['', 'player/win-1', 'THE END. You unlocked Boss Rush and Hard Mode. Every level also keeps your best time!']
   ]

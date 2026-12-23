@@ -133,6 +133,18 @@ html.nomouse.kb #stick{display:none}
 .sw button{width:calc(var(--u)*7.4);height:calc(var(--u)*7.4);flex:none;border-radius:50%;border:.2em solid #fff;position:relative}
 .sw button.sel{border-color:#ffd23a;box-shadow:0 0 0 .2em #ffd23a}
 .sw button.lock:after{content:"\1F512";position:absolute;inset:0;font-size:calc(var(--u)*3);line-height:calc(var(--u)*6.4)}
+.sw{margin:.25em 0}
+.cl-h{font-size:calc(var(--u)*3);font-weight:bold;color:#ffd23a;margin:.5em 0 .25em}
+.cl-cards{display:flex;flex-wrap:wrap;gap:calc(var(--u)*1.2)}
+.cl-card{width:calc(var(--u)*17);flex:none;background:#fff;color:#2b2f36;border-radius:.6em;padding:.25em .2em .3em;display:flex;flex-direction:column;align-items:center;gap:.15em;border:.2em solid transparent;font-size:calc(var(--u)*2.5);line-height:1.1;font-weight:bold}
+.cl-card img{height:calc(var(--u)*21);width:100%;object-fit:contain;pointer-events:none}
+.cl-card i{height:calc(var(--u)*11);line-height:calc(var(--u)*11);font-style:normal;font-size:calc(var(--u)*6);color:#c9d2da}
+.cl-card.dk{background:#33475c;color:#fff;width:calc(var(--u)*15)}
+.cl-card.dk img{height:calc(var(--u)*11)}
+.cl-card.sel{border-color:#ffd23a;box-shadow:0 0 0 .15em #ffd23a}
+.cl-card.lock img{filter:grayscale(1) brightness(.75);opacity:.6}
+.cl-card.lock span{color:#8a929b}
+.cl-card.dk.lock span{color:#c4ccd4}
 /* designers */
 .des{padding:0;background:#22303f;align-items:stretch}
 .des .top{display:flex;align-items:center;gap:calc(var(--u)*1.2);padding:calc(var(--u)*1.2);background:#18222e;flex:none;flex-wrap:wrap}
@@ -153,6 +165,7 @@ html.nomouse.kb #stick{display:none}
 .ob img{height:calc(var(--u)*7);width:auto;pointer-events:none}
 .ob.sel{outline:.2em solid #ffd23a}
 .ob.col{min-width:calc(var(--u)*9);width:calc(var(--u)*9);height:calc(var(--u)*9);border-radius:50%;border:.18em solid #fff}
+.ob.wp{min-width:calc(var(--u)*10);width:calc(var(--u)*10);height:calc(var(--u)*10);border:.18em solid #fff;background-size:calc(var(--u)*10);background-blend-mode:multiply;color:#fff}
 #fade{z-index:60}#confetti{z-index:8}#vcur{z-index:70;position:absolute;left:0;top:0;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:3px solid #fff;background:rgba(93,214,255,.55);box-shadow:0 0 0 2px #1a1d24;pointer-events:none;display:none;z-index:50}
 #fade{position:absolute;inset:0;background:#10131a;opacity:0;pointer-events:none;transition:opacity .25s;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*5);font-weight:bold;color:#ffd23a}
 #fade.on{opacity:1;pointer-events:auto}

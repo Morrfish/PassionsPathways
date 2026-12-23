@@ -15,8 +15,9 @@
     if (CW.has("logo")) { $("titleLogo").src = CW.url("logo"); $("titleLogo").hidden = false; $("titleText").hidden = true; }
     if (CW.has("banner")) $("scr-title").style.backgroundImage = "url(" + CW.url("banner") + ")";
     ["scr-levels", "scr-custom", "scr-hang", "scr-party"].forEach(function (id) { if (CW.has("bg-studio")) $(id).style.backgroundImage = "linear-gradient(rgba(18,165,165,.55),rgba(18,165,165,.55)),url(" + CW.url("bg-studio") + ")"; });
-    if (CW.has("claire-everyday")) $("roomClaire").src = CW.url("claire-everyday");
+    roomClaire();
     paintRoom();
+    CW.loadArt(CW.OUTFITS.map(function (o) { return o[1]; }).concat(CW.KITART), roomClaire);
   });
   $("btnPlay").onclick = function () { CW.sfx("pick"); CW.show("room"); };
   function sound() { CW.setMute(!S.mute); CW.sfx("tap"); }
@@ -24,12 +25,22 @@
   CW.setMute(S.mute);
 
   // ---------- bedroom ----------
+  // Claire in the outfit picked in My Style (the softball ones in her uniform colors)
+  var roomKey = "";
+  function roomClaire() {
+    var n = CW.outfitArt(), key = n + "/" + S.custom.uni + "/" + S.custom.trim, el = $("roomClaire"), pic = CW.outfitPic(n);
+    if (!pic && n !== "claire-everyday") { n = "claire-everyday"; pic = CW.img(n); }
+    if (!CW.has(n) || key === roomKey && el.getAttribute("src")) return;
+    if (!pic) { el.src = CW.url(n); return; }                 // not loaded yet: the plain file will do for now
+    roomKey = key; el.src = pic.toDataURL ? pic.toDataURL() : CW.url(n);
+  }
   function paintRoom() {
     var im = CW.img("bg-bedroom"), cv = $("roomBg"); if (!im) { cv.width = 30; cv.height = 20; var q = cv.getContext("2d"); q.fillStyle = "#12a5a5"; q.fillRect(0, 0, 30, 20); return; }
     var c = CW.recolor(im, [{ from: 160, to: 200, minS: .25, hue: CW.ROOM[S.custom.room][1], sat: .8 }]);
     cv.width = c.width; cv.height = c.height; cv.getContext("2d").drawImage(c, 0, 0);
   }
   CW.onShow("room", function () {
+    roomClaire();
     ["softball", "art", "salon"].forEach(function (g) { $("cs-" + g).innerHTML = "&#9733; " + total(g) + " of 15" + (g === "softball" && S.trophy ? " &middot; Trophy!" : ""); });
   });
   ["softball", "art", "salon"].forEach(function (g) { $("door-" + g).onclick = function () { CW.sfx("pick"); CW.openLevels(g); }; });
@@ -50,15 +61,17 @@
     });
     var ex = $("lvExtra"); ex.innerHTML = "";
     function extra(t, fn) { var b = document.createElement("button"); b.className = "pill"; b.textContent = t; b.onclick = function () { CW.sfx("pick"); fn(); }; ex.appendChild(b); }
+    if (g === "softball" && CW.has("courtnee-stance")) extra("Play Uncle Courtnee" + (S.uncle.sb ? " \u2605".repeat(S.uncle.sb) : ""), function () { CW.startSoftball({ uncle: true }); });
     if (g === "softball") extra("Two players", function () {
-      var html = "<h2>Two player derby</h2><p>Take turns batting on one device. Player 1 is Claire. Who is player 2?</p><div class='row wrap'>";
-      ["corbin", "caleb", "erica", "gideon", "champ"].forEach(function (f) { html += '<button class="pill" data-f="' + f + '" style="flex-direction:column;border-radius:16px;padding:6px 10px">' + (CW.has("face-" + f) ? '<img src="' + CW.url("face-" + f) + '" alt="" style="height:56px">' : "") + (f === "champ" ? "The Champ" : f.charAt(0).toUpperCase() + f.slice(1)) + "</button>"; });
+      var html = "<h2>Two player derby</h2><p>One player bats while the other picks the pitches, then you swap. Share one device, or use two controllers. Player 1 is Claire. Who is player 2?</p><div class='row wrap'>";
+      ["corbin", "caleb", "erica", "gideon", "champ"].concat(CW.has("courtnee-stance") ? ["courtnee"] : []).forEach(function (f) { html += '<button class="pill" data-f="' + f + '" style="flex-direction:column;border-radius:16px;padding:6px 10px">' + (CW.has("face-" + f) ? '<img src="' + CW.url("face-" + f) + '" alt="" style="height:56px">' : "") + (f === "champ" ? "The Champ" : f === "courtnee" ? "Uncle Courtnee" : f.charAt(0).toUpperCase() + f.slice(1)) + "</button>"; });
       CW.msg(html + "</div>", [["Back"]]);
       var bs = $("msgBox").querySelectorAll("[data-f]");
       for (var k = 0; k < bs.length; k++) bs[k].onclick = function () { CW.closeMsg(); CW.sfx("pick"); CW.startSoftball({ two: true, p2: this.dataset.f }); };
     });
     if (g === "art") { extra("Free draw", function () { CW.startArt({ free: true }); }); extra("Draw with friends", function () { CW.startParty(); }); extra("Gallery", function () { CW.openGallery(function () { CW.openLevels("art"); }); }); }
-    if (g === "salon") { extra("Free style", function () { CW.startSalon({ free: true }); }); extra("Gallery", function () { CW.openGallery(function () { CW.openLevels("salon"); }); }); }
+    if (g === "salon") { if (CW.has("head-courtnee")) extra("Uncle Courtnee's makeover" + (S.uncle.salon ? " \u2605".repeat(S.uncle.salon) : ""), function () { CW.startSalon({ uncle: true }); });
+      extra("Free style", function () { CW.startSalon({ free: true }); }); extra("Gallery", function () { CW.openGallery(function () { CW.openLevels("salon"); }); }); }
     CW.show("levels");
   };
 
@@ -72,12 +85,36 @@
     CW.swatches($("swSalon"), CW.SALONC, c.salon, set("salon"), function (it) { return it[1]; });
     CW.swatches($("swSalon2"), CW.SALONC, c.salon2, set("salon2"), function (it) { return it[2]; });
     $("numVal").textContent = c.number;
-    var cv = $("custPrev"), q = cv.getContext("2d"), im = CW.uni("claire-uniform"); q.clearRect(0, 0, 260, 380);
-    if (im) { var h = 340, w = h * im.width / im.height; q.drawImage(im, 130 - w / 2, 14, w, h); }
-    q.fillStyle = "#fff"; q.strokeStyle = "#23314a"; q.lineWidth = 4; CW.rr(q, 176, 300, 72, 62, 12); q.fill(); q.stroke();
-    q.fillStyle = "#23314a"; q.font = "900 34px 'Trebuchet MS',sans-serif"; q.textAlign = "center"; q.fillText("#" + c.number, 212, 344);
+    // things that open with stars: a locked one says what it needs
+    function lockTap(need) { CW.sfx("back"); CW.toast("Earn " + CW.needText(need) + " to open this one! You have " + CW.totalStars(need.g) + ".", 2600); }
+    function gearSw(el, list, key) {
+      CW.swatches(el, list, c[key], function (i) { if (CW.locked(list[i][2])) return lockTap(list[i][2]); set(key)(i); }, function (it) { return it[1]; });
+      list.forEach(function (it, i) { if (CW.locked(it[2])) { el.children[i].classList.add("lock"); el.children[i].setAttribute("aria-label", it[0] + ", locked: " + CW.needText(it[2])); } });
+    }
+    gearSw($("swGlove"), CW.GLOVES, "glove"); gearSw($("swBow"), CW.BOWS, "bow");
+    function picks(el, list, key, art, after) {
+      el.innerHTML = "";
+      list.forEach(function (it, i) {
+        var b = document.createElement("button"), lock = CW.locked(it[2]), a = art(it);
+        b.className = "pk" + (i === c[key] ? " sel" : "") + (lock ? " lock" : ""); b.dataset.i = i;
+        b.innerHTML = (CW.has(a) ? '<img src="' + CW.url(a) + '" alt="">' : "") + "<span>" + it[0] + "</span>" + (lock ? "<small>&#128274; " + CW.needText(it[2]) + "</small>" : "");
+        b.onclick = function () { if (lock) return lockTap(it[2]); CW.sfx("tap"); c[key] = i; CW.save(); custom(); if (after) after(); };
+        el.appendChild(b);
+      });
+    }
+    picks($("pkOutfit"), CW.OUTFITS, "outfit", function (it) { return it[1]; }, roomClaire);
+    picks($("pkBat"), CW.BATS, "bat", function (it) { return it[1] ? "gear-bat-" + it[1] : "bat"; });
+    // the card: her outfit, her uniform with the number, and the softball kit underneath
+    var cv = $("custPrev"), q = cv.getContext("2d"), im = CW.uni("claire-uniform"), ou = CW.outfitPic(CW.outfitArt()), h = 300, w; q.clearRect(0, 0, 340, 470);
+    if (ou) { w = h * ou.width / ou.height; q.drawImage(ou, 88 - w / 2, 14, w, h); }
+    if (im) { w = h * im.width / im.height; q.drawImage(im, 248 - w / 2, 14, w, h); }
+    q.fillStyle = "#fff"; q.strokeStyle = "#23314a"; q.lineWidth = 4; CW.rr(q, 274, 262, 60, 52, 12); q.fill(); q.stroke();
+    q.fillStyle = "#23314a"; q.font = "900 28px 'Trebuchet MS',sans-serif"; q.textAlign = "center"; q.fillText("#" + c.number, 304, 298);
+    q.fillStyle = "rgba(255,255,255,.8)"; CW.rr(q, 8, 326, 324, 136, 14); q.fill(); q.stroke();
+    q.fillStyle = "#23314a"; q.font = "800 17px 'Trebuchet MS',sans-serif"; q.fillText("My softball kit", 170, 348);
+    CW.kit(q, 14, 356, 312, 98);
   }
-  CW.onShow("custom", custom);
+  CW.onShow("custom", function () { custom(); CW.loadArt(CW.OUTFITS.map(function (o) { return o[1]; }).concat(CW.KITART), custom); });
   $("numUp").onclick = function () { S.custom.number = S.custom.number >= 99 ? 0 : S.custom.number + 1; CW.save(); CW.sfx("tap"); custom(); };
   $("numDown").onclick = function () { S.custom.number = S.custom.number <= 0 ? 99 : S.custom.number - 1; CW.save(); CW.sfx("tap"); custom(); };
 

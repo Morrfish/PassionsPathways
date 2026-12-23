@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Cut ChatGPT's art for Claire's World (Drive folder "4 Claire") into the webp files the game loads.
 Usage: python3 cut_art.py <folder with the PNGs> <game folder>/sprites [<library art/faces folder>]
+Round 2 added: My Style outfits and gear (and the chosen bat laid into Claire's batting frames), Uncle Courtnee (softball, salon, gallery)
+and the glasses layers. CUT_ONLY=prefix,prefix re-encodes only the sprites whose names start that way (the manifest still lists all).
 Every sheet is optional: whatever is present is cut, and sprites/manifest.js lists what exists, so the
 game only asks for files that are really there and draws its own stand-ins for the rest."""
 import sys, os, json
@@ -43,7 +45,9 @@ def biggest(cell, k=4):
     m = m.resize(cell.size, Image.BILINEAR).filter(ImageFilter.MaxFilter(9)).point(lambda v: 255 if v > 30 else 0)
     res = cell.copy(); res.putalpha(Image.composite(cell.getchannel("A"), Image.new("L", cell.size, 0), m)); return res
 
+ONLY = [t for t in os.environ.get("CUT_ONLY", "").split(",") if t]   # CUT_ONLY=courtnee,gear : only re-encode those (the manifest still lists everything)
 def save(im, name, height=None, width=None, q=86):
+    if ONLY and not any(name.startswith(t) for t in ONLY): made.append(name); return
     if height and im.height > height: im = im.resize((max(1, round(im.width*height/im.height)), height), Image.LANCZOS)
     if width and im.width > width: im = im.resize((width, max(1, round(im.height*width/im.width))), Image.LANCZOS)
     im.save(os.path.join(out, name + ".webp"), "WEBP", quality=q, method=6); made.append(name); print(name, im.size)
@@ -169,5 +173,110 @@ if faces:
     for n in ("gideon", "erica", "caleb", "corbin", "claire"):
         p = os.path.join(faces, n + ".webp")
         if os.path.exists(p): save(Image.open(p).convert("RGBA"), "face-" + n, 200)
+
+# ---------------------------------------------------------------- round 2: My Style gear and outfits, Uncle Courtnee
+import math
+def feet_x(c):
+    """Where the feet are across a cropped figure (0..1): the middle of the bottom 5% of it."""
+    b = c.crop((0, int(c.height * .95), c.width, c.height)).getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox()
+    return round((b[0] + b[2]) / 2 / c.width, 4) if b else .5
+def figures(name, cols, rows, names, ref_h, out_h, solo=True):
+    """Cut figures that must keep their real size next to each other: every crop is scaled by the same factor
+    (ref_h source pixels become out_h), and the manifest remembers [feet x, height / out_h] for each."""
+    im = load(name)
+    if not im: return
+    for cell, n in zip(cells(clean(im), cols, rows), names):
+        if not n: continue
+        if solo: cell = biggest(cell)
+        c = cell.crop(bbox(cell)); k = out_h / ref_h
+        meta[n] = [feet_x(c), round(c.height / ref_h, 4)]
+        save(c.resize((max(1, round(c.width * k)), max(1, round(c.height * k))), Image.LANCZOS), n)
+
+# Claire's outfits for the bedroom and My Style (same size as claire-everyday)
+sheet("claire-outfits.png", 3, 2, ["outfit-uniform", "outfit-shorts", "outfit-painter", "outfit-hoodie", "outfit-party", "outfit-gameday"], 380, solo="all")
+# softball gear: four bats, then a white glove, visor, bow and cleats the game tints
+sheet("claire-softball-gear.png", 4, 2, ["gear-bat-flame", "gear-bat-rainbow", "gear-bat-glitter", "gear-bat-snow", "gear-glove", "gear-visor", "gear-bow", "gear-cleats"], 200, solo="all")
+
+# The chosen bat in Claire's hands. Her four batting frames get a copy with the painted bat rubbed out ("claire-nobat-N"),
+# and each new bat is turned and sized to lie where that bat was ("batov-<bat>-N"); the game draws the bat first and Claire on top,
+# so her hands (and in the last frame her head) cover it the way they covered the old one.
+# per frame: knob (x, y), tip (x, y) in the 406x440 frame, then the parts of the bat's length (0 knob .. 1 tip) that can be seen
+BATFR = [((60, 173), (113, 9), [(-.12, .05), (.34, 1.1)], None),
+         ((104, 213), (11, 93), [(-.12, .07), (.33, 1.1)], None),
+         ((231, 173), (404, 117), [(-.12, .03), (.215, 1.1)], None),
+         ((186, 88), (18, 61), [(.5, 1.12)], 93)]            # last frame: only the end shows, left of x=93 (the rest is behind her head)
+def bat_strip(im):
+    """One bat from the gear sheet, stood straight up: knob at the bottom, tip at the top, cropped tight."""
+    import numpy as np
+    a = np.array(im.getchannel("A")) > 128; ys, xs = np.nonzero(a); cx, cy = xs.mean(), ys.mean()
+    cov = np.cov(np.vstack([xs - cx, ys - cy])); w, v = np.linalg.eigh(cov); ax = v[:, 1]
+    if ax[1] > 0: ax = -ax                              # point the axis up the picture (the tip is the top end on the sheet)
+    ang = math.degrees(math.atan2(ax[0], -ax[1]))       # how far the bat leans right of straight up
+    r = im.rotate(ang, resample=Image.BICUBIC, center=(cx, cy), expand=False)
+    return r.crop(bbox(r))
+def bat_layers():
+    import numpy as np
+    src4 = load("claire-bat.png"); gear = load("claire-softball-gear.png")
+    if not src4 or not gear: return
+    cs = cells(clean(src4), 2, 2); bs = [bbox(c) for c in cs]
+    u = (min(b[0] for b in bs), min(b[1] for b in bs), max(b[2] for b in bs), max(b[3] for b in bs)); k = 440 / (u[3] - u[1])
+    frames = [c.crop(u).resize((round((u[2] - u[0]) * k), 440), Image.LANCZOS) for c in cs]
+    W, H = frames[0].size
+    for i, (fr, (K, T, vis, xmax)) in enumerate(zip(frames, BATFR)):
+        a = np.array(fr).astype(float); R, G, B, A = a[..., 0], a[..., 1], a[..., 2], a[..., 3]
+        yy, xx = np.mgrid[0:H, 0:W]; dx, dy = T[0] - K[0], T[1] - K[1]; L = math.hypot(dx, dy)
+        uu = ((xx - K[0]) * dx + (yy - K[1]) * dy) / L / L; vv = ((xx - K[0]) * -dy + (yy - K[1]) * dx) / L
+        mx, mn = np.maximum(np.maximum(R, G), B), np.minimum(np.minimum(R, G), B); lum = (mx + mn) / 510; sat = (mx - mn) / np.maximum(mx, 1)
+        batcol = ((sat < .28) & (lum > .55)) | ((R > 150) & (B > G + 25) & (R > B) & (sat > .3)) | (lum < .3)     # white barrel, pink stripes and knob, black grip and outline
+        zone = np.zeros_like(uu, bool)
+        for lo, hi in vis: zone |= (uu >= lo) & (uu <= hi)
+        zone &= np.abs(vv) <= 21
+        if xmax: zone &= xx < xmax
+        A2 = np.where(zone & batcol, 0, A); o = fr.copy(); o.putalpha(Image.fromarray(A2.astype("uint8")).filter(ImageFilter.MedianFilter(3)))
+        save(o, "claire-nobat-%d" % i)
+    for bi, bn in enumerate(("flame", "rainbow", "glitter", "snow")):
+        st = bat_strip(biggest(cells(clean(gear), 4, 2)[bi]))
+        for i, (K, T, vis, xmax) in enumerate(BATFR):
+            L = math.hypot(T[0] - K[0], T[1] - K[1]) * 1.04; s = L / st.height; bw = st.width * s * 1.08
+            ang = math.atan2(T[0] - K[0], -(T[1] - K[1]))                 # lean right of straight up
+            b = st.resize((max(1, round(bw)), max(1, round(L))), Image.LANCZOS)
+            c = max(b.height + 20, 460); pad = Image.new("RGBA", (c * 2, c * 2), (0, 0, 0, 0))
+            pad.paste(b, (c - b.width // 2, c - b.height), b)             # knob end at the middle of the pad
+            pad = pad.rotate(-math.degrees(ang), resample=Image.BICUBIC, center=(c, c))
+            o = Image.new("RGBA", (W, H), (0, 0, 0, 0)); o.alpha_composite(pad, (0, 0), (c - K[0], c - K[1], c - K[0] + W, c - K[1] + H))
+            if xmax: o.paste((0, 0, 0, 0), (xmax + 30, 0, W, H))          # nothing may peek out on the far side of her head
+            save(o, "batov-%s-%d" % (bn, i), q=88)
+bat_layers()
+
+# Uncle Courtnee
+figures("courtnee-softball.png", 3, 2, ["courtnee-stance", "courtnee-swing", "courtnee-miss", "courtnee-windup", "courtnee-release", "courtnee-cheer"], 400, 300)
+figures("courtnee-gallery.png", 3, 1, ["courtnee-admire", "courtnee-clap", "courtnee-point"], 940, 340)
+im = load("courtnee-salon.png")
+if im:
+    cs = cells(clean(im), 2, 1)
+    # (eye-midpoint x, y in the cell, scale) so his eyes land where every other head's eyes are; the two drawings match
+    for n, cell, ex, ey in (("courtnee", cs[0], 385, 277), ("courtnee-bald", cs[1], 373.5, 277)):
+        save(place(cell, .895, ex, ey, EYEX, EYEY, (HEADW, HEADH)), "head-" + n)
+    save(place(lipmask(cs[0], 385, 413, 88, 15), .895, 385, 277, EYEX, EYEY, (HEADW, HEADH)), "lips-courtnee", q=70)
+    f = cs[0].crop((150, 40, 620, 580)); save(f, "face-courtnee", 200)
+
+# glasses: the frames of Erica's and Caleb's glasses as their own picture, so the salon can put them back on top of the makeup
+def glasses(cell, box, dark, face=None):
+    import numpy as np
+    a = np.array(cell).astype(float); R, G, B = a[..., 0], a[..., 1], a[..., 2]
+    mx, mn = np.maximum(np.maximum(R, G), B), np.minimum(np.minimum(R, G), B); lum = (mx + mn) / 510; sat = (mx - mn) / np.maximum(mx, 1)
+    yy, xx = np.mgrid[0:R.shape[0], 0:R.shape[1]]
+    inb = (xx >= box[0]) & (xx <= box[2]) & (yy >= box[1]) & (yy <= box[3])
+    inface = (((xx - face[0]) / face[2]) ** 2 + ((yy - face[1]) / face[3]) ** 2 <= 1) if face else True   # dark lines count only on the face (not her hair)
+    m = inb & ((lum < .3) if dark else (((sat < .2) & (lum > .62)) | ((lum < .25) & inface)))
+    al = Image.fromarray((m * 255).astype("uint8")).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(.8))
+    o = cell.copy(); o.putalpha(Image.composite(cell.getchannel("A"), Image.new("L", cell.size, 0), al.point(lambda v: 255 if v > 90 else 0))); return o
+im = load("family-salon.png")
+if im:
+    cs = cells(clean(im), 4, 1)
+    # the box is in the finished head picture (720x760), around the frames
+    for n, box, dark, face in (("erica", (212, 258, 504, 370), False, (369, 340, 112, 150)), ("caleb", (192, 264, 494, 380), True, None)):
+        i, ex, ey, k = FAM[n][:4]
+        save(glasses(place(cs[i], k, ex, ey, EYEX, EYEY, (HEADW, HEADH)), box, dark, face), "glasses-" + n, q=88)
 
 open(os.path.join(out, "manifest.js"), "w").write("window.CLAIRE_ART=" + json.dumps(sorted(made)) + ";\nwindow.CLAIRE_META=" + json.dumps(meta) + ";\n")

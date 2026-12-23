@@ -86,11 +86,52 @@
     }
   ];
 
+  // ---- wheels, built to match the eight wheel pictures in the garage. The axle runs along x; sg is the outer side.
   function wheels(b, w, info){
-    var rs = info.rs || 1, tire = w.tire || '#2a2c30';
+    var rs = info.rs || 1, GREY = '#b9bec6';
     [[-1, 1.0, 1], [1, 1.0, 1], [-1, -1.05, rs], [1, -1.05, rs]].forEach(function(p){
-      var r = w.r*p[2], x = p[0]*(0.98 + w.w/2);
-      b.add('cyl', r, w.w, r, x, r, p[1], tire, 0, 0, PI/2); b.add('cyl', r*0.55, w.w + 0.06, r*0.55, x, r, p[1], w.hub, 0, 0, PI/2);
+      var r = w.r*p[2], W = w.w, sg = p[0], x = sg*(0.98 + W/2), z = p[1], xo = x + sg*W/2, i, a, k = w.k;
+      function disc(rr, ww, c, dx){ b.add('cyl', rr, ww, rr, x + sg*(dx || 0), r, z, c, 0, 0, PI/2); }
+      function ring(rr, wide, c, dx){ b.add('tor', rr, rr, wide*4, x + sg*(dx || 0), r, z, c, 0, PI/2, 0); }   // rr: middle of the tube, which is rr/4 thick
+      function spoke(ang, from, to, th, c, dx){ var m = (from + to)/2; b.add('box', 0.05, to - from, th, xo + sg*(dx || 0.02), r + Math.cos(ang)*m, z + Math.sin(ang)*m, c, ang, 0, 0); }
+      function stud(ang, rad, sz, c, dx){ b.sph(sz, xo + sg*(dx || 0.02), r + Math.cos(ang)*rad, z + Math.sin(ang)*rad, c, 1, 1, true); }
+      function cap(sz){ b.sph(sz, xo + sg*0.04, r, z, GREY, 1, 1, true); }
+      if(k === 'knob' || k === 'lug'){           // chunky off-road and tractor tyres
+        var nk = k === 'knob' ? 12 : 10; disc(r*0.9, W, w.tire);
+        for(i = 0; i < nk; i++){ a = i/nk*PI*2; b.add('box', W*(k === 'knob' ? 0.46 : 1.04), r*0.2, r*0.3, x + (k === 'knob' ? (i % 2 ? 1 : -1)*W*0.27 : 0), r + Math.cos(a)*r*0.92, z + Math.sin(a)*r*0.92, shade(w.tire, k === 'knob' ? 1.3 : 1.2), a, k === 'lug' ? sg*0.5 : 0, 0); }
+        disc(r*0.56, W + 0.05, w.rim); disc(r*0.43, W + 0.08, w.dish);
+        for(i = 0; i < 5; i++) spoke(i/5*PI*2, 0, r*0.5, r*0.13, w.hub, 0.045);
+        if(k === 'lug') for(i = 0; i < 8; i++) stud(i/8*PI*2 + 0.2, r*0.5, r*0.045, GREY, 0.03);
+        cap(r*0.13);
+      } else if(k === 'bike'){                  // thin spoked wheels
+        ring(r*0.9, W*0.5, w.tire); ring(r*0.76, W*0.3, w.rim);
+        for(i = 0; i < 8; i++){ a = i/8*PI; b.add('box', 0.03, r*1.5, 0.03, x, r, z, GREY, a, 0, 0); }
+        disc(r*0.1, W + 0.1, GREY);
+      } else if(k === 'pizza'){
+        disc(r, W, '#c9853a'); disc(r*0.9, W + 0.015, '#d6452e'); disc(r*0.86, W + 0.03, '#f2c84a');
+        for(i = 0; i < 6; i++){ stud(i/6*PI*2, r*0.55, r*0.17, '#c8281e', -0.02); if(i % 2 === 0) stud(i/6*PI*2 + 0.55, r*0.5, r*0.08, '#3f9a3a', 0.001); }
+        cap(r*0.16);
+      } else if(k === 'donut'){
+        ring(r*0.8, W*0.5, '#d9a45a'); ring(r*0.8, W*0.42, '#ff5c8a', W*0.12);
+        var SPR = ['#ffffff', '#ffd23a', '#3aa0ff'];
+        for(i = 0; i < 9; i++){ a = i/9*PI*2; b.add('box', 0.05, r*0.2, r*0.07, x + sg*W*0.31, r + Math.cos(a)*r*(0.72 + (i % 3)*0.08), z + Math.sin(a)*r*(0.72 + (i % 3)*0.08), SPR[i % 3], a + 0.9*(i % 2 ? 1 : -1), 0, 0); }
+        disc(r*0.2, W*0.5, '#7a7f86'); b.sph(r*0.2, x + sg*W*0.25, r, z, GREY, 1, 1, true);
+      } else if(k === 'wagon'){
+        ring(r*0.89, W*0.5, '#8d9399'); ring(r*0.74, W*0.36, '#8a5a2c');
+        for(i = 0; i < 5; i++){ a = i/5*PI; b.add('box', W*0.5, r*1.5, r*0.13, x, r, z, '#a8703a', a, 0, 0); }
+        for(i = 0; i < 8; i++) stud(i/8*PI*2 + 0.2, r*0.89, r*0.05, '#5a5f66', -W*0.2);
+        disc(r*0.2, W + 0.08, '#7a4a22'); cap(r*0.12);
+      } else if(k === 'glow'){
+        disc(r, W, '#2f9bff'); ring(r*0.84, W*0.3, '#8fe9ff', W*0.42); ring(r*0.84, W*0.3, '#8fe9ff', -W*0.42);
+        disc(r*0.55, W + 0.05, '#f2c400'); disc(r*0.3, W + 0.08, '#7a7f86');
+        for(i = 0; i < 6; i++) stud(i/6*PI*2, r*0.43, r*0.07, '#b98a00', 0.02);
+        cap(r*0.14);
+      } else {                                  // the standard smooth tyre
+        disc(r*0.9, W, w.tire); ring(r*0.8, W*0.5, w.tire);
+        disc(r*0.6, W + 0.04, w.rim); disc(r*0.5, W + 0.07, w.dish);
+        for(i = 0; i < 5; i++) spoke(i/5*PI*2, 0, r*0.52, r*0.15, w.hub, 0.04);
+        cap(r*0.14);
+      }
     });
   }
 
@@ -107,24 +148,40 @@
     else if(id === 8){ b.add('dome', r*1.1, r*1.1, r*1.1, 0, y - r*0.5, z, '#6b2f16'); b.cyl(r*0.55, 0.1, 0, y + r*0.52, z, '#d9b27a'); for(var k = 0; k < 4; k++){ var a2 = k*PI/2 + 0.6; b.add('sphLo', r*0.5, 0.08, r*0.25, Math.sin(a2)*r*1.05, y - r*0.45, z + Math.cos(a2)*r*1.05, '#3f9a3a', 0, a2, 0); } }
   }
 
-  function person(b, R, suit, trim, hatId, hatC){
-    var sk = R.skin, y0 = 0.55;
-    b.cyl(0.36, 0.72, 0, y0 + 0.4, 0, suit); b.box(0.2, 0.6, 0.06, 0, y0 + 0.42, 0.35, trim); b.box(0.86, 0.14, 0.4, 0, y0 + 0.76, 0, '#f2c400');
-    b.add('box', 0.18, 0.18, 0.75, -0.42, y0 + 0.5, 0.32, suit, 0.35, 0.25, 0); b.add('box', 0.18, 0.18, 0.75, 0.42, y0 + 0.5, 0.32, suit, 0.35, -0.25, 0);
-    b.sph(0.13, -0.3, y0 + 0.38, 0.66, sk, 1, 1, true); b.sph(0.13, 0.3, y0 + 0.38, 0.66, sk, 1, 1, true);
+  // cheer: leave the steering arms off (the kart on the results screen gets two separate arms that can wave)
+  function person(b, R, suit, trim, hatId, hatC, cheer){
+    var sk = R.skin, y0 = 0.55, CT = R.id === 'courtnee';
+    b.cyl(0.36, 0.72, 0, y0 + 0.4, 0, suit);
+    if(CT){   // black suit, lime piping in a V, grey shoulders and belt, a game controller badge on his left chest
+      b.add('box', 0.07, 0.62, 0.06, -0.15, y0 + 0.42, 0.34, trim, 0, 0, -0.22); b.add('box', 0.07, 0.62, 0.06, 0.15, y0 + 0.42, 0.34, trim, 0, 0, 0.22);
+      b.box(0.86, 0.14, 0.4, 0, y0 + 0.76, 0, '#8d9399'); b.box(0.9, 0.05, 0.44, 0, y0 + 0.68, 0, trim); b.cyl(0.23, 0.12, 0, y0 + 0.85, 0, trim);
+      b.cyl(0.375, 0.09, 0, y0 + 0.12, 0, '#8d9399');
+      b.box(0.2, 0.1, 0.05, 0.19, y0 + 0.6, 0.345, '#e9edf2'); b.box(0.06, 0.07, 0.05, 0.12, y0 + 0.54, 0.345, '#e9edf2'); b.box(0.06, 0.07, 0.05, 0.26, y0 + 0.54, 0.345, '#e9edf2');
+    } else { b.box(0.2, 0.6, 0.06, 0, y0 + 0.42, 0.35, trim); b.box(0.86, 0.14, 0.4, 0, y0 + 0.76, 0, '#f2c400'); }
+    if(!cheer){
+      b.add('box', 0.18, 0.18, 0.75, -0.42, y0 + 0.5, 0.32, suit, 0.35, 0.25, 0); b.add('box', 0.18, 0.18, 0.75, 0.42, y0 + 0.5, 0.32, suit, 0.35, -0.25, 0);
+      if(CT){ b.add('box', 0.2, 0.2, 0.1, -0.33, y0 + 0.41, 0.56, trim, 0.35, 0.25, 0); b.add('box', 0.2, 0.2, 0.1, 0.33, y0 + 0.41, 0.56, trim, 0.35, -0.25, 0); }
+      b.sph(0.13, -0.3, y0 + 0.38, 0.66, sk, 1, 1, true); b.sph(0.13, 0.3, y0 + 0.38, 0.66, sk, 1, 1, true);
+    }
     var hy = y0 + 1.28, hr = 0.5;
     b.sph(hr, 0, hy, 0, sk, 1, 1); b.sph(0.1, -hr, hy - 0.03, 0, sk, 1, 1, true); b.sph(0.1, hr, hy - 0.03, 0, sk, 1, 1, true);
     b.sph(0.06, -0.17, hy + 0.04, 0.46, '#2a1a12', 1, 1, true); b.sph(0.06, 0.17, hy + 0.04, 0.46, '#2a1a12', 1, 1, true);
     b.box(0.22, 0.05, 0.05, 0, hy - 0.2, 0.46, '#a8443a');
     if(R.style === 'short' || R.style === 'long' || R.style === 'curly') b.add('dome', hr*1.06, hr*1.04, hr*1.08, 0, hy + 0.02, -0.04, R.hair, -0.25, 0, 0);
+    if(R.style === 'buzz'){   // shaved sides with a short darker strip over the top
+      b.add('dome', hr*1.025, hr*0.94, hr*1.03, 0, hy + 0.1, -0.05, R.fuzz || '#8a7868', -0.5, 0, 0);
+      b.add('dome', hr*0.5, hr*1.08, hr*1.0, 0, hy + 0.1, -0.04, R.hair, -0.42, 0, 0);
+    }
     if(R.style === 'long'){ b.box(0.9, 0.95, 0.3, 0, hy - 0.4, -0.38, R.hair); b.box(0.2, 0.7, 0.5, -0.47, hy - 0.3, -0.1, R.hair); b.box(0.2, 0.7, 0.5, 0.47, hy - 0.3, -0.1, R.hair); }
     if(R.style === 'curly'){ for(var i = 0; i < 9; i++){ var a = i/9*PI*2; b.sph(0.26, Math.sin(a)*0.5, hy + (i % 2)*0.2 - 0.05, Math.cos(a)*0.42 - 0.1, R.hair, 1, 1, true); } b.sph(0.3, 0, hy + 0.42, -0.05, R.hair, 1, 1, true); }
     if(R.style === 'bald'){ b.add('tor', hr*0.98, hr*0.98, hr*1.3, 0, hy - 0.05, -0.06, R.hair, PI/2 + 0.3, 0, 0); }
     if(R.beard){ b.add('sphLo', 0.36, 0.26, 0.2, 0, hy - 0.3, 0.3, R.hair, 0, 0, 0); }
+    if(R.goatee){ b.add('sphLo', 0.3, 0.2, 0.16, 0, hy - 0.33, 0.3, R.fuzz || R.hair, 0, 0, 0); b.add('sphLo', 0.09, 0.13, 0.08, 0, hy - 0.41, 0.4, R.hair, 0, 0, 0); b.box(0.22, 0.05, 0.05, 0, hy - 0.2, 0.47, '#a8443a'); }
+    if(CT){ b.add('tor', 0.055, 0.055, 0.055, hr + 0.06, hy - 0.14, 0, '#16181c', 0, PI/2, 0); }   // the ear ring
     if(R.glasses){ b.box(0.22, 0.16, 0.04, -0.18, hy + 0.04, 0.49, R.glasses); b.box(0.22, 0.16, 0.04, 0.18, hy + 0.04, 0.49, R.glasses); b.box(0.16, 0.04, 0.04, 0, hy + 0.06, 0.49, R.glasses); b.sph(0.05, -0.18, hy + 0.04, 0.5, '#2a1a12', 1, 1, true); b.sph(0.05, 0.18, hy + 0.04, 0.5, '#2a1a12', 1, 1, true); }
-    if(R.id === 'courtnee'){ b.box(0.22, 0.12, 0.05, -0.16, y0 + 0.56, 0.36, '#5dff3b'); }   // the game controller patch
     if(R.id === 'erica'){ b.sph(0.1, 0, y0 + 0.6, 0.36, '#f2c400', 1, 0.3, true); }
     if(hatId) hat(b, hatId, hy + hr, hr, 0, hatC);
+    if(CT && hatId === 2){ var ty = hy + hr; b.box(hr*1.34, 0.06, 0.09, 0, ty - hr*0.5, hr*1.65, trim); b.sph(0.08, 0, ty + hr*0.42, 0, trim, 0.6, 1, true); }
   }
   function eyes(b, x, y, z, r, c){ b.sph(r, -x, y, z, '#ffffff', 1, 0.6, true); b.sph(r, x, y, z, '#ffffff', 1, 0.6, true); b.sph(r*0.5, -x, y, z + r*0.5, c || '#2a1a12', 1, 0.6, true); b.sph(r*0.5, x, y, z + r*0.5, c || '#2a1a12', 1, 0.6, true); }
   var WEIRD = {
@@ -207,9 +264,14 @@
     b.add('cyl6', 0.04, 0.6, 0.04, 0, 1.0 + (info.seat || 0), 0.5, dk, 0.9, 0, 0); b.add('tor', 0.26, 0.26, 0.2, 0, 1.22 + (info.seat || 0), 0.72, dk, -0.65, 0, 0);
     var body = b.mesh(); tilt.add(body);
     var rb = new KC.Batch(), hatId = prof.hat == null ? (R.hat || 0) : prof.hat, top;
-    if(WEIRD[R.id]) top = WEIRD[R.id](rb, R, prof.suit || R.suit, R.trim, hatId); else { person(rb, R, prof.suit || R.suit, R.trim, hatId, hatId === 2 && R.id === 'courtnee' ? '#1b1d22' : null); top = null; }
+    if(WEIRD[R.id]) top = WEIRD[R.id](rb, R, prof.suit || R.suit, R.trim, hatId); else { person(rb, R, prof.suit || R.suit, R.trim, hatId, hatId === 2 && R.id === 'courtnee' ? '#1b1d22' : null, prof.cheer); top = null; }
     if(top && hatId) hat(rb, hatId, top[0], top[1], 0);
     var racer = rb.mesh(); racer.position.set(0, (info.seat || 0) - 0.02, -0.25); tilt.add(racer);
+    // the winner's kart on the results screen: people get two arms that wave, hinged at the shoulder
+    var arms = null;
+    if(prof.cheer && !WEIRD[R.id]){
+      arms = [-1, 1].map(function(sd){ var ab = new KC.Batch(), sc = prof.suit || R.suit; ab.box(0.18, 0.62, 0.18, 0, 0.31, 0, sc); if(R.id === 'courtnee') ab.box(0.2, 0.1, 0.2, 0, 0.56, 0, R.trim); ab.sph(0.13, 0, 0.72, 0, R.skin, 1, 1, true); var m = ab.mesh(); m.position.set(sd*0.45, 0.55 + 0.7, 0); m.rotation.z = -sd*0.5; m.userData.side = sd; racer.add(m); return m; });
+    }
     // sticker: flat on the hood and upright on the back
     if(prof.sticker){
       var sm = stickerMats[prof.sticker] || (stickerMats[prof.sticker] = new T.MeshBasicMaterial({map:KC.tex('sprites/sticker-' + prof.sticker + '.webp', false), transparent:true, alphaTest:0.3, side:T.DoubleSide}));
@@ -224,7 +286,7 @@
     var sparks = fb.mesh(new T.MeshBasicMaterial({color:'#5dd6ff'})); sparks.visible = false; g.add(sparks);
     var fl = new KC.Batch(); fl.add('cone', 0.42, 1.8, 0.42, 0, 0.7, -2.5, '#ffffff', -PI/2, 0, 0);
     var flame = fl.mesh(new T.MeshBasicMaterial({color:prof.trail || '#ffd23a', transparent:true, opacity:0.85})); flame.visible = false; g.add(flame);
-    return {group:g, tilt:tilt, body:body, racer:racer, shadow:sh, sparks:sparks, flame:flame, top:(top ? top[0] : 2.33) + lift, info:info};
+    return {group:g, tilt:tilt, body:body, racer:racer, shadow:sh, sparks:sparks, flame:flame, top:(top ? top[0] : 2.33) + lift, info:info, arms:arms, lift:lift, racerY:(info.seat || 0) - 0.02};
   };
   KC.bubbleMesh = function(){
     if(!bubbleGeo) bubbleGeo = new T.SphereGeometry(2.1, 12, 8);
@@ -234,6 +296,24 @@
     var b = new KC.Batch(), g = new T.Group(), out = [];
     for(var i = 0; i < 3; i++){ var bb = new KC.Batch(); bb.sph(0.5, 0, 0, 0, color, 1.2, 1); bb.cyl(0.02, 1.3, 0, -1.2, 0, '#ffffff', 0, 0, 0, 'cyl6'); var m = bb.mesh(); m.position.set((i - 1)*0.75, 3.6 + (i % 2)*0.35, -1.1); g.add(m); out.push(m); }
     g.userData.list = out; return g;
+  };
+  // ---- victory dances for the kart on the results screen. m: a model from makeKart, t: seconds, calm: reduced motion
+  KC.dance = function(m, kind, t, calm){
+    var g = m.group, ti = m.tilt, rc = m.racer, s = Math.sin, a0 = 0.5, wave = 0.45, sp = 7;
+    g.position.set(0, 0, 0); g.scale.set(1, 1, 1); ti.rotation.set(0, 0, 0); ti.position.y = m.lift || 0; rc.rotation.set(0, 0, 0); rc.position.y = m.racerY;
+    if(calm){ g.rotation.y = 0.5 + t*0.5; }
+    else if(kind === 0){         // Spin: a fast twirl with a hop, then a pause to wave
+      var u = (t*0.9) % 1, e = u < 0.6 ? u/0.6 : 1; e = e*e*(3 - 2*e); g.rotation.y = 0.5 + e*PI*2; g.position.y = u < 0.6 ? s(u/0.6*PI)*0.55 : 0; a0 = 0.25; wave = u < 0.6 ? 0.1 : 0.5;
+    } else if(kind === 1){       // Jump: big bouncy hops with a squash on landing
+      var h = Math.abs(s(t*4.2)); g.position.y = h*0.9; g.scale.set(1 + (1 - h)*0.1, 0.86 + h*0.2, 1 + (1 - h)*0.1); g.rotation.y = 0.5 + s(t*1.05)*0.5; rc.position.y = m.racerY + h*0.12; sp = 8.4; wave = 0.6;
+    } else if(kind === 2){       // Wiggle: the kart rocks side to side while the driver shimmies
+      ti.rotation.z = s(t*7)*0.2; rc.rotation.y = s(t*3.5)*0.7; rc.rotation.z = s(t*7 + 1)*0.12; g.rotation.y = 0.5 + s(t*0.9)*0.7; g.position.y = Math.abs(s(t*7))*0.12;
+    } else if(kind === 3){       // Wheelie: nose in the air, turning slowly
+      var up = 0.5 + 0.5*s(t*2.2 - 1.2); up = up*up; ti.rotation.x = -0.42*up - s(t*11)*0.03*up; ti.position.y = (m.lift || 0) + up*0.5; g.rotation.y = 0.5 + t*0.9; wave = 0.3 + up*0.4;
+    } else {                     // Donuts: round and round in a tight circle, leaning in
+      var an = t*2.6; g.position.set(s(an)*0.75, 0, Math.cos(an)*0.75); g.rotation.y = an + PI/2 + 0.35; ti.rotation.z = -0.16; rc.rotation.z = 0.1; sp = 5;
+    }
+    if(m.arms) m.arms.forEach(function(arm){ var sd = arm.userData.side, ph = sd > 0 ? 0 : PI*(kind === 1 ? 1 : 0.5); arm.rotation.z = -sd*(a0 + (0.5 + 0.5*s(t*(calm ? 3 : sp) + ph))*wave*(calm ? 0.6 : 1)); });
   };
   KC.PCOL = ['#ff3b4f', '#3b8bff', '#ffd23a', '#3fd65a'];
 })();

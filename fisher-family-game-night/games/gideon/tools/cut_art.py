@@ -133,6 +133,35 @@ if im:
     im = im.convert("RGB").resize((1024, 683), Image.LANCZOS)
     im.save(os.path.join(out, "banner.webp"), "WEBP", quality=82, method=6); print("banner", im.size)
 
+# ---------- round 2: real uniforms, extra gear, Uncle Courtnee ----------
+def grid(name, cols, rows, names, height, shared=False, main_only=()):
+    """cols x rows sheet -> one picture per cell. shared: every cell is cropped to one common box (measured from
+    its own cell corner) so the figures line up when the game swaps one for another."""
+    im = load(name)
+    if not im: print("MISSING", name); return
+    im = clean(im); cs = cells(im, cols, rows, main_only); cw, ch = im.width // cols, im.height // rows
+    if shared:
+        rel = []
+        for i, c in enumerate(cs):
+            ox, oy = (i % cols) * cw, (i // cols) * ch; u = c[1]; rel.append((u[0] - ox, u[1] - oy, u[2] - ox, u[3] - oy))
+        box = (min(r[0] for r in rel), min(r[1] for r in rel), max(r[2] for r in rel), max(r[3] for r in rel))
+    for i, (c, n) in enumerate(zip(cs, names)):
+        if not c or not n: continue
+        if shared:
+            ox, oy = (i % cols) * cw, (i // cols) * ch
+            save(c[0].crop((box[0] + ox, box[1] + oy, box[2] + ox, box[3] + oy)), n, height)
+        else: save(c[0].crop(c[1]), n, height)
+
+# six standing Gideons, one per uniform (blank chests: the game paints the chosen number on). Each is cropped to its
+# own paint: the game stands every picture on its feet, bottom middle, so they line up there.
+grid("gideon-uniforms.png", 3, 2, ["un-scarlet", "un-white", "un-gray", "un-black", "un-throw", "un-hoodie"], 380)
+# eight pieces of gear, 4 x 2
+grid("gideon-extras.png", 4, 2, ["x-helmet", "x-visor", "x-bands", "x-gloves", "x-cleats", "x-towel", "x-eyeblack", "x-badge"], 150)
+# Uncle Courtnee, Gideon's tailgate buddy, 3 x 2
+grid("courtnee-fan.png", 3, 2, ["uc-cheer", "uc-toss", "uc-finger", "uc-five", "uc-grill", "uc-jump"], 320)
+
 # which optional pictures are there (so the game never asks for a file that is missing)
 have = {k: os.path.exists(os.path.join(out, "bg-%s.webp" % k)) for k in ("locker", "victory")}
+have["uniforms"] = os.path.exists(os.path.join(out, "un-hoodie.webp")); have["extras"] = os.path.exists(os.path.join(out, "x-badge.webp"))
+have["courtnee"] = os.path.exists(os.path.join(out, "uc-jump.webp"))
 open(os.path.join(out, "have.js"), "w").write("window.GIDEON_ART=" + str(have).replace("True", "true").replace("False", "false").replace("'", '"') + ";\n")

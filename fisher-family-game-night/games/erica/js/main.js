@@ -65,6 +65,7 @@ function openMap(){
   for(j = 0; j < t.h; j++) for(i = 0; i < t.w; i++){ x.fillStyle = TW.TILES[t.tiles[j*t.w + i]].css; x.fillRect(ox + i*s, oy + j*s, s + .5, s + .5); }
   t.blds.forEach(function(b){ var f = TW.foot(b); if(b.t === 'tree' || b.t === 'pine'){ x.fillStyle = '#1f6a3a'; x.fillRect(ox + (b.x + .25)*s, oy + (b.y + .25)*s, s*.5, s*.5); return; } x.fillStyle = b.t === 'home' ? '#ffd23a' : '#e8e0d0'; x.strokeStyle = '#333'; x.lineWidth = 1; x.fillRect(ox + b.x*s + 1, oy + b.y*s + 1, f[0]*s - 2, f[1]*s - 2); x.strokeRect(ox + b.x*s + 1, oy + b.y*s + 1, f[0]*s - 2, f[1]*s - 2); });
   function dot(p, col, r, lab){ var px = ox + (p.x/TW.CELL + t.w/2)*s, py = oy + (p.z/TW.CELL + t.h/2)*s; px = E.clamp(px, 6, c.width - 6); py = E.clamp(py, 6, c.height - 6); x.fillStyle = col; x.strokeStyle = '#fff'; x.lineWidth = 2; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill(); x.stroke(); if(lab){ x.fillStyle = '#fff'; x.font = 'bold 15px sans-serif'; x.textAlign = 'center'; x.strokeStyle = '#000'; x.lineWidth = 3; x.strokeText(lab, px, py - r - 4); x.fillText(lab, px, py - r - 4); } }
+  if(W.gameShop) dot(W.gameShop, '#2f5ad0', 6, 'Game Shop');
   if(W.target) dot(W.target, '#ffd23a', 8, '!');
   dot(W.pl, '#ba0c2f', 7, 'Erica');
   var side = $('mapside'); side.innerHTML = '<p class="sub" style="margin:0 0 .3em">Travel to another town:</p>';
@@ -79,17 +80,31 @@ function openCloset(from){
   buildCloset(); ui.open('closet');
 }
 function buildCloset(){
-  var box = $('closetrows'); box.innerHTML = ''; var o = E.S.outfit;
+  var box = $('closetrows'); box.innerHTML = ''; var o = E.S.outfit, look = o.look | 0;
+  function note(need, what){ E.sfx('no'); $('closetnote').textContent = what + ' unlocks at Heart level ' + need + '. Help the family and the town to fill your Heart!'; }
+  // a row of picture cards. items: [{id, n, need}], isSel(i), pick(i)
+  function cards(title, items, isSel, pick, dark){
+    var h = document.createElement('div'); h.className = 'cl-h'; h.textContent = title; box.appendChild(h);
+    var row = document.createElement('div'); row.className = 'cl-cards'; box.appendChild(row);
+    items.forEach(function(it, i){ var need = it.need ? E.needLock(it.need) : 0, b = document.createElement('button'); b.className = 'cl-card' + (dark ? ' dk' : '') + (need ? ' lock' : '') + (isSel(i) ? ' sel' : '');
+      b.setAttribute('aria-label', it.n + (need ? ' locked' : '')); b.innerHTML = (it.id ? '<img src="sprites/outfit/' + it.id + '.webp" alt="">' : '<i>\u2715</i>') + '<span>' + (need ? '\uD83D\uDD12 Heart ' + need : it.n) + '</span>';
+      b.onclick = function(){ if(need){ note(need, it.n); return; } E.sfx('click'); pick(i); apply(); }; row.appendChild(b); });
+  }
+  cards('Outfit', E.LOOKS, function(i){ return look === i; }, function(i){ o.look = i; });
+  var hh = document.createElement('div'); hh.className = 'cl-h'; hh.textContent = look ? 'Hero colors' : 'Colors'; box.appendChild(hh);
   [['shirt', 'Shirt'], ['sleeve', 'Sleeves'], ['pants', 'Pants'], ['cape', 'Cape']].forEach(function(k){
+    if(look && k[0] !== 'cape') return;
     var row = document.createElement('div'); row.className = 'sw'; row.innerHTML = '<span>' + k[1] + '</span>';
     if(k[0] === 'cape'){ var nb = document.createElement('button'); nb.style.background = '#55606c'; nb.textContent = '\u2715'; nb.setAttribute('aria-label', 'No cape'); nb.className = o.capeOn ? '' : 'sel'; nb.onclick = function(){ E.sfx('click'); o.capeOn = 0; apply(); }; row.appendChild(nb); }
     E.OUTFIT[k[0]].forEach(function(col, i){ var need = E.outfitLock(k[0], i), b = document.createElement('button'); b.style.background = P.hex(col); b.setAttribute('aria-label', k[1] + ' color ' + (i + 1) + (need ? ' locked' : ''));
       b.className = (need ? 'lock ' : '') + (o[k[0]] === i && (k[0] !== 'cape' || o.capeOn) ? 'sel' : '');
-      b.onclick = function(){ if(need){ E.sfx('no'); $('closetnote').textContent = 'That color unlocks at Heart level ' + need + '. Help the family and the town to fill your Heart!'; return; } E.sfx('click'); o[k[0]] = i; if(k[0] === 'cape') o.capeOn = 1; apply(); };
+      b.onclick = function(){ if(need){ note(need, 'That color'); return; } E.sfx('click'); o[k[0]] = i; if(k[0] === 'cape') o.capeOn = 1; apply(); };
       row.appendChild(b); });
     box.appendChild(row);
   });
-  if(!$('closetnote').textContent) $('closetnote').textContent = 'Heart level ' + E.heartLevel().lvl + '. More colors unlock as your Heart grows.';
+  cards('Cape style', [{id:'', n:'No cape'}].concat(E.CAPES), function(i){ return i ? o.capeOn && (o.capeStyle | 0) === i - 1 : !o.capeOn; }, function(i){ if(i){ o.capeOn = 1; o.capeStyle = i - 1; } else o.capeOn = 0; }, true);
+  cards('Hero extras (tap to put on or take off)', E.EXTRAS, function(i){ return i === 0 ? !!o.mask : i === 1 ? !!o.tiara : (o.badge | 0) === i - 1; }, function(i){ if(i === 0) o.mask = o.mask ? 0 : 1; else if(i === 1) o.tiara = o.tiara ? 0 : 1; else o.badge = (o.badge | 0) === i - 1 ? 0 : i - 1; }, true);
+  if(!$('closetnote').textContent) $('closetnote').textContent = 'Heart level ' + E.heartLevel().lvl + '. More outfits, hero parts and colors unlock as your Heart grows.';
   function apply(){ E.saveNow(); W.refreshErica(); var f = ui.focusEl, idx = f ? Array.prototype.indexOf.call(box.querySelectorAll('button'), f) : -1; buildCloset(); if(idx >= 0){ ui.focusEl = null; ui.setFocus(box.querySelectorAll('button')[idx]); } }
 }
 $('closetback').onclick = function(){ E.sfx('click'); $('closetnote').textContent = ''; ui.close('closet'); if(closetFrom === 'title') toTitle(); };

@@ -30,8 +30,12 @@
     erica: { name: "Erica", skin: "#f6cfae", hair: { len: 2, tex: 2, color: "#7a4a2a" }, eye: "#4a8a3a", glasses: "rgba(235,225,235,.9)", face: 1 },
     gideon: { name: "Gideon", skin: "#f2c3a0", hair: { len: 0, tex: 0, color: "#7a4a2a", style: "buzz" }, eye: "#4a78b0", beard: "#7a4a2a", face: 1 },
     caleb: { name: "Caleb", skin: "#f6cfae", hair: { len: 0, tex: 0, color: "#b07a3e" }, eye: "#6a4a2a", glasses: "#23232b", face: 1 },
-    corbin: { name: "Corbin", skin: "#f6cfae", hair: { len: 0, tex: 0, color: "#8a5a30", style: "spiky" }, eye: "#5a3a1a", face: 1 }
+    corbin: { name: "Corbin", skin: "#f6cfae", hair: { len: 0, tex: 0, color: "#8a5a30", style: "spiky" }, eye: "#5a3a1a", face: 1 },
+    courtnee: { name: "Uncle Courtnee", skin: "#f0b890", hair: { len: 0, tex: 0, color: "#5a4a42", style: "buzz" }, eye: "#6a4a2a", beard: "#5a4a42", face: 1 }
   };
+  // Uncle Courtnee's own request card (a bonus button on the salon's level list; its stars are kept in S.uncle.salon)
+  function uncleCard() { return { who: "courtnee", st: "hmn", say: "I never get to have big hair. Grow it out, then give me teal space buns and a star clip, rosy cheeks, and Buckeye nails!",
+    req: [{ t: "Grow his hair (tap it with Grow)", ok: function (C) { return C.hair.len >= 1 && !C.own; } }, R.style("buns", "Space buns"), R.color("teal"), R.acc("star", "A star clip"), R.blush(), R.nails2("red", "gray")] }; }
 
   // ---------- the real pictures ----------
   // cut_art.py puts every head and wig on one shared canvas: in head space (600 wide) the eyes are at (240,310) and (360,310).
@@ -43,7 +47,9 @@
     erica: ["erica", 0, { er: [24, 14], lx: 317, ly: 415, chL: [232, 377], chR: [403, 367], face: [309, 340, 115, 155], capeY: 522, ws: .95, wx: 8, wy: 0, own: 1 }],
     gideon: ["gideon", 0, { er: [22, 11], lx: 307, ly: 430, chL: [217, 367], chR: [394, 367], face: [310, 352, 152, 194], capeY: 549, ws: 1.12, wx: 10, wy: 0, own: 1 }],
     caleb: ["caleb", 0, { er: [22, 13], lx: 309, ly: 406, chL: [227, 366], chR: [392, 366], face: [293, 322, 140, 161], capeY: 502, ws: 1.05, wx: 4, wy: 0, own: 1 }],
-    corbin: ["corbin", 0, { er: [22, 12], lx: 311, ly: 418, chL: [222, 368], chR: [386, 368], face: [306, 325, 134, 170], capeY: 492, ws: 1.0, wx: 6, wy: 0, own: 1 }]
+    corbin: ["corbin", 0, { er: [22, 12], lx: 311, ly: 418, chL: [222, 368], chR: [386, 368], face: [306, 325, 134, 170], capeY: 492, ws: 1.0, wx: 6, wy: 0, own: 1 }],
+    // bald: a second picture of him with no hair at all, used whole under a wig (the others get their own hair masked off)
+    courtnee: ["courtnee", 0, { er: [26, 13], lx: 300, ly: 430, chL: [212, 372], chR: [388, 372], face: [300, 350, 135, 195], capeY: 600, ws: 1.08, wx: 0, wy: -4, own: 1, bald: "courtnee-bald" }]
   };
   var WIGS = ["long-straight", "long-curly", "ponytail", "braids", "bob", "bun", "wavy-bangs", "buns", "updo", "pixie", "sidebraid", "spiky"];
   var UPWIG = { pony: "ponytail", braids: "braids", bun: "bun", buns: "buns", updo: "updo", side: "sidebraid", spiky: "spiky" };
@@ -261,10 +267,10 @@
     xTint.setTransform(1, 0, 0, 1, 0, 0); xTint.globalCompositeOperation = "source-over";
   }
   function renderReal(c, Cl) {
-    var R = Cl.R, head = CW.img("head-" + R.art), f = R.face, i;
+    var R = Cl.R, bald = !Cl.own && R.bald && CW.img("head-" + R.bald), head = bald || CW.img("head-" + R.art), f = R.face, i, gl = CW.img("glasses-" + R.art);
     c.save(); c.translate(-60, 0);   // from here on: the pictures' own coordinates (720 wide, eyes at 300 and 420)
     xTmp.setTransform(1, 0, 0, 1, 0, 0); xTmp.globalCompositeOperation = "source-over"; xTmp.clearRect(0, 0, 720, 760); xTmp.drawImage(head, 0, 0);
-    if (!Cl.own && R.own) { // wearing a wig: keep the face, the neck and the cape, hide their own hair
+    if (!Cl.own && R.own && !bald) { // wearing a wig: keep the face, the neck and the cape, hide their own hair
       xTmp.globalCompositeOperation = "destination-in"; xTmp.beginPath(); xTmp.ellipse(f[0] + 60, f[1], f[2], f[3], 0, 0, 7); xTmp.rect(0, R.capeY, 720, 760); xTmp.rect(f[0] + 60 - 70, f[1] + f[3] - 60, 140, 200); xTmp.fill(); xTmp.globalCompositeOperation = "source-over";
     }
     c.drawImage(cTmp, 0, 0);
@@ -276,6 +282,7 @@
     if (Cl.mascara > 0) { c.strokeStyle = "#1a1620"; c.lineCap = "round"; c.lineWidth = 3.2; var L = 5 + 11 * Math.min(1, Cl.mascara);
       [[R.eL, -1], [R.eR, 1]].forEach(function (e) { for (i = 0; i < 6; i++) { var a = Math.PI * (1.14 + i * .145), sx = e[0] + 60 + Math.cos(a) * R.er[0], sy = R.ey + Math.sin(a) * R.er[1]; c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx + Math.cos(a - e[1] * .25) * L, sy + Math.sin(a) * L); c.stroke(); } }); }
     c.drawImage(Cl.lin, 60, 0);
+    if (gl) c.drawImage(gl, 0, 0);   // glasses go back on top: the makeup is on the face underneath them
     Cl.gems.forEach(function (g) { clip(c, g.type, g.x + 60, g.y, 9); });
     if (!Cl.own) { buildWig(Cl); c.save(); c.translate(360 + R.wx, 310 + R.wy); c.scale(R.ws, R.ws); c.translate(-360, -310); c.drawImage(cTint, 0, 0); c.restore(); }
     c.restore();
@@ -576,11 +583,12 @@
   window.addEventListener("keydown", function (e) { if (CW.screen() === "salon" && S && e.key === "Escape") CW.pause(!CW.paused); });
 
   // ---------- flow ----------
-  var ALLART = ["frame-0", "frame-1", "frame-2", "frame-3", "frame-4", "frame-5", "bg-salon", "face-erica", "face-gideon", "face-caleb", "face-corbin", "claire-present", "claire-spray", "bg-gallery"].concat(Object.keys(REAL_ICON).map(function (k) { return REAL_ICON[k]; })).concat(NSTICK.map(function (s) { return "nsticker-" + s; }))
+  var ALLART = ["frame-0", "frame-1", "frame-2", "frame-3", "frame-4", "frame-5", "bg-salon", "face-erica", "face-gideon", "face-caleb", "face-corbin", "face-courtnee", "head-courtnee-bald", "glasses-erica", "glasses-caleb", "claire-present", "claire-spray", "bg-gallery"].concat(Object.keys(REAL_ICON).map(function (k) { return REAL_ICON[k]; })).concat(NSTICK.map(function (s) { return "nsticker-" + s; }))
     .concat(WIGS.map(function (s) { return "wig-" + s; })).concat(["hand-0", "hand-1", "hand-2"]).concat(Object.keys(REAL).map(function (k) { return "head-" + REAL[k][0]; })).concat(Object.keys(REAL).map(function (k) { return "lips-" + REAL[k][0]; }));
   CW.startSalon = function (opt) {
     CW.loadArt(ALLART, function () {
       if (opt.free) return pickFree();
+      if (opt.uncle) { S = { lv: -1, uncle: true, ci: 0, clients: [uncleCard()], got: 0, of: 0, timeLeft: null, col: {}, photos: [] }; return seat(); }
       var L = LEVELS[opt.level];
       S = { lv: opt.level, ci: 0, clients: L.clients, got: 0, of: 0, timeLeft: L.time || null, col: {}, photos: [] };
       seat();
@@ -616,6 +624,7 @@
   function doneClient() {
     var d = C.def, n = d.req ? count() : 0, of = d.req ? d.req.length : 0, f = of ? n / of : 1, stars = !d.req ? 3 : f >= .99 ? 3 : f >= .6 ? 2 : f >= .3 ? 1 : 0;
     S.got += n; S.of += of;
+    if (S.uncle && stars > (CW.S.uncle.salon || 0)) { CW.S.uncle.salon = stars; CW.save(); }
     var pic = photo(); CW.sfx("camera");
     var prev = document.createElement("canvas"); prev.width = 320; prev.height = 250; CW.framed(prev.getContext("2d"), pic, 4, 4, 4, 308, 236);
     var last = S.ci + 1 >= S.clients.length || S.timeUp;

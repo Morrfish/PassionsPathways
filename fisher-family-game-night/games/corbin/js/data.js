@@ -8,7 +8,7 @@
     {id:'claire',  name:'Claire',          fam:1, st:[3,4,5,2], suit:'#19a0a8', trim:'#ff4f9a', skin:'#f2c29b', hair:'#b98350', style:'long', glasses:'#e8eef2', kart:4, paint:'#19a0a8', sp:'Glitter Blast', spd:'Glitter covers the screens of the racers ahead.'},
     {id:'erica',   name:'Erica',           fam:1, st:[3,3,5,3], suit:'#d11f3a', trim:'#f2c400', skin:'#f2c29b', hair:'#7a4a2a', style:'curly', glasses:'#e8eef2', kart:5, paint:'#d11f3a', sp:"Mom's Hug", spd:'A heart shield and a boost at the same time.'},
     {id:'gideon',  name:'Gideon',          fam:1, st:[5,2,3,5], suit:'#ba0c2f', trim:'#a7b1b7', skin:'#eebf98', hair:'#5a3a22', style:'bald', beard:1, kart:6, paint:'#ba0c2f', sp:'Buckeye Blitz', spd:'Three Buckeye Bombs roll out ahead of you.'},
-    {id:'courtnee',name:'Uncle Courtnee',  fam:1, st:[4,3,4,4], suit:'#1b1d22', trim:'#5dff3b', skin:'#e8b890', hair:'#3a2a1e', style:'short', hat:2, kart:1, paint:'#1b1d22', sp:'Game Maker Glitch', spd:'Scrambles the racer ahead: their steering goes backwards!'},
+    {id:'courtnee',name:'Uncle Courtnee',  fam:1, st:[4,3,4,4], suit:'#1b1d22', trim:'#9be21c', skin:'#e8b890', hair:'#3a2a1e', fuzz:'#a08a76', style:'buzz', goatee:1, hat:2, kart:1, paint:'#1b1d22', sp:'Game Maker Glitch', spd:'Scrambles the racer ahead: their steering goes backwards!'},
     {id:'waffles', name:'Sir Waffles',     st:[3,3,3,4], suit:'#c8102e', trim:'#f2c400', kart:10, paint:'#e2a23a', sp:'Syrup Slick', spd:'Drops three sticky pancakes behind you.'},
     {id:'sloth',   name:'Disco Sloth',     st:[5,2,2,4], suit:'#b9b6e8', trim:'#f2c400', kart:3,  paint:'#8e5bd6', sp:'Disco Fever', spd:'Everyone nearby has to dance. You boost away.'},
     {id:'grandma', name:'Grandma Rocket',  st:[5,4,2,1], suit:'#d11f3a', trim:'#f2c400', kart:7,  paint:'#e8e8ee', sp:'Jet Pack', spd:'Fly over the track for a few seconds.'},
@@ -22,9 +22,13 @@
 
   // the order matches the kart pictures (sprites/kart-N.webp)
   KC.KARTS = ['Classic', 'Buggy', 'Sleek Racer', 'Bathtub', 'Sneaker', 'Wagon', 'Tractor', 'Rocket', 'Shopping Cart', 'Hot Dog', 'School Bus', 'Helmet'];
+  // the order matches the wheel pictures (sprites/wheel-N.webp); k is how the 3D wheel is built
   KC.WHEELS = [
-    {n:'Standard', r:0.42, w:0.34, hub:'#f2c400'}, {n:'Slicks', r:0.38, w:0.48, hub:'#d0d4d8'}, {n:'Monster', r:0.58, w:0.42, hub:'#c8102e'}, {n:'Minis', r:0.3, w:0.28, hub:'#ffffff'},
-    {n:'Gold', r:0.44, w:0.34, hub:'#ffd23a', tire:'#3a3020'}, {n:'Donuts', r:0.44, w:0.4, hub:'#f7e3b0', tire:'#ff7ab8'}, {n:'Wagon Wheels', r:0.5, w:0.2, hub:'#8a5a2c', tire:'#5a3a1e'}, {n:'Star Rollers', r:0.46, w:0.36, hub:'#5dd6ff', tire:'#2a2f6a'}
+    {n:'Standard', k:'slick', r:0.42, w:0.4, tire:'#26282c', rim:'#f2c400', dish:'#7a0f18', hub:'#e0202c'},
+    {n:'Off-Road', k:'knob', r:0.46, w:0.42, tire:'#3a3d42', rim:'#f2c400', dish:'#7a1418', hub:'#f2c400'},
+    {n:'Monster', k:'lug', r:0.58, w:0.46, tire:'#34363a', rim:'#f2c400', dish:'#7a0f18', hub:'#e0202c'},
+    {n:'Bike Wheels', k:'bike', r:0.52, w:0.16, tire:'#2a2c30', rim:'#e0202c'},
+    {n:'Pizza', k:'pizza', r:0.47, w:0.2}, {n:'Donuts', k:'donut', r:0.46, w:0.38}, {n:'Wagon Wheels', k:'wagon', r:0.52, w:0.2}, {n:'Glow Rollers', k:'glow', r:0.44, w:0.36}
   ];
   KC.HATS = ['None', 'Helmet', 'Ball Cap', 'Cowboy Hat', 'Propeller Beanie', 'Crown', 'Chef Hat', 'Viking Helmet', 'Buckeye Hat'];
   KC.STICKERS = ['None', 'Flames', 'Lightning', 'Checkers', 'Star', 'Buckeye Leaf', 'Shark', 'Rainbow', 'Cool Skull'];
@@ -32,7 +36,8 @@
   KC.PATTERNS = ['Plain', 'Stripe', 'Two-tone'];
   KC.TRAILS = ['#ffffff', '#ffd23a', '#ff4f9a', '#22b8e8', '#5dff3b', '#ff7a1a'];
   KC.HORNS = ['Honk', 'Slide', 'Ta-da', 'Truck'];
-  KC.DANCES = ['Spin', 'Jump', 'Wiggle'];
+  KC.DANCES = ['Spin', 'Jump', 'Wiggle', 'Wheelie', 'Donuts'];   // victory dances: each racer does the one at its place in KC.RACERS, counted round
+  KC.danceOf = function(id){ for(var i = 0; i < KC.RACERS.length; i++) if(KC.RACERS[i].id === id) return i % KC.DANCES.length; return 0; };
   // parts that start locked, in the order they open (one per token found, two per cup won)
   KC.LOCKS = [['kart', 6], ['hat', 5], ['wheel', 4], ['kart', 7], ['hat', 6], ['wheel', 5], ['kart', 8], ['hat', 7], ['wheel', 6], ['kart', 9], ['hat', 8], ['wheel', 7], ['kart', 10], ['kart', 11]];
 

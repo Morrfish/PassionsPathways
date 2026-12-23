@@ -9,7 +9,10 @@ var MATS = {
   brick:{map:'brick', fb:0xb5452f}, siding:{map:'siding', fb:0xf4f4f4}, shingles:{map:'shingles', fb:0x55585f}, barn:{map:'barn', fb:0xc0392b},
   wood:{map:'wood-floor', fb:0xd98a2b}, carpet:{map:'carpet', fb:0xe9d2ac}, tile:{map:'tile', fb:0xf2f2f2},
   grass:{map:'grass', fb:0x4fae2a}, field:{map:'field', fb:0x8a6a32}, road:{map:'road', fb:0x3a3b40}, sidewalk:{map:'sidewalk', fb:0xbdbab6}, water:{map:'water', fb:0x1fa6a8},
-  glass:{color:0x9fd4ee, opacity:.4}
+  glass:{color:0x9fd4ee, opacity:.4},
+  // wallpapers (grey pattern on white, tinted by the room's wall colour)
+  'wp-stripes':{map:'wp-stripes', fb:0xffffff}, 'wp-dots':{map:'wp-dots', fb:0xffffff}, 'wp-plaid':{map:'wp-plaid', fb:0xffffff},
+  'wp-diamonds':{map:'wp-diamonds', fb:0xffffff}, 'wp-stars':{map:'wp-stars', fb:0xffffff}, 'wp-vines':{map:'wp-vines', fb:0xffffff}
 };
 var mats = {};
 G.mat = function(k){
@@ -22,8 +25,8 @@ G.mat = function(k){
   }
   m.userData.key = k; mats[k] = m; return m;
 };
-G.XRAY_KEYS = ['brick', 'siding', 'shingles', 'barn', 'bplain', 'wall'];
-G.setXray = function(on){ G.XRAY_KEYS.forEach(function(k){ var m = G.mat(k); m.transparent = on; m.opacity = on ? .22 : 1; m.depthWrite = !on; m.needsUpdate = true; }); };
+G.XRAY_KEYS = ['brick', 'siding', 'shingles', 'barn', 'bplain', 'wall', 'wp-stripes', 'wp-dots', 'wp-plaid', 'wp-diamonds', 'wp-stars', 'wp-vines'];
+G.setXray = function(on){ G.XRAY_KEYS.forEach(function(k){ if(!mats[k] && k.indexOf('wp-') === 0) return; var m = G.mat(k); m.transparent = on; m.opacity = on ? .22 : 1; m.depthWrite = !on; m.needsUpdate = true; }); };
 G.skyTex = {};
 G.sky = function(n){ if(!G.skyTex[n]){ var t = loader.load('tex/sky-' + n + '.webp', undefined, undefined, function(){}); t.colorSpace = T.SRGBColorSpace; t.wrapS = T.RepeatWrapping; G.skyTex[n] = t; } return G.skyTex[n]; };
 G.icon = function(n){ var t = loader.load('sprites/icon/' + n + '.webp'); t.colorSpace = T.SRGBColorSpace; return t; };
@@ -97,14 +100,57 @@ G.PEOPLE = {
   mail:{h:1.76, skin:0xf0c098, hair:0x5a3a22, style:'short', cap:0x2f4a8a, shirt:0x6f9ad0, sleeve:0x6f9ad0, pants:0x2f3f6a, shoes:0x222222},
   cook:{h:1.6, skin:0xf5c8a8, hair:0xe8c860, style:'curly', cap:0xd03030, shirt:0xf5f5f5, sleeve:0xf5f5f5, pants:0xd03030, shoes:0xf5f5f5, wide:1.12},
   busdriver:{h:1.7, skin:0xeab890, hair:0xb0b0b0, style:'short', cap:0x2a3050, glasses:0x222222, stache:1, beard:0, shirt:0x2a3050, sleeve:0x2a3050, pants:0x3a3a44, shoes:0x222222, wide:1.15},
-  mayor:{h:1.6, skin:0xf2c6a0, hair:0xc8c8cc, style:'bob', glasses:0x7a3a2a, shirt:0x9a2a4a, sleeve:0x9a2a4a, pants:0x4a4a55, shoes:0x3a2a2a}
+  mayor:{h:1.6, skin:0xf2c6a0, hair:0xc8c8cc, style:'bob', glasses:0x7a3a2a, shirt:0x9a2a4a, sleeve:0x9a2a4a, pants:0x4a4a55, shoes:0x3a2a2a},
+  // Uncle Courtnee, who runs the game shop: buzzed hair, goatee, plaid shirt with rolled sleeves, brown shop apron, jeans
+  courtnee:{h:1.78, skin:0xeeb590, hair:0x5e4a3c, style:'buzz', side:0xc9b09e, goatee:0x8a6a52, ears:1, earrings:0x1a1a1a, shirt:0x3b4668, sleeve:0x3b4668, plaid:[0xe6dcc6, 0xb0483c], tee:0xf2f2f2,
+    pants:0x44648f, shoes:0x4a4a50, sole:0xf2f2f2, apron:{col:0x4a3024, pocket:0x3a241a, len:.6, stuff:'shop'}}
 };
+// flat badge shapes for the hero emblem
+function emblemGeo(kind, r){
+  var sh = new T.Shape(), i;
+  if(kind === 'star'){ for(i = 0; i < 10; i++){ var a = i*Math.PI/5 + Math.PI/2, q = i % 2 ? r*.45 : r; if(i) sh.lineTo(Math.cos(a)*q, Math.sin(a)*q); else sh.moveTo(Math.cos(a)*q, Math.sin(a)*q); } sh.closePath(); }
+  else { sh.moveTo(0, -r); sh.bezierCurveTo(-r*1.5, -r*.1, -r*.9, r*1.05, 0, r*.45); sh.bezierCurveTo(r*.9, r*1.05, r*1.5, -r*.1, 0, -r); }
+  return new T.ExtrudeGeometry(sh, {depth:.025, bevelEnabled:false, curveSegments:6});
+}
 G.person = function(def, opts){
   opts = opts || {};
   var d = typeof def === 'string' ? G.PEOPLE[def] : def, s = d.h/1.7, kid = d.kid || 1, wide = d.wide || 1;
   var root = new T.Group(), body = new T.Group(); root.add(body); body.scale.setScalar(s);
   var M = G.mat('plain');
   function part(fn){ var b = new GB(); fn(b); var g = b.build(); var m = g.children[0]; g.remove(m); return m; }
+  // outfit and costume details (all optional; only Erica's closet and Uncle Courtnee use them)
+  function extras(b, hc, r){
+    var fz = .125*wide, tw = .42*wide, g, i;
+    if(d.style === 'buzz'){ b.sph('plain', d.side || hc, 0, hy - .005, -.03, r*1.02, 1.03, .78, 1); b.sph('plain', hc, 0, hy + .075, -.015, r, .8, .66, 1.02); }
+    if(d.ears){ b.sph('plain', d.skin, -r*1.0, hy - .01, 0, .04, .6, 1, .8); b.sph('plain', d.skin, r*1.0, hy - .01, 0, .04, .6, 1, .8); }
+    if(d.earrings !== undefined){ b.sph('plain', d.earrings, -r*1.04, hy - .05, .005, .024); b.sph('plain', d.earrings, r*1.04, hy - .05, .005, .024); }
+    if(d.goatee){ b.box('plain', d.goatee, 0, hy - .14*kid, r*.84, .07, .055, .05); }
+    if(d.tee !== undefined) b.box('plain', d.tee, 0, 1.385, fz*.93, .11, .08, .03);
+    if(d.vneck) b.box('plain', d.skin, 0, 1.37, fz - .005, .12, .1, .03);
+    if(d.necklace !== undefined) b.sph('plain', d.necklace, 0, 1.36, fz + .012, .022);
+    if(d.zip !== undefined) b.box('plain', d.zip, 0, 1.12, fz + .004, .024, .52, .012);
+    if(d.hem !== undefined) b.box('plain', d.hem, 0, .875, 0, tw + .012, .06, .25*wide + .012);
+    if(d.ribs !== undefined) for(i = -1; i <= 1; i++){ b.box('plain', d.ribs, i*.1*wide, 1.12, fz + .003, .035, .46, .012); b.box('plain', d.ribs, i*.1*wide, 1.12, -fz - .003, .035, .46, .012); }
+    if(d.plaid){ [1.0, 1.14, 1.28].forEach(function(y){ b.box('plain', d.plaid[0], 0, y, 0, tw + .008, .022, .25*wide + .008); });
+      [-.13, 0, .13].forEach(function(x){ b.box('plain', d.plaid[1], x*wide, 1.13, 0, .016, .55, .25*wide + .012); }); }
+    if(d.skirt){ var sk = d.skirt; g = new T.CylinderGeometry(.215*wide, sk.flare, sk.len, 12); g.scale(1, 1, .82); g.translate(0, .97 - sk.len/2, 0); b.push(g, 'plain', sk.col);
+      if(d.dots !== undefined) for(i = 0; i < 14; i++){ var a = i*2.4, t2 = .2 + (i*.37) % .75, rr = (.215*wide + (sk.flare - .215*wide)*t2)*1.0; b.sph('plain', d.dots, Math.sin(a)*rr, .97 - sk.len*t2, Math.cos(a)*rr*.82, .03, 1, 1, .5); } }
+    if(d.dots !== undefined){ [[-.1, 1.26], [.11, 1.14], [-.05, 1.04], [.12, 1.3], [-.14, 1.12]].forEach(function(q){ b.sph('plain', d.dots, q[0]*wide, q[1], fz, .028, 1, 1, .4); b.sph('plain', d.dots, -q[0]*wide, q[1] - .03, -fz, .028, 1, 1, .4); }); }
+    if(d.belt !== undefined){ b.box('plain', d.belt, 0, .98, 0, tw + .014, .05, .25*wide + .014); if(d.bow){ b.box('plain', d.belt, .1, .97, fz + .02, .1, .07, .03); b.box('plain', d.belt, .08, .88, fz + .02, .03, .16, .02); b.box('plain', d.belt, .13, .9, fz + .02, .03, .12, .02); } }
+    if(d.apron){ var ap = d.apron, az = fz + .014;
+      b.box('plain', ap.col, 0, 1.13, az, .27*wide, .4, .02); b.box('plain', ap.col, 0, .93 - ap.len/2, az + .02, .4*wide, ap.len + .06, .02);
+      b.box('plain', ap.col, -.115*wide, 1.37, 0, .03, .03, .27*wide + .03); b.box('plain', ap.col, .115*wide, 1.37, 0, .03, .03, .27*wide + .03);   // straps over the shoulders
+      b.box('plain', ap.col, -.115*wide, 1.36, az, .03, .08, .02); b.box('plain', ap.col, .115*wide, 1.36, az, .03, .08, .02);
+      b.box('plain', ap.col, 0, .95, 0, tw + .016, .04, .25*wide + .03); b.box('plain', ap.col, 0, .93, -fz - .03, .14, .09, .03); b.box('plain', ap.col, -.04, .82, -fz - .03, .035, .18, .02); b.box('plain', ap.col, .04, .82, -fz - .03, .035, .18, .02);   // tie and bow at the back
+      var py = .93 - ap.len*.42; b.box('plain', ap.pocket, -.1*wide, py, az + .035, .13, .13, .012); b.box('plain', ap.pocket, .1*wide, py, az + .035, .13, .13, .012);
+      if(ap.stuff === 'shop'){ b.box('plain', 0xf2c400, -.13*wide, py + .1, az + .04, .016, .1, .016); b.box('plain', 0xe88a8a, -.13*wide, py + .155, az + .04, .018, .02, .018); b.box('plain', 0xf3ead2, .1*wide, py + .09, az + .04, .08, .08, .014); b.box('plain', 0xe0b040, -.105*wide, 1.3, az + .012, .028, .028, .01); b.box('plain', 0xe0b040, .105*wide, 1.3, az + .012, .028, .028, .01); }
+      if(ap.stuff === 'garden'){ b.box('plain', 0xb8bcc2, -.1*wide, py + .1, az + .04, .04, .1, .014); b.box('plain', 0x7a5230, -.1*wide, py + .17, az + .04, .02, .05, .016); b.box('plain', 0xd03030, .1*wide, py + .09, az + .04, .05, .07, .014); } }
+    if(d.scarf){ b.box('plain', d.scarf[0], 0, 1.425, .005, .3, .085, .3); for(i = 0; i < 5; i++){ b.box('plain', d.scarf[i % 2], -.09, 1.35 - i*.085, fz + .03, .085, .085, .03); if(i < 3) b.box('plain', d.scarf[(i + 1) % 2], .07, 1.36 - i*.085, fz + .028, .08, .085, .028); } }
+    if(d.hat){ b.cyl('plain', d.hat.col, 0, hy + .15*kid, 0, .33, .34, .022, 14); b.cyl('plain', d.hat.col, 0, hy + .21*kid, 0, .15, .17, .12, 12); b.cyl('plain', d.hat.band, 0, hy + .175*kid, 0, .175, .175, .035, 12); }
+    if(d.mask !== undefined){ b.box('plain', d.mask, 0, hy + .022, r*.5, r*1.86, .078, r*.94); b.box('plain', d.mask, -r*.97, hy + .022, 0, .02, .07, r*1.1); b.box('plain', d.mask, r*.97, hy + .022, 0, .02, .07, r*1.1); }
+    if(d.tiara !== undefined && !d.hat){ g = new T.TorusGeometry(r*1.2, .017, 5, 14, Math.PI); g.translate(0, hy + .03, .075*kid); b.push(g, 'plain', d.tiara); b.sph('plain', 0xff5a8a, 0, hy + .03 + r*1.2, .075*kid + .01, .03); }
+    if(d.emblem){ g = emblemGeo(d.emblem.t, .075); g.translate(0, 1.2, fz + (d.apron ? .04 : .006)); b.push(g, 'plain', d.emblem.col); }
+  }
   // torso + head (one mesh)
   var hy = 1.6, hr = .17*kid;
   var torso = part(function(b){
@@ -125,21 +171,41 @@ G.person = function(def, opts){
     if(d.stache){ b.box('plain', d.beard || d.hair, 0, hy - .045, hr*.95, .1, .03, .03); }
     if(d.glasses !== undefined){ b.box('plain', d.glasses, -.065*kid, hy + .02, hr*.98, .075, .05, .012); b.box('plain', d.glasses, .065*kid, hy + .02, hr*.98, .075, .05, .012); b.box('plain', d.glasses, 0, hy + .025, hr*.98, .06, .012, .012); }
     if(d.cap){ b.sph('plain', d.cap, 0, hy + .07, 0, r*1.08, 1.03, .7, 1.03); b.box('plain', d.cap, 0, hy + .08, r*1.05, .2, .025, .16); }
+    extras(b, hc, r);
   });
   body.add(torso);
   function limb(x, y, fn){ var g = new T.Group(); g.position.set(x, y, 0); g.add(part(fn)); body.add(g); return g; }
-  var legL = limb(-.105*wide, .86, function(b){ b.box('plain', d.pants, 0, -.4, 0, .17*wide, .8, .19); b.box('plain', d.shoes, 0, -.81, .04, .18, .1, .29); });
-  var legR = limb(.105*wide, .86, function(b){ b.box('plain', d.pants, 0, -.4, 0, .17*wide, .8, .19); b.box('plain', d.shoes, 0, -.81, .04, .18, .1, .29); });
-  var armL = limb(-.275*wide, 1.36, function(b){ b.box('plain', d.sleeve, 0, -.15, 0, .12, .32, .13); b.box('plain', d.skin, 0, -.44, 0, .095, .3, .1); });
-  var armR = limb(.275*wide, 1.36, function(b){ b.box('plain', d.sleeve, 0, -.15, 0, .12, .32, .13); b.box('plain', d.skin, 0, -.44, 0, .095, .3, .1); });
+  function leg(b){
+    b.box('plain', d.bare ? d.skin : d.pants, 0, -.4, 0, (d.bare ? .13 : .17)*wide, .8, d.bare ? .14 : .19);
+    if(d.cuff !== undefined) b.box('plain', d.cuff, 0, -.72, 0, .18*wide, .07, .2);
+    if(d.boot !== undefined) b.box('plain', d.boot, 0, -.68, 0, .18*wide, .2, .2);
+    if(d.sandal){ b.box('plain', d.shoes, 0, -.84, .04, .16, .04, .28); b.box('plain', d.shoes, 0, -.79, .1, .15, .03, .04); b.box('plain', d.skin, 0, -.8, .06, .12, .05, .22); }
+    else { b.box('plain', d.shoes, 0, -.81, .04, .18, .1, .29); if(d.sole !== undefined) b.box('plain', d.sole, 0, -.85, .04, .19, .035, .3); }
+  }
+  function arm(b){
+    var sl = d.short ? .16 : .32;
+    b.box('plain', d.sleeve, 0, -sl/2 + .01, 0, .12, sl, .13);
+    if(d.lower !== undefined){ b.box('plain', d.lower, 0, -.41, 0, .105, .22, .11); b.box('plain', d.gloves !== undefined ? d.gloves : d.skin, 0, -.555, 0, .095, .09, .1); if(d.wrist !== undefined) b.box('plain', d.wrist, 0, -.5, 0, .115, .05, .12); }
+    else { b.box('plain', d.skin, 0, -(sl + .59)/2 + .005, 0, .095, .59 - sl, .1); if(d.gloves !== undefined) b.box('plain', d.gloves, 0, -.53, 0, .11, .14, .115); }
+    if(d.armStripes){ b.box('plain', d.armStripes[0], 0, -.2, 0, .125, .035, .135); b.box('plain', d.armStripes[1], 0, -.25, 0, .125, .025, .135); }
+    if(d.plaid){ b.box('plain', d.plaid[0], 0, -.1, 0, .126, .02, .136); b.box('plain', d.plaid[0], 0, -.22, 0, .126, .02, .136); b.box('plain', d.plaid[1], 0, -.15, 0, .016, .3, .136); }
+  }
+  var legL = limb(-.105*wide, .86, leg), legR = limb(.105*wide, .86, leg);
+  var armL = limb(-.275*wide, 1.36, arm), armR = limb(.275*wide, 1.36, arm);
   armL.rotation.z = -.12; armR.rotation.z = .12;
   var sh = G.shadow(s); root.add(sh);
   var P = {g:root, body:body, legL:legL, legR:legR, armL:armL, armR:armR, shadow:sh, cape:null, capeMat:null, h:d.h, ph:Math.random()*6};
-  P.setCape = function(color){
+  // style: 0 long cape, 1 short capelet, 2 hooded cloak, 3 flying scarf
+  P.setCape = function(color, style){
     if(P.cape){ body.remove(P.cape); P.cape.children[0].geometry.dispose(); P.cape = null; }
     if(color === null || color === undefined) return;
     var cg = new T.Group(); cg.position.set(0, 1.4, -.14);
-    cg.add(part(function(b){ b.box('plain', color, 0, -.4, -.02, .5, .8, .025); b.box('plain', color, 0, -.02, .05, .46, .07, .2); b.sph('plain', 0xf2c400, 0, -.02, .28, .035); }));
+    cg.add(part(function(b){
+      if(style === 1){ b.box('plain', color, 0, -.17, -.02, .58, .36, .025); b.box('plain', color, -.27, -.13, .1, .025, .26, .24); b.box('plain', color, .27, -.13, .1, .025, .26, .24); b.box('plain', color, 0, -.02, .05, .5, .07, .22); b.sph('plain', 0xf2c400, 0, -.02, .28, .035); }
+      else if(style === 2){ b.box('plain', color, 0, -.45, -.03, .6, .92, .025); b.box('plain', color, -.29, -.4, .08, .025, .78, .2); b.box('plain', color, .29, -.4, .08, .025, .78, .2); b.box('plain', color, 0, -.02, .05, .5, .07, .22); b.sph('plain', color, 0, .07, -.03, .15, 1.25, .75, .85); b.sph('plain', 0xf2c400, 0, -.02, .28, .035); }
+      else if(style === 3){ b.box('plain', color, 0, .03, .14, .3, .085, .3); b.box('plain', color, -.08, -.3, -.02, .11, .62, .022); b.box('plain', color, .07, -.24, -.035, .1, .5, .022); }
+      else { b.box('plain', color, 0, -.4, -.02, .5, .8, .025); b.box('plain', color, 0, -.02, .05, .46, .07, .2); b.sph('plain', 0xf2c400, 0, -.02, .28, .035); }
+    }));
     cg.rotation.x = .12; body.add(cg); P.cape = cg;
   };
   // mode: 'idle' | 'walk' | 'run' | 'fly' | 'carry' | 'lift' | 'beam'

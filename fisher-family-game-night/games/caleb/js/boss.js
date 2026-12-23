@@ -307,12 +307,20 @@ function resetBoss() {
   Object.assign(b, { x: AR.x1 - 140, y: AR.floor, face: -1, pose: 0, inv: 0, vuln: true, contact: true, scale: 1, alpha: 1, hidden: false, dizzy: 0, icon: -1, line: false, hurtT: 0, lava: 0, dead: false, deadT: 0, msg: '', msgT: 0 });
   b.script = SCRIPTS[b.idx](b); BDT = 0; b.script.next();
 }
-// after a retry the first three bosses keep every hit you landed; later ones get a little health back
+// After a retry (normal mode): the first three bosses keep every hit you landed. Later ones get a little health
+// back on the first two retries only (round 2: was 15% every time, which could stall a young player for good).
+// From the third retry on the Game Master helps: one more heart each try (up to three) and the boss slows a little.
 function bossRetry() {
   const b = boss; if (!b || b.dead) return;
+  b.tries = (b.tries || 0) + 1;
   if (L.hard) { b.hp = b.max; b.spots = undefined; b.shield = undefined; }
-  else { b.hp = Math.min(b.max, b.hp + (b.idx < 3 ? 0 : Math.round(b.max * 0.15))); if (b.spots) { let left = b.hp; for (let i = 2; i >= 0; i--) { b.spots[i].hp = Math.min(8, left); left -= b.spots[i].hp; } b.spot = b.spots.findIndex(s => s.hp > 0); } }
+  else {
+    b.hp = Math.min(b.max, b.hp + (b.idx < 3 || b.tries > 2 ? 0 : Math.round(b.max * 0.08)));
+    if (b.spots) { let left = b.hp; for (let i = 2; i >= 0; i--) { b.spots[i].hp = Math.min(8, left); left -= b.spots[i].hp; } b.spot = b.spots.findIndex(s => s.hp > 0); }
+    if (b.tries > 2 && b.tries <= 6) b.k *= 0.95;
+  }
   resetBoss(); b.intro = 1.6; P.x = P.spawn.x; P.y = P.spawn.y;
+  if (!L.hard && b.tries > 2) { const extra = Math.min(3, b.tries - 2); P.hp = P.maxHp = maxHearts() + extra; b.msg = 'Uncle Courtnee sent ' + (extra > 1 ? extra + ' extra hearts' : 'an extra heart') + '. You can do it!'; b.msgT = 4.5; b.msgCol = '#ffd84a'; }
 }
 function bossRect() {
   const b = boss, w = b.w * b.scale, h = b.h * b.scale;
