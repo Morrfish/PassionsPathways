@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#14101e">
+<title>Caleb's Power Quest</title>
+<style>
+:root { --scarlet: #BA0C2F; --gray: #A7B1B7; --ink: #14101e; --paper: #fdf8ee; --gold: #ffc928; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); color: #fff; font-family: "Trebuchet MS", system-ui, sans-serif; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+body { touch-action: none; position: fixed; inset: 0; }
+#stage { position: absolute; left: 0; top: 0; overflow: hidden; background: #000; }
+#cv { display: block; touch-action: none; }
+#bPause { position: absolute; right: max(8px, env(safe-area-inset-right)); top: 8px; width: 46px; height: 46px; border-radius: 12px; border: 3px solid var(--ink); background: rgba(255,255,255,.88); color: var(--ink); font-size: 20px; font-weight: 900; display: none; z-index: 4; }
+body.playing #bPause { display: block; }
+
+/* touch controls */
+#pad { position: absolute; left: 0; right: 0; bottom: 0; display: none; z-index: 3; touch-action: none; }
+body.playing.portrait #pad, body.playing.touch #pad { display: block; }
+body.portrait #pad { top: var(--stage-h, 50%); background: linear-gradient(#241a36, #14101e); border-top: 4px solid var(--scarlet); }
+body:not(.portrait) #pad { top: 0; pointer-events: none; }
+#dz { position: absolute; left: 0; bottom: 0; width: 46%; touch-action: none; pointer-events: auto; }
+body.portrait #dz { top: 0; }
+body:not(.portrait) #dz { height: 62%; }
+.dk { position: absolute; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 900; color: #fff; background: rgba(255,255,255,.16); border: 3px solid rgba(255,255,255,.5); border-radius: 18px; pointer-events: none; }
+.dk.on { background: rgba(255,201,40,.75); color: var(--ink); }
+#dl { left: 6%; width: 41%; top: 14%; height: 48%; }
+#dr { right: 6%; width: 41%; top: 14%; height: 48%; }
+#dd { left: 30%; width: 40%; top: 68%; height: 26%; font-size: 15px; }
+.tb { position: absolute; pointer-events: auto; touch-action: none; border-radius: 50%; border: 4px solid var(--ink); font: 900 16px "Trebuchet MS", system-ui, sans-serif; color: var(--ink); box-shadow: 0 5px 0 rgba(0,0,0,.45); padding: 0; }
+.tb.on { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0,0,0,.45); filter: brightness(1.15); }
+#tJump { background: #5fd35f; }
+#tPower { background: var(--gold); }
+#tSwap { background: #d7dde2; font-size: 13px; }
+body.portrait #tJump { right: 5%; bottom: 10%; width: 30vw; height: 30vw; max-width: 150px; max-height: 150px; font-size: 20px; }
+body.portrait #tPower { right: 30%; bottom: 40%; width: 24vw; height: 24vw; max-width: 120px; max-height: 120px; }
+body.portrait #tSwap { right: 5%; top: 6%; width: 19vw; height: 19vw; max-width: 92px; max-height: 92px; }
+body:not(.portrait) #tJump { right: max(18px, env(safe-area-inset-right)); bottom: 16px; width: 96px; height: 96px; font-size: 18px; opacity: .88; }
+body:not(.portrait) #tPower { right: calc(max(18px, env(safe-area-inset-right)) + 104px); bottom: 34px; width: 84px; height: 84px; opacity: .88; }
+body:not(.portrait) #tSwap { right: calc(max(18px, env(safe-area-inset-right)) + 22px); bottom: 122px; width: 66px; height: 66px; opacity: .88; }
+body:not(.portrait) .dk { opacity: .8; }
+
+/* menus */
+.ov { position: fixed; inset: 0; z-index: 10; display: none; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 28px max(12px, env(safe-area-inset-left)); background: radial-gradient(circle at 50% 0, #3a2358, #14101e 70%); }
+.ov.show { display: block; }
+.ov.dim { background: rgba(12, 8, 22, .82); }
+.box { max-width: 720px; margin: 0 auto; }
+.card { background: var(--paper); color: var(--ink); border: 4px solid var(--ink); border-radius: 18px; padding: 14px; margin: 10px auto; box-shadow: 0 6px 0 rgba(0,0,0,.4); }
+h1, h2, h3 { margin: 6px 0; line-height: 1.15; }
+h2 { font-size: 24px; text-align: center; color: #fff; text-shadow: 0 3px 0 var(--ink); }
+.card h3 { font-size: 18px; }
+p { margin: 6px 0; line-height: 1.35; }
+button, .btn { font: 900 17px "Trebuchet MS", system-ui, sans-serif; min-height: 50px; padding: 10px 18px; border-radius: 14px; border: 4px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,.45); text-decoration: none; display: inline-block; text-align: center; touch-action: manipulation; }
+button:active, .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.45); }
+button:focus-visible, .btn:focus-visible, input:focus-visible { outline: 4px solid var(--gold); outline-offset: 2px; }
+button.primary { background: var(--scarlet); color: #fff; font-size: 21px; min-height: 58px; }
+button.gold { background: var(--gold); }
+button:disabled { opacity: .5; box-shadow: none; cursor: default; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; margin: 10px 0; }
+.col { display: flex; flex-direction: column; gap: 10px; align-items: stretch; max-width: 380px; margin: 12px auto; }
+.back { color: #fff; background: #2b2140; border-color: var(--gray); }
+#logo { display: block; width: min(86vw, 460px); max-height: 38vh; object-fit: contain; margin: 0 auto; }
+.logotxt { text-align: center; font-size: 40px; font-weight: 900; color: var(--gold); text-shadow: 0 4px 0 var(--scarlet), 0 7px 0 var(--ink); margin: 20px 0; }
+#bar { height: 22px; border: 3px solid #fff; border-radius: 12px; overflow: hidden; max-width: 320px; margin: 20px auto; }
+#barIn { height: 100%; width: 0; background: var(--scarlet); }
+.stars { font-weight: 900; color: var(--gold); text-shadow: 0 2px 0 var(--ink); font-size: 20px; text-align: center; }
+.world { border-radius: 16px; border: 4px solid var(--ink); padding: 8px 10px 10px; margin: 12px 0; color: #fff; box-shadow: 0 5px 0 rgba(0,0,0,.4); }
+.world h3 { text-shadow: 0 2px 0 var(--ink); }
+.lvls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.lv { min-height: 92px; padding: 6px 4px; font-size: 14px; line-height: 1.2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.lv b { font-size: 20px; }
+.lv small { font-weight: 700; font-size: 12px; opacity: .85; }
+.lv.done { background: #e8ffe0; }
+.item { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 2px dashed #cbbfa8; }
+.item:last-child { border-bottom: 0; }
+.item img { width: 58px; height: 58px; object-fit: contain; flex: none; }
+.item .grow { flex: 1; min-width: 0; }
+.item small { display: block; font-size: 13px; line-height: 1.25; color: #4a4258; font-weight: 700; }
+.item button { flex: none; min-width: 92px; font-size: 15px; padding: 6px 10px; }
+.pips { letter-spacing: 2px; color: var(--scarlet); font-size: 15px; }
+.shophead { position: relative; height: 150px; border-radius: 16px; border: 4px solid var(--ink); background: #5a3a22 center/cover no-repeat; overflow: hidden; }
+.shophead img { position: absolute; left: 6px; bottom: 0; height: 132px; }
+.shophead .say { position: absolute; left: 150px; right: 8px; top: 12px; background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: 14px; padding: 8px 10px; font-weight: 700; font-size: 14px; line-height: 1.25; }
+.sw { width: 50px; height: 50px; min-height: 0; padding: 0; border-radius: 50%; }
+.sw.sel { outline: 4px solid var(--gold); outline-offset: 2px; }
+input[type=text] { font: 900 20px "Trebuchet MS", system-ui, sans-serif; padding: 10px 12px; border-radius: 12px; border: 4px solid var(--ink); width: 100%; max-width: 280px; -webkit-user-select: text; user-select: text; }
+#prev { display: block; margin: 0 auto; width: 150px; height: 170px; }
+.gslot { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; margin: 6px 0 12px; }
+.g { min-height: 86px; padding: 4px; font-size: 11px; line-height: 1.1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.g img { width: 50px; height: 50px; object-fit: contain; }
+.g.on { background: var(--gold); }
+.g.no { background: #d9d4c8; color: #6a6470; }
+#stPic { display: block; height: min(34vh, 250px); max-width: 100%; object-fit: contain; margin: 0 auto 8px; }
+#stWho { font-weight: 900; color: var(--scarlet); font-size: 18px; }
+#stText { font-size: 18px; font-weight: 700; min-height: 76px; }
+#getPic { display: block; width: 120px; height: 120px; object-fit: contain; margin: 0 auto; }
+.center { text-align: center; }
+.keys { font-size: 14px; }
+.keys b { background: #fff; border: 2px solid var(--ink); border-radius: 6px; padding: 1px 6px; display: inline-block; margin: 1px; }
+@media (max-height: 430px) { .card { padding: 10px; } #logo { max-height: 44vh; } h2 { font-size: 20px; } }
+.padfocus { outline: 6px solid var(--gold) !important; outline-offset: 3px; box-shadow: 0 0 0 11px rgba(20,16,30,.85), 0 0 22px 12px rgba(255,201,40,.7) !important; position: relative; z-index: 2; scroll-margin: 70px; }
+body.pad .ov { padding-bottom: 70px; }
+#padHint { position: fixed; left: 50%; bottom: 6px; transform: translateX(-50%); z-index: 20; display: none; background: rgba(12,8,22,.92); border: 2px solid var(--gold); border-radius: 12px; padding: 5px 12px; font-size: 13px; font-weight: 900; white-space: nowrap; pointer-events: none; }
+body.pad:not(.playing) #padHint { display: block; }
+#padHint i { font-style: normal; display: inline-block; width: 20px; height: 20px; line-height: 20px; border-radius: 50%; text-align: center; color: var(--ink); margin: 0 2px 0 8px; }
+body.pad .tb::after { display: block; font-size: 11px; }
+body.pad #tJump::after { content: "(A)"; } body.pad #tPower::after { content: "(X)"; } body.pad #tSwap::after { content: "(Y)"; }
+@media (orientation: landscape) and (max-height: 520px) {
+  #oTitle { padding-top: 6px; padding-bottom: 6px; }
+  #oTitle .box { display: flex; align-items: center; gap: 14px; height: 100%; max-width: 900px; }
+  #oTitle #logo, #oTitle .logotxt { width: 40vw; max-height: 86vh; margin: 0; flex: none; }
+  #oTitle .col { flex: 1; max-width: none; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  #oTitle .col #bPlay { grid-column: 1 / 3; }
+  #oTitle .col a.btn { grid-column: 1 / 3; }
+  #oTitle button, #oTitle .btn { min-height: 46px; padding: 6px 10px; font-size: 16px; }
+  #oTitle button.primary { min-height: 54px; font-size: 21px; }
+}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="cv"></canvas><button id="bPause" aria-label="Pause">II</button></div>
+
+<div id="pad" aria-hidden="true">
+  <div id="dz"><div class="dk" id="dl">&#9664;</div><div class="dk" id="dr">&#9654;</div><div class="dk" id="dd">&#9660; SLIDE</div></div>
+  <button class="tb" id="tSwap" data-k="swap" tabindex="-1">SWAP</button>
+  <button class="tb" id="tPower" data-k="power" tabindex="-1">POWER</button>
+  <button class="tb" id="tJump" data-k="jump" tabindex="-1">JUMP</button>
+</div>
+
+<div id="padHint">D-pad: move <i style="background:#5fd35f">A</i>pick <i style="background:#ff6b6b">B</i>back</div>
+
+<div class="ov show" id="oLoad"><div class="box"><div class="logotxt">Caleb's Power Quest</div><div id="bar"><div id="barIn"></div></div><p class="center" id="loadMsg">Loading...</p></div></div>
+
+<div class="ov" id="oTitle"><div class="box">
+  <img id="logo" src="sprites/logo.webp" alt="Caleb's Power Quest">
+  <div class="col">
+    <button class="primary" id="bPlay">Play</button>
+    <button id="bCustom">Make your hero</button>
+    <button id="bHow">How to play</button>
+    <button class="mutebtn" id="bMute" aria-pressed="false">Sound: on</button>
+    <a class="btn back" href="../../#shelf">Back to the library</a>
+  </div>
+</div></div>
+
+<div class="ov" id="oHow"><div class="box">
+  <h2>How to play</h2>
+  <div class="card">
+    <p><b>Run</b> to the right, <b>jump</b> on enemies, and find the boss at the end of every level.</p>
+    <p><b>Jump twice</b> for a double jump. Jump at a wall to <b>wall jump</b>. Press <b>down while running</b> to slide under low places.</p>
+    <p>Find <b>Power Orbs</b> to learn six powers. <b>SWAP</b> changes your power. <b>POWER</b> uses it.</p>
+    <p>Grab <b>Power Stars</b> and spend them at <b>Corbin's Upgrade Shack</b>. Open chests and beat bosses for <b>gear</b>.</p>
+    <p>Every level hides <b>three Hero Badges</b>. Flags are checkpoints. There are no lives: you can always try again.</p>
+    <p class="keys">Keyboard: <b>&#8592; &#8594;</b> run, <b>&#8595;</b> slide, <b>Space</b> jump, <b>X</b> power, <b>C</b> swap, <b>1-7</b> pick a power, <b>Esc</b> pause, <b>M</b> sound. </p>
+    <p class="keys">Controller: <b>stick</b> or <b>d-pad</b> runs, <b>A</b> jump, <b>X</b> or <b>RT</b> power, <b>Y</b> or <b>LB</b> swap, <b>Start</b> pause. In menus the d-pad moves the gold ring, <b>A</b> picks and <b>B</b> goes back.</p>
+  </div>
+  <div class="row"><button class="primary" data-go="back">OK</button></div>
+</div></div>
+
+<div class="ov" id="oCustom"><div class="box">
+  <h2>Make your hero</h2>
+  <div class="card">
+    <canvas id="prev" width="300" height="340"></canvas>
+    <p class="center"><label for="iName"><b>Hero name</b></label><br><input type="text" id="iName" maxlength="12" autocomplete="off" spellcheck="false"><br><button id="bName" style="margin-top:8px">Pick a name for me</button></p>
+    <h3>Jacket</h3><div class="row" id="swJacket"></div>
+    <h3>Aura</h3><div class="row" id="swAura"></div>
+    <h3>Speed trail</h3><div class="row" id="swTrail"></div>
+  </div>
+  <div class="row"><button class="primary" data-go="back">Done</button></div>
+</div></div>
+
+<div class="ov" id="oMap"><div class="box">
+  <h2 id="mapTitle">Pick a level</h2>
+  <div class="stars" id="mapStars"></div>
+  <div class="row">
+    <button class="gold" id="bShop">Corbin's Upgrade Shack</button>
+    <button id="bGear">Gear</button>
+  </div>
+  <div id="worlds"></div>
+  <div class="row" id="extras"></div>
+  <div class="row"><button id="bMapCustom">Make your hero</button><button id="bToTitle">Title screen</button><a class="btn back" href="../../#shelf">Back to the library</a></div>
+</div></div>
+
+<div class="ov" id="oShop"><div class="box">
+  <h2>Corbin's Upgrade Shack</h2>
+  <div class="shophead" id="shopHead"><img id="shopCorbin" src="sprites/family/corbin.webp" alt="Corbin"><div class="say" id="shopSay"></div></div>
+  <div class="stars" id="shopStars"></div>
+  <div class="card" id="shopList"></div>
+  <div class="row"><button class="primary" data-go="map">Back to the map</button></div>
+</div></div>
+
+<div class="ov" id="oGear"><div class="box">
+  <h2>Gear</h2>
+  <p class="center">Wear one thing in each slot. Tap to put it on or take it off.</p>
+  <div class="card" id="gearList"></div>
+  <div class="card" id="gearInfo"><b>Tap a piece of gear to see what it does.</b></div>
+  <div class="row"><button class="primary" data-go="map">Back to the map</button></div>
+</div></div>
+
+<div class="ov" id="oStory"><div class="box">
+  <div class="card">
+    <img id="stPic" alt="">
+    <div id="stWho"></div>
+    <p id="stText"></p>
+    <div class="row"><button id="bSkip">Skip</button><button class="primary" id="bNext">Next</button></div>
+  </div>
+</div></div>
+
+<div class="ov dim" id="oPause"><div class="box">
+  <h2>Paused</h2>
+  <div class="col">
+    <button class="primary" id="bResume">Keep playing</button>
+    <button id="bRetry">Back to the last flag</button>
+    <button class="mutebtn" id="bMute2">Sound: on</button>
+    <button id="bQuit">Level map</button>
+    <a class="btn back" href="../../#shelf">Back to the library</a>
+  </div>
+  <div class="card"><p id="pauseTip"></p></div>
+</div></div>
+
+<div class="ov dim" id="oGet"><div class="box">
+  <div class="card center">
+    <h3 id="getKind"></h3>
+    <img id="getPic" alt="">
+    <h2 id="getName" style="color:var(--scarlet);text-shadow:none"></h2>
+    <p id="getHow"></p>
+    <div class="row"><button id="bGetWear">Wear it now</button><button class="primary" id="bGetOk">OK!</button></div>
+  </div>
+</div></div>
+
+<div class="ov dim" id="oDone"><div class="box">
+  <h2 id="doneTitle">Level complete!</h2>
+  <div class="card center" id="doneBody"></div>
+  <div class="col">
+    <button class="primary" id="bDoneNext">Next level</button>
+    <button class="gold" id="bDoneShop">Corbin's Upgrade Shack</button>
+    <button id="bDoneMap">Level map</button>
+  </div>
+</div></div>
+
+<script src="js/data.js"></script>
+<script src="js/core.js"></script>
+<script src="js/world.js"></script>
+<script src="js/player.js"></script>
+<script src="js/boss.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>

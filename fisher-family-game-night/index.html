@@ -95,7 +95,7 @@ footer{padding:14px;text-align:center;color:#fff;background:var(--ink);font-size
 dialog{border:0;padding:0;background:none;max-width:min(92vw,520px);width:100%;overflow:visible}
 dialog::backdrop{background:#000b}
 .card{position:relative;background:var(--cream);border:6px solid var(--ink);border-radius:18px;padding:0 0 18px;text-align:center;box-shadow:0 14px 40px #000c}
-.card .peek{position:absolute;left:50%;top:0;width:150px;transform:translate(-50%,-78%);pointer-events:none}
+.card .peek{position:absolute;left:50%;top:-5px;width:clamp(150px,46%,210px);transform:translate(-50%,-100%);pointer-events:none}
 .card .top{background:var(--c,var(--scarlet));color:#fff;border-radius:11px 11px 0 0;padding:16px 14px 12px;border-bottom:5px solid var(--gray)}
 .card .top img{height:clamp(110px,26vh,170px);margin:0 auto;filter:drop-shadow(0 4px 4px #0007)}
 .card .banner{width:100%;height:auto;border-radius:11px 11px 0 0}
@@ -225,7 +225,9 @@ pop.addEventListener('click', function(e){ if(e.target === pop) pop.close(); });
 var Toby = (function(){
   var el = $('toby'), img = el.querySelector('img'), wrap = $('case-wrap'), say = $('tobySay'), toggle = $('tobyToggle');
   // height of each picture compared with Toby standing up
-  var SIZE = { stand:.95, sit:1, lick:.95, loaf:.62, stretch:.74, belly:.62, front:1, paw:1, jump:.92, wake:.72, walk:1.05, zoom:.8, nap:.9 };
+  var SIZE = { stand:.95, sit:1.08, lick:.84, loaf:.56, stretch:.74, belly:.58, front:.86, paw:.88, jump:1, wake:.86, walk:.95, zoom:.8, nap:.78 };
+  // how much of each picture hangs below his feet (a tail over the shelf edge, or a painted shadow)
+  var DROP = { sit:.22, walk:.03, nap:.03, zoom:.02 };
   var W = { stand:267/260, sit:178/260, lick:219/260, loaf:266/216, stretch:312/259, belly:270/242, front:194/260, paw:267/260, jump:270/260, wake:299/260, walk:307/260, zoom:404/260, nap:289/260 };
   var on = store.get('ffgn-toby') !== 'off', started = false, timer = 0, raf = 0;
   var x = 0, shelf = 0, dir = 1, pose = 'sit', busy = false, pointer = null, lastT = 0, walk = null;
@@ -244,7 +246,7 @@ var Toby = (function(){
   }
   function place(lift){
     var h = parseFloat(el.style.height) || 0, w = parseFloat(el.style.width) || 0;
-    el.style.transform = 'translate(' + (x - w / 2) + 'px,' + (floorY(shelf) - h - (lift || 0)) + 'px)';
+    el.style.transform = 'translate(' + Math.round(x - w / 2) + 'px,' + Math.round(floorY(shelf) - h + h * (DROP[pose] || 0) - (lift || 0)) + 'px)';
   }
   function face(d){ dir = d; el.classList.toggle('flip', d < 0); }
   function wait(ms, fn){ clearTimeout(timer); timer = setTimeout(fn, ms); }
