@@ -134,7 +134,7 @@ function hit(x, y){ var P = S.p, best = null; if(!P) return null;
 cv.addEventListener('pointerdown', function(e){
   if(!S || S.over || !running) return; e.preventDefault(); try{ cv.setPointerCapture(e.pointerId); }catch(_){}
   var p = pos(e); ptr.down = true; ptr.x = p.x; ptr.y = p.y; ptr.item = null;
-  if(Math.hypot(p.x - MASK.x, p.y - MASK.y) < MASK.r + 14){ if(S.p && !S.p.finished){ S.p.sleep = Math.min(1, S.p.sleep + .16); beep(300, .2, 'sine', .05, 200); S.fx.push({k:'zzz', x:MASK.x, y:MASK.y - 60, t:0, d:.9}); } return; }
+  if(Math.hypot(p.x - MASK.x, p.y - MASK.y) < MASK.r + 14){ gas(); return; }
   var it = hit(p.x, p.y); if(!it || S.p.finished) return;
   ptr.item = it;
   if(it.k === 'pimple'){ it.taps++; splat(it.x, it.y, 5, ['#fff6c9','#f1e58b'], false); beep(500 + it.taps*120, .06, 'square', .04); if(it.taps >= 3){ squish(); done(it, 15); } }
@@ -146,6 +146,13 @@ cv.addEventListener('pointermove', function(e){
   if(it.k === 'splinter'){ it.dx += dx; it.dy += dy; if(Math.hypot(it.dx, it.dy) > 70){ splat(it.x, it.y, 6, ['#c0392b','#e2574c'], false); beep(700, .12, 'triangle', .05, 1200); done(it, 20); } }
   if(it.k === 'slime'){ if(Math.hypot(p.x - it.x, p.y - it.y) < it.r + 30){ it.p += Math.hypot(dx, dy)/650; if(Math.random() < .2) beep(200 + Math.random()*80, .04, 'sawtooth', .02); if(it.p >= 1){ splat(it.x, it.y, 14, ['#7ad04a','#a7e06a'], false); squish(); done(it, 20); } } }
   if(it.k === 'cyst' && Math.hypot(p.x - it.x, p.y - it.y) > it.r + 30) ptr.item = null;
+});
+function gas(){ if(S && running && !S.over && S.p && !S.p.finished){ S.p.sleep = Math.min(1, S.p.sleep + .16); beep(300, .2, 'sine', .05, 200); S.fx.push({k:'zzz', x:MASK.x, y:MASK.y - 60, t:0, d:.9}); } }
+// keyboard (and controller buttons, which press these keys): G or Space puffs the sleepy gas, Esc goes back to the shift list
+addEventListener('keydown', function(e){
+  if(!S || S.over || !running || e.repeat) return;
+  if(e.code === 'KeyG' || e.code === 'Space'){ e.preventDefault(); gas(); }
+  else if(e.code === 'Escape'){ running = false; S.over = true; ptr.down = false; ptr.item = null; menu(); }
 });
 function up(){ ptr.down = false; var it = ptr.item; if(it && it.k === 'splinter' && !it.gone){ it.dx = it.dy = 0; } ptr.item = null; }
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);

@@ -201,6 +201,7 @@ function newPuzzle(){
   z.lim = z.clock = lim*([1.7, 1.4, 1.2][S.n] || 1)*(1 + .35*Math.min(3, S.dfail));   // each failed try at this repair gives a little more time
   S.pz = z;
 }
+function padOn(){ try{ return !!window.__bbpad.state().shown; }catch(e){ return false; } }   // is a game controller's pointer showing?
 function want(z){ return z.rev ? z.seq[z.seq.length - 1 - z.pos] : z.seq[z.pos]; }
 function pzDone(){
   beep(660, .15, 'square', .05, 1320); setTimeout(function(){ beep(990, .2, 'square', .04, 1500); }, 120);
@@ -252,8 +253,8 @@ function pzUp(p){
 }
 function pzUpdate(dt){
   var z = S.pz; z.t += dt; if(z.bad > 0) z.bad -= dt; if(z.zap){ z.zap.t -= dt; if(z.zap.t <= 0) z.zap = null; } if(z.sw > 0) z.sw -= dt;
-  z.clock -= dt; if(z.clock <= 0){ failFix('Out of time!'); return; }
-  if(z.swap && !z.drag){
+  z.clock -= padOn() ? dt/1.5 : dt; if(z.clock <= 0){ failFix('Out of time!'); return; }   // a controller's stick is slower than a mouse or a finger, so its clock runs slower
+  if(z.swap && !z.drag && !(padOn() && z.sel !== null)){   // with a controller the sockets hold still while a part is picked up
     z.swapT -= dt;
     if(z.swapT <= 0){
       z.swapT = z.swap; var open = shuffle(z.right.filter(function(r){ return !z.done[r.k]; }));
@@ -367,9 +368,9 @@ function dfDown(p){
   // throw a wrench at the alien that was tapped
   var best = null, bd = 1e9;
   D.al.forEach(function(a){ var d = Math.hypot(a.x - p.x, a.y - p.y) - a.r; if(d < 26 && d < bd){ bd = d; best = a; } });
-  if(best && D.wr <= 0){ D.wr = .38; D.shots.push({x:D.m.end[0] + 6, y:D.m.end[1] - 40, a:best, sp:900, dmg:8*(1 + .4*(SV.up.wrench || 0)), kind:'wrench', rot:0}); D.throwT = .25; beep(700, .06, 'square', .03, 400); }
-  else if(!best) D.sel = null;
+  if(best) wrench(best); else D.sel = null;
 }
+function wrench(a){ var D = S.D; if(D.wr > 0) return; D.wr = .38; D.shots.push({x:D.m.end[0] + 6, y:D.m.end[1] - 40, a:a, sp:900, dmg:8*(1 + .4*(SV.up.wrench || 0)), kind:'wrench', rot:0}); D.throwT = .25; beep(700, .06, 'square', .03, 400); }
 function dfMove(p){ var D = S.D; if(D.drag){ D.drag.x = p.x; D.drag.y = p.y; if(Math.hypot(p.x - D.drag.ox, p.y - D.drag.oy) > 14) D.drag.moved = true; } }
 function dfUp(p){
   var D = S.D; if(!D.drag) return; var d = D.drag; D.drag = null; if(!d.moved) return;
@@ -534,7 +535,35 @@ cv.addEventListener('pointermove', function(e){ if(e.pointerId === ptr) move(pos
 function pup(e){ if(e.pointerId === ptr){ ptr = null; up(pos2(e)); } }
 cv.addEventListener('pointerup', pup); cv.addEventListener('pointercancel', pup);
 cv.addEventListener('contextmenu', function(e){ e.preventDefault(); });
-addEventListener('keydown', function(e){ if(running && e.code === 'Escape') menu(); });
+addEventListener('keydown', function(e){
+  var o = shown();
+  if(o){ if(e.code === 'Escape'){ if(o === 'shop') $('shopB').click(); else if(o === 'book') $('bookX').click(); } return; }   // Esc (B on a controller) closes the shop and the recipe book
+  if(!running) return;
+  if(e.code === 'Escape') menu();
+  else if(e.code === 'Space' && S && S.phase === 'defend'){ e.preventDefault(); keyWr = true; if(!e.repeat){ var a = front(); if(a) wrench(a); } }
+  else if(e.code === 'KeyR' && S && S.phase === 'defend' && !e.repeat){ var zz = S.D.pads.filter(function(q){ return q.tw && q.tw.off > 0; })[0]; if(zz) dfDown({x:zz.x, y:zz.y}); }   // R (Y on a controller) reboots a sleeping gadget
+});
+var keyWr = false;
+addEventListener('keyup', function(e){ if(e.code === 'Space') keyWr = false; });
+addEventListener('blur', function(){ keyWr = false; });
+function front(){ var D = S.D; if(!D || D.over) return null; return live().filter(function(a){ return a.sh <= 0 && a.y > 50 && a.y < 462 && a.x < 950; }).sort(function(a, b){ return b.prog - a.prog; })[0] || null; }
+// the spots a controller's d-pad can jump between, in canvas pixels
+function spots(){
+  if(!S || !running) return null; var r = [], z = S.pz, i;
+  if(S.phase === 'fix'){
+    if(!z) return r;
+    if(z.type === 'cables' || z.type === 'reseat'){ z.left.forEach(function(l){ if(!z.done[l.k]) r.push([l.x, l.y]); }); z.right.forEach(function(q){ if(!z.done[q.k]) r.push([q.x, q.y]); }); }
+    else if(z.type === 'virus'){ for(i = 0; i < 15; i++) r.push([VG.x + (i % 5 + .5)*VG.cw, VG.y + (Math.floor(i/5) + .5)*VG.ch]); }
+    else for(i = 0; i < 4; i++) r.push([RB[i].x + RBW/2, RB[i].y + RBH/2]);
+  } else if(S.phase === 'combine'){
+    S.bench.forEach(function(b){ r.push([b.x, b.y]); }); r.push([BOOK.x + BOOK.w/2, BOOK.y + BOOK.h/2]); if(benchReady()) r.push([BATTLE.x + BATTLE.w/2, BATTLE.y + BATTLE.h/2]);
+  } else {
+    var D = S.D; D.tray.forEach(function(t, k){ r.push([TRAY.x + k*TRAY.gap, TRAY.y]); }); D.pads.forEach(function(q){ r.push([q.x, q.y]); });
+    if(D.cd > 0) r.push([START.x + START.w/2, START.y + START.h/2]);
+    live().forEach(function(a){ if(a.y > 50 && a.y < 462 && a.x < 950) r.push([a.x, a.y]); });
+  }
+  return r;
+}
 
 // ---------- update ----------
 function update(dt){
@@ -543,7 +572,7 @@ function update(dt){
     if(S.fixT > 0){ S.fixT -= dt; if(S.fixT <= 0){ S.fi++; S.st = 0; S.dfail = 0; if(S.fi >= S.L.dev.length) startCombine(); else newPuzzle(); } }
     else if(S.nextT > 0){ S.nextT -= dt; if(S.nextT <= 0) newPuzzle(); }
     else pzUpdate(dt);
-  } else if(S.phase === 'defend') dfUpdate(dt);
+  } else if(S.phase === 'defend'){ dfUpdate(dt); if(running && keyWr && S.D && !S.D.over && S.D.wr <= 0){ var a = front(); if(a) wrench(a); } }   // holding Space (X on a controller) keeps the wrenches coming
 }
 function tick(dt){ var n = Math.ceil(dt*45 - 1e-9) || 1, s = dt/n; while(n-- > 0){ update(s); if(!running) break; } }   // equal-sized steps
 
@@ -839,7 +868,8 @@ requestAnimationFrame(frame);
 menu();
 
 // ---------- a robot player, used by the tests (it only uses the same taps a person would) ----------
-function tap(x, y){ down({x:x, y:y}); up({x:x, y:y}); }
+var REC = null;   // test hook: when set, the robot's taps are listed instead of played
+function tap(x, y){ if(REC){ REC.push([x, y]); return; } down({x:x, y:y}); up({x:x, y:y}); }
 function padScore(m, q, r){ var n = 0; for(var d = 0; d < m.len; d += 12){ var a = at(m, d); if(Math.hypot(a.x - q.x, a.y - q.y) < r) n++; } return n; }
 function bot(){
   if(!S || !running) return 'idle';
@@ -870,7 +900,7 @@ function bot(){
 window.__jacob = {
   start:function(n){ manual = true; start(n); }, manual:function(b){ manual = !!b; }, menu:menu, step:function(dt){ if(running) tick(dt); }, draw:draw,
   tap:tap, down:down, move:move, up:up, drag:function(x1, y1, x2, y2){ down({x:x1, y:y1}); move({x:(x1 + x2)/2, y:(y1 + y2)/2}); move({x:x2, y:y2}); up({x:x2, y:y2}); },
-  bot:bot, levels:LEVELS.length, save:function(){ return SV; }, shown:shown,
+  spots:spots, bot:bot, plan:function(){ REC = []; var k = bot(), r = REC; REC = null; return {k:k, taps:r}; }, levels:LEVELS.length, save:function(){ return SV; }, shown:shown,
   reset:function(){ SV = {un:0, stars:[], bolts:0, up:{}, rec:{}, mega:0, seen:0}; save(); },
   buy:function(){ var ids = ['wrench'].concat(GADI.filter(function(k){ return SV.rec[k]; })), done = 0; ids.sort(function(a, b){ return (SV.up[a] || 0) - (SV.up[b] || 0); });
     ids.forEach(function(id){ var lv = SV.up[id] || 0; if(lv < 3 && SV.bolts >= UPCOST[lv]){ SV.bolts -= UPCOST[lv]; SV.up[id] = lv + 1; done++; } }); save(); return done; },

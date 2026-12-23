@@ -236,6 +236,7 @@ cv.addEventListener('pointerdown', function(e){
 });
 addEventListener('keydown', function(e){
   if(!S || S.over) return;
+  if(e.key === 'Escape' && running){ menu(); return; }   // Esc (Start on a controller) goes back to the level list
   if(e.key === '1') usePower('hammer'); if(e.key === '2') usePower('horn'); if(e.key === '3') usePower('shield');
 });
 

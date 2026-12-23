@@ -268,7 +268,8 @@ function bal(e, dt, inp, amp){
   e.nt -= dt; if(e.nt <= 0){ e.nt = rnd(.8, 1.6); e.push = rnd(-1, 1)*amp; }
   e.v += (2*e.a + e.push + inp*3.4)*dt; e.v *= Math.max(0, 1 - 1.2*dt); e.a += e.v*dt;
 }
-function lean(){ return (held(function(p){ return p.x < 300; }) || keys.ArrowLeft ? -1 : 0) + (held(function(p){ return p.x > 660; }) || keys.ArrowRight ? 1 : 0); }
+function padOn(){ try{ return !!(window.__bbpad && window.__bbpad.state().pad); }catch(e){ return false; } }   // a game controller is connected
+function lean(){ return (held(function(p){ return p.x < 300; }) || keys.ArrowLeft || keys.KeyA ? -1 : 0) + (held(function(p){ return p.x > 660; }) || keys.ArrowRight || keys.KeyD ? 1 : 0); }
 function meter(a, zone){
   g.fillStyle = 'rgba(0,0,0,.45)'; rr(300, 58, 360, 30, 15); g.fill();
   g.fillStyle = '#4ad66d'; rr(480 - 170*zone, 62, 340*zone, 22, 11); g.fill();
@@ -581,8 +582,9 @@ EV.push({id:'dash', name:'Cartwheel Dash', how:'Tap JUMP to hop over blocks. Tap
 EV.push({id:'hand', name:'Handstand Hold', how:'Hold the left or right button to keep the handstand steady. Tap the silly things before they reach Bryn!',
   init:function(e, k){ e.T = k < 1 ? 10 : 28; e.t = 0; e.a = 0; e.v = 0; e.nt = 1; e.push = 0; e.falls = 0; e.steady = 0; e.fall = 0; e.d = []; e.nd = 2.2; e.shoo = 0; },
   dpos:function(d){ var u = d.t/2.8; return {x:lerp(d.x0, 480, u), y:lerp(d.y0, 190, u) + Math.sin(d.t*7)*14}; },
-  inp:function(){ return (held(function(p){ return p.x < 220 && p.y > 360; }) || keys.ArrowLeft ? -1 : 0) + (held(function(p){ return p.x > 740 && p.y > 360; }) || keys.ArrowRight ? 1 : 0); },
+  inp:function(){ return (held(function(p){ return p.x < 220 && p.y > 360; }) || keys.ArrowLeft || keys.KeyA ? -1 : 0) + (held(function(p){ return p.x > 740 && p.y > 360; }) || keys.ArrowRight || keys.KeyD ? 1 : 0); },
   down:function(e, p){ for(var i = 0; i < e.d.length; i++){ var q = this.dpos(e.d[i]); if(Math.hypot(p.x - q.x, p.y - q.y) < 62){ e.d.splice(i, 1); e.shoo++; say('Shoo!', '#fff'); beep(900, .08); spark(q.x, q.y, 6, '#fff'); return; } } },
+  key:function(e, c, d){ if(!d || c !== 'Space' || !e.d.length) return; var b = 0, i; for(i = 1; i < e.d.length; i++) if(e.d[i].t > e.d[b].t) b = i; var q = this.dpos(e.d[b]); if(q.x > 40 && q.x < 920) this.down(e, q); },   // Space (X on a controller) shoos the closest silly thing once it is on screen
   upd:function(e, dt){
     if(e.fall > 0){ e.fall -= dt; return; }
     e.t += dt; bal(e, dt, this.inp(), .7); if(Math.abs(e.a) < .4) e.steady += dt;
@@ -623,7 +625,7 @@ EV.push({id:'chalk', name:'Chalk and Stretch', how:'Bryn does a move. Tap the bu
     if(b === e.want) this.result(e, e.rt < .7 ? 1 : Math.max(.5, 1 - (e.rt - .7)/(e.tl - .7)*.5), e.rt < .7 ? 'FAST!' : 'Yes!'); else this.result(e, 0, 'Oops, that was ' + POSE[e.want]);
   },
   down:function(e, p){ if(p.y > 415) this.pick(e, Math.floor((p.x - 40)/220)); },
-  key:function(e, c, d){ if(d && c.indexOf('Digit') === 0) this.pick(e, +c.slice(5) - 1); },
+  key:function(e, c, d){ if(!d) return; if(c.indexOf('Digit') === 0) this.pick(e, +c.slice(5) - 1); else if(c === 'KeyA') this.pick(e, 1); else if(c === 'KeyD') this.pick(e, 2); },   // a controller sends LT, LB, RB, RT as 1, A, D, 4
   upd:function(e, dt){
     if(e.ph === 'wait'){ e.w -= dt; if(e.w <= 0){ var w; do{ w = ri(4); }while(w === e.want); e.want = w; e.ph = 'go'; e.rt = 0; e.tl = e.short ? 1.7 : 2 - .07*e.i; beep(700, .08); } }
     else if(e.ph === 'go'){ e.rt += dt; if(e.rt > e.tl) this.result(e, 0, 'Too slow!'); }
@@ -641,6 +643,7 @@ EV.push({id:'chalk', name:'Chalk and Stretch', how:'Bryn does a move. Tap the bu
       g.fillStyle = 'rgba(0,0,0,.35)'; rr(x + 5, 427, 210, 122, 20); g.fill();
       g.fillStyle = hot ? (e.res ? '#4ad66d' : '#e2574c') : ['#e0449a', '#4a5fc0', '#2f9c8f', '#e08a2f'][b]; rr(x + 5, 420, 210, 122, 20); g.fill(); g.lineWidth = 4; g.strokeStyle = INK; g.stroke();
       if(frm('bryn-poses', 0)){ poseFig(b, x + 110, 514, .54); txt(POSE[b], x + 110, 527, 19); } else { poseFig(b, x + 60, 528, .62); txt(POSE[b], x + 150, 482, 21); }
+      if(padOn()){ g.fillStyle = 'rgba(0,0,0,.6)'; rr(x + 14, 428, 46, 26, 10); g.fill(); txt(['LT', 'LB', 'RB', 'RT'][b], x + 37, 442, 15); }
     }
     S.hud = Math.min(e.n, e.i + (e.ph === 'show' ? 0 : 1)) + ' / ' + e.n;
   }
@@ -759,7 +762,7 @@ cv.addEventListener('pointercancel', function(e){ pup(e.pointerId, pos(e)); });
 cv.addEventListener('contextmenu', function(e){ e.preventDefault(); });
 function kdown(c){
   if(!S) return false;
-  if(S.mode === 'intro'){ if((c === 'Space' || c === 'Enter') && S.t > .35){ begin(); return true; } return false; }
+  if(S.mode === 'intro'){ if((c === 'Space' || c === 'Enter') && S.t > .35){ begin(); return true; } if(c === 'Escape'){ menu(); return true; } return false; }
   if(S.mode !== 'play') return false;
   if(c === 'Escape'){ menu(); return true; }
   var rep = keys[c]; keys[c] = true; var ev = cur(); if(!rep && ev.key) ev.key(S.e, c, true); return true;
