@@ -97,7 +97,9 @@ whole("banner.png", os.path.join(SP, "banner.webp"), 1024)
 whole("bg-menu.png", os.path.join(SP, "bg-menu.webp"), 1280, q=78)
 poster, banner = load("poster.png"), load("banner.png")
 if poster:
-    save(poster.convert("RGB").resize((600, 800), Image.LANCZOS), os.path.join(SP, "cover.webp"))
+    # the poster is 2:3 and the case is 3:4: keep the top (title) and drop the extra off the bottom
+    ph = min(poster.height, round(poster.width*4/3))
+    save(poster.convert("RGB").crop((0, 0, poster.width, ph)).resize((600, 800), Image.LANCZOS), os.path.join(SP, "cover.webp"))
 elif banner and logo:
     # no poster yet: logo on a dark scarlet panel above the right-hand part of the banner
     cov = Image.new("RGB", (600, 800), (40, 8, 14))
