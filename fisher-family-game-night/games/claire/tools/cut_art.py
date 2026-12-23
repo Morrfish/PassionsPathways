@@ -279,4 +279,38 @@ if im:
         i, ex, ey, k = FAM[n][:4]
         save(glasses(place(cs[i], k, ex, ey, EYEX, EYEY, (HEADW, HEADH)), box, dark, face), "glasses-" + n, q=88)
 
+# polish round: Claire's glove as its own grey layer, so the game can tint it to the glove color picked in My Style.
+# Found by color (the brown blob) inside a box on each finished sprite; the layer sits exactly over the sprite.
+def glove_layer(name, box):
+    import numpy as np
+    p = os.path.join(out, name + ".webp")
+    if not os.path.exists(p): return
+    im = Image.open(p).convert("RGBA"); a = np.array(im).astype(float); R, G, B, A = a[..., 0], a[..., 1], a[..., 2], a[..., 3]
+    mx, mn = np.maximum(np.maximum(R, G), B), np.minimum(np.minimum(R, G), B); lum = (mx + mn) / 510; sat = (mx - mn) / np.maximum(mx, 1)
+    yy, xx = np.mgrid[0:R.shape[0], 0:R.shape[1]]
+    inb = (xx >= box[0]) & (xx <= box[2]) & (yy >= box[1]) & (yy <= box[3]) & (A > 128)
+    brown = inb & (R > G) & (G > B) & (sat > .38) & (lum > .14) & (lum < .56) & (G < R * .72)      # leather: darker and redder than her hair or skin
+    m = Image.fromarray((brown * 255).astype("uint8")).filter(ImageFilter.MaxFilter(7)).filter(ImageFilter.MinFilter(7))   # close over the lacing and creases
+    layer = Image.new("RGBA", im.size, (0, 0, 0, 0)); g = Image.fromarray(np.clip(lum * 680, 0, 255).astype("uint8"))
+    layer = Image.merge("RGBA", (g, g, g, Image.composite(im.getchannel("A"), Image.new("L", im.size, 0), Image.composite(m, Image.new("L", im.size, 0), Image.fromarray((inb * 255).astype("uint8"))))))
+    layer = biggest(layer)
+    if bbox(layer): save(layer, "glv-" + name, q=88)
+for n, box in (("claire-pitch-0", (240, 115, 318, 212)), ("claire-pitch-1", (225, 138, 302, 232)), ("claire-pitch-2", (312, 142, 388, 232)), ("claire-pitch-3", (18, 192, 102, 272)),
+               ("claire-uniform", (86, 158, 156, 250)), ("outfit-uniform", (90, 158, 162, 250)), ("outfit-shorts", (90, 158, 162, 250))):
+    glove_layer(n, box)
+
+# polish round: painted pitching (and optional batting) poses for everyone. The sheets are 3 across, 2 down, one person per sheet:
+#   pitch-<name>.png : ready, wind-up, stride, release, follow-through, reaction after a hit   -> pitch-<name>-0..5
+#   bat-<name>.png   : stance, start of swing, contact, follow-through, miss, cheer            -> bat-<name>-0..5
+# A sheet that is not in the art folder is skipped and the game keeps its stand-in. Within a sheet every pose keeps its
+# real size against the others (the tallest pose becomes 300 px), and the manifest remembers where the feet are.
+def pose_sheet(kind, who):
+    im = load("%s-%s.png" % (kind, who))
+    if not im: return
+    hs = [bbox(biggest(c)) for c in cells(clean(im), 3, 2)]
+    ref = max([b[3] - b[1] for b in hs if b] or [0])
+    if ref: figures("%s-%s.png" % (kind, who), 3, 2, ["%s-%s-%d" % (kind, who, i) for i in range(6)], ref, 300)
+for who in ("gideon", "erica", "caleb", "corbin", "courtnee", "claire"):
+    pose_sheet("pitch", who); pose_sheet("bat", who)
+
 open(os.path.join(out, "manifest.js"), "w").write("window.CLAIRE_ART=" + json.dumps(sorted(made)) + ";\nwindow.CLAIRE_META=" + json.dumps(meta) + ";\n")

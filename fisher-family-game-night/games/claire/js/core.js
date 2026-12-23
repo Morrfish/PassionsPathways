@@ -100,7 +100,7 @@
   // need: null = free, {g:"softball", n:4} = stars in one game, {n:15} = stars in all three together
   CW.BATS = [["Classic stripes", null, null], ["Snow white", "snow", null], ["Flame", "flame", { n: 5 }], ["Rainbow", "rainbow", { n: 12 }], ["Pink glitter", "glitter", { n: 20 }]];
   CW.GLOVES = [["Brown", "#b9783f", null], ["Pink", "#ff6fae", null], ["Teal", "#2fc4bd", null], ["Purple", "#a878f0", { g: "softball", n: 3 }], ["Scarlet", "#e0304f", { g: "softball", n: 6 }], ["Gold", "#f5c531", { g: "softball", n: 10 }]];
-  CW.BOWS = [["Pink", "#ff6fae", null], ["Teal", "#2fc4bd", null], ["White", "#ffffff", null], ["Yellow", "#ffd84a", { n: 4 }], ["Purple", "#a878f0", { n: 8 }], ["Scarlet", "#e0304f", { n: 16 }]];
+  CW.BOWS = [["Pink", "#ff6fae", null], ["Teal", "#2fc4bd", null], ["White", "#ffffff", null], ["Yellow", "#ffd84a", { n: 4 }], ["Purple", "#a878f0", { n: 8 }], ["Scarlet", "#e0304f", { n: 16 }], ["No bow", null, null]];
   CW.OUTFITS = [["Everyday", "claire-everyday", null], ["Teal hoodie", "outfit-hoodie", null], ["Softball uniform", "outfit-uniform", null], ["Summer uniform", "outfit-shorts", { g: "softball", n: 4 }],
     ["Painter overalls", "outfit-painter", { g: "art", n: 4 }], ["Party dress", "outfit-party", { g: "salon", n: 4 }], ["Game day", "outfit-gameday", { n: 15 }]];
   CW.totalStars = function (g) {
@@ -119,7 +119,7 @@
   // the white gear pictures (glove, visor, bow, cleats) in a color
   var tintCache = {};
   CW.tint = function (name, col) {
-    var k = name + col, im = CW.img(name); if (tintCache[k]) return tintCache[k]; if (!im) return null;
+    var k = name + col, im = CW.img(name); if (tintCache[k]) return tintCache[k]; if (!im || !col) return null;
     var c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; var q = c.getContext("2d");
     q.drawImage(im, 0, 0); q.globalCompositeOperation = "multiply"; q.fillStyle = col; q.fillRect(0, 0, c.width, c.height);
     q.globalCompositeOperation = "destination-in"; q.drawImage(im, 0, 0);
@@ -137,6 +137,34 @@
   };
   // the picture of an outfit, with the softball ones in her uniform colors
   CW.outfitPic = function (name) { return /^outfit-(uniform|shorts)$/.test(name) ? CW.uni(name) : CW.img(name); };
+  // Where the hair bow sits on each picture of Claire: [x, y, width, turn in degrees] in the picture's own pixels.
+  var BOWPOS = { "claire-everyday": [40, 20, 34, 25], "outfit-hoodie": [40, 20, 34, 25], "claire-uniform": [28, 50, 30, 60], "outfit-uniform": [28, 50, 30, 60], "outfit-shorts": [28, 50, 30, 60],
+    "outfit-painter": [62, 20, 34, 25], "outfit-party": [42, 20, 34, 25], "outfit-gameday": [28, 58, 28, 60],
+    "claire-bat-0": [137, 62, 44, -60], "claire-bat-1": [100, 95, 44, -60], "claire-bat-2": [98, 105, 44, -60], "claire-bat-3": [105, 60, 44, -60],
+    "claire-pitch-0": [165, 45, 40, -60], "claire-pitch-1": [148, 45, 40, -60], "claire-pitch-2": [160, 62, 40, -60], "claire-pitch-3": [150, 82, 40, -60] };
+  CW.DRESSART = ["gear-bow", "glv-claire-pitch-0", "glv-claire-pitch-1", "glv-claire-pitch-2", "glv-claire-pitch-3", "glv-claire-uniform", "glv-outfit-uniform", "glv-outfit-shorts"];
+  // A picture of Claire as she is dressed in My Style: uniform colors, the glove in its color (a grey layer over the glove, tinted), the bow on her hair.
+  var dressCache = {}, dressKey = "";
+  CW.claire = function (name) {
+    var key = [S.custom.uni, S.custom.trim, CW.gloveCol(), CW.bowCol()].join("/");
+    if (key !== dressKey) { dressCache = {}; dressKey = key; }
+    if (dressCache[name]) return dressCache[name];
+    var soft = /^claire-(bat|nobat|pitch|uniform)|^outfit-(uniform|shorts)$/.test(name), base = soft ? CW.uni(name) : CW.img(name); if (!base) return null;
+    var gname = "glv-" + name, glove = CW.has(gname) && CW.gloveCol() !== CW.GLOVES[0][1], bp = BOWPOS[name.replace("nobat", "bat")], bow = bp && CW.bowCol() && CW.has("gear-bow");
+    if (!glove && !bow) return base;
+    if ((glove && !CW.img(gname)) || (bow && !CW.img("gear-bow"))) return base;      // still loading: plain for now, not remembered
+    var c = document.createElement("canvas"), q; c.width = base.naturalWidth || base.width; c.height = base.naturalHeight || base.height; q = c.getContext("2d");
+    q.drawImage(base, 0, 0);
+    if (glove) q.drawImage(CW.tint(gname, CW.gloveCol()), 0, 0);
+    if (bow) { var b = CW.tint("gear-bow", CW.bowCol()), h = bp[2] * b.height / b.width; q.save(); q.translate(bp[0], bp[1]); q.rotate(-bp[3] * Math.PI / 180); q.drawImage(b, -bp[2] / 2, -h / 2, bp[2], h); q.restore(); }
+    return dressCache[name] = c;
+  };
+  // her chosen outfit as a picture for the pop-ups (intro and win screens), next to whatever pose they already show
+  CW.outfitHTML = function (opt) {
+    var p = CW.claire(CW.outfitArt()); if (!p) return "";
+    return '<img class="pose' + (opt ? " opt" : "") + '" src="' + (p.toDataURL ? p.toDataURL() : p.src) + '" alt="Claire in her outfit">';
+  };
+  CW.poses = function (html, opt) { var o = CW.outfitHTML(opt); /* opt: leave her out on a short screen, where the box is already full */ return o ? '<div class="row poses">' + o + (html || "") + "</div>" : html || ""; };
 
   // ---------- sound (all made in code) ----------
   var AC = null, master = null;
@@ -225,7 +253,7 @@
   // o: {title, value, ideas:[...], max}; cb(text) when Done is pressed.
   CW.pickText = function (o, cb) {
     var b = $("msgBox"), val = (o.value || "").slice(0, o.max || 24), max = o.max || 24;
-    b.innerHTML = "<h2>" + o.title + '</h2><div class="tpval" id="tpVal" aria-live="polite"></div><div class="ideas" id="tpIdeas"></div><div class="tpkeys" id="tpKeys"></div>';
+    b.innerHTML = '<div class="tp"><div class="tphead"><h2>' + o.title + '</h2><div class="tpval" id="tpVal" aria-live="polite"></div></div><div class="ideas" id="tpIdeas"></div><div class="tpkeys" id="tpKeys"></div><div class="row wrap" id="tpRow"></div></div>';
     function show() { $("tpVal").textContent = val || "\u00a0"; }
     function btn(el, label, fn, cls, aria) { var x = document.createElement("button"); x.textContent = label; if (cls) x.className = cls; if (aria) x.setAttribute("aria-label", aria); x.onclick = function () { CW.sfx("tap"); fn(); show(); }; el.appendChild(x); return x; }
     (o.ideas || []).forEach(function (t) { btn($("tpIdeas"), t, function () { val = t.slice(0, max); }); });
@@ -235,10 +263,10 @@
     btn($("tpKeys"), "Space", function () { if (val && val.length < max && !/ $/.test(val)) val += " "; }, "wide");
     btn($("tpKeys"), "\u232b", function () { val = val.slice(0, -1); }, "wide", "Delete a letter");
     btn($("tpKeys"), "Clear", function () { val = ""; }, "wide");
-    var row = document.createElement("div"); row.className = "row wrap";
+    var row = $("tpRow");
     var ok = document.createElement("button"); ok.className = "big pink"; ok.textContent = "Done"; ok.onclick = function () { CW.closeMsg(); CW.sfx("pick"); cb(val.trim()); };
     var no = document.createElement("button"); no.className = "pill"; no.textContent = "Cancel"; no.setAttribute("data-padback", "1"); no.onclick = function () { CW.closeMsg(); CW.sfx("back"); };
-    row.appendChild(ok); row.appendChild(no); b.appendChild(row); show(); $("ovMsg").classList.add("on");
+    row.appendChild(ok); row.appendChild(no); show(); $("ovMsg").classList.add("on");
   };
   // A wall of colors to pick from with buttons (the system color box cannot be worked with a controller). cb(hex)
   CW.pickColor = function (cur, cb, extra) {

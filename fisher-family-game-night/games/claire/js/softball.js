@@ -50,14 +50,16 @@
     G = { L: L, level: opt.two ? -1 : opt.uncle ? -2 : opt.level, two: !!opt.two, uncle: !!opt.uncle, bat: CW.batId(), opp: L.opp, score: [0, 0], bonus: 0, inning: 1, half: "bat", batter: 0, left: L.n,
       phase: "intro", pt: 0, wind: 0, fx: [], msg: null, lastType: null, pitchSel: 0, aim: 4, extra: 0, innings: L.innings, perfects: 0 };
     CW.show("softball");
-    CW.loadArt(ART.concat(G.bat ? [0, 1, 2, 3].map(function (i) { return "batov-" + G.bat + "-" + i; }) : []), function () {});
+    CW.loadArt(ART.concat(CW.DRESSART, [CW.outfitArt()], poseArt(G.opp), G.two ? poseArt("claire") : [], G.bat ? [0, 1, 2, 3].map(function (i) { return "batov-" + G.bat + "-" + i; }) : []), function () {});
     newHalf(true);
     CW.onPause(function (p) { if (!p) { last = 0; } });
     cancelAnimationFrame(raf); last = 0; raf = requestAnimationFrame(loop);
   };
+  // painted pose sets that may or may not be in the game yet (the manifest says): pitching for everyone, batting for the family
+  function poseArt(id) { var l = []; for (var i = 0; i < 6; i++) { l.push("pitch-" + id + "-" + i, "bat-" + id + "-" + i); } return l.filter(CW.has); }
   function who(i) { return i === 0 ? "claire" : G.opp; }
   function newHalf(first) {
-    G.left = G.extra ? 3 : G.L.n; G.phase = "intro"; G.pt = 0; G.ball = null; G.swing = null; G.lastType = null;
+    G.first = !!first; G.left = G.extra ? 3 : G.L.n; G.phase = "intro"; G.pt = 0; G.ball = null; G.swing = null; G.lastType = null;
     G.wind = G.L.wind ? Math.round(rand(-1, 1) * 2) / 2 : 0;
     if (G.level === 0) G.wind = 0;
     var nm = NAMES[G.half === "bat" ? who(G.batter) : "claire"];
@@ -77,7 +79,7 @@
   function hint(s) { $("sbHint").textContent = s || ""; }
 
   // ---------- batting ----------
-  var PLATE = { x: 790, y: 835 }, MOUND = { x: 768, y: 548 };
+  var PLATE = { x: 790, y: 835 }, MOUND = { x: 768, y: 548 }, POOL = { x: 1062, feet: 500 };
   function batPitch() {
     var L = G.L, type = "fast";
     if (G.two) { type = G.pick2 || "fast"; G.pick2 = null; }             // two players: the other player picked this pitch
@@ -118,7 +120,8 @@
     dir = clamp(dir, -1, 1);
     var ff = Math.min(f, 1), lx = 768 + dir * (100 + 250 * ff), ly = 880 - (880 - 478) * Math.pow(ff, .8);
     b.lx = lx; b.ly = ly; b.apex = 120 + 260 * q; b.dur = .9 + .9 * ff; b.rEnd = 30 - 22 * ff; b.kind = "in";
-    if (f >= 1) { b.kind = "hr"; b.ly = 300 - 40 * Math.min(1, f - 1); b.lx = 768 + dir * 330; b.apex = 230; b.rEnd = 5; b.dur = 1.7; if (Math.abs(b.lx - 1020) < 70) b.kind = "pool"; }
+    if (f >= 1) { b.kind = "hr"; b.ly = 300 - 40 * Math.min(1, f - 1); b.lx = 768 + dir * 330; b.apex = 230; b.rEnd = 5; b.dur = 1.7; }
+    if (ff > .78 && Math.abs(768 + dir * 330 - POOL.x) < 80) { b.kind = "pool"; b.lx = POOL.x + (768 + dir * 330 - POOL.x) * .5; b.ly = POOL.feet - 108; b.apex = 230; b.rEnd = 9; b.dur = 1.5; }      // a long ball that way drops in the pool
     else if (Math.hypot(lx - 990, (ly - 612) * 2) < 105) b.kind = "tramp";
     else if (ff > .78 && Math.abs(lx - 490) < 90) { b.kind = "shed"; b.ly = 330; b.lx = 490 + (lx - 490) * .5; }
   }
@@ -137,7 +140,7 @@
   function hitDone() {
     var b = G.ball, k = b.kind;
     if (k === "hr") endPitch("HOME RUN!", b.label + " Over the fence!", 1, "hr");
-    else if (k === "pool") { CW.sfx("splash"); endPitch("SPLASH! +2", "Home run into the neighbor's pool!", 2, "hr"); }
+    else if (k === "pool") { CW.sfx("splash"); endPitch("SPLASH! +2", "Home run, right into the swimming pool!", 2, "hr"); }
     else if (k === "tramp") { CW.sfx("boing"); endPitch("BOING! HOME RUN!", "It bounced off the trampoline and over!", 1, "hr"); }
     else if (k === "shed") { CW.sfx("mitt"); endPitch("ROOF SHOT! +2", "Off the shed roof and out of the yard!", 2, "hr"); }
     else if (k === "foul") endPitch("Foul ball", "Try swinging a little " + (G.swing.dt < 0 ? "later" : "sooner"), 0);
@@ -148,21 +151,32 @@
   var ZONE = { x: 650, y: 170, s: 300 }, METER = { x: 975, y: 690, r: 110 };
   function cellPos(i) { return { x: ZONE.x + (i % 3 + .5) * ZONE.s / 3, y: ZONE.y + (Math.floor(i / 3) + .5) * ZONE.s / 3 }; }
   function pitchButtons() {
-    var el = $("sbPitches"); el.innerHTML = ""; el.hidden = false;
-    PITCHES.forEach(function (p, i) {
-      var b = document.createElement("button"); b.innerHTML = p.name + "<small>" + p.tip + "</small>"; if (i === G.pitchSel) b.className = "sel";
+    var el = $("sbPitches"), secret = G.phase === "pick2"; el.innerHTML = ""; el.hidden = false;
+    (secret ? G.order : [0, 1, 2, 3, 4]).forEach(function (i, at) {
+      var p = PITCHES[i], b = document.createElement("button"); b.innerHTML = p.name + "<small>" + p.tip + "</small>"; if (secret ? at === G.cur2 : i === G.pitchSel) b.className = "sel";
       b.onclick = function () { if (G.phase === "pick2") return pick2(i); if (G.phase !== "choose") return; G.pitchSel = i; CW.sfx("tap"); pitchButtons(); };
       el.appendChild(b);
     });
   }
   // two players: the one who is not batting throws. They pick the pitch (tap it, keys 1 to 5, or d-pad and A), then the batter swings.
+  // The pick is a secret: first the batter is told to look away, then the pitches come up in a new mixed-up order each time
+  // (so where the pitcher's finger goes gives nothing away), and nothing on screen shows which one was picked.
   function askPitch() {
-    G.phase = "pick2"; G.pt = 0; pitchButtons();
-    hint(NAMES[who(1 - G.batter)] + ": pick your pitch!  " + NAMES[who(G.batter)] + ": get ready to swing.");
+    G.phase = "look"; G.pt = 0; $("sbPitches").hidden = true;
+    G.msg = { big: NAMES[who(G.batter)] + ", look away!", small: NAMES[who(1 - G.batter)] + " picks a secret pitch.", t: 0, dur: 1.6 };
+    hint(NAMES[who(G.batter)] + ": no peeking!");
   }
+  function showPitches() {
+    G.phase = "pick2"; G.pt = 0; G.msg = null; G.cur2 = -1;
+    G.order = [0, 1, 2, 3, 4].sort(function () { return Math.random() - .5; });
+    pitchButtons();
+    hint(NAMES[who(1 - G.batter)] + ": pick your secret pitch!  " + NAMES[who(G.batter)] + ": no peeking.");
+  }
+  function move2(d) { if (G.phase !== "pick2") return; G.cur2 = G.cur2 < 0 ? (d > 0 ? 0 : 4) : (G.cur2 + d + 5) % 5; pitchButtons(); }
   function pick2(i) {
-    if (!G || G.phase !== "pick2" || CW.paused) return;
-    G.pitchSel = i; G.pick2 = PITCHES[i].id; G.phase = "windup"; G.pt = 0; $("sbPitches").hidden = true; CW.sfx("pick");
+    if (!G || G.phase !== "pick2" || CW.paused || !(i >= 0 && i < PITCHES.length)) return;
+    G.pick2 = PITCHES[i].id; G.cur2 = -1; G.phase = "ready"; G.pt = 0; $("sbPitches").hidden = true; $("sbPitches").innerHTML = ""; CW.sfx("pick");
+    G.msg = { big: NAMES[who(G.batter)] + ", eyes up!", small: "Here comes the pitch.", t: 0, dur: 1.1 };
     hint(NAMES[who(G.batter)] + ": tap when the rings meet!");
   }
   function startMeter(cell) {
@@ -227,21 +241,21 @@
     var L = G.L, lv = G.level, html, btns = [], kitHTML = CW.has("gear-glove") ? '<canvas id="sbKit" width="330" height="72" style="width:min(100%,260px);height:auto" aria-label="Claire\'s softball kit"></canvas>' : "";
     if (G.two) {
       CW.sfx("win");
-      html = "<h2>" + (me === op ? "It's a tie!" : (me > op ? "Claire" : NAMES[G.opp]) + " wins the derby!") + "</h2><p>Claire " + me + " &nbsp;-&nbsp; " + NAMES[G.opp] + " " + op + "</p>";
+      html = CW.poses("") + "<h2>" + (me === op ? "It's a tie!" : (me > op ? "Claire" : NAMES[G.opp]) + " wins the derby!") + "</h2><p>Claire " + me + " &nbsp;-&nbsp; " + NAMES[G.opp] + " " + op + "</p>";
       btns = [["Play again", function () { CW.startSoftball({ two: true, p2: G.opp }); }, "pink"], ["Back", function () { CW.openLevels("softball"); }]];
     } else if (G.uncle) {
       var us = me > op ? (me - op >= 3 || G.bonus > 0 ? 3 : 2) : me === op ? 1 : 0;
       if (us > (CW.S.uncle.sb || 0)) { CW.S.uncle.sb = us; CW.save(); }
       CW.sfx(us ? "win" : "aww");
       var up = us ? "claire-cheer" : "courtnee-cheer";
-      html = (CW.has(up) ? '<img class="pose" src="' + CW.url(up) + '" alt="">' : "") + "<h2>" + (me > op ? "Claire beats Uncle Courtnee!" : me === op ? "A tie with Uncle Courtnee!" : "Uncle Courtnee wins this one") + "</h2><p>Claire " + me + " &nbsp;-&nbsp; Uncle Courtnee " + op +
+      html = CW.poses(CW.has(up) ? '<img class="pose" src="' + CW.url(up) + '" alt="">' : "") + "<h2>" + (me > op ? "Claire beats Uncle Courtnee!" : me === op ? "A tie with Uncle Courtnee!" : "Uncle Courtnee wins this one") + "</h2><p>Claire " + me + " &nbsp;-&nbsp; Uncle Courtnee " + op +
         '</p><div class="bigstars">' + CW.starsHTML(us) + "</div><p>\u201c" + (me > op ? "Great game, Claire! You've got some arm." : me === op ? "Even steven! One more?" : "Good game, kiddo. Rematch any time!") + "\u201d</p>" + kitHTML;
       btns = [[us ? "Play again" : "Rematch", function () { CW.startSoftball({ uncle: true }); }, "pink"], ["Back", function () { CW.openLevels("softball"); }]];
     } else {
       var stars = me > op ? (me - op >= 3 || G.bonus > 0 ? 3 : 2) : me === op ? 1 : 0;
       if (stars) { CW.setStars("softball", lv, stars); CW.sfx("win"); } else CW.sfx("aww");
       var pose = CW.has(stars ? "claire-cheer" : "claire-shrug") ? '<img class="pose" src="' + CW.url(stars ? "claire-cheer" : "claire-shrug") + '" alt="">' : "";
-      html = pose + "<h2>" + (me > op ? "Claire wins!" : me === op ? "A tie game!" : NAMES[G.opp] + " wins this one") + "</h2><p>Claire " + me + " &nbsp;-&nbsp; " + NAMES[G.opp] + " " + op +
+      html = CW.poses(pose) + "<h2>" + (me > op ? "Claire wins!" : me === op ? "A tie game!" : NAMES[G.opp] + " wins this one") + "</h2><p>Claire " + me + " &nbsp;-&nbsp; " + NAMES[G.opp] + " " + op +
         '</p><div class="bigstars">' + CW.starsHTML(stars) + "</div>" + (stars ? kitHTML : "");
       if (stars && lv === 4) { CW.S.trophy = true; CW.save(); html += (CW.has("award-trophy") ? '<img class="pose" style="height:110px" src="' + CW.url("award-trophy") + '" alt="">' : "") + "<p>Claire wins the golden Backyard Trophy!</p>"; }
       else if (stars === 2) html += "<p>Win by 3, or hit a bonus target, for 3 stars.</p>";
@@ -263,7 +277,9 @@
       case "intro": if (G.pt > 1.8) { G.msg = null; G.phase = G.half === "bat" ? "wait" : "choose"; G.pt = 0;
         if (G.half === "pitch") { pitchButtons(); hint("Pick a pitch, then tap the square you want to throw to."); } else hint("Tap when the rings meet! Swipe left or right to aim."); } break;
       case "wait": if (G.pt > .7) { if (G.two) askPitch(); else { G.phase = "windup"; G.pt = 0; } } break;
+      case "look": if (G.pt > 1.6) showPitches(); break;
       case "pick2": if (G.pt > 9) pick2(Math.floor(Math.random() * PITCHES.length)); break;
+      case "ready": if (G.pt > 1.1) { G.msg = null; G.phase = "windup"; G.pt = 0; } break;
       case "windup": if (G.pt > .8) batPitch(); break;
       case "flight":
         var b = G.ball, s = G.swing;
@@ -305,8 +321,17 @@
     var bottom = (VH - oy) * sc;
     if (bottom < ch) { var g = x.createLinearGradient(0, bottom - 2, 0, ch); g.addColorStop(0, dirt); g.addColorStop(1, CW.shade(dirt.length === 7 ? dirt : "#a8683a", -.25)); x.fillStyle = g; x.fillRect(0, bottom - 2, cw, ch - bottom + 2); }
   }
+  // at the very start of a game: a card with the outfit Claire picked in My Style
+  function outfitCard() {
+    var im = CW.claire(CW.outfitArt()), o = CW.OUTFITS[CW.S.custom.outfit] || CW.OUTFITS[0]; if (!im) return;
+    var k = CW.reduced ? 1 : Math.min(1, G.pt * 4), h = 230, w = 250, cx = 768, top = Math.max(300, oy + 175) + 95;
+    x.save(); x.globalAlpha = k; x.fillStyle = "rgba(255,255,255,.93)"; x.strokeStyle = "#23314a"; x.lineWidth = 6; CW.rr(x, cx - w / 2, top, w, h + 62, 22); x.fill(); x.stroke();
+    spr(im, cx, top + 12 + h, h);
+    x.textAlign = "center"; x.fillStyle = "#d81b70"; x.font = "800 22px 'Trebuchet MS',sans-serif"; x.fillText("Today's outfit", cx, top + h + 32);
+    x.fillStyle = "#23314a"; x.font = "800 19px 'Trebuchet MS',sans-serif"; x.fillText(o[0], cx, top + h + 54); x.restore();
+  }
   function bigText(big, small, t, good) {
-    var k = CW.reduced ? 1 : Math.min(1, t * 5), cy = 300;
+    var k = CW.reduced ? 1 : Math.min(1, t * 5), cy = Math.max(300, oy + 175);      // on a wide, short screen the top of the yard is cut off: stay below the score pills
     x.save(); x.translate(768, cy); x.scale(.6 + .4 * k, .6 + .4 * k); x.textAlign = "center"; x.lineJoin = "round";
     var fs = 96; x.font = "900 " + fs + "px 'Trebuchet MS',sans-serif";
     while (x.measureText(big).width > 820 && fs > 40) { fs -= 6; x.font = "900 " + fs + "px 'Trebuchet MS',sans-serif"; }
@@ -318,29 +343,83 @@
     }
     x.restore();
   }
-  // a little pitcher on the mound: real art for the champ and Claire, a drawn body with the family's faces
+  // The pitcher on the mound, seen from the batter's box.
+  // 1. Painted pictures when the game has them: "pitch-<name>-0..5" = ready, wind-up, stride, release, follow-through, reaction after a hit.
+  // 2. Uncle Courtnee's two older pictures, The Champ's one, Claire's standing picture.
+  // 3. Otherwise a cartoon body drawn here in the person's colors, with their face on top and an underhand arm swing.
+  var SIZE = { gideon: 1, erica: .95, caleb: .9, corbin: .8, claire: .86, courtnee: 1, champ: 1 };
+  var LOOK = { corbin: { shirt: "#ffffff", trim: "#ba0c2f", pants: "#3b5b9a", shoe: "#e0304f", cap: 0 }, caleb: { shirt: "#1a9c9c", trim: "#ffffff", pants: "#e0b23c", shoe: "#ffffff", cap: 0 },
+    erica: { shirt: "#e8306e", trim: "#ffffff", pants: "#2c3e63", shoe: "#ffffff", cap: 0 }, gideon: { shirt: "#178f8f", trim: "#ffd23f", pants: "#55606e", shoe: "#30384a", cap: 0 } };
+  var FACECUT = { corbin: .7, caleb: .7, erica: .7, gideon: .7 };
+  function pitchFrame(wind, rel) {
+    var b = G.ball;
+    if (G.phase === "show" && G.msg && G.msg.good && b && b.state === "hit") return 5;      // the batter got a home run: the pitcher's reaction
+    if (rel) return b && b.state === "in" && T - b.t0 < .16 ? 3 : 4;
+    if (wind < 0) return 0;
+    return wind < .45 ? 1 : wind < .85 ? 2 : 3;
+  }
+  function limb(x1, y1, x2, y2, w, col) {
+    x.lineCap = "round"; x.strokeStyle = "#23314a"; x.lineWidth = w + 7; x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke();
+    x.strokeStyle = col; x.lineWidth = w; x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke();
+  }
+  function blob(cx, cy, rx, ry, col) { x.fillStyle = col; x.strokeStyle = "#23314a"; x.lineWidth = 3.5; x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, 7); x.fill(); x.stroke(); }
+  function drawnPitcher(id, wind, rel) {
+    var k = (SIZE[id] || .9) * 1.02, lk = LOOK[id] || { shirt: SHIRT[id] || "#888", trim: "#fff", pants: "#3b5b9a", shoe: "#fff" }, skin = "#f2c9a0";
+    var w = wind >= 0 && wind < 1 ? wind : -1, stride = w < 0 ? (rel ? 1 : 0) : clamp((w - .35) / .5, 0, 1), dip = stride * 7, lean = stride * .05;
+    x.save(); x.translate(MOUND.x, MOUND.y + 4); x.scale(k, k); x.lineJoin = "round";
+    // legs: the front leg steps toward the batter (down the screen) as the arm comes round
+    var hipY = -84 + dip, lf = { x: -17 - stride * 9, y: -4 + stride * 9 }, rf = { x: 17, y: -4 };
+    limb(13, hipY, rf.x, rf.y - 6, 17, lk.pants); limb(-13, hipY, lf.x, lf.y - 6, 17 + stride * 2, lk.pants);
+    blob(rf.x + 3, rf.y, 15, 8, lk.shoe); blob(lf.x - 3, lf.y, 15 + stride * 2, 8 + stride, lk.shoe);
+    x.rotate(lean);
+    // the arms' shoulders, and where the hands are
+    var shY = -146 + dip, gs = { x: -30, y: shY + 4 }, ts = { x: 30, y: shY + 4 }, gh, th, tr = 8, ballOn = !rel;
+    if (w < 0 && !rel) { gh = { x: -9, y: shY + 44 }; th = { x: 7, y: shY + 42 }; }                          // ready: the ball hidden in the glove at the belt
+    else if (rel) { gh = { x: -50, y: shY + 34 }; th = { x: 40, y: shY - 22 }; tr = 10; }                     // follow-through: the hand finishes high
+    else { var a = w * Math.PI * 2;                                                                           // underhand windmill: down, up past the ear, round and down to the hip
+      th = { x: 36 + Math.sin(a) * 12, y: ts.y + Math.cos(a) * 46 - 2 }; tr = 8 + (w > .75 ? (w - .75) * 12 : 0);
+      gh = { x: -30 - stride * 22, y: shY + 40 - stride * 8 }; }
+    var behind = w >= .25 && w < .7;                                                                          // the top of the circle is behind the head
+    function throwArm() { limb(ts.x, ts.y, th.x, th.y, 11, skin); blob(th.x, th.y, tr * .75, tr * .75, skin); if (ballOn && (w >= 0)) ball(th.x, th.y + (w < .2 || w > .8 ? 5 : -5), tr); }
+    if (behind) throwArm();
+    // body: shorts, then a rounded shirt with sleeves and trim
+    x.fillStyle = lk.pants; x.strokeStyle = "#23314a"; x.lineWidth = 4; CW.rr(x, -27, hipY - 16, 54, 30, 10); x.fill(); x.stroke();
+    x.fillStyle = lk.shirt; x.beginPath(); x.moveTo(-24, shY - 6); x.quadraticCurveTo(-40, shY - 4, -38, shY + 14); x.lineTo(-29, shY + 20);
+    x.quadraticCurveTo(-31, hipY - 22, -28, hipY - 8); x.quadraticCurveTo(0, hipY - 1, 28, hipY - 8); x.quadraticCurveTo(31, hipY - 22, 29, shY + 20);
+    x.lineTo(38, shY + 14); x.quadraticCurveTo(40, shY - 4, 24, shY - 6); x.quadraticCurveTo(0, shY + 4, -24, shY - 6); x.closePath(); x.fill(); x.stroke();
+    x.strokeStyle = lk.trim; x.lineWidth = 4; x.beginPath(); x.moveTo(-36, shY + 13); x.lineTo(-30, shY + 17); x.moveTo(36, shY + 13); x.lineTo(30, shY + 17); x.stroke();     // sleeve ends
+    x.beginPath(); x.moveTo(-12, shY - 3); x.quadraticCurveTo(0, shY + 9, 12, shY - 3); x.stroke();                                                                          // collar
+    x.fillStyle = lk.trim; x.font = "900 19px 'Trebuchet MS',sans-serif"; x.textAlign = "center"; x.fillText(NAMES[id] ? NAMES[id].charAt(0) : "", 0, shY + 36);
+    // neck and head
+    limb(0, shY - 2, 0, shY - 12, 12, skin);
+    var f = CW.img("face-" + id), hh = 104;
+    if (f) { var fw = hh * f.width / f.height, cut = FACECUT[id] || .72; x.drawImage(f, 0, 0, f.width, f.height * cut, -fw / 2, shY - 5 - hh * cut, fw, hh * cut); }      // the face picture down to the chin, not its shoulders
+    else blob(0, shY - 44, 32, 36, skin);
+    // glove arm, then the throwing arm when it is in front
+    limb(gs.x, gs.y, gh.x, gh.y, 11, skin);
+    x.fillStyle = "#a86a32"; x.strokeStyle = "#23314a"; x.lineWidth = 3.5; x.beginPath(); x.ellipse(gh.x, gh.y, 14, 16, -.3, 0, 7); x.fill(); x.stroke();
+    x.strokeStyle = "#6e4018"; x.lineWidth = 2.5; x.beginPath(); x.moveTo(gh.x - 6, gh.y - 10); x.lineTo(gh.x - 3, gh.y + 2); x.moveTo(gh.x + 1, gh.y - 12); x.lineTo(gh.x + 2, gh.y + 1); x.moveTo(gh.x + 8, gh.y - 9); x.lineTo(gh.x + 6, gh.y + 2); x.stroke();
+    if (!behind) { if (w < 0 && !rel) { limb(ts.x, ts.y, th.x, th.y, 11, skin); } else throwArm(); }
+    x.restore();
+  }
   function pitcher(id, wind, rel) {
-    var mx = MOUND.x, my = MOUND.y, bob = wind > 0 && wind < 1 ? Math.sin(wind * Math.PI) * 6 : 0;
-    shadow(mx, my, 60);
+    var mx = MOUND.x, my = MOUND.y, bob = wind > 0 && wind < 1 ? Math.sin(wind * Math.PI) * 6 : 0, sz = SIZE[id] || .9;
+    shadow(mx, my, 60 * sz);
+    var fr = pitchFrame(wind, rel), pn = "pitch-" + id + "-" + fr;
+    if (!CW.has(pn)) pn = "pitch-" + id + "-" + (fr === 5 ? 4 : 0);
+    if (CW.has("pitch-" + id + "-0") && CW.img(pn)) {
+      var im = id === "claire" ? CW.uni(pn) || CW.img(pn) : CW.img(pn), m = (window.CLAIRE_META || {})[pn] || [.5, 1], h = 232 * sz * m[1], w = h * im.width / im.height;
+      x.drawImage(im, mx - m[0] * w, my + 6 - h, w, h);
+      return;
+    }
     if (id === "courtnee" && CW.img("courtnee-windup")) {   // his own pictures: crouched with the ball, then letting it go
       if (rel) cspr("courtnee-release", mx + 4, my + 6, 186); else cspr("courtnee-windup", mx, my + 6, 186 + bob);
       return;
     }
     if (id === "champ" && CW.img("champ-pitch")) spr(CW.img("champ-pitch"), mx, my + 6, 205 + bob);
-    else if (id === "claire" && CW.uni("claire-uniform")) spr(CW.uni("claire-uniform"), mx, my + 4, 200 + bob);
-    else {
-      var col = SHIRT[id] || "#888"; x.save(); x.translate(mx, my - bob); x.lineWidth = 4; x.strokeStyle = "#23314a"; x.lineJoin = "round";
-      x.fillStyle = "#3b5b9a"; CW.rr(x, -26, -78, 22, 70, 8); x.fill(); x.stroke(); CW.rr(x, 4, -78, 22, 70, 8); x.fill(); x.stroke();
-      x.fillStyle = "#fff"; CW.rr(x, -32, -14, 30, 16, 7); x.fill(); x.stroke(); CW.rr(x, 2, -14, 30, 16, 7); x.fill(); x.stroke();
-      x.fillStyle = "#f2c9a0"; CW.rr(x, -48, -134, 16, 52, 8); x.fill(); x.stroke();
-      x.fillStyle = col; CW.rr(x, -34, -140, 68, 72, 16); x.fill(); x.stroke(); CW.rr(x, -50, -140, 22, 26, 9); x.fill(); x.stroke(); CW.rr(x, 28, -140, 22, 26, 9); x.fill(); x.stroke();
-      x.fillStyle = "#ba0c2f"; x.fillRect(-32, -112, 64, 8);
-      var f = CW.img("face-" + id);
-      if (f) { var fh = 92, fw = fh * f.width / f.height; x.drawImage(f, 0, 0, f.width, f.height * .74, -fw / 2, -212, fw, fh * .74); }
-      else { x.fillStyle = "#f2c9a0"; x.beginPath(); x.arc(0, -170, 34, 0, 7); x.fill(); x.stroke(); }
-      x.restore();
-    }
-    // windmill arm: the ball circles the shoulder and lets go at the bottom
+    else if (id === "claire" && CW.claire("claire-uniform")) spr(CW.claire("claire-uniform"), mx, my + 4, 200 + bob);
+    else return drawnPitcher(id, wind, rel);
+    // windmill arm for the one-picture pitchers: the ball circles the shoulder and lets go at the bottom
     if (wind >= 0 && wind < 1) {
       var a = -Math.PI / 2 + wind * Math.PI * 2 + Math.PI, sx = mx + 34, sy = my - 128, bx = sx + Math.cos(a) * 46, by = sy + Math.sin(a) * 46;
       x.strokeStyle = "#23314a"; x.lineWidth = 13; x.lineCap = "round"; x.beginPath(); x.moveTo(sx, sy); x.lineTo(bx, by); x.stroke();
@@ -354,15 +433,16 @@
     V(function () {
       // bonus targets
       var pool = CW.img("pool"), shed = CW.img("shed"), tr = CW.img("trampoline");
-      if (pool) { var pw = 210, phh = pw * pool.height / pool.width; x.drawImage(pool, 0, 0, pool.width, pool.height * .5, 1020 - pw / 2, 345 - phh * .5, pw, phh * .5); }
-      else { x.fillStyle = "#3aa0f0"; x.strokeStyle = "#23314a"; x.lineWidth = 4; x.beginPath(); x.ellipse(1020, 338, 95, 22, 0, Math.PI, 0); x.fill(); x.stroke(); }
+      // the pool stands on the grass just in front of the fence, across the yard from the shed
+      if (pool) { shadow(POOL.x, POOL.feet - 6, 118); spr(pool, POOL.x, POOL.feet, 240 * pool.height / pool.width); }
+      else { x.fillStyle = "#3aa0f0"; x.strokeStyle = "#23314a"; x.lineWidth = 4; x.beginPath(); x.ellipse(POOL.x, POOL.feet - 60, 110, 26, 0, 0, 7); x.fill(); x.stroke(); }
       if (shed) spr(shed, 490, 492, 200); else { x.fillStyle = "#1a9c9c"; x.fillRect(370, 330, 170, 160); x.fillStyle = "#555"; x.beginPath(); x.moveTo(355, 335); x.lineTo(455, 280); x.lineTo(555, 335); x.fill(); }
       if (tr) { var tw = 210, thh = tw * tr.height / tr.width; x.drawImage(tr, 990 - tw / 2, 655 - thh, tw, thh); }
       else { x.fillStyle = "#333"; x.strokeStyle = "#12a5a5"; x.lineWidth = 12; x.beginPath(); x.ellipse(990, 612, 95, 28, 0, 0, 7); x.fill(); x.stroke(); }
       if (L.sunset) { var g = x.createLinearGradient(0, 0, 0, VH); g.addColorStop(0, "rgba(255,120,60,.45)"); g.addColorStop(.5, "rgba(255,170,70,.22)"); g.addColorStop(1, "rgba(120,60,90,.2)"); x.fillStyle = g; x.fillRect(0, 0, VW, VH + 600); }
       // fence distance sign
       x.font = "800 26px 'Trebuchet MS',sans-serif"; x.textAlign = "center"; x.fillStyle = "#fff"; x.strokeStyle = "#23314a"; x.lineWidth = 6; x.lineJoin = "round";
-      x.strokeText(L.fence + " ft", 768, 425); x.fillText(L.fence + " ft", 768, 425);
+      x.strokeText(L.fence + " ft", 652, 425); x.fillText(L.fence + " ft", 652, 425);      // beside the pitcher, not behind them
       // pitcher
       var pid = G.two ? who(1 - G.batter) : G.opp;
       pitcher(pid, ph === "windup" ? G.pt / .8 : -1, (ph === "flight" || ph === "show") && b);
@@ -384,8 +464,8 @@
       shadow(590, 1002, 120);
       if (bid === "claire") {
         // the bat picked in My Style goes in first, then Claire (with the painted bat rubbed out) on top, so her hands hold it
-        var bo = G.bat && CW.img("batov-" + G.bat + "-" + fr), nb = bo && CW.uni("claire-nobat-" + fr);
-        if (bo && nb) { spr(bo, 600, 1010, 510); spr(nb, 600, 1010, 510); } else spr(CW.uni("claire-bat-" + fr), 600, 1010, 510);
+        var bo = G.bat && CW.img("batov-" + G.bat + "-" + fr), nb = bo && CW.claire("claire-nobat-" + fr);
+        if (bo && nb) { spr(bo, 600, 1010, 510); spr(nb, 600, 1010, 510); } else spr(CW.claire("claire-bat-" + fr), 600, 1010, 510);
       }
       else if (bid === "courtnee" && CW.img("courtnee-stance")) cspr(fr >= 2 ? (s && s.done && b && b.state !== "hit" ? "courtnee-miss" : "courtnee-swing") : "courtnee-stance", 590, 1010, 430);
       else spr(CW.img(bid === "champ" ? (fr >= 2 ? "champ-swing" : "champ-stance") : bid + (fr >= 2 ? "-swing" : "-stance")), 590, 1010, 480);
@@ -396,6 +476,7 @@
         ball(gx, gy - hgt, r);
       }
       G.fx.forEach(function (p) { x.globalAlpha = Math.min(1, p.life * 2); x.fillStyle = p.c; x.fillRect(p.x - 7, p.y - 7, 14, 14); }); x.globalAlpha = 1;
+      if (ph === "intro" && G.first) outfitCard();
       if (G.msg) bigText(G.msg.big, G.msg.small, G.msg.t, G.msg.good);
     });
   }
@@ -410,7 +491,10 @@
       if (id === "champ") im = CW.img(swung ? (G.pball.out === "miss" ? "champ-swing" : "champ-hit") : "champ-stance");
       else im = CW.img(id + (swung ? "-swing" : "-stance"));
       shadow(640, 492, 70);
-      if (id === "courtnee" && CW.img("courtnee-stance")) cspr(!swung ? "courtnee-stance" : G.pball.out === "miss" ? "courtnee-miss" : ph === "show" && G.pball.out === "hr" ? "courtnee-cheer" : "courtnee-swing", 640, 498, 222);
+      // painted batting set when the game has it: 0 stance, 1 start of swing, 2 contact, 3 follow-through, 4 miss, 5 cheer
+      var bn = "bat-" + id + "-" + (!swung ? (ph === "throw" && G.pt / th.dur > .8 ? 1 : 0) : G.pball.out === "miss" ? 4 : ph === "show" ? (G.pball.out === "hr" ? 5 : 3) : G.pt < .15 ? 2 : 3);
+      if (CW.has("bat-" + id + "-0") && CW.img(CW.has(bn) ? bn : (bn = "bat-" + id + "-0"))) cspr(bn, 640, 498, 250 * (SIZE[id] || .9));
+      else if (id === "courtnee" && CW.img("courtnee-stance")) cspr(!swung ? "courtnee-stance" : G.pball.out === "miss" ? "courtnee-miss" : ph === "show" && G.pball.out === "hr" ? "courtnee-cheer" : "courtnee-swing", 640, 498, 222);
       else spr(im, 640, 498, 250);
       // strike zone
       if (ph === "choose" || ph === "meter" || ph === "throw") {
@@ -427,7 +511,7 @@
       var fr = 0;
       if (ph === "meter") { var lapu = (G.pt / PITCHES[G.pitchSel].lap) % 1; fr = lapu < .25 ? 0 : lapu < .6 ? 1 : 2; }
       if (ph === "throw" || ph === "presult" || ph === "show") fr = 3;
-      shadow(520, 1004, 150); spr(CW.uni("claire-pitch-" + fr), 520, 1014, 600);
+      shadow(520, 1004, 150); spr(CW.claire("claire-pitch-" + fr), 520, 1014, 600);
       // number on a little tag
       // meter
       if (ph === "meter") {
@@ -448,6 +532,7 @@
         else if (o === "foul") ball(th.tx + (G.pball.dir < 0 ? -1 : 1) * 700 * u, th.ty - 300 * u, 9 + 10 * u);
       }
       G.fx.forEach(function (p) { x.globalAlpha = Math.min(1, p.life * 2); x.fillStyle = p.c; x.fillRect(p.x - 7, p.y - 7, 14, 14); }); x.globalAlpha = 1;
+      if (ph === "intro" && G.first) outfitCard();
       if (G.msg) bigText(G.msg.big, G.msg.small, G.msg.t, G.msg.good);
     });
   }
@@ -488,9 +573,9 @@
     if (k === "Escape" || k === "p") { CW.pause(!CW.paused); return; }
     if (CW.paused || e.repeat) return;
     if (G.phase === "pick2") {
-      if (k >= "1" && k <= "5") pick2(+k - 1);
-      else if (k === "ArrowLeft") { G.pitchSel = (G.pitchSel + 4) % 5; pitchButtons(); } else if (k === "ArrowRight") { G.pitchSel = (G.pitchSel + 1) % 5; pitchButtons(); }
-      else if (k === "Enter") { e.preventDefault(); pick2(G.pitchSel); }   // not Space: that is the batter's key
+      if (k >= "1" && k <= "5") pick2(G.order[+k - 1]);                       // 1 to 5 count along the buttons as they are shown
+      else if (k === "ArrowLeft") move2(-1); else if (k === "ArrowRight") move2(1);
+      else if (k === "Enter") { e.preventDefault(); pick2(G.order[G.cur2]); }   // not Space: that is the batter's key
     } else if (G.half === "bat") {
       if (k === " " || k === "Enter" || k === "ArrowUp") { e.preventDefault(); doSwing(null); }
       else if (k === "ArrowLeft") doSwing(-.6); else if (k === "ArrowRight") doSwing(.6);
@@ -512,8 +597,8 @@
       if (first) { first = false; continue; }
       var pv = padPrev[i] || {}, now = { a: !!(p.buttons[0] && p.buttons[0].pressed), l: !!(p.buttons[14] && p.buttons[14].pressed) || p.axes[0] < -.6, r: !!(p.buttons[15] && p.buttons[15].pressed) || p.axes[0] > .6 };
       if (G.phase === "pick2") {
-        if (now.l && !pv.l) { G.pitchSel = (G.pitchSel + 4) % 5; pitchButtons(); } if (now.r && !pv.r) { G.pitchSel = (G.pitchSel + 1) % 5; pitchButtons(); }
-        if (now.a && !pv.a) pick2(G.pitchSel);
+        if (now.l && !pv.l) move2(-1); if (now.r && !pv.r) move2(1);
+        if (now.a && !pv.a) pick2(G.order[G.cur2]);
       } else if (now.a && !pv.a) doSwing(null);
       padPrev[i] = now;
     }
