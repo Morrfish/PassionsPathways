@@ -10,7 +10,7 @@ const YD = 1.25;                          // model meters -> field yards (a litt
 
 FNT.loadAssets = function (onStep) {
   const L = new window.GLTFLoader(), names = ['player', 'coach', 'ball', 'goalpost', 'stadium', 'mascot', 'cheer', 'fan']; let done = 0;
-  const one = n => new Promise(res => L.load('models/' + n + '.glb?v=2', g => { A[n] = g.scene; onStep && onStep(++done / (names.length + 1)); res(); }, undefined, e => { console.warn('model missing', n, e); onStep && onStep(++done / (names.length + 1)); res(); }));
+  const one = n => new Promise(res => L.load('models/' + n + '.glb?v=3', g => { A[n] = g.scene; onStep && onStep(++done / (names.length + 1)); res(); }, undefined, e => { console.warn('model missing', n, e); onStep && onStep(++done / (names.length + 1)); res(); }));
   const grass = new Promise(res => { const im = new Image(); im.onload = () => { A.grass = im; res(); }; im.onerror = () => res(); im.src = 'models/tex/grass.jpg?v=1'; });
   return Promise.all(names.map(one).concat([grass]));
 };
