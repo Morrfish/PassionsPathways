@@ -1,1 +1,1 @@
-KC.HAVE = {courtnee:true};
+KC.HAVE = {courtnee:true, react:true, wheels:true};

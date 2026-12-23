@@ -45,6 +45,19 @@ def no_spill(cell, thresh=40):
             cell.paste((0, 0, 0, 0), (r[0], 0, r[1], cell.height))
     return cell
 
+def edge_blobs(cell, thresh=40):
+    """A neighbour's hair can poke in under this cell's own stars, where no_spill cannot see it: blank every
+    connected blob that touches the left or right edge and stays out of the middle of the cell."""
+    m = cell.getchannel("A").point(lambda v: 255 if v > thresh else 0); w, h = m.size
+    for x in (0, w - 1):
+        for y in range(h):
+            if m.getpixel((x, y)) != 255: continue
+            ImageDraw.floodfill(m, (x, y), 100)
+            one = m.point(lambda v: 255 if v == 100 else 0); bb = one.getbbox()
+            if bb[2] < w*0.3 or bb[0] > w*0.7: cell.paste((0, 0, 0, 0), (0, 0), one)
+            m.paste(50, (0, 0), one)
+    return cell
+
 def row_runs(band, cols, thresh=120):
     """Objects that ignore the grid lines: take the biggest connected blobs of a row of the sheet instead."""
     m = band.getchannel("A").point(lambda v: 255 if v > thresh else 0)
@@ -65,7 +78,7 @@ def row_runs(band, cols, thresh=120):
         out.append(im.crop((bb[0], 0, bb[2], band.height)))
     return out
 
-def grid(name, cols, rows, names, height, square=False, byruns=False):
+def grid(name, cols, rows, names, height, square=False, byruns=False, band=False):
     im = load(name)
     if not im: print("MISSING", name); return
     im = clean(im)
@@ -75,6 +88,7 @@ def grid(name, cols, rows, names, height, square=False, byruns=False):
         runs = row_runs(im.crop((0, r*h, im.width, (r+1)*h)), cols) if byruns else None
         if runs: cell = runs[c]
         else: cell = no_spill(im.crop((c*w, r*h, (c+1)*w, (r+1)*h)))
+        if band and not runs: cell = edge_blobs(cell)
         b = bbox(cell)
         if not b: print("EMPTY", name, n); continue
         cell = cell.crop(b)
@@ -123,13 +137,27 @@ elif faces:
     for n in ["corbin", "caleb", "claire", "erica", "gideon"]:
         p = os.path.join(faces, n + ".webp")
         if os.path.exists(p): save(Image.open(p).convert("RGBA"), os.path.join(SP, "face-" + n + ".webp"), 240)
-# reference sheets are only looked at while modelling; nothing is cut from them.
+# Uncle Courtnee's own portrait (black cap, black and lime suit) replaces the red-suit one from faces-family.png
+fc = load("face-courtnee.png")
+if fc:
+    fc = clean(fc); save(fc.crop(bbox(fc)), os.path.join(SP, "face-courtnee.webp"), 240)
+# reaction faces: the family sheet is 6 across (happy on top, dizzy below); its 6th column (Courtnee in the
+# family suit) is not used because he has his own sheet of three: winning, losing, dizzy
+FAM = ["corbin", "caleb", "claire", "erica", "gideon"]
+grid("faces-family-react.png", 6, 2, ["face-%s-happy" % n for n in FAM] + ["_skip"] + ["face-%s-dizzy" % n for n in FAM] + ["_skip"], 240, band=True)
+grid("courtnee-react.png", 3, 1, ["face-courtnee-happy", "face-courtnee-lose", "face-courtnee-dizzy"], 240)
+for junk in ["_skip.webp"]:
+    if os.path.exists(os.path.join(SP, junk)): os.remove(os.path.join(SP, junk))
+# reference sheets (the turnarounds) are only looked at while modelling; nothing is cut from them.
 
 # ---- karts, items, parts
 grid("karts.png", 3, 2, ["kart-0", "kart-1", "kart-2", "kart-3", "kart-4", "kart-5"], 150)
 grid("karts-b.png", 3, 2, ["kart-6", "kart-7", "kart-8", "kart-9", "kart-10", "kart-11"], 150)
 grid("items.png", 5, 2, ["item-soda", "item-bomb", "item-pancake", "item-chicken", "item-mud", "item-bubble", "item-sneeze", "item-mallow", "item-magnet", "item-triple"], 128, square=True)
 grid("item-box.png", 1, 1, ["item-box"], 200)
+# wheels.png reads: slick, knobby, bike, tractor / donut, wagon, glow roller, pizza. The game's wheel numbers
+# are older than the picture (saved karts use them), so each picture goes to the number it suits best.
+grid("wheels.png", 4, 2, ["wheel-0", "wheel-1", "wheel-3", "wheel-2", "wheel-5", "wheel-6", "wheel-7", "wheel-4"], 128, square=True)
 grid("hats.png", 4, 2, ["hat-1", "hat-2", "hat-3", "hat-4", "hat-5", "hat-6", "hat-7", "hat-8"], 110)
 grid("stickers.png", 4, 2, ["sticker-1", "sticker-2", "sticker-3", "sticker-4", "sticker-5", "sticker-6", "sticker-7", "sticker-8"], 128, square=True, byruns=True)
 grid("trophies.png", 3, 2, ["trophy-buckeye", "trophy-lightning", "trophy-fisher", "medal-1", "medal-2", "medal-3"], 220)
@@ -149,7 +177,10 @@ for n in ["day", "night", "space", "snow"]:
 
 # ---- tell the game which optional pictures exist (it draws a stand-in for the others)
 # Uncle Courtnee's portrait comes from faces-family.png (6th cell) or from a ready-made sprites/face-courtnee.webp.
-have = os.path.exists(os.path.join(SP, "face-courtnee.webp"))
+def there(n): return os.path.exists(os.path.join(SP, n + ".webp"))
+have = there("face-courtnee")
+react = all(there("face-%s-%s" % (n, k)) for n in FAM for k in ("happy", "dizzy")) and all(there("face-courtnee-" + k) for k in ("happy", "lose", "dizzy"))
+wheels = all(there("wheel-%d" % i) for i in range(8))
 with open(os.path.join(SP, "have.js"), "w") as f:
-    f.write("KC.HAVE = {courtnee:%s};\n" % ("true" if have else "false"))
+    f.write("KC.HAVE = {courtnee:%s, react:%s, wheels:%s};\n" % tuple("true" if v else "false" for v in (have, react, wheels)))
 print("have.js: courtnee portrait", "found" if have else "not there yet (stand-in is drawn in code)")

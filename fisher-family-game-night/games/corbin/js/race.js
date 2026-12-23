@@ -79,7 +79,7 @@
 
   function aiProfile(id){ var R = KC.racer(id); return {racer:id, kart:R.kart, wheels:(id.length*3) % 4, paint:R.paint, pattern:id.length % 3, sticker:(id.charCodeAt(0) % 9), hat:R.hat || 0, trail:KC.TRAILS[id.length % 6]}; }
   KC.aiProfile = aiProfile;
-  function say(G, k, text, cls){ if(k.human >= 0) G.msgs.push({h:k.human, text:text, cls:cls || ''}); }
+  function say(G, k, text, cls, face){ if(k.human >= 0) G.msgs.push({h:k.human, text:text, cls:cls || '', face:face}); }
   function sfx(k, n){ if(k.human >= 0) KC.sfx(n); }
   function near(k, n){ if(k.human >= 0 || k.nearH) KC.sfx(n); }
 
@@ -101,8 +101,8 @@
     k.spin = kind === 'blast' ? 1.5 : 1.1; k.spinA = 0; k.speed *= kind === 'blast' ? 0.2 : 0.45; k.drift = null; k.boost = 0; k.magnet = 0; k.invuln = k.spin + 1.3;
     if(kind === 'blast' || kind === 'stomp'){ k.vy = 9; k.air = true; }
     if(k.rail){ k.speed = Math.max(k.speed, 14); }
-    near(k, 'hit'); if(k.human >= 0){ G.shake = 0.4; say(G, k, kind === 'squash' ? 'Squashed!' : kind === 'blast' ? 'BOOM!' : 'Spin out!', 'bad'); }
-    if(by && by !== k && by.human >= 0){ say(G, by, 'You got ' + k.name + '!', 'good'); KC.sfx('got'); }
+    near(k, 'hit'); if(k.human >= 0){ G.shake = 0.4; say(G, k, kind === 'squash' ? 'Squashed!' : kind === 'blast' ? 'BOOM!' : 'Spin out!', 'bad', 'dizzy'); }
+    if(by && by !== k && by.human >= 0){ say(G, by, 'You got ' + k.name + '!', 'good', 'happy'); KC.sfx('got'); }
     if(G.battle === 'balloon' && G.state === 'run'){ loseBalloon(G, k); }
     if(G.battle === 'coins' && k.coins > 0){ var n = Math.min(3, k.coins); k.coins -= n; for(var i = 0; i < n; i++) spawnCoin(G, k.x + (Math.random() - 0.5)*8, k.z + (Math.random() - 0.5)*8); }
     return true;
@@ -110,7 +110,7 @@
   function loseBalloon(G, k){
     if(k.out || k.balloons <= 0) return;
     k.balloons--; if(k.bal) k.bal.userData.list[k.balloons].visible = false; near(k, 'pop');
-    if(k.balloons <= 0){ k.out = true; k.outT = G.time; k.model.group.visible = false; poof(G, k.x, k.y, k.z); say(G, k, 'Out of balloons!', 'bad'); }
+    if(k.balloons <= 0){ k.out = true; k.outT = G.time; k.model.group.visible = false; poof(G, k.x, k.y, k.z); say(G, k, 'Out of balloons!', 'bad', 'lose'); }
   }
   function poof(G, x, y, z, big, color){
     var m = new T.Mesh(KC.PRIM.sphLo, new T.MeshBasicMaterial({color:color || '#ffffff', transparent:true, opacity:0.8, depthWrite:false}));
@@ -174,7 +174,7 @@
   }
   function special(G, k){
     var id = k.R.id, t = ahead(G, k), i;
-    say(G, k, k.R.sp + '!', 'good');
+    say(G, k, k.R.sp + '!', 'good', 'happy');
     if(id === 'corbin'){ poof(G, k.x, k.y, k.z, 9, '#ffe066'); G.karts.forEach(function(q){ if(q !== k && Math.hypot(q.x - k.x, q.z - k.z) < 10) hit(G, q, 'spin', k); }); boost(k, 1.6); }
     else if(id === 'caleb'){ boost(k, 3); k.invuln = 3; k.heroT = 3; }
     else if(id === 'claire'){ splat(G, k, 'glitter'); boost(k, 0.9); }
@@ -182,7 +182,7 @@
     else if(id === 'gideon'){ for(i = -1; i <= 1; i++) throwThing(G, k, 'bomb', {side:i*3.4, spread:i*0.25}); }
     else if(id === 'courtnee'){ if(t && t.shield <= 0 && t.mega <= 0){ t.scramble = 4.5; say(G, t, 'GLITCHED! Steering is backwards!', 'bad'); sfx(t, 'glitch'); } near(k, 'glitch'); boost(k, 0.8); }
     else if(id === 'waffles'){ for(i = 0; i < 3; i++) throwThing(G, k, 'pancake', {back:i*2.5, side:(i - 1)*3}); }
-    else if(id === 'sloth'){ poof(G, k.x, k.y, k.z, 12, '#b05cff'); G.karts.forEach(function(q){ if(q !== k && !q.out && Math.hypot(q.x - k.x, q.z - k.z) < 22 && q.mega <= 0 && q.shield <= 0){ q.dance = 2.5; say(G, q, 'Disco Fever! You have to dance!', 'bad'); } }); boost(k, 2); }
+    else if(id === 'sloth'){ poof(G, k.x, k.y, k.z, 12, '#b05cff'); G.karts.forEach(function(q){ if(q !== k && !q.out && Math.hypot(q.x - k.x, q.z - k.z) < 22 && q.mega <= 0 && q.shield <= 0){ q.dance = 2.5; say(G, q, 'Disco Fever! You have to dance!', 'bad', 'dizzy'); } }); boost(k, 2); }
     else if(id === 'grandma'){ k.fly = 3.2; boost(k, 3.2); }
     else if(id === 'pickle') throwThing(G, k, 'bomb', {big:true});
     else if(id === 'bigfoot'){ poof(G, k.x, k.y, k.z, 13, '#c9a070'); near(k, 'boom'); G.karts.forEach(function(q){ if(q !== k && Math.hypot(q.x - k.x, q.z - k.z) < 14) hit(G, q, 'stomp', k); }); }
@@ -428,7 +428,7 @@
   // ---------------------------------------------------------------- the whole world, one step
   KC.Race.prototype.step = function(dt){
     var G = this, tr = G.tr, i, j;
-    if(G.state === 'count'){ var c0 = Math.ceil(G.count); G.count -= dt; var c1 = Math.ceil(G.count); if(c1 !== c0 && c1 >= 1 && c1 <= 3) KC.sfx('beep'); if(G.count <= 0){ G.state = 'run'; KC.sfx('go'); G.karts.forEach(function(k){ if(k.human >= 0 && k.revT != null && k.revT > 0.15 && k.revT < 0.9){ k.boost = 1.2; KC.sfx('boost'); G.msgs.push({h:k.human, text:'Rocket start!', cls:'good'}); } }); } else G.karts.forEach(function(k){ if(k.human >= 0){ if(k.inp.gas){ if(!k.revOn){ k.revOn = true; k.revT = G.count; } } else { k.revOn = false; k.revT = null; } } }); }
+    if(G.state === 'count'){ var c0 = Math.ceil(G.count); G.count -= dt; var c1 = Math.ceil(G.count); if(c1 !== c0 && c1 >= 1 && c1 <= 3) KC.sfx('beep'); if(G.count <= 0){ G.state = 'run'; KC.sfx('go'); G.karts.forEach(function(k){ if(k.human >= 0 && k.revT != null && k.revT > 0.15 && k.revT < 0.9){ k.boost = 1.2; KC.sfx('boost'); G.msgs.push({h:k.human, text:'Rocket start!', cls:'good', face:'happy'}); } }); } else G.karts.forEach(function(k){ if(k.human >= 0){ if(k.inp.gas){ if(!k.revOn){ k.revOn = true; k.revT = G.count; } } else { k.revOn = false; k.revT = null; } } }); }
     if(G.state === 'run' || (G.state === 'end' && !G.battle)) G.time += dt;
     // moving things on the road
     for(i = 0; i < G.obst.length; i++){
@@ -494,7 +494,7 @@
       if(G.battle === 'potato'){
         var holder = null; G.karts.forEach(function(k3){ if(k3.potato && !k3.out) holder = k3; });
         if(!holder) newPotato(G); else { G.potT -= dt; G.potMesh.visible = true; G.potMesh.position.set(holder.x, holder.y + holder.model.top*holder.scale + 1.2 + Math.sin(G.time*10)*0.15, holder.z); G.potMesh.rotation.y += dt*4; var u2 = 1 - G.potT/G.potMax; G.potMesh.material.color.setRGB(1, 1 - u2*0.7, 1 - u2*0.8); G.potMesh.scale.setScalar(1 + u2*0.5 + (G.potT < 3 ? Math.sin(G.time*30)*0.15 : 0));
-          if(G.potT <= 0){ poof(G, holder.x, holder.y, holder.z, 8, '#ff7a1a'); KC.sfx('boom'); holder.potato = false; holder.spin = 1.2; holder.spinA = 0; loseBalloon(G, holder); G.msgs.push({h:-1, text:'The potato popped on ' + holder.name + '!', cls:''}); G.potMesh.visible = false; newPotato(G); } }
+          if(G.potT <= 0){ poof(G, holder.x, holder.y, holder.z, 8, '#ff7a1a'); KC.sfx('boom'); holder.potato = false; holder.spin = 1.2; holder.spinA = 0; if(holder.human >= 0) G.msgs.push({h:holder.human, text:'POP!', cls:'bad', face:'dizzy'}); loseBalloon(G, holder); G.msgs.push({h:-1, text:'The potato popped on ' + holder.name + '!', cls:''}); G.potMesh.visible = false; newPotato(G); } }
       }
       var alive = G.karts.filter(function(k4){ return !k4.out; }), hAlive = G.humans.filter(function(k5){ return !k5.out; });
       if((G.battle !== 'coins' && (alive.length <= 1 || !hAlive.length)) || (G.timeLeft != null && G.timeLeft <= 0)){ G.state = 'end'; G.endT = 2.2; KC.sfx(hAlive.length && G.order[0].human >= 0 ? 'finish' : 'lose'); }
