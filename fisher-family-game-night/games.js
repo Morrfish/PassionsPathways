@@ -14,5 +14,6 @@ window.FISHER_GAMES = [
   { id:"corbin", star:"Corbin", title:"Corbin's Kart Clash", face:"art/faces/corbin.webp", color:"#d9731a",
     blurb:"Kart racing for up to four players: ten tracks, battles, knockouts and a track builder." },
   { id:"toby", star:"Toby", title:"Toby Rules the House", face:"art/toby/face.webp", color:"#c9691c",
-    blurb:"Be Toby the cat. Nap in sunbeams, knock things off shelves and get the zoomies." }
+    url:"games/toby/", ready:true, cover:"games/toby/sprites/cover.webp", banner:"games/toby/sprites/banner.webp",
+    blurb:"Be Toby, the very old and very dignified orange tabby who runs the Fisher house: nap everywhere, knock things off shelves, and boss the whole family through 15 silly cat jobs." }
 ];
