@@ -282,10 +282,10 @@ def player():
     glove = mat('Glove', (0.92, 0.92, 0.92)); band = mat('Band', (0.97, 0.97, 0.97)); pstr = mat('PantStripe', (0.75, 0.06, 0.08))
     sock = mat('Sock', (0.95, 0.95, 0.95)); shoe = mat('Shoe', (0.07, 0.07, 0.08), rough=0.5)
     nf = mat('NumFront', (1, 1, 1)); nb = mat('NumBack', (1, 1, 1)); ll = mat('LogoL', (1, 1, 1), rough=0.3); lr = mat('LogoR', (1, 1, 1), rough=0.3)
-    TN = 2.6                                        # torso boxiness
-    MID = [(1.03, .162, .120), (1.06, .168, .124), (1.12, .172, .128), (1.185, .178, .132)]
-    JER = [(1.160, .180, .134), (1.170, .190, .142), (1.23, .200, .150), (1.30, .228, .168), (1.36, .272, .186), (1.42, .325, .198),
-           (1.47, .345, .198), (1.50, .332, .186), (1.528, .268, .158), (1.545, .170, .120), (1.552, .100, .096)]
+    TN = 2.3                                        # torso boxiness
+    MID = [(1.03, .174, .128), (1.06, .180, .132), (1.12, .186, .138), (1.185, .192, .142)]
+    JER = [(1.160, .194, .144), (1.170, .204, .152), (1.23, .216, .162), (1.30, .242, .182), (1.36, .278, .200), (1.42, .306, .208),
+           (1.47, .314, .202), (1.50, .298, .188), (1.528, .245, .160), (1.545, .165, .120), (1.552, .100, .096)]
     BODY = MID[:3] + JER[1:]
 
     # ---- hips
@@ -303,7 +303,7 @@ def player():
     torso = Part('Torso', (0, 0, 1.05), hips, uv=True)
     torso.loft(JER + [(1.546, .078, .076)], jer, seg=24, n=TN, cap0=False, cap1=False, tex=JERSEY_UV)
     for s in (-1, 1):                               # rounded shoulder-pad caps so the pads read as pads
-        torso.sph((s * .268, 0, 1.466), (.108, .186, .062), jer, seg=16, rot=(0, s * 0.20, 0), tex=JERSEY_UV)
+        torso.sph((s * .258, 0, 1.462), (.112, .168, .078), jer, seg=16, rot=(0, s * 0.30, 0), tex=JERSEY_UV)
     torso = torso.done()
     Part('Midriff', (0, 0, 1.05), torso).loft(MID, und, seg=24, n=TN, cap0=False, cap1=False).done()
 
@@ -312,8 +312,8 @@ def player():
         rx, ry, dx, dy = ring_at(BODY, z)
         y = (ry + off) * (1 - abs(x / rx) ** TN) ** (1 / TN)
         return Vector((x, y if back else -y, z))
-    Part('NumFront', (0, 0, 1.33), torso, uv=True).patch(lambda u, v: chest(u, v, False, .105, 1.235, 1.425, .005), 6, 6, nf, (0, -1, 0)).done()
-    Part('NumBack', (0, 0, 1.33), torso, uv=True).patch(lambda u, v: chest(u, v, True, .115, 1.225, 1.435, .005), 6, 6, nb, (0, 1, 0)).done()
+    Part('NumFront', (0, 0, 1.33), torso, uv=True).patch(lambda u, v: chest(u, v, False, .150, 1.190, 1.430, .005), 6, 6, nf, (0, -1, 0)).done()
+    Part('NumBack', (0, 0, 1.33), torso, uv=True).patch(lambda u, v: chest(u, v, True, .165, 1.180, 1.440, .005), 6, 6, nb, (0, 1, 0)).done()
 
     nr = Part('NeckRoll', (0, .10, 1.57), torso)
     pts = [(.138 * math.cos(a), .018 + .13 * math.sin(a), 1.570 - .012 * abs(math.cos(a))) for a in np.linspace(-0.25, PI + 0.25, 15)]
@@ -360,7 +360,7 @@ def player():
         zz = max(-1, min(1, (z - C.z) / (RAD.z * s))); r = math.sqrt(1 - zz * zz)
         return Vector((RAD.x * s * r * math.sin(al), C.y - RAD.y * s * r * math.cos(al), z))
     # facemask: three bars that sweep up to the temples, two uprights
-    def bar(z0, z1, r=.0072):
+    def bar(z0, z1, r=.0098):
         pts = []
         for a in np.linspace(-1, 1, 17):
             al = a * math.radians(100); w = abs(a) ** 2.6
@@ -368,8 +368,8 @@ def player():
         head.tube(pts, r, fm, seg=6)
     bar(1.596, 1.652); bar(1.630, 1.672); bar(1.666, 1.694)
     for s in (-1, 1):
-        head.tube([(s * .04, -.196, 1.592), (s * .04, -.2, 1.63), (s * .04, -.197, 1.67)], .0065, fm, seg=6)
-        head.tube([(s * .105, -.142, 1.60), (s * .108, -.148, 1.64), (s * .104, -.138, 1.675), (s * .092, -.118, 1.742)], .0065, fm, seg=6)
+        head.tube([(s * .04, -.196, 1.592), (s * .04, -.2, 1.63), (s * .04, -.197, 1.67)], .009, fm, seg=6)
+        head.tube([(s * .105, -.142, 1.60), (s * .108, -.148, 1.64), (s * .104, -.138, 1.675), (s * .092, -.118, 1.742)], .009, fm, seg=6)
     # chin strap
     head.sph((0, -.086, 1.586), (.04, .022, .024), strap, seg=10)
     for s in (-1, 1): head.tube([(s * .03, -.09, 1.588), (s * .075, -.078, 1.60), (s * .108, -.042, 1.628)], .009, strap, seg=6, squash=(1, .45), up=(0, 0, 1))
@@ -393,21 +393,21 @@ def player():
     for s, sd in ((1, 'L'), (-1, 'R')):
         c = (s * .30, 0)
         ua = Part('UpperArm' + sd, (s * .30, 0, 1.42), torso, uv=True)
-        ua.loft([(1.13, .058, .060), (1.16, .064, .066), (1.30, .075, .078), (1.42, .070, .072)], skin, c=c, seg=14)
-        ua.loft([(1.322, .076, .080), (1.330, .083, .087), (1.40, .085, .089), (1.455, .07, .076)], jer, c=c, seg=14, tex=JERSEY_UV)
+        ua.loft([(1.13, 0.0737, 0.0762), (1.16, 0.0813, 0.0838), (1.30, 0.0953, 0.0991), (1.42, 0.0889, 0.0914)], skin, c=c, seg=14)
+        ua.loft([(1.322, 0.0965, 0.1016), (1.330, 0.1054, 0.1105), (1.40, 0.1080, 0.1130), (1.455, 0.0889, 0.0965)], jer, c=c, seg=14, tex=JERSEY_UV)
         ua = ua.done()
-        Part('TeeSleeve' + sd, (s * .30, 0, 1.30), ua).loft([(1.180, .068, .070), (1.188, .073, .075), (1.30, .0815, .0845), (1.36, .0815, .0855)], und, c=c, seg=14, cap0=False, cap1=False).done()
+        Part('TeeSleeve' + sd, (s * .30, 0, 1.30), ua).loft([(1.180, 0.0864, 0.0889), (1.188, 0.0927, 0.0953), (1.30, 0.1035, 0.1073), (1.36, 0.1035, 0.1086)], und, c=c, seg=14, cap0=False, cap1=False).done()
         fa = Part('Forearm' + sd, (s * .30, 0, 1.14), ua)
-        fa.sph((c[0], 0, 1.14), (.065, .067, .064), skin, seg=12)
-        fa.loft([(.895, .043, .046), (.91, .046, .049), (1.05, .066, .068), (1.14, .062, .064)], skin, c=c, seg=14)
-        fa.sph((c[0], -.004, .848), (.037, .057, .068), glove, seg=12).sph((c[0] - s * .014, -.052, .872), (.018, .023, .033), glove, seg=8, rot=(0.5, 0, 0))
+        fa.sph((c[0], 0, 1.14), (.080, .083, .078), skin, seg=12)
+        fa.loft([(.895, 0.0525, 0.0561), (.91, 0.0561, 0.0598), (1.05, 0.0805, 0.0830), (1.14, 0.0756, 0.0781)], skin, c=c, seg=14)
+        fa.sph((c[0], -.004, .842), (.046, .070, .082), glove, seg=12).sph((c[0] - s * .016, -.062, .870), (.022, .028, .040), glove, seg=8, rot=(0.5, 0, 0))
         fa = fa.done()
-        Part('Wristband' + sd, (s * .30, 0, .93), fa).loft([(.898, .049, .052), (.904, .054, .057), (.956, .059, .062), (.962, .053, .056)], band, c=c, seg=14, cap0=False, cap1=False).done()
+        Part('Wristband' + sd, (s * .30, 0, .93), fa).loft([(.898, 0.0598, 0.0634), (.904, 0.0659, 0.0695), (.956, 0.0720, 0.0756), (.962, 0.0647, 0.0683)], band, c=c, seg=14, cap0=False, cap1=False).done()
 
     # ---- legs
     for s, sd in ((1, 'L'), (-1, 'R')):
         c = (s * .112, 0)
-        TH = [(.455, .062, .066), (.47, .074, .078), (.54, .080, .088), (.66, .096, .106), (.80, .112, .124), (.90, .114, .126), (.935, .085, .10)]
+        TH = [(.455, .068, .072), (.47, .080, .084), (.54, .088, .096), (.66, .104, .114), (.80, .118, .130), (.90, .118, .130), (.935, .088, .10)]
         th = Part('Thigh' + sd, (s * .112, 0, .90), hips, uv=True)
         th.loft(TH, pan, c=c, seg=16, tex=PANTS_UV)
         th.sph((c[0], -.064, .535), (.05, .032, .06), pan, seg=10, tex=PANTS_UV)            # knee pad
@@ -416,8 +416,8 @@ def player():
         th.patch(lambda u, v, a0=a0, c=c: surf(TH, c, 2, a0 + (u - .5) * .42, .468 + v * .43, .004), 2, 8, pstr, (s, 0, 0), uv=False)
         th = th.done()
         sh = Part('Shin' + sd, (s * .112, 0, .49), th, uv=True)
-        sh.sph((c[0], 0, .49), (.068, .07, .066), pan, seg=12, tex=PANTS_UV)                 # knee
-        sh.loft([(.07, .048, .052), (.10, .048, .051), (.25, .060, .066, 0, .006), (.38, .074, .080, 0, .010), (.47, .066, .068), (.50, .06, .062)], sock, c=c, seg=14)
+        sh.sph((c[0], 0, .49), (.076, .08, .072), pan, seg=12, tex=PANTS_UV)                 # knee
+        sh.loft([(.07, .054, .058), (.10, .054, .058), (.25, .070, .078, 0, .008), (.38, .086, .094, 0, .014), (.47, .074, .078), (.50, .066, .068)], sock, c=c, seg=14)
         sh.loft([(0, .052, .135, 0, -.052), (.012, .060, .146, 0, -.052), (.045, .062, .148, 0, -.052), (.078, .056, .12, 0, -.038), (.105, .050, .068, 0, -.004), (.115, .042, .055)], shoe, c=c, seg=14, n=2.4)
         sh.done()
     export('player')

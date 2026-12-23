@@ -13,7 +13,7 @@ V.init = function () {
   scene = new T.Scene(); scene.background = new T.Color(0x0a1326); scene.fog = new T.Fog(0x0a1326, 140, 330);
   cam = new T.PerspectiveCamera(38, 16 / 9, .5, 600);
   V.hemi = new T.HemisphereLight(0xdbe7ff, 0x2a3a2a, .95); scene.add(V.hemi); V.suns = [];
-  for (const [x, z] of [[-70, -50], [70, 50], [-70, 50], [70, -50]]) { const l = new T.DirectionalLight(0xffffff, .33); l.position.set(x, 80, z); scene.add(l); V.suns.push(l); }
+  for (const [x, z] of [[-85, -6], [70, 50], [-70, 50], [70, -50]]) { const l = new T.DirectionalLight(0xffffff, .33); l.position.set(x, 80, z); scene.add(l); V.suns.push(l); }
   // stars
   const sg = new T.BufferGeometry(), sp = []; for (let i = 0; i < 500; i++) { const a = Math.random() * 6.283, e = .15 + Math.random() * 1.3, r = 420; sp.push(Math.cos(a) * Math.cos(e) * r, Math.sin(e) * r, Math.sin(a) * Math.cos(e) * r); }
   sg.setAttribute('position', new T.Float32BufferAttribute(sp, 3)); V.stars = new T.Points(sg, new T.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, fog: false })); scene.add(V.stars);
@@ -56,7 +56,7 @@ V.begin = function (g) {
 const TOD = { night: { sky: 0x0a1326, dark: .42, hemi: .95, sun: .33 }, dusk: { sky: 0x4a3a66, dark: .68, hemi: 1.0, sun: .42 }, day: { sky: 0x86bdf0, dark: 1, hemi: 1.12, sun: .5 } };
 V.applyStadium = function (st, home, away) {
   st = st || FNT.defaultStadium(); if (!scene) return; const t = TOD[st.time] || TOD.night, sm = V.stadiumMats || {};
-  scene.background.setHex(t.sky); scene.fog.color.setHex(t.sky); V.hemi.intensity = t.hemi; V.suns.forEach(l => l.intensity = t.sun); V.stars.visible = st.time === 'night' || !st.time;
+  scene.background.setHex(t.sky); scene.fog.color.setHex(t.sky); V.hemi.intensity = t.hemi; V.suns.forEach((l, i) => l.intensity = t.sun * (i ? .25 : 2.5)); V.hemi.intensity = t.hemi * .27; V.stars.visible = st.time === 'night' || !st.time;
   const main = home ? home.colors[0] : '#1d4fb5';
   for (const k in sm) { const m = sm[k]; m.color.copy(m.userData.base);
     if (k === 'Track') m.color.set(st.trackColor); else if (k === 'Bleacher') m.color.set(st.stands); else if (k === 'TeamAccent') m.color.set(st.accentOwn ? st.accent : main).convertSRGBToLinear();
