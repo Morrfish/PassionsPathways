@@ -38,6 +38,9 @@ function noise(d, vol, freq, delay){
   var s = AC.createBufferSource(), g = AC.createGain(), f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = freq || 1200; g.gain.value = vol || .2;
   s.buffer = b; s.connect(f); f.connect(g); g.connect(master); s.start(t);
 }
+E.tone = tone; E.noise = noise;
+// play a sound made on the spot (fn uses E.tone / E.noise), unless sound is off
+E.snd = function(fn){ if(E.S.mute) return; if(!ac()) return; try{ fn(); }catch(e){} };
 var SFX = {
   click:function(){ tone(660, .06, 'triangle', .15); },
   pick:function(){ tone(420, .08, 'triangle', .2, 700); },
@@ -175,7 +178,7 @@ inp.hit = function(n){ if(inp.hits[n]){ inp.hits[n] = 0; return true; } return f
 inp.fire = function(n){ inp.hits[n] = 1; };
 E.playing = function(){ return E.mode === 'play' && !ui.stack.length; };
 var keys = {};
-var KMAP = {KeyE:'act', Enter:'act', KeyF:'pow', KeyV:'cam', KeyM:'map', KeyQ:'pick', Tab:'pick', Escape:'pause', KeyP:'pause', KeyG:'story', KeyR:'speed'};
+var KMAP = {KeyE:'act', Enter:'act', KeyF:'pow', KeyV:'cam', KeyM:'map', KeyQ:'pick', Tab:'pick', Escape:'pause', KeyP:'pause', KeyG:'story', KeyR:'speed', KeyT:'who'};
 window.addEventListener('keydown', function(e){
   if(e.target && e.target.tagName === 'INPUT'){ if(e.code === 'Enter'){ e.target.blur(); } return; }
   ac(); var was = keys[e.code]; keys[e.code] = 1;
@@ -217,7 +220,7 @@ function hudBtn(id, name, hold){
   b.addEventListener('contextmenu', function(e){ e.preventDefault(); });
 }
 hudBtn('bAct', 'act'); hudBtn('bJump', 'jump', 'jump'); hudBtn('bDown', 'down', 'down'); hudBtn('bPow', 'pow'); hudBtn('bSw', 'pick');
-hudBtn('bCam', 'cam'); hudBtn('bMap', 'map'); hudBtn('bPause', 'pause'); hudBtn('objbtn', 'story');
+hudBtn('bWho', 'who'); hudBtn('bCam', 'cam'); hudBtn('bMap', 'map'); hudBtn('bPause', 'pause'); hudBtn('objbtn', 'story');
 document.addEventListener('contextmenu', function(e){ if(e.target.tagName !== 'INPUT') e.preventDefault(); });
 document.addEventListener('pointerdown', function(e){ if(e.pointerType !== 'gp'){ if(inp.navShown && e.isTrusted){ inp.navShown = false; ui.setFocus(ui.focusEl); } if(e.isTrusted) hideCur(); } }, true);
 
@@ -248,9 +251,11 @@ E.pollPad = function(dt){
     padHold.jump = b(0); padHold.down = b(1);
     if(edge(0)) inp.fire('jump'); if(edge(1)) inp.fire('down'); if(edge(2)) inp.fire('act'); if(edge(3)) inp.fire('cam');
     if(edge(7)) inp.fire('pow'); if(edge(5)) inp.fire('pick'); if(edge(4)) inp.fire('next'); if(edge(6)) inp.fire('speed');
-    if(edge(9)) inp.fire('pause'); if(edge(8)) inp.fire('map'); if(edge(12)) inp.fire('story'); edge(13); edge(14); edge(15);
+    if(edge(9)) inp.fire('pause'); if(edge(8)) inp.fire('map'); if(edge(12)) inp.fire('story'); edge(13); if(edge(14)) inp.fire('who'); edge(15);
     return;
   }
+  // a Game Shop cabinet is being played: it reads the controller itself
+  if(E.rawPad){ hideCur(); var e0 = edge(0), e1 = edge(1), e2 = edge(2), e9 = edge(9); E.rawPad && E.rawPad({ax:dl ? -1 : dr ? 1 : ax, ay:du ? -1 : dd ? 1 : ay, a:b(0) ? 1 : 0, aE:e0, bE:e1, xE:e2, startE:e9}); for(var q = 3; q < 16; q++) if(q !== 9) pv[q] = b(q); return; }
   // menus
   inp.rx = rx; inp.ry = ry; if(!cursorMode()) hideCur();
   var dir = '';

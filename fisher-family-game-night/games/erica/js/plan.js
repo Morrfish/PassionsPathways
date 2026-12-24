@@ -2,7 +2,14 @@
 (function(){
 'use strict';
 var E = window.E, G = E.gfx, P = E.plan = {};
-P.W = 16; P.H = 12; P.LH = 2.8; P.MARGIN = 4;   // grid cells (1 m each), height of one storey
+P.W = 16; P.H = 12; P.MARGIN = 4;
+// The plan is drawn on a grid of cells. In the world one cell is S metres wide and heights are stretched by SY, so rooms are roomy for the people in them.
+P.S = 1.5; P.SY = 1.2; P.LH0 = 2.8; P.LH = P.LH0*P.SY;   // LH0: one storey in plan units, LH: one storey in the world
+// how each piece of furniture is stretched: [along its width, height, depth, 1 = pushed back against the wall behind it]
+var FS = {couch:[1.3, 1.12, 1.25, 1], armchair:[1.25, 1.12, 1.25, 1], tv:[1.3, 1.15, 1.2, 1], coffee:[1.25, 1.1, 1.25, 0], table:[1.3, 1.08, 1.3, 0], chair:[1.15, 1.1, 1.15, 0], bed:[1.3, 1.12, 1.3, 1], kidbed:[1.25, 1.12, 1.3, 1], dresser:[1.3, 1.12, 1.2, 1], shelf:[1.4, 1.2, 1.2, 1],
+  fridge:[1.3, 1.15, 1.2, 1], stove:[1.5, 1.1, 1.2, 1], sink:[1.5, 1.1, 1.2, 1], counter:[1.5, 1.1, 1.2, 1], toilet:[1.15, 1.1, 1.15, 1], tub:[1.4, 1.12, 1.3, 1], vanity:[1.3, 1.1, 1.2, 1], desk:[1.3, 1.08, 1.2, 1], lamp:[1.15, 1.15, 1.15, 0], plant:[1.25, 1.25, 1.25, 0], rug:[1.5, 1, 1.5, 0],
+  washer:[1.3, 1.1, 1.2, 1], piano:[1.3, 1.12, 1.2, 1], toybox:[1.25, 1.2, 1.25, 0], stairs:[1.5, 1.2, 1.5, 0]};
+P.FS = FS;
 P.FLOORS = [
   {n:'Wood', mat:'wood', col:0xffffff, css:'#d98a2b'}, {n:'Dark wood', mat:'wood', col:0x9a7458, css:'#8a5a2a'},
   {n:'Carpet', mat:'carpet', col:0xffffff, css:'#e9d2ac'}, {n:'Blue carpet', mat:'carpet', col:0x8fb4e6, css:'#86a6cf'}, {n:'Pink carpet', mat:'carpet', col:0xf2a8c0, css:'#e4a0b0'},
@@ -85,11 +92,11 @@ P.stairCells = function(plan){ var s = {}; plan.lv[0].it.forEach(function(it){ i
 // ---------- 3D ----------
 // Builds the house centred on world (ox, oz). Front of the plan (bottom edge) faces +z.
 P.build = function(plan, ox, oz){
-  var T = THREE, LH = P.LH, g = [new G.GB().at(ox, 0, oz), new G.GB().at(ox, 0, oz)], gr = new G.GB().at(ox, 0, oz);
-  var hw = plan.w/2, hh = plan.h/2, solids = [], plates = [], out = {items:{}, cells:[], solids:solids, plates:plates};
+  var T = THREE, LH = P.LH0, S = P.S, SY = P.SY, g = [new G.GB().at(ox, 0, oz).scl(S, SY, S), new G.GB().at(ox, 0, oz).scl(S, SY, S)], gr = new G.GB().at(ox, 0, oz).scl(S, SY, S);
+  var hw = plan.w/2, hh = plan.h/2, solids = [], plates = [], out = {items:{}, all:[], dyn:[], cells:[], solids:solids, plates:plates};
   var well = P.stairCells(plan), has2 = Object.keys(plan.lv[1].f).length > 0, ext = P.EXT[plan.ext] || P.EXT[0];
   function fl(l, x, y){ return !!plan.lv[l].f[x + ',' + y] || (l === 1 && has2 && well[x + ',' + y]); }
-  function wx(x){ return ox + x - hw; } function wz(y){ return oz + y - hh; }
+  function wx(x){ return ox + (x - hw)*S; } function wz(y){ return oz + (y - hh)*S; }
   var minx = 99, miny = 99, maxx = -1, maxy = -1, tl = has2 ? 1 : 0;
   for(var l = 0; l < 2; l++){
     var L = plan.lv[l], b = g[l], Y = l*LH, ic = (P.INT[plan.int[l]] || P.INT[0]).col, wp = P.WALLP[(plan.wp || [])[l] | 0] || P.WALLP[0], k, pr, x, y;
@@ -97,31 +104,41 @@ P.build = function(plan, ox, oz){
       pr = k.split(','); x = +pr[0]; y = +pr[1]; var F = P.FLOORS[L.f[k] - 1] || P.FLOORS[0];
       if(l === 1 && well[k]) continue;
       b.quad(F.mat, F.col, x - hw, y - hh, x + 1 - hw, y + 1 - hh, Y + .02, F.mat === 'wood' ? 3 : 2);
-      if(l === 1){ b.box('wall', 0xf4f4f4, x + .5 - hw, Y - .04, y + .5 - hh, 1, .08, 1); plates.push({x0:wx(x), z0:wz(y), x1:wx(x + 1), z1:wz(y + 1), y:Y}); }
+      if(l === 1){ b.box('wall', 0xf4f4f4, x + .5 - hw, Y - .04, y + .5 - hh, 1, .08, 1); plates.push({x0:wx(x), z0:wz(y), x1:wx(x + 1), z1:wz(y + 1), y:Y*SY}); }
       else out.cells.push({x:wx(x + .5), z:wz(y + .5), cx:x, cy:y});
     }
     for(k in L.e){
       pr = k.split(','); x = +pr[0]; y = +pr[1]; var hz = pr[2] === 'h', t = L.e[k];
       var inA = hz ? fl(l, x, y - 1) : fl(l, x - 1, y), inB = fl(l, x, y);
       if(t === 2){ var dc = (inA !== inB) ? 0xba0c2f : 0xffffff;
-        if(hz){ if(inA !== inB){ b.box('plain', dc, x + .13 - hw, Y + 1.05, y - hh + (inB ? .5 : -.5), .05, 2.05, .8); if(l === 0) out.door = {x:wx(x + .5), z:wz(y) + (inB ? -1.2 : 1.2), ix:wx(x + .5), iz:wz(y) + (inB ? 1 : -1)}; } }
-        else { if(inA !== inB){ b.box('plain', dc, x - hw + (inB ? .5 : -.5), Y + 1.05, y + .13 - hh, .8, 2.05, .05); if(l === 0 && !out.door) out.door = {x:wx(x) + (inB ? -1.2 : 1.2), z:wz(y + .5), ix:wx(x) + (inB ? 1 : -1), iz:wz(y + .5)}; } }
-      } else {
-        if(hz) solids.push({x0:wx(x), x1:wx(x + 1), z0:wz(y) - .1, z1:wz(y) + .1, y0:Y, y1:Y + 2.7, home:1});
-        else solids.push({x0:wx(x) - .1, x1:wx(x) + .1, z0:wz(y), z1:wz(y + 1), y0:Y, y1:Y + 2.7, home:1});
+        out.dyn.push({k:'door', hz:hz, x:hz ? wx(x + .5) : wx(x), z:hz ? wz(y) : wz(y + .5), y:Y*SY, l:l, col:dc, sw:inB ? 1 : -1, ext:inA !== inB});
+        if(hz){ if(inA !== inB){ if(l === 0) out.door = {x:wx(x + .5), z:wz(y) + (inB ? -1.2 : 1.2), ix:wx(x + .5), iz:wz(y) + (inB ? 1 : -1)}; } }
+        else { if(inA !== inB){ if(l === 0 && !out.door) out.door = {x:wx(x) + (inB ? -1.2 : 1.2), z:wz(y + .5), ix:wx(x) + (inB ? 1 : -1), iz:wz(y + .5)}; } }
       }
+      // what people (and the camera) bump into: the wall, or just the piece of wall over a door
+      var wt = .1*S, wy0 = (t === 2 ? Y + 2.1 : Y)*SY, wy1 = (Y + 2.7)*SY + (l === tl ? .2 : 0);
+      if(hz) solids.push({x0:wx(x) - (t === 2 ? 0 : wt), x1:wx(x + 1) + (t === 2 ? 0 : wt), z0:wz(y) - wt, z1:wz(y) + wt, y0:wy0, y1:wy1, home:1, wall:1});
+      else solids.push({x0:wx(x) - wt, x1:wx(x) + wt, z0:wz(y) - (t === 2 ? 0 : wt), z1:wz(y + 1) + (t === 2 ? 0 : wt), y0:wy0, y1:wy1, home:1, wall:1});
+      if(t === 4) out.dyn.push({k:'garage', hz:hz, x:hz ? wx(x + .5) : wx(x), z:hz ? wz(y) : wz(y + .5), y:Y*SY, l:l, sol:solids[solids.length - 1], h:2.25*SY});
+      if(t === 3 && inA !== inB) out.dyn.push({k:'window', hz:hz, x:hz ? wx(x + .5) : wx(x), z:hz ? wz(y) : wz(y + .5), y:Y*SY, l:l});
+      if(t === 2){ var ds = hz ? {x0:wx(x), x1:wx(x + 1), z0:wz(y) - .05, z1:wz(y) + .05} : {x0:wx(x) - .05, x1:wx(x) + .05, z0:wz(y), z1:wz(y + 1)}; ds.y0 = Y*SY; ds.y1 = wy0; ds.home = 1; ds.cam = 1; solids.push(ds); out.dyn[out.dyn.length - 1].sol = ds; }
     }
     L.it.forEach(function(it){
       var d = P.ITEMS[it.t]; if(!d) return; var f = P.foot(it), cx = it.x + f[0]/2, cz = it.y + f[1]/2;
-      b.at(ox + cx - hw, Y, oz + cz - hh, it.r*Math.PI/2); d.b(b); b.at(ox, 0, oz);
-      var wxc = wx(cx), wzc = wz(cz);
-      (out.items[it.t] = out.items[it.t] || []).push({x:wxc, y:Y, z:wzc, l:l, r:it.r, fw:f[0], fd:f[1]});
+      var fs = FS[it.t] || [S, SY, S, 0], back = fs[3] ? d.d/2*(S - fs[2]) : 0, an = it.r*Math.PI/2, wxc = wx(cx) - Math.sin(an)*back, wzc = wz(cz) - Math.cos(an)*back;
+      var hx = d.w*fs[0]/2, hz2 = d.d*fs[2]/2; if(it.r & 1){ var sw = hx; hx = hz2; hz2 = sw; }
+      b.at(wxc, Y*SY, wzc, an).scl(fs[0], fs[1], fs[2]); d.b(b); b.at(ox, 0, oz).scl(S, SY, S);
+      var rec = {t:it.t, x:wxc, y:Y*SY, z:wzc, l:l, r:it.r, fw:f[0], fd:f[1], hx:hx, hz:hz2, h:d.h*fs[1], sy:fs[1], sx:fs[0], sz:fs[2]};
+      (out.items[it.t] = out.items[it.t] || []).push(rec); out.all.push(rec);
       if(d.stairs && l === 0){
         var X0 = wx(it.x), X1 = wx(it.x + f[0]), Z0 = wz(it.y), Z1 = wz(it.y + f[1]), rp = it.r === 0 ? {ax:'z', a:Z1, b:Z0} : it.r === 1 ? {ax:'x', a:X1, b:X0} : it.r === 2 ? {ax:'z', a:Z0, b:Z1} : {ax:'x', a:X0, b:X1};
-        plates.push({x0:X0, z0:Z0, x1:X1, z1:Z1, y:LH, ramp:rp});
-        if(rp.ax === 'z'){ solids.push({x0:X0 - .06, x1:X0 + .04, z0:Z0, z1:Z1, y0:0, y1:LH + 1, home:1}); solids.push({x0:X1 - .04, x1:X1 + .06, z0:Z0, z1:Z1, y0:0, y1:LH + 1, home:1}); }
-        else { solids.push({x0:X0, x1:X1, z0:Z0 - .06, z1:Z0 + .04, y0:0, y1:LH + 1, home:1}); solids.push({x0:X0, x1:X1, z0:Z1 - .04, z1:Z1 + .06, y0:0, y1:LH + 1, home:1}); }
-      } else if(d.h > 0){ solids.push({x0:wx(it.x) + .08, x1:wx(it.x + f[0]) - .08, z0:wz(it.y) + .08, z1:wz(it.y + f[1]) - .08, y0:Y, y1:Y + d.h, home:1, item:1}); }
+        plates.push({x0:X0, z0:Z0, x1:X1, z1:Z1, y:P.LH, ramp:rp});
+        // the solid body of the staircase, in four blocks, only for the camera (people walk up the ramp)
+        for(var si = 0; si < 4; si++){ var pa = rp.a + (rp.b - rp.a)*si/4, pb = rp.a + (rp.b - rp.a)*(si + 1)/4, sy1 = P.LH*(si + .5)/4;
+          solids.push(rp.ax === 'z' ? {x0:X0, x1:X1, z0:Math.min(pa, pb), z1:Math.max(pa, pb), y0:0, y1:sy1, home:1, cam:1} : {x0:Math.min(pa, pb), x1:Math.max(pa, pb), z0:Z0, z1:Z1, y0:0, y1:sy1, home:1, cam:1}); }
+        if(rp.ax === 'z'){ solids.push({x0:X0 - .08, x1:X0 + .06, z0:Z0, z1:Z1, y0:0, y1:P.LH + 1.1, home:1}); solids.push({x0:X1 - .06, x1:X1 + .08, z0:Z0, z1:Z1, y0:0, y1:P.LH + 1.1, home:1}); }
+        else { solids.push({x0:X0, x1:X1, z0:Z0 - .08, z1:Z0 + .06, y0:0, y1:P.LH + 1.1, home:1}); solids.push({x0:X0, x1:X1, z0:Z1 - .06, z1:Z1 + .08, y0:0, y1:P.LH + 1.1, home:1}); }
+      } else if(d.h > 0){ var sol = {x0:wxc - hx + .06, x1:wxc + hx - .06, z0:wzc - hz2 + .06, z1:wzc + hz2 - .06, y0:Y*SY, y1:Y*SY + d.h*fs[1], home:1, item:1}; solids.push(sol); rec.sol = sol; }
     });
   }
   // roof, ceilings, walls: the look of the house comes from the building tools in arch.js
@@ -132,12 +149,12 @@ P.build = function(plan, ox, oz){
   for(key in cols){
     var q = key.split(','), cx2 = +q[0], cy2 = +q[1], top = cols[key];
     if(top === tl){ minx = Math.min(minx, cx2); maxx = Math.max(maxx, cx2); miny = Math.min(miny, cy2); maxy = Math.max(maxy, cy2); }
-    if(!(well[key] && !has2)) plates.push({x0:wx(cx2), z0:wz(cy2), x1:wx(cx2 + 1), z1:wz(cy2 + 1), y:(top + 1)*LH, roof:1});
+    if(!(well[key] && !has2)) plates.push({x0:wx(cx2), z0:wz(cy2), x1:wx(cx2 + 1), z1:wz(cy2 + 1), y:(top*LH + 2.7)*SY, roof:1});
   }
-  var shell = E.arch.house(plan, g[0], g[1], gr);
-  out.empty = maxx < 0; out.roofTop = shell.roofTop; out.porch = shell.porch;
+  var shell = E.arch.house(plan, g[0], g[1], gr, {dyn:1});
+  out.empty = maxx < 0; out.roofTop = shell.roofTop*SY; out.porch = shell.porch;
   if(!out.empty) out.bbox = {x0:wx(minx), z0:wz(miny), x1:wx(maxx + 1), z1:wz(maxy + 1)};
-  if(!out.door){ out.door = {x:ox, z:oz + hh + 1, ix:ox, iz:oz}; if(out.cells.length){ out.door.ix = out.cells[0].x; out.door.iz = out.cells[0].z; } }
+  if(!out.door){ out.door = {x:ox, z:oz + hh*S + 1, ix:ox, iz:oz}; if(out.cells.length){ out.door.ix = out.cells[0].x; out.door.iz = out.cells[0].z; } }
   out.l1 = g[0].build(); out.l2 = g[1].build(); out.roof = gr.build(); out.has2 = has2; out.ox = ox; out.oz = oz; out.plan = plan;
   // free floor cells on the ground floor (not under furniture) for family wandering and for placing problems
   var blocked = {}; plan.lv[0].it.forEach(function(it){ var d = P.ITEMS[it.t]; if(d.h > 0 || d.stairs){ var f = P.foot(it); for(var yy = 0; yy < f[1]; yy++) for(var xx = 0; xx < f[0]; xx++) blocked[(it.x + xx) + ',' + (it.y + yy)] = 1; } });
@@ -163,14 +180,14 @@ P.build = function(plan, ox, oz){
 };
 // which storeys have a floor at this world spot: returns -1 (outside), or bit mask
 P.insideAt = function(home, x, z){
-  if(!home || home.empty) return 0; var cx = Math.floor(x - home.ox + home.plan.w/2), cy = Math.floor(z - home.oz + home.plan.h/2), k = cx + ',' + cy;
+  if(!home || home.empty) return 0; var cx = Math.floor((x - home.ox)/P.S + home.plan.w/2), cy = Math.floor((z - home.oz)/P.S + home.plan.h/2), k = cx + ',' + cy;
   return (home.plan.lv[0].f[k] ? 1 : 0) | (home.plan.lv[1].f[k] ? 2 : 0);
 };
 // breadth-first path through the whole house: the ground floor and the yard cells around the plan (l 0), upstairs (l 1), joined by the stairs.
 // from / to: {x, z, l}. Returns world points {x, z, l}, or null.
 P.path3 = function(home, from, to){
   var M = P.MARGIN, plan = home.plan, W = plan.w + M*2, H = plan.h + M*2, N = W*H, f1 = plan.lv[1].f, well = P.stairCells(plan);
-  function cell(p){ return (p.l ? N : 0) + E.clamp(Math.floor(p.z - home.oz + plan.h/2) + M, 0, H - 1)*W + E.clamp(Math.floor(p.x - home.ox + plan.w/2) + M, 0, W - 1); }
+  function cell(p){ return (p.l ? N : 0) + E.clamp(Math.floor((p.z - home.oz)/P.S + plan.h/2) + M, 0, H - 1)*W + E.clamp(Math.floor((p.x - home.ox)/P.S + plan.w/2) + M, 0, W - 1); }
   function id(l, c){ return (l ? N : 0) + (c[1] + M)*W + c[0] + M; }
   var a = cell(from), goal = cell(to), prev = new Int16Array(N*2).fill(-1), q = [a], qi = 0, link = {}; prev[a] = a;
   (home.stairs || []).forEach(function(s){ var b = id(0, s.bot), t = id(1, s.top); (link[b] = link[b] || []).push(t); (link[t] = link[t] || []).push(b); });
@@ -186,13 +203,13 @@ P.path3 = function(home, from, to){
     (link[c] || []).forEach(function(n){ if(prev[n] < 0){ prev[n] = c; q.push(n); } });
   }
   if(prev[goal] < 0) return null;
-  var pts = [], c2 = goal; while(c2 !== prev[c2]){ var l2 = c2 >= N ? 1 : 0, r2 = c2 - l2*N, x2 = r2 % W, y2 = (r2 - x2)/W; pts.unshift({x:home.ox + x2 - M - plan.w/2 + .5, z:home.oz + y2 - M - plan.h/2 + .5, l:l2}); c2 = prev[c2]; }
+  var pts = [], c2 = goal; while(c2 !== prev[c2]){ var l2 = c2 >= N ? 1 : 0, r2 = c2 - l2*N, x2 = r2 % W, y2 = (r2 - x2)/W; pts.unshift({x:home.ox + (x2 - M - plan.w/2 + .5)*P.S, z:home.oz + (y2 - M - plan.h/2 + .5)*P.S, l:l2}); c2 = prev[c2]; }
   return pts;
 };
 // breadth-first path on the ground floor (and the yard cells around the plan). Returns world points.
 P.path = function(home, ax, az, bx, bz){
   var M = P.MARGIN, plan = home.plan, W = plan.w + M*2, H = plan.h + M*2, L = plan.lv[0], e = L.e, blk = home.blocked;
-  function cell(x, z){ return [E.clamp(Math.floor(x - home.ox + plan.w/2) + M, 0, W - 1), E.clamp(Math.floor(z - home.oz + plan.h/2) + M, 0, H - 1)]; }
+  function cell(x, z){ return [E.clamp(Math.floor((x - home.ox)/P.S + plan.w/2) + M, 0, W - 1), E.clamp(Math.floor((z - home.oz)/P.S + plan.h/2) + M, 0, H - 1)]; }
   var a = cell(ax, az), b = cell(bx, bz), prev = new Int16Array(W*H).fill(-1), q = [a[1]*W + a[0]], qi = 0, goal = b[1]*W + b[0]; prev[q[0]] = q[0];
   function open(x, y, nx, ny){
     var px = x - M, py = y - M, qx = nx - M, qy = ny - M, k;
@@ -204,7 +221,7 @@ P.path = function(home, ax, az, bx, bz){
     [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(d){ var nx = x + d[0], ny = y + d[1]; if(nx < 0 || ny < 0 || nx >= W || ny >= H) return; var n = ny*W + nx; if(prev[n] >= 0) return; if(!open(x, y, nx, ny)) return; prev[n] = c; q.push(n); });
   }
   if(prev[goal] < 0) return null;
-  var pts = [], c2 = goal; while(c2 !== prev[c2]){ var x2 = c2 % W, y2 = (c2 - x2)/W; pts.unshift({x:home.ox + x2 - M - plan.w/2 + .5, z:home.oz + y2 - M - plan.h/2 + .5}); c2 = prev[c2]; }
+  var pts = [], c2 = goal; while(c2 !== prev[c2]){ var x2 = c2 % W, y2 = (c2 - x2)/W; pts.unshift({x:home.ox + (x2 - M - plan.w/2 + .5)*P.S, z:home.oz + (y2 - M - plan.h/2 + .5)*P.S}); c2 = prev[c2]; }
   return pts;
 };
 })();

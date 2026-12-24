@@ -38,6 +38,9 @@ var tc = new T.Color();
 function GB(){ this.p = {}; this.m = new T.Matrix4(); }
 G.GB = GB;
 GB.prototype.at = function(x, y, z, ry){ this.m.makeRotationY(ry || 0); this.m.setPosition(x, y, z); return this; };
+var sclV = new T.Vector3();
+// stretch what is drawn next (about the spot given to at); at() clears it
+GB.prototype.scl = function(sx, sy, sz){ this.m.scale(sclV.set(sx, sy, sz)); return this; };
 GB.prototype.push = function(geo, mat, color, uvw){
   geo.applyMatrix4(this.m);
   var P = this.p[mat] || (this.p[mat] = {pos:[], nor:[], uv:[], col:[], idx:[], n:0});
@@ -278,8 +281,19 @@ G.person = function(def, opts){
   };
   // mode: 'idle' | 'walk' | 'run' | 'fly' | 'carry' | 'lift' | 'beam'
   P.amp = 0;
+  root.rotation.order = 'YXZ'; P.hip = .86*s;
   P.pose = function(t, mode, moving, dt){
     dt = dt || .016; var k = Math.min(1, dt*60), run = mode === 'run', fly = mode === 'fly';
+    if(mode === 'sit' || mode === 'lie' || mode === 'use' || mode === 'wave' || mode === 'cheer'){   // still poses for using things
+      var sit = mode === 'sit', lie = mode === 'lie', q = .25*k; P.amp = 0;
+      body.rotation.x = E.lerp(body.rotation.x, 0, q); body.rotation.y = 0; body.rotation.z = 0; body.position.y = mode === 'cheer' ? Math.abs(Math.sin(t*7))*.12*s : 0;
+      legL.rotation.x = E.lerp(legL.rotation.x, sit ? -1.5 : 0, q); legR.rotation.x = E.lerp(legR.rotation.x, sit ? -1.5 : 0, q); shinL.rotation.x = E.lerp(shinL.rotation.x, sit ? 1.5 : 0, q); shinR.rotation.x = E.lerp(shinR.rotation.x, sit ? 1.5 : 0, q);
+      var ar = mode === 'use' ? -1.1 + Math.sin(t*9)*.18 : mode === 'wave' ? -2.7 : mode === 'cheer' ? -2.9 : sit ? -.5 : 0, al = mode === 'use' ? -1.1 - Math.sin(t*9)*.18 : mode === 'cheer' ? -2.9 : sit ? -.5 : 0;
+      armR.rotation.x = E.lerp(armR.rotation.x, ar, q); armL.rotation.x = E.lerp(armL.rotation.x, al, q); armR.rotation.z = mode === 'wave' ? .12 + Math.sin(t*10)*.35 : .12;
+      foreL.rotation.x = E.lerp(foreL.rotation.x, mode === 'use' ? -.9 : sit ? -.6 : -.1, q); foreR.rotation.x = E.lerp(foreR.rotation.x, mode === 'use' ? -.9 : sit ? -.6 : -.1, q);
+      if(P.cape) P.cape.rotation.x = E.lerp(P.cape.rotation.x, .1, .1*k); return;
+    }
+    armR.rotation.z = .12;
     P.amp = E.lerp(P.amp, moving && !fly ? (run ? .95 : .58) : 0, .16*k);       // ease in and out of the stride instead of snapping
     if(moving || P.amp > .03) P.ph += dt*(run ? 15 : 8.5);
     var a = P.amp, sn = Math.sin(P.ph), cs = Math.cos(P.ph), sw = sn*a, idle = Math.sin(t*1.6 + P.h*7)*.035*(1 - Math.min(1, a*3));

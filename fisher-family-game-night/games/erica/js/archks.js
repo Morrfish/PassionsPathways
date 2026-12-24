@@ -230,8 +230,8 @@ function planBox(plan){ var b = [99, 99, -1, -1], k, q; for(var l = 0; l < 2; l+
 function register(md){
   var key = 'm_' + md.id, C = TW.CELL, d;
   if(md.k === 'plan'){ var bb = planBox(md.d); if(!bb) return; var cx = (bb[0] + bb[2])/2, cy = (bb[1] + bb[3])/2, has2 = Object.keys(md.d.lv[1].f).length > 0, sol = [], well = P.stairCells(md.d);
-    [0, 1].forEach(function(l){ if(l && !has2) return; var cells = {}, k; for(k in md.d.lv[l].f) cells[k] = 1; if(l) for(k in well) cells[k] = 1; A.cellOutlines(cells).forEach(function(o){ K.maxRects(o.pts).forEach(function(r){ sol.push([r.x0 - cx, r.y0 - cy, r.x1 - cx, r.y1 - cy, l*P.LH + 2.8, l*P.LH]); }); }); });
-    d = {n:md.n, fw:Math.max(1, Math.ceil((bb[2] - bb[0] + 1.6)/C)), fd:Math.max(1, Math.ceil((bb[3] - bb[1] + 2.4)/C)), h:has2 ? 9 : 6, cat:'Homes', model:md.id, solids:sol, build:function(b){ A.house(md.d, b, b, b, {shell:true, cx:cx, cy:cy}); }}; }
+    [0, 1].forEach(function(l){ if(l && !has2) return; var cells = {}, k; for(k in md.d.lv[l].f) cells[k] = 1; if(l) for(k in well) cells[k] = 1; A.cellOutlines(cells).forEach(function(o){ K.maxRects(o.pts).forEach(function(r){ sol.push([(r.x0 - cx)*P.S, (r.y0 - cy)*P.S, (r.x1 - cx)*P.S, (r.y1 - cy)*P.S, l*P.LH + 2.8*P.SY, l*P.LH]); }); }); });
+    d = {n:md.n, fw:Math.max(1, Math.ceil(((bb[2] - bb[0])*P.S + 1.6)/C)), fd:Math.max(1, Math.ceil(((bb[3] - bb[1])*P.S + 2.4)/C)), h:has2 ? 10 : 7, cat:'Homes', model:md.id, solids:sol, build:function(b){ b.scl(P.S, P.SY, P.S); A.house(md.d, b, b, b, {shell:true, cx:cx, cy:cy}); }}; }
   else { var m = md.d; d = {n:md.n, fw:Math.max(1, Math.min(8, Math.ceil((m.w + 1.5)/C))), fd:Math.max(1, Math.min(8, Math.ceil((m.d + 1.5)/C))), h:Math.max(4, m.top), cat:'Homes', model:md.id, solids:m.sol, build:function(b){ A.buildModel(b, m); }}; }
   TW.B[key] = d; if(TW.ORDER.indexOf(key) < 0) TW.ORDER.splice(TW.ORDER.indexOf('home'), 0, key);
 }

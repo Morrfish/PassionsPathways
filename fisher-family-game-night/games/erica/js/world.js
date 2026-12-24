@@ -46,6 +46,18 @@ E.ericaDef = function(){
   if(o.mask) d.mask = hc; if(o.tiara) d.tiara = 0xf2c400; if(o.badge) d.emblem = {t:o.badge === 2 ? 'star' : 'heart', col:hc === d.shirt ? 0xf2c400 : hc};
   return d;
 };
+// ---------- the whole family can be played ----------
+// ch: story chapters finished before they join; speed: how fast they walk next to Erica; jump: how high; move: their own move on the power button
+E.FAMILY = [{id:'erica', n:'Erica'},
+  {id:'gideon', n:'Gideon', ch:2, speed:1, jump:1, move:'Dad joke', how:'Finish Chapter 2 of the story'},
+  {id:'claire', n:'Claire', ch:4, speed:1.1, jump:1.08, move:'Twirl', how:'Finish Chapter 4 of the story'},
+  {id:'caleb', n:'Caleb', ch:6, speed:1.12, jump:1, move:'Fun fact', how:'Finish Chapter 6 of the story'},
+  {id:'corbin', n:'Corbin', ch:8, speed:1.3, jump:.92, move:'Zoomies', how:'Finish Chapter 8 of the story'},
+  {id:'courtnee', n:'Uncle Courtnee', speed:1, jump:1, move:'Roll dice', how:'Go into Uncle Courtnee\u2019s Game Shop on Main Street'}];
+E.fam = function(id){ for(var i = 0; i < E.FAMILY.length; i++) if(E.FAMILY[i].id === id) return E.FAMILY[i]; return null; };
+E.canPlay = function(id){ var f = E.fam(id); if(!f) return false; if(id === 'erica') return true; if(id === 'courtnee') return !!E.S.shop; return (E.S.ch | 0) >= f.ch; };
+E.who = function(){ return W.asNow || 'erica'; };
+function body(id){ var b; if(id === 'erica'){ b = G.person(E.ericaDef()); E.dressErica(b); } else b = G.person(id); return b; }
 E.dressErica = function(P2){ var o = E.S.outfit; P2.setCape(o.capeOn ? E.OUTFIT.cape[o.cape] : null, o.capeStyle | 0); };
 
 var scene, camera, renderer, sun, hemi, skyMesh, sparks, beam, beacon, wxPts, wxPos, snowPlane, icoTex = {};
@@ -96,7 +108,7 @@ function collide(x, z, feet, r, head){
     for(var gz = cz - 1; gz <= cz + 1; gz++) for(var gx = cx - 1; gx <= cx + 1; gx++){
       var L = hash[gx + ',' + gz]; if(!L) continue;
       for(var i = 0; i < L.length; i++){ var s = L[i];
-        if(feet >= s.y1 - .55 || feet + head <= s.y0) continue;
+        if(s.cam || feet >= s.y1 - .55 || feet + head <= s.y0) continue;
         var nx = E.clamp(x, s.x0, s.x1), nz = E.clamp(z, s.z0, s.z1), dx = x - nx, dz = z - nz, d2 = dx*dx + dz*dz;
         if(d2 >= r*r) continue;
         if(d2 > 1e-8){ var d = Math.sqrt(d2); x = nx + dx/d*r; z = nz + dz/d*r; }
@@ -110,13 +122,13 @@ W.collide = collide;
 function tileAt(x, z){ var t = W.town; return TW.tile(t, Math.floor(x/TW.CELL + t.w/2), Math.floor(z/TW.CELL + t.h/2)); }
 W.tileAt = tileAt;
 function inSolid(x, y, z){ var L = near(x, z); if(!L) return false; for(var i = 0; i < L.length; i++){ var s = L[i]; if(x > s.x0 && x < s.x1 && z > s.z0 && z < s.z1 && y > s.y0 && y < s.y1) return true; } return false; }
-function blockedAt(x, z, r){ var L = near(x, z); if(!L) return false; for(var i = 0; i < L.length; i++){ var s = L[i]; if(s.y0 > 1) continue; if(x > s.x0 - r && x < s.x1 + r && z > s.z0 - r && z < s.z1 + r) return true; } return false; }
+function blockedAt(x, z, r){ var L = near(x, z); if(!L) return false; for(var i = 0; i < L.length; i++){ var s = L[i]; if(s.y0 > 1 || s.cam) continue; if(x > s.x0 - r && x < s.x1 + r && z > s.z0 - r && z < s.z1 + r) return true; } return false; }
 W.blockedAt = blockedAt;
 // ground height under a spot for something whose feet are at `feet`; also the ceiling above it
 var gr = {y:0, ceil:999};
 function groundAt(x, z, feet){
   var g = tileAt(x, z) === 3 ? -.7 : 0, ceil = 999, i, s, L = near(x, z);
-  if(L) for(i = 0; i < L.length; i++){ s = L[i]; if(s.home && !s.item) continue; if(x > s.x0 && x < s.x1 && z > s.z0 && z < s.z1){ if(s.y1 <= feet + .55){ if(s.y1 > g) g = s.y1; } else if(s.y0 > feet + .55 && s.y0 < ceil) ceil = s.y0; } }
+  if(L) for(i = 0; i < L.length; i++){ s = L[i]; if(s.cam || (s.home && !s.item)) continue; if(x > s.x0 && x < s.x1 && z > s.z0 && z < s.z1){ if(s.y1 <= feet + .55){ if(s.y1 > g) g = s.y1; } else if(s.y0 > feet + .55 && s.y0 < ceil) ceil = s.y0; } }
   for(i = 0; i < plates.length; i++){ s = plates[i]; if(x < s.x0 || x > s.x1 || z < s.z0 || z > s.z1) continue;
     var py = s.y; if(s.ramp){ var p = s.ramp.ax === 'x' ? x : z; py = s.y*E.clamp((p - s.ramp.a)/(s.ramp.b - s.ramp.a), 0, 1); }
     if(py <= feet + .55){ if(py > g) g = py; } else if(!s.ramp && py < ceil) ceil = py; }
@@ -128,7 +140,7 @@ W.freeSpot = function(x, z, r){ r = r || .6; if(!blockedAt(x, z, r) && tileAt(x,
 
 // ---------- loading a town ----------
 W.unload = function(){
-  if(!scene) return;
+  if(!scene) return; if(E.things) E.things.clear();
   W.ents.slice().forEach(function(e){ W.removeEnt(e); }); W.npcs.forEach(function(n){ scene.remove(n.P.g); G.dispose(n.P.g); }); W.npcs = [];
   ['Tg', 'h1', 'h2', 'hr'].forEach(function(k){ if(W[k]){ G.dispose(W[k]); W[k] = null; } });
   if(pl.P){ scene.remove(pl.P.g); G.dispose(pl.P.g); pl.P = null; }
@@ -145,10 +157,11 @@ W.load = function(id, opt){
   solids = Tb.solids.concat(H.solids); plates = H.plates; hash = {}; solids.forEach(addHash);
   W.half = {x:town.w*TW.CELL/2 + 70, z:town.h*TW.CELL/2 + 70};
   // Erica
-  pl.P = G.person(E.ericaDef()); E.dressErica(pl.P); scene.add(pl.P.g);
+  var as = opt.as || (E.S.as && E.canPlay(E.S.as) && !(E.S.as === 'courtnee' && W.walkMode) ? E.S.as : 'erica'); W.asNow = as;
+  pl.P = body(as); scene.add(pl.P.g);
   var ddx = H.door.x - H.door.ix, ddz = H.door.z - H.door.iz, ddl = Math.hypot(ddx, ddz) || 1;
   var sp = opt.inside ? {x:H.door.ix, z:H.door.iz} : W.freeSpot(H.door.x + ddx/ddl*3, H.door.z + ddz/ddl*3, .5);
-  pl.x = sp.x; pl.z = sp.z; pl.y = 0; pl.vy = 0; pl.yaw = Math.atan2(ddx, ddz); cam.yaw = pl.yaw + Math.PI; cam.pitch = .22; cam.fp = !!E.S.fp; cam.k = 1;
+  pl.x = sp.x; pl.z = sp.z; pl.y = 0; pl.vy = 0; pl.yaw = Math.atan2(ddx, ddz); cam.yaw = pl.yaw + Math.PI; cam.pitch = .22; cam.fp = !!E.S.fp; cam.D = undefined;
   // vehicles
   var vp = W.freeSpot(hp.x + 10, hp.z + 8.5, 2.2); W.van = W.addEnt({prop:'van', x:vp.x, z:vp.z, yaw:0, veh:1, heavy:1, liftable:1, rad:2.2, keep:1});
   if(!W.walkMode){
@@ -164,7 +177,9 @@ W.load = function(id, opt){
     gameShop(A, hp);
   }
   // the family
-  ['gideon', 'claire', 'caleb', 'corbin'].forEach(function(id2, i){ var c = H.free.length ? H.free[(i*7 + 3) % H.free.length] : {x:H.door.x + i - 1.5, z:H.door.z + 1}; addNpc(id2, c.x, c.z, true); });
+  ['gideon', 'claire', 'caleb', 'corbin', 'erica'].forEach(function(id2, i){ if(id2 === as || (id2 === 'erica' && as === 'erica')) return; var c = H.free.length ? H.free[(i*7 + 3) % H.free.length] : {x:H.door.x + i - 1.5, z:H.door.z + 1}; addNpc(id2, c.x, c.z, true); });
+  if(as === 'courtnee'){ var cn = W.npc('courtnee'); if(cn) removeNpc(cn); }
+  if(E.things) E.things.build();
   W.setWx('day'); W.loaded = true; pl.inside = 0;
   if(E.Q) E.Q.onLoad();
   W.syncHud(); pl.P.g.position.set(pl.x, pl.y, pl.z); pl.P.g.rotation.y = pl.yaw; updateCamera(0);
@@ -195,7 +210,7 @@ function gameShop(A, hp){
     b.box('plain', 0x2f5ad0, ox - .1, .68, oz, .5, .14, .36, 0, .2); b.box('plain', 0xf2c400, ox - .05, .82, oz, .46, .12, .34, 0, -.25); b.box('plain', 0x3a8a5a, ox - .1, .95, oz, .42, .12, .3, 0, .1); }));
   W.Tg.add(g);
   var p = W.freeSpot(stand.x, stand.z, .4), n = addNpc('courtnee', p.x, p.z, false); n.yaw = yaw; n.shop = {x:p.x, z:p.z, yaw:yaw};
-  W.gameShop = {x:g.position.x, z:g.position.z};
+  W.gameShop = {x:g.position.x, z:g.position.z, stand:n.shop};
   if(Math.random() < .28) W.courtneeVisit(true);
 }
 // he drops by the house sometimes
@@ -206,8 +221,35 @@ W.courtneeVisit = function(on){
   n.x = p.x; n.z = p.z; n.y = 0; n.home = {x:p.x, z:p.z}; n.visiting = !!on; n.P.g.position.set(n.x, 0, n.z); if(n.P.apron) n.P.apron.visible = !on;   // the apron stays at the shop
 };
 function addNpc(id, x, z, fam){
-  var Pm = G.person(id), n = {id:id, P:Pm, x:x, y:0, z:z, yaw:Math.random()*6, fam:fam, state:'idle', wait:1 + Math.random()*5, path:null, home:{x:x, z:z}, speed:fam ? (id === 'gideon' ? 1.5 : 2) : 1.2, mark:null, moving:false};
+  var Pm = body(id), n = {id:id, P:Pm, x:x, y:0, z:z, yaw:Math.random()*6, fam:fam, state:'idle', wait:1 + Math.random()*5, path:null, home:{x:x, z:z}, speed:fam ? (id === 'gideon' ? 1.5 : 2) : 1.2, mark:null, moving:false};
   Pm.g.position.set(x, 0, z); scene.add(Pm.g); W.npcs.push(n); return n;
+}
+function removeNpc(n){ var i = W.npcs.indexOf(n); if(i >= 0) W.npcs.splice(i, 1); if(W.target === n) W.target = null; scene.remove(n.P.g); G.dispose(n.P.g); }
+// Play as somebody else. You jump to where they are and the one you leave carries on as family; with here = true the swap happens on the spot.
+W.setPlayer = function(id, here){
+  var cur = E.who(); if(id === cur || !pl.P || !E.fam(id)) return false;
+  var n = W.npc(id); if(!n && id !== 'erica') return false;
+  if(pl.act) E.things.stop(true); if(pl.veh) exitVeh(); if(pl.carry) drop(false); pl.fly = false; pl.speedOn = false; pl.zoom = 0; pcd.fam = 0; chan = null; beam.visible = false;
+  var ox = pl.x, oy = W.groundAt(pl.x, pl.z, pl.y), oz = pl.z, oyaw = pl.yaw;
+  scene.remove(pl.P.g); G.dispose(pl.P.g);
+  if(n){ if(!here){ pl.x = n.x; pl.y = n.y; pl.z = n.z; pl.yaw = n.yaw; pl.vy = 0; cam.yaw = pl.yaw + Math.PI; } removeNpc(n); }
+  var o;
+  if(cur === 'courtnee' && W.gameShop && W.gameShop.stand){ var st = W.gameShop.stand; o = addNpc(cur, st.x, st.z, false); o.yaw = st.yaw; o.shop = st; }
+  else { var q = here ? W.freeSpot(ox - Math.sin(oyaw)*1.2, oz - Math.cos(oyaw)*1.2, .4) : {x:ox, z:oz}; o = addNpc(cur, q.x, q.z, cur !== 'courtnee'); o.y = here ? W.groundAt(q.x, q.z, oy) : oy; o.yaw = oyaw; o.wait = 3; if(cur === 'courtnee') o.state = 'stay'; }
+  W.asNow = id; E.S.as = id; E.saveNow(); pl.P = body(id); scene.add(pl.P.g); pl.P.g.position.set(pl.x, pl.y, pl.z); cam.D = undefined; W.syncHud();
+  sparks.burst(pl.x, pl.y + 1, pl.z, 14, 0xffffff, 2); E.sfx('power'); return true;
+};
+// each one's own move (the power button when you are not Erica)
+var JOKES = ['Why did the scarecrow win a prize? He was outstanding in his field.', 'I only know 25 letters of the alphabet. I don\u2019t know y.', 'What do you call cheese that isn\u2019t yours? Nacho cheese.', 'I used to hate facial hair. Then it grew on me.', 'Why don\u2019t eggs tell jokes? They\u2019d crack each other up.'];
+var FACTS = ['An octopus has three hearts.', 'Honey never spoils. Ever.', 'A day on Venus is longer than its year.', 'Bananas are berries. Strawberries are not.', 'Lightning is five times hotter than the surface of the sun.'];
+function famMove(){
+  var id = E.who(), t = E.things; if(pl.act || pl.veh) return; if(pcd.fam > 0) return; pcd.fam = 1.2;
+  if(id === 'gideon'){ E.ui.toast('Gideon: \u201C' + JOKES[Math.floor(Math.random()*JOKES.length)] + '\u201D', 4200); t.start({pose:'cheer', label:'Stop', t:1.4}); E.snd(function(){ [0, .13, .26, .39].forEach(function(d){ E.tone(260 - d*120, .1, 'triangle', .12, 0, d); }); }); }
+  else if(id === 'claire'){ E.ui.toast('Claire twirls!', 1500); E.sfx('grow'); t.start({pose:'cheer', label:'Stop', t:1.6, lock:1, tick:function(dt, a){ pl.yaw += dt*11; if(Math.random() < dt*20) sparks.burst(pl.x, pl.y + .4 + Math.random()*1.2, pl.z, 1, [0xff8ab0, 0xf2c400, 0x9a6ae0][Math.floor(Math.random()*3)], 1.4, .8); }}); }
+  else if(id === 'caleb'){ E.ui.toast('Caleb: \u201CFun fact! ' + FACTS[Math.floor(Math.random()*FACTS.length)] + '\u201D', 4200); E.sfx('zap'); t.start({pose:'wave', label:'Stop', t:1.2}); sparks.burst(pl.x, pl.y + 1.7, pl.z, 10, 0x6fc0ff, 1.2); }
+  else if(id === 'corbin'){ E.ui.toast('Corbin: \u201CVroom vroom! Zoomies!\u201D', 1800); E.sfx('whoosh'); pl.zoom = 4; pcd.fam = 6; }
+  else if(id === 'courtnee'){ var a = 1 + Math.floor(Math.random()*6), b2 = 1 + Math.floor(Math.random()*6); E.snd(function(){ for(var i = 0; i < 5; i++) E.noise(.04, .2, 2400, i*.08); }); t.start({pose:'use', label:'Stop', t:.9}); sparks.burst(pl.x + Math.sin(pl.yaw), pl.y + .4, pl.z + Math.cos(pl.yaw), 10, 0xffffff, 1.4, 1.6);
+    E.ui.toast('Uncle Courtnee rolls ' + a + ' and ' + b2 + (a === b2 ? '. Doubles! Roll again!' : a + b2 === 7 ? '. Lucky seven!' : '. That makes ' + (a + b2) + '.'), 2600); if(a === b2) E.sfx('good'); }
 }
 W.npc = function(id){ for(var i = 0; i < W.npcs.length; i++) if(W.npcs[i].id === id) return W.npcs[i]; return null; };
 W.setMark = function(n, icon){ if(n.mark){ n.P.g.remove(n.mark); n.mark.material.dispose(); n.mark = null; } if(icon){ n.mark = sprite(icon, .8); n.mark.position.y = n.P.h + .75; n.P.g.add(n.mark); } };
@@ -266,9 +308,10 @@ W.ring = function(p, n, r, i){ var a = i/n*Math.PI*2 + hsh(i)*.8, d = r*(.5 + hs
 // ---------- HUD ----------
 W.syncHud = function(){
   var hl = E.heartLevel(); $('hlvl').textContent = 'Heart ' + hl.lvl; $('hbar').style.width = Math.round(hl.frac*100) + '%';
-  var hud = $('hud'); hud.classList.toggle('haspow', E.S.pow.length > 0 && !W.walkMode);
+  var who = E.who(), hud = $('hud'); hud.classList.toggle('haspow', (E.S.pow.length > 0 && !W.walkMode) || who !== 'erica'); hud.classList.toggle('fam', who !== 'erica');
+  $('whoimg').src = 'sprites/face/' + who + '-happy.webp'; $('bWho').setAttribute('aria-label', 'Playing as ' + E.fam(who).n + '. Change');
   if(E.S.pow.length && !E.hasPower(E.S.sel)) E.S.sel = E.S.pow[0];
-  if(E.S.sel) $('powimg').src = 'sprites/icon/' + E.S.sel + '.webp';
+  if(who !== 'erica') $('powimg').src = 'sprites/icon/heart.webp'; else if(E.S.sel) $('powimg').src = 'sprites/icon/' + E.S.sel + '.webp';
   $('bCam').firstChild.nodeValue = cam.fp ? '\uD83D\uDC64' : '\uD83D\uDC41';
 };
 W.addHeart = function(n){ var b = E.heartLevel().lvl; E.S.heart += n; E.saveNow(); var a = E.heartLevel().lvl; W.syncHud(); if(a > b){ E.sfx('fanfare'); E.ui.toast('\u2665 Heart level ' + a + '! New things in Erica\'s Closet.', 3200); } else E.sfx('heart'); sparks.burst(pl.x, pl.y + 1.8, pl.z, 14, 0xff6a8a, 2.5); };
@@ -289,13 +332,16 @@ function drop(thrown){
 }
 W.dropCarry = function(){ if(pl.carry){ var e = pl.carry; pl.carry = null; e.carried = false; return e; } };
 function interact(){
+  if(pl.act) return {label:pl.act.label || 'Stop', fn:function(){ E.things.stop(); }};
   var c = E.Q && !W.walkMode ? E.Q.interact() : null; if(c) return c;
   if(pl.veh) return {label:'Get out', fn:exitVeh};
   if(pl.carry) return {label:pl.carry.heavy ? 'Set down' : 'Drop', fn:function(){ drop(false); }};
   var best = null, bd = 9, i, e, d, be = null, bd2 = 1e9;
   for(i = 0; i < W.ents.length; i++){ e = W.ents[i]; if(e.carried || (e.hidden && !W.xray)) continue; if(!(e.liftable || e.veh)) continue; d = Math.sqrt(dist2(e, pl)) - e.rad - (e.keep ? 0 : 1); if(d < 1.5 && d < bd2 && Math.abs(e.y - pl.y) < 2.5){ bd2 = d; be = e; } }
   for(i = 0; i < W.npcs.length; i++){ var n = W.npcs[i]; if(n.hiddenNpc) continue; d = dist2(n, pl); if(d < bd && Math.abs(n.y - pl.y) < 2){ bd = d; best = n; } }
-  if(best && !(be && !be.keep)) return {label:'Talk', fn:function(){ if(E.Q) E.Q.talk(best); }};
+  var th = E.things && !pl.fly ? E.things.near() : null;
+  if(best && !(be && !be.keep)){ if(th && !best.mark && th.d + .5 < Math.sqrt(bd)) return th; return {label:'Talk', fn:function(){ if(E.Q) E.Q.talk(best); }}; }
+  if(th && !(be && bd2 < th.d)) return th;
   if(be){ if(be === W.van || (be.veh && !E.hasPower('strength'))) return {label:'Drive', fn:function(){ enterVeh(be); }}; return {label:be.heavy ? 'Lift' : 'Pick up', fn:function(){ pick(be); }}; }
   return null;
 }
@@ -304,11 +350,12 @@ function updatePlayer(dt){
   if(I.zoom){ cam.dist = E.clamp(cam.dist + I.zoom, 3.5, 16); I.zoom = 0; }
   cam.pitch = cam.fp ? E.clamp(cam.pitch, -1.2, 1.2) : E.clamp(cam.pitch, -.12, 1.35);
   var fx = Math.sin(cam.yaw), fz = Math.cos(cam.yaw), rx = -fz, rz = fx;
+  if(pl.act && E.things.actStep(dt, I)) return;
   if(pl.veh){ drive(dt, I); return; }
   var mx = rx*I.mx + fx*(-I.my), mz = rz*I.mx + fz*(-I.my), len = Math.hypot(mx, mz), hl = E.heartLevel().lvl;
   pl.moving = len > .12;
   var g0 = groundAt(pl.x, pl.z, pl.y), wade = g0.y < -.3 && !pl.fly;
-  var speed = pl.fly ? (pl.speedOn ? 26 : 12) : (pl.speedOn ? 15 + hl*.4 : 5.2); if(wade) speed *= .55; if(pl.carry && pl.carry.heavy) speed *= .8;
+  var me = E.fam(E.who()), speed = pl.fly ? (pl.speedOn ? 26 : 12) : (pl.speedOn ? 15 + hl*.4 : 5.2*(me.speed || 1)); if(pl.zoom > 0){ pl.zoom -= dt; speed *= 2.1; if(Math.random() < .5) sparks.burst(pl.x, pl.y + .2, pl.z, 1, 0xffffff, 1, .4); } if(wade) speed *= .55; if(pl.carry && pl.carry.heavy) speed *= .8;
   var nx = pl.x + mx*speed*dt, nz = pl.z + mz*speed*dt, r = collide(nx, nz, pl.y, .35); nx = E.clamp(r[0], -W.half.x, W.half.x); nz = E.clamp(r[1], -W.half.z, W.half.z);
   var prevY = pl.y, g;
   if(pl.fly){
@@ -316,7 +363,7 @@ function updatePlayer(dt){
     if(pl.y <= g.y){ pl.y = g.y; if(I.down && g.y <= .01 + 0 || (I.down && v < 0)){ pl.fly = false; E.sfx('drop'); } }
     if(pl.y > 160) pl.y = 160; I.hit('jump'); I.hit('down');
   } else {
-    if(I.hit('jump')){ if(pl.ground){ pl.vy = 7.6; pl.ground = false; E.sfx('jump'); } else if(E.hasPower('flight') && !W.walkMode){ pl.fly = true; pl.vy = 0; E.sfx('whoosh'); } }
+    if(I.hit('jump')){ if(pl.ground){ pl.vy = 7.6*(me.jump || 1); pl.ground = false; E.sfx('jump'); } else if(E.hasPower('flight') && !W.walkMode && E.who() === 'erica'){ pl.fly = true; pl.vy = 0; E.sfx('whoosh'); } }
     I.hit('down');
     pl.vy -= 22*dt; pl.y += pl.vy*dt; g = groundAt(nx, nz, prevY);
     if(pl.y <= g.y){ pl.y = g.y; pl.vy = 0; pl.ground = true; } else pl.ground = pl.y - g.y < .08 && pl.vy <= 0;
@@ -340,24 +387,51 @@ function drive(dt, I){
   if(Math.abs(v.speed) > 2 && Math.random() < dt*5) E.sfx('engine');
   I.hit('jump'); I.hit('down');
 }
+// ---------- the camera never goes through walls, floors, ceilings, roofs or furniture ----------
+// How far a ball of radius r can travel from (ox, oy, oz) along the unit direction (dx, dy, dz) before it touches something, up to max.
+function camRay(ox, oy, oz, dx, dy, dz, max, r){
+  var best = max, ex = ox + dx*max, ez = oz + dz*max, cx0 = Math.floor((Math.min(ox, ex) - r)/HS), cx1 = Math.floor((Math.max(ox, ex) + r)/HS), cz0 = Math.floor((Math.min(oz, ez) - r)/HS), cz1 = Math.floor((Math.max(oz, ez) + r)/HS), gx, gz, i, s, t0, t1, a, b, t;
+  for(gz = cz0; gz <= cz1; gz++) for(gx = cx0; gx <= cx1; gx++){
+    var L = hash[gx + ',' + gz]; if(!L) continue;
+    for(i = 0; i < L.length; i++){ s = L[i]; if(s.soft) continue; t0 = 0; t1 = best;
+      if(Math.abs(dx) < 1e-9){ if(ox <= s.x0 - r || ox >= s.x1 + r) continue; } else { a = (s.x0 - r - ox)/dx; b = (s.x1 + r - ox)/dx; if(a > b){ t = a; a = b; b = t; } if(a > t0) t0 = a; if(b < t1) t1 = b; if(t0 > t1) continue; }
+      if(Math.abs(dy) < 1e-9){ if(oy <= s.y0 - r || oy >= s.y1 + r) continue; } else { a = (s.y0 - r - oy)/dy; b = (s.y1 + r - oy)/dy; if(a > b){ t = a; a = b; b = t; } if(a > t0) t0 = a; if(b < t1) t1 = b; if(t0 > t1) continue; }
+      if(Math.abs(dz) < 1e-9){ if(oz <= s.z0 - r || oz >= s.z1 + r) continue; } else { a = (s.z0 - r - oz)/dz; b = (s.z1 + r - oz)/dz; if(a > b){ t = a; a = b; b = t; } if(a > t0) t0 = a; if(b < t1) t1 = b; if(t0 > t1) continue; }
+      if(t0 < best) best = t0;
+    }
+  }
+  // floors, ceilings and the roof of Erica's house
+  if(Math.abs(dy) > 1e-6) for(i = 0; i < plates.length; i++){ s = plates[i]; if(s.ramp) continue;
+    var py = s.y; if(s.roof && oy > py + .05) py = (W.home.roofTop || py) + .1;   // from above, the whole roof is solid
+    t = (py + (oy > py ? r : -r) - oy)/dy; if(t < 0 || t >= best) continue; var hx = ox + dx*t, hz = oz + dz*t; if(hx > s.x0 - r && hx < s.x1 + r && hz > s.z0 - r && hz < s.z1 + r) best = t; }
+  if(dy < -1e-6){ t = (.3 - oy)/dy; if(t >= 0 && t < best) best = t; }
+  return Math.max(0, best);
+}
+var CAMR = .24;
 function updateCamera(dt){
   var hy = pl.P.h*.93, inside = P.insideAt(W.home, pl.x, pl.z), under = inside && pl.y < (W.home.has2 ? 2 : 1)*P.LH - .3; pl.inside = under ? (pl.y > 1.6 ? 2 : 1) : 0;
-  var fx = Math.sin(cam.yaw), fz = Math.cos(cam.yaw);
+  var fx = Math.sin(cam.yaw), fz = Math.cos(cam.yaw), near = .25;
   if(cam.fp && !pl.veh){
-    camera.position.set(pl.x + fx*.12, pl.y + hy + (pl.fly ? .35 : 0), pl.z + fz*.12);
-    tmpV.set(pl.x + fx*Math.cos(cam.pitch)*10, pl.y + hy - Math.sin(cam.pitch)*10, pl.z + fz*Math.cos(cam.pitch)*10); camera.lookAt(tmpV);
-    pl.P.g.visible = false; W.hr.visible = true; W.h2.visible = true;
+    // first person: the eyes sit in the middle of the head, which collision keeps well clear of every wall
+    var ey = pl.y + hy + (pl.fly ? .35 : 0), gc = groundAt(pl.x, pl.z, pl.y); if(gc.ceil < 900) ey = Math.min(ey, gc.ceil - .22);
+    camera.position.set(pl.x, ey, pl.z);
+    tmpV.set(pl.x + fx*Math.cos(cam.pitch)*10, ey - Math.sin(cam.pitch)*10, pl.z + fz*Math.cos(cam.pitch)*10); camera.lookAt(tmpV);
+    pl.P.g.visible = false; near = .1; cam.D = 0;
   } else {
-    pl.P.g.visible = !pl.veh;
     var pitch = cam.pitch, dist = cam.dist + (pl.veh ? 4 : 0) + (pl.fly ? 2 : 0) + (pl.carry && pl.carry.heavy ? 3 : 0);
-    if(pl.inside){ pitch = Math.max(pitch, .95); dist = Math.min(dist, 7.5); }
-    var tx = pl.x, ty = pl.y + 1.45 + (pl.veh ? .6 : 0), tz = pl.z, cp = Math.cos(pitch), sp = Math.sin(pitch), k = 1;
-    if(!pl.inside){ for(var s = 1; s <= 10; s++){ var q = s/10, px = tx - fx*cp*dist*q, py = ty + sp*dist*q, pz = tz - fz*cp*dist*q; if(inSolid(px, py, pz)){ k = Math.max(.12, (s - 1)/10); break; } } }
-    cam.k = E.lerp(cam.k === undefined ? 1 : cam.k, k, k < (cam.k || 1) ? 1 : Math.min(1, dt*4));
-    var D = dist*cam.k; camera.position.set(tx - fx*cp*D, Math.max(ty + sp*D, .4), tz - fz*cp*D); tmpV.set(tx, ty, tz); camera.lookAt(tmpV);
-    var bb = W.home.bbox, ci = bb && camera.position.x > bb.x0 - .6 && camera.position.x < bb.x1 + .6 && camera.position.z > bb.z0 - .6 && camera.position.z < bb.z1 + .6 && camera.position.y < (W.home.roofTop || 6) + .5;
-    W.hr.visible = !pl.inside && !ci; W.h2.visible = pl.inside ? pl.inside !== 1 : !(ci && pl.y < 2);
+    if(pl.inside) dist = Math.min(dist, 5.5);
+    var tx = pl.x, ty = pl.y + Math.min(1.45, pl.P.h*.9) + (pl.veh ? .6 : 0), tz = pl.z, cp = Math.cos(pitch), sp = Math.sin(pitch), dx = -fx*cp, dy = sp, dz = -fz*cp;
+    var gc2 = groundAt(pl.x, pl.z, pl.y); if(gc2.ceil < 900) ty = Math.min(ty, gc2.ceil - CAMR - .05);
+    // in a tight spot the camera slides over Erica's shoulder, and closer still it becomes her own eyes
+    var want = camRay(tx, ty, tz, dx, dy, dz, dist, CAMR), sh = E.clamp((2.6 - want)/1.6, 0, 1)*(pl.veh ? 0 : .42), rx = -fz, rz = fx;
+    if(sh > .01){ sh = Math.min(sh, camRay(tx, ty, tz, rx, 0, rz, sh + .1, CAMR) - .02); if(sh > .02){ tx += rx*sh; tz += rz*sh; want = camRay(tx, ty, tz, dx, dy, dz, dist, CAMR); } }
+    var D = Math.max(0, want - .04);
+    cam.D = cam.D === undefined || D < cam.D ? D : Math.min(D, cam.D + dt*Math.max(4, cam.D*3)); D = cam.D;
+    camera.position.set(tx + dx*D, ty + dy*D, tz + dz*D); tmpV.set(camera.position.x - dx*10, camera.position.y - dy*10, camera.position.z - dz*10); camera.lookAt(tmpV);
+    pl.P.g.visible = !pl.veh && D > .95; if(D < 3 || pl.inside) near = .1;
   }
+  if(camera.near !== near){ camera.near = near; camera.updateProjectionMatrix(); }
+  W.hr.visible = true; W.h2.visible = true;
   $('cross').style.display = cam.fp ? 'block' : 'none';
   skyMesh.position.set(camera.position.x, -30, camera.position.z);
 }
@@ -365,6 +439,7 @@ function updateCamera(dt){
 // ---------- powers ----------
 function ready(id, cd){ if(pcd[id] > 0){ E.ui.toast('Recharging... ' + Math.ceil(pcd[id]) + 's'); E.sfx('no'); return false; } pcd[id] = cd; return true; }
 W.usePower = function(id){
+  if(E.who() !== 'erica') return;   // the super powers are Erica's
   if(!id || !E.hasPower(id) || W.walkMode) return;
   var i, e, d, hl = E.heartLevel().lvl, hx = pl.x, hy = pl.y + 1.2, hz = pl.z;
   if(id === 'speed'){ pl.speedOn = !pl.speedOn; E.sfx('whoosh'); E.ui.toast(pl.speedOn ? 'Super Speed ON!' : 'Super Speed off'); sparks.burst(hx, hy, hz, 16, 0xffe36a, 4); }
@@ -429,9 +504,9 @@ function updateEnts(dt, frozen){
 var FAVS = {gideon:['couch', 'tv', 'fridge', 'armchair', 'bed', 'table'], claire:['desk', 'piano', 'shelf', 'table', 'kidbed', 'plant'], caleb:['tv', 'desk', 'kidbed', 'couch', 'fridge'], corbin:['toybox', 'kidbed', 'rug', 'tub', 'couch', 'table']};
 function famTarget(n, i){
   var H = W.home, r = Math.random(), down = n.pending || n.mark, pool = H.free.concat(down ? [] : H.free2 || []), M = P.MARGIN - 1;
-  if(r < .15 || !pool.length) return {x:H.ox + (Math.random() - .5)*(H.plan.w + M*2), z:H.oz + H.plan.h/2 + .5 + Math.random()*(M - .5), l:0};
+  if(r < .15 || !pool.length) return {x:H.ox + (Math.random() - .5)*(H.plan.w + M*2)*P.S, z:H.oz + (H.plan.h/2 + .5 + Math.random()*(M - .5))*P.S, l:0};
   if(r < .7){ var fv = FAVS[n.id] || [], t = fv[Math.floor(Math.random()*fv.length)], L = H.items[t];
-    if(L && L.length){ var it = L[Math.floor(Math.random()*L.length)], best = null, bd = 1e9; if(!(down && it.l)) pool.forEach(function(c){ if((c.l || 0) !== it.l) return; var d = (c.x - it.x)*(c.x - it.x) + (c.z - it.z)*(c.z - it.z) + Math.random()*.8; if(d < bd){ bd = d; best = c; } }); if(best && bd < 9) return {x:best.x, z:best.z, l:best.l || 0}; } }
+    if(L && L.length){ var it = L[Math.floor(Math.random()*L.length)], best = null, bd = 1e9; if(!(down && it.l)) pool.forEach(function(c){ if((c.l || 0) !== it.l) return; var d = (c.x - it.x)*(c.x - it.x) + (c.z - it.z)*(c.z - it.z) + Math.random()*.8; if(d < bd){ bd = d; best = c; } }); if(best && bd < 20) return {x:best.x, z:best.z, l:best.l || 0}; } }
   var c2 = pool[Math.floor(Math.random()*pool.length)]; return {x:c2.x, z:c2.z, l:c2.l || 0};
 }
 // someone the player needs should not be upstairs: walk them down to the ground floor (used when a story step or a want starts)
@@ -446,15 +521,15 @@ function updateNpcs(dt, frozen){
     var n = W.npcs[i], moving = false;
     if(!frozen){
       if(n.state === 'follow'){ n.path = null;
-        var d = W.dist(n, pl); if(followT <= 0 && !n.hold){ n.state = 'idle'; n.wait = 2; if(n.fam && d > 0){ var onLot = Math.abs(n.x - W.lot.x) < 13 && Math.abs(n.z - W.lot.z) < 13; if(!onLot){ var c0 = H.free.length ? H.free[(i*5 + 1) % H.free.length] : H.door; sparks.burst(n.x, n.y + 1, n.z, 8, 0xffffff, 2); n.x = c0.x; n.z = c0.z; n.y = 0; } } }
+        var d = W.dist(n, pl); if(followT <= 0 && !n.hold){ n.state = 'idle'; n.wait = 2; if(n.fam && d > 0){ var onLot = Math.abs(n.x - W.lot.x) < 19 && Math.abs(n.z - W.lot.z) < 19; if(!onLot){ var c0 = H.free.length ? H.free[(i*5 + 1) % H.free.length] : H.door; sparks.burst(n.x, n.y + 1, n.z, 8, 0xffffff, 2); n.x = c0.x; n.z = c0.z; n.y = 0; } } }
         else if(d > 2.6 + (i % 3)*.7){ var a = Math.atan2(pl.x - n.x, pl.z - n.z), sp = Math.min(Math.max(2.5, d*1.6), 20), c = collide(n.x + Math.sin(a)*sp*dt, n.z + Math.cos(a)*sp*dt, n.y, .3); n.x = c[0]; n.z = c[1]; n.yaw = a; moving = true; var g = groundAt(n.x, n.z, n.y + .2).y; n.y = pl.fly ? Math.min(g, n.y) : g; if(d > 45 || Math.abs(pl.y - n.y) > 3.5 && !pl.fly && d < 6){ var p = W.freeSpot(pl.x - Math.sin(pl.yaw)*2, pl.z - Math.cos(pl.yaw)*2, .4); n.x = p.x; n.z = p.z; n.y = W.groundAt(p.x, p.z, pl.y); } }
         else n.yaw = angLerp(n.yaw, Math.atan2(pl.x - n.x, pl.z - n.z), .1);
       } else if(n.fam && n.path && n.path.length){   // walking a route through the house (also when asked to wait: they finish coming downstairs first)
         var w = n.path[0], dx = w.x - n.x, dz = w.z - n.z, dd = Math.hypot(dx, dz), stp = n.speed*dt;
-        if(dd > 6) n.path = null; else if(dd <= Math.max(.15, stp)){ n.path.shift(); } else { n.x += dx/dd*stp; n.z += dz/dd*stp; n.yaw = angLerp(n.yaw, Math.atan2(dx, dz), .25); moving = true; }
+        if(dd > 9) n.path = null; else if(dd <= Math.max(.15, stp)){ n.path.shift(); } else { n.x += dx/dd*stp; n.z += dz/dd*stp; n.yaw = angLerp(n.yaw, Math.atan2(dx, dz), .25); moving = true; }
         n.y = groundAt(n.x, n.z, n.y + .25).y;
       } else if(n.fam && n.state !== 'stay'){
-        n.wait -= dt; if(n.wait <= 0){ n.wait = 5 + Math.random()*10; var tgt = famTarget(n, i), onGrid = Math.abs(n.x - H.ox) < H.plan.w/2 + P.MARGIN && Math.abs(n.z - H.oz) < H.plan.h/2 + P.MARGIN;
+        n.wait -= dt; if(n.wait <= 0){ n.wait = 5 + Math.random()*10; var tgt = famTarget(n, i), onGrid = Math.abs(n.x - H.ox) < (H.plan.w/2 + P.MARGIN)*P.S && Math.abs(n.z - H.oz) < (H.plan.h/2 + P.MARGIN)*P.S;
           if(tgt && onGrid){ n.path = P.path3(H, {x:n.x, z:n.z, l:n.y > 1.5 ? 1 : 0}, tgt); if(n.path && n.path.length > 60) n.path = null; } }
       } else if(Math.abs(n.x - pl.x) < 7 && Math.abs(n.z - pl.z) < 7) n.yaw = angLerp(n.yaw, Math.atan2(pl.x - n.x, pl.z - n.z), .08);
     }
@@ -494,7 +569,7 @@ var actCand = null;
 W.update = function(dt){
   if(!W.loaded) return; W.time += dt; var I = E.inp, frozen = W.freezeT > 0;
   if(I.hit('cam')){ W.setCam(!cam.fp); E.sfx('click'); }
-  if(I.hit('pow')) W.usePower(E.S.sel);
+  if(I.hit('pow')){ if(E.who() !== 'erica') famMove(); else W.usePower(E.S.sel); }
   if(I.hit('speed') && E.hasPower('speed')) W.usePower('speed');
   if(I.hit('next') && E.S.pow.length){ var ix = (E.S.pow.indexOf(E.S.sel) + 1) % E.S.pow.length; W.selectPower(E.S.pow[ix]); E.ui.toast(E.power(E.S.sel).n); E.sfx('click'); }
   for(var d = 0; d <= 9; d++) if(I.hit('p' + d)){ var pw = E.POWERS[(d + 9) % 10]; if(E.hasPower(pw.id)){ W.selectPower(pw.id); E.ui.toast(pw.n); } }
@@ -504,8 +579,9 @@ W.update = function(dt){
   updateEnts(dt, frozen); updateNpcs(dt, frozen);
   if(E.Q && !W.walkMode) E.Q.update(dt, frozen);
   // Erica's pose
-  var mode = pl.fly ? 'fly' : pl.carry ? (pl.carry.heavy ? 'lift' : 'carry') : chan ? 'beam' : pl.speedOn ? 'run' : 'walk';
-  pl.P.g.position.set(pl.x, pl.y, pl.z); pl.P.g.rotation.y = pl.yaw; pl.P.pose(W.time, mode, pl.moving, dt);
+  if(E.things) E.things.update(dt);
+  var mode = pl.act ? pl.act.pose : pl.fly ? 'fly' : pl.zoom > 0 ? 'run' : pl.carry ? (pl.carry.heavy ? 'lift' : 'carry') : chan ? 'beam' : pl.speedOn ? 'run' : 'walk';
+  pl.P.g.position.set(pl.x, pl.y, pl.z); pl.P.g.rotation.y = pl.yaw; if(E.things) E.things.place(); pl.P.pose(W.time, mode, pl.moving, dt);
   pl.P.shadow.position.y = .03 + (W.groundAt(pl.x, pl.z, pl.y) - pl.y); pl.P.shadow.visible = pl.y - W.groundAt(pl.x, pl.z, pl.y) < 30;
   $('hud').classList.toggle('fly', pl.fly); $('jumplbl').textContent = pl.fly ? 'Up' : 'Jump';
   updateCamera(dt); updateFx(dt); updateArrow();
@@ -520,8 +596,12 @@ W.preview = function(dt){
   camera.position.set(tx - fx*(off ? 4.2 : 4.6) + fz*off, pl.y + (off ? 1.5 : 1.15), tz - fz*(off ? 4.2 : 4.6) - fx*off); tmpV.set(tx + fz*off, pl.y + (off ? 1 : -.95), tz - fx*off); camera.lookAt(tmpV);
   W.hr.visible = true; W.h2.visible = true; skyMesh.position.set(camera.position.x, -30, camera.position.z); sparks.update(dt);
 };
-W.refreshErica = function(){ if(!pl.P) return; var g = pl.P.g; scene.remove(g); G.dispose(g); pl.P = G.person(E.ericaDef()); E.dressErica(pl.P); scene.add(pl.P.g); };
+W.refreshErica = function(){ if(!pl.P) return; if(E.who() !== 'erica'){ var en = W.npc('erica'); if(en){ scene.remove(en.P.g); G.dispose(en.P.g); en.P = body('erica'); scene.add(en.P.g); } return; } var g = pl.P.g; scene.remove(g); G.dispose(g); pl.P = G.person(E.ericaDef()); E.dressErica(pl.P); scene.add(pl.P.g); };
 W.unstick = function(){ var p = W.freeSpot(W.home.door.x, W.home.door.z, .5); if(pl.veh) pl.veh = null; pl.x = p.x; pl.z = p.z; pl.y = 0; pl.vy = 0; pl.fly = false; };
+// test hook: is the camera clear of everything? (inside a solid, above a ceiling it started under, or nearer than the near plane to a wall)
+W.camCheck = function(){ var c = camera.position, bad = [], i, s, m = .11; for(i = 0; i < solids.length; i++){ s = solids[i]; if(s.soft) continue; if(c.x > s.x0 - m && c.x < s.x1 + m && c.z > s.z0 - m && c.z < s.z1 + m && c.y > s.y0 - m && c.y < s.y1 + m) bad.push(s.wall ? 'wall' : s.item ? 'item' : 'solid'); }
+  var g1 = groundAt(pl.x, pl.z, pl.y), g2 = groundAt(c.x, c.z, pl.y); if(g1.ceil < 900 && c.y > g1.ceil - m) bad.push('ceiling'); if(c.y < g2.y + .1) bad.push('floor');
+  return {D:+(cam.D || 0).toFixed(2), fp:cam.fp, near:camera.near, erica:pl.P.g.visible, bad:bad.join(',') || 'clear', inside:pl.inside, cam:[+c.x.toFixed(2), +c.y.toFixed(2), +c.z.toFixed(2)]}; };
 W.dbg = function(){ return {camera:camera, renderer:renderer, scene:scene}; };
 W.debugState = function(){ return {x:pl.x, y:pl.y, z:pl.z, yaw:pl.yaw, fly:pl.fly, veh:!!pl.veh, carry:pl.carry ? pl.carry.prop : null, inside:pl.inside, town:W.id, wx:W.wx, ents:W.ents.length, npcs:W.npcs.length, calls:renderer.info.render.calls, tris:renderer.info.render.triangles, act:lastAct, fp:cam.fp}; };
 })();

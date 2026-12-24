@@ -116,7 +116,7 @@ function finish(){
   var c = Q.cur, def = c.def, kind = c.kind, idx = c.idx; cleanup(); if(W.wx !== 'day' && !(kind === 'story' && idx === 14)) W.setWx('day');
   if(kind === 'story'){
     E.ui.say(def.outro, function(){
-      var first = E.S.ch <= idx; if(first) E.S.ch = idx + 1; if(idx === 14) E.S.parade = 1; E.saveNow(); W.addHeart(first ? 45 : 10); E.sfx('fanfare');
+      var first = E.S.ch <= idx; if(first){ E.S.ch = idx + 1; E.FAMILY.forEach(function(f){ if(f.ch === E.S.ch) setTimeout(function(){ E.ui.toast('New! You can play as ' + f.n + ' now. Tap the face at the top.', 4500); W.syncHud(); }, 2500); }); } if(idx === 14) E.S.parade = 1; E.saveNow(); W.addHeart(first ? 45 : 10); E.sfx('fanfare');
       var nx = Q.CH[idx + 1], poses = ['proud', 'speed', 'lift', 'fly', 'beam', 'proud', 'lift', 'speed', 'storm', 'proud', 'beam', 'proud', 'fly', 'storm', 'fly'];
       E.ui.card({img:'sprites/hero/' + poses[idx] + '.webp', title:idx === 14 ? 'Erica: Hometown Hero!' : 'Chapter ' + (idx + 1) + ' complete!', text:idx === 14 ? 'The whole town cheers. The story is finished, and the towns are yours to play in forever: build, explore, and keep helping.' : def.title + ' \u2014 well done! ' + (nx ? 'Next: ' + nx.title + '.' : ''),
         btns:nx ? [['Next chapter', function(){ Q.startStory(idx + 1); }], ['Explore first', function(){ setObj(); }]] : [['Hooray!', function(){ W.setWx('day'); setObj(); }]]});
@@ -124,8 +124,10 @@ function finish(){
   } else { E.S[kind === 'want' ? 'wants' : 'small']++; E.saveNow(); W.addHeart(kind === 'want' ? 14 : 18); E.ui.toast(kind === 'want' ? '\u2665 ' + (def.thanks || 'Thanks, Mom!') : '\u2605 Problem solved! ' + (def.thanks || ''), 3000); Q.idleT = 14; setObj(); }
 }
 Q.cancel = function(){ if(!Q.cur) return; cleanup(); if(W.wx !== 'day') W.setWx('day'); setObj(); };
-Q.startStory = function(i){ if(Q.cur) cleanup(); clearPending(); var def = Q.CH[i]; Q.cur = {def:def, kind:'story', idx:i, i:0, st:null, ents:[], named:{}}; setObj(); E.ui.say(def.intro, begin); };
-function startSide(def, kind, npc){ clearPending(); Q.cur = {def:def, kind:kind, i:0, st:null, ents:[], named:{}, giver:npc}; setObj(); E.ui.say(def.intro, begin); }
+// stories and favors are Erica's: whoever is being played hands back to her, on the spot
+function needErica(){ if(E.who() !== 'erica' && W.setPlayer('erica', true)) E.ui.toast('This one needs Erica. Back to Erica!', 2600); }
+Q.startStory = function(i){ needErica(); if(Q.cur) cleanup(); clearPending(); var def = Q.CH[i]; Q.cur = {def:def, kind:'story', idx:i, i:0, st:null, ents:[], named:{}}; setObj(); E.ui.say(def.intro, begin); };
+function startSide(def, kind, npc){ var gid = npc && npc.id; needErica(); if(gid) npc = W.npc(gid) || npc; clearPending(); Q.cur = {def:def, kind:kind, i:0, st:null, ents:[], named:{}, giver:npc}; setObj(); E.ui.say(def.intro, begin); }
 function clearPending(){ W.npcs.forEach(function(n){ if(n.pending){ n.pending = null; W.setMark(n, null); } }); }
 // objective text + the gold button under it
 function setObj(){
@@ -167,8 +169,16 @@ var CHAT = {
 };
 var VISIT = [['courtnee', 'happy', 'Just dropped by to say hi! I brought a new board game for the kids.'], ['courtnee', 'laughing', 'I was in the neighborhood. Okay, I walked here on purpose. Is there pie?'], ['courtnee', 'thankful', 'This house looks great, Erica. You built a real home here.']];
 function wantish(n){ return n.fam || n.id === 'courtnee'; }
+// what the family says when it is not Erica they are talking to
+var CHAT2 = {erica:[['erica', 'happy', 'There you are! Supper is at six. Wash up first.'], ['erica', 'laughing', 'Whatever you are up to, I love it. Carry on.'], ['erica', 'happy', 'Be kind, be brave, and be home before dark.']],
+  gideon:[['gideon', 'happy', 'Hey, buddy! Want to toss the ball around later?'], ['gideon', 'happy', 'Have you seen my keys? No? They will turn up.']],
+  claire:[['claire', 'happy', 'I\u2019m painting the whole street. Hold still, you are in it.'], ['claire', 'happy', 'Softball later? I call pitcher.']],
+  caleb:[['caleb', 'happy', 'Level nine. The boss has THREE forms. Three!'], ['caleb', 'happy', 'Did you know an octopus has three hearts?']],
+  corbin:[['corbin', 'happy', 'Race you to the mailbox! Ready, set, GO!'], ['corbin', 'happy', 'Vroom vroom! Watch this!']],
+  courtnee:[['courtnee', 'happy', 'Hey hey! Come by the Game Shop. The cabinets are warmed up.'], ['courtnee', 'laughing', 'Family discount today: one hundred percent off.']]};
 Q.talk = function(n){
-  var L = n.id === 'courtnee' && n.visiting ? VISIT : CHAT[n.id];
+  if(E.who() !== 'erica' && !n.pending && !Q.cur && CHAT2[n.id]){ E.ui.say([CHAT2[n.id][Math.floor(Math.random()*CHAT2[n.id].length)]]); return; }
+  var L = n.id === 'courtnee' && n.visiting ? VISIT : CHAT[n.id]; if(!L) L = CHAT2[n.id];
   if(Q.cur){ E.ui.say([L[0]]); return; }
   if(n.pending){ var p = n.pending; n.pending = null; W.setMark(n, null); startSide(p, wantish(n) ? 'want' : 'small', n); return; }
   E.ui.say([L[Math.floor(Math.random()*L.length)]]);
@@ -179,7 +189,7 @@ Q.update = function(dt, frozen){
   if(!c){
     var pend = null; W.npcs.forEach(function(n){ if(n.pending) pend = n; });
     W.target = pend && W.dist(pend, pl) > 4 ? pend : null;
-    if(!pend){ Q.idleT -= dt; if(Q.idleT <= 0){ Q.idleT = 30; var fam = Math.random() < .5, pool = W.npcs.filter(function(n){ return !!wantish(n) === fam; }), n = pool[Math.floor(Math.random()*pool.length)];
+    if(!pend){ Q.idleT -= dt; if(Q.idleT <= 0){ Q.idleT = 30; var fam = Math.random() < .5, pool = W.npcs.filter(function(n){ return n.id !== 'erica' && !!wantish(n) === fam; }), n = pool[Math.floor(Math.random()*pool.length)];
         if(n){ var list = eligible(fam ? Q.WANTS.filter(function(d){ return d.who ? d.who === n.id : n.fam; }) : Q.SMALL.filter(function(d){ return !d.who || d.who === n.id; })); if(list.length){ n.pending = list[Math.floor(Math.random()*list.length)]; W.setMark(n, fam ? 'heart' : 'problem'); if(n.fam) W.settle(n); E.sfx('ding'); E.ui.toast(fam ? '\u2665 ' + E.NAMES[n.id] + ' wants something.' : '! ' + E.NAMES[n.id] + ' needs help.'); } } } }
     return;
   }

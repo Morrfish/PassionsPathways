@@ -58,6 +58,18 @@ function openPowers(){
   var cur = E.power(E.S.sel); $('pdesc').textContent = cur ? cur.n + ': ' + cur.d : 'No powers yet. Play the story to unlock them!';
   ui.open('powers');
 }
+// ---------- who to play as ----------
+function openWho(){
+  var row = $('whorow'); row.innerHTML = ''; $('whonote').textContent = 'Erica keeps the super powers. Everybody else has a move of their own on the power button.';
+  E.FAMILY.forEach(function(f){ var ok = E.canPlay(f.id), here = f.id === 'erica' || !!W.npc(f.id) || E.who() === f.id, b = document.createElement('button'); b.className = 'cl-card' + (ok ? '' : ' lock') + (E.who() === f.id ? ' sel' : '');
+    b.setAttribute('aria-label', f.n + (ok ? '' : ' locked')); b.innerHTML = '<img src="sprites/face/' + f.id + '-happy.webp" alt=""><span>' + (ok ? f.n : '\uD83D\uDD12 ' + f.n) + '</span>';
+    b.onclick = function(){ if(!ok){ E.sfx('no'); $('whonote').textContent = f.n + ': ' + f.how + '.'; return; } if(!here){ E.sfx('no'); $('whonote').textContent = f.n + ' is not here right now. Find ' + (f.id === 'courtnee' ? 'him at his Game Shop in town.' : 'them in town.'); return; }
+      if(Q.cur && f.id !== 'erica'){ E.sfx('no'); $('whonote').textContent = 'Erica is in the middle of helping. Finish that first (or press Stop helping).'; return; }
+      ui.close('who'); if(E.who() !== f.id){ W.setPlayer(f.id); ui.toast('Now playing as ' + f.n + (f.move ? '. Power button: ' + f.move + '!' : '.'), 3000); } };
+    row.appendChild(b); });
+  ui.open('who');
+}
+$('whoback').onclick = function(){ E.sfx('click'); ui.close('who'); };
 // ---------- map ----------
 function openMap(){
   var t = W.town, c = $('mapcv'), x = c.getContext('2d'), s = Math.min(c.width/t.w, c.height/t.h), ox = (c.width - t.w*s)/2, oy = (c.height - t.h*s)/2, i, j;
@@ -76,7 +88,8 @@ function openMap(){
 // ---------- closet ----------
 function openCloset(from){
   closetFrom = from;
-  if(from === 'title'){ ui.closeAll(); W.load('yard'); E.mode = 'closet'; $('c').style.visibility = 'visible'; W.resize(); }
+  if(from !== 'title' && E.who() !== 'erica') W.setPlayer('erica', true);
+  if(from === 'title'){ ui.closeAll(); W.load('yard', {as:'erica'}); E.mode = 'closet'; $('c').style.visibility = 'visible'; W.resize(); }
   buildCloset(); ui.open('closet');
 }
 function buildCloset(){
@@ -111,6 +124,8 @@ $('closetback').onclick = function(){ E.sfx('click'); $('closetnote').textConten
 // ---------- help ----------
 var HELP = '<p><b>Erica</b> is a mom with secret super powers. Build her house, build her town, then live there: help the family, fix problems, and follow the story.</p>' +
  '<p><b>Touch:</b> left stick walks. Drag the picture to look around. Big buttons: Action (talk, pick up, drive), Jump, the round Power button, and \u21C4 to choose a power. The eye button switches between seeing Erica and seeing through her eyes.</p>' +
+ '<p><b>Everything does something:</b> walk up to furniture, doors, lamps, the TV, benches, swings, mailboxes, trees and more, and the Action button shows what you can do.</p>' +
+ '<p><b>Play as the family:</b> tap the face at the top (T on a keyboard, d-pad left on a controller) to be Gideon, Claire, Caleb or Corbin as the story goes on. Go into Uncle Courtnee\u2019s Game Shop on Main Street to play his five games, and to play as him too.</p>' +
  '<p><b>Keyboard:</b> W A S D walk, arrow keys look, Space jump (twice to fly), E action, F power, Q choose power, 1-0 pick a power, V camera, M map, G next story step, Esc pause.</p>' +
  '<p><b>Controller:</b> left stick walk, right stick look, A jump / up, B down, X action, RT power, RB choose power, LB next power, Y camera, Back map, D-pad up story button, Start pause. In menus: D-pad or stick to move, A to press, B to go back. In the builders, the left stick moves a pointer and A presses.</p>' +
  '<p><b>Building:</b> in Build a House, drag rooms on the grid, then add doors, windows, a garage door, a roof shape, brick, stone or siding, a chimney and a porch. More \u2192 Open a Keystone project turns a building drawn in Keystone BIM Lab (a .keystone.json file) into Erica\u2019s house or a town building; on a computer you can also drop the file onto the game. Building tools based on Mr. Morris\u2019 Keystone BIM Lab.</p>' +
@@ -141,10 +156,11 @@ function frame(ts){
   requestAnimationFrame(frame);
   var dt = Math.min(.05, (ts - last)/1000 || .016); last = ts;
   E.readInput(dt);
-  if(E.mode === 'play' && W.loaded){
+  if(E.mode === 'play' && W.loaded && ui.isOpen('arcade')){ /* inside the Game Shop: the town waits, and is not drawn */ }
+  else if(E.mode === 'play' && W.loaded){
     if(E.playing()){
       var I = E.inp;
-      if(I.hit('pause')) openPause(); else if(I.hit('map') && !W.walkMode) openMap(); else if(I.hit('pick') && E.S.pow.length && !W.walkMode) openPowers(); else if(I.hit('story')) Q.button();
+      if(I.hit('pause')) openPause(); else if(I.hit('who')) openWho(); else if(I.hit('map') && !W.walkMode) openMap(); else if(I.hit('pick') && E.S.pow.length && !W.walkMode) openPowers(); else if(I.hit('story')) Q.button();
       if(E.debug && I.hit('skip')) Q.done();
       if(E.playing()) W.update(dt);
     } else if(ui.isOpen('closet')) W.preview(dt);
