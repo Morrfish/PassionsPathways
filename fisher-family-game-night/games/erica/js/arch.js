@@ -299,14 +299,19 @@ A.house = function(plan, g0, g1, gr, opt){
   opt = opt || {}; var P = E.plan, LH = P.LH0, hw = opt.cx === undefined ? plan.w/2 : opt.cx, hh = opt.cy === undefined ? plan.h/2 : opt.cy, t = .1, H = 2.7, GH = 2.25, shell = !!opt.shell, X = plan.x || {};
   var well = P.stairCells(plan), has2 = Object.keys(plan.lv[1].f).length > 0, ext = P.EXT[plan.ext] || P.EXT[0], extM = [ext.mat, ext.col, ext.uvw || 2], res = {doors:[]};
   function fl(l, x, y){ return !!plan.lv[l].f[x + ',' + y] || (l === 1 && has2 && !!well[x + ',' + y]); }
+  // A stair well with no upstairs room over it becomes a little stair tower: walls on every open side, roofed with the upstairs.
+  var towerLv = plan.lv[1];
+  if(has2){ var te = null; for(var wk in well){ if(plan.lv[1].f[wk]) continue; var wq = wk.split(','), wx = +wq[0], wy = +wq[1];
+    [[wx, wy - 1, wx + ',' + wy + ',h'], [wx, wy + 1, wx + ',' + (wy + 1) + ',h'], [wx - 1, wy, wx + ',' + wy + ',v'], [wx + 1, wy, (wx + 1) + ',' + wy + ',v']].forEach(function(n){
+      if(fl(1, n[0], n[1]) || plan.lv[1].e[n[2]]) return; if(!te){ te = {}; for(var ek in plan.lv[1].e) te[ek] = plan.lv[1].e[ek]; } te[n[2]] = 1; }); }
+    if(te) towerLv = {f:plan.lv[1].f, e:te, it:plan.lv[1].it}; }
   for(var l = 0; l < 2; l++) (function(l){
-    var L = plan.lv[l], b = l ? g1 : g0, F = new Faces(), Y = l*LH, ic = (P.INT[plan.int[l]] || P.INT[0]).col, wp = P.WALLP[(plan.wp || [])[l] | 0] || P.WALLP[0], intM = [wp.mat || 'wall', ic, wp.mat ? wp.uvw : 0], k, pr, x, y, verts = {};
+    var L = l ? towerLv : plan.lv[l], b = l ? g1 : g0, F = new Faces(), Y = l*LH, ic = (P.INT[plan.int[l]] || P.INT[0]).col, wp = P.WALLP[(plan.wp || [])[l] | 0] || P.WALLP[0], intM = [wp.mat || 'wall', ic, wp.mat ? wp.uvw : 0], k, pr, x, y, verts = {};
     function he(x, y){ return L.e[x + ',' + y + ',h'] | 0; } function ve(x, y){ return L.e[x + ',' + y + ',v'] | 0; }
     // an upright face that borders one cell: inside paint or outside cladding (with the foundation course at the ground)
     function vf(cx, cy, axis, c, s, a, bb, y0, y1){
-      var inside = fl(l, cx, cy), room = !!plan.lv[l].f[cx + ',' + cy]; if(shell && room) return;   // room: a real room on this floor (an open stair well beside an upstairs wall is outdoors, so that wall gets cladding, not paint)
-      if(has2 && l === 0 && y1 === H && (shell || !inside)) y1 = LH;   // outside, the cladding runs unbroken up to the next storey (no slit between the floors)
-      if(axis === 'x') F.wall(room ? intM : extM, 'x', c - hw, s, a - hh, bb - hh, y0, y1); else F.wall(room ? intM : extM, 'z', c - hh, s, a - hw, bb - hw, y0, y1);
+      var inside = fl(l, cx, cy); if(shell && inside) return; if(has2 && l === 0 && y1 === H && (shell || !inside)) y1 = LH;   // outside, the cladding runs unbroken up to the next storey (no slit between the floors)
+      if(axis === 'x') F.wall(inside ? intM : extM, 'x', c - hw, s, a - hh, bb - hh, y0, y1); else F.wall(inside ? intM : extM, 'z', c - hh, s, a - hw, bb - hw, y0, y1);
       if(!inside && l === 0 && y0 === 0){ if(axis === 'x') F.wall(FND, 'x', c - hw + s*.025, s, a - hh - .025, bb - hh + .025, 0, .3); else F.wall(FND, 'z', c - hh + s*.025, s, a - hw - .025, bb - hw + .025, 0, .3); }
     }
     function trimV(axis, c, s, a, bb, y0, y1){ if(axis === 'x') F.wall(TRIM, 'x', c - hw, s, a - hh, bb - hh, y0, y1); else F.wall(TRIM, 'z', c - hh, s, a - hw, bb - hw, y0, y1); }
@@ -357,9 +362,8 @@ A.house = function(plan, g0, g1, gr, opt){
   // ---- roofs ----
   var rc = P.ROOFC[plan.roofCol] || P.ROOFC[0], roofM = [rc.mat, rc.col, rc.uvw || 2], cols = {}, key, tl = has2 ? 1 : 0, topC = {}, wingC = {}, style = P.ROOFS[plan.roof] || 'gable', slope = A.PITCH[plan.pitch === undefined ? 1 : plan.pitch] || A.PITCH[1];
   for(key in plan.lv[0].f) cols[key] = 0; for(key in plan.lv[1].f) cols[key] = 1;
-  // A stair well that is not inside an upstairs room gets no roof at all: an upper roof there would have no walls under it
-  // and float, and a lower roof would cut through the stairs. (Inside an upstairs room it is roofed with the room.)
-  if(has2) for(key in well) if(!plan.lv[1].f[key]) delete cols[key];
+  // The stair tower (a well outside the upstairs rooms) is roofed with the upstairs.
+  if(has2) for(key in well) cols[key] = 1;
   var RF = new Faces(), ry = tl*LH + H, top = ry, minx = 99, miny = 99, maxx = -1, maxy = -1;
   for(key in cols){ var q = key.split(','), cx = +q[0], cy = +q[1]; if(cols[key] === tl){ topC[key] = 1; minx = Math.min(minx, cx); maxx = Math.max(maxx, cx); miny = Math.min(miny, cy); maxy = Math.max(maxy, cy); } else wingC[key] = 1;
     if(!shell) RF.flat(['wall', 0xf4f4f4, 0], cols[key]*LH + H, -1, cx - hw, cy - hh, cx + 1 - hw, cy + 1 - hh); }
