@@ -59,4 +59,6 @@ All the numbers that shape the feel are in one table, `FNT.TUNE`, at the top of 
 
 These rules are our own design. The owner's research notes on older college football games (in the Drive folder) were used only as a checklist of what good football play should do; they contain no formulas or code from those games.
 
-Checks: `node tests/replay-check.js` plays the same game with and without replays and confirms the result is identical. `node tests/calls-check.js` confirms play calling is varied and repeatable from a seed. `node tests/movement-check.js` (needs a local web server at the repo root) confirms movement is the same at 30, 60 and 120 frames a second. Add `?debug=1` to the page address for a small panel showing player state, the last tackle and the plays called, and `?seed=123` to replay the same dice.
+The hit stick fires once per push: the right stick has to come back near the middle before it can fire again (`FNT.FLICK` in `js/input.js`).
+
+Checks: `node tests/hitstick-check.js` feeds a pretend controller through the input code. `node tests/replay-check.js` plays the same game with and without replays and confirms the result is identical. `node tests/calls-check.js` confirms play calling is varied and repeatable from a seed. `node tests/movement-check.js` (needs a local web server at the repo root) confirms movement is the same at 30, 60 and 120 frames a second. Add `?debug=1` to the page address for a small panel showing player state, the last tackle and the plays called, and `?seed=123` to replay the same dice.
