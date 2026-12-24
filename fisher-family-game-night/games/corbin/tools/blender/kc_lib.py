@@ -101,6 +101,33 @@ class Part:
         pts = [a - t*r1*0.6, a, a.lerp(b, 0.5), b, b + t*r2*0.6]
         return self.tube(pts, [r1*0.55, r1, (r1 + r2)/2, r2, r2*0.55], role, sides=sides)
 
+    def hull(self, sections, role, n=16, caps=True):
+        """A smooth body lofted along z through rounded cross-sections.
+        sections: (z, half width, bottom y, top y, roundness[, centre x]); roundness 2 is an ellipse, 4-6 a soft box."""
+        rings = []
+        for s in sections:
+            z, w, y0, y1, p = s[:5]; cx = s[5] if len(s) > 5 else 0.0; ym, hh, ring = (y0 + y1)/2, (y1 - y0)/2, []
+            for k in range(n):
+                t = (k + 0.5)/n*math.tau; c, sn = math.cos(t), math.sin(t)
+                ring.append(self.bm.verts.new((cx + w*math.copysign(abs(c)**(2.0/p), c), ym + hh*math.copysign(abs(sn)**(2.0/p), sn), z)))
+            rings.append(ring)
+        faces = []
+        for i in range(len(rings) - 1):
+            A, B = rings[i], rings[i + 1]
+            for k in range(n): faces.append(self.bm.faces.new((A[k], A[(k + 1) % n], B[(k + 1) % n], B[k])))
+        if caps: faces.append(self.bm.faces.new(list(reversed(rings[0])))); faces.append(self.bm.faces.new(rings[-1]))
+        bmesh.ops.recalc_face_normals(self.bm, faces=faces)
+        self._paint(faces, role); return self
+
+    def strip(self, pts, role, half=0.15, cx=0.0):
+        """A flat ribbon facing up along (y, z) points: the racing stripe on a hood."""
+        vs = [(self.bm.verts.new((cx - half, y, z)), self.bm.verts.new((cx + half, y, z))) for (y, z) in pts]
+        faces = [self.bm.faces.new((vs[i][0], vs[i][1], vs[i + 1][1], vs[i + 1][0])) for i in range(len(vs) - 1)]
+        bmesh.ops.recalc_face_normals(self.bm, faces=faces)
+        for f in faces:
+            if f.normal.y < 0: f.normal_flip()
+        self._paint(faces, role); return self
+
     def blob(self, balls, role, res=0.07, faces=500):
         """Metaballs melted together and turned into a smooth mesh: hair, fur, noodles. balls: (x, y, z, radius)."""
         mb = bpy.data.metaballs.new('mb'); mb.resolution = res; mb.threshold = 0.6

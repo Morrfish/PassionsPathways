@@ -305,10 +305,15 @@
   KC.makeKart = function(prof, lo){
     var R = KC.racer(prof.racer), g = new T.Group(), tilt = new T.Group(), b = new KC.Batch();
     var c1 = prof.paint || R.paint, pat = prof.pattern || 0, c2 = pat === 2 ? '#f4f4f4' : shade(c1, 0.62), dk = '#2a2c30';
-    var ki = prof.kart == null ? R.kart : prof.kart, info = BODY[ki](b, c1, c2, dk);
+    var ki = prof.kart == null ? R.kart : prof.kart, info = BODY[ki](b, c1, c2, dk), KMd = KC.KM && KC.KM[ki];
     var lift = info.lift || 0;
-    if(pat === 1 && !info.nohood){ b.add('box', 0.3, 0.04, 1.1, 0, info.hood[0] + 0.01, info.hood[1], '#f4f4f4', -(info.hood[2] || 0), 0, 0); }
-    b.add('cyl6', 0.04, 0.6, 0.04, 0, 1.0 + (info.seat || 0), 0.5, dk, 0.9, 0, 0); b.add('tor', 0.26, 0.26, 0.2, 0, 1.22 + (info.seat || 0), 0.72, dk, -0.65, 0, 0);
+    if(KMd){   // the smooth Blender body (it has its own stripe, seat and steering wheel); the code-built one above only gave the sizes
+      b = new KC.Batch(); info.seat = KMd.seat; info.hood = KMd.hood; info.rear = KMd.rear;
+      b.addModel((lo && KMd.parts.body_lo) || KMd.parts.body, KMd.pal.map(function(r){ return r === 'c1' ? c1 : r === 'c2' ? c2 : r === 'stripe' ? (pat === 1 ? '#f4f4f4' : c1) : r; }));
+    } else {
+      if(pat === 1 && !info.nohood){ b.add('box', 0.3, 0.04, 1.1, 0, info.hood[0] + 0.01, info.hood[1], '#f4f4f4', -(info.hood[2] || 0), 0, 0); }
+      b.add('cyl6', 0.04, 0.6, 0.04, 0, 1.0 + (info.seat || 0), 0.5, dk, 0.9, 0, 0); b.add('tor', 0.26, 0.26, 0.2, 0, 1.22 + (info.seat || 0), 0.72, dk, -0.65, 0, 0);
+    }
     var body = b.mesh(); tilt.add(body);
     var wset = wheelSet(tilt, KC.WHEELS[prof.wheels || 0] || KC.WHEELS[0], info);
     var rb = new KC.Batch(), hatId = prof.hat == null ? (R.hat || 0) : prof.hat, top;

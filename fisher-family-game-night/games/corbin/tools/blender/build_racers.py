@@ -101,7 +101,13 @@ def family(rid):
                 balls.append((sd*(0.4 - wob), y, -0.2, 0.14))
             balls.append((sd*0.2, hy + 0.43, 0.2, 0.12)); balls.append((sd*0.36, hy + 0.33, 0.2, 0.11))
         for j in range(9): balls.append((0, hy + 0.3 - j*0.16, -0.4 + math.sin(j*1.3)*0.03, 0.16)); balls.append((0.2, hy + 0.3 - j*0.16, -0.36, 0.14)); balls.append((-0.2, hy + 0.3 - j*0.16, -0.36, 0.14))
-        P.blob(balls, hair, res=0.06, faces=360)
+        P.blob(balls, hair, res=0.06, faces=340)
+        lite = shade(hair, 1.22)
+        for sd in (-1, 1):                                       # lighter wavy strands, so the long hair reads as waves
+            for (x0, z0, amp) in ((0.585, 0.02, 0.05), (0.56, -0.2, -0.05)):
+                P.tube([(sd*(x0 + math.sin(j)*0.012), hy + 0.22 - j*0.1, z0 - j*0.008 + math.sin(j)*amp) for j in range(13)], 0.03, lite, sides=3)
+        for (x0, ph) in ((-0.22, 0.0), (0.0, 1.6), (0.22, 3.1)):
+            P.tube([(x0 + math.sin(j + ph)*0.06, hy + 0.28 - j*0.103, -0.535 - (0.03 if x0 == 0 else 0) + (0.05 if j == 0 else 0)) for j in range(13)], 0.03, lite, sides=3)
         glasses(P, '#f0c4d6')
         A, reach = arms('suit', skin)
     elif rid == 'erica':
@@ -115,7 +121,18 @@ def family(rid):
                 balls += [(sn*0.5, hy + 0.3, cs*0.5 - 0.03, 0.16), (sn*0.59, hy + 0.06, cs*0.56 - 0.03, 0.17), (sn*0.63, hy - 0.19, cs*0.6 - 0.03, 0.175), (sn*0.56, hy - 0.4, cs*0.55 - 0.03, 0.14)]
             balls += [(sd*0.22, hy + 0.45, 0.21, 0.12), (sd*0.41, hy + 0.35, 0.12, 0.13), (sd*0.2, hy + 0.48, -0.06, 0.15)]
         balls += [(0, hy + 0.47, 0.24, 0.115), (0, hy + 0.3, -0.53, 0.16), (0, hy + 0.06, -0.59, 0.17), (0, hy - 0.19, -0.63, 0.175), (0, hy - 0.4, -0.58, 0.14)]
-        P.blob(balls, hair, res=0.05, faces=460)
+        P.blob(balls, hair, res=0.05, faces=340)
+        lite = shade(hair, 1.3); k = 0
+        for sd in (-1, 1):                                       # little lighter ringlets on the surface, so the bob reads as curls
+            for j in range(4):
+                ca = math.radians(84 + j*25); sn, cs = sd*math.sin(ca), math.cos(ca)
+                for (rad, dy, r) in ((0.59, 0.06, 0.17), (0.63, -0.19, 0.175), (0.5, 0.3, 0.16)):
+                    if dy > 0.2 and j % 2: continue
+                    d = rad + r*0.96; k += 1
+                    P.ring(r*0.52, 0.026, sn*d, hy + dy, cs*d - 0.03, lite, rot=(0, math.atan2(sn, cs), 0), a0=k*1.9, a1=k*1.9 + 4.9, seg=5, sides=3)
+        for sd in (-1, 1): P.ring(0.062, 0.024, sd*0.23, hy + 0.47, 0.315, lite, rot=(-0.6, 0, 0), a0=sd, a1=sd + 4.9, seg=5, sides=3); P.ring(0.065, 0.024, sd*0.43, hy + 0.37, 0.225, lite, rot=(-0.5, sd*0.5, 0), a0=2*sd, a1=2*sd + 4.9, seg=5, sides=3)
+        for (dy, d) in ((0.06, 0.59 + 0.163), (-0.19, 0.63 + 0.168)):
+            P.ring(0.09, 0.026, 0, hy + dy, -d, lite, rot=(0, PI, 0), a0=dy*20, a1=dy*20 + 4.9, seg=5, sides=3)
         glasses(P, '#f0c4d6')
         P.sph(0.07, 0, 1.2, 0.3, YEL, sz=0.35, seg=8, rings=5)
         A, reach = arms('suit', skin)
@@ -124,7 +141,10 @@ def family(rid):
         torso(P, w=1.06); face(P, skin, shade(hair, 0.85), mouth_z=0.05, smile=1.1)
         P.ring(0.47, 0.085, 0, hy + 0.02, -0.05, hair, rot=(PI/2 - 0.3, 0, 0), a0=PI - 0.25, a1=2*PI + 0.25, seg=12, sides=6)   # thin on top, hair round the back
         P.dome(0.52, 0, hy, 0.0, hair, rot=(PI - 0.5, 0, 0), cut=0.34, sx=0.98, sz=0.97)
-        P.dome(0.507, 0, hy + 0.01, -0.03, '#c79f80', rot=(-0.5, 0, 0), cut=0.5)                                                # very short stubble on top                                   # the beard, up the cheeks
+        P.dome(0.507, 0, hy + 0.01, -0.03, '#b88f70', rot=(-0.5, 0, 0), cut=0.42)
+        for i in range(-3, 4):                                                                                                    # thin strands combed back over the top
+            x = i*0.085; rr = math.sqrt(max(0.01, 0.515**2 - x*x))
+            P.ring(rr, 0.014, x, hy, 0, hair, rot=(0, PI/2, 0), a0=math.radians(22), a1=math.radians(128 - abs(i)*5), seg=6, sides=3)                                                # very short stubble on top                                   # the beard, up the cheeks
         P.ring(0.13, 0.03, 0, hy - 0.115, 0.485, hair, a0=0.2, a1=PI - 0.2, sy=0.45, seg=6, sides=5)                           # moustache
         A, reach = arms('suit', skin, r=0.11)
     else:   # Uncle Courtnee: shaved head, goatee, black suit with lime piping, black cap with lime trim
