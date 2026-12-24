@@ -280,9 +280,12 @@
   document.addEventListener('pointerdown', function first(){ document.removeEventListener('pointerdown', first); KC.audio(); KC.music('menu'); });
   document.addEventListener('visibilitychange', function(){ if(document.hidden && A.race && !A.paused && A.race.state === 'run') A.pause(true); });
   var t = q.get('race');
+  A.show('loading');
+  KC.loadModels(function(){
   if(KC.debug && t){   // testing shortcut: ?debug&race=<track or arena id>&mode=..&n=2&auto&speed=4
     var def = KC.TRACKS.filter(function(d){ return d.id === t; })[0] || KC.ARENAS.filter(function(d){ return d.id === t; })[0] || (/^custom\d$/.test(t) && KC.Builder.list()[+t.slice(6)] ? KC.Builder.def(KC.Builder.list()[+t.slice(6)], +t.slice(6)) : KC.TRACKS[0]);
     S.n = +(q.get('n') || 1); S.mode = q.get('mode') || 'race'; S.cls = +(q.get('cls') || 1); S.def = def; S.battle = q.get('battle') || 'balloon';
     if(S.mode === 'battle') startBattle(def); else if(S.mode === 'gp') startGP(KC.CUPS[0]); else startRace(def);
   } else A.show('title');
+  });
 })();

@@ -74,7 +74,46 @@ var KC = {};   // the game's one namespace
   var vcMat = null;
   KC.vcMat = function(){ return vcMat || (vcMat = new T.MeshLambertMaterial({vertexColors:true})); };
   Batch.prototype.mesh = function(mat){ return new T.Mesh(this.geometry(), mat || KC.vcMat()); };
+  // Add a ready-made model part (see KC.loadModels): pal is one colour per palette entry, mat an optional Matrix4.
+  Batch.prototype.addModel = function(part, pal, mat){
+    var P = part.pos, N = part.nor, C = part.ci, I = part.idx, base = this.n, n = C.length, i, lin = [];
+    for(i = 0; i < pal.length; i++){ col.set(pal[i]); lin.push(col.r, col.g, col.b); }
+    if(mat) n3.getNormalMatrix(mat);
+    for(i = 0; i < n; i++){
+      v3.set(P[i*3], P[i*3 + 1], P[i*3 + 2]); if(mat) v3.applyMatrix4(mat); this.pos.push(v3.x, v3.y, v3.z);
+      v3.set(N[i*3], N[i*3 + 1], N[i*3 + 2]); if(mat) v3.applyMatrix3(n3).normalize(); this.nor.push(v3.x, v3.y, v3.z);
+      var c = C[i]*3; this.col.push(lin[c], lin[c + 1], lin[c + 2]);
+    }
+    for(i = 0; i < I.length; i++) this.idx.push(base + I[i]);
+    this.n += n; return this;
+  };
   KC.Batch = Batch;
+
+  // ---- the smooth racer models made in Blender (tools/blender/build_racers.py -> models/racers.json).
+  // KC.RM[racer id] = {top:[y, r], sh:[x, y, z], reach, pal:[...], parts:{body, armL, armR, own?, hat2?}}.
+  // If the file cannot be loaded KC.RM stays empty and the racers are built in code as before.
+  KC.RM = {};
+  KC.loadModels = function(done){
+    var fin = false, end = function(){ if(!fin){ fin = true; done(); } };
+    function arr(s, Type){ var bin = atob(s), n = bin.length, b = new Uint8Array(n); for(var i = 0; i < n; i++) b[i] = bin.charCodeAt(i); return new Type(b.buffer); }
+    setTimeout(end, 8000);   // never hold the game up for long
+    try{
+      fetch('models/racers.json').then(function(r){ if(!r.ok) throw new Error('no models'); return r.json(); }).then(function(d){
+        var out = {};
+        Object.keys(d.racers).forEach(function(id){
+          var src = d.racers[id], m = {top:src.top, sh:src.sh, reach:src.reach, hands:src.hands, pal:src.pal, parts:{}};
+          Object.keys(src.parts).forEach(function(pn){
+            var sp = src.parts[pn], p16 = arr(sp.p, Int16Array), n8 = arr(sp.n, Int8Array), pos = new Float32Array(p16.length), nor = new Float32Array(n8.length), i;
+            for(i = 0; i < p16.length; i++) pos[i] = p16[i]/4096;
+            for(i = 0; i < n8.length; i++) nor[i] = n8[i]/127;
+            m.parts[pn] = {pos:pos, nor:nor, ci:arr(sp.c, Uint8Array), idx:arr(sp.i, Uint16Array), pivot:sp.pivot};
+          });
+          if(m.parts.body && m.parts.armL && m.parts.armR) out[id] = m;
+        });
+        KC.RM = out; end();
+      }).catch(end);
+    }catch(e){ end(); }
+  };
 
   // ---- sound: everything is made in code
   var AC = window.AudioContext || window.webkitAudioContext, ac = null, master = null, musicG = null, noiseBuf = null;
