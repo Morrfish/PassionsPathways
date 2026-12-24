@@ -165,7 +165,8 @@ G.person = function(def, opts){
     if(d.belt !== undefined){ band(b, d.belt, .98, .05, .014); if(d.bow){ b.box('plain', d.belt, .1, .97, fz + .02, .1, .07, .03); b.box('plain', d.belt, .08, .88, fz + .02, .03, .16, .02); b.box('plain', d.belt, .13, .9, fz + .02, .03, .12, .02); } }
     if(d.apron) apronParts(b, d.apron);
     if(d.scarf){ b.box('plain', d.scarf[0], 0, 1.425, .005, .3, .085, .3); for(i = 0; i < 5; i++){ b.box('plain', d.scarf[i % 2], -.09, 1.35 - i*.085, fz + .03, .085, .085, .03); if(i < 3) b.box('plain', d.scarf[(i + 1) % 2], .07, 1.36 - i*.085, fz + .028, .08, .085, .028); } }
-    if(d.hat){ b.cyl('plain', d.hat.col, 0, hy + .15*kid, 0, .33, .34, .022, 14); b.cyl('plain', d.hat.col, 0, hy + .21*kid, 0, .15, .17, .12, 12); b.cyl('plain', d.hat.band, 0, hy + .175*kid, 0, .175, .175, .035, 12); }
+    if(d.hat){ var hb = hy + r*.92;   // a sun hat: the brim rests on the hair above the forehead, the crown covers the top of the head
+      b.cyl('plain', d.hat.col, 0, hb, -.01, .33, .34, .022, 16); b.cyl('plain', d.hat.col, 0, hb + .075, -.01, r*.98, r*1.08, .15, 14); b.cyl('plain', d.hat.band, 0, hb + .03, -.01, r*1.1, r*1.1, .04, 14); }
     if(d.mask !== undefined){ g = new T.SphereGeometry(r*1.035, 16, 3, 0, Math.PI*2, 1.2, .5); g.scale(1, 1.08, 1); g.translate(0, hy, 0); b.push(g, 'plain', d.mask); }
     if(d.tiara !== undefined && !d.hat){ g = new T.TorusGeometry(r*1.2, .017, 5, 14, Math.PI); g.translate(0, hy + .03, .075*kid); b.push(g, 'plain', d.tiara); b.sph('plain', 0xff5a8a, 0, hy + .03 + r*1.2, .075*kid + .01, .03); }
     if(d.hood !== undefined){ b.sph('plain', d.hood, 0, 1.42, -.1*wide, .13, 1.25, .62, .8, 10); g = new T.TorusGeometry(.105, .034, 6, 12); g.rotateX(Math.PI/2); g.scale(1, 1, 1.05); g.translate(0, 1.415, .0); b.push(g, 'plain', d.hood); }
@@ -190,28 +191,49 @@ G.person = function(def, opts){
     g2 = new T.TorusGeometry(.042*kid, .0075, 4, 10, Math.PI*.9); g2.rotateZ(Math.PI*1.05); g2.scale(1, .68, 1); g2.rotateX(.3); g2.translate(0, my + .003, mz); b.push(g2, 'plain', 0xa8443c);
     b.box('plain', 0xa8443c, 0, my + .002, mz + .002, .082*kid, .008, .008);
   }
+  // A cap of hair (or a hat) with a real hairline: a round shell whose lower edge follows `line`, a list of [degrees round from the
+  // nose, height] pairs (height in head radii above the middle of the head). Nothing of it hangs over the forehead, brows, glasses or cheeks.
+  var HAIRLINE = {
+    short:[[0, .7], [42, .7], [60, .56], [74, .34], [106, .34], [126, -.1], [150, -.42], [180, -.5]],
+    bun:[[0, .7], [42, .68], [62, .5], [76, .32], [106, .32], [126, -.15], [150, -.45], [180, -.5]],
+    bob:[[0, .72], [36, .7], [50, .6], [60, .3], [68, -.25], [76, -.62], [180, -.66]],
+    long:[[0, .72], [36, .7], [50, .6], [60, .3], [68, -.3], [76, -.75], [180, -.8]],
+    cap:[[0, .66], [70, .62], [120, .54], [180, .46]]
+  };
+  function lineAt(line, deg){ for(var i = 1; i < line.length; i++) if(deg <= line[i][0]){ var a = line[i - 1], c = line[i]; return a[1] + (c[1] - a[1])*(deg - a[0])/(c[0] - a[0]); } return line[line.length - 1][1]; }
+  function shell(b, col, line, R, sx, sy, sz, cy, cz){
+    var g = new T.SphereGeometry(R, 28, 16); g.scale(sx, sy, sz); var p = g.attributes.position, i, x, y, z, m;
+    for(i = 0; i < p.count; i++){ x = p.getX(i); y = p.getY(i) + cy; z = p.getZ(i) + cz; m = lineAt(line, Math.abs(Math.atan2(x, z))*57.2958)*hr; if(y < m) p.setY(i, m - cy); }
+    g.computeVertexNormals(); g.translate(0, hy + cy, cz); b.push(g, 'plain', col);
+  }
   function hair(b, hc, r){
-    var st = d.style, g, i;
+    var st = d.style, g, i, covered = !!(d.cap || d.hat);
     if(st === 'curly'){   // a big round head of curls, wide at the sides and down to the jaw
       var dk = shade(hc, .86), n = 0;
-      [[.17, .4, 5, 0, .5], [.1, .92, 9, .72, .5], [-.0, 1.16, 9, 1.3, .52], [-.1, 1.14, 8, 1.36, .5], [-.19, .92, 6, 1.45, .44]].forEach(function(ring){
+      [[.17, .4, 5, 0, .5], [.1, .92, 9, .72, .5], [-.0, 1.16, 9, 1.3, .52], [-.1, 1.14, 8, 1.36, .5], [-.19, .92, 6, 1.45, .44]].forEach(function(ring, ri){
+        if(covered && ri < 2) return;   // a cap or a hat sits on top: the curls come out from under it at the sides and back
         for(i = 0; i < ring[2]; i++){ var a0 = ring[3], a = a0 + (Math.PI*2 - a0*2)*(i + (ring[3] ? .0 : .5))/(ring[3] ? ring[2] - 1 : ring[2]), q = r*ring[1];
           b.sph('plain', n++ % 3 === 1 ? dk : hc, Math.sin(a)*q*1.06, hy + ring[0]*kid, Math.cos(a)*q*(Math.cos(a) > 0 ? .86 : 1) - .012, r*ring[4]*(1 + (i % 2)*.1), 1, 1, 1, 6); } });
-      b.sph('plain', hc, 0, hy + .2*kid, -.02, r*.52); b.sph('plain', hc, 0, hy + .03, -.05, r*1.04, 1.02, 1, .98, 10); b.sph('plain', dk, -.07*kid, hy + .165*kid, .09*kid, r*.36); b.sph('plain', hc, .06*kid, hy + .17*kid, .085*kid, r*.38);
+      if(!covered){ b.sph('plain', hc, 0, hy + .2*kid, -.02, r*.52); b.sph('plain', dk, -.07*kid, hy + .165*kid, .09*kid, r*.36); b.sph('plain', hc, .06*kid, hy + .17*kid, .085*kid, r*.38); }
+      if(covered) shell(b, hc, HAIRLINE.bob, r*1.03, 1.02, 1.08, 1.02, 0, -.012); else b.sph('plain', hc, 0, hy + .03, -.05, r*1.04, 1.02, 1, .98, 10);
     }
     else if(st === 'long'){   // long wavy hair past the shoulders
-      b.sph('plain', hc, 0, hy + .04, -.02, r*1.07, 1.05, 1, 1.05, 12); b.rbox('plain', hc, 0, hy - .2, -.1*kid, .33*kid, .5, .13, .06);
+      shell(b, hc, HAIRLINE.long, r*1.075, 1.05, 1.1, 1.06, .01, -.012); b.rbox('plain', hc, 0, hy - .2, -.1*kid, .33*kid, .5, .13, .06);
+      b.sph('plain', shade(hc, .93), .05*kid, hy + .165*kid, .058*kid, r*.5, 1.5, .4, 1); b.sph('plain', hc, -.07*kid, hy + .16*kid, .045*kid, r*.42, 1.3, .4, 1);
       for(i = 0; i < 6; i++){ var wv = Math.sin(i*1.9)*.012, rr = .058 + (i % 2)*.008; b.sph('plain', i % 2 ? shade(hc, .9) : hc, -(.158*kid + wv), hy - .03 - i*.075, .03 - i*.012, rr, 1, 1.1, 1.1, 6); b.sph('plain', i % 2 ? hc : shade(hc, .9), .158*kid + wv, hy - .03 - i*.075, .03 - i*.012, rr, 1, 1.1, 1.1, 6); }
       for(i = 0; i < 4; i++) b.sph('plain', i % 2 ? shade(hc, .9) : hc, (i - 1.5)*.085*kid, hy - .44, -.11*kid, .062);
     }
-    else if(st === 'short'){ b.sph('plain', hc, 0, hy + .05, -.02, r*1.03, 1.03, .9, 1.05, 12);
-      if(d.tuft){ b.sph('plain', hc, .03*kid, hy + .135*kid, .065*kid, r*.52, 1.5, .55, 1.05); b.sph('plain', shade(hc, .92), -.06*kid, hy + .13*kid, .05*kid, r*.4, 1.3, .55, 1); }
-      else if(!d.cap) b.sph('plain', hc, 0, hy + .125*kid, .06*kid, r*.5, 1.5, .45, 1); }
+    else if(st === 'short'){ shell(b, hc, HAIRLINE.short, r*(covered ? 1.03 : 1.05), 1.03, 1.1, 1.04, .008, -.012);
+      // the fringe sits up on the hair, clear of the eyebrows
+      if(d.tuft){ b.sph('plain', hc, .03*kid, hy + .165*kid, .05*kid, r*.5, 1.5, .5, 1.05); b.sph('plain', shade(hc, .92), -.06*kid, hy + .16*kid, .04*kid, r*.4, 1.3, .5, 1); }
+      else if(!covered) b.sph('plain', hc, 0, hy + .16*kid, .045*kid, r*.48, 1.5, .42, 1); }
     else if(st === 'crown'){   // thin on top, short on the sides and back
       g = new T.SphereGeometry(r*1.04, 14, 4, Math.PI/2 + .95, Math.PI*2 - 1.9, .75, 1.15); g.scale(1, 1.08, 1); g.translate(0, hy, -.004); b.push(g, 'plain', hc);
       g = new T.SphereGeometry(r*1.012, 12, 3, 0, Math.PI*2, 0, .8); g.scale(1, 1.08, 1); g.translate(0, hy, -.018); b.push(g, 'plain', mixc(d.skin, hc, .5)); }
-    else if(st === 'bun'){ b.sph('plain', hc, 0, hy + .04, -.02, r*1.05, 1.04, .95, 1.05, 12); b.sph('plain', hc, 0, hy + .21, -.04, .08); }
-    else if(st === 'bob'){ b.sph('plain', hc, 0, hy + .03, -.02, r*1.1, 1.08, 1, 1.05, 12); b.rbox('plain', hc, 0, hy - .08, -.1, .34, .2, .1, .04); }
+    else if(st === 'bun'){ shell(b, hc, HAIRLINE.bun, r*1.055, 1.03, 1.1, 1.04, .008, -.012); b.sph('plain', hc, 0, hy + .215*kid, -.05, .08); }
+    else if(st === 'bob'){   // a chin-length bob: over the top and down past the ears, the whole face left open, a soft sweep of fringe at the hairline
+      shell(b, hc, HAIRLINE.bob, r*1.09, 1.06, 1.1, 1.06, .012, -.014); b.rbox('plain', hc, 0, hy - .06, -.1, .32, .16, .1, .04);
+      b.sph('plain', shade(hc, .95), .05, hy + .165, .06, r*.5, 1.5, .4, 1); b.sph('plain', hc, -.07, hy + .16, .045, r*.42, 1.3, .4, 1); }
     else if(st === 'bald'){ b.sph('plain', hc, 0, hy - .01, -.035, r*1.02, 1.04, .7, 1, 10); }
     else if(st === 'buzz'){ b.sph('plain', d.side || hc, 0, hy - .005, -.03, r*1.02, 1.03, .78, 1, 12); b.sph('plain', hc, 0, hy + .06, -.02, r*1.012, .93, .82, 1.0, 12); }
     if(d.beard){ g = new T.SphereGeometry(r*1.035, 14, 4, 0, Math.PI*2, 1.75, 1.1); g.scale(1, 1.1, 1.02); g.translate(0, hy, .002); b.push(g, 'plain', d.beard);
@@ -219,10 +241,15 @@ G.person = function(def, opts){
     if(d.stache || d.beard){ g = new T.TorusGeometry(.05*kid, .012, 4, 8, Math.PI*.8); g.rotateZ(Math.PI*.1); g.scale(1, .5, 1); g.translate(0, hy - .068*kid, fzs(0, -.05*kid) + (d.beard ? .012 : .002)); b.push(g, 'plain', d.beard || d.hair); }
     if(d.glasses !== undefined){ var tb = d.thick ? .0095 : .0065, gz;
       [-1, 1].forEach(function(sd){ gz = fzs(.064*kid, .018) + .018; g = new T.TorusGeometry(.04*kid, tb, 5, 12); g.scale(1.08, .92, 1); g.translate(sd*.064*kid, hy + .016, gz); b.push(g, 'plain', d.glasses);
-        if(d.style !== 'curly' && d.style !== 'long'){ var x0 = sd*.108*kid, x1 = sd*hr*1.0, z1 = .01, ln = Math.hypot(x1 - x0, gz - z1); g = new T.BoxGeometry(.01, .012, ln); g.rotateY(Math.atan2(x0 - x1, gz - z1)); g.translate((x0 + x1)/2, hy + .02, (gz + z1)/2); b.push(g, 'plain', d.glasses); } });
+        if(d.style !== 'curly'){   // the arms run round the side of the head to the ear (they used to cut straight through the temple)
+          var pts = [[.108*kid, gz]], k2; for(k2 = 1; k2 <= 3; k2++){ var aa = (.62 + (1.5 - .62)*k2/3), rr2 = hr*1.035; pts.push([Math.sin(aa)*rr2, Math.cos(aa)*rr2]); }
+          for(k2 = 0; k2 < 3; k2++){ var x0 = sd*pts[k2][0], z0 = pts[k2][1], x1 = sd*pts[k2 + 1][0], z1 = pts[k2 + 1][1], ln = Math.hypot(x1 - x0, z1 - z0) + .006; g = new T.BoxGeometry(.01, .012, ln); g.rotateY(Math.atan2(x1 - x0, z1 - z0)); g.translate((x0 + x1)/2, hy + .02, (z0 + z1)/2); b.push(g, 'plain', d.glasses); } } });
       b.box('plain', d.glasses, 0, hy + .024, fzs(.064*kid, .018) + .018, .05*kid, tb*1.6, .01); }
     if(d.studs !== undefined){ b.sph('plain', d.studs, -hr*1.0, hy - .045*kid, .012, .017); b.sph('plain', d.studs, hr*1.0, hy - .045*kid, .012, .017); }
-    if(d.cap){ b.sph('plain', d.cap, 0, hy + .07, 0, r*1.08, 1.03, .7, 1.03, 12); b.rbox('plain', d.cap, 0, hy + .08, r*1.05, .2, .025, .16, .07, .01); }
+    if(d.cap){   // a ball cap: sits on the head above the eyebrows, the hair shows under its edge, the bill comes off the front edge
+      shell(b, d.cap, HAIRLINE.cap, r*1.1, 1.03, 1.12, 1.05, .008, -.012);
+      g = new T.CylinderGeometry(r*.78, r*.78, .02, 14, 1, false, -Math.PI/2, Math.PI); g.scale(1.05, 1, 1.25); g.rotateX(.12); g.translate(0, hy + r*.66 + .004, r*.74); b.push(g, 'plain', shade(d.cap, .88));
+      b.sph('plain', shade(d.cap, .88), 0, hy + r*1.24, -.012, .018); }
   }
   var torso = part(function(b){
     b.rbox('plain', d.shirt, 0, 1.13, 0, .42*wide, .57, .25*wide, .075, .075, 4);
@@ -317,9 +344,16 @@ G.person = function(def, opts){
 // ---------- animals, vehicles, props (each one mesh, 'plain' material) ----------
 function mk(fn){ var b = new GB(); fn(b); var g = b.build(); if(g.children.length === 1){ var m = g.children[0]; g.remove(m); return m; } return g; }
 var PROPS = {
-  dog:function(b){ b.box('plain', 0xc89a5a, 0, .32, 0, .26, .26, .6); b.box('plain', 0xc89a5a, 0, .5, .36, .24, .24, .26); b.box('plain', 0x8a5a2a, 0, .46, .52, .12, .1, .12); b.box('plain', 0x8a5a2a, -.12, .62, .32, .06, .14, .08); b.box('plain', 0x8a5a2a, .12, .62, .32, .06, .14, .08); [[-.09, .22], [.09, .22], [-.09, -.22], [.09, -.22]].forEach(function(p){ b.box('plain', 0xc89a5a, p[0], .1, p[1], .08, .2, .08); }); b.box('plain', 0xc89a5a, 0, .48, -.34, .06, .22, .06); b.box('plain', 0xba0c2f, 0, .42, .24, .27, .05, .06); },
-  cat:function(b, c){ c = c || 0xe8943a; b.box('plain', c, 0, .2, 0, .16, .16, .4); b.box('plain', c, 0, .32, .24, .17, .16, .16); b.box('plain', c, -.06, .43, .24, .05, .07, .04); b.box('plain', c, .06, .43, .24, .05, .07, .04); [[-.05, .15], [.05, .15], [-.05, -.15], [.05, -.15]].forEach(function(p){ b.box('plain', c, p[0], .06, p[1], .05, .12, .05); }); b.box('plain', c, 0, .32, -.26, .04, .26, .04); b.box('plain', 0xffffff, 0, .28, .33, .08, .05, .02); },
-  raccoon:function(b){ PROPS.cat(b, 0x8a8a90); b.box('plain', 0x222222, 0, .34, .325, .17, .05, .02); b.box('plain', 0x222222, 0, .36, -.26, .05, .06, .05); },
+  dog:function(b){ b.box('plain', 0xc89a5a, 0, .32, 0, .26, .26, .6); b.box('plain', 0xc89a5a, 0, .5, .36, .24, .24, .26); b.box('plain', 0x8a5a2a, 0, .46, .52, .12, .1, .12); b.box('plain', 0x8a5a2a, -.12, .62, .32, .06, .14, .08); b.box('plain', 0x8a5a2a, .12, .62, .32, .06, .14, .08); [[-.09, .22], [.09, .22], [-.09, -.22], [.09, -.22]].forEach(function(p){ b.box('plain', 0xc89a5a, p[0], .1, p[1], .08, .2, .08); }); b.box('plain', 0xc89a5a, 0, .48, -.34, .06, .22, .06); b.box('plain', 0xba0c2f, 0, .42, .24, .27, .05, .06);
+    [-1, 1].forEach(function(sd){ b.box('plain', 0xffffff, sd*.066, .555, .491, .05, .052, .012); b.box('plain', 0x1a1410, sd*.066, .553, .497, .03, .036, .01); b.box('plain', 0x8a5a2a, sd*.066, .592, .492, .056, .012, .014); });   // eyes and brows
+    b.box('plain', 0x1a1410, 0, .5, .578, .052, .034, .02); b.box('plain', 0xe8707a, 0, .422, .575, .04, .03, .016); },
+  cat:function(b, c){ c = c || 0xe8943a; b.box('plain', c, 0, .2, 0, .16, .16, .4); b.box('plain', c, 0, .32, .24, .17, .16, .16); b.box('plain', c, -.06, .43, .24, .05, .07, .04); b.box('plain', c, .06, .43, .24, .05, .07, .04); [[-.05, .15], [.05, .15], [-.05, -.15], [.05, -.15]].forEach(function(p){ b.box('plain', c, p[0], .06, p[1], .05, .12, .05); }); b.box('plain', c, 0, .32, -.26, .04, .26, .04); b.box('plain', 0xffffff, 0, .28, .33, .08, .05, .02);
+    var dk = shade(c, .78);   // a face (eyes, nose, inner ears) and tabby stripes
+    [-1, 1].forEach(function(sd){ b.box('plain', 0xd8e86a, sd*.045, .345, .321, .036, .034, .01); b.box('plain', 0x15110e, sd*.045, .345, .326, .014, .03, .006); b.box('plain', 0xf0a8a0, sd*.06, .428, .262, .026, .04, .006); });
+    b.box('plain', 0xe8707a, 0, .303, .342, .024, .016, .008);
+    [-.12, -.02, .08].forEach(function(z){ b.box('plain', dk, 0, .245, z, .164, .08, .028); }); b.box('plain', dk, 0, .385, .24, .03, .034, .1); b.box('plain', dk, 0, .4, -.26, .044, .03, .044); b.box('plain', dk, 0, .33, -.26, .044, .03, .044); },
+  raccoon:function(b){ PROPS.cat(b, 0x8a8a90); b.box('plain', 0x222222, 0, .345, .322, .172, .05, .016); b.box('plain', 0x222222, 0, .36, -.26, .05, .06, .05);
+    [-1, 1].forEach(function(sd){ b.box('plain', 0xffffff, sd*.045, .345, .332, .03, .03, .006); b.box('plain', 0x15110e, sd*.045, .345, .336, .014, .018, .004); }); },   /* bright eyes in the mask */
   box:function(b){ b.box('plain', 0xc49a5c, 0, .25, 0, .55, .5, .45); b.box('plain', 0xe8d8a8, 0, .505, 0, .1, .01, .45); },
   log:function(b){ var g = new T.CylinderGeometry(.35, .42, 5, 8); g.rotateZ(Math.PI/2); g.translate(0, .42, 0); b.push(g, 'plain', 0x7a5230); b.sph('plain', 0x3f8f2f, 2.9, .9, 0, 1.3, 1, .8, 1); b.sph('plain', 0x4fa53a, 3.6, .8, .5, .9); b.box('plain', 0x7a5230, -1, .8, .3, .15, .7, .15); },
   generator:function(b){ b.box('plain', 0xd0a020, 0, .45, 0, 1, .7, .7); b.box('plain', 0x333333, 0, .08, 0, 1.1, .16, .8); b.cyl('plain', 0x555555, .3, .95, 0, .08, .08, .3); b.box('plain', 0x222222, -.2, .5, .36, .3, .2, .02); },
