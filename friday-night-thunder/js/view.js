@@ -3,7 +3,7 @@
 (function () {
 'use strict';
 const FNT = window.FNT = window.FNT || {}, T = window.THREE, V = FNT.view = {}, $ = id => document.getElementById(id), esc = s => FNT.esc(s);
-let R, scene, cam, stadium, field, fieldTex, ball, losLine, ftdLine, scoreCv, scoreTex, looks = [], models = {}, holders = [], sprites = {}, coaches = [], sparks = [], extras = [], crowd = null, hype = [0, 0], sadT = [0, 0], lastScore = [0, 0], G = null, camDir = 1, camSnap = true;
+let ballSh, landRing, R, scene, cam, stadium, field, fieldTex, ball, losLine, ftdLine, scoreCv, scoreTex, looks = [], models = {}, holders = [], sprites = {}, coaches = [], sparks = [], extras = [], crowd = null, hype = [0, 0], sadT = [0, 0], lastScore = [0, 0], G = null, camDir = 1, camSnap = true;
 const focus = new T.Vector3(), camPos = new T.Vector3(), look = new T.Vector3(), lookNow = new T.Vector3(), tmpV = new T.Vector3();
 const BTN_COL = { a: '#22c55e', b: '#ef4444', x: '#3b82f6', y: '#eab308', rb: '#e5e7eb' };
 
@@ -23,6 +23,9 @@ V.init = function () {
   if (FNT.assets.goalpost) { V.posts = [0, 1].map(i => { const g = FNT.assets.goalpost.clone(true); FNT.cheapen(g); g.position.z = i ? 60 : -60; g.rotation.y = i ? Math.PI : 0; scene.add(g); return g; }); }
   if (FNT.assets.ball) { ball = FNT.assets.ball.clone(true); FNT.cheapen(ball); ball.scale.setScalar(FNT.YD * 1.35); } else ball = new T.Mesh(new T.SphereGeometry(.22, 10, 8), new T.MeshLambertMaterial({ color: 0x7a4a2b }));
   scene.add(ball);
+  // the ball's shadow on the grass, and a bright ring where a pass or kick is going to come down
+  ballSh = new T.Mesh(new T.CircleGeometry(.5, 20), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .55, depthWrite: false })); ballSh.rotation.x = -Math.PI / 2; ballSh.renderOrder = 3; scene.add(ballSh);
+  landRing = new T.Mesh(new T.RingGeometry(.62, 1, 28), new T.MeshBasicMaterial({ color: 0xff4d1a, transparent: true, opacity: .95, depthWrite: false, side: T.DoubleSide })); landRing.rotation.x = -Math.PI / 2; landRing.renderOrder = 3; scene.add(landRing);
   const lm = c => new T.Mesh(new T.PlaneGeometry(53.333, .35), new T.MeshBasicMaterial({ color: c, transparent: true, opacity: .75, depthWrite: false }));
   losLine = lm(0x38bdf8); ftdLine = lm(0xfacc15); [losLine, ftdLine].forEach(l => { l.rotation.x = -Math.PI / 2; l.position.y = .04; scene.add(l); });
   scoreCv = document.createElement('canvas'); scoreCv.width = 512; scoreCv.height = 256; scoreTex = new T.CanvasTexture(scoreCv); scoreTex.flipY = false; scoreTex.encoding = T.sRGBEncoding;
@@ -207,6 +210,9 @@ V.draw = function (g, dt) {
   // the ball
   if (b.carrier && b.state === 'held') { const c = b.carrier, hc = holder(c), f = hc.face === undefined ? c.face : hc.face, s = Math.sin(f), co = Math.cos(f), thr = c.state === 'throw', low = c.state === 'down' || c.state === 'dive'; ball.position.set(hc.g.position.x + co * -.42 + s * (low ? .9 : .3), low ? .35 : thr ? 2.2 : 1.35, hc.g.position.z + s * .42 + co * (low ? .9 : .3)); ball.rotation.set(0, f, 0); }
   else { ball.position.set(b.x, b.y, b.z); if (b.state === 'air' || b.state === 'kick') { ball.rotation.set(b.state === 'kick' ? b.spin : 0, Math.atan2(b.tx - b.fx, b.tz - b.fz), b.state === 'air' ? b.spin : 0); } else if (b.state === 'loose') ball.rotation.x = b.spin; else ball.rotation.set(0, 0, 0); }
+  { const fly = b.state === 'air' || b.state === 'kick' || b.state === 'loose', aim = (b.state === 'air' || b.state === 'kick') && b.kind !== 'fg';
+    ballSh.visible = fly; if (fly) { const k = 1 + Math.min(1.6, Math.max(0, b.y) * .07); ballSh.position.set(b.x, .07, b.z); ballSh.scale.setScalar(k); ballSh.material.opacity = Math.max(.25, .6 - b.y * .012); }
+    landRing.visible = aim; if (aim) { const left = Math.max(0, 1 - b.t / Math.max(.01, b.dur)), k = 1.1 + left * 2.4; landRing.position.set(b.tx, .08, b.tz); landRing.scale.setScalar(k); } }
   const kick = G.playKind === 'kickoff' || G.playKind === 'return' || G.pat; losLine.visible = ftdLine.visible = !kick && G.phase !== 'final'; losLine.position.z = G.los; ftdLine.position.z = G.ftd; if (Math.abs(G.ftd) >= 50) ftdLine.visible = false;
   // thunder glow
   G.teams.forEach((t, i) => { const m = looks[i] && looks[i].mats.Jersey; if (m) { if (t.thunderPlays > 0) m.emissive.setRGB(.35 + Math.sin(G.t * 12) * .2, .3 + Math.sin(G.t * 12) * .15, 0); else m.emissive.setRGB(0, 0, 0); } });
