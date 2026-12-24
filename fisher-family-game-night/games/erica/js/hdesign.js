@@ -47,7 +47,7 @@ function setTool(t){
     [['chimney', 'Chimney'], ['porch', 'Front porch'], ['shutters', 'Shutters']].forEach(function(q){ ob((X[q[0]] ? '\u2714 ' : '') + q[1], !!X[q[0]], function(){ snap(); if(!plan.x) plan.x = {}; plan.x[q[0]] = plan.x[q[0]] ? 0 : 1; }); });
     lab('The porch goes at the front door. Walk through it to see them.');
   }
-  else if(t === 'door'){ ob('Door', sel.door === 2, function(){ sel.door = 2; }); ob('Garage door', sel.door === 4, function(){ sel.door = 4; }); lab(sel.door === 4 ? 'Tap two or three grid lines in a row for a wide garage door.' : 'Tap a grid line.'); }
+  else if(t === 'door'){ ob('Door', sel.door === 2, function(){ sel.door = 2; }); ob('Garage door', sel.door === 4, function(){ sel.door = 4; }); lab(sel.door === 4 ? 'Tap a wall. The garage door comes out two squares wide so the van fits. Tap the next square to make it wider.' : 'Tap a grid line.'); }
   else lab(t === 'erase' ? 'Tap or drag over things to remove them.' : t === 'wall' ? 'Tap a grid line: wall on / off. Drag to draw a long wall.' : 'Tap a grid line.');
   if(E.ui.top() === 'hdes') E.ui.refocus();
 }
@@ -88,7 +88,7 @@ cv.addEventListener('pointerdown', function(e){
   if(tool === 'room'){ if(inGrid(c)) drag = {t:'room', a:c, b:c}; }
   else if(tool === 'floor'){ if(inGrid(c)){ snap(); L.f[c.x + ',' + c.y] = sel.floor; drag = {t:'floor'}; } }
   else if(tool === 'wall'){ k = edgeOf(p); if(k){ snap(); var on = L.e[k] !== 1; if(on) L.e[k] = 1; else delete L.e[k]; drag = {t:'wall', on:on, n:on ? 1 : 0}; } }
-  else if(tool === 'door' || tool === 'window'){ k = edgeOf(p); if(k){ snap(); var v = tool === 'door' ? sel.door : 3; L.e[k] = L.e[k] === v ? 1 : v; E.sfx('drop'); } }
+  else if(tool === 'door' || tool === 'window'){ k = edgeOf(p); if(k){ snap(); var v = tool === 'door' ? sel.door : 3; if(v === 4 && L.e[k] === 4) P.noGarage(L, k); else { L.e[k] = L.e[k] === v ? 1 : v; if(v === 4) P.wideGarage(L, k); } E.sfx('drop'); } }
   else if(tool === 'item'){
     var i = itemAt(c);
     if(i >= 0 && L.it[i].t === sel.item){ snap(); var it = L.it[i], old = it.r; for(var n = 0; n < 3; n++){ it.r = (it.r + 1) % 4; if(canPlace(it, i)) break; it.r = old; } needFloor(it); E.sfx('click'); }

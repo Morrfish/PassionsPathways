@@ -85,7 +85,18 @@ P.starter = function(){
           {t:'tub', x:8, y:9, r:2}, {t:'toilet', x:10, y:7, r:3}, {t:'vanity', x:8, y:5, r:1}, {t:'couch', x:11, y:9, r:2}, {t:'toybox', x:12, y:6, r:3}, {t:'plant', x:12, y:2, r:0}];
   return p;
 };
-P.get = function(){ if(!P.cur){ var s = E.store.get('house', null); P.cur = s && s.lv ? s : P.starter(); } return P.cur; };
+// a garage door is always at least two squares wide, so the van fits: a lone one grows into the plain wall beside it
+function gNbrs(k){ var q = k.split(','), x = +q[0], y = +q[1];
+  return q[2] === 'h' ? [[(x - 1) + ',' + y + ',h', x + ',' + (y - 1) + ',v', x + ',' + y + ',v'], [(x + 1) + ',' + y + ',h', (x + 1) + ',' + (y - 1) + ',v', (x + 1) + ',' + y + ',v']]
+                      : [[x + ',' + (y - 1) + ',v', (x - 1) + ',' + y + ',h', x + ',' + y + ',h'], [x + ',' + (y + 1) + ',v', (x - 1) + ',' + (y + 1) + ',h', x + ',' + (y + 1) + ',h']]; }
+P.wideGarage = function(L, k){ var n = gNbrs(k), i; if(L.e[k] !== 4) return false;
+  for(i = 0; i < 2; i++) if(L.e[n[i][0]] === 4 && !L.e[n[i][1]] && !L.e[n[i][2]]) return false;
+  for(i = 1; i >= 0; i--) if(L.e[n[i][0]] === 1 && !L.e[n[i][1]] && !L.e[n[i][2]]){ L.e[n[i][0]] = 4; return true; }
+  return false; };
+// taking a garage door out takes the whole wide door out
+P.noGarage = function(L, k){ var todo = [k], seen = {}; while(todo.length){ var c = todo.pop(); if(seen[c] || L.e[c] !== 4) continue; seen[c] = 1; L.e[c] = 1; gNbrs(c).forEach(function(n){ todo.push(n[0]); }); } };
+P.fixGarages = function(plan){ var ch = false; plan.lv.forEach(function(L){ Object.keys(L.e).forEach(function(k){ if(L.e[k] === 4 && P.wideGarage(L, k)) ch = true; }); }); return ch; };
+P.get = function(){ if(!P.cur){ var s = E.store.get('house', null); P.cur = s && s.lv ? s : P.starter(); if(P.fixGarages(P.cur) && s && s.lv) P.save(); } return P.cur; };
 P.save = function(){ E.store.set('house', P.cur); };
 P.stairCells = function(plan){ var s = {}; plan.lv[0].it.forEach(function(it){ if(it.t === 'stairs'){ var f = P.foot(it); for(var y = 0; y < f[1]; y++) for(var x = 0; x < f[0]; x++) s[(it.x + x) + ',' + (it.y + y)] = 1; } }); return s; };
 
