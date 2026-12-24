@@ -38,7 +38,7 @@ var TY = {
     }
   },
   'catch':{
-    begin:function(st, s){ var p = W.loc(s.at, 5); st.ent = W.addEnt({prop:s.obj, x:p.x, z:p.z, rad:.5, run:{speed:s.speed || 8.5, scare:s.scare || 9, home:{x:p.x, z:p.z}, leash:s.leash || 30, t:0, dir:0, go:0}}); st.ents.push(st.ent); },
+    begin:function(st, s){ var p = W.loc(s.at, 5); st.ent = W.addEnt({prop:s.obj, x:p.x, z:p.z, rad:.5, run:{speed:s.speed || 8.5, scare:s.scare || 9, home:{x:p.x, z:p.z}, leash:s.leash || 30, t:0, dir:0, go:0, cat:s.obj === 'cat'}}); st.ents.push(st.ent); },
     target:function(st){ return st.ent; },
     caught:function(st, s, e){ if(e !== st.ent) return; E.sfx(s.obj === 'dog' ? 'bark' : 'meow'); W.sparks.burst(e.x, e.y + .6, e.z, 16, 0xffe36a, 3); e.run = null; if(s.follow){ e.follow = true; keep(e); } done(); }
   },
@@ -212,10 +212,10 @@ Q.CH = [
    {t:'talk', who:'claire', text:'Say hi to Claire', lines:L(['claire', 'happy', 'I already know where my art table goes!'])},
    {t:'talk', who:'caleb', text:'Say hi to Caleb', lines:L(['caleb', 'happy', 'The internet works. This house is officially good.'])}],
   outro:L(['erica', 'tired', 'Move-in day: done. Funny... why do my hands feel all tingly?'])},
- {title:'Something Strange', intro:L(['corbin', 'upset', 'MOM! Biscuit got out! He\u2019s running away!'], ['erica', 'worried', 'I\u2019ll get him! I just have to run faster than a beagle...']),
+ {title:'Something Strange', intro:L(['corbin', 'upset', 'MOM! Toby got out! He slipped right past my feet!'], ['erica', 'worried', 'Toby? He\u2019s an old cat, but he can still scoot. I\u2019ll get him before he\u2019s up a tree!']),
   steps:[{t:'power', p:'speed', say:L(['erica', 'surprised', 'Whoa! My feet... everything looks slow. I\u2019m FAST!'])},
-   {t:'catch', obj:'dog', at:'home.yard', follow:1, need:'speed', leash:45, text:'Switch on Super Speed and catch Biscuit'},
-   {t:'talk', who:'corbin', text:'Bring Biscuit back to Corbin', lines:L(['corbin', 'happy', 'BISCUIT! Mom, you were a blur! How did you do that?'], ['erica', 'laughing', 'Good shoes, I guess.'])}],
+   {t:'catch', obj:'cat', at:'home.yard', follow:1, need:'speed', leash:45, text:'Switch on Super Speed and catch Toby the cat'},
+   {t:'talk', who:'corbin', text:'Bring Toby back to Corbin', lines:L(['corbin', 'happy', 'TOBY! You silly old cat. Mom, you were a blur! How did you do that?'], ['erica', 'laughing', 'Good shoes, I guess.'])}],
   outro:L(['erica', 'determined', 'Okay. Something strange is going on with me. And I think I like it.'])},
  {title:'Lights Out in Arlington', town:'arlington', intro:L(['erica', 'worried', 'That storm last night was a big one. I\u2019d better check on Main Street.']),
   steps:[{t:'talk', who:'mayor', at:'main', wx:'storm', text:'Find Mayor June downtown', lines:L(['mayor', '', 'Erica! Trees are down across Main Street and the whole town has lost power!'], ['erica', 'determined', 'Stand back, June. I want to try something.'])},
@@ -303,7 +303,7 @@ Q.CH = [
   outro:L(['erica', 'tired', 'Four towns in one afternoon. I am going to sleep for a week.'])},
  {title:'Hometown Hero', intro:L(['mayor', '', 'Erica, the biggest storm anyone has ever seen is coming straight for us!'], ['erica', 'determined', 'Then it\u2019s time to use everything I\u2019ve got.']),
   steps:[{t:'spawn', prop:'tornado', at:'field', spin:5, scale:1.4, id:'tor', wx:'storm'},
-   {t:'catch', obj:'dog', at:'home.yard', follow:1, need:'speed', text:'Super Speed: Biscuit bolted in the thunder. Catch him!'},
+   {t:'catch', obj:'cat', at:'home.yard', follow:1, need:'speed', text:'Super Speed: Toby bolted in the thunder. Catch him!'},
    {t:'carry', obj:'log', heavy:1, n:2, from:'road', to:'lawn', spread:8, need:'strength', text:'Super Strength: clear the fallen trees off the road'},
    {t:'carry', obj:'cat', from:'top:watertower|elevator|church|school', to:'npc:claire', need:'flight', text:'Flight: rescue the cat from up high and bring her to Claire'},
    {t:'fix', obj:'generator', n:2, at:'main', spread:12, need:'fixit', text:'Fix-It Beam: repair the generators'},

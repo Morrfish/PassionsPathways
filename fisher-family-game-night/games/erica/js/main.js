@@ -79,10 +79,11 @@ function openMap(){
   function dot(p, col, r, lab){ var px = ox + (p.x/TW.CELL + t.w/2)*s, py = oy + (p.z/TW.CELL + t.h/2)*s; px = E.clamp(px, 6, c.width - 6); py = E.clamp(py, 6, c.height - 6); x.fillStyle = col; x.strokeStyle = '#fff'; x.lineWidth = 2; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill(); x.stroke(); if(lab){ x.fillStyle = '#fff'; x.font = 'bold 15px sans-serif'; x.textAlign = 'center'; x.strokeStyle = '#000'; x.lineWidth = 3; x.strokeText(lab, px, py - r - 4); x.fillText(lab, px, py - r - 4); } }
   if(W.gameShop) dot(W.gameShop, '#2f5ad0', 6, 'Game Shop');
   if(W.target) dot(W.target, '#ffd23a', 8, '!');
-  dot(W.pl, '#ba0c2f', 7, 'Erica');
+  dot(W.pl, '#ba0c2f', 7, (E.fam(E.who()) || {n:'Erica'}).n.replace('Uncle ', ''));
   var side = $('mapside'); side.innerHTML = '<p class="sub" style="margin:0 0 .3em">Travel to another town:</p>';
   TW.IDS.forEach(function(id){ var b = document.createElement('button'); b.className = 'btn sm' + (id === W.id ? ' alt' : ''); b.textContent = id === W.id ? TW.name(id) + ' (here)' : TW.name(id); b.disabled = id === W.id; b.onclick = function(){ M.travel(id); }; side.appendChild(b); });
   var hb = document.createElement('button'); hb.className = 'btn sm alt'; hb.textContent = 'Zip home'; hb.onclick = function(){ E.sfx('whoosh'); W.unstick(); ui.closeAll(); }; side.appendChild(hb);
+  if(E.extras) E.extras.map(dot, side);
   ui.open('map');
 }
 // ---------- closet ----------
@@ -123,17 +124,18 @@ function buildCloset(){
 $('closetback').onclick = function(){ E.sfx('click'); $('closetnote').textContent = ''; ui.close('closet'); if(closetFrom === 'title') toTitle(); };
 // ---------- help ----------
 var HELP = '<p><b>Erica</b> is a mom with secret super powers. Build her house, build her town, then live there: help the family, fix problems, and follow the story.</p>' +
- '<p><b>Touch:</b> left stick walks. Drag the picture to look around. Big buttons: Action (talk, pick up, drive), Jump, the round Power button, and \u21C4 to choose a power. The eye button switches between seeing Erica and seeing through her eyes.</p>' +
+ '<p><b>Touch:</b> left stick walks; push it past its ring to sprint. Drag the picture to look around. Big buttons: Action (talk, pick up, drive), Jump, the round Power button, and \u21C4 to choose a power. The eye button switches between seeing Erica and seeing through her eyes.</p>' +
  '<p><b>Everything does something:</b> walk up to furniture, doors, lamps, the TV, benches, swings, mailboxes, trees and more, and the Action button shows what you can do.</p>' +
- '<p><b>Play as the family:</b> tap the face at the top (T on a keyboard, d-pad left on a controller) to be Gideon, Claire, Caleb or Corbin as the story goes on. Go into Uncle Courtnee\u2019s Game Shop on Main Street to play his five games, and to play as him too.</p>' +
- '<p><b>Keyboard:</b> W A S D walk, arrow keys look, Space jump (twice to fly), E action, F power, Q choose power, 1-0 pick a power, V camera, M map, G next story step, Esc pause.</p>' +
- '<p><b>Controller:</b> left stick walk, right stick look, A jump / up, B down, X action, RT power, RB choose power, LB next power, Y camera, Back map, D-pad up story button, Start pause. In menus: D-pad or stick to move, A to press, B to go back. In the builders, the left stick moves a pointer and A presses.</p>' +
+ '<p><b>Play as the family:</b> tap the face at the top (T on a keyboard, d-pad left on a controller) to be Gideon, Claire, Caleb or Corbin as the story goes on. Go into Uncle Courtnee\u2019s Game Shop on Main Street: he has five little jobs around town, and each one you finish unlocks one of his five games. The first job also lets you play as him.</p>' +
+ '<p><b>Hidden things:</b> every town hides ten treasures, behind buildings, under trees, even on a roof. They sparkle and chime when you are close. The map has a checklist, each one fills your Heart, and a whole town\u2019s set puts a trophy on your porch.</p>' +
+ '<p><b>Keyboard:</b> W A S D walk, hold Shift to sprint, arrow keys look, Space jump (twice to fly), E action, F power, Q choose power, 1-0 pick a power, V camera, M map, G next story step, Esc pause.</p>' +
+ '<p><b>Controller:</b> left stick walk (click it to sprint), right stick look, A jump / up, B down, X action, RT power, RB choose power, LB next power, Y camera, Back map, D-pad up story button, Start pause. In menus: D-pad or stick to move, A to press, B to go back. In the builders, the left stick moves a pointer and A presses.</p>' +
  '<p><b>Building:</b> in Build a House, drag rooms on the grid, then add doors, windows, a garage door, a roof shape, brick, stone or siding, a chimney and a porch. More \u2192 Open a Keystone project turns a building drawn in Keystone BIM Lab (a .keystone.json file) into Erica\u2019s house or a town building; on a computer you can also drop the file onto the game. Building tools based on Mr. Morris\u2019 Keystone BIM Lab.</p>' +
  '<p><b>Follow the gold arrow</b> and the gold beam of light to the next thing to do. Nothing can go wrong for good: if a timer runs out you just try again.</p>';
 function openHelp(){ $('helptxt').innerHTML = HELP; ui.open('help'); }
 
 // ---------- pause ----------
-function openPause(){ E.sfx('click'); $('pTown').style.display = W.walkMode ? 'none' : ''; $('pStory').style.display = W.walkMode ? 'none' : ''; $('pMap').style.display = W.walkMode ? 'none' : ''; ui.open('pause'); }
+function openPause(){ E.sfx('click'); if(E.extras) E.extras.pauseNote(); $('pTown').style.display = W.walkMode ? 'none' : ''; $('pStory').style.display = W.walkMode ? 'none' : ''; $('pMap').style.display = W.walkMode ? 'none' : ''; ui.open('pause'); }
 function wire(id, fn){ $(id).onclick = function(e){ E.sfx('click'); fn(e); }; }
 wire('pResume', function(){ ui.close('pause'); });
 wire('pStory', openChapters); wire('pMap', openMap); wire('pCloset', function(){ ui.close('pause'); openCloset('play'); });

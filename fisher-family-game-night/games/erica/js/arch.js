@@ -216,6 +216,12 @@ function roofRect(b, rc, o, ang, y){
     trim = trim.concat(quadT(b1, q1, r1, c1), quadT(q1, b4, c4, r1), quadT(b2, q2, r2, c2), quadT(q2, b3, c3, r2));
     pushTris(b, 'plain', o.trim, orient(under, ctr[0], 1e4, ctr[2], false), 0, ang, y);
     var ov = o.ovn || 0;
+    // The underside climbs from the edge of the overhang, so over the wall it is already a little above the wall top.
+    // Carry the wall (or a trim board) up to meet it along both eaves; without this the roof looks like it floats.
+    if(ov > .01 && B > ov*2 + .2 && Al > ov*2 + .05){
+      var hE = function(a){ return a <= B*rf ? h*a/(B*rf) : h*(B - a)/(B*(1 - rf)); }, wm = o.wall || ['plain', o.trim, 0];
+      [ov, B - ov].forEach(function(cc, i){ var hh = hE(cc); if(hh < .01) return; var sk = quadT(Pp(ov, cc, 0), Pp(Al - ov, cc, 0), Pp(Al - ov, cc, hh), Pp(ov, cc, hh)), away = Pp(Al/2, i ? -1e4 : 1e4, 0); pushTris(b, wm[0], wm[1], orient(sk, away[0], away[1], away[2], false), wm[2], ang, y); });
+    }
     if(o.wall && B > ov*2 + .2){
       var hu = function(a){ return a <= B*rf ? h*a/(B*rf) : h*(B - a)/(B*(1 - rf)); };
       [ov, Al - ov].forEach(function(a, i){ var pts = [Pp(a, ov, 0), Pp(a, B - ov, 0), Pp(a, B - ov, hu(B - ov)), Pp(a, B*rf, h), Pp(a, ov, hu(ov))], tr = [[pts[0], pts[1], pts[2]], [pts[0], pts[2], pts[3]], [pts[0], pts[3], pts[4]]], away = Pp(i ? -1e4 : 1e4, B/2, 0); pushTris(b, o.wall[0], o.wall[1], orient(tr, away[0], away[1], away[2], false), o.wall[2], ang, y); });
@@ -240,6 +246,8 @@ A.roof = function(b, o){
     out.forEach(function(p){ cx += p[0]/out.length; cz += p[1]/out.length; });
     idx.forEach(function(t){ tr.push([[out[t[0]][0], th, out[t[0]][1]], [out[t[1]][0], th, out[t[1]][1]], [out[t[2]][0], th, out[t[2]][1]]]); });
     pushTris(b, o.mat, o.col, orient(tr, cx, -1e4, cz, false), o.uvw, 0, o.y);
+    // the underside too: without it the overhang is see-through from the ground and the slab looks like it floats
+    pushTris(b, 'plain', oo.trim, orient(tr.map(function(t){ return t.map(function(v){ return [v[0], 0, v[2]]; }); }), cx, 1e4, cz, false), 0, 0, o.y);
     var sg = sArea(out) > 0 ? 1 : -1;
     out.forEach(function(p, i){ var q = out[(i + 1) % out.length], t2 = quadT([p[0], 0, p[1]], [q[0], 0, q[1]], [q[0], th, q[1]], [p[0], th, p[1]]), nx = sg*(q[1] - p[1]), nz = -sg*(q[0] - p[0]), mx = (p[0] + q[0])/2, mz = (p[1] + q[1])/2; sides.push.apply(sides, orient(t2, mx - nx, th/2, mz - nz, false)); });
     pushTris(b, 'plain', oo.trim, sides, 0, 0, o.y);
@@ -296,7 +304,7 @@ A.house = function(plan, g0, g1, gr, opt){
     function he(x, y){ return L.e[x + ',' + y + ',h'] | 0; } function ve(x, y){ return L.e[x + ',' + y + ',v'] | 0; }
     // an upright face that borders one cell: inside paint or outside cladding (with the foundation course at the ground)
     function vf(cx, cy, axis, c, s, a, bb, y0, y1){
-      var inside = fl(l, cx, cy); if(shell && inside) return; if(shell && has2 && l === 0 && y1 === H) y1 = LH;
+      var inside = fl(l, cx, cy); if(shell && inside) return; if(has2 && l === 0 && y1 === H && (shell || !inside)) y1 = LH;   // outside, the cladding runs unbroken up to the next storey (no slit between the floors)
       if(axis === 'x') F.wall(inside ? intM : extM, 'x', c - hw, s, a - hh, bb - hh, y0, y1); else F.wall(inside ? intM : extM, 'z', c - hh, s, a - hw, bb - hw, y0, y1);
       if(!inside && l === 0 && y0 === 0){ if(axis === 'x') F.wall(FND, 'x', c - hw + s*.025, s, a - hh - .025, bb - hh + .025, 0, .3); else F.wall(FND, 'z', c - hh + s*.025, s, a - hw - .025, bb - hw + .025, 0, .3); }
     }
@@ -347,7 +355,10 @@ A.house = function(plan, g0, g1, gr, opt){
   })(l);
   // ---- roofs ----
   var rc = P.ROOFC[plan.roofCol] || P.ROOFC[0], roofM = [rc.mat, rc.col, rc.uvw || 2], cols = {}, key, tl = has2 ? 1 : 0, topC = {}, wingC = {}, style = P.ROOFS[plan.roof] || 'gable', slope = A.PITCH[plan.pitch === undefined ? 1 : plan.pitch] || A.PITCH[1];
-  for(key in plan.lv[0].f) cols[key] = 0; for(key in plan.lv[1].f) cols[key] = 1; if(has2) for(key in well) cols[key] = 1;
+  for(key in plan.lv[0].f) cols[key] = 0; for(key in plan.lv[1].f) cols[key] = 1;
+  // A stair well that is not inside an upstairs room gets no roof at all: an upper roof there would have no walls under it
+  // and float, and a lower roof would cut through the stairs. (Inside an upstairs room it is roofed with the room.)
+  if(has2) for(key in well) if(!plan.lv[1].f[key]) delete cols[key];
   var RF = new Faces(), ry = tl*LH + H, top = ry, minx = 99, miny = 99, maxx = -1, maxy = -1;
   for(key in cols){ var q = key.split(','), cx = +q[0], cy = +q[1]; if(cols[key] === tl){ topC[key] = 1; minx = Math.min(minx, cx); maxx = Math.max(maxx, cx); miny = Math.min(miny, cy); maxy = Math.max(maxy, cy); } else wingC[key] = 1;
     if(!shell) RF.flat(['wall', 0xf4f4f4, 0], cols[key]*LH + H, -1, cx - hw, cy - hh, cx + 1 - hw, cy + 1 - hh); }

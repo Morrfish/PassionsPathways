@@ -139,20 +139,52 @@ function nap(rec){
 function wash(rec, y, done){ snd('water'); busy(rec, 2.2, 'Stop', function(dt){ if(Math.random() < dt*16){ var p = at(rec, (Math.random() - .5)*.3, y + .15, -.1); fx(p.x, p.y, p.z, 1, 0x7ac8ff, .2, -.3); } }, function(q){ if(!q){ E.sfx('ding'); say(done, 1500); } }); }
 
 // ---------- doors: they open by themselves when somebody walks up, and can be held open or shut ----------
-function mkDoor(d){
-  var S = P.S, len = S - .32, h = 2.08*P.SY, m = G.one(function(b){ b.box('plain', d.col, len/2, h/2, 0, len, h, .07); b.sph('plain', 0xe8c860, len - .14, h*.46, .07, .05); b.sph('plain', 0xe8c860, len - .14, h*.46, -.07, .05); });
-  var hx = d.hz ? d.x - S/2 + .16 : d.x, hz = d.hz ? d.z : d.z - S/2 + .16; m.position.set(hx, d.y, hz); d.base = d.hz ? 0 : -Math.PI/2; m.rotation.y = d.base; d.mesh = addMesh(m); d.a = 0; d.hold = 0; TH.doors.push(d);
+// Doors. Each leaf hangs on a hinge at one jamb and swings AWAY from whoever walks up. It opens when somebody is close, and only
+// closes again when everybody (and the camera's line to the player) is well clear, so it never flutters. A door shut with the button
+// stays shut, and is solid, until the player opens it or walks away.
+var DOOR_OPEN = 1.5, DOOR_CLEAR = 2.4, DOOR_ANG = 1.45;
+function leafFree(d, sgn, ang){   // would the open leaf sit inside furniture or a wall on that side?
+  var len = P.S - .32, th = d.base + (d.hz ? sgn : -sgn)*ang, k, x, z, c;
+  for(k = .45; k <= 1; k += .275){ x = d.hx + Math.cos(th)*len*k; z = d.hzz - Math.sin(th)*len*k; c = W.collide(x, z, d.y + .1, .06); if(Math.abs(c[0] - x) + Math.abs(c[1] - z) > .01) return false; }
+  return true;
 }
+function mkDoor(d){
+  var S = P.S, len = S - .32, h = 2.08*P.SY, m = G.one(function(b){ b.box('plain', d.col, len/2, h/2, 0, len, h, .06); b.sph('plain', 0xe8c860, len - .14, h*.46, .06, .05); b.sph('plain', 0xe8c860, len - .14, h*.46, -.06, .05); });
+  d.hx = d.hz ? d.x - S/2 + .16 : d.x; d.hzz = d.hz ? d.z : d.z - S/2 + .16; m.position.set(d.hx, d.y + .012, d.hzz); d.base = d.hz ? 0 : -Math.PI/2; m.rotation.y = d.base; d.mesh = addMesh(m);
+  d.a = 0; d.hold = 0; d.dir = 1; d.ang = DOOR_ANG; d.linger = 0; d.max = null; d.sol.cam = 0; d.sol.soft = false; TH.doors.push(d);
+}
+function doorLimits(d){ d.max = {}; [1, -1].forEach(function(sg){ var a = 0; [DOOR_ANG, 1.1, .8].some(function(t){ if(leafFree(d, sg, t)){ a = t; return true; } return false; }); d.max[sg] = a; }); }
 function mkGarage(d){ var S = P.S, m = G.one(function(b){ b.box('plain', 0xf0f0ee, 0, d.h/2, 0, d.hz ? S : .09, d.h, d.hz ? .09 : S); for(var i = 1; i < 4; i++) b.box('plain', 0xc9cdd0, 0, d.h*i/4, 0, d.hz ? S : .13, .045, d.hz ? .13 : S); }); m.position.set(d.x, d.y, d.z); d.mesh = addMesh(m); d.a = 0; d.open = false; d.y0 = d.sol.y0; }
+function ease(t){ return t*t*(3 - 2*t); }
+// which side of the door (+1 / -1) a point is on, and how far from its middle
+function dside(d, x, z){ return (d.hz ? z - d.z : x - d.x) >= 0 ? 1 : -1; }
 function doorsStep(dt){
-  var i, j, d, n, near, S = P.S;
-  for(i = 0; i < TH.doors.length; i++){ d = TH.doors[i]; near = false;
-    if(d.hold !== -1){ if(Math.abs(pl.y - d.y) < 1.5 && Math.abs(pl.x - d.x) < 1.7 && Math.abs(pl.z - d.z) < 1.7) near = true; else for(j = 0; j < W.npcs.length; j++){ n = W.npcs[j]; if(Math.abs(n.y - d.y) < 1.5 && Math.abs(n.x - d.x) < 1.5 && Math.abs(n.z - d.z) < 1.5){ near = true; break; } } }
-    var want = d.hold === 1 || near ? 1 : 0, was = d.a; if(d.hold === -1 && near) want = 0;
-    d.a = E.clamp(d.a + (want > d.a ? 1 : -1)*dt*3.2, 0, 1); if(d.a !== was){ d.mesh.rotation.y = d.base + d.sw*d.a*1.5*(d.hz ? 1 : -1)*-1; if(was === 0 && Math.abs(pl.x - d.x) + Math.abs(pl.z - d.z) < 8) snd('door'); if(d.a === 0 && Math.abs(pl.x - d.x) + Math.abs(pl.z - d.z) < 8) snd('shut'); }
-    d.sol.soft = d.a > .15;
+  var i, j, d, n, S = P.S, cam = W.camPos ? W.camPos() : null;
+  var leaves = W.camLeaves = [];
+  for(i = 0; i < TH.doors.length; i++){ d = TH.doors[i];
+    if(!d.max) doorLimits(d);
+    var pd = Math.abs(pl.y - d.y) < 1.5 ? Math.hypot(pl.x - d.x, pl.z - d.z) : 99, best = pd, who = pl, was = d.a;
+    for(j = 0; j < W.npcs.length; j++){ n = W.npcs[j]; if(Math.abs(n.y - d.y) > 1.5) continue; var nd = Math.hypot(n.x - d.x, n.z - d.z) + .25; if(nd < best){ best = nd; who = n; } }
+    // the camera looking through the doorway at the player keeps it open, so the view never gets cut off by a closing door
+    var sees = false; if(cam && pd < 9 && !cam.fp && Math.abs(cam.y - d.y - 1.3) < 2.2){ var a0 = d.hz ? cam.z - d.z : cam.x - d.x, a1 = d.hz ? pl.z - d.z : pl.x - d.x; if(a0*a1 < 0){ var t = a0/(a0 - a1), c = d.hz ? cam.x + (pl.x - cam.x)*t - d.x : cam.z + (pl.z - cam.z)*t - d.z; if(Math.abs(c) < S/2 + .1) sees = true; } }
+    if(d.hold === -1 && pd > 3.2) d.hold = 0;                                  // a door you shut stays shut until you leave
+    var want;
+    if(d.hold === -1) want = (who !== pl && best < DOOR_OPEN) ? 1 : 0;          // family still lets itself through
+    else if(d.hold === 1){ want = 1; if(pd > 4) d.hold = 0; }
+    else if(d.a > 0){ if(best < DOOR_CLEAR || sees) d.linger = .45; else d.linger -= dt; want = d.linger > 0 ? 1 : 0; }
+    else want = best < DOOR_OPEN ? 1 : 0;
+    if(want && d.a === 0){   // starting to open: swing away from whoever is coming, as far as the room on that side allows
+      var sg = dside(d, who.x, who.z), dir = -sg; if(d.max[dir] < .8 && d.max[sg] >= .8) dir = sg; d.dir = dir; d.ang = d.max[dir] || .8; d.linger = .45;
+      if(pd < 9) snd('door'); }
+    if(want > d.a) d.a = Math.min(1, d.a + dt*3.4); else if(want < d.a){ d.a = Math.max(0, d.a - dt*2.4); if(d.a === 0 && pd < 9) snd('shut'); }
+    if(d.a !== was) d.mesh.rotation.y = d.base + (d.hz ? -d.dir : d.dir)*ease(d.a)*d.ang;
+    // shut: a wall to people and the camera. Open: nothing to either.
+    d.sol.soft = d.a > .12; d.sol.cam = d.a > .12 ? 1 : 0;
+    if(d.a > .12 && pd < 9){ var t2 = d.mesh.rotation.y; leaves.push({x:d.hx, z:d.hzz, lx:Math.cos(t2), lz:-Math.sin(t2), len:S - .32, y0:d.y, y1:d.y + 2.08*P.SY}); }
+    // never let the leaf fill the picture when the camera is right on top of it
+    if(cam && pd < 9){ var th = d.mesh.rotation.y, len = S - .32, lx = Math.cos(th), lz = -Math.sin(th), u = E.clamp((cam.x - d.hx)*lx + (cam.z - d.hzz)*lz, 0, len), q = Math.hypot(cam.x - d.hx - lx*u, cam.z - d.hzz - lz*u); d.mesh.visible = !(d.a > .05 && q < .42 && cam.y > d.y - .2 && cam.y < d.y + 2.7); } else d.mesh.visible = true;
   }
-  for(i = 0; i < TH.garages.length; i++){ d = TH.garages[i]; var t = d.open ? 1 : 0; if(d.a !== t){ d.a = E.clamp(d.a + (t > d.a ? 1 : -1)*dt*.9, 0, 1); d.mesh.scale.y = 1 - d.a*.93; d.mesh.position.y = d.y + d.a*d.h*.93; d.sol.y0 = d.a > .8 ? d.y + d.h : d.y0; } }
+  for(i = 0; i < TH.garages.length; i++){ d = TH.garages[i]; var tg = d.open ? 1 : 0; if(d.a !== tg){ d.a = E.clamp(d.a + (tg > d.a ? 1 : -1)*dt*.9, 0, 1); var e = ease(d.a); d.mesh.scale.y = 1 - e*.93; d.mesh.position.y = d.y + e*d.h*.93; d.sol.y0 = d.a > .75 ? d.y + d.h : d.y0; } }
 }
 
 // ---------- things around town ----------
@@ -193,23 +225,23 @@ var TOWN = {
   pine:{l:'Shake', go:function(th){ snd('rustle'); fx(th.x, 3, th.z, 14, 0x2f7a3a, 1.8, -.4); say(pick(['It smells like a holiday morning.', 'A pine cone drops at your feet.']), 2000); }},
   dock:{l:'Splash', go:function(th){ snd('splash'); var p = local(th, 2.6, -2); for(var i = 0; i < 4; i++) fx(p.x, .1, p.z, 8, 0x9fd8f0, 2, 3.4); TH.start({pose:'cheer', label:'Stop', t:1.2}); say(pick(['Cannonball! ...of a pebble.', 'The water is perfect today.', 'A fish jumps way out there.']), 2000); }},
   // by the house
-  door:{l:function(th){ return th.d.a > .5 ? 'Close door' : 'Open door'; }, go:function(th){ var d = th.d; d.hold = d.a > .5 ? -1 : 1; if(d.hold === -1) setTimeout(function(){ if(d.hold === -1) d.hold = 0; }, 2500); }},
+  door:{l:function(th){ return th.d.a > .5 ? 'Close door' : 'Open door'; }, go:function(th){ var d = th.d; d.hold = d.a > .5 ? -1 : 1; }},
   garage:{l:function(th){ return th.d.open ? 'Close garage' : 'Open garage'; }, go:function(th){ var o = !th.d.open; TH.garages.forEach(function(g){ g.open = o; }); snd('garage'); say(o ? 'The garage door rumbles up.' : 'The garage door rolls down.', 1600); }},
   window:{l:'Window', lo:1, go:function(th){ snd('chirp'); say(pick(['Birds are singing outside.', 'A neighbor waves from the sidewalk.', 'The yard looks nice from here.', 'Clouds shaped like a rabbit. And a tractor.']), 2000); }},
   homemail:{l:'Mail', go:function(th){ snd('mail'); var got = Math.floor(W.time/45) !== th.last; th.last = Math.floor(W.time/45); fx(th.x, 1.2, th.z, 6, 0xffffff, .5, 1); say(got ? pick(['A postcard from Grandma!', 'A letter from Uncle Courtnee: \u201CNew game at the shop. Come play!\u201D', 'A seed catalog and a pizza coupon.', 'A birthday card with a heart sticker.']) : 'Empty. The mail comes again soon.', 2600); }},
-  bowl:{l:'Fill bowl', go:function(th){ snd('pop'); fx(th.x, .25, th.z, 6, 0xc89060, .3, .5); setTimeout(function(){ E.sfx(Math.random() < .5 ? 'bark' : 'meow'); say('Somebody furry is going to be very happy.', 2000); }, 500); }},
+  bowl:{l:'Fill bowl', go:function(th){ snd('pop'); fx(th.x, .25, th.z, 6, 0xc89060, .3, .5); setTimeout(function(){ E.sfx('meow'); say('Toby is going to be one happy old cat.', 2000); }, 500); }},
   honk:{l:'Honk', lo:1, go:function(th){ snd('horn'); }}
 };
 TH.TOWN = TOWN; TH.ITEM = ITEM;
 
 // ---------- building the list when a place loads ----------
-TH.clear = function(){ TH.meshes.forEach(function(m){ m.traverse(function(c){ if(c.geometry) c.geometry.dispose(); if(c.material && c.material.map) c.material.map.dispose(); }); if(m.parent) m.parent.remove(m); }); TH.meshes = []; TH.list = []; TH.doors = []; TH.garages = []; TH.on = []; pl.act = null; };
+TH.clear = function(){ W.camLeaves = []; TH.meshes.forEach(function(m){ m.traverse(function(c){ if(c.geometry) c.geometry.dispose(); if(c.material && c.material.map) c.material.map.dispose(); }); if(m.parent) m.parent.remove(m); }); TH.meshes = []; TH.list = []; TH.doors = []; TH.garages = []; TH.on = []; pl.act = null; };
 TH.garages = [];
 TH.build = function(){
   TH.clear(); var H = W.home, L = TH.list;
   H.all.forEach(function(rec){ var d = ITEM[rec.t]; if(!d) return; rec.tv = null; rec.glow = null; rec.plates = null; rec.set = false; L.push({x:rec.x, y:rec.y, z:rec.z, hx:rec.hx, hz:rec.hz, r:.8, def:d, rec:rec, k:rec.t}); });
   H.dyn.forEach(function(d){ if(d.k === 'door'){ mkDoor(d); L.push({x:d.x, y:d.y, z:d.z, r:1.25, def:TOWN.door, d:d, k:'door', lo:1}); } else if(d.k === 'garage'){ mkGarage(d); TH.garages.push(d); L.push({x:d.x, y:d.y, z:d.z, r:1.6, def:TOWN.garage, d:d, k:'garage'}); } else if(d.k === 'window') L.push({x:d.x, y:d.y, z:d.z, r:1.05, def:TOWN.window, k:'window', lo:1}); });
-  // a mailbox and a pet bowl out front
+  // a mailbox, and Toby the cat's food and water bowls by the front door
   if(!H.empty){ var dx = H.door.x - H.door.ix, dz = H.door.z - H.door.iz, l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
     var mp = W.freeSpot(H.door.x + dx*3.2 - dz*2.2, H.door.z + dz*3.2 + dx*2.2, .4), bp = {x:H.door.x + dx*.9 + dz*1.5, z:H.door.z + dz*.9 - dx*1.5};
     addMesh(G.one(function(b){ b.box('plain', 0x7a5230, mp.x, .55, mp.z, .1, 1.1, .1); b.box('plain', 0x2f5aa8, mp.x, 1.2, mp.z, .3, .26, .5); b.box('plain', 0xba0c2f, mp.x + .17, 1.32, mp.z + .1, .03, .22, .1); b.cyl('plain', 0x3a8ae0, bp.x, .06, bp.z, .2, .24, .12, 10); b.cyl('plain', 0xc89060, bp.x, .12, bp.z, .16, .16, .03, 10); b.cyl('plain', 0xd03030, bp.x + .5, .06, bp.z, .2, .24, .12, 10); b.cyl('plain', 0x7ac8ff, bp.x + .5, .12, bp.z, .16, .16, .03, 10); }));

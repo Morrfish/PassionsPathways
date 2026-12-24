@@ -75,7 +75,7 @@ GB.prototype.pyr = function(mat, col, cx, y0, cz, sx, h, sz, uvw){ var g = new T
 GB.prototype.prism = function(mat, col, cx, y0, cz, sx, h, sz, axis, uvw){
   var a = axis === 'z', hx = (a ? sz : sx)/2, hz = (a ? sx : sz)/2, y1 = y0 + h;
   var A = [-hx, y0, hz], B = [hx, y0, hz], C = [hx, y0, -hz], D = [-hx, y0, -hz], R1 = [-hx, y1, 0], R2 = [hx, y1, 0], v = [];
-  [[A, B, R2], [A, R2, R1], [C, D, R1], [C, R1, R2], [D, A, R1], [B, C, R2]].forEach(function(t){ t.forEach(function(p){ v.push(p[0], p[1], p[2]); }); });
+  [[A, B, R2], [A, R2, R1], [C, D, R1], [C, R1, R2], [D, A, R1], [B, C, R2], [A, D, C], [A, C, B]].forEach(function(t){ t.forEach(function(p){ v.push(p[0], p[1], p[2]); }); });
   var g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.computeVertexNormals();
   if(a) g.rotateY(Math.PI/2); g.translate(cx, 0, cz); return this.push(g, mat, col, uvw);
 };

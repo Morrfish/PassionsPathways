@@ -198,10 +198,10 @@ window.addEventListener('blur', function(){ keys = {}; });
 
 // touch stick
 var stick = $('stick'), knob = stick.firstElementChild, sid = null, sv = {x:0, y:0};
-function stickSet(e){ var r = stick.getBoundingClientRect(), x = (e.clientX - r.left - r.width/2)/(r.width/2), y = (e.clientY - r.top - r.height/2)/(r.height/2), l = Math.hypot(x, y); if(l > 1){ x /= l; y /= l; } sv.x = x; sv.y = y; knob.style.transform = 'translate(' + x*60 + '%,' + y*60 + '%)'; }
+function stickSet(e){ var r = stick.getBoundingClientRect(), x = (e.clientX - r.left - r.width/2)/(r.width/2), y = (e.clientY - r.top - r.height/2)/(r.height/2), l = Math.hypot(x, y); sv.run = l > 1.25; stick.classList.toggle('run', sv.run); if(l > 1){ x /= l; y /= l; } sv.x = x; sv.y = y; knob.style.transform = 'translate(' + x*60 + '%,' + y*60 + '%)'; }
 stick.addEventListener('pointerdown', function(e){ ac(); sid = e.pointerId; try{ stick.setPointerCapture(sid); }catch(x){} stickSet(e); e.preventDefault(); });
 stick.addEventListener('pointermove', function(e){ if(e.pointerId === sid) stickSet(e); });
-function stickEnd(e){ if(e.pointerId === sid){ sid = null; sv.x = sv.y = 0; knob.style.transform = ''; } }
+function stickEnd(e){ if(e.pointerId === sid){ sid = null; sv.x = sv.y = 0; sv.run = false; stick.classList.remove('run'); knob.style.transform = ''; } }
 stick.addEventListener('pointerup', stickEnd); stick.addEventListener('pointercancel', stickEnd);
 // look by dragging on the 3D view
 var cv = $('c'), lid = null, lpx = 0, lpy = 0;
@@ -235,9 +235,9 @@ function ptr(type, el, pressed){
 }
 function getPad(){ var ps = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < ps.length; i++) if(ps[i] && ps[i].connected !== false && ps[i].buttons) return ps[i]; return null; }
 function dz(v){ return Math.abs(v) < .2 ? 0 : (v - Math.sign(v)*.2)/.8; }
-var padMove = {x:0, y:0}, padHold = {};
+var padMove = {x:0, y:0}, padHold = {}, padRun = false;
 E.pollPad = function(dt){
-  var p = getPad(); padMove.x = padMove.y = 0; padHold.jump = padHold.down = 0; inp.rx = inp.ry = 0;
+  var p = getPad(); padMove.x = padMove.y = 0; padHold.jump = padHold.down = padHold.run = 0; inp.rx = inp.ry = 0;
   if(!p) return;
   var b = function(i){ return p.buttons[i] && (p.buttons[i].pressed || p.buttons[i].value > .5); };
   var edge = function(i){ var d = b(i), was = pv[i]; pv[i] = d; return d && !was; };
@@ -248,7 +248,7 @@ E.pollPad = function(dt){
   if(E.playing()){
     hideCur(); padMove.x = ax; padMove.y = ay;
     inp.lx += rx*2.6*dt; inp.ly += ry*1.8*dt;
-    padHold.jump = b(0); padHold.down = b(1);
+    padHold.jump = b(0); padHold.down = b(1); if(edge(10)) padRun = !padRun; if(!ax && !ay) padRun = false; padHold.run = padRun;
     if(edge(0)) inp.fire('jump'); if(edge(1)) inp.fire('down'); if(edge(2)) inp.fire('act'); if(edge(3)) inp.fire('cam');
     if(edge(7)) inp.fire('pow'); if(edge(5)) inp.fire('pick'); if(edge(4)) inp.fire('next'); if(edge(6)) inp.fire('speed');
     if(edge(9)) inp.fire('pause'); if(edge(8)) inp.fire('map'); if(edge(12)) inp.fire('story'); edge(13); if(edge(14)) inp.fire('who'); edge(15);
@@ -287,8 +287,10 @@ E.readInput = function(dt){
     if(keys.ArrowLeft) inp.lx -= 2.4*dt; if(keys.ArrowRight) inp.lx += 2.4*dt; if(keys.ArrowUp) inp.ly -= 1.5*dt; if(keys.ArrowDown) inp.ly += 1.5*dt;
     x += sv.x + padMove.x; y += sv.y + padMove.y;
     var l = Math.hypot(x, y); if(l > 1){ x /= l; y /= l; }
-    inp.jump = !!(keys.Space || holdBtn.jump || padHold.jump); inp.down = !!(keys.KeyC || keys.ControlLeft || keys.ShiftLeft || holdBtn.down || padHold.down);
-  } else { inp.jump = inp.down = false; inp.hits = {}; inp.lx = inp.ly = 0; }
+    inp.jump = !!(keys.Space || holdBtn.jump || padHold.jump); inp.down = !!(keys.KeyC || keys.ControlLeft || holdBtn.down || padHold.down);
+    // Shift, a click of the left stick, or the touch stick pushed past its ring: sprint on foot (and still "down" while flying, as Shift always was)
+    inp.run = !!(keys.ShiftLeft || keys.ShiftRight || padHold.run || sv.run);
+  } else { inp.jump = inp.down = inp.run = false; inp.hits = {}; inp.lx = inp.ly = 0; }
   inp.mx = x; inp.my = y;
 };
 window.addEventListener('gamepadconnected', function(){ ui.toast('Controller connected!'); });
