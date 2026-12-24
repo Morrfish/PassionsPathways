@@ -27,7 +27,7 @@ FNT.pollInput = function () {
   const gp = navigator.getGamepads ? navigator.getGamepads() : [];
   for (let i = 0; i < 4; i++) {
     const g = gp[i]; let d = pads[i];
-    if (!g || !g.connected) { if (d) d.connected = false; continue; }
+    if (!g || !g.connected) { if (d) { d.connected = false; d.armed = false; } continue; }
     if (!d) d = pads[i] = blank('gp' + i, 'Controller ' + (i + 1));
     d.connected = true; const w = {}; BTN.forEach(b => w[b] = d[b]); const prx = d.rx, pry = d.ry;
     const B = n => !!(g.buttons[n] && (g.buttons[n].pressed || g.buttons[n].value > .4));
@@ -36,11 +36,17 @@ FNT.pollInput = function () {
     d.up = B(12) || d.my < -.6; d.down = B(13) || d.my > .6; d.left = B(14) || d.mx < -.6; d.right = B(15) || d.mx > .6;
     if (B(12) || B(13) || B(14) || B(15)) { d.mx = (B(15) ? 1 : 0) - (B(14) ? 1 : 0) || d.mx; d.my = (B(13) ? 1 : 0) - (B(12) ? 1 : 0) || d.my; }
     // the hit stick: a quick push of the right stick (or a click of it)
-    d.flick = null; const rm = Math.hypot(d.rx, d.ry), pm = Math.hypot(prx, pry);
-    if (rm > .65 && pm <= .65) d.flick = [d.rx / rm, d.ry / rm]; else if (d.rs && !w.rs) d.flick = [0, 0];
+    // It fires once per push: the stick has to come back near the middle (FLICK.rest) before it can fire again,
+    // so a stick held over, or wobbling at the edge, cannot fire twice. A short gap (FLICK.gap) stops double hits.
+    d.flick = null; const rm = Math.hypot(g.axes[2] || 0, g.axes[3] || 0), now = performance.now() / 1000;
+    if (rm <= FLICK.rest) d.armed = true;
+    if (rm >= FLICK.push && d.armed) { d.armed = false; if (now >= (d.flickAt || 0)) { d.flickAt = now + FLICK.gap; d.flick = [(g.axes[2] || 0) / rm, (g.axes[3] || 0) / rm]; } }
+    else if (d.rs && !w.rs && now >= (d.flickAt || 0)) { d.flickAt = now + FLICK.gap; d.flick = [0, 0]; }
     BTN.forEach(b => d.hit[b] = d[b] && !w[b]);
   }
 };
+const FLICK = FNT.FLICK = { push: .7, rest: .3, gap: .3 };     // how far the right stick must go, how far back it must come, and the least seconds between two flicks
+window.addEventListener('blur', () => { for (const d of FNT.devices()) d.armed = false; });   // after the window loses focus the stick must return to the middle first
 FNT.rumble = function (dev, strong, ms) {
   try { if (!dev || dev.id === 'kb') return; const g = navigator.getGamepads()[+dev.id.slice(2)]; if (g && g.vibrationActuator) g.vibrationActuator.playEffect('dual-rumble', { duration: ms || 200, strongMagnitude: strong, weakMagnitude: strong * .6 }); } catch (e) { }
 };
