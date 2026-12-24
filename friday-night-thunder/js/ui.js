@@ -79,8 +79,10 @@ U.stad = function (a, id) {
 };
 
 /* =================== play now =================== */
+const QLEN = [[2, '2 min'], [3, '3 min'], [5, '5 min'], [8, '8 min'], [12, '12 min (regulation)']];
 function play(ctx) {
   const st = S().settings, T = S().teams;
+  if (st.qv !== 2) { st.qv = 2; st.quarter = 5; FNT.store(); }            // quarters are five minutes unless you pick another length
   if (!setup || (ctx && ctx.season) || setup.season) setup = { home: (FNT.team(st.lastTeam) || T[0]).id, away: (FNT.team(st.lastAway) || T[1] || T[0]).id, mode: st.mode, quarter: st.quarter, difficulty: st.difficulty, pick: null, season: null, who: 'players' };
   if (ctx && ctx.season) Object.assign(setup, { season: ctx.season, game: ctx.game, home: ctx.game.h, away: ctx.game.a, mode: ctx.season.mode, quarter: ctx.season.quarter || st.quarter });
   const h = FNT.team(setup.home) || T[0], a = FNT.team(setup.away) || T[0], lock = !!setup.season;
@@ -94,12 +96,12 @@ function play(ctx) {
   let html = bar(lock ? setup.season.name : 'Play Now') + '<div class="vsx">' + side(a, 'away') + '<div class="mid"><div class="bolt">VS</div>' + FNT.logoHTML(a, 54) + FNT.logoHTML(h, 54) + '</div>' + side(h, 'home') + '</div>';
   if (setup.pick) html += '<div class="card" style="margin-top:12px"><h3 style="margin:0 0 8px">Pick the ' + setup.pick + ' team</h3><div class="tgrid">' + T.map(t => teamCard(t, "FNT.ui.set('" + setup.pick + "','" + t.id + "')", t.id === setup[setup.pick])).join('') + '</div></div>';
   html += '<div class="card" style="margin-top:12px"><div class="row"><label class="f">Game style' + (lock ? '<div class="in">' + MODES.find(m => m[0] === setup.mode)[1] + '</div>' : seg('mode', MODES, setup.mode)) + '</label>' +
-    '<label class="f">Quarter length' + seg('quarter', [[1, '1 min'], [2, '2 min'], [3, '3 min'], [5, '5 min'], [8, '8 min']], setup.quarter) + '</label>' +
+    '<label class="f">Quarter length' + seg('quarter', QLEN, setup.quarter) + '</label>' +
     '<label class="f">Computer skill' + seg('difficulty', [[0, 'Rookie'], [1, 'Varsity'], [2, 'All-State']], setup.difficulty) + '</label></div>' +
     '<div class="row" style="margin-top:10px"><label class="f">Who takes the field' + seg('who', [['players', 'The team'], ['mascots', 'Mascot Mash']], setup.who || 'players') + '</label>' +
     '<label class="f">Field<select onchange="FNT.ui.set(\'stadium\',this.value)">' + opt('', FNT.stadiumOf(h).name + ' (home team)', setup.stadium || '') + S().stadiums.map(x => opt(x.id, x.name, setup.stadium || '')).join('') + '</select></label></div>' +
     '<p class="muted">' + (setup.who === 'mascots' ? 'Mascot Mash: every player on the field is the school mascot. Same rules, sillier football. ' : '') + (setup.mode === 'arcade' ? 'Thunder Ball: fast 7-on-7. 20 yards for a first down, no flags, late hits are fair game, and big plays charge your Thunder meter.' : 'Classic: full 11-on-11 with real rules. 10 yards for a first down, penalties, a running clock and tougher defense.') + '</p>' +
-    '<div class="row"><button class="btn go big" onclick="FNT.ui.toLobby()">Next: pick sides ▶</button></div></div>';
+    '<div class="row"><button class="btn go big" onclick="FNT.ui.toLobby()">Next: pick sides ▶</button>' + (lock ? '' : '<button class="btn big" onclick="FNT.ui.practice()">Practice plays</button>') + '</div></div>';
   scr().innerHTML = html;
   [['home', h, -1], ['away', a, 1]].forEach(([k, t, dir]) => FNT.view.helmetShot(t, dir, url => { const e = $('helm-' + k); if (e && e.dataset.t !== t.id + url.length) { e.src = url; e.dataset.t = t.id + url.length; } }));
 }
@@ -109,10 +111,26 @@ U.set = function (k, v) {
   if (k === 'home' || k === 'away') { setup[k] = v; setup.pick = null; remember(); }
   else if (k === 'who') setup.who = v; else if (k === 'crowd3d') { S().settings.crowd3d = v; FNT.store(); const t = S().teams; FNT.view.showStadium(FNT.stadiumOf(t[0]), t[0], t[1] || t[0]); }
   else if (k === 'pick') setup.pick = setup.pick === v ? null : v;
-  else if (k === 'mode') { setup.mode = v; S().settings.mode = v; if (v === 'classic' && setup.quarter < 3) setup.quarter = 3; if (v === 'arcade' && setup.quarter > 3) setup.quarter = 2; }
+  else if (k === 'mode') { setup.mode = v; S().settings.mode = v; }
   else if (k === 'quarter' || k === 'difficulty') { setup[k] = +v; S().settings[k] = +v; }
   else if (k === 'stadium') setup.stadium = v; else if (k === 'camera') S().settings.camera = v; else if (k === 'sound') S().settings.sound = v === '1'; else if (k === 'music') S().settings.music = v === '1'; else if (k === 'replays') S().settings.replays = v === '1';
   FNT.store(); again();
+};
+/* practice: every controller plays for the home team; one play from one spot, again and again */
+const SPOTS = [[20, 'Own 20'], [50, 'Midfield'], [80, 'Their 20'], [95, 'Goal line']];
+function practicePause() {
+  const P = FNT.G().practice, b = (on, js, t) => '<button class="btn sm' + (on ? ' go' : '') + '" onclick="' + js + '">' + t + '</button>';
+  $('pause').innerHTML = '<h3>Practice</h3><div class="row" style="justify-content:center;margin-bottom:8px">' + b(P.side === 'off', "FNT.ui.prac('side','off')", 'Offense') + b(P.side === 'def', "FNT.ui.prac('side','def')", 'Defense') + '</div>' +
+    '<div class="row" style="justify-content:center;margin-bottom:8px">' + SPOTS.map(x => b(P.spot === x[0], "FNT.ui.prac('spot'," + x[0] + ')', x[1])).join('') + '</div>' +
+    controlsTable() + '<button class="btn go" onclick="FNT.G().paused=false;FNT.view.pause(false)">Resume</button><button class="btn bad" onclick="FNT.quitMatch()">Quit practice</button>';
+}
+U.prac = function (k, v) { FNT.practiceSet(k, v); practicePause(); };
+U.practice = function () {
+  if (setup.home === setup.away) return FNT.toast('Pick two different teams.');
+  const su = setup, humans = FNT.devices().map(d => ({ dev: d.id, team: 0 })); FNT.crowd(true); FNT.clearHits();
+  FNT.startMatch({ home: FNT.team(su.home), away: FNT.team(su.away), mode: su.mode, quarter: su.quarter, difficulty: su.difficulty, humans, mascots: su.who === 'mascots', practice: { side: 'off', spot: 20 },
+    stadium: (b => b && Object.assign(FNT.defaultStadium(), b))(S().stadiums.find(x => x.id === su.stadium)), onQuit: () => { FNT.crowd(false); U.back(); } });
+  practicePause(); FNT.toast('Practice: press Start to switch offense or defense, or to move the ball.');
 };
 U.toLobby = function () { if (setup.home === setup.away) return FNT.toast('Pick two different teams.'); show(lobbyScreen, []); };
 function lobbyScreen() {
@@ -365,8 +383,8 @@ function controlsTable() {
 }
 function help() {
   scr().innerHTML = bar('How to Play') + '<div class="grid g2"><div class="card"><h3>Buttons</h3>' + controlsTable() + '</div><div class="card"><h3>The hit stick</h3><p>On defense, flick the right stick toward the ball carrier (or press H on the keyboard). Your player launches. Land it and it is a big hit: the runner goes flying and may fumble. Miss and you are face down on the turf while he runs by, so save it for when you are close.</p>' +
-    '<h3>Two ways to play</h3><p><b>Thunder Ball</b> is 7-on-7 arcade football: 20 yards for a first down, short quarters, no flags, and you can still lay somebody out after the whistle. Big plays fill your Thunder meter. Fill it and your whole team gets faster and stronger for four plays.</p><p><b>Classic</b> is 11-on-11 with real rules: 10 yards for a first down, penalties (late hits cost 15 yards), punts and field goals that matter, and a clock that keeps running.</p>' +
-    '<h3>More than one player</h3><p>On the Pick Sides screen every controller chooses a team. Teammates share a side: player one is the quarterback on offense, the others are receivers, and after a catch the catcher keeps the ball. On defense everyone has a defender and can switch with A or LB / RB.</p><h3>Kicking</h3><p>Press A once to set the power, then again to set the aim. Punt and Field Goal are the last two plays in the offense list.</p></div></div>';
+    '<h3>Two ways to play</h3><p><b>Thunder Ball</b> is 7-on-7 arcade football: 20 yards for a first down, no flags, and you can still lay somebody out after the whistle. Big plays fill your Thunder meter. Fill it and your whole team gets faster and stronger for four plays.</p><p><b>Classic</b> is 11-on-11 with real rules: 10 yards for a first down, penalties (late hits cost 15 yards), punts and field goals that matter, and a clock that keeps running.</p>' +
+    '<h3>Practice</h3><p>On the Play Now screen, <b>Practice plays</b> puts you on the field with no score and no clock. Pick a play and run it; the ball comes back to the same spot with the same play ready, so one press runs it again. Press Start to switch between offense and defense or to move the ball.</p><h3>More than one player</h3><p>On the Pick Sides screen every controller chooses a team. Teammates share a side: player one is the quarterback on offense, the others are receivers, and after a catch the catcher keeps the ball. On defense everyone has a defender and can switch with A or LB / RB.</p><h3>Kicking</h3><p>Press A once to set the power, then again to set the aim. Punt and Field Goal are the last two plays in the offense list.</p></div></div>';
 }
 function settings() {
   const st = S().settings;

@@ -23,7 +23,8 @@ const TUNE = FNT.TUNE = {
   kick: { converge: 16, contain: 6, fg: [14, 36], cpuPower: .85 },   // kick coverage holds its lane until `converge` yards from the ball, outside men stay `contain` yards wide; field goal range = fg[0] + power * fg[1] * leg
   replay: { secs: 3.2, speed: .5, wait: 1.0, gap: 75 },      // instant replay: how much of the play, how slow, how long after the whistle, and the least game seconds between two replays that are not touchdowns
   loose: { chasers: 3 },                                    // how many players per team dive at a loose ball; the rest hold back
-  cpu: { repeat: .3 }
+  cpu: { repeat: .3 },
+  clock: [20, 20]                 // seconds that run off between plays when the clock was not stopped: [Thunder Ball, Classic]
 };
 // dice with a seed, so a strange play can be replayed: add ?seed=123 to the page address
 let rs = 1; const R = () => { rs = (rs + 0x6D2B79F5) | 0; let t = Math.imul(rs ^ (rs >>> 15), 1 | rs); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -40,7 +41,7 @@ const dirOf = t => t === 0 ? 1 : -1;
 FNT.startMatch = function (o) {
   const arcade = o.mode !== 'classic';
   G = FNT.match = {
-    o, arcade, size: arcade ? 7 : 11, firstDown: arcade ? 20 : 10, qLen: (o.quarter || (arcade ? 2 : 4)) * 60,
+    o, arcade, size: arcade ? 7 : 11, firstDown: arcade ? 20 : 10, qLen: (o.quarter || 5) * 60,
     teams: [o.home, o.away].map((team, i) => ({ team, i, score: 0, thunder: 0, thunderPlays: 0, humans: [], stats: { plays: 0, pass: 0, rush: 0, att: 0, comp: 0, td: 0, to: 0, sacks: 0, hits: 0, first: 0, pen: 0 }, byQ: [0, 0, 0, 0] })),
     humans: [], pstats: {}, quarter: 1, clock: 0, poss: 0, los: 0, ballX: 0, down: 1, ftd: 0, phase: 'none', phaseT: 0, t: 0, playT: 0,
     players: [], ball: { state: 'dead', x: 0, y: 1, z: 0, vx: 0, vy: 0, vz: 0, carrier: null, spin: 0 }, sel: null, plays: [null, null], meter: null, msg: null, flag: null, ot: null, paused: false, over: false, shake: 0, slow: 0, log: []
@@ -53,8 +54,13 @@ FNT.startMatch = function (o) {
   if (G.teams[1].humans.length && !G.teams[0].humans.length) G.diffAdj[0] = [-12, 0, 10][o.difficulty == null ? 1 : o.difficulty];
   FNT.view.begin(G);
   G.firstKick = 1;                       // the away team kicks off to start; the home team kicks off the second half
-  say('KICKOFF', G.teams[0].team.name + ' vs ' + G.teams[1].team.name, 2.2);
-  setupKickoff(1);
+  if (o.practice) {                      // practice: no kickoff, no clock, no score. One play from one spot, over and over
+    G.practice = { side: o.practice.side === 'def' ? 'def' : 'off', spot: o.practice.spot || 30, cur: { off: 0, def: 0 } };
+    practiceNext(); say('PRACTICE', 'Pick a play. It comes back to this spot every time.', 2.4);
+  } else {
+    say('KICKOFF', G.teams[0].team.name + ' vs ' + G.teams[1].team.name, 2.2);
+    setupKickoff(1);
+  }
   FNT.inGame = true;
 };
 FNT.endMatch = function () { FNT.inGame = false; if (G) { G.over = true; G.rp = null; } FNT.view.replayTag(null); FNT.view.end(); };
@@ -642,6 +648,7 @@ function applyFlag() {
 }
 function afterPlay() {
   const r = G.result || { type: 'incomplete' }; G.result = null; const off = G.poss, d = dirOf(off);
+  if (G.practice) return practiceNext();
   for (const T of G.teams) if (T.thunderPlays > 0 && G.playKind !== 'kickoff') { T.thunderPlays--; if (T.thunderPlays === 0) { T.thunder = 0; G.players.forEach(p => effStats(p)); } }
   const wasKick = G.playKind === 'kickoff' || G.playKind === 'return';
   // a flag on the play: the other team takes it only when that is better for them than the play
@@ -673,7 +680,7 @@ function afterPlay() {
   clockAndNext(clockRuns, false);
 }
 function clockAndNext(runs, replay) {
-  if (!G.arcade && runs && !G.ot) G.clock -= 14;
+  if (runs && !G.ot) G.clock -= TUNE.clock[G.arcade ? 0 : 1];      // the clock keeps running between plays unless the play stopped it
   if (G.clock <= 0 && !G.ot) return endQuarter();
   huddle();
 }
@@ -685,8 +692,8 @@ function endQuarter(kickTeam) {
   G.quarter++; G.clock = G.qLen; say('END OF QUARTER ' + (G.quarter - 1), '', 2); FNT.view.score();
   if (kickTeam != null) setupKickoff(kickTeam); else huddle();
 }
-function startOT() { G.ot = { n: 1, order: [0, 1], i: 0, s: [G.teams[0].score, G.teams[1].score] }; G.quarter = 5; say('OVERTIME', 'Each team gets the ball at the 25', 3); otPoss(); }
-function otPoss() { const t = G.ot.order[G.ot.i], d = dirOf(t); G.poss = t; G.los = (GOAL - 25) * d; G.ballX = 0; setDowns(true); G.changed = false; huddle(); }
+function startOT() { G.ot = { n: 1, order: [0, 1], i: 0, s: [G.teams[0].score, G.teams[1].score] }; G.quarter = 5; say('OVERTIME', 'Each team gets the ball at the 20', 3); otPoss(); }
+function otPoss() { const t = G.ot.order[G.ot.i], d = dirOf(t); G.poss = t; G.los = (GOAL - 20) * d; G.ballX = 0; setDowns(true); G.changed = false; huddle(); }
 function otNext() {
   const o = G.ot; o.i++;
   if (o.i >= 2) { if (G.teams[0].score !== G.teams[1].score) return finish(); o.n++; o.i = 0; o.order.reverse(); say('OVERTIME ' + o.n, '', 2); }
@@ -700,6 +707,21 @@ function finish() {
 }
 FNT.quitMatch = function () { if (!G) return; const o = G.o; FNT.endMatch(); o.onQuit && o.onQuit(); };
 
+/* =================== practice ===================
+   Practice puts the ball back on the same spot after every play, with the same play already highlighted, so one press
+   runs it again. Nothing counts: the score and the clock are wiped each time. */
+function practiceNext() {
+  const P = G.practice, me = G.humans.length ? G.humans[0].team : 0;
+  G.poss = P.side === 'off' ? me : 1 - me; const d = dirOf(G.poss);
+  G.los = (P.spot - GOAL) * d; G.ballX = 0; G.pat = false; G.flag = null; G.preFlag = false; G.ot = null; G.quarter = 1; G.clock = G.qLen;
+  for (const T of G.teams) { T.score = 0; T.byQ = [0, 0, 0, 0]; }
+  setDowns(true); huddle();
+}
+FNT.practiceSet = function (k, v) {
+  if (!G || !G.practice) return; G.practice[k] = k === 'spot' ? +v : v; G.paused = false; FNT.view.pause(false);
+  G.rp = null; FNT.view.replayTag(null); G.hl = null; G.result = null; FNT.view.banner(null); FNT.view.meter(null); FNT.view.patChoice(false); practiceNext();
+};
+
 /* =================== choosing plays =================== */
 function huddle() {
   clearField(); G.phase = 'huddle'; G.phaseT = 0; G.poss0 = G.poss; G.changed = false; const off = G.poss, def = 1 - off, d = dirOf(off);
@@ -709,6 +731,7 @@ function huddle() {
   G.sel = [null, null];
   G.sel[off] = { team: off, side: 'off', list: offList, cur: 0, page: 0, done: null, hu: G.teams[off].humans[0] || null };
   G.sel[def] = { team: def, side: 'def', list: defList, cur: 0, page: 0, done: null, hu: G.teams[def].humans[0] || null };
+  if (G.practice) for (const s of G.sel) s.cur = Math.min(s.list.length - 1, G.practice.cur[s.side] || 0);
   if (!G.sel[off].hu) G.sel[off].done = cpuOffense(offList, toGoal);
   if (!G.sel[def].hu) G.sel[def].done = cpuDefense(defList, toGoal);
   FNT.view.cut(); FNT.view.huddle(G.sel); FNT.view.score();
@@ -760,10 +783,11 @@ function updHuddle(dt) {
     if (!s.done) all = false;
   }
   if (all && G.phaseT > .6) {
-    const off = G.poss; G.plays[off] = G.sel[off].done; G.plays[1 - off] = G.sel[1 - off].done; G.sel = null; FNT.view.huddle(null);
+    const off = G.poss; if (G.practice) for (const s of G.sel) if (s.hu) G.practice.cur[s.side] = s.list.indexOf(s.done);
+    G.plays[off] = G.sel[off].done; G.plays[1 - off] = G.sel[1 - off].done; G.sel = null; FNT.view.huddle(null);
     lineUp(G.plays[off], G.plays[1 - off]); G.phase = 'presnap'; G.phaseT = 0; G.snapAt = 1.3 + R() * .8; FNT.view.cut();
     // classic: a jumpy lineman now and then
-    if (!G.arcade && !G.pat && R() < .03) { const on = R() < .55 ? off : 1 - off; G.flag = { on, name: on === off ? 'False Start' : 'Offside', yards: 5 }; G.phase = 'dead'; G.phaseT = 0; G.deadLen = 1.2; G.result = { type: 'none' }; FNT.sfx('whistle'); applyFlag(); G.deadLen = 2.4; G.preFlag = true; }
+    if (!G.arcade && !G.pat && !G.practice && R() < .03) { const on = R() < .55 ? off : 1 - off; G.flag = { on, name: on === off ? 'False Start' : 'Offside', yards: 5 }; G.phase = 'dead'; G.phaseT = 0; G.deadLen = 1.2; G.result = { type: 'none' }; FNT.sfx('whistle'); applyFlag(); G.deadLen = 2.4; G.preFlag = true; }
   }
 }
 function patPick(two) {
