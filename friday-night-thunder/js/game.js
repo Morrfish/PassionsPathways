@@ -17,7 +17,11 @@ const TUNE = FNT.TUNE = {
   pursuit: { look: 1.3, containOut: 2.2, deepCushion: 6, direct: 2.6 },
   qb: { lane: 1.5, lanePenalty: 2.6, lobFrom: 12 },
   pass: { lobSpeed: .8, lobHeight: [1.6, .25], height: [1.2, .16], reach: 2.7, tipRange: 1.0, tip: [.22, .003], tipPick: .12 },   // a lob is slower and higher; a defender can only tip a ball he can reach
-  zone: { deepFrom: 9, cushion: 1.5 },
+  zone: { deepFrom: 9, cushion: 1.5, hold: .6, swap: 2 },   // a zone defender sticks with the receiver he picked up for `hold` seconds, unless another is `swap` yards nearer his spot
+  spy: { out: 5, near: 5 },                                 // a spy waits until the passer leaves the pocket sideways by `out` yards or comes within `near`
+  ball: { react: [.16, .0045] },                            // seconds before a defender breaks on a thrown ball: base + per point of awareness under 100
+  kick: { converge: 16, contain: 6, fg: [14, 36], cpuPower: .85 },   // kick coverage holds its lane until `converge` yards from the ball, outside men stay `contain` yards wide; field goal range = fg[0] + power * fg[1] * leg
+  loose: { chasers: 3 },                                    // how many players per team dive at a loose ball; the rest hold back
   cpu: { repeat: .3 }
 };
 // dice with a seed, so a strange play can be replayed: add ?seed=123 to the page address
@@ -178,7 +182,7 @@ function doKick(m) {
   FNT.sfx('kick'); G.phase = 'live'; G.playT = 0; b.state = 'kick'; b.t = 0; b.fx = b.x; b.fz = b.z; b.kind = m.kind; b.carrier = null; b.kickTeam = m.team;
   const leg = .58 + m.kic / 240;
   if (m.kind === 'fg') {
-    const need = (GOAL - d * G.los) + 7, range = 24 + m.power * 40 * leg, lat = m.aim * need * .16 + (R() - .5) * 1.5;
+    const need = (GOAL - d * G.los) + 7, range = TUNE.kick.fg[0] + m.power * TUNE.kick.fg[1] * leg, lat = m.aim * need * .16 + (R() - .5) * 1.5;
     b.fz = G.los - 7 * d; b.fx = G.ballX; b.z = b.fz; b.tz = GOAL * d + 6 * d; b.tx = b.fx + (0 - b.fx) * 1 + lat * 1.15; b.dur = 1.5 + need * .012;
     b.good = range >= need && Math.abs(lat) < POST - .25; b.h = b.good ? 9 + need * .08 : (range < need ? 3.2 : 9); if (range < need) { b.tz = GOAL * d - (need - range) * d * .8; }
     b.need = need; G.players.forEach(p => { p.job = 'none'; });
@@ -357,11 +361,13 @@ function blockAI(pl, protect, downfield) {
 }
 function think(pl) {
   const b = G.ball, car = b.carrier, d = dirOf(pl.team), offD = dirOf(G.offAtSnap); pl.wantX = pl.wantZ = 0; pl.watch = null;
-  if (b.state === 'loose') { go(pl, b.x, b.z); return; }
+  if (b.state === 'loose') { const me = H(b.x - pl.x, b.z - pl.z); let closer = 0; for (const o of G.players) if (o.team === pl.team && o !== pl && o.state !== 'down' && H(b.x - o.x, b.z - o.z) < me) closer++;
+    if (closer < TUNE.loose.chasers || me < 3) go(pl, b.x, b.z); else go(pl, b.x + (pl.x - b.x) * .5, b.z - d * 4, .8); return; }
   if (b.state === 'kick') {
     if (b.kind === 'fg') return;
     if (pl.job === 'returner') { go(pl, clamp(b.tx, -HALF_W + 1, HALF_W - 1), clamp(b.tz, -GOAL - 8, GOAL + 8)); return; }
-    if (pl.team === b.kickTeam) { go(pl, b.tx + (pl.sx - b.tx) * .25, b.tz, .95); return; }
+    if (pl.team === b.kickTeam) { const K = TUNE.kick, k = clamp(1 - (Math.abs(b.tz - pl.z) - 4) / K.converge, 0, 1), wide = Math.abs(pl.sx) > 14 ? Math.sign(pl.sx) * K.contain : 0;    // stay in the lane, squeeze late; outside men keep the returner inside
+      go(pl, pl.sx + (b.tx + wide - pl.sx) * k, b.tz, .95); return; }
     go(pl, pl.sx * .7, pl.sz + (G.returner ? (G.returner.z - pl.sz) * .35 : 0), .7); return;
   }
   if (car === pl) {
@@ -372,6 +378,7 @@ function think(pl) {
   if (b.state === 'air') {
     const rem = b.dur - b.t, dl = H(b.tx - pl.x, b.tz - pl.z);
     if (pl === b.target) { go(pl, b.tx, b.tz); return; }
+    else if (pl.team !== G.offAtSnap && pl.state === 'norm' && b.t < TUNE.ball.react[0] + (100 - pl.st.awr) * TUNE.ball.react[1]) { const m = pl.man || pl.zt; if (m) go(pl, m.x + m.vx * .25, m.z + m.vz * .25); return; }    // has not seen the throw yet: stays on his man
     else if (pl.team !== G.offAtSnap && dl < 5 + pl.st.awr * .08 && pl.state === 'norm') { go(pl, b.tx, b.tz); if (!pl.ctrl && rem < .28 && dl < 2.4 && R() < .5) { pl.state = 'jump'; pl.stT = .5; pl.animT = 0; } return; }
   }
   if (car && car.team === pl.team) {
@@ -389,10 +396,12 @@ function think(pl) {
   if (pl.team !== G.offAtSnap && (behind || reading) && G.playKind !== 'kickoff') {
     if (cover && behind) pl.watch = car;                       // eyes on the passer: he backpedals and shuffles, a little slower than a sprint
     if (pl.job === 'man' && pl.man) { const m = pl.man; if (offD * (m.z - pl.z) > .5) pl.watch = null; /* beaten deep: turn and run */ go(pl, m.x + m.vx * .25, m.z + m.vz * .25 + offD * (m.z * offD > G.los * offD + 3 ? .9 : 2.5)); return; }
-    if (pl.job === 'zone') { let tx = pl.zone[0], tz = pl.zone[1]; const [r, rd] = near({ x: tx, z: tz }, G.offAtSnap, x => x.elig); if (r && rd < 9) { tx += (r.x - tx) * .6; tz += (r.z - tz) * .6 + offD * 1.2; }
+    if (pl.job === 'zone') { let tx = pl.zone[0], tz = pl.zone[1]; const [n, nd] = near({ x: tx, z: tz }, G.offAtSnap, x => x.elig); let r = pl.zt, rd = r ? H(r.x - tx, r.z - tz) : 99;
+      if (!r || rd > 9 || (n !== r && G.playT > (pl.ztT || 0) && nd < rd - TUNE.zone.swap)) { r = n; rd = nd; if (pl.zt !== n) { pl.zt = n; pl.ztT = G.playT + TUNE.zone.hold; } }
+      if (r && rd < 9) { tx += (r.x - tx) * .6; tz += (r.z - tz) * .6 + offD * 1.2; }
       if (offD * (pl.zone[1] - G.los) > TUNE.zone.deepFrom) { let dz = offD * pl.zone[1]; for (const o of G.players) if (o.team === G.offAtSnap && o.elig && Math.abs(o.x - pl.zone[0]) < 12) dz = Math.max(dz, offD * o.z + TUNE.zone.cushion); tz = offD * dz; }    // a deep zone never lets a receiver in its area get behind it
       go(pl, tx, tz, .85); return; }
-    if (pl.job === 'spy') { go(pl, car.x, G.los + offD * 3.5, .8); if (H(car.x - pl.x, car.z - pl.z) < 5) chase(pl, car); return; }
+    if (pl.job === 'spy') { if (Math.abs(car.x - G.ballX) > TUNE.spy.out || H(car.x - pl.x, car.z - pl.z) < TUNE.spy.near) chase(pl, car); else { pl.watch = car; go(pl, car.x, G.los + offD * 3.5, .8); } return; }
   }
   pursue(pl, car);
   if (!pl.ctrl && pl.state === 'norm') {
@@ -713,7 +722,8 @@ function cpuOffense(list, toGoal) {
   const T = G.teams[G.poss], oc = FNT.coach(T.team, 'Offensive Coordinator'), hc = FNT.coach(T.team, 'Head Coach'), d = dirOf(G.poss), togo = d * (G.ftd - G.los);
   const diff = T.score - G.teams[1 - G.poss].score, late = G.quarter >= 4 && G.clock < 90;
   if (G.down === 4 && !G.pat) {
-    const fgOK = toGoal <= 31, go = togo <= 1.5 && hc.aggr > 45 || togo <= 4 && hc.aggr > 75 || (late && diff < 0 && (diff < -3 || !fgOK)) || (G.arcade && (togo <= 6 || toGoal < 55)) || G.ot && !fgOK;
+    const kk = Math.max.apply(null, T.team.roster.map(p => p.pos === 'K' ? p.stats.kic : 40)), fgOK = toGoal + 7 <= TUNE.kick.fg[0] + TUNE.kick.cpuPower * TUNE.kick.fg[1] * (.58 + kk / 240),   // inside this kicker's practical range
+      go = togo <= 1.5 && hc.aggr > 45 || togo <= 4 && hc.aggr > 75 || (late && diff < 0 && (diff < -3 || !fgOK)) || (G.arcade && (togo <= 6 || toGoal < 55)) || G.ot && !fgOK;
     if (fgOK && !(late && diff < -3) && !(go && togo <= 1.5 && toGoal < 4)) return list.find(p => p.kind === 'fg');
     if (!go) return list.find(p => p.kind === 'punt');
   }
@@ -811,6 +821,6 @@ function debugPanel() {
   const c = G.ball.carrier, me = (G.humans[0] && G.humans[0].pl) || c, row = p => p ? p.d.name + ' #' + p.d.num + ' ' + p.d.pos + '  state ' + p.state + '  job ' + p.job + (p.role ? '/' + p.role : '') + '  speed ' + H(p.vx, p.vz).toFixed(1) + ' of ' + p.maxV.toFixed(1) + '  wants ' + p.wantX.toFixed(2) + ',' + p.wantZ.toFixed(2) : '-';
   dbgEl.textContent = 'seed ' + G.seed + '   phase ' + G.phase + '   play ' + (G.playKind || '') + '\nyou:     ' + row(me) + '\ncarrier: ' + row(c) + '\ncontact: ' + G.dbg.last + '   (made ' + G.dbg.made + ', missed ' + G.dbg.miss + ')\n' + G.dbg.call.join('\n');
 }
-FNT.dev = { movePlayers, effStats, tryTackle, meet };      // hooks for the checks in tests/, not used by the game
+FNT.dev = { movePlayers, effStats, tryTackle, meet, weighted };      // hooks for the checks in tests/, not used by the game
 FNT.patPick = two => { if (G && G.phase === 'pat') patPick(two); };
 })();
