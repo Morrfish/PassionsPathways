@@ -47,6 +47,8 @@ function runPath(kind, x) {
     case 'drawR': return [[x, -4], [2, 0], [3, 40]];
     case 'counterR': return [[x - 2, -4], [3, -2], [6, 4], [7, 40]];
     case 'counterL': return [[x + 2, -4], [-3, -2], [-6, 4], [-7, 40]];
+    case 'optR': return [[8, -5], [14, -2], [16, 40]];      // option: the back trails the quarterback to this side, ready for the pitch
+    case 'optL': return [[-8, -5], [-14, -2], [-16, 40]];
   }
   return [[0, 5], [0, 40]];
 }
@@ -67,18 +69,18 @@ const F11 = {
 /* a play is written short: [name, kind, formation, [job for each skill spot, in order, after the line and QB]]
    skill jobs: a route name, 'block', or 'run:<run name>' */
 function buildOff(size, id, name, kind, form, jobs) {
-  const F = (size === 7 ? F7 : F11)[form], slots = []; let j = 0;
+  const F = (size === 7 ? F7 : F11)[form], slots = []; let j = 0, opt = 0;
   for (const [pos, x, y] of F) {
     if (pos === 'OL') slots.push({ pos, x, y, job: 'block' });
     else if (pos === 'QB') slots.push({ pos, x, y, job: 'qb' });
     else {
       const jb = jobs[j++] || 'block';
       if (jb === 'block') slots.push({ pos, x, y, job: 'block' });
-      else if (jb.startsWith('run:')) slots.push({ pos, x, y, job: 'run', path: runPath(jb.slice(4), x) });
+      else if (jb.startsWith('run:')) { if (jb === 'run:optR') opt = 1; if (jb === 'run:optL') opt = -1; slots.push({ pos, x, y, job: 'run', path: runPath(jb.slice(4), x) }); }
       else slots.push({ pos, x, y, job: 'route', path: route(jb, x, y) });
     }
   }
-  return { id, name, side: 'off', size, kind, form, slots };
+  const play = { id, name, side: 'off', size, kind, form, slots }; if (opt) play.opt = opt; return play;
 }
 const OFF7 = [
   ['Four Streaks', 'pass', 'spread', ['fly', 'fly', 'seam']], ['Slant Flood', 'pass', 'spread', ['slant', 'slant', 'flat']],
@@ -89,7 +91,8 @@ const OFF7 = [
   ['TE Pop', 'pass', 'power', ['seam', 'post', 'flat']], ['Screen Left', 'pass', 'spread', ['fly', 'fly', 'screen']],
   ['Power Dive', 'run', 'power', ['block', 'fly', 'run:dive']], ['Sweep Right', 'run', 'power', ['block', 'slant', 'run:sweepR']],
   ['Sweep Left', 'run', 'power', ['block', 'fly', 'run:sweepL']], ['Gun Draw', 'run', 'spread', ['fly', 'fly', 'run:drawR']],
-  ['Off Tackle', 'run', 'power', ['block', 'out', 'run:offR']], ['Counter', 'run', 'power', ['block', 'fly', 'run:counterL']]
+  ['Off Tackle', 'run', 'power', ['block', 'out', 'run:offR']], ['Counter', 'run', 'power', ['block', 'fly', 'run:counterL']],
+  ['Option Right', 'run', 'spread', ['fly', 'fly', 'run:optR']], ['Option Left', 'run', 'twins', ['fly', 'fly', 'run:optL']]
 ];
 const OFF11 = [
   ['I Dive', 'run', 'iform', ['block', 'fly', 'fly', 'block', 'run:dive']], ['I Off Tackle', 'run', 'iform', ['block', 'fly', 'slant', 'block', 'run:offR']],
@@ -101,7 +104,8 @@ const OFF11 = [
   ['Gun Flood', 'pass', 'shotgun', ['out', 'post', 'corner', 'in', 'flat']], ['Gun Mesh', 'pass', 'shotgun', ['drag', 'dig', 'comeback', 'cross', 'wheel']],
   ['Spread Streaks', 'pass', 'spread', ['seam', 'fly', 'fly', 'seam', 'swing']], ['Spread Outs', 'pass', 'spread', ['out', 'curl', 'curl', 'out', 'drag']],
   ['Spread Post Corner', 'pass', 'spread', ['corner', 'post', 'post', 'corner', 'flat']], ['Spread Screen', 'pass', 'spread', ['fly', 'fly', 'fly', 'in', 'screen']],
-  ['TE Cross', 'pass', 'wing', ['cross', 'corner', 'post', 'flat', 'block']]
+  ['TE Cross', 'pass', 'wing', ['cross', 'corner', 'post', 'flat', 'block']],
+  ['Gun Option Right', 'run', 'shotgun', ['block', 'fly', 'fly', 'slant', 'run:optR']], ['Spread Option Left', 'run', 'spread', ['fly', 'fly', 'fly', 'fly', 'run:optL']]
 ];
 
 /* ----- defense: [pos, x, y, job, zone point] ----- */
