@@ -304,8 +304,9 @@ A.house = function(plan, g0, g1, gr, opt){
     function he(x, y){ return L.e[x + ',' + y + ',h'] | 0; } function ve(x, y){ return L.e[x + ',' + y + ',v'] | 0; }
     // an upright face that borders one cell: inside paint or outside cladding (with the foundation course at the ground)
     function vf(cx, cy, axis, c, s, a, bb, y0, y1){
-      var inside = fl(l, cx, cy); if(shell && inside) return; if(has2 && l === 0 && y1 === H && (shell || !inside)) y1 = LH;   // outside, the cladding runs unbroken up to the next storey (no slit between the floors)
-      if(axis === 'x') F.wall(inside ? intM : extM, 'x', c - hw, s, a - hh, bb - hh, y0, y1); else F.wall(inside ? intM : extM, 'z', c - hh, s, a - hw, bb - hw, y0, y1);
+      var inside = fl(l, cx, cy), room = !!plan.lv[l].f[cx + ',' + cy]; if(shell && room) return;   // room: a real room on this floor (an open stair well beside an upstairs wall is outdoors, so that wall gets cladding, not paint)
+      if(has2 && l === 0 && y1 === H && (shell || !inside)) y1 = LH;   // outside, the cladding runs unbroken up to the next storey (no slit between the floors)
+      if(axis === 'x') F.wall(room ? intM : extM, 'x', c - hw, s, a - hh, bb - hh, y0, y1); else F.wall(room ? intM : extM, 'z', c - hh, s, a - hw, bb - hw, y0, y1);
       if(!inside && l === 0 && y0 === 0){ if(axis === 'x') F.wall(FND, 'x', c - hw + s*.025, s, a - hh - .025, bb - hh + .025, 0, .3); else F.wall(FND, 'z', c - hh + s*.025, s, a - hw - .025, bb - hw + .025, 0, .3); }
     }
     function trimV(axis, c, s, a, bb, y0, y1){ if(axis === 'x') F.wall(TRIM, 'x', c - hw, s, a - hh, bb - hh, y0, y1); else F.wall(TRIM, 'z', c - hh, s, a - hw, bb - hw, y0, y1); }
