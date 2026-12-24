@@ -303,13 +303,45 @@ for n, box in (("claire-pitch-0", (240, 115, 318, 212)), ("claire-pitch-1", (225
 #   pitch-<name>.png : ready, wind-up, stride, release, follow-through, reaction after a hit   -> pitch-<name>-0..5
 #   bat-<name>.png   : stance, start of swing, contact, follow-through, miss, cheer            -> bat-<name>-0..5
 # A sheet that is not in the art folder is skipped and the game keeps its stand-in. Within a sheet every pose keeps its
-# real size against the others (the tallest pose becomes 300 px), and the manifest remembers where the feet are.
+# real size against the others (the tallest pose becomes 300 px), every pose stands on its lowest foot, and the manifest
+# remembers [legs x, height] for each, plus where the loose ball is in the release pose. The loose ball itself is cut away
+# (the game throws its own).
+from PIL import ImageDraw
+def legs_x(c):
+    """Middle of the legs across a cropped figure (0..1): the middle of everything in its bottom fifth. Steadier than one
+    foot when a pose steps forward, so the body stays put from frame to frame."""
+    b = c.crop((0, int(c.height * .8), c.width, c.height)).getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox()
+    return (b[0] + b[2]) / 2 / c.width if b else .5
+def loose_ball(cell):
+    """The softball painted loose beside the figure in the release pose: (x, y, radius) in cell pixels, or None.
+    It is the only bright yellow thing in these pictures."""
+    import numpy as np
+    a = np.array(cell).astype(int)
+    y = (a[..., 3] > 200) & (a[..., 0] > 215) & (a[..., 1] > 195) & (a[..., 2] < 115)
+    if y.sum() < 150: return None
+    ys, xs = np.nonzero(y); cx, cy = float(np.median(xs)), float(np.median(ys))
+    near = (np.abs(xs - cx) < 45) & (np.abs(ys - cy) < 45)
+    return float(xs[near].mean()), float(ys[near].mean()), float((near.sum() / math.pi) ** .5)
 def pose_sheet(kind, who):
     im = load("%s-%s.png" % (kind, who))
     if not im: return
-    hs = [bbox(biggest(c)) for c in cells(clean(im), 3, 2)]
-    ref = max([b[3] - b[1] for b in hs if b] or [0])
-    if ref: figures("%s-%s.png" % (kind, who), 3, 2, ["%s-%s-%d" % (kind, who, i) for i in range(6)], ref, 300)
+    cs = cells(clean(im), 3, 2); balls = {}
+    if kind == "pitch":                                  # release pose: note where the loose ball is, then rub it out with its glow
+        lb = loose_ball(cs[3])
+        if lb:
+            balls[3] = lb; c3 = cs[3].copy(); al = c3.getchannel("A"); r = lb[2] * 1.45 + 4
+            ImageDraw.Draw(al).ellipse((lb[0] - r, lb[1] - r, lb[0] + r, lb[1] + r), fill=0); c3.putalpha(al); cs[3] = c3
+    solo = [biggest(c) for c in cs]; bbs = [bbox(c) for c in solo]
+    ref = max([b[3] - b[1] for b in bbs if b] or [0])
+    if not ref: return
+    k = 300 / ref
+    for i, (cell, body, b) in enumerate(zip(cs, solo, bbs)):
+        if not b: continue
+        n = "%s-%s-%d" % (kind, who, i); c = body.crop(b); fx = legs_x(c)
+        meta[n] = [round(fx, 4), round(c.height / ref, 4)]
+        lb = balls.get(i)
+        if lb: meta[n] += [round((lb[0] - (b[0] + fx * c.width)) / ref, 4), round((b[3] - lb[1]) / ref, 4)]     # where the ball leaves the hand: across from the legs, up from the feet
+        save(c.resize((max(1, round(c.width * k)), max(1, round(c.height * k))), Image.LANCZOS), n, q=84)
 for who in ("gideon", "erica", "caleb", "corbin", "courtnee", "claire"):
     pose_sheet("pitch", who); pose_sheet("bat", who)
 

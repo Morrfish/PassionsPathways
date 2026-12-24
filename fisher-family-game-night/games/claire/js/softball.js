@@ -91,6 +91,7 @@
   }
   function ballIn(b, u) { // position of an incoming pitch, u 0..1
     var px = MOUND.x + (PLATE.x - MOUND.x) * u, py = 470 + (PLATE.y - 470) * (u * u * .55 + u * .45), r = 7 + 24 * u * u;
+    var h = handAt(G.two ? who(1 - G.batter) : G.opp), k = Math.max(0, 1 - u * 2.2); if (h) { px += (h.x - MOUND.x) * k * k; py += (h.y - 470) * k * k; }      // it starts in the painted pitcher's hand
     var s = Math.sin(Math.PI * u);
     if (b.type === "curve") px += s * 95;
     if (b.type === "rise") py -= s * 60;
@@ -305,9 +306,12 @@
     x.restore();
   }
   // Uncle Courtnee's pictures keep their real sizes: base = how tall a 400px-high drawing is on screen, and his feet land on cx
-  function cspr(name, cx, feet, base) {
+  function cspr(name, cx, feet, base, flip) {
     var im = CW.img(name), m = (window.CLAIRE_META || {})[name] || [.5, 1]; if (!im) return false;
-    var h = base * m[1], w = h * im.width / im.height; x.drawImage(im, cx - m[0] * w, feet - h, w, h); return true;
+    var h = base * m[1], w = h * im.width / im.height;
+    if (flip) { x.save(); x.translate(cx, 0); x.scale(-1, 1); x.drawImage(im, -m[0] * w, feet - h, w, h); x.restore(); }
+    else x.drawImage(im, cx - m[0] * w, feet - h, w, h);
+    return true;
   }
   function shadow(cx, cy, rx) { x.fillStyle = "rgba(0,0,0,.22)"; x.beginPath(); x.ellipse(cx, cy, rx, rx * .22, 0, 0, 7); x.fill(); }
   function ball(px, py, r) {
@@ -350,14 +354,23 @@
   var SIZE = { gideon: 1, erica: .95, caleb: .9, corbin: .8, claire: .86, courtnee: 1, champ: 1 };
   var LOOK = { corbin: { shirt: "#ffffff", trim: "#ba0c2f", pants: "#3b5b9a", shoe: "#e0304f", cap: 0 }, caleb: { shirt: "#1a9c9c", trim: "#ffffff", pants: "#e0b23c", shoe: "#ffffff", cap: 0 },
     erica: { shirt: "#e8306e", trim: "#ffffff", pants: "#2c3e63", shoe: "#ffffff", cap: 0 }, gideon: { shirt: "#178f8f", trim: "#ffd23f", pants: "#55606e", shoe: "#30384a", cap: 0 } };
-  var BATX = { corbin: 975, caleb: 985, erica: 985, gideon: 995, champ: 985 };      // where each mirrored batter stands: clear of the strike zone (which ends at 950) and the plate
+  // Where each batter stands when Claire pitches: the right-hand box, bat on the plate side, clear of the strike zone (which ends at 950) and the plate.
+  var BATX = { corbin: 1000, caleb: 1000, erica: 1005, gideon: 1010, champ: 1000, courtnee: 1005 }, BBASE = 268;      // BBASE: a painted batter's tallest pose (bat up) before the person's own size
   var FACECUT = { corbin: .7, caleb: .7, erica: .7, gideon: .7 };
+  // which painted pose: ready while waiting; wind-up, stride, release across the .8 s wind-up (the ball goes at the end of it);
+  // follow-through while the ball flies; the laugh once the pitch is settled (hit, strike or foul)
   function pitchFrame(wind, rel) {
     var b = G.ball;
-    if (G.phase === "show" && G.msg && G.msg.good && b && b.state === "hit") return 5;      // the batter got a home run: the pitcher's reaction
-    if (rel) return b && b.state === "in" && T - b.t0 < .16 ? 3 : 4;
+    if (G.phase === "show") return 5;
+    if (rel) return b && b.state === "in" && T - b.t0 < .14 ? 3 : 4;
     if (wind < 0) return 0;
-    return wind < .45 ? 1 : wind < .85 ? 2 : 3;
+    return wind < .42 ? 1 : wind < .8 ? 2 : 3;
+  }
+  var PBASE = 232;      // a painted pitcher's tallest pose, in yard units, before the person's own size
+  // where the ball leaves a painted pitcher's hand (the cutter noted the loose ball of the release pose)
+  function handAt(id) {
+    var m = (window.CLAIRE_META || {})["pitch-" + id + "-3"]; if (!m || m.length < 4 || !CW.has("pitch-" + id + "-3")) return null;
+    var base = PBASE * (SIZE[id] || .9); return { x: MOUND.x + m[2] * base, y: MOUND.y + 6 - m[3] * base };
   }
   function limb(x1, y1, x2, y2, w, col) {
     x.lineCap = "round"; x.strokeStyle = "#23314a"; x.lineWidth = w + 7; x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke();
@@ -409,7 +422,7 @@
     var fr = pitchFrame(wind, rel), pn = "pitch-" + id + "-" + fr;
     if (!CW.has(pn)) pn = "pitch-" + id + "-" + (fr === 5 ? 4 : 0);
     if (CW.has("pitch-" + id + "-0") && CW.img(pn)) {
-      var im = id === "claire" ? CW.uni(pn) || CW.img(pn) : CW.img(pn), m = (window.CLAIRE_META || {})[pn] || [.5, 1], h = 232 * sz * m[1], w = h * im.width / im.height;
+      var im = id === "claire" ? CW.uni(pn) || CW.img(pn) : CW.img(pn), m = (window.CLAIRE_META || {})[pn] || [.5, 1], h = PBASE * sz * m[1], w = h * im.width / im.height;
       x.drawImage(im, mx - m[0] * w, my + 6 - h, w, h);
       return;
     }
@@ -476,6 +489,7 @@
         var bo = G.bat && CW.img("batov-" + G.bat + "-" + fr), nb = bo && CW.claire("claire-nobat-" + fr);
         if (bo && nb) { spr(bo, 600, 1010, 510); spr(nb, 600, 1010, 510); } else spr(CW.claire("claire-bat-" + fr), 600, 1010, 510);
       }
+      else if (CW.has("bat-" + bid + "-0") && CW.img("bat-" + bid + "-" + (fr = !s ? (ph === "show" && G.msg && G.msg.kind === "hr" ? 5 : 0) : s.done && b && b.state !== "hit" && fr >= 2 ? 4 : ph === "show" && G.msg && G.msg.kind === "hr" ? 5 : fr))) cspr("bat-" + bid + "-" + fr, 590, 1010, 545 * (SIZE[bid] || .9));
       else if (bid === "courtnee" && CW.img("courtnee-stance")) cspr(fr >= 2 ? (s && s.done && b && b.state !== "hit" ? "courtnee-miss" : "courtnee-swing") : "courtnee-stance", 590, 1010, 430);
       else spr(CW.img(bid === "champ" ? (fr >= 2 ? "champ-swing" : "champ-stance") : bid + (fr >= 2 ? "-swing" : "-stance")), 590, 1010, 480);
       // hit ball
@@ -499,12 +513,12 @@
       var id = G.opp, swung = ph === "presult" || (ph === "show" && G.msg && G.pball), im;
       if (id === "champ") im = CW.img(swung ? (G.pball.out === "miss" ? "champ-swing" : "champ-hit") : "champ-stance");
       else im = CW.img(id + (swung ? "-swing" : "-stance"));
-      shadow(CW.has("bat-" + id + "-0") || id === "courtnee" ? 640 : BATX[id] || 985, 492, 70);
+      var batx = BATX[id] || 990; shadow(batx, 492, 70);
       // painted batting set when the game has it: 0 stance, 1 start of swing, 2 contact, 3 follow-through, 4 miss, 5 cheer
       var bn = "bat-" + id + "-" + (!swung ? (ph === "throw" && G.pt / th.dur > .8 ? 1 : 0) : G.pball.out === "miss" ? 4 : ph === "show" ? (G.pball.out === "hr" ? 5 : 3) : G.pt < .15 ? 2 : 3);
-      if (CW.has("bat-" + id + "-0") && CW.img(CW.has(bn) ? bn : (bn = "bat-" + id + "-0"))) cspr(bn, 640, 498, 250 * (SIZE[id] || .9));
-      else if (id === "courtnee" && CW.img("courtnee-stance")) cspr(!swung ? "courtnee-stance" : G.pball.out === "miss" ? "courtnee-miss" : ph === "show" && G.pball.out === "hr" ? "courtnee-cheer" : "courtnee-swing", 640, 498, 222);
-      else spr(im, BATX[id] || 985, 498, 250, true);   // mirrored: seen from the mound, a right-handed batter stands in the box on the right and faces the plate
+      if (CW.has("bat-" + id + "-0") && CW.img(CW.has(bn) ? bn : (bn = "bat-" + id + "-0"))) cspr(bn, batx, 498, BBASE * (SIZE[id] || .9), /-[1-4]$/.test(bn));      // stance and cheer: bat on the plate side; the swing frames are mirrored so the bat sweeps across the plate
+      else if (id === "courtnee" && CW.img("courtnee-stance")) cspr(!swung ? "courtnee-stance" : G.pball.out === "miss" ? "courtnee-miss" : ph === "show" && G.pball.out === "hr" ? "courtnee-cheer" : "courtnee-swing", batx, 498, 222);
+      else spr(im, batx, 498, 250);      // in the right-hand box, the bat on the plate side
       // strike zone
       if (ph === "choose" || ph === "meter" || ph === "throw") {
         x.lineWidth = 5; x.strokeStyle = "rgba(255,255,255,.95)"; x.fillStyle = "rgba(20,30,60,.28)";
