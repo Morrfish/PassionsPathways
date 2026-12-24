@@ -395,10 +395,11 @@ A.house = function(plan, g0, g1, gr, opt){
     var R = function(ua, wa, ub, wb){ return fd.hz ? [ua - hw, wa - hh, ub - hw, wb - hh] : [wa - hw, ua - hh, wb - hw, ub - hh]; }, dk = R(u0, w0, u1, w1), pm = A.kmat('woodLight');
     g0.box(pm[0], pm[1], (dk[0] + dk[2])/2, .075, (dk[1] + dk[3])/2, dk[2] - dk[0], .15, dk[3] - dk[1], pm[2]);
     var st = R((u0 + u1)/2 - .7, s > 0 ? w1 : w0 - .35, (u0 + u1)/2 + .7, s > 0 ? w1 + .35 : w0); g0.box('plain', 0xb9b2a4, (st[0] + st[2])/2, .04, (st[1] + st[3])/2, st[2] - st[0], .08, st[3] - st[1]);
-    var wo = s > 0 ? w1 - .12 : w0 + .12; [u0 + .12, u1 - .12].concat(hi - lo >= 3 ? [(u0 + u1)/2 - .75, (u0 + u1)/2 + .75] : []).forEach(function(u){ var pp = fd.hz ? [u - hw, wo - hh] : [wo - hw, u - hh]; g0.box('plain', 0xf6f6f2, pp[0], 1.22, pp[1], .13, 2.14, .13); g0.box('plain', 0xf6f6f2, pp[0], .2, pp[1], .2, .1, .2); });
+    var posts = [], wo = s > 0 ? w1 - .12 : w0 + .12; [u0 + .12, u1 - .12].concat(hi - lo >= 3 ? [(u0 + u1)/2 - .75, (u0 + u1)/2 + .75] : []).forEach(function(u){ var pp = fd.hz ? [u - hw, wo - hh] : [wo - hw, u - hh]; posts.push(pp); g0.box('plain', 0xf6f6f2, pp[0], 1.22, pp[1], .13, 2.14, .13); g0.box('plain', 0xf6f6f2, pp[0], .2, pp[1], .2, .1, .2); });
     var rr = R(u0 - .2, s > 0 ? w0 - .1 : w0 - .25, u1 + .2, s > 0 ? w1 + .25 : w1 + .1);
     A.roof(g0, {pts:[[rr[0], rr[1]], [rr[2], rr[1]], [rr[2], rr[3]], [rr[0], rr[3]]], y:2.3, shape:'hip', slope:.3, ov:0, th:.1, mat:roofM[0], col:roofM[1], uvw:roofM[2], maxRise:.42});
-    res.porch = {x0:Math.min(dk[0], dk[2]), z0:Math.min(dk[1], dk[3]), x1:Math.max(dk[0], dk[2]), z1:Math.max(dk[1], dk[3])};
+    res.porch = {x0:Math.min(dk[0], dk[2]), z0:Math.min(dk[1], dk[3]), x1:Math.max(dk[0], dk[2]), z1:Math.max(dk[1], dk[3]), posts:posts, h:.15,
+      step:{x0:Math.min(st[0], st[2]), z0:Math.min(st[1], st[3]), x1:Math.max(st[0], st[2]), z1:Math.max(st[1], st[3]), h:.08}, roof:{x0:Math.min(rr[0], rr[2]), z0:Math.min(rr[1], rr[3]), x1:Math.max(rr[0], rr[2]), z1:Math.max(rr[1], rr[3]), y:2.3}};
   }
   res.roofTop = top; res.empty = maxx < 0; res.box = [minx, miny, maxx + 1, maxy + 1]; res.tl = tl;
   return res;

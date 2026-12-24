@@ -244,7 +244,9 @@ TH.build = function(){
   // a mailbox, and Toby the cat's food and water bowls by the front door
   if(!H.empty){ var dx = H.door.x - H.door.ix, dz = H.door.z - H.door.iz, l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
     var mp = W.freeSpot(H.door.x + dx*3.2 - dz*2.2, H.door.z + dz*3.2 + dx*2.2, .4), bp = {x:H.door.x + dx*.9 + dz*1.5, z:H.door.z + dz*.9 - dx*1.5};
-    addMesh(G.one(function(b){ b.box('plain', 0x7a5230, mp.x, .55, mp.z, .1, 1.1, .1); b.box('plain', 0x2f5aa8, mp.x, 1.2, mp.z, .3, .26, .5); b.box('plain', 0xba0c2f, mp.x + .17, 1.32, mp.z + .1, .03, .22, .1); b.cyl('plain', 0x3a8ae0, bp.x, .06, bp.z, .2, .24, .12, 10); b.cyl('plain', 0xc89060, bp.x, .12, bp.z, .16, .16, .03, 10); b.cyl('plain', 0xd03030, bp.x + .5, .06, bp.z, .2, .24, .12, 10); b.cyl('plain', 0x7ac8ff, bp.x + .5, .12, bp.z, .16, .16, .03, 10); }));
+    var by = W.groundAt(bp.x, bp.z, .3), by2 = W.groundAt(bp.x + .5, bp.z, .3);   // the bowls sit on the porch deck when there is one
+    W.solidify(addMesh(G.one(function(b){ b.box('plain', 0x7a5230, mp.x, .55, mp.z, .1, 1.1, .1); b.box('plain', 0x2f5aa8, mp.x, 1.2, mp.z, .3, .26, .5); b.box('plain', 0xba0c2f, mp.x + .17, 1.32, mp.z + .1, .03, .22, .1); })));   // the mailbox is solid
+    addMesh(G.one(function(b){ b.cyl('plain', 0x3a8ae0, bp.x, by + .06, bp.z, .2, .24, .12, 10); b.cyl('plain', 0xc89060, bp.x, by + .12, bp.z, .16, .16, .03, 10); b.cyl('plain', 0xd03030, bp.x + .5, by2 + .06, bp.z, .2, .24, .12, 10); b.cyl('plain', 0x7ac8ff, bp.x + .5, by2 + .12, bp.z, .16, .16, .03, 10); }));
     L.push({x:mp.x, y:0, z:mp.z, r:1.1, def:TOWN.homemail, k:'homemail'}); L.push({x:bp.x + .25, y:0, z:bp.z, r:1, def:TOWN.bowl, k:'bowl'}); }
   if(!W.walkMode){
     (W.T.things || []).forEach(function(t){ var k = t.k; if(k === 'shop' && W.gameShop && Math.abs(t.cx - W.gameShop.x) < .5 && Math.abs(t.cz - W.gameShop.z) < .5) k = 'gameshop'; var d = TOWN[k]; if(!d) return; t.def = d; t.kind = k; L.push(t); });
