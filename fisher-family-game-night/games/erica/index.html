@@ -67,6 +67,31 @@ button:focus{outline:none}
 #timer{display:none;background:#ba0c2f;border-radius:99px;padding:.1em .7em;font-weight:bold}
 .hb{width:calc(var(--u)*10.5);height:calc(var(--u)*10.5);border-radius:50%;background:rgba(0,0,0,.55);font-size:calc(var(--u)*4.6);line-height:1;position:relative;flex:none;color:#fff}
 .hb:active,.hb.down{background:rgba(186,12,47,.85)}
+#bWho{overflow:visible;padding:0;border:.14em solid rgba(255,255,255,.7)}
+#bWho img{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 18%;pointer-events:none;display:block}
+#hud.fam #bSw{display:none !important}
+#who .cl-card{width:calc(var(--u)*15)} #who .cl-card img{height:calc(var(--u)*15)} #who .cl-card.lock img{filter:grayscale(1) brightness(.6)} #who .cl-card.sel{border-color:#ffd23a}
+#arcade{background:#241a3a url(sprites/bg-menu.webp) center/cover;padding:calc(var(--u)*2)}
+#arcade:before{content:"";position:absolute;inset:0;background:rgba(24,16,44,.82)}
+#arclobby,#arcgame{position:relative;width:100%;height:100%;flex-direction:column;align-items:center;gap:calc(var(--u)*1.6);min-height:0}
+#archead{display:flex;align-items:center;gap:calc(var(--u)*2);max-width:60em}
+#archead img{width:calc(var(--u)*17);height:calc(var(--u)*17);border-radius:50%;object-fit:cover;object-position:50% 15%;border:.2em solid #ffd23a;background:#e9dcc4;flex:none}
+#archead h2{text-align:left;font-size:calc(var(--u)*5)} #arcsay{font-size:calc(var(--u)*3.1);color:#fff;line-height:1.25;margin:.2em 0 0}
+#arccabs{display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:calc(var(--u)*1.6);overflow-y:auto;touch-action:pan-y;flex:1 1 auto;min-height:0;width:100%;padding:.4em}
+.arccab{width:calc(var(--u)*27);background:#3a2f6a;border:.2em solid #8a7ad8;border-radius:.8em;padding:calc(var(--u)*1);display:flex;flex-direction:column;align-items:center;gap:.3em;color:#fff;font-size:calc(var(--u)*2.6);line-height:1.15}
+.arccab.won{border-color:#ffd23a}
+.arccab canvas{width:100%;aspect-ratio:1;border-radius:.5em;background:#111;pointer-events:none}
+.arccab span{display:flex;flex-direction:column;align-items:center;pointer-events:none} .arccab b{font-size:calc(var(--u)*3)} .arccab i{font-style:normal;opacity:.75} .arccab em{font-style:normal;color:#ffd23a}
+#arcgame{display:none;justify-content:center}
+#arcwrap{position:relative;flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+#arcv{touch-action:none;border-radius:calc(var(--u)*1.5);box-shadow:0 0 0 .25em #8a7ad8,0 .5em 1.5em rgba(0,0,0,.6);background:#111}
+#arccard{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+#arccard .panel{max-width:min(96%,34em)} #arccardtop{display:flex;align-items:center;gap:.6em} #arccardtop img{width:calc(var(--u)*13);height:calc(var(--u)*13);border-radius:50%;object-fit:cover;object-position:50% 15%;background:#e9dcc4;border:.15em solid #ffd23a;flex:none} #arccardtop h2{font-size:calc(var(--u)*5);text-align:left}
+#arccard p{margin:0;text-align:center;font-size:calc(var(--u)*3.2);line-height:1.25;color:#fff} #arccard #arcck{font-size:calc(var(--u)*2.7);color:#c8d0e0} #arccard #arccs{color:#ffd23a;font-weight:bold}
+#arcquit{position:absolute;right:0;top:0;z-index:2}
+@media (orientation:landscape){ .arccab{width:min(17.5vw,36vh)} }
+@media (orientation:portrait){ .arccab{width:29vw} }
+@media (orientation:portrait){ #tr{display:grid;grid-template-columns:auto auto} }
 #tr{display:flex;gap:calc(var(--u)*1.2)}
 #arrow{position:absolute;left:50%;top:50%;width:0;height:0;display:none}
 #arrow i{position:absolute;left:calc(var(--u)*-3);top:calc(var(--u)*-3);width:calc(var(--u)*6);height:calc(var(--u)*6);background:#ffd23a;clip-path:polygon(50% 0,100% 100%,50% 75%,0 100%);filter:drop-shadow(0 0 3px #000)}
@@ -189,6 +214,7 @@ input#tname{font:inherit;font-size:calc(var(--u)*4);padding:.3em .6em;border-rad
     <div id="heart"><img src="sprites/icon/heart.webp" alt="Heart"><div><span id="hlvl">Heart 1</span><i><b id="hbar"></b></i></div></div>
     <div id="obj"><div id="objtxt"></div><div id="timer"></div><button class="btn go sm" id="objbtn"></button></div>
     <div id="tr">
+      <button class="hb" id="bWho" aria-label="Play as"><img id="whoimg" src="sprites/face/erica-happy.webp" alt=""><span class="pg">&#9664;</span></button>
       <button class="hb" id="bCam" aria-label="Switch camera">&#128065;<span class="pg">Y</span></button>
       <button class="hb" id="bMap" aria-label="Map">&#128506;<span class="pg">&#9707;</span></button>
       <button class="hb" id="bPause" aria-label="Pause">&#10074;&#10074;<span class="pg">&#9776;</span></button>
@@ -319,6 +345,29 @@ input#tname{font:inherit;font-size:calc(var(--u)*4);padding:.3em .6em;border-rad
   </div>
 </div>
 
+<div class="scr" id="arcade">
+  <div id="arclobby">
+    <div id="archead"><img src="sprites/face/courtnee-happy.webp" alt=""><div><h2>Uncle Courtnee&rsquo;s Game Shop <span id="arctrophy">&#127942;</span></h2><p id="arcsay"></p></div></div>
+    <div id="arccabs"></div>
+    <div class="row"><button class="btn alt" id="arcleave">&#8592; Back outside</button></div>
+  </div>
+  <div id="arcgame">
+    <div id="arcwrap"><canvas id="arcv" width="400" height="400"></canvas>
+      <div id="arccard"><div class="panel"><div id="arccardtop"><img id="arcface" src="sprites/face/courtnee-talking.webp" alt=""><h2 id="arcch"></h2></div><p id="arcct"></p><p id="arcck"></p><p id="arccs"></p>
+        <div class="row"><button class="btn go" id="arcgo">Start</button><button class="btn alt" id="arcno">Other games</button></div></div></div>
+    </div>
+    <button class="btn alt sm" id="arcquit">&#10005; Stop<span class="pg">&#9776;</span></button>
+  </div>
+  <button id="arcback" data-back tabindex="-1" aria-hidden="true" style="display:none"></button>
+</div>
+<div class="scr dim mid" id="who">
+  <div class="panel">
+    <h2>Who do you want to be?</h2>
+    <div class="cl-cards" id="whorow" style="justify-content:center"></div>
+    <p class="sub" id="whonote" style="margin:0"></p>
+    <div class="row"><button class="btn alt" data-back id="whoback">Close</button></div>
+  </div>
+</div>
 <div class="scr dim mid" id="help">
   <div class="panel">
     <h2>How to Play</h2>
@@ -362,7 +411,9 @@ input#tname{font:inherit;font-size:calc(var(--u)*4);padding:.3em .6em;border-rad
 <script src="js/plan.js"></script>
 <script src="js/towns.js"></script>
 <script src="js/world.js"></script>
+<script src="js/things.js"></script>
 <script src="js/quests.js"></script>
+<script src="js/arcade.js"></script>
 <script src="js/hdesign.js"></script>
 <script src="js/tdesign.js"></script>
 <script src="js/archks.js"></script>

@@ -177,7 +177,7 @@ function draw(){
   function rr(x, y, w, h, r){ c.beginPath(); c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r); c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h); c.lineTo(x + r, y + h); c.quadraticCurveTo(x, y + h, x, y + h - r); c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath(); }
 }
 HD.draw = draw;
-function sizeTxt(m){ return m + ' m (' + Math.round(m*3.281) + ' ft)'; }
+function sizeTxt(n){ var m = n*P.S; return (Math.round(m*10)/10) + ' m (' + Math.round(m*3.281) + ' ft)'; }
 function bounds(L){ var x0 = 99, y0 = 99, x1 = -1, y1 = -1, k, pr; for(k in L.f){ pr = k.split(','); x0 = Math.min(x0, +pr[0]); x1 = Math.max(x1, +pr[0] + 1); y0 = Math.min(y0, +pr[1]); y1 = Math.max(y1, +pr[1] + 1); } return x1 < 0 ? null : {x0:x0, y0:y0, x1:x1, y1:y1}; }
 // grid lines that already carry a wall (to line a new room up with), and the lengths of the straight walls
 function alignLines(L){

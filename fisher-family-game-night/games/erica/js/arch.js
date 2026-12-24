@@ -288,7 +288,7 @@ A.PITCH = [.38, .62, .9];   // rise per metre of run: low, medium, steep
 // g0 / g1 / gr: geometry batches for the ground floor, upstairs and the roof (already moved to the house's spot).
 // opt.shell: outside only, for copies of the house standing in a town (all three batches may be the same one).
 A.house = function(plan, g0, g1, gr, opt){
-  opt = opt || {}; var P = E.plan, LH = P.LH, hw = opt.cx === undefined ? plan.w/2 : opt.cx, hh = opt.cy === undefined ? plan.h/2 : opt.cy, t = .1, H = 2.7, GH = 2.25, shell = !!opt.shell, X = plan.x || {};
+  opt = opt || {}; var P = E.plan, LH = P.LH0, hw = opt.cx === undefined ? plan.w/2 : opt.cx, hh = opt.cy === undefined ? plan.h/2 : opt.cy, t = .1, H = 2.7, GH = 2.25, shell = !!opt.shell, X = plan.x || {};
   var well = P.stairCells(plan), has2 = Object.keys(plan.lv[1].f).length > 0, ext = P.EXT[plan.ext] || P.EXT[0], extM = [ext.mat, ext.col, ext.uvw || 2], res = {doors:[]};
   function fl(l, x, y){ return !!plan.lv[l].f[x + ',' + y] || (l === 1 && has2 && !!well[x + ',' + y]); }
   for(var l = 0; l < 2; l++) (function(l){
@@ -338,8 +338,8 @@ A.house = function(plan, g0, g1, gr, opt){
           if(shell) bx('plain', 0xba0c2f, mid, 0, 1.05, .8, 2.1, .06); }
       }
       else if(ty === 4){
-        side(GH, H); across(TRIM, GH, -1); bx('plain', 0xf0f0ee, mid, 0, GH/2, a1 - a0, GH, .06);
-        for(var gi = 1; gi < 4; gi++) bx('plain', 0xc9cdd0, mid, 0, GH*gi/4, a1 - a0, .035, .09);
+        side(GH, H); across(TRIM, GH, -1); if(!opt.dyn){ bx('plain', 0xf0f0ee, mid, 0, GH/2, a1 - a0, GH, .06);
+        for(var gi = 1; gi < 4; gi++) bx('plain', 0xc9cdd0, mid, 0, GH*gi/4, a1 - a0, .035, .09); }
         if(!gmid(hz ? x : x, hz ? y : y)) trimV(jx, a0, 1, c - t, c + t, Y, Y + GH); if(!gmid(hz ? x + 1 : x, hz ? y : y + 1)) trimV(jx, a1, -1, c - t, c + t, Y, Y + GH);
       }
     }
