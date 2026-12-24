@@ -31,7 +31,7 @@
         x:0, y:0, z:0, h:0, va:0, speed:0, vy:0, air:false, idx:0, s:0, d:0, prog:0, lap:0, rank:slot + 1, finished:false, ftime:0, out:false,
         item:null, itemN:0, roll:0, drift:null, boost:0, spin:0, spinA:0, shrink:0, mega:0, shield:0, invuln:0, scramble:0, mud:0, magnet:0, fly:0, fall:0, dance:0, wallT:0, wrong:0, hop:0, scale:1,
         inp:{steer:0, gas:0, brake:0, drift:0, item:0, horn:0}, balloons:3, coins:0, potato:false, pts:0, zone:null, rail:false, best:0, lapT:0, lapStart:0, gvy:0, tilt:0, stuck:0, noPass:0};
-      k.model = KC.makeKart(prof); G.scene.add(k.model.group);
+      k.model = KC.makeKart(prof, !o.pl || cfg.players.length > 2); G.scene.add(k.model.group);   // lighter racer models for computer karts and small split screens
       if(k.human < 0) k.ai = {lane:(Math.random()*2 - 1)*(tr.hw - 2.5), cur:0, t:Math.random()*3, skill:[1, 0.985, 0.97, 0.955, 0.94, 0.925, 0.91][slot % 7], mult:1, itemT:1 + Math.random()*3, tx:0, tz:0, rev:0};
       else { G.humans.push(k); if(cfg.players.length > 1 || G.battle){ var mk = new T.Mesh(KC.PRIM.cone, new T.MeshBasicMaterial({color:KC.PCOL[k.human]})); mk.scale.set(0.35, -0.7, 0.35); mk.position.y = k.model.top + 1.1; k.model.group.add(mk); } }
       var sp = tr.arena ? tr.spawn(slot) : tr.start(slot);

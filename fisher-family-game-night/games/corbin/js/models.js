@@ -74,7 +74,7 @@
     function(b, c1, c2, dk){ // 10 school bus
       b.box(1.8, 1.0, 2.3, 0, 0.95, -0.4, c1); b.box(1.6, 0.7, 0.9, 0, 0.8, 1.15, c1); b.box(1.9, 0.14, 2.4, 0, 0.62, -0.4, dk); b.box(1.4, 0.5, 0.08, 0, 0.8, 1.61, dk);
       for(var i = 0; i < 3; i++){ b.box(0.06, 0.38, 0.5, -0.91, 1.15, -1.15 + i*0.7, '#2c3a4a'); b.box(0.06, 0.38, 0.5, 0.91, 1.15, -1.15 + i*0.7, '#2c3a4a'); }
-      b.box(1.7, 0.5, 0.08, 0, 1.7, 0.72, '#9fd0ff'); b.box(1.82, 0.12, 0.2, 0, 1.5, -1.5, c2); b.sph(0.13, -0.6, 0.85, 1.62, '#ffe08a', 1, 1); b.sph(0.13, 0.6, 0.85, 1.62, '#ffe08a', 1, 1);
+      b.box(1.7, 0.24, 0.08, 0, 1.48, 0.72, '#9fd0ff'); b.box(1.82, 0.12, 0.2, 0, 1.5, -1.5, c2); b.sph(0.13, -0.6, 0.85, 1.62, '#ffe08a', 1, 1); b.sph(0.13, 0.6, 0.85, 1.62, '#ffe08a', 1, 1);
       b.box(1.86, 0.1, 2.36, 0, 0.75, -0.4, dk);
       return {hood:[1.17, 1.15, 0], rear:[0.95, -1.57], seat:0.1};
     },
@@ -82,7 +82,7 @@
       b.add('sph', 1.25, 1.15, 1.5, 0, 1.0, -0.35, c1, 0, 0, 0); b.box(1.9, 0.5, 2.6, 0, 0.5, 0, dk); b.add('box', 0.3, 0.1, 2.3, 0, 2.12, -0.4, c2, 0.06, 0, 0);
       for(var i = 0; i < 3; i++) b.box(1.9, 0.1, 0.1, 0, 0.7 + i*0.38, 1.36, '#c9ccd2');
       b.box(0.1, 0.9, 0.1, -0.5, 1.05, 1.36, '#c9ccd2'); b.box(0.1, 0.9, 0.1, 0.5, 1.05, 1.36, '#c9ccd2'); b.box(0.1, 0.1, 1.0, -0.95, 1.1, 0.9, '#c9ccd2'); b.box(0.1, 0.1, 1.0, 0.95, 1.1, 0.9, '#c9ccd2');
-      return {hood:[2.17, -0.3, 0.06], rear:[0.9, -1.84], seat:-0.05, inside:1, nohood:1};
+      return {hood:[2.17, -0.3, 0.06], rear:[0.9, -1.84], seat:0.92, nohood:1};   // the driver rides on top, where they can be seen
     }
   ];
 
@@ -300,7 +300,9 @@
 
   var shadowGeo = null, shadowMat = null, stickerMats = {}, bubbleGeo = null;
   // a full kart with its racer. prof: {racer, suit, hat, kart, wheels, paint, pattern, sticker, trail}
-  KC.makeKart = function(prof){
+  var armA = new T.Vector3(), armB = new T.Vector3(), armS = new T.Vector3(), armUp = new T.Vector3(0, 1, 0), armQ = new T.Quaternion(), armM = new T.Matrix4();
+  // lo: use the lighter far-away copy of the racer model (computer karts in a race)
+  KC.makeKart = function(prof, lo){
     var R = KC.racer(prof.racer), g = new T.Group(), tilt = new T.Group(), b = new KC.Batch();
     var c1 = prof.paint || R.paint, pat = prof.pattern || 0, c2 = pat === 2 ? '#f4f4f4' : shade(c1, 0.62), dk = '#2a2c30';
     var ki = prof.kart == null ? R.kart : prof.kart, info = BODY[ki](b, c1, c2, dk);
@@ -310,12 +312,29 @@
     var body = b.mesh(); tilt.add(body);
     var wset = wheelSet(tilt, KC.WHEELS[prof.wheels || 0] || KC.WHEELS[0], info);
     var rb = new KC.Batch(), hatId = prof.hat == null ? (R.hat || 0) : prof.hat, top;
-    if(WEIRD[R.id]) top = WEIRD[R.id](rb, R, prof.suit || R.suit, R.trim, hatId); else { person(rb, R, prof.suit || R.suit, R.trim, hatId, hatId === 2 && R.id === 'courtnee' ? '#1b1d22' : null, prof.cheer); top = null; }
+    var RMd = KC.RM && KC.RM[R.id], rpal = null;
+    if(RMd){   // the smooth Blender model: body, the racer's own headgear unless a hat is worn, and arms on the wheel
+      var suitC = prof.suit || R.suit; rpal = RMd.pal.map(function(r){ return r === 'suit' ? suitC : r === 'trim' ? R.trim : r; });
+      var lod = function(n){ return (lo && RMd.parts[n + '_lo']) || RMd.parts[n]; };
+      rb.addModel(lod('body'), rpal);
+      if(RMd.parts.own && !hatId) rb.addModel(lod('own'), rpal);
+      if(hatId){ if(RMd.parts['hat' + hatId]) rb.addModel(RMd.parts['hat' + hatId], rpal); else hat(rb, hatId, RMd.top[0], RMd.top[1], 0); }
+      if(!prof.cheer) [-1, 1].forEach(function(sd){
+        var hd = RMd.hands || [0.25, 1.24, 0.9], a = armA.set(sd*RMd.sh[0], RMd.sh[1], RMd.sh[2]), d = armB.set(sd*hd[0], hd[1], hd[2]).sub(a), len = d.length();
+        armM.compose(a, armQ.setFromUnitVectors(armUp, d.normalize()), armS.set(1, len/RMd.reach, 1));
+        rb.addModel(lod(sd < 0 ? 'armL' : 'armR'), rpal, armM);
+      });
+      top = null;
+    }
+    else if(WEIRD[R.id]) top = WEIRD[R.id](rb, R, prof.suit || R.suit, R.trim, hatId); else { person(rb, R, prof.suit || R.suit, R.trim, hatId, hatId === 2 && R.id === 'courtnee' ? '#1b1d22' : null, prof.cheer); top = null; }
     if(top && hatId) hat(rb, hatId, top[0], top[1], 0);
+    if(RMd) top = RMd.top;
     var racer = rb.mesh(); racer.position.set(0, (info.seat || 0) - 0.02, -0.25); tilt.add(racer);
     // the winner's kart on the results screen: people get two arms that wave, hinged at the shoulder
     var arms = null;
-    if(prof.cheer && !WEIRD[R.id]){
+    if(prof.cheer && RMd){
+      arms = [-1, 1].map(function(sd){ var ab = new KC.Batch(); ab.addModel(RMd.parts[sd < 0 ? 'armL' : 'armR'], rpal); var m = ab.mesh(); m.position.set(sd*RMd.sh[0], RMd.sh[1], RMd.sh[2]); m.rotation.z = -sd*0.5; m.userData.side = sd; racer.add(m); return m; });
+    } else if(prof.cheer && !WEIRD[R.id]){
       arms = [-1, 1].map(function(sd){ var ab = new KC.Batch(), sc = prof.suit || R.suit; ab.box(0.18, 0.62, 0.18, 0, 0.31, 0, sc); if(R.id === 'courtnee') ab.box(0.2, 0.1, 0.2, 0, 0.56, 0, R.trim); ab.sph(0.13, 0, 0.72, 0, R.skin, 1, 1, true); var m = ab.mesh(); m.position.set(sd*0.45, 0.55 + 0.7, 0); m.rotation.z = -sd*0.5; m.userData.side = sd; racer.add(m); return m; });
     }
     // sticker: flat on the hood and upright on the back
@@ -332,7 +351,7 @@
     var sparks = fb.mesh(new T.MeshBasicMaterial({color:'#5dd6ff'})); sparks.visible = false; g.add(sparks);
     var fl = new KC.Batch(); fl.add('cone', 0.42, 1.8, 0.42, 0, 0.7, -2.5, '#ffffff', -PI/2, 0, 0);
     var flame = fl.mesh(new T.MeshBasicMaterial({color:prof.trail || '#ffd23a', transparent:true, opacity:0.85})); flame.visible = false; g.add(flame);
-    return {group:g, tilt:tilt, body:body, racer:racer, shadow:sh, sparks:sparks, flame:flame, top:(top ? top[0] : 2.33) + lift, info:info, arms:arms, wheels:wset, lift:lift, racerY:(info.seat || 0) - 0.02};
+    return {group:g, tilt:tilt, body:body, racer:racer, shadow:sh, sparks:sparks, flame:flame, top:(top ? top[0] : 2.33) + lift + (info.seat || 0), info:info, arms:arms, wheels:wset, lift:lift, racerY:(info.seat || 0) - 0.02};
   };
   KC.bubbleMesh = function(){
     if(!bubbleGeo) bubbleGeo = new T.SphereGeometry(2.1, 12, 8);
