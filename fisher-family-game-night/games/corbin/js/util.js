@@ -89,30 +89,37 @@ var KC = {};   // the game's one namespace
   };
   KC.Batch = Batch;
 
-  // ---- the smooth racer models made in Blender (tools/blender/build_racers.py -> models/racers.json).
-  // KC.RM[racer id] = {top:[y, r], sh:[x, y, z], reach, pal:[...], parts:{body, armL, armR, own?, hat2?}}.
-  // If the file cannot be loaded KC.RM stays empty and the racers are built in code as before.
-  KC.RM = {};
+  // ---- the smooth racer and kart models made in Blender (tools/blender -> models/racers.json and models/karts.json).
+  // KC.RM[racer id] = {top:[y, r], sh:[x, y, z], reach, pal:[...], parts:{body, armL, armR, own?, hat2?, ..._lo}}.
+  // KC.KM[kart number] = {seat, hood, rear, pal:[...], parts:{body, body_lo}}.
+  // If a file cannot be loaded its table stays empty and those models are built in code as before.
+  KC.RM = {}; KC.KM = {};
   KC.loadModels = function(done){
-    var fin = false, end = function(){ if(!fin){ fin = true; done(); } };
+    var fin = false, left = 2, end = function(){ if(!fin){ fin = true; done(); } }, one = function(){ if(--left <= 0) end(); };
     function arr(s, Type){ var bin = atob(s), n = bin.length, b = new Uint8Array(n); for(var i = 0; i < n; i++) b[i] = bin.charCodeAt(i); return new Type(b.buffer); }
+    function unpack(src){
+      var m = {}, k; for(k in src) if(k !== 'parts') m[k] = src[k];
+      m.parts = {};
+      Object.keys(src.parts).forEach(function(pn){
+        var sp = src.parts[pn], p16 = arr(sp.p, Int16Array), n8 = arr(sp.n, Int8Array), pos = new Float32Array(p16.length), nor = new Float32Array(n8.length), i;
+        for(i = 0; i < p16.length; i++) pos[i] = p16[i]/4096;
+        for(i = 0; i < n8.length; i++) nor[i] = n8[i]/127;
+        m.parts[pn] = {pos:pos, nor:nor, ci:arr(sp.c, Uint8Array), idx:arr(sp.i, Uint16Array), pivot:sp.pivot};
+      });
+      return m;
+    }
+    function get(url, key, table, need){
+      try{
+        fetch(url).then(function(r){ if(!r.ok) throw new Error('no models'); return r.json(); }).then(function(d){
+          var out = {};
+          Object.keys(d[key]).forEach(function(id){ var m = unpack(d[key][id]); if(need.every(function(n){ return m.parts[n]; })) out[id] = m; });
+          KC[table] = out; one();
+        }).catch(one);
+      }catch(e){ one(); }
+    }
     setTimeout(end, 8000);   // never hold the game up for long
-    try{
-      fetch('models/racers.json').then(function(r){ if(!r.ok) throw new Error('no models'); return r.json(); }).then(function(d){
-        var out = {};
-        Object.keys(d.racers).forEach(function(id){
-          var src = d.racers[id], m = {top:src.top, sh:src.sh, reach:src.reach, hands:src.hands, pal:src.pal, parts:{}};
-          Object.keys(src.parts).forEach(function(pn){
-            var sp = src.parts[pn], p16 = arr(sp.p, Int16Array), n8 = arr(sp.n, Int8Array), pos = new Float32Array(p16.length), nor = new Float32Array(n8.length), i;
-            for(i = 0; i < p16.length; i++) pos[i] = p16[i]/4096;
-            for(i = 0; i < n8.length; i++) nor[i] = n8[i]/127;
-            m.parts[pn] = {pos:pos, nor:nor, ci:arr(sp.c, Uint8Array), idx:arr(sp.i, Uint16Array), pivot:sp.pivot};
-          });
-          if(m.parts.body && m.parts.armL && m.parts.armR) out[id] = m;
-        });
-        KC.RM = out; end();
-      }).catch(end);
-    }catch(e){ end(); }
+    get('models/racers.json', 'racers', 'RM', ['body', 'armL', 'armR']);
+    get('models/karts.json', 'karts', 'KM', ['body']);
   };
 
   // ---- sound: everything is made in code
