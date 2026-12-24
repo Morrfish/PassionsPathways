@@ -203,12 +203,28 @@
       b.add('dome', hr*0.5, hr*1.08, hr*1.0, 0, hy + 0.1, -0.04, R.hair, -0.42, 0, 0);
     }
     if(R.style === 'long'){ b.box(0.9, 0.95, 0.3, 0, hy - 0.4, -0.38, R.hair); b.box(0.2, 0.7, 0.5, -0.47, hy - 0.3, -0.1, R.hair); b.box(0.2, 0.7, 0.5, 0.47, hy - 0.3, -0.1, R.hair); }
-    if(R.style === 'curly'){ for(var i = 0; i < 9; i++){ var a = i/9*PI*2; b.sph(0.26, Math.sin(a)*0.5, hy + (i % 2)*0.2 - 0.05, Math.cos(a)*0.42 - 0.1, R.hair, 1, 1, true); } b.sph(0.3, 0, hy + 0.42, -0.05, R.hair, 1, 1, true); }
+    if(R.style === 'curly'){   // a wide curly bob: curls round the sides and back, a fringe along the top, and the face left clear
+      var ci = 0, cu = function(x, y, z, r){ b.sph(r, x, hy + y, z, ci++ % 3 === 1 ? shade(R.hair, 1.16) : R.hair, 1, 1, true); }, sd, j, ca, sn, cs;
+      for(sd = -1; sd <= 1; sd += 2){
+        for(j = 0; j < 4; j++){   // four columns a side, from just behind the cheek round towards the back
+          ca = (82 + j*26)*PI/180; sn = sd*Math.sin(ca); cs = Math.cos(ca);
+          cu(sn*0.5, 0.3, cs*0.5 - 0.03, 0.21); cu(sn*0.58, 0.05, cs*0.56 - 0.03, 0.23); cu(sn*0.63, -0.22, cs*0.6 - 0.03, 0.24); cu(sn*0.57, -0.42, cs*0.55 - 0.03, 0.18);
+        }
+        cu(sd*0.22, 0.44, 0.22, 0.15); cu(sd*0.4, 0.34, 0.13, 0.16); cu(sd*0.2, 0.47, -0.06, 0.19);   // the fringe sits above the glasses
+      }
+      cu(0, 0.46, 0.25, 0.14); cu(0, 0.3, -0.53, 0.21); cu(0, 0.05, -0.59, 0.23); cu(0, -0.22, -0.63, 0.24); cu(0, -0.42, -0.58, 0.18);
+    }
     if(R.style === 'bald'){ b.add('tor', hr*0.98, hr*0.98, hr*1.3, 0, hy - 0.05, -0.06, R.hair, PI/2 + 0.3, 0, 0); }
-    if(R.beard){ b.add('sphLo', 0.36, 0.26, 0.2, 0, hy - 0.3, 0.3, R.hair, 0, 0, 0); }
+    if(R.beard){ b.add('sphLo', 0.36, 0.23, 0.2, 0, hy - 0.33, 0.3, R.hair, 0, 0, 0); b.box(0.2, 0.05, 0.05, 0, hy - 0.24, 0.475, '#a8443a'); }   // a short beard with the smile showing
     if(R.goatee){ b.add('sphLo', 0.3, 0.2, 0.16, 0, hy - 0.33, 0.3, R.fuzz || R.hair, 0, 0, 0); b.add('sphLo', 0.09, 0.13, 0.08, 0, hy - 0.41, 0.4, R.hair, 0, 0, 0); b.box(0.22, 0.05, 0.05, 0, hy - 0.2, 0.47, '#a8443a'); }
     if(CT){ b.add('tor', 0.055, 0.055, 0.055, hr + 0.06, hy - 0.14, 0, '#16181c', 0, PI/2, 0); }   // the ear ring
-    if(R.glasses){ b.box(0.22, 0.16, 0.04, -0.18, hy + 0.04, 0.49, R.glasses); b.box(0.22, 0.16, 0.04, 0.18, hy + 0.04, 0.49, R.glasses); b.box(0.16, 0.04, 0.04, 0, hy + 0.06, 0.49, R.glasses); b.sph(0.05, -0.18, hy + 0.04, 0.5, '#2a1a12', 1, 1, true); b.sph(0.05, 0.18, hy + 0.04, 0.5, '#2a1a12', 1, 1, true); }
+    if(R.glasses){   // open frames, so the eyes show through (solid lenses looked like sunglasses)
+      [-1, 1].forEach(function(gs){ var gx = gs*0.18, gy = hy + 0.04, gz = 0.5;
+        b.box(0.25, 0.035, 0.04, gx, gy + 0.085, gz, R.glasses); b.box(0.25, 0.035, 0.04, gx, gy - 0.085, gz, R.glasses);
+        b.box(0.035, 0.17, 0.04, gx - 0.107, gy, gz - 0.005, R.glasses); b.box(0.035, 0.17, 0.04, gx + 0.107, gy, gz - 0.005, R.glasses);
+        b.box(0.03, 0.03, 0.3, gs*0.39, gy + 0.05, 0.36, R.glasses); });
+      b.box(0.12, 0.035, 0.04, 0, hy + 0.07, 0.5, R.glasses);
+    }
     if(R.id === 'erica'){ b.sph(0.1, 0, y0 + 0.6, 0.36, '#f2c400', 1, 0.3, true); }
     if(hatId) hat(b, hatId, hy + hr, hr, 0, hatC);
     if(CT && hatId === 2){ var ty = hy + hr; b.box(hr*1.34, 0.06, 0.09, 0, ty - hr*0.5, hr*1.65, trim); b.sph(0.08, 0, ty + hr*0.42, 0, trim, 0.6, 1, true); }
