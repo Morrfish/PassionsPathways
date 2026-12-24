@@ -79,7 +79,7 @@
   function hint(s) { $("sbHint").textContent = s || ""; }
 
   // ---------- batting ----------
-  var PLATE = { x: 790, y: 835 }, MOUND = { x: 768, y: 548 }, POOL = { x: 1062, feet: 500 };
+  var PLATE = { x: 790, y: 835 }, MOUND = { x: 768, y: 548 }, POOL = { x: 1062, feet: 492, w: 188 }      // the pool: bottom on the same ground line as the shed (492), sized for that far back;
   function batPitch() {
     var L = G.L, type = "fast";
     if (G.two) { type = G.pick2 || "fast"; G.pick2 = null; }             // two players: the other player picked this pitch
@@ -121,7 +121,7 @@
     var ff = Math.min(f, 1), lx = 768 + dir * (100 + 250 * ff), ly = 880 - (880 - 478) * Math.pow(ff, .8);
     b.lx = lx; b.ly = ly; b.apex = 120 + 260 * q; b.dur = .9 + .9 * ff; b.rEnd = 30 - 22 * ff; b.kind = "in";
     if (f >= 1) { b.kind = "hr"; b.ly = 300 - 40 * Math.min(1, f - 1); b.lx = 768 + dir * 330; b.apex = 230; b.rEnd = 5; b.dur = 1.7; }
-    if (ff > .78 && Math.abs(768 + dir * 330 - POOL.x) < 80) { b.kind = "pool"; b.lx = POOL.x + (768 + dir * 330 - POOL.x) * .5; b.ly = POOL.feet - 108; b.apex = 230; b.rEnd = 9; b.dur = 1.5; }      // a long ball that way drops in the pool
+    if (ff > .78 && Math.abs(768 + dir * 330 - POOL.x) < 80) { b.kind = "pool"; b.lx = POOL.x + (768 + dir * 330 - POOL.x) * .5; b.ly = POOL.feet - 84; b.apex = 230; b.rEnd = 9; b.dur = 1.5; }      // a long ball that way drops in the pool
     else if (Math.hypot(lx - 990, (ly - 612) * 2) < 105) b.kind = "tramp";
     else if (ff > .78 && Math.abs(lx - 490) < 90) { b.kind = "shed"; b.ly = 330; b.lx = 490 + (lx - 490) * .5; }
   }
@@ -350,6 +350,7 @@
   var SIZE = { gideon: 1, erica: .95, caleb: .9, corbin: .8, claire: .86, courtnee: 1, champ: 1 };
   var LOOK = { corbin: { shirt: "#ffffff", trim: "#ba0c2f", pants: "#3b5b9a", shoe: "#e0304f", cap: 0 }, caleb: { shirt: "#1a9c9c", trim: "#ffffff", pants: "#e0b23c", shoe: "#ffffff", cap: 0 },
     erica: { shirt: "#e8306e", trim: "#ffffff", pants: "#2c3e63", shoe: "#ffffff", cap: 0 }, gideon: { shirt: "#178f8f", trim: "#ffd23f", pants: "#55606e", shoe: "#30384a", cap: 0 } };
+  var BATX = { corbin: 975, caleb: 985, erica: 985, gideon: 995, champ: 985 };      // where each mirrored batter stands: clear of the strike zone (which ends at 950) and the plate
   var FACECUT = { corbin: .7, caleb: .7, erica: .7, gideon: .7 };
   function pitchFrame(wind, rel) {
     var b = G.ball;
@@ -434,7 +435,15 @@
       // bonus targets
       var pool = CW.img("pool"), shed = CW.img("shed"), tr = CW.img("trampoline");
       // the pool stands on the grass just in front of the fence, across the yard from the shed
-      if (pool) { shadow(POOL.x, POOL.feet - 6, 118); spr(pool, POOL.x, POOL.feet, 240 * pool.height / pool.width); }
+      if (pool) {
+        var pw = POOL.w, phh = pw * pool.height / pool.width, pcy = POOL.feet - phh * .2, prx = pw * .47, pry = phh * .185;      // the curve of the pool's bottom rim
+        x.fillStyle = "rgba(18,45,20,.55)"; x.beginPath(); x.ellipse(POOL.x + 2, pcy + 3, prx + 4, pry + 3, 0, 0, Math.PI); x.fill();     // a tight dark shadow right under the rim
+        spr(pool, POOL.x, POOL.feet, phh);
+        for (var gi = 0; gi < 17; gi++) {                                                                                            // grass growing over the bottom edge
+          var ga = Math.PI * (.06 + .88 * gi / 16), gx = POOL.x + Math.cos(ga) * prx, gy = pcy + Math.sin(ga) * pry + 2, gh = 5 + (gi * 7 % 5), gl = gi % 3 - 1;
+          x.fillStyle = gi % 2 ? "#4fa02c" : "#6cc23a"; x.beginPath(); x.moveTo(gx - 4, gy + 2); x.lineTo(gx - 2 + gl, gy - gh); x.lineTo(gx, gy + 2); x.lineTo(gx + 2 + gl * 2, gy - gh * .75); x.lineTo(gx + 4, gy + 2); x.closePath(); x.fill();
+        }
+      }
       else { x.fillStyle = "#3aa0f0"; x.strokeStyle = "#23314a"; x.lineWidth = 4; x.beginPath(); x.ellipse(POOL.x, POOL.feet - 60, 110, 26, 0, 0, 7); x.fill(); x.stroke(); }
       if (shed) spr(shed, 490, 492, 200); else { x.fillStyle = "#1a9c9c"; x.fillRect(370, 330, 170, 160); x.fillStyle = "#555"; x.beginPath(); x.moveTo(355, 335); x.lineTo(455, 280); x.lineTo(555, 335); x.fill(); }
       if (tr) { var tw = 210, thh = tw * tr.height / tr.width; x.drawImage(tr, 990 - tw / 2, 655 - thh, tw, thh); }
@@ -490,12 +499,12 @@
       var id = G.opp, swung = ph === "presult" || (ph === "show" && G.msg && G.pball), im;
       if (id === "champ") im = CW.img(swung ? (G.pball.out === "miss" ? "champ-swing" : "champ-hit") : "champ-stance");
       else im = CW.img(id + (swung ? "-swing" : "-stance"));
-      shadow(640, 492, 70);
+      shadow(CW.has("bat-" + id + "-0") || id === "courtnee" ? 640 : BATX[id] || 985, 492, 70);
       // painted batting set when the game has it: 0 stance, 1 start of swing, 2 contact, 3 follow-through, 4 miss, 5 cheer
       var bn = "bat-" + id + "-" + (!swung ? (ph === "throw" && G.pt / th.dur > .8 ? 1 : 0) : G.pball.out === "miss" ? 4 : ph === "show" ? (G.pball.out === "hr" ? 5 : 3) : G.pt < .15 ? 2 : 3);
       if (CW.has("bat-" + id + "-0") && CW.img(CW.has(bn) ? bn : (bn = "bat-" + id + "-0"))) cspr(bn, 640, 498, 250 * (SIZE[id] || .9));
       else if (id === "courtnee" && CW.img("courtnee-stance")) cspr(!swung ? "courtnee-stance" : G.pball.out === "miss" ? "courtnee-miss" : ph === "show" && G.pball.out === "hr" ? "courtnee-cheer" : "courtnee-swing", 640, 498, 222);
-      else spr(im, 640, 498, 250);
+      else spr(im, BATX[id] || 985, 498, 250, true);   // mirrored: seen from the mound, a right-handed batter stands in the box on the right and faces the plate
       // strike zone
       if (ph === "choose" || ph === "meter" || ph === "throw") {
         x.lineWidth = 5; x.strokeStyle = "rgba(255,255,255,.95)"; x.fillStyle = "rgba(20,30,60,.28)";

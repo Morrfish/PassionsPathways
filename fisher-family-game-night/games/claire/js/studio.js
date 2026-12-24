@@ -390,16 +390,21 @@
   function drawJudge() {
     var cv = $("judgeCanvas"), d = CW.fit(cv), c = cv.getContext("2d"), W = cv.width, H = cv.height, bg = CW.img("bg-gallery");
     c.fillStyle = "#f3ebe6"; c.fillRect(0, 0, W, H);
-    if (bg) { var s = H / bg.height, w = bg.width * s; for (var bx = (W - w) / 2 % w - w; bx < W; bx += w) c.drawImage(bg, bx, 0, w, H); }
-    else { c.fillStyle = "#b0703f"; c.fillRect(0, H * .84, W, H * .16); }
-    var portrait = H > W, bw = Math.min(W * (portrait ? .86 : .46), H * .5 * 4 / 3), bh = bw * 3 / 4, fx = (W - bw) / 2, fy = H * (portrait ? .16 : .13);
+    // On a tall screen the words and buttons lie over the bottom of the picture, where the floor is. There the room is drawn
+    // shorter, ending above them, and the floorboards carry on underneath, so the people stand on wood that can be seen.
+    var portrait = H > W, ui = cv.parentNode.querySelector(".judge-ui"), RH = portrait && ui && cv.clientHeight ? Math.min(H * .3, ui.offsetHeight * H / cv.clientHeight * .82) : 0, BH = H - RH;
+    if (bg) { var s = BH / bg.height, w = bg.width * s; for (var bx = (W - w) / 2 % w - w; bx < W; bx += w) { c.drawImage(bg, bx, 0, w, BH); if (RH) c.drawImage(bg, 0, bg.height * .965, bg.width, bg.height * .035, bx, BH - 1, w, RH + 1); } }
+    else { c.fillStyle = "#b0703f"; c.fillRect(0, BH * .89, W, H - BH * .89); }
+    var bw = Math.min(W * (portrait ? .86 : .46), H * .5 * 4 / 3), bh = bw * 3 / 4, fx = (W - bw) / 2, fy = H * (portrait ? .16 : .13);
     var pop = CW.reduced ? 1 : Math.min(1, J.t * 3);
     c.save(); c.translate(W / 2, fy + bh / 2); c.scale(.85 + .15 * pop, .85 + .15 * pop); c.translate(-W / 2, -fy - bh / 2);
     CW.framed(c, J.pic, J.opts.frame || 0, fx, fy, bw, bh, J.shown ? J.ribbon : null); c.restore();
-    var feet = H * (portrait ? .8 : .86), ph = Math.min(H * .3, W * .28), n = 5, xs = portrait ? [.14, .32, .5, .68, .86] : [.08, .19, .5, .81, .92], order = [0, 1, 4, 2, 3];
+    // The wooden floor starts 89% of the way down the wall picture and the rope posts stand at about 92%: the people stand on the wood, just in front of the rope.
+    var feet = BH * (portrait ? .972 : .955), ph = Math.min(H * .375, W * (portrait ? .44 : .35)), n = 5, xs = portrait ? [.14, .32, .5, .68, .86] : [.08, .19, .5, .81, .92], order = [0, 1, 4, 2, 3];
     for (var i = 0; i < n; i++) {
       if (!portrait && i === 2) continue;
       var who = order[i]; if (who === 2 && J.uncle) who = 5;
+      c.fillStyle = "rgba(40,18,6,.38)"; c.beginPath(); c.ellipse(W * xs[i], feet - ph * .008, ph * (who === 4 ? .15 : .19), ph * .032, 0, 0, 7); c.fill();      // contact shadow on the wood
       var talk = J.script.some(function (s2, k) { return s2.who === who && J.said[k] && J.t - s2.at < 1.2; }), bobY = talk && !CW.reduced ? Math.abs(Math.sin(J.t * 9)) * ph * .06 : 0;
       if (who === 5) {   // Uncle Courtnee admires, points at the picture while he talks, and claps for the ribbon. He stands right of it, so he is turned to face it.
         var pose = talk ? "courtnee-point" : J.shown ? "courtnee-clap" : "courtnee-admire", clap = pose === "courtnee-clap" && !CW.reduced ? Math.abs(Math.sin(J.t * 11)) * ph * .025 : 0;
