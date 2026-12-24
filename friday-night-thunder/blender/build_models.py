@@ -337,11 +337,14 @@ def player():
     head.sph((0, -.005, 1.675), (.098, .108, .115), skin, seg=18)
     head.sph((0, -.112, 1.668), (.014, .014, .02), skin, seg=8)                                      # nose
     for s in (-1, 1): head.sph((s * .036, -.099, 1.698), (.015, .008, .011), eye, seg=8)
-    C, RAD = Vector((0, .01, 1.70)), Vector((.138, .160, .140))
+    C, RAD = Vector((0, .01, 1.70)), Vector((.138, .160, .147))
+    SQ = .80                                         # under 1 = flatter sides, so the shell is less of a ball
     tl = math.radians(12); d = Vector((0, -math.cos(tl), -math.sin(tl))); e1 = Vector((1, 0, 0)); e2 = d.cross(e1)
     def hp(th, ph, s=1.0):
         q = math.cos(th) * d + math.sin(th) * (math.cos(ph) * e1 + math.sin(ph) * e2)
-        return C + Vector((RAD.x * q.x, RAD.y * q.y, RAD.z * q.z)) * s
+        r = Vector((RAD.x * math.copysign(abs(q.x) ** SQ, q.x), RAD.y * q.y, RAD.z * q.z)) * s
+        r.z = max(r.z, (-.100 + .034 * r.y / RAD.y) * s)   # cut the bottom off: low jaw flaps in front, higher at the neck
+        return C + r
     def rim(ph):                                     # the face opening: a rounded rectangle, wider than tall
         a = math.radians(57); b = math.radians(33 if math.sin(ph) > 0 else 55)
         return (abs(math.cos(ph) / a) ** 3 + abs(math.sin(ph) / b) ** 3) ** (-1 / 3)
@@ -360,7 +363,7 @@ def player():
         zz = max(-1, min(1, (z - C.z) / (RAD.z * s))); r = math.sqrt(1 - zz * zz)
         return Vector((RAD.x * s * r * math.sin(al), C.y - RAD.y * s * r * math.cos(al), z))
     # facemask: three bars that sweep up to the temples, two uprights
-    def bar(z0, z1, r=.0098):
+    def bar(z0, z1, r=.0086):
         pts = []
         for a in np.linspace(-1, 1, 17):
             al = a * math.radians(100); w = abs(a) ** 2.6
@@ -368,8 +371,11 @@ def player():
         head.tube(pts, r, fm, seg=6)
     bar(1.596, 1.652); bar(1.630, 1.672); bar(1.666, 1.694)
     for s in (-1, 1):
-        head.tube([(s * .04, -.196, 1.592), (s * .04, -.2, 1.63), (s * .04, -.197, 1.67)], .009, fm, seg=6)
-        head.tube([(s * .105, -.142, 1.60), (s * .108, -.148, 1.64), (s * .104, -.138, 1.675), (s * .092, -.118, 1.742)], .009, fm, seg=6)
+        head.tube([(s * .04, -.196, 1.592), (s * .04, -.2, 1.63), (s * .04, -.197, 1.67)], .008, fm, seg=6)
+        head.tube([(s * .105, -.142, 1.60), (s * .108, -.148, 1.64), (s * .104, -.138, 1.675), (s * .092, -.118, 1.742)], .008, fm, seg=6)
+    for s in (-1, 1): head.sph((s * .1215, .035, 1.630), (.007, .019, .019), eye, seg=10)          # ear holes
+    head.tube([tuple(hp(rim(a) * 1.04, a, 1.012)) for a in np.linspace(math.radians(52), math.radians(128), 9)], .0095, strap, seg=6)   # forehead bumper
+    head.tube([(.062 * math.sin(a), C.y + RAD.y * 1.0 * math.cos(a * .42), 1.636) for a in np.linspace(-1.2, 1.2, 7)], .0095, strap, seg=6)   # neck bumper
     # chin strap
     head.sph((0, -.086, 1.586), (.04, .022, .024), strap, seg=10)
     for s in (-1, 1): head.tube([(s * .03, -.09, 1.588), (s * .075, -.078, 1.60), (s * .108, -.042, 1.628)], .009, strap, seg=6, squash=(1, .45), up=(0, 0, 1))
@@ -384,7 +390,7 @@ def player():
         def logo(u, v, s=s):
             y = .018 + (u - .5) * .125 * s; z = 1.712 + (v - .5) * .125          # u runs front-to-back on the left, back-to-front on the right
             yy, zz = (y - C.y) / RAD.y, (z - C.z) / RAD.z
-            return Vector((s * RAD.x * 1.018 * math.sqrt(max(0, 1 - yy * yy - zz * zz)), y, z))
+            return Vector((s * RAD.x * 1.018 * math.sqrt(max(0, 1 - yy * yy - zz * zz)) ** SQ, y, z))
         Part(nm, hpv((s * .138, .018, 1.712)), head, uv=True).patch(logo, 5, 5, m, (s, 0, 0)).xform(HS).done()
     vz = Part('Visor', hpv((0, -.14, 1.71)), head)
     vz.patch(lambda u, v: ell((u - .5) * math.radians(128), 1.668 + v * .086, 0.975), 12, 3, visor, (0, -1, 0), uv=False).xform(HS).done()
