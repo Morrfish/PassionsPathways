@@ -61,4 +61,12 @@ These rules are our own design. The owner's research notes on older college foot
 
 The hit stick fires once per push: the right stick has to come back near the middle before it can fire again (`FNT.FLICK` in `js/input.js`).
 
+- **Practice:** "Practice plays" on the Play Now screen starts a match with `practice: { side, spot }`. After every play `practiceNext()` puts
+  the ball back on the same spot, first down, with the same play highlighted, and wipes the score and clock. Start opens the practice menu
+  (offense or defense, four ball spots). `node tests/practice-check.js` runs 40 practice plays and checks all of that.
+- **Rules and clock (owner's choices, 2026-12-24):** Ohio high school rules are the target. Quarters default to five minutes, with a
+  12-minute regulation option. Touchbacks come out to the 20 and overtime starts at the 20. When a play does not stop the clock,
+  `TUNE.clock` seconds run off before the next snap in both styles. That number is how Thunder Ball is tuned toward 35-45 points a team.
+  Not built yet: fair catches, Ohio's running-clock (point differential) rule, replay pause and rewind, substitutions, fatigue, option plays.
+
 Checks: `node tests/hitstick-check.js` feeds a pretend controller through the input code. `node tests/replay-check.js` plays the same game with and without replays and confirms the result is identical. `node tests/calls-check.js` confirms play calling is varied and repeatable from a seed. `node tests/movement-check.js` (needs a local web server at the repo root) confirms movement is the same at 30, 60 and 120 frames a second. Add `?debug=1` to the page address for a small panel showing player state, the last tackle and the plays called, and `?seed=123` to replay the same dice.

@@ -156,7 +156,7 @@ FNT.blankTeam = function () {
 /* ---------- the save ---------- */
 const KEY = 'friday-night-thunder-v1';
 FNT.defaultSave = function () {
-  return { v: 1, teams: FNT.SCHOOLS.map(s => FNT.makeTeam(Object.assign({ builtin: true }, s))), plays: [], seasons: [], settings: { mode: 'arcade', quarter: 2, difficulty: 1, camera: 'behind', sound: true, music: true, crowd3d: 'full' } };
+  return { v: 1, teams: FNT.SCHOOLS.map(s => FNT.makeTeam(Object.assign({ builtin: true }, s))), plays: [], seasons: [], settings: { mode: 'arcade', quarter: 5, qv: 2, difficulty: 1, camera: 'behind', sound: true, music: true, crowd3d: 'full' } };
 };
 FNT.load = function () {
   let s = null;
