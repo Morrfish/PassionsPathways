@@ -72,6 +72,10 @@ The hit stick fires once per push: the right stick has to come back near the mid
   `TUNE.fair.near` yards as the ball comes down. `node tests/faircatch-check.js` checks both.
 - **Replay controls:** during a replay A skips, X pauses, and the stick left or right winds it back or forward (`TUNE.replay.scrub`).
   Only the replay's own clock moves. `node tests/replay-check.js` pauses and rewinds every replay and checks the game ends the same.
-  Not built yet: Ohio's running-clock (point differential) rule, substitutions, fatigue, option plays.
+- **Fatigue and substitutions (Classic only):** each roster player has energy from 0 to 1 (`G.nrg`). Running in a live play drains it,
+  each snap gives some back and the bench gives more. Below `TUNE.fatigue.out` he sits until he is back above `back`, and `pick()` passes
+  over resting players while a fresh one can play the spot. Below `tired` he loses a few points of speed, agility, strength and tackling.
+  Energy resets at halftime. `node tests/fatigue-check.js` checks it.
+  Not built yet: Ohio's running-clock (point differential) rule, option plays.
 
 Checks: `node tests/hitstick-check.js` feeds a pretend controller through the input code. `node tests/replay-check.js` plays the same game with and without replays and confirms the result is identical. `node tests/calls-check.js` confirms play calling is varied and repeatable from a seed. `node tests/movement-check.js` (needs a local web server at the repo root) confirms movement is the same at 30, 60 and 120 frames a second. Add `?debug=1` to the page address for a small panel showing player state, the last tackle and the plays called, and `?seed=123` to replay the same dice.

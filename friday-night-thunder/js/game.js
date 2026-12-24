@@ -20,6 +20,9 @@ const TUNE = FNT.TUNE = {
   zone: { deepFrom: 9, cushion: 1.5, hold: .6, swap: 2 },   // a zone defender sticks with the receiver he picked up for `hold` seconds, unless another is `swap` yards nearer his spot
   spy: { out: 5, near: 5 },                                 // a spy waits until the passer leaves the pocket sideways by `out` yards or comes within `near`
   ball: { react: [.16, .0045] },                            // seconds before a defender breaks on a thrown ball: base + per point of awareness under 100
+  // light fatigue (Classic only): running drains energy, every play gives some back, the bench gives more. A tired player comes
+  // out below `out` and returns above `back`; below `tired` he loses up to `cost` rating points of speed, agility, strength and tackling
+  fatigue: { on: [false, true], run: .034, turbo: .03, rest: .035, bench: .11, out: .42, back: .8, tired: .6, cost: 8 },
   fair: { near: 10, late: 1.0 },   // the computer waves for a fair catch when a tackler will be within `near` yards as the ball comes down (Classic only)
   kick: { converge: 16, contain: 6, fg: [14, 36], cpuPower: .85 },   // kick coverage holds its lane until `converge` yards from the ball, outside men stay `contain` yards wide; field goal range = fg[0] + power * fg[1] * leg
   replay: { secs: 3.2, speed: .5, wait: 1.0, gap: 75, scrub: 1.5 },      // instant replay: how much of the play, how slow, how long after the whistle, and the least game seconds between two replays that are not touchdowns
@@ -30,7 +33,7 @@ const TUNE = FNT.TUNE = {
 // dice with a seed, so a strange play can be replayed: add ?seed=123 to the page address
 let rs = 1; const R = () => { rs = (rs + 0x6D2B79F5) | 0; let t = Math.imul(rs ^ (rs >>> 15), 1 | rs); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const QS = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams('');
-const PHYSICAL = { spd: 1, str: 1, agi: 1 };
+const PHYSICAL = { spd: 1, str: 1, agi: 1 }, FADES = { spd: 1, str: 1, agi: 1, tck: 1 };
 const HALF_W = 26.667, GOAL = 50, POST = 3.89;
 const BTN_ORDER = ['x', 'a', 'b', 'y', 'rb'];
 const FALLBACK = { QB: ['RB', 'WR'], RB: ['WR', 'TE', 'DB'], WR: ['RB', 'DB', 'TE'], TE: ['WR', 'OL', 'LB'], OL: ['DL', 'TE', 'LB'], DL: ['OL', 'LB'], LB: ['DL', 'DB', 'TE'], DB: ['WR', 'LB', 'RB'], K: ['QB', 'WR'] };
@@ -76,22 +79,44 @@ function thunder(t, n) {
 
 /* =================== lining up =================== */
 function pick(team, posList, taken) {
-  // the best players for a list of spots, each player used once
-  const roster = G.teams[team].team.roster, out = [];
+  // the best players for a list of spots, each player used once. A player who is resting is passed over while anyone else can play the spot
+  const roster = G.teams[team].team.roster, out = [], rest = G.resting || {};
   for (const pos of posList) {
     let best = null, bv = -1;
-    for (const grp of [[pos], FALLBACK[pos] || [], FNT.POSITIONS]) {
-      for (const p of roster) { if (taken.has(p.id) || !grp.includes(p.pos)) continue; const v = FNT.ovr(p) + (pos === 'K' ? p.stats.kic : 0); if (v > bv) { bv = v; best = p; } }
+    for (const tired of [false, true]) {
+      for (const grp of [[pos], FALLBACK[pos] || []]) {
+        for (const p of roster) { if (taken.has(p.id) || !grp.includes(p.pos) || (!tired && rest[p.id] && pos !== 'K')) continue; const v = FNT.ovr(p) + (pos === 'K' ? p.stats.kic : 0); if (v > bv) { bv = v; best = p; } }
+        if (best) break;
+      }
       if (best) break;
     }
+    if (!best) for (const p of roster) { if (taken.has(p.id)) continue; const v = FNT.ovr(p); if (v > bv) { bv = v; best = p; } }
     if (!best) best = roster[0];
     taken.add(best.id); out.push(best);
   }
   return out;
 }
+/* light fatigue and substitutions. Energy belongs to the roster player (0 to 1), so it follows him through control switches,
+   replays and line-ups. Only time spent running in a live play drains it, and only snaps give it back. */
+const fatOn = () => TUNE.fatigue.on[G.arcade ? 0 : 1] && !G.practice;
+const energy = d => { const e = G.nrg && G.nrg[d.id]; return e == null ? 1 : e; };
+function tire(dt) {
+  const F = TUNE.fatigue, N = G.nrg || (G.nrg = {}), on = G.onF || (G.onF = {});
+  for (const p of G.players) { const v = H(p.vx, p.vz) / Math.max(1, p.maxV), id = p.d.id; on[id] = 1; N[id] = clamp(energy(p.d) - dt * (F.run * v * v + (p.turboOn ? F.turbo : 0)), 0, 1); }
+}
+function catchBreath() {                                    // once per snap: everyone gets some back, the bench gets more; then decide who sits
+  const F = TUNE.fatigue, N = G.nrg || (G.nrg = {}), on = G.onF || {}, R = G.resting || (G.resting = {});
+  for (const T of G.teams) for (const p of T.team.roster) {
+    if (N[p.id] == null) continue; N[p.id] = clamp(N[p.id] + (on[p.id] ? F.rest : F.bench), 0, 1);
+    const was = !!R[p.id]; if (!was && N[p.id] < F.out) R[p.id] = 1; else if (was && N[p.id] > F.back) delete R[p.id];
+    if (was !== !!R[p.id]) { G.subs = (G.subs || 0) + (was ? 0 : 1); if (T.humans.length && on[p.id] !== undefined) FNT.toast(p.pos + ' ' + p.name + (was ? ' is back in' : ' is tired and comes out for a breather')); }
+  }
+  G.onF = {};
+}
 function effStats(pl) {
   const T = G.teams[pl.team], boost = T.thunderPlays > 0 ? 9 : 0, diff = G.diffAdj[pl.team], s = pl.d.stats, o = pl.st = {};
-  for (const k in s) o[k] = clamp(s[k] + boost + (PHYSICAL[k] ? 0 : diff), 10, 110);      // computer skill level never changes speed, strength or agility
+  const e = energy(pl.d), F = TUNE.fatigue, tired = fatOn() && e < F.tired ? (F.tired - e) / F.tired * F.cost : 0;
+  for (const k in s) o[k] = clamp(s[k] + boost + (PHYSICAL[k] ? 0 : diff) - (FADES[k] ? tired : 0), 10, 110);      // computer skill level never changes speed, strength or agility
   pl.maxV = (4.3 + o.spd * 0.047) * (G.arcade ? 1.08 : 1);
   const q = G.arcade ? TUNE.arcadeQuick : 1; pl.accel = (TUNE.accel[0] + (o.spd + o.agi) / 2 * TUNE.accel[1]) * q; pl.brake = (TUNE.brake[0] + o.agi * TUNE.brake[1]) * q;
 }
@@ -104,6 +129,7 @@ function clearField() { G.returner = null; G.players.length = 0; G.humans.forEac
 const W = (x, y, d) => [G.ballX - x * d, G.los + y * d];      // play spot -> field spot for the team attacking in direction d
 
 function lineUp(offPlay, defPlay) {
+  if (fatOn()) catchBreath();
   clearField(); const off = G.poss, def = 1 - off, d = dirOf(off), special = offPlay.kind === 'punt' || offPlay.kind === 'fg';
   const taken = new Set(), offP = pick(off, offPlay.slots.map(s => s.pos), taken);
   offPlay.slots.forEach((s, i) => {
@@ -699,7 +725,7 @@ function clockAndNext(runs, replay) {
 function kickoffNext(team) { if (G.clock <= 0 && !G.ot) return endQuarter(team); setupKickoff(team); }
 function endQuarter(kickTeam) {
   G.clock = 0;
-  if (G.quarter === 2) { G.quarter = 3; G.clock = G.qLen; say('HALFTIME', G.teams[0].team.abbr + ' ' + G.teams[0].score + '   ' + G.teams[1].team.abbr + ' ' + G.teams[1].score, 3); FNT.view.score(); return setupKickoff(1 - G.firstKick); }
+  if (G.quarter === 2) { G.quarter = 3; G.clock = G.qLen; G.nrg = {}; G.resting = {}; say('HALFTIME', G.teams[0].team.abbr + ' ' + G.teams[0].score + '   ' + G.teams[1].team.abbr + ' ' + G.teams[1].score, 3); FNT.view.score(); return setupKickoff(1 - G.firstKick); }
   if (G.quarter >= 4) { if (G.teams[0].score !== G.teams[1].score) return finish(); return startOT(); }
   G.quarter++; G.clock = G.qLen; say('END OF QUARTER ' + (G.quarter - 1), '', 2); FNT.view.score();
   if (kickTeam != null) setupKickoff(kickTeam); else huddle();
@@ -833,7 +859,7 @@ FNT.tick = function (dt) {
       G.playT += dt; if (G.clock > 0 && !G.ot && !G.pat) G.clock = Math.max(0, G.clock - dt);
       if (G.playKind === 'run' && !G.handed && G.playT > .55) handoff();
       for (const h of G.humans) human(h, dt);
-      movePlayers(dt); moveBall(dt); ruleChecks();
+      movePlayers(dt); moveBall(dt); ruleChecks(); if (fatOn()) tire(dt);
       if (G.playT > 25 && G.phase === 'live') { const c = G.ball.carrier; if (c) endPlay('tackle', c, ''); else incomplete(''); }
       break;
     }
