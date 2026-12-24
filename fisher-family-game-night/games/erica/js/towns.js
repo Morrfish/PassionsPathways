@@ -29,7 +29,7 @@ var B = TW.B = {
     var col = HOUSE_COLS[c % HOUSE_COLS.length];
     b.box('siding', col, 0, 3, -1.5, 8, 6, 7, 2); roof(b, -4, -5, 4, 2, 6, 'x', .62, ['siding', col, 2]); found(b, 0, -1.5, 8, 7);
     b.box('brick', 0xffffff, 2.8, 7.6, -2.5, .8, 2.6, .8, 2);
-    b.box('bplain', 0xd8d4cc, 0, .2, 3.4, 8, .4, 2.8); b.box('shingles', ROOF, 0, 3.1, 3.5, 8.6, .22, 3.2, 2);
+    b.box('bplain', 0xd8d4cc, 0, .2, 3.4, 8, .4, 2.8); b.prism('shingles', ROOF, 0, 3.05, 2.5, 8.8, .9, 5.4, 'x', 2); b.box('bplain', WHITE, 0, 2.97, 4.6, 8.4, .2, .26);   // a porch roof that leans on the wall and sits on a beam over the posts (it was a loose flat board)
     [-3.7, -1.3, 1.3, 3.7].forEach(function(x){ b.box('bplain', WHITE, x, 1.75, 4.6, .22, 2.7, .22); });
     b.box('bplain', 0xba0c2f, 0, 1.45, 2.03, 1, 2.1, .08); winrow(b, 2, -2.6, 2.6, 1.7, 2.03, 1.1, 1.3); winrow(b, 3, -2.6, 2.6, 4.6, 2.03, 1, 1.2);
     win(b, -4.03, 1.7, -1.5, 1.2, 1.3, 1); win(b, 4.03, 1.7, -1.5, 1.2, 1.3, 1); win(b, -4.03, 4.6, -1.5, 1.2, 1.2, 1); win(b, 4.03, 4.6, -1.5, 1.2, 1.2, 1);
@@ -128,6 +128,7 @@ var B = TW.B = {
   shelter:{n:'Park shelter', fw:2, fd:2, h:5, cat:'Park', thumb:'shelter', build:function(b){
     b.box('sidewalk', 0xffffff, 0, .06, 0, 12, .12, 9, 4);
     [[-5, -3.5], [5, -3.5], [-5, 3.5], [5, 3.5], [0, -3.5], [0, 3.5]].forEach(function(p){ b.box('bplain', 0xb8b0a4, p[0], .5, p[1], .7, 1, .7); b.box('bplain', 0x9a6a3c, p[0], 2, p[1], .3, 2.4, .3); });
+    [-3.5, 3.5].forEach(function(z){ b.box('bplain', 0x8a5c32, 0, 3.1, z, 10.6, .24, .26); }); [-5, 0, 5].forEach(function(x){ b.box('bplain', 0x8a5c32, x, 3.1, 0, .22, .2, 7.2); });   // beams the roof rests on
     b.prism('bplain', 0x5a6068, 0, 3.2, 0, 12.6, 1.9, 9.6, 'x');
     [-2.6, 2.6].forEach(function(x){ b.box('bplain', 0x9a6a3c, x, .8, 0, 2.2, .1, .9); b.box('bplain', 0x9a6a3c, x, .45, .8, 2.2, .08, .35); b.box('bplain', 0x9a6a3c, x, .45, -.8, 2.2, .08, .35); b.box('bplain', 0x7a5230, x - .8, .4, 0, .1, .8, 1.6); b.box('bplain', 0x7a5230, x + .8, .4, 0, .1, .8, 1.6); });
   }, use:[[-2.6, .8, 'picnic', 1.2], [2.6, .8, 'picnic', 1.2]], solids:[[-3.7, -.5, -1.5, .5, .85], [1.5, -.5, 3.7, .5, .85]]},

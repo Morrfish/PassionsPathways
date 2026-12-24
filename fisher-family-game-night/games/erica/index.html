@@ -80,6 +80,14 @@ button:focus{outline:none}
 #arccabs{display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:calc(var(--u)*1.6);overflow-y:auto;touch-action:pan-y;flex:1 1 auto;min-height:0;width:100%;padding:.4em}
 .arccab{width:calc(var(--u)*27);background:#3a2f6a;border:.2em solid #8a7ad8;border-radius:.8em;padding:calc(var(--u)*1);display:flex;flex-direction:column;align-items:center;gap:.3em;color:#fff;font-size:calc(var(--u)*2.6);line-height:1.15}
 .arccab.won{border-color:#ffd23a}
+.arccab.locked{border-color:#555;background:#2a2640} .arccab.locked b{opacity:.75}
+#arctask{margin:0;background:#ffd23a;color:#241a00;font-weight:bold;border-radius:.6em;padding:.35em .8em;font-size:calc(var(--u)*2.8);line-height:1.2;text-align:center;max-width:96%}
+#jobhud{display:none;align-items:center;gap:.5em;background:rgba(40,30,90,.78);border:.12em solid #ffd23a;border-radius:99px;padding:.15em .8em;font-size:calc(var(--u)*2.7);font-weight:bold;max-width:100%;pointer-events:none;text-shadow:0 1px 2px #000}
+@media (orientation:portrait){#jobhud{position:absolute;left:2%;right:2%;top:100%;justify-content:center;font-size:calc(var(--u)*2.9)}}
+#jobhud b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #jobhud i{font-style:normal;color:#ffd23a;display:inline-block} #jobhud span{white-space:nowrap;color:#ffd23a}
+.hidbox{display:flex;flex-direction:column;gap:.15em;font-size:calc(var(--u)*2.5);line-height:1.2;flex:1 1 auto;min-height:0;overflow-y:auto;touch-action:pan-y;text-align:left;background:rgba(0,0,0,.35);border-radius:.5em;padding:.3em .5em}
+.hidbox{max-height:calc(100vh - var(--u)*42);max-width:calc(var(--u)*62)} @media (orientation:portrait){.hidbox{max-height:26vh;width:100%;max-width:none}}
+.hidbox span{opacity:.8} .hidbox span.on{color:#7ae08a;opacity:1} .hidh{margin:.2em 0 !important;font-weight:bold;color:#ffd23a}
 .arccab canvas{width:100%;aspect-ratio:1;border-radius:.5em;background:#111;pointer-events:none}
 .arccab span{display:flex;flex-direction:column;align-items:center;pointer-events:none} .arccab b{font-size:calc(var(--u)*3)} .arccab i{font-style:normal;opacity:.75} .arccab em{font-style:normal;color:#ffd23a}
 #arcgame{display:none;justify-content:center}
@@ -92,6 +100,7 @@ button:focus{outline:none}
 @media (orientation:landscape){ .arccab{width:min(17.5vw,36vh)} }
 @media (orientation:portrait){ .arccab{width:29vw} }
 @media (orientation:portrait){ #tr{display:grid;grid-template-columns:auto auto} }
+#stick.run{box-shadow:0 0 0 .3em rgba(255,210,58,.8)} #stick.run i{background:#ffd23a}
 #tr{display:flex;gap:calc(var(--u)*1.2)}
 #arrow{position:absolute;left:50%;top:50%;width:0;height:0;display:none}
 #arrow i{position:absolute;left:calc(var(--u)*-3);top:calc(var(--u)*-3);width:calc(var(--u)*6);height:calc(var(--u)*6);background:#ffd23a;clip-path:polygon(50% 0,100% 100%,50% 75%,0 100%);filter:drop-shadow(0 0 3px #000)}
@@ -414,6 +423,7 @@ input#tname{font:inherit;font-size:calc(var(--u)*4);padding:.3em .6em;border-rad
 <script src="js/things.js"></script>
 <script src="js/quests.js"></script>
 <script src="js/arcade.js"></script>
+<script src="js/extras.js"></script>
 <script src="js/hdesign.js"></script>
 <script src="js/tdesign.js"></script>
 <script src="js/archks.js"></script>

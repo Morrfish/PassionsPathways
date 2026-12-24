@@ -204,10 +204,21 @@ function lobby(){
   var won = GAMES.filter(function(g){ return s.won[g.id]; }).length;
   $('arcsay').textContent = s.champ ? 'Game Shop champion! The trophy on the shelf has your name on it.' : won ? 'You beat me at ' + won + ' of 5. Beat all five and the trophy is yours!' : HOST[Math.floor(Math.random()*HOST.length)];
   $('arctrophy').style.display = s.champ ? 'inline' : 'none';
-  GAMES.forEach(function(g){ var b = document.createElement('button'); b.className = 'arccab' + (s.won[g.id] ? ' won' : ''); b.setAttribute('aria-label', g.n + (s.won[g.id] ? ', beaten' : '')); var cvs = document.createElement('canvas'); cvs.width = cvs.height = 160; b.appendChild(cvs);
+  var L = E.extras ? E.extras.lobby() : null, task = $('arctask');
+  if(!task){ task = document.createElement('p'); task.id = 'arctask'; row.parentNode.insertBefore(task, row); }
+  task.style.display = L && L.task ? '' : 'none'; if(L && L.task){ task.textContent = L.task; $('arcsay').textContent = L.text; }
+  GAMES.forEach(function(g, gi){ var lock = L && L.games[gi].locked; if(lock){ lockedCab(row, g, gi, L); return; } var b = document.createElement('button'); b.className = 'arccab' + (s.won[g.id] ? ' won' : ''); b.setAttribute('aria-label', g.n + (s.won[g.id] ? ', beaten' : '')); var cvs = document.createElement('canvas'); cvs.width = cvs.height = 160; b.appendChild(cvs);
     var sp = document.createElement('span'); sp.innerHTML = '<b>' + g.n + '</b><i>' + g.tag + '</i><em>' + (s.best[g.id] ? 'Best ' + s.best[g.id] : 'Not played yet') + (s.won[g.id] ? ' \u2605' : '') + '</em>'; b.appendChild(sp);
     b.onclick = function(){ E.sfx('click'); card(g); }; row.appendChild(b); try{ icon(g, cvs); }catch(e){} });
   ui.setFocus(null); ui.refocus();
+}
+// a cabinet that is still locked: it shows the job that opens it
+function lockedCab(row, g, gi, L){
+  var b = document.createElement('button'), job = L.games[gi].job, cvs = document.createElement('canvas'); b.className = 'arccab locked'; b.setAttribute('aria-label', g.n + ', locked. Job: ' + job.n); cvs.width = cvs.height = 160; b.appendChild(cvs);
+  try{ icon(g, cvs); }catch(e){} var x = cvs.getContext('2d'); x.fillStyle = 'rgba(16,12,32,.78)'; x.fillRect(0, 0, 160, 160); x.font = '64px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('\uD83D\uDD12', 80, 82);
+  var sp = document.createElement('span'); sp.innerHTML = '<b>' + g.n + '</b><i>Locked</i><em>Job ' + (gi + 1) + ': ' + job.n + '</em>'; b.appendChild(sp);
+  b.onclick = function(){ E.sfx('no'); $('arcsay').textContent = 'That one is locked. ' + (L.task && L.games.findIndex(function(q){ return q.locked; }) === gi ? job.ask : 'Finish the job before it first, then come see me about \u201C' + job.n + '\u201D.'); };
+  row.appendChild(b);
 }
 function sizeCv(){ var box = $('arcwrap'), w = box.clientWidth, h = box.clientHeight, s = Math.max(120, Math.floor(Math.min(w, h))), dpr = Math.min(2, window.devicePixelRatio || 1); cv.style.width = cv.style.height = s + 'px'; if(cv.width !== Math.round(s*dpr)){ cv.width = cv.height = Math.round(s*dpr); } c.setTransform(cv.width/S, 0, 0, cv.height/S, 0, 0); }
 function card(g){
@@ -243,8 +254,9 @@ function finish(){
   $('arcgo').textContent = 'Play again'; ui.setFocus(null); ui.refocus();
 }
 A.open = function(){
-  var firstVisit = !E.S.shop; E.S.shop = 1; save(); E.saveNow(); ui.open('arcade'); lobby();
-  if(firstVisit){ $('arcsay').textContent = 'Welcome in! Five games, all mine. And hey: you can play as me now. Tap the face at the top of the screen when you are back outside.'; W.syncHud(); }
+  // games are earned now: each job for Uncle Courtnee unlocks one (a save that already has a score in a game keeps it)
+  var firstVisit = E.extras ? E.extras.enterShop() : !E.S.shop; if(!E.extras) E.S.shop = 1; save(); E.saveNow(); ui.open('arcade'); lobby();
+  if(firstVisit && E.extras && E.extras.gamesOpen() < 5) $('arcsay').textContent = 'Welcome in! Five games, all Courtnee originals. But a game shop runs on favors: do a job for me and I unlock a game for you. ' + $('arcsay').textContent;
 };
 A.close = function(){ state = 'off'; E.rawPad = null; cancelAnimationFrame(raf); ui.close('arcade'); ['pause', 'jump', 'act', 'down', 'who', 'cam', 'map', 'pow', 'pick', 'story'].forEach(function(k){ E.inp.hit(k); }); };
 A.state = function(){ return {state:state, game:game && game.def.id, st:game && game.st}; };
