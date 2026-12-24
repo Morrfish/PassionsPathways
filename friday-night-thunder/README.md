@@ -67,6 +67,11 @@ The hit stick fires once per push: the right stick has to come back near the mid
 - **Rules and clock (owner's choices, 2026-12-24):** Ohio high school rules are the target. Quarters default to five minutes, with a
   12-minute regulation option. Touchbacks come out to the 20 and overtime starts at the 20. When a play does not stop the clock,
   `TUNE.clock` seconds run off before the next snap in both styles. That number is how Thunder Ball is tuned toward 35-45 points a team.
-  Not built yet: fair catches, Ohio's running-clock (point differential) rule, replay pause and rewind, substitutions, fatigue, option plays.
+- **Fair catch:** the returner presses B (K on the keyboard) while a punt or kickoff is in the air; `fairCatch()` sets `G.fair` and the ball
+  is dead where he catches it, first down for his team. The computer returner waves only in Classic, when a tackler will be within
+  `TUNE.fair.near` yards as the ball comes down. `node tests/faircatch-check.js` checks both.
+- **Replay controls:** during a replay A skips, X pauses, and the stick left or right winds it back or forward (`TUNE.replay.scrub`).
+  Only the replay's own clock moves. `node tests/replay-check.js` pauses and rewinds every replay and checks the game ends the same.
+  Not built yet: Ohio's running-clock (point differential) rule, substitutions, fatigue, option plays.
 
 Checks: `node tests/hitstick-check.js` feeds a pretend controller through the input code. `node tests/replay-check.js` plays the same game with and without replays and confirms the result is identical. `node tests/calls-check.js` confirms play calling is varied and repeatable from a seed. `node tests/movement-check.js` (needs a local web server at the repo root) confirms movement is the same at 30, 60 and 120 frames a second. Add `?debug=1` to the page address for a small panel showing player state, the last tackle and the plays called, and `?seed=123` to replay the same dice.
