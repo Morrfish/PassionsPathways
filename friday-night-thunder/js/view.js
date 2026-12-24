@@ -156,6 +156,9 @@ V.helmetShot = (function () {
 
 /* ----- camera ----- */
 V.cut = function () { if (!G) return; camDir = G.poss === 0 ? 1 : -1; camSnap = true; };
+V.snap = function () { camSnap = true; };
+let rpEl = null;
+V.replayTag = function (t) { if (!rpEl) { rpEl = document.createElement('div'); rpEl.style.cssText = 'position:fixed;left:18px;bottom:18px;z-index:30;padding:6px 14px;background:rgba(0,0,0,.7);color:#ffd23f;font:700 18px/1.2 system-ui,sans-serif;letter-spacing:.06em;border-left:4px solid #ffd23f;pointer-events:none;display:none'; document.body.appendChild(rpEl); } rpEl.textContent = t || ''; rpEl.style.display = t ? 'block' : 'none'; };
 V.forward = function () { cam.getWorldDirection(tmpV); const m = Math.hypot(tmpV.x, tmpV.z) || 1; return [tmpV.x / m, tmpV.z / m]; };
 function camera(dt) {
   const b = G.ball, side = FNT.save.settings.camera === 'side'; let tx = b.x, tz = b.z;
@@ -167,6 +170,7 @@ function camera(dt) {
   if (side) { camPos.set(-37, 27, focus.z); look.set(6, 0, focus.z); }
   else { camPos.set(focus.x * .55, up, focus.z - camDir * back); look.set(focus.x * .8, high ? 1 : 1.6, focus.z + camDir * (high ? 9 : 11)); }
   if (!side && !high && b.state === 'held' && b.carrier && (b.carrier.team === 0 ? 1 : -1) !== camDir) { camPos.set(focus.x * .55, 11 * wide, focus.z - camDir * 19 * wide); look.set(focus.x * .8, 1, focus.z + camDir * 2); }   // a return comes toward the camera: pull up so the runner's path shows
+  if (G.rp) { const a = (G.rp.k - .5) * 1.4, sx = focus.x > 0 ? -1 : 1; camPos.set(focus.x + sx * Math.cos(a) * 11, 3.4, focus.z + Math.sin(a) * 11 * camDir); look.set(focus.x, 1.3, focus.z); }   // instant replay: low, from the side, drifting past the play
   if (G.phase === 'final' || G.phase === 'pat') { const a = G.t * .25; camPos.set(focus.x + Math.sin(a) * 26, 12, focus.z + Math.cos(a) * 26); look.set(focus.x, 1.5, focus.z); }
   const s = camSnap || G.phase === 'final' ? 1 : 1 - Math.exp(-dt * 5); cam.position.lerp(camPos, s); lookNow.lerp(look, camSnap ? 1 : 1 - Math.exp(-dt * 7));
   if (G.shake > 0) { cam.position.x += (Math.random() - .5) * G.shake * 1.6; cam.position.y += (Math.random() - .5) * G.shake * 1.6; }

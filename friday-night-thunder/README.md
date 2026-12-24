@@ -55,6 +55,8 @@ All the numbers that shape the feel are in one table, `FNT.TUNE`, at the top of 
 - **Coverage:** a zone defender sticks with the receiver he picked up instead of switching every moment, defenders need a moment (by awareness) to see a throw before breaking on it, and a spy waits until the passer leaves the pocket.
 - **Kicks:** the coverage team stays in lanes and squeezes late, with the outside men keeping the returner inside. Only the nearest few players dive at a loose ball. Field goal range depends on the kicker, and the computer only tries kicks its kicker can make.
 
+- **Instant replay:** touchdowns always, and interceptions and big hits now and then, are shown again in slow motion from a low side camera. It replays saved positions only, so it cannot change the game. Press A to skip, or turn it off in Settings.
+
 These rules are our own design. The owner's research notes on older college football games (in the Drive folder) were used only as a checklist of what good football play should do; they contain no formulas or code from those games.
 
-Checks: `node tests/calls-check.js` confirms play calling is varied and repeatable from a seed. `node tests/movement-check.js` (needs a local web server at the repo root) confirms movement is the same at 30, 60 and 120 frames a second. Add `?debug=1` to the page address for a small panel showing player state, the last tackle and the plays called, and `?seed=123` to replay the same dice.
+Checks: `node tests/replay-check.js` plays the same game with and without replays and confirms the result is identical. `node tests/calls-check.js` confirms play calling is varied and repeatable from a seed. `node tests/movement-check.js` (needs a local web server at the repo root) confirms movement is the same at 30, 60 and 120 frames a second. Add `?debug=1` to the page address for a small panel showing player state, the last tackle and the plays called, and `?seed=123` to replay the same dice.
