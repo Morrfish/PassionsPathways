@@ -96,7 +96,7 @@ function sprite(icon, s){ var sp = new T.Sprite(new T.SpriteMaterial({map:ico(ic
 var SKIES = {day:{fog:0xcfe6fa, hemi:1.9, sun:2.2, tint:0xffffff}, storm:{fog:0x6f8088, hemi:1.15, sun:.7, tint:0xdde6ea}, sunset:{fog:0xf2a878, hemi:1.5, sun:1.6, tint:0xffe0c8}};
 W.setSky = function(n){ W.sky = n; var s = SKIES[n]; skyMesh.material.map = G.sky(n); skyMesh.material.needsUpdate = true; scene.fog.color.set(s.fog); hemi.intensity = s.hemi; sun.intensity = s.sun; sun.color.set(n === 'sunset' ? 0xffc890 : 0xfff4e0); };
 // 'day' | 'rain' | 'storm' | 'snow' | 'sunset'
-W.setWx = function(w){ W.wx = w; W.setSky(w === 'day' ? 'day' : w === 'sunset' ? 'sunset' : 'storm'); wxPts.visible = w === 'rain' || w === 'storm' || w === 'snow'; wxPts.material.size = w === 'snow' ? .3 : .2; wxPts.material.color.set(w === 'snow' ? 0xffffff : 0xbfd8f4); snowPlane.visible = w === 'snow'; if(w === 'snow'){ scene.fog.color.set(0xdfe6ee); hemi.intensity = 1.7; } };
+W.setWx = function(w){ W.wx = w; W.setSky(w === 'day' ? 'day' : w === 'sunset' ? 'sunset' : 'storm'); wxPts.visible = w === 'rain' || w === 'storm' || w === 'snow'; wxPts.material.size = w === 'snow' ? .3 : .2; wxPts.material.color.set(w === 'snow' ? 0xffffff : 0xbfd8f4); snowPlane.visible = w === 'snow'; if(w === 'snow'){ snowCover(); scene.fog.color.set(0xdfe6ee); hemi.intensity = 1.7; } };
 
 // ---------- collision ----------
 function addHash(s){ var x0 = Math.floor(s.x0/HS), x1 = Math.floor(s.x1/HS), z0 = Math.floor(s.z0/HS), z1 = Math.floor(s.z1/HS); for(var z = z0; z <= z1; z++) for(var x = x0; x <= x1; x++){ var k = x + ',' + z; (hash[k] = hash[k] || []).push(s); } }
@@ -119,11 +119,112 @@ function collide(x, z, feet, r, head){
   return [x, z];
 }
 W.collide = collide;
+// the same, but a long move is taken in short steps so that nothing fast can skip over a thin wall
+function moveTo(x0, z0, x1, z1, feet, r){
+  var d = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.ceil(d/.25)), k, c = [x0, z0], sx = (x1 - x0)/n, sz = (z1 - z0)/n;
+  for(k = 0; k < n; k++) c = collide(c[0] + sx, c[1] + sz, feet, r);
+  return c;
+}
+W.moveTo = moveTo;
+// ---------- vehicles are solid: a row of circles along the body stands for the van, truck, tractor or bus ----------
+function vehBody(v){ if(v.offs) return v.offs; var q = G.VEH_SIZE[v.prop] || [1.9, 1.8, 4.5], r = q[0]/2, hl = Math.max(0, q[2]/2 - r), n = Math.max(1, Math.ceil(2*hl/(r*.6))), o = []; for(var i = 0; i <= n; i++) o.push(-hl + 2*hl*i/n); v.offs = o; v.cr = r; v.ch = q[1];
+  // all the circles: the row down the middle, and a small one in each corner so the square corners count too. [sideways, along, radius]
+  var cc = v.circ = o.map(function(a){ return [0, a, r]; }), cr2 = .32; [[1, 1], [-1, 1], [1, -1], [-1, -1]].forEach(function(c){ cc.push([c[0]*(r - cr2), c[1]*(q[2]/2 - cr2), cr2]); cc.push([c[0]*r*.42, c[1]*(q[2]/2 - cr2), cr2]); cc.push([c[0]*(r - .14), c[1]*(q[2]/2 - .14), .14]); }); return o; }
+// people, pets and anything else that walks: keep (x, z) with radius r out of every parked or driven vehicle
+var ovr = [0, 0];
+function offVeh(x, z, r, y, skip){
+  for(var i = 0; i < W.ents.length; i++){ var e = W.ents[i]; if(!G.VEH_SIZE[e.prop] || e.carried || e === skip) continue; var dx = x - e.x, dz = z - e.z; if(dx*dx + dz*dz > 40) continue;
+    var o = vehBody(e); if(y > e.y + e.ch - .3 || y + 1.6 < e.y) continue; var sn = Math.sin(e.yaw), cs = Math.cos(e.yaw), R = e.cr + r;
+    // nearest point on the body's middle line
+    var t = E.clamp(dx*sn + dz*cs, o[0], o[o.length - 1]), px = e.x + sn*t, pz = e.z + cs*t, ex = x - px, ez = z - pz, d2 = ex*ex + ez*ez;
+    if(d2 < R*R){ var d = Math.sqrt(d2); if(d < 1e-4){ ex = cs; ez = -sn; d = 1; } x = px + ex/d*R; z = pz + ez/d*R; } }
+  ovr[0] = x; ovr[1] = z; return ovr;
+}
+W.offVeh = offVeh;
+// what a vehicle can bump into besides the buildings: people, pets, parked vehicles, things lying about. Gathered once a frame.
+var vdyn = [];
+function vehDyn(v){
+  vdyn.length = 0; var i, e, n, k;
+  for(i = 0; i < W.npcs.length; i++){ n = W.npcs[i]; if(n.hiddenNpc || n.y > 1.6 || Math.abs(n.x - v.x) > 14 || Math.abs(n.z - v.z) > 14) continue; vdyn.push({x:n.x, z:n.z, r:.42, who:n}); }
+  for(i = 0; i < W.ents.length; i++){ e = W.ents[i]; if(e === v || e.carried || e.flyTo || e.spin || e.dead || (e.hidden && !W.xray) || e.y > 1.6 || Math.abs(e.x - v.x) > 16 || Math.abs(e.z - v.z) > 16) continue;
+    if(G.VEH_SIZE[e.prop]){ vehBody(e); var cc = e.circ, sn = Math.sin(e.yaw), cs = Math.cos(e.yaw); for(k = 0; k < cc.length; k++) vdyn.push({x:e.x + sn*cc[k][1] + cs*cc[k][0], z:e.z + cs*cc[k][1] - sn*cc[k][0], r:cc[k][2]}); }
+    else vdyn.push({x:e.x, z:e.z, r:(e.run || e.follow) ? .45 : Math.min(e.rad, 1.2)*.8, who:(e.run || e.follow) ? e : null}); }
+}
+// push the vehicle (middle at x, z, heading yaw) out of everything; vf.hit: 1 touched something, vf.who: a person or pet was in the way, vf.free: nothing overlaps any more
+var vf = {x:0, z:0, hit:0, who:null, free:true};
+function vehFix(v, x, z, yaw){
+  vehBody(v); var o = v.circ, r, top = v.ch - .15, sn = Math.sin(yaw), cs = Math.cos(yaw), pass, k, i, s, L, gx, gz, px, pz, qx, qz, nx, nz, dx, dz, d2, d, a, b, c, e, m, moved = true;
+  vf.hit = 0; vf.who = null;
+  for(pass = 0; pass < 5 && moved; pass++){ moved = false;
+    for(k = 0; k < o.length; k++){
+      r = o[k][2]; qx = px = x + sn*o[k][1] + cs*o[k][0]; qz = pz = z + cs*o[k][1] - sn*o[k][0];
+      var c0 = Math.floor((px - r)/HS), c1 = Math.floor((px + r)/HS), d0 = Math.floor((pz - r)/HS), d1 = Math.floor((pz + r)/HS);
+      for(gz = d0; gz <= d1; gz++) for(gx = c0; gx <= c1; gx++){ L = hash[gx + ',' + gz]; if(!L) continue;
+        for(i = 0; i < L.length; i++){ s = L[i]; if((s.cam && !s.vo) || s.y1 < .25 || s.y0 > top) continue;
+          nx = E.clamp(px, s.x0, s.x1); nz = E.clamp(pz, s.z0, s.z1); dx = px - nx; dz = pz - nz; d2 = dx*dx + dz*dz; if(d2 >= r*r) continue;
+          if(d2 > 1e-8){ d = Math.sqrt(d2); px = nx + dx/d*r; pz = nz + dz/d*r; }
+          else { a = px - s.x0; b = s.x1 - px; c = pz - s.z0; e = s.z1 - pz; m = Math.min(a, b, c, e); if(m === a) px = s.x0 - r; else if(m === b) px = s.x1 + r; else if(m === c) pz = s.z0 - r; else pz = s.z1 + r; }
+        } }
+      for(i = 0; i < vdyn.length; i++){ s = vdyn[i]; dx = px - s.x; dz = pz - s.z; d2 = dx*dx + dz*dz; m = r + s.r; if(d2 >= m*m) continue; d = Math.sqrt(d2); if(d < 1e-4){ dx = -sn; dz = -cs; d = 1; } px = s.x + dx/d*m; pz = s.z + dz/d*m; if(s.who) vf.who = s.who; }
+      if(Math.abs(px - qx) + Math.abs(pz - qz) > 1e-5){ x += px - qx; z += pz - qz; moved = true; vf.hit = 1; }
+    } }
+  vf.x = x; vf.z = z; vf.free = !moved; return vf;
+}
+// is this pose clear? (used to refuse a step that would leave the body inside something)
+function vehClear(v, x, z, yaw){
+  vehBody(v); var o = v.circ, r, top = v.ch - .15, sn = Math.sin(yaw), cs = Math.cos(yaw), k, i, s, L, gx, gz, px, pz, dx, dz;
+  for(k = 0; k < o.length; k++){ r = o[k][2] - .04; px = x + sn*o[k][1] + cs*o[k][0]; pz = z + cs*o[k][1] - sn*o[k][0];
+    var c0 = Math.floor((px - r)/HS), c1 = Math.floor((px + r)/HS), d0 = Math.floor((pz - r)/HS), d1 = Math.floor((pz + r)/HS);
+    for(gz = d0; gz <= d1; gz++) for(gx = c0; gx <= c1; gx++){ L = hash[gx + ',' + gz]; if(!L) continue;
+      for(i = 0; i < L.length; i++){ s = L[i]; if((s.cam && !s.vo) || s.y1 < .25 || s.y0 > top) continue; dx = px - E.clamp(px, s.x0, s.x1); dz = pz - E.clamp(pz, s.z0, s.z1); if(dx*dx + dz*dz < r*r) return false; } }
+    for(i = 0; i < vdyn.length; i++){ s = vdyn[i]; dx = px - s.x; dz = pz - s.z; if(dx*dx + dz*dz < (r + s.r)*(r + s.r)) return false; }
+    if(tileAt(px, pz) === 3) return false; }
+  return true;
+}
 function tileAt(x, z){ var t = W.town; return TW.tile(t, Math.floor(x/TW.CELL + t.w/2), Math.floor(z/TW.CELL + t.h/2)); }
 W.tileAt = tileAt;
 function inSolid(x, y, z){ var L = near(x, z); if(!L) return false; for(var i = 0; i < L.length; i++){ var s = L[i]; if(x > s.x0 && x < s.x1 && z > s.z0 && z < s.z1 && y > s.y0 && y < s.y1) return true; } return false; }
 function blockedAt(x, z, r){ var L = near(x, z); if(!L) return false; for(var i = 0; i < L.length; i++){ var s = L[i]; if(s.y0 > 1 || s.cam) continue; if(x > s.x0 - r && x < s.x1 + r && z > s.z0 - r && z < s.z1 + r) return true; } return false; }
 W.blockedAt = blockedAt; W.tileAt = tileAt;
+// Reads the finished models (cover.js): W.cover says how high the roof / shelter / tree over every spot is (weather stops there),
+// and everything that stands on the ground with nothing solid in it yet (posts, fences, poles, bushes, benches...) becomes solid.
+function solidAt(x, z, m, h){
+  var c0 = Math.floor((x - m)/HS), c1 = Math.floor((x + m)/HS), d0 = Math.floor((z - m)/HS), d1 = Math.floor((z + m)/HS), gx, gz, i, s, L;
+  for(gz = d0; gz <= d1; gz++) for(gx = c0; gx <= c1; gx++){ L = hash[gx + ',' + gz]; if(!L) continue; for(i = 0; i < L.length; i++){ s = L[i]; if(!s.cam && s.y0 < 1 && s.y1 >= (h < 1.7 ? h - .08 : 1.7) && x > s.x0 - m && x < s.x1 + m && z > s.z0 - m && z < s.z1 + m) return true; } }
+  return false;   // (a low deck does not stand in for the post that is on it)
+}
+function buildCover(){
+  var H = W.home, f0 = H.plan.lv[0].f, hw = H.plan.w/2, hh = H.plan.h/2, S = P.S;
+  var cm = W.cover = E.cover.scan([W.Tg, H.l1, H.l2, H.roof], {x0:-W.half.x, z0:-W.half.z, x1:W.half.x, z1:W.half.z});
+  // by the house only things clearly outside it count: the plan brings its own walls, stairs, doors and furniture
+  function inPlan(x, z){ return !!f0[Math.floor((x - H.ox)/S + hw) + ',' + Math.floor((z - H.oz)/S + hh)]; }
+  function byHouse(x, z){ var m = .4; return inPlan(x - m, z - m) || inPlan(x + m, z - m) || inPlan(x - m, z + m) || inPlan(x + m, z + m) || inPlan(x, z); }
+  var auto = E.cover.boxes(cm, function(x, z, h){ return solidAt(x, z, .13, h); }, function(x, z){ return !byHouse(x, z); });
+  auto.forEach(function(q){ solids.push(q); addHash(q); });
+  // the porch deck and its step: people step up onto them (plates), anything on wheels is stopped by them
+  if(H.porchRect) plates.forEach(function(q){ if(q.porch){ var d = {x0:q.x0, x1:q.x1, z0:q.z0, z1:q.z1, y0:0, y1:.3, cam:1, soft:1, vo:1}; solids.push(d); addHash(d); } });
+  W.autoSolids = auto.length; snowMask = null; cm.obs = null;   // only the cover heights are needed from here on
+}
+// the same for one more model put into the world later (the game stand, the mailbox...): it joins the cover map and becomes solid
+var tmpBox = null;
+W.solidify = function(root){
+  var cm = W.cover; if(!cm || !root) return; tmpBox = tmpBox || new T.Box3(); root.updateMatrixWorld(true); tmpBox.setFromObject(root); if(tmpBox.isEmpty()) return;
+  var RS = cm.RS, x0 = cm.x0 + Math.floor((tmpBox.min.x - cm.x0)/RS - 1)*RS, z0 = cm.z0 + Math.floor((tmpBox.min.z - cm.z0)/RS - 1)*RS, x1 = cm.x0 + Math.ceil((tmpBox.max.x - cm.x0)/RS + 1)*RS, z1 = cm.z0 + Math.ceil((tmpBox.max.z - cm.z0)/RS + 1)*RS;
+  var m = E.cover.scan([root], {x0:x0, z0:z0, x1:x1, z1:z1}), i, j, oi = Math.round((x0 - cm.x0)/RS), oj = Math.round((z0 - cm.z0)/RS);
+  for(j = 0; j < m.nz; j++) for(i = 0; i < m.nx; i++){ var a = i + oi, b = j + oj; if(a < 0 || b < 0 || a >= cm.nx || b >= cm.nz) continue; var t = m.top[j*m.nx + i]; if(t > cm.top[b*cm.nx + a]) cm.top[b*cm.nx + a] = t; }
+  E.cover.boxes(m, function(x, z, h){ return solidAt(x, z, .13, h); }).forEach(function(q){ solids.push(q); addHash(q); }); snowMask = null;
+};
+// snow lies only where the sky is open: a mask made from the cover map, laid over the snow layer
+var snowMask = null;
+function snowCover(){
+  var cm = W.cover; if(!cm || snowMask) return; var nx = cm.nx >> 1, nz = cm.nz >> 1, d = new Uint8Array(nx*nz*4), i, j, a, k, T2 = THREE;
+  for(j = 0; j < nz; j++) for(i = 0; i < nx; i++){ k = (j*2)*cm.nx + i*2; a = (cm.top[k] > .3 || cm.top[k + 1] > .3 || cm.top[k + cm.nx] > .3 || cm.top[k + cm.nx + 1] > .3) ? 0 : 255; k = (j*nx + i)*4; d[k] = d[k + 1] = d[k + 2] = a; d[k + 3] = 255; }
+  snowMask = new T2.DataTexture(d, nx, nz, T2.RGBAFormat); snowMask.magFilter = T2.LinearFilter; snowMask.minFilter = T2.LinearFilter; snowMask.needsUpdate = true;
+  var bw = cm.nx*cm.RS, bh = cm.nz*cm.RS, PS = 2800; snowMask.repeat.set(PS/bw, -PS/bh); snowMask.offset.set((-cm.x0 - PS/2)/bw, (PS/2 - cm.z0)/bh);
+  var old = snowPlane.material.alphaMap; snowPlane.material.alphaMap = snowMask; snowPlane.material.needsUpdate = true; if(old) old.dispose();
+}
+// is there snow lying at this spot (test hook)
+W.snowCovers = function(x, z){ return !(W.cover && E.cover.topAt(W.cover, x, z) > .3); };
 // ground height under a spot for something whose feet are at `feet`; also the ceiling above it
 var gr = {y:0, ceil:999};
 function groundAt(x, z, feet){
@@ -156,6 +257,7 @@ W.load = function(id, opt){
   var H = W.home = P.build(P.get(), hp.x, hp.z); W.h1 = H.l1; W.h2 = H.l2; W.hr = H.roof; scene.add(H.l1); scene.add(H.l2); scene.add(H.roof);
   solids = Tb.solids.concat(H.solids); plates = H.plates; hash = {}; solids.forEach(addHash);
   W.half = {x:town.w*TW.CELL/2 + 70, z:town.h*TW.CELL/2 + 70};
+  buildCover();
   // Erica
   var as = opt.as || (E.S.as && E.canPlay(E.S.as) && !(E.S.as === 'courtnee' && W.walkMode) ? E.S.as : 'erica'); W.asNow = as;
   pl.P = body(as); scene.add(pl.P.g);
@@ -213,6 +315,7 @@ function gameShop(A, hp){
   var p = W.freeSpot(stand.x, stand.z, .4), n = addNpc('courtnee', p.x, p.z, false); n.yaw = yaw; n.shop = {x:p.x, z:p.z, yaw:yaw};
   var fr = a ? {x:a.cx + a.dir.x*6.5, z:a.cz + a.dir.z*6.5} : {x:g.position.x, z:g.position.z + 1.9};
   W.gameShop = {x:g.position.x, z:g.position.z, stand:n.shop, sign:sign, front:fr};
+  W.solidify(g);   // the stand, the big die and the stack of boxes are solid like everything else
   if(Math.random() < .28) W.courtneeVisit(true);
 }
 // he drops by the house sometimes
@@ -339,7 +442,7 @@ function interact(){
   if(pl.veh) return {label:'Get out', fn:exitVeh};
   if(pl.carry) return {label:pl.carry.heavy ? 'Set down' : 'Drop', fn:function(){ drop(false); }};
   var best = null, bd = 9, i, e, d, be = null, bd2 = 1e9;
-  for(i = 0; i < W.ents.length; i++){ e = W.ents[i]; if(e.carried || (e.hidden && !W.xray)) continue; if(!(e.liftable || e.veh)) continue; d = Math.sqrt(dist2(e, pl)) - e.rad - (e.keep ? 0 : 1); if(d < 1.5 && d < bd2 && Math.abs(e.y - pl.y) < 2.5){ bd2 = d; be = e; } }
+  for(i = 0; i < W.ents.length; i++){ e = W.ents[i]; if(e.carried || (e.hidden && !W.xray)) continue; if(!(e.liftable || e.veh)) continue; d = Math.sqrt(dist2(e, pl)) - e.rad - (e.keep ? 0 : 1); if(G.VEH_SIZE[e.prop]){ var vb = vehBody(e), vsn = Math.sin(e.yaw), vcs = Math.cos(e.yaw), vt = E.clamp((pl.x - e.x)*vsn + (pl.z - e.z)*vcs, vb[0], vb[vb.length - 1]); d = Math.min(d, Math.hypot(pl.x - e.x - vsn*vt, pl.z - e.z - vcs*vt) - e.cr - .7); } if(d < 1.5 && d < bd2 && Math.abs(e.y - pl.y) < 2.5){ bd2 = d; be = e; } }
   for(i = 0; i < W.npcs.length; i++){ var n = W.npcs[i]; if(n.hiddenNpc) continue; d = dist2(n, pl); if(d < bd && Math.abs(n.y - pl.y) < 2){ bd = d; best = n; } }
   var th = E.things && !pl.fly ? E.things.near() : null;
   if(best && !(be && !be.keep)){ if(th && !best.mark && th.d + .5 < Math.sqrt(bd)) return th; return {label:'Talk', fn:function(){ if(E.Q) E.Q.talk(best); }}; }
@@ -360,7 +463,7 @@ function updatePlayer(dt){
   var me = E.fam(E.who()), speed = pl.fly ? (pl.speedOn ? 26 : 12) : (pl.speedOn ? 15 + hl*.4 : 5.2*(me.speed || 1)); if(pl.zoom > 0){ pl.zoom -= dt; speed *= 2.1; if(Math.random() < .5) sparks.burst(pl.x, pl.y + .2, pl.z, 1, 0xffffff, 1, .4); } if(wade) speed *= .55; if(pl.carry && pl.carry.heavy) speed *= .8;
   // sprint: on foot only, anybody in the family
   pl.run = !!(I.run && pl.moving && !pl.fly && !pl.speedOn && !wade && !(pl.carry && pl.carry.heavy) && !(pl.zoom > 0)); if(pl.run) speed *= 1.75;
-  var nx = pl.x + mx*speed*dt, nz = pl.z + mz*speed*dt, r = collide(nx, nz, pl.y, .35); nx = E.clamp(r[0], -W.half.x, W.half.x); nz = E.clamp(r[1], -W.half.z, W.half.z);
+  var nx = pl.x + mx*speed*dt, nz = pl.z + mz*speed*dt, r = moveTo(pl.x, pl.z, nx, nz, pl.y, .35); r = offVeh(r[0], r[1], .35, pl.y, pl.carry); nx = E.clamp(r[0], -W.half.x, W.half.x); nz = E.clamp(r[1], -W.half.z, W.half.z);
   var prevY = pl.y, g;
   if(pl.fly){
     var v = (I.jump ? 1 : 0) - (down ? 1 : 0); pl.y += v*(pl.speedOn ? 14 : 9)*dt; g = groundAt(nx, nz, Math.max(prevY, pl.y));
@@ -382,11 +485,26 @@ function updatePlayer(dt){
 function drive(dt, I){
   var v = pl.veh, max = v.prop === 'tractor' ? 9 : 19;
   v.speed += (-I.my)*14*dt; v.speed *= (1 - Math.min(1, dt*(Math.abs(I.my) > .1 ? .35 : 1.6))); v.speed = E.clamp(v.speed, -6, max);
-  v.yaw -= I.mx*dt*1.9*E.clamp(v.speed/5, -1, 1);
-  var nx = v.x + Math.sin(v.yaw)*v.speed*dt, nz = v.z + Math.cos(v.yaw)*v.speed*dt, r = collide(nx, nz, 0, 1.5);
-  if(Math.abs(r[0] - nx) + Math.abs(r[1] - nz) > .02) v.speed *= .5;
-  if(tileAt(r[0], r[1]) === 3){ r[0] = v.x; r[1] = v.z; v.speed = 0; }
-  v.x = E.clamp(r[0], -W.half.x, W.half.x); v.z = E.clamp(r[1], -W.half.z, W.half.z); v.y = 0;
+  // the move is taken in short steps, and after each one the whole body (not just its middle) is pushed out of walls, posts, trees,
+  // parked cars, people and pets. A step that would still leave it inside something is not taken at all, so no speed gets through a wall.
+  var turn = -I.mx*dt*1.9*E.clamp(v.speed/5, -1, 1), dist = v.speed*dt, n = Math.max(1, Math.ceil(Math.abs(dist)/.2)), k, f, yaw, nx, nz, bump = 0, who = null;
+  vehDyn(v); var was = vehClear(v, v.x, v.z, v.yaw);
+  for(k = 0; k < n; k++){
+    yaw = v.yaw + turn/n; nx = v.x + Math.sin(yaw)*dist/n; nz = v.z + Math.cos(yaw)*dist/n; f = vehFix(v, nx, nz, yaw);
+    nx = E.clamp(f.x, -W.half.x, W.half.x); nz = E.clamp(f.z, -W.half.z, W.half.z); if(f.hit) bump = 1; if(f.who) who = f.who;
+    var ok = vehClear(v, nx, nz, yaw);
+    if(!ok && was){   // try the same step without the turn, else stay put
+      f = vehFix(v, v.x + Math.sin(v.yaw)*dist/n, v.z + Math.cos(v.yaw)*dist/n, v.yaw); if(f.who) who = f.who;
+      if(vehClear(v, f.x, f.z, v.yaw)){ v.x = f.x; v.z = f.z; bump = 1; continue; }
+      bump = 2; break; }
+    v.x = nx; v.z = nz; v.yaw = yaw; was = ok;
+  }
+  if(who && (who.follow || who.state === 'follow')){   // whoever is following you steps out of the way (the van waits until they have)
+    var sdx = Math.cos(v.yaw), sdz = -Math.sin(v.yaw), sd = ((who.x - v.x)*sdx + (who.z - v.z)*sdz) >= 0 ? 1 : -1, sc = collide(who.x + sdx*sd*3.2*dt, who.z + sdz*sd*3.2*dt, who.gy || who.y || 0, .3); who.x = sc[0]; who.z = sc[1]; if(who.P) who.yaw = Math.atan2(sdx*sd, sdz*sd); }
+  if(who){ v.speed = 0; if(!(W.time - (v.beepT || -9) < 2.5)){ v.beepT = W.time; E.snd(function(){ E.tone(440, .14, 'square', .07); E.tone(440, .2, 'square', .07, 0, .2); });
+    var wf = who.id && E.fam(who.id), wn = wf ? wf.n : who.prop === 'cat' ? 'Toby' : null; E.ui.toast('Beep beep! ' + (wn ? wn + ' is in the way.' : who.prop ? 'A furry friend is in the way.' : 'Somebody is in the way.') + ' Wait or steer around.', 2000); } }
+  else if(bump === 2) v.speed = 0; else if(bump) v.speed *= Math.pow(.5, dt*20);
+  v.y = 0;
   pl.x = v.x; pl.z = v.z; pl.y = 0; pl.yaw = v.yaw; pl.moving = false;
   if(Math.abs(v.speed) > 1) cam.yaw = angLerp(cam.yaw, v.yaw, Math.min(1, dt*2.2));
   if(Math.abs(v.speed) > 2 && Math.random() < dt*5) E.sfx('engine');
@@ -494,12 +612,13 @@ function updateEnts(dt, frozen){
       if(d < R.scare){ if(R.cat && R.go < 1 && !(t - (R.mt || -9) < 2.5)){ R.mt = t; E.sfx('meow'); } R.dir = Math.atan2(e.x - pl.x, e.z - pl.z) + Math.sin(t*1.3 + i)*(R.cat ? 1.1 : .7); R.t = .4; R.go = 1; }   // a cat yowls when it bolts and zig-zags more than a dog
       else if(R.t <= 0){ R.t = 1 + Math.random()*2; R.go = Math.random() < .6 ? .45 : 0; R.dir = Math.atan2(R.home.x - e.x, R.home.z - e.z) + (Math.random() - .5)*2.4; }
       if(W.dist(e, R.home) > R.leash){ R.dir = Math.atan2(R.home.x - e.x, R.home.z - e.z) + (d < R.scare ? (Math.random() < .5 ? .9 : -.9) : 0); }
-      var sp = R.speed*(R.go || 0), nx = e.x + Math.sin(R.dir)*sp*dt, nz = e.z + Math.cos(R.dir)*sp*dt, c = collide(nx, nz, 0, .4);
+      var gy = e.gy || 0, sp = R.speed*(R.go || 0), nx = e.x + Math.sin(R.dir)*sp*dt, nz = e.z + Math.cos(R.dir)*sp*dt, c = moveTo(e.x, e.z, nx, nz, gy, .4); c = offVeh(c[0], c[1], .4, gy, null);
       if(Math.abs(c[0] - nx) + Math.abs(c[1] - nz) > .01) R.dir += 1.4; if(tileAt(c[0], c[1]) === 3){ c[0] = e.x; c[1] = e.z; R.dir += 2; }
-      e.x = c[0]; e.z = c[1]; e.yaw = R.dir; e.mesh.rotation.y = e.yaw; e.y = Math.abs(Math.sin(t*12))*.12*(R.go || 0);
-      if(d < 1.4 && Math.abs(pl.y - e.y) < 2){ e.caught = true; if(E.Q) E.Q.onCatch(e); }
+      // it runs on what is under its paws: up onto a porch deck or a step, never through it
+      e.x = c[0]; e.z = c[1]; e.yaw = R.dir; e.mesh.rotation.y = e.yaw; e.gy = gy = Math.max(0, groundAt(e.x, e.z, gy + .1).y); e.y = gy + Math.abs(Math.sin(t*12))*.12*(R.go || 0);
+      if(d < 1.4 && Math.abs(pl.y - e.y) < 2 && !pl.veh){ e.caught = true; if(E.Q) E.Q.onCatch(e); }
     }
-    else if(e.follow && !frozen){ var d2 = W.dist(e, pl); if(d2 > 2.2){ var a = Math.atan2(pl.x - e.x, pl.z - e.z), s2 = Math.min(d2*2.5, 16), c2 = collide(e.x + Math.sin(a)*s2*dt, e.z + Math.cos(a)*s2*dt, 0, .3); e.x = c2[0]; e.z = c2[1]; e.yaw = a; e.mesh.rotation.y = a; e.y = Math.abs(Math.sin(t*12))*.1; if(d2 > 40){ e.x = pl.x - 1; e.z = pl.z - 1; } } }
+    else if(e.follow && !frozen){ var d2 = W.dist(e, pl); if(d2 > (pl.veh ? 5.5 : 2.2)){ var a = Math.atan2(pl.x - e.x, pl.z - e.z), s2 = Math.min(d2*2.5, 16), fy = e.gy || 0, c2 = moveTo(e.x, e.z, e.x + Math.sin(a)*s2*dt, e.z + Math.cos(a)*s2*dt, fy, .3); c2 = offVeh(c2[0], c2[1], .3, fy, null); e.x = c2[0]; e.z = c2[1]; e.yaw = a; e.mesh.rotation.y = a; e.gy = fy = Math.max(0, groundAt(e.x, e.z, fy + .1).y); e.y = fy + Math.abs(Math.sin(t*12))*.1; if(d2 > 40){ e.x = pl.x - 1; e.z = pl.z - 1; } } }
     else if(e.spin && !frozen){ e.mesh.rotation.y += dt*e.spin; }
     if(e.broken && Math.random() < dt*2.5) sparks.burst(e.x + (Math.random() - .5)*e.rad, e.y + (e.sparkY || 1), e.z + (Math.random() - .5)*e.rad, 2, e.smoke ? 0x555555 : 0xff9a3a, 1.2, e.smoke ? 2 : 1);
     if(e.hidden && W.xray && Math.random() < dt*3) sparks.burst(e.x, e.y + .5, e.z, 2, 0x60ff80, 1, 1.5);
@@ -530,11 +649,16 @@ function updateNpcs(dt, frozen){
     if(!frozen){
       if(n.state === 'follow'){ n.path = null;
         var d = W.dist(n, pl); if(followT <= 0 && !n.hold){ n.state = 'idle'; n.wait = 2; if(n.fam && d > 0){ var onLot = Math.abs(n.x - W.lot.x) < 19 && Math.abs(n.z - W.lot.z) < 19; if(!onLot){ var c0 = H.free.length ? H.free[(i*5 + 1) % H.free.length] : H.door; sparks.burst(n.x, n.y + 1, n.z, 8, 0xffffff, 2); n.x = c0.x; n.z = c0.z; n.y = 0; } } }
-        else if(d > 2.6 + (i % 3)*.7){ var a = Math.atan2(pl.x - n.x, pl.z - n.z), sp = Math.min(Math.max(2.5, d*1.6), 20), c = collide(n.x + Math.sin(a)*sp*dt, n.z + Math.cos(a)*sp*dt, n.y, .3); n.x = c[0]; n.z = c[1]; n.yaw = a; moving = true; var g = groundAt(n.x, n.z, n.y + .2).y; n.y = pl.fly ? Math.min(g, n.y) : g; if(d > 45 || Math.abs(pl.y - n.y) > 3.5 && !pl.fly && d < 6){ var p = W.freeSpot(pl.x - Math.sin(pl.yaw)*2, pl.z - Math.cos(pl.yaw)*2, .4); n.x = p.x; n.z = p.z; n.y = W.groundAt(p.x, p.z, pl.y); } }
+        else if(d > (pl.veh ? 6 : 2.6) + (i % 3)*.7){ var a = Math.atan2(pl.x - n.x, pl.z - n.z), sp = Math.min(Math.max(2.5, d*1.6), 20), c = moveTo(n.x, n.z, n.x + Math.sin(a)*sp*dt, n.z + Math.cos(a)*sp*dt, n.y, .3); c = offVeh(c[0], c[1], .3, n.y, null); n.x = c[0]; n.z = c[1]; n.yaw = a; moving = true; var g = groundAt(n.x, n.z, n.y + .2).y; n.y = pl.fly ? Math.min(g, n.y) : g; if(d > 45 || Math.abs(pl.y - n.y) > 3.5 && !pl.fly && d < 6){ var p = W.freeSpot(pl.x - Math.sin(pl.yaw)*2, pl.z - Math.cos(pl.yaw)*2, .4); n.x = p.x; n.z = p.z; n.y = W.groundAt(p.x, p.z, pl.y); } }
         else n.yaw = angLerp(n.yaw, Math.atan2(pl.x - n.x, pl.z - n.z), .1);
       } else if(n.fam && n.path && n.path.length){   // walking a route through the house (also when asked to wait: they finish coming downstairs first)
         var w = n.path[0], dx = w.x - n.x, dz = w.z - n.z, dd = Math.hypot(dx, dz), stp = n.speed*dt;
-        if(dd > 9) n.path = null; else if(dd <= Math.max(.15, stp)){ n.path.shift(); } else { n.x += dx/dd*stp; n.z += dz/dd*stp; n.yaw = angLerp(n.yaw, Math.atan2(dx, dz), .25); moving = true; }
+        if(dd > 9) n.path = null; else if(dd <= Math.max(.15, stp)){ n.path.shift(); n.stuckT = 0; if(!n.path.length) n.ghost = 0; }
+        else { // they bump into the same things everybody does (a porch post, a door that is still swinging, a parked van) and walk round or wait
+          var ox = n.x, oz = n.z; n.x += dx/dd*stp; n.z += dz/dd*stp;
+          if(!n.ghost){ var pc = collide(n.x, n.z, n.y, .28); pc = offVeh(pc[0], pc[1], .28, n.y, null); n.x = pc[0]; n.z = pc[1];
+            if(Math.hypot(n.x - ox, n.z - oz) < stp*.3){ n.stuckT = (n.stuckT || 0) + dt; if(n.stuckT > 3){ n.ghost = 1; n.stuckT = 0; } } else n.stuckT = 0; }   // really wedged: finish this walk the old way rather than stand there for ever
+          n.yaw = angLerp(n.yaw, Math.atan2(dx, dz), .25); moving = true; }
         n.y = groundAt(n.x, n.z, n.y + .25).y;
       } else if(n.fam && n.state !== 'stay'){
         n.wait -= dt; if(n.wait <= 0){ n.wait = 5 + Math.random()*10; var tgt = famTarget(n, i), onGrid = Math.abs(n.x - H.ox) < (H.plan.w/2 + P.MARGIN)*P.S && Math.abs(n.z - H.oz) < (H.plan.h/2 + P.MARGIN)*P.S;
@@ -560,7 +684,11 @@ function updateFx(dt){
   for(var k in pcd) if(pcd[k] > 0) pcd[k] -= dt;
   $('bPow').classList.toggle('cd', pcd[E.S.sel] > 0); $('bPow').classList.toggle('onp', (E.S.sel === 'speed' && pl.speedOn) || (E.S.sel === 'flight' && pl.fly) || (E.S.sel === 'xray' && W.xray));
   if(W.freezeT > 0){ W.freezeT -= dt; if(W.freezeT <= 0){ $('tint').className = W.xray ? 'xr on' : ''; E.ui.toast('Time moves again.'); } }
-  if(wxPts.visible){ var sn = W.wx === 'snow', v = sn ? 3 : 26; for(var i = 0; i < wxPos.length; i += 3){ wxPos[i + 1] -= v*dt; if(sn) wxPos[i] += Math.sin(W.time + i)*dt; if(wxPos[i + 1] < 0){ wxPos[i + 1] = 28 + Math.random()*4; wxPos[i] = (Math.random() - .5)*60; wxPos[i + 2] = (Math.random() - .5)*60; } } wxPts.geometry.attributes.position.needsUpdate = true; wxPts.position.set(camera.position.x, Math.max(0, camera.position.y - 12), camera.position.z); }
+  if(wxPts.visible){   // rain and snow fall around the camera; every drop ends at the roof, shelter or tree that is over it, so none is ever under cover
+    var sn = W.wx === 'snow', v = sn ? 3 : 26, cm = W.cover, bx = camera.position.x, by = Math.max(0, camera.position.y - 12), bz = camera.position.z, CT = E.cover.topAt;
+    for(var i = 0; i < wxPos.length; i += 3){ wxPos[i + 1] -= v*dt; if(sn) wxPos[i] += Math.sin(W.time + i)*dt;
+      if(wxPos[i + 1] < 0 || (cm && CT(cm, bx + wxPos[i], bz + wxPos[i + 2]) > by + wxPos[i + 1] - .15)){ wxPos[i + 1] = 28 + Math.random()*4; wxPos[i] = (Math.random() - .5)*60; wxPos[i + 2] = (Math.random() - .5)*60; } }
+    wxPts.geometry.attributes.position.needsUpdate = true; wxPts.position.set(bx, by, bz); }
   sparks.update(dt);
 }
 function updateArrow(){
@@ -612,6 +740,6 @@ W.camCheck = function(){ var c = camera.position, bad = [], i, s, m = .11; for(i
   var g1 = groundAt(pl.x, pl.z, pl.y), g2 = groundAt(c.x, c.z, pl.y); if(g1.ceil < 900 && c.y > g1.ceil - m) bad.push('ceiling'); if(c.y < g2.y + .1) bad.push('floor');
   return {D:+(cam.D || 0).toFixed(2), fp:cam.fp, near:camera.near, erica:pl.P.g.visible, bad:bad.join(',') || 'clear', inside:pl.inside, cam:[+c.x.toFixed(2), +c.y.toFixed(2), +c.z.toFixed(2)]}; };
 W.camPos = function(){ return {x:camera.position.x, y:camera.position.y, z:camera.position.z, fp:cam.fp}; };
-W.dbg = function(){ return {camera:camera, renderer:renderer, scene:scene}; };
+W.dbg = function(){ return {camera:camera, renderer:renderer, scene:scene, solids:solids, plates:plates, wxPts:wxPts, wxPos:wxPos}; };
 W.debugState = function(){ return {x:pl.x, y:pl.y, z:pl.z, yaw:pl.yaw, fly:pl.fly, veh:!!pl.veh, carry:pl.carry ? pl.carry.prop : null, inside:pl.inside, town:W.id, wx:W.wx, ents:W.ents.length, npcs:W.npcs.length, calls:renderer.info.render.calls, tris:renderer.info.render.triangles, act:lastAct, fp:cam.fp}; };
 })();

@@ -153,6 +153,16 @@ P.build = function(plan, ox, oz){
   }
   var shell = E.arch.house(plan, g[0], g[1], gr, {dyn:1});
   out.empty = maxx < 0; out.roofTop = shell.roofTop*SY; out.porch = shell.porch;
+  // the porch: you stand on the deck and the step (posts are found from the model in world.js); porchRect is the deck in world metres, which stops cars
+  if(shell.porch){ var pq = shell.porch, ps = pq.step, PX = function(v){ return ox + v*S; }, PZ = function(v){ return oz + v*S; };
+    out.porchRect = {x0:PX(pq.x0), z0:PZ(pq.z0), x1:PX(pq.x1), z1:PZ(pq.z1), y:pq.h*SY}; plates.push({x0:out.porchRect.x0, z0:out.porchRect.z0, x1:out.porchRect.x1, z1:out.porchRect.z1, y:pq.h*SY, porch:1});
+    plates.push({x0:PX(ps.x0), z0:PZ(ps.z0), x1:PX(ps.x1), z1:PZ(ps.z1), y:ps.h*SY, porch:1}); }
+  // a stair tower (a stair well with no upstairs room over it) has walls of its own upstairs: they are solid too
+  if(has2) for(var wk in well){ if(plan.lv[1].f[wk]) continue; var wq = wk.split(','), twx = +wq[0], twy = +wq[1], twt = .1*S, ty0 = LH*SY, ty1 = (LH + 2.7)*SY + .2;
+    [[twx, twy - 1, twx + ',' + twy + ',h', 1, twx, twy], [twx, twy + 1, twx + ',' + (twy + 1) + ',h', 1, twx, twy + 1], [twx - 1, twy, twx + ',' + twy + ',v', 0, twx, twy], [twx + 1, twy, (twx + 1) + ',' + twy + ',v', 0, twx + 1, twy]].forEach(function(n){
+      if(fl(1, n[0], n[1]) || plan.lv[1].e[n[2]]) return;
+      if(n[3]) solids.push({x0:wx(n[4]) - twt, x1:wx(n[4] + 1) + twt, z0:wz(n[5]) - twt, z1:wz(n[5]) + twt, y0:ty0, y1:ty1, home:1, wall:1, tower:1});
+      else solids.push({x0:wx(n[4]) - twt, x1:wx(n[4]) + twt, z0:wz(n[5]) - twt, z1:wz(n[5] + 1) + twt, y0:ty0, y1:ty1, home:1, wall:1, tower:1}); }); }
   if(!out.empty) out.bbox = {x0:wx(minx), z0:wz(miny), x1:wx(maxx + 1), z1:wz(maxy + 1)};
   if(!out.door){ out.door = {x:ox, z:oz + hh*S + 1, ix:ox, iz:oz}; if(out.cells.length){ out.door.ix = out.cells[0].x; out.door.iz = out.cells[0].z; } }
   out.l1 = g[0].build(); out.l2 = g[1].build(); out.roof = gr.build(); out.has2 = has2; out.ox = ox; out.oz = oz; out.plan = plan;
