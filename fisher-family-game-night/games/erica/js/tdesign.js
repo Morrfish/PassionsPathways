@@ -25,7 +25,10 @@ function setTool(n){
   var o = $('topts'); o.innerHTML = '';
   function ob(label, on, fn, css){ var b = document.createElement('button'); b.className = 'ob' + (on ? ' sel' : ''); if(css) b.style.background = css; b.innerHTML = label; b.onclick = function(){ E.sfx('click'); fn(); setTool(tool); draw(); }; o.appendChild(b); return b; }
   if(n === 'paint') TW.TILES.forEach(function(d, i){ var b = ob('<span style="background:rgba(0,0,0,.45);border-radius:.3em;padding:.1em .3em">' + d.n + '</span>', sel.tile === i, function(){ sel.tile = i; }, d.css); b.style.color = '#fff'; });
-  else if(n === 'build'){ ob('Turn \u21BB', false, function(){ sel.rot = (sel.rot + 1) % 4; }); TW.ORDER.forEach(function(k){ var d = TW.B[k]; ob((d.thumb ? '<img src="sprites/thumb/' + d.thumb + '.webp" alt="">' : '') + '<span>' + (k === 'home' ? 'Move Erica\u2019s house' : d.n) + '</span>', sel.b === k, function(){ sel.b = k; }); }); }
+  else if(n === 'build'){ if(!TW.B[sel.b]) sel.b = 'farmhouse'; ob('Turn \u21BB', false, function(){ sel.rot = (sel.rot + 1) % 4; });
+    ob('<b style="font-size:1.5em;line-height:.8">+</b><span>Keystone file</span>', false, function(){ TW.save(t); E.arch.pickFile(); });
+    ob('<b style="font-size:1.5em;line-height:.8">+</b><span>My house</span>', false, function(){ var k = E.arch.houseBlueprint(); if(k){ sel.b = k; E.ui.toast('A copy of Erica\u2019s house is a blueprint now. Tap the map to place it.'); } else { E.sfx('no'); E.ui.toast('The blueprint shelf is full (10). Pick one and press Delete blueprint.'); } });
+    if(TW.B[sel.b].model) ob('\u2715 Delete blueprint', false, function(){ var key = sel.b, nm = TW.B[key].n; E.ui.confirm('Delete \u201C' + nm + '\u201D?', 'The blueprint and every copy of it standing in your towns will be taken away.', [['Keep it', null, 'go', 1], ['Delete it', function(){ TW.save(t); E.arch.delModel(key); t = TW.get(TD.id); undo = []; occ = TW.occ(t); sel.b = 'farmhouse'; setTool('build'); draw(); }, 'alt']]); }); TW.ORDER.forEach(function(k){ var d = TW.B[k]; ob((d.thumb ? '<img src="sprites/thumb/' + d.thumb + '.webp" alt="">' : d.model ? '<i style="font-style:normal;font-size:1.6em;line-height:1">\u2302</i>' : '') + '<span>' + (k === 'home' ? 'Move Erica\u2019s house' : esc(d.n)) + '</span>', sel.b === k, function(){ sel.b = k; }); }); }
   else { var s = document.createElement('span'); s.style.cssText = 'font-size:calc(var(--u)*2.7);padding:0 .4em'; s.textContent = n === 'move' ? 'Drag the map. Two fingers or + and \u2212 to zoom. Controller: right stick slides the map.' : 'Tap buildings to remove them. Erica\u2019s house can be moved, not removed.'; o.appendChild(s); }
   if(E.ui.top() === 'tdes') E.ui.refocus();
 }
@@ -97,6 +100,9 @@ function draw(){
   }
 }
 TD.draw = draw;
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]; }); }
+// choose a blueprint for placing (after a file was opened)
+TD.pick = function(key){ if(E.ui.top() !== 'tdes') return; if(key && TW.B[key]) sel.b = key; setTool('build'); draw(); };
 function done(){ TW.save(t); E.ui.close('tdes'); var d = dirty; dirty = false; E.main.afterTown(TD.from, TD.id, d); }
 $('tdName').onclick = function(){ E.sfx('click'); E.ui.confirm('Name your town', 'What is this town called?', [['Save name', function(v){ v = (v || '').replace(/[<>]/g, '').trim().slice(0, 18); if(v){ t.name = v; $('tdttl').textContent = v; dirty = true; TW.save(t); } }, 'go'], ['Cancel', null, 'alt', 1]], t.name); };
 $('tdUndo').onclick = function(){ if(!undo.length){ E.sfx('no'); return; } E.sfx('click'); var s = JSON.parse(undo.pop()); t = TW.unpack(TD.id, s); TW.save(t); occ = TW.occ(t); draw(); };

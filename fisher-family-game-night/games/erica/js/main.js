@@ -113,6 +113,7 @@ var HELP = '<p><b>Erica</b> is a mom with secret super powers. Build her house, 
  '<p><b>Touch:</b> left stick walks. Drag the picture to look around. Big buttons: Action (talk, pick up, drive), Jump, the round Power button, and \u21C4 to choose a power. The eye button switches between seeing Erica and seeing through her eyes.</p>' +
  '<p><b>Keyboard:</b> W A S D walk, arrow keys look, Space jump (twice to fly), E action, F power, Q choose power, 1-0 pick a power, V camera, M map, G next story step, Esc pause.</p>' +
  '<p><b>Controller:</b> left stick walk, right stick look, A jump / up, B down, X action, RT power, RB choose power, LB next power, Y camera, Back map, D-pad up story button, Start pause. In menus: D-pad or stick to move, A to press, B to go back. In the builders, the left stick moves a pointer and A presses.</p>' +
+ '<p><b>Building:</b> in Build a House, drag rooms on the grid, then add doors, windows, a garage door, a roof shape, brick, stone or siding, a chimney and a porch. More \u2192 Open a Keystone project turns a building drawn in Keystone BIM Lab (a .keystone.json file) into Erica\u2019s house or a town building; on a computer you can also drop the file onto the game. Building tools based on Mr. Morris\u2019 Keystone BIM Lab.</p>' +
  '<p><b>Follow the gold arrow</b> and the gold beam of light to the next thing to do. Nothing can go wrong for good: if a timer runs out you just try again.</p>';
 function openHelp(){ $('helptxt').innerHTML = HELP; ui.open('help'); }
 
