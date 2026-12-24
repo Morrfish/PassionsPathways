@@ -111,7 +111,7 @@ U.set = function (k, v) {
   else if (k === 'pick') setup.pick = setup.pick === v ? null : v;
   else if (k === 'mode') { setup.mode = v; S().settings.mode = v; if (v === 'classic' && setup.quarter < 3) setup.quarter = 3; if (v === 'arcade' && setup.quarter > 3) setup.quarter = 2; }
   else if (k === 'quarter' || k === 'difficulty') { setup[k] = +v; S().settings[k] = +v; }
-  else if (k === 'stadium') setup.stadium = v; else if (k === 'camera') S().settings.camera = v; else if (k === 'sound') S().settings.sound = v === '1';
+  else if (k === 'stadium') setup.stadium = v; else if (k === 'camera') S().settings.camera = v; else if (k === 'sound') S().settings.sound = v === '1'; else if (k === 'music') S().settings.music = v === '1';
   FNT.store(); again();
 };
 U.toLobby = function () { if (setup.home === setup.away) return FNT.toast('Pick two different teams.'); show(lobbyScreen, []); };
@@ -370,7 +370,7 @@ function help() {
 }
 function settings() {
   const st = S().settings;
-  scr().innerHTML = bar('Settings') + '<div class="card"><div class="row"><label class="f">Sound' + seg('sound', [['1', 'On'], ['0', 'Off']], st.sound ? '1' : '0') + '</label><label class="f">Camera' + seg('camera', [['behind', 'Low and close'], ['high', 'High'], ['side', 'Sideline']], st.camera) + '</label><label class="f">Crowd in the stands' + seg('crowd3d', [['full', '3D, packed'], ['light', '3D, lighter (faster)'], ['flat', 'Flat (fastest)']], st.crowd3d || 'full') + '</label></div>' +
+  scr().innerHTML = bar('Settings') + '<div class="card"><div class="row"><label class="f">Sound' + seg('sound', [['1', 'On'], ['0', 'Off']], st.sound ? '1' : '0') + '</label><label class="f">Music' + seg('music', [['1', 'On'], ['0', 'Off']], st.music !== false ? '1' : '0') + '</label><label class="f">Camera' + seg('camera', [['behind', 'Low and close'], ['high', 'High'], ['side', 'Sideline']], st.camera) + '</label><label class="f">Crowd in the stands' + seg('crowd3d', [['full', '3D, packed'], ['light', '3D, lighter (faster)'], ['flat', 'Flat (fastest)']], st.crowd3d || 'full') + '</label></div>' +
     '<h3 style="margin-top:18px">Your teams, players, plays and seasons</h3><p class="muted">Everything you build is saved in this browser on this computer. Save a backup file to move it to another computer or keep it safe.</p><div class="row"><button class="btn" onclick="FNT.ui.backup()">Save a backup file</button><label class="btn">Load a backup file<input type="file" accept=".json,application/json" style="display:none" onchange="FNT.ui.restore(this)"></label><button class="btn bad" onclick="FNT.ui.wipe()">Erase everything and start over</button></div></div>';
 }
 U.backup = function () { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S())], { type: 'application/json' })); a.download = 'friday-night-thunder-backup.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };

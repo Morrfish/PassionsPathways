@@ -27,8 +27,41 @@ FNT.sfx = function (name) {
 };
 function crowdSwell(sec) { if (!crowdGain) return; const t = ac.currentTime; crowdGain.gain.cancelScheduledValues(t); crowdGain.gain.setValueAtTime(crowdGain.gain.value, t); crowdGain.gain.linearRampToValueAtTime(.34, t + .15); crowdGain.gain.linearRampToValueAtTime(.06, t + sec); }
 FNT.crowd = function (on) {
+  inGame = !!on;
   if (!on) { if (crowd) { try { crowd.stop(); } catch (e) { } crowd = null; crowdGain = null; } return; }
   if (crowd || !FNT.save.settings.sound || !ctx()) return;
   crowd = ac.createBufferSource(); crowd.buffer = noise; crowd.loop = true; const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 700; f.Q.value = .5; crowdGain = ac.createGain(); crowdGain.gain.value = .06; crowd.connect(f); f.connect(crowdGain); crowdGain.connect(ac.destination); crowd.start();
 };
+/* ----- music: an original stadium beat, sequenced in code. Full in the menus, drums and bass under the game. ----- */
+let inGame = false, mg = null, mode = null, step = 0, nextT = 0;
+const BPM = 138, S16 = 60 / BPM / 4, ROOTS = [82.41, 82.41, 65.41, 73.42, 82.41, 82.41, 98, 73.42];           // E E C D | E E G D
+const BASS = [0, 0, 12, 0, 0, 12, 0, 7, 0, 0, 12, 0, 7, 12, 10, 7], STAB = [0, 3, 6, 10, 12], PENT = [0, 3, 5, 7, 10, 12, 15];
+const LEAD = [5, -1, 5, 4, -1, 5, -1, 6, 5, -1, 4, -1, 2, -1, 4, -1, 5, -1, 5, 4, -1, 2, -1, 0, 2, -1, 4, -1, 5, 6, 5, -1];
+const semi = n => Math.pow(2, n / 12);
+function mNote(f, t, dur, type, vol, cut) { const o = ac.createOscillator(), g = ac.createGain(), fl = ac.createBiquadFilter(); o.type = type; o.frequency.value = f; fl.type = 'lowpass'; fl.frequency.setValueAtTime(cut, t); fl.frequency.exponentialRampToValueAtTime(Math.max(120, cut * .35), t + dur); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(fl); fl.connect(g); g.connect(mg); o.start(t); o.stop(t + dur + .03); }
+function mDrum(t, kind) {
+  if (kind === 'kick') { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(165, t); o.frequency.exponentialRampToValueAtTime(42, t + .13); g.gain.setValueAtTime(.95, t); g.gain.exponentialRampToValueAtTime(.001, t + .24); o.connect(g); g.connect(mg); o.start(t); o.stop(t + .27); return; }
+  const n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), sn = kind === 'snare', d = sn ? .17 : kind === 'open' ? .11 : .035;
+  n.buffer = noise; n.loop = true; f.type = sn ? 'bandpass' : 'highpass'; f.frequency.value = sn ? 1900 : 7500; f.Q.value = sn ? .8 : .5; g.gain.setValueAtTime(sn ? .5 : kind === 'open' ? .16 : .1, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+  n.connect(f); f.connect(g); g.connect(mg); n.start(t, Math.random()); n.stop(t + d + .02); if (sn) mNote(190, t, .09, 'triangle', .3, 900);
+}
+function mStep(i, t) {
+  const bar = Math.floor(i / 16), s = i % 16, root = ROOTS[bar % 8], full = mode === 'menu', build = bar % 8 === 7;
+  if (s % 4 === 0 || (build && s > 11)) mDrum(t, 'kick');
+  if (s % 8 === 4 || (build && s > 9 && s % 2)) mDrum(t, 'snare');
+  mDrum(t, s % 4 === 2 ? 'open' : 'hat');
+  if (s % 2 === 0) mNote(root * semi(BASS[(s / 2 + (bar % 2) * 8) % 16]), t, S16 * 1.7, 'sawtooth', .34, 520);
+  if (full && STAB.indexOf(s) >= 0) for (const k of [12, 19, 24]) mNote(root * semi(k), t, S16 * (s === 12 ? 3.2 : 1.5), 'sawtooth', .085, 2400);
+  if (full && bar % 16 >= 8) { const n = LEAD[(bar % 2) * 16 + s]; if (n >= 0) mNote(164.81 * 2 * semi(PENT[n]), t, S16 * 1.8, 'square', .075, 3000); }
+}
+function musicTick() {
+  const st = FNT.save && FNT.save.settings, want = st && st.sound && st.music !== false && ac && ac.state === 'running' ? (inGame ? 'game' : 'menu') : null;
+  if (!want) { if (mg) { mg.gain.setTargetAtTime(0, ac.currentTime, .08); mode = null; } return; }
+  if (!mg) { mg = ac.createGain(); mg.gain.value = 0; const c = ac.createDynamicsCompressor(); mg.connect(c); c.connect(ac.destination); }
+  if (!mode) { step = 0; nextT = ac.currentTime + .08; }
+  if (mode !== want) { mode = want; mg.gain.setTargetAtTime(want === 'menu' ? .5 : .16, ac.currentTime, .4); }
+  if (nextT < ac.currentTime - .3) nextT = ac.currentTime + .05;           // the tab was asleep: pick the beat back up
+  while (nextT < ac.currentTime + .22) { mStep(step++, nextT); nextT += S16; }
+}
+setInterval(musicTick, 50);
 })();

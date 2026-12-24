@@ -10,7 +10,7 @@ const YD = 1.25;                          // model meters -> field yards (a litt
 
 FNT.loadAssets = function (onStep) {
   const L = new window.GLTFLoader(), names = ['player', 'coach', 'ball', 'goalpost', 'stadium', 'mascot', 'cheer', 'fan']; let done = 0;
-  const one = n => new Promise(res => L.load('models/' + n + '.glb?v=4', g => { A[n] = g.scene; onStep && onStep(++done / (names.length + 1)); res(); }, undefined, e => { console.warn('model missing', n, e); onStep && onStep(++done / (names.length + 1)); res(); }));
+  const one = n => new Promise(res => L.load('models/' + n + '.glb?v=5', g => { A[n] = g.scene; onStep && onStep(++done / (names.length + 1)); res(); }, undefined, e => { console.warn('model missing', n, e); onStep && onStep(++done / (names.length + 1)); res(); }));
   const grass = new Promise(res => { const im = new Image(); im.onload = () => { A.grass = im; res(); }; im.onerror = () => res(); im.src = 'models/tex/grass.jpg?v=1'; });
   return Promise.all(names.map(one).concat([grass]));
 };
@@ -59,10 +59,11 @@ FNT.makeLook = function (team, kit) {
   mats.Jersey = lam(k.jersey, { map: tex('Jersey') }); mats.Pants = lam(k.pants, { map: tex('Pants') }); mats.PantStripe = lam(k.pantStripe);
   mats.Sock = lam(k.sock); mats.Shoe = lam(k.shoe || '#111111'); mats.Undershirt = lam(k.undershirt || '#ffffff');
   mats.Helmet = new T.MeshPhongMaterial({ color: h.shell, shininess: 90, specular: 0x666666 }); mats.Helmet.color.convertSRGBToLinear(); mats.Facemask = lam(h.facemask); mats.Stripe = lam(h.stripeColor || '#ffffff');
-  mats.Pad = lam('#f1f1f1'); mats.Belt = lam('#111111'); mats.Strap = lam('#f1f1f1'); mats.Glove = lam(FNT.lum(k.jersey) > .7 ? k.number : k.jersey); mats.Band = lam(k.number); mats.Towel = lam('#ffffff');
+  mats.Pad = lam('#f1f1f1'); mats.Belt = lam('#111111'); mats.Strap = lam('#f1f1f1'); mats.Glove = lam(FNT.lum(k.jersey) > .7 ? k.number : k.jersey); mats.Band = lam(k.number); mats.Towel = lam('#ffffff'); mats.Trim = lam(FNT.lum(k.jersey) > .7 && FNT.lum(k.number) > .7 ? k.pantStripe : k.number);
   mats.Visor = new T.MeshPhongMaterial({ color: 0x111827, shininess: 120, transparent: true, opacity: .78 });
   const look = { team, kit, k, h, mats, skins: FNT.SKINS.map(c => lam(c)), nums: {}, logoTex: null };
   look.num = function (n) { return look.nums[n] || (look.nums[n] = new T.MeshLambertMaterial({ map: numberTex(n, k.number, FNT.lum(k.number) > .5 ? '#111111' : '#ffffff'), transparent: true, alphaTest: .35 })); };
+  look.nameMat = function (name) { const nm = String(name || '').trim().split(' ').pop().toUpperCase().slice(0, 12), key = 'n' + nm; return look.nums[key] || (look.nums[key] = new T.MeshLambertMaterial({ map: canvasTex(256, 64, g => { g.font = '900 ' + (nm.length > 8 ? 44 : 56) + 'px "Arial Narrow", Impact, "Arial Black", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = k.number; g.fillText(nm, 128, 34, 244); }), transparent: true, alphaTest: .35 })); };
   look.helmetNum = function (n) { const key = 'h' + n; return look.nums[key] || (look.nums[key] = new T.MeshLambertMaterial({ map: numberTex(n, h.stripeColor || '#ffffff', 'rgba(0,0,0,0)'), transparent: true, alphaTest: .35 })); };
   look.logoMat = new T.MeshLambertMaterial({ transparent: true, alphaTest: .3, color: 0xffffff });
   FNT.logoImage(team, im => { const t = canvasTex(256, 256, g => { const r = Math.min(256 / im.width, 256 / im.height), w = im.width * r, hh = im.height * r; g.drawImage(im, (256 - w) / 2, (256 - hh) / 2, w, hh); }); look.logoMat.map = t; look.logoMat.needsUpdate = true; look.logoTex = t; look.logoImg = im; look.onLogo && look.onLogo(im); });
@@ -88,6 +89,7 @@ FNT.dressPlayer = function (m, look, p) {
   m.root.traverse(o => {
     if (!o.isMesh) return; const nm = o.material.name || o.userData.mat; o.userData.mat = nm; o.castShadow = false;
     if (nm === 'Skin') o.material = skin; else if (nm === 'NumFront' || nm === 'NumBack') o.material = look.num(p.num);
+    else if (nm === 'NameBack') o.material = look.nameMat(p.name);
     else if (nm === 'LogoL' || nm === 'LogoR') o.material = h.decal === 'number' ? look.helmetNum(p.num) : look.logoMat;
     else if (nm === 'Undershirt') o.material = acc.shirt === 'none' ? skin : look.mats.Undershirt;
     else if (nm === 'Facemask' && acc.mask) { o.material = lam(acc.mask); }

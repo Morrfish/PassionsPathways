@@ -10,7 +10,7 @@ the character's own left is +X.  player/coach/ball are in metres, goalpost/stadi
 All geometry is typed in WORLD positions; each Part is then moved so its origin sits on its joint."""
 import bpy, bmesh, math, os, tempfile
 import numpy as np
-from mathutils import Matrix, Euler, Vector
+from mathutils import Matrix, Vector, Euler
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.normpath(os.path.join(HERE, '..', 'models'))
@@ -281,12 +281,12 @@ def player():
     visor = mat('Visor', (0.05, 0.08, 0.14), rough=0.1, alpha=0.6, ds=True); eye = mat('Eye', (0.06, 0.04, 0.03), rough=0.4)
     glove = mat('Glove', (0.92, 0.92, 0.92)); band = mat('Band', (0.97, 0.97, 0.97)); pstr = mat('PantStripe', (0.75, 0.06, 0.08))
     sock = mat('Sock', (0.95, 0.95, 0.95)); shoe = mat('Shoe', (0.07, 0.07, 0.08), rough=0.5)
-    nf = mat('NumFront', (1, 1, 1)); nb = mat('NumBack', (1, 1, 1)); ll = mat('LogoL', (1, 1, 1), rough=0.3); lr = mat('LogoR', (1, 1, 1), rough=0.3)
+    nf = mat('NumFront', (1, 1, 1)); nb = mat('NumBack', (1, 1, 1)); trim = mat('Trim', (0.97, 0.97, 0.97)); nameb = mat('NameBack', (1, 1, 1)); ll = mat('LogoL', (1, 1, 1), rough=0.3); lr = mat('LogoR', (1, 1, 1), rough=0.3)
     TN = 2.3                                        # torso boxiness
     MID = [(1.03, .174, .128), (1.06, .180, .132), (1.12, .186, .138), (1.185, .192, .142)]
-    JER = [(1.160, .194, .144), (1.170, .204, .152), (1.23, .216, .162), (1.30, .242, .182), (1.36, .278, .200), (1.42, .306, .208),
+    JER = [(1.052, .178, .131), (1.060, .188, .138), (1.12, .195, .144), (1.17, .204, .152), (1.23, .216, .162), (1.30, .242, .182), (1.36, .278, .200), (1.42, .306, .208),
            (1.47, .314, .202), (1.50, .298, .188), (1.528, .245, .160), (1.545, .165, .120), (1.552, .100, .096)]
-    BODY = MID[:3] + JER[1:]
+    BODY = JER                                      # the jersey now runs down to the belt
 
     # ---- hips
     hips = Part('Hips', (0, 0, 0.95), uv=True)
@@ -315,6 +315,13 @@ def player():
     Part('NumFront', (0, 0, 1.33), torso, uv=True).patch(lambda u, v: chest(u, v, False, .150, 1.190, 1.430, .005), 6, 6, nf, (0, -1, 0)).done()
     Part('NumBack', (0, 0, 1.33), torso, uv=True).patch(lambda u, v: chest(u, v, True, .165, 1.180, 1.440, .005), 6, 6, nb, (0, 1, 0)).done()
 
+    Part('NameBack', (0, 0, 1.47), torso, uv=True).patch(lambda u, v: chest(u, v, True, .165, 1.444, 1.499, .006), 6, 2, nameb, (0, 1, 0)).done()
+    for s, sd in ((1, 'L'), (-1, 'R')):               # small numbers on top of the shoulder pads
+        rm = Euler((0, s * 0.30, 0)).to_matrix()
+        def shn(u, v, s=s, rm=rm):
+            x, y = (u - .5) * .105, (v - .5) * .105 - .03
+            return Vector((s * .258, 0, 1.462)) + rm @ Vector((x, y, .078 * 1.035 * math.sqrt(max(0, 1 - (x / .112) ** 2 - (y / .168) ** 2))))
+        Part('NumSh' + sd, (s * .258, 0, 1.52), torso, uv=True).patch(shn, 4, 4, nf, (0, 0, 1)).done()
     nr = Part('NeckRoll', (0, .10, 1.57), torso)
     pts = [(.138 * math.cos(a), .018 + .13 * math.sin(a), 1.570 - .012 * abs(math.cos(a))) for a in np.linspace(-0.25, PI + 0.25, 15)]
     nr.tube(pts, [.018, .034] + [.043] * 11 + [.034, .018], pad, seg=10, squash=(1, 0.85), up=(0, 0, 1)).done()
@@ -324,7 +331,7 @@ def player():
         a = math.radians(-50) + u * math.radians(280); z = 1.06 + v * .15
         bump = min(1, math.sin(PI * u) * 9) * math.sin(PI * v) ** 0.5 * (0.85 + 0.15 * abs(math.sin(u * PI * 9)))
         return surf(BODY, (0, 0), TN, a, z, -.012 + .04 * bump)
-    rp.patch(rib, 36, 5, pad, lambda p: Vector((p.x, p.y, 0)), uv=False).done()
+    rp.patch(rib, 36, 5, jer, lambda p: Vector((p.x, p.y, 0)), uv=False).done()
 
     tw = Part('Towel', (.07, -.137, 1.04), torso)
     tw.patch(lambda u, v: Vector((.07 + (u - .5) * (.085 + .02 * (1 - v)), -.141 - .012 * math.sin(v * H) - .006 * math.cos(u * PI * 3) * (1 - v) - .004, 0.855 + v * .195)), 4, 5, towel, (0, -1, 0), uv=False).done()
@@ -401,6 +408,8 @@ def player():
         ua = Part('UpperArm' + sd, (s * .30, 0, 1.42), torso, uv=True)
         ua.loft([(1.13, 0.0737, 0.0762), (1.16, 0.0813, 0.0838), (1.30, 0.0953, 0.0991), (1.42, 0.0889, 0.0914)], skin, c=c, seg=14)
         ua.loft([(1.322, 0.0965, 0.1016), (1.330, 0.1054, 0.1105), (1.40, 0.1080, 0.1130), (1.455, 0.0889, 0.0965)], jer, c=c, seg=14, tex=JERSEY_UV)
+        for z0, z1 in ((1.334, 1.350), (1.360, 1.372)):      # sleeve stripes
+            ua.loft([(z, .1054 + .004 + (z - 1.33) * .037, .1105 + .004 + (z - 1.33) * .036) for z in (z0, z1)], trim, c=c, seg=14, cap0=False, cap1=False)
         ua = ua.done()
         Part('TeeSleeve' + sd, (s * .30, 0, 1.30), ua).loft([(1.180, 0.0864, 0.0889), (1.188, 0.0927, 0.0953), (1.30, 0.1035, 0.1073), (1.36, 0.1035, 0.1086)], und, c=c, seg=14, cap0=False, cap1=False).done()
         fa = Part('Forearm' + sd, (s * .30, 0, 1.14), ua)
