@@ -363,7 +363,8 @@ A.house = function(plan, g0, g1, gr, opt){
   var rc = P.ROOFC[plan.roofCol] || P.ROOFC[0], roofM = [rc.mat, rc.col, rc.uvw || 2], cols = {}, key, tl = has2 ? 1 : 0, topC = {}, wingC = {}, style = P.ROOFS[plan.roof] || 'gable', slope = A.PITCH[plan.pitch === undefined ? 1 : plan.pitch] || A.PITCH[1];
   for(key in plan.lv[0].f) cols[key] = 0; for(key in plan.lv[1].f) cols[key] = 1;
   // The stair tower (a well outside the upstairs rooms) is roofed with the upstairs.
-  if(has2) for(key in well) cols[key] = 1;
+  // A gable over the tower's odd outline leaves loose rake boards where the two ridges cross, so a house with a tower gets a hip roof upstairs.
+  if(has2) for(key in well){ if(!plan.lv[1].f[key] && (style === 'gable' || style === 'saltbox')) style = 'hip'; cols[key] = 1; }
   var RF = new Faces(), ry = tl*LH + H, top = ry, minx = 99, miny = 99, maxx = -1, maxy = -1;
   for(key in cols){ var q = key.split(','), cx = +q[0], cy = +q[1]; if(cols[key] === tl){ topC[key] = 1; minx = Math.min(minx, cx); maxx = Math.max(maxx, cx); miny = Math.min(miny, cy); maxy = Math.max(maxy, cy); } else wingC[key] = 1;
     if(!shell) RF.flat(['wall', 0xf4f4f4, 0], cols[key]*LH + H, -1, cx - hw, cy - hh, cx + 1 - hw, cy + 1 - hh); }
