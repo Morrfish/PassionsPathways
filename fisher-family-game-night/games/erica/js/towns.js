@@ -10,7 +10,13 @@ var HOUSE_COLS = [0xffffff, 0xf3e6c4, 0xa8c8e8, 0xb5cfa8, 0xf5dc7a, 0xd8d8dc, 0x
 var BRICKS = [0xffffff, 0xe8c8a8, 0xd0d0d0, 0xf0e0b0, 0xc8a890];
 var AWN = [0xba0c2f, 0x2f7a4a, 0x2f5a9a, 0xd89a20, 0x7a3f9a];
 var WIN = 0x3f5f80, WHITE = 0xf6f6f6, ROOF = 0xffffff;
-function win(b, x, y, z, w, h, side){ if(side) b.box('bplain', WIN, x, y, z, .08, h, w); else b.box('bplain', WIN, x, y, z, w, h, .08); }
+// a window: dark glass in a white frame (the frame is a slightly bigger, thinner box behind the glass)
+function win(b, x, y, z, w, h, side){ if(side){ b.box('bplain', WIN, x, y, z, .1, h, w); b.box('plain', WHITE, x, y - .03, z, .06, h + .26, w + .2); } else { b.box('bplain', WIN, x, y, z, w, h, .1); b.box('plain', WHITE, x, y - .03, z, w + .2, h + .26, .06); } }
+var SHING = {mat:'shingles', col:ROOF, uvw:2};
+function roof(b, x0, z0, x1, z1, y, along, slope, wall, o){ o = o || SHING; return E.arch.roofBox(b, x0, z0, x1, z1, y, {along:along, slope:slope, mat:o.mat, col:o.col, uvw:o.uvw, wall:wall, ov:o.ov, shape:o.shape}); }
+function found(b, cx, cz, sx, sz){ b.box('kblock', 0xffffff, cx, .2, cz, sx + .1, .4, sz + .1, 1.6); }
+// brick fronts for Main Street: Keystone's brick patterns, plus two tints of the painted brick picture
+var FRONTS = [['kbrick', 0xffffff, 1.2], ['kbrickTan', 0xffffff, 1.2], ['kbrickWhite', 0xffffff, 1.2], ['brick', 0xf0e0b0, 2.4], ['kbrick', 0xd8c8c0, 1.2]];
 function winrow(b, n, x0, x1, y, z, w, h){ for(var i = 0; i < n; i++) win(b, x0 + (x1 - x0)*(n === 1 ? .5 : i/(n - 1)), y, z, w, h); }
 function lamp(b, x, z){ b.cyl('plain', 0x2a2a2e, x, 1.8, z, .07, .11, 3.6, 6); b.sph('plain', 0xfff0b0, x, 3.75, z, .24); b.box('plain', 0x2a2a2e, x + .35, 3, z, .7, .05, .05); b.sph('plain', 0xe85a9a, x + .65, 2.72, z, .26, 1, .7, 1); b.sph('plain', 0x4aa040, x + .65, 2.6, z, .2, 1, .6, 1); }
 function bush(b, x, z, s){ b.sph('plain', 0x3f9a34, x, .4*s, z, .7*s, 1, .7, 1); }
@@ -19,7 +25,7 @@ var B = TW.B = {
   home:{n:"Erica's house", fw:3, fd:3, h:6, cat:'Homes', unique:1, build:function(){}, solids:[]},
   farmhouse:{n:'Farmhouse', fw:2, fd:2, h:9, cat:'Homes', thumb:'farmhouse', build:function(b, c){
     var col = HOUSE_COLS[c % HOUSE_COLS.length];
-    b.box('siding', col, 0, 3, -1.5, 8, 6, 7, 2); b.prism('shingles', ROOF, 0, 6, -1.5, 9, 2.6, 8, 'x', 2);
+    b.box('siding', col, 0, 3, -1.5, 8, 6, 7, 2); roof(b, -4, -5, 4, 2, 6, 'x', .62, ['siding', col, 2]); found(b, 0, -1.5, 8, 7);
     b.box('brick', 0xffffff, 2.8, 7.6, -2.5, .8, 2.6, .8, 2);
     b.box('bplain', 0xd8d4cc, 0, .2, 3.4, 8, .4, 2.8); b.box('shingles', ROOF, 0, 3.1, 3.5, 8.6, .22, 3.2, 2);
     [-3.7, -1.3, 1.3, 3.7].forEach(function(x){ b.box('bplain', WHITE, x, 1.75, 4.6, .22, 2.7, .22); });
@@ -29,17 +35,19 @@ var B = TW.B = {
   }, solids:[[-4, -5, 4, 2, 6], [-4.2, 2, 4.2, 4.8, .4]]},
   ranch:{n:'Ranch house', fw:2, fd:2, h:5, cat:'Homes', thumb:'ranch', build:function(b, c){
     var col = HOUSE_COLS[(c + 3) % HOUSE_COLS.length];
-    b.box('siding', col, -1.5, 1.6, -1, 9, 3.2, 7, 2); b.prism('shingles', ROOF, -1.5, 3.2, -1, 10, 1.9, 8, 'x', 2);
-    b.box('siding', col, 4.6, 1.5, .2, 4.4, 3, 6.4, 2); b.prism('shingles', ROOF, 4.6, 3, .2, 5.2, 1.5, 7.2, 'z', 2);
+    b.box('siding', col, -1.5, 1.6, -1, 9, 3.2, 7, 2); roof(b, -6, -4.5, 3, 2.5, 3.2, 'x', .46, ['siding', col, 2]); found(b, -1.5, -1, 9, 7);
+    b.box('siding', col, 4.6, 1.5, .2, 4.4, 3, 6.4, 2); roof(b, 2.4, -3, 6.8, 3.4, 3, 'z', .56, ['siding', col, 2], {mat:'shingles', col:ROOF, uvw:2, ov:.4});
     b.box('bplain', WHITE, 4.6, 1.2, 3.43, 3.4, 2.3, .08); b.box('bplain', 0xba0c2f, -.5, 1.1, 2.53, 1, 2.1, .08);
     winrow(b, 2, -4.4, -2.2, 1.7, 2.53, 1.4, 1.2); win(b, 1.3, 1.7, 2.53, 1.1, 1.2); win(b, -6.03, 1.7, -1, 1.2, 1.2, 1);
     b.box('bplain', 0xc8c4be, 4.6, .03, 5.6, 3.6, .06, 4.2); bush(b, -3.3, 3.3, .9); bush(b, 1.6, 3.3, .8);
   }, solids:[[-6, -4.5, 3, 2.5, 3.2], [2.4, -3, 6.8, 3.4, 3]]},
   shop:{n:'Main Street shop', fw:1, fd:2, h:8.6, cat:'Main Street', thumb:'shop', build:function(b, c){
-    var bc = BRICKS[c % BRICKS.length], ac = AWN[(c*3 + 1) % AWN.length];
+    var bc = FRONTS[c % FRONTS.length], ac = AWN[(c*3 + 1) % AWN.length];
     b.box('sidewalk', 0xffffff, 0, .06, 0, 8, .12, 16, 4);
-    b.box('brick', bc, 0, 4, -1.6, 7.8, 8, 12, 2.4); b.box('bplain', 0xe8dcc0, 0, 8.2, -1.6, 8, .5, 12.2); b.box('bplain', 0x4a4a50, 0, 8.02, -1.6, 7.4, .1, 11.6);
-    b.box('bplain', 0xe8dcc0, 0, 3.6, 4.44, 7.8, .3, .1);
+    // brick front, flat roof behind a parapet with a stone cap and a cornice, a sign board over the awning
+    b.box(bc[0], bc[1], 0, 4.3, -1.6, 7.8, 8.6, 12, bc[2]); b.box('bplain', 0xe8dcc0, 0, 8.7, -1.6, 8, .22, 12.2); b.box('bplain', 0x4a4a50, 0, 8.02, -1.6, 7.3, .1, 11.5);
+    b.box('bplain', 0xe8dcc0, 0, 7.75, 4.5, 8, .3, .26); b.box('bplain', 0xd8ccb0, 0, 7.45, 4.46, 7.8, .16, .16);
+    b.box('bplain', 0xe8dcc0, 0, 3.6, 4.44, 7.8, .3, .1); E.arch.sign(b, [0, 1, 2, 3, 4, 5, 6, 7, 11][c % 9], 0, 4.25, 4.52, 4.6, .78);
     win(b, -2.1, 1.7, 4.43, 2.6, 2.2); win(b, 2.1, 1.7, 4.43, 2.6, 2.2); b.box('bplain', 0xba0c2f, 0, 1.25, 4.43, 1.1, 2.3, .1);
     winrow(b, 3, -2.4, 2.4, 5.8, 4.43, 1.2, 1.9);
     for(var i = 0; i < 6; i++) b.box('bplain', i % 2 ? WHITE : ac, -3.25 + i*1.3, 3.1 - .0, 5.2, 1.3, .12, 1.5).box('bplain', i % 2 ? WHITE : ac, -3.25 + i*1.3, 2.85, 5.95, 1.3, .4, .06);
@@ -55,7 +63,8 @@ var B = TW.B = {
     b.box('bplain', 0xc8c4be, 5, .25, 4.2, 2.2, .3, 2); bush(b, -5, 4, .9); bush(b, 0, 4, .9);
   }, solids:[[-6.5, -5, 6.5, 3, 4.4]]},
   church:{n:'Church', fw:2, fd:3, h:17, cat:'Town', thumb:'church', build:function(b){
-    b.box('siding', 0xffffff, 0, 3.2, -2, 9, 6.4, 16, 2); b.prism('shingles', ROOF, 0, 6.4, -2, 10, 3.6, 17, 'z', 2);
+    b.box('siding', 0xffffff, 0, 3.2, -2, 9, 6.4, 16, 2); roof(b, -4.5, -10, 4.5, 6, 6.4, 'z', .78, ['siding', 0xffffff, 2]); found(b, 0, -2, 9, 16);
+    [[0, 9.24, 0], [0, 5.56, Math.PI], [1.84, 7.4, Math.PI/2], [-1.84, 7.4, -Math.PI/2]].forEach(function(q){ for(var li = 0; li < 4; li++) b.box('bplain', 0x8a9098, q[0], 9.4 + li*.34, q[1], 1.5, .1, .1, 0, q[2]); });
     b.box('siding', 0xffffff, 0, 5.5, 7.4, 3.6, 11, 3.6, 2); b.box('bplain', WHITE, 0, 11.2, 7.4, 4.1, .4, 4.1); b.pyr('shingles', ROOF, 0, 11.4, 7.4, 3.8, 5, 3.8, 2);
     b.box('plain', 0xf2c400, 0, 17.1, 7.4, .14, 1.5, .14); b.box('plain', 0xf2c400, 0, 17.3, 7.4, .9, .14, .14);
     b.box('bplain', 0xba0c2f, 0, 1.4, 9.23, 1.6, 2.8, .08); b.box('bplain', 0x8a9aa8, 0, 8.4, 9.23, 1.2, 1.8, .08);
@@ -63,8 +72,8 @@ var B = TW.B = {
     b.box('bplain', 0xc8c4be, 0, .15, 10.2, 3, .3, 1.8); bush(b, -3.2, 6.6, 1); bush(b, 3.2, 6.6, 1);
   }, solids:[[-4.5, -10, 4.5, 6, 6.4], [-1.8, 5.6, 1.8, 9.2, 11.4]]},
   school:{n:'School', fw:4, fd:3, h:9.5, cat:'Town', thumb:'school', build:function(b){
-    b.box('brick', 0xffffff, 0, 4, -3, 28, 8, 13, 2.4); b.box('bplain', 0xe8dcc0, 0, 8.2, -3, 28.4, .5, 13.4); b.box('bplain', 0x4a4a50, 0, 8.05, -3, 27.6, .1, 12.6);
-    b.box('brick', 0xffffff, 0, 4.6, 4.3, 8, 9.2, 2.2, 2.4); b.prism('bplain', 0xe8dcc0, 0, 9.2, 4.3, 8.4, 1.6, 2.6, 'x');
+    b.box('kbrick', 0xffffff, 0, 4.2, -3, 28, 8.4, 13, 1.2); b.box('bplain', 0xe8dcc0, 0, 8.5, -3, 28.3, .22, 13.3); b.box('bplain', 0x4a4a50, 0, 8.05, -3, 27.5, .1, 12.5); b.box('bplain', 0xe8dcc0, 0, 4.1, -3, 28.1, .25, 13.1);
+    b.box('kbrick', 0xffffff, 0, 4.6, 4.3, 8, 9.2, 2.2, 1.2); b.prism('bplain', 0xe8dcc0, 0, 9.2, 4.3, 8.4, 1.6, 2.6, 'x'); E.arch.sign(b, 8, 0, 4.75, 5.46, 4.4, .8);
     b.box('bplain', 0x7a5230, 0, 1.6, 5.43, 2.4, 2.8, .08); b.box('bplain', 0x8a9aa8, 0, 3.6, 5.43, 3, 1, .08); winrow(b, 3, -2.4, 2.4, 6.4, 5.43, 1.5, 1.8);
     for(var i = 0; i < 4; i++){ [-1, 1].forEach(function(s){ win(b, s*(5.6 + i*2.4), 2.2, 3.53, 1.7, 1.9); win(b, s*(5.6 + i*2.4), 5.8, 3.53, 1.7, 1.9); }); }
     b.box('bplain', 0xc8c4be, 0, .15, 7.4, 6, .3, 4); b.box('bplain', 0xc8c4be, 0, .03, 10.4, 3, .06, 3);
@@ -72,7 +81,7 @@ var B = TW.B = {
     bush(b, -5, 4.6, 1.1); bush(b, 5, 4.6, 1.1); bush(b, -10, 4.4, 1); bush(b, 10, 4.4, 1);
   }, solids:[[-14, -9.5, 14, 3.5, 8.3], [-4, 3.5, 4, 5.4, 9.2]]},
   college:{n:'College hall', fw:4, fd:3, h:19, cat:'Town', thumb:'college', build:function(b){
-    b.box('brick', 0xf0d8c0, -2, 4, -3, 22, 8, 11, 2.4); b.prism('shingles', ROOF, -2, 8, -3, 23, 3, 12, 'x', 2);
+    b.box('brick', 0xf0d8c0, -2, 4, -3, 22, 8, 11, 2.4); roof(b, -13, -8.5, 9, 2.5, 8, 'x', .52, ['brick', 0xf0d8c0, 2.4]);
     b.box('brick', 0xf0d8c0, 9, 7, 2, 5, 14, 5, 2.4); b.box('bplain', 0xe8dcc0, 9, 14.2, 2, 5.5, .5, 5.5);
     [[-2, -2], [2, -2], [-2, 2], [2, 2]].forEach(function(p){ b.box('brick', 0xf0d8c0, 9 + p[0], 15.6, 2 + p[1], .8, 2.4, .8, 2.4); });
     b.sph('plain', 0xd8a030, 9, 15.5, 2, .8, 1, 1.1, 1); b.pyr('shingles', ROOF, 9, 16.8, 2, 5.6, 3, 5.6, 2);
@@ -81,7 +90,7 @@ var B = TW.B = {
     b.box('bplain', 0xc8c4be, 9, .15, 6, 4, .3, 3); bush(b, -8, 3.6, 1.1); bush(b, 0, 3.6, 1.1); bush(b, 4.5, 3.6, 1);
   }, solids:[[-13, -8.5, 9, 2.5, 8], [6.5, -.5, 11.5, 4.5, 14.4]]},
   firestation:{n:'Fire station', fw:2, fd:2, h:7, cat:'Town', thumb:'firestation', build:function(b){
-    b.box('brick', 0xffffff, 0, 2.6, -1, 13, 5.2, 11, 2.4); b.prism('shingles', ROOF, 0, 5.2, -1, 14, 2.4, 12, 'z', 2);
+    b.box('kbrick', 0xffffff, 0, 2.6, -1, 13, 5.2, 11, 1.2); roof(b, -6.5, -6.5, 6.5, 4.5, 5.2, 'z', .4, ['kbrick', 0xffffff, 1.2]);
     b.box('bplain', 0xc8281e, 1.6, 2, 4.53, 6, 4, .1); b.box('bplain', WIN, 1.6, 2.6, 4.56, 5.4, .9, .08); winrow(b, 2, -5, -3.2, 2.2, 4.53, 1.1, 1.5);
     b.box('bplain', 0xe8dcc0, 0, 6.4, -1, 1.6, 1.4, 1.6); b.pyr('shingles', ROOF, 0, 7.1, -1, 2, .9, 2);
     b.box('bplain', 0xc8c4be, 1.6, .03, 6.2, 6.4, .06, 3.4); bush(b, -4.4, 5.4, 1);
@@ -102,7 +111,7 @@ var B = TW.B = {
     bush(b, -3, 3, .9); bush(b, 3, -3, .9);
   }, solids:[[-.5, -.5, .5, .5, 16], [-3.3, -3.3, 3.3, 3.3, 20.4, 15.6]], top:[0, 21.4, 0]},
   barn:{n:'Barn and silo', fw:3, fd:2, h:10, cat:'Farm', thumb:'barn', build:function(b){
-    b.box('barn', 0xffffff, -3, 3, -1, 13, 6, 11, 2.5); b.prism('bplain', 0x6a6e76, -3, 6, -1, 14, 3.4, 12, 'z');
+    b.box('barn', 0xffffff, -3, 3, -1, 13, 6, 11, 2.5); roof(b, -9.5, -6.5, 3.5, 4.5, 6, 'z', .56, ['barn', 0xffffff, 2.5], {mat:'kseam', col:0x8a9098, uvw:1.8});
     b.box('bplain', WHITE, -3, 2.1, 4.55, 4.6, 4.2, .08); b.box('barn', 0xffffff, -4.15, 2.1, 4.6, 2, 3.8, .06, 2.5); b.box('barn', 0xffffff, -1.85, 2.1, 4.6, 2, 3.8, .06, 2.5);
     b.box('bplain', WHITE, -3, 7.2, 4.55, 1.6, 1.6, .08); win(b, 1.6, 1.8, 4.55, 1, 1); win(b, -7.6, 1.8, 4.55, 1, 1);
     b.cyl('bplain', 0xc8c4bc, 8, 5.5, -2, 2.4, 2.4, 11, 12); b.sph('bplain', 0xa8acb4, 8, 11, -2, 2.4, 1, .7, 1);

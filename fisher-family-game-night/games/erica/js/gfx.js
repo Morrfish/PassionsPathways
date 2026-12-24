@@ -19,6 +19,7 @@ G.mat = function(k){
   if(mats[k]) return mats[k];
   var d = MATS[k] || {}, m = new T.MeshLambertMaterial({vertexColors:true});
   if(d.opacity){ m.transparent = true; m.opacity = d.opacity; m.depthWrite = false; m.color.set(d.color); m.vertexColors = false; }
+  if(d.cv){ var ct = new T.CanvasTexture(d.cv()); ct.colorSpace = T.SRGBColorSpace; ct.wrapS = ct.wrapT = T.RepeatWrapping; ct.anisotropy = 2; m.map = ct; }
   if(d.map){
     m.color.set(d.fb);
     loader.load('tex/' + d.map + '.webp', function(t){ t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 2; m.map = t; m.color.set(0xffffff); m.needsUpdate = true; }, undefined, function(){});
@@ -26,7 +27,8 @@ G.mat = function(k){
   m.userData.key = k; mats[k] = m; return m;
 };
 G.XRAY_KEYS = ['brick', 'siding', 'shingles', 'barn', 'bplain', 'wall', 'wp-stripes', 'wp-dots', 'wp-plaid', 'wp-diamonds', 'wp-stars', 'wp-vines'];
-G.setXray = function(on){ G.XRAY_KEYS.forEach(function(k){ if(!mats[k] && k.indexOf('wp-') === 0) return; var m = G.mat(k); m.transparent = on; m.opacity = on ? .22 : 1; m.depthWrite = !on; m.needsUpdate = true; }); };
+G.MATS = MATS;
+G.setXray = function(on){ G.XRAY_KEYS.forEach(function(k){ if(!mats[k] && (k.indexOf('wp-') === 0 || k.charAt(0) === 'k')) return; var m = G.mat(k); m.transparent = on; m.opacity = on ? .22 : 1; m.depthWrite = !on; m.needsUpdate = true; }); };
 G.skyTex = {};
 G.sky = function(n){ if(!G.skyTex[n]){ var t = loader.load('tex/sky-' + n + '.webp', undefined, undefined, function(){}); t.colorSpace = T.SRGBColorSpace; t.wrapS = T.RepeatWrapping; G.skyTex[n] = t; } return G.skyTex[n]; };
 G.icon = function(n){ var t = loader.load('sprites/icon/' + n + '.webp'); t.colorSpace = T.SRGBColorSpace; return t; };

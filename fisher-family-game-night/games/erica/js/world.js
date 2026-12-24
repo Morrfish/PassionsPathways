@@ -522,5 +522,6 @@ W.preview = function(dt){
 };
 W.refreshErica = function(){ if(!pl.P) return; var g = pl.P.g; scene.remove(g); G.dispose(g); pl.P = G.person(E.ericaDef()); E.dressErica(pl.P); scene.add(pl.P.g); };
 W.unstick = function(){ var p = W.freeSpot(W.home.door.x, W.home.door.z, .5); if(pl.veh) pl.veh = null; pl.x = p.x; pl.z = p.z; pl.y = 0; pl.vy = 0; pl.fly = false; };
+W.dbg = function(){ return {camera:camera, renderer:renderer, scene:scene}; };
 W.debugState = function(){ return {x:pl.x, y:pl.y, z:pl.z, yaw:pl.yaw, fly:pl.fly, veh:!!pl.veh, carry:pl.carry ? pl.carry.prop : null, inside:pl.inside, town:W.id, wx:W.wx, ents:W.ents.length, npcs:W.npcs.length, calls:renderer.info.render.calls, tris:renderer.info.render.triangles, act:lastAct, fp:cam.fp}; };
 })();

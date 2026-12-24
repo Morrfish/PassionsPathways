@@ -91,6 +91,8 @@ button:focus{outline:none}
 html.pad .pg{display:block}
 html.pad #stick{display:none}
 html.nomouse.kb #stick{display:none}
+#dropnote{position:absolute;inset:.6em;z-index:80;border:.3em dashed #ffd23a;border-radius:1em;background:rgba(16,19,26,.72);color:#ffd23a;font-weight:bold;font-size:calc(var(--u)*5);display:none;align-items:center;justify-content:center;text-align:center;pointer-events:none}
+#dropnote.on{display:flex}
 #toast{position:absolute;left:50%;top:26%;transform:translateX(-50%);background:rgba(0,0,0,.7);border-radius:.6em;padding:.4em 1em;font-size:calc(var(--u)*3.6);font-weight:bold;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90%;text-shadow:0 1px 2px #000}
 #toast.on{opacity:1}
 #prog{position:absolute;left:50%;top:60%;width:calc(var(--u)*30);height:calc(var(--u)*3);margin-left:calc(var(--u)*-15);background:rgba(0,0,0,.6);border-radius:99px;overflow:hidden;display:none}
@@ -193,6 +195,8 @@ input#tname{font:inherit;font-size:calc(var(--u)*4);padding:.3em .6em;border-rad
     </div>
   </div>
   <div id="toast"></div>
+  <div id="dropnote">Drop a Keystone project file here</div>
+  <input type="file" id="ksFile" accept=".json,application/json" tabindex="-1" aria-hidden="true" style="position:absolute;left:-999px;top:0;width:1px;height:1px;opacity:0">
   <div id="prog"><b></b></div>
   <div id="stick"><i></i></div>
   <div id="btns">
@@ -354,12 +358,14 @@ input#tname{font:inherit;font-size:calc(var(--u)*4);padding:.3em .6em;border-rad
 <script src="three.min.js"></script>
 <script src="js/core.js"></script>
 <script src="js/gfx.js"></script>
+<script src="js/arch.js"></script>
 <script src="js/plan.js"></script>
 <script src="js/towns.js"></script>
 <script src="js/world.js"></script>
 <script src="js/quests.js"></script>
 <script src="js/hdesign.js"></script>
 <script src="js/tdesign.js"></script>
+<script src="js/archks.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

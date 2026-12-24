@@ -10,10 +10,15 @@ P.FLOORS = [
   {n:'Tile', mat:'tile', col:0xffffff, css:'#f4f4f4'}, {n:'Blue tile', mat:'tile', col:0xbfe2f4, css:'#bfe2f4'}, {n:'Sand tile', mat:'tile', col:0xf0dcb4, css:'#f0dcb4'}
 ];
 P.EXT = [{n:'White', col:0xffffff, mat:'siding'}, {n:'Cream', col:0xf3e6c4, mat:'siding'}, {n:'Yellow', col:0xf5dc7a, mat:'siding'}, {n:'Sky blue', col:0xa8c8e8, mat:'siding'}, {n:'Sage', col:0xb5cfa8, mat:'siding'},
-  {n:'Gray', col:0xb8bcc2, mat:'siding'}, {n:'Barn red', col:0xc8504a, mat:'siding'}, {n:'Navy', col:0x5a6f9a, mat:'siding'}, {n:'Pink', col:0xf0c0c8, mat:'siding'}, {n:'Brick', col:0xffffff, mat:'brick'}];
+  {n:'Gray', col:0xb8bcc2, mat:'siding'}, {n:'Barn red', col:0xc8504a, mat:'siding'}, {n:'Navy', col:0x5a6f9a, mat:'siding'}, {n:'Pink', col:0xf0c0c8, mat:'siding'}, {n:'Brick', col:0xffffff, mat:'brick', css:'#b5553c', tag:'Brick'},
+  // wall finishes from Mr. Morris' Keystone BIM Lab (new ones go at the end: saved houses keep their number)
+  {n:'Red brick', col:0xffffff, mat:'kbrick', uvw:1, css:'#a9553c', tag:'Red brick'}, {n:'Tan brick', col:0xffffff, mat:'kbrickTan', uvw:1, css:'#c7a27a', tag:'Tan brick'}, {n:'White brick', col:0xffffff, mat:'kbrickWhite', uvw:1, css:'#e9e6df', tag:'White brick', dark:1},
+  {n:'Stone', col:0xffffff, mat:'kstone', uvw:2, css:'#9c968c', tag:'Stone'}, {n:'Stucco', col:0xffeed6, mat:'kstucco', uvw:2, css:'#e2d6c1', tag:'Stucco', dark:1}, {n:'White stucco', col:0xffffff, mat:'kstucco', uvw:2, css:'#eeeeea', tag:'Stucco', dark:1},
+  {n:'Cedar shake', col:0xbe8454, mat:'ksiding', uvw:1, css:'#a8744a', tag:'Cedar'}, {n:'Slate blue siding', col:0x6a8aa5, mat:'ksiding', uvw:1, css:'#5e7a92', tag:'Lap'}, {n:'Sage lap siding', col:0xa9c19a, mat:'ksiding', uvw:1, css:'#95aa88', tag:'Lap', dark:1}];
 P.INT = [{n:'Cream', col:0xf5efe0}, {n:'White', col:0xffffff}, {n:'Blue', col:0xd3e4f5}, {n:'Pink', col:0xf7dce0}, {n:'Green', col:0xdcefd0}, {n:'Yellow', col:0xf8ecba}, {n:'Lilac', col:0xe2d8f0}, {n:'Gray', col:0xd4d4d4}];
-P.ROOFC = [{n:'Gray shingles', col:0xffffff, mat:'shingles'}, {n:'Red', col:0xa8483c, mat:'bplain'}, {n:'Green', col:0x4f7a54, mat:'bplain'}, {n:'Brown', col:0x7a5638, mat:'bplain'}, {n:'Blue', col:0x4f6a94, mat:'bplain'}];
-P.ROOFS = ['gable', 'hip', 'flat'];
+P.ROOFC = [{n:'Gray shingles', col:0xffffff, mat:'shingles'}, {n:'Red', col:0xa8483c, mat:'bplain'}, {n:'Green', col:0x4f7a54, mat:'bplain'}, {n:'Brown', col:0x7a5638, mat:'bplain'}, {n:'Blue', col:0x4f6a94, mat:'bplain'},
+  {n:'Charcoal shingles', col:0x676e76, mat:'kshingle', uvw:1.5, css:'#5b6168'}, {n:'Brown shingles', col:0x7d5f4c, mat:'kshingle', uvw:1.5, css:'#6e5443'}, {n:'Clay tile', col:0xcd5e35, mat:'kclay', uvw:1.4, css:'#b5532f'}, {n:'Green metal', col:0x597970, mat:'kseam', uvw:1.8, css:'#4f6b62'}, {n:'Red metal', col:0xb03a32, mat:'kseam', uvw:1.8, css:'#9c342c'}];
+P.ROOFS = ['gable', 'hip', 'flat', 'saltbox'];
 // wallpaper for the inside walls (0 = plain paint). The pattern is tinted by the wall colour. need = Heart level.
 P.WALLP = [{n:'Plain paint'}, {n:'Stripes', mat:'wp-stripes', uvw:1.25, need:0}, {n:'Dots', mat:'wp-dots', uvw:1.2, need:0}, {n:'Plaid', mat:'wp-plaid', uvw:1.3, need:2}, {n:'Diamonds', mat:'wp-diamonds', uvw:1.35, need:3}, {n:'Stars', mat:'wp-stars', uvw:1.1, need:4}, {n:'Vines', mat:'wp-vines', uvw:2.6, need:5}];
 function hex(c){ return '#' + ('00000' + c.toString(16)).slice(-6); }
@@ -98,19 +103,9 @@ P.build = function(plan, ox, oz){
     for(k in L.e){
       pr = k.split(','); x = +pr[0]; y = +pr[1]; var hz = pr[2] === 'h', t = L.e[k];
       var inA = hz ? fl(l, x, y - 1) : fl(l, x - 1, y), inB = fl(l, x, y);
-      var segs = t === 1 ? [[0, 2.7]] : t === 2 ? [[2.1, 2.7]] : [[0, .9], [2.1, 2.7]];
-      for(var s = 0; s < segs.length; s++){
-        var y0 = Y + segs[s][0], y1 = Y + segs[s][1], cy = (y0 + y1)/2, sh = y1 - y0;
-        for(var side = 0; side < 2; side++){
-          var inn = side ? inB : inA, m = inn ? (wp.mat || 'wall') : ext.mat, c = inn ? ic : ext.col, o = side ? .04 : -.04, uw = inn ? (wp.mat ? wp.uvw : 0) : 2;
-          if(hz) b.box(m, c, x + .5 - hw, cy, y - hh + o, 1.16, sh, .08, uw); else b.box(m, c, x - hw + o, cy, y + .5 - hh, .08, sh, 1.16, uw);
-        }
-      }
-      if(t === 3){ if(hz){ b.box('glass', 0, x + .5 - hw, Y + 1.5, y - hh, 1, 1.2, .03); b.box('plain', 0xffffff, x + .5 - hw, Y + 1.5, y - hh, 1, .05, .2); b.box('plain', 0xffffff, x + .5 - hw, Y + .92, y - hh, 1.04, .05, .24); b.box('plain', 0xffffff, x + .5 - hw, Y + 1.5, y - hh, .05, 1.2, .2); }
-                   else { b.box('glass', 0, x - hw, Y + 1.5, y + .5 - hh, .03, 1.2, 1); b.box('plain', 0xffffff, x - hw, Y + 1.5, y + .5 - hh, .2, .05, 1); b.box('plain', 0xffffff, x - hw, Y + .92, y + .5 - hh, .24, .05, 1.04); b.box('plain', 0xffffff, x - hw, Y + 1.5, y + .5 - hh, .2, 1.2, .05); } }
       if(t === 2){ var dc = (inA !== inB) ? 0xba0c2f : 0xffffff;
-        if(hz){ b.box('plain', 0xffffff, x + .04 - hw, Y + 1.05, y - hh, .08, 2.1, .2); b.box('plain', 0xffffff, x + .96 - hw, Y + 1.05, y - hh, .08, 2.1, .2); if(inA !== inB){ b.box('plain', dc, x + .12 - hw, Y + 1.05, y - hh + (inB ? .45 : -.45), .06, 2.05, .9); if(l === 0) out.door = {x:wx(x + .5), z:wz(y) + (inB ? -1.2 : 1.2), ix:wx(x + .5), iz:wz(y) + (inB ? 1 : -1)}; } }
-        else { b.box('plain', 0xffffff, x - hw, Y + 1.05, y + .04 - hh, .2, 2.1, .08); b.box('plain', 0xffffff, x - hw, Y + 1.05, y + .96 - hh, .2, 2.1, .08); if(inA !== inB){ b.box('plain', dc, x - hw + (inB ? .45 : -.45), Y + 1.05, y + .12 - hh, .9, 2.05, .06); if(l === 0 && !out.door) out.door = {x:wx(x) + (inB ? -1.2 : 1.2), z:wz(y + .5), ix:wx(x) + (inB ? 1 : -1), iz:wz(y + .5)}; } }
+        if(hz){ if(inA !== inB){ b.box('plain', dc, x + .13 - hw, Y + 1.05, y - hh + (inB ? .5 : -.5), .05, 2.05, .8); if(l === 0) out.door = {x:wx(x + .5), z:wz(y) + (inB ? -1.2 : 1.2), ix:wx(x + .5), iz:wz(y) + (inB ? 1 : -1)}; } }
+        else { if(inA !== inB){ b.box('plain', dc, x - hw + (inB ? .5 : -.5), Y + 1.05, y + .13 - hh, .8, 2.05, .05); if(l === 0 && !out.door) out.door = {x:wx(x) + (inB ? -1.2 : 1.2), z:wz(y + .5), ix:wx(x) + (inB ? 1 : -1), iz:wz(y + .5)}; } }
       } else {
         if(hz) solids.push({x0:wx(x), x1:wx(x + 1), z0:wz(y) - .1, z1:wz(y) + .1, y0:Y, y1:Y + 2.7, home:1});
         else solids.push({x0:wx(x) - .1, x1:wx(x) + .1, z0:wz(y), z1:wz(y + 1), y0:Y, y1:Y + 2.7, home:1});
@@ -129,26 +124,19 @@ P.build = function(plan, ox, oz){
       } else if(d.h > 0){ solids.push({x0:wx(it.x) + .08, x1:wx(it.x + f[0]) - .08, z0:wz(it.y) + .08, z1:wz(it.y + f[1]) - .08, y0:Y, y1:Y + d.h, home:1, item:1}); }
     });
   }
-  // roof and ceilings
-  var rc = P.ROOFC[plan.roofCol] || P.ROOFC[0], cols = {}, key;
+  // roof, ceilings, walls: the look of the house comes from the building tools in arch.js
+  var cols = {}, key;
   for(key in plan.lv[0].f) cols[key] = 0;
   for(key in plan.lv[1].f) cols[key] = 1;
   if(has2) for(key in well) cols[key] = 1;
   for(key in cols){
     var q = key.split(','), cx2 = +q[0], cy2 = +q[1], top = cols[key];
-    if(top === tl){ minx = Math.min(minx, cx2); maxx = Math.max(maxx, cx2); miny = Math.min(miny, cy2); maxy = Math.max(maxy, cy2); gr.box('wall', 0xf4f4f4, cx2 + .5 - hw, tl*LH + 2.73, cy2 + .5 - hh, 1, .06, 1); }
-    else { gr.box(rc.mat, rc.col, cx2 + .5 - hw, 2.78, cy2 + .5 - hh, 1.14, .14, 1.14, 2); }
+    if(top === tl){ minx = Math.min(minx, cx2); maxx = Math.max(maxx, cx2); miny = Math.min(miny, cy2); maxy = Math.max(maxy, cy2); }
     if(!(well[key] && !has2)) plates.push({x0:wx(cx2), z0:wz(cy2), x1:wx(cx2 + 1), z1:wz(cy2 + 1), y:(top + 1)*LH, roof:1});
-    if(top === 0 && has2) { /* single-storey wing under a flat roof */ }
   }
-  out.empty = maxx < 0;
-  if(!out.empty){
-    var rx = (minx + maxx + 1)/2 - hw, rz = (miny + maxy + 1)/2 - hh, sx = maxx - minx + 1.8, sz = maxy - miny + 1.8, ry = tl*LH + 2.7, style = P.ROOFS[plan.roof] || 'gable';
-    if(style === 'gable'){ var along = sx >= sz ? 'x' : 'z', span = Math.min(sx, sz); gr.prism(rc.mat, rc.col, rx, ry, rz, sx, Math.min(2.6, span*.32), sz, along, 2); out.roofTop = ry + Math.min(2.6, span*.32); }
-    else if(style === 'hip'){ gr.pyr(rc.mat, rc.col, rx, ry, rz, sx, Math.min(2.8, Math.min(sx, sz)*.34), sz, 2); out.roofTop = ry + 2; }
-    else { gr.box(rc.mat, rc.col, rx, ry + .12, rz, sx - .6, .24, sz - .6, 2); gr.box('plain', 0xf4f4f4, rx, ry + .3, rz, sx - .5, .12, sz - .5); out.roofTop = ry + .4; }
-    out.bbox = {x0:wx(minx), z0:wz(miny), x1:wx(maxx + 1), z1:wz(maxy + 1)};
-  }
+  var shell = E.arch.house(plan, g[0], g[1], gr);
+  out.empty = maxx < 0; out.roofTop = shell.roofTop; out.porch = shell.porch;
+  if(!out.empty) out.bbox = {x0:wx(minx), z0:wz(miny), x1:wx(maxx + 1), z1:wz(maxy + 1)};
   if(!out.door){ out.door = {x:ox, z:oz + hh + 1, ix:ox, iz:oz}; if(out.cells.length){ out.door.ix = out.cells[0].x; out.door.iz = out.cells[0].z; } }
   out.l1 = g[0].build(); out.l2 = g[1].build(); out.roof = gr.build(); out.has2 = has2; out.ox = ox; out.oz = oz; out.plan = plan;
   // free floor cells on the ground floor (not under furniture) for family wandering and for placing problems
@@ -165,7 +153,7 @@ P.build = function(plan, ox, oz){
       else if(it.r === 2){ bot = [it.x, it.y - 1]; bs = [it.x, it.y]; top = [it.x, it.y + 3]; ts = [it.x, it.y + 2]; }
       else if(it.r === 1){ bot = [it.x + 3, it.y]; bs = [it.x + 2, it.y]; top = [it.x - 1, it.y]; ts = [it.x, it.y]; }
       else { bot = [it.x - 1, it.y]; bs = [it.x, it.y]; top = [it.x + 3, it.y]; ts = [it.x + 2, it.y]; }
-      function wall(e, a, b){ var k3 = a[0] !== b[0] ? Math.max(a[0], b[0]) + ',' + a[1] + ',v' : a[0] + ',' + Math.max(a[1], b[1]) + ',h', t = e[k3]; return t === 1 || t === 3; }
+      function wall(e, a, b){ var k3 = a[0] !== b[0] ? Math.max(a[0], b[0]) + ',' + a[1] + ',v' : a[0] + ',' + Math.max(a[1], b[1]) + ',h', t = e[k3]; return t === 1 || t === 3 || t === 4; }
       var tk = top[0] + ',' + top[1], bk = bot[0] + ',' + bot[1];
       if(!plan.lv[1].f[tk] || well[tk] || blocked2[tk] || blocked[bk] || wall(plan.lv[0].e, bot, bs) || wall(plan.lv[1].e, top, ts)) return;
       out.stairs.push({bot:bot, top:top});
@@ -188,7 +176,7 @@ P.path3 = function(home, from, to){
   (home.stairs || []).forEach(function(s){ var b = id(0, s.bot), t = id(1, s.top); (link[b] = link[b] || []).push(t); (link[t] = link[t] || []).push(b); });
   function open(l, x, y, nx, ny){
     var px = x - M, py = y - M, qx = nx - M, qy = ny - M, k = nx !== x ? Math.max(px, qx) + ',' + py + ',v' : px + ',' + Math.max(py, qy) + ',h', t = plan.lv[l].e[k], qk = qx + ',' + qy;
-    if(t === 1 || t === 3) return false;
+    if(t === 1 || t === 3 || t === 4) return false;
     if(l) return !!f1[qk] && !well[qk] && !home.blocked2[qk];
     return !home.blocked[qk];
   }
@@ -209,7 +197,7 @@ P.path = function(home, ax, az, bx, bz){
   function open(x, y, nx, ny){
     var px = x - M, py = y - M, qx = nx - M, qy = ny - M, k;
     if(nx !== x) k = Math.max(px, qx) + ',' + py + ',v'; else k = px + ',' + Math.max(py, qy) + ',h';
-    var t = e[k]; if(t === 1 || t === 3) return false; if(blk[qx + ',' + qy]) return false; return true;
+    var t = e[k]; if(t === 1 || t === 3 || t === 4) return false; if(blk[qx + ',' + qy]) return false; return true;
   }
   while(qi < q.length){
     var c = q[qi++]; if(c === goal) break; var x = c % W, y = (c - x)/W;
