@@ -41,3 +41,17 @@ The player has no skeleton. Each body part is its own piece with its pivot at th
 ## Adding a school
 
 Add a line to `FNT.SCHOOLS` in `js/data.js`, put its logo in `logos/` and list it in `logos/logos.js`.
+
+## How the players move, tackle and think
+
+All the numbers that shape the feel are in one table, `FNT.TUNE`, at the top of `js/game.js`.
+
+- **Movement:** players speed up, brake and cut at limited rates. Speed sets top speed, agility sets how fast a player stops and cuts, and the average of speed and agility sets how fast he gets going. Computer skill level changes skill ratings and how fast defenders read a play, never speed.
+- **Tackling:** one roll per attempt, from the two players' ratings, where the tackler is (head-on, side, behind, or reaching for a runner pulling away), how fast he is closing, and whether a teammate just hit the runner.
+- **Defense:** the nearest defenders attack where they can meet the runner, the widest man on each side keeps him inside, and the deepest stays over the top. Coverage defenders watch the passer and need a moment to read a run or a catch. Deep zones do not let a receiver get behind them.
+- **Offense:** blockers do not all pick the same man. The computer quarterback avoids throwing through a defender, and lobs over one on longer throws. Hold turbo while throwing for a lob. A low throw can be tipped by a defender who can reach it.
+- **Play calling:** the computer leans away from plays it just called, runs the clock when ahead late, and throws when out of time.
+
+These rules are our own design. The owner's research notes on older college football games (in the Drive folder) were used only as a checklist of what good football play should do; they contain no formulas or code from those games.
+
+Checks: `node tests/movement-check.js` (needs a local web server at the repo root) confirms movement is the same at 30, 60 and 120 frames a second. Add `?debug=1` to the page address for a small panel showing player state, the last tackle and the plays called, and `?seed=123` to replay the same dice.

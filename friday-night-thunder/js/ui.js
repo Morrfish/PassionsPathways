@@ -358,7 +358,7 @@ U.pdel = function () { if (!confirm('Delete this play?')) return; S().plays = S(
 /* =================== help and settings =================== */
 function controlsTable() {
   return '<table><tr><th></th><th>Controller</th><th>Keyboard</th></tr>' + [
-    ['Move', 'Left stick or D-pad', 'W A S D or arrows'], ['Turbo', 'RT or LT', 'Shift'], ['Snap the ball / pick a play', 'A', 'Space'],
+    ['Move', 'Left stick or D-pad', 'W A S D or arrows'], ['Turbo', 'RT or LT', 'Shift'], ['Lob pass (high and slow, over defenders)', 'Hold RT or LT while you throw', 'Hold Shift while you throw'], ['Snap the ball / pick a play', 'A', 'Space'],
     ['Pass to a receiver', 'The button over his head: X A B Y RB', 'J · Space · K · I · L'], ['With the ball: spin / stiff arm / hurdle / dive', 'A / B / Y / X', 'Space / K / I / J'], ['With the ball: juke', 'Flick the right stick', 'H'],
     ['Defense: HIT STICK', 'Flick the right stick at the runner', 'H'], ['Defense: dive tackle / jump to swat', 'X / Y', 'J / I'], ['Defense: switch to the man nearest the ball', 'A', 'Space'], ['Change your player', 'LB / RB', 'U / O'], ['Pause', 'Start', 'P']
   ].map(r => '<tr><td><b>' + r[0] + '</b></td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>').join('') + '</table>';
