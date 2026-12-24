@@ -25,7 +25,9 @@ V.init = function () {
   scene.add(ball);
   // the ball's shadow on the grass, and a bright ring where a pass or kick is going to come down
   ballSh = new T.Mesh(new T.CircleGeometry(.5, 20), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .55, depthWrite: false })); ballSh.rotation.x = -Math.PI / 2; ballSh.renderOrder = 3; scene.add(ballSh);
-  landRing = new T.Mesh(new T.RingGeometry(.62, 1, 28), new T.MeshBasicMaterial({ color: 0xff4d1a, transparent: true, opacity: .95, depthWrite: false, side: T.DoubleSide })); landRing.rotation.x = -Math.PI / 2; landRing.renderOrder = 3; scene.add(landRing);
+  landRing = new T.Mesh(new T.RingGeometry(.5, 1, 36), new T.MeshBasicMaterial({ color: 0xffee00, transparent: true, opacity: 1, depthWrite: false, fog: false, toneMapped: false, side: T.DoubleSide })); landRing.rotation.x = -Math.PI / 2; landRing.renderOrder = 4; scene.add(landRing);
+  { const glow = new T.Mesh(new T.CircleGeometry(.5, 28), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .4, depthWrite: false, fog: false, toneMapped: false })); glow.renderOrder = 4; landRing.add(glow);
+    const edge = new T.Mesh(new T.RingGeometry(1, 1.12, 36), new T.MeshBasicMaterial({ color: 0xd11a00, transparent: true, opacity: 1, depthWrite: false, fog: false, toneMapped: false, side: T.DoubleSide })); edge.renderOrder = 4; landRing.add(edge); }
   const lm = c => new T.Mesh(new T.PlaneGeometry(53.333, .35), new T.MeshBasicMaterial({ color: c, transparent: true, opacity: .75, depthWrite: false }));
   losLine = lm(0x38bdf8); ftdLine = lm(0xfacc15); [losLine, ftdLine].forEach(l => { l.rotation.x = -Math.PI / 2; l.position.y = .04; scene.add(l); });
   scoreCv = document.createElement('canvas'); scoreCv.width = 512; scoreCv.height = 256; scoreTex = new T.CanvasTexture(scoreCv); scoreTex.flipY = false; scoreTex.encoding = T.sRGBEncoding;
@@ -212,7 +214,7 @@ V.draw = function (g, dt) {
   else { ball.position.set(b.x, b.y, b.z); if (b.state === 'air' || b.state === 'kick') { ball.rotation.set(b.state === 'kick' ? b.spin : 0, Math.atan2(b.tx - b.fx, b.tz - b.fz), b.state === 'air' ? b.spin : 0); } else if (b.state === 'loose') ball.rotation.x = b.spin; else ball.rotation.set(0, 0, 0); }
   { const fly = b.state === 'air' || b.state === 'kick' || b.state === 'loose', aim = (b.state === 'air' || b.state === 'kick') && b.kind !== 'fg';
     ballSh.visible = fly; if (fly) { const k = 1 + Math.min(1.6, Math.max(0, b.y) * .07); ballSh.position.set(b.x, .07, b.z); ballSh.scale.setScalar(k); ballSh.material.opacity = Math.max(.25, .6 - b.y * .012); }
-    landRing.visible = aim; if (aim) { const left = Math.max(0, 1 - b.t / Math.max(.01, b.dur)), k = 1.1 + left * 2.4; landRing.position.set(b.tx, .08, b.tz); landRing.scale.setScalar(k); } }
+    landRing.visible = aim; if (aim) { const left = Math.max(0, 1 - b.t / Math.max(.01, b.dur)), k = 2 + left * 3.2; landRing.position.set(b.tx, .08, b.tz); landRing.scale.setScalar(k); landRing.material.color.setHex(Math.sin(performance.now() / 70) > 0 ? 0xffee00 : 0xffffff); /* big, and it flashes yellow and white */ } }
   const kick = G.playKind === 'kickoff' || G.playKind === 'return' || G.pat; losLine.visible = ftdLine.visible = !kick && G.phase !== 'final'; losLine.position.z = G.los; ftdLine.position.z = G.ftd; if (Math.abs(G.ftd) >= 50) ftdLine.visible = false;
   // thunder glow
   G.teams.forEach((t, i) => { const m = looks[i] && looks[i].mats.Jersey; if (m) { if (t.thunderPlays > 0) m.emissive.setRGB(.35 + Math.sin(G.t * 12) * .2, .3 + Math.sin(G.t * 12) * .15, 0); else m.emissive.setRGB(0, 0, 0); } });
