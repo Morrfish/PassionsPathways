@@ -201,6 +201,13 @@ details.tipbox pre{background:#f6f2ea;padding:8px;border-radius:8px;white-space:
 dialog{border:0;border-radius:16px;padding:0;box-shadow:0 20px 60px rgba(0,0,0,.3);max-width:min(860px,calc(100vw - 32px));width:100%;color:var(--ink);background:var(--panel)}
 dialog::backdrop{background:rgba(30,25,20,.45)}
 .dlg{padding:18px 22px 22px}
+.bsrow{flex-wrap:wrap}
+.bsrow input[type=number]{width:72px!important;flex:none}
+.bsrow span{font-size:12px;color:var(--muted)}
+#dlgPdf{max-width:720px}
+.pdfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;max-height:56vh;overflow:auto;margin:10px 0}
+.pdfgrid button{padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px}
+.pdfgrid img{max-width:100%;max-height:130px;box-shadow:0 1px 4px rgba(0,0,0,.25);background:#fff}
 #dlgBg{max-width:520px}
 .bgopts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
 .bgopts button{padding:14px 10px;font-size:15px;line-height:1.3;text-align:center}
@@ -290,7 +297,7 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
       <button class="tool" data-tool="layouts" data-gallery title="Comic panels and picture + text page layouts"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="16" height="16" rx="1"/><path d="M2 9h16M10 9v9"/></svg>Panels</button>
       <button class="tool" data-tool="shapes" data-gallery title="Shapes: boxes, stars, hearts, arrows and more — every shape can hold words"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="2" y="10" width="7" height="7"/><circle cx="14" cy="13.5" r="3.6"/><path d="M10 2.2l1.4 2.9 3.2.4-2.3 2.2.6 3.1L10 9.3l-2.9 1.5.6-3.1-2.3-2.2 3.2-.4z"/></svg>Shapes</button>
       <button class="tool" data-tool="draw" title="Draw on the page with a pen, marker or highlighter (D)"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l1-4L13.5 3.5a2.1 2.1 0 0 1 3 3L7 16z"/><path d="M12 5l3 3"/></svg>Draw</button>
-      <button class="tool" data-tool="image" title="Put a picture onto this page (e.g. a manga panel or sticker)"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="2" y="3" width="16" height="14" rx="2"/><circle cx="7" cy="8" r="1.5"/><path d="M2.5 15l4.5-4.5 4 4 2-2 4.5 4.5"/></svg>Picture</button>
+      <button class="tool" data-tool="image" title="Put a picture or a PDF page onto this page (e.g. a manga panel or sticker)"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="2" y="3" width="16" height="14" rx="2"/><circle cx="7" cy="8" r="1.5"/><path d="M2.5 15l4.5-4.5 4 4 2-2 4.5 4.5"/></svg>Picture</button>
       <button class="tool" data-tool="magic" title="Flipbook magic: flaps, pull tabs, pop-ups, spin wheels and more"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17L13 7M11.5 5.5l3 3"/><path d="M15 2v3M13.5 3.5h3M17 9v2M16 10h2M7 3v2M6 4h2"/></svg>Magic</button>
       <div class="sp"></div>
       <div class="zoom">
@@ -549,16 +556,24 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
 </main>
 
 <input type="file" id="inImgs" accept="image/*,application/pdf,.pdf" multiple hidden>
-<input type="file" id="inPanelImg" accept="image/*" hidden>
-<input type="file" id="inReplace" accept="image/*" hidden>
-<input type="file" id="inObjImg" accept="image/*" hidden>
-<input type="file" id="inMagicImg" accept="image/*" hidden>
+<input type="file" id="inPanelImg" accept="image/*,application/pdf,.pdf" hidden>
+<input type="file" id="inReplace" accept="image/*,application/pdf,.pdf" hidden>
+<input type="file" id="inObjImg" accept="image/*,application/pdf,.pdf" hidden>
+<input type="file" id="inMagicImg" accept="image/*,application/pdf,.pdf" hidden>
 <input type="file" id="inAudioBook" accept="audio/*,.mp3,.wav,.m4a,.ogg,.webm,.aac,.flac" hidden>
 <input type="file" id="inAudioObj" accept="audio/*,.mp3,.wav,.m4a,.ogg,.webm,.aac,.flac" hidden>
 <input type="file" id="inAudio" accept="audio/*,.mp3,.wav,.m4a,.ogg,.webm,.aac,.flac" hidden>
 <input type="file" id="inText" accept=".txt,.md,text/plain" multiple hidden>
 <input type="file" id="inProj" accept=".zip,.pagestudio" hidden>
 
+<dialog id="dlgPdf">
+  <form method="dialog" class="dlg">
+    <div class="dlgh"><h2>Which page of the PDF?</h2><button value="close" class="x" aria-label="Close">×</button></div>
+    <p class="note" id="pdfNote">Click the page to use.</p>
+    <div class="pdfgrid" id="pdfGrid"></div>
+    <button value="all" id="pdfAll">📄 Add every page as new pages in the book instead</button>
+  </form>
+</dialog>
 <dialog id="dlgBg">
   <form method="dialog" class="dlg bgask">
     <div class="dlgh"><h2>Where should this picture go?</h2><button value="close" class="x" aria-label="Close">×</button></div>
@@ -696,6 +711,8 @@ dialog::backdrop{background:rgba(30,25,20,.45)}
       <li><b>▶ Preview</b> (top bar, or press <b>P</b>) shows your book exactly as readers will see it, starting on the page you're on. Turn pages and tap flaps, pull tabs and other magic to make sure they work, then press <b>Esc</b> to go back to editing.</li>
       <li><b>More than one magic:</b> after choosing a magic, press <b>＋ Add more magic for the next tap</b> to add up to three more: move, vanish, pop up or count as found. Each tap does the next one (for example: tap 1 lifts the flap, tap 2 wiggles, tap 3 goes POOF). Add a <b>Sound when tapped</b> too.</li>
       <li><b>Hint tabs</b> (LIFT, OPEN, PULL, SPIN, ✨ and ?) show readers what to do. If one is in the way, drag its purple label on the page to move it, or untick <b>Show the hint</b> in the Style tab.</li>
+      <li><b>Book size</b> (Book tab): pick a size or type your own in inches, then <b>Use this size</b>. It changes every page at once: pictures keep their shape, words and magic stay in place, and background pictures fill the new shape. Undo puts it back.</li>
+      <li><b>PDFs:</b> anywhere you choose a picture (new pages, the Picture button, a page's picture, a panel, a hidden picture under a flap), you can choose a PDF. A PDF with several pages asks which page to use, or adds every page as new book pages.</li>
       <li><b>Pictures on a blank page:</b> drop, paste or add a picture to a page with no background and Page Studio asks whether to make it the <b>background</b> (it fills the page) or <b>put it on the page</b>. Tick “Do the same from now on” to skip the question; <button type="button" id="bgForget" class="ghost" style="padding:0;text-decoration:underline">ask me again</button>.</li>
       <li><b>Erasing an area:</b> with <b>Delete an area</b> or <b>Keep only an area</b>, mark it by drawing around it, <b>connecting dots</b> (click points, then click the first one or press Enter), or dragging a <b>box</b> or <b>oval</b>.</li>
       <li><b>Moving a hidden picture:</b> press <b>↔ Move or resize the hidden picture</b> to drag it anywhere and make it any size; it no longer has to fill the flap.</li>
@@ -2262,6 +2279,20 @@ function loadPdfJs(){
   pdfjsReady.catch(() => { pdfjsReady = null; });
   return pdfjsReady;
 }
+// one picture from a file: a PDF with several pages asks which page (or to add them all as book pages)
+async function pictureFrom(file){
+  if (!isPdf(file)) return file;
+  const blobs = await pdfToBlobs(file);
+  if (blobs.length === 1) return blobs[0];
+  const d = $('#dlgPdf'), grid = $('#pdfGrid'), urls = blobs.map(b => URL.createObjectURL(b));
+  $('#pdfNote').textContent = `${file.name} has ${blobs.length} pages. Click the one to use.`;
+  grid.innerHTML = urls.map((u, i) => `<button value="${i}"><img src="${u}" alt=""><span>Page ${i + 1}</span></button>`).join('');
+  const pick = await new Promise(res => { d.onclose = () => res(d.returnValue); d.returnValue = ''; d.showModal(); });
+  urls.forEach(u => URL.revokeObjectURL(u));
+  if (pick === 'all'){ await importImagesAsPages([file]); return null; }
+  const i = parseInt(pick, 10);
+  return isNaN(i) ? null : blobs[i];
+}
 async function pdfToBlobs(file){
   const lib = await loadPdfJs();
   const doc = await lib.getDocument({data:await file.arrayBuffer()}).promise, out = [];
@@ -2481,9 +2512,24 @@ function renderBookTab(){
       <label class="fl" for="bkRead">In the flipbook, readers will</label>
       <select id="bkRead">${READ_MODES.map(([v, l]) => `<option value="${v}"${v === S.readMode ? ' selected' : ''}>${l}</option>`).join('')}</select>
       <label class="chk" style="margin-top:10px"><input type="checkbox" id="bkBW"${S.bw ? ' checked' : ''}> Show pages in black and white</label>
-      <label class="fl" for="bkSize">Size for new blank pages</label>
-      <select id="bkSize">${PRESETS.map(([v, l]) => `<option value="${v}"${v === `${S.defaultW}x${S.defaultH}` ? ' selected' : ''}>${l}</option>`).join('')}</select>
-      <p class="note">Now ${S.defaultW} × ${S.defaultH} px — ${(S.defaultW/300).toFixed(2)} × ${(S.defaultH/300).toFixed(2)} in when printed at 300 DPI.</p>
+
+    </div>
+    <div class="sec">
+      <div class="sech">📏 Book size</div>
+      <p class="note">Now ${fmtIn(S.defaultW)} × ${fmtIn(S.defaultH)} in${bookSizes().length > 1 ? ` (some pages are a different size)` : ''}.</p>
+      <label class="fl" for="bsPreset">Pick a size</label>
+      <select id="bsPreset">${PRESETS.map(([v, l]) => `<option value="${v}"${v === `${S.defaultW}x${S.defaultH}` ? ' selected' : ''}>${v ? l : 'Custom size…'}</option>`).join('')}</select>
+      <label class="fl">Or type your own (inches)</label>
+      <div class="row bsrow">
+        <input type="number" id="bsW" min="1" max="48" step="0.125" value="${fmtIn(S.defaultW)}" aria-label="Width in inches" title="Width in inches"><span>wide ×</span>
+        <input type="number" id="bsH" min="1" max="48" step="0.125" value="${fmtIn(S.defaultH)}" aria-label="Height in inches" title="Height in inches"><span>tall</span>
+        <button id="bsTurn" title="Swap width and height (portrait ↔ landscape)">⟲ Turn</button>
+      </div>
+      <p class="note" id="bsInfo"></p>
+      <label class="chk"><input type="radio" name="bsWhat" value="all" checked> Change every page in the book</label>
+      <label class="chk"><input type="radio" name="bsWhat" value="new"> Only for new blank pages</label>
+      <button id="bsApply" class="primary wide" style="margin-top:8px">Use this size</button>
+      <p class="note">Pictures keep their shape, and words, boxes and magic move with the page. A page's background picture fills the new shape, trimming a little off the edges if it has to. Undo puts it back.</p>
     </div>
     <div class="sec">
       <div class="sech">🎵 Sound for the whole book</div>
@@ -2506,7 +2552,21 @@ function renderBookTab(){
   el.querySelectorAll('[data-fmt]').forEach(b => b.onclick = () => applyFormat(b.dataset.fmt));
   $('#bkRead').onchange = e => { S.readMode = e.target.value; commit(); };
   $('#bkBW').onchange = e => { S.bw = e.target.checked; commit(); draw(); };
-  $('#bkSize').onchange = e => { if (!e.target.value) return; [S.defaultW, S.defaultH] = e.target.value.split('x').map(Number); commit(); renderBookTab(); };
+  const bsShow = () => {
+    const w = parseFloat($('#bsW').value), h = parseFloat($('#bsH').value), ok = w >= 1 && h >= 1 && w <= 48 && h <= 48;
+    $('#bsInfo').textContent = ok ? `${(w*2.54).toFixed(1)} × ${(h*2.54).toFixed(1)} cm · ${Math.round(w*DPI)} × ${Math.round(h*DPI)} pixels when printed at 300 DPI` : 'Sizes go from 1 to 48 inches.';
+    $('#bsApply').disabled = !ok;
+    const k = `${Math.round(w*DPI)}x${Math.round(h*DPI)}`; $('#bsPreset').value = PRESETS.some(([v]) => v === k) ? k : '';
+  };
+  $('#bsPreset').onchange = e => { if (!e.target.value) return; const [w, h] = e.target.value.split('x').map(Number); $('#bsW').value = fmtIn(w); $('#bsH').value = fmtIn(h); bsShow(); };
+  $('#bsW').oninput = $('#bsH').oninput = bsShow;
+  $('#bsTurn').onclick = () => { const w = $('#bsW').value; $('#bsW').value = $('#bsH').value; $('#bsH').value = w; bsShow(); };
+  $('#bsApply').onclick = () => {
+    const W = Math.round(parseFloat($('#bsW').value)*DPI), H = Math.round(parseFloat($('#bsH').value)*DPI);
+    const all = el.querySelector('[name="bsWhat"]:checked').value === 'all';
+    setBookSize(W, H, all);
+  };
+  bsShow();
   $('#bkAudUp').onclick = () => $('#inAudioBook').click();
   $('#bkRec').onclick = () => toggleRecording('__book');
   if (REC && REC.objId === '__book'){ $('#bkRec').classList.add('recording'); $('#bkRec').textContent = '■ Stop recording'; showRecTime(); }
@@ -2514,6 +2574,45 @@ function renderBookTab(){
   if ($('#bkVol')) $('#bkVol').oninput = e => { S.bookAudioVol = +e.target.value; if ($('#bkAudio')) $('#bkAudio').volume = S.bookAudioVol; commitSoon(); };
   if ($('#bkLoop')) $('#bkLoop').onchange = e => { S.bookAudioLoop = e.target.checked; commit(); };
   if ($('#bkDuck')) $('#bkDuck').onchange = e => { S.bookAudioDuck = e.target.checked; commit(); };
+}
+// ---------- book size ----------
+const DPI = 300;
+const fmtIn = px => +(px/DPI).toFixed(3);
+const bookSizes = () => [...new Set(S.pages.map(p => p.w + 'x' + p.h))];
+const KEEP_SHAPE = ['image', 'draw', 'star', 'burst', 'heart', 'moon', 'diamond', 'pentagon', 'hexagon', 'octagon', 'ellipse'];
+// move a page to a new size: everything keeps its place on the page, pictures keep their shape
+function resizePage(p, W, H){
+  const sx = W/p.w, sy = H/p.h, su = Math.min(sx, sy);
+  for (const o of p.objects){
+    const cx0 = (o.x + o.w/2)*sx, cy0 = (o.y + o.h/2)*sy, w0 = o.w, h0 = o.h;
+    if (KEEP_SHAPE.includes(o.type)){ o.w = o.w*su; o.h = o.h*su; } else { o.w = o.w*sx; o.h = o.h*sy; }
+    o.w = Math.max(4, Math.round(o.w)); o.h = Math.max(4, Math.round(o.h));
+    o.x = Math.round(cx0 - o.w/2); o.y = Math.round(cy0 - o.h/2);
+    if (o.tx != null){ o.tx = Math.round(o.tx*o.w/w0); o.ty = Math.round(o.ty*o.h/h0); }
+    if (o.size) o.size = Math.max(1, Math.round(o.size*su));
+    if (o.strokeW) o.strokeW = Math.max(1, Math.round(o.strokeW*su*10)/10);
+    if (o.tStrokeW) o.tStrokeW = Math.round(o.tStrokeW*su);
+    if (o.patSize) o.patSize = Math.max(3, Math.round(o.patSize*su));
+    if (o.lines) o.lines.forEach(l => l.w = Math.max(1, Math.round(l.w*su*10)/10));
+  }
+  // the background picture fills the new shape: trim the visible part around its middle
+  const im = p.imageId && IMG.get(p.imageId);
+  if (im){
+    const c = p.crop || {x:0, y:0, w:1, h:1};
+    let cw = c.w*im.w, ch = c.h*im.h; const mx = (c.x + c.w/2)*im.w, my = (c.y + c.h/2)*im.h, A = W/H;
+    if (cw/ch > A) cw = ch*A; else ch = cw/A;
+    const x = clamp(mx - cw/2, 0, im.w - cw), y = clamp(my - ch/2, 0, im.h - ch);
+    const nc = {x:x/im.w, y:y/im.h, w:cw/im.w, h:ch/im.h};
+    p.crop = nc.w > .999 && nc.h > .999 ? null : nc;
+  }
+  p.w = W; p.h = H;
+}
+function setBookSize(W, H, all){
+  S.defaultW = W; S.defaultH = H;
+  let n = 0;
+  if (all) for (const p of S.pages) if (p.w !== W || p.h !== H){ resizePage(p, W, H); n++; }
+  commit(); thumbCache.clear(); renderAll(); showTab('book');
+  toast(all ? `Every page is now ${fmtIn(W)} × ${fmtIn(H)} in${n ? '' : ' (it already was)'} — Undo puts it back` : `New blank pages will be ${fmtIn(W)} × ${fmtIn(H)} in`, 4500);
 }
 function applyFormat(k){
   const f = FORMATS[k];
@@ -3520,19 +3619,20 @@ function closeGallery(){ $('#gallery').hidden = true; }
 document.addEventListener('pointerdown', e => { const g = $('#gallery'); if (!g.hidden && !g.contains(e.target) && !e.target.closest('[data-gallery]')) closeGallery(); });
 const onFile = (id, fn) => $(id).addEventListener('change', async e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) await fn(f); });
 onFile('#inImgs', f => importImagesAsPages(f));
-onFile('#inReplace', f => replacePicture(f[0]));
-onFile('#inObjImg', f => placePictures([f[0]]));
-onFile('#inPanelImg', async f => {
+const pdfSafe = fn => async f => { try { const b = await pictureFrom(f[0]); if (b) await fn(b); } catch(e){ toast(`Couldn't read ${f[0].name}: ${e.message}`, 4000); } };
+onFile('#inReplace', pdfSafe(b => replacePicture(b)));
+onFile('#inObjImg', pdfSafe(b => placePictures([b])));
+onFile('#inPanelImg', pdfSafe(async b => {
   const o = selObj(); if (!o || o.type !== 'panel') return;
-  try { o.imageId = await addImageBlob(f[0]); o.imgZoom = o.imgOX = o.imgOY = null; commit(); draw(); syncStyleForm(); }
+  try { o.imageId = await addImageBlob(b); o.imgZoom = o.imgOX = o.imgOY = null; commit(); draw(); syncStyleForm(); }
   catch(e){ toast("Couldn't read that picture"); }
-});
+}));
 let magicTarget = 'underImageId';
-onFile('#inMagicImg', async f => {
+onFile('#inMagicImg', pdfSafe(async b => {
   const o = selObj(); if (!o) return;
-  try { o[magicTarget] = await addImageBlob(f[0]); if (magicTarget === 'underImageId'){ o.peek = true; o.underBox = null; } commit(); draw(); syncStyleForm(); toast(magicTarget === 'underImageId' ? 'Peeking underneath — untick “Peek” to see the flap again' : 'Back of the flap added'); }
+  try { o[magicTarget] = await addImageBlob(b); if (magicTarget === 'underImageId'){ o.peek = true; o.underBox = null; } commit(); draw(); syncStyleForm(); toast(magicTarget === 'underImageId' ? 'Peeking underneath — untick “Peek” to see the flap again' : 'Back of the flap added'); }
   catch(e){ toast("Couldn't read that picture"); }
-});
+}));
 onFile('#inText', f => importTextFiles(f));
 onFile('#inAudio', f => {
   const a = f[0]; if (!/^audio\//.test(a.type) && !/\.(mp3|wav|m4a|ogg|webm|aac|flac)$/i.test(a.name)) return toast('Pick a sound file, like an .mp3, .m4a or .wav');
@@ -3583,8 +3683,8 @@ window.addEventListener('drop', async e => {
 });
 window.addEventListener('paste', e => {
   if (/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
-  const f = [...(e.clipboardData?.files || [])].find(x => x.type.startsWith('image/'));
-  if (f){ e.preventDefault(); placePictures([f]); }
+  const f = [...(e.clipboardData?.files || [])].find(x => x.type.startsWith('image/') || isPdf(x));
+  if (f){ e.preventDefault(); pdfSafe(b => placePictures([b]))([f]); }
 });
 window.addEventListener('keydown', e => {
   const tag = document.activeElement?.tagName, typing = /INPUT|TEXTAREA|SELECT/.test(tag), mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
