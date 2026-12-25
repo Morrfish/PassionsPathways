@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
 """Cut ChatGPT's round-1 art for Caleb's Power Quest into the webp files the game loads.
 Usage: python3 tools/cut_art.py <folder with the Drive PNGs> <game folder>/sprites
+       python3 tools/cut_art.py ui <folder with the caleb-story-*, caleb-btn-* and caleb-icons PNGs> <game folder>/sprites
+The second form cuts only the opening-story pictures (sprites/story) and the menu plates, focus ring, round
+buttons and icons (sprites/ui); it leaves every other file and meta.json alone. caleb-story-frame.png is not
+used by the game (its text window is too small for the story lines on a phone), so it is not cut.
 The sheets come with soft glow halos instead of clean transparency, so every sheet's alpha is
 re-mapped (lo..hi -> 0..255) before cells are cropped to what is really in them."""
 import sys, os, json
 from PIL import Image, ImageFilter
 import numpy as np
 
-src, out = sys.argv[1], sys.argv[2]
+UI_ONLY = len(sys.argv) > 1 and sys.argv[1] == "ui"   # python3 tools/cut_art.py ui <folder with the caleb-*.png files> <game>/sprites
+src, out = (sys.argv[2], sys.argv[3]) if UI_ONLY else (sys.argv[1], sys.argv[2])
 META = {}
 
 def load(name, lo=110, hi=225):
@@ -54,6 +59,108 @@ def save(im, rel, height=None, width=None, q=86):
     im.save(p, "WEBP", quality=q, method=4)
     META[rel] = [im.width, im.height]
     return im.size
+
+# ---------- opening-story pictures, menu button plates, focus ring and icons ----------
+# The plates are pills with a bolt / star / rivet at each end. The game needs them as 9-slice
+# border images that never stretch a decoration, so each plate is cut into: a clean plate with
+# the decorations painted out (ui/<colour>.webp, and -p for pressed) and the decoration by
+# itself (ui/deco-<colour>.webp). Pressed plates come with a ragged glow halo; it is stripped
+# back to the dark outline and the plate is resized onto the normal plate so nothing jumps.
+def _luma(a): return a[..., 0] * 0.3 + a[..., 1] * 0.59 + a[..., 2] * 0.11
+
+def _flood(mask, seeds):
+    """Pixels of boolean `mask` reachable from the seed points (PIL flood fill, no scipy here)."""
+    from PIL import ImageDraw
+    im = Image.fromarray((mask * 255).astype(np.uint8)).copy()   # fromarray shares a read-only buffer
+    for x, y in seeds:
+        if im.getpixel((x, y)) == 255: ImageDraw.floodfill(im, (x, y), 128)
+    return np.asarray(im) == 128
+
+def _strip_halo(im):
+    """Remove everything outside the dark outline (the glow of a pressed plate)."""
+    a = np.asarray(im).copy(); h, w = a.shape[:2]
+    dark = (_luma(a.astype(np.float32)) < 70) & (a[..., 3] > 160)
+    pad = np.ones((h + 2, w + 2), bool); pad[1:-1, 1:-1] = ~dark
+    outside = _flood(pad, [(0, 0)])[1:-1, 1:-1]
+    a[outside, 3] = 0; a[outside, :3] = (8, 10, 40)
+    return Image.fromarray(a, "RGBA")
+
+def _plate(name, deco_rel=None):
+    im = load(name, 110, 225)
+    if not im: print("MISSING", name); return None
+    if "press" in name: im = _strip_halo(im)
+    im = im.crop(bbox(im, 128))
+    a = np.asarray(im).copy(); h, w = a.shape[:2]; f = a.astype(np.float32)
+    lum = _luma(f); edge = np.where(a[h // 2, :, 3] > 128)[0][0] + 10
+    dark = (lum < lum[h // 2, edge] + 14) & (a[..., 3] > 128)             # as dark as the outline at the left tip
+    # the plate's own outline is the dark part reachable from its left and right tips
+    rows = [h // 2, h // 2 - 20, h // 2 + 20]; seeds = []
+    for y in rows:
+        xs = np.where(dark[y])[0]
+        if len(xs): seeds += [(int(xs[0]), y), (int(xs[-1]), y)]
+    outline = _flood(dark, seeds)
+    deco = dark & ~outline
+    cap = int(h * 0.80); deco[:, cap:w - cap] = False                     # decorations live in the end caps only
+    mid = np.median(a[:, w // 2 - 60:w // 2 + 60], axis=1).astype(np.uint8)   # one colour per row
+    clean = a.copy(); region = np.zeros((h, w), bool)
+    for side in (slice(0, cap), slice(w - cap, w)):
+        d = deco[:, side]
+        if not d.any(): continue
+        r = np.zeros_like(d)
+        for y in np.where(d.any(axis=1))[0]:
+            xs = np.where(d[y])[0]; r[y, xs[0]:xs[-1] + 1] = True
+        r = np.asarray(Image.fromarray((r * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(13))) > 0
+        region[:, side] = r
+    for y in np.where(region.any(axis=1))[0]:
+        clean[y, region[y]] = mid[y]
+    if deco_rel and region[:, :cap].any():                                # the left decoration, cut out by itself
+        ys, xs = np.where(region[:, :cap]); x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+        c = a[y0:y1, x0:x1].copy(); dk = deco[y0:y1, x0:x1]
+        pad = np.ones((c.shape[0] + 2, c.shape[1] + 2), bool); pad[1:-1, 1:-1] = ~dk
+        c[_flood(pad, [(0, 0)])[1:-1, 1:-1], 3] = 0
+        d = Image.fromarray(c, "RGBA"); save(d.crop(bbox(d, 128)), deco_rel, 96, None, 90)
+    return Image.fromarray(clean, "RGBA")
+
+def _nine(im, left, right, rel, height):
+    """Keep the two ends and a thin slice of the middle: all a 9-slice border image needs."""
+    w, h = im.size; m = 30
+    o = Image.new("RGBA", (left + m + right, h))
+    o.paste(im.crop((0, 0, left, h)), (0, 0)); o.paste(im.crop((w // 2 - m // 2, 0, w // 2 - m // 2 + m, h)), (left, 0)); o.paste(im.crop((w - right, 0, w, h)), (left + m, 0))
+    return save(o.resize((round(o.width * height / h), height), Image.LANCZOS), rel, None, None, 92)
+
+def ui_art():
+    for i in range(1, 10):                                                # the nine opening-story scenes
+        p = os.path.join(src, "caleb-story-%d.png" % i)
+        if os.path.exists(p): save(Image.open(p).convert("RGB"), "story/%d" % i, None, 1280, 76)
+        else: print("MISSING story", i)
+    size = None
+    for col in ("blue", "gold", "gray", "red"):
+        n = _plate("caleb-btn-%s.png" % col, None if col == "red" else "ui/deco-" + col)
+        if not n: continue
+        size = size or n.size; n = n.resize(size, Image.LANCZOS)
+        pr = _plate("caleb-btn-%s-press.png" % col) if os.path.exists(os.path.join(src, "caleb-btn-%s-press.png" % col)) else None
+        if pr: pr = pr.resize(size, Image.LANCZOS)
+        else:                                                             # no pressed plate drawn (red): darken the normal one
+            a = np.asarray(n).astype(np.float32); a[..., :3] *= 0.78; pr = Image.fromarray(a.astype(np.uint8), "RGBA")
+        # the gloss mark on the left runs past the round end, so the left slice is wider than the right
+        print(col, _nine(n, 400, 280, "ui/" + col, 176), _nine(pr, 400, 280, "ui/" + col + "-p", 176))
+    ring = load("caleb-btn-ring.png", 110, 225)
+    if ring:
+        ring = ring.crop(bbox(ring, 128)); print("ring", _nine(ring, 330, 330, "ui/ring", 204))
+    rnd = load("caleb-btn-round.png", 110, 225)
+    if rnd:
+        for c, col in zip(cells(rnd, 4, 1), ("blue", "gold", "gray", "red")):
+            save(c.crop(bbox(c, 128)), "ui/round-" + col, 144, None, 90)
+    ic = load("caleb-icons.png", 110, 225)
+    if ic:
+        names = ("play", "hero", "help", "sound", "mute", "library", "shop", "gear", "map", "pause", "flag", "skip", "next", "back", "star", "heart")
+        for c, nm in zip(cells(ic, 4, 4), names):
+            a = np.asarray(c).copy(); m = a[..., 3] > 128; lab, k = label(m, 9)
+            area = [int((m & (lab == i)).sum()) for i in range(1, k + 1)]
+            rim = set(lab[0]) | set(lab[-1]) | set(lab[:, 0]) | set(lab[:, -1])
+            for i in range(1, k + 1):                                     # slivers of the next icon over poke into the cell
+                if i in rim and area[i - 1] < 0.25 * max(area): a[lab == i, 3] = 0
+            c = Image.fromarray(a, "RGBA"); save(c.crop(bbox(c, 128)), "ui/ic-" + nm, 96, None, 90)
 
 def poses(name, cols, rows, names, height, lo=110, hi=225, blob=True, crop=None):
     im = load(name, lo, hi)
@@ -152,6 +259,9 @@ def despill(cell, grow=25):
 def blob_poses(im, cols, names, height, grow=31):
     for c, n in zip(blobs(im, len(names), cols, grow), names):
         if n: save(c, n, height)
+
+if UI_ONLY:
+    ui_art(); print(len(META), "ui files"); sys.exit(0)
 
 # ---------- Caleb ----------
 def run_frames():
