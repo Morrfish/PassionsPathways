@@ -1,4 +1,4 @@
-// Caden: Live Wire. Wiring puzzles for the family electrician.
+// Kadin: Live Wire. Wiring puzzles for the family electrician.
 // Art is loaded by fixed name from sprites/<name>.webp, only for names listed in window.CADEN_ART (index.html).
 // Everything has a code-drawn fallback, so the game runs with no art at all.
 (function(){
@@ -12,7 +12,7 @@ function $(id){ return document.getElementById(id); }
 // customers 3x2: grandma, kid, chef, rocker, mayor, robot      parts 4x2: bulb off, bulb on, switch, outlet, breaker, fuse, battery, fan
 // plugs 4x2: red, blue, yellow, green, orange, purple, white, black     tools 3x2: strippers, screwdriver, tester, pliers, tape, flashlight
 // icons 3x2: wires, path, breaker, tester, stopwatch, padlock   fx 2x2: spark, glow, smoke, star
-// Caden's own pictures: caden-portrait, caden-idle 2x2 (hips, thumbs up, thinking, pointing), caden-work 2x2 (strip wire, screwdriver, tester, breaker),
+// Kadin's own pictures: caden-portrait, caden-idle 2x2 (hips, thumbs up, thinking, pointing), caden-work 2x2 (strip wire, screwdriver, tester, breaker),
 // caden-zap 2x2, caden-faces 2x2 (happy, focused, surprised, proud), caden-win, caden-oops, story-intro, story-end
 var ART = window.CADEN_ART || [], img = {};
 var GRID = {customers:[3, 2], fx:[2, 2], plugs:[4, 2], icons:[3, 2], tools:[3, 2], parts:[4, 2], 'caden-idle':[2, 2], 'caden-work':[2, 2], 'caden-zap':[2, 2], 'caden-faces':[2, 2]};
@@ -20,7 +20,7 @@ ART.forEach(function(n){ var i = new Image(); i.onload = function(){ img[n] = i;
 function logoArt(){
   var h = $('logo'); if(!img.logo) return; h.className = 'logo'; h.innerHTML = '';
   if(img['caden-portrait']){ var p = img['caden-portrait'].cloneNode(); p.alt = ''; p.style.width = 'min(14%,130px)'; p.style.marginRight = '2%'; h.appendChild(p); }
-  var l = img.logo.cloneNode(); l.alt = 'Caden: Live Wire'; h.appendChild(l);
+  var l = img.logo.cloneNode(); l.alt = 'Kadin: Live Wire'; h.appendChild(l);
 }
 // draw cell i of a sheet as big as fits in a w x h box centred on x,y
 function cell(name, i, x, y, w, h){
@@ -90,7 +90,7 @@ var JOBS = [
   {p:3, c:3, name:'Rush: Showtime', say:'The show starts in a few minutes!', st:[['wm', 6, 4, 4], ['ff', 12], ['cp', 5, 4]], rush:240},
   {p:4, c:4, name:'Control Room', say:'The whole control board is scrambled.', st:[['cp', 7, 5]], par:120},
   {p:4, c:4, name:'City Load', say:'Share the city load across the big breakers.', st:[['bb', 4, 24, 11]], par:120},
-  {p:4, c:4, name:'Rush: Light the Town', say:'Turn the whole town back on, Caden!', st:[['wm', 7, 5, 6], ['bb', 3, 22, 9], ['ff', 16], ['cp', 6, 5]], rush:360}
+  {p:4, c:4, name:'Rush: Light the Town', say:'Turn the whole town back on, Kadin!', st:[['wm', 7, 5, 6], ['bb', 3, 22, 9], ['ff', 16], ['cp', 6, 5]], rush:360}
 ];
 var TYPE = {wm:{n:'Wire Match', ic:0}, cp:{n:'Circuit Path', ic:1}, bb:{n:'Breaker Box', ic:2}, ff:{n:'Find the Fault', ic:3}};
 // tools: i = cell in the tools sheet, at = jobs finished before you own it
@@ -428,7 +428,7 @@ function startJob(j){
 function begin(j){
   if(j === 0 && !prog.seen){
     prog.seen = 1; save();
-    $('storyP').textContent = 'It is a quiet night... until every light in town goes out! Grandma, the arcade, the big concert, even the power station: everyone needs Caden. Grab the tool bag!';
+    $('storyP').textContent = 'It is a quiet night... until every light in town goes out! Grandma, the arcade, the big concert, even the power station: everyone needs Kadin. Grab the tool bag!';
     var im = $('storyI'); if(img['story-intro']){ im.src = img['story-intro'].src; im.style.display = ''; } else im.style.display = 'none';
     $('title').classList.remove('on'); $('story').classList.add('on'); $('storyB').onclick = function(){ startJob(0); };
     return;
@@ -466,7 +466,7 @@ function finish(won){
   if(pic){ face.src = pic.src; face.style.display = ''; } else face.style.display = 'none';
   $('endT').textContent = won ? (last ? 'The whole town is shining!' : 'Lights on!  ' + '\u2605\u2605\u2605'.slice(0, stars) + '\u2606\u2606\u2606'.slice(0, 3 - stars)) : 'Out of time!';
   var line = won ? 'Fixed in ' + Math.ceil(S.t) + ' seconds with ' + (S.zaps ? S.zaps + (S.zaps === 1 ? ' zap' : ' zaps') : 'no zaps') + (S.miss ? ' and ' + S.miss + (S.miss === 1 ? ' other mistake.' : ' other mistakes.') : '.') : 'The clock ran out before the lights came on. Stay calm, power OFF first, and try again.';
-  if(won && last) line += ' Every window is glowing and the fireworks are going off. Nice work, Caden!';
+  if(won && last) line += ' Every window is glowing and the fireworks are going off. Nice work, Kadin!';
   if(tool) line += '  NEW TOOL: ' + tool.n + (tool.d ? ' (' + tool.d + ').' : '.');
   $('endP').textContent = line;
   var A = $('endA');
@@ -549,7 +549,7 @@ addEventListener('keydown', function(e){
 });
 
 // ---------- drawing ----------
-// Stand-in Caden, drawn in code until his pictures arrive. Feet at x,y.
+// Stand-in Kadin, drawn in code until his pictures arrive. Feet at x,y.
 function caden(x, y, s, zapped, t){
   g.save(); g.translate(x, y); g.scale(s, s); if(zapped) g.translate(Math.sin(t*60)*3, 0);
   g.lineWidth = 4; g.strokeStyle = INK; g.lineJoin = 'round';
@@ -612,7 +612,7 @@ function draw(){
   g.fillStyle = S.on && S.type !== 'ff' ? '#5a1a14' : '#16233f'; rr(12, 166, 180, hasTool(5) ? 224 : 270, 10); g.fill(); g.lineWidth = 3; g.strokeStyle = S.on && S.type !== 'ff' ? '#ff8a7a' : '#5f7396'; g.stroke();
   var yy = wrap(line, 22, 176, 162, 20, 16, '#fff');
   yy = wrap(S.pz.info(), 22, yy + 8, 162, 19, 15, '#ffd84a');
-  // Caden stands in the space under the instructions
+  // Kadin stands in the space under the instructions
   var boxB = 166 + (hasTool(5) ? 224 : 270), ch = Math.min(170, boxB - yy - 2), sheet = 'caden-idle', pose = 0;
   if(S.doneT > 0) pose = 1;                                                    // thumbs up
   else if(S.flipT > 0){ sheet = 'caden-work'; pose = 3; }                      // flipping the breaker
