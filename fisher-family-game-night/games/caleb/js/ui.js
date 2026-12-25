@@ -162,7 +162,7 @@ const HUES = [0, 40, 130, 200, 235, 285, 320], AURAS = ['#ffc928', '#3da5ff', '#
 function drawCustom() {
   const mk = (id, list, cur, col, key) => { $(id).innerHTML = list.map((v, i) => '<button class="sw' + (v === cur ? ' sel' : '') + '" style="background:' + col(v) + '" data-' + key + '="' + i + '" aria-label="colour ' + (i + 1) + '" aria-pressed="' + (v === cur) + '"></button>').join(''); };
   const cs = curSuit();
-  $('swSuit').innerHTML = SUITS.map((q, i) => { const open = suitOpen(i); return '<button class="suitb' + (i === cs ? ' sel' : '') + (open ? '' : ' locked') + '" data-suit="' + i + '"' + (open ? '' : ' aria-disabled="true" data-note="The ' + esc(q.name) + ' is locked. Beat World ' + (q.need + 1) + ' to unlock it."') + ' aria-pressed="' + (i === cs) + '"><img src="sprites/suit/' + i + '.webp" alt="">' + esc(q.name) + (open ? '' : '<small>Beat World ' + (q.need + 1) + '</small>') + '</button>'; }).join('');
+  $('swSuit').innerHTML = SUITS.map((q, i) => { const open = suitOpen(i); return '<button class="suitb' + (i === cs ? ' sel' : '') + (open ? '' : ' locked') + '" data-suit="' + i + '"' + (open ? '' : ' aria-disabled="true" data-note="The ' + esc(q.name) + ' is locked. Beat World ' + (q.need + 1) + ' to unlock it."') + ' aria-pressed="' + (i === cs) + '"><img src="' + (i === 0 && cs === 0 ? heroPic() : 'sprites/suit/' + i + '.webp') + '" alt="">' + esc(q.name) + (open ? '' : '<small>Beat World ' + (q.need + 1) + '</small>') + '</button>'; }).join('');
   $('jacketWrap').style.display = cs === 0 ? '' : 'none';
   $('suitNote').textContent = cs === 0 ? '' : 'In the levels your hero wears the ' + SUITS[cs].name + ' colours.';
   mk('swJacket', HUES, save.colors.jacket, h => 'hsl(' + ((348 + h) % 360) + ',86%,39%)', 'j');

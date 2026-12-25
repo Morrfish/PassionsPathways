@@ -15,14 +15,15 @@ const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce
 /* ---------------- save file ---------------- */
 const SAVE_KEY = 'ffgn-caleb-save';
 function freshSave() {
-  return { name: 'Caleb', colors: { jacket: 0, aura: '#ffc928', trail: '#3da5ff' }, suit: 0, stars: 0, unlocked: 1,
+  return { name: 'Caleb', colors: { jacket: 235, aura: '#ffc928', trail: '#3da5ff' }, suit: 0, stars: 0, unlocked: 1,
     levels: {}, powers: [false, false, false, false, false, false], up: { p: [0, 0, 0, 0, 0, 0], health: 0, jump: 0 },
-    gear: [], equip: { head: -1, hands: -1, feet: -1, charm: -1 }, seen: {}, finished: false, hard: false, rush: 0, mode: 0 };
+    gear: [], equip: { head: -1, hands: -1, feet: -1, charm: -1 }, seen: {}, blue: 1, finished: false, hard: false, rush: 0, mode: 0 };
 }
 function loadSave() {
   try {
     const s = JSON.parse(localStorage.getItem(SAVE_KEY));
-    if (s && typeof s === 'object') { const f = freshSave(); return Object.assign(f, s, { colors: Object.assign(f.colors, s.colors), up: Object.assign(f.up, s.up), equip: Object.assign(f.equip, s.equip) }); }
+    if (s && typeof s === 'object') { const f = freshSave(), c0 = s.colors || {}; if (!s.blue && !(c0.jacket | 0)) c0.jacket = 235;   // the hoodie is blue now: saves still on the old red move over once
+      s.colors = c0; return Object.assign(f, s, { colors: Object.assign(f.colors, s.colors), up: Object.assign(f.up, s.up), equip: Object.assign(f.equip, s.equip) }); }
   } catch (e) {}
   return freshSave();
 }
@@ -66,7 +67,7 @@ function levelList(i) {
 // j = hoodie, sh = shoes, l = trousers: [hue in degrees, saturation x, brightness x]. tr = the grey trim on the
 // hoodie (sleeve bolt, zip): [hue, saturation, brightness x]. need = the world (0-4) to beat first, -1 = open.
 const SUITS = [
-  { name: 'Red Hoodie',   need: -1 },
+  { name: 'Hero Hoodie',  need: -1 },
   { name: 'Bolt Suit',    need: -1, j: [214, 1, 0.9],    sh: [212, 0.9, 1.05], l: [218, 2, 1.15],    tr: [0, 0, 1.3] },
   { name: 'Dojo Gi',      need: 2,  j: [16, 1, 1.02],                          l: [18, 2.2, 2.3],    tr: [225, 0.6, 0.5] },
   { name: 'Captain C',    need: 0,                                             l: [357, 2, 1.15],    tr: [0, 0, 1.15] },
@@ -109,7 +110,7 @@ function partsOf(im) {
   const res = { w, h, part, head: hair[0] && hair[0].px.length > w * h * 0.004 ? { x: hair[0].cx / w, y: hair[0].cy / h } : null, chest: reds[0] && reds[0].px.length > w * h * 0.01 ? { x: reds[0].cx / w, y: reds[0].cy / h } : null };
   PARTS.set(im, res); return res;
 }
-// re-colour one picture for the chosen suit (or, in the Red Hoodie, the chosen jacket colour)
+// re-colour one picture for the chosen suit (or, in the Hero Hoodie, the chosen jacket colour)
 function tintOne(im) {
   const suit = SUITS[curSuit()], hue = curSuit() ? 0 : save.colors.jacket | 0;
   if (!im || (!hue && !suit.j && !suit.l && !suit.sh && !suit.tr)) return im;

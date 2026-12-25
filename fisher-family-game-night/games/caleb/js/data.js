@@ -681,7 +681,7 @@ const STORY = {
     ['Erica', 'family/erica', 'Lord Glitch ran up to his space station. Be brave, be smart, and come home for the popcorn.']
   ],
   w5: [
-    ['Lord Glitch', 'boss/15-4', 'NOOO! Beaten... by a kid in a red jacket...'],
+    ['Lord Glitch', 'boss/15-4', 'NOOO! Beaten... by a kid in a blue jacket...'],
     ['{N}', 'face/battle', 'Game over, Glitch. Game night is for playing TOGETHER.'],
     ['', 'player/win-3', 'The screen flashed white. And then: the couch. The blankets. The popcorn, still warm.'],
     ['Gideon', 'family/gideon', 'Did that really just happen?'],
