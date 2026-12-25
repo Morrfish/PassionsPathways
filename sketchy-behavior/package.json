@@ -1,0 +1,13 @@
+{
+  "name": "sketchy-behavior",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A party pack of drawing games. The TV runs the show, everyone draws on their own phone.",
+  "scripts": { "build": "node build.js", "start": "npx --yes serve -l 8080 ." },
+  "devDependencies": {
+    "@fontsource-variable/gabarito": "^5.0.0",
+    "@fontsource/titan-one": "^5.0.0",
+    "peerjs": "1.5.5",
+    "qrcode-generator": "1.4.4"
+  }
+}
