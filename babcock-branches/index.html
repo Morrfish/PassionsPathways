@@ -151,7 +151,8 @@ html.splashing .splash{display:flex}html.splashing body{overflow:hidden}
     all.forEach(function(g){ grid.appendChild(tile(g)); });
     sec.appendChild(h); sec.appendChild(grid); return {n:n, sec:sec};
   }
-  var shelves = T.families.map(shelf);
+  // Tree order: Shannon and Tim are the roots at the bottom, then Luke's, Andy's, Megan's and Jacob's families going up.
+  var shelves = T.families.slice().reverse().map(shelf);
   shelves.filter(function(x){ return x.n; }).concat(shelves.filter(function(x){ return !x.n; })).forEach(function(x){ lib.appendChild(x.sec); });
   var veil = document.getElementById('veil'), play = document.getElementById('oPlay');
   function show(g, from){
@@ -181,5 +182,6 @@ html.splashing .splash{display:flex}html.splashing body{overflow:hidden}
   })();
 </script>
 <script src="gamepad.js?v=2" data-game="library"></script>
+<script src="tim-ghost.js?v=1"></script>
 </body>
 </html>
