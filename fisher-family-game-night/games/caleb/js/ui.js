@@ -24,14 +24,22 @@ function fixLayout() { layout(); document.body.style.setProperty('--stage-h', $(
 window.addEventListener('resize', fixLayout); window.addEventListener('orientationchange', () => setTimeout(fixLayout, 250));
 
 /* ---------------- story ---------------- */
-function playStory(key, cb) { storyQ = STORY[key]; storyI = 0; storyCb = cb; setState('story'); music('menu'); showStory(); }
+const storyPre = {};                                   // wide story pictures fetched ahead, so a scene never pops in late
+function preStory(n) { if (n && !storyPre[n]) { const im = new Image(); im.decoding = 'async'; im.src = 'sprites/' + n + '.webp'; storyPre[n] = im; } }
+function playStory(key, cb) { storyQ = STORY[key]; storyI = 0; storyCb = cb; storyQ.forEach(q => preStory(q[3])); setState('story'); music('menu'); showStory(); }
 function showStory() {
-  const s = storyQ[storyI], im = $('stPic');
-  im.style.visibility = 'hidden'; im.onload = () => { im.style.visibility = 'visible'; }; im.onerror = () => { im.style.visibility = 'hidden'; };
-  im.src = 'sprites/' + s[1] + '.webp';
+  const s = storyQ[storyI], im = $('stPic'), wd = $('stWide'), o = $('oStory');
+  const face = () => { o.classList.remove('wide'); im.style.visibility = 'hidden'; im.onload = () => { im.style.visibility = 'visible'; }; im.onerror = () => { im.style.visibility = 'hidden'; }; im.src = 'sprites/' + s[1] + '.webp'; };
+  if (s[3]) {
+    o.classList.add('wide'); wd.classList.remove('in');
+    wd.onload = () => wd.classList.add('in'); wd.onerror = () => { if (storyQ && storyQ[storyI] === s) face(); };
+    wd.src = 'sprites/' + s[3] + '.webp'; if (wd.complete && wd.naturalWidth) wd.classList.add('in');
+    wd.alt = s[2].replace(/\{N\}/g, heroName());
+  } else face();
   $('stWho').textContent = s[0].replace('{N}', heroName());
   $('stText').textContent = s[2].replace(/\{N\}/g, heroName());
-  $('bNext').textContent = storyI === storyQ.length - 1 ? 'OK!' : 'Next';
+  $('nextTxt').textContent = storyI === storyQ.length - 1 ? 'OK!' : 'Next';
+  o.scrollTop = 0;
 }
 function endStory() { const cb = storyCb; storyQ = null; storyCb = null; if (cb) cb(); }
 
@@ -222,6 +230,7 @@ function bindUi() {
       case 'bDoneNext': startLevel(L.idx + 1); break;
     }
   });
+  window.addEventListener('pointerdown', () => { if (!padUsed) document.querySelectorAll('.padfocus').forEach(e => e.classList.remove('padfocus')); }, true);
   $('iName').addEventListener('input', e => { save.name = e.target.value.replace(/[<>{}]/g, '').trim().slice(0, 12) || 'Caleb'; store(); });
   cv.addEventListener('pointerdown', e => {
     if (state !== 'play') return; audioStart();
@@ -230,6 +239,8 @@ function bindUi() {
   });
   window.addEventListener('keydown', e => {
     if (e.target && e.target.tagName === 'INPUT') { if (e.code === 'Enter') e.target.blur(); return; }
+    // arrow keys walk the gold ring round the menus, the same way the d-pad does; Enter or Space presses
+    if (state !== 'play' && state !== 'load' && /^Arrow/.test(e.code)) { e.preventDefault(); padHop({ ArrowUp: 0, ArrowDown: 1, ArrowLeft: 2, ArrowRight: 3 }[e.code]); return; }
     if (DEBUG && state === 'play') {
       if (e.code === 'KeyB') { P.x = L.arenaX - 3 * T; P.y = L.floorY - 58; P.vx = P.vy = 0; cam.x = P.x - 200; }
       if (e.code === 'KeyN' && boss && !boss.dead) { boss.hp = 0; bossDie(); }
@@ -380,7 +391,9 @@ function frame(t) {
   fixLayout(); bindTouch(); bindUi();
   if (muted) { muted = false; toggleMute(); }
   $('logo').onerror = function () { const d = document.createElement('div'); d.className = 'logotxt'; d.textContent = "Caleb's Power Quest"; this.replaceWith(d); };
-  await loadImgs(baseList(), f => { $('barIn').style.width = Math.round(f * 100) + '%'; });
+  await loadImgs(baseList().concat(save.seen.intro ? [] : ['story/1']), f => { $('barIn').style.width = Math.round(f * 100) + '%'; });
+  ['blue-p', 'gold-p', 'gray-p', 'red-p', 'ring', 'ic-mute'].forEach(n => preStory('ui/' + n));   // pressed plates and the ring, ready before the first press
+  if (!save.seen.intro) { preStory('story/1'); preStory('story/2'); }
   tintPlayer(); calcMods();
   if (!IMG['family/corbin']) $('shopCorbin').style.display = 'none';
   setState('title');

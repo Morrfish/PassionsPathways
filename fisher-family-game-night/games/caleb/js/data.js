@@ -645,18 +645,19 @@ const HINTS = [
   ['This is it! Lord Glitch is just past here.', 'He uses every old boss trick. You beat them all once.', 'We are all cheering for you!']
 ];
 
-// Story scenes: [who, face/sprite, text]. {N} is the hero's name.
+// Story scenes: [who, face/sprite, text, wide picture]. {N} is the hero's name. Only the opening has wide pictures;
+// the face is still there as the fallback if a wide picture cannot load.
 const STORY = {
   intro: [
-    ['', 'poster', 'It was Fisher Family Game Night. Popcorn, blankets, the whole family on the couch...'],
-    ['Lord Glitch', 'boss/15-1', 'BZZZT! I am LORD GLITCH! I am bored of being stuck inside this game. So you can all be stuck in here WITH me!'],
-    ['Erica', 'family/erica', 'Hold on to each other! Corbin! Claire! Caleb...'],
-    ['{N}', 'face/surprise', 'Whoa. I am... inside the game. And my jacket is glowing!'],
-    ['Uncle Courtnee', 'gm/talk', '{N}! It is me, Uncle Courtnee. In here they call me the Game Master. I built this whole game world for our family.'],
-    ['Uncle Courtnee', 'gm/wow', 'And Lord Glitch has scrambled every bit of it! I cannot fight him. But I can point the way, and I will keep the boss gear safe for you.'],
-    ['Corbin', 'family/corbin', '{N}! Over here! I landed in a shack full of gadgets. Bring me Power Stars and I will upgrade your powers.'],
-    ['Claire', 'family/claire', 'And I will wait at the checkpoint flags with hints. Dad and Mom got zapped deeper in. Go get them, {N}!'],
-    ['{N}', 'face/battle', 'Fifteen levels. Fifteen bosses. One Power Quest. Let\'s go!']
+    ['', 'poster', 'It was Fisher Family Game Night. Popcorn, blankets, the whole family on the couch...', 'story/1'],
+    ['Lord Glitch', 'boss/15-1', 'BZZZT! I am LORD GLITCH! I am bored of being stuck inside this game. So you can all be stuck in here WITH me!', 'story/2'],
+    ['Erica', 'family/erica', 'Hold on to each other! Corbin! Claire! Caleb...', 'story/3'],
+    ['{N}', 'face/surprise', 'Whoa. I am... inside the game. And my jacket is glowing!', 'story/4'],
+    ['Uncle Courtnee', 'gm/talk', '{N}! It is me, Uncle Courtnee. In here they call me the Game Master. I built this whole game world for our family.', 'story/5'],
+    ['Uncle Courtnee', 'gm/wow', 'And Lord Glitch has scrambled every bit of it! I cannot fight him. But I can point the way, and I will keep the boss gear safe for you.', 'story/6'],
+    ['Corbin', 'family/corbin', '{N}! Over here! I landed in a shack full of gadgets. Bring me Power Stars and I will upgrade your powers.', 'story/7'],
+    ['Claire', 'family/claire', 'And I will wait at the checkpoint flags with hints. Dad and Mom got zapped deeper in. Go get them, {N}!', 'story/8'],
+    ['{N}', 'face/battle', 'Fifteen levels. Fifteen bosses. One Power Quest. Let\'s go!', 'story/9']
   ],
   w1: [
     ['{N}', 'face/smile', 'King Crow is down. The farm is safe!'],

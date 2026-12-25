@@ -12,7 +12,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); 
 body { touch-action: none; position: fixed; inset: 0; }
 #stage { position: absolute; left: 0; top: 0; overflow: hidden; background: #000; }
 #cv { display: block; touch-action: none; }
-#bPause { position: absolute; right: max(8px, env(safe-area-inset-right)); top: 8px; width: 46px; height: 46px; border-radius: 12px; border: 3px solid var(--ink); background: rgba(255,255,255,.88); color: var(--ink); font-size: 20px; font-weight: 900; display: none; z-index: 4; }
+#bPause { position: absolute; right: max(8px, env(safe-area-inset-right)); top: 6px; width: 50px; height: 50px; min-height: 0; padding: 0; border: 0; border-image: none; background: url(sprites/ui/round-gray.webp) center / contain no-repeat; display: none; z-index: 4; }
+#bPause img { height: 22px; width: auto; }
+#bPause:active { transform: scale(.92); filter: brightness(.8); }
 body.playing #bPause { display: block; }
 
 /* touch controls */
@@ -28,7 +30,7 @@ body:not(.portrait) #dz { height: 62%; }
 #dl { left: 6%; width: 41%; top: 14%; height: 48%; }
 #dr { right: 6%; width: 41%; top: 14%; height: 48%; }
 #dd { left: 30%; width: 40%; top: 68%; height: 26%; font-size: 15px; }
-.tb { position: absolute; pointer-events: auto; touch-action: none; border-radius: 50%; border: 4px solid var(--ink); font: 900 16px "Trebuchet MS", system-ui, sans-serif; color: var(--ink); box-shadow: 0 5px 0 rgba(0,0,0,.45); padding: 0; }
+.tb { display: block; min-height: 0; text-shadow: none; border-image: none; position: absolute; pointer-events: auto; touch-action: none; border-radius: 50%; border: 4px solid var(--ink); font: 900 16px "Trebuchet MS", system-ui, sans-serif; color: var(--ink); box-shadow: 0 5px 0 rgba(0,0,0,.45); padding: 0; }
 .tb.on { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0,0,0,.45); filter: brightness(1.15); }
 #tJump { background: #5fd35f; }
 #tPower { background: var(--gold); }
@@ -51,15 +53,28 @@ h1, h2, h3 { margin: 6px 0; line-height: 1.15; }
 h2 { font-size: 24px; text-align: center; color: #fff; text-shadow: 0 3px 0 var(--ink); }
 .card h3 { font-size: 18px; }
 p { margin: 6px 0; line-height: 1.35; }
-button, .btn { font: 900 17px "Trebuchet MS", system-ui, sans-serif; min-height: 50px; padding: 10px 18px; border-radius: 14px; border: 4px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,.45); text-decoration: none; display: inline-block; text-align: center; touch-action: manipulation; }
-button:active, .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.45); }
-button:focus-visible, .btn:focus-visible, input:focus-visible { outline: 4px solid var(--gold); outline-offset: 2px; }
-button.primary { background: var(--scarlet); color: #fff; font-size: 21px; min-height: 58px; }
-button.gold { background: var(--gold); }
-button:disabled { opacity: .5; box-shadow: none; cursor: default; }
+/* Menu buttons are painted plates (sprites/ui), cut 9-slice so the round ends never stretch:
+   gray = normal, blue = the main choice, gold = shop and specials, red = back and quit. */
+button, .btn { --plate: url(sprites/ui/gray.webp); --plate-p: url(sprites/ui/gray-p.webp); --deco: url(sprites/ui/deco-gray.webp);
+  font: 900 17px "Trebuchet MS", system-ui, sans-serif; line-height: 1.15; min-height: 50px; padding: 5px 16px 7px; border: 4px solid transparent; border-image: var(--plate) 79 93 79 133 fill / 24px 28px 24px 40px; background: none; color: #fff; text-shadow: 0 2px 0 rgba(6,10,40,.8); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-align: center; touch-action: manipulation; position: relative; isolation: isolate; }
+button:active, .btn:active, button.down, .btn.down { border-image-source: var(--plate-p); transform: translateY(2px); }
+button:focus-visible, .btn:focus-visible { outline: none; }
+input:focus-visible { outline: 4px solid var(--gold); outline-offset: 2px; }
+button.primary, .lv { --plate: url(sprites/ui/blue.webp); --plate-p: url(sprites/ui/blue-p.webp); --deco: url(sprites/ui/deco-blue.webp); }
+button.primary { font-size: 21px; min-height: 58px; border-image-width: 28px 33px 28px 47px; }
+button.gold, .item button, .g.on, .suitb.sel { --plate: url(sprites/ui/gold.webp); --plate-p: url(sprites/ui/gold-p.webp); --deco: url(sprites/ui/deco-gold.webp); color: #3d1a00; text-shadow: 0 1px 0 rgba(255,240,150,.8); }
+button.red, .btn.back { --plate: url(sprites/ui/red.webp); --plate-p: url(sprites/ui/red-p.webp); --deco: none; }
+.lv.done, .lv.locked { --plate: url(sprites/ui/gray.webp); --plate-p: url(sprites/ui/gray-p.webp); }
+button:disabled { opacity: .5; filter: grayscale(.7); cursor: default; }
+button .ic, .btn .ic { height: 1.55em; width: auto; flex: none; margin: -3px 0; pointer-events: none; }
+/* the bolt / star / rivet at each end of the wide stacked buttons */
+.col > button::before, .col > .btn::before { content: ""; position: absolute; inset: 0 2px; z-index: -1; pointer-events: none; background: var(--deco) left center / auto 62% no-repeat, var(--deco) right center / auto 62% no-repeat; }
+/* the gold ring: where the controller or the keyboard is */
+button.padfocus::after, .btn.padfocus::after, button:focus-visible::after, .btn:focus-visible::after { content: ""; position: absolute; inset: -13px -15px; border: 4px solid transparent; border-image: url(sprites/ui/ring.webp) 92 110 / 27px 32px; pointer-events: none; z-index: 3; animation: ringpulse .7s ease-in-out infinite alternate; }
+@keyframes ringpulse { from { transform: scale(1); } to { transform: scale(1.035); } }
 .row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; margin: 10px 0; }
 .col { display: flex; flex-direction: column; gap: 10px; align-items: stretch; max-width: 380px; margin: 12px auto; }
-.back { color: #fff; background: #2b2140; border-color: var(--gray); }
+
 #logo { display: block; width: min(86vw, 460px); max-height: 38vh; object-fit: contain; margin: 0 auto; }
 .logotxt { text-align: center; font-size: 40px; font-weight: 900; color: var(--gold); text-shadow: 0 4px 0 var(--scarlet), 0 7px 0 var(--ink); margin: 20px 0; }
 #bar { height: 22px; border: 3px solid #fff; border-radius: 12px; overflow: hidden; max-width: 320px; margin: 20px auto; }
@@ -71,7 +86,7 @@ button:disabled { opacity: .5; box-shadow: none; cursor: default; }
 .lv { min-height: 92px; padding: 6px 4px; font-size: 14px; line-height: 1.2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
 .lv b { font-size: 20px; }
 .lv small { font-weight: 700; font-size: 12px; opacity: .85; }
-.lv.done { background: #e8ffe0; }
+.lv { text-shadow: 0 2px 0 rgba(6,10,40,.8); }
 .item { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 2px dashed #cbbfa8; }
 .item:last-child { border-bottom: 0; }
 .item img { width: 58px; height: 58px; object-fit: contain; flex: none; }
@@ -82,24 +97,34 @@ button:disabled { opacity: .5; box-shadow: none; cursor: default; }
 .shophead { position: relative; height: 150px; border-radius: 16px; border: 4px solid var(--ink); background: #5a3a22 center/cover no-repeat; overflow: hidden; }
 .shophead img { position: absolute; left: 6px; bottom: 0; height: 132px; }
 .shophead .say { position: absolute; left: 150px; right: 8px; top: 12px; background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: 14px; padding: 8px 10px; font-weight: 700; font-size: 14px; line-height: 1.25; }
-.sw { width: 50px; height: 50px; min-height: 0; padding: 0; border-radius: 50%; }
+.sw { width: 50px; height: 50px; min-height: 0; padding: 0; border-radius: 50%; border: 4px solid var(--ink); border-image: none; box-shadow: 0 4px 0 rgba(0,0,0,.45); }
 .sw.sel { outline: 4px solid var(--gold); outline-offset: 2px; }
 input[type=text] { font: 900 20px "Trebuchet MS", system-ui, sans-serif; padding: 10px 12px; border-radius: 12px; border: 4px solid var(--ink); width: 100%; max-width: 280px; -webkit-user-select: text; user-select: text; }
 #prev { display: block; margin: 0 auto; width: 150px; height: 170px; }
 .gslot { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; margin: 6px 0 12px; }
 .g { min-height: 86px; padding: 4px; font-size: 11px; line-height: 1.1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .g img { width: 50px; height: 50px; object-fit: contain; }
-.g.on { background: var(--gold); }
-.g.no { background: #d9d4c8; color: #6a6470; }
+.g.no { opacity: .6; }
+/* story: the opening has a wide picture for every line; later stories show the speaker's face */
+#stBox { max-width: 860px; }
+#stArt { display: none; position: relative; width: min(100%, (100vh - 300px) * 1.5); aspect-ratio: 3 / 2; margin: 0 auto; border-radius: 18px; border: 4px solid #030a2e; background: #0b1030; overflow: hidden; box-shadow: 0 0 0 3px #1f6cff, 0 8px 0 rgba(0,0,0,.4); }
+#stArt img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .25s; }
+#stArt img.in { opacity: 1; }
+#oStory.wide #stArt { display: block; }
+#oStory.wide #stPic { display: none; }
+.stpanel { background: linear-gradient(#0c1650, #070c3a); color: #fff; border: 4px solid #1f6cff; border-radius: 18px; box-shadow: 0 0 0 3px #030a2e, 0 7px 0 rgba(0,0,0,.4); padding: 12px 14px 8px; margin: 14px auto 6px; max-width: 720px; }
 #stPic { display: block; height: min(34vh, 250px); max-width: 100%; object-fit: contain; margin: 0 auto 8px; }
-#stWho { font-weight: 900; color: var(--scarlet); font-size: 18px; }
-#stText { font-size: 18px; font-weight: 700; min-height: 76px; }
+#stWho { font-weight: 900; color: var(--gold); font-size: 18px; text-shadow: 0 2px 0 #030a2e; min-height: 22px; }
+#oStory.show { display: flex; flex-direction: column; }
+#oStory #stBox { margin: auto; width: 100%; }
+#stText { font-size: 18px; font-weight: 700; min-height: 96px; }
+.stpanel .row { margin: 6px 0 4px; }
 #getPic { display: block; width: 120px; height: 120px; object-fit: contain; margin: 0 auto; }
 .suitb { min-height: 0; padding: 6px 6px 4px; font-size: 12px; line-height: 1.15; width: 92px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .suitb img { height: 74px; max-width: 78px; object-fit: contain; }
-.suitb.sel { background: var(--gold); outline: 4px solid var(--scarlet); outline-offset: 2px; }
+
 .suitb.locked img { filter: grayscale(1) brightness(.55); }
-.locked { opacity: .55; box-shadow: none; }
+.locked { opacity: .55; }
 .locked.padfocus { opacity: .85; }
 #toast { position: fixed; left: 50%; top: max(10px, env(safe-area-inset-top)); transform: translateX(-50%); z-index: 30; display: none; max-width: 92vw; background: #fff; color: var(--ink); border: 4px solid var(--scarlet); border-radius: 14px; padding: 9px 14px; font-weight: 900; font-size: 15px; text-align: center; box-shadow: 0 5px 0 rgba(0,0,0,.45); pointer-events: none; }
 #toast.show { display: block; }
@@ -112,7 +137,7 @@ input[type=text] { font: 900 20px "Trebuchet MS", system-ui, sans-serif; padding
 .keys { font-size: 14px; }
 .keys b { background: #fff; border: 2px solid var(--ink); border-radius: 6px; padding: 1px 6px; display: inline-block; margin: 1px; }
 @media (max-height: 430px) { .card { padding: 10px; } #logo { max-height: 44vh; } h2 { font-size: 20px; } }
-.padfocus { outline: 6px solid var(--gold) !important; outline-offset: 3px; box-shadow: 0 0 0 11px rgba(20,16,30,.85), 0 0 22px 12px rgba(255,201,40,.7) !important; position: relative; z-index: 2; scroll-margin: 70px; }
+.padfocus { outline: none; z-index: 2; scroll-margin: 70px; filter: drop-shadow(0 0 7px rgba(255,201,40,.9)); }
 body.pad .ov { padding-bottom: 70px; }
 #padHint { position: fixed; left: 50%; bottom: 6px; transform: translateX(-50%); z-index: 20; display: none; background: rgba(12,8,22,.92); border: 2px solid var(--gold); border-radius: 12px; padding: 5px 12px; font-size: 13px; font-weight: 900; white-space: nowrap; pointer-events: none; }
 body.pad:not(.playing) #padHint { display: block; }
@@ -125,12 +150,22 @@ body.pad #tJump::after { content: "(A)"; } body.pad #tPower::after { content: "(
   #oTitle #logo, #oTitle .logotxt { width: 40vw; max-height: 86vh; margin: 0; flex: none; }
   #oTitle .col { flex: 1; max-width: none; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
   #oTitle .col #bPlay { grid-column: 1 / 3; }
-  #oTitle .col a.btn { grid-column: 1 / 3; }
+  #oTitle .col a.btn, #oTitle .col #bMute { grid-column: 1 / 3; }
+  #oTitle .col #bCustom::before, #oTitle .col #bHow::before { display: none; }
+  /* pause: two columns, so the tip stays on screen */
+  #oPause, body.pad #oPause { padding-top: 6px; }
+  #oPause h2 { margin: 0; }
+  #oPause .col { max-width: 560px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px auto; }
+  #oPause .col #bResume { grid-column: 1 / 3; min-height: 52px; }
+  #oPause .col > *::before { display: none; }
+  #oPause .col #bResume::before { display: block; }
+  #oPause button, #oPause .btn { min-height: 46px; font-size: 16px; padding: 3px 10px 5px; }
+  #oPause .card { max-width: 560px; margin: 6px auto; padding: 6px 10px; font-size: 14px; }
   #oTitle button, #oTitle .btn { min-height: 46px; padding: 6px 10px; font-size: 16px; }
   #oTitle button.primary { min-height: 54px; font-size: 21px; }
   /* level complete: card on the left, buttons on the right, nothing to scroll */
   #oDone, body.pad #oDone { padding-top: 4px; padding-bottom: 4px; }
-  #oDone .box { display: grid; grid-template-columns: minmax(0, 1fr) 200px; grid-template-rows: auto minmax(0, 1fr); gap: 2px 12px; max-width: 920px; height: 100%; align-items: center; }
+  #oDone .box { display: grid; grid-template-columns: minmax(0, 1fr) 246px; grid-template-rows: auto minmax(0, 1fr); gap: 2px 12px; max-width: 920px; height: 100%; align-items: center; }
   #oDone h2 { grid-column: 1 / 3; margin: 0; font-size: 18px; }
   #oDone .card { margin: 0; padding: 8px 10px; display: flex; gap: 10px; align-items: center; text-align: left; font-size: 14px; max-height: 100%; overflow: hidden; }
   #oDone .card p { margin: 2px 0; line-height: 1.25; }
@@ -142,13 +177,26 @@ body.pad #tJump::after { content: "(A)"; } body.pad #tPower::after { content: "(
   #oDone .item small { font-size: 12px; }
   #oDone .item button { min-height: 38px; min-width: 76px; font-size: 14px; padding: 4px 8px; }
   #oDone .col { margin: 0; max-width: none; gap: 8px; }
-  #oDone .col button { min-height: 44px; padding: 6px 8px; font-size: 15px; }
+  #oDone .col button { min-height: 44px; padding: 3px 8px 5px; font-size: 14px; }
   #oDone .col button.primary { font-size: 18px; min-height: 50px; }
+  #oDone .col > button::before { display: none; }
+  /* opening story: picture on the left, words and buttons on the right */
+  #oStory, body.pad #oStory { padding-top: 6px; padding-bottom: 6px; }
+  #oStory.wide #stBox { display: flex; gap: 14px; align-items: center; height: 100%; max-width: none; }
+  #oStory.wide #stArt { flex: none; width: auto; height: calc(100% - 14px); margin: 0 0 0 3px; }
+  #oStory.wide .stpanel { flex: 1; min-width: 0; margin: 0 3px 0 0; padding: 8px 10px 6px; max-height: 100%; }
+  #oStory.wide #stText { font-size: 15px; min-height: 0; }
+  #oStory.wide #stWho { font-size: 16px; }
+  #oStory.wide .stpanel .row { flex-wrap: nowrap; gap: 6px; }
+  #oStory.wide .stpanel button { min-height: 44px; font-size: 15px; padding: 3px 9px 5px; flex: 1; }
+  #oStory.wide .stpanel button.primary { font-size: 17px; }
+  #oStory:not(.wide) #stPic { height: 30vh; }
+  #oStory:not(.wide) #stText { min-height: 0; font-size: 16px; }
 }
 </style>
 </head>
 <body>
-<div id="stage"><canvas id="cv"></canvas><button id="bPause" aria-label="Pause">II</button></div>
+<div id="stage"><canvas id="cv"></canvas><button id="bPause" aria-label="Pause"><img src="sprites/ui/ic-pause.webp" alt=""></button></div>
 
 <div id="pad" aria-hidden="true">
   <div id="dz"><div class="dk" id="dl">&#9664;</div><div class="dk" id="dr">&#9654;</div><div class="dk" id="dd">&#9660; SLIDE</div></div>
@@ -165,11 +213,11 @@ body.pad #tJump::after { content: "(A)"; } body.pad #tPower::after { content: "(
 <div class="ov" id="oTitle"><div class="box">
   <img id="logo" src="sprites/logo.webp" alt="Caleb's Power Quest">
   <div class="col">
-    <button class="primary" id="bPlay">Play</button>
-    <button id="bCustom">Make your hero</button>
-    <button id="bHow">How to play</button>
-    <button class="mutebtn" id="bMute" aria-pressed="false">Sound: on</button>
-    <a class="btn back" href="../../#shelf">Back to the library</a>
+    <button class="primary" id="bPlay"><img class="ic" src="sprites/ui/ic-play.webp" alt="">Play</button>
+    <button id="bCustom"><img class="ic" src="sprites/ui/ic-hero.webp" alt="">Make your hero</button>
+    <button id="bHow"><img class="ic" src="sprites/ui/ic-help.webp" alt="">How to play</button>
+    <button class="mutebtn" id="bMute" aria-pressed="false"><img class="ic" src="sprites/ui/ic-sound.webp" alt="">Sound: on</button>
+    <a class="btn back" href="../../#shelf"><img class="ic" src="sprites/ui/ic-library.webp" alt="">Back to the library</a>
   </div>
 </div></div>
 
@@ -181,7 +229,7 @@ body.pad #tJump::after { content: "(A)"; } body.pad #tPower::after { content: "(
     <p>Find <b>Power Orbs</b> to learn six powers. <b>SWAP</b> changes your power. <b>POWER</b> uses it.</p>
     <p>Grab <b>Power Stars</b> and spend them at <b>Corbin's Upgrade Shack</b>. Open chests and beat bosses for <b>gear</b>.</p>
     <p>Every level hides <b>three Hero Badges</b>. Flags are checkpoints. There are no lives: you can always try again.</p>
-    <p class="keys">Keyboard: <b>&#8592; &#8594;</b> run, <b>&#8595;</b> slide, <b>Space</b> jump, <b>X</b> power, <b>C</b> swap, <b>1-7</b> pick a power, <b>Esc</b> pause, <b>M</b> sound. </p>
+    <p class="keys">Keyboard: <b>&#8592; &#8594;</b> run, <b>&#8595;</b> slide, <b>Space</b> jump, <b>X</b> power, <b>C</b> swap, <b>1-7</b> pick a power, <b>Esc</b> pause, <b>M</b> sound. In menus the <b>arrow keys</b> move the gold ring and <b>Enter</b> picks.</p>
     <p class="keys">Controller: <b>stick</b> or <b>d-pad</b> runs, <b>A</b> jump, <b>X</b> or <b>RT</b> power, <b>Y</b> or <b>LB</b> swap, <b>Start</b> pause. In menus the d-pad moves the gold ring, <b>A</b> picks and <b>B</b> goes back.</p>
   </div>
   <div class="row"><button class="primary" data-go="back">OK</button></div>
@@ -204,12 +252,12 @@ body.pad #tJump::after { content: "(A)"; } body.pad #tPower::after { content: "(
   <h2 id="mapTitle">Pick a level</h2>
   <div class="row" style="margin:2px 0"><img id="mapHero" alt=""><div class="stars" id="mapStars"></div></div>
   <div class="row">
-    <button class="gold" id="bShop">Corbin's Upgrade Shack</button>
-    <button id="bGear">Gear</button>
+    <button class="gold" id="bShop"><img class="ic" src="sprites/ui/ic-shop.webp" alt="">Corbin's Upgrade Shack</button>
+    <button id="bGear"><img class="ic" src="sprites/ui/ic-gear.webp" alt="">Gear</button>
   </div>
   <div id="worlds"></div>
   <div class="row" id="extras"></div>
-  <div class="row"><button id="bMapCustom">Make your hero</button><button id="bToTitle">Title screen</button><a class="btn back" href="../../#shelf">Back to the library</a></div>
+  <div class="row"><button id="bMapCustom"><img class="ic" src="sprites/ui/ic-hero.webp" alt="">Make your hero</button><button class="red" id="bToTitle"><img class="ic" src="sprites/ui/ic-back.webp" alt="">Title screen</button><a class="btn back" href="../../#shelf"><img class="ic" src="sprites/ui/ic-library.webp" alt="">Back to the library</a></div>
 </div></div>
 
 <div class="ov" id="oShop"><div class="box">
@@ -217,7 +265,7 @@ body.pad #tJump::after { content: "(A)"; } body.pad #tPower::after { content: "(
   <div class="shophead" id="shopHead"><img id="shopCorbin" src="sprites/family/corbin.webp" alt="Corbin"><div class="say" id="shopSay"></div></div>
   <div class="stars" id="shopStars"></div>
   <div class="card" id="shopList"></div>
-  <div class="row"><button class="primary" data-go="map">Back to the map</button></div>
+  <div class="row"><button class="primary red" data-go="map"><img class="ic" src="sprites/ui/ic-back.webp" alt="">Back to the map</button></div>
 </div></div>
 
 <div class="ov" id="oGear"><div class="box">
@@ -225,26 +273,27 @@ body.pad #tJump::after { content: "(A)"; } body.pad #tPower::after { content: "(
   <p class="center">Wear one thing in each slot. Tap to put it on or take it off.</p>
   <div class="card" id="gearList"></div>
   <div class="card" id="gearInfo"><b>Tap a piece of gear to see what it does.</b></div>
-  <div class="row"><button class="primary" data-go="map">Back to the map</button></div>
+  <div class="row"><button class="primary red" data-go="map"><img class="ic" src="sprites/ui/ic-back.webp" alt="">Back to the map</button></div>
 </div></div>
 
-<div class="ov" id="oStory"><div class="box">
-  <div class="card">
+<div class="ov" id="oStory"><div class="box" id="stBox">
+  <div id="stArt"><img id="stWide" alt=""></div>
+  <div class="stpanel">
     <img id="stPic" alt="">
     <div id="stWho"></div>
     <p id="stText"></p>
-    <div class="row"><button id="bSkip">Skip</button><button class="primary" id="bNext">Next</button></div>
+    <div class="row"><button id="bSkip"><img class="ic" src="sprites/ui/ic-skip.webp" alt="">Skip</button><button class="primary" id="bNext"><span id="nextTxt">Next</span><img class="ic" src="sprites/ui/ic-next.webp" alt=""></button></div>
   </div>
 </div></div>
 
 <div class="ov dim" id="oPause"><div class="box">
   <h2>Paused</h2>
   <div class="col">
-    <button class="primary" id="bResume">Keep playing</button>
-    <button id="bRetry">Back to the last flag</button>
-    <button class="mutebtn" id="bMute2">Sound: on</button>
-    <button id="bQuit">Level map</button>
-    <a class="btn back" href="../../#shelf">Back to the library</a>
+    <button class="primary" id="bResume"><img class="ic" src="sprites/ui/ic-play.webp" alt="">Keep playing</button>
+    <button id="bRetry"><img class="ic" src="sprites/ui/ic-flag.webp" alt="">Back to the last flag</button>
+    <button class="mutebtn" id="bMute2"><img class="ic" src="sprites/ui/ic-sound.webp" alt="">Sound: on</button>
+    <button class="red" id="bQuit"><img class="ic" src="sprites/ui/ic-map.webp" alt="">Level map</button>
+    <a class="btn back" href="../../#shelf"><img class="ic" src="sprites/ui/ic-library.webp" alt="">Back to the library</a>
   </div>
   <div class="card"><p id="pauseTip"></p></div>
 </div></div>
@@ -263,9 +312,9 @@ body.pad #tJump::after { content: "(A)"; } body.pad #tPower::after { content: "(
   <h2 id="doneTitle">Level complete!</h2>
   <div class="card center" id="doneBody"></div>
   <div class="col">
-    <button class="primary" id="bDoneNext">Next level</button>
-    <button class="gold" id="bDoneShop">Corbin's Upgrade Shack</button>
-    <button id="bDoneMap">Level map</button>
+    <button class="primary" id="bDoneNext">Next level<img class="ic" src="sprites/ui/ic-next.webp" alt=""></button>
+    <button class="gold" id="bDoneShop"><img class="ic" src="sprites/ui/ic-shop.webp" alt="">Corbin's Upgrade Shack</button>
+    <button id="bDoneMap"><img class="ic" src="sprites/ui/ic-map.webp" alt="">Level map</button>
   </div>
 </div></div>
 

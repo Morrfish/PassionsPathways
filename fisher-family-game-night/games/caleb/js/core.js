@@ -233,7 +233,8 @@ window.addEventListener('keydown', e => {
   if (e.code === 'KeyM') { toggleMute(); return; }
   if (/^Digit[1-7]$/.test(e.code)) { inp.pick = +e.code.slice(5) - 1; return; }
   if (!k) return;
-  if (state === 'play' || k === 'swap' || e.code === 'Space') e.preventDefault();
+  // in the menus Tab must still move between buttons, and Space must still press the one in focus
+  if (state === 'play' || (e.code === 'Space' && !(e.target && e.target.closest && e.target.closest('button, a')))) e.preventDefault();
   if (!kb[k]) press(k);
   kb[k] = true; audioStart(); if (e.isTrusted) setPadUsed(false);
 });
@@ -383,8 +384,8 @@ function noiseM(d, vol, when) { if (!AC) return; const t = AC.currentTime + when
 function toggleMute() {
   muted = !muted; try { localStorage.setItem('ffgn-caleb-mute', muted ? '1' : '0'); } catch (e) {}
   if (master) master.gain.value = muted ? 0 : 0.5;
-  const b = $('bMute'); if (b) { b.textContent = muted ? 'Sound: off' : 'Sound: on'; b.setAttribute('aria-pressed', muted ? 'true' : 'false'); }
-  document.querySelectorAll('.mutebtn').forEach(x => x.textContent = muted ? 'Sound: off' : 'Sound: on');
+  const b = $('bMute'); if (b) b.setAttribute('aria-pressed', muted ? 'true' : 'false');
+  document.querySelectorAll('.mutebtn').forEach(x => { x.innerHTML = '<img class="ic" src="sprites/ui/ic-' + (muted ? 'mute' : 'sound') + '.webp" alt="">Sound: ' + (muted ? 'off' : 'on'); });
 }
 
 /* ---------------- little effects ---------------- */
