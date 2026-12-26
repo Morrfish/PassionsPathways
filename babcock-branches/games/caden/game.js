@@ -16,7 +16,7 @@ function $(id){ return document.getElementById(id); }
 // caden-zap 2x2, caden-faces 2x2 (happy, focused, surprised, proud), caden-win, caden-oops, story-intro, story-end
 var ART = window.CADEN_ART || [], img = {};
 var GRID = {customers:[3, 2], fx:[2, 2], plugs:[4, 2], icons:[3, 2], tools:[3, 2], parts:[4, 2], 'caden-idle':[2, 2], 'caden-work':[2, 2], 'caden-zap':[2, 2], 'caden-faces':[2, 2]};
-ART.forEach(function(n){ var i = new Image(); i.onload = function(){ img[n] = i; if(n === 'logo' || n === 'caden-portrait') logoArt(); }; i.src = 'sprites/' + n + '.webp'; });
+ART.forEach(function(n){ var i = new Image(); i.onload = function(){ img[n] = i; if(n === 'logo' || n === 'caden-portrait') logoArt(); }; i.src = 'sprites/' + n + '.webp?v=2'; });
 function logoArt(){
   var h = $('logo'); if(!img.logo) return; h.className = 'logo'; h.innerHTML = '';
   if(img['caden-portrait']){ var p = img['caden-portrait'].cloneNode(); p.alt = ''; p.style.width = 'min(14%,130px)'; p.style.marginRight = '2%'; h.appendChild(p); }
