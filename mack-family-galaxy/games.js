@@ -3,8 +3,8 @@
 // cover: (3:4 portrait picture) and banner: (wide picture for the pop-up) are optional;
 // without a cover the case shows the star's initial as a hologram.
 window.MACK_GAMES = [
-  { id:"rick", star:"Rick", title:"Rick's Game", color:"#ff9d3f", ready:false,
-    blurb:"Rick's game has not been dreamed up yet. Uncle Courtnee is working on it." },
+  { id:"rick", star:"Rick", title:"Rick and Courtnee: The Sketchbook Awakens", color:"#ff9d3f", ready:false,
+    blurb:"Rick's old sketchbook wakes up and pulls him and Uncle Courtnee inside. Two best friends, one pencil, one costume trunk, and every chapter is a different kind of game." },
   { id:"laurel", star:"Laurel", title:"Laurel's Mack Attack Taxi", color:"#ff5f8a", ready:false,
     blurb:"Everybody has somewhere to be RIGHT NOW. Laurel drives the family taxi to sports, school, dinner and the grocery store, and Uncle Courtnee's garage turns the van into a rocket." },
   { id:"karah", star:"Karah", title:"Karah and the Cosmic Low End", color:"#b98bff", ready:false,
