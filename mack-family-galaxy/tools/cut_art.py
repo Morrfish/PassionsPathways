@@ -47,6 +47,8 @@ for n in ("logo", "title"): whole(n + ".png", 640)
 for n in ("splash", "splash-phone", "shelf-bg"): whole(n + ".png", 1024, trim=False)
 whole("shelf-plank.png", 96, as_name="plank")
 whole("family-ship.png", 640)
+whole("icon.png", 256, trim=False)
+whole("coming-soon.png", 720, trim=False, as_name="covers/soon")
 sheet("family.png", 3, 2, ["faces/rick", "faces/laurel", "faces/karah", "faces/eli", "faces/oliver", "faces/felix"], 320)
 sheet("courtnee-ref.png", 3, 2, ["courtnee/plain-front", "courtnee/plain", "courtnee/plain-back", "courtnee/face", "courtnee/face-laugh", "courtnee/face-sneaky"], 300)
 C = ["knight", "lord", "furry", "elder", "princess", "smuggler", "hunter", "goldbot", "canbot", "trooper", "scavenger", "pilot"]

@@ -175,7 +175,7 @@ dialog::backdrop{background:#02030bcc}
   </div>
 </dialog>
 
-<script src="games.js?v=2"></script>
+<script src="games.js?v=3"></script>
 <script>
 (function(){
 'use strict';
@@ -211,6 +211,7 @@ function pick(a){ return a[Math.floor(Math.random() * a.length)]; }
 var splash = $('splash'), library = $('library');
 if(have('splash')) splash.style.backgroundImage = 'url(art/' + (innerWidth < innerHeight && have('splash-phone') ? 'splash-phone' : 'splash') + '.webp)';
 if(have('title')){ var bt = $('bigTitle'); bt.textContent = ''; var ti = new Image(); ti.src = 'art/title.webp'; ti.alt = 'Mack Family Galaxy'; bt.appendChild(ti); }
+if(have('icon')){ var ic = document.createElement('link'); ic.rel = 'icon'; ic.href = 'art/icon.webp'; document.head.appendChild(ic); }
 if(have('logo')){ $('logo').src = 'art/logo.webp'; $('logo').hidden = false; }
 if(have('family-ship')){ $('crew').src = 'art/family-ship.webp'; $('crew').hidden = false; }
 if(have('shelf-bg')) library.style.setProperty('--bay', 'url(art/shelf-bg.webp)');
