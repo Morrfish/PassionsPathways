@@ -9,14 +9,14 @@ window.MACK_GAMES = [
     blurb:"Laurel's game has not been dreamed up yet. Uncle Courtnee is working on it." },
   { id:"karah", star:"Karah", title:"Karah's Game", color:"#b98bff", ready:false,
     blurb:"Karah's game has not been dreamed up yet. Uncle Courtnee is working on it." },
-  { id:"eli", star:"Eli", title:"Eli: Run for the Planet", color:"#3fb8ff", ready:false,
+  { id:"eli", cover:"art/covers/eli.webp", star:"Eli", title:"Eli: Run for the Planet", color:"#3fb8ff", ready:false,
     blurb:"Eli wins his hometown race, tears through the big city, and then the President asks him to outrun the fastest aliens in the galaxy. Twenty races to save the planet." },
-  { id:"oliver", star:"Oliver", title:"Oliver and the Story That Wouldn't Behave", color:"#5fd38a", ready:false,
+  { id:"oliver", cover:"art/covers/oliver.webp", star:"Oliver", title:"Oliver and the Story That Wouldn't Behave", color:"#5fd38a", ready:false,
     blurb:"A fantasy adventure where Uncle Courtnee the storyteller keeps losing his place, and whatever silly words Oliver picks for the blanks really happen." },
-  { id:"felix", star:"Felix", title:"Felix's Cosmic Kart Cup", color:"#b6f03c", ready:false,
+  { id:"felix", cover:"art/covers/felix.webp", star:"Felix", title:"Felix's Cosmic Kart Cup", color:"#b6f03c", ready:false,
     blurb:"Race Felix and the whole family (plus Baron von Burrito, DJ Yeti and other oddballs) around twelve tracks from the backyard to a black hole, and build your own." }
 ];
 
 // Pictures that have been cut into art/ so far, by file name without ".webp" (see tools/cut_art.py).
 // Anything not listed here is drawn in code instead, so the page never asks for a missing file.
-window.MACK_ART = "";
+window.MACK_ART = "family-ship faces/rick faces/laurel faces/karah faces/eli faces/oliver faces/felix courtnee/plain-front courtnee/plain courtnee/plain-back courtnee/face courtnee/face-laugh courtnee/face-sneaky covers/eli covers/oliver covers/felix";

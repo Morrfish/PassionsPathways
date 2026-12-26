@@ -83,10 +83,13 @@ main{flex:1;padding:clamp(14px,3vw,34px) var(--pad) 0}
 .case .holo{position:absolute;inset:14% 0 26%;display:grid;place-items:center;font-family:var(--block);font-size:clamp(60px,15vw,150px);
   color:var(--c);opacity:.85;text-shadow:0 0 18px var(--c);
   background:repeating-linear-gradient(#0000 0 3px,#ffffff10 3px 4px)}
+.case .holo img{height:92%;width:auto;max-width:92%;object-fit:contain;filter:drop-shadow(0 0 10px var(--c))}
 .case .name{position:relative;z-index:1;width:100%;padding:.4em .3em;background:#05060fcc;font-weight:700;text-align:center;
   font-size:clamp(11px,1.9vw,15px);line-height:1.15}
-.case .soon{position:absolute;z-index:2;top:42%;left:-12%;right:-12%;rotate:-14deg;padding:.2em;background:var(--yellow);color:#05060f;
-  font-family:var(--block);letter-spacing:.1em;font-size:clamp(13px,2.4vw,20px);text-align:center;box-shadow:0 2px 10px #000a}
+.case .soon{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:.15em;background:var(--yellow);color:#05060f;
+  font-family:var(--block);letter-spacing:.1em;font-size:clamp(12px,2.1vw,18px);text-align:center}
+.case:not(.art) .soon{bottom:auto;top:clamp(26px,4.4vw,38px)}
+.case.art{aspect-ratio:2/3}
 .crew{margin:clamp(20px,4vw,44px) auto 0;width:min(90%,760px);height:auto}
 footer{padding:18px var(--pad) max(18px,env(safe-area-inset-bottom));text-align:center;color:#aeb8d6;font-size:14px}
 
@@ -109,6 +112,7 @@ dialog::backdrop{background:#02030bcc}
 .card .top{height:clamp(120px,30vw,200px);display:grid;place-items:center;font-family:var(--block);font-size:clamp(70px,18vw,130px);
   color:var(--c);text-shadow:0 0 22px var(--c);background:repeating-linear-gradient(#0a0e1f 0 3px,#141a33 3px 4px)}
 .card .top img{width:100%;height:100%;object-fit:cover}
+.card .top.face img{width:auto;height:88%;object-fit:contain;filter:drop-shadow(0 0 12px var(--c))}
 .card h2{margin:.6em .8em .2em;font-family:var(--block);font-weight:400;letter-spacing:.04em;font-size:clamp(22px,5vw,34px);color:var(--yellow)}
 .card p{margin:0 1.1em 1em;line-height:1.5;font-size:clamp(15px,2.4vw,18px)}
 .row{display:flex;gap:12px;justify-content:center;padding:0 1em 1.1em;flex-wrap:wrap}
@@ -171,7 +175,7 @@ dialog::backdrop{background:#02030bcc}
   </div>
 </dialog>
 
-<script src="games.js?v=1"></script>
+<script src="games.js?v=2"></script>
 <script>
 (function(){
 'use strict';
@@ -235,12 +239,13 @@ function build(){
   Court.relayout();
 }
 function makeCase(g){
-  var b = document.createElement('button'); b.type = 'button'; b.className = 'case'; b.style.setProperty('--c', g.color); b.dataset.id = g.id;
+  var b = document.createElement('button'); b.type = 'button'; b.className = 'case' + (g.cover ? ' art' : ''); b.style.setProperty('--c', g.color); b.dataset.id = g.id;
   b.setAttribute('aria-label', g.title + (g.ready ? '' : ' (coming soon)'));
   if(g.cover){ var c = new Image(); c.className = 'cover'; c.alt = ''; c.src = g.cover; b.appendChild(c); }
   else {
     var band = document.createElement('span'); band.className = 'band'; band.textContent = g.star.toUpperCase(); b.appendChild(band);
-    var holo = document.createElement('span'); holo.className = 'holo'; holo.textContent = g.ready ? g.star.charAt(0) : '?'; b.appendChild(holo);
+    var holo = document.createElement('span'); holo.className = 'holo'; if(have('faces/' + g.id)){ var fi = new Image(); fi.alt = ''; fi.src = 'art/faces/' + g.id + '.webp'; holo.appendChild(fi); } else holo.textContent = g.ready ? g.star.charAt(0) : '?';
+    b.appendChild(holo);
     var name = document.createElement('span'); name.className = 'name'; name.textContent = g.title; b.appendChild(name);
   }
   if(!g.ready){ var s = document.createElement('span'); s.className = 'soon'; s.textContent = 'COMING SOON'; b.appendChild(s); }
@@ -253,7 +258,10 @@ addEventListener('resize', function(){ if(!library.hidden) build(); });
 var pop = $('pop');
 function openPop(g){
   var top = $('popTop'); top.textContent = ''; top.style.setProperty('--c', g.color);
-  if(g.banner){ var im = new Image(); im.alt = ''; im.src = g.banner; top.appendChild(im); } else top.textContent = g.star.charAt(0);
+  top.className = 'top';
+  if(g.banner){ var im = new Image(); im.alt = ''; im.src = g.banner; top.appendChild(im); }
+  else if(have('faces/' + g.id)){ var fc = new Image(); fc.alt = ''; fc.src = 'art/faces/' + g.id + '.webp'; top.className = 'top face'; top.appendChild(fc); }
+  else top.textContent = g.star.charAt(0);
   $('popTitle').textContent = g.title; $('popBlurb').textContent = g.blurb;
   var play = $('popPlay');
   if(g.ready && g.url){ play.textContent = 'Play'; play.href = g.url; play.removeAttribute('aria-disabled'); play.removeAttribute('tabindex'); }
@@ -268,6 +276,7 @@ pop.addEventListener('click', function(e){ if(e.target === pop) pop.close(); });
 var Court = (function(){
   // art: file name in art/courtnee/ once ChatGPT's sheets are cut; until then each costume is drawn in code from these colours
   var COSTUMES = [
+    { id:'plain', robe:'#8a93a6', trim:'#34507a', say:['I could not find my costume. This is just me.', 'Has anyone seen a brown bath robe?', 'Pick a game! I made them all myself.'] },
     { id:'knight', robe:'#8a5a2b', trim:'#d9c39a', hood:1, sword:'#3fb8ff', say:['May the fun be with you.', 'This is not a bath robe. It is a space knight robe.', 'Vwoom. Vwoom. Vwoooom.'] },
     { id:'lord', robe:'#16161c', trim:'#c33', cape:'#0b0b10', sword:'#ff3b3b', say:['*heavy breathing*', 'I find your lack of snacks disturbing.', 'Join me, and together we will rule game night.'] },
     { id:'furry', robe:'#7a4a22', trim:'#4a2a10', fuzzy:1, say:['RRRAAAWWWGHH!', 'Rrrrr. (That means pick a game.)', 'This onesie is very warm.'] },
