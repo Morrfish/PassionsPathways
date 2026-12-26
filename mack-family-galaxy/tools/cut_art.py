@@ -56,5 +56,6 @@ sheet("courtnee-costumes-a.png", 3, 2, ["courtnee/" + c for c in C[:6]], 300)
 sheet("courtnee-costumes-b.png", 3, 2, ["courtnee/" + c for c in C[6:]], 300)
 for g in ("rick", "laurel", "karah", "eli", "oliver", "felix"):
     whole("poster-%s.png" % g, 720, trim=False, as_name="covers/" + g)
+    whole("banner-%s.png" % g, 480, trim=False, as_name="banners/" + g)
 
 print('\nwindow.MACK_ART = "%s";' % " ".join(made))
