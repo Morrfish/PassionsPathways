@@ -10,13 +10,80 @@
   function el(tag, cls, text, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 
-  var opts = load('mackpad-opts', {}), DEF = { layout: 'auto', steer: 'tilt', sens: 1, flip: false, vib: true, dpad: false, lefty: false, shake: false };
+  var opts = load('mackpad-opts', {}), DEF = { layout: 'auto', steer: 'tilt', sens: 1, flip: false, vib: true, dpad: false, lefty: false, shake: false, skin: 'auto' };
   for (var k0 in DEF) if (opts[k0] === undefined) opts[k0] = DEF[k0];
   var token = load('mackpad-id', null); if (!token) { token = Math.random().toString(36).slice(2, 10) + Date.now().toString(36); store('mackpad-id', token); }
   if (Q.get('dev')) token += '-' + Q.get('dev').replace(/\W/g, '').slice(0, 8);            // for testing several controllers in one browser
   var cfg = { game: '', layout: 'gamepad', playing: true, player: 0, color: '#3fb8ff' };
   var LAYOUTS = ['auto', 'gamepad', 'wheel', 'bass'], LNAME = { auto: 'Auto', gamepad: 'Gamepad', wheel: 'Wheel', bass: 'Bass', menu: 'Menu' };
   var BASS_BTN = { 3: [2, 0, 1], 4: [4, 2, 0, 1], 5: [4, 2, 0, 1, 5] }, BASS_COL = ['#27d3c3', '#ff3f9a', '#ffc928', '#9a4dff', '#ff8a1f'];
+  var SKINS = ['auto', 'karah', 'felix', 'oliver', 'eli', 'laurel', 'rick', 'courtnee'], SKIN_NAME = ['Auto', 'Purple star', 'Lightning', 'Dragon', 'Wings', 'Heart', 'Flame', 'Keytar'];
+
+  /* ================================================================ pictures (pad/art). Every control is first drawn with CSS
+     alone, so the controller works at once; when all the pictures of a layout have arrived they are put on together.
+     A picture that fails to load is simply left out and that control keeps its CSS look. */
+  var ART = new URL('art/', location.href).href, AV = '?v=3', NOART = Q.has('noart'), artSt = {}, artCb = {}, artImg = {};
+  function artUrl(n) { return ART + n + '.webp' + AV; }
+  function artLoad(n, cb) {
+    if (NOART || artSt[n] === 1) { cb(); return; }
+    if (artSt[n] === 2) { if (now() - artImg[n] < 15000) { cb(); return; } delete artSt[n]; }      // failed a moment ago: do not hammer; later, try again
+    if (artCb[n]) { artCb[n].push(cb); return; }
+    artCb[n] = [cb];
+    var im = new Image(), done = function (ok) { if (!artCb[n]) return; artSt[n] = ok ? 1 : 2; artImg[n] = ok ? im : now(); var l = artCb[n]; delete artCb[n]; l.forEach(function (f) { f(); }); };
+    im.onload = function () { done(im.naturalWidth > 0); }; im.onerror = function () { done(false); };
+    im.src = artUrl(n);
+  }
+  function artAll(list, cb) { var left = list.length; if (!left) { cb(); return; } list.forEach(function (n) { artLoad(n, function () { if (!--left) cb(); }); }); }
+  function has(n) { return artSt[n] === 1; }
+  function css(n) { return 'url("' + artUrl(n) + '")'; }
+  /* items: [element, picture, pressed picture (optional), class to add (default "pic"), CSS variable (default --img)] */
+  function dress(root, items, then) {
+    if (NOART) return;
+    items = items.filter(function (it) { return it[0]; });
+    var names = {}; items.forEach(function (it) { names[it[1]] = 1; if (it[2]) names[it[2]] = 1; });
+    artAll(Object.keys(names), function () {
+      if (!root.isConnected && root !== document.body) return;
+      var any = false;
+      items.forEach(function (it) {
+        if (!has(it[1]) || (it[2] && !has(it[2]))) return;
+        it[0].style.setProperty(it[4] || '--img', css(it[1])); if (it[2]) { it[0].style.setProperty('--on', css(it[2])); it[0].classList.add('two'); }
+        it[0].classList.add(it[3] || 'pic'); any = true;
+      });
+      if (any) root.classList.add('art'); if (then) then();
+    });
+  }
+  /* player medals: four colours, players 5 to 8 use them again with the colour turned a little */
+  var BADGE = ['cyan', 'pink', 'lime', 'gold', 'cyan', 'gold', 'lime', 'pink'], BADGE_HUE = [0, 0, 0, 0, 75, -15, 45, 30];
+  function badge(elm, player) {
+    var i = ((player | 0) - 1) % 8; if (i < 0) { elm.classList.remove('pic'); return; }
+    dress(document.body, [[elm, 'badge-' + BADGE[i]]], function () { elm.style.setProperty('--hue', BADGE_HUE[i] + 'deg'); });
+  }
+  /* colour helpers for the lane buttons: the four painted buttons are used when a lane's colour is close to one of them,
+     any other colour is made from the cyan button by turning only the cap's hue (the base keeps its colours) */
+  function hsl(r, g, b) { r /= 255; g /= 255; b /= 255; var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn, h = 0, s = 0; if (d) { s = d / (1 - Math.abs(2 * l - 1)); h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if (h < 0) h += 360; } return [h, s, l]; }
+  function rgb(h, s, l) { var c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2, r = 0, g = 0, b = 0; if (h < 60) { r = c; g = x; } else if (h < 120) { r = x; g = c; } else if (h < 180) { g = c; b = x; } else if (h < 240) { g = x; b = c; } else if (h < 300) { r = x; b = c; } else { r = c; b = x; } return [(r + m) * 255, (g + m) * 255, (b + m) * 255]; }
+  function hexHsl(c) { var m = /^#([0-9a-f]{6})/i.exec(c) || (/^#([0-9a-f])([0-9a-f])([0-9a-f])$/i.exec(c) ? [0, c.slice(1).replace(/./g, '$&$&')] : null); if (!m) return null; var n = parseInt(m[1], 16); return hsl(n >> 16, n >> 8 & 255, n & 255); }
+  var LANE_ART = [['pink', 330], ['cyan', 186], ['gold', 44], ['lime', 96]], tintCache = {};
+  function laneArt(col) {                                           // -> {up: name or data url, on: ...} once pictures are in
+    var t = hexHsl(col), best = null, bd = 999; if (!t) return { up: css('lane-cyan'), on: css('lane-cyan-on'), ok: has('lane-cyan') && has('lane-cyan-on') };
+    LANE_ART.forEach(function (a) { var d = Math.abs(((t[0] - a[1] + 540) % 360) - 180); if (d < bd) { bd = d; best = a[0]; } });
+    if (bd <= 14 && t[1] > 0.4 && has('lane-' + best) && has('lane-' + best + '-on')) return { up: css('lane-' + best), on: css('lane-' + best + '-on'), ok: true };
+    if (!has('lane-cyan') || !has('lane-cyan-on')) return { ok: false };
+    var k = col.toLowerCase(); if (!tintCache[k]) tintCache[k] = { up: tint(artImg['lane-cyan'], t), on: tint(artImg['lane-cyan-on'], t) };
+    return { up: tintCache[k].up, on: tintCache[k].on, ok: !!(tintCache[k].up && tintCache[k].on) };
+  }
+  function tint(im, t) {
+    try {
+      var c = document.createElement('canvas'), w = c.width = im.naturalWidth, h = c.height = im.naturalHeight, g = c.getContext('2d'); g.drawImage(im, 0, 0);
+      var d = g.getImageData(0, 0, w, h), p = d.data, i, q, o, dl = (t[2] - 0.5) * 0.45, ks = t[1] < 0.5 ? t[1] * 2 : 1;
+      for (i = 0; i < p.length; i += 4) {
+        if (!p[i + 3]) continue; q = hsl(p[i], p[i + 1], p[i + 2]);
+        if (q[0] < 150 || q[0] > 215 || q[1] < 0.2) continue;                                  // only the cyan cap
+        o = rgb(t[0], Math.min(1, q[1] * ks), clamp(q[2] + dl, 0, 1)); p[i] = o[0]; p[i + 1] = o[1]; p[i + 2] = o[2];
+      }
+      g.putImageData(d, 0, 0); return 'url("' + c.toDataURL('image/png') + '")';
+    } catch (e) { return null; }
+  }
 
   /* ================================================================ connection */
   var code = '', want = false, joined = false, everJoined = false, t0 = 0, attempting = false, attemptId = 0, retryT = 0, watchT = 0;
@@ -59,8 +126,11 @@
     lastHost = now();
     if (m.t === 'welcome') {
       if (c !== pending) return; pending = null; conn = c; attempting = false; clearTimeout(watchT); joined = true; everJoined = true; userAgain = false; seq = 0;
+      var fresh = $('pad').hidden;
       clearTimeout(lostTimer); $('lost').hidden = true; $('dot').classList.remove('bad'); cfg.player = m.player | 0; showPad(); push(true);
+      if (fresh) hi(cfg.player);
     }
+    else if (m.t === 'ping') { if (typeof m.h === 'number') c.send({ t: 'pong', h: m.h, p: Math.round(now() * 10) / 10 }); }   // lets the game work out how old a pluck is when it arrives
     else if (m.t === 'cfg') applyCfg(m);
     else if (m.t === 'fb') feedback(m.d || {});
     else if (m.t === 'kick') { stop(m.off ? 'Phone controllers were turned off on the game screen.' : 'This controller was removed on the game screen. Tap Connect to join again.'); userAgain = true; }
@@ -119,9 +189,14 @@
     if (!conn || leaving) return;
     var a = [Math.round(axes[0] * 100) / 100, Math.round(axes[1] * 100) / 100, Math.round(axes[2] * 100) / 100, Math.round(axes[3] * 100) / 100], b = mask(), key = b + '|' + a.join(',');
     if (!force && key === lastKey && now() - lastSent < 400) return;
-    lastKey = key; lastSent = now(); conn.send({ t: 'i', q: ++seq, b: b, a: a });
+    lastKey = key; lastSent = now(); conn.send({ t: 'i', q: ++seq, b: b, a: a, ts: stamp() });
   }
-  function sendEv(n, d) { if (conn) conn.send({ t: 'ev', n: n, d: d }); }
+  /* when the finger really touched, on this phone's clock (the touch event's own time when the browser gives a sane one).
+     The game turns it into its own clock (see host.js), so the trip through the network does not make a pluck late. */
+  var touchT = 0;
+  function touched(ev) { var t = ev && ev.timeStamp, n = now(); touchT = (t > 0 && t <= n + 1 && n - t < 250) ? t : n; }
+  function stamp() { return Math.round((touchT || now()) * 10) / 10; }
+  function sendEv(n, d) { if (conn) conn.send({ t: 'ev', n: n, d: d, ts: stamp() }); }
   function press(bits, quiet) { for (var i = 0; i < bits.length; i++) counts[bits[i]]++; push(true); if (!quiet) vib(12); }
   function release(bits) { for (var i = 0; i < bits.length; i++) counts[bits[i]] = Math.max(0, counts[bits[i]] - 1); push(true); }
   function tap(bits, ms) { press(bits); setTimeout(function () { release(bits); }, ms || 110); }
@@ -182,58 +257,89 @@
     $('lay').textContent = 'Layout: ' + LNAME[base]; $('lay').setAttribute('aria-label', 'Change the controller layout. Now: ' + LNAME[base] + (opts.layout === 'auto' ? ', picked by the game' : ''));
     if (view === 'wheel') buildWheel(); else if (view === 'bass') buildBass(); else buildPad(view === 'menu', base);
   }
+  function stickArt(s, items) { items.push([s, 'stick-base'], [s.firstChild, 'stick-top']); }
+  /* the controller shell behind the gamepad: sized and placed so its two hollows sit under the stick and the buttons */
+  function fitShell() {
+    var v = stage.firstChild, sh = v && v.querySelector('.shell'); if (!sh || !sh.classList.contains('pic')) return;
+    var a = v.querySelector('.ls'), b = v.querySelector('.face'); if (!a || !b) return;
+    var S = stage.getBoundingClientRect(), ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+    var ax = ra.left + ra.width / 2 - S.left, bx = rb.left + rb.width / 2 - S.left, cy = (ra.top + ra.height / 2 + rb.top + rb.height / 2) / 2 - S.top;
+    var w = (bx - ax) / 0.6215, h = w * 683 / 1024, left = ax - 0.1875 * w, top = cy - 0.452 * h;
+    if (0.26 * w < ra.width * 0.8) {            // upright phone: stick and buttons are too close together for the hollows, so the
+      w = Math.max(S.width * 2, ra.width / 0.26 * 1.1); h = w * 683 / 1024; left = (S.width - w) / 2; top = S.height - 0.79 * h;   // middle of the shell is used as a panel behind them
+    }
+    sh.style.width = w.toFixed(1) + 'px'; sh.style.height = h.toFixed(1) + 'px'; sh.style.left = left.toFixed(1) + 'px'; sh.style.top = top.toFixed(1) + 'px';
+  }
+  window.addEventListener('resize', function () { fitShell(); setTimeout(fitShell, 350); });
   function buildPad(menu, base) {
     var P = (!menu && cfg.pad) || {}, L = menu ? { 0: 'OK', 1: 'Back' } : (P.labels || {}), two = !menu && P.sticks === 2;
-    var v = el('div', 'v-pad' + (two ? ' two' : ''), null, stage); v.style.cssText = 'position:absolute;inset:0';
-    if (P.shoulders !== false) { key('sh l', 'L', [4], v, L[4]); key('sh r', 'R', [5], v, L[5]); }
+    var v = el('div', 'v-pad' + (two ? ' two' : ''), null, stage), items = [], sh = el('div', 'shell', null, v), k; v.style.cssText = 'position:absolute;inset:0';
+    items.push([sh, 'bg-pad']);
+    if (P.shoulders !== false) { items.push([key('sh l', 'L', [4], v, L[4]), 'shoulder'], [key('sh r', 'R', [5], v, L[5]), 'shoulder']); }
     var mid = el('div', 'mid', null, v);
-    key('pill', 'Select', [8], mid, L[8]); key('pill', 'Start', [9], mid, L[9] || (menu ? '' : 'Pause'));
+    items.push([key('pill', 'Select', [8], mid, L[8]), 'pill'], [key('pill', 'Start', [9], mid, L[9] || (menu ? '' : 'Pause')), 'pill']);
     if (menu) uiBtn('ex', 'Back to ' + LNAME[base].toLowerCase(), mid, function () { manualMenu = false; if (!cfg.playing) { cfg.playing = true; forced = true; } buildView(); });
     else uiBtn('ex', opts.dpad ? 'Use stick' : 'Use D-pad', mid, function () { opts.dpad = !opts.dpad; store('mackpad-opts', opts); buildView(); });
     (P.extra || []).forEach(function (x) { key('ex', x.label || 'B' + x.b, [x.b], mid, x.note); });
-    if (menu || opts.dpad) dpadEl('ls', v); else stickEl('ls', 0, v, L.ls);
-    if (two) stickEl('rs', 2, v, L.rs || 'Look');
+    if (menu || opts.dpad) dpadEl('ls', v); else stickArt(stickEl('ls', 0, v, L.ls), items);
+    if (two) stickArt(stickEl('rs', 2, v, L.rs || 'Look'), items);
     var f = el('div', 'face', null, v);
-    key('round y', 'Y', [3], f, L[3]); key('round x', 'X', [2], f, L[2]); key('round b', 'B', [1], f, L[1]); key('round a', 'A', [0], f, L[0]);
+    items.push([key('round y', 'Y', [3], f, L[3]), 'btn-y'], [key('round x', 'X', [2], f, L[2]), 'btn-x'], [key('round b', 'B', [1], f, L[1]), 'btn-b'], [key('round a', 'A', [0], f, L[0]), 'btn-a']);
+    dress(v, items, fitShell);
   }
+  /* which picture a wheel button gets: the game can say (icon: 'item' | 'drift'), otherwise by its word */
+  function iconOf(x) { var i = x.icon || (/^(item|use|gift)\b/i.test(x.label || '') ? 'item' : /^drift\b/i.test(x.label || '') ? 'drift' : ''); return i === 'item' || i === 'drift' ? i : ''; }
   var forced = false;
   function buildWheel() {
     var W = cfg.wheel || {}, gas = W.gas || [7], brake = W.brake || [6], list = W.buttons || [{ b: 5, label: 'Drift', side: 'l' }, { b: 2, label: 'Item', side: 'r' }, { b: 12, label: 'Horn', side: 'r' }];
     if (opts.steer === 'tilt') tiltStart();
     var mode = steerMode(), ask = opts.steer === 'tilt' && needAsk && !tilt.granted && !tilt.none;
-    var v = el('div', 'v-wheel' + (mode === 'stick' && !ask ? ' stick' : ''), null, stage); v.style.cssText = 'position:absolute;inset:0';
+    var v = el('div', 'v-wheel' + (mode === 'stick' && !ask ? ' stick' : ''), null, stage), items = [[v, 'bg-wheel', null, 'bgd']]; v.style.cssText = 'position:absolute;inset:0';
+    var ex = function (x, parent) { var b = key('ex', x.label, [x.b], parent, x.note), ic = iconOf(x); if (ic) items.push([b, ic, ic + '-on', 'ico']); return b; };
     var top = el('div', 'top', null, v);
-    key('pill', 'Start', [9], top, W.startLabel || 'Pause'); uiBtn('', 'Menu', top, function () { manualMenu = true; buildView(); });
-    key('brake', W.brakeLabel || 'Brake', brake, v, null, true); key('gas', W.gasLabel || 'Gas', gas, v, null, true);
+    items.push([key('pill', 'Start', [9], top, W.startLabel || 'Pause'), 'pill']); uiBtn('', 'Menu', top, function () { manualMenu = true; buildView(); });
+    items.push([key('brake', W.brakeLabel || 'Brake', brake, v, null, true), 'brake', 'brake-on'], [key('gas', W.gasLabel || 'Gas', gas, v, null, true), 'gas', 'gas-on']);
     if (mode === 'tilt' || ask) {
       var cl = el('div', 'col l', null, v), cr = el('div', 'col r', null, v), cc = el('div', 'rowc', null, v);
-      list.forEach(function (x) { key('ex', x.label, [x.b], x.side === 'l' ? cl : x.side === 'c' ? cc : cr, x.note); });
+      list.forEach(function (x) { ex(x, x.side === 'l' ? cl : x.side === 'c' ? cc : cr); });
       if (ask) { var a = el('button', 'c key ask', null, v); a.type = 'button'; el('span', '', 'Tap to turn on tilt steering', a); el('small', '', 'Your phone will ask if this page may use motion', a); onTap(a, tiltAsk); }
       else {
-        wheelEl = el('div', 'wheel', null, v); el('b', '', null, wheelEl);
+        wheelEl = el('div', 'wheel', null, v); el('b', '', null, wheelEl); items.push([wheelEl, 'wheel']);
         uiBtn('level', 'Hold level, then tap here', v, function () { tilt.zero = tilt.raw; tilt.val = 0; if (wheelEl) wheelEl.style.transform = ''; vib(30); });
       }
     } else {
-      stickEl('ls', 0, v, 'Steer');
-      var blk = el('div', 'blk', null, v); list.forEach(function (x) { key('ex', x.label, [x.b], blk, x.note); });
+      stickArt(stickEl('ls', 0, v, 'Steer'), items);
+      var blk = el('div', 'blk', null, v); list.forEach(function (x) { ex(x, blk); });
       if (opts.steer === 'tilt' && tilt.none) { var n = el('div', 'note', tilt.denied ? 'Tilt was not allowed, so steer with the stick.' : 'No tilt sensor found, so steer with the stick.', v); n.style.cssText = 'left:0;right:0;bottom:calc(var(--u)*.6)'; }
     }
+    dress(v, items);
   }
+  function skinNow() { var s = opts.skin && opts.skin !== 'auto' ? opts.skin : (cfg.bass && cfg.bass.skin) || 'karah'; return SKINS.indexOf(s) > 0 ? s : 'karah'; }
   function buildBass() {
     var B = cfg.bass || {}, n = clamp(B.lanes | 0 || 4, 3, 5), btns = B.buttons || BASS_BTN[n], cols = B.colors || BASS_COL, names = B.names || [];
     var v = el('div', 'v-bass' + (opts.lefty ? ' lefty' : ''), null, stage); v.style.cssText = 'position:absolute;inset:0';
     var s = el('div', 'strings', null, v); s.dataset.c = 'strings'; s.setAttribute('role', 'img'); s.setAttribute('aria-label', 'Bass strings: swipe across or tap to pluck');
+    var skin = skinNow(), bg = el('div', 'bg', null, s), items = skin === 'karah' ? [[bg, 'bg-bass', null, 'wide', '--wide'], [bg, 'bg-bass-tall', null, 'tall', '--tall']] : [[bg, 'skin-' + skin, null, 'sq']];
     [0.25, 0.5, 0.75].forEach(function (f) { el('div', 'fret', null, s).style.top = (f * 100) + '%'; });
     var zones = [], i; for (i = 0; i < n; i++) { var z = el('div', 'lz', null, s); z.style.left = (i * 100 / n) + '%'; z.style.width = (100 / n) + '%'; z.style.setProperty('--c', cols[i]); zones.push(z); }
     var cv = el('canvas', '', null, s);
     var lanes = el('div', 'lanes', null, v), lb = [];
-    for (i = 0; i < n; i++) { var b = key('lane', names[i] || String(i + 1), [], lanes); b.dataset.c = 'lane'; b.dataset.lane = i; b.style.setProperty('--c', cols[i]); b.setAttribute('aria-label', 'Lane ' + (i + 1) + ' button'); lb.push(b); }
+    for (i = 0; i < n; i++) { var b = key('lane', names[i] || String(i + 1), [], lanes); b.dataset.c = 'lane'; b.dataset.lane = i; b.style.setProperty('--c', cols[i]); b.setAttribute('aria-label', 'Lane ' + (i + 1) + ' button'); if (names[i]) b.classList.add('named'); lb.push(b); }
     var side = el('div', 'side', null, v);
     var st = el('button', 'c star', null, side); st.type = 'button'; st.dataset.c = 'star'; el('div', 'fill', null, st); el('span', '', 'Star Power', st);
     key('pill', 'Start', [9], side, 'Pause'); uiBtn('', 'Menu', side, function () { manualMenu = true; buildView(); });
     bass = { n: n, btns: btns, cols: cols, el: s, cv: cv, zones: zones, lb: lb, amp: [], ph: [], hold: [], starEl: st, raf: 0 };
     for (i = 0; i < n; i++) { bass.amp.push(0); bass.ph.push(0); bass.hold.push(0); }
+    v.dataset.skin = skin; items.push([st, 'star', 'star-on'], [side.querySelector('.pill'), 'pill']);
     setStar(starLevel); drawStrings(); if (opts.shake) shakeStart();
+    var B0 = bass;
+    dress(v, items, function () {                                   // lane buttons: painted ones, or the cyan one turned to the lane's colour
+      artAll(['lane-pink', 'lane-pink-on', 'lane-cyan', 'lane-cyan-on', 'lane-gold', 'lane-gold-on', 'lane-lime', 'lane-lime-on'], function () {
+        if (bass !== B0) return;
+        lb.forEach(function (b, j) { var a = laneArt(cols[j]); if (!a.ok) return; b.style.setProperty('--img', a.up); b.style.setProperty('--on', a.on); b.classList.add('pic', 'two'); });
+        if (!bass.raf) drawStrings();
+      });
+    });
   }
   /* --- strings: pluck, hold, let go --- */
   function laneBits(l) { var b = bass.btns[l]; return b == null ? [] : (b instanceof Array ? b : [b]); }
@@ -251,16 +357,17 @@
   function drawStrings() {
     var B = bass; if (!B) return; B.raf = 0;
     var r = B.el.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1), w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr)), g, i, live = false;
-    if (B.cv.width !== w || B.cv.height !== h) { B.cv.width = w; B.cv.height = h; }
-    g = B.cv.getContext('2d'); g.clearRect(0, 0, w, h); g.lineCap = 'round';
+    if (B.cv.width !== w || B.cv.height !== h) { B.cv.width = w; B.cv.height = h; B.el.style.setProperty('--sq', Math.ceil(Math.max(r.width, r.height)) + 'px'); }
+    g = B.cv.getContext('2d'); g.clearRect(0, 0, w, h); g.lineCap = 'round'; var art = B.el.parentNode.classList.contains('art');
     for (i = 0; i < B.n; i++) {
       var cx = (i + 0.5) * w / B.n, a = B.amp[i], wid = w / B.n, thick = Math.max(2, (0.075 - i * 0.012) * wid);
       if (B.hold[i]) a = Math.max(a, 0.45); B.ph[i] += 0.9 + i * 0.12;
       var dx = a * wid * 0.22 * Math.sin(B.ph[i]);
+      if (art) { var gr = g.createLinearGradient(cx - wid * 0.17, 0, cx + wid * 0.17, 0); gr.addColorStop(0, 'rgba(6,4,26,0)'); gr.addColorStop(0.5, 'rgba(6,4,26,.62)'); gr.addColorStop(1, 'rgba(6,4,26,0)'); g.fillStyle = gr; g.fillRect(cx - wid * 0.17, 0, wid * 0.34, h); thick *= 1.25; }   // a soft dark veil so the string shows on any bass
       if (a > 0.02) { g.strokeStyle = B.cols[i]; g.globalAlpha = 0.35; g.lineWidth = thick * 2.6; g.beginPath(); g.moveTo(cx, 0); g.quadraticCurveTo(cx + dx * 2, h / 2, cx, h); g.stroke(); g.beginPath(); g.moveTo(cx, 0); g.quadraticCurveTo(cx - dx * 2, h / 2, cx, h); g.stroke(); g.globalAlpha = 1; }
       g.strokeStyle = '#0006'; g.lineWidth = thick + 3 * dpr; g.beginPath(); g.moveTo(cx + 2 * dpr, 0); g.quadraticCurveTo(cx + dx * 2 + 2 * dpr, h / 2, cx + 2 * dpr, h); g.stroke();
       g.strokeStyle = a > 0.02 ? '#fff' : '#d9dbe6'; g.lineWidth = thick; g.beginPath(); g.moveTo(cx, 0); g.quadraticCurveTo(cx + dx * 2, h / 2, cx, h); g.stroke();
-      g.strokeStyle = B.cols[i]; g.lineWidth = Math.max(1, thick * 0.4); g.beginPath(); g.moveTo(cx, 0); g.quadraticCurveTo(cx + dx * 2, h / 2, cx, h); g.stroke();
+      g.strokeStyle = B.cols[i]; g.lineWidth = Math.max(1, thick * (art ? 0.66 : 0.4)); g.beginPath(); g.moveTo(cx, 0); g.quadraticCurveTo(cx + dx * 2, h / 2, cx, h); g.stroke();
       if (!B.hold[i]) B.amp[i] *= 0.9; if (B.amp[i] > 0.02 || B.hold[i]) live = true; else B.amp[i] = 0;
     }
     if (live) B.raf = requestAnimationFrame(drawStrings);
@@ -310,12 +417,15 @@
   }
   stage.addEventListener('pointerdown', function (ev) {
     var e = ctrlAt(ev.clientX, ev.clientY); if (!e) return;
-    ev.preventDefault(); if (ptrs[ev.pointerId]) end(ptrs[ev.pointerId]);
-    var p = ptrs[ev.pointerId] = {}; begin(p, e, ev.clientX, ev.clientY);
+    ev.preventDefault(); touched(ev); if (ptrs[ev.pointerId]) end(ptrs[ev.pointerId]);
+    var p = ptrs[ev.pointerId] = {}; begin(p, e, ev.clientX, ev.clientY); touchT = 0;
     try { stage.setPointerCapture(ev.pointerId); } catch (er) { }
   });
   stage.addEventListener('pointermove', function (ev) {
-    var p = ptrs[ev.pointerId]; if (!p) return; var t = p.c ? p.c.dataset.c : '';
+    var p = ptrs[ev.pointerId]; if (!p) return; touched(ev); moved(p, ev); touchT = 0;
+  });
+  function moved(p, ev) {
+    var t = p.c ? p.c.dataset.c : '';
     if (t === 'stick' || t === 'dpad') { moveStick(p, ev.clientX, ev.clientY); return; }
     if (t === 'strings') {
       var r = bass.el.getBoundingClientRect(); if (ev.clientY < r.top - 30 || ev.clientY > r.bottom + 30) return;
@@ -328,8 +438,8 @@
     if (e && (e.dataset.c === 'stick' || e.dataset.c === 'dpad' || e.dataset.c === 'strings' || e.dataset.c === 'star')) e = null;
     if (p.c) end(p);
     if (e) begin(p, e, ev.clientX, ev.clientY);
-  });
-  function pup(ev) { var p = ptrs[ev.pointerId]; if (!p) return; if (p.c) end(p); delete ptrs[ev.pointerId]; }
+  }
+  function pup(ev) { var p = ptrs[ev.pointerId]; if (!p) return; touched(ev); if (p.c) end(p); touchT = 0; delete ptrs[ev.pointerId]; }
   stage.addEventListener('pointerup', pup); stage.addEventListener('pointercancel', pup);
   ['contextmenu', 'gesturestart', 'dblclick', 'selectstart'].forEach(function (n) { document.addEventListener(n, function (e) { e.preventDefault(); }); });
   document.addEventListener('touchmove', function (e) { if (!(e.target.closest && e.target.closest('.scard,.lcard,#join'))) e.preventDefault(); }, { passive: false });
@@ -341,7 +451,7 @@
     if (m.playing !== cfg.playing) manualMenu = false;
     cfg = m; if (!cfg.layout) cfg.layout = 'gamepad';
     document.documentElement.style.setProperty('--pc', /^#[0-9a-f]{3,8}$/i.test(m.color || '') ? m.color : '#3fb8ff');
-    $('pnum').textContent = 'P' + (m.player || '?'); gameText();
+    $('pnum').textContent = 'P' + (m.player || '?'); badge($('pnum'), m.player); gameText();
     if (before !== wantView() + '|' + JSON.stringify([cfg.pad, cfg.wheel, cfg.bass]) || !view) buildView();
   }
   var fbText = '', fbT = 0;
@@ -356,8 +466,16 @@
   }
 
   /* ================================================================ screens */
-  function jmsg(t, bad) { var m = $('jmsg'); m.textContent = t; m.classList.toggle('bad', !!bad); }
+  function jmsg(t, bad) { var m = $('jmsg'); m.textContent = t; m.classList.toggle('bad', !!bad); helper(bad ? 'huh' : 'point'); }
   function lostText(t) { $('lostP').textContent = t; }
+  /* Uncle Courtnee on the join screen: points at the phone, looks puzzled at a wrong code, thumbs up when you are in */
+  function helper(mood) { var h = $('helper'); if (h) h.dataset.mood = mood; }
+  var hiT = 0;
+  function hi(player) {
+    var h = $('hi'); if (!h) return; $('hiN').textContent = 'P' + (player || '?'); $('hiT').textContent = 'You are in!'; badge($('hiN'), player);
+    h.hidden = false; h.classList.remove('go'); void h.offsetWidth; h.classList.add('go'); clearTimeout(hiT); hiT = setTimeout(function () { h.hidden = true; }, 1700);
+  }
+  dress(document.body, [[$('join'), 'bg-join', null, 'bgd'], [$('helper'), 'courtnee-point'], [$('helper'), 'courtnee-huh', null, 'pic2', '--img2'], [$('hiC'), 'courtnee-ok'], [$('lostC'), 'courtnee-huh']]);
   var lock = null;
   function wake() { try { if (navigator.wakeLock && document.visibilityState === 'visible') navigator.wakeLock.request('screen').then(function (l) { lock = l; }).catch(function () { }); } catch (e) { } }
   function showPad() { $('join').hidden = true; $('pad').hidden = false; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); wake(); if (!view) buildView(); }
@@ -371,7 +489,7 @@
     wake(); attempt();
   }
   $('jform').addEventListener('submit', join);
-  $('code').addEventListener('input', function () { var v = this.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); if (v !== this.value) this.value = v; if (v.length === 4 && !$('name').value) $('name').focus(); });
+  $('code').addEventListener('input', function () { helper('point'); var v = this.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); if (v !== this.value) this.value = v; if (v.length === 4 && !$('name').value) $('name').focus(); });
   $('lostRetry').addEventListener('click', function () { t0 = Date.now(); attempt(); });
   $('lostLeave').addEventListener('click', function () { stop(''); });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { wake(); if (want && !conn) attempt(); } else releaseAll(); });
@@ -392,6 +510,7 @@
     seg(row(b, 'Steering', 'Wheel layout'), ['Tilt the phone', 'Thumb stick'], opts.steer === 'tilt' ? 0 : 1, function (i) { setOpt('steer', i ? 'stick' : 'tilt'); });
     seg(row(b, 'Tilt strength', 'How far you have to tilt'), ['Gentle', 'Medium', 'Twitchy'], opts.sens, function (i) { setOpt('sens', i); });
     seg(row(b, 'Tilt direction', 'Flip it if the kart turns the wrong way'), ['Normal', 'Flipped'], opts.flip ? 1 : 0, function (i) { setOpt('flip', !!i); });
+    seg(row(b, 'Bass look', 'Auto matches who is playing'), SKIN_NAME, Math.max(0, SKINS.indexOf(opts.skin)), function (i) { setOpt('skin', SKINS[i]); });
     seg(row(b, 'Left-handed bass', 'Puts Star Power on the other side'), ['Off', 'On'], opts.lefty ? 1 : 0, function (i) { setOpt('lefty', !!i); });
     seg(row(b, 'Shake for Star Power', 'Bass layout'), ['Off', 'On'], opts.shake ? 1 : 0, function (i) {
       if (i && window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === 'function') { try { DeviceMotionEvent.requestPermission().then(function (r) { if (r === 'granted') shakeStart(); }).catch(function () { }); } catch (e) { } }
@@ -413,5 +532,7 @@
   if (qc) { $('code').value = qc; jmsg('Tap Connect to join the game ' + qc + '.'); }
   else if (lastC && lastC.c && Date.now() - lastC.t < 6 * 3600e3) $('code').value = lastC.c;
   if (Q.get('n')) $('name').value = Q.get('n').slice(0, 12);
-  window.MackPadPhone = { state: function () { return { joined: joined, view: view, player: cfg.player, code: code, mask: mask(), axes: axes.slice(), tilt: tilt.val, game: cfg.game, base: baseLayout() }; } };
+  window.MackPadPhone = { state: function () { return { joined: joined, view: view, player: cfg.player, code: code, mask: mask(), axes: axes.slice(), tilt: tilt.val, game: cfg.game, base: baseLayout(), art: !!(stage.firstChild && stage.firstChild.classList && stage.firstChild.classList.contains('art')), skin: view === 'bass' ? skinNow() : '', pics: document.querySelectorAll('#stage .pic').length }; }, art: function () { return JSON.parse(JSON.stringify(artSt)); } };
+  /* get the pictures of the layout most likely to be next while the player is still typing the code */
+  if (!NOART) setTimeout(function () { artAll(['badge-cyan', 'courtnee-ok', 'bg-pad', 'stick-base', 'stick-top', 'btn-a', 'btn-b', 'btn-x', 'btn-y', 'pill', 'shoulder'], function () { }); }, 600);
 })();

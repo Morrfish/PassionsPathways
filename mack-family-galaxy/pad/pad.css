@@ -201,3 +201,121 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:none}
 .seg button[aria-pressed="true"]{background:var(--blue);color:#05060f}
 .srow input{padding:.4em .6em;border-radius:10px;border:2px solid var(--blue);background:#05060f;color:var(--ink);font:700 16px var(--text);width:9em;user-select:text;-webkit-user-select:text;touch-action:manipulation}
 .sbtn.warn{border-color:#ff8a8a;color:#ffd0d0}
+
+/* ---------- top bar in portrait: the game's text (score, multiplier) gets its own line ---------- */
+#dot{margin-left:auto}
+#gname{margin-right:auto}
+@media (orientation:portrait){
+  #bar{flex-wrap:wrap;height:auto;min-height:0;padding-top:calc(var(--u)*.7);padding-bottom:calc(var(--u)*.6);row-gap:calc(var(--u)*.5)}
+  #bar button{height:calc(var(--u)*4.6);min-height:28px}
+  #gname{order:9;flex:0 0 100%;margin:0;text-align:center;white-space:normal;line-height:1.2;max-height:2.4em;font-size:max(12px,calc(var(--u)*1.75))}
+}
+
+/* =====================================================================================================================
+   Pictures (pad/art). Everything above draws the whole controller with CSS; the rules below only apply once pad.js has
+   loaded a picture and put .pic (or .bgd, .ico ...) on that control, so a missing picture just leaves the CSS look.
+   ===================================================================================================================== */
+.pic.key,.key.pic.on{background:none;border-color:transparent;box-shadow:none}
+.two::before,.two::after{content:"";position:absolute;inset:0;background:var(--img) center/contain no-repeat;pointer-events:none}
+.two::after{background-image:var(--on);opacity:0}
+.pic.two.on::before{opacity:0}.pic.two.on::after{opacity:1}
+.key.pic>span,.key.pic>small{position:relative;z-index:1}
+
+/* player medal */
+#pnum{position:relative;isolation:isolate}
+#pnum.pic{display:inline-flex;align-items:center;justify-content:center;padding:0;min-width:0;width:max(32px,calc(var(--u)*5));height:max(32px,calc(var(--u)*5));background:none;color:#0b0f2a;font-size:max(11.5px,calc(var(--u)*1.85));letter-spacing:0;text-shadow:0 0 3px #fffc,0 0 2px #fff}
+#pnum.pic::before,#hiN.pic::before{content:"";position:absolute;inset:0;background:var(--img) center/contain no-repeat;filter:hue-rotate(var(--hue,0deg));z-index:-1}
+
+/* join screen */
+#helper,#hiC,#lostC{display:none}
+#join.bgd{background:linear-gradient(#050610a6,#05061059 30%,#05061059 70%,#050610a6),var(--img) center 30%/cover no-repeat}
+#join.bgd .jcard{background:#080b22d4;border:2px solid #3fb8ff66;border-radius:22px;padding:12px 16px;box-shadow:0 10px 40px #000a}
+#join.bgd .jcard{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center}
+#join.bgd .jcard>*{grid-column:1/-1;min-width:0}
+#join.bgd .jcard>h1{grid-column:2;align-self:end}#join.bgd .jcard>.tag{grid-column:2;align-self:start}
+#helper.pic{display:block;grid-column:1!important;grid-row:1/span 2;width:min(21vw,84px);height:min(34vw,136px);margin:0 0 4px;background:var(--img) center bottom/contain no-repeat}
+#helper.pic.pic2[data-mood="huh"]{background-image:var(--img2)}
+@media (orientation:landscape) and (max-height:520px){
+  #join.bgd .jcard{column-gap:12px}
+  #join.bgd .jcard>*{grid-column:2}
+  #join.bgd h1{display:block}#join.bgd .tag{display:block;margin:.1em 0 0;font-size:11px}
+  #helper.pic{grid-row:1/span 4;width:min(15vw,112px);height:min(52vh,206px);margin:0;background-position:center}
+  .fine{font-size:12px}
+}
+/* "you are in" */
+#hi{position:absolute;left:50%;top:50%;z-index:15;transform:translate(-50%,-50%);pointer-events:none;display:flex;align-items:center;gap:min(14px,3vw);padding:10px min(20px,4vw) 10px min(14px,3vw);border-radius:22px;background:#080b22eb;border:3px solid var(--yellow);box-shadow:0 10px 40px #000c;white-space:nowrap}
+#hi.go{animation:hi 1.7s both}
+@keyframes hi{0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}10%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}18%{transform:translate(-50%,-50%) scale(1)}82%{opacity:1}100%{opacity:0}}
+#hiC.pic{display:block;width:66px;height:122px;background:var(--img) center/contain no-repeat}
+#hiN{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;width:76px;height:76px;border-radius:50%;background:var(--pc);color:#141a3c;font:400 27px/1 var(--block)}
+#hiN.pic{background:none;text-shadow:0 0 4px #fffc,0 0 2px #fff}
+#hiT{font:400 min(26px,6.2vw)/1 var(--block);letter-spacing:.04em;text-transform:uppercase;color:var(--yellow)}
+#lostC.pic{display:block;float:left;width:62px;height:114px;margin:0 12px 0 0;background:var(--img) center/contain no-repeat}
+
+/* gamepad: shell, stick, buttons */
+.shell{position:absolute;display:none;pointer-events:none}
+.shell.pic{display:block;background:var(--img) center/100% 100% no-repeat;-webkit-mask-image:linear-gradient(#0000,#000 5%,#000 95%,#0000);mask-image:linear-gradient(#0000,#000 5%,#000 95%,#0000)}
+.v-pad .mid .ex{font-size:calc(var(--u)*1.75)}
+.base.pic{background:none;border-color:transparent;box-shadow:none}
+.base.pic::before{content:"";position:absolute;inset:-3%;background:var(--img) center/contain no-repeat;pointer-events:none}
+.base.pic.on::before{filter:brightness(1.5)}
+.base .knob.pic{width:54%;height:54%;margin:-27% 0 0 -27%;border:0;border-radius:0;box-shadow:none;background:var(--img) center/contain no-repeat;filter:drop-shadow(0 calc(var(--u)*.5) calc(var(--u)*.5) #0009)}
+.v-pad.art .base .cap,.v-wheel.art .base .cap{color:#dfe5ff;text-shadow:0 1px 2px #000}
+.round.pic{color:#fff;text-shadow:0 2px 0 #0008,0 0 5px #0007}
+.round.pic::before{content:"";position:absolute;inset:-6%;background:var(--img) center/contain no-repeat;pointer-events:none}
+.round.y.pic{color:#3a2600;text-shadow:0 1px 0 #fff7}
+.round.pic small{text-shadow:0 1px 2px #000c}.round.y.pic small{text-shadow:none}
+.pill.pic,.sh.pic{color:#141a3c}
+.pill.pic::before,.sh.pic::before{content:"";position:absolute;inset:-7% -3%;background:var(--img) center/100% 100% no-repeat;pointer-events:none}
+.pill.pic small{color:#3b4470}
+.sh.pic{color:#fff;text-shadow:0 2px 0 #0007}.sh.pic small{color:#f1e6ff}
+.sh.pic>span,.sh.pic>small{top:8%}
+.pill.pic.on,.sh.pic.on{filter:brightness(1.3);transform:translateY(calc(var(--u)*.35)) scale(.96)}
+.v-pad.art .dpad i,.v-wheel.art .key:not(.pic):not(.ico),.v-bass.art .key:not(.pic),.v-pad.art .key:not(.pic){border-color:#6f7fe0}
+
+/* wheel: dashboard, wheel, pedals, picture buttons */
+.v-wheel.bgd{background:linear-gradient(#070a1ca6,#070a1c40 45%,#070a1c8c),var(--img) center 72%/cover no-repeat}
+.v-wheel .wheel.pic{top:calc(var(--u)*8.2);width:calc(var(--u)*20);height:calc(var(--u)*20);margin-left:calc(var(--u)*-10);border:0;border-radius:0;box-shadow:none;background:var(--img) center/contain no-repeat;filter:drop-shadow(0 calc(var(--u)*.6) calc(var(--u)*.8) #000b)}
+.v-wheel .wheel.pic:before,.v-wheel .wheel.pic:after,.v-wheel .wheel.pic b{display:none}
+.v-wheel.art .level{top:calc(var(--u)*28.6);height:calc(var(--u)*5.2)}
+.v-wheel .gas.pic span,.v-wheel .brake.pic span{position:absolute;left:0;right:0;bottom:7%;font-size:calc(var(--u)*3.3);text-shadow:0 2px 0 #000,0 0 4px #000,0 0 8px #000}
+.v-wheel .gas.pic.on,.v-wheel .brake.pic.on{filter:none;transform:none}
+.v-wheel .ico{padding-left:calc(var(--u)*8.4)}
+.v-wheel .ico.two::before,.v-wheel .ico.two::after{inset:auto;left:calc(var(--u)*-.5);top:50%;width:calc(var(--u)*9.2);height:calc(var(--u)*9.2);margin-top:calc(var(--u)*-4.6);z-index:2}
+.v-wheel .ico.on::before{opacity:0}.v-wheel .ico.on::after{opacity:1}
+.v-wheel.stick .blk .ico{padding-left:calc(var(--u)*6);font-size:calc(var(--u)*2.05)}
+.v-wheel.stick .blk .ico.two::before,.v-wheel.stick .blk .ico.two::after{left:calc(var(--u)*-.7);width:calc(var(--u)*7.4);height:calc(var(--u)*7.4);margin-top:calc(var(--u)*-3.7)}
+@media (orientation:portrait){
+  .v-wheel .wheel{top:calc(var(--u)*10.6)} .v-wheel .level{top:calc(var(--u)*31)} .v-wheel .ask{height:calc(var(--u)*24.5)}
+  .v-wheel .wheel.pic{top:calc(var(--u)*9.6);width:calc(var(--u)*21);height:calc(var(--u)*21);margin-left:calc(var(--u)*-10.5)}
+  .v-wheel.art .level{top:calc(var(--u)*31.2);height:calc(var(--u)*6.5)}
+  .v-wheel .ico{padding-left:calc(var(--u)*7.6)}
+  .v-wheel .ico.two::before,.v-wheel .ico.two::after{width:calc(var(--u)*9);height:calc(var(--u)*9);margin-top:calc(var(--u)*-4.5)}
+}
+
+/* bass: body behind the strings, lane buttons, star power */
+.strings .bg{position:absolute;inset:0;display:none;pointer-events:none}
+.strings .bg.wide,.strings .bg.tall,.strings .bg.sq{display:block;background:center/cover no-repeat}
+.strings .bg.wide{background-image:var(--wide)}
+.strings .bg.sq{background-image:var(--img)}
+.strings .bg::after{content:"";position:absolute;inset:0;background:#0a062040}
+.strings .bg.wide~.fret,.strings .bg.tall~.fret,.strings .bg.sq~.fret{display:none}
+.v-bass.art .strings{border-color:#d9b8ff;background:#1a0b33}
+.v-bass .lane.pic{background:none;border-color:transparent;box-shadow:none}
+.v-bass .lane.pic.on{transform:none;filter:none}
+.v-bass .lane.pic>span{display:none}
+.v-bass .lane.pic.named>span{display:block;position:absolute;left:0;right:0;bottom:3%;font:700 calc(var(--u)*2.5)/1 var(--text);color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 2px #000,0 0 6px #000}
+.v-bass .star{isolation:isolate}
+.v-bass .star.pic{justify-content:flex-end;padding-bottom:calc(var(--u)*1.3);font-size:calc(var(--u)*2.5);text-shadow:0 2px 0 #000a}
+.v-bass .star.pic.two::before,.v-bass .star.pic.two::after{inset:3% 3% 20%;z-index:1}
+.v-bass .star.pic.ready::before{opacity:0}.v-bass .star.pic.ready::after{opacity:1}
+.v-bass .star.pic span{z-index:2}
+@media (orientation:portrait){
+  .strings .bg.tall{background-image:var(--tall)}
+  /* the other basses are painted neck-left: turned neck-up here so the strings run along the neck */
+  .strings .bg.sq{inset:auto;left:50%;top:50%;width:var(--sq,100%);height:var(--sq,100%);transform:translate(-50%,-50%) rotate(90deg)}
+  .v-bass .star.pic{justify-content:center;padding:0 calc(var(--u)*.5) 0 calc(var(--u)*11.5);font-size:calc(var(--u)*2.3);letter-spacing:0}
+  .v-bass .star.pic.two::before,.v-bass .star.pic.two::after{inset:4% auto 4% calc(var(--u)*1);width:calc(var(--u)*10.5)}
+  .v-bass .strings,.v-bass.lefty .strings{bottom:calc(var(--u)*40)}
+  .v-bass .lanes,.v-bass.lefty .lanes{bottom:calc(var(--u)*16.5);height:calc(var(--u)*22)}
+}

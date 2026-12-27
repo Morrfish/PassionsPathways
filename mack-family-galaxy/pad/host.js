@@ -1,5 +1,5 @@
 /* MackPad host: lets phones join a game as controllers. Include on any game page:
-     <script src="../../pad/host.js?v=1" data-game="My Game" data-layout="gamepad"></script>
+     <script src="../../pad/host.js?v=3" data-game="My Game" data-layout="gamepad"></script>
    Phones show up as extra standard gamepads in navigator.getGamepads(), so a game that already works with a
    controller needs no other code. See pad/README.md for everything else (layouts, string events, feedback).
    Nothing is loaded or connected until the player opens the phone-controller panel (or a session was already
@@ -10,7 +10,7 @@
   var script = document.currentScript, src = script && script.src || 'pad/host.js';
   var BASE = src.replace(/[^\/]*(\?.*)?$/, ''), VER = (/[?&]v=([\w.]+)/.exec(src) || [0, '1'])[1];
   var PUBLIC = 'https://morrfish.github.io/PassionsPathways/mack-family-galaxy/pad/';
-  var PREFIX = 'mackpad-', SKEY = 'mackpad-session', MAX = 8, GRACE = 30000, MINHOLD = 70, SILENT = 3000;
+  var PREFIX = 'mackpad-', SKEY = 'mackpad-session', MAX = 8, GRACE = 30000, MINHOLD = 70, SILENT = 3000, MAXLAG = 250;
   var LETTERS = 'BCDFGHJKMNPQRSTVWXYZ';                       // no vowels (no words), no I, L or O
   var COLORS = ['#3fb8ff', '#ff5f8a', '#b6f03c', '#ffd23f', '#b98bff', '#ff9d3f', '#5fd38a', '#ff6b5b'];
   var ds = script && script.dataset || {};
@@ -47,25 +47,45 @@
   function addPad(slot) { if (slot.pad) return; slot.pad = new VPad(slot); slot.rel = {}; sortPads(); padEvent('gamepadconnected', slot.pad); }
   function dropPad(slot) { if (!slot.pad) return; var p = slot.pad; neutral(slot); slot.pad = null; p.connected = false; sortPads(); padEvent('gamepaddisconnected', p); }
   function neutral(slot) { var p = slot.pad; if (!p) return; for (var i = 0; i < 17; i++) setBtn(slot, i, false, true); p.axes[0] = p.axes[1] = p.axes[2] = p.axes[3] = 0; }
-  function setBtn(slot, i, down, force) {
+  function setBtn(slot, i, down, force, w) {
     var p = slot.pad, b = p.buttons[i], t = now();
-    if (down) { if (slot.rel[i]) { clearTimeout(slot.rel[i].timer); delete slot.rel[i]; } if (!b.pressed) { b.pressed = b.touched = true; b.value = 1; b.at = t; p.timestamp = t; emit('button', { player: slot.player, button: i, pressed: true }); } return; }
+    if (down) { if (slot.rel[i]) { clearTimeout(slot.rel[i].timer); delete slot.rel[i]; } if (!b.pressed) { b.pressed = b.touched = true; b.value = 1; b.at = t; p.timestamp = t; emit('button', { player: slot.player, button: i, pressed: true, at: w ? w.at : t, lag: w ? w.lag : 0, timed: !!(w && w.timed) }); } return; }
     if (!b.pressed) return;
     var left = force ? 0 : MINHOLD - (t - (b.at || 0));           // a very quick tap still lasts a few frames
     if (left > 0) { if (!slot.rel[i]) slot.rel[i] = { timer: setTimeout(function () { delete slot.rel[i]; if (slot.pad === p) up(); }, left) }; return; }
     if (slot.rel[i]) { clearTimeout(slot.rel[i].timer); delete slot.rel[i]; }
-    up();
-    function up() { b.pressed = b.touched = false; b.value = 0; p.timestamp = now(); emit('button', { player: slot.player, button: i, pressed: false }); }
+    up(w);
+    function up(w) { var t2 = now(); b.pressed = b.touched = false; b.value = 0; p.timestamp = t2; emit('button', { player: slot.player, button: i, pressed: false, at: w ? w.at : t2, lag: w ? w.lag : 0, timed: !!(w && w.timed) }); }
   }
+  /* ---- when did the finger really touch? A phone (pad.js v3 on) puts its own clock's time on what it sends. A ping / pong
+     every second or so tells us how far that clock is from ours (the answer that came back fastest is the best guess), so
+     `at` is the touch in this page's performance.now() time and `lag` how many ms ago that was. With no time on the
+     message (an older controller page) or no answer yet, `at` is simply now. A guess can never move a touch by more
+     than MAXLAG ms, and never into the future. */
+  function when(slot, m) {
+    var t = now(), y = slot.sync;
+    if (!y || y.off == null || typeof m.ts !== 'number') return { at: t, lag: 0, timed: false };
+    var lag = t - (m.ts + y.off); lag = lag < 0 ? 0 : lag > MAXLAG ? MAXLAG : lag;
+    return { at: t - lag, lag: Math.round(lag * 10) / 10, timed: true };
+  }
+  function pong(slot, m) {
+    var t = now(), y = slot.sync; if (!y || typeof m.h !== 'number' || typeof m.p !== 'number') return;
+    var rtt = t - m.h; if (rtt < 0 || rtt > 3000) return;
+    y.list.push({ rtt: rtt, off: m.h + rtt / 2 - m.p, t: t });
+    y.list = y.list.filter(function (x) { return t - x.t < 20000; }).slice(-12);
+    var best = y.list[0]; y.list.forEach(function (x) { if (x.rtt < best.rtt) best = x; });
+    y.off = best.off; y.rtt = best.rtt;
+  }
+  function ping(slot) { sendSlot(slot, { t: 'ping', h: Math.round(now() * 10) / 10 }); }
   function applyInput(slot, m) {
     if (!slot.pad) return;
     if (typeof m.q === 'number') { if (slot.seq != null && m.q <= slot.seq && slot.seq - m.q < 5000) return; slot.seq = m.q; }
-    var p = slot.pad, mask = m.b | 0, a = m.a || [], i, v, moved = mask !== 0;
-    for (i = 0; i < 17; i++) setBtn(slot, i, !!(mask >> i & 1));
+    var p = slot.pad, mask = m.b | 0, a = m.a || [], i, v, moved = mask !== 0, w = when(slot, m);
+    for (i = 0; i < 17; i++) setBtn(slot, i, !!(mask >> i & 1), false, w);
     for (i = 0; i < 4; i++) { v = +a[i] || 0; v = v < -1 ? -1 : v > 1 ? 1 : v; if (Math.abs(v) > 0.25) moved = true; p.axes[i] = v; }
     p.timestamp = now();
     if (moved) active(true);
-    emit('input', { player: slot.player, pad: p, buttons: mask, axes: p.axes });
+    emit('input', { player: slot.player, pad: p, buttons: mask, axes: p.axes, at: w.at, lag: w.lag, timed: w.timed });
   }
   var root = document.documentElement, isActive = false;
   function active(on) { if (on === isActive) return; isActive = on; root.classList.toggle('mackpad-active', on); MackPad.active = on; }
@@ -112,8 +132,10 @@
         }
         if (s.conn && s.conn !== c) { var o = s.conn; o.onClose = o.onData = null; try { o.close(); } catch (e) { } }
         slot = s; s.conn = c; s.connected = true; s.lastSeen = now(); s.seq = null; s.name = cleanName(m.name, s.player);
+        s.sync = { list: [], off: null, rtt: null };              // a new link (maybe a reloaded page): its clock starts over
         addPad(s); saveSession();
         try { c.send({ t: 'welcome', player: s.player }); c.send(cfgMsg(s)); } catch (e) { }
+        [60, 250, 600, 1000].forEach(function (ms) { setTimeout(function () { if (s.conn === c && s.connected) ping(s); }, ms); });
         emit('join', { player: s.player, name: s.name, rejoin: rejoin }); emit('change'); render();
         return;
       }
@@ -122,7 +144,8 @@
       slot.lastSeen = now();
       if (!slot.connected) back(slot);                           // it was only held up for a moment: same link, same player
       if (m.t === 'i') applyInput(slot, m);
-      else if (m.t === 'ev') { var d = m.d && typeof m.d === 'object' ? m.d : {}; d.player = slot.player; active(true); emit(String(m.n || 'event'), d); }
+      else if (m.t === 'ev') { var d = m.d && typeof m.d === 'object' ? m.d : {}, w = when(slot, m); d.player = slot.player; d.at = w.at; d.lag = w.lag; d.timed = w.timed; active(true); emit(String(m.n || 'event'), d); }
+      else if (m.t === 'pong') pong(slot, m);
       else if (m.t === 'name') { slot.name = cleanName(m.name, slot.player); saveSession(); emit('change'); render(); }
       else if (m.t === 'bye') { removeSlot(slot); }
     };
@@ -160,7 +183,7 @@
       if (!s.connected && s.pad && t - s.awayAt > GRACE) { dropPad(s); render(); }
     });
     if (t - lastPing < 1400) return; lastPing = t;
-    S.slots.forEach(function (s) { if (s.connected) sendSlot(s, { t: 'ping' }); });
+    S.slots.forEach(function (s) { if (s.connected) ping(s); });
   }, 500);
   setInterval(function () { if (started) checkCfg(); }, 200);
 
@@ -237,6 +260,10 @@
     '.chip,.launch{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;background:#05060fd9;color:#eef2ff;border:2px solid var(--c,#3fb8ff);white-space:nowrap;cursor:pointer;pointer-events:auto;font:inherit}' +
     '.chip.away{opacity:.45;border-style:dashed}.dock.play .chip{pointer-events:none;opacity:.8;padding:3px 7px;font-size:11px}.dock.play .chip.away{opacity:.35}.dock.play .launch{display:none}' +
     '.launch{border-color:#ffd23f;color:#ffd23f;padding:7px 12px}.launch:hover,.launch:focus-visible{background:#1b2146;outline:none}' +
+    '.ic{display:none;width:26px;height:26px;margin:-6px 0 -6px -4px;object-fit:contain}.ic.ok{display:inline-block}.ic.ok+.ph{display:none}h2 .ic{width:1.5em;height:1.5em;margin:-.3em .3em -.35em 0;vertical-align:middle}' +
+    '.bd{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:26px;height:26px;margin:-5px 0 -5px -5px;border-radius:50%;background:var(--c);color:#141a3c;font:400 11px/1 Impact,Haettenschweiler,"Arial Narrow Bold",sans-serif}.bd img{position:absolute;inset:0;width:100%;height:100%;display:none}.bd.ok{background:none}.bd.ok img{display:block}.bd b{position:relative;font-weight:400;color:#0b0f2a;text-shadow:0 0 3px #fff,0 0 2px #fff}' +
+    '.dock.play .bd{width:20px;height:20px;margin:-4px 0 -4px -4px;font-size:9px}.list .bd{width:40px;height:40px;margin:-3px 0;font-size:16px}' +
+    '.guy{display:none;flex:0 0 auto;align-self:flex-end;width:74px;height:137px;object-fit:contain}.guy.ok{display:block}' +
     '.ph{display:inline-block;width:9px;height:14px;border:2px solid currentColor;border-radius:3px;position:relative}.ph:after{content:"";position:absolute;left:50%;bottom:0;width:3px;height:1.5px;margin-left:-1.5px;background:currentColor}' +
     '.veil{position:fixed;inset:0;z-index:2147483600;display:none;align-items:center;justify-content:center;padding:12px;background:#03040bd0;font:16px/1.35 "Trebuchet MS","Segoe UI",system-ui,sans-serif;color:#eef2ff}' +
     '.veil.on{display:flex}' +
@@ -255,8 +282,23 @@
     'button.b.sm{padding:6px 9px;font-size:13px}button.b.go{border-color:#ffd23f;color:#05060f;background:#ffd23f}' +
     'button.b:focus,button.b.f{outline:4px solid #ffd23f;outline-offset:2px}button.b.go:focus{outline-color:#fff}' +
     '.row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}.row .sp{flex:1}' +
-    '@media (max-height:520px){.qr{width:128px;height:128px}.card{padding:10px 14px}.list{margin-top:8px}.row{margin-top:8px}}';
+    '@media (max-width:560px){.guy.ok{display:none}}' +
+    '@media (max-height:520px){.guy{width:60px;height:111px}.qr{width:128px;height:128px}.card{padding:10px 14px}.list{margin-top:8px}.row{margin-top:8px}}';
   function el(tag, cls, text, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
+  /* pictures from pad/art: shown only once loaded, so the plain look stays if one is missing */
+  var artOk = {};
+  function pic(name, cls, parent, first) {
+    var i = document.createElement('img'); i.className = cls + (artOk[name] ? ' ok' : ''); i.alt = ''; i.decoding = 'async'; i.draggable = false;
+    i.onload = function () { artOk[name] = 1; i.classList.add('ok'); if (i.parentNode && i.parentNode.classList.contains('bd')) i.parentNode.classList.add('ok'); };
+    i.onerror = function () { if (i.parentNode) i.parentNode.removeChild(i); };
+    i.src = BASE + 'art/' + name + '.webp?v=' + VER;
+    if (first && parent.firstChild) parent.insertBefore(i, parent.firstChild); else parent.appendChild(i); return i;
+  }
+  var BADGE = ['cyan', 'pink', 'lime', 'gold', 'cyan', 'gold', 'lime', 'pink'], BADGE_HUE = [0, 0, 0, 0, 75, -15, 45, 30];
+  function medal(player, parent, text) {
+    var k = (player - 1) % 8, b = el('span', 'bd' + (artOk['badge-' + BADGE[k]] ? ' ok' : ''), null, parent), im = pic('badge-' + BADGE[k], '', b);
+    if (BADGE_HUE[k]) im.style.filter = 'hue-rotate(' + BADGE_HUE[k] + 'deg)'; el('b', '', text || String(player), b); return b;
+  }
   function build() {
     if (hostEl) return;
     hostEl = document.createElement('div'); hostEl.id = 'mackpad-host'; hostEl.style.cssText = 'position:static;display:block;width:0;height:0';
@@ -284,12 +326,12 @@
     if (!document.body && !hostEl) return; build();
     dock.className = 'dock ' + cfg.corner + (playingNow && typeof cfg.playing === 'function' ? ' play' : ''); dock.textContent = '';
     var list = S.slots.slice().sort(function (a, b) { return a.player - b.player; });
-    list.forEach(function (s) { var c = el('button', 'chip' + (s.connected ? '' : ' away'), null, dock); c.type = 'button'; c.tabIndex = -1; c.style.setProperty('--c', COLORS[(s.player - 1) % COLORS.length]); el('i', 'ph', null, c); el('span', '', 'P' + s.player + ' ' + s.name + (s.connected ? '' : ' (away)'), c); c.title = 'Phone controllers'; c.onclick = MackPad.open; });
-    if (!list.length && cfg.launcher) { var b = el('button', 'launch', null, dock); b.type = 'button'; b.tabIndex = -1; el('i', 'ph', null, b); el('span', '', 'Phone controller', b); b.title = 'Use a phone as a controller (' + cfg.hotkey + ')'; b.onclick = MackPad.open; }
+    list.forEach(function (s) { var c = el('button', 'chip' + (s.connected ? '' : ' away'), null, dock); c.type = 'button'; c.tabIndex = -1; c.style.setProperty('--c', COLORS[(s.player - 1) % COLORS.length]); medal(s.player, c); el('span', '', s.name + (s.connected ? '' : ' (away)'), c); c.setAttribute('aria-label', 'Player ' + s.player + ': ' + s.name + (s.connected ? '' : ' (away)')); c.title = 'Phone controllers'; c.onclick = MackPad.open; });
+    if (!list.length && cfg.launcher) { var b = el('button', 'launch', null, dock); b.type = 'button'; b.tabIndex = -1; pic('icon', 'ic', b); el('i', 'ph', null, b); el('span', '', 'Phone controller', b); b.title = 'Use a phone as a controller (' + cfg.hotkey + ')'; b.onclick = MackPad.open; }
   }
   function renderPanel() {
     var keep = focusKey(); veil.textContent = '';
-    var card = el('div', 'card', null, veil); el('h2', '', 'Use a phone as a controller', card);
+    var card = el('div', 'card', null, veil); pic('icon', 'ic', el('h2', '', 'Use a phone as a controller', card), true);
     var cols = el('div', 'cols', null, card), qr = el('div', 'qr', null, cols), how = el('div', 'how', null, cols), url = padUrl(), shown = url.replace(/^https?:\/\//, '').replace(/\/$/, '');
     var ok = status === 'ready';
     if (S.code) {
@@ -298,6 +340,7 @@
       var p1 = el('p', '', '1. Point your phone camera at the square, or open ', how); el('span', 'url', shown, p1);
       el('p', '', '2. Type this code on the phone:', how);
       var code = el('div', 'code', null, how); code.setAttribute('aria-label', 'Code ' + S.code.split('').join(' ')); S.code.split('').forEach(function (ch) { el('b', '', ch, code); });
+      pic('courtnee-point', 'guy', cols);
     } else { qr.textContent = 'No code yet'; }
     var st = el('p', 'st' + (status === 'error' || status === 'offline' ? ' bad' : ''), status === 'ready' ? (S.local ? 'Test mode: open the controller page in another tab of this browser.' : 'Ready. Up to ' + MAX + ' phones can join.') : status === 'connecting' ? 'Getting the code ready...' : status === 'offline' ? 'Phone controllers need the internet, and this device is offline. Everything else still works.' : status === 'error' ? statusMsg : 'Phone controllers are off.', how);
     st.setAttribute('aria-live', 'polite');
@@ -306,7 +349,7 @@
       var ul = el('ul', 'list', null, card);
       list.forEach(function (s) {
         var li = el('li', '', null, ul); li.style.setProperty('--c', COLORS[(s.player - 1) % COLORS.length]);
-        el('span', 'n', 'P' + s.player, li); var nm = el('span', 'nm', s.name + ' ', li); if (!s.connected) el('span', 'aw', '(away, will rejoin by itself)', nm);
+        medal(s.player, li, 'P' + s.player); var nm = el('span', 'nm', s.name + ' ', li); if (!s.connected) el('span', 'aw', '(away, will rejoin by itself)', nm);
         if (s.player > 1) { var up = el('button', 'b sm', 'Move up', li); up.type = 'button'; up.dataset.k = 'up' + s.token; up.setAttribute('aria-label', 'Move ' + s.name + ' up to player ' + (s.player - 1)); up.onclick = function () { moveUp(s); }; }
         var rm = el('button', 'b sm', 'Remove', li); rm.type = 'button'; rm.dataset.k = 'rm' + s.token; rm.setAttribute('aria-label', 'Remove ' + s.name); rm.onclick = function () { kick(s); };
       });
@@ -368,6 +411,8 @@
     players: function () { return S.slots.slice().sort(function (a, b) { return a.player - b.player; }).map(function (s) { return { player: s.player, name: s.name, connected: s.connected, color: COLORS[(s.player - 1) % COLORS.length], pad: s.pad }; }); },
     count: function () { var n = 0; S.slots.forEach(function (s) { if (s.connected) n++; }); return n; },
     code: function () { return S.code; },
+    /* how far away a phone is: {rtt, offset} in ms from the last ping answers, or null (no answer yet, or an older controller page) */
+    lag: function (player) { var s = slotOf(player); return s && s.sync && s.sync.off != null ? { rtt: Math.round(s.sync.rtt * 10) / 10, offset: s.sync.off } : null; },
     status: function () { return status; },
     pads: function () { return vpads.slice(); },
     /* the pad (real or phone) that was used most recently: handy for games that read just one controller */
