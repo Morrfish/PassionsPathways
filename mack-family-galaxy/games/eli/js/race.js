@@ -126,7 +126,7 @@
     if(st === 'run'){ r.ph += dt*r.v/(rig.stride*(1 + amt*0.35))*PI*0.95; }
     rig.pose(st, r.ph, G.time + r.idx, amt, k || clamp(dt*16, 0, 1));
     var sc = r.fx.giant > 0 ? 1.8 : 1; r.scale += (sc - r.scale)*clamp(dt*6, 0, 1); rig.g.scale.setScalar(rig.baseScale*r.scale);
-    if(r.fx.shield > 0 || r.bub){ if(!r.bub){ r.bub = new T.Mesh(EL.GEO.sph, new T.MeshBasicMaterial({color:0x9fe8ff, transparent:true, opacity:0.28, depthWrite:false})); r.bub.scale.setScalar(1.25); r.bub.position.y = 1; rig.root.add(r.bub); } r.bub.visible = r.fx.shield > 0; }
+    if(r.fx.shield > 0 || r.bub){ if(!r.bub){ r.bub = new T.Mesh(EL.GEO.sph, new T.MeshBasicMaterial({color:0x9fe8ff, transparent:true, opacity:0.28, depthWrite:false})); rig.root.add(r.bub); } var bh = (rig.h || (rig.look && rig.look.h) || 1.6)*r.scale; r.bub.scale.setScalar(bh*0.56 + 0.22); r.bub.position.y = bh*0.5; r.bub.visible = r.fx.shield > 0; }   // a bubble the size of whoever is in it
     if(r.fx.frozen > 0 || r.ice){ if(!r.ice){ r.ice = new T.Sprite(EL.spriteMat('pu-7', '#8ad8ff')); r.ice.scale.set(0.8, 0.7, 1); r.ice.position.y = 2.5; rig.root.add(r.ice); } r.ice.visible = r.fx.frozen > 0; }
   }
 
