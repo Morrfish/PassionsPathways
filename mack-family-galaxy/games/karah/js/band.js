@@ -1,11 +1,13 @@
-// The band as illustrated 2D cut-outs: each musician is a few flat pictures (body, instrument, strumming forearm)
-// standing up on the 3D stage like paper puppets. tools/cut_band.py cuts the pieces and writes tex/band.js (KG.BAND),
+// The band as illustrated 2D cut-outs. Whoever has drawn poses in tex/band.js (KG.BAND.pose for Karah, KG.BAND.poses
+// for everybody else, KG.BAND.opose for Karah's outfits, KG.BAND.drummer) is shown as those whole pictures; anybody
+// without them is a paper puppet: a few flat pictures (body, instrument, strumming forearm) standing up on the 3D stage. tools/cut_band.py cuts the pieces and writes tex/band.js (KG.BAND),
 // which says where every piece goes in units of the body's height.
 (function () {
   "use strict";
   var KG = window.KG, T = window.THREE;
   var Bd = KG.Band = {};
   var D = KG.BAND || { fam: {}, outfit: [], pose: {}, inst: {}, rival: {} };
+  D.poses = D.poses || {}; D.opose = D.opose || [];
   // how tall everybody is on stage (stage units)
   Bd.H = { karah: 1.62, felix: 1.27, oliver: 1.45, eli: 1.6, laurel: 1.64, rick: 1.8, courtnee: 1.76, gremlin: 1.3, yeti: 2.05, alien: 1.75, feedback: 2.0 };
   var geo = null, shadowTex = null, poolTex = null, stickTex = null, tex = null;
@@ -50,6 +52,21 @@
   function hairTint() { var h = KG.HAIRS && KG.HAIRS[KG.save.hair]; return KG.save.hair > 0 && h ? new T.Color(h.c).multiplyScalar(1.5) : null; }
   Bd.usesPoses = function () { return KG.save.outfit === 0 && KG.save.bass <= 1 && !KG.Q.rig && !!D.pose.play && !!KG.texURL("tex/k-play"); };
 
+  // the drawn poses of somebody: { px: start of the picture names, P: { play: { w, fx, h }, ... } }, or null
+  function poseSet(id) {
+    if (KG.Q.rig) return null;
+    if (id === "karah") return Bd.usesPoses() ? { px: "tex/k-", P: D.pose } : null;
+    var P = D.poses[id];
+    return P && P.play && KG.texURL("tex/p-" + id + "-play") ? { px: "tex/p-" + id + "-", P: P } : null;
+  }
+  // which picture stands for a state: the first of these that was drawn, else the playing one
+  var ALT = { victory: ["victory", "cheer"], oops: ["oops"], jump: ["jump", "power"], power: ["power"], groove: ["groove"] };
+  function pick(m, want) {
+    var a = ALT[want] || [want], i;
+    for (i = 0; i < a.length; i++) if (m.P[a[i]] && KG.texURL(m.pre + a[i])) return a[i];
+    return "play";
+  }
+
   // id: who. o: { star }.  Returns the puppet: { root, rig, mats, H, ... }
   Bd.make = function (id, o) {
     o = o || {};
@@ -58,12 +75,17 @@
     if (m.star) { m.pool = flat(poolTex, H * 1.5, H * 0.5, T.AdditiveBlending); m.pool.position.y = 0.008; m.pool.material.opacity = 0.5; m.root.add(m.pool); }
     m.root.add(m.rig);
     if (id === "karah") m.reach = 0.56;
-    var F = D.fam[id], hand, L, a, n;
-    if (id === "karah" && Bd.usesPoses()) {
-      m.type = "pose"; m.body = pic(m, "tex/k-play", 1, 1, 0); m.rig.add(m.body);
-      if (hairTint()) { m.hair = pic(m, "tex/k-play-hair", 1, 1, 0.5); m.hair.material.userData.tint = hairTint(); m.rig.add(m.hair); for (n in D.pose) tex("tex/k-" + n + "-hair"); }
-      for (n in D.pose) tex("tex/k-" + n);                // have them ready before they are needed
+    var F = D.fam[id], hand, L, a, n, PS = poseSet(id);
+    m.rival = id !== "karah" && !F;
+    if (PS) {
+      m.type = "pose"; m.pre = PS.px; m.P = PS.P; m.body = pic(m, m.pre + "play", 1, 1, 0); m.rig.add(m.body);
+      if (id === "karah" && hairTint()) { m.hair = pic(m, "tex/k-play-hair", 1, 1, 0.5); m.hair.material.userData.tint = hairTint(); m.rig.add(m.hair); for (n in m.P) tex("tex/k-" + n + "-hair"); }
+      for (n in m.P) tex(m.pre + n);                       // have them ready before they are needed
       m.pose = null; Bd.pose(m, "play");
+      a = m.P.play;
+      if (id !== "karah") m.reach = Math.max(0.4, (a.w - a.fx) * a.h + 0.1);     // how far the neck sticks out, in body heights
+      m.w = Math.max(id === "karah" ? 0 : 0.7, a.w * a.h);
+      if (m.rival) { m.rig.position.x = m.shadow.position.x = 0.1 * H; m.w += 0.3; }          // the rivals are drawn facing the player: keep their bass off hers
     } else if (id === "karah" && D.outfit[KG.save.outfit]) {
       var O = D.outfit[KG.save.outfit], bn = "tex/bass-" + KG.save.bass, bi = D.inst["bass-" + KG.save.bass] || { w: 0.48 };
       m.type = "outfit";
@@ -73,6 +95,9 @@
       m.inst = pic(m, bn, bi.w * L, L, 1); instAt(m.inst, hand, L, 0.52, -0.02 * H); m.rig.add(m.inst); m.instRot = m.inst.rotation.z;
       if (O.arm) { m.armL = limb(m, "tex/k-arm-" + KG.save.outfit, O.arm, H, 2, null); m.rig.add(m.armL); m.armBase = 0; m.armSwing = 0.5; }
       m.w = 0.75;
+      // the drawn cheer and "oops" of this outfit (empty hands; the bass stays where it hangs)
+      var OP = D.opose[KG.save.outfit];
+      if (OP) { m.op = OP; m.opx = "tex/k-o" + KG.save.outfit + "-"; m.opose = null; m.stand = O; for (n in OP) { tex(m.opx + n); if (m.hair) tex(m.opx + n + "-hair"); } }
     } else if (F) {
       m.type = "fam";
       m.body = pic(m, "tex/band-" + id, F.w * H, H, 0); m.body.position.y = H / 2; m.rig.add(m.body);
@@ -95,16 +120,27 @@
     return m;
   };
 
-  // Karah's drawn poses
+  // the drawn poses
   Bd.pose = function (m, name) {
     if (m.type !== "pose" || m.pose === name) return;
-    var P = D.pose[name], t = tex("tex/k-" + name); if (!P || !t) return;
+    var P = m.P[name], t = tex(m.pre + name); if (!P || !t) return;
     var H = m.H * P.h;
     m.body.material.map = t; m.body.material.needsUpdate = true;
     m.body.scale.set(P.w * H, H, 1); m.body.position.set((P.w / 2 - P.fx) * H, H / 2 + (name === "jump" ? m.H * 0.06 : 0), 0);
-    if (m.hair) { var ht = tex("tex/k-" + name + "-hair"); m.hair.visible = !!ht; m.hair.material.map = ht; m.hair.material.needsUpdate = true; m.hair.scale.copy(m.body.scale); m.hair.position.copy(m.body.position); m.hair.position.z = 0.5 * STEP; }
+    if (m.hair) { var ht = tex(m.pre + name + "-hair"); m.hair.visible = !!ht; m.hair.material.map = ht; m.hair.material.needsUpdate = true; m.hair.scale.copy(m.body.scale); m.hair.position.copy(m.body.position); m.hair.position.z = 0.5 * STEP; }
     if (m.pose) m.pop = 1;
-    m.pose = name; m.w = P.w;
+    m.pose = name;
+  };
+  // Karah in an outfit: name is "cheer", "oops" or null (standing with the bass, as she is built)
+  Bd.outfitPose = function (m, name) {
+    if (!m.op || m.opose === name) return;
+    var P = name ? m.op[name] : m.stand, nm = name ? m.opx + name : "tex/k-outfit-" + KG.save.outfit, t = tex(nm); if (!P || !t) return;
+    var H = m.H * (P.h || 1);
+    m.body.material.map = t; m.body.material.needsUpdate = true;
+    m.body.scale.set(P.w * H, H, 1); m.body.position.set((P.w / 2 - P.fx) * H, H / 2, 0);
+    if (m.hair) { var ht = tex(nm + "-hair"); m.hair.visible = !!ht; m.hair.material.map = ht; m.hair.material.needsUpdate = true; m.hair.scale.copy(m.body.scale); m.hair.position.copy(m.body.position); m.hair.position.z = 0.5 * STEP; }
+    if (m.armL) m.armL.visible = !name;
+    m.pop = 1; m.opose = name;
   };
 
   // the drummer: one of the rivals behind the drum kit, with two sticks
@@ -113,6 +149,17 @@
     var R = D.rival[id] || { w: 0.8 }, K = D.drums || { w: 1.2 }, kh = m.kitH;
     m.shadow = flat(shadowTex, kh * K.w * 1.1, 0.5); m.root.add(m.shadow);
     m.root.add(m.rig);
+    // drawn: Gus behind the kit in three pictures (both sticks up, right stick down, left stick down)
+    var DF = id === "gremlin" && !KG.Q.rig && D.drummer && D.drummer.frames, kw = K.w * kh;
+    if (DF && DF.length === 3 && KG.texURL("tex/drummer-0") && KG.texURL("tex/drummer-1") && KG.texURL("tex/drummer-2")) {
+      m.frames = DF.map(function (f, i) {
+        var fh = f.h * kw, o = pic(m, "tex/drummer-" + i, f.w * fh, fh, i * 0.1); o.position.x = (f.w / 2 - f.fx) * fh; o.position.y = fh / 2; o.visible = i === 0; m.rig.add(o);
+        m.total = Math.max(m.total || 0, fh);
+        return o;
+      });
+      m.frame = 0; m.hold = 0;
+      return m;
+    }
     m.body = pic(m, "tex/rival-" + id, R.w * H, H, 0); m.body.position.y = H / 2 + 0.5; m.rig.add(m.body);
     m.sticks = [-1, 1].map(function (sx, i) {
       var piv = new T.Group(); piv.position.set(sx * 0.3 * H, 0.5 + H * 0.42, STEP);
@@ -136,6 +183,16 @@
     col = col || new T.Color();
     var beat = st.beat, hopB = Math.abs(Math.sin(beat * Math.PI));
     if (m.drummer) {
+      if (m.frames) {
+        var fr = m.hitR > m.hitL ? (m.hitR > 0.3 ? 1 : 0) : (m.hitL > 0.3 ? 2 : 0);
+        m.hitL = Math.max(0, m.hitL - dt * 8); m.hitR = Math.max(0, m.hitR - dt * 8);
+        if (fr !== m.frame) { m.frames[m.frame].visible = false; m.frames[fr].visible = true; m.frame = fr; }
+        m.rig.position.y = still ? 0 : hopB * 0.02; m.rig.rotation.z = still ? 0 : Math.sin(beat * Math.PI) * 0.02;
+        m.rig.scale.y = 1 + (still ? 0 : (m.hitL + m.hitR) * 0.012);
+        col.copy(st.light).multiplyScalar(m.bright * (st.sp ? 1.12 : 1));
+        for (i = 0; i < m.mats.length; i++) m.mats[i].color.copy(col);
+        return;
+      }
       m.hitL = Math.max(0, m.hitL - dt * 8); m.hitR = Math.max(0, m.hitR - dt * 8);
       m.sticks[0].rotation.z = 0.95 - m.hitL * 0.8; m.sticks[1].rotation.z = -0.95 + m.hitR * 0.8;
       m.rig.position.y = still ? 0 : (m.hitL + m.hitR) * 0.03 + hopB * 0.03; m.rig.rotation.z = still ? 0 : Math.sin(beat * Math.PI) * 0.045;
@@ -145,21 +202,23 @@
       return;
     }
     var cheer = m.mode === "Cheer", sad = m.mode === "Sad";
+    if (cheer && m.rival && m.type === "pose" && m.P.oops) { cheer = false; sad = true; }   // the player won: a sore loser
     m.oops = Math.max(0, m.oops - dt);
     m.lean = Math.max(0, m.lean - dt * 5); m.pop = Math.max(0, m.pop - dt * 7);
     m.slump = KG.lerp(m.slump, sad ? 1 : m.oops > 0 ? (m.star ? 0.7 : 0.3) : 0, k);
     m.cheer = KG.lerp(m.cheer, cheer ? 1 : 0, k);
     // the band strums along by itself; the player's own puppet strums when the player hits a note
-    if (!m.star) { var half = Math.floor(beat * 2); if (half !== m.half) { m.half = half; if (st.playing && !(m.type === "rival" && !st.rivalTurn)) Bd.strum(m); } }
-    var big = m.type === "rival" && st.rivalTurn;
-    // the pictures of Karah
+    if (!m.star) { var half = Math.floor(beat * 2); if (half !== m.half) { m.half = half; if (st.playing && !(m.rival && !st.rivalTurn)) Bd.strum(m); } }
+    var big = m.rival && st.rivalTurn;
+    // the drawn poses
+    if (m.type === "outfit" && m.op) Bd.outfitPose(m, cheer ? "cheer" : (sad || m.oops > 0) ? "oops" : null);
     if (m.type === "pose") {
       var want = "play", bar = Math.floor(beat / 2);
       if (cheer) want = "victory";
       else if (sad || m.oops > 0) want = "oops";
       else if (st.sp) want = (Math.floor(beat) % 4 === 3 && !still) ? "jump" : "power";
       else if (st.playing && ((m.star ? st.streak >= 10 : st.energy > 0.55) && bar % 2 === 1)) want = "groove";
-      Bd.pose(m, want);
+      Bd.pose(m, pick(m, want));
     }
     // up and down, side to side
     var e = st.energy, hop = 0, rot = 0, sx = 1, sy = 1;

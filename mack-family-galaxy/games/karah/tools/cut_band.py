@@ -74,6 +74,155 @@ def hair_layer(im):
     return res
 
 
+# ---- drawn poses (second round of art): whole pictures of a musician playing, cheering, and so on. The sheets come
+# with a white or a clear background and uneven cells, so the figures are found as blobs, not on a grid.
+# name of the sheet -> for each row of figures, (who, state) left to right
+DRAWN = {
+    "family-playing-a.png": [[("felix", "play"), ("oliver", "play"), ("eli", "play"), ("laurel", "play")],
+                             [("felix", "cheer"), ("oliver", "cheer"), ("eli", "cheer"), ("laurel", "cheer")]],
+    "family-playing-b.png": [[("rick", "play"), ("rick", "cheer"), ("courtnee", "play"), ("courtnee", "cheer")],
+                             [("rick", "oops"), ("courtnee", "oops"), ("rick", "power"), ("courtnee", "power")]],
+    "rivals-playing.png":   [[("gremlin", "play"), ("yeti", "play"), ("alien", "play"), ("feedback", "play")],
+                             [("gremlin", "oops"), ("yeti", "oops"), ("alien", "oops"), ("feedback", "oops")]],
+    "karah-outfit-poses.png": [[("o%d" % i, "cheer") for i in range(8)], [("o%d" % i, "oops") for i in range(8)]],
+}
+# how much of the standing height is between the top of the head and the floor in each kind of pose
+STAND = {"play": 0.97, "cheer": 1.0, "oops": 0.99, "power": 0.86}
+STAND_WHO = {("gremlin", "play"): 1.0, ("yeti", "play"): 1.0, ("alien", "play"): 1.0, ("feedback", "play"): 1.0}
+
+
+def cutout(im, pocket=140, grow=5):
+    """A sheet without its background. A white background is flooded away from the edges, the white pockets between
+    arms, legs and guitars go too, and the pale rim that is left is made see-through."""
+    import numpy as np
+    a = np.asarray(im.convert("RGBA")).astype(np.float32)
+    if (a[..., 3] < 10).mean() > 0.15:                       # already cut out
+        al = np.where(a[..., 3] < 40, 0, a[..., 3]); a[..., 3] = al
+        return Image.fromarray(a.astype("uint8"), "RGBA")
+    H, W = a.shape[:2]; mn = a[..., :3].min(-1)
+    near = Image.fromarray(((mn >= 244) * 255).astype("uint8"))
+    big = Image.new("L", (W + 2, H + 2), 255); big.paste(near, (1, 1))
+    ImageDraw.floodfill(big, (0, 0), 128)
+    bg = np.asarray(big)[1:-1, 1:-1] == 128
+    # pockets: lumps of the very same white that the flood could not reach
+    pk = (mn >= 252) & ~bg
+    core = np.asarray(Image.fromarray((pk * 255).astype("uint8")).filter(ImageFilter.MinFilter(grow))) > 0
+    lab = np.zeros((H, W), bool)
+    seen = np.zeros((H, W), bool)
+    for y0, x0 in zip(*np.nonzero(core)):
+        if seen[y0, x0]: continue
+        st = [(y0, x0)]; seen[y0, x0] = True; pts = []
+        while st:
+            y, x = st.pop(); pts.append((y, x))
+            for yy, xx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+                if 0 <= yy < H and 0 <= xx < W and pk[yy, xx] and not seen[yy, xx]: seen[yy, xx] = True; st.append((yy, xx))
+        if len(pts) >= pocket:
+            ys, xs = zip(*pts); lab[list(ys), list(xs)] = True
+    bg |= lab
+    bgi = Image.fromarray((bg * 255).astype("uint8"))
+    rim = (np.asarray(bgi.filter(ImageFilter.MaxFilter(5))) > 0) & ~bg
+    alpha = np.where(bg, 0.0, 1.0)
+    ra = np.clip((255 - mn) / 110.0, 0, 1)
+    alpha = np.where(rim, ra, alpha)
+    aa = np.maximum(alpha, 0.02)[..., None]
+    rgb = np.where(rim[..., None], np.clip((a[..., :3] - 255 * (1 - aa)) / aa, 0, 255), a[..., :3])
+    out = np.dstack([rgb, alpha * 255])
+    out[alpha < 0.16] = 0
+    return Image.fromarray(out.astype("uint8"), "RGBA")
+
+
+def blobs(im, rows):
+    """The figures on a cut-out sheet: a list of rows, each a list of boxes left to right."""
+    import numpy as np
+    S = 4
+    m = np.asarray(im.getchannel("A").point(lambda v: 255 if v > 40 else 0).filter(ImageFilter.MaxFilter(7)).resize((im.width // S, im.height // S), Image.BOX)) > 20
+    H, W = m.shape; seen = np.zeros((H, W), bool); found = []
+    for y0, x0 in zip(*np.nonzero(m)):
+        if seen[y0, x0]: continue
+        st = [(y0, x0)]; seen[y0, x0] = True; n = 0; b = [x0, y0, x0, y0]
+        while st:
+            y, x = st.pop(); n += 1
+            b[0] = min(b[0], x); b[1] = min(b[1], y); b[2] = max(b[2], x); b[3] = max(b[3], y)
+            for yy in (y - 1, y, y + 1):
+                for xx in (x - 1, x, x + 1):
+                    if 0 <= yy < H and 0 <= xx < W and m[yy, xx] and not seen[yy, xx]: seen[yy, xx] = True; st.append((yy, xx))
+        found.append([n, [b[0] * S, b[1] * S, (b[2] + 1) * S, (b[3] + 1) * S]])
+    if not found: return []
+    top = max(f[0] for f in found)
+    bigs = [f[1] for f in found if f[0] > top * 0.25]; small = [f[1] for f in found if f[0] <= top * 0.25 and f[0] > 6]
+    for s in small:                                           # a loose bit (a spark, a drum stick) joins the nearest figure
+        cx, cy = (s[0] + s[2]) / 2, (s[1] + s[3]) / 2
+        b = min(bigs, key=lambda b: max(b[0] - cx, cx - b[2], 0) + max(b[1] - cy, cy - b[3], 0))
+        if max(b[0] - cx, cx - b[2], 0) + max(b[1] - cy, cy - b[3], 0) < 60:
+            b[0] = min(b[0], s[0]); b[1] = min(b[1], s[1]); b[2] = max(b[2], s[2]); b[3] = max(b[3], s[3])
+    bigs.sort(key=lambda b: (b[1] + b[3]) / 2)
+    res = [[bigs[0]]]
+    for b in bigs[1:]:
+        last = res[-1]; lo = max(q[3] for q in last); mid = (b[1] + b[3]) / 2
+        if mid > lo - (lo - min(q[1] for q in last)) * 0.25 and len(res) < rows: res.append([b])
+        else: last.append(b)
+    for r in res: r.sort(key=lambda b: b[0])
+    return res
+
+
+def figure(im, box):
+    c = im.crop(tuple(max(0, v) for v in box))
+    b = c.getchannel("A").point(lambda a: 255 if a > 40 else 0).getbbox()
+    return c.crop(b)
+
+
+def feet_x(im, part=0.07):
+    low = im.crop((0, int(im.height * (1 - part)), im.width, im.height)).getchannel("A").point(lambda a: 255 if a > 40 else 0).getbbox()
+    return (low[0] + low[2]) / 2 if low else im.width / 2
+
+
+def head_top(im, fx):
+    """How far down the picture the top of the head is: the highest thing straight above the feet (raised fists and
+    guitars are off to the sides)."""
+    r = im.height * 0.07
+    col = im.crop((int(max(0, fx - r)), 0, int(min(im.width, fx + r)), im.height)).getchannel("A").point(lambda a: 255 if a > 40 else 0).getbbox()
+    return col[1] if col else 0
+
+
+def drawn(load, put, meta):
+    meta["poses"] = {}; meta["opose"] = [None] * 8
+    for sheet, rows in DRAWN.items():
+        im = load(sheet)
+        if not im: continue
+        im = cutout(im); found = blobs(im, len(rows))
+        if len(found) != len(rows) or any(len(a) != len(b) for a, b in zip(found, rows)):
+            print("LAYOUT?", sheet, [len(r) for r in found], "figures found, wanted", [len(r) for r in rows]); continue
+        for names, boxes in zip(rows, found):
+            for (who, state), box in zip(names, boxes):
+                c = figure(im, box); fx = feet_x(c)
+                top = head_top(c, fx) if state == "cheer" else 0
+                body = (c.height - top) / STAND_WHO.get((who, state), STAND.get(state, 1.0))    # the standing height, in pixels of this drawing
+                rec = {"w": round(c.width / c.height, 4), "fx": round(fx / c.height, 4), "h": round(c.height / body, 4)}
+                px = round(440 * c.height / body)
+                if who[0] == "o" and who[1:].isdigit():
+                    i = int(who[1:]); meta["opose"][i] = meta["opose"][i] or {}; meta["opose"][i][state] = rec
+                    put(c, "k-o%d-%s" % (i, state), px)
+                    hl = hair_layer(c)
+                    if hl: put(hl, "k-o%d-%s-hair" % (i, state), px, q=70)
+                else:
+                    meta["poses"].setdefault(who, {})[state] = rec
+                    put(c, "p-%s-%s" % (who, state), px)
+    # the drummer behind the kit: three pictures (sticks up, right stick down, left stick down), lined up on the kit
+    im = load("drummer.png")
+    if im:
+        im = cutout(im, 24, 3); found = blobs(im, 1)             # small white gaps between the stands and the drums
+        if len(found) == 1 and len(found[0]) == 3:
+            fr = []
+            for i, box in enumerate(found[0]):
+                c = figure(im, box)
+                low = c.crop((0, int(c.height * 0.72), c.width, c.height)).getchannel("A").point(lambda a: 255 if a > 40 else 0).getbbox()
+                kw = low[2] - low[0]
+                fr.append({"w": round(c.width / c.height, 4), "fx": round((low[0] + low[2]) / 2 / c.height, 4), "h": round(c.height / kw, 4)})   # h: height in kit widths
+                put(c, "drummer-%d" % i, min(c.height, 420))
+            meta["drummer"] = {"frames": fr}
+        else: print("LAYOUT?", "drummer.png", [len(r) for r in found])
+
+
 def band(load, save, cells, out):
     TX = os.path.join(out, "tex")
     meta = {"fam": {}, "outfit": [], "pose": {}, "inst": {}, "rival": {}}
@@ -207,6 +356,8 @@ def band(load, save, cells, out):
         mx = (ic[0] - cx) + vx * math.cos(rot) - vy * math.sin(rot); my = (H - ic[1]) + vx * math.sin(rot) + vy * math.cos(rot)
         m["inst"] = {"h": round(ih / H, 4), "at": [round(mx / H, 4), round(my / H, 4)], "rot": round(rot, 4)}
         meta["fam"][who] = m
+
+    drawn(load, put, meta)
 
     with open(os.path.join(TX, "band.js"), "w") as f:
         f.write("// written by tools/cut_band.py: where the pieces of the 2D band go\n")

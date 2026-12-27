@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Cut ChatGPT's art for Karah and the Cosmic Low End (Drive folder "4 Karah") into the webp files the game loads.
-Usage: python3 tools/cut_art.py <folder with the PNGs> <game folder>
+Usage: python3 tools/cut_art.py <folder with the PNGs>[,<a second folder>...] <game folder>
 Writes sprites/*.webp, tex/*.webp, sprites/have.js (the list of pictures that exist) and tex/pack.js
 (the pictures used on 3D things as text, for when the game is opened straight from the disk)."""
 import sys, os, base64
@@ -11,8 +11,10 @@ SP, TX = os.path.join(out, "sprites"), os.path.join(out, "tex")
 made = []
 
 def load(name):
-    p = os.path.join(src, name)
-    return Image.open(p).convert("RGBA") if os.path.exists(p) else None
+    for d in src.split(","):
+        p = os.path.join(d, name)
+        if os.path.exists(p): return Image.open(p).convert("RGBA")
+    return None
 
 def clean(im, thresh=40):
     a = im.getchannel("A").point(lambda v: 0 if v < thresh else v)

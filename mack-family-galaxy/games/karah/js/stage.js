@@ -237,7 +237,7 @@
   // "Play", "Cheer", "Sad" or "Idle"; starOnly: only the player's own musician
   St.anim = function (clip, starOnly) { band.forEach(function (m) { if (!m.drummer && (!starOnly || m.star)) KG.Band.mode(m, clip); }); St.clip = clip; };
   St.strum = function () { if (band[0] && band[0].star) KG.Band.strum(band[0]); };
-  St.miss = function () { band.forEach(function (m) { if (!m.drummer && m.type !== "rival") KG.Band.miss(m, m.star); }); };
+  St.miss = function () { band.forEach(function (m) { if (!m.drummer && !m.rival) KG.Band.miss(m, m.star); }); };
 
   St.setHighway = function (lanes, skinIdx, keys) {
     hw.lanes = lanes;
