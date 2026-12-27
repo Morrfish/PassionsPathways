@@ -1,4 +1,6 @@
-// ELI: RUN FOR THE PLANET - the jointed 3D runners (people and aliens) and how they move.
+// ELI: RUN FOR THE PLANET - the 3D runners (people and aliens) and how they move.
+// The runners are Blender models (see the second half of this file); the jointed figures built in code in the first
+// half are the stand-in for when a model has not loaded (or the page is opened with ?nomodels).
 'use strict';
 (function(){
   var PI = Math.PI;
@@ -53,19 +55,7 @@
     M(GEO.sph, skin, R, R*1.05, R, 0, 0, 0, r.head);
     M(GEO.cyl, skin, 0.06, 0.1, 0.06, 0, -R*0.95, 0, r.head);
     if(!L.noface){ M(GEO.sphLo, 0x222222, R*0.1, R*0.14, R*0.06, R*0.36, R*0.08, R*0.92, r.head); M(GEO.sphLo, 0x222222, R*0.1, R*0.14, R*0.06, -R*0.36, R*0.08, R*0.92, r.head); }
-    var hc = L.hair, st = L.style, i, d;
-    if(st && st !== 'bald' && hc != null){
-      d = M(st === 'bowl' || st === 'shag' || st === 'long' ? GEO.domeLow : GEO.dome, hc, R*1.07, R*1.12, R*1.08, 0, R*0.02, -R*0.03, r.head); d.rotation.x = -0.42;
-      if(st === 'curly'){ for(i = 0; i < 9; i++){ var a = i/9*PI*2; M(GEO.sphLo, hc, R*0.42, R*0.42, R*0.42, Math.cos(a)*R*0.72, R*0.72 + (i % 2)*R*0.12, Math.sin(a)*R*0.72 - R*0.12, r.head); } M(GEO.sphLo, hc, R*0.5, R*0.45, R*0.5, 0, R*1.05, -R*0.1, r.head); }
-      if(st === 'spiky'){ for(i = 0; i < 7; i++){ var c = M(GEO.cone, hc, R*0.3, R*0.75, R*0.3, (i - 3)*R*0.27, R*1.05 - Math.abs(i - 3)*R*0.1, -R*0.15 - (i % 2)*R*0.3, r.head); c.rotation.set(-0.5 - (i % 2)*0.4, 0, -(i - 3)*0.22); } }
-      if(st === 'pigtails'){ [1, -1].forEach(function(s){ M(GEO.sphLo, hc, R*0.5, R*0.55, R*0.5, s*R*1.25, R*0.55, -R*0.2, r.head); M(GEO.sphLo, L.tie || 0xffffff, R*0.2, R*0.2, R*0.2, s*R*0.92, R*0.5, -R*0.15, r.head); }); }
-      if(st === 'long'){ M(GEO.sph, hc, R*1.0, R*1.6, R*0.6, 0, -R*0.75, -R*0.6, r.head); }
-      if(st === 'shag'){ M(GEO.sph, hc, R*1.0, R*0.8, R*0.55, 0, -R*0.35, -R*0.62, r.head); }
-      if(st === 'sweep'){ var sw = M(GEO.cone, hc, R*0.6, R*1.5, R*0.5, R*0.5, R*0.75, -R*0.2, r.head); sw.rotation.z = -1.25; var s2 = M(GEO.cone, L.streak || hc, R*0.4, R*1.3, R*0.4, R*0.35, R*0.95, -R*0.05, r.head); s2.rotation.z = -1.2; }
-    }
-    if(L.beard != null){ var be = M(GEO.dome, L.beard, R*0.95, R*0.9, R*0.95, 0, -R*0.1, R*0.12, r.head); be.rotation.x = PI - 0.5; }
-    if(L.band != null){ var bd = M(GEO.tor, L.band, R*1.04, R*1.04, R*1.6, 0, R*0.42, -R*0.02, r.head); bd.rotation.x = PI/2 - 0.12; }
-    if(L.glasses != null) M(GEO.box, L.glasses, R*1.75, R*0.36, R*0.3, 0, R*0.1, R*0.85, r.head);
+    var i; headBits(r.head, L, R);
     gear(r, L.gear, R);
     if(L.icehair){ for(i = 0; i < 8; i++){ var ic = M(GEO.cone, 0xe4f6ff, R*0.34, R*1.1, R*0.34, (i % 4 - 1.5)*R*0.45, R*0.85, -R*0.1 - Math.floor(i/4)*R*0.5, r.head); ic.rotation.set(-0.5 - Math.floor(i/4)*0.5, 0, -(i % 4 - 1.5)*0.3); } }
     if(L.crest){ for(i = 0; i < 3; i++){ var cr = M(GEO.cone, 0xf2c230, R*0.28, R*(i === 1 ? 1.1 : 0.75), R*0.28, (i - 1)*R*0.5, R*1.2, 0, r.head); cr.rotation.z = -(i - 1)*0.3; } M(GEO.tor, 0xf2c230, R*0.9, R*0.9, R*1.5, 0, R*0.72, 0, r.head).rotation.x = PI/2;
@@ -105,6 +95,22 @@
     r.shadow = shadow(r.root, 0.36*build*r.baseScale + 0.1);
     r.pose = poseHuman; r.cur = new Float32Array(16); r.stride = (L.strideK || 1)*0.95*r.baseScale*(thigh + shin)/0.82;
     return r;
+  }
+  // hair, beard, headband and glasses, built round a head of radius R (h: a group at the middle of the head)
+  function headBits(h, L, R){
+    var hc = L.hair, st = L.style, i, d;
+    if(st && st !== 'bald' && hc != null){
+      d = M(st === 'bowl' || st === 'shag' || st === 'long' ? GEO.domeLow : GEO.dome, hc, R*1.07, R*1.12, R*1.08, 0, R*0.02, -R*0.03, h); d.rotation.x = -0.42;
+      if(st === 'curly'){ for(i = 0; i < 9; i++){ var a = i/9*PI*2; M(GEO.sphLo, hc, R*0.42, R*0.42, R*0.42, Math.cos(a)*R*0.72, R*0.72 + (i % 2)*R*0.12, Math.sin(a)*R*0.72 - R*0.12, h); } M(GEO.sphLo, hc, R*0.5, R*0.45, R*0.5, 0, R*1.05, -R*0.1, h); }
+      if(st === 'spiky'){ for(i = 0; i < 7; i++){ var c = M(GEO.cone, hc, R*0.3, R*0.75, R*0.3, (i - 3)*R*0.27, R*1.05 - Math.abs(i - 3)*R*0.1, -R*0.15 - (i % 2)*R*0.3, h); c.rotation.set(-0.5 - (i % 2)*0.4, 0, -(i - 3)*0.22); } }
+      if(st === 'pigtails'){ [1, -1].forEach(function(s){ M(GEO.sphLo, hc, R*0.5, R*0.55, R*0.5, s*R*1.25, R*0.55, -R*0.2, h); M(GEO.sphLo, L.tie || 0xffffff, R*0.2, R*0.2, R*0.2, s*R*0.92, R*0.5, -R*0.15, h); }); }
+      if(st === 'long'){ M(GEO.sph, hc, R*1.0, R*1.6, R*0.6, 0, -R*0.75, -R*0.6, h); }
+      if(st === 'shag'){ M(GEO.sph, hc, R*1.0, R*0.8, R*0.55, 0, -R*0.35, -R*0.62, h); }
+      if(st === 'sweep'){ var sw = M(GEO.cone, hc, R*0.6, R*1.5, R*0.5, R*0.5, R*0.75, -R*0.2, h); sw.rotation.z = -1.25; var s2 = M(GEO.cone, L.streak || hc, R*0.4, R*1.3, R*0.4, R*0.35, R*0.95, -R*0.05, h); s2.rotation.z = -1.2; }
+    }
+    if(L.beard != null){ var be = M(GEO.dome, L.beard, R*0.95, R*0.9, R*0.95, 0, -R*0.1, R*0.12, h); be.rotation.x = PI - 0.5; }
+    if(L.band != null){ var bd = M(GEO.tor, L.band, R*1.04, R*1.04, R*1.6, 0, R*0.42, -R*0.02, h); bd.rotation.x = PI/2 - 0.12; }
+    if(L.glasses != null) M(GEO.box, L.glasses, R*1.75, R*0.36, R*0.3, 0, R*0.1, R*0.85, h);
   }
   function gear(r, id, R){
     if(!id || id === 'none') return;
@@ -200,21 +206,204 @@
     crew:{h:1.22, build:0.9, head:1.45, skin:0x9b6be0, top:0x8a55d8, shorts:0x8a55d8, noshorts:true, shoe:0xf2c230, antenna:0xc9a8ff, style:'bald', sash:0x6a32b8}
   };
 
+  // ================================================================================================================
+  // Blender models. The family (and the human rivals, who are family models in other colours with their own hair) are
+  // the shared models in ../../models, one draw call each; the aliens are this game's own models in models/*.glb,
+  // built by tools/build_aliens.py. Everything above stays as the stand-in for when a model has not loaded.
+  var MM = window.MackModels, MV = '2', FAMILY = ['eli', 'rick', 'laurel', 'karah', 'oliver', 'felix', 'courtnee'];
+  var ALIENS = ['skitter', 'glacia', 'vex', 'thudd', 'zoom', 'zigzag', 'crew'], alienProto = {}, alienMat = null, vcMat = null, off = EL.q('nomodels') !== null;
+  // which family model a runner is built on, and what happens to its hair: 'own' keeps the model's hair in the
+  // runner's colour, 'code' hides it and builds the old code hair in its place
+  var BASE = {eli:['eli'], rick:['rick'], laurel:['laurel'], karah:['karah'], oliver:['oliver'], felix:['felix'], courtnee:['courtnee'],
+    chase:['eli', 'code'], dot:['felix', 'code'], mo:['rick', 'own', 1.3], blur:['eli', 'code'], tess:['karah', 'own'], ravi:['oliver', 'own'], juno:['karah', 'code'], max:['oliver', 'code', 1.12]};
+  // how far one turn of the Run clip carries each alien (bigger: slower legs)
+  var ASTRIDE = {skitter:1.0, glacia:3.0, vex:2.3, thudd:2.0, zoom:2.3, zigzag:1.1, crew:1.3};
+  EL.modelGen = 0;
+  function hex(c){ return typeof c === 'number' ? '#' + ('00000' + c.toString(16)).slice(-6) : c; }
+  var waiting = 0, waiters = [];
+  function settle(){ waiting--; EL.modelGen++; if(waiting <= 0){ var w = waiters; waiters = []; w.forEach(function(f){ f(); }); } }
+  // run fn when every model has loaded or failed (or after a few seconds, with whatever is there)
+  EL.whenModels = function(fn){ if(waiting <= 0) return fn(); var done = false, go = function(){ if(!done){ done = true; fn(); } }; waiters.push(go); setTimeout(go, 6000); };
+  if(MM && !off){
+    waiting = 1 + ALIENS.length;
+    MM.preload(FAMILY).then(settle, settle);
+    ALIENS.forEach(function(id){
+      MM.loadGLB('models/' + id + '.glb?v=' + MV, {pack:'models/pack.js?v=' + MV}).then(function(g){
+        var info = {}; g.scene.traverse(function(o){ if(o.userData && o.userData.alien){ try{ info = JSON.parse(o.userData.alien); }catch(e){} } });
+        if(!alienMat) alienMat = new T.MeshLambertMaterial({vertexColors:true});
+        g.scene.traverse(function(o){ if(o.isSkinnedMesh){ o.material = alienMat; o.frustumCulled = false; } });
+        var clips = {}; g.animations.forEach(function(c){ clips[c.name] = c; });
+        alienProto[id] = {scene:g.scene, clips:clips, info:info};
+      }).then(settle, settle);
+    });
+  }
+  EL.modelFor = function(id){
+    if(!MM || off) return null;
+    var ch = EL.CH[id];
+    if(ch && ch.kind) return alienProto[ch.kind] ? 'alien' : null;
+    var b = BASE[id]; return b && MM.ready(b[0]) ? 'person' : null;
+  };
+
+  // all the plain meshes in a group become one mesh with painted corners (one draw call); see-through and
+  // moving ones (userData.keep) are left alone
+  function mergeGroup(g){
+    var parts = [], n = 0, ni = 0, c = new T.Color(), v = new T.Vector3(), nm = new T.Matrix3();
+    g.updateMatrixWorld(true); var inv = new T.Matrix4().copy(g.matrixWorld).invert(), mat = new T.Matrix4();
+    g.traverse(function(o){ if(o.isMesh && !o.material.transparent && !o.material.map && !o.userData.keep){ parts.push(o); n += o.geometry.attributes.position.count; ni += o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count; } });
+    if(parts.length < 2) return;
+    var pos = new Float32Array(n*3), nor = new Float32Array(n*3), col = new Float32Array(n*3), idx = new Uint16Array(ni), v0 = 0, i0 = 0;
+    parts.forEach(function(o){
+      var ge = o.geometry, P = ge.attributes.position, N = ge.attributes.normal, i; mat.multiplyMatrices(inv, o.matrixWorld); nm.getNormalMatrix(mat); c.copy(o.material.color);
+      for(i = 0; i < P.count; i++){
+        v.fromBufferAttribute(P, i).applyMatrix4(mat); pos[(v0 + i)*3] = v.x; pos[(v0 + i)*3 + 1] = v.y; pos[(v0 + i)*3 + 2] = v.z;
+        v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); nor[(v0 + i)*3] = v.x; nor[(v0 + i)*3 + 1] = v.y; nor[(v0 + i)*3 + 2] = v.z;
+        col[(v0 + i)*3] = c.r; col[(v0 + i)*3 + 1] = c.g; col[(v0 + i)*3 + 2] = c.b;
+      }
+      if(ge.index) for(i = 0; i < ge.index.count; i++) idx[i0 + i] = ge.index.getX(i) + v0; else for(i = 0; i < P.count; i++) idx[i0 + i] = v0 + i;
+      v0 += P.count; i0 += ge.index ? ge.index.count : P.count; o.parent.remove(o);
+    });
+    var geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('normal', new T.BufferAttribute(nor, 3)); geo.setAttribute('color', new T.BufferAttribute(col, 3)); geo.setIndex(new T.BufferAttribute(idx, 1));
+    if(!vcMat) vcMat = new T.MeshLambertMaterial({vertexColors:true});
+    var m = new T.Mesh(geo, vcMat); m.frustumCulled = false; g.add(m); return m;
+  }
+  // where the back of the shirt is at a height (model space), not counting hair: for the race number
+  var backCache = {};
+  function backZ(p, y){
+    var key = p.id + y.toFixed(2); if(backCache[key] != null) return backCache[key];
+    var a = p.mesh.geometry.attributes, P = a.position, U = a.uv, hair = p.materials.indexOf('Hair'), z = 0, v = new T.Vector3(), i;
+    p.root.updateMatrixWorld(true); var m = new T.Matrix4().copy(p.root.matrixWorld).invert().multiply(p.mesh.matrixWorld);
+    for(i = 0; i < P.count; i++){ if(hair >= 0 && Math.abs(U.getX(i)*32 - 0.5 - hair) < 0.25) continue; v.fromBufferAttribute(P, i).applyMatrix4(m); if(Math.abs(v.x) < 0.07 && Math.abs(v.y - y) < 0.05 && v.z < z) z = v.z; }
+    return (backCache[key] = z);
+  }
+  function ghostMaterial(){ if(!ghostMat) ghostMat = new T.MeshBasicMaterial({color:0xa8e0ff, transparent:true, opacity:0.36, depthWrite:false}); return ghostMat; }
+
+  // ---- a family model dressed as a runner. L: the same look table the code-built runner takes
+  function person(id, L, opt){
+    var b = BASE[id], ghost = opt && opt.ghost, plain = opt && opt.plain, fam = FAMILY.indexOf(id) >= 0;
+    var p = MM.make(b[0], ghost ? {makeMaterial:ghostMaterial} : {}), I = p.info, r = {kind:'human', model:true, look:L, p:p, id:id};
+    var H = L.h || I.height, wide = b[2] || 1;
+    r.root = new T.Group(); r.g = new T.Group(); r.root.add(r.g); r.baseScale = H/I.height; r.g.scale.setScalar(r.baseScale); r.h = H;
+    r.tilt = new T.Group(); r.g.add(r.tilt); r.tilt.position.y = I.hipY; p.root.position.y = -I.hipY; p.root.scale.set(wide, 1, 1 + (wide - 1)*0.6); r.tilt.add(p.root);
+    if(!ghost && !plain){
+      var skin = fam ? p.colors.Skin : hex(L.skin), top = hex(L.top), sh = hex(L.shorts), c = {Shirt:top, Pants:sh, Belt:sh, Shoes:hex(L.shoe), Sleeve:L.sleeves != null ? hex(L.sleeves) : skin, Leg:L.legs != null ? hex(L.legs) : skin,
+        Accent:b[0] === 'eli' && L.trim != null ? hex(L.trim) : top};
+      if(!fam){ c.Skin = skin; c.Hand = skin; if(L.hair != null){ c.Hair = hex(L.hair); c.Brow = hex(L.hair); c.Fuzz = hex(L.hair); } }
+      p.setColors(c);
+      if(!fam){ p.show('Beard', false); p.show('Earring', false); }
+    }
+    if(!fam && b[1] === 'code') p.show('Hair', false);
+    // things on the head: hair for the rivals, headband, glasses, locker headgear
+    var R = I.headRadius, hb = new T.Group(); hb.position.set(0, I.headCenterY - I.headJointY, 0);
+    if(ghost) curMat = ghostMaterial;
+    try{
+      var hl = {band:L.band, glasses:L.glasses, tie:L.tie, streak:L.streak}; if(!fam && b[1] === 'code'){ hl.hair = L.hair; hl.style = L.style; }
+      var Rh = R*(b[1] === 'code' ? 1.0 : 1.06); hb.scale.set(I.headHalfWidth/R, 1, 1);
+      if(!plain) headBits(hb, hl, Rh);
+      if(L.gear && L.gear !== 'none' && !plain){ var gh = {head:new T.Group()}, Rg = L.gear === 'band' || L.gear === 'star' || L.gear === 'shades' ? R*1.0 : Math.max(R, (I.hairTopY - I.headCenterY)*0.94); gh.head.scale.set(R/I.headHalfWidth, 1, 1); hb.add(gh.head); gear(gh, L.gear, Rg); if(gh.prop){ gh.prop.userData.keep = true; r.prop = gh.prop; } }
+    } finally { curMat = EL.mat; }
+    if(hb.children.length){ if(!ghost) mergeGroup(hb); p.attach('Head', hb); }
+    // the race number on the back
+    if(L.bib != null && !ghost && !plain){
+      var by = I.hipY + (I.shoulderY - I.hipY)*0.6, cp = new T.Vector3(); p.root.updateMatrixWorld(true); p.bones.Chest.getWorldPosition(cp); p.root.worldToLocal(cp);
+      var bm = new T.Mesh(new T.PlaneGeometry(0.2*H/1.7/r.baseScale, 0.15*H/1.7/r.baseScale), new T.MeshLambertMaterial({map:bibTex(L.bib)}));
+      bm.position.set(0, by - cp.y, backZ(p, by) - cp.z - 0.012); bm.rotation.y = PI; p.attach('Chest', bm); r.bib = bm;
+    }
+    r.shadow = shadow(r.root, 0.36*r.baseScale*wide + 0.1); if(ghost) r.shadow.visible = false;
+    r.stride = 1.7*r.baseScale*I.hipY/0.84; r.pose = posePerson; r.cu = [0, 0]; r.state = null; r.fix = [];
+    return r;
+  }
+  function action(p, name){ var a = p.mixer._actions || []; for(var i = 0; i < a.length; i++) if(a[i]._clip && a[i]._clip.name === name) return a[i]; return null; }
+  // bend a bone on top of what the clip gave it (safe when the clip is frozen and does not write the bone again)
+  var qd = new T.Quaternion(), ev = new T.Euler();
+  function bend(r, name, x, y, z){
+    var b = r.p.bones[name], f = r.fix[name] || (r.fix[name] = {base:new T.Quaternion(), last:new T.Quaternion(), on:false});
+    if(!f.on || !b.quaternion.equals(f.last)) f.base.copy(b.quaternion);
+    b.quaternion.copy(f.base).multiply(qd.setFromEuler(ev.set(x, y, z))); f.last.copy(b.quaternion); f.on = true;
+  }
+  function unbend(r){ for(var n in r.fix){ var f = r.fix[n]; if(f.on){ var b = r.p.bones[n]; if(b.quaternion.equals(f.last)) b.quaternion.copy(f.base); f.on = false; } } }
+  var RUN_D = 16/24;
+  function posePerson(st, ph, t, amt, k){
+    var r = this, p = r.p, dt = r.lt == null ? 0 : t - r.lt; r.lt = t; if(!(dt > 0 && dt < 0.2)) dt = 0;
+    var dph = r.lph == null ? 0 : ph - r.lph; r.lph = ph;
+    var fade = k >= 1 ? 0 : 0.12, a, pitch = 0, dy = 0;
+    if(st !== r.state){
+      unbend(r);
+      if(st === 'run') p.play('Run', fade);
+      else if(st === 'jump'){ p.play('Jump', fade, {speed:0}); a = action(p, 'Jump'); if(a) a.time = 13/24; }
+      else if(st === 'fly'){ p.play('Jump', fade, {speed:0}); a = action(p, 'Jump'); if(a) a.time = 8/24; }
+      else if(st === 'ready'){ p.play('Jump', fade, {speed:0}); a = action(p, 'Jump'); if(a) a.time = 4/24; }
+      else if(st === 'slide') p.play('Drive', fade*0.7, {loop:true, speed:0.6});
+      else if(st === 'trip') p.play('Fall', fade*0.7, {speed:1.5});
+      else if(st === 'cheer') p.play('Cheer', fade);
+      else if(st === 'tired') p.play('Sad', fade*2);
+      else p.play('Idle', fade*2);
+      r.state = st;
+    }
+    if(st === 'run'){ var sp = dt > 0 ? dph/(PI*2)*RUN_D/dt : 1; p.play('Run', 0, {speed:sp < 0 ? 0 : sp > 3.5 ? 3.5 : sp}); pitch = 0.04 + 0.12*amt; }
+    else if(st === 'trip'){ pitch = 1.2; dy = -0.42*p.info.hipY; }
+    else if(st === 'fly'){ pitch = 1.05; dy = 0.15; }
+    else if(st === 'ready'){ pitch = 0.3; }
+    p.update(dt);
+    if(st === 'slide'){ bend(r, 'Spine', -0.5, 0, 0); bend(r, 'Chest', -0.3, 0, 0); bend(r, 'Head', 0.6, 0, 0); bend(r, 'UpperArm.L', 2.0, 0, 0.5); bend(r, 'LowerArm.L', 0.5, 0, 0); bend(r, 'UpperArm.R', 0.2, 0, -0.9); bend(r, 'UpperLeg.R', 0.5, 0, 0); bend(r, 'LowerLeg.R', 1.2, 0, 0); }
+    else if(st === 'jump'){ bend(r, 'UpperLeg.L', -0.95, 0, 0); bend(r, 'LowerLeg.L', 0.75, 0, 0); bend(r, 'UpperLeg.R', 1.1, 0, 0); bend(r, 'LowerLeg.R', 0.3, 0, 0); bend(r, 'UpperArm.R', 0, 0, 1.3); bend(r, 'Chest', 0.15, 0, 0); }
+    else if(st === 'ready'){ bend(r, 'UpperLeg.L', -0.5, 0, 0); bend(r, 'LowerLeg.L', 0.25, 0, 0); bend(r, 'UpperLeg.R', 0.35, 0, 0); bend(r, 'UpperArm.L', -1.1, 0, 0); bend(r, 'LowerArm.L', -0.9, 0, 0); bend(r, 'Head', -0.35, 0, 0); }
+    var cu = r.cu; cu[0] += (pitch - cu[0])*k; cu[1] += (dy - cu[1])*k;
+    r.tilt.rotation.x = cu[0]; r.tilt.position.y = p.info.hipY + cu[1];
+    if(r.prop) r.prop.rotation.y = t*18;
+  }
+
+  // ---- an alien from this game's own .glb
+  function alien(kind, opt){
+    var P = alienProto[kind], sc = MM.clone(P.scene), r = {kind:kind === 'skitter' ? 'skitter' : 'alien', model:true, id:kind, style:kind};
+    if(opt && opt.ghost) sc.traverse(function(o){ if(o.isSkinnedMesh) o.material = ghostMaterial(); });
+    r.root = new T.Group(); r.g = new T.Group(); r.root.add(r.g); r.baseScale = 1; r.tilt = new T.Group(); r.g.add(r.tilt); r.tilt.add(sc); r.h = P.info.height || 1.8;
+    r.mixer = new T.AnimationMixer(sc); r.acts = {}; for(var n in P.clips){ r.acts[n] = r.mixer.clipAction(P.clips[n]); }
+    r.acts.Jump.setLoop(T.LoopOnce, 1); r.acts.Jump.clampWhenFinished = true;
+    r.shadow = shadow(r.root, 0.5); if(opt && opt.ghost) r.shadow.visible = false;
+    r.stride = ASTRIDE[kind] || 1.2; r.runD = P.clips.Run.duration; r.cu = [0, 0]; r.state = null; r.pose = poseAlien;
+    return r;
+  }
+  var ACLIP = {run:'Run', jump:'Jump', fly:'Jump', slide:'Slide', trip:'Fall', cheer:'Cheer', tired:'Sad', ready:'Ready'};
+  function poseAlien(st, ph, t, amt, k){
+    var r = this, dt = r.lt == null ? 0 : t - r.lt; r.lt = t; if(!(dt > 0 && dt < 0.2)) dt = 0;
+    var dph = r.lph == null ? 0 : ph - r.lph; r.lph = ph;
+    if(st !== r.state){
+      var a = r.acts[ACLIP[st] || 'Idle'], prev = r.cur;
+      if(a !== prev){ a.reset(); a.enabled = true; a.setEffectiveWeight(1); a.timeScale = 1; if(prev){ if(k >= 1) prev.stop(); else a.crossFadeFrom(prev, 0.12, false); } a.play(); r.cur = a; }
+      r.state = st;
+    }
+    if(st === 'run'){ var sp = dt > 0 ? dph/(PI*2)*r.runD/dt : 1; r.cur.timeScale = sp < 0 ? 0 : sp > 3.5 ? 3.5 : sp; }
+    r.mixer.update(dt);
+    var pitch = st === 'fly' ? 0.9 : st === 'run' ? 0.06*amt : 0, cu = r.cu; cu[0] += (pitch - cu[0])*k; r.tilt.rotation.x = cu[0];
+  }
+
+  // family and Coach Courtnee cheering beside the course, in their everyday clothes (colors: optional setColors table)
+  EL.makeFan = function(id, colors){
+    if(EL.modelFor(id) !== 'person') return null;
+    var r = person(id, {}, {plain:true}); if(colors) r.p.setColors(colors);
+    r.shadow.scale.setScalar(0.42*r.baseScale); r.pose('cheer', 0, Math.random()*3, 0, 1);
+    return r;
+  };
+
   // build a runner by character id; opt.look overrides (Eli's customizing), opt.ghost makes a see-through one
   EL.makeRunner = function(id, opt){
     opt = opt || {};
-    var ch = EL.CH[id] || EL.CH.eli, r;
-    if(opt.ghost){ if(!ghostMat) ghostMat = new T.MeshBasicMaterial({color:0xa8e0ff, transparent:true, opacity:0.36, depthWrite:false}); curMat = function(){ return ghostMat; }; }
-    try{
-      if(ch.kind === 'skitter') r = skitter();
-      else { var L = {}, src = ch.kind ? ALIEN[ch.kind] : ch.look, k; for(k in src) L[k] = src[k]; if(opt.look) for(k in opt.look) L[k] = opt.look[k]; if(opt.ghost){ L.bib = null; } r = human(L); }
-    } finally { curMat = EL.mat; }
-    if(opt.ghost && r.shadow) r.shadow.visible = false;
+    var ch = EL.CH[id] || EL.CH.eli, r, L = {}, src = ch.kind ? ALIEN[ch.kind] : ch.look, k, kind = EL.modelFor(EL.CH[id] ? id : 'eli');
+    for(k in src) L[k] = src[k]; if(opt.look) for(k in opt.look) L[k] = opt.look[k]; if(opt.ghost){ L.bib = null; }
+    if(kind){ try{ r = kind === 'alien' ? alien(ch.kind, opt) : person(EL.CH[id] ? id : 'eli', L, opt); }catch(e){ r = null; if(window.console) console.warn('model for ' + id + ' failed, using the stand-in', e); } }
+    if(!r){
+      if(opt.ghost){ curMat = ghostMaterial; }
+      try{ if(ch.kind === 'skitter') r = skitter(); else r = human(L); } finally { curMat = EL.mat; }
+      if(opt.ghost && r.shadow) r.shadow.visible = false;
+    }
     r.id = id; return r;
   };
   // simple joggers for the bridge crowd: a few colours, shared by many
   EL.makeJogger = function(i){
     var tops = [0xff5fa2, 0x18a6a0, 0xf2c230, 0x3a8cff, 0xd42a2a, 0x3bb54a, 0xff8a1f, 0x7b3fd0], skins = [0xe6b58e, 0x8a5a3c, 0xd9a06b, 0xa9744c], hairs = [0x2a1a12, 0x6b4226, 0xd9a03a, 0x1c1c22], styles = ['short', 'long', 'curly', 'pigtails', 'spiky'];
-    return human({h:1.5 + (i*37 % 10)*0.04, build:0.85 + (i*13 % 5)*0.08, skin:skins[i % 4], hair:hairs[(i*3) % 4], style:styles[i % 5], top:tops[i % 8], shorts:0x2a2f3a, shoe:tops[(i + 3) % 8], noface:true});
+    var L = {h:1.5 + (i*37 % 10)*0.04, build:0.85 + (i*13 % 5)*0.08, skin:skins[i % 4], hair:hairs[(i*3) % 4], style:styles[i % 5], top:tops[i % 8], shorts:0x2a2f3a, shoe:tops[(i + 3) % 8], noface:true};
+    var who = ['tess', 'ravi', 'mo', 'tess', 'ravi'][i % 5];   // family models with their own hair in other colours: one draw call each
+    if(EL.modelFor(who)){ try{ return person(who, L, {}); }catch(e){} }
+    return human(L);
   };
 })();

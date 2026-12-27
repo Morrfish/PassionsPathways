@@ -107,6 +107,8 @@
   RP.dispose = function(){
     var G = this, sc = G.scene;
     sc.remove(G.C.group); sc.remove(G.fx.mesh); G.runners.forEach(function(r){ sc.remove(r.rig.root); }); if(G.ghost) sc.remove(G.ghost.rig.root);
+    var free = function(rig){ if(rig && rig.p && rig.p.dispose) rig.p.dispose(); else if(rig && rig.mixer) rig.mixer.stopAllAction(); };   // the Blender models own a palette texture and a material each
+    G.runners.forEach(function(r){ free(r.rig); }); if(G.ghost) free(G.ghost.rig); (G.C.fans || []).forEach(function(f){ free(f.rig); }); (G.C.joggers || []).forEach(function(j){ free(j.rig); });
     G.C.dispose(); G.fx.mesh.geometry.dispose(); sc.fog = null;
   };
 
@@ -374,6 +376,7 @@
     G.time += dt; G.t += dt;
     var slowK = G.slow ? 0.5 : 1; if(G.slow){ G.slow.t -= dt; if(G.slow.t <= 0) G.slow = null; }
     C.update(dt, G.time, slowK);
+    if(C.fans){ for(i = 0; i < C.fans.length; i++){ var fn = C.fans[i], fnear = false; for(var q2 = 0; q2 < G.humans.length; q2++){ var fd = fn.s - (C.loop ? G.humans[q2].dist % C.len : G.humans[q2].dist); if(fd > -25 && fd < 110) fnear = true; } fn.rig.root.visible = fnear; if(fnear) fn.rig.pose('cheer', 0, G.time + fn.t, 0, 0.3); } }
     if(C.joggers){ for(i = 0; i < C.joggers.length; i++){ var j = C.joggers[i]; j.ph += dt*j.sp*slowK/0.8*PI; var near = false; for(var q = 0; q < G.humans.length; q++){ var dd = j.s - G.humans[q].dist; if(dd > -15 && dd < 130) near = true; } j.mesh.visible = near; if(near) j.rig.pose('run', j.ph, G.time, 0.1, 1); } }
     for(i = 0; i < C.obs.length; i++){ var ob = C.obs[i]; if(ob.fly){ ob.fly += dt; ob.mesh.position.y += dt*(5 + ob.fly*3); ob.mesh.rotation.y += dt*3; if(ob.fly > 3){ ob.mesh.visible = false; ob.fly = 0; ob.on = false; } } }
     for(i = 0; i < C.picks.length; i++){ var p = C.picks[i]; if(p.alive && p.sp){ p.sp.position.y = p.by + Math.sin(G.time*3 + i)*0.12; } else if(p.back > 0){ p.back -= dt; if(p.back <= 0){ p.alive = true; p.sp.visible = true; } } }
