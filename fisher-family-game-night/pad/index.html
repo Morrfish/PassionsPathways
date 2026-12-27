@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#ba0c2f">
+<meta name="robots" content="noindex">
+<title>Phone controller - Fisher Family Game Night</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#16171c;color:#fff;font:16px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+button{font:inherit;color:inherit}
+/* ---- join screen ---- */
+#join{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:18px;text-align:center;background:radial-gradient(circle at 50% 20%,#3a0d18,#16171c 70%);touch-action:manipulation}
+#join h1{margin:0;font-size:24px}#join p{margin:0;color:#c9ccd2;max-width:26em}
+#code{font:800 44px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.18em;text-align:center;text-transform:uppercase;width:6.2em;padding:12px 4px 12px 14px;border-radius:14px;border:3px solid #a7b1b7;background:#fff;color:#1c1c22;-webkit-user-select:text;user-select:text}
+#code:focus{outline:4px solid #f2c400;border-color:#ba0c2f}
+#go{background:#ba0c2f;border:3px solid #fff;border-radius:14px;padding:12px 30px;font-weight:800;font-size:20px}
+#go:focus-visible{outline:4px solid #f2c400}
+#msg{min-height:1.4em;color:#ffd166;font-weight:700}
+/* ---- controller ---- */
+#pad{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;display:none;background:linear-gradient(#2a2c34,#191a20);transform-origin:0 0}
+#pad.on{display:block}
+#top{position:absolute;left:0;right:0;top:0;height:13%;display:flex;align-items:stretch;justify-content:space-between;gap:1.5%;padding:1% 2% 0}
+.sh{flex:1;max-width:17%;border:0;border-radius:0 0 14px 14px;background:#454854;font-weight:800;font-size:min(4.2vh,18px);box-shadow:inset 0 -4px 0 rgba(0,0,0,.35)}
+#info{flex:2;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:min(3.6vh,14px);color:#c9ccd2;overflow:hidden;white-space:nowrap}
+#info b{font-size:min(5vh,19px);color:#fff}#info.bad b{color:#ffd166}
+.zone{position:absolute;top:15%;bottom:2%}
+#dz{left:2%;width:23%}#sz{left:25%;width:23%}#mz{left:48%;width:12%}#bz{right:1%;width:38%}
+.ctl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100%,62vh);aspect-ratio:1}
+/* d-pad */
+#dpad .d{position:absolute;background:#454854;border:0;box-shadow:inset 0 -4px 0 rgba(0,0,0,.35)}
+#dpad .u{left:34%;top:2%;width:32%;height:34%;border-radius:12px 12px 0 0}#dpad .dn{left:34%;bottom:2%;width:32%;height:34%;border-radius:0 0 12px 12px}
+#dpad .l{left:2%;top:34%;width:34%;height:32%;border-radius:12px 0 0 12px}#dpad .r{right:2%;top:34%;width:34%;height:32%;border-radius:0 12px 12px 0}
+#dpad .c{left:34%;top:34%;width:32%;height:32%;background:#454854;position:absolute}
+#dpad .d:after{content:"";position:absolute;left:50%;top:50%;border:9px solid transparent;transform:translate(-50%,-50%)}
+#dpad .u:after{border-bottom-color:#fff;margin-top:-5px}#dpad .dn:after{border-top-color:#fff;margin-top:5px}#dpad .l:after{border-right-color:#fff;margin-left:-5px}#dpad .r:after{border-left-color:#fff;margin-left:5px}
+/* stick */
+#stick{border-radius:50%;background:radial-gradient(circle,#30323b 55%,#22242b);border:3px solid #555967}
+#knob{position:absolute;left:50%;top:50%;width:46%;height:46%;margin:-23% 0 0 -23%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#d9dde2,#8d949c);box-shadow:0 4px 10px rgba(0,0,0,.5);pointer-events:none}
+/* face buttons */
+#face .f{position:absolute;width:36%;height:36%;border-radius:50%;border:3px solid rgba(255,255,255,.85);font-weight:800;font-size:min(9vh,30px);box-shadow:inset 0 -5px 0 rgba(0,0,0,.3)}
+#face .a{left:32%;bottom:0;background:#2e9e4f}#face .b{right:0;top:32%;background:#ba0c2f}#face .x{left:0;top:32%;background:#2f6fd0}#face .y{left:32%;top:0;background:#d9a200}
+/* middle */
+#mz{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9%}
+.mid{width:92%;border:0;border-radius:999px;background:#454854;padding:9% 0;font-weight:700;font-size:min(3.6vh,13px);box-shadow:inset 0 -3px 0 rgba(0,0,0,.35)}
+#leave{background:none;color:#a7b1b7;text-decoration:underline;box-shadow:none;font-weight:400}
+.down{filter:brightness(1.7)}.f.down,.sh.down,.mid.down,.d.down{transform:translateY(2px)}
+</style>
+</head>
+<body>
+<div id="join">
+  <h1>Phone controller</h1>
+  <p>Type the 4-letter code shown on the game screen.</p>
+  <input id="code" maxlength="4" inputmode="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Room code">
+  <button id="go" type="button">Join</button>
+  <div id="msg" role="status"></div>
+  <p>Hold your phone sideways. Keep this page open while you play.</p>
+</div>
+
+<div id="pad" aria-label="Game controller">
+  <div id="top">
+    <button class="sh" data-b="6" type="button">LT</button><button class="sh" data-b="4" type="button">LB</button>
+    <div id="info"><b id="who">Controller</b><span id="what"></span></div>
+    <button class="sh" data-b="5" type="button">RB</button><button class="sh" data-b="7" type="button">RT</button>
+  </div>
+  <div class="zone" id="dz"><div class="ctl" id="dpad"><div class="c"></div>
+    <button class="d u" data-b="12" type="button" aria-label="Up"></button><button class="d dn" data-b="13" type="button" aria-label="Down"></button>
+    <button class="d l" data-b="14" type="button" aria-label="Left"></button><button class="d r" data-b="15" type="button" aria-label="Right"></button></div></div>
+  <div class="zone" id="sz"><div class="ctl" id="stick" aria-label="Stick"><div id="knob"></div></div></div>
+  <div class="zone" id="mz">
+    <button class="mid" data-b="9" type="button">START</button>
+    <button class="mid" data-b="8" type="button">SELECT</button>
+    <button class="mid" id="leave" type="button">Leave</button>
+  </div>
+  <div class="zone" id="bz"><div class="ctl" id="face">
+    <button class="f y" data-b="3" type="button">Y</button><button class="f x" data-b="2" type="button">X</button>
+    <button class="f b" data-b="1" type="button">B</button><button class="f a" data-b="0" type="button">A</button></div></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var RELAY = 'wss://ffgn-pad.macknmorris.workers.dev/room/';
+  var $ = function (id) { return document.getElementById(id); };
+  var pad = $('pad'), join = $('join'), codeIn = $('code'), msg = $('msg');
+  var ws = null, room = '', want = false, retry = 0, timer = 0, beat = 0, hostOn = false, seatN = 0;
+  var key; try { key = sessionStorage.getItem('ffgn-pad-key'); if (!key) { key = Math.random().toString(36).slice(2, 12); sessionStorage.setItem('ffgn-pad-key', key); } } catch (e) { key = Math.random().toString(36).slice(2, 12); }
+
+  // ---------- what is pressed ----------
+  var bits = 0, ax = [0, 0], lastSent = '', lastT = 0, sendT = 0;
+  function pack() { return bits + ',' + Math.round(ax[0] * 100) + ',' + Math.round(ax[1] * 100) + ',0,0'; }
+  function send(now) {
+    var s = pack(); if (s === lastSent && !now) return;
+    var t = performance.now();
+    if (!now && t - lastT < 28) { clearTimeout(sendT); sendT = setTimeout(send, 30); return; }
+    lastT = t; lastSent = s; if (ws && ws.readyState === 1) try { ws.send(s); } catch (e) {}
+  }
+  function buzz(n) { try { if (navigator.vibrate) navigator.vibrate(n || 12); } catch (e) {} }
+
+  // the controller is always drawn sideways, even if the phone itself stays upright
+  var turned = false;
+  function fit() {
+    var w = window.innerWidth, h = window.innerHeight; turned = h > w;
+    if (turned) { pad.style.width = h + 'px'; pad.style.height = w + 'px'; pad.style.transform = 'translateX(' + w + 'px) rotate(90deg)'; }
+    else { pad.style.width = ''; pad.style.height = ''; pad.style.transform = ''; }
+  }
+  addEventListener('resize', fit); addEventListener('orientationchange', function () { setTimeout(fit, 250); }); fit();
+
+  // ---------- buttons: every finger is tracked on its own, and sliding from one button to the next works ----------
+  var fingers = {};   // pointerId -> button number (or 'stick')
+  function btnAt(x, y) { var e = document.elementFromPoint(x, y); while (e && e !== pad) { if (e.dataset && e.dataset.b !== undefined) return e; e = e.parentNode; } return null; }
+  function setBtn(n, on, el) { var m = 1 << n; if (on) bits |= m; else bits &= ~m; if (el) el.classList.toggle('down', on); }
+  function elOf(n) { return pad.querySelector('[data-b="' + n + '"]'); }
+  function refresh() {   // rebuild bits from the fingers that are down
+    var held = {}; for (var k in fingers) if (fingers[k] !== 'stick' && fingers[k] != null) held[fingers[k]] = 1;
+    for (var n = 0; n < 17; n++) { var on = !!held[n]; if (!!(bits & (1 << n)) !== on) setBtn(n, on, elOf(n)); }
+  }
+  var stick = $('stick'), knob = $('knob');
+  function stickMove(x, y) {
+    var r = stick.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, R = Math.min(r.width, r.height) * 0.36;
+    var dx = (x - cx) / R, dy = (y - cy) / R; if (turned) { var t = dx; dx = dy; dy = -t; }
+    var m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; }
+    ax[0] = Math.abs(dx) < 0.12 ? 0 : dx; ax[1] = Math.abs(dy) < 0.12 ? 0 : dy;
+    knob.style.transform = 'translate(' + (dx * 55) + '%,' + (dy * 55) + '%)'; send();
+  }
+  function stickUp() { ax[0] = ax[1] = 0; knob.style.transform = ''; send(true); }
+  pad.addEventListener('pointerdown', function (e) {
+    e.preventDefault(); wake();
+    if (e.target === $('leave')) return;
+    var r = stick.getBoundingClientRect();
+    if (e.clientX >= r.left - 10 && e.clientX <= r.right + 10 && e.clientY >= r.top - 10 && e.clientY <= r.bottom + 10 && !btnAt(e.clientX, e.clientY)) { fingers[e.pointerId] = 'stick'; stickMove(e.clientX, e.clientY); return; }
+    var b = btnAt(e.clientX, e.clientY); fingers[e.pointerId] = b ? +b.dataset.b : null; if (b) buzz(); refresh(); send(true);
+  });
+  pad.addEventListener('pointermove', function (e) {
+    if (!(e.pointerId in fingers)) return; e.preventDefault();
+    if (fingers[e.pointerId] === 'stick') { stickMove(e.clientX, e.clientY); return; }
+    var b = btnAt(e.clientX, e.clientY), n = b ? +b.dataset.b : null;
+    if (n !== fingers[e.pointerId]) { fingers[e.pointerId] = n; refresh(); send(true); }
+  });
+  function up(e) { if (!(e.pointerId in fingers)) return; var was = fingers[e.pointerId]; delete fingers[e.pointerId]; if (was === 'stick') stickUp(); else { refresh(); send(true); } }
+  pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up);
+  ['contextmenu', 'gesturestart', 'dblclick', 'selectstart'].forEach(function (t) { document.addEventListener(t, function (e) { e.preventDefault(); }); });
+  document.addEventListener('touchmove', function (e) { if (pad.classList.contains('on')) e.preventDefault(); }, { passive: false });
+  function letGo() { fingers = {}; refresh(); stickUp(); }
+  addEventListener('blur', letGo); document.addEventListener('visibilitychange', function () { if (document.hidden) letGo(); else if (want && !ws) connect(); });
+
+  // keep the screen awake while playing
+  var lock = null;
+  function wake() { if (lock || !navigator.wakeLock) return; navigator.wakeLock.request('screen').then(function (l) { lock = l; l.addEventListener('release', function () { lock = null; }); }).catch(function () {}); }
+
+  // ---------- the room ----------
+  function show() {
+    var info = $('info'), ok = ws && ws.readyState === 1;
+    info.classList.toggle('bad', !ok || !hostOn);
+    $('who').textContent = !ok ? 'Reconnecting\u2026' : !hostOn ? 'Waiting for the game' : seatN ? 'Controller ' + seatN : 'Connected';
+    $('what').textContent = 'Room ' + room;
+  }
+  function connect() {
+    if (!want || ws) return; var s;
+    try { s = new WebSocket(RELAY + room + '?role=pad&k=' + key); } catch (e) { again(); return; }
+    ws = s; msg.textContent = 'Connecting\u2026';
+    s.onopen = function () { retry = 0; clearInterval(beat); beat = setInterval(function () { try { s.send('p'); } catch (e) {} }, 20000); };
+    s.onmessage = function (ev) {
+      var m = String(ev.data); if (m === 'p' || m[0] !== '{') return; var o; try { o = JSON.parse(m); } catch (e) { return; }
+      if (o.t === 'you') { hostOn = !!o.host; join.style.display = 'none'; pad.classList.add('on'); fit(); lastSent = ''; send(true); try { history.replaceState(null, '', '?r=' + room); } catch (e) {} }
+      else if (o.t === 'host') { hostOn = !!o.on; if (hostOn) { lastSent = ''; send(true); } }
+      else if (o.t === 'seat') { hostOn = true; if (o.n !== seatN) { seatN = o.n; buzz(40); } }
+      else if (o.t === 'buzz') buzz(o.ms || 60);
+      else if (o.t === 'full') { want = false; back('That room already has 8 phones.'); }
+      show();
+    };
+    s.onclose = function (ev) { if (ws !== s) return; ws = null; clearInterval(beat); if (ev.code === 4003) { want = false; back('This phone joined again in another tab.'); return; } show(); again(); };
+    s.onerror = function () {};
+  }
+  function again() { if (!want) return; clearTimeout(timer); timer = setTimeout(connect, Math.min(6000, 500 * Math.pow(1.7, retry++))); if (retry > 4 && !pad.classList.contains('on')) msg.textContent = 'Still trying\u2026 check the code and your Wi-Fi.'; }
+  function back(text) { want = false; clearTimeout(timer); var s = ws; ws = null; if (s) try { s.close(1000); } catch (e) {} pad.classList.remove('on'); join.style.display = ''; msg.textContent = text || ''; letGo(); }
+  function start() {
+    var c = codeIn.value.toUpperCase().replace(/[^A-Z]/g, ''); codeIn.value = c;
+    if (c.length !== 4) { msg.textContent = 'The code is 4 letters.'; codeIn.focus(); return; }
+    room = c; want = true; retry = 0; seatN = 0; codeIn.blur(); wake(); connect();
+  }
+  $('go').addEventListener('click', start);
+  codeIn.addEventListener('input', function () { codeIn.value = codeIn.value.toUpperCase().replace(/[^A-Z]/g, ''); msg.textContent = ''; });
+  codeIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') start(); });
+  $('leave').addEventListener('click', function () { back(''); try { history.replaceState(null, '', location.pathname); } catch (e) {} });
+  var q = /[?&]r=([A-Za-z]{4})/.exec(location.search);
+  if (q) { codeIn.value = q[1].toUpperCase(); start(); } else setTimeout(function () { codeIn.focus(); }, 200);
+})();
+</script>
+</body>
+</html>

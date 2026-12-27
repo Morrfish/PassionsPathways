@@ -54,7 +54,9 @@ header .pennant{width:auto;height:clamp(40px,6vw,58px);transform:rotate(-8deg);m
 header img{width:clamp(54px,11vw,84px);height:auto;flex:none}
 header h1{font-family:var(--block);font-weight:400;font-size:clamp(22px,5.2vw,44px);line-height:1;margin:0;letter-spacing:.03em;text-transform:uppercase}
 header h1 span{display:block;font-size:.5em;color:var(--gray);letter-spacing:.14em}
-#tobyToggle{margin-left:auto;flex:none;background:#fff;color:var(--ink);border:3px solid var(--gray);border-radius:999px;
+#padBtn{margin-left:auto}
+@media(max-width:620px){#padBtn span+span{display:none}}
+#tobyToggle,#padBtn{flex:none;background:#fff;color:var(--ink);border:3px solid var(--gray);border-radius:999px;
   padding:.4em .9em;font-weight:bold;font-size:clamp(13px,2.6vw,16px);display:flex;align-items:center;gap:.4em}
 #tobyToggle img{width:1.6em;height:1.6em;object-fit:contain}
 #tobyToggle[aria-pressed="false"]{background:#d9dde0;color:#3a4247}
@@ -164,6 +166,7 @@ dialog::backdrop{background:#000b}
     <img src="art/logo.webp" alt="" width="514" height="512">
     <h1>Fisher Family <span>Game Night</span></h1>
     <img class="pennant" src="art/bits/pennant.webp" alt="" width="168" height="150">
+    <button id="padBtn" type="button" onclick="window.FFGNPad&&FFGNPad.open()"><span aria-hidden="true">&#128241;</span><span>Phone controllers</span></button>
     <button id="tobyToggle" type="button" aria-pressed="true"><img src="art/toby/face.webp" alt=""><span>Toby: on</span></button>
   </header>
   <main>
@@ -194,6 +197,7 @@ dialog::backdrop{background:#000b}
   </div>
 </dialog>
 
+<script src="pad/host.js" data-merge></script>
 <script src="games.js"></script>
 <script>
 (function(){
