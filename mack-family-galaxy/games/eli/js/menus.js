@@ -18,12 +18,13 @@
       '<div class="menu"><button class="btn go wide" data-a="story" data-f="1">' + (S.won >= 20 ? 'Story Map' : started ? 'Continue Story' : 'Start Story') + '</button>' +
       '<button class="btn" data-a="quick">Quick Race</button><button class="btn" data-a="tt">Time Trial</button><button class="btn" data-a="endless">Endless Run</button><button class="btn" data-a="2p">2 Players</button>' +
       '<button class="btn alt" data-a="train">Training</button><button class="btn alt" data-a="locker">Locker</button><button class="btn alt wide" data-a="how">How to Play</button></div>' +
-      '<button class="btn alt sm snd" data-a="snd">Sound: ' + (EL.muted ? 'Off' : 'On') + '</button><button class="btn alt sm lib" data-a="lib">&#9664; Back to the library</button>' + wallet();
+      '<button class="btn alt sm snd" data-a="snd">Sound: ' + (EL.muted ? 'Off' : 'On') + '</button>' + (window.MackPad ? '<button class="btn alt sm ph" data-a="phone">Phone controller</button>' : '') + '<button class="btn alt sm lib" data-a="lib">&#9664; Back to the library</button>' + wallet();
     on(elx, 'button', function(b){ var a = b.getAttribute('data-a'); EL.sfx('click');
       if(a === 'story'){ ses.mode = 'story'; ses.chars = ['eli']; ses.victory = false; ses.sel = Math.min(S.won, 19); EL.show('map'); }
       else if(a === 'quick' || a === 'tt' || a === 'endless' || a === '2p'){ ses.mode = a; ses.chars = []; ses.victory = false; EL.show('who', 0); }
       else if(a === 'train') EL.show('train', 'title'); else if(a === 'locker') EL.show('locker', 'title'); else if(a === 'how') EL.show('how');
       else if(a === 'snd'){ EL.setMute(!EL.muted); b.textContent = 'Sound: ' + (EL.muted ? 'Off' : 'On'); if(!EL.muted) EL.music('menu'); }
+      else if(a === 'phone') EL.show('phone');
       else if(a === 'lib'){ location.href = '../../#shelf'; } });
     EL.preview({id:'eli', rect:[0.03, 0.2, 0.42, 0.9], pose:'run'}); EL.music('menu');
   }, back:function(){}};
@@ -219,7 +220,8 @@
       '<h3>Controls</h3><div><b>Keyboard:</b> <kbd>A</kbd> <kbd>D</kbd> or arrows steer, <kbd>W</kbd> / <kbd>Space</kbd> jump, <kbd>S</kbd> slide, hold <kbd>Shift</kbd> to sprint, <kbd>E</kbd> or <kbd>Enter</kbd> uses a power-up, <kbd>P</kbd> pauses.</div>' +
       '<div><b>Controller:</b> stick or d-pad steers, <i class="gl gA">A</i> jump, <i class="gl gB">B</i> slide, hold <i class="gl gX">X</i> or RT to sprint, <i class="gl gY">Y</i> uses a power-up, Start pauses.</div>' +
       '<div><b>Phone or tablet:</b> drag the left pad to steer. JUMP, SLIDE, hold SPRINT, and USE for power-ups are on the right.</div>' +
-      '<div><b>Two players:</b> Player 1 uses <kbd>A</kbd> <kbd>D</kbd> <kbd>W</kbd> <kbd>S</kbd>, left <kbd>Shift</kbd>, <kbd>E</kbd>. Player 2 uses the arrow keys, right <kbd>Shift</kbd>, <kbd>Enter</kbd>. Or plug in two controllers.</div>' +
+      '<div><b>Two players:</b> Player 1 uses <kbd>A</kbd> <kbd>D</kbd> <kbd>W</kbd> <kbd>S</kbd>, left <kbd>Shift</kbd>, <kbd>E</kbd>. Player 2 uses the arrow keys, right <kbd>Shift</kbd>, <kbd>Enter</kbd>. Or plug in two controllers, or use two phones.</div>' +
+      '<div><b>Phone as a controller:</b> pick Phone controller on the first screen (or press <kbd>F2</kbd>), then scan the square with a phone. It can be a gamepad, or you can tilt it to steer.</div>' +
       '<h3>Running smart</h3><div><b>The start:</b> tap JUMP in time with the four beats (3, 2, 1, GO) for a perfect launch.</div>' +
       '<div><b>Stamina:</b> sprinting drains the green bar. Run it empty and you are out of breath for a moment. Save some for the end!</div>' +
       '<div><b>Drafting:</b> run right behind someone and the bar turns blue: sprinting costs half as much.</div>' +
@@ -232,11 +234,28 @@
     on(elx, 'button', function(){ EL.sfx('click'); EL.show('title'); });
   }, back:function(){ EL.show('title'); }};
 
+  // ---------------- phones as controllers: join with a code, and pick buttons or tilt
+  SCR.phone = {build:function(elx){
+    var tilt = EL.phoneStyle(), n = window.MackPad ? MackPad.count() : 0;
+    elx.innerHTML = '<h2>Phone Controller</h2><div class="how phn">' +
+      '<div><b>Any phone can be the controller.</b> Pick Connect a phone, then scan the square with the phone (or type the 4 letter code on it). ' + (n ? '<b>' + n + (n === 1 ? ' phone is' : ' phones are') + ' in.</b>' : '') + ' In a two player race, phone 1 is Player 1 and phone 2 is Player 2.</div>' +
+      '<div><b>' + (tilt ? 'Tilt style:' : 'Buttons style:') + '</b> ' + (tilt ? 'tilt the phone left and right to steer. Hold it level to run straight. Big JUMP and SLIDE buttons, plus Use (power-up) and Sprint.' : 'the stick or d-pad steers, <i class="gl gA">A</i> jump, <i class="gl gB">B</i> slide, hold <i class="gl gX">X</i> to sprint, <i class="gl gY">Y</i> uses a power-up, Start pauses.') + '</div>' +
+      '</div><div class="row"><button class="btn alt sm bk" data-a="back">&#9664; Back</button><button class="btn" data-a="style"' + (SCR.phone.keep ? ' data-f="1"' : '') + '>Style: ' + (tilt ? 'Tilt to steer' : 'Buttons') + '</button><button class="btn go" data-a="join"' + (SCR.phone.keep ? '' : ' data-f="1"') + '>Connect a phone</button></div>';
+    SCR.phone.keep = false;
+    on(elx, '[data-a]', function(b){ var a = b.getAttribute('data-a');
+      if(a === 'back'){ EL.sfx('back'); EL.show('title'); }
+      else if(a === 'style'){ EL.sfx('click'); EL.phoneStyle(!tilt); SCR.phone.keep = true; EL.show('phone'); }
+      else { EL.sfx('click'); if(window.MackPad) MackPad.open(); } });
+  }, back:function(){ EL.show('title'); }};
+  if(window.MackPad) MackPad.on('change', function(){ if(A.cur === 'phone' && !A.over && !MackPad.isOpen()) EL.show('phone'); });
+  if(window.MackPad) MackPad.on('close', function(){ if(A.cur === 'phone' && !A.over) EL.show('phone'); });
+
   // ---------------- pause
   SCR.pause = {build:function(elx){
-    elx.innerHTML = '<div class="box"><h2>Paused</h2><button class="btn go" data-a="go" data-f="1">Keep Running</button><button class="btn" data-a="again">Start Over</button><button class="btn alt" data-a="snd">Sound: ' + (EL.muted ? 'Off' : 'On') + '</button><button class="btn alt" data-a="quit">Quit Race</button></div>';
+    elx.innerHTML = '<div class="box"><h2>Paused</h2><button class="btn go" data-a="go" data-f="1">Keep Running</button><button class="btn" data-a="again">Start Over</button><button class="btn alt" data-a="snd">Sound: ' + (EL.muted ? 'Off' : 'On') + '</button>' + (window.MackPad ? '<button class="btn alt" data-a="phone">Phone controller</button>' : '') + '<button class="btn alt" data-a="quit">Quit Race</button></div>';
     on(elx, 'button', function(b){ var a = b.getAttribute('data-a'); EL.sfx('click');
       if(a === 'go') EL.pause(false); else if(a === 'snd'){ EL.setMute(!EL.muted); b.textContent = 'Sound: ' + (EL.muted ? 'Off' : 'On'); }
+      else if(a === 'phone'){ if(window.MackPad) MackPad.open(); }
       else if(a === 'again'){ var cfg = A.lastCfg; EL.over(null); EL.endRace(); EL.startRace({def:cfg.def, mode:cfg.mode, chars:cfg.chars, victory:cfg.victory, ease:cfg.ease}); }
       else { var mode = A.lastCfg.mode; EL.over(null); EL.endRace(); EL.music('menu'); if(mode === 'story') EL.show('map'); else if(mode === 'endless') EL.show('title'); else EL.show('quick'); } });
     EL.setHint('<i class="gl gA">A</i> Pick &nbsp; <i class="gl gB">B</i> Keep running');

@@ -171,6 +171,12 @@ body.touch .pad{background:linear-gradient(transparent,color-mix(in srgb,var(--c
 #spHint.on{display:block}
 body.touch #spHint{display:none!important}
 #spHint .gp{display:none}body.gp #spHint .gp{display:inline}body.gp #spHint .kb{display:none}
+/* a phone is the bass (MackPad): no on-screen lane buttons while it is the input in use */
+html.mackpad-active #pads,html.mackpad-active #spBtn{display:none!important}
+#spHint .ph{display:none}html.mackpad-active #spHint .ph{display:inline}html.mackpad-active #spHint .kb,html.mackpad-active #spHint .gp{display:none!important}
+html.mackpad-active body.touch #spHint.on{display:block!important}
+body.nophone .phoneBtn{display:none!important}
+.btn.phoneBtn.linked{border-color:var(--tl)}
 #rotate{display:none}
 @media (orientation:portrait){
   #s-title{padding-right:calc(12px + var(--sr));justify-content:flex-start;padding-top:calc(88px + var(--st));background-position:78% center}
@@ -226,6 +232,7 @@ body.touch #spHint{display:none!important}
     <button class="btn nav" data-go="players">Players</button>
     <button class="btn nav" data-go="shop">Merch Table</button>
     <button class="btn nav" data-go="jam">Jam Room</button>
+    <button class="btn nav phoneBtn" id="btnPhone">Use your phone as the bass</button>
     <button class="btn nav" data-go="options">Options and How to Play</button>
     <a class="btn sm ghost nav" href="../../#shelf">&larr; Back to the library</a>
   </div>
@@ -248,7 +255,7 @@ body.touch #spHint{display:none!important}
     <div class="who"><span id="setupFace"></span><div class="t"><b id="setupWho"></b><br><small id="setupInst"></small></div><button class="btn sm nav" id="setupChange">Change player</button></div>
     <div class="lbl">How hard?</div>
     <div class="opts" id="setupDiff"></div>
-    <div class="opts"><button class="btn sm nav" id="setupNofail"></button><button class="btn sm nav" id="setupSpeed"></button></div>
+    <div class="opts"><button class="btn sm nav" id="setupNofail"></button><button class="btn sm nav" id="setupSpeed"></button><button class="btn sm nav phoneBtn" id="setupPhone">Phone bass</button></div>
     <button class="btn gold nav" id="setupPlay">Play!</button>
     <p class="hint" id="setupHint"></p>
   </div>
@@ -277,9 +284,9 @@ body.touch #spHint{display:none!important}
 </section>
 
 <section class="screen dim" id="s-calib">
-  <div class="top"><button class="btn sm ghost nav" data-back>&larr; Back</button><h2>Sound Delay</h2></div>
+  <div class="top"><button class="btn sm ghost nav" data-back>&larr; Back</button><h2 id="calTitle">Sound Delay</h2></div>
   <div class="panel" style="margin:auto">
-    <p>Some speakers and TVs play sound a little late. Press <b>Start</b>, listen to the clicks, and tap along with every click (any lane button, the big button below, or A).</p>
+    <p id="calText">Some speakers and TVs play sound a little late. Press <b>Start</b>, listen to the clicks, and tap along with every click (any lane button, the big button below, or A).</p>
     <div id="calDots"></div>
     <h3 id="calNow"></h3>
     <div class="rowb"><button class="btn sm nav" id="calMinus">Earlier (-10)</button><button class="btn gold nav" id="calStart">Start</button><button class="btn sm nav" id="calPlus">Later (+10)</button></div>
@@ -308,7 +315,7 @@ body.touch #spHint{display:none!important}
     <div id="turn"></div><div id="banner"></div><div id="judge"></div><div id="count"></div>
     <div id="pads"></div>
     <button id="spBtn">STAR POWER</button>
-    <div id="spHint">Star Power is ready! Press <span class="kb">Space</span><span class="gp">Y</span></div>
+    <div id="spHint">Star Power is ready! Press <span class="kb">Space</span><span class="gp">Y</span><span class="ph">Star Power on the phone</span></div>
   </div>
 </section>
 
@@ -319,6 +326,7 @@ body.touch #spHint{display:none!important}
       <button class="btn nav" id="pzJam">Finish and save my jam</button>
       <button class="btn nav" id="pzRestart">Start the song over</button>
       <button class="btn nav" id="pzSound"></button>
+      <button class="btn nav phoneBtn" id="pzPhone">Use your phone as the bass</button>
       <button class="btn ghost nav" id="pzQuit">Quit the song</button>
     </div>
   </div>
@@ -335,18 +343,20 @@ body.touch #spHint{display:none!important}
   <div class="panel"><span id="popPic"></span><h2 id="popTitle"></h2><p id="popText"></p><div class="rowb" id="popBtns"></div></div>
 </section>
 
+<script src="../../pad/host.js?v=1" data-game="Karah and the Cosmic Low End" data-layout="bass" data-launcher="off" data-corner="bl"></script>
 <script src="three.min.js?v=1"></script>
 <script src="sprites/have.js?v=3"></script>
 <script src="tex/band.js?v=3"></script>
 <script>if(location.protocol==="file:"){document.write('<script src="tex/pack.js?v=4"><\/script><script src="models/pack.js?v=1"><\/script>');}</script>
-<script src="js/core.js?v=4"></script>
+<script src="js/core.js?v=5"></script>
 <script src="js/models.js?v=2"></script>
 <script src="js/songs.js?v=1"></script>
 <script src="js/data.js?v=1"></script>
 <script src="js/audio.js?v=1"></script>
 <script src="js/band.js?v=4"></script>
 <script src="js/stage.js?v=4"></script>
-<script src="js/game.js?v=2"></script>
-<script src="js/menus.js?v=1"></script>
+<script src="js/game.js?v=3"></script>
+<script src="js/menus.js?v=2"></script>
+<script src="js/phone.js?v=1"></script>
 </body>
 </html>

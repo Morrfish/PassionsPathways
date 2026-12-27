@@ -91,9 +91,11 @@
     var list = focusables(); if(!list.length) return;
     var cur = A.focus && list.indexOf(A.focus) >= 0 ? A.focus : null;
     if(!cur){ setFocus(list[0]); return; }
-    var r = cur.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2, best = null, bs = 1e9;
+    var r = cur.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2, best = null, bs = 1e9, side = cur.classList.contains('stop');
     for(var i = 0; i < list.length; i++){ var b = list[i]; if(b === cur) continue; var q = b.getBoundingClientRect(), x = q.left + q.width/2, y = q.top + q.height/2, ax = (x - cx)*dx + (y - cy)*dy, off = dx ? Math.max(0, Math.max(q.top - r.bottom, r.top - q.bottom)) : Math.max(0, Math.max(q.left - r.right, r.left - q.right));
-      if(ax < 4) continue; var sc = ax + off*2.2 + (Math.abs((x - cx)*dy) + Math.abs((y - cy)*dx))*0.05; if(sc < bs){ bs = sc; best = b; } }
+      if(ax < 4) continue; var sc = ax + off*2.2 + (Math.abs((x - cx)*dy) + Math.abs((y - cy)*dx))*0.05;
+      if(off > 0 && !side && b.parentNode === cur.parentNode) sc += 1e5;   // in a grid of buttons, one in the same row or column wins over a wide one in the next row
+      if(sc < bs){ bs = sc; best = b; } }
     if(best){ setFocus(best); EL.sfx('click'); }
   }
   function press(){ var b = A.focus; if(b && !b.disabled && document.body.contains(b) && b.offsetParent !== null) b.click(); else { var l = focusables(); if(l.length) setFocus(l[0]); } }
@@ -127,35 +129,72 @@
   window.addEventListener('blur', function(){ keys = {}; if(inRace() && A.race.state === 'run') EL.pause(true); });
   document.addEventListener('visibilitychange', function(){ if(document.hidden && inRace()) EL.pause(true); });
 
-  // controllers
-  var padPrev = [{}, {}], navT = 0, navDir = '';
+  // controllers (real ones, and phones joined through pad/host.js, which show up as more controllers)
+  var padPrev = {}, navT = 0, navDir = '';
   function pads(){ try{ return navigator.getGamepads ? navigator.getGamepads() : []; }catch(e){ return []; } }
   function padList(){ var g = pads(), out = []; for(var i = 0; i < g.length; i++) if(g[i] && g[i].connected !== false && g[i].buttons && g[i].buttons.length) out.push(g[i]); return out; }
+  function padKey(p){ return p.mackpad ? 'v' + p.player : 'r' + p.index; }
   function bt(p, i){ var b = p.buttons[i]; return !!b && (b.pressed || b.value > 0.5); }
+  function padState(p){
+    var st = {a:bt(p, 0), b:bt(p, 1), x:bt(p, 2), y:bt(p, 3), lb:bt(p, 4), rb:bt(p, 5), lt:bt(p, 6), rt:bt(p, 7), start:bt(p, 9), up:bt(p, 12) || p.axes[1] < -0.55, down:bt(p, 13) || p.axes[1] > 0.55, left:bt(p, 14) || p.axes[0] < -0.55, right:bt(p, 15) || p.axes[0] > 0.55};
+    var ax = p.axes[0] || 0, m = Math.abs(ax);
+    // a tilted phone: nothing happens near level, then it eases in, so a hand that is not quite steady does not wobble the runner
+    if(p.mackpad && A.tilt) st.ax = m < 0.18 ? 0 : (ax < 0 ? -1 : 1)*Math.pow((m - 0.18)/0.82, 1.35);
+    else st.ax = m > 0.16 ? ax : 0;
+    if(bt(p, 14)) st.ax = -1; if(bt(p, 15)) st.ax = 1;
+    st.any = st.a || st.b || st.x || st.y || st.start || st.up || st.down || st.left || st.right;
+    return st;
+  }
+  // who runs with which controller. One player: the controller (or phone) used last. Two players: phone 1 and phone 2 when
+  // two phones have joined, otherwise the first two controllers (real ones come before phones).
+  function racers(list, two){
+    if(!two){ var lp = window.MackPad && list.length > 1 ? MackPad.lastPad() : null; return [lp && list.indexOf(lp) >= 0 ? lp : list[0]]; }
+    var ph = list.filter(function(p){ return p.mackpad; }); if(ph.length >= 2) return [ph[0], ph[1]];
+    return [list[0], list[1]];
+  }
   function pollPads(dt){
-    var list = padList(), i;
-    for(i = 0; i < 2; i++){
-      var p = list[i], pv = padPrev[i]; if(!p){ padPrev[i] = {}; continue; }
-      var st = {a:bt(p, 0), b:bt(p, 1), x:bt(p, 2), y:bt(p, 3), lb:bt(p, 4), rb:bt(p, 5), lt:bt(p, 6), rt:bt(p, 7), start:bt(p, 9), up:bt(p, 12) || p.axes[1] < -0.55, down:bt(p, 13) || p.axes[1] > 0.55, left:bt(p, 14) || p.axes[0] < -0.55, right:bt(p, 15) || p.axes[0] > 0.55};
-      st.ax = Math.abs(p.axes[0]) > 0.16 ? p.axes[0] : 0; if(bt(p, 14)) st.ax = -1; if(bt(p, 15)) st.ax = 1;
-      var any = st.a || st.b || st.x || st.y || st.start || st.up || st.down || st.left || st.right;
-      if(any){ padMode(true); EL.gesture = true; EL.audio(); }
-      if(inRace()){
-        var pi = A.race.humans.length > 1 ? i : 0; if(i === 1 && A.race.humans.length < 2){ padPrev[i] = st; continue; }
-        if(st.start && !pv.start){ EL.pause(true); padPrev[i] = st; return; }
+    var list = padList(), prev = padPrev, next = {}, sts = [], i, st, pv;
+    for(i = 0; i < list.length; i++){ st = sts[i] = padState(list[i]); next[padKey(list[i])] = st; if(st.any){ padMode(true); EL.gesture = true; EL.audio(); } }
+    padPrev = next;
+    A.padSteer[0] = A.padSteer[1] = 0; A.padSprint[0] = A.padSprint[1] = false;
+    if(inRace()){
+      var who = racers(list, A.race.humans.length > 1); A.padWho = who;
+      for(i = 0; i < list.length; i++){ if(sts[i].start && !(prev[padKey(list[i])] || {}).start){ EL.pause(true); return; } }   // anyone can pause
+      for(i = 0; i < list.length; i++){
+        var pi = who.indexOf(list[i]); if(pi < 0) continue; st = sts[i]; pv = prev[padKey(list[i])] || {};
         if(st.a && !pv.a) edge[pi].jump = true; if((st.b && !pv.b) || (st.down && !pv.down)) edge[pi].slide = true; if((st.y && !pv.y) || (st.lb && !pv.lb) || (st.lt && !pv.lt)) edge[pi].use = true; if((st.x && !pv.x) || (st.rt && !pv.rt)) edge[pi].tap = true;
         A.padSteer[pi] = st.ax; A.padSprint[pi] = st.x || st.rt || st.rb;
-      } else if(i === 0 || !list[0]){
-        var d = st.left ? 'l' : st.right ? 'r' : st.up ? 'u' : st.down ? 'd' : '';
-        if(d){ if(d !== navDir){ navDir = d; navT = 0.4; go(d); } else { navT -= dt; if(navT <= 0){ navT = 0.16; go(d); } } } else navDir = '';
-        if(st.a && !pv.a) press(); if(st.b && !pv.b) EL.back(); if(st.start && !pv.start){ if(A.paused) EL.pause(false); else press(); }
       }
-      padPrev[i] = st;
+    } else {
+      // menus: every controller and phone can move, pick and go back
+      var d = '', ok = false, bk = false, sta = false;
+      for(i = 0; i < list.length; i++){ st = sts[i]; pv = prev[padKey(list[i])] || {}; if(!d) d = st.left ? 'l' : st.right ? 'r' : st.up ? 'u' : st.down ? 'd' : ''; if(st.a && !pv.a) ok = true; if(st.b && !pv.b) bk = true; if(st.start && !pv.start) sta = true; }
+      if(d){ if(d !== navDir){ navDir = d; navT = 0.4; go(d); } else { navT -= dt; if(navT <= 0){ navT = 0.16; go(d); } } } else navDir = '';
+      if(ok) press(); else if(bk) EL.back(); else if(sta){ if(A.paused) EL.pause(false); else press(); }
     }
-    if(!list.length){ A.padSteer[0] = A.padSteer[1] = 0; A.padSprint[0] = A.padSprint[1] = false; }
   }
   function go(d){ if(d === 'l') nav(-1, 0); else if(d === 'r') nav(1, 0); else if(d === 'u') nav(0, -1); else nav(0, 1); }
   A.padSteer = [0, 0]; A.padSprint = [false, false];
+
+  // ---- phones as controllers (pad/host.js). Buttons style: a gamepad with this game's words on it. Tilt style: tilt the
+  // phone to steer, with two big buttons for Jump and Slide. In the menus the phone always shows a plain menu pad.
+  A.padWho = []; A.tilt = !!EL.load('tilt', false);
+  var PADCFG = {sticks:1, labels:{0:'Jump', 1:'Slide', 2:'Sprint', 3:'Use', 4:'Use', 5:'Sprint', 9:'Pause', ls:'Steer'}},
+      TILTCFG = {gas:[0], gasLabel:'Jump', brake:[1], brakeLabel:'Slide', buttons:[{b:3, label:'Use', side:'l'}, {b:7, label:'Sprint', side:'r'}]};
+  EL.phoneStyle = function(tilt){
+    if(tilt !== undefined){ A.tilt = !!tilt; EL.save('tilt', A.tilt); }
+    if(window.MackPad) MackPad.set({layout:A.tilt ? 'wheel' : 'gamepad'});
+    return A.tilt;
+  };
+  if(window.MackPad) MackPad.init({layout:A.tilt ? 'wheel' : 'gamepad', pad:PADCFG, wheel:TILTCFG,
+    playing:function(){ return !!(A.race && !A.paused && !A.over && !A.race.ended && !$('#loading').classList.contains('on')); }});
+  // a buzz and a flash on the phone of the player it happened to (pi: 0 or 1)
+  EL.padFx = function(pi, kind, text){
+    if(!window.MackPad) return; var p = A.padWho[pi]; if(!p || !p.mackpad) return;
+    if(kind === 'trip') MackPad.send(p.player, {rumble:[90, 50, 140], flash:'miss'});
+    else if(kind === 'item') MackPad.send(p.player, {rumble:40, flash:'#ffd23f', text:text || ''});
+    else if(kind === 'use') MackPad.send(p.player, {flash:'hit'});
+  };
 
   // touch
   var tch = {steer:0, sprint:false}, steerEl = $('#tsteer'), knob = $('#tknob'), steerId = null;

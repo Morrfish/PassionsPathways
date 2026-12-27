@@ -74,6 +74,7 @@
     buildHud();
     KG.UI.show("play");
     layoutPads();
+    if (G.onStart) G.onStart(g);
   };
   var PENT = [0, 3, 5, 7, 10];
   function jamPitch(lane) { return 40 + PENT[lane]; }
@@ -110,11 +111,12 @@
   G.layout = layoutPads;
 
   // ---------------------------------------------------------------- input from the player
-  G.press = function (l) {
+  // at: the song time the press really happened (a phone bass gives one; keys and controllers use the frame's time)
+  G.press = function (l, at) {
     if (l >= (g ? g.lanes : 5) || pressed[l]) return;
     pressed[l] = true;
     if (!G.on || G.paused || !g || g.done) return;
-    var tv = g.tv;
+    var tv = at != null ? at : g.tv;
     if (g.free) {
       var v = A.free(jamPitch(l), A.BASSES[KG.save.bass], 2.5); hold[l] = { v: v, free: true, b: tv / g.spb };
       St.spark(l); return;
@@ -136,9 +138,11 @@
     h.n.holding = false;
     if (g && g.tv < h.until - 0.12) A.cut(h.v);
   };
+  // the song time right now (not the last frame's)
+  G.now = function () { return A.songTime() - A.latency() - KG.save.calib / 1000; };
   G.star = function () {
     if (!G.on || G.paused || !g || g.sp || g.spFill < 0.5 || g.free) return;
-    g.sp = true; A.sfx("star"); A.sfx("cheer", 1);
+    g.sp = true; A.sfx("star"); A.sfx("cheer", 1); if (G.onStar) G.onStar(g);
     St.show(g.ch.fx, 4); if (KG.save.fx.confetti) St.show("tex/fx-confetti", 3);
     $("spHint").classList.remove("on"); banner("STAR POWER!", "sp");
   };
@@ -154,7 +158,7 @@
     g.rock = Math.min(1, g.rock + [0.035, 0.028, 0.022, 0.02][g.diff]);
     var pn = g.built.parts[g.part][n.pi], v = A.hit(pn, n.dur, n.twin);
     if (n.dur > 0) { n.holding = true; hold[n.lane] = { n: n, v: v, until: n.t + n.dur }; }
-    St.spark(n.lane, perfect); St.strum();
+    St.spark(n.lane, perfect); St.strum(); if (G.onHit) G.onHit(n.lane, g);
     judge(perfect ? "Perfect!" : Math.abs(d) < 0.09 ? "Great!" : d < 0 ? "Early" : "Late", perfect ? "p" : "g");
     if (n.star && n.starEnd && !g.phraseBad[n.star]) {
       g.spFill = Math.min(1, g.spFill + 0.25); A.sfx("phrase");
@@ -171,7 +175,7 @@
     n.missed = true; g.misses++; g.streak = 0; g.groove = 0; g.mult = 1;
     if (n.star) g.phraseBad[n.star] = true;
     g.rock = Math.max(0, g.rock - [0.03, 0.04, 0.05, 0.06][g.diff] * (g.hits + g.misses < 10 ? 0.3 : 1));
-    A.miss(); judge("Miss", "m"); St.miss();
+    A.miss(); judge("Miss", "m"); St.miss(); if (G.onMiss) G.onMiss(n.lane, g);
   }
   var judgeEl, judgeTimer = 0;
   function judge(txt, cls) { judgeEl = judgeEl || $("judge"); judgeEl.textContent = txt; judgeEl.className = cls + " show"; judgeTimer = 0.45; }
@@ -184,11 +188,12 @@
     if (!G.on || !g) return;
     if (G.paused) { St.frame(0, frameState()); return; }
     A.tick();
-    var tv = g.tv = A.songTime() - A.latency() - KG.save.calib / 1000, ch = g.chart, i, n;
-    // misses
+    var tv = g.tv = G.now(), ch = g.chart, i, n;
+    // misses (a phone bass with a "phone delay" gets that much longer before a note counts as missed)
+    var late = g.D.win + (G.grace ? G.grace() : 0);
     for (i = g.missFrom; i < ch.length; i++) {
       n = ch[i];
-      if (n.t > tv - g.D.win) break;
+      if (n.t > tv - late) break;
       if (!n.hit && !n.missed) missNote(n);
       if (i === g.missFrom) g.missFrom++;
     }
@@ -246,11 +251,13 @@
     }
     if (tv < 0) { var c = Math.ceil(-tv / g.spb); setText("count", c <= 4 && c > 0 ? String(c) : "Get ready!"); if (!hudCache.cnt) { hudCache.cnt = 1; $("count").className = "on"; } }
     else if (hudCache.cnt) { hudCache.cnt = 0; $("count").className = ""; }
+    if (G.onHud) G.onHud(g);
   }
 
   function finish(why) {
     g.done = true; G.on = false;
     for (var i = 0; i < 5; i++) { if (hold[i]) A.cut(hold[i].v); hold[i] = null; }
+    if (G.onEnd) G.onEnd(g);
     var o = g.o, res = { why: why, song: g.song, score: Math.round(g.score), hits: g.hits, total: g.total, best: g.best, diff: g.diff, mode: o.mode, o: o, rival: g.rival, rivalScore: Math.round(g.rivalScore), stars: 0, picks: 0, gold: false, ch: g.ch };
     if (g.free) {
       // the jam room: keep what was played as a new level
