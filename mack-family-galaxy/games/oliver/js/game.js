@@ -31,12 +31,13 @@ function music(){ if(!META.sound || !AC || paused && !running) return; var now =
   while(MUS.t < now + .25){ var n = TUNE[MUS.i % TUNE.length], sc = SCALES[MUS.mood] || SCALES.calm, w = MUS.t - now; if(n >= 0) beep(sc[n], step*1.6, 'triangle', .022, 0, w); if(MUS.i % 4 === 0) beep(sc[0]/2*(MUS.i % 16 === 8 ? 1.5 : 1), step*3, 'sine', .03, 0, w); MUS.i++; MUS.t += step; } }
 
 // ---------- Oliver ----------
-var hero = person({top:TUNICS[0], legs:0x5a4630, boots:0x6a4226, hair:0xa8642c, cape:0xb83a34, bag:0x8a5a34, sleeve:0xf2e2c8, s:.95}); scene.add(hero);
+var hero = figure('oliver', {top:TUNICS[0], legs:0x5a4630, boots:0x6a4226, hair:0xa8642c, cape:0xb83a34, bag:0x8a5a34, sleeve:0xf2e2c8, s:.95}); scene.add(hero);
 var HP = hero.userData.parts;
 (function(){ for(var i = 0; i < 9; i++){ var a = i*.7 + .35; add(HP.head, 'sph', C(0xa8642c), Math.sin(a)*.29, .02 + (i % 3)*.1, Math.cos(a)*.24 - .1, .26); } add(HP.head, 'sph', C(0xa8642c), .1, .24, .2, .3, .16, .2); add(HP.head, 'sph', C(0xa8642c), -.12, .25, .19, .28, .16, .2); })();
 var weaponM = new T.Mesh(GEO.plane, new T.MeshBasicMaterial({transparent:true, alphaTest:.3, side:T.DoubleSide})); weaponM.visible = false; weaponM.position.set(0, .35, .25); weaponM.rotation.set(0, Math.PI/2, .5); weaponM.scale.setScalar(1.25); HP.hand.add(weaponM);
 var heroShadow = shadow(1.1), rideM = null, rideKind = null;
-function showWeapon(){ var w = G && G.weapon; weaponM.visible = !!w; if(w){ var o = stex('ic-' + w); weaponM.material.map = o.t; weaponM.material.needsUpdate = true; weaponM.scale.setScalar(w === 'noodle' || w === 'fishingpole' || w === 'mop' || w === 'baguette' ? 1.7 : 1.3); } }
+hero.userData.onModel = function(){ dress(HP, META.custom); showWeapon(); }; if(hero.userData.mp) hero.userData.onModel();
+function showWeapon(){ var w = G && G.weapon; if(hero.userData.mp) holdModel(hero, w || null); weaponM.visible = !!w; if(w){ var o = stex('ic-' + w); weaponM.material.map = o.t; weaponM.material.needsUpdate = true; weaponM.scale.setScalar(w === 'noodle' || w === 'fishingpole' || w === 'mop' || w === 'baguette' ? 1.7 : 1.3); } }
 function showRide(){ var k = G && G.ride; if(rideKind === k) return; if(rideM){ scene.remove(rideM); rideM = null; } rideKind = k; if(k){ rideM = rideModel(k); rideM.visible = false; scene.add(rideM); } }
 var P = {x:0, y:2, z:136, vx:0, vz:0, vy:0, yaw:Math.PI, ground:true, walk:0, atk:0, atkCd:0, inv:0, stink:0, chill:0, riding:false, combo:0, lastLeaf:null, hits:0, lureCd:0, actCd:0, spd:0, bow:0};
 var camYaw = 0, camPitch = .3, camSnap = true, shake = 0, camPos = new T.Vector3(), lookIdle = 9, camFace = 0;
@@ -108,23 +109,53 @@ function updPlayer(dt){
 function drawPlayer(dt){
   var R = P.riding && G.ride ? RIDE[G.ride] : null, fl = feel(), sc = fl === 'giant' ? 1.7 : fl === 'tiny' ? .5 : 1, seat = 0, t = performance.now()*.001;
   if(rideM){ rideM.visible = !!R; if(R){ var bob = G.ride === 'carpet' ? Math.sin(t*3)*.12 : G.ride === 'ostrich' || G.ride === 'horse' ? Math.abs(Math.sin(P.walk))*.14 : 0; rideM.position.set(P.x, P.y + bob, P.z); rideM.rotation.y = P.yaw; seat = rideM.userData.seat + bob; var lg = rideM.userData.parts.legs; if(lg) lg.forEach(function(q, i){ q.rotation.x = Math.sin(P.walk + i*3.14)*.7*(P.spd > .5 ? 1 : 0); }); } }
+  fpHand(META.fp && G && !paused, G && G.weapon, P.atk, G && G.weapon && THING[G.weapon] ? THING[G.weapon].kind : 'swing', t, P.spd);
   hero.visible = !META.fp && !(P.inv > 0 && P.inv < 1.3 && Math.floor(t*14) % 2 === 0 && !calm);
   hero.position.set(P.x, P.y + seat + (fl === 'ghostly' ? .5 + Math.sin(t*2)*.15 : 0), P.z); hero.rotation.y = P.yaw + (fl === 'backwards' ? Math.PI : 0); hero.scale.setScalar(sc);
   var sit = R && !rideM.userData.stand;
-  if(sit){ HP.legL.rotation.x = HP.legR.rotation.x = -1.3; HP.legL.rotation.z = -.35; HP.legR.rotation.z = .35; HP.armL.rotation.x = -.5; if(!(P.atk > 0)) HP.armR.rotation.x = -.5; }
+  if(hero.userData.mp) heroAnim(dt, R, sit, fl, t);
+  else if(sit){ HP.legL.rotation.x = HP.legR.rotation.x = -1.3; HP.legL.rotation.z = -.35; HP.legR.rotation.z = .35; HP.armL.rotation.x = -.5; if(!(P.atk > 0)) HP.armR.rotation.x = -.5; }
   else { HP.legL.rotation.z = HP.legR.rotation.z = 0; walkAnim(HP, P.walk, R ? 0 : Math.min(.9, P.spd*.14)); if(!P.ground && !R){ HP.legL.rotation.x = .5; HP.legR.rotation.x = -.3; } }
-  HP.busy = P.atk > 0; if(P.atk > 0){ var a = 1 - P.atk/.3; HP.armR.rotation.x = -2.4 + a*2.6; HP.armR.rotation.z = .16 - Math.sin(a*3.14)*.5; } else HP.armR.rotation.z = .16;
+  if(hero.userData.mp){ /* done above */ } else { HP.busy = P.atk > 0; if(P.atk > 0){ var a = 1 - P.atk/.3; HP.armR.rotation.x = -2.4 + a*2.6; HP.armR.rotation.z = .16 - Math.sin(a*3.14)*.5; } else HP.armR.rotation.z = .16;
   HP.body.rotation.x = P.bow > 0 ? Math.sin(Math.min(1, (1.2 - P.bow)*3)*1.57)*.7*(P.bow > .3 ? 1 : P.bow/.3) : 0;
-  HP.cape.rotation.x = .16 + Math.min(.9, P.spd*.06) + Math.sin(t*5)*.04;
+  HP.cape.rotation.x = .16 + Math.min(.9, P.spd*.06) + Math.sin(t*5)*.04; }
   heroShadow.position.set(P.x, groundAt(P.x, P.z, P.y) + .06, P.z); heroShadow.scale.setScalar(R ? 2 : 1.1*sc); heroShadow.visible = true;
   if(fl === 'sparkly' && Math.random() < dt*6) puff(P.x, P.y + 1, P.z, 0xfff27a, 1, 2);
   if(fl === 'stinky' && Math.random() < dt*3) puff(P.x, P.y + .6, P.z, 0x9ac84a, 1, 1.5);
   if(fl === 'fiery' && Math.random() < dt*5) puff(P.x, P.y + .8, P.z, 0xff8a2a, 1, 1.5);
 }
+// Oliver as the Blender model: pick the clip, then lay the weapon swing, the bow and the riding seat over it
+function heroAnim(dt, R, sit, fl, t){
+  var m = hero.userData.mp, I = m.info, S = OM.scale, clip = 'Idle', sp = 0, carpet = R && G.ride === 'carpet', talk = typeof DLG !== 'undefined' && DLG && !DLG.cameo;
+  if(R) clip = carpet ? 'Drive' : sit ? 'Sit' : 'Idle';
+  else if(!P.ground) clip = P.vy < -11 ? 'Fall' : 'Jump';
+  else if(P.cheer > 0) clip = 'Cheer';
+  else if(P.spd > 4.4){ clip = 'Run'; sp = clamp(P.spd/7.4, .7, 1.8); }
+  else if(P.spd > .5){ clip = 'Walk'; sp = clamp(P.spd/2.6, .6, 1.8); }
+  else if(talk) clip = 'Talk';
+  else if(P.wave > 0) clip = 'Wave';
+  if(P.cheer > 0) P.cheer -= dt; if(P.wave > 0) P.wave -= dt;
+  mplay(m, clip, clip === 'Jump' || clip === 'Fall' ? .08 : .16, sp); m.update(dt);
+  m.root.position.y = R && sit && !carpet ? -I.sitSeatY*S : 0;
+  if(R && sit && !carpet){ boneAdd(m, 'UpperLeg.L', 0, .5, 0, true); boneAdd(m, 'UpperLeg.R', 0, -.5, 0, true); }
+  if(carpet){ boneTo(m, 'UpperArm.L', -.5, 0, .1, .8); boneTo(m, 'UpperArm.R', -.5, 0, -.1, .8); boneTo(m, 'LowerArm.L', -.4, 0, 0, .8); boneTo(m, 'LowerArm.R', -.4, 0, 0, .8); }
+  // the weapon arm: elbow bent so the thing stands up out of the fist, then the swing, poke or toot laid over it
+  var wk = G && G.weapon, kind = wk && THING[wk] ? THING[wk].kind : 'swing';
+  if(wk && clip !== 'Cheer' && clip !== 'Fall'){ var sw = clip === 'Run' || clip === 'Walk' ? Math.sin(m.mixer ? m.mixer.time*9 : t*9)*.08 : Math.sin(t*2)*.03; boneTo(m, 'UpperArm.R', .15 + sw, 0, -.12, .92); boneTo(m, 'LowerArm.R', -1.75 + sw, 0, 0, .92); boneTo(m, 'Hand.R', 0, 0, 0, .9); }
+  if(P.atk > 0){ var a = 1 - P.atk/.3, w = Math.min(1, a*8, (1 - a)*5 + .15), e = a*a*(3 - 2*a);
+    if(kind === 'cone'){ boneTo(m, 'UpperArm.R', -.75, 0, .3, w); boneTo(m, 'LowerArm.R', -1.7, 0, 0, w); boneTo(m, 'Hand.R', 1.4, 0, 0, w); boneAdd(m, 'Spine', -.12*w, 0, 0); }
+    else if(kind === 'boom' || kind === 'hook'){ boneTo(m, 'UpperArm.R', -2.6 + e*1.6, 0, -.3, w); boneTo(m, 'LowerArm.R', -1.2 + e*1.0, 0, 0, w); boneTo(m, 'Hand.R', 0, 0, 0, w); boneAdd(m, 'Spine', 0, (e - .5)*-.6*w, 0); }
+    else if(kind === 'shot'){ boneTo(m, 'UpperArm.R', -1.5 + Math.sin(a*3.14)*.25, 0, -.05, w); boneTo(m, 'LowerArm.R', -.25, 0, 0, w); }
+    else if(kind === 'spin'){ boneTo(m, 'UpperArm.R', -.9, 0, -1.1, w); boneTo(m, 'LowerArm.R', -.5, 0, 0, w); }
+    else { boneTo(m, 'UpperArm.R', -2.7 + e*2.5, 0, -.3 + Math.sin(a*3.14)*.35, w); boneTo(m, 'LowerArm.R', -1.0 + e*.75, 0, 0, w); boneAdd(m, 'Spine', (e - .4)*.3*w, (e - .5)*-.5*w, 0); }
+    if(kind !== 'cone') boneTo(m, 'Hand.R', 0, 0, 0, w); }
+  if(P.bow > 0) boneAdd(m, 'Spine', Math.sin(Math.min(1, (1.2 - P.bow)*3)*1.57)*.8*(P.bow > .3 ? 1 : P.bow/.3), 0, 0);
+  var cp = hero.userData.cape; if(cp) cp.rotation.x = .04 + Math.min(.95, P.spd*.07) + Math.sin(t*5)*.04*(1 + P.spd*.2) + (P.ground ? 0 : .35);
+}
 function updCam(dt){
   var R = P.riding && G && G.ride, seat = R && rideM ? rideM.userData.seat : 0, tx = P.x, ty = P.y + 1.7 + seat, tz = P.z;
   if(camFace > 0){ // a slow turn around Oliver while he is being dressed
-    var a = P.yaw + .5 + Math.sin(performance.now()*.0004)*.5; cam.position.set(P.x + Math.sin(a)*4.6 - Math.cos(a)*1.6, P.y + 1.9, P.z + Math.cos(a)*4.6 + Math.sin(a)*1.6); cam.lookAt(P.x - Math.cos(a)*1.6, P.y + 1.1, P.z + Math.sin(a)*1.6); return; }
+    var a = P.yaw + .5 + Math.sin(performance.now()*.0004)*.5; cam.position.set(P.x + Math.sin(a)*4.6 + Math.cos(a)*1.6, P.y + 1.9, P.z + Math.cos(a)*4.6 - Math.sin(a)*1.6); cam.lookAt(P.x + Math.cos(a)*1.6, P.y + 1.1, P.z - Math.sin(a)*1.6); return; }   // Oliver stands to the left of the dress-up panel
   if(META.fp){ var pp = -(camPitch - .25)*1.3; cam.position.set(tx, P.y + 1.55 + seat, tz); cam.lookAt(tx - Math.sin(camYaw)*Math.cos(pp), P.y + 1.55 + seat + Math.sin(pp), tz - Math.cos(camYaw)*Math.cos(pp)); }
   else {
     lookIdle += dt; if(lookIdle > 1.2 && P.spd > 2){ camYaw += angDiff(P.yaw + Math.PI, camYaw)*Math.min(1, dt*(R ? 2.2 : 1.1)); }
@@ -236,8 +267,9 @@ function nearThing(){ var b = null, bd = 1e9; for(var i = 0; i < things.length; 
 function removeThing(t){ var i = things.indexOf(t); if(i >= 0) things.splice(i, 1); if(t.mesh) scene.remove(t.mesh); }
 function clearThings(tag){ for(var i = things.length - 1; i >= 0; i--) if(things[i].tag === tag) removeThing(things[i]); }
 // something to bonk that is not a creature: straw dummies and archery targets
-function target(x, z, kind, hit, tag){ var g = new T.Group(), h = groundAt(x, z); g.position.set(x, h, z);
-  if(kind === 'dummy'){ add(g, 'cyl6', M('tex-wood', 1), 0, .9, 0, .16, 1.8, .16); add(g, 'sph', M('tex-thatch', 1), 0, 1.3, 0, .9, 1.1, .7); add(g, 'sph', M('tex-thatch', 1), 0, 2.1, 0, .6); add(g, 'box', M('tex-wood', 1), 0, 1.5, 0, 1.6, .12, .12); add(g, 'cone', C(0x8a4fc8), 0, 2.55, 0, .7, .5, .7); }
+function target(x, z, kind, hit, tag){ var g = new T.Group(), h = groundAt(x, z), mo = omMake(kind === 'dummy' ? 'dummy' : 'target'); g.position.set(x, h, z);
+  if(mo) g.add(mo);
+  else if(kind === 'dummy'){ add(g, 'cyl6', M('tex-wood', 1), 0, .9, 0, .16, 1.8, .16); add(g, 'sph', M('tex-thatch', 1), 0, 1.3, 0, .9, 1.1, .7); add(g, 'sph', M('tex-thatch', 1), 0, 2.1, 0, .6); add(g, 'box', M('tex-wood', 1), 0, 1.5, 0, 1.6, .12, .12); add(g, 'cone', C(0x8a4fc8), 0, 2.55, 0, .7, .5, .7); }
   else { add(g, 'cyl6', M('tex-wood', 1), 0, .8, 0, .14, 1.6, .14); var d = add(g, 'cyl', C(0xf4ead8), 0, 1.9, 0, 1.5, .12, 1.5, 1.57); add(g, 'cyl', C(0xd63a36), 0, 1.9, .07, 1, .02, 1, 1.57); add(g, 'cyl', C(0xf2c230), 0, 1.9, .09, .4, .02, .4, 1.57); }
   scene.add(g); var t = {x:x, z:z, mesh:g, hit:function(t){ t.wob = .5; SFX.bonk(); puff(x, h + 1.6, z, 0xd8a83a, 6, 4); hit(t); }, tag:tag, wob:0}; targets.push(t); return t; }
 function clearTargets(tag){ for(var i = targets.length - 1; i >= 0; i--) if(!tag || targets[i].tag === tag){ scene.remove(targets[i].mesh); targets.splice(i, 1); } }
@@ -392,12 +424,12 @@ function nextStep(){ var s = ST.step; if(s.exit) s.exit(); if(s.page) pageAdd(ty
 function updStory(dt){
   var s = ST.step; if(!s || ST.busy) return;
   if(s.blank){ if(!ST.blankDone && (!s.when || s.when())){ ST.busy = true; var def = typeof s.blank === 'function' ? s.blank() : s.blank; openBlank(def, function(){ ST.busy = false; ST.blankDone = true; pageAdd(def.text); if(s.then) s.then(); if(!ST.busy) nextStepSoon(); }); } }
-  else { if(s.tick) s.tick(dt); if(s.goal && (!s.done || s.done())){ SFX.win(); nextStep(); } else if(!s.goal && (!s.done || s.done())) nextStep(); }
+  else { if(s.tick) s.tick(dt); if(s.goal && (!s.done || s.done())){ SFX.win(); P.cheer = 1.5; nextStep(); } else if(!s.goal && (!s.done || s.done())) nextStep(); }
 }
 function nextStepSoon(){ nextStep(); }
 function chapterEnd(){ var n = ST.ch; running = true; paused = true; SFX.win(); if(n >= G.maxCh && n < 12) G.maxCh = n + 1; G.ch = Math.min(12, n + 1); G.step = 0; G.pos = null; lsSet('save', G); lsSet('meta', META); showStoryPage(n, true); }
 function clearWorld(){ ents.forEach(function(e){ if(!e.gone){ e.onGone = null; e.gone = true; removeSprites(e); } }); ents = []; BOSS = null; shots.forEach(function(s){ scene.remove(s.m); }); shots = []; zones.forEach(function(z){ scene.remove(z.m); if(z.spr) scene.remove(z.spr); }); zones = []; clearItems(); clearTargets();
-  for(var i = things.length - 1; i >= 0; i--) if(things[i].tag){ removeThing(things[i]); } floats = []; ST.meter = null; ST.hot = null; ST.timer = null; if(window.TCOLL){ TCOLL.forEach(dropSolid); TCOLL.length = 0; } EXTRA.forEach(function(m){ scene.remove(m); }); EXTRA = []; beanLeaves.forEach(function(p){ p.r = 2.7; p.off = false; p.bouncy = false; p.icy = false; p.mesh.scale.set(5.4, .3, 5.4); p.mesh.visible = true; p.mesh.material = C(0x6ac84a); }); pedestals.forEach(function(p){ lightStone(p, true); }); }
+  for(var i = things.length - 1; i >= 0; i--) if(things[i].tag){ removeThing(things[i]); } floats = []; ST.meter = null; ST.hot = null; ST.timer = null; if(window.TCOLL){ TCOLL.forEach(dropSolid); TCOLL.length = 0; } EXTRA.forEach(function(m){ scene.remove(m); figFree(m); }); EXTRA = []; beanLeaves.forEach(function(p){ p.r = 2.7; p.off = false; p.bouncy = false; p.icy = false; p.mesh.scale.set(5.4, .3, 5.4); p.mesh.visible = true; p.mesh.material = C(0x6ac84a); }); pedestals.forEach(function(p){ lightStone(p, true); }); }
 var EXTRA = [];   // extra models a chapter adds, removed when the chapter is left
 function extra(m){ EXTRA.push(m); scene.add(m); return m; }
 function lightStone(p, on){ p.erased = !on; p.glow.material = B(on ? 0xffd84a : 0x9a9a9a); p.page.visible = on; }
@@ -412,13 +444,13 @@ function ensureBoss(o, frac){ if(BOSS && !BOSS.gone) return BOSS; var b = spawn(
 function addNpc(id, x, z, yaw, model){ var n = {id:id, x:x, z:z, y:groundAt(x, z), yaw:yaw, model:model, home:{x:x, z:z}, t:0}; model.position.set(x, n.y, z); model.rotation.y = yaw; scene.add(model); npcs.push(n); solid(x, z, .7);
   thing({x:x, z:z, r:3.6, npc:n, label:function(){ return 'Talk to ' + PEOPLE[id].n.split(' ')[0]; }, fn:function(){ npcTalk(id); }}); return n; }
 (function(){
-  addNpc('rick', -12.4, 123.4, 2.2, person({top:0x3a4a7a, legs:0x4a3a2a, apron:0x8a5a34, hair:0x5a5a5a, short:1, beard:0x8a8a8a, s:1.12, prop:'hammer'}));
-  addNpc('laurel', 3.4, 44.5, 0, person({top:0x7a3a9a, gown:1, crown:1, hair:0x6a4226, long:1, s:1.05}));
-  addNpc('karah', -59, 110, 1.2, person({top:0x4a7a3a, legs:0x5a4630, hood:0x3f6a34, hair:0x6a4226, long:1, cape:0x3f6a34, s:1, prop:'bow'}));
-  addNpc('eli', 66, 146, -1.2, person({top:0x2a4a9a, legs:0x2a3050, boots:0xf4f4f4, hair:0x4a3020, s:1.02, prop:'scroll', bag:0x8a5a34}));
-  addNpc('felix', 87, 147, -2.4, person({top:0xe8791c, legs:0x6a4a2a, hair:0xd8a84a, s:.8}));
-  addNpc('granny', 12.4, 136.8, -2.6, person({top:0x8a5a44, gown:1, apron:0xf2e2c0, hair:0xb8b8b8, hood:0xf2e2c0, s:.92}));
-  var cart = grp(scene, 89.4, groundAt(89.4, 148.6), 148.6); cart.rotation.y = -2.4; add(cart, 'box', M('tex-wood', 1), 0, .7, 0, 1.3, .7, 1.9); [[-.7, .6], [.7, .6], [-.7, -.6], [.7, -.6]].forEach(function(w){ add(cart, 'cyl', C(0x6a4226), w[0], .4, w[1], .8, .14, .8, 0, 0, 1.57); }); add(cart, 'box', C(0x3a6ad0), 0, 1.2, -.3, .9, .4, .7); solid(89.4, 148.6, 1.2);
+  addNpc('rick', -12.4, 123.4, 2.2, figure('rick', {top:0x3a4a7a, legs:0x4a3a2a, apron:0x8a5a34, hair:0x5a5a5a, short:1, beard:0x8a8a8a, s:1.12, prop:'hammer'}));
+  addNpc('laurel', 3.4, 44.5, 0, figure('laurel', {top:0x7a3a9a, gown:1, crown:1, hair:0x6a4226, long:1, s:1.05}));
+  addNpc('karah', -59, 110, 1.2, figure('karah', {top:0x4a7a3a, legs:0x5a4630, hood:0x3f6a34, hair:0x6a4226, long:1, cape:0x3f6a34, s:1, prop:'bow'}));
+  addNpc('eli', 66, 146, -1.2, figure('eli', {top:0x2a4a9a, legs:0x2a3050, boots:0xf4f4f4, hair:0x4a3020, s:1.02, prop:'scroll', bag:0x8a5a34}));
+  addNpc('felix', 87, 147, -2.4, figure('felix', {top:0xe8791c, legs:0x6a4a2a, hair:0xd8a84a, s:.8}));
+  addNpc('granny', 12.4, 136.8, -2.6, figure('granny', {top:0x8a5a44, gown:1, apron:0xf2e2c0, hair:0xb8b8b8, hood:0xf2e2c0, s:.92}));
+  prop('handcart', scene, 89.4, groundAt(89.4, 148.6), 148.6, -2.4, 1, 0, function(cart){ add(cart, 'box', M('tex-wood', 1), 0, .7, 0, 1.3, .7, 1.9); [[-.7, .6], [.7, .6], [-.7, -.6], [.7, -.6]].forEach(function(w){ add(cart, 'cyl', C(0x6a4226), w[0], .4, w[1], .8, .14, .8, 0, 0, 1.57); }); add(cart, 'box', C(0x3a6ad0), 0, 1.2, -.3, .9, .4, .7); }); solid(89.4, 148.6, 1.2);
 })();
 function npcTalk(id){
   var s = ST.step, who = PEOPLE[id], q = QUESTS[id], st = G.q[id];
@@ -442,14 +474,27 @@ function grannyShop(){ var q = QUESTS.granny, st = G.q.granny, o = [];
 function questStart(id){ var q = QUESTS[id]; if(q.start) q.start(G.q[id]); }
 function questStop(id){ clearItems('q_' + id); clearTargets('q_' + id); clearThings('q_' + id); if(ST.timer && ST.timer.q === id) ST.timer = null; }
 function questRestore(){ for(var id in G.q) if(!G.q[id].done){ questStop(id); questStart(id); } }
-function updNpcs(dt, t){ npcs.forEach(function(n){ var p = n.model.userData.parts;
+// the family as Blender models: stand, walk (Eli), wave when Oliver comes close, talk while the speech box is open
+function npcAnim(n, dt, walking){
+  var m = n.model.userData.mp, d = dist(P.x, P.z, n.x, n.z); n.model.visible = d < 230; if(d > 90) return;
+  var talk = typeof DLG !== 'undefined' && DLG && DLG.id === n.id, clip = 'Idle';
+  if(d < 9 && !n.near){ n.wave = 2.2; } n.near = d < 12; if(n.wave > 0) n.wave -= dt;
+  if(talk) clip = 'Talk'; else if(walking) clip = 'Walk'; else if(n.wave > 0) clip = 'Wave';
+  mplay(m, clip, .2); m.update(dt);
+  var cp = n.model.userData.cape; if(cp) cp.rotation.x = .05 + Math.sin(performance.now()*.002 + n.x)*.03;
+}
+function updNpcs(dt, t){ npcs.forEach(function(n){ var p = n.model.userData.parts, mp = n.model.userData.mp;
+  if(mp){ var walking = false;
+    if(n.id === 'eli' && !paused){ n.t += dt; var a2 = n.t*.9; if(dist(P.x, P.z, n.x, n.z) > 4.5){ walking = true; n.x = n.home.x + Math.cos(a2)*5; n.z = n.home.z + Math.sin(a2)*3; n.model.rotation.y = Math.atan2(-Math.sin(a2)*5, Math.cos(a2)*3); } else n.model.rotation.y += angDiff(Math.atan2(P.x - n.x, P.z - n.z), n.model.rotation.y)*Math.min(1, dt*6); n.y = groundAt(n.x, n.z); n.model.position.set(n.x, n.y, n.z); var th2 = things.filter(function(q){ return q.npc === n; })[0]; if(th2){ th2.x = n.x; th2.z = n.z; } }
+    else if(dist(P.x, P.z, n.x, n.z) < 8) n.model.rotation.y += angDiff(Math.atan2(P.x - n.x, P.z - n.z), n.model.rotation.y)*Math.min(1, dt*4);
+    npcAnim(n, dt, walking); return; }
   if(n.id === 'eli' && !(paused)){ n.t += dt; var a = n.t*.9; if(dist(P.x, P.z, n.x, n.z) > 4.5){ n.x = n.home.x + Math.cos(a)*5; n.z = n.home.z + Math.sin(a)*3; n.model.rotation.y = Math.atan2(-Math.sin(a)*5, Math.cos(a)*3); walkAnim(p, n.t*11, .8); } else { walkAnim(p, n.t*11, .15); n.model.rotation.y = Math.atan2(P.x - n.x, P.z - n.z); } n.y = groundAt(n.x, n.z); n.model.position.set(n.x, n.y + Math.abs(Math.sin(n.t*11))*.06, n.z); var th = things.filter(function(q){ return q.npc === n; })[0]; if(th){ th.x = n.x; th.z = n.z; } }
   else { p.head.rotation.y = Math.sin(t*.7 + n.x)*.3; p.armL.rotation.x = Math.sin(t*1.3 + n.z)*.12; if(dist(P.x, P.z, n.x, n.z) < 8) n.model.rotation.y += angDiff(Math.atan2(P.x - n.x, P.z - n.z), n.model.rotation.y)*Math.min(1, dt*4); } }); }
 
 // ---------- Uncle Courtnee's costume hunt: 12 cameos that do not belong in a fantasy story ----------
 var CAMEO = [[8, 117, 0], [18.5, 143, 0], [-84, 95, 6.2], [-127, 19, 0], [14, 24, 0], [97, 177, 0], [165, -34, 0], [-88, -141, 0], [61, -115, 0], [153, 87, 0], [25, -158, 0], [9, -87, 0]], cameos = [];
 (function(){
-  var h = heightW(-84, 95); add(scene, 'cyl6', M('tex-bark', 1), -84, h + 3.2, 95, 1.1, 6.4, 1.1); add(scene, 'rock', M('tex-leaves', 1), -84, h + 7.4, 93.6, 6, 4, 5); solid(-84, 95, 1);
+  var h = heightW(-84, 95); prop('tree_a', scene, -84, h, 95, 1.2, 1.25, 0, function(q){ q.scale.setScalar(1); add(q, 'cyl6', M('tex-bark', 1), 0, 3.2, 0, 1.1, 6.4, 1.1); add(q, 'rock', M('tex-leaves', 1), 0, 7.4, -1.4, 6, 4, 5); }); solid(-84, 95, 1);
   CAMEO.forEach(function(c, i){ var y = groundAt(c[0], c[1]) + c[2], s = billboard('costume-' + i, 2.5, scene, c[0], y, c[1]); cameos.push({i:i, x:c[0], z:c[1], y:y, spr:s, bx:c[0], bz:c[1]});
     thing({x:c[0], z:c[1], r:i === 2 ? 5 : 3.6, cameo:i, label:function(){ return META.found.indexOf(i) >= 0 ? 'Say hi to ' + COSTUMES[i].n : 'Who is THAT?'; }, fn:function(){ foundCostume(i); }}); });
 })();
@@ -471,4 +516,4 @@ function update(dt){
   if(ST.timer && ST.timer.tick) ST.timer.tick(); if(ST.timer){ ST.timer.t -= dt; if(ST.timer.t <= 0){ var tm = ST.timer; ST.timer = null; tm.out(); } }
   if(!BOSS && MUS.mood === 'fight') MUS.mood = ST.ch === 11 ? 'paper' : 'calm';
 }
-function drawWorld(dt){ var t = performance.now()*.001; drawPlayer(dt); for(var i = 0; i < ents.length; i++) if(!ents[i].gone) drawEnt(ents[i], t); updFx(dt); updWeather(dt, P.x, P.y, P.z); for(var j = 0; j < EXTRA.length; j++){ var m = EXTRA[j]; if(m.userData.cheer !== undefined){ if(m.userData.y0 === undefined) m.userData.y0 = m.position.y; m.position.y = m.userData.y0 + Math.abs(Math.sin(t*5 + m.userData.cheer))*.5; var pp = m.userData.parts; pp.armL.rotation.x = pp.armR.rotation.x = -2.8; } } cull(P.x, P.z); SKYM.position.set(cam.position.x, 0, cam.position.z); }
+function drawWorld(dt){ var t = performance.now()*.001; drawPlayer(dt); for(var i = 0; i < ents.length; i++) if(!ents[i].gone) drawEnt(ents[i], t); updFx(dt); updWeather(dt, P.x, P.y, P.z); for(var j = 0; j < EXTRA.length; j++){ var m = EXTRA[j]; if(m.userData.cheer !== undefined){ if(m.userData.y0 === undefined) m.userData.y0 = m.position.y; if(m.userData.mp){ mplay(m.userData.mp, 'Cheer', .2); m.userData.mp.update(dt*(.9 + m.userData.cheer*.05)); m.position.y = m.userData.y0 + Math.abs(Math.sin(t*5 + m.userData.cheer))*.15; } else { m.position.y = m.userData.y0 + Math.abs(Math.sin(t*5 + m.userData.cheer))*.5; var pp = m.userData.parts; pp.armL.rotation.x = pp.armR.rotation.x = -2.8; } } } cull(P.x, P.z); SKYM.position.set(cam.position.x, 0, cam.position.z); }
