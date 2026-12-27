@@ -84,7 +84,9 @@
       '<div class="two"><button class="btn alt fx" id="tWho">Players: ' + (S.players === 2 ? "2" : "1") + '</button><button class="btn alt fx" id="tCh">Chapters</button></div>' +
       '<div class="two"><button class="btn blue fx" id="tArc">Versus Arcade</button><button class="btn blue fx" id="tBook">Sketchbook</button></div>' +
       '<div class="two"><button class="btn alt fx" id="tDraw">Draw a helper</button><button class="btn alt fx" id="tOpt">Options</button></div>' +
+      (window.MackPad ? '<button class="btn alt sm fx" id="tPad">Phone controllers</button>' : "") +
       '<a class="btn alt sm fx" href="../../#shelf" id="tLib">← Back to the library</a></div>');
+    if ($("#tPad")) $("#tPad").onclick = () => MackPad.open();
     $("#tPlay").onclick = function () { if (!S.setup) return players(function () { const n = nextLevel(); G.play(n[0], n[1]); }); const n = nextLevel(); G.play(n[0], n[1]); };
     $("#tWho").onclick = () => players(title); $("#tCh").onclick = chapters; $("#tArc").onclick = arcadeMenu; $("#tBook").onclick = () => book(0); $("#tDraw").onclick = doodle; $("#tOpt").onclick = () => options(title);
     show("title");

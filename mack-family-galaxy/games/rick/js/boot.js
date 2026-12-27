@@ -7,3 +7,10 @@
   // the models folder is shared by the whole library; when it is not there the game uses simple stand-in figures
   (FILE ? script(base + "pack.js") : Promise.resolve(true)).then(() => script(base + "mack-models.js")).then(function () { R.start(); });
 })();
+
+/* phones as controllers (pad/host.js): a gamepad with this game's button names. With two players, phone 1 is Rick and phone 2 is Uncle Courtnee. */
+if (window.MackPad) MackPad.init({
+  playing: function () { return !!(window.R && R.G && R.G.mode && !R.paused && !document.querySelector(".scr.on")); },
+  pad: { labels: { 1: "Hand", 4: "Swap", 5: "Swap", 9: "Pause" } },
+  wheel: { gas: [0], gasLabel: "A", brake: [2], brakeLabel: "X", buttons: [{ b: 3, label: "Y", side: "l" }, { b: 1, label: "B (hand)", side: "r" }, { b: 4, label: "Swap", side: "r" }] }
+});

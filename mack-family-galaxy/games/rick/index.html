@@ -156,6 +156,7 @@ html.touch #touch.on{display:block}
 #tbT{right:calc(max(calc(var(--u)*3),env(safe-area-inset-right)) + var(--u)*17);bottom:calc(max(calc(var(--u)*3),env(safe-area-inset-bottom)) + var(--u)*17);width:calc(var(--u)*12);height:calc(var(--u)*12);font-size:calc(var(--u)*3.6)}
 #tbS{right:calc(max(calc(var(--u)*3),env(safe-area-inset-right)) + var(--u)*33);bottom:max(calc(var(--u)*3),env(safe-area-inset-bottom));width:calc(var(--u)*12);height:calc(var(--u)*12);font-size:calc(var(--u)*3.6)}
 html.pad #touch{opacity:.25}
+html.mackpad-active #touch{display:none!important}
 #loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#141a33;z-index:90;font-size:calc(var(--u)*4)}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -181,17 +182,18 @@ html.pad #touch{opacity:.25}
 <script src="three.min.js?v=3"></script>
 <script src="sprites/have.js?v=3"></script>
 <script>if(location.protocol==="file:")document.write('<script src="tex/pack.js?v=3"><\/script><script src="models/pack.js?v=3"><\/script>');</script>
+<script src="../../pad/host.js?v=1" data-game="Rick and Courtnee: The Sketchbook Awakens" data-layout="gamepad" data-launcher="off" data-corner="bl"></script>
 <script src="js/util.js?v=3"></script>
 <script src="js/g3d.js?v=3"></script>
 <script src="js/dress.js?v=3"></script>
 <script src="js/data.js?v=3"></script>
-<script src="js/core.js?v=3"></script>
+<script src="js/core.js?v=4"></script>
 <script src="js/grid.js?v=3"></script>
 <script src="js/boss.js?v=3"></script>
 <script src="js/space.js?v=3"></script>
 <script src="js/stage.js?v=3"></script>
 <script src="js/comic.js?v=3"></script>
 <script src="js/sparks.js?v=3"></script>
-<script src="js/boot.js?v=3"></script>
+<script src="js/boot.js?v=4"></script>
 </body>
 </html>
