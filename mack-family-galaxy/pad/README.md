@@ -18,6 +18,8 @@ In the panel you can **Move up** a phone (swap player numbers), **Remove** one, 
 | --- | --- |
 | `host.js` | Included by each game page. Makes `window.MackPad`, the panel, the corner badge and the virtual gamepads. |
 | `index.html`, `pad.js`, `pad.css` | The controller page that runs on the phone. |
+| `art/` | The pictures (small webp files, about 0.85 MB in all; a phone only fetches what its layout needs). |
+| `tools/cut_art.py` | Cuts the artist's sheets into `art/`: `python3 pad/tools/cut_art.py <folder with the pad-*.png sheets>` (needs Pillow). The sheets themselves are not kept here. |
 | `peerjs.min.js` | PeerJS (MIT), the same copy the other games in this repo use. Loaded only when needed. |
 | `qrcode.js` | Kazuhiko Arase's QR generator (MIT). Loaded only when the panel opens. |
 
@@ -60,7 +62,7 @@ Standard button numbers: 0 A, 1 B, 2 X, 3 Y, 4 LB, 5 RB, 6 LT, 7 RT, 8 Select, 9
 **1. The script tag**, before the game's own scripts:
 
 ```html
-<script src="../../pad/host.js?v=1" data-game="Name shown on the phone" data-layout="gamepad"
+<script src="../../pad/host.js?v=3" data-game="Name shown on the phone" data-layout="gamepad"
         data-launcher="off" data-corner="bl"></script>
 ```
 
@@ -79,7 +81,7 @@ if (window.MackPad) MackPad.init({
   playing: function () { return inARace && !paused; },   // polled 5x a second
   pad:   { sticks: 2, labels: {0:'Jump', 2:'Bonk', 4:'View', 9:'Pause', rs:'Look'}, extra: [{b:6, label:'Sneak'}] },
   wheel: { gas: [7], brake: [6], buttons: [{b:5, label:'Drift', side:'l'}, {b:2, label:'Item', side:'r'}, {b:4, label:'Honk', side:'c'}] },
-  bass:  { lanes: 4, buttons: [4, 2, 0, 1], colors: ['#27d3c3', '#ff3f9a', '#ffc928', '#9a4dff'], star: 3, names: ['1','2','3','4'] }
+  bass:  { lanes: 4, buttons: [4, 2, 0, 1], colors: ['#27d3c3', '#ff3f9a', '#ffc928', '#9a4dff'], star: 3, names: ['1','2','3','4'], skin: 'karah' }
 });
 ```
 
@@ -95,7 +97,8 @@ during play. The player can flip by hand with the **Menu** / **Back to wheel** b
   (keys are button numbers, plus `ls` / `rs` for the sticks). `pad.extra` adds more buttons, e.g. `{b:6, label:'Sneak'}`.
 * **wheel**: tilt to steer (sent as left-stick X, axis 0), big Gas and Brake, and the game's own buttons.
   `wheel.gas` / `wheel.brake` are lists of button numbers to hold (default RT 7 and LT 6, so they do not act as OK/Back).
-  `wheel.buttons` is a list of `{b, label, side}`; `side` is `'l'` (above Brake), `'r'` (above Gas) or `'c'` (middle):
+  `wheel.buttons` is a list of `{b, label, side, icon}`; `side` is `'l'` (above Brake), `'r'` (above Gas) or `'c'` (middle);
+  `icon` is `'item'` or `'drift'` for the painted gift / swoosh picture (a button labelled Item, Use or Drift gets it by itself):
   keep it to 2 left, 2 right, 1 middle. The phone asks for motion permission with a tap (needed on iPhones), has
   "hold level, then tap" to set the centre, three tilt strengths, a direction flip, and a thumb-stick mode that it
   also falls back to by itself when the device has no motion sensor.
@@ -112,11 +115,26 @@ MackPad.lastPad()                          // most recently used gamepad, real o
 MackPad.rumble(player, ms)                 // buzz one phone (player 0 = all); ms or a pattern [on, off, on]
 MackPad.send(player, {...})                // feedback to the phone, see below (player 0 = all)
 MackPad.on('join' | 'leave' | 'change', fn)        // {player, name, rejoin}
-MackPad.on('button', fn)                   // {player, button, pressed}
-MackPad.on('input', fn)                    // {player, pad, buttons (bit mask), axes}
-MackPad.on('string', fn)                   // bass layout: {player, type:'pluck'|'release', lane, how:'string'|'button', v}
-MackPad.on('star', fn)                     // bass layout: Star Power pressed or the phone was shaken: {player}
+MackPad.on('button', fn)                   // {player, button, pressed, at, lag, timed}
+MackPad.on('input', fn)                    // {player, pad, buttons (bit mask), axes, at, lag, timed}
+MackPad.on('string', fn)                   // bass layout: {player, type:'pluck'|'release', lane, how:'string'|'button', v, at, lag, timed}
+MackPad.on('star', fn)                     // bass layout: Star Power pressed or the phone was shaken: {player, at, lag, timed}
+MackPad.lag(player)                        // {rtt, offset} in ms from the ping answers, or null
 ```
+
+**When the finger really touched (`at`, `lag`, `timed`).** The phone puts its own clock's time on everything it sends
+(the touch event's time). The host pings each phone about every 1.4 seconds (and four times right after it joins); the
+phone answers with its clock, and the answer that came back fastest in the last 20 seconds gives the difference between
+the two clocks. So on every event `at` is the touch in **this page's `performance.now()` time**, and `lag` is how many
+ms ago that was when the event arrived (network + waiting for a busy frame). A rhythm game should judge with `at`:
+
+```js
+MackPad.on('string', function (e) { var ago = (performance.now() - e.at) / 1000; judge(e.lane, songClockNow() - ago); });
+```
+
+`timed` is `false` when there is no estimate (an older cached controller page that sends no times, or no ping answer
+yet); then `at` is the arrival time and `lag` is 0. An estimate can never move a touch by more than 250 ms and never
+into the future. Delay that is different in the two directions cannot be seen by a ping; half of that difference stays.
 
 Feedback keys for `MackPad.send(player, {...})` (use any together):
 
@@ -129,6 +147,23 @@ Feedback keys for `MackPad.send(player, {...})` (use any together):
 | `flash: 'hit' \| 'miss' \| '#rrggbb'` | a quick coloured frame around the whole screen |
 | `rumble: ms` or `[on, off, on]` | buzz |
 
+## Pictures
+
+The controller is drawn twice: `pad.css` alone draws every layout (the instant look, and the look when a picture is
+missing or the address has `&noart`), and once **all** pictures of the layout on screen have loaded, `pad.js` puts them
+on together (`.pic`, `.bgd`, `.ico` classes; rules at the end of `pad.css`). Touch areas are the same boxes either way.
+
+| Layout | Pictures |
+| --- | --- |
+| Join screen | `bg-join` behind a veiled card; Uncle Courtnee `courtnee-point` (typing the code), `courtnee-huh` (wrong code, lost link), `courtnee-ok` + the player medal for a moment when connected |
+| Top bar | `badge-cyan / pink / lime / gold`: player medal with P1..P4 on it (5 to 8 use the same four with the colour turned) |
+| Gamepad, menu pad | `bg-pad` shell placed by `fitShell()` so its hollows sit under the stick and A B X Y (upright phones: the middle of the shell as a panel); `stick-base`, `stick-top`, `btn-a/b/x/y`, `pill` (Select, Start), `shoulder` (L, R) |
+| Wheel | `bg-wheel`, `wheel` (turns with the tilt), `gas`, `brake` (+ `-on`), `item`, `drift` (+ `-on`) as the picture on Item / Use / Drift buttons; other buttons stay drawn |
+| Bass | behind the strings `bg-bass` (phone on its side) / `bg-bass-tall` (upright), or `skin-felix / oliver / eli / laurel / rick / courtnee` when the game sends `bass.skin` or the player picks one in Settings > Bass look (turned neck-up on an upright phone); `lane-pink / cyan / gold / lime` (+ `-on`): the painted button nearest a lane's colour, any other colour is made from the cyan one by turning the cap's hue; `star`, `star-on` (blazing from half a meter up) |
+| Game screen (`host.js`) | `icon` in the panel title and launcher button, `courtnee-point` next to the code, medals in the phone list and corner badges |
+
+`icon-48.png` / `icon-180.png` are the tab and home-screen icons of the controller page.
+
 ## What is wired in now
 
 | Page | Layout | Notes |
@@ -137,17 +172,19 @@ Feedback keys for `MackPad.send(player, {...})` (use any together):
 | Felix | wheel | Gas RT(7), Brake LT(6), Drift RB(5), Item X(2), Horn up(12), Start pauses. 2 to 4 phones = split screen players 1 to 4 |
 | Laurel | wheel | Gas 7, Brake 6, Drift X, Boost Y, Hop RB, Snack up(12), Honk LB. Phone 2 in a one-player game is the helper (honk, snacks, boost); in Two Players it is player 2 |
 | Oliver | gamepad, 2 sticks | A jump/use, X bonk, Y action word, B ride, L/R view, Sneak (LT), right stick looks |
+| Karah | bass | The phone is the bass: strings and lane buttons in the song's lanes and colours, Star Power, score text. Plucks are judged at the time the finger touched (`e.at`), with the game's "Phone delay" option taken off on top. The bass picture follows the character (`bass.skin`). See below and `games/karah/js/phone.js` |
 | Eli | gamepad, or wheel (tilt) | Stick/d-pad steers, A jump, B slide (or stick down), X/RT/R sprint (hold), Y/L use power-up, Start pauses. Menu → Phone controller has a Style button: Buttons, or Tilt to steer (wheel layout: tilt steers, big Jump = A and Slide = B, Use = Y, Sprint = RT; the game adds a dead zone and a soft curve to a phone's tilt). One player: the pad or phone used last runs. Two players: phone 1 and phone 2, or with fewer than two phones the first two pads (real ones first). A trip buzzes that player's phone; a power-up flashes it and names the item |
 | Rick | gamepad | A, X, Y, B (hand), L/R swap. Two players: phone 1 = Rick, phone 2 = Uncle Courtnee |
 
-## Still to wire: Karah (bass)
+## The bass layout (Karah)
 
-It follows the three steps above. The specifics:
+Karah is wired in `games/karah/js/phone.js` (raw string events, see below). The notes here are for any other game
+that wants the bass.
 
 ### Karah and the Cosmic Low End: the phone is the bass
 
 1. Script tag in `games/karah/index.html` before the game scripts:
-   `<script src="../../pad/host.js?v=1" data-game="Karah and the Cosmic Low End" data-layout="bass" data-launcher="off" data-corner="bl"></script>`
+   `<script src="../../pad/host.js?v=3" data-game="Karah and the Cosmic Low End" data-layout="bass" data-launcher="off" data-corner="bl"></script>`
 2. A "Phone bass" / "Phone controllers" button in the main menu → `MackPad.open()`.
 3. Each time a song starts (in `G.start`, where `lanes` is known) and once at load:
 
@@ -160,7 +197,8 @@ It follows the three steps above. The specifics:
        bass: { lanes: lanes,                                                       // 3, 4 or 5: the phone draws that many strings
                buttons: KG.G.laneButtons(lanes).map(function (b) { return b[0]; }), // first pad button of each lane (4 lanes: LB, X, A, B)
                colors: KG.LANE_COLORS.slice(0, lanes),
-               star: 3 }                                                           // Y = Star Power in the game's pad code
+               star: 3,                                                            // Y = Star Power in the game's pad code
+               skin: 'felix' }                                                     // optional: which bass is pictured (karah, felix, oliver, eli, laurel, rick, courtnee)
      });
    }
    ```
@@ -177,8 +215,8 @@ It follows the three steps above. The specifics:
 * **Raw string events (lower latency, per-player).** Pass `bass.buttons: []` so no pad buttons are pressed, then:
 
   ```js
-  MackPad.on('string', function (e) {            // e.player, e.lane, e.type, e.how ('string' or 'button'), e.v (0..1 pluck strength)
-    if (e.type === 'pluck') KG.G.press(e.lane); else KG.G.release(e.lane);   // release = finger lifted: ends a held note
+  MackPad.on('string', function (e) {            // e.player, e.lane, e.type, e.how ('string' or 'button'), e.v (0..1 pluck strength), e.at
+    if (e.type === 'pluck') KG.G.press(e.lane, songNow() - (performance.now() - e.at) / 1000); else KG.G.release(e.lane);   // release = finger lifted
   });
   MackPad.on('star', function () { KG.G.star(); });
   ```
@@ -195,7 +233,7 @@ MackPad.send(0, { star: g.spFill, text: 'Score ' + score + '   x' + mult, hold: 
 MackPad.send(0, { flash: '#ffd23f', rumble: [60, 40, 120] });                                // Star Power went off
 ```
 
-On the phone: Settings has **Left-handed bass** (moves Star Power, Pause and Menu to the other side) and **Shake for
+On the phone: Settings has **Bass look** (Auto follows the game), **Left-handed bass** (moves Star Power, Pause and Menu to the other side) and **Shake for
 Star Power**. Start = pause (button 9). While `playing` is false the phone shows the menu pad, so Karah's menus work
 with d-pad / A / B as with any controller.
 
