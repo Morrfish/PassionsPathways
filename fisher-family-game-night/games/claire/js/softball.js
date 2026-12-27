@@ -355,7 +355,11 @@
   var LOOK = { corbin: { shirt: "#ffffff", trim: "#ba0c2f", pants: "#3b5b9a", shoe: "#e0304f", cap: 0 }, caleb: { shirt: "#1a9c9c", trim: "#ffffff", pants: "#e0b23c", shoe: "#ffffff", cap: 0 },
     erica: { shirt: "#e8306e", trim: "#ffffff", pants: "#2c3e63", shoe: "#ffffff", cap: 0 }, gideon: { shirt: "#178f8f", trim: "#ffd23f", pants: "#55606e", shoe: "#30384a", cap: 0 } };
   // Where each batter stands when Claire pitches: the right-hand box, bat on the plate side, clear of the strike zone (which ends at 950) and the plate.
-  var BATX = { corbin: 1000, caleb: 1000, erica: 1005, gideon: 1010, champ: 1000, courtnee: 1005 }, BBASE = 268;      // BBASE: a painted batter's tallest pose (bat up) before the person's own size
+  // The batter Claire pitches to, seen from the mound the way a ball game shows it: standing IN the chalk batter's box on the
+  // right of the plate (the box runs from about 823 to 940; the plate is at 757), side-on, chest to the plate, bat up by the
+  // back shoulder and leaning over toward the plate. Every picture was painted facing right, so every frame is mirrored here:
+  // stance, swing, miss and cheer all face the plate and the swing sweeps across it.
+  var BATX = { corbin: 893, caleb: 895, erica: 908, gideon: 916, champ: 897, courtnee: 910 }, BATFEET = 486, BBASE = 268;      // BBASE: a painted batter's tallest pose (bat up) before the person's own size
   var FACECUT = { corbin: .7, caleb: .7, erica: .7, gideon: .7 };
   // which painted pose: ready while waiting; wind-up, stride, release across the .8 s wind-up (the ball goes at the end of it);
   // follow-through while the ball flies; the laugh once the pitch is settled (hit, strike or foul)
@@ -487,11 +491,11 @@
       if (bid === "claire") {
         // the bat picked in My Style goes in first, then Claire (with the painted bat rubbed out) on top, so her hands hold it
         var bo = G.bat && CW.img("batov-" + G.bat + "-" + fr), nb = bo && CW.claire("claire-nobat-" + fr);
-        if (bo && nb) { spr(bo, 600, 1010, 510); spr(nb, 600, 1010, 510); } else spr(CW.claire("claire-bat-" + fr), 600, 1010, 510);
+        if (bo && nb) { spr(bo, 578, 1010, 510); spr(nb, 578, 1010, 510); } else spr(CW.claire("claire-bat-" + fr), 578, 1010, 510);
       }
-      else if (CW.has("bat-" + bid + "-0") && CW.img("bat-" + bid + "-" + (fr = !s ? (ph === "show" && G.msg && G.msg.kind === "hr" ? 5 : 0) : s.done && b && b.state !== "hit" && fr >= 2 ? 4 : ph === "show" && G.msg && G.msg.kind === "hr" ? 5 : fr))) cspr("bat-" + bid + "-" + fr, 590, 1010, 545 * (SIZE[bid] || .9));
-      else if (bid === "courtnee" && CW.img("courtnee-stance")) cspr(fr >= 2 ? (s && s.done && b && b.state !== "hit" ? "courtnee-miss" : "courtnee-swing") : "courtnee-stance", 590, 1010, 430);
-      else spr(CW.img(bid === "champ" ? (fr >= 2 ? "champ-swing" : "champ-stance") : bid + (fr >= 2 ? "-swing" : "-stance")), 590, 1010, 480);
+      else if (CW.has("bat-" + bid + "-0") && CW.img("bat-" + bid + "-" + (fr = !s ? (ph === "show" && G.msg && G.msg.kind === "hr" ? 5 : 0) : s.done && b && b.state !== "hit" && fr >= 2 ? 4 : ph === "show" && G.msg && G.msg.kind === "hr" ? 5 : fr))) cspr("bat-" + bid + "-" + fr, 572, 1010, 545 * (SIZE[bid] || .9));
+      else if (bid === "courtnee" && CW.img("courtnee-stance")) cspr(fr >= 2 ? (s && s.done && b && b.state !== "hit" ? "courtnee-miss" : "courtnee-swing") : "courtnee-stance", 572, 1010, 430);
+      else spr(CW.img(bid === "champ" ? (fr >= 2 ? "champ-swing" : "champ-stance") : bid + (fr >= 2 ? "-swing" : "-stance")), 572, 1010, 480);
       // hit ball
       if (b && b.state === "hit") {
         var t = Math.min(1, (T - b.t0) / b.dur), gx = b.sx + (b.lx - b.sx) * t, gy = b.sy + (b.ly - b.sy) * t, hgt = b.apex * 4 * t * (1 - t), r = 30 + (b.rEnd - 30) * t;
@@ -509,20 +513,22 @@
     V(function () {
       if (G.L.bg === "bg-backyard-night") { x.fillStyle = "rgba(10,20,70,.45)"; x.fillRect(0, 0, VW, VH + 600); }
       if (G.L.sunset) { x.fillStyle = "rgba(255,140,60,.2)"; x.fillRect(0, 0, VW, VH + 600); }
+      // the strike zone's shade goes down first, so the batter standing in the box beside it is not dimmed; its lines go on top of the batter
+      if (ph === "choose" || ph === "meter" || ph === "throw") { x.fillStyle = "rgba(20,30,60,.28)"; CW.rr(x, ZONE.x, ZONE.y, ZONE.s, ZONE.s, 14); x.fill(); }
       // batter at the plate
       var id = G.opp, swung = ph === "presult" || (ph === "show" && G.msg && G.pball), im;
       if (id === "champ") im = CW.img(swung ? (G.pball.out === "miss" ? "champ-swing" : "champ-hit") : "champ-stance");
       else im = CW.img(id + (swung ? "-swing" : "-stance"));
-      var batx = BATX[id] || 990; shadow(batx, 492, 70);
+      var batx = BATX[id] || 897; shadow(batx, BATFEET - 5, 62);
       // painted batting set when the game has it: 0 stance, 1 start of swing, 2 contact, 3 follow-through, 4 miss, 5 cheer
       var bn = "bat-" + id + "-" + (!swung ? (ph === "throw" && G.pt / th.dur > .8 ? 1 : 0) : G.pball.out === "miss" ? 4 : ph === "show" ? (G.pball.out === "hr" ? 5 : 3) : G.pt < .15 ? 2 : 3);
-      if (CW.has("bat-" + id + "-0") && CW.img(CW.has(bn) ? bn : (bn = "bat-" + id + "-0"))) cspr(bn, batx, 498, BBASE * (SIZE[id] || .9), /-[1-4]$/.test(bn));      // stance and cheer: bat on the plate side; the swing frames are mirrored so the bat sweeps across the plate
-      else if (id === "courtnee" && CW.img("courtnee-stance")) cspr(!swung ? "courtnee-stance" : G.pball.out === "miss" ? "courtnee-miss" : ph === "show" && G.pball.out === "hr" ? "courtnee-cheer" : "courtnee-swing", batx, 498, 222);
-      else spr(im, batx, 498, 250);      // in the right-hand box, the bat on the plate side
+      if (CW.has("bat-" + id + "-0") && CW.img(CW.has(bn) ? bn : (bn = "bat-" + id + "-0"))) cspr(bn, batx, BATFEET, BBASE * (SIZE[id] || .9), true);
+      else if (id === "courtnee" && CW.img("courtnee-stance")) cspr(!swung ? "courtnee-stance" : G.pball.out === "miss" ? "courtnee-miss" : ph === "show" && G.pball.out === "hr" ? "courtnee-cheer" : "courtnee-swing", batx, BATFEET, 222, true);
+      else spr(im, batx, BATFEET, 250, true);
       // strike zone
       if (ph === "choose" || ph === "meter" || ph === "throw") {
-        x.lineWidth = 5; x.strokeStyle = "rgba(255,255,255,.95)"; x.fillStyle = "rgba(20,30,60,.28)";
-        CW.rr(x, ZONE.x, ZONE.y, ZONE.s, ZONE.s, 14); x.fill(); x.stroke();
+        x.lineWidth = 5; x.strokeStyle = "rgba(255,255,255,.95)";
+        CW.rr(x, ZONE.x, ZONE.y, ZONE.s, ZONE.s, 14); x.stroke();
         x.lineWidth = 3; x.beginPath();
         for (var i = 1; i < 3; i++) { x.moveTo(ZONE.x + i * ZONE.s / 3, ZONE.y); x.lineTo(ZONE.x + i * ZONE.s / 3, ZONE.y + ZONE.s); x.moveTo(ZONE.x, ZONE.y + i * ZONE.s / 3); x.lineTo(ZONE.x + ZONE.s, ZONE.y + i * ZONE.s / 3); }
         x.stroke();
