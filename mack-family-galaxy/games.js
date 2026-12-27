@@ -9,7 +9,7 @@ window.MACK_GAMES = [
     blurb:"Everybody has somewhere to be RIGHT NOW. Laurel drives the family taxi to sports, school, dinner and the grocery store, and Uncle Courtnee's garage turns the van into a rocket." },
   { id:"karah", star:"Karah", title:"Karah and the Cosmic Low End", color:"#b98bff", ready:false,
     blurb:"Karah rocks the bass from the garage to the biggest stage in the galaxy. Hit the notes, fill up Star Power, and unlock the whole family band." },
-  { id:"eli", cover:"art/covers/eli.webp", banner:"art/banners/eli.webp", star:"Eli", title:"Eli: Run for the Planet", color:"#3fb8ff", ready:false,
+  { id:"eli", cover:"art/covers/eli.webp", banner:"art/banners/eli.webp", star:"Eli", title:"Eli: Run for the Planet", color:"#3fb8ff", ready:true, url:"games/eli/",
     blurb:"Eli wins his hometown race, tears through the big city, and then the President asks him to outrun the fastest aliens in the galaxy. Twenty races to save the planet." },
   { id:"oliver", cover:"art/covers/oliver.webp", banner:"art/banners/oliver.webp", star:"Oliver", title:"Oliver and the Story That Wouldn't Behave", color:"#5fd38a", ready:false,
     blurb:"A fantasy adventure where Uncle Courtnee the storyteller keeps losing his place, and whatever silly words Oliver picks for the blanks really happen." },
