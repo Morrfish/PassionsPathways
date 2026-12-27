@@ -13,7 +13,7 @@ window.MACK_GAMES = [
     blurb:"Eli wins his hometown race, tears through the big city, and then the President asks him to outrun the fastest aliens in the galaxy. Twenty races to save the planet." },
   { id:"oliver", cover:"art/covers/oliver.webp", banner:"art/banners/oliver.webp", star:"Oliver", title:"Oliver and the Story That Wouldn't Behave", color:"#5fd38a", ready:false,
     blurb:"A fantasy adventure where Uncle Courtnee the storyteller keeps losing his place, and whatever silly words Oliver picks for the blanks really happen." },
-  { id:"felix", cover:"art/covers/felix.webp", banner:"art/banners/felix.webp", star:"Felix", title:"Felix's Cosmic Kart Cup", color:"#b6f03c", ready:false,
+  { id:"felix", cover:"art/covers/felix.webp", banner:"art/banners/felix.webp", star:"Felix", title:"Felix's Cosmic Kart Cup", color:"#b6f03c", ready:true, url:"games/felix/",
     blurb:"Race Felix and the whole family (plus Baron von Burrito, DJ Yeti and other oddballs) around twelve tracks from the backyard to a black hole, and build your own." }
 ];
 
