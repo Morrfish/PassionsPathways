@@ -12,6 +12,8 @@ made = []
 
 def load(name, folder=None):
     p = os.path.join(folder or src, name)
+    if not folder and not os.path.exists(p):   # round 2 pictures may sit in a folder next to the first one, named <folder>2
+        p = os.path.join(src.rstrip("/\\") + "2", name)
     return Image.open(p).convert("RGBA") if os.path.exists(p) else None
 
 def clean(im, thresh=40):
@@ -91,7 +93,7 @@ full("poster.png", "cover", height=720, q=82)
 full("banner.png", "banner", width=1024)
 full("bg-menu.png", "bg-menu", width=1024, q=78)
 full("map.png", "map", width=1280, q=82)
-for i in range(1, 11): full("story-%02d.png" % i, "story-%02d" % i, width=1024, q=78)
+for i in range(1, 24): full("story-%02d.png" % i, "story-%02d" % i, width=1024, q=78)   # 1-10 round 1, 11-23 round 2
 for i in range(1, 21): full("race-%02d.png" % i, "race-%02d" % i, width=600, q=76)
 
 # ---- people
@@ -105,6 +107,13 @@ sheet("rivals-alien-b.png", 4, 2, ["riv-zoom", None, "riv-crew", None, "riv-blip
 sheet("faces.png", 4, 3, ["face-eli", "face-eli-set", "face-eli-cheer", "face-eli-tired", "face-chase", "face-dot", "face-mo", "face-blur",
                            "face-skitter", "face-glacia", "face-vex", "face-thudd"], 200)
 sheet("faces-b.png", 4, 2, ["face-zoom", "face-zoom-shock", "face-zigzag", "face-blip", "face-pres", "face-pres-smile", "face-reporter", "face-crew"], 200)
+
+# round 2: four more Earth runners. This sheet came with a soft glow around every face, so cut harder and firm up the edge.
+im = load("faces-c.png")
+if im:
+    for c, n in zip(cells(im, 4, 1, thresh=90), ["face-tess", "face-ravi", "face-juno", "face-max"]):
+        c = c.copy(); c.putalpha(c.getchannel("A").point(lambda v: 0 if v < 90 else min(255, round((v - 90)*255/120))))
+        save(c.crop(c.getchannel("A").getbbox()), SP, n, height=200)
 
 # ---- things
 sheet("powerups.png", 4, 3, ["pu-%d" % i for i in range(1, 13)], 170)

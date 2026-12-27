@@ -71,20 +71,25 @@
   // ---------------- story pages (every page shows a picture)
   var st = {pages:[], i:0, done:null};
   SCR.story = {bg:false, hint:'<i class="gl gA">A</i> Next &nbsp; <i class="gl gB">B</i> Skip', build:function(elx){
-    elx.innerHTML = '<div id="storypic"></div><button class="btn alt sm bk" id="storyskip">Skip &#9654;&#9654;</button><div id="storybox"><img id="storyface" alt=""><div id="storytext"><b></b><span></span></div><button class="btn go" id="storynext" data-f="1">Next &#9654;</button></div>';
+    elx.innerHTML = '<div id="storypic"><div id="storyblur"></div><img id="storyimg" alt=""></div><div id="storybox"><img id="storyface" alt=""><div id="storytext"><b></b><span></span></div><div id="storybtns"><button class="btn go" id="storynext" data-f="1">Next &#9654;</button><button class="btn alt sm bk" id="storyskip">Skip &#9654;&#9654;</button></div></div>';
     elx.querySelector('#storynext').onclick = function(){ EL.sfx('click'); st.i++; page(elx); };
     elx.querySelector('#storyskip').onclick = function(){ EL.sfx('back'); st.i = st.pages.length; page(elx); };
-    st.pic = EL.img('banner') ? 'banner' : 'bg-menu'; page(elx);
+    st.pic = EL.img('banner') ? 'banner' : 'bg-menu'; shape(); page(elx);
   }, back:function(){ st.i = st.pages.length; page(document.querySelector('#s-story')); }};
   function page(elx){
     if(st.i >= st.pages.length){ var d = st.done; st.done = null; if(d) d(); return; }
     var p = st.pages[st.i], pic = p.pic === 'bg' ? 'bg-menu' : p.pic;
     if(pic && EL.img(pic)) st.pic = pic;
-    elx.querySelector('#storypic').style.backgroundImage = EL.img(st.pic) ? 'url(' + EL.img(st.pic) + ')' : 'none';
+    var src0 = EL.img(st.pic), im0 = elx.querySelector('#storyimg');
+    if(src0){ if(im0.getAttribute('src') !== src0) im0.src = src0; im0.style.display = ''; } else im0.style.display = 'none';
+    elx.querySelector('#storyblur').style.backgroundImage = src0 ? 'url(' + src0 + ')' : 'none';
     var f = elx.querySelector('#storyface'), src = EL.img(p.who); if(src){ f.src = src; f.style.display = ''; } else f.style.display = 'none';
     elx.querySelector('#storytext b').textContent = p.name; elx.querySelector('#storytext span').textContent = p.text;
     EL.sfx(p.who.indexOf('zoom') > 0 ? 'alien' : 'talk');
   }
+  // the picture is never cropped: beside the words on a wide short screen, above them otherwise
+  function shape(){ var elx = document.querySelector('#s-story'), w = elx.clientWidth, h = elx.clientHeight; if(!w || !h){ var f = elx.parentNode; w = f.clientWidth; h = f.clientHeight; } elx.classList.toggle('stwide', w > h*1.72); elx.classList.toggle('sttall', h > w*1.05); }
+  window.addEventListener('resize', function(){ setTimeout(shape, 0); });
   EL.story = function(pages, done){ st.pages = pages; st.i = 0; st.done = done; EL.show('story'); };
 
   // ---------------- after a race
@@ -239,10 +244,13 @@
 
   // ---------------- go
   EL.boot();
-  var qr = EL.q('race'), qm = EL.q('mode');
+  var qr = EL.q('race'), qm = EL.q('mode'), qs = EL.q('story');
   if(qr !== null || qm){   // test hook: ?race=7 or ?mode=endless|tt|2p (add &auto to let the game steer)
     var def = qm === 'endless' ? ENDLESS : R[Math.max(0, Math.min(19, (+qr || 1) - 1))];
     ses.mode = qm || 'story'; ses.chars = qm === '2p' ? ['eli', EL.q('p2') || 'felix'] : [EL.q('as') || 'eli']; ses.def = def; ses.sel = def.n ? def.n - 1 : 0;
     EL.startRace({def:def, mode:ses.mode, chars:ses.chars, victory:EL.q('vl') !== null});
+  } else if(qs !== null){   // test hook: ?story=pre11 or ?story=post5 shows that story part
+    var sm = /^(pre|post)(\d+)$/.exec(qs), sp = sm && EL.STORY[sm[1]][+sm[2]];
+    if(sp) EL.story(sp, function(){ EL.show('title'); }); else EL.show('title');
   } else EL.show('title');
 })();
