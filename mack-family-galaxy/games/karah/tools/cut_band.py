@@ -32,19 +32,72 @@ OUTFIT_ARM = [((35, 159), (88, 209)), ((28, 162), (86, 205)), ((35, 159), (95, 2
 POSES = ["play", "groove", "jump", "victory", "power", "oops"]
 
 
-def hair_layer(im):
-    """Karah's hair alone, in greys, so the game can colour it (the hair colours on the merch table)."""
+def hair_layer(im, height=None):
+    """Karah's hair alone, in greys, so the game can colour it (the hair colours on the merch table).
+    Hair and skin in shadow have the same colours, so the skin is found first (the lit skin, grown into the shaded
+    skin next to it and across the thin shadows under the chin and the hairline) and kept out of the hair."""
     import numpy as np
+    if height and im.height > height:                         # at the size the game shows it: the masks are tuned for that
+        im = im.resize((max(1, round(im.width * height / im.height)), height), Image.LANCZOS)
     a = np.asarray(im).astype(np.float32) / 255
     r, g, b, al = a[..., 0], a[..., 1], a[..., 2], a[..., 3]
     mx = a[..., :3].max(-1); mn = a[..., :3].min(-1); d = np.maximum(mx - mn, 1e-6)
     sat = np.where(mx > 0, d / np.maximum(mx, 1e-6), 0)
     hue = np.where(mx == r, ((g - b) / d) % 6, np.where(mx == g, (b - r) / d + 2, (r - g) / d + 4)) * 60
+    H, W = mx.shape; u = max(1.0, H / 460.0)                 # sizes below are for a figure 460 pixels tall
+    def img(m): return Image.fromarray((m * 255).astype("uint8"))
+    def grow(m, px): return np.asarray(img(m).filter(ImageFilter.MaxFilter(2 * int(round(px)) + 1))) > 0
+    def shrink(m, px): return np.asarray(img(m).filter(ImageFilter.MinFilter(2 * int(round(px)) + 1))) > 0
+    lit = (al > 0.5) & (mx > 0.8) & (sat < 0.56) & (sat > 0.18) & (hue > 6) & (hue < 36)
+    lit = grow(shrink(lit, 3 * u), 3 * u) & lit                 # solid patches only: the face, the neck, hands (not the shine on the hair)
+    # every patch of lit skin, filled out to its outline (its convex hull): the shading at the edge of the face, the
+    # eyebrows and the mouth are inside it. The patch under the face (the neck) is joined to it, for the shadow of the chin.
+    plab = np.zeros((H, W), np.int32); patches = []
+    for y0, x0 in zip(*np.nonzero(lit)):
+        if plab[y0, x0]: continue
+        k = len(patches) + 1; st = [(y0, x0)]; plab[y0, x0] = k; pts = []
+        while st:
+            y, x = st.pop(); pts.append((x, y))
+            for yy, xx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+                if 0 <= yy < H and 0 <= xx < W and lit[yy, xx] and not plab[yy, xx]: plab[yy, xx] = k; st.append((yy, xx))
+        patches.append(pts)
+    def hull(pts):
+        pts = sorted(set(pts))
+        if len(pts) < 3: return pts
+        def half(seq):
+            o = []
+            for p in seq:
+                while len(o) >= 2 and (o[-1][0] - o[-2][0]) * (p[1] - o[-2][1]) - (o[-1][1] - o[-2][1]) * (p[0] - o[-2][0]) <= 0: o.pop()
+                o.append(p)
+            return o
+        lo, up = half(pts), half(reversed(pts))
+        return lo[:-1] + up[:-1]
+    zone = Image.new("L", (W, H), 0); zd = ImageDraw.Draw(zone); boxes2 = []
+    for pts in patches:
+        if len(pts) < 40 * u * u: continue
+        hp = hull(pts)
+        if len(hp) >= 3: zd.polygon(hp, fill=255)
+        xs = [p[0] for p in pts]; ys = [p[1] for p in pts]; boxes2.append((min(xs), min(ys), max(xs), max(ys), len(pts)))
+    heads = [bx for bx in boxes2 if (bx[1] + bx[3]) / 2 < H * 0.55]
+    if heads:
+        f = max(heads, key=lambda bx: bx[4]); fh = f[3] - f[1]
+        for bx in boxes2:                                         # the neck: the patch just under the face
+            if bx is f or bx[1] < f[1] + fh * 0.5 or bx[1] > f[3] + fh * 0.45 or bx[2] < f[0] or bx[0] > f[2]: continue
+            zd.rectangle((max(bx[0], f[0]), f[3] - int(fh * 0.25), min(bx[2], f[2]), bx[1] + 2), fill=255)
+    skin = grow(np.asarray(zone) > 0, 2 * u)
+    # the side of the face that is in shadow: skin colours right next to the lit skin
+    shade = (al > 0.5) & (mx > 0.56) & (sat < 0.78) & (hue > 6) & (hue < 36)
+    for _ in range(int(round(14 * u))): skin = skin | (grow(skin, 1) & shade)
+    if heads:                                                     # the neck under the chin is all in shadow
+        nk = np.zeros((H, W), bool); fw = f[2] - f[0]
+        nk[int(f[3] - fh * 0.2):int(f[3] + fh * 0.6), int(f[0]):int(f[2] - fw * 0.05)] = True
+        skin = skin | (nk & (mx > 0.45) & (sat < 0.85))
+    skin = grow(skin, 1)
     m = (al > 0.5) & (hue > 12) & (hue < 40) & (sat > 0.5) & (mx > 0.12) & (mx < 0.9) & ~((sat < 0.6) & (mx > 0.74))
-    mk = Image.fromarray((m * 255).astype("uint8")).filter(ImageFilter.MedianFilter(5))
+    mk = img(m).filter(ImageFilter.MedianFilter(5))
     m = np.asarray(mk) > 127
     # keep the big lump of hair (and big lumps beside it), drop gold buttons, belts, fretboards
-    H, W = m.shape; lab = np.zeros((H, W), np.int32); sizes = [0]; boxes = [None]
+    lab = np.zeros((H, W), np.int32); sizes = [0]; boxes = [None]
     for y0, x0 in zip(*np.nonzero(m)):
         if lab[y0, x0]: continue
         k = len(sizes); st = [(y0, x0)]; lab[y0, x0] = k; n = 0; bx = [x0, y0, x0, y0]
@@ -62,16 +115,17 @@ def hair_layer(im):
     keep = np.zeros(len(sizes), bool)
     for k in range(1, len(sizes)):
         bx = boxes[k]
-        near = bx[0] <= bb[2] + 8 and bx[2] >= bb[0] - 8 and bx[1] <= bb[3] + 4 and bx[3] >= bb[1] - 8
-        keep[k] = k == big or (sizes[k] > 60 and near and bx[3] <= bb[3] + 4)
-    m = keep[lab]
+        near = bx[0] <= bb[2] + 8 * u and bx[2] >= bb[0] - 8 * u and bx[1] <= bb[3] + 4 * u and bx[3] >= bb[1] - 8 * u
+        # a lump that hangs lower than the big one is hair too when it is dark brown (a gold suit or a belt is bright)
+        keep[k] = k == big or (sizes[k] > 60 * u * u and near and bx[3] <= bb[3] + 4 * u)
+    m = keep[lab] & ~skin                                       # the lumps are chosen first, then the skin is taken out of them
     lum = (0.3 * r + 0.59 * g + 0.11 * b)
     mean = float(lum[m].mean()) if m.any() else 0.4
     grey = np.clip(lum / max(mean, 0.05) * 0.6, 0, 1)
-    alpha = Image.fromarray((m * 235).astype("uint8")).filter(ImageFilter.GaussianBlur(0.8))
+    alpha = img(m).point(lambda v: v * 235 // 255).filter(ImageFilter.GaussianBlur(0.8 * u))
+    alpha = ImageChops.multiply(alpha, img(~grow(skin, 1) | ~skin))       # the soft edge never runs onto the skin
     gi = Image.fromarray((grey * 255).astype("uint8"))
-    res = Image.merge("RGBA", (gi, gi, gi, alpha))
-    return res
+    return Image.merge("RGBA", (gi, gi, gi, alpha))
 
 
 # ---- drawn poses (second round of art): whole pictures of a musician playing, cheering, and so on. The sheets come
@@ -202,7 +256,7 @@ def drawn(load, put, meta):
                 if who[0] == "o" and who[1:].isdigit():
                     i = int(who[1:]); meta["opose"][i] = meta["opose"][i] or {}; meta["opose"][i][state] = rec
                     put(c, "k-o%d-%s" % (i, state), px)
-                    hl = hair_layer(c)
+                    hl = hair_layer(c, px)
                     if hl: put(hl, "k-o%d-%s-hair" % (i, state), px, q=70)
                 else:
                     meta["poses"].setdefault(who, {})[state] = rec
@@ -240,7 +294,7 @@ def band(load, save, cells, out):
         fx = ((low[0] + low[2]) / 2 if low else im.width / 2) / im.height
         meta["pose"][n] = {"w": round(im.width / im.height, 4), "fx": round(fx, 4)}
         put(im, "k-" + n, 460)
-        hl = hair_layer(im)
+        hl = hair_layer(im, 460)
         if hl: put(hl, "k-" + n + "-hair", 460, q=70)
     # how tall she is drawn in each pose compared with standing (the jump is cropped shorter, the victory pose taller)
     rel = {"play": 1.0, "groove": 1.0, "jump": 0.86, "victory": 1.06, "power": 1.04, "oops": 1.0}
@@ -273,7 +327,7 @@ def band(load, save, cells, out):
             m["hand"] = [round((70 - fx) / H, 4), round((H - 205) / H, 4)]
         meta["outfit"].append(m)
         put(im, "k-outfit-%d" % i, 440)
-        hl = hair_layer(im)
+        hl = hair_layer(im, 440)
         if hl: put(hl, "k-outfit-%d-hair" % i, 440, q=70)
 
     # ---- instruments, again as 3D pictures
