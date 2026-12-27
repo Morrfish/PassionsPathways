@@ -178,6 +178,7 @@ html.touch #pausebtn{right:calc(var(--u)*29)}
 #touch{position:absolute;inset:0;display:none;z-index:3;pointer-events:none}
 html.touch #touch.show{display:block}
 html.pad #touch{opacity:.25}
+html.mackpad-active #touch{display:none!important}
 #touch .tb{position:absolute;pointer-events:auto;border-radius:50%;background:rgba(20,14,40,.5);border:.14em solid rgba(255,255,255,.75);display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:calc(var(--u)*3);color:#fff}
 #touch .tb.act{background:rgba(255,198,26,.75);color:#2a1840}
 #tL{left:max(calc(var(--u)*3),env(safe-area-inset-left));bottom:max(calc(var(--u)*3.5),env(safe-area-inset-bottom));width:calc(var(--u)*21);height:calc(var(--u)*21);font-size:calc(var(--u)*8)!important}
@@ -222,6 +223,7 @@ html.pad #touch{opacity:.25}
         <button class="btn" data-act="versus">Two Players</button>
         <button class="btn alt" data-act="garage">Uncle Courtnee's Garage</button>
         <button class="btn alt" data-act="help">How to Play</button>
+        <button class="btn alt sm" data-act="phone" id="bphone" hidden>Phone Controllers</button>
         <button class="btn alt sm" data-act="sound" id="bsound">Sound: On</button>
         <button class="btn alt sm" data-act="music" id="bmusic">Music: On</button>
       </div>
@@ -290,11 +292,12 @@ html.pad #touch{opacity:.25}
 <script src="sprites/have.js?v=3"></script>
 <script src="models/kit-info.js?v=2"></script>
 <script>if(location.protocol==="file:"){document.write('<script src="tex/pack.js?v=3"><\/script><script src="models/pack.js?v=2"><\/script>');}</script>
+<script src="../../pad/host.js?v=1" data-game="Laurel's Mack Attack Taxi" data-layout="wheel" data-launcher="off" data-corner="bl"></script>
 <script src="js/util.js?v=3"></script>
 <script src="js/data.js?v=2"></script>
 <script src="js/world.js?v=2"></script>
 <script src="js/game.js?v=3"></script>
 <script src="js/jobs.js?v=2"></script>
-<script src="js/menus.js?v=2"></script>
+<script src="js/menus.js?v=3"></script>
 </body>
 </html>

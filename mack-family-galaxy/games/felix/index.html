@@ -30,7 +30,7 @@ h2{font-size:calc(var(--u)*6.4);color:#b6f03c;text-shadow:0 .08em 0 #3a1470,0 .1
 button:focus-visible,.gpf{outline:.22em solid #5dd6ff!important;outline-offset:.12em;box-shadow:0 0 0 .5em rgba(93,214,255,.35),0 0 1em #5dd6ff!important;position:relative;z-index:2}
 #padhint{display:none;position:absolute;left:50%;bottom:calc(var(--u)*.8);transform:translateX(-50%);background:rgba(0,0,0,.7);border-radius:99px;padding:.25em 1em;font-size:calc(var(--u)*2.5);white-space:nowrap;pointer-events:none;z-index:8}
 .gl{display:inline-block;min-width:1.5em;text-align:center;border-radius:99px;padding:0 .35em;color:#fff;background:#59606a}.gA{background:#2f9e3c}.gB{background:#d8402e}.gX{background:#1f6fd0}.gY{background:#d6a400}
-html.pad #touch{opacity:.25}
+html.pad #touch{opacity:.25}html.mackpad-active #touch{display:none!important}
 .vp .item i{position:absolute;left:-.5em;top:-.5em;font-style:normal;display:none;font-size:calc(var(--v)*4)}html.pad .vp .item i{display:block}
 .row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.3em}
 .bar{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;padding:calc(var(--u)*2) calc(var(--u)*3);pointer-events:none}
@@ -196,6 +196,7 @@ html.turn .turnhint{display:inline-block}
 </div>
 <script>(function(){var w=console.warn;console.warn=function(m){if(typeof m==="string"&&m.indexOf("are deprecated with r150")>=0)return;w.apply(console,arguments);};})();</script>
 <script src="three.min.js?v=1"></script>
+<script src="../../pad/host.js?v=1" data-game="Felix's Cosmic Kart Cup" data-layout="wheel" data-launcher="off" data-corner="br"></script>
 <script src="js/util.js?v=1"></script>
 <script src="js/data.js?v=1"></script>
 <script src="js/track.js?v=1"></script>
@@ -206,8 +207,8 @@ html.turn .turnhint{display:inline-block}
 <script src="js/race.js?v=2"></script>
 <script src="sprites/have.js?v=1"></script>
 <script>if(location.protocol==="file:")document.write('<script src="tex/pack.js?v=1"><\/script>');</script>
-<script src="js/app.js?v=2"></script>
+<script src="js/app.js?v=3"></script>
 <script src="js/builder.js?v=1"></script>
-<script src="js/menus.js?v=1"></script>
+<script src="js/menus.js?v=2"></script>
 </body>
 </html>

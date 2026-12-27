@@ -73,7 +73,7 @@
     var k1 = d === 'solo' || d === 'kb' || d === 'kb1', k2 = d === 'solo' || d === 'kb' || d === 'kb2';
     if(k1){ L |= keys.KeyA; R |= keys.KeyD; gas |= keys.KeyW; brake |= keys.KeyS; drift |= keys.ShiftLeft || (d !== 'kb1' && keys.Space); item |= pressed.KeyE || pressed.KeyQ; horn |= pressed.KeyH && d !== 'kb2'; }
     if(k2){ L |= keys.ArrowLeft; R |= keys.ArrowRight; gas |= keys.ArrowUp; brake |= keys.ArrowDown; drift |= keys.ShiftRight || keys.Slash || (d !== 'kb2' && keys.KeyZ); item |= pressed.Enter || pressed.Period || (d !== 'kb2' && pressed.KeyX); }
-    var gi = d === 'solo' ? 0 : d.slice(0, 2) === 'gp' ? parseInt(d.slice(2), 10) : -1, p = gi >= 0 ? padN(gi) : null;
+    var gi = d === 'solo' ? 0 : d.slice(0, 2) === 'gp' ? parseInt(d.slice(2), 10) : -1, p = gi >= 0 ? (d === 'solo' && window.MackPad ? MackPad.lastPad() : padN(gi)) : null;   // one player: whichever controller (or phone) was used last
     if(p){
       var ax = p.axes[0] || 0; if(Math.abs(ax) > 0.16) analog = clamp((Math.abs(ax) - 0.16)/0.8, 0, 1)*(ax > 0 ? 1 : -1);
       L |= pb(p, 14); R |= pb(p, 15); gas |= pb(p, 0) || pb(p, 7); brake |= pb(p, 1) || pb(p, 6); drift |= pb(p, 5) || pb(p, 3);   // RB (or Y) drifts

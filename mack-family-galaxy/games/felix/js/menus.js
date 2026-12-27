@@ -27,6 +27,7 @@
   var corner = title.querySelector('#tcorner');
   btn('How to play', 'btn alt sm', function(){ A.show('help'); }, corner);
   btn('Options', 'btn alt sm', function(){ openOptions('title'); }, corner);
+  if(window.MackPad) btn('Phone controllers', 'btn alt sm', function(){ MackPad.open(); }, corner);
   var muteB = btn('', 'btn alt sm', function(){ FK.setMute(!FK.muted); syncSound(); if(!FK.muted) FK.music('menu'); }, corner);
   function syncSound(){ muteB.textContent = FK.muted ? 'Sound: off' : 'Sound: on'; muteB.setAttribute('aria-pressed', !FK.muted); }
   syncSound();
@@ -287,3 +288,10 @@
     if(S.mode === 'battle') startBattle(def); else if(S.mode === 'gp') startGP(FK.CUPS[0]); else startRace(def);
   } else A.show('title');
 })();
+
+// ---- phones as controllers (pad/host.js): the wheel layout while racing, a menu pad the rest of the time
+if(window.MackPad) MackPad.init({
+  playing:function(){ var A = FK.App, G = A.race; return !!(G && !A.paused && G.state !== 'done'); },
+  wheel:{gas:[7], brake:[6], buttons:[{b:5, label:'Drift', side:'l'}, {b:2, label:'Item', side:'r'}, {b:12, label:'Horn', side:'r'}]},
+  pad:{labels:{0:'Gas', 1:'Brake', 2:'Item', 3:'Drift', 5:'Drift', 4:'Item', 9:'Pause'}, extra:[{b:12, label:'Horn'}]}
+});

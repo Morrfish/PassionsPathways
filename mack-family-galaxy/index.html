@@ -56,7 +56,9 @@ header .logo{height:clamp(44px,8vw,78px);width:auto;flex:none}
 header h1{margin:0;font-family:var(--block);font-weight:400;letter-spacing:.05em;text-transform:uppercase;line-height:1;
   font-size:clamp(22px,5.2vw,50px);color:var(--yellow)}
 header h1 span{color:var(--ink)}
-#cToggle{margin-left:auto;flex:none;background:#0d1226;color:var(--ink);border:2px solid var(--metal);border-radius:999px;
+#padBtn{margin-left:auto;flex:none;background:#0d1226;color:var(--yellow);border:2px solid var(--yellow);border-radius:999px;padding:.35em .9em;font-weight:700;font-size:clamp(13px,2vw,16px)}
+@media (max-width:640px){header{flex-wrap:wrap}header h1{flex:1 1 55%}#padBtn{margin-left:auto}}
+#cToggle{flex:none;background:#0d1226;color:var(--ink);border:2px solid var(--metal);border-radius:999px;
   padding:.35em .9em;font-weight:700;font-size:clamp(13px,2vw,16px)}
 #cToggle[aria-pressed="false"]{opacity:.6}
 main{flex:1;padding:clamp(14px,3vw,34px) var(--pad) 0}
@@ -149,6 +151,7 @@ dialog::backdrop{background:#02030bcc}
   <header>
     <img class="logo" id="logo" alt="" hidden>
     <h1>Mack Family <span>Galaxy</span></h1>
+    <button id="padBtn" type="button" hidden>Phone controller</button>
     <button id="cToggle" type="button" aria-pressed="true">Uncle Courtnee: on</button>
   </header>
   <main>
@@ -177,6 +180,7 @@ dialog::backdrop{background:#02030bcc}
 </dialog>
 
 <script src="games.js?v=12"></script>
+<script src="pad/host.js?v=1" data-game="Mack Family Galaxy" data-layout="gamepad" data-launcher="off" data-corner="bl"></script>
 <script>
 (function(){
 'use strict';
@@ -420,7 +424,8 @@ var Court = (function(){
   function poll(){
     raf = requestAnimationFrame(poll);
     var pads = navigator.getGamepads ? navigator.getGamepads() : [], pad = null;
-    for(var i = 0; i < pads.length; i++) if(pads[i] && pads[i].connected !== false){ pad = pads[i]; break; }
+    if(window.MackPad) pad = MackPad.lastPad();   // a phone controller or a real one, whichever was used last
+    else for(var i = 0; i < pads.length; i++) if(pads[i] && pads[i].connected !== false){ pad = pads[i]; break; }
     if(!pad) return;
     var b = function(n){ return !!(pad.buttons[n] && pad.buttons[n].pressed); }, ax = pad.axes || [];
     press('l', b(14) || ax[0] < -.6, function(){ move(-1, 0); });
@@ -436,6 +441,7 @@ var Court = (function(){
     press('x', b(2), function(){ var t = $('court'); if(!t.hidden && !pop.open && !library.hidden) t.click(); });
   }
   addEventListener('gamepadconnected', function(){ if(!raf) poll(); });
+  if(window.MackPad){ var pb = $('padBtn'); pb.hidden = false; pb.onclick = function(){ MackPad.open(); }; }
   if(navigator.getGamepads && Array.prototype.some.call(navigator.getGamepads(), Boolean)) poll();
 })();
 

@@ -63,6 +63,7 @@
   }
   function toggle(what) { var s = sv(); if (what === "sound") { s.sound = s.sound ? 0 : 1; Sfx.setSound(!!s.sound); } else { s.music = s.music ? 0 : 1; Sfx.setMusic(!!s.music); } LT.store(); labels(); }
   var ACT = {
+    phone: function () { if (window.MackPad) MackPad.open(); },
     title: function () { M.title(); }, story: function () { M.days(); }, chals: function () { M.chals(); }, garage: function () { M.garage("title"); },
     endless: function () { setup("endless"); }, free: function () { setup("free"); }, versus: function () { setup("versus"); },
     help: function () { helpFrom = "title"; show("help"); }, help2: function () { helpFrom = "pause"; show("help"); },
@@ -318,3 +319,13 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();
+
+// ---- phones as controllers (pad/host.js): the wheel layout while driving, a menu pad the rest of the time
+if (window.MackPad) {
+  document.getElementById("bphone").hidden = false;
+  MackPad.init({
+    playing: function () { return !!(LT.G && LT.G.running && !LT.G.paused && !document.querySelector(".scr.on")); },
+    wheel: { gas: [7], brake: [6], buttons: [{ b: 2, label: "Drift", side: "l" }, { b: 3, label: "Boost", side: "l" }, { b: 5, label: "Hop", side: "r" }, { b: 12, label: "Snack", side: "r" }, { b: 4, label: "Honk", side: "c" }] },
+    pad: { labels: { 0: "Gas", 1: "Brake", 2: "Drift", 3: "Boost", 4: "Honk", 5: "Hop", 9: "Pause" }, extra: [{ b: 12, label: "Snack" }] }
+  });
+}

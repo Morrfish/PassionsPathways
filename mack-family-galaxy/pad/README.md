@@ -1,0 +1,235 @@
+# MackPad: use a phone as the controller
+
+Any phone, tablet or laptop can join a Mack Family Galaxy game as a controller.
+
+**For players**
+
+1. On the game (or the library page) choose **Phone controller** (or press **F2**). A 4-letter code and a QR square appear.
+2. On the phone, scan the square, or open `…/mack-family-galaxy/pad/` and type the code and a name. Tap **Connect**.
+3. The phone turns into the right controller for the game. Up to 8 phones can join; each gets a player number (P1, P2, …).
+   The code stays the same when you go from the library into a game or between games, and the phones follow by themselves.
+   If a phone locks or drops out it keeps its player number and joins again when it wakes up.
+
+In the panel you can **Move up** a phone (swap player numbers), **Remove** one, get a **New code** or **Turn off**.
+
+## Files
+
+| File | What it is |
+| --- | --- |
+| `host.js` | Included by each game page. Makes `window.MackPad`, the panel, the corner badge and the virtual gamepads. |
+| `index.html`, `pad.js`, `pad.css` | The controller page that runs on the phone. |
+| `peerjs.min.js` | PeerJS (MIT), the same copy the other games in this repo use. Loaded only when needed. |
+| `qrcode.js` | Kazuhiko Arase's QR generator (MIT). Loaded only when the panel opens. |
+
+Nothing is loaded and nothing connects until the player opens the panel, or a session was started on an earlier
+page in the same tab (kept in `sessionStorage`). Phone and game talk directly (WebRTC data channel via PeerJS; the
+PeerJS cloud is only used to introduce them). Names never leave the phone and the game screen.
+
+**Test mode:** add `?padlocal=1` to the game address. Then the game and the controller page talk through a
+`BroadcastChannel` in the same browser (open the link from the panel in another tab), with no internet.
+Extra test switches on the controller page: `&dev=2` (pretend to be a second device in the same browser),
+`&nofs` (do not go full screen), `&angle=90` (pretend the screen is rotated).
+
+## How input reaches a game: virtual gamepads
+
+`host.js` wraps `navigator.getGamepads()`. Each connected phone is one more standard-mapping gamepad
+(`id` "MackPad phone (player N)", `mapping` "standard", 17 `buttons` with `pressed`/`value`, 4 `axes`, `mackpad: true`,
+`player: N`), listed **after** any real controllers, in player order. `gamepadconnected` / `gamepaddisconnected` fire.
+So a game that already works with a controller works with phones with no other code.
+
+Details that matter:
+
+* A very quick tap is held for at least 70 ms so a game that polls once a frame never misses it.
+* A phone that drops out keeps its (now neutral) pad for 30 seconds so the other players do not shift down a slot.
+* While the panel is open `getGamepads()` returns nothing (the panel uses the controllers); it stays empty until the
+  button that closed the panel is let go.
+* `pad.vibrationActuator.playEffect(...)` on a phone's pad buzzes that phone.
+* `<html>` gets the class `mackpad-active` while a phone is the input in use (cleared by a touch, click or key on the
+  game itself). Use it to hide on-screen touch buttons: `html.mackpad-active #touch{display:none!important}`.
+* Games that only read **one** pad should read `MackPad.lastPad()` (the real or phone pad used most recently) instead
+  of "the first pad", so a phone still works when a real controller is plugged in but idle.
+
+Standard button numbers: 0 A, 1 B, 2 X, 3 Y, 4 LB, 5 RB, 6 LT, 7 RT, 8 Select, 9 Start, 12 up, 13 down, 14 left,
+15 right. Axes: 0/1 left stick, 2/3 right stick.
+
+## Adding it to a game (three steps)
+
+**1. The script tag**, before the game's own scripts:
+
+```html
+<script src="../../pad/host.js?v=1" data-game="Name shown on the phone" data-layout="gamepad"
+        data-launcher="off" data-corner="bl"></script>
+```
+
+* `data-layout`: `gamepad`, `wheel` or `bass`: the layout phones get by default.
+* `data-launcher="off"`: do not show the floating "Phone controller" button (use it when the game has its own menu button).
+* `data-corner`: where the little "P1 Name" badges sit: `tl tr bl br tc bc`. Pick a corner the game's HUD leaves free.
+
+**2. A menu button** that calls `MackPad.open()`. Put it in the game's normal menu so keyboard and controller focus reach
+it. `F2` also opens the panel anywhere. Always guard with `if (window.MackPad)`.
+
+**3. Tell it about the game** (all parts optional), once, after the game's code has loaded:
+
+```js
+if (window.MackPad) MackPad.init({
+  layout: 'wheel',                         // same as data-layout; can be changed any time with MackPad.set({layout:…})
+  playing: function () { return inARace && !paused; },   // polled 5x a second
+  pad:   { sticks: 2, labels: {0:'Jump', 2:'Bonk', 4:'View', 9:'Pause', rs:'Look'}, extra: [{b:6, label:'Sneak'}] },
+  wheel: { gas: [7], brake: [6], buttons: [{b:5, label:'Drift', side:'l'}, {b:2, label:'Item', side:'r'}, {b:4, label:'Honk', side:'c'}] },
+  bass:  { lanes: 4, buttons: [4, 2, 0, 1], colors: ['#27d3c3', '#ff3f9a', '#ffc928', '#9a4dff'], star: 3, names: ['1','2','3','4'] }
+});
+```
+
+`playing` matters for the **wheel** and **bass** layouts: while it returns `false` the phone shows a plain menu pad
+(d-pad, A = OK, B = Back, Start, Select, L, R) so menus are easy and tilting the phone does not move the menu; when it
+returns `true` the phone flips to the wheel or the bass. It also makes the corner badges small and click-through
+during play. The player can flip by hand with the **Menu** / **Back to wheel** button on the phone.
+
+### The three layouts
+
+* **gamepad**: left stick (or d-pad: button on the phone), A B X Y, L (4), R (5), Select (8), Start (9).
+  `pad.sticks: 2` adds a right stick (axes 2/3). `pad.labels` puts the game's words under the buttons
+  (keys are button numbers, plus `ls` / `rs` for the sticks). `pad.extra` adds more buttons, e.g. `{b:6, label:'Sneak'}`.
+* **wheel**: tilt to steer (sent as left-stick X, axis 0), big Gas and Brake, and the game's own buttons.
+  `wheel.gas` / `wheel.brake` are lists of button numbers to hold (default RT 7 and LT 6, so they do not act as OK/Back).
+  `wheel.buttons` is a list of `{b, label, side}`; `side` is `'l'` (above Brake), `'r'` (above Gas) or `'c'` (middle):
+  keep it to 2 left, 2 right, 1 middle. The phone asks for motion permission with a tap (needed on iPhones), has
+  "hold level, then tap" to set the centre, three tilt strengths, a direction flip, and a thumb-stick mode that it
+  also falls back to by itself when the device has no motion sensor.
+* **bass**: see Karah below.
+
+### What a game can call
+
+```js
+MackPad.open() / close() / toggle() / isOpen()
+MackPad.set({layout:'wheel'})              // change any init option later; phones update at once
+MackPad.players()                          // [{player, name, connected, color, pad}]
+MackPad.count()                            // phones connected now
+MackPad.lastPad()                          // most recently used gamepad, real or phone
+MackPad.rumble(player, ms)                 // buzz one phone (player 0 = all); ms or a pattern [on, off, on]
+MackPad.send(player, {...})                // feedback to the phone, see below (player 0 = all)
+MackPad.on('join' | 'leave' | 'change', fn)        // {player, name, rejoin}
+MackPad.on('button', fn)                   // {player, button, pressed}
+MackPad.on('input', fn)                    // {player, pad, buttons (bit mask), axes}
+MackPad.on('string', fn)                   // bass layout: {player, type:'pluck'|'release', lane, how:'string'|'button', v}
+MackPad.on('star', fn)                     // bass layout: Star Power pressed or the phone was shaken: {player}
+```
+
+Feedback keys for `MackPad.send(player, {...})` (use any together):
+
+| Key | What the phone does |
+| --- | --- |
+| `hit: lane` | that string and lane flash bright (bass) |
+| `miss: lane` | that lane flashes red and the phone gives a double buzz (bass) |
+| `star: 0..1` | fills the Star Power button; it glows from 0.5 up (bass) |
+| `text: 'Score 1200  x4'` | shown in the top bar in place of the game name for 6 seconds (`hold: true` keeps it) |
+| `flash: 'hit' \| 'miss' \| '#rrggbb'` | a quick coloured frame around the whole screen |
+| `rumble: ms` or `[on, off, on]` | buzz |
+
+## What is wired in now
+
+| Page | Layout | Notes |
+| --- | --- | --- |
+| Library (`index.html`) | gamepad | header button; stick/d-pad moves, A opens/plays, B back, X talks to Uncle Courtnee |
+| Felix | wheel | Gas RT(7), Brake LT(6), Drift RB(5), Item X(2), Horn up(12), Start pauses. 2 to 4 phones = split screen players 1 to 4 |
+| Laurel | wheel | Gas 7, Brake 6, Drift X, Boost Y, Hop RB, Snack up(12), Honk LB. Phone 2 in a one-player game is the helper (honk, snacks, boost); in Two Players it is player 2 |
+| Oliver | gamepad, 2 sticks | A jump/use, X bonk, Y action word, B ride, L/R view, Sneak (LT), right stick looks |
+| Rick | gamepad | A, X, Y, B (hand), L/R swap. Two players: phone 1 = Rick, phone 2 = Uncle Courtnee |
+
+## Still to wire: Karah (bass) and Eli
+
+Both follow the three steps above. The specifics:
+
+### Karah and the Cosmic Low End: the phone is the bass
+
+1. Script tag in `games/karah/index.html` before the game scripts:
+   `<script src="../../pad/host.js?v=1" data-game="Karah and the Cosmic Low End" data-layout="bass" data-launcher="off" data-corner="bl"></script>`
+2. A "Phone bass" / "Phone controllers" button in the main menu → `MackPad.open()`.
+3. Each time a song starts (in `G.start`, where `lanes` is known) and once at load:
+
+   ```js
+   function padSetup(lanes) {
+     if (!window.MackPad) return;
+     MackPad.set({
+       layout: 'bass',
+       playing: function () { return !!(KG.G.cur && !paused && !overlayShowing); },   // true only while notes are falling
+       bass: { lanes: lanes,                                                       // 3, 4 or 5: the phone draws that many strings
+               buttons: KG.G.laneButtons(lanes).map(function (b) { return b[0]; }), // first pad button of each lane (4 lanes: LB, X, A, B)
+               colors: KG.LANE_COLORS.slice(0, lanes),
+               star: 3 }                                                           // Y = Star Power in the game's pad code
+     });
+   }
+   ```
+
+   The phone's strings and lane buttons are drawn left to right in the same order and colours as the game's lanes.
+
+**Two ways to take the notes; pick one, not both.**
+
+* **Lanes as pad buttons (no new game code).** A pluck or a lane button presses that lane's pad button, and holding
+  the finger on the string keeps it pressed, so the game's existing controller code (`G.laneButtons`, hold notes,
+  Y for Star Power) just works. Make sure the game is in its normal controller mode, not "guitar" mode, or pass the
+  guitar button numbers in `bass.buttons` instead. Check that the song code reads all pads or `MackPad.lastPad()`,
+  not only the first pad.
+* **Raw string events (lower latency, per-player).** Pass `bass.buttons: []` so no pad buttons are pressed, then:
+
+  ```js
+  MackPad.on('string', function (e) {            // e.player, e.lane, e.type, e.how ('string' or 'button'), e.v (0..1 pluck strength)
+    if (e.type === 'pluck') KG.G.press(e.lane); else KG.G.release(e.lane);   // release = finger lifted: ends a held note
+  });
+  MackPad.on('star', function () { KG.G.star(); });
+  ```
+
+  (With `bass.buttons: []` the Star Power button still presses pad button `bass.star`; set `star: 16` (unused) if the
+  game listens to the `star` event instead, so it does not fire twice.)
+
+**Feedback to the phone** (in the hit/miss code and the HUD update):
+
+```js
+MackPad.send(player, { hit: lane });                       // on a hit  (player 0 = every phone)
+MackPad.send(player, { miss: lane });                      // on a miss
+MackPad.send(0, { star: g.spFill, text: 'Score ' + score + '   x' + mult, hold: true });   // a few times a second, only when changed
+MackPad.send(0, { flash: '#ffd23f', rumble: [60, 40, 120] });                                // Star Power went off
+```
+
+On the phone: Settings has **Left-handed bass** (moves Star Power, Pause and Menu to the other side) and **Shake for
+Star Power**. Start = pause (button 9). While `playing` is false the phone shows the menu pad, so Karah's menus work
+with d-pad / A / B as with any controller.
+
+### Eli: Run for the Planet
+
+1. Script tag in `games/eli/index.html`:
+   `<script src="../../pad/host.js?v=1" data-game="Eli: Run for the Planet" data-layout="gamepad" data-launcher="off" data-corner="bl"></script>`
+2. Menu button → `MackPad.open()`.
+3. Labels for the buttons Eli's controller code already reads (look at its `getGamepads` code for the numbers):
+
+   ```js
+   if (window.MackPad) MackPad.init({
+     playing: function () { return racing && !paused; },
+     pad: { labels: { 0: 'Jump', 1: 'Slide', 9: 'Pause' } }      // change the numbers to match the game
+   });
+   ```
+
+   Lane changes come from the stick or d-pad (axis 0, buttons 14/15) like a real controller. If the run code reads only
+   the first pad, switch it to `MackPad.lastPad()`.
+4. **Optional tilt to change lanes:** use the wheel layout with Jump and Slide as the two big buttons. Tilt arrives as
+   axis 0, which the game's existing "stick left/right changes lane" code already reads:
+
+   ```js
+   MackPad.set({ layout: 'wheel',
+     wheel: { gas: [0], gasLabel: 'Jump', brake: [1], brakeLabel: 'Slide', buttons: [] } });
+   ```
+
+   Offer it as an option in Eli's menu (switch between `layout: 'gamepad'` and `layout: 'wheel'`), or leave the game on
+   `gamepad` and let the player pick **Wheel** with the Layout button on the phone. If lane changes trigger on a stick
+   threshold, make sure the stick has to come back near the middle before the next change, or one long tilt will slide
+   across every lane.
+
+## Limits and things to know
+
+* Needs the internet on both devices (to reach the PeerJS introduction service) unless you use `?padlocal=1`.
+  Some school or guest Wi-Fi blocks phone-to-computer connections; then the phone says it cannot find the game.
+* When the game page is opened from a file on the computer (`file://`) or from `localhost`, the QR square points at
+  the public copy of the controller page (`https://morrfish.github.io/PassionsPathways/mack-family-galaxy/pad/`).
+  If the site moves, change `PUBLIC` at the top of `host.js`.
+* Triggers are on/off (no half-press). iPhones do not buzz (Safari has no vibration); everything else works.
+* Tilt needs a secure page (https) and, on iPhones, a tap on "Tap to turn on tilt steering".

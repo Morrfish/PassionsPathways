@@ -58,13 +58,14 @@ addEventListener('blur', function(){ keys = {}; });
 
 // ---------- game controller ----------
 var padPrev = {}, padAxT = 0;
-function getPad(){ var ps = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < ps.length; i++) if(ps[i] && ps[i].connected !== false && ps[i].buttons && ps[i].buttons.length) return ps[i]; return null; }
+function getPad(){ if(window.MackPad) return MackPad.lastPad();   // a phone controller or a real one, whichever was used last
+  var ps = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < ps.length; i++) if(ps[i] && ps[i].connected !== false && ps[i].buttons && ps[i].buttons.length) return ps[i]; return null; }
 function padBtn(p, i){ var b = p.buttons[i]; return !!(b && (b.pressed || b.value > .5)); }
 function readPad(dt){
   var p = getPad(); if(!p) return null;
   var now = {}, ax = p.axes[0] || 0, ay = p.axes[1] || 0, i; for(i = 0; i < 16; i++) now[i] = padBtn(p, i);
   var dirs = {up:now[12] || ay < -.6, down:now[13] || ay > .6, left:now[14] || ax < -.6, right:now[15] || ax > .6};
-  var any = false; for(i = 0; i < 16; i++) if(now[i]) any = true; if(any || Math.abs(ax) > .4 || Math.abs(ay) > .4){ if(lastDev !== 'pad'){ lastDev = 'pad'; hintText(); } audio(); }
+  var any = false; for(i = 0; i < 16; i++) if(now[i]) any = true; if(any || Math.abs(ax) > .4 || Math.abs(ay) > .4){ if(lastDev !== 'pad'){ lastDev = 'pad'; hintText(); } if(p.mackpad) showTouch = false; audio(); }
   var m = mode();
   if(m !== 'play'){ padAxT -= dt; ['up', 'down', 'left', 'right'].forEach(function(d){ if(dirs[d] && (!padPrev[d] || padAxT <= 0)){ UIQ.push(d); padAxT = padPrev[d] ? .16 : .34; } });
     if(now[0] && !padPrev[0]) UIQ.push('ok'); if(now[1] && !padPrev[1]) UIQ.push('back'); if(now[9] && !padPrev[9]) UIQ.push('pause'); }
@@ -311,6 +312,7 @@ function menu(){ running = false; G = loadSave(); var t = $('tbtns'); t.innerHTM
   if(G) t.appendChild(btn('Chapters', openChapters, 'alt'));
   t.appendChild(btn('Storybook', function(){ openBook('title'); }, 'alt')); t.appendChild(btn('Costume hunt', function(){ openCost('title'); }, 'alt')); t.appendChild(btn('Dress Oliver', function(){ openCustom('title'); }, 'alt'));
   t.appendChild(btn('Sound: ' + (META.sound ? 'on' : 'off'), function(){ META.sound = !META.sound; lsSet('meta', META); menu(); }, 'alt sm'));
+  if(window.MackPad) t.appendChild(btn('Phone controller', function(){ MackPad.open(); }, 'alt sm'));
   hintText(); show('title'); }
 function newGame(){ archive(); G = fresh(); lsSet('meta', META); if(have('story-00')) openStory(); else playChapter(1); }
 // the very first page of a new story: Uncle Courtnee opens the book
@@ -374,3 +376,6 @@ window.__game = {get G(){ return G; }, get P(){ return P; }, get ST(){ return ST
   requestAnimationFrame(frame);
   addEventListener('pagehide', function(){ if(running) save(); }); document.addEventListener('visibilitychange', function(){ if(document.hidden && running && mode() === 'play') openPause(); });
 })();
+
+// ---------- phones as controllers (pad/host.js): a two-stick gamepad with this game's words on the buttons ----------
+if(window.MackPad) MackPad.init({playing:function(){ return mode() === 'play'; }, pad:{sticks:2, labels:{0:'Jump / Use', 1:'Ride', 2:'Bonk', 3:'Word', 4:'View', 5:'View', 9:'Pause', rs:'Look'}, extra:[{b:6, label:'Sneak'}]}});

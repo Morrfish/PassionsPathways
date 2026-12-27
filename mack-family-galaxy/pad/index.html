@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Phone Controller: Mack Family Galaxy</title>
+<meta name="description" content="Turn this phone into a controller for the Mack Family Galaxy games.">
+<meta name="theme-color" content="#05060f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="pad.css?v=1">
+</head>
+<body>
+<main id="join">
+  <div class="jcard">
+    <h1>Mack Family <span>Galaxy</span></h1>
+    <p class="tag">Phone controller</p>
+    <form id="jform" autocomplete="off" novalidate>
+      <div class="fields">
+        <label for="code">Code on the game screen
+          <input id="code" name="code" type="text" inputmode="text" maxlength="4" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="ABCD" aria-describedby="jmsg">
+        </label>
+        <label for="name">Your name
+          <input id="name" name="name" type="text" maxlength="12" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="Player">
+        </label>
+      </div>
+      <button id="go" type="submit">Connect</button>
+      <p id="jmsg" role="status" aria-live="polite"></p>
+    </form>
+    <p class="fine">On the game, open "Phone controller" to see the code. Your name is only shown on that game screen.</p>
+  </div>
+</main>
+
+<section id="pad" hidden aria-label="Controller">
+  <header id="bar">
+    <span id="pnum" aria-label="Player number">P1</span>
+    <span id="gname"></span>
+    <span id="dot" aria-hidden="true"></span>
+    <button id="lay" type="button" aria-label="Change the controller layout">Layout</button>
+    <button id="gear" type="button">Settings</button>
+  </header>
+  <div id="stage"></div>
+  <div id="flash" aria-hidden="true"></div>
+  <div id="lost" hidden role="alertdialog" aria-labelledby="lostT">
+    <div class="lcard"><h2 id="lostT">Finding the game again...</h2><p id="lostP">Keep this page open. It joins again by itself.</p>
+      <div class="lrow"><button id="lostRetry" type="button">Try now</button><button id="lostLeave" type="button">Change code</button></div></div>
+  </div>
+</section>
+
+<div id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetT">
+  <div class="scard">
+    <div class="shead"><h2 id="sheetT">Settings</h2><button id="sheetX" type="button">Done</button></div>
+    <div id="sbody"></div>
+  </div>
+</div>
+
+<script src="pad.js?v=1"></script>
+</body>
+</html>
