@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Cut ChatGPT's art for Laurel's Mack Attack Taxi (Drive folder "3 Laurel") into the webp files the game loads.
 Usage: python3 tools/cut_art.py <folder with the PNGs> <game folder> [<library art folder with courtnee-costumes-a/b.png>]
-Writes sprites/*.webp, tex/*.webp, sprites/have.js (the list of pictures that exist) and tex/pack.js (the pictures
-that go onto 3D things, as text, used only when the game is opened straight from the disk)."""
+Writes sprites/*.webp, tex/*.webp, then runs tools/make_tex.py, which paints the extra textures (or takes better ones from
+the art folder: see the list at its top) and writes sprites/have.js (the list of pictures that exist) and tex/pack.js (the
+pictures that go onto 3D things, as text, used only when the game is opened straight from the disk).
+After new pictures: run this, then  blender -b --python tools/build_models.py  only if tools/atlas_layout.py changed."""
 import sys, os, base64
 from PIL import Image
 
@@ -130,21 +132,11 @@ for n in ["morning", "rain", "sunset", "night", "snow", "space"]:
     if not im: print("MISSING sky", n); continue
     save(im.convert("RGB").resize((2048, 1024) if n == "space" else (1024, 512), Image.LANCZOS), os.path.join(TX, "sky-" + n + ".webp"), q=76)
 
-# ---- the list of pictures that exist: the game only ever asks for these and draws a stand-in for the rest
-with open(os.path.join(SP, "have.js"), "w") as f:
-    f.write("// written by tools/cut_art.py: every picture that exists, without \".webp\"\n")
-    f.write("window.LT = window.LT || {}; LT.HAVE = {};\n")
-    f.write("\"" + " ".join(sorted(made)) + "\".split(\" \").forEach(function(n){ LT.HAVE[n] = true; });\n")
-print(len(made), "pictures")
-
-# ---- a browser will not let WebGL use a picture opened straight from the disk (a file:// page), so the pictures that
-# go onto 3D things are also packed into one script as text. index.html loads it only when opened from the disk.
-IN3D = ("tex/", "sprites/court-", "sprites/sticker-", "sprites/pin-", "sprites/it-", "sprites/hud-arrow", "sprites/hud-ring", "sprites/face-")
-with open(os.path.join(TX, "pack.js"), "w") as f:
-    f.write("// written by tools/cut_art.py: the 3D pictures as text, used only when the game is opened from the disk\n")
-    f.write("window.LT = window.LT || {}; LT.PACK = {\n")
-    for n in sorted(made):
-        if n.startswith(IN3D):
-            with open(os.path.join(out, n + ".webp"), "rb") as g:
-                f.write("\"%s.webp\":\"data:image/webp;base64,%s\",\n" % (n, base64.b64encode(g.read()).decode()))
-    f.write("\"\":\"\"};\n")
+# ---- the extra textures painted in code (or taken from the art folder when a better picture is there), then the two lists the
+# game reads: sprites/have.js (every picture that exists: the game only asks for these and draws a stand-in for the rest) and
+# tex/pack.js (a browser will not let WebGL use a picture opened straight from the disk, so the pictures that go onto 3D
+# things are also packed into one script as text; index.html loads it only when opened from the disk).
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import make_tex
+make_tex.main(src, out)
+print(len(made), "pictures cut")
