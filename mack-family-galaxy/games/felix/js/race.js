@@ -22,6 +22,7 @@
     FK.RACERS.forEach(function(r){ if(!taken[r.id]) pool.push(r.id); });
     for(i = pool.length - 1; i > 0; i--){ var j = Math.floor(Math.random()*(i + 1)), t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
     if(cfg.field) pool = cfg.field.slice();   // a Grand Prix keeps the same rivals all cup
+    if(FK.debug && /[?&]field=([\w,]+)/.test(location.search)) pool = RegExp.$1.split(',').filter(function(id){ return !taken[id]; }).concat(pool.filter(function(id){ return RegExp.$1.split(',').indexOf(id) < 0; }));   // testing: ?debug&field=oliver,eli puts these computer racers on the grid
     G.field = pool.slice(0, total - cfg.players.length);
     var order = [];   // grid order: players start at the back in a single race, by standings in a cup
     for(i = 0; i < total - cfg.players.length; i++) order.push({ai:pool[i]});
@@ -80,7 +81,7 @@
     if(G.battle === 'potato'){ G.potT = 0; var pb = new FK.Batch(); pb.sph(0.7, 0, 0, 0, '#b07a3a', 0.75, 1.2); pb.sph(0.12, 0.3, 0.3, 0.3, '#8a5a2c', 1, 1, true); G.potMesh = pb.mesh(new T.MeshBasicMaterial({vertexColors:true})); G.scene.add(G.potMesh); newPotato(G); }
     // time trial: three boosts and the ghost of the best run
     if(cfg.mode === 'tt'){ G.karts[0].item = 'triple'; G.karts[0].itemN = 3; G.rec = []; G.recT = 0;
-      if(cfg.ghost && cfg.ghost.d){ var gk = FK.makeKart(cfg.ghost.prof || G.karts[0].prof), gm = new T.MeshLambertMaterial({vertexColors:true, transparent:true, opacity:0.4, depthWrite:false}); gk.body.material = gm; gk.racer.material = gm; gk.wheels.front.concat(gk.wheels.rear).forEach(function(wm){ wm.material = gm; }); if(gk.wheels.glow) gk.wheels.glow.forEach(function(h){ h.visible = false; }); gk.shadow.visible = false; G.scene.add(gk.group); G.ghost = {m:gk, d:cfg.ghost.d}; } }
+      if(cfg.ghost && cfg.ghost.d){ var gk = FK.makeKart(cfg.ghost.prof || G.karts[0].prof), gm = new T.MeshLambertMaterial({vertexColors:true, transparent:true, opacity:0.4, depthWrite:false}); gk.body.material = gm; FK.ghostRacer(gk, gm); gk.wheels.front.concat(gk.wheels.rear).forEach(function(wm){ wm.material = gm; }); if(gk.wheels.glow) gk.wheels.glow.forEach(function(h){ h.visible = false; }); gk.shadow.visible = false; G.scene.add(gk.group); G.ghost = {m:gk, d:cfg.ghost.d}; } }
     rankKarts(G);
     G.karts.forEach(function(k){ place(G, k, 0); });
   };
@@ -586,7 +587,8 @@
     G.results = res; if(G.cfg.onEnd) G.cfg.onEnd(res, G);
   }
   FK.Race.prototype.dispose = function(){
-    this.scene.traverse(function(o){ if(o.geometry && o.geometry !== FK.PRIM.cone && o.geometry !== FK.PRIM.sphLo) o.geometry.dispose(); });
+    this.scene.traverse(function(o){ if(o.geometry && o.geometry !== FK.PRIM.cone && o.geometry !== FK.PRIM.sphLo && !(o.geometry.userData && o.geometry.userData.shared)) o.geometry.dispose(); });
+    this.karts.forEach(function(k){ if(k.model.person) k.model.person.dispose(); }); if(this.ghost && this.ghost.m.person) this.ghost.m.person.dispose();   // the family models share their geometry: only their own colour textures go
   };
   FK.Race.prototype.useItem = function(k){ useItem(this, k); };
   FK.Race.prototype.hit = function(k, kind){ return hit(this, k, kind); };

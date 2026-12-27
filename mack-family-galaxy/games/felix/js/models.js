@@ -1,6 +1,8 @@
-// Felix's Cosmic Kart Cup - the 3D karts, racers and hats, all built from simple shapes in code.
-// Each kart is one merged mesh and each racer another, to keep the number of draw calls small.
-// The racers are modelled from the turnaround sheets (felix-turnaround, family-turnaround-a/b, weird-turnaround-a/b).
+// Felix's Cosmic Kart Cup - the 3D karts, racers and hats.
+// The seven Mack family racers are the shared Blender models in ../../models (one skinned mesh each, dressed in
+// their racing suit colours, sitting in the Drive pose with their hat on the Head bone). The karts, the hats and
+// the eight oddball racers are built from simple shapes in code and merged, to keep the number of draw calls small.
+// If a family model has not loaded, the old code-built figure (person, below) stands in for it.
 'use strict';
 (function(){
   var PI = Math.PI;
@@ -337,6 +339,60 @@
     }
   };
 
+  // ---- the family as shared Blender models
+  var FAMILY = FK.FAMILY = ['felix', 'oliver', 'eli', 'karah', 'laurel', 'rick', 'courtnee'], MM = window.MackModels, gearGeo = {};
+  FK.noPeople = /[?&]nopeople/.test(location.search);   // testing: use the code-built figures
+  FK.peopleReady = MM && MM.preload && !FK.noPeople ? MM.preload(FAMILY, {base:'../../models/', v:1}).then(function(){ return true; }, function(){ return false; }) : Promise.resolve(false);
+  // run fn once the models are in (or after a few seconds without them: the stand-in figures still work)
+  FK.whenPeople = function(fn){ var done = false, go = function(){ if(!done){ done = true; fn(); } }; FK.peopleReady.then(go, go); setTimeout(go, 6000); };
+  // hat and glasses for one person: one small shared mesh that rides on the Head bone
+  function headGear(R, I, hatId, gl){
+    if(!hatId && !gl) return null;
+    var key = R.id + '|' + hatId + '|' + (gl || 0), geo = gearGeo[key];
+    if(!geo){
+      var b = new FK.Batch(), u = I.headRadius/0.5, m = new T.Matrix4();   // the hats were made for a head 0.5 across: u brings them to this head
+      if(hatId){ b.xf = m.makeScale(u*1.16, u*1.16, u*1.16); hat(b, hatId, 0.5, 0.5, 0); }
+      if(gl){ b.xf = new T.Matrix4().makeScale(u*0.94, u*0.94, u).setPosition(0, I.eyeY - I.headCenterY, I.faceZ - u*0.5 + u*0.05); specs(b, gl, 0, 0.5); }
+      b.xf = null; geo = gearGeo[key] = b.geometry(); geo.userData.shared = true;
+    }
+    var mesh = new T.Mesh(geo, FK.vcMat()); mesh.position.set(0, I.headCenterY - I.headJointY, 0); return mesh;
+  }
+  function modelPerson(R, suit, hatId, gl){
+    if(!MM || FK.noPeople || !MM.ready || !MM.ready(R.id)) return null;
+    var p = null; try { p = MM.make(R.id, {clip:'Drive'}); } catch(e){ p = null; }
+    if(!p || !p.info || !p.info.driveGrip) return null;
+    var I = p.info, CT = !!R.robe, S = (1.35 + 0.33*I.height)/I.driveHeadY, g = new T.Group(), dk = '#2a2c30';
+    // the racing suit: one colour head to toe, trim on the belt and scarf, dark gloves and boots (Uncle Courtnee: his robe over black)
+    p.setColors({Shirt:suit, Sleeve:suit, Pants:CT ? '#1b1d22' : suit, Leg:CT ? '#1b1d22' : suit, Shoes:dk, Belt:R.trim, Accent:R.trim, Hand:CT ? null : '#3a3f48'});
+    p.pose('Drive', 0);
+    // sit so the hands meet the steering wheel (it is at y 1.24, z 0.97 from the seat)
+    p.root.scale.setScalar(S); p.root.position.set(0, 1.26 - I.driveGrip[1]*S, 0.93 - I.driveGrip[2]*S); g.add(p.root);
+    var gear = headGear(R, I, hatId, gl); if(gear) p.attach('Head', gear);
+    p.mesh.geometry.userData.shared = true;
+    var headTop = p.root.position.y + (I.driveHeadY + I.headRadius)*S;
+    return {group:g, person:p, top:[headTop, I.headRadius*S], S:S};
+  }
+  // the winner waves both arms on the results screen (the rest of the body keeps the driving pose)
+  var waveE = new T.Euler();
+  function waveArms(p, t, a0, wave, sp, calm, kind){
+    [['UpperArm.L', 'LowerArm.L', 1, 0], ['UpperArm.R', 'LowerArm.R', -1, PI*(kind === 1 ? 1 : 0.5)]].forEach(function(a){
+      var up = p.bones[a[0]], lo = p.bones[a[1]], sd = a[2], k = 0.5 + 0.5*Math.sin(t*(calm ? 3 : sp) + a[3]);
+      if(!up || !lo) return;
+      up.quaternion.setFromEuler(waveE.set(-0.25, 0, sd*(1.5 + a0*0.6 + k*wave*(calm ? 0.6 : 1)*1.3)));
+      lo.quaternion.setFromEuler(waveE.set(-0.1, 0, sd*(0.25 + k*0.5)));
+    });
+  }
+  // a see-through copy for the time trial ghost
+  FK.ghostRacer = function(m, gm){
+    if(!m.person){ m.racer.material = gm; return; }
+    var mat = m.person.mesh.material; mat.transparent = true; mat.opacity = gm.opacity; mat.depthWrite = false;
+    m.racer.traverse(function(o){ if(o.isMesh && !o.isSkinnedMesh) o.material = gm; });
+  };
+  FK.freeKart = function(m){   // tidy up a kart that is taken off the screen (shared geometry stays)
+    m.group.traverse(function(o){ if(o.geometry && o.geometry.type === 'BufferGeometry' && !o.geometry.userData.shared) o.geometry.dispose(); });
+    if(m.person) m.person.dispose();
+  };
+
   var shadowGeo = null, shadowMat = null, stickerMats = {}, bubbleGeo = null;
   // a full kart with its racer. prof: {racer, suit, hat, kart, wheels, paint, pattern, sticker, trail}
   var armA = new T.Vector3(), armB = new T.Vector3(), armS = new T.Vector3(), armUp = new T.Vector3(0, 1, 0), armQ = new T.Quaternion(), armM = new T.Matrix4();
@@ -350,13 +406,14 @@
     b.add('cyl6', 0.04, 0.6, 0.04, 0, 1.0 + (info.seat || 0), 0.5, dk, 0.9, 0, 0); b.add('tor', 0.26, 0.26, 0.2, 0, 1.22 + (info.seat || 0), 0.72, dk, -0.65, 0, 0);
     var body = b.mesh(); tilt.add(body);
     var wset = wheelSet(tilt, FK.WHEELS[prof.wheels || 0] || FK.WHEELS[0], info);
-    var rb = new FK.Batch(), hatId = prof.hat == null ? (R.hat || 0) : prof.hat, top, suitC = prof.suit || R.suit;
+    var rb = new FK.Batch(), hatId = prof.hat == null ? (R.hat || 0) : prof.hat, top, suitC = prof.suit || R.suit, racer, mp = null;
     if(WEIRD[R.id]){ top = WEIRD[R.id](rb, R, suitC, R.trim, hatId); if(hatId) hat(rb, hatId, top[0], top[1], 0); specs(rb, prof.glasses, top[2], top[3]); }
+    else if((mp = modelPerson(R, suitC, hatId, prof.glasses))) top = mp.top;
     else top = person(rb, R, suitC, R.trim, hatId, prof.cheer, prof.glasses);
-    var racer = rb.mesh(); racer.position.set(0, (info.seat || 0) - 0.02, -0.25); tilt.add(racer);
+    racer = mp ? mp.group : rb.mesh(); racer.position.set(0, (info.seat || 0) - 0.02, -0.25); tilt.add(racer);
     // the winner's kart on the results screen: people get two arms that wave, hinged at the shoulder
     var arms = null;
-    if(prof.cheer && !WEIRD[R.id]){
+    if(prof.cheer && !WEIRD[R.id] && !mp){
       arms = [-1, 1].map(function(sd){ var ab = new FK.Batch(); ab.box(0.18, 0.62, 0.18, 0, 0.31, 0, suitC); ab.box(0.2, 0.1, 0.2, 0, 0.56, 0, R.robe ? R.trim : '#2a2c30'); ab.sph(0.13, 0, 0.72, 0, R.robe ? R.skin : '#3a3f48', 1, 1, true); var m = ab.mesh(); m.position.set(sd*0.45, 0.55 + 0.7 - (R.small ? 0.1 : 0), 0); m.rotation.z = -sd*0.5; m.userData.side = sd; racer.add(m); return m; });
     }
     // sticker: flat on the hood and upright on the back
@@ -373,7 +430,7 @@
     var sparks = fb.mesh(new T.MeshBasicMaterial({color:'#5dd6ff'})); sparks.visible = false; g.add(sparks);
     var fl = new FK.Batch(); fl.add('cone', 0.42, 1.8, 0.42, 0, 0.7, -2.5, '#ffffff', -PI/2, 0, 0);
     var flame = fl.mesh(new T.MeshBasicMaterial({color:prof.trail || '#ffd23a', transparent:true, opacity:0.85})); flame.visible = false; g.add(flame);
-    return {group:g, tilt:tilt, body:body, racer:racer, shadow:sh, sparks:sparks, flame:flame, top:Math.max(top[0] + (hatId ? 0.5 : 0.2), 2.33) + lift + (info.seat || 0), info:info, arms:arms, wheels:wset, lift:lift, racerY:(info.seat || 0) - 0.02};
+    return {group:g, tilt:tilt, body:body, racer:racer, shadow:sh, sparks:sparks, flame:flame, top:Math.max(top[0] + (hatId ? 0.5 : 0.2), 2.33) + lift + (info.seat || 0), info:info, arms:arms, wheels:wset, lift:lift, racerY:(info.seat || 0) - 0.02, person:mp ? mp.person : null, cheer:!!prof.cheer};
   };
   FK.bubbleMesh = function(){
     if(!bubbleGeo) bubbleGeo = new T.SphereGeometry(2.1, 12, 8);
@@ -404,6 +461,7 @@
     var dtt = Math.min(0.1, Math.max(0, t - (m.wt == null ? t : m.wt))); m.wt = t;
     FK.spinWheels(m, calm ? 0 : dtt*(kind === 3 ? 9 : kind === 4 ? 6.5 : kind === 0 ? 3 : 0), calm ? 0 : kind === 2 ? s(t*7)*0.3 : kind === 4 ? 0.33 : 0, t);
     if(m.arms) m.arms.forEach(function(arm){ var sd = arm.userData.side, ph = sd > 0 ? 0 : PI*(kind === 1 ? 1 : 0.5); arm.rotation.z = -sd*(a0 + (0.5 + 0.5*s(t*(calm ? 3 : sp) + ph))*wave*(calm ? 0.6 : 1)); });
+    if(m.person && m.cheer) waveArms(m.person, t, a0, wave, sp, calm, kind);
   };
   FK.PCOL = ['#ff5a3a', '#3b9bff', '#ffd23a', '#b05cff'];
 })();
