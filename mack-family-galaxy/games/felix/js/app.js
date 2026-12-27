@@ -159,10 +159,10 @@
     resize();
   }
   function set(v, key, val, fn){ if(v.c[key] !== val){ v.c[key] = val; fn(val); } }
-  var faceCache = {};
+  var faceCache = {}, FACEV = {oliver:2};   // FACEV: bump a racer's number when their portrait file is redrawn, so browsers fetch the new one
   // sprites/have.js (written by tools/cut_art.py) lists every picture there is. A missing one is drawn here instead.
   FK.faceSrc = function(id){
-    if(FK.HAVE && FK.HAVE['sprites/face-' + id]) return 'sprites/face-' + id + '.webp';
+    if(FK.HAVE && FK.HAVE['sprites/face-' + id]) return 'sprites/face-' + id + '.webp' + (FACEV[id] ? '?v=' + FACEV[id] : '');
     if(faceCache[id]) return faceCache[id];
     var R = FK.racer(id), c = document.createElement('canvas'); c.width = 200; c.height = 240; var x = c.getContext('2d');
     x.fillStyle = R.suit; x.beginPath(); x.moveTo(20, 240); x.quadraticCurveTo(24, 168, 100, 160); x.quadraticCurveTo(176, 168, 180, 240); x.fill();
