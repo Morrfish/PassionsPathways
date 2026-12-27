@@ -275,13 +275,13 @@
   // ---- starting and stopping a race
   A.start = function(cfg){
     A.show('loading');
-    setTimeout(function(){
+    setTimeout(function(){ FK.whenPeople(function(){
       A.stop(true);
       cfg.devs = A.devices(cfg.players.length);
       var G = A.race = new FK.Race(cfg); A.paused = false; acc = 0;
       buildHud(G); A.show(null); FK.music(cfg.def.music || 'race'); frame.style.backgroundImage = 'none';
       if(FK.debug) window.__game = {G:G, A:A, App:A, FK:FK};
-    }, 60);
+    }); }, 60);
   };
   A.stop = function(keepUi){
     if(A.race){ A.race.dispose(); A.race = null; }
@@ -309,7 +309,8 @@
   var PV = A.preview = {scene:new T.Scene(), cam:new T.PerspectiveCamera(36, 1, 0.5, 100), on:false, model:null, rect:[0, 0, 0.5, 1], spin:0.6};
   PV.scene.add(new T.HemisphereLight('#ffffff', '#8a8f9a', 2.2)); var pl = new T.DirectionalLight('#fff4dc', 2.2); pl.position.set(4, 8, 6); PV.scene.add(pl);
   (function(){ var b = new FK.Batch(); b.cyl(3.1, 0.3, 0, -0.15, 0, '#f2c400').cyl(2.8, 0.32, 0, -0.14, 0, '#3a3f48'); PV.scene.add(b.mesh()); })();
-  PV.set = function(prof, dance){ PV.dance = dance == null ? -1 : dance; PV.t = 0; if(PV.model){ PV.scene.remove(PV.model.group); PV.model.group.traverse(function(o){ if(o.geometry && o.geometry.type === 'BufferGeometry') o.geometry.dispose(); }); } if(PV.dance >= 0){ var cp = {cheer:true}; for(var ck in prof) cp[ck] = prof[ck]; prof = cp; } PV.model = FK.makeKart(prof); PV.model.shadow.visible = false; PV.scene.add(PV.model.group); };
+  PV.set = function(prof, dance){ PV.last = [prof, dance]; PV.dance = dance == null ? -1 : dance; PV.t = 0; if(PV.model){ PV.scene.remove(PV.model.group); FK.freeKart(PV.model); } if(PV.dance >= 0){ var cp = {cheer:true}; for(var ck in prof) cp[ck] = prof[ck]; prof = cp; } PV.model = FK.makeKart(prof); PV.model.shadow.visible = false; PV.scene.add(PV.model.group); };
+  FK.peopleReady.then(function(ok){ if(ok && PV.model && !PV.model.person && PV.last && FK.FAMILY.indexOf(PV.last[0].racer) >= 0){ var ry = PV.model.group.rotation.y; PV.set(PV.last[0], PV.last[1]); PV.model.group.rotation.y = ry; } });   // the family models arrived after the preview was made
   PV.show = function(on, rect){ PV.on = on; if(rect) PV.rect = rect; if(!on){ renderer.setScissorTest(false); renderer.clear(); } };
 
   // ---- main loop
