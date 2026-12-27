@@ -23,7 +23,7 @@
 
   // ---- pictures: only ever ask for a picture that is on the list; otherwise the caller draws a stand-in
   KG.has = function (name) { return !!KG.HAVE[name]; };
-  KG.src = function (name) { return name + ".webp?v=2"; };
+  KG.src = function (name) { return name + ".webp?v=3"; };
   KG.img = function (name, cls, alt) {
     if (!KG.has(name)) { var s = KG.el("span", "noimg " + (cls || "")); s.textContent = alt || ""; return s; }
     var i = new Image(); i.src = KG.src(name); i.alt = alt || ""; i.draggable = false; if (cls) i.className = cls; return i;
@@ -38,7 +38,7 @@
     if (!KG.has(name)) return null;
     if (KG.PACK && KG.PACK[name + ".webp"]) return KG.PACK[name + ".webp"];
     if (location.protocol === "file:") return null;
-    return name + ".webp?v=2";
+    return name + ".webp?v=3";
   };
 
   // ---- the save file
