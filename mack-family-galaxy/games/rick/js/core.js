@@ -197,14 +197,19 @@
   G.swap = function () { if (S.players === 2 || (G.mode && G.mode.noSwap)) return; G.active = 1 - G.active; G.resetAI(0); G.resetAI(1); R.sfx("swap"); hudCache = ["", ""]; if (G.mode && G.mode.onSwap) G.mode.onSwap(); };
 
   /* ---------- HUD ---------- */
+  const ARC_ICON = { inkgrab: "it-ink", duel: "s-sword", speeder: "s-speeder", bush: "k-slime", pies: "it-pie", rhythm: "p-drummer", cannon: "p-chicken", temple: "cc-gate", doodle: "pen-0", dream: "cc-orb", sprint: "sk-eli", kart: "sk-felix" };
+  // hearts and ink drops as painted icons (the plain signs only when the pictures are missing)
+  const heart = on => R.src("it-heart") ? '<img class="hh' + (on ? "" : " off") + '" src="' + R.src("it-heart") + '" alt="">' : (on ? "♥" : "♡");
+  const drop = () => R.src("it-ink") ? '<img class="hi" src="' + R.src("it-ink") + '" alt="">' : "💧";
+
   let hudCache = ["", ""];
   G.hud = function (i, o) {       // o: {hp, max, tool (picture name), tname, extra}
     const key = JSON.stringify(o) + G.active + G.st[i].ink + (S.crown === i);
     if (hudCache[i] === key) return; hudCache[i] = key;
     const el = $(i ? "#hpR" : "#hpL"), h = G.heroes[i]; let hearts = "";
-    for (let k = 0; k < (o.max || 0); k++) hearts += k < o.hp ? "♥" : "♡";
+    for (let k = 0; k < (o.max || 0); k++) hearts += heart(k < o.hp);
     el.className = "hp" + (S.players === 1 && i === G.active ? " me" : "");
-    el.innerHTML = R.pic(S.crown === i ? h.face + "-crown" : h.face, "fc") + '<span class="col"><span class="hearts">' + hearts + '</span><span class="ink">💧 ' + G.st[i].ink + (o.extra ? " · " + o.extra : "") + "</span>" +
+    el.innerHTML = R.pic(S.crown === i ? h.face + "-crown" : h.face, "fc") + '<span class="col"><span class="hearts">' + hearts + '</span><span class="ink">' + drop() + " " + G.st[i].ink + (o.extra ? " · " + o.extra : "") + "</span>" +
       (o.tname ? '<span class="tn">' + o.tname + "</span>" : "") + "</span>" + (o.tool ? R.pic(o.tool, "tool") : "");
   };
   G.center = function (html) { const e = $("#hudC"); if (e._h !== html) { e._h = html; e.innerHTML = html; } };
@@ -217,7 +222,7 @@
   /* ---------- pause ---------- */
   function pause() {
     if (!G.mode || cur) return; R.paused = true;
-    scr("pause", "dim", '<div class="panel"><h2>Paused</h2><button class="btn fx" data-first data-back id="pRes">Keep playing</button><button class="btn alt fx" id="pRe">Start this part again</button>' +
+    scr("pause", "dim", (R.src("r-think") ? '<img class="pose l" src="' + R.src("r-think") + '" alt=""><img class="pose r" src="' + R.src("c-trunk") + '" alt="">' : "") + '<div class="panel"><h2>Paused</h2><button class="btn fx" data-first data-back id="pRes">Keep playing</button><button class="btn alt fx" id="pRe">Start this part again</button>' +
       '<button class="btn alt fx" id="pSnd">Sound: ' + (S.opts.sound ? "on" : "off") + '</button><button class="btn alt fx" id="pMus">Music: ' + (S.opts.music ? "on" : "off") + '</button>' +
       '<button class="btn alt fx" id="pScr">Screen: ' + screenName() + '</button><button class="btn red fx" id="pQuit">Leave to the chapters</button><p class="keys">' + keysHelp() + "</p></div>");
     $("#pRes").onclick = function () { R.paused = false; show(null); };
@@ -257,7 +262,7 @@
     } else if (w >= 0) { S.arcade[arcade.id] = S.arcade[arcade.id] || [0, 0]; S.arcade[arcade.id][w]++; R.save(); }
     const side = function (i) {
       const s = G.st[i], h = G.heroes[i];
-      return '<div class="side' + (w === i ? " win" : "") + '">' + R.pic(w === i ? h.face + "-laugh" : h.face) + "<b>" + h.name + "</b><br>" + (arcade ? "Points: " : "💧 Ink drops: ") + s.ink + (arcade ? "" : "<br>Rescues: " + s.saves + " · Falls: " + s.falls) + (w === i ? "<br>👑 Winner!" : "") + "</div>";
+      return '<div class="side' + (w === i ? " win" : "") + '">' + R.pic(R.have("r-laugh") ? (i ? "c-" : "r-") + (w === i || w < 0 ? "laugh" : "stand") : w === i ? h.face + "-laugh" : h.face, "who") + "<b>" + h.name + "</b><br>" + (arcade ? "Points: " : drop() + " Ink drops: ") + s.ink + (arcade ? "" : "<br>Rescues: " + s.saves + " · Falls: " + s.falls) + (w === i ? "<br>👑 Winner!" : "") + "</div>";
     };
     const last = !arcade && G.li === G.chapter.levels.length - 1;
     G.stop();
@@ -284,7 +289,8 @@
     let h = '<button class="btn sm alt back fx" data-back>← Back</button><h2>Versus Arcade</h2><p class="sub">Quick head-to-head games: Rick against Uncle Courtnee. ' + (S.players === 2 ? "Two players." : "You against the computer.") + " Finish chapters to open more.</p><div id=\"arclist\">";
     R.ARCADE.forEach(function (a, i) {
       const open = done >= a.need || R.q.get("unlock") || S.unlockAll, w = S.arcade[a.id];
-      h += '<button class="btn fx ' + (open ? "blue" : "alt lock") + '" data-i="' + i + '">' + (open ? a.name : "🔒 Chapter " + a.need) + "<small>" + (open ? a.kind + (w ? "<br>Rick " + w[0] + " – " + w[1] + " Courtnee" : "") : "Finish chapter " + a.need) + "</small></button>";
+      const wp = R.src("world-0" + Math.min(8, a.need)), ic = R.src(a.icon || ARC_ICON[a.id] || "");
+      h += '<button class="btn fx ' + (open ? "blue" : "alt lock") + '" data-i="' + i + '"' + (wp ? ' style="background-image:linear-gradient(rgba(22,34,90,.5),rgba(22,34,90,.86)),url(' + wp + ')"' : "") + ">" + (ic && open ? '<img class="ai" src="' + ic + '" alt="">' : "") + (open ? a.name : "🔒 Chapter " + a.need) + "<small>" + (open ? a.kind + (w ? "<br>Rick " + w[0] + " – " + w[1] + " Courtnee" : "") : "Finish chapter " + a.need) + "</small></button>";
     });
     scr("arcade", "dim", h + "</div>");
     $$("#arclist .btn").forEach(b => b.onclick = function () { const a = R.ARCADE[+b.dataset.i]; if (b.classList.contains("lock")) { R.sfx("bad"); return; } G.playArcade(a); });

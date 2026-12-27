@@ -53,6 +53,7 @@
         pl.position.set(NX * CS / 2, cfg.floorY != null ? cfg.floorY : -6, NZ * CS / 2); scene.add(pl);
       }
     })();
+    const dressing = R.dress ? R.dress.grid(W, cfg, { NX: NX, NZ: NZ, CS: CS, base: base, key: key, VOID: VOID, obj: obj }) : null;
 
     /* ----- gadgets from the object layer ----- */
     const picks = [], blocks = [], switches = [], gates = [], marks = [], hints = [], panels = [], levers = [], walls = [], crystals = [], npcs = [], decorSolid = [];
@@ -115,7 +116,8 @@
       });
       b.goal = best;
     });
-    if (cfg.liquid) { const pl = new T.Mesh(new T.PlaneGeometry(NX * CS + 60, NZ * CS + 60), new T.MeshLambertMaterial({ color: cfg.liquid, transparent: true, opacity: 0.85 })); pl.rotation.x = -Math.PI / 2; pl.position.set(NX * CS / 2, cfg.liquidY != null ? cfg.liquidY : -0.7, NZ * CS / 2); scene.add(pl); }
+    let liquid = null;
+    if (cfg.liquid) { liquid = R.dress ? R.dress.liquid(cfg, NX * CS + 120, NZ * CS + 120) : { mesh: new T.Mesh(new T.PlaneGeometry(NX * CS + 60, NZ * CS + 60), new T.MeshLambertMaterial({ color: cfg.liquid, transparent: true, opacity: 0.85 })), step: function () { } }; const pl = liquid.mesh; pl.rotation.x = -Math.PI / 2; pl.position.set(NX * CS / 2, cfg.liquidY != null ? cfg.liquidY : -0.7, NZ * CS / 2); scene.add(pl); }
 
     /* ----- drawn things (Rick's pencil) ----- */
     const drawn = { bridge: [], box: [], spring: [] };
@@ -554,7 +556,7 @@
     W.hs = hs; W.switches = switches; W.gates = gates; W.picks = picks;
 
     function update(dt) {
-      W.t += dt;
+      W.t += dt; if (liquid) liquid.step(dt);
       if (kin) { kin.t -= dt; kin.s.position.y += Math.sin(W.t * 6) * 0.01; if (kin.t <= 0) { scene.remove(kin.s); kin = null; } }
       for (let i = 0; i < 2; i++) { if (!G.human(i)) stepAI(hs[i], dt); stepHero(hs[i], dt); }
       // high five: both ask (or the partner is the computer) while side by side

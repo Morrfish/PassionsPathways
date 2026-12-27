@@ -208,28 +208,36 @@
 
     function render(g, W, H) {
       // paper, sky and far hills
-      const sky = R.img("sky-comic"), paper = R.stageBits.pat(g, "paper", "#fff4d6");
+      const sky = R.img(R.have("bg-storybook") ? "bg-storybook" : "sky-comic"), paper = R.stageBits.pat(g, "paper", "#fff4d6");
       g.fillStyle = paper; g.fillRect(0, 0, W, H);
       if (R.ok(sky)) { const sw = H * sky.naturalWidth / sky.naturalHeight, off = -(camX * 0.25) % sw; for (let x = off; x < W; x += sw) g.drawImage(sky, x, 0, sw, H); }
+      if (R.dress) { if (R.have("cp-cloud")) R.dress.layer(g, "cp-cloud", camX + t * 12, 0.12, 60, 120, W * 3, 0.9); R.dress.layer(g, "par-hills", camX, 0.45, H - 330, 300, W, cfg.wash === "paper" ? 0.35 : 0.8); }
       if (rule === "dream" || cfg.dream) { g.fillStyle = "hsla(" + (R.reduced ? 260 : (t * 30) % 360) + ",60%,55%,.22)"; g.fillRect(0, 0, W, H); }
       g.save(); g.translate(-Math.round(camX), 0);
       const c0 = Math.max(0, Math.floor(camX / TS) - 1), c1 = Math.min(NC - 1, Math.floor((camX + W) / TS) + 1);
       // ground as watercolour blocks with an ink line on top
-      const wash = R.stageBits.pat(g, cfg.wash || "halftone", "#7fc8c0"), wash2 = R.stageBits.pat(g, "crosshatch", "#d8b060");
+      const wash = R.stageBits.pat(g, cfg.wash || "halftone", "#7fc8c0"), wash2 = R.stageBits.pat(g, "crosshatch", "#d8b060"), turf = R.stageBits.pat(g, "grass", "#5fb86a");
       for (let c = c0; c <= c1; c++) {
         let gh = L.gr[c]; if (melt[c] > 0) gh = 0; if (gh <= 0) continue; const y = (ROWS - gh) * TS, wob = Math.sin(c * 1.7) * 5;
         g.globalAlpha = melt[c] < 0 ? 0.35 + 0.3 * Math.sin(t * 20) : 1; g.fillStyle = (c % 14 < 7) ? wash : wash2; g.fillRect(c * TS, y + wob * 0.3, TS + 1, H - y);
+        if (cfg.wash !== "paper" && !melt[c]) { g.fillStyle = turf; g.fillRect(c * TS, y + wob * 0.3, TS + 1, 20); g.fillStyle = "rgba(34,38,74,.5)"; for (let k = 0; k < 4; k++) g.fillRect(c * TS + 6 + k * 15, y + wob * 0.3 + 18 + ((c + k) % 2) * 4, 9, 3); }
         g.globalAlpha = 1; g.fillStyle = "#22264a"; g.fillRect(c * TS, y - 3 + wob * 0.3, TS + 1, 6);
         if (L.gr[c - 1] !== gh || melt[c - 1] > 0) g.fillRect(c * TS - 3, y, 6, H - y); if (L.gr[c + 1] !== gh) g.fillRect((c + 1) * TS - 3, y, 6, H - y);
+        // strata lines in the earth and little things growing on top (comic-props.png replaces the drawn ones)
+        g.fillStyle = "rgba(34,38,74,.28)"; for (let k = 1; k < 5; k++) { const yy = y + k * 46 + ((c * 7 + k * 13) % 17); if (yy < H) g.fillRect(c * TS + ((c + k) % 3) * 9, yy, TS - 22, 3); }
+        if (R.dress && !melt[c] && cfg.wash !== "paper") { const q = (c * 2654435761 >>> 0) % 11; if (q < 5 && !L.walls[c]) { const sx = c * TS + 14 + (q * 9) % 30, sy = y + wob * 0.3 - 2;
+          const pic = [c % 3 ? "cp-grass" : "cp-mushroom", "cp-grass", "cp-rock", "cp-tree", "cp-flower"][q]; if (R.have(pic)) R.draw(g, pic, sx, sy + 4, q === 3 ? 150 : 46); else R.dress.sprig(g, sx, sy, q === 3 ? (c % 4 === 0 ? 3 : 0) : q === 2 ? 2 : q === 4 ? 1 : 0, t); } }
       }
       // panel gutters: white strips, as if running across a comic page
       for (let c = 14 * Math.floor(c0 / 14); c <= c1; c += 14) { if (c <= 0) continue; g.fillStyle = "rgba(255,250,235,.85)"; g.fillRect(c * TS - 9, 0, 18, H); g.fillStyle = "#22264a"; g.fillRect(c * TS - 11, 0, 3, H); g.fillRect(c * TS + 8, 0, 3, H); }
       drawnList.forEach(function (d) { const blink = d.until - t < 3 && Math.floor(t * 6) % 2; g.globalAlpha = blink ? 0.3 : 0.85; g.fillStyle = "#ffd23a"; g.strokeStyle = "#fff6b0"; g.lineWidth = 4; if (d.t === "bridge") { const x = Math.min.apply(null, d.cols) * TS, y = (ROWS - d.g) * TS; g.fillRect(x, y, d.cols.length * TS, 14); g.strokeRect(x, y, d.cols.length * TS, 14); } else { const y = (ROWS - d.g - 2) * TS; g.fillRect(d.c * TS + 4, y, TS - 8, TS * 2); g.strokeRect(d.c * TS + 4, y, TS - 8, TS * 2); } g.globalAlpha = 1; });
       L.ladders.forEach(function (l) { g.globalAlpha = l.until - t < 3 && Math.floor(t * 6) % 2 ? 0.3 : 1; g.strokeStyle = "#ffd23a"; g.lineWidth = 7; g.beginPath(); g.moveTo(l.x - 18, l.y0 - 10); g.lineTo(l.x - 18, l.y1); g.moveTo(l.x + 18, l.y0 - 10); g.lineTo(l.x + 18, l.y1); for (let y = l.y1 - 20; y > l.y0; y -= 36) { g.moveTo(l.x - 18, y); g.lineTo(l.x + 18, y); } g.stroke(); g.globalAlpha = 1; });
       L.marks.forEach(function (m) { if (m.busy(t)) return; const x = (m.c + 0.5) * TS, y = gy(m.c); if (y > 9000 || x < camX - 100 || x > camX + W + 100) return; g.globalAlpha = 0.7; R.draw(g, m.t === "ladder" ? "draw-ladder" : "draw-bridge", x + 40, y - 150 + Math.sin(t * 3) * 8, 70); g.globalAlpha = 1; });
-      for (const k in L.walls) { const w = L.walls[k], x = k * TS, y = (ROWS - w.h) * TS; if (x < camX - 100 || x > camX + W + 100) continue; if (w.t === "vine") { g.fillStyle = "#15151f"; for (let i = 0; i < 5; i++) { g.beginPath(); g.ellipse(x + 30 + Math.sin(t * 2 + i) * 8, y - 30 - i * 56, 34, 40, 0, 0, 7); g.fill(); } g.fillStyle = "#fffbe8"; g.beginPath(); g.arc(x + 20, y - 150, 7, 0, 7); g.arc(x + 42, y - 150, 7, 0, 7); g.fill(); } else { g.fillStyle = "#fffaf0"; g.fillRect(x + 14 + (w.open ? w.open * 30 : 0), 0, 32, y); g.strokeStyle = "#22264a"; g.lineWidth = 5; g.strokeRect(x + 14 + (w.open ? w.open * 30 : 0), -5, 32, y + 5); R.draw(g, "hud-hand", x + 30, y - 150, 60); } }
+      for (const k in L.walls) { const w = L.walls[k], x = k * TS, y = (ROWS - w.h) * TS; if (x < camX - 100 || x > camX + W + 100) continue; if (w.t === "vine" && R.have("cp-vine")) R.draw(g, "cp-vine", x + 30, y, 300); else if (w.t === "vine") { g.fillStyle = "#15151f"; for (let i = 0; i < 5; i++) { g.beginPath(); g.ellipse(x + 30 + Math.sin(t * 2 + i) * 8, y - 30 - i * 56, 34, 40, 0, 0, 7); g.fill(); } g.fillStyle = "#fffbe8"; g.beginPath(); g.arc(x + 20, y - 150, 7, 0, 7); g.arc(x + 42, y - 150, 7, 0, 7); g.fill(); } else { g.fillStyle = "#fffaf0"; g.fillRect(x + 14 + (w.open ? w.open * 30 : 0), 0, 32, y); g.strokeStyle = "#22264a"; g.lineWidth = 5; g.strokeRect(x + 14 + (w.open ? w.open * 30 : 0), -5, 32, y + 5); R.draw(g, "hud-hand", x + 30, y - 150, 60); } }
       L.bubbles.forEach(function (b) { const i = R.img("hud-speech"); if (R.ok(i)) g.drawImage(i, b.x - b.w / 2 - 8, b.y - 12, b.w + 16, 86); else { g.fillStyle = "#fff"; g.fillRect(b.x - b.w / 2, b.y, b.w, 30); } });
-      L.hides.forEach(function (q) { const x = (q + 0.5) * TS, y = gy(q); g.fillStyle = "#3f8a4a"; g.beginPath(); g.arc(x - 28, y - 30, 40, 0, 7); g.arc(x + 26, y - 34, 44, 0, 7); g.arc(x, y - 70, 42, 0, 7); g.fill(); g.strokeStyle = "#22264a"; g.lineWidth = 4; g.stroke(); });
+      L.hides.forEach(function (q) { const x = (q + 0.5) * TS, y = gy(q); if (R.have("cp-bush")) { R.draw(g, "cp-bush", x, y + 6, 120); return; } const blob = function () { g.beginPath(); [[-28, -30, 40], [26, -34, 44], [0, -70, 42]].forEach(function (q) { g.moveTo(x + q[0] + q[2], y + q[1]); g.arc(x + q[0], y + q[1], q[2], 0, 7); }); };
+        g.strokeStyle = "#22264a"; g.lineWidth = 9; blob(); g.stroke(); g.fillStyle = R.stageBits.pat(g, "leaves", "#3f8a4a"); blob(); g.fill();
+        g.fillStyle = "rgba(255,255,255,.22)"; g.beginPath(); g.arc(x - 12, y - 78, 16, 0, 7); g.arc(x + 30, y - 50, 12, 0, 7); g.fill(); });
       L.picks.forEach(p => { if (p.x > camX - 60 && p.x < camX + W + 60) R.draw(g, p.t === "i" ? "it-ink" : p.t === "g" ? "it-gold" : "it-page", p.x, p.y + Math.sin(t * 3 + p.x) * 6, p.t === "i" ? 44 : 60, false, true); });
       L.orbs.forEach(q => { if (!q.got) R.draw(g, "cc-orb", q.x, q.y + Math.sin(t * 2) * 8, 110, false, true); });
       // the cast of this page

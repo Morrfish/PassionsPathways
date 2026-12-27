@@ -1,11 +1,16 @@
 /* 3D helpers: renderer, textures, the Blender props (models/props.glb), picture sprites, and the two heroes
-   (shared family Blender models through MackModels when they are there, a simple code figure otherwise). */
+   (shared family Blender models through MackModels when they are there, a simple code figure otherwise).
+   The props carry real UVs and a SURFACE per part (wood, stone, metal, brick ...). One picture, tex/prop-layers,
+   holds a grey tile for each surface; it is cut into a texture array and multiplied over the flat colours in the
+   props' one shared material, so every prop is textured and still costs a single draw call. */
 (function () {
   "use strict";
   const R = window.R, T = window.THREE;
   const G3 = R.G3 = { props: {}, ready: null, people: {} };
   const FILE = location.protocol === "file:";
   let renderer = null, texCache = {}, litMat, glowMat, shadowGeo, shadowMat;
+  const SURF = ["pencil", "wood", "stone", "metal", "brick", "roof", "bark", "leaves", "plaster", "felt", "canyon", "scrap", "pages", "ink", "sand", "water"];
+  const layerU = { tex: { value: null }, on: { value: 0 } };
 
   G3.init = function (canvas) {
     if (!T) return false;
@@ -13,10 +18,35 @@
     G3.renderer = renderer; renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, R.isTouch ? 1.5 : 2));
     renderer.autoClear = false;
     litMat = new T.MeshLambertMaterial({ vertexColors: true }); glowMat = new T.MeshBasicMaterial({ vertexColors: true });
+    G3.litMat = litMat; G3.glowMat = glowMat;
+    if (renderer.capabilities.isWebGL2 && T.DataArrayTexture) {
+      layerU.tex.value = new T.DataArrayTexture(new Uint8Array([255, 255, 255, 255]), 1, 1, 1); layerU.tex.value.needsUpdate = true;
+      litMat.onBeforeCompile = function (sh) {
+        sh.uniforms.propLayers = layerU.tex; sh.uniforms.propOn = layerU.on;
+        sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 puv;\nvarying vec3 vPuv;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvPuv = puv;");
+        sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform highp sampler2DArray propLayers;\nuniform float propOn;\nvarying vec3 vPuv;")
+          .replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb *= mix(vec3(1.0), texture(propLayers, vec3(vPuv.xy, floor(vPuv.z + 0.5))).rgb * 1.16, propOn);");
+      };
+      loadLayers();
+    }
     shadowGeo = new T.CircleGeometry(0.5, 16); shadowGeo.rotateX(-Math.PI / 2);
     shadowMat = new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28, depthWrite: false });
     return true;
   };
+  function loadLayers() {        // tex/prop-layers: 4 x 4 grey tiles of 256 px -> one 16-layer texture
+    const key = "tex/prop-layers"; if ((window.RICK_HAVE || []).indexOf(key) < 0) return;
+    const im = new Image();
+    im.onload = function () {
+      try {
+        const n = 256, c = document.createElement("canvas"); c.width = c.height = n * 4; const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0, n * 4, n * 4);
+        const data = new Uint8Array(n * n * 4 * 16);
+        for (let i = 0; i < 16; i++) data.set(g.getImageData((i % 4) * n, (i >> 2) * n, n, n).data, i * n * n * 4);
+        const t = new T.DataArrayTexture(data, n, n, 16); t.wrapS = t.wrapT = T.RepeatWrapping; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.needsUpdate = true;
+        layerU.tex.value = t; layerU.on.value = 1;
+      } catch (e) { console.warn("prop layers", e); }
+    };
+    im.src = (FILE && window.RICK_PACK && window.RICK_PACK[key]) ? window.RICK_PACK[key] : key + ".webp";
+  }
   G3.size = function (w, h) { if (renderer) renderer.setSize(w, h, false); G3.w = w; G3.h = h; };
 
   /* ---------- textures and picture sprites ---------- */
@@ -75,22 +105,25 @@
       return new C(bin, (v.byteOffset || 0) + (a.byteOffset || 0), a.count * n);
     };
     const meshes = (json.meshes || []).map(function (m) {
-      const B = [{ p: [], n: [], c: [] }, { p: [], n: [], c: [] }];
+      const B = [{ p: [], n: [], c: [], u: [] }, { p: [], n: [], c: [], u: [] }];
       m.primitives.forEach(function (pr) {
         const mt = json.materials && pr.material != null ? json.materials[pr.material] : {}, pb = mt.pbrMetallicRoughness || {}, col = pb.baseColorFactor || [0.8, 0.8, 0.8, 1];
         const glow = mt.emissiveFactor && (mt.emissiveFactor[0] + mt.emissiveFactor[1] + mt.emissiveFactor[2]) > 0.05;
         const P = acc(pr.attributes.POSITION), N = pr.attributes.NORMAL != null ? acc(pr.attributes.NORMAL) : null, I = pr.indices != null ? acc(pr.indices) : null, b = B[glow ? 1 : 0];
+        const UV = pr.attributes.TEXCOORD_0 != null ? acc(pr.attributes.TEXCOORD_0) : null, layer = Math.max(0, SURF.indexOf(String(mt.name || "").split("|")[1] || "pencil"));
         const cnt = I ? I.length : P.length / 3;
         for (let k = 0; k < cnt; k++) {
           const i = I ? I[k] : k;
           b.p.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); if (N) b.n.push(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]); else b.n.push(0, 1, 0);
-          b.c.push(col[0], col[1], col[2]);
+          b.c.push(col[0], col[1], col[2]); if (UV) b.u.push(UV[i * 2], UV[i * 2 + 1], layer); else b.u.push(0, 0, layer);
         }
+        if (!UV) b.box = true;
       });
       return B.map(function (b, gi) {
         if (!b.p.length) return null;
         const g = new T.BufferGeometry();
         g.setAttribute("position", new T.Float32BufferAttribute(b.p, 3)); g.setAttribute("normal", new T.Float32BufferAttribute(b.n, 3)); g.setAttribute("color", new T.Float32BufferAttribute(b.c, 3));
+        if (!gi) { if (b.box) boxUV(b.p, b.u); g.setAttribute("puv", new T.Float32BufferAttribute(b.u, 3)); }
         return g;
       });
     });
@@ -104,6 +137,21 @@
     const out = {};
     (json.scenes[json.scene || 0].nodes || []).forEach(i => { out[nodes[i].name] = nodes[i]; });
     return out;
+  }
+  // UVs for a prop: each triangle is mapped flat from the side it faces most (the same box projection as
+  // tools/build_props.py makes in Blender), at one scale for the whole prop, so the surface tiles never stretch
+  function boxUV(p, u) {
+    let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+    for (let i = 0; i < p.length; i++) { const a = i % 3; if (p[i] < lo[a]) lo[a] = p[i]; if (p[i] > hi[a]) hi[a] = p[i]; }
+    const k = Math.min(3, Math.max(0.28, 1.4 / Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2], 0.01)));
+    for (let t = 0; t < p.length; t += 9) {
+      const ax = p[t + 3] - p[t], ay = p[t + 4] - p[t + 1], az = p[t + 5] - p[t + 2], bx = p[t + 6] - p[t], by = p[t + 7] - p[t + 1], bz = p[t + 8] - p[t + 2];
+      const nx = Math.abs(ay * bz - az * by), ny = Math.abs(az * bx - ax * bz), nz = Math.abs(ax * by - ay * bx);
+      for (let v = 0; v < 3; v++) {
+        const x = p[t + v * 3], y = p[t + v * 3 + 1], z = p[t + v * 3 + 2], o = (t / 3 + v) * 3;
+        if (ny >= nx && ny >= nz) { u[o] = x * k; u[o + 1] = -z * k; } else if (nz >= nx) { u[o] = x * k; u[o + 1] = y * k; } else { u[o] = -z * k; u[o + 1] = y * k; }
+      }
+    }
   }
   function loadProps() {
     if (FILE || !window.fetch) {
@@ -126,6 +174,47 @@
     return o;
   };
   G3.part = (root, name) => root.getObjectByName(name);
+  // many copies of one small prop as ONE draw call (two when it has glowing parts): list of [x, y, z, turn, size]
+  const dummy = T ? new T.Object3D() : null;
+  G3.scatter = function (name, list) {
+    const src = G3.props[name], grp = new T.Group(); if (!src || !list.length) return grp;
+    src.children.forEach(function (ch) {
+      if (!ch.isMesh) return; const im = new T.InstancedMesh(ch.geometry, ch.material, list.length);
+      list.forEach(function (q, i) { dummy.position.set(q[0], q[1], q[2]); dummy.rotation.set(0, q[3] || 0, 0); dummy.scale.setScalar(q[4] || 1); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); });
+      im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; grp.add(im);
+    });
+    return grp;
+  };
+  // many still props baked into ONE mesh (two when some parts glow): items are [name, x, y, z, turn, size]
+  G3.merge = function (items) {
+    const B = [{ p: [], n: [], c: [], u: [] }, { p: [], n: [], c: [], u: [] }], grp = new T.Group(), v = new T.Vector3(), nm = new T.Matrix3();
+    items.forEach(function (q) {
+      const src = G3.props[q[0]]; if (!src) return;
+      const o = src.clone(true); o.position.set(q[1], q[2], q[3]); o.rotation.y = q[4] || 0; o.scale.setScalar(q[5] || 1); o.updateMatrixWorld(true);
+      o.traverse(function (ch) {
+        if (!ch.isMesh) return; const b = B[ch.material === glowMat ? 1 : 0], a = ch.geometry.attributes, P = a.position.array, N = a.normal.array, C = a.color.array, U = a.puv ? a.puv.array : null;
+        nm.getNormalMatrix(ch.matrixWorld);
+        for (let i = 0; i < P.length; i += 3) {
+          v.set(P[i], P[i + 1], P[i + 2]).applyMatrix4(ch.matrixWorld); b.p.push(v.x, v.y, v.z);
+          v.set(N[i], N[i + 1], N[i + 2]).applyMatrix3(nm).normalize(); b.n.push(v.x, v.y, v.z);
+          b.c.push(C[i], C[i + 1], C[i + 2]); if (U) b.u.push(U[i], U[i + 1], U[i + 2]); else b.u.push(0, 0, 0);
+        }
+      });
+    });
+    B.forEach(function (b, gi) {
+      if (!b.p.length) return; const g = new T.BufferGeometry();
+      g.setAttribute("position", new T.Float32BufferAttribute(b.p, 3)); g.setAttribute("normal", new T.Float32BufferAttribute(b.n, 3)); g.setAttribute("color", new T.Float32BufferAttribute(b.c, 3)); g.setAttribute("puv", new T.Float32BufferAttribute(b.u, 3));
+      const me = new T.Mesh(g, gi ? glowMat : litMat); me.userData.own = true; me.frustumCulled = false; grp.add(me);
+    });
+    return grp;
+  };
+  // a flat painted picture standing far away (not lit, not fogged unless asked): key like "sprites/world-03"
+  G3.board = function (key, w, h, opt) {
+    const t = G3.tex(key); if (!t) return null; opt = opt || {};
+    const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: t, transparent: !!opt.alpha, alphaTest: opt.alpha ? 0.05 : 0, fog: !!opt.fog, depthWrite: !opt.alpha, color: opt.color || 0xffffff, opacity: opt.opacity == null ? 1 : opt.opacity, side: T.DoubleSide }));
+    if (opt.opacity != null) m.material.transparent = true;
+    return m;
+  };
 
   /* ---------- the heroes ---------- */
   const LOOKS = {
