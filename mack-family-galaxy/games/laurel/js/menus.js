@@ -75,7 +75,7 @@
 
   // ------------------------------------------------------------------ small set-up screen (endless, free drive, two players)
   function setup(mode) {
-    var t = { endless: ["Endless Day", "The errands never stop! Every on-time ride adds seconds to the clock. How many rides can you do?"], free: ["Free Drive", "No clock. Drive anywhere, find 12 hidden Uncle Courtnees and the golden wheel coins, and stop at the garage to shop."],
+    var t = { endless: ["Endless Day", "The errands never stop! Every on-time ride adds seconds to the clock. How many rides can you do?"], free: ["Free Drive", "No clock. Drive anywhere, find Uncle Courtnee hiding in 12 silly disguises (pause to see who is left) and the golden wheel coins, and stop at the garage to shop."],
       versus: ["Two Players", "Split screen! Two taxis, one town. Most rides in two and a half minutes wins. Player 1: W A S D. Player 2: arrow keys. Or one controller each."] }[mode];
     $("setuptitle").textContent = t[0]; $("setuptext").textContent = t[1];
     var b = $("setupbtns"); b.innerHTML = "";
@@ -138,7 +138,7 @@
 
   // ------------------------------------------------------------------ driving
   function begin(cfg) { lastCfg = cfg; show(null); G.start(cfg); show(null); }
-  function pause() { if (!G.running || J.state === "done" || J.state === "off") return; G.paused = true; Sfx.engine(0, false); var c = G.cfg; $("pauseinfo").innerHTML = c.mode === "story" ? "<b>Day " + c.day + ": " + c.dayDef.name + "</b>" : c.mode === "chal" ? "<b>" + c.chal.name + "</b><br>" + c.chal.text : ""; labels(); show("pause"); }
+  function pause() { if (!G.running || J.state === "done" || J.state === "off") return; G.paused = true; Sfx.engine(0, false); var c = G.cfg; $("pauseinfo").innerHTML = c.mode === "story" ? "<b>Day " + c.day + ": " + c.dayDef.name + "</b>" : c.mode === "chal" ? "<b>" + c.chal.name + "</b><br>" + c.chal.text : J.huntList(); labels(); show("pause"); }
   function resume() { G.paused = false; show(null); }
   function drawMap() {
     var W = G.world, c = $("mapcanvas"), src = W.mapCanvas, g = c.getContext("2d"); c.width = src.width; c.height = src.height; g.drawImage(src, 0, 0);

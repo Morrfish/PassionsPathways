@@ -237,7 +237,7 @@
   J.picked = function (P, k) {
     if (k.type === "note") { Sfx.play("note"); mood(P, function (j) { return trait(j) === "music"; }, 7); J.tips += 1; P.tips += 1; J.notes = (J.notes || 0) + 1; if (Math.random() < 0.12) riderSay(P, { any: LT.CHAT.music }); }
     else { Sfx.play("coin"); J.tips += 2; P.tips += 2; J.coins = (J.coins || 0) + 1; }
-    if (k.found) { LT.save.found[k.found] = 1; LT.store(); J.big(P, k.label || "Found it!", "ok"); Sfx.play("star"); if (k.type !== "coin") { J.tips += 10; } }
+    if (k.found) { LT.save.found[k.found] = 1; LT.store(); if (k.type === "courtnee") J.foundPop(k); else J.big(P, k.label || "Found it!", "ok"); Sfx.play("star"); if (k.type !== "coin") { J.tips += 10; } }
     if (J.ch && J.ch.onPick) J.ch.onPick(P, k);
   };
   J.honk = function (P) {
@@ -379,12 +379,47 @@
     });
     for (var i = 0; i < 14; i++) { var o = LT.kitObject(i % 2 ? "person" : "person2", { tint: i < 8 ? "#d8402e" : ["#3a78c8", "#ffb020", "#2f9e3c"][i % 3] }); var x = i < 8 ? (i % 2 ? 1.6 : -1.6) : (i % 2 ? 9.5 : -9.5), z = i < 8 ? -28 + ((i / 2) | 0) * 2.2 : -50 + i * 7; o.position.set(x, 0, z); o.rotation.y = i < 8 ? 0 : (x > 0 ? -1.57 : 1.57); G.dyn.add(o); J.extra.push({ o: o, bob: 2, y: 0, ph: i }); }
   }
+  var shadowGeo = null, shadowM = null;
+  function shadowMat() {
+    if (shadowM) return shadowM;
+    var c = document.createElement("canvas"); c.width = c.height = 64; var g = c.getContext("2d"), gr = g.createRadialGradient(32, 32, 4, 32, 32, 32);
+    gr.addColorStop(0, "rgba(0,0,0,.55)"); gr.addColorStop(0.6, "rgba(0,0,0,.3)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    shadowM = new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -12 });
+    return shadowM;
+  }
+  // the pop-up when a hidden Uncle Courtnee is found: his disguise, its name and how many are left
+  var popT = 0;
+  J.foundPop = function (k) {
+    var el = document.getElementById("foundpop"); if (!el) return;
+    var n = 0, tot = (G.world.def.hidden || []).length; for (var i = 0; i < tot; i++) if (LT.save.found[G.world.id + "h" + i]) n++;
+    el.innerHTML = LT.pic(k.pic, "", "Uncle Courtnee") + "<div><b>You found Uncle Courtnee!</b>" + (k.name ? "<span>He was " + k.name + ".</span>" : "") + "<i>" + n + " of " + tot + " found here &nbsp; +$10</i></div>";
+    el.className = "on"; clearTimeout(popT); popT = setTimeout(function () { el.className = ""; }, 3600);
+  };
+  J.hidePop = function () { var el = document.getElementById("foundpop"); if (el) el.className = ""; clearTimeout(popT); };
+  // the hide and seek list for the pause screen: every disguise, dark until it is found
+  J.huntList = function () {
+    var W = G.world; if (!W || W.space || G.cfg.mode !== "free") return "";
+    var n = 0, h = "";
+    LT.DISGUISES.forEach(function (dg, i) { var f = !!LT.save.found[W.id + "h" + i]; if (f) n++; h += '<span class="hd' + (f ? " got" : "") + '" title="' + (f ? dg.name : "Still hiding " + dg.where) + '">' + LT.pic("disg-" + dg.id, "", f ? dg.name : "?") + "</span>"; });
+    return "<b>Hide and seek: " + n + " of " + LT.DISGUISES.length + " Uncle Courtnees found</b><div class=\"hunt\">" + h + "</div>";
+  };
   function freeStuff() {
     var W = G.world, d = W.def;
+    // the hidden Uncle Courtnees: in Ohio each wears his own disguise (a standing cut-out that always faces the camera, feet on
+    // the ground, with a soft shadow); out in space he uses his garage poses
+    var poses = ["welcome", "wrench", "thumbs", "bolts", "rocket", "creeper"];
     (d.hidden || []).forEach(function (p, i) {
       var key = W.id + "h" + i; if (LT.save.found[key]) return;
-      var t = LT.tex("sprites/court-" + ["welcome", "wrench", "thumbs", "bolts", "rocket", "creeper"][i % 6], false), s = new T.Sprite(new T.SpriteMaterial({ map: t, color: t ? 0xffffff : 0x8a5a34 })); s.scale.set(3.4, 3.4, 1); s.position.set(p[0], 2, p[1]); G.dyn.add(s);
-      G.picks.push({ type: "courtnee", x: p[0], z: p[1], s: s, keep: true, found: key, label: "You found Uncle Courtnee!  +$10" });
+      var dg = W.space ? null : LT.DISGUISES[i], pic = dg ? "disg-" + dg.id : "court-" + poses[i % 6];
+      var t = LT.tex("sprites/" + pic, false), s = new T.Sprite(new T.SpriteMaterial({ map: t, color: t ? 0xffffff : 0x8a5a34 }));
+      var k = { type: "courtnee", x: p[0], z: p[1], s: s, keep: true, found: key, pic: pic, label: "You found Uncle Courtnee!  +$10", name: dg ? dg.name : "" };
+      if (dg) {
+        var hgt = 3.7, asp = t && t.image && t.image.width ? t.image.width / t.image.height : 0.7;
+        s.center.set(0.5, 0.02); s.scale.set(hgt * asp, hgt, 1); s.position.set(p[0], 0, p[1]); k.ground = true;
+        if (t && !(t.image && t.image.width)) { var img = t.image; if (img && img.addEventListener) img.addEventListener("load", function () { s.scale.set(hgt * img.width / img.height, hgt, 1); }); }
+        var sh = new T.Mesh(shadowGeo || (shadowGeo = new T.CircleGeometry(1, 16).rotateX(-Math.PI / 2)), shadowMat()); sh.scale.set(1.5, 1, 0.75); sh.position.set(p[0], 0.09, p[1]); sh.renderOrder = 2; G.dyn.add(sh); k.sh = sh;
+      } else { s.scale.set(3.4, 3.4, 1); s.position.set(p[0], 2, p[1]); }
+      G.dyn.add(s); G.picks.push(k);
     });
     (d.coins || []).forEach(function (p, i) { var key = W.id + "c" + i; if (LT.save.found[key]) return; var k = G.addPick("coin", p[0], p[1], true); k.found = key; k.label = "Golden wheel coin!"; k.s.scale.set(2.6, 2.6, 1); });
   }

@@ -551,12 +551,37 @@ SHEETS = {'details-building.png': ['win-house', 'win-shop', 'win-school', 'win-a
           'details-car.png': ['grille', 'headlight', 'taillight', 'plate', 'tire', 'hub', 'taxi', 'win-lit']}
 
 def neutral(im):
-    """a coloured tile from the art folder, turned into a light one so that the model's own colour can paint it"""
-    a = np.asarray(im.convert("RGB"), dtype=np.float32); m = a.reshape(-1, 3).mean(0)
-    return Image.fromarray(np.clip(a/m*218, 0, 255).astype(np.uint8))
+    """a coloured tile from the art folder, turned into a light, nearly grey one so that the model's own colour can paint it
+    (the drawn lines and shading stay, a little of the picture's own colour stays too)"""
+    a = np.asarray(im.convert("RGB"), dtype=np.float32); n = a/a.reshape(-1, 3).mean(0)
+    g = n.mean(2, keepdims=True); n = g + (n - g)*0.3
+    return Image.fromarray(np.clip(n*212, 0, 255).astype(np.uint8))
+def seamless(im, name=""):
+    """ChatGPT's "seamless" tiles often are not quite: when the jump across the wrap-around edge is clearly bigger than
+    between neighbours inside the picture, trim a strip off that side and cross-fade it into the opposite edge."""
+    a = np.asarray(im, dtype=np.float32)
+    for ax in (0, 1):
+        inner = np.abs(np.diff(a, axis=ax)).mean()
+        seam = np.abs(a.take(0, axis=ax) - a.take(-1, axis=ax)).mean()
+        if seam > inner*1.7 + 0.5:
+            n = a.shape[ax]; m = max(8, n//10)
+            t = np.linspace(0, 1, m, dtype=np.float32).reshape((m, 1, 1) if ax == 0 else (1, m, 1))
+            t = t*t*(3 - 2*t)
+            head = a.take(range(0, m), axis=ax); tail = a.take(range(n - m, n), axis=ax); body = a.take(range(m, n - m), axis=ax)
+            a = np.concatenate([head*t + tail*(1 - t), body], axis=ax)
+            print("make_tex: tex-%s did not tile %s (edge %.1f, inside %.1f): blended" % (name, "top to bottom" if ax == 0 else "side to side", seam, inner))
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
 def from_art(src, name):
     p = os.path.join(src, "tex-%s.png" % name)
-    return Image.open(p).convert("RGB") if os.path.exists(p) else None
+    if not os.path.exists(p): return None
+    im = Image.open(p).convert("RGB")
+    if name != "pitch": im = im.crop((6, 6, im.width - 6, im.height - 6))        # ChatGPT sometimes leaves a pale line along an edge
+    return im if name == "pitch" else seamless(im, name)
+# the sheet pictures are whole little drawings on a see-through background; the kit wants each cell filled edge to edge:
+# CROP keeps only part of a drawing (left, top, right, bottom as fractions of its outline), BG fills what is left see-through
+CROP = {'door-barn': (0.06, 0.40, 0.94, 1.0), 'door-garage': (0.10, 0.36, 0.90, 1.0)}
+BG = {'grille': (26, 28, 34), 'headlight': (196, 200, 206), 'taillight': (150, 22, 22), 'tire': (26, 26, 30), 'hub': (188, 192, 198), 'taxi': (250, 200, 40),
+      'win-house': (244, 232, 206), 'win-school': (244, 232, 206), 'win-shop': (238, 226, 204), 'door-wood': (240, 228, 204)}
 def from_sheet(src, tile):
     for fn, names in SHEETS.items():
         p = os.path.join(src, fn)
@@ -565,8 +590,11 @@ def from_sheet(src, tile):
             cell = im.crop(((i % 4)*cw, (i//4)*ch, (i % 4 + 1)*cw, (i//4 + 1)*ch))
             bb = cell.getchannel("A").point(lambda a: 255 if a > 40 else 0).getbbox()
             if not bb: return None
-            cell = cell.crop(bb); bg = Image.new("RGBA", cell.size, (255, 255, 255, 255)); bg.alpha_composite(cell)
-            return bg.convert("RGB")
+            cell = cell.crop(bb)
+            if tile in CROP:
+                l, t, r, b = CROP[tile]; cell = cell.crop((int(l*cell.width), int(t*cell.height), int(r*cell.width), int(b*cell.height)))
+            bg = Image.new("RGBA", cell.size, BG.get(tile, (255, 255, 255)) + (255,)); bg.alpha_composite(cell)
+            return neutral(bg) if tile == 'door-wood' else bg.convert("RGB")      # the wooden door takes each building's own door colour
     return None
 
 def build_atlas(src):
@@ -627,7 +655,10 @@ def build_roads(src):
     for x in (2.7*m, 256 - 2.7*m): d.rectangle([x - 2, 0, x + 2, H], fill=WHT)
     wear(d, 0, 256, 0, H, 500, (64, 66, 74)); out.paste(s, (0, 0))
     # column 1: country road, 11 m + 1.5 m of gravel shoulder each side = 14 m: dashed yellow, white edges, tar patches
-    s = base(patched.resize((256, 256), Image.LANCZOS)) if patched else base(asp); d = ImageDraw.Draw(s); m = 256/14
+    if patched:      # the given patched asphalt, brought to the same grey as the plain road so the crossings still match
+        pa = np.asarray(patched.resize((256, 256), Image.LANCZOS), dtype=np.float32); pa = 74 + (pa - pa.mean())*1.0; pa[..., 2] += 6
+        patched = Image.fromarray(np.clip(pa, 0, 255).astype(np.uint8))
+    s = base(patched) if patched else base(asp); d = ImageDraw.Draw(s); m = 256/14
     if not patched:
         for i in range(7):
             x, y, w, h = R.uniform(1.8*m, 11*m), R.uniform(0, H), R.uniform(0.8*m, 2.4*m), R.uniform(20, 70)
@@ -665,7 +696,7 @@ def build_roads(src):
     return out
 
 # ------------------------------------------------------------------ the lists the game reads
-IN3D = ("tex/", "sprites/court-", "sprites/sticker-", "sprites/pin-", "sprites/it-", "sprites/hud-arrow", "sprites/hud-ring", "sprites/face-")
+IN3D = ("tex/", "sprites/court-", "sprites/disg-", "sprites/sticker-", "sprites/pin-", "sprites/it-", "sprites/hud-arrow", "sprites/hud-ring", "sprites/face-")
 def write_lists(out):
     made = []
     for folder in ("sprites", "tex"):
@@ -698,6 +729,7 @@ def main(src, out, preview=None):
                                ("metalroof", 256, p_metalroof, True)]:
         im, was = tile(src, name, px, fn, tint)
         if was: used.append(name)
+        if was and name == "pitch": im = from_art(src, name).resize((1024, 512), Image.LANCZOS)     # a whole field: keep its lines sharp
         im.save(os.path.join(TX, name + ".webp"), "WEBP", quality=82, method=6)
     made = write_lists(out)
     print("make_tex:", len(made), "pictures listed; from the art folder:", ", ".join(used) or "none (all painted in code)")

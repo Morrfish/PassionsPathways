@@ -118,7 +118,11 @@ grid("pickups.png", 4, 3, ["it-grocery", "it-eggs", "it-pizza", "it-books", "it-
 grid("hud.png", 4, 2, ["hud-arrow", "hud-ring", "hud-clock", "hud-speedo", "hud-star", "hud-star-empty", "hud-bubble", "hud-fare"], 128)
 grid("stickers.png", 4, 2, ["sticker-%d" % i for i in range(1, 9)], 128, square=True)
 # The library's courtnee-costumes sheets are NOT used: they dress him as characters from a well-known space movie,
-# and this game must not copy the look of any movie. The hidden Uncle Courtnees use his garage poses instead.
+# and this game must not copy the look of any movie. The hidden Uncle Courtnees in Free Drive wear these 12 disguises
+# (round 2 sheet, 4 x 3; the cells are found by the empty gaps between the figures, then each is trimmed to its own outline);
+# the order here is the order of LT.DISGUISES in js/data.js.
+grid("courtnee-disguises.png", 4, 3, ["disg-" + n for n in ["scarecrow", "snowman", "mailbox", "haybale", "cone", "cow", "bush", "corn",
+                                                            "stopsign", "mannequin", "gnome", "tyre"]], 300)
 
 # ---- textures (power-of-two squares) and skies
 for n, s in [("road", 256), ("sidewalk", 256), ("grass", 512), ("dirt", 256), ("brick", 512), ("siding", 256), ("roof", 256), ("glass", 512),

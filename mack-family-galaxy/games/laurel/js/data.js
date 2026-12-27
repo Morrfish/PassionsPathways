@@ -163,7 +163,17 @@
   // jumps over the creeks: [model, x, z, direction the jump faces (degrees, 0 = toward +z / south)]
   OHIO.ramps = [["woodramp", -186, 68, 0], ["woodramp", -183, 98, 180], ["woodramp", 142, 108, 10], ["woodramp", 135, 146, 190], ["hayramp", -60, 96, 0], ["hayramp", -60, 126, 180]];
   OHIO.crowds = [["c00", "cu", 0.55], ["cu", "cn", 0.4]];       // students crossing near the university
-  OHIO.hidden = [[-212, 96], [-150, -100], [345, 70], [-60, -500], [-412, -610], [-530, 160], [-960, -150], [120, 600], [500, -420], [-130, 300], [-340, 240], [250, -40]];
+  // Free Drive hide and seek: Uncle Courtnee hides in 12 disguises (pictures sprites/disg-<id>.webp, cut from courtnee-disguises.png
+  // in this order). OHIO.hidden[i] is where disguise i stands; a save remembers each one as "ohioh<i>", so keep 12 and keep the order.
+  LT.DISGUISES = [
+    { id: "scarecrow", name: "the Scarecrow", where: "out in a bean field" }, { id: "snowman", name: "the Snowman", where: "on the courthouse lawn" },
+    { id: "mailbox", name: "the Mailbox", where: "by a street in South Charleston" }, { id: "haybale", name: "the Hay Bale With Legs", where: "in a hay field" },
+    { id: "cone", name: "the Traffic Cone", where: "in the Big Grocery parking lot" }, { id: "cow", name: "the Cow", where: "by the dairy farm barn" },
+    { id: "bush", name: "the Bush", where: "in the park by the falls" }, { id: "corn", name: "the Corn Stalk", where: "at the edge of a corn field" },
+    { id: "stopsign", name: "the Stop Sign", where: "at the Clifton crossroads" }, { id: "mannequin", name: "the Mannequin", where: "in front of the mall" },
+    { id: "gnome", name: "the Garden Gnome", where: "in the garden at Home" }, { id: "tyre", name: "the Tractor Tire", where: "beside his own garage" }
+  ];
+  OHIO.hidden = [[-303, 135], [-560, 190], [479, -420], [385, 325], [-600, 302], [-345, -578], [-212, 96], [66, 245], [-21, -431], [-940, -158], [270, 66], [-124, 280]];
   OHIO.coins = [[-200, 110], [-240, 40], [330, 150], [130, 126], [60, 215], [-150, 150], [-90, -470], [-380, -590], [-640, 240], [-950, -50], [100, 590], [470, -460],
     [-300, -260], [200, -200], [-720, 100], [-420, 60], [30, -200], [-110, -130], [300, 330], [-60, 110]];
 
