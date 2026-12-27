@@ -117,6 +117,10 @@
       m.inst = pic(m, "tex/inst-" + id, n.w * L, L, 1); instAt(m.inst, [-0.02 * H, (id === "gremlin" ? 0.3 : 0.36) * H], L, 0.5); m.rig.add(m.inst); m.instRot = m.inst.rotation.z;
       m.w = Math.max(0.8, R.w);
     }
+    // how far the picture reaches behind (l) and in front (r, the neck side) of the feet, in body heights: the stage uses it to seat everybody
+    if (m.type === "pose") { a = m.P.play; m.ext = { l: a.fx * a.h + (m.rival ? -0.1 : 0), r: (a.w - a.fx) * a.h + (m.rival ? 0.1 : 0), t: 1 }; for (n in m.P) m.ext.t = Math.max(m.ext.t, m.P[n].h); }
+    else if (m.type === "rival") m.ext = { l: m.w * 0.5, r: m.w * 0.5 };
+    else m.ext = { l: 0.3, r: m.reach || 0.5 };
     return m;
   };
 

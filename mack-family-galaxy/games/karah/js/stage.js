@@ -41,7 +41,7 @@
     var sun = new T.DirectionalLight(0xffffff, 1.7); sun.position.set(2, 8, 8); sScene.add(sun);
     for (var i = 0; i < 2; i++) { var pl = new T.PointLight(0xff66cc, 40, 30, 1.6); pl.position.set(i ? 5 : -5, 5, -6); sScene.add(pl); lights.push(pl); }
     floorMat = new T.MeshStandardMaterial({ color: 0x3a2a5a, roughness: 0.55, metalness: 0.1 });
-    var floor = new T.Mesh(new T.BoxGeometry(26, 0.5, 9), floorMat); floor.position.set(0, -0.25, -9.2); sScene.add(floor);
+    var floor = new T.Mesh(new T.BoxGeometry(26, 0.5, 9), floorMat); floor.position.set(0, -0.25, -9.2); sScene.add(floor); St.floor = floor;
     var lip = new T.Mesh(new T.BoxGeometry(26, 0.12, 0.2), new T.MeshStandardMaterial({ color: 0xf2c12e, roughness: 0.4, emissive: 0x4a3600 })); lip.position.set(0, -0.02, -4.7); sScene.add(lip);
     bandGroup = new T.Group(); gearGroup = new T.Group(); sScene.add(bandGroup, gearGroup);
     var coneG = new T.ConeGeometry(1.5, 9, 16, 1, true); coneG.translate(0, -4.5, 0);
@@ -141,7 +141,7 @@
     var big = v >= 4;
     put("stack", -6.6, 0, -12.2, 0.25, big ? 1.5 : 1.1); put("stack", 6.6, 0, -12.2, -0.25, big ? 1.5 : 1.1);
     if (big) { put("stack", -8.8, 0, -11.8, 0.35, 1.5); put("stack", 8.8, 0, -11.8, -0.35, 1.5); }
-    put("amp", -3.6, 0, -12.4, 0.15, 1.5); put("amp", 3.6, 0, -12.4, -0.15, 1.5); put("amp", 0.6, 0, -12.6, 0, 1.5);
+    put("amp", -3.6, 0, -12.4, 0.15, 1.5); put("amp", 3.6, 0, -12.4, -0.15, 1.5); St.midAmp = put("amp", 0.6, 0, -12.6, 0, 1.5); if (St.midAmp) St.midAmp.visible = !St.drumMid;
     put("wedge", -2.6, 0, -5.5, 0, 1.1); put("wedge", 2.6, 0, -5.5, 0, 1.1);
     for (var i = 0; i < 5; i++) put("spot", -6 + i * 3, 8.4, -9.2, 0, 1.4);
   };
@@ -150,7 +150,7 @@
   St.setBand = function (opts) {
     band.forEach(function (m) { m.mats.forEach(function (mt) { mt.dispose(); }); });
     while (bandGroup.children.length) bandGroup.remove(bandGroup.children[0]);
-    band = []; rival = null; drummer = null; bandOpts = opts;
+    band = []; rival = null; drummer = null; bandOpts = opts; if (St.riser) St.riser.visible = false;
     var me = KG.char(opts.player), fam = KG.CHARS.filter(function (c) { return c.model; });
     var star = KG.Band.make(me.id, { star: true }); star.slot = "star"; band.push(star);
     if (opts.rival) { rival = KG.Band.make(opts.rival, {}); rival.slot = "rival"; band.push(rival); }
@@ -166,15 +166,22 @@
     St.layoutBand();
     return Promise.resolve();
   };
-  // where everybody stands. Places are counted in "player heights" to the left and right of the player, so the band
-  // keeps its shape on every screen; anybody who would touch the meters, the edge of the screen or the duel box sits out.
-  var SLOTS = [{ u: 0.64, z: -7.9 }, { u: -0.62, z: -7.9, flip: -1 }, { u: 1.1, z: -8.7 }, { u: -1.27, z: -8.7 }, { u: 1.52, z: -9.4 }, { u: 1.9, z: -10 }];
-  var STARZ = -7, DRUM = { u: -0.36, z: -11.2, s: 0.8 };
+  // where everybody stands: the player's own musician in the middle at the front, and ALL the rest of the family in
+  // two staggered rows to the left and right (front, back, front... going outward; the back row stands higher up the
+  // stage and a little smaller), the rival of a duel at the player's right hand, the drummer on his riser behind.
+  // Everything is worked out in screen pixels, so nobody is ever left out: when the screen is tight the band-mates
+  // stand closer together (the back row looking over the front row's shoulders) and get smaller, never cut off.
+  var SLOTS = null, STARZ = -7, FRONTZ = -7.7, DRUM = { z: -11.4 };
+  var CAMS = { wide: { y: 2.2, z: 3.2, ly: 1.0 }, tall: { y: 4.4, z: 3.2, ly: 0.2 } };
   function floorY(z) { tmp.set(0, 0, z).project(sCam); return (1 - tmp.y) / 2 * H; }
-  function perUnit(z) { return H / (2 * Math.tan(sCam.fov * Math.PI / 360) * Math.hypot(sCam.position.z - z, sCam.position.y - 0.8)); }
+  // how many pixels tall a 1 unit cut-out is at depth z (the cut-outs lean back to face the camera)
+  function perUnit(z) { var y0 = floorY(z); tmp.set(0, Math.cos(St.pitch || 0), z - Math.sin(St.pitch || 0)).project(sCam); return y0 - (1 - tmp.y) / 2 * H; }
+  function zAt(y, deep) { var a = deep || -13.2, b = STARZ, i, m; for (i = 0; i < 18; i++) { m = (a + b) / 2; if (floorY(m) > y) b = m; else a = m; } return (a + b) / 2; }
   function rectOf(id) { var e = KG.$(id); if (!e || !e.offsetParent) return null; var r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 ? r : null; }
   St.layoutBand = function () {
     if (!sCam || !bandOpts || !band.length) return;
+    var portrait = H > W * 1.05, C = portrait ? CAMS.tall : CAMS.wide;
+    sCam.position.set(0, C.y, C.z); sCam.lookAt(0, C.ly, -8); St.pitch = Math.atan2(C.y - C.ly, C.z + 8);
     sCam.clearViewOffset(); sCam.updateProjectionMatrix(); sCam.updateMatrixWorld();
     // the far end of the highway: nobody's feet go below it
     hCam.updateMatrixWorld();
@@ -186,50 +193,123 @@
       blocks.push(mid ? { left: cx - bw, right: cx + bw, top: tt, bottom: tt + bh } : { left: tr.left, right: tr.left + Math.min(W * 0.36, 270), top: tt, bottom: tt + bh });
     }
     blocks.forEach(function (r) { if (r.left < cx + 50 && r.right > cx - 50 && r.bottom < feet - 40) top = Math.max(top, r.bottom); });
-    var p = Math.min((feet - top - 3) / 1.1, H * 0.36, W * 0.44);
+    var p = Math.min((feet - top - 3) / 1.1, H * 0.36, W * (portrait ? 0.37 : 0.44));
+    p = Math.min(p, (feet - 4) / ((band[0].ext.t || 1) * 1.15) / KG.clamp(band[0].H / KG.Band.H.karah, 0.94, 1));     // the tallest picture (cheering, guitar in the air) stays on the screen
     // lift or lower the whole stage so the player's feet land just above the highway
     var off = Math.round(floorY(STARZ) - feet);
     sCam.setViewOffset(W, H, 0, off, W, H); sCam.updateProjectionMatrix();
     var K = p / (perUnit(STARZ) * KG.Band.H.karah);
     St.bandK = K; St.bandPx = p;
     // the player's own musician is the biggest one on stage, whoever it is
-    var starPx = p * KG.clamp(band[0].H / KG.Band.H.karah, 0.94, 1);
-    // nobody in the band stands taller on the screen than 88% of the player's own musician
-    function tall(m, z) { return Math.min(m.H * K * perUnit(z), starPx * 0.88); }
-    function fits(m, x, z, flip) {
-      var hp = tall(m, z), fy = floorY(z), nk = hp * (m.reach || 0.5), bk = hp * 0.36, wl = flip > 0 ? bk : nk, wr = flip > 0 ? nk : bk, tp = fy - hp * 1.08;
-      if (m.w > 0.9) wl = wr = hp * m.w * 0.52;
-      if (x - wl < 2 || x + wr > W - 2) return false;
-      for (var i = 0; i < blocks.length; i++) { var r = blocks[i]; if (x + wr > r.left - 2 && x - wl < r.right + 2 && tp < r.bottom + 2 && fy > r.top) return false; }
-      return true;
+    var star = band[0], starPx = p * KG.clamp(star.H / KG.Band.H.karah, 0.94, 1);
+    function stand(m, x, z, hpx, flip) {
+      m.root.visible = true; m.root.position.set((x - cx) / perUnit(z), 0, z); m.root.scale.setScalar(hpx / (m.H * perUnit(z)));
+      m.rig.rotation.x = -St.pitch; if (m.kit) m.kit.rotation.x = -St.pitch;
+      m.flip = flip; m.px = x; m.hpx = hpx; m.fy = floorY(z);
     }
-    function stand(m, x, z, flip) { m.root.visible = true; m.root.position.set((x - cx) / perUnit(z), 0, z); m.hpx = m.slot ? m.H * K * perUnit(z) : tall(m, z); m.root.scale.setScalar(m.hpx / (m.H * perUnit(z))); m.flip = flip; m.px = x; }
-
-    var free = SLOTS.slice(), wait = [], i, j, s2, x;
-    band.forEach(function (m) {
-      if (m.slot === "star") { stand(m, cx, STARZ, 1); m.root.scale.setScalar(K * starPx / m.hpx); m.hpx = starPx; return; }
-      if (m.drummer) { m.root.visible = true; m.root.position.set(DRUM.u * p / perUnit(DRUM.z), 0, DRUM.z); m.root.scale.setScalar(K * DRUM.s); return; }
-      m.root.visible = false;
-      if (m.slot === "rival") {             // the rival always gets the place at the player's right hand
-        // ...as big as fits under the "listen" sign and the duel box when it hops on its turn, but never bigger than the player
-        s2 = free.shift(); var ru = perUnit(s2.z), rh = m.H * K * ru, room = floorY(s2.z) - top - 4, rw;
-        var x0 = cx + s2.u * p * 1.1, hw0 = Math.min(rh, starPx) * m.w * 0.6;
-        blocks.forEach(function (r) { if (r.left < x0 + hw0 && r.right > x0 - hw0 && r.bottom < feet - 40) room = Math.min(room, floorY(s2.z) - r.bottom - 4); });
-        rh = Math.min(rh, starPx * 0.98, room / 1.24); rw = rh * m.w * 0.7;
-        x = Math.min(cx + s2.u * p * 1.1, W - rw - 4); stand(m, x, s2.z, 1); m.root.scale.setScalar(rh / (m.H * ru)); m.hpx = rh;
-      } else wait.push(m);
-    });
-    // Karah first (she stays near the front when somebody else is the star), then the far places first, each taking
-    // the tallest musician that fits there, so the short ones are left for the tight places near the meters
-    function take(m, k) { s2 = free[k]; stand(m, cx + s2.u * p, s2.z, s2.flip || 1); free.splice(k, 1); wait.splice(wait.indexOf(m), 1); }
-    if (wait.length && wait[0].id === "karah") for (i = 0; i < free.length; i++) if (fits(wait[0], cx + free[i].u * p, free[i].z, free[i].flip || 1)) { take(wait[0], i); break; }
-    var byH = wait.slice().sort(function (a, b) { return b.H - a.H; });
-    function ok(m, k) { return wait.indexOf(m) >= 0 && fits(m, cx + free[k].u * p, free[k].z, free[k].flip || 1); }
-    for (var guard = 0; guard < 8 && wait.length && free.length; guard++) {
-      var best = -1, bestN = 99;
-      for (i = free.length - 1; i >= 0; i--) { var n = 0; for (j = 0; j < byH.length; j++) if (ok(byH[j], i)) n++; if (n > 0 && n < bestN) { bestN = n; best = i; } }
-      if (best < 0) break;
-      for (j = 0; j < byH.length; j++) if (ok(byH[j], best)) { take(byH[j], best); break; }
+    stand(star, cx, STARZ, starPx, 1);
+    var mates = band.filter(function (m) { return !m.slot && !m.drummer; });
+    var fyF = floorY(FRONTZ), E = star.ext, sL = E.l * starPx, sR = E.r * starPx;
+    // the drummer: on the riser in the gap at the player's left shoulder; on a tall screen up behind the player's head
+    var dh = starPx * (portrait ? 0.4 : 0.42), dw = dh * 0.95, dAbove = portrait, dgap = dAbove ? 0 : dw * 0.8;
+    // one try: band-mates `s` times the player's size, nL of them on the left. Returns { k: how squeezed, at: [...] } or null
+    function tryOut(s, nL) {
+      var base = s * starPx, rise = base * (portrait ? 0.62 : 0.2), zB = zAt(fyF - rise), fyB = floorY(zB), k = 0, at = [], side, worst = 0;
+      // who stands where: Karah next to the player, the two tallest in the back row, the smallest at the outside
+      var L = mates.slice().sort(function (a, b) { return a.H - b.H; }), nR = L.length - nL, seats = [], i, kar = null;
+      for (i = 0; i < Math.max(nL, nR + (rival ? 1 : 0)); i++) {
+        if (i < nL) seats.push({ side: -1, i: i });
+        var j = i - (rival ? 1 : 0); if (j >= 0 && j < nR) seats.push({ side: 1, i: j, row: i });
+      }
+      seats.forEach(function (q) { if (q.row == null) q.row = q.i; q.back = q.row % 2 === 1; });
+      for (i = 0; i < L.length; i++) if (L[i].id === "karah") kar = L.splice(i, 1)[0];
+      var backs = seats.filter(function (q) { return q.back; }), fronts = seats.filter(function (q) { return !q.back; }).sort(function (a, b) { return b.row - a.row; });
+      if (kar) { var ks = seats[0]; ks.m = kar; backs = backs.filter(function (q) { return q !== ks; }); fronts = fronts.filter(function (q) { return q !== ks; }); }
+      backs.forEach(function (q) { q.m = L.pop(); }); fronts.forEach(function (q) { q.m = L.shift(); });
+      for (side = -1; side <= 1; side += 2) {
+        var row = seats.filter(function (q) { return q.side === side; }).sort(function (a, b) { return a.i - b.i; });
+        if (side > 0 && rival) {
+          var rh = Math.min(0.98, rival.H / KG.Band.H.karah) * starPx * Math.min(1, s / 0.8);
+          row.unshift({ side: 1, m: rival, rival: 1, back: false, h: rh, hop: 1.24 });
+        }
+        if (!row.length) continue;
+        row.forEach(function (q) { var m = q.m; if (!q.rival) q.h = base * KG.clamp(m.H / 1.8, 0.72, 1) * (q.back ? 0.95 : 1); q.fy = q.back ? fyB : fyF; q.z = q.back ? zB : FRONTZ; q.in = (m.ext.l + 0.05) * q.h; q.out = (m.ext.r + 0.05) * q.h; q.tuck = q.rival ? 0.1 : 0.25; if (q.rival) q.out += q.h * 0.08; });
+        var e0 = side < 0 ? sL * 0.95 + dgap : sR * 0.92, lim = (side < 0 ? cx : W - cx) - 4, pass, kk, need, fix, gap;
+        for (pass = 0; pass < 4; pass++) {
+          need = row[0].in; fix = 0;
+          for (i = 0; i < row.length - 1; i++) need += row[i].out + row[i + 1].in;
+          // squeezing: neighbours in different rows may overlap by up to 45% of the room they take, the first one may tuck a little behind the player
+          var give = row[0].in * row[0].tuck; for (i = 0; i < row.length - 1; i++) give += (row[i].out + row[i + 1].in) * (row[i].rival ? 0 : row[i].back !== row[i + 1].back ? 0.45 : 0.1);
+          var room = lim - e0 - row[row.length - 1].out - row[row.length - 1].h * 0.13;
+          kk = need <= room ? 0 : (need - room) / give;
+          gap = need < room ? Math.min((room - need) / row.length, base * 0.16) : 0;
+          var x = e0 + row[0].in * (1 - kk * row[0].tuck) + gap; row[0].x = x;
+          for (i = 0; i < row.length - 1; i++) { x += (row[i].out + row[i + 1].in) * (1 - kk * (row[i].rival ? 0 : row[i].back !== row[i + 1].back ? 0.45 : 0.1)) + gap; row[i + 1].x = x; }
+          // anybody whose head would be under a meter or the duel box: the row has to end before that box
+          var hit = null;
+          row.forEach(function (q) {
+            var x0 = cx + side * (q.x - q.in - q.h * 0.13), x1 = cx + side * (q.x + q.out + q.h * 0.13), lo = Math.min(x0, x1), hi = Math.max(x0, x1), tp = q.fy - q.h * (q.hop || 1.1), tc = q.fy - q.h * (q.rival ? 1.24 : (q.m.ext.t || 1) * 1.15);
+            blocks.forEach(function (r) { if (hi > r.left - 2 && lo < r.right + 2 && (r.width > W * 0.8 ? tc : tp) < r.bottom + 2 && q.fy > r.top) { var edge = side < 0 ? cx - r.right - 4 : r.left - cx - 4; if (edge > e0 && (hit == null || edge < hit)) hit = edge; else if (edge <= e0) hit = -1; } });
+          });
+          if (hit == null) break;
+          if (hit < 0 || pass === 3) return null;
+          lim = Math.min(lim, hit);
+        }
+        if (kk > 1) return null;
+        worst = Math.max(worst, kk);
+        row.forEach(function (q) { at.push({ m: q.m, x: cx + side * q.x, z: q.z - (q.x / W) * 0.3, h: q.h, flip: side < 0 ? -1 : 1, rival: q.rival }); });
+      }
+      return { k: worst, at: at, s: s, score: s - worst * worst * 0.4 - Math.abs(nL - (mates.length - nL)) * 0.004 };
+    }
+    // a tall screen: two rows. The player with a band-mate at each shoulder (in a duel: the rival at the right, two
+    // band-mates at the left), four more in a row behind them, looking over their heads, and the drummer on his riser
+    // in the middle of that row, above the player's head
+    function tiers() {
+      var L = mates.slice().sort(function (a, b) { return a.H - b.H; }), at = [], i, kar = null, front = [], q, lim = cx - 4, g;
+      for (i = 0; i < L.length; i++) if (L[i].id === "karah") kar = L.splice(i, 1)[0];
+      front.push(kar || L.shift()); front.push(L.shift());          // the front row: Karah, then the smallest
+      function rel(m) { return KG.clamp(m.H / 1.8, 0.72, 1); }
+      // a row going outward from `e0` pixels off the middle; shrinks until it ends before the side of the screen
+      function rowOut(list, side, e0, h0, z, y, tuck, pack) {
+        var h = h0, out, x, j, m, hh, edge = 0;
+        for (g = 0; g < 40; g++) {
+          out = []; x = e0;
+          for (j = 0; j < list.length; j++) { m = list[j]; hh = m === rival ? Math.min(0.98, m.H / KG.Band.H.karah) * starPx * Math.min(1, h / (0.8 * starPx) * 0.92) : h * rel(m); x += (m.ext.l + 0.05) * hh * (j ? pack : tuck); out.push({ m: m, x: cx + side * x, z: z - j * 0.05, h: hh, flip: m === rival ? 1 : side, y: y }); edge = x + (m.ext.r + 0.1) * hh * (m === rival ? 1.16 : 1); x += (m.ext.r + 0.05) * hh * pack; }
+          if (edge <= lim) break; h *= 0.97;
+        }
+        return out;
+      }
+      var yF = floorY(FRONTZ), fl = rival ? [front[0], front[1]] : [front[0]], fr = rival ? [rival] : [front[1]];
+      var F1 = rowOut(fl, -1, sL * 0.95, starPx * 0.8, FRONTZ, yF, 1.05, 0.8).concat(rowOut(fr, 1, sR * 0.95, starPx * 0.8, FRONTZ, yF, 1.05, 0.8));
+      var tallest = 0; F1.forEach(function (q) { tallest = Math.max(tallest, q.h); });
+      // the back row stands where the heads of the front row end
+      var yB = Math.min(yF - tallest * 0.93, feet - starPx * 0.62), yD = feet - starPx * 1.0, hB = Math.min(starPx * 0.76, (yB - top - 4) / 1.1), zB = zAt(yB, -30);
+      L.sort(function (a, b) { return b.H - a.H; });           // the two tallest next to the riser
+      var bl = [], br = []; L.forEach(function (m, i) { (i % 2 ? br : bl).push(m); });
+      var half = dh * 0.42;
+      var B = rowOut(bl, -1, half, hB, zB, yB, 1, 0.9).concat(rowOut(br, 1, half, hB, zB, yB, 1, 0.9));
+      return { at: F1.concat(B), s: hB / starPx, k: 0, yD: yD };
+    }
+    var best = null, s, n, r2, tall = portrait ? tiers() : null;
+    if (tall) best = tall;
+    else for (s = 0.88; s > 0.3; s -= 0.02) for (n = 0; n <= mates.length; n++) { r2 = tryOut(s, n); if (r2 && (!best || r2.score > best.score)) best = r2; }
+    if (!best) best = tryOut(0.3, Math.floor(mates.length / 2)) || { at: [] };
+    St.fit = { s: best.s, k: best.k };
+    best.at.forEach(function (q) { stand(q.m, q.x, q.z, q.h, q.rival ? 1 : q.flip); });
+    St.drumMid = !!dAbove; if (St.midAmp) St.midAmp.visible = !dAbove;      // the middle amp would stand in front of the riser there
+    if (St.floor) { var fz = 1; St.floor.scale.z = fz; St.floor.position.z = -4.7 - 4.5 * fz; }
+    if (drummer) {
+      var dz = tall ? zAt(Math.max(tall.yD, top + dh + 4), -30) : DRUM.z, dx = tall ? cx : cx - sL * 0.95 - dgap * 0.45;
+      // he sits on a low riser, so the band in front of him does not hide him
+      var du = perUnit(dz), rw = dw * 1.3 / du, rh = dh * 0.2 / du;
+      if (!St.riser) {
+        St.riser = new T.Mesh(new T.BoxGeometry(1, 1, 1), new T.MeshStandardMaterial({ color: 0x3b2a63, roughness: 0.6 }));
+        var lipR = new T.Mesh(new T.BoxGeometry(1.02, 0.14, 1.02), new T.MeshStandardMaterial({ color: 0xf2c12e, roughness: 0.4, emissive: 0x4a3600 })); lipR.position.y = 0.45; St.riser.add(lipR);
+        sScene.add(St.riser);
+      }
+      St.riser.visible = true; St.riser.scale.set(rw, rh, rw * 0.6); St.riser.position.set((dx - cx) / du, rh / 2, dz - 0.05);
+      drummer.root.visible = true; drummer.root.position.set((dx - cx) / du, rh, dz); drummer.root.scale.setScalar(dh / ((drummer.total || 1.4) * du));
+      drummer.rig.rotation.x = -St.pitch; if (drummer.kit) drummer.kit.rotation.x = -St.pitch; drummer.px = dx; drummer.hpx = dh;
     }
     var halfW = Math.tan(sCam.fov * Math.PI / 360) * (sCam.position.z + 3.6) * sCam.aspect;
     crowd.forEach(function (c) { c.userData.span = halfW; });

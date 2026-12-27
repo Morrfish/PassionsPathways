@@ -115,6 +115,23 @@ for i in range(1, 19):
 # ---- people
 WHO = ["karah", "felix", "oliver", "eli", "laurel", "rick", "courtnee", "gremlin", "yeti", "alien", "feedback", "mystery"]
 grid("faces.png", 4, 3, ["face-" + n for n in WHO], 240, square=True)
+def big_head(sheet, box, name, size=240):
+    """A portrait made from the big head on a turnaround sheet (the look the family signed off on), on the stage-light
+    background of the portrait it replaces. Rick's first portrait had lost the sunglasses on his head."""
+    from PIL import ImageFilter, ImageChops
+    im = load(sheet); path = os.path.join(SP, name + ".webp")
+    if not im or not os.path.exists(path): return
+    head = clean(im.crop(box)); head = head.crop(bbox(head))
+    old = Image.open(path).convert("RGBA").resize((size, size), Image.LANCZOS)
+    ring = old.getchannel("A")
+    back = old.filter(ImageFilter.GaussianBlur(size * 0.07)); back.putalpha(ring)
+    h = round(size * 0.96); w = round(head.width * h / head.height)
+    head = head.resize((w, h), Image.LANCZOS)
+    layer = Image.new("RGBA", (size, size), (0, 0, 0, 0)); layer.alpha_composite(head, ((size - w) // 2, size - h + round(size * 0.04)))
+    back.alpha_composite(layer)
+    back.save(path, "WEBP", quality=88, method=6); print(name, "from the big head on", sheet)
+
+big_head("family-turnaround-b.png", (1130, 0, 1536, 500), "face-rick")
 grid("faces-moods.png", 4, 2, ["mood-rock", "mood-wow", "mood-oops", "mood-laugh", "mood-felix", "mood-oliver", "mood-courtnee", "mood-rick"], 200)
 grid("karah-poses.png", 3, 2, ["pose-play", "pose-groove", "pose-jump", "pose-victory", "pose-power", "pose-oops"], 340)
 grid("outfits.png", 4, 2, ["outfit-%d" % i for i in range(8)], 320)
