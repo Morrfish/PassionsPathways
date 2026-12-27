@@ -12,7 +12,8 @@ window.LT = window.LT || {};
   LT.$ = function (id) { return document.getElementById(id); };
   LT.reduced = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   LT.isTouch = ("ontouchstart" in window) || (navigator.maxTouchPoints > 0);
-  LT.img = function (name) { return LT.HAVE["sprites/" + name] ? "sprites/" + name + ".webp" : null; };
+  LT.ARTV = 3;       // goes onto every picture's address: raise it when tools/cut_art.py has made new pictures
+  LT.img = function (name) { return LT.HAVE["sprites/" + name] ? "sprites/" + name + ".webp?v=" + LT.ARTV : null; };
   // <img> tag for a picture, or a drawn stand-in (a coloured tile with a letter) when the picture is missing
   LT.pic = function (name, cls, alt) {
     var u = LT.img(name);
@@ -221,7 +222,7 @@ window.LT = window.LT || {};
   LT.tex = function (path, repeat) {       // path like "tex/road" or "sprites/pin-school"; null when the picture is missing
     if (texCache[path] !== undefined) return texCache[path];
     if (!LT.HAVE[path]) return (texCache[path] = null);
-    var url = (LT.PACK && LT.PACK[path + ".webp"]) || (path + ".webp");
+    var url = (LT.PACK && LT.PACK[path + ".webp"]) || (path + ".webp?v=" + LT.ARTV);
     var t = new THREE.TextureLoader().load(url);
     t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = LT.isTouch ? 4 : 8;      // the renderer caps this at what the phone can do
     if (repeat !== false) { t.wrapS = t.wrapT = THREE.RepeatWrapping; }

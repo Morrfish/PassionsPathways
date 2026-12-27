@@ -108,6 +108,17 @@ html.turn .turnhint{display:inline-block}
 #help table{font-size:calc(var(--u)*2.8);border-collapse:collapse}
 #help td{padding:.12em .7em;text-align:left}#help td:first-child{color:#ffd23a;font-weight:bold;white-space:nowrap}
 #help th{color:#8dd8ff;padding:.12em .7em;text-align:left}
+.hunt{display:grid;grid-template-columns:repeat(6,1fr);gap:calc(var(--u)*.8);margin-top:.3em}
+.hunt .hd{height:calc(var(--u)*9.5);width:calc(var(--u)*9.5);background:rgba(255,255,255,.12);border-radius:calc(var(--u)*1.2);display:flex;align-items:center;justify-content:center}
+.hunt .hd img{max-height:92%;max-width:92%;filter:brightness(0);opacity:.45}
+.hunt .hd.got{background:rgba(255,210,58,.3)}.hunt .hd.got img{filter:none;opacity:1}
+.hunt .nopic{font-size:calc(var(--u)*4)}
+#foundpop{position:absolute;left:50%;top:max(calc(var(--u)*11),env(safe-area-inset-top));transform:translate(-50%,-12%) scale(.6);opacity:0;pointer-events:none;display:flex;align-items:center;gap:calc(var(--u)*2);background:rgba(34,22,62,.94);border:.2em solid #ffc61a;border-radius:calc(var(--u)*2.4);padding:calc(var(--u)*1.2) calc(var(--u)*3) calc(var(--u)*1.2) calc(var(--u)*2);max-width:92%;transition:transform .2s,opacity .2s;z-index:6;font-size:calc(var(--u)*3)}
+#foundpop.on{opacity:1;transform:translate(-50%,0) scale(1)}
+#foundpop img,#foundpop .nopic{height:calc(var(--u)*22);flex:none}
+#foundpop div{display:flex;flex-direction:column;gap:.2em;text-align:left;line-height:1.15}
+#foundpop b{color:#8dff8a;font-size:1.25em}#foundpop i{color:#ffd23a;font-style:normal;font-weight:bold}
+@media (prefers-reduced-motion:reduce){#foundpop{transition:none}}
 #mapview .box{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
 #mapview canvas{max-width:100%;max-height:100%;border-radius:calc(var(--u)*1.5);border:.2em solid #fff}
 /* HUD */
@@ -186,6 +197,7 @@ html.pad #touch{opacity:.25}
 <div id="frame">
   <canvas id="c"></canvas>
   <div id="hud"></div>
+  <div id="foundpop" role="status" aria-live="polite"></div>
   <button id="pausebtn" aria-label="Pause">II</button>
   <div id="touch">
     <div class="tb" id="tL" data-t="left">&#9664;</div><div class="tb" id="tR" data-t="right">&#9654;</div>
@@ -275,14 +287,14 @@ html.pad #touch{opacity:.25}
 </div>
 <script src="three.min.js?v=1"></script>
 <script src="../../models/mack-models.js?v=1"></script>
-<script src="sprites/have.js?v=2"></script>
+<script src="sprites/have.js?v=3"></script>
 <script src="models/kit-info.js?v=2"></script>
-<script>if(location.protocol==="file:"){document.write('<script src="tex/pack.js?v=2"><\/script><script src="models/pack.js?v=2"><\/script>');}</script>
-<script src="js/util.js?v=2"></script>
-<script src="js/data.js?v=1"></script>
+<script>if(location.protocol==="file:"){document.write('<script src="tex/pack.js?v=3"><\/script><script src="models/pack.js?v=2"><\/script>');}</script>
+<script src="js/util.js?v=3"></script>
+<script src="js/data.js?v=2"></script>
 <script src="js/world.js?v=2"></script>
-<script src="js/game.js?v=2"></script>
-<script src="js/jobs.js?v=1"></script>
-<script src="js/menus.js?v=1"></script>
+<script src="js/game.js?v=3"></script>
+<script src="js/jobs.js?v=2"></script>
+<script src="js/menus.js?v=2"></script>
 </body>
 </html>

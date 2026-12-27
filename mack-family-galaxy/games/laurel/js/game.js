@@ -401,13 +401,13 @@
       }
     }
     for (i = G.picks.length - 1; i >= 0; i--) {
-      var k = G.picks[i], gone = false; k.s.position.y = 1.5 + Math.sin(G.time * 4 + k.x) * 0.25;
+      var k = G.picks[i], gone = false; if (!k.ground) k.s.position.y = 1.5 + Math.sin(G.time * 4 + k.x) * 0.25;
       var near = false;
       for (var j = 0; j < G.players.length; j++) {
         P = G.players[j]; var dd = Math.hypot(P.x - k.x, P.z - k.z); if (dd < 300) near = true;
         if (dd < 2.6 && P.y < 3.5) { LT.J.picked(P, k); gone = true; break; }
       }
-      if (gone || (!near && !k.keep)) { G.dyn.remove(k.s); k.s.material.dispose(); G.picks.splice(i, 1); }
+      if (gone || (!near && !k.keep)) { if (k.sh) G.dyn.remove(k.sh); G.dyn.remove(k.s); k.s.material.dispose(); G.picks.splice(i, 1); }
     }
   }
   // loose props for challenges (trash cans, cones...): they fly and pop back
