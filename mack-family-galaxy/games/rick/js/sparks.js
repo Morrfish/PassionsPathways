@@ -44,7 +44,7 @@
     function render(g, W, H) {
       const sky = R.img("sky-kingdom"); g.fillStyle = "#8fd0f5"; g.fillRect(0, 0, W, H); if (R.ok(sky)) g.drawImage(sky, 0, 0, W, 400);
       const lead = vs ? Math.max(run[0].d, run[1].d) : run[0].d, PX = 26, camD = lead - (W * 0.35) / PX, sx = d => (d - camD) * PX;
-      if (R.dress) { if (R.have("bg-stadium")) R.dress.cover(g, "bg-stadium", 0, 0, W, 400); R.dress.layer(g, "par-hills", camD * PX, 0.2, 196, 200, W); }
+      if (R.dress) { if (R.have("bg-stadium")) R.dress.cover(g, "bg-stadium", 0, 0, W, 400, null, 0.1); else R.dress.layer(g, "par-hills", camD * PX, 0.2, 196, 200, W); }      // the painted stadium has its own field: flags and grandstand kept in view
       g.fillStyle = SB().pat(g, "grass", "#4fae4a"); g.fillRect(0, 380, W, H - 380);
       // a white rail fence and bunting between the crowd and the track
       g.strokeStyle = "#22264a"; g.lineWidth = 2; for (let x = -((camD * PX * 0.6) % 46); x < W; x += 46) { g.fillStyle = "#fffaf0"; g.fillRect(x, 392, 8, 44); g.strokeRect(x, 392, 8, 44); }

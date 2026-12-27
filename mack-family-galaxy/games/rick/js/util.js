@@ -19,14 +19,14 @@
   /* ---------- pictures: only ever ask for pictures that exist ---------- */
   const HAVE = new Set(window.RICK_HAVE || []);
   R.have = n => HAVE.has("sprites/" + n);
-  R.src = n => HAVE.has("sprites/" + n) ? "sprites/" + n + ".webp" : "";
+  R.src = n => HAVE.has("sprites/" + n) ? "sprites/" + n + ".webp?v=3" : "";
   const imgs = {};
   R.img = function (n) {            // for canvas drawing; returns an Image (maybe not loaded yet) or null
     if (n in imgs) return imgs[n];
     if (n.startsWith("data:")) { const i = new Image(); i.src = n; return imgs[n] = i; }
     const key = HAVE.has("sprites/" + n) ? "sprites/" + n : HAVE.has("tex/" + n) ? "tex/" + n : null;
     if (!key) return imgs[n] = null;
-    const i = new Image(); i.src = key + ".webp"; return imgs[n] = i;
+    const i = new Image(); i.src = key + ".webp?v=3"; return imgs[n] = i;
   };
   R.ok = i => i && i.complete && i.naturalWidth > 0;
   R.pic = (n, cls) => R.src(n) ? '<img class="' + (cls || "") + '" src="' + R.src(n) + '" alt="" draggable="false">' : '<span class="nopic ' + (cls || "") + '"></span>';
