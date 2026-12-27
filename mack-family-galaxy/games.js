@@ -5,7 +5,7 @@
 window.MACK_GAMES = [
   { id:"rick", cover:"art/covers/rick.webp", banner:"art/banners/rick.webp", star:"Rick", title:"Rick and Courtnee: The Sketchbook Awakens", color:"#ff9d3f", ready:false,
     blurb:"Rick's old sketchbook wakes up and pulls him and Uncle Courtnee inside. Two best friends, one pencil, one costume trunk, and every chapter is a different kind of game." },
-  { id:"laurel", cover:"art/covers/laurel.webp", banner:"art/banners/laurel.webp", star:"Laurel", title:"Laurel's Mack Attack Taxi", color:"#ff5f8a", ready:false,
+  { id:"laurel", cover:"art/covers/laurel.webp", banner:"art/banners/laurel.webp", star:"Laurel", title:"Laurel's Mack Attack Taxi", color:"#ff5f8a", ready:true, url:"games/laurel/",
     blurb:"Everybody has somewhere to be RIGHT NOW. Laurel drives the family taxi to sports, school, dinner and the grocery store, and Uncle Courtnee's garage turns the van into a rocket." },
   { id:"karah", cover:"art/covers/karah.webp", banner:"art/banners/karah.webp", star:"Karah", title:"Karah and the Cosmic Low End", color:"#b98bff", ready:true, url:"games/karah/",
     blurb:"Karah rocks the bass from the garage to the biggest stage in the galaxy. Hit the notes, fill up Star Power, and unlock the whole family band." },
