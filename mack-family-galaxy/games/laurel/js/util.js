@@ -223,7 +223,7 @@ window.LT = window.LT || {};
     if (!LT.HAVE[path]) return (texCache[path] = null);
     var url = (LT.PACK && LT.PACK[path + ".webp"]) || (path + ".webp");
     var t = new THREE.TextureLoader().load(url);
-    t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = LT.isTouch ? 4 : 8;      // the renderer caps this at what the phone can do
     if (repeat !== false) { t.wrapS = t.wrapT = THREE.RepeatWrapping; }
     return (texCache[path] = t);
   };
@@ -269,19 +269,27 @@ window.LT = window.LT || {};
       LT.KIT[node.name] = parts;
     });
   }
+  // a .glb counts a picture's rows from the top and the game's pictures count from the bottom: turn every model's UVs over once
+  function flipV() {
+    for (var n in LT.KIT) LT.KIT[n].forEach(function (p) {
+      var uv = p.geo.attributes.uv; if (!uv || p.geo.userData.flipped) return; p.geo.userData.flipped = true;
+      for (var i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i)); uv.needsUpdate = true;
+    });
+  }
   function ownLoad() {
     if (LT.KITPACK) {
       try { var bin = atob(LT.KITPACK), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); parseGLB(u.buffer); } catch (e) { console.warn("kit", e); }
       return Promise.resolve();
     }
-    return fetch("models/kit.glb?v=1").then(function (r) { if (!r.ok) throw new Error("kit " + r.status); return r.arrayBuffer(); }).then(parseGLB).catch(function (e) { console.warn("kit", e); });
+    return fetch("models/kit.glb?v=2").then(function (r) { if (!r.ok) throw new Error("kit " + r.status); return r.arrayBuffer(); }).then(parseGLB).catch(function (e) { console.warn("kit", e); });
   }
   // the shared loader reads the kit; the small reader above is only the spare
-  LT.loadKit = function () {
+  LT.loadKit = function () { return loadKit().then(flipV); };
+  function loadKit() {
     var M = window.MackModels;
     if (!(M && M.loadGLB)) return ownLoad();
     if (LT.KITPACK && M.registerPack) M.registerPack({ "kit.glb": LT.KITPACK });
-    return M.loadGLB("models/kit.glb?v=1", { pack: "models/pack.js?v=1" }).then(function (g) {
+    return M.loadGLB("models/kit.glb?v=2", { pack: "models/pack.js?v=2" }).then(function (g) {
       g.scene.children.forEach(function (node) {
         var parts = [];
         node.traverse(function (o) { if (o.isMesh) parts.push({ geo: o.geometry, mat: (o.material && o.material.name) || "flat" }); });
@@ -289,20 +297,21 @@ window.LT = window.LT || {};
       });
       if (!LT.KIT.van) throw new Error("kit is empty");
     }).catch(function (e) { console.warn("kit (shared loader)", e && e.message); LT.KIT = {}; return ownLoad(); });
-  };
-  // materials the kit's material names turn into
+  }
+  // materials the kit's material names turn into: "flat", "tint", "paint" and "glow" all share one sheet of small pictures
+  // (tex/atlas.webp); every other name is a tiling texture tex/<name>.webp. All are multiplied by the model's own colours.
   var mats = {};
   LT.mat = function (name) {
     if (mats[name]) return mats[name];
     var m, T = THREE;
     switch (name) {
-      case "flat": case "tint": case "paint": m = new T.MeshLambertMaterial({ vertexColors: true }); break;
-      case "glow": m = new T.MeshBasicMaterial({ vertexColors: true }); break;
+      case "flat": case "tint": case "paint": m = new T.MeshLambertMaterial({ vertexColors: true, map: LT.tex("tex/atlas", false) }); break;
+      case "glow": m = new T.MeshBasicMaterial({ vertexColors: true, map: LT.tex("tex/atlas", false) }); break;
       case "glass": m = new T.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.38, depthWrite: false }); break;
       case "dome": m = new T.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.26, depthWrite: false, side: T.DoubleSide }); break;
       default:
         var t = LT.tex("tex/" + (name === "office" ? "glass" : name));
-        m = new T.MeshLambertMaterial({ vertexColors: true, map: t || null, color: t ? 0xffffff : ({ brick: 0xa8523a, siding: 0xf2f2ee, roof: 0x5a606c, barn: 0xc23a2e, store: 0xe8cf9a, office: 0x58b8e8 }[name] || 0xcccccc) });
+        m = new T.MeshLambertMaterial({ vertexColors: true, map: t || null, color: t ? 0xffffff : ({ brick: 0xa8523a, siding: 0xf2f2ee, roof: 0x5a606c, barn: 0xc23a2e, store: 0xe8cf9a, office: 0x58b8e8, grass: 0x5cb04a }[name] || 0xcccccc) });
     }
     m.name = name; return (mats[name] = m);
   };

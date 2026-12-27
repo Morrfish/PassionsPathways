@@ -63,11 +63,7 @@
     G.sun.color.set(S.sun); G.sun.intensity = S.si * 2.3; G.hemi.color.set(S.amb); G.hemi.groundColor.set(S.gnd); G.hemi.intensity = S.ai * 2.1;
     G.fall.visible = !!S.fall; G.fall.material.size = S.fall === "snow" ? 0.34 : 0.16; G.fall.material.color.set(S.fall === "snow" ? 0xffffff : 0xbfd8ff);
     var W = G.world;
-    if (W && W.mats && W.mats.road.map) { W.mats.road.color.setScalar(4.2); if (W.mats.lot.map) W.mats.lot.color.setScalar(1.5); }
-    if (W && W.groundMat) {
-      var gt = LT.tex("tex/" + (S.ground || "grass")); W.groundMat.map = gt; W.groundMat.color.set(gt ? (S.ground ? 0xffffff : 0xe0c8d8) : S.ground ? 0xf0f4f8 : 0x5cb04a); W.groundMat.needsUpdate = true;
-      W.mats.soy.color.set(S.ground ? 0xe8eef2 : 0x7fae5a); W.mats.hay.color.set(S.ground ? 0xf4f4f0 : 0xf2d27a); W.mats.corn.color.set(S.ground ? 0xdfe8ee : 0xffffff);
-    }
+    if (W && W.setWeather) W.setWeather(S);
   };
 
   // ------------------------------------------------------------------ the people (shared family models, with a stand-in)
@@ -498,6 +494,7 @@
       R.setViewport(vx, 0, vw, G.vh); R.setScissor(vx, 0, vw, G.vh); R.setScissorTest(n === 2);
       var asp = vw / G.vh; if (Math.abs(P.cam.aspect - asp) > 0.001) { P.cam.aspect = asp; P.cam.updateProjectionMatrix(); }
       G.sky.position.copy(P.cam.position);
+      if (G.world.cullFar) G.world.cullFar(P.cam.position.x, P.cam.position.z, G.scene.fog.far + 40);
       if (G.fall.visible) {
         G.fall.position.set(P.cam.position.x + Math.sin(P.h) * 14, P.cam.position.y, P.cam.position.z + Math.cos(P.h) * 14);
         if (!G.paused && i === 0) { var fp = G.fall.geometry.attributes.position, sp = G.skyDef.fall === "snow" ? 5 : 30; for (var q = 0; q < fp.count; q++) { var yy = fp.getY(q) - sp * dt; if (yy < -8) yy += 38; fp.setY(q, yy); } fp.needsUpdate = true; }

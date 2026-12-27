@@ -9,8 +9,16 @@
   var HOUSE = ["#f2ead8", "#dfe9f2", "#f6d9c2", "#d9ecd4", "#f4e3a0", "#e6d6ee", "#c9dfe8", "#f0f0f0"], AWN = ["#d8402e", "#3a78c8", "#2f9e3c", "#ffb020", "#8a4ad8", "#ff7ab0", "#1c8a8a"];
   var CARCOL = ["#3a78c8", "#d8402e", "#f4f4f0", "#2f9e3c", "#8a8f98", "#ffb020", "#8a4ad8"];
 
-  function Batch() { this.p = []; this.u = []; this.i = []; }
-  Batch.prototype.quad = function (a, b, c, d, y, uv) {   // corners as [x,z], counter-clockwise seen from above
+  // made-up shop names for the painted boards over the shops that are not real places
+  var SHOPNAMES = ["Maple Bakery", "Tick Tock Clocks", "Daisy's Flowers", "Penny Toys", "Good Books", "Sew & Sew", "Barber Bob", "Sweet Treats", "Odds & Ends Antiques", "Corner Cafe", "Bike Barn",
+    "Happy Hats", "Shoe Stop", "Farm & Garden", "The Music Box", "Snip Snip Salon", "Thrift Nook", "Candy Jar", "Art Attic", "Game Den", "Yarn Barn", "Pie Place", "Fix-It Shop", "Lucky Laundry"];
+  var BOARD = [["#2f5d8a", "#fff3d0"], ["#8a2f2f", "#ffe9b0"], ["#2f7a4a", "#fff8e0"], ["#f4e9c8", "#5a2a1a"], ["#3a3a4a", "#ffd23a"], ["#7a4a8a", "#fff0f8"], ["#c8642a", "#fff6e0"], ["#1c6a6a", "#e8fff4"]];
+  // wall colours for the shops: the brick picture is red, so these numbers push it to cream, grey, tan and deep red
+  var ROOFS = [[1, 1, 1], [1.5, 1.05, 0.85], [1.7, 0.8, 0.7], [0.9, 1.25, 1.1], [1.25, 1.2, 1.45], [1, 1, 1], [0.75, 0.75, 0.8]];     // shingle colours for the houses
+  var WALLS = [[1, 1, 1], [1.25, 2.4, 3.0], [0.8, 0.8, 0.8], [0.85, 2.0, 3.2], [1.2, 1.7, 1.6], [1, 1, 1], [1.1, 2.6, 2.2], [1.3, 1.25, 1.1]];
+
+  function Batch() { this.p = []; this.u = []; this.i = []; this.c = null; }
+  Batch.prototype.quad = function (a, b, c, d, y, uv) {   // corners as [x,z], going round
     var n = this.p.length / 3;
     this.p.push(a[0], y, a[1], b[0], y, b[1], c[0], y, c[1], d[0], y, d[1]);
     this.u.push(uv[0], uv[1], uv[2], uv[3], uv[4], uv[5], uv[6], uv[7]);
@@ -23,22 +31,54 @@
   };
   Batch.prototype.mesh = function (mat) {
     if (!this.i.length) return null;
-    var g = new T.BufferGeometry();
-    g.setAttribute("position", new T.Float32BufferAttribute(this.p, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(this.u, 2)); g.setIndex(this.i);
-    var nn = new Float32Array(this.p.length); for (var q = 1; q < nn.length; q += 3) nn[q] = 1; g.setAttribute("normal", new T.BufferAttribute(nn, 3));
+    var g = new T.BufferGeometry(), P = this.p, I = this.i;
+    // every flat piece is turned to face the sky, so the sun lights the ground (walls are stored both ways round)
+    for (var t = 0; t < I.length; t += 3) {
+      var a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3;
+      if (P[a + 1] !== P[b + 1] || P[a + 1] !== P[c + 1]) continue;
+      if ((P[b + 2] - P[a + 2]) * (P[c] - P[a]) - (P[b] - P[a]) * (P[c + 2] - P[a + 2]) < 0) { var sw = I[t + 1]; I[t + 1] = I[t + 2]; I[t + 2] = sw; }
+    }
+    g.setAttribute("position", new T.Float32BufferAttribute(P, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(this.u, 2)); g.setIndex(I);
+    if (this.c) g.setAttribute("color", new T.Float32BufferAttribute(this.c, 3));
+    var nn = new Float32Array(P.length); for (var q = 1; q < nn.length; q += 3) nn[q] = 1; g.setAttribute("normal", new T.BufferAttribute(nn, 3));
     var m = new T.Mesh(g, mat); m.frustumCulled = false; m.matrixAutoUpdate = false; return m;
   };
+  var LIT = 0.68;        // ground pictures are drawn a little under full strength, because sun and sky together are brighter than 1
   function groundMat(tex, color, off, extra) {
-    var t = tex ? LT.tex("tex/" + tex) : null, o = { map: t, color: t ? 0xffffff : color, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -off, polygonOffsetUnits: -off * 2 };
+    var t = tex ? LT.tex("tex/" + tex) : null, o = { map: t, color: t ? 0xffffff : color, polygonOffset: off > 0, polygonOffsetFactor: -off, polygonOffsetUnits: -off * 2 };
     if (extra) for (var k in extra) o[k] = extra[k];
-    return new T.MeshLambertMaterial(o);
+    var m = new T.MeshLambertMaterial(o); if (t) m.color.setScalar(LIT); return m;
+  }
+  // break up a tiling ground picture: the same picture is laid over itself much bigger, as soft light and dark patches
+  function twoScale(mat, big) {
+    mat.onBeforeCompile = function (sh) {
+      sh.fragmentShader = sh.fragmentShader.replace("#include <map_fragment>", "#ifdef USE_MAP\n vec4 sampledDiffuseColor = texture2D( map, vMapUv );\n vec3 mBig = texture2D( map, vMapUv * " + big.toFixed(4) + " + vec2( 0.37, 0.61 ) ).rgb;\n vec3 mAvg = max( texture2D( map, vMapUv, 12.0 ).rgb, vec3( 0.02 ) );\n sampledDiffuseColor.rgb *= mix( vec3( 1.0 ), clamp( mBig / mAvg, 0.55, 1.6 ), 0.55 );\n diffuseColor *= sampledDiffuseColor;\n#endif");
+    };
+    mat.customProgramCacheKey = function () { return "two" + big; };
+    return mat;
+  }
+  // water: two layers of the same picture sliding over each other
+  function waterMat(off) {
+    var m = groundMat("water", 0x2aa0e8, off), u = { value: 0 }; m.userData.time = u;
+    m.onBeforeCompile = function (sh) {
+      sh.uniforms.uTime = u;
+      sh.fragmentShader = "uniform float uTime;\n" + sh.fragmentShader.replace("#include <map_fragment>", "#ifdef USE_MAP\n vec4 wA = texture2D( map, vMapUv + vec2( 0.03, 0.05 ) * uTime );\n vec4 wB = texture2D( map, vMapUv * 0.63 + vec2( -0.024, 0.031 ) * uTime + vec2( 0.4, 0.2 ) );\n vec4 sampledDiffuseColor = mix( wA, wB, 0.5 );\n sampledDiffuseColor.rgb += vec3( 0.5 ) * smoothstep( 0.72, 0.95, min( wA.g, wB.g ) );\n diffuseColor *= sampledDiffuseColor;\n#endif");
+    };
+    m.customProgramCacheKey = function () { return "water"; };
+    return m;
+  }
+  // smooth made-up noise for the colour of the land, 0..1
+  function hash2(i, j) { var n = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return n - Math.floor(n); }
+  function vnoise(x, z) {
+    var i = Math.floor(x), j = Math.floor(z), fx = x - i, fz = z - j; fx = fx * fx * (3 - 2 * fx); fz = fz * fz * (3 - 2 * fz);
+    return (hash2(i, j) * (1 - fx) + hash2(i + 1, j) * fx) * (1 - fz) + (hash2(i, j + 1) * (1 - fx) + hash2(i + 1, j + 1) * fx) * fz;
   }
 
   function World(def) {
     var W = this, rnd = LT.rng(def.id === "ohio" ? 4242 : 777);
     W.def = def; W.id = def.id; W.group = new T.Group(); W.space = def.id === "space";
     W.nodes = {}; W.edges = []; W.places = {}; W.ramps = []; W.knock = []; W.fields = []; W.lots = []; W.temp = []; W.spinners = []; W.crowdSites = [];
-    W.grid = {}; W.rgrid = {}; W.inst = {}; W.closed = {}; W.distCache = {};
+    W.grid = {}; W.rgrid = {}; W.inst = {}; W.closed = {}; W.distCache = {}; W.boards = []; W.patches = [];
     var k, i;
     for (k in def.nodes) W.nodes[k] = { id: k, x: def.nodes[k][0], z: def.nodes[k][1], edges: [], r: 0 };
     def.edges.forEach(function (e, idx) {
@@ -56,15 +96,23 @@
     W.edgeByKey = {}; W.edges.forEach(function (E) { W.edgeByKey[E.a.id + ">" + E.b.id] = E; W.edgeByKey[E.b.id + ">" + E.a.id] = E; });
 
     // ---- ground, water, roads
-    var B = { road: new Batch(), gravel: new Batch(), sidewalk: new Batch(), star: new Batch(), walk: new Batch(), line: new Batch(), wline: new Batch(), water: new Batch(), lot: new Batch(),
-      corn: new Batch(), soy: new Batch(), hay: new Batch(), dirt: new Batch(), pitch: new Batch(), moon: new Batch() };
+    var B = { road: new Batch(), gravel: new Batch(), sidewalk: new Batch(), star: new Batch(), walk: new Batch(), strip: new Batch(), mark: new Batch(), bank: new Batch(), water: new Batch(), lot: new Batch(),
+      corn: new Batch(), soy: new Batch(), hay: new Batch(), wheat: new Batch(), plowed: new Batch(), pasture: new Batch(), dirt: new Batch(), pitch: new Batch(), moon: new Batch() };
     W.B = B;
-    var bd = def.bounds;
+    var bd = def.bounds, rnd2 = LT.rng(def.id === "ohio" ? 9191 : 5151);     // a second dice for the looks, so the map itself stays as it was
     if (!W.space) {
-      var gt = LT.tex("tex/grass"), gm = new T.MeshLambertMaterial({ map: gt, color: gt ? 0xffffff : 0x5cb04a, side: T.DoubleSide });
-      if (gt) { gt.repeat.set(1, 1); }
-      var gb = new Batch(), pad = 500;
-      gb.quad([bd[0] - pad, bd[1] - pad], [bd[0] - pad, bd[3] + pad], [bd[2] + pad, bd[3] + pad], [bd[2] + pad, bd[1] - pad], 0, [0, 0, 0, (bd[3] - bd[1] + 2 * pad) / 14, (bd[2] - bd[0] + 2 * pad) / 14, (bd[3] - bd[1] + 2 * pad) / 14, (bd[2] - bd[0] + 2 * pad) / 14, 0]);
+      // the land: a big sheet of grass in 60 m squares, each corner a slightly different green (dry, lush, mossy)
+      var gt = LT.tex("tex/grass"), gm = twoScale(new T.MeshLambertMaterial({ map: gt, color: gt ? 0xffffff : 0x5cb04a, vertexColors: true }), 0.137);
+      var gb = new Batch(), pad = 500, GC = 60, gx0 = bd[0] - pad, gz0 = bd[1] - pad, nx = Math.ceil((bd[2] - bd[0] + 2 * pad) / GC), nz = Math.ceil((bd[3] - bd[1] + 2 * pad) / GC), gi, gj;
+      gb.c = []; W.groundCols = { land: [], snow: [] };
+      for (gj = 0; gj <= nz; gj++) for (gi = 0; gi <= nx; gi++) {
+        var vx = gx0 + gi * GC, vz = gz0 + gj * GC, n1 = vnoise(vx / 260 + 7, vz / 260 + 3), n2 = vnoise(vx / 95 + 31, vz / 95 + 17), dry = Math.max(0, n1 - 0.52) * 2.4, lush = Math.max(0, 0.46 - n1) * 2.2, v = 0.84 + n2 * 0.26;
+        gb.p.push(vx, 0, vz); gb.u.push(vx / 14, vz / 14);
+        W.groundCols.land.push(v * (1 + dry * 0.8 - lush * 0.4), v * (1 - dry * 0.05 - lush * 0.16), v * (1 - dry * 0.4 + lush * 0.2));
+        W.groundCols.snow.push(0.94 + n2 * 0.08, 0.95 + n2 * 0.07, 0.98 + n2 * 0.06);
+      }
+      for (gj = 0; gj < nz; gj++) for (gi = 0; gi < nx; gi++) { var g0 = gj * (nx + 1) + gi; gb.i.push(g0, g0 + nx + 1, g0 + 1, g0 + 1, g0 + nx + 1, g0 + nx + 2); }
+      gb.c = W.groundCols.land.slice();
       W.groundMesh = gb.mesh(gm); W.groundMat = gm; W.group.add(W.groundMesh);
     } else {
       disc(B.moon, def.moon[0], def.moon[1], def.moon[2], 0, 14, 28);
@@ -84,28 +132,83 @@
       b.quad([ax - nx, az - nz], [ax + nx, az + nz], [bx + nx, bz + nz], [bx - nx, bz - nz], y, [0, 0, w / uvs, 0, w / uvs, l / uvs, 0, l / uvs]);
     }
     W.strip = strip;
+    // creeks and ponds, each with a pebbly bank under its edge
     (def.water || []).forEach(function (wd) {
-      for (var j = 1; j < wd.length - 1; j++) { strip(B.water, wd[j][0], wd[j][1], wd[j + 1][0], wd[j + 1][1], wd[0], 0.03, 10); disc(B.water, wd[j][0], wd[j][1], wd[0] / 2, 0.03, 10, 10); }
-      disc(B.water, wd[wd.length - 1][0], wd[wd.length - 1][1], wd[0] / 2, 0.03, 10, 10);
-    });
-    (def.lakes || []).forEach(function (l) { var n0 = B.water.p.length; disc(B.water, 0, 0, 1, 0.03, 1, 18); for (var q = n0; q < B.water.p.length; q += 3) { B.water.u[q / 3 * 2] = B.water.p[q] * l[2] / 10; B.water.u[q / 3 * 2 + 1] = B.water.p[q + 2] * l[3] / 10; B.water.p[q] = l[0] + B.water.p[q] * l[2]; B.water.p[q + 2] = l[1] + B.water.p[q + 2] * l[3]; } });
-    W.edges.forEach(function (E) {
-      var b = E.type === "gravel" ? B.gravel : E.type === "trail" ? B.sidewalk : E.type === "star" ? B.star : B.road;
-      strip(b, E.a.x, E.a.z, E.b.x, E.b.z, E.w, 0.09, E.type === "star" ? 15 : 8);
-      if (E.R.walk && !W.space) strip(B.walk, E.a.x, E.a.z, E.b.x, E.b.z, E.w + 7, 0.05, 5);
-      if (E.R.line) {
-        var ra = E.a.r + 1, rb = E.b.r + 1;
-        if (E.len > ra + rb + 2) {
-          strip(B.line, E.a.x + E.dx * ra, E.a.z + E.dz * ra, E.b.x - E.dx * rb, E.b.z - E.dz * rb, E.R.line === 2 ? 0.7 : 0.35, 0.13, 4);
-          if (E.R.line === 2) for (var s = -1; s <= 1; s += 2) strip(B.wline, E.a.x + E.dx * ra + E.rx * s * 5.5, E.a.z + E.dz * ra + E.rz * s * 5.5, E.b.x - E.dx * rb + E.rx * s * 5.5, E.b.z - E.dz * rb + E.rz * s * 5.5, 0.3, 0.13, 4);
-        }
+      for (var j = 1; j < wd.length - 1; j++) {
+        strip(B.water, wd[j][0], wd[j][1], wd[j + 1][0], wd[j + 1][1], wd[0], 0.04, 10); disc(B.water, wd[j][0], wd[j][1], wd[0] / 2, 0.04, 10, 10);
+        if (!W.space) { strip(B.bank, wd[j][0], wd[j][1], wd[j + 1][0], wd[j + 1][1], wd[0] + 5, 0.02, 7); disc(B.bank, wd[j][0], wd[j][1], wd[0] / 2 + 2.5, 0.02, 7, 10); }
       }
+      disc(B.water, wd[wd.length - 1][0], wd[wd.length - 1][1], wd[0] / 2, 0.04, 10, 10);
+      if (!W.space) disc(B.bank, wd[wd.length - 1][0], wd[wd.length - 1][1], wd[0] / 2 + 2.5, 0.02, 7, 10);
+    });
+    function oval(b, l, grow, y, uvs) {
+      var n0 = b.p.length, rx = l[2] + grow, rz = l[3] + grow; disc(b, 0, 0, 1, y, 1, 18);
+      for (var q = n0; q < b.p.length; q += 3) { b.u[q / 3 * 2] = b.p[q] * rx / uvs; b.u[q / 3 * 2 + 1] = b.p[q + 2] * rz / uvs; b.p[q] = l[0] + b.p[q] * rx; b.p[q + 2] = l[1] + b.p[q + 2] * rz; }
+    }
+    (def.lakes || []).forEach(function (l) { oval(B.water, l, 0, 0.04, 10); if (!W.space) oval(B.bank, l, 3, 0.02, 7); });
+
+    // roads. Paved and gravel roads are strips cut from tex/roads.webp (four kinds side by side, each with its own painted
+    // lines and edges); corners with two roads are mitred so the lines run round the bend; crossings get a plain round patch.
+    var KIND = { main: [0, 14], road: [1, 14], hwy: [2, 25], gravel: [3, 9] };      // column in the picture, metres the strip covers
+    function plain(ty) { return ty === "gravel" ? B.gravel : ty === "trail" ? B.sidewalk : ty === "star" ? B.star : B.road; }
+    for (k in W.nodes) {
+      var nd = W.nodes[k], ty = "road", half = 0; nd.edges.forEach(function (E) { if (E.w / 2 >= nd.r) ty = E.type; half = Math.max(half, (KIND[E.type] ? KIND[E.type][1] : E.w) / 2); });
+      nd.ty = ty; nd.mitre = null; nd.cut = 0; nd.R = nd.r;
+      if (nd.edges.length === 2 && nd.edges[0].type === nd.edges[1].type) {
+        var e1 = nd.edges[0], e2 = nd.edges[1], s1 = e1.a === nd ? 1 : -1, s2 = e2.a === nd ? 1 : -1, tx = e1.dx * s1 - e2.dx * s2, tz = e1.dz * s1 - e2.dz * s2, tl = Math.hypot(tx, tz);
+        if (tl > 1.2) nd.mitre = [tx / tl, tz / tl];                               // a bend of less than about 100 degrees
+      }
+      if (!nd.mitre) { nd.cut = nd.r * 0.7; nd.R = Math.hypot(nd.cut, half) + 0.3; }
+    }
+    function roadEnd(E, nd, sgn, hw, side) {      // where one edge of the strip ends at a corner: [x, z, metres along the road]
+      var t = nd === E.a ? 0 : E.len, d = 0;
+      if (nd.mitre) { var den = (E.dx * nd.mitre[0] + E.dz * nd.mitre[1]); d = -side * hw * (E.rx * nd.mitre[0] + E.rz * nd.mitre[1]) / den; }
+      else d = sgn * nd.cut;
+      t += d;
+      return [E.a.x + E.dx * t + E.rx * side * hw, E.a.z + E.dz * t + E.rz * side * hw, t];
+    }
+    W.edges.forEach(function (E) {
+      var K = KIND[E.type];
+      if (E.R.walk && !W.space) strip(B.walk, E.a.x, E.a.z, E.b.x, E.b.z, E.w + 7, 0.05, 5);
+      if (!K) { strip(plain(E.type), E.a.x, E.a.z, E.b.x, E.b.z, E.w, 0.09, E.type === "star" ? 15 : 8); return; }
+      var hw = K[1] / 2, u0 = K[0] / 4 + 0.004, u1 = (K[0] + 1) / 4 - 0.004;
+      var aL = roadEnd(E, E.a, 1, hw, -1), aR = roadEnd(E, E.a, 1, hw, 1), bL = roadEnd(E, E.b, -1, hw, -1), bR = roadEnd(E, E.b, -1, hw, 1);
+      if (Math.min(bL[2], bR[2]) - Math.max(aL[2], aR[2]) < 0.5) return;
+      B.strip.quad(aL, aR, bR, bL, 0.09, [u0, aL[2] / 16, u1, aR[2] / 16, u1, bR[2] / 16, u0, bL[2] / 16]);
     });
     for (k in W.nodes) {
-      var nd = W.nodes[k], ty = "road"; nd.edges.forEach(function (E) { if (E.w / 2 >= nd.r) ty = E.type; });
-      disc(ty === "gravel" ? B.gravel : ty === "trail" ? B.sidewalk : ty === "star" ? B.star : B.road, nd.x, nd.z, nd.r, 0.095, ty === "star" ? 15 : 8, 12);
-      if (LT.ROADS[ty].walk && !W.space) disc(B.walk, nd.x, nd.z, nd.r + 3.5, 0.05, 5, 12);
+      nd = W.nodes[k];
+      if (LT.ROADS[nd.ty].walk && !W.space) disc(B.walk, nd.x, nd.z, nd.R + 3.2, 0.05, 5, 14);
+      if (nd.mitre && KIND[nd.ty]) continue;
+      disc(plain(nd.ty), nd.x, nd.z, KIND[nd.ty] ? nd.R : nd.r, 0.1, nd.ty === "star" ? 15 : 8, 14);
     }
+    // paint on the road: a striped crossing (and stop bars) wherever a main street meets a corner, and one at each school
+    var AT = LT.ATLAS || {};
+    function tileQuad(name, cx, cz, ax, az, alen, bx, bz, blen, y) {   // a picture from the sheet: u runs along a, v along b
+      var r = AT[name]; if (!r) return;
+      var p0 = [cx - ax * alen / 2 - bx * blen / 2, cz - az * alen / 2 - bz * blen / 2], p1 = [cx + ax * alen / 2 - bx * blen / 2, cz + az * alen / 2 - bz * blen / 2],
+        p2 = [cx + ax * alen / 2 + bx * blen / 2, cz + az * alen / 2 + bz * blen / 2], p3 = [cx - ax * alen / 2 + bx * blen / 2, cz - az * alen / 2 + bz * blen / 2];
+      B.mark.quad(p0, p1, p2, p3, y, [r[0], r[1], r[2], r[1], r[2], r[3], r[0], r[3]]);
+    }
+    function crosswalk(E, t, wide) {
+      var cx = E.a.x + E.dx * t, cz = E.a.z + E.dz * t, across = E.w - 1.4, n = Math.max(1, Math.round(across / 4.4)), each = across / n;
+      for (var i = 0; i < n; i++) { var o = -across / 2 + each * (i + 0.5); tileQuad("zebra", cx + E.rx * o, cz + E.rz * o, E.rx, E.rz, each, E.dx, E.dz, wide || 3, 0.12); }
+    }
+    W.crosswalks = [];
+    function crossing(E, t) { if (t < 3 || t > E.len - 3) return; for (var i = 0; i < W.crosswalks.length; i++) { var c = W.crosswalks[i]; if (c.e === E && Math.abs(c.t - t) < 9) return; } W.crosswalks.push({ e: E, t: t }); crosswalk(E, t); }
+    W.crossing = crossing;
+    if (!W.space) W.edges.forEach(function (E) {
+      [[E.a, 1], [E.b, -1]].forEach(function (en) {
+        var nd = en[0], t0 = nd === E.a ? 0 : E.len, d = nd.R + 0.4;
+        if (nd.mitre || nd.edges.length < 3 || E.len < 2 * d + 14) return;
+        if (E.type === "main") crossing(E, t0 + en[1] * (d + 1.7));
+        else if (E.type === "road" || E.type === "hwy") {
+          // a stop bar across the lane that drives into the crossing (the right-hand lane)
+          var lane = E.w / 2 - 0.9, tt = t0 + en[1] * (d + 0.5), sd = en[1] > 0 ? -1 : 1, o = sd * (lane / 2 + 0.3);
+          tileQuad("stopbar", E.a.x + E.dx * tt + E.rx * o, E.a.z + E.dz * tt + E.rz * o, E.rx, E.rz, lane, E.dx, E.dz, 0.6, 0.12);
+        }
+      });
+    });
 
     // ---- placing kit models (instanced) and their colliders
     function addCol(c) {
@@ -117,7 +220,8 @@
     function put(model, x, z, rot, scale, tint, opts) {
       opts = opts || {}; scale = scale || 1;
       var info = LT.KITINFO[model] || { size: [2, 2, 2] }, r = (rot || 0) * Math.PI / 180;
-      var rec = { x: x, y: opts.y || 0, z: z, r: r, s: scale, tint: tint || null, sy: opts.sy || scale };
+      var rec = { x: x, y: opts.y || 0, z: z, r: r, s: scale, tint: tint || null, sy: opts.sy || scale, wall: opts.wall || null, roof: (model === "house" || model === "farmhouse" || model === "cabin") ? ROOFS[(rnd2() * ROOFS.length) | 0] : null };
+      if (info.sign && opts.board !== false) W.boards.push({ rec: rec, at: info.sign, text: opts.board || SHOPNAMES[(W.boards.length * 7 + 3) % SHOPNAMES.length], look: BOARD[(rnd2() * BOARD.length) | 0] });
       (W.inst[model] = W.inst[model] || []).push(rec);
       if (model === "hayramp" || model === "woodramp") {
         W.ramps.push({ x: x, z: z, dx: -Math.sin(r), dz: -Math.cos(r), L: info.size[2] * scale, Wd: info.size[0] * scale, H: (model === "hayramp" ? 2.6 : 2.2) * scale });
@@ -157,7 +261,7 @@
         var tint = P ? P.tint : null;
         if (!P) { if (it.model === "house") tint = HOUSE[(rnd() * HOUSE.length) | 0]; else if (it.model.indexOf("shop") === 0) tint = AWN[(rnd() * AWN.length) | 0]; else if (it.model === "bigbox") tint = AWN[(rnd() * AWN.length) | 0]; }
         if (P && it.model === "bleachers") { placeField(P, px, pz, rx * s, rz * s, dx, dz, back, rot); }
-        else put(it.model, bx, bz, rot, 1, tint);
+        else put(it.model, bx, bz, rot, 1, tint, { board: P ? P.name : null, wall: it.model.indexOf("shop") === 0 ? WALLS[(rnd2() * WALLS.length) | 0] : null });
         if (P) {
           var pl = W.places[it.pl] = { id: it.pl, name: P.name, pin: P.pin, x: px + rx * s * (E.w / 2 - 2.6), z: pz + rz * s * (E.w / 2 - 2.6), wx: px + rx * s * (E.w / 2 + 1.7), wz: pz + rz * s * (E.w / 2 + 1.7),
             fx: -rx * s, fz: -rz * s, bx: bx, bz: bz, top: it.info.top || 6, edge: E, t: fwd ? t : E.len - t, rot: rot };
@@ -178,6 +282,7 @@
           if (P.dome) { put("dome", bx, bz, 0, P.dome); put("domebase", bx, bz, 0, P.dome, null, { y: 0.02, sy: 1 }); if (it.pl === "moonhome") put("house", bx + dx * 9, bz + dz * 9, rot, 0.8, "#ffe9a8"); }
           if (P.wheel) { W.spinners.push({ model: "waterwheel", x: bx + Math.cos(rot * Math.PI / 180) * 8.2, z: bz - Math.sin(rot * Math.PI / 180) * 8.2, rot: rot, y: 3.2 }); }
           if (it.pl === "home" || it.pl === "garage") { strip(B.gravel, px + rx * s * (E.w / 2 - 1), pz + rz * s * (E.w / 2 - 1), bx - rx * s * (it.d / 2 - 1), bz - rz * s * (it.d / 2 - 1), 8, 0.07, 8); }
+          if (it.model === "school") crossing(E, LT.clamp(pl.t + 10, 8, E.len - 8));
           pl.label = P.name;
         }
       });
@@ -243,9 +348,9 @@
           if (F.kind === "corn") {
             B.corn.quad(cc[0], cc[1], cc[2], cc[3], 1.7, [0, 0, 0, depth / 9, hl * 2 / 9, depth / 9, hl * 2 / 9, 0]);
             for (var w = 0; w < 4; w++) { var p0 = c[w], p1 = c[(w + 1) % 4]; B.corn.wall(p0, p1, 0, 1.7, 0, Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) / 9, 0.3); }
-          } else if (F.kind === "soy") B.soy.quad(cc[0], cc[1], cc[2], cc[3], 0.04, [0, 0, 0, depth / 6, hl * 2 / 6, depth / 6, hl * 2 / 6, 0]);
+          } else if (F.kind === "soy") B.soy.quad(cc[0], cc[1], cc[2], cc[3], 0.04, [0, 0, depth / 6, 0, depth / 6, hl * 2 / 6, 0, hl * 2 / 6]);
           else {
-            B.hay.quad(cc[0], cc[1], cc[2], cc[3], 0.04, [0, 0, 0, depth / 10, hl * 2 / 10, depth / 10, hl * 2 / 10, 0]);
+            B.hay.quad(cc[0], cc[1], cc[2], cc[3], 0.04, [0, 0, 0, depth / 9, hl * 2 / 9, depth / 9, hl * 2 / 9, 0]);
             for (var h = 0; h < 5; h++) put("haybale", cx + E.dx * hl * (rnd() * 1.6 - 0.8) + E.rx * depth * (rnd() * 0.8 - 0.4), cz + E.dz * hl * (rnd() * 1.6 - 0.8) + E.rz * depth * (rnd() * 0.8 - 0.4), rnd() * 180, 1.2);
           }
         }
@@ -273,21 +378,60 @@
       for (i = 0; i < 40; i++) { var x4 = bd[0] + rnd() * (bd[2] - bd[0]), z4 = bd[1] + rnd() * (bd[3] - bd[1]); if (roadDist(x4, z4) > 30 && Math.hypot(x4, z4) > 230) put("asteroid", x4, z4, rnd() * 360, 3 + rnd() * 9, null, { y: -8 + rnd() * 30 }); }
       W.edges.forEach(function (E) { if (E.type === "star") for (var t = 30; t < E.len - 20; t += 46) for (var sd = -1; sd <= 1; sd += 2) put("lamp", E.a.x + E.dx * t + E.rx * sd * (E.w / 2 + 1), E.a.z + E.dz * t + E.rz * sd * (E.w / 2 + 1), 0, 1.2); });
     }
+    // ---- more farm land behind the roadside fields, so the country is a patchwork and not one flat green
+    if (!W.space) {
+      var PC = 118, LOOKS = ["soy", "wheat", "plowed", "pasture", "corn", "wheat", "pasture", "soy", "plowed", "pasture"];
+      for (var pz = bd[1] - 320; pz < bd[3] + 320; pz += PC) for (var px0 = bd[0] - 320; px0 < bd[2] + 320; px0 += PC) {
+        var fcx = px0 + (0.2 + rnd2() * 0.6) * PC, fcz = pz + (0.2 + rnd2() * 0.6) * PC, fhx = 36 + rnd2() * 24, fhz = 30 + rnd2() * 22, look = LOOKS[(rnd2() * LOOKS.length) | 0], fa = 0;
+        if (rnd2() < 0.06) continue;
+        var nr = W.nearRoad(fcx, fcz, 260); if (nr) fa = Math.atan2(nr.e.dz, nr.e.dx);
+        var fc = Math.cos(fa), fs = Math.sin(fa), fits = false;
+        for (var tryN = 0; tryN < 3 && !fits; tryN++) {
+          fits = true;
+          for (var fu = -1; fu <= 1 && fits; fu += 0.5) for (var fv = -1; fv <= 1 && fits; fv += 0.5) {
+            var fx = fcx + fc * fhx * fu - fs * fhz * fv, fz = fcz + fs * fhx * fu + fc * fhz * fv, q2 = W.nearRoad(fx, fz, 40);
+            if (inTown(fx, fz) || W.waterAt(fx, fz, 7) || W.fieldAt(fx, fz) || W.lotAt(fx, fz) || W.patchAt(fx, fz) || W.hit(fx, fz, 4) || (q2 && q2.d < q2.e.w / 2 + 9)) fits = false;
+          }
+          if (!fits) { fhx *= 0.72; fhz *= 0.72; }
+        }
+        if (!fits || fhx < 16) continue;
+        var FF = { x: fcx, z: fcz, hx: fhx, hz: fhz, c: fc, s: fs, kind: look === "corn" ? "corn" : look === "soy" ? "soy" : "hay", look: look };
+        var cr = [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(function (p) { return [fcx + fc * fhx * p[0] - fs * fhz * p[1], fcz + fs * fhx * p[0] + fc * fhz * p[1]]; });
+        FF.corners = cr;
+        if (look === "pasture") { W.patches.push(FF); B.pasture.quad(cr[0], cr[1], cr[2], cr[3], 0.035, [0, 0, 0, fhz * 2 / 11, fhx * 2 / 11, fhz * 2 / 11, fhx * 2 / 11, 0]); continue; }
+        W.fields.push(FF);
+        if (look === "corn") {
+          B.corn.quad(cr[0], cr[1], cr[2], cr[3], 1.7, [0, 0, 0, fhz * 2 / 9, fhx * 2 / 9, fhz * 2 / 9, fhx * 2 / 9, 0]);
+          for (var cw = 0; cw < 4; cw++) { var c0 = cr[cw], c1 = cr[(cw + 1) % 4]; B.corn.wall(c0, c1, 0, 1.7, 0, Math.hypot(c1[0] - c0[0], c1[1] - c0[1]) / 9, 0.3); }
+        } else { var us = look === "soy" ? 6 : look === "wheat" ? 9 : 8; B[look].quad(cr[0], cr[1], cr[2], cr[3], 0.04, [0, 0, 0, fhz * 2 / us, fhx * 2 / us, fhz * 2 / us, fhx * 2 / us, 0]); }
+      }
+    }
     (def.crowds || []).forEach(function (c) { var E = W.edgeByKey[c[0] + ">" + c[1]]; if (E) W.crowdSites.push({ e: E, t: c[2] * E.len }); });
 
-    // ---- build the meshes
+    // ---- build the meshes (higher numbers lie on top: land 0, banks and fields 1, water and lots 2, roads 3, crossings 4, paint 5)
+    var rt = LT.tex("tex/roads"), at = LT.tex("tex/atlas", false);
+    if (rt) { rt.wrapS = T.ClampToEdgeWrapping; rt.wrapT = T.RepeatWrapping; }
     var M = W.mats = {
-      road: groundMat("road", 0x3a3d48, 3), gravel: groundMat("gravel", 0xb9b4a8, 3), sidewalk: groundMat("sidewalk", 0xc9c6c0, 3), walk: groundMat("sidewalk", 0xc9c6c0, 2),
-      star: new T.MeshBasicMaterial({ side: T.DoubleSide, map: LT.tex("tex/star-road"), color: LT.tex("tex/star-road") ? 0xffffff : 0xb98bff, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }),
-      line: new T.MeshBasicMaterial({ side: T.DoubleSide, color: 0xf2d24a, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -10 }), wline: new T.MeshBasicMaterial({ side: T.DoubleSide, color: 0xe8e8e8, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -10 }),
-      water: groundMat("water", 0x2aa0e8, 1), lot: groundMat("parking", 0x6a6e78, 2), corn: new T.MeshLambertMaterial({ side: T.DoubleSide, map: LT.tex("tex/corn"), color: LT.tex("tex/corn") ? 0xffffff : 0x4a9a2a }),
-      soy: groundMat("grass", 0x3f8a2a, 1), hay: groundMat("dirt", 0xd9b85a, 1), dirt: groundMat("dirt", 0x9a6a3a, 1), pitch: groundMat(null, 0x6fd04a, 2), moon: groundMat("moon", 0x9a9aa6, 0)
+      road: groundMat(LT.HAVE["tex/asphalt"] ? "asphalt" : "road", 0x4a4c56, 4), gravel: groundMat("gravel", 0xb9b4a8, 4), sidewalk: groundMat("sidewalk", 0xc9c6c0, 4), walk: groundMat("sidewalk", 0xc9c6c0, 2),
+      strip: new T.MeshLambertMaterial({ map: rt, color: rt ? 0xffffff : 0x4a4c56, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }),
+      mark: new T.MeshLambertMaterial({ map: at, color: 0xffffff, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -10 }),
+      star: new T.MeshBasicMaterial({ map: LT.tex("tex/star-road"), color: LT.tex("tex/star-road") ? 0xffffff : 0xb98bff, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }),
+      water: waterMat(2), bank: groundMat("bank", 0xc8b07a, 1), lot: groundMat("parking", 0x6a6e78, 2),
+      corn: new T.MeshLambertMaterial({ map: LT.tex("tex/corn"), color: LT.tex("tex/corn") ? 0xffffff : 0x4a9a2a }),
+      soy: twoScale(groundMat("soy", 0x3f8a2a, 1), 0.09), hay: twoScale(groundMat("wheat", 0xd9b85a, 1), 0.11), wheat: twoScale(groundMat("wheat", 0xe2b84a, 1), 0.11), plowed: twoScale(groundMat("plowed", 0x8a5a3a, 1), 0.13),
+      pasture: twoScale(groundMat("grass", 0x8ad05a, 1), 0.21), dirt: groundMat("dirt", 0x9a6a3a, 1), pitch: groundMat("pitch", 0x6fd04a, 2), moon: twoScale(groundMat("moon", 0x9a9aa6, 0), 0.113)
     };
-    M.soy.color.set(0x7fae5a); M.hay.color.set(0xf2d27a); M.pitch.color.set(W.space ? 0x58d0a0 : 0x6fd04a);
+    if (rt) M.strip.color.setScalar(LIT); M.mark.color.setScalar(LIT); if (M.corn.map) M.corn.color.setScalar(LIT);
+    if (W.space) M.pitch.color.set(0x58d0a0).multiplyScalar(LIT);
+    W.looks = {};       // each field picture's own colour and picture, so snow can cover them and the sun can bring them back
+    ["soy", "hay", "wheat", "plowed", "pasture", "bank", "corn"].forEach(function (n) { W.looks[n] = { map: M[n].map, color: M[n].color.clone() }; });
+    W.looks.pasture.color.setRGB(LIT * 1.08, LIT * 1.02, LIT * 0.74); W.looks.hay.color.setRGB(LIT * 0.96, LIT * 0.9, LIT * 0.78);
     for (k in B) { var mesh = B[k].mesh(M[k]); if (mesh) { mesh.updateMatrix(); W.group.add(mesh); if (k === "water") W.waterMesh = mesh; } }
+    W.setWeather(null);
     W.buildInstances();
     W.spinners.forEach(function (s) { var o = LT.kitObject(s.model); o.position.set(s.x, s.y, s.z); o.rotation.order = "YXZ"; o.rotation.y = s.rot * Math.PI / 180; s.obj = o; W.group.add(o); });
     // name signs over the places
+    W.buildBoards();
     for (k in W.places) {
       var pl = W.places[k], sp = new T.Sprite(new T.SpriteMaterial({ map: LT.textTex(pl.name, { w: 320, h: 64 }), depthWrite: false }));
       sp.scale.set(12, 2.4, 1); sp.position.set(pl.bx, pl.top + 2.6, pl.bz); W.group.add(sp); pl.sign = sp;
@@ -318,6 +462,54 @@
   WP.waterAt = function (x, z, pad) { return this.waterDist(x, z) < (pad || 0); };
   function inBox(F, x, z) { var dx = x - F.x, dz = z - F.z, u = dx * F.c + dz * F.s, v = -dx * F.s + dz * F.c; return Math.abs(u) < F.hx && Math.abs(v) < F.hz; }
   WP.fieldAt = function (x, z) { for (var i = 0; i < this.fields.length; i++) { var F = this.fields[i]; if (Math.abs(x - F.x) < F.hx + F.hz && Math.abs(z - F.z) < F.hx + F.hz && inBox(F, x, z)) return F; } return null; };
+  WP.patchAt = function (x, z) { for (var i = 0; i < this.patches.length; i++) { var F = this.patches[i]; if (Math.abs(x - F.x) < F.hx + F.hz && Math.abs(z - F.z) < F.hx + F.hz && inBox(F, x, z)) return F; } return null; };
+  // the ground for the weather: S is the sky's settings from game.js (S.ground === "snow" covers the land and the fields)
+  WP.setWeather = function (S) {
+    var W = this, M = W.mats, snow = !!(S && S.ground), st = snow ? LT.tex("tex/" + S.ground) : null, n;
+    if (W.groundMat) {
+      var gt = st || LT.tex("tex/grass"), ca = W.groundMesh.geometry.attributes.color, src = snow ? W.groundCols.snow : W.groundCols.land;
+      W.groundMat.map = gt; W.groundMat.color.set(gt ? 0xffffff : snow ? 0xf0f4f8 : 0x5cb04a).multiplyScalar(gt ? LIT : 1); W.groundMat.needsUpdate = true;
+      for (var i = 0; i < src.length; i++) ca.array[i] = src[i]; ca.needsUpdate = true;
+    }
+    var SNOWY = { soy: [0.93, 0.95, 1], hay: [1, 0.97, 0.9], wheat: [1, 0.96, 0.86], plowed: [0.9, 0.86, 0.84], pasture: [0.97, 1, 0.97], bank: [0.9, 0.93, 1] };
+    for (n in W.looks) {
+      var L = W.looks[n], m = M[n];
+      if (snow && st && SNOWY[n]) { m.map = st; m.color.setRGB(SNOWY[n][0] * LIT, SNOWY[n][1] * LIT, SNOWY[n][2] * LIT); }
+      else { m.map = L.map; m.color.copy(L.color); if (snow && n === "corn") m.color.multiplyScalar(1.15); }
+      m.needsUpdate = true;
+    }
+    // snow lies on the roofs too
+    ["roof", "metalroof"].forEach(function (r) { var rm = LT.mat(r); if (rm.map) { if (snow) rm.color.setRGB(2.1, 2.2, 2.4); else rm.color.setRGB(1, 1, 1); } });
+  };
+  // painted name boards over the shop fronts: one instanced mesh, every board a different cell of one picture made here
+  WP.buildBoards = function () {
+    var W = this, L = W.boards, COLS = 4, ROWS = 16; if (!L.length) return;
+    if (L.length > COLS * ROWS) L.length = COLS * ROWS;
+    var c = document.createElement("canvas"); c.width = 1024; c.height = 1024; var g = c.getContext("2d"), cw = c.width / COLS, ch = c.height / ROWS;
+    var FONTS = ["bold 34px Georgia,'Times New Roman',serif", "bold 34px 'Trebuchet MS',Verdana,sans-serif", "italic bold 34px Georgia,serif", "bold 34px Impact,'Arial Narrow',sans-serif"];
+    L.forEach(function (b, i) {
+      var x = (i % COLS) * cw, y = ((i / COLS) | 0) * ch, tx = b.text.toUpperCase(), fs = 34;
+      g.fillStyle = b.look[1]; g.fillRect(x, y, cw, ch); g.fillStyle = b.look[0]; g.fillRect(x + 4, y + 4, cw - 8, ch - 8);
+      g.strokeStyle = b.look[1]; g.lineWidth = 2; g.strokeRect(x + 8.5, y + 8.5, cw - 17, ch - 17);
+      g.font = FONTS[i % FONTS.length]; g.textAlign = "center"; g.textBaseline = "middle";
+      while (g.measureText(tx).width > cw - 30 && fs > 10) { fs -= 2; g.font = FONTS[i % FONTS.length].replace(/\d+px/, fs + "px"); }
+      g.fillStyle = "rgba(0,0,0,.45)"; g.fillText(tx, x + cw / 2 + 2, y + ch / 2 + 3); g.fillStyle = b.look[1]; g.fillText(tx, x + cw / 2, y + ch / 2 + 1);
+    });
+    var tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
+    var geo = new T.PlaneGeometry(1, 1), offs = new Float32Array(L.length * 2);
+    var mat = new T.MeshLambertMaterial({ map: tex, color: 0xffffff, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }); mat.color.setScalar(0.9);
+    mat.onBeforeCompile = function (sh) { sh.vertexShader = "attribute vec2 aOff;\n" + sh.vertexShader.replace("#include <uv_vertex>", "#include <uv_vertex>\n vMapUv = vMapUv * vec2( " + (1 / COLS).toFixed(5) + ", " + (1 / ROWS).toFixed(5) + " ) + aOff;"); };
+    mat.customProgramCacheKey = function () { return "boards"; };
+    var im = new T.InstancedMesh(geo, mat, L.length), m2 = new T.Matrix4();
+    L.forEach(function (b, i) {
+      var r = b.rec, a = b.at;
+      _e.set(0, r.r, 0); _qt.setFromEuler(_e); _p.set(r.x, r.y, r.z); _sc.set(r.s, r.sy, r.s); _m.compose(_p, _qt, _sc);
+      m2.makeTranslation(a[0], a[1], -a[2] + 0.02); _m.multiply(m2); m2.makeScale(a[3], a[4], 1); _m.multiply(m2); im.setMatrixAt(i, _m);
+      offs[i * 2] = (i % COLS) / COLS; offs[i * 2 + 1] = 1 - (((i / COLS) | 0) + 1) / ROWS;
+    });
+    geo.setAttribute("aOff", new T.InstancedBufferAttribute(offs, 2)); im.instanceMatrix.needsUpdate = true; im.frustumCulled = false;
+    W.group.add(im); W.boardMesh = im;
+  };
   WP.lotAt = function (x, z) { for (var i = 0; i < this.lots.length; i++) { var F = this.lots[i]; var dx = x - F.x, dz = z - F.z, u = dx * F.c - dz * F.s, v = dx * F.s + dz * F.c; if (Math.abs(u) < F.hx && Math.abs(v) < F.hz) return F; } return null; };
   // what is under the wheels: "road" (with .e), "lot", "water", "corn", "soy", "hay", "grass", "moon", "void"
   var _s = { type: "grass", e: null, t: 0 };
@@ -369,17 +561,21 @@
   // ---- instanced meshes for everything placed with put()
   var _m = new T.Matrix4(), _p = new T.Vector3(), _qt = new T.Quaternion(), _sc = new T.Vector3(), _e = new T.Euler(), _c = new T.Color();
   WP.buildInstances = function () {
-    var W = this; W.imesh = {};
+    var W = this; W.imesh = {}; W.cull = [];
     for (var model in W.inst) {
       var list = W.inst[model], parts = LT.KIT[model]; if (!parts) { continue; }
       W.imesh[model] = parts.map(function (p) {
-        var mat = LT.mat(p.mat), tinted = p.mat === "tint" || p.mat === "siding" || p.mat === "paint";
+        var mat = LT.mat(p.mat), wall = p.mat === "brick" || p.mat === "roof", tinted = p.mat === "tint" || p.mat === "siding" || p.mat === "paint" || wall;
         var im = new T.InstancedMesh(p.geo, mat, list.length); im.frustumCulled = false; im.userData.tinted = tinted;
         for (var i = 0; i < list.length; i++) {
           var r = list[i]; _e.set(0, r.r, 0); _qt.setFromEuler(_e); _p.set(r.x, r.y, r.z); _sc.set(r.s, r.sy, r.s); _m.compose(_p, _qt, _sc); im.setMatrixAt(i, _m);
-          if (tinted) { _c.set(r.tint || (p.mat === "siding" ? "#f2f2ee" : "#ffffff")); im.setColorAt(i, _c); }
+          if (wall) { var wc = p.mat === "roof" ? r.roof : r.wall; if (wc) _c.setRGB(wc[0], wc[1], wc[2]); else _c.setRGB(1, 1, 1); im.setColorAt(i, _c); }
+          else if (tinted) { _c.set(r.tint || (p.mat === "siding" ? "#f2f2ee" : "#ffffff")); im.setColorAt(i, _c); }
         }
         im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
+        // a model that only stands in one small part of the map is not drawn when that part is behind the camera or lost in the haze
+        im.computeBoundingSphere();
+        if (im.boundingSphere && im.boundingSphere.radius < 320) { im.frustumCulled = true; W.cull.push(im); }
         W.group.add(im); return im;
       });
     }
@@ -402,8 +598,14 @@
       else { k.t = 0; this.setInst(k.model, k.idx, r.x, 0, r.z, r.r, 0, r.s); }
     }
     for (i = 0; i < this.spinners.length; i++) this.spinners[i].obj.rotation.x = time * 0.8;
-    if (this.mats.water.map) { this.mats.water.map.offset.x = time * 0.03; this.mats.water.map.offset.y = time * 0.05; }
+    this.mats.water.userData.time.value = time;
     if (this.space && this.mats.star.map) this.mats.star.map.offset.y = -time * 0.05;
+  };
+
+  // hide the small groups of models that are further away than the haze reaches (far: the fog's end; x, z: the camera)
+  WP.cullFar = function (x, z, far) {
+    var C = this.cull;
+    for (var i = 0; i < C.length; i++) { var s = C[i].boundingSphere; C[i].visible = Math.hypot(s.center.x - x, s.center.z - z) - s.radius < far; }
   };
 
   // ---- finding the way: road distance from every corner to a place
@@ -457,7 +659,7 @@
     var g = c.getContext("2d"); W.mapCanvas = c; W.mapX = function (x) { return (x - bd[0]) * S; }; W.mapZ = function (z) { return (z - bd[1]) * S; };
     g.fillStyle = W.space ? "#1a1240" : "#7dbb5a"; g.fillRect(0, 0, c.width, c.height);
     if (W.space) { g.fillStyle = "#8a8a9a"; g.beginPath(); g.arc(W.mapX(W.def.moon[0]), W.mapZ(W.def.moon[1]), W.def.moon[2] * S, 0, 7); g.fill(); g.fillStyle = "#120818"; g.beginPath(); g.arc(W.mapX(0), W.mapZ(480), 60 * S, 0, 7); g.fill(); }
-    W.fields.forEach(function (F) { g.fillStyle = F.kind === "corn" ? "#3f8f2f" : F.kind === "soy" ? "#9ccf6a" : "#e6cf6a"; g.beginPath(); F.corners.forEach(function (p, i) { if (i) g.lineTo(W.mapX(p[0]), W.mapZ(p[1])); else g.moveTo(W.mapX(p[0]), W.mapZ(p[1])); }); g.fill(); });
+    W.fields.forEach(function (F) { g.fillStyle = F.look === "plowed" ? "#a8744a" : F.kind === "corn" ? "#3f8f2f" : F.kind === "soy" ? "#9ccf6a" : "#e6cf6a"; g.beginPath(); F.corners.forEach(function (p, i) { if (i) g.lineTo(W.mapX(p[0]), W.mapZ(p[1])); else g.moveTo(W.mapX(p[0]), W.mapZ(p[1])); }); g.fill(); });
     g.lineCap = "round"; g.lineJoin = "round";
     (W.def.water || []).forEach(function (w) { g.strokeStyle = "#3aa8f0"; g.lineWidth = w[0] * S; g.beginPath(); for (var i = 1; i < w.length; i++) { if (i > 1) g.lineTo(W.mapX(w[i][0]), W.mapZ(w[i][1])); else g.moveTo(W.mapX(w[i][0]), W.mapZ(w[i][1])); } g.stroke(); });
     (W.def.lakes || []).forEach(function (l) { g.fillStyle = "#3aa8f0"; g.beginPath(); g.ellipse(W.mapX(l[0]), W.mapZ(l[1]), l[2] * S, l[3] * S, 0, 0, 7); g.fill(); });
