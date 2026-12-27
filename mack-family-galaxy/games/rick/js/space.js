@@ -21,7 +21,8 @@
   /* ======================= the starfighter ======================= */
   R.modes.space = function (cfg) {
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(60, 1.6, 0.5, 900);
-    const sky = G3.sky(scene, cfg.sky || "space", 0x0a0a22); if (sky) { sky.rotation.x = Math.PI / 2.6; }
+    const sky = G3.sky(scene, cfg.sky || "space", 0x0a0a22); if (sky) { sky.rotation.x = -0.4; sky.rotation.y = 2.2; }
+    const dressing = R.dress ? R.dress.space(scene, cfg) : null;
     G3.lights(scene, 0xcfd8ff, 0x403060);
     const ship = new T.Group(), body = G3.prop("fighter_open"); ship.add(body); scene.add(ship);
     const seatH = [seatHero("rick", ship, 0, -0.25, -0.75, 0.62, "Drive"), seatHero("courtnee", ship, 0, -0.2, 0.45, 0.62, "Sit")];
@@ -113,7 +114,7 @@
         if (t >= LEN && !done) { done = true; G.gotPage || (kills >= (cfg.pageKills || 12) && G.page()); G.win(); }
       }
       const p = sg.attributes.position; for (let i = 0; i < SN; i++) { p.array[i * 3 + 2] += speed * 2 * dt; if (p.array[i * 3 + 2] > 12) p.array[i * 3 + 2] = -200; } p.needsUpdate = true;
-      fx.step(dt, speed * dt * 0.5);
+      fx.step(dt, speed * dt * 0.5); if (dressing) dressing.step(dt, speed * 0.6);
       cam.position.set(sx * 0.55, sy * 0.55 + 3.2, 11); cam.lookAt(sx * 0.7, sy * 0.7 + 0.5, -40);
       for (let i = 0; i < 2; i++) { let hearts = ""; G.hud(i, { hp: hull, max: 6, tool: i === pilot ? "s-fighter" : "s-sword", tname: i === pilot ? "PILOT: fly and dodge" : "GUNNER: aim, hold " + R.btn("a") }); }
     }
@@ -126,13 +127,14 @@
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(58, 1.6, 0.5, 900), vs = !!cfg.versus, job = vs ? "" : cfg.job, HW = cfg.half || 7.5;
     G3.sky(scene, cfg.sky || "kingdom", cfg.bg || 0x88c0f0); G3.lights(scene, 0xffffff, cfg.gcol || 0x8a7a66);
     scene.fog = new T.Fog(cfg.fog || 0xd8c0a0, 90, 260);
-    const roadTex = G3.tex("tex/" + (cfg.road || "scrap"), 4, 60), road = new T.Mesh(new T.PlaneGeometry(HW * 2 + 3, 600), new T.MeshLambertMaterial(roadTex ? { map: roadTex } : { color: 0x777777 }));
+    const rr = cfg.roadRep || [4, 60], roadTex = G3.tex("tex/" + (cfg.road || "scrap"), rr[0], rr[1]), road = new T.Mesh(new T.PlaneGeometry(HW * 2 + 3, 600), new T.MeshLambertMaterial(roadTex ? { map: roadTex } : { color: 0x777777 }));
     road.rotation.x = -Math.PI / 2; road.position.set(0, 0, -260); scene.add(road);
     const sideTex = G3.tex("tex/" + (cfg.side || "grass"), 40, 60), side = new T.Mesh(new T.PlaneGeometry(500, 600), new T.MeshLambertMaterial(sideTex ? { map: sideTex, color: cfg.sideCol || 0xffffff } : { color: cfg.sideCol || 0x55aa55 }));
     side.rotation.x = -Math.PI / 2; side.position.set(0, -0.05, -260); scene.add(side);
     const fx = fxMaker(scene), LEN = cfg.len || 1500, objs = [], scen = [];
     // scenery along both sides, recycled
-    for (let i = 0; i < 26; i++) { const m = G3.prop(R.pick(cfg.scenery || ["canyonrock"]), R.rand(2, 4.5) * (cfg.scenScale || 1)), s = i % 2 ? 1 : -1; m.position.set(s * (HW + R.rand(5, 22)), 0, -i * 11); m.rotation.y = Math.random() * 6; scene.add(m); scen.push(m); }
+    const dressing = R.dress ? R.dress.lane(scene, cfg, HW) : null;
+    for (let i = 0; i < (dressing ? 0 : 26); i++) { const m = G3.prop(R.pick(cfg.scenery || ["canyonrock"]), R.rand(2, 4.5) * (cfg.scenScale || 1)), s = i % 2 ? 1 : -1; m.position.set(s * (HW + R.rand(5, 22)), 0, -i * 11); m.rotation.y = Math.random() * 6; scene.add(m); scen.push(m); }
     // a seeded scatter of things on the road
     let seed = cfg.seed || 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
     for (let d = 120; d < LEN - 60; d += R.lerp(34, 20, d / LEN) * (cfg.sparse || 1)) {
@@ -231,7 +233,7 @@
       if (job === "door" && got.indexOf(0) >= 0 && objs[objs.length - 1].d < ref + 120) objs[objs.length - 1].d += 200;
       if (vs) { cars.forEach(c => { c.g.position.z = -(c.d - ref); }); }
       const mv = (vs ? (cars[0].v + cars[1].v) / 2 : main.v) * dt;
-      if (roadTex) roadTex.offset.y += mv / 10; if (sideTex) sideTex.offset.y += mv / 10;
+      if (roadTex) roadTex.offset.y += mv * rr[1] / 600; if (sideTex) sideTex.offset.y += mv / 10; if (dressing) dressing.step(mv);
       scen.forEach(m => { m.position.z += mv; if (m.position.z > 20) m.position.z -= 286; });
       fx.step(dt, mv);
       const cx = vs ? (cars[0].x + cars[1].x) / 2 : main.x;

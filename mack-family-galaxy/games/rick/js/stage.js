@@ -7,14 +7,23 @@
   function pat(g, name, fallback) { const i = R.img(name); if (!R.ok(i)) return fallback; try { return g.createPattern(i, "repeat"); } catch (e) { return fallback; } }
   function backdrop(g, W, H, t, art) {
     const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, art && art.sky0 || "#2a1640"); bg.addColorStop(1, art && art.sky1 || "#5a2a50"); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    // the painted set behind the act: ChatGPT's bg-theater when it is there, the world picture until then
+    const back = art && art.back || (art && art.sky0 ? "" : R.have("bg-theater") ? "bg-theater" : "world-04");
+    if (back && R.dress && R.dress.cover(g, back, 0, 0, W, 478)) { const sh = g.createLinearGradient(0, 0, 0, 478); sh.addColorStop(0, "rgba(20,8,34,.5)"); sh.addColorStop(0.6, "rgba(20,8,34,.28)"); sh.addColorStop(1, "rgba(20,8,34,.55)"); g.fillStyle = sh; g.fillRect(0, 0, W, 478); }
     for (let i = 0; i < 26; i++) { g.fillStyle = "rgba(255,240,180," + (0.25 + 0.2 * Math.sin(t * 2 + i)) + ")"; g.beginPath(); g.arc((i * 137) % W, 70 + (i * 71) % 300, 3, 0, 7); g.fill(); }
     g.fillStyle = pat(g, art && art.floor || "stage", "#a8642a"); g.save(); g.translate(0, 470); g.scale(0.5, 0.5); g.fillRect(0, 0, W * 2, 400); g.restore();
     g.fillStyle = "rgba(0,0,0,.25)"; g.fillRect(0, 470, W, 8);
+    // footlights along the front of the stage
+    for (let x = 60; x < W; x += 120) { const glow = g.createRadialGradient(x, 474, 2, x, 474, 60); glow.addColorStop(0, "rgba(255,236,150,.5)"); glow.addColorStop(1, "rgba(255,236,150,0)"); g.fillStyle = glow; g.fillRect(x - 60, 414, 120, 120); g.fillStyle = "#f2c21b"; g.beginPath(); g.arc(x, 476, 7, Math.PI, 0); g.fill(); g.strokeStyle = "#3a2a20"; g.lineWidth = 2; g.stroke(); }
   }
   function curtains(g, W, H, art) {
     g.fillStyle = pat(g, art && art.curtain || "felt", "#b01818");
     g.save(); g.scale(0.5, 0.5); g.fillRect(0, 0, 150, H * 2); g.fillRect(W * 2 - 150, 0, 150, H * 2); g.fillRect(0, 0, W * 2, 110); g.restore();
-    g.fillStyle = "#f2c21b"; g.fillRect(0, 55, W, 7); g.fillStyle = "rgba(0,0,0,.2)"; for (let x = 0; x < 75; x += 25) { g.fillRect(x, 0, 6, H); g.fillRect(W - x - 6, 0, 6, H); }
+    g.fillStyle = "rgba(0,0,0,.2)"; for (let x = 0; x < 75; x += 25) { g.fillRect(x, 0, 6, H); g.fillRect(W - x - 6, 0, 6, H); }
+    // a scalloped pelmet with gold trim and tassels along the top
+    g.fillStyle = pat(g, art && art.curtain || "felt", "#b01818"); g.strokeStyle = "#f2c21b"; g.lineWidth = 5;
+    for (let x = 0; x < W; x += 107) { g.beginPath(); g.moveTo(x, 50); g.quadraticCurveTo(x + 53, 104, x + 107, 50); g.closePath(); g.fill(); g.beginPath(); g.moveTo(x, 54); g.quadraticCurveTo(x + 53, 104, x + 107, 54); g.stroke(); }
+    g.fillStyle = "#f2c21b"; g.fillRect(0, 50, W, 7); for (let x = 0; x <= W; x += 107) { g.beginPath(); g.arc(x, 62, 8, 0, 7); g.fill(); g.fillRect(x - 3, 62, 6, 20); }
     // the audience, front row
     const crowd = art && art.crowd || ["p-manager", "p-drummer", "p-mouse", "p-rabbit", "p-chef", "p-chicken"];
     for (let i = 0; i < 9; i++) R.draw(g, crowd[i % crowd.length], 60 + i * (W - 120) / 8, H + 62, 120);

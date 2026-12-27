@@ -1,4 +1,4 @@
-// The 3D picture: the band on stage at the venue, and the note highway in front of it
+// The picture: the band (illustrated 2D cut-outs, js/band.js) standing on the 3D stage at the venue, and the note highway in front of it
 (function () {
   "use strict";
   var KG = window.KG, T = window.THREE;
@@ -6,9 +6,11 @@
   var renderer, sScene, sCam, hScene, hCam, W = 1, H = 1, vp = { x: 0, y: 0, w: 1, h: 1 };
   var LEN = 22, HW = 5;
   var texCache = {}, loader;
-  var band = [], bandToken = 0, bandGroup, gearGroup, floorMat, beams = [], lights = [], crowd = [], fxPool = [], fogPuffs = [], rival = null, thumpo = null;
+  var band = [], bandGroup, gearGroup, floorMat, beams = [], lights = [], crowd = [], fxPool = [], fogPuffs = [], rival = null, drummer = null, bandOpts = null, venueLight = [0xffffff, 0xffffff];
+  var CAM = { y: 2.2, z: 3.2, ly: 1.0, fov: 36 }, lightCol = null, lightRaw = null, bst = {};
   var hw = { lanes: 5, notes: [], tails: [], targets: [], lines: [], sparks: [], dividers: [], surface: null, gemTex: [], starTex: [], rings: [] };
-  var tmp = null, time = 0;
+  var tmp = null, time = 0, tmp2 = T ? new T.Color() : null;
+  function still0() { return KG.REDUCED; }
 
   function tex(name, onload) {
     if (texCache[name] !== undefined) return texCache[name];
@@ -30,7 +32,8 @@
     try { renderer = new T.WebGLRenderer({ canvas: canvas, antialias: !KG.TOUCH, alpha: true, powerPreference: "high-performance" }); }
     catch (e) { return false; }
     renderer.setClearColor(0x000000, 0); renderer.autoClear = false;
-    loader = new T.TextureLoader(); tmp = new T.Vector3();
+    loader = new T.TextureLoader(); tmp = new T.Vector3(); lightCol = new T.Color(1, 1, 1); lightRaw = new T.Color(1, 1, 1);
+    KG.Band.init(tex);
     // ---- the stage
     sScene = new T.Scene();
     sCam = new T.PerspectiveCamera(38, 1, 0.5, 80);
@@ -110,12 +113,10 @@
     hCam.aspect = vp.w / vp.h;
     // keep the whole width of the highway inside the box on narrow screens
     hCam.fov = hCam.aspect < 0.9 ? 62 : 50; hCam.updateProjectionMatrix();
-    sCam.aspect = W / H; sCam.fov = portrait ? 46 : 36;
-    sCam.position.set(0, 1.9, portrait ? 5.4 : 3.2); sCam.lookAt(0, 1.25, -8);
-    sCam.setViewOffset(W, H, 0, Math.round(H * (portrait ? 0.13 : 0.2)), W, H);
-    sCam.updateProjectionMatrix();
-    var halfW = Math.tan(sCam.fov * Math.PI / 360) * (sCam.position.z + 3.6) * sCam.aspect;
-    crowd.forEach(function (c, i) { c.userData.span = halfW; });
+    sCam.aspect = W / H; sCam.fov = CAM.fov;
+    sCam.position.set(0, CAM.y, CAM.z); sCam.lookAt(0, CAM.ly, -8);
+    sCam.clearViewOffset(); sCam.updateProjectionMatrix();
+    St.layoutBand();
   };
   // where the lanes cross the hit line on the screen (CSS pixels): { left, width, y }
   St.padRect = function () {
@@ -128,7 +129,7 @@
   // ---------------------------------------------------------------- venue, gear, band
   St.setVenue = function (v) {
     var V = KG.VENUES[v];
-    floorMat.color.setHex(V.floor);
+    floorMat.color.setHex(V.floor); venueLight = V.light;
     beams.forEach(function (b, i) { b.material.color.setHex(V.light[i % 2]); });
     lights.forEach(function (l, i) { l.color.setHex(V.light[i % 2]); });
     var ct = tex("tex/crowd");
@@ -136,75 +137,107 @@
     else crowd.forEach(function (c) { c.visible = false; });
     // gear
     while (gearGroup.children.length) gearGroup.remove(gearGroup.children[0]);
-    thumpo = null;
     function put(name, x, y, z, ry, s) { var o = KG.Models.prop(name); if (!o) return null; o.position.set(x, y, z); o.rotation.y = ry || 0; if (s) o.scale.setScalar(s); gearGroup.add(o); return o; }
-    put("riser", 0, 0, -11.6);
-    put("drums", 0, 0.3, -11.3);
-    var body = put("thumpo", 0, 0.3, -12.1);
-    if (body) { thumpo = { body: body, l: put("thumpo-arm-l", 0.3, 1.3, -12.1), r: put("thumpo-arm-r", -0.3, 1.3, -12.1), hitL: 0, hitR: 0 }; }
     var big = v >= 4;
-    put("stack", -6.4, 0, -11.2, 0.25, big ? 1.15 : 0.8); put("stack", 6.4, 0, -11.2, -0.25, big ? 1.15 : 0.8);
-    if (big) { put("stack", -8.2, 0, -10.8, 0.35, 1.15); put("stack", 8.2, 0, -10.8, -0.35, 1.15); }
-    put("amp", -3.2, 0, -11.4, 0.15, 1.1); put("amp", 3.2, 0, -11.4, -0.15, 1.1);
-    put("wedge", -2.4, 0, -5.6, 0, 1); put("wedge", 2.4, 0, -5.6, 0, 1);
-    put("mic", -4.4, 0, -7.9, 0, 1);
+    put("stack", -6.6, 0, -12.2, 0.25, big ? 1.5 : 1.1); put("stack", 6.6, 0, -12.2, -0.25, big ? 1.5 : 1.1);
+    if (big) { put("stack", -8.8, 0, -11.8, 0.35, 1.5); put("stack", 8.8, 0, -11.8, -0.35, 1.5); }
+    put("amp", -3.6, 0, -12.4, 0.15, 1.5); put("amp", 3.6, 0, -12.4, -0.15, 1.5); put("amp", 0.6, 0, -12.6, 0, 1.5);
+    put("wedge", -2.6, 0, -5.5, 0, 1.1); put("wedge", 2.6, 0, -5.5, 0, 1.1);
     for (var i = 0; i < 5; i++) put("spot", -6 + i * 3, 8.4, -9.2, 0, 1.4);
   };
 
-  function billboard(texName, height) {
-    var t = tex(texName, function (tt) { var im = tt.image; if (im && im.height) m.scale.x = height * im.width / im.height; });
-    var m = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.3, side: T.DoubleSide }));
-    m.geometry = billboard.geo || (billboard.geo = new T.PlaneGeometry(1, 1).translate(0, 0.5, 0));
-    m.scale.set(height * 0.7, height, 1);
-    if (t && t.image && t.image.height) m.scale.x = height * t.image.width / t.image.height;
-    if (!t) { m.material.map = null; m.material.color.set(0x6a4a9a); }
-    return m;
-  }
-  var RIVAL_H = { gremlin: 1.35, yeti: 2.3, alien: 1.85, feedback: 2.2 };
-  function rivalFigure(id) {
-    var g = new T.Group(), body = billboard("tex/rival-" + id, RIVAL_H[id]);
-    g.add(body);
-    var inst = billboard("tex/inst-" + id, RIVAL_H[id] * 0.62);
-    inst.position.set(0.05, RIVAL_H[id] * 0.2, 0.06); inst.rotation.z = -1.0; inst.geometry = billboard.geo;
-    if (tex("tex/inst-" + id)) g.add(inst);
-    g.userData = { h: RIVAL_H[id], id: id };
-    return g;
-  }
-
   // who is on stage. opts: { player: charId, rival: rivalId or null }
   St.setBand = function (opts) {
-    var token = ++bandToken;
+    band.forEach(function (m) { m.mats.forEach(function (mt) { mt.dispose(); }); });
     while (bandGroup.children.length) bandGroup.remove(bandGroup.children[0]);
-    band = []; rival = null;
+    band = []; rival = null; drummer = null; bandOpts = opts;
     var me = KG.char(opts.player), fam = KG.CHARS.filter(function (c) { return c.model; });
-    var spots = [[-1.9, -8.4], [1.9, -8.4], [-3.7, -9.1], [3.7, -9.1], [-5.4, -9.8], [5.4, -9.8]];
-    if (KG.TOUCH) spots.length = 4;
-    var others = fam.filter(function (c) { return c.id !== me.id; });
-    if (opts.rival) { spots.shift(); spots.splice(1, 0, [-5.4, -9.8]); spots.length = Math.min(spots.length, KG.TOUCH ? 3 : 6); }
-    var list = [];
-    if (me.model) list.push({ c: me, x: 0, z: -7.4, star: true });
-    else { var f = rivalFigure(me.id); f.position.set(0, 0, -7.4); bandGroup.add(f); band.push({ fig: f, star: true, x: 0, z: -7.4 }); }
+    var star = KG.Band.make(me.id, { star: true }); star.slot = "star"; band.push(star);
+    if (opts.rival) { rival = KG.Band.make(opts.rival, {}); rival.slot = "rival"; band.push(rival); }
     // keep Karah near the front when someone else is the star
+    var others = fam.filter(function (c) { return c.id !== me.id; });
     others.sort(function (a, b) { return (a.id === "karah" ? -1 : 0) - (b.id === "karah" ? -1 : 0); });
-    others.forEach(function (c, i) { if (i < spots.length) list.push({ c: c, x: spots[i][0], z: spots[i][1] }); });
-    if (opts.rival) { rival = rivalFigure(opts.rival); rival.position.set(2.3, 0, -7.6); bandGroup.add(rival); }
-    return Promise.all(list.map(function (it) {
-      return KG.Models.person(it.c.id).then(function (p) {
-        if (token !== bandToken) return;
-        p.root.position.set(it.x, 0, it.z); p.root.rotation.y = it.x * -0.06;
-        bandGroup.add(p.root);
-        var inst = KG.Models.prop(it.c.id === "karah" ? "bass-" + KG.save.bass : it.c.prop), hold = null;
-        if (inst) {
-          hold = new T.Group(); var sc = KG.clamp(p.height / 1.62, 0.72, 1.08); inst.scale.multiplyScalar(sc * 0.92); hold.add(inst); p.root.add(hold); hold.userData.s = sc;
-          if (it.c.keys) inst.position.x = 0.1;
-        }
-        if (it.c.id === "karah") { var c = {}, o = KG.OUTFITS[KG.save.outfit].c; for (var k in o) c[k] = o[k]; c.Hair = KG.HAIRS[KG.save.hair].c; try { p.setColors(c); } catch (e) { /* keep */ } }
-        p.play("Idle", 0);
-        band.push({ p: p, hold: hold, star: it.star, x: it.x, z: it.z, phase: Math.random() * 6 });
-      });
-    }));
+    others.forEach(function (c) { band.push(KG.Band.make(c.id, {})); });
+    // the drummer: Gus the Gremlin (he drums in the story's encore), or DJ Yeti when Gus is busy
+    var busy = {}; busy[me.id] = busy[opts.rival || ""] = 1;
+    drummer = KG.Band.drummer(busy.gremlin ? (busy.yeti ? "alien" : "yeti") : "gremlin"); band.push(drummer);
+    band.forEach(function (m) { bandGroup.add(m.root); });
+    St.clip = "Idle";
+    St.layoutBand();
+    return Promise.resolve();
   };
-  St.anim = function (clip, starOnly) { band.forEach(function (b) { if (b.p && (!starOnly || b.star)) { try { b.p.play(clip, 0.25); } catch (e) { /* no such clip */ } } }); St.clip = clip; };
+  // where everybody stands. Places are counted in "player heights" to the left and right of the player, so the band
+  // keeps its shape on every screen; anybody who would touch the meters, the edge of the screen or the duel box sits out.
+  var SLOTS = [{ u: 0.64, z: -7.9 }, { u: -0.62, z: -7.9, flip: -1 }, { u: 1.1, z: -8.7 }, { u: -1.27, z: -8.7 }, { u: 1.52, z: -9.4 }, { u: 1.9, z: -10 }];
+  var STARZ = -7, DRUM = { u: -0.36, z: -11.2, s: 0.8 };
+  function floorY(z) { tmp.set(0, 0, z).project(sCam); return (1 - tmp.y) / 2 * H; }
+  function perUnit(z) { return H / (2 * Math.tan(sCam.fov * Math.PI / 360) * Math.hypot(sCam.position.z - z, sCam.position.y - 0.8)); }
+  function rectOf(id) { var e = KG.$(id); if (!e || !e.offsetParent) return null; var r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 ? r : null; }
+  St.layoutBand = function () {
+    if (!sCam || !bandOpts || !band.length) return;
+    sCam.clearViewOffset(); sCam.updateProjectionMatrix(); sCam.updateMatrixWorld();
+    // the far end of the highway: nobody's feet go below it
+    hCam.updateMatrixWorld();
+    var far = new T.Vector3(0, 0, -LEN).project(hCam), feet = H - (vp.y + (far.y + 1) / 2 * vp.h);
+    var blocks = (rival ? ["meters", "duel", "hudTop"] : ["meters", "hudTop"]).map(rectOf).filter(Boolean), top = H * 0.09, cx = W / 2;
+    if (rival) {                             // the "listen / your turn" sign is not up yet when the song starts: keep its place free
+      var te = KG.$("turn"), tr = te && te.offsetParent ? te.getBoundingClientRect() : null, tt = tr ? tr.top : H * (H > W * 1.05 ? 0.192 : 0.0875);
+      var mid = !tr || getComputedStyle(te).transform !== "none", bw = Math.min(W * 0.3, 190), bh = Math.max(tr ? tr.height : 0, mid ? Math.min(40, 16 + W * 0.03) : 30);
+      blocks.push(mid ? { left: cx - bw, right: cx + bw, top: tt, bottom: tt + bh } : { left: tr.left, right: tr.left + Math.min(W * 0.36, 270), top: tt, bottom: tt + bh });
+    }
+    blocks.forEach(function (r) { if (r.left < cx + 50 && r.right > cx - 50 && r.bottom < feet - 40) top = Math.max(top, r.bottom); });
+    var p = Math.min((feet - top - 3) / 1.1, H * 0.36, W * 0.44);
+    // lift or lower the whole stage so the player's feet land just above the highway
+    var off = Math.round(floorY(STARZ) - feet);
+    sCam.setViewOffset(W, H, 0, off, W, H); sCam.updateProjectionMatrix();
+    var K = p / (perUnit(STARZ) * KG.Band.H.karah);
+    St.bandK = K; St.bandPx = p;
+    // the player's own musician is the biggest one on stage, whoever it is
+    var starPx = p * KG.clamp(band[0].H / KG.Band.H.karah, 0.94, 1);
+    // nobody in the band stands taller on the screen than 88% of the player's own musician
+    function tall(m, z) { return Math.min(m.H * K * perUnit(z), starPx * 0.88); }
+    function fits(m, x, z, flip) {
+      var hp = tall(m, z), fy = floorY(z), nk = hp * (m.reach || 0.5), bk = hp * 0.36, wl = flip > 0 ? bk : nk, wr = flip > 0 ? nk : bk, tp = fy - hp * 1.08;
+      if (m.w > 0.9) wl = wr = hp * m.w * 0.52;
+      if (x - wl < 2 || x + wr > W - 2) return false;
+      for (var i = 0; i < blocks.length; i++) { var r = blocks[i]; if (x + wr > r.left - 2 && x - wl < r.right + 2 && tp < r.bottom + 2 && fy > r.top) return false; }
+      return true;
+    }
+    function stand(m, x, z, flip) { m.root.visible = true; m.root.position.set((x - cx) / perUnit(z), 0, z); m.hpx = m.slot ? m.H * K * perUnit(z) : tall(m, z); m.root.scale.setScalar(m.hpx / (m.H * perUnit(z))); m.flip = flip; m.px = x; }
+
+    var free = SLOTS.slice(), wait = [], i, j, s2, x;
+    band.forEach(function (m) {
+      if (m.slot === "star") { stand(m, cx, STARZ, 1); m.root.scale.setScalar(K * starPx / m.hpx); m.hpx = starPx; return; }
+      if (m.drummer) { m.root.visible = true; m.root.position.set(DRUM.u * p / perUnit(DRUM.z), 0, DRUM.z); m.root.scale.setScalar(K * DRUM.s); return; }
+      m.root.visible = false;
+      if (m.slot === "rival") {             // the rival always gets the place at the player's right hand
+        // ...as big as fits under the "listen" sign and the duel box when it hops on its turn, but never bigger than the player
+        s2 = free.shift(); var ru = perUnit(s2.z), rh = m.H * K * ru, room = floorY(s2.z) - top - 4, rw;
+        var x0 = cx + s2.u * p * 1.1, hw0 = Math.min(rh, starPx) * m.w * 0.6;
+        blocks.forEach(function (r) { if (r.left < x0 + hw0 && r.right > x0 - hw0 && r.bottom < feet - 40) room = Math.min(room, floorY(s2.z) - r.bottom - 4); });
+        rh = Math.min(rh, starPx * 0.98, room / 1.24); rw = rh * m.w * 0.7;
+        x = Math.min(cx + s2.u * p * 1.1, W - rw - 4); stand(m, x, s2.z, 1); m.root.scale.setScalar(rh / (m.H * ru)); m.hpx = rh;
+      } else wait.push(m);
+    });
+    // Karah first (she stays near the front when somebody else is the star), then the far places first, each taking
+    // the tallest musician that fits there, so the short ones are left for the tight places near the meters
+    function take(m, k) { s2 = free[k]; stand(m, cx + s2.u * p, s2.z, s2.flip || 1); free.splice(k, 1); wait.splice(wait.indexOf(m), 1); }
+    if (wait.length && wait[0].id === "karah") for (i = 0; i < free.length; i++) if (fits(wait[0], cx + free[i].u * p, free[i].z, free[i].flip || 1)) { take(wait[0], i); break; }
+    var byH = wait.slice().sort(function (a, b) { return b.H - a.H; });
+    function ok(m, k) { return wait.indexOf(m) >= 0 && fits(m, cx + free[k].u * p, free[k].z, free[k].flip || 1); }
+    for (var guard = 0; guard < 8 && wait.length && free.length; guard++) {
+      var best = -1, bestN = 99;
+      for (i = free.length - 1; i >= 0; i--) { var n = 0; for (j = 0; j < byH.length; j++) if (ok(byH[j], i)) n++; if (n > 0 && n < bestN) { bestN = n; best = i; } }
+      if (best < 0) break;
+      for (j = 0; j < byH.length; j++) if (ok(byH[j], best)) { take(byH[j], best); break; }
+    }
+    var halfW = Math.tan(sCam.fov * Math.PI / 360) * (sCam.position.z + 3.6) * sCam.aspect;
+    crowd.forEach(function (c) { c.userData.span = halfW; });
+  };
+  // "Play", "Cheer", "Sad" or "Idle"; starOnly: only the player's own musician
+  St.anim = function (clip, starOnly) { band.forEach(function (m) { if (!m.drummer && (!starOnly || m.star)) KG.Band.mode(m, clip); }); St.clip = clip; };
+  St.strum = function () { if (band[0] && band[0].star) KG.Band.strum(band[0]); };
+  St.miss = function () { band.forEach(function (m) { if (!m.drummer && m.type !== "rival") KG.Band.miss(m, m.star); }); };
 
   St.setHighway = function (lanes, skinIdx, keys) {
     hw.lanes = lanes;
@@ -239,7 +272,7 @@
       f.s.material.map = t; f.s.material.needsUpdate = true; f.s.visible = true; f.max = f.life = 3; f.s.position.set((Math.random() - 0.5) * 10, 0.5, -6.2); f.size = 2.6; f.vy = 0.12; break;
     }
   };
-  St.drum = function (k) { if (thumpo) { if (k === "snare" || k === "tom") thumpo.hitR = 1; else thumpo.hitL = 1; } };
+  St.drum = function (k) { if (drummer) KG.Band.hit(drummer, k); };
 
   // ---------------------------------------------------------------- every frame
   // g: { tv, chart, first, look, pressed[], sp (star power on), energy 0..1, beat (song beats), turn, holdLane[] }
@@ -248,30 +281,13 @@
     time += dt;
     var beat = g.beat || time * 2, pulse = 1 - (beat - Math.floor(beat)), e = g.energy == null ? 0.5 : g.energy, i;
     // band
-    for (i = 0; i < band.length; i++) {
-      var b = band[i];
-      if (b.p) {
-        b.p.update(dt);
-        if (b.hold) {
-          var hips = b.p.bones.Hips;
-          if (hips) { b.p.root.updateWorldMatrix(true, false); hips.getWorldPosition(tmp); b.p.root.worldToLocal(tmp); } else tmp.set(0, b.p.height * 0.5, 0);
-          var s = b.hold.userData.s;
-          b.hold.position.set(tmp.x + 0.03, tmp.y + 0.11 * s, tmp.z + 0.19 * s);
-          b.hold.rotation.set(-0.12, 0.1, 0.4 + Math.sin(time * 2 + b.phase) * 0.04);
-        }
-      } else if (b.fig) { b.fig.position.y = Math.abs(Math.sin(beat * Math.PI)) * 0.12; b.fig.rotation.z = Math.sin(beat * Math.PI * 0.5) * 0.05; }
-    }
-    if (rival) {
-      var mine = g.turn === "rival";
-      rival.position.y = Math.abs(Math.sin(beat * Math.PI)) * (mine ? 0.22 : 0.05);
-      rival.rotation.z = Math.sin(beat * Math.PI * 0.5) * (mine ? 0.1 : 0.03);
-      var rs = KG.lerp(rival.scale.x, mine ? 1.12 : 0.95, Math.min(1, dt * 6)); rival.scale.setScalar(rs);
-    }
-    if (thumpo) {
-      thumpo.hitL = Math.max(0, thumpo.hitL - dt * 7); thumpo.hitR = Math.max(0, thumpo.hitR - dt * 7);
-      if (thumpo.l) thumpo.l.rotation.x = -0.5 + thumpo.hitL * 0.7; if (thumpo.r) thumpo.r.rotation.x = -0.5 + thumpo.hitR * 0.7;
-      thumpo.body.rotation.z = Math.sin(beat * Math.PI) * 0.04;
-    }
+    var lp = still0() ? 0.5 : 0.5 + Math.sin(time * 0.7) * 0.5;
+    lightRaw.setHex(venueLight[0]); tmp2.setHex(venueLight[1]); lightRaw.lerp(tmp2, lp);
+    lightCol.setRGB(1, 1, 1).lerp(lightRaw, g.sp ? 0.3 : 0.2);
+    bst.dt = dt; bst.time = time; bst.beat = beat; bst.sp = !!g.sp; bst.energy = e; bst.streak = g.streak || 0; bst.light = lightCol; bst.lightRaw = lightRaw;
+    bst.still = KG.REDUCED; bst.rivalTurn = g.turn === "rival"; bst.playing = St.clip === "Play" && (g.beat == null || g.beat > -0.5);
+    for (i = 0; i < band.length; i++) if (band[i].root.visible) KG.Band.update(band[i], bst);
+    if (rival) { var rs = KG.lerp(rival.rig.userData.s || 1, bst.rivalTurn ? 1.1 : 0.96, Math.min(1, dt * 6)); rival.rig.userData.s = rs; rival.rig.scale.multiplyScalar(rs); }
     // lights and crowd
     var still = KG.REDUCED;
     for (i = 0; i < beams.length; i++) {
@@ -344,5 +360,6 @@
     if (!g.noStage) renderer.render(sScene, sCam);
     if (!g.noHighway) { renderer.clearDepth(); renderer.setViewport(vp.x, vp.y, vp.w, vp.h); renderer.render(hScene, hCam); }
   };
-  St.debug = function () { return { band: band, sScene: sScene, sCam: sCam, hw: hw, renderer: renderer }; };
+  St.tex = tex;
+  St.debug = function () { return { band: band, sScene: sScene, sCam: sCam, hw: hw, renderer: renderer, slots: SLOTS, drum: DRUM, cam: CAM }; };
 })();

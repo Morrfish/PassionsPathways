@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   const R = window.R;
-  const DESK = { cam: "chase", sky: "studio", bg: 0x2a2038, topTex: "paper", sideTex: "crosshatch", under: ["desk", 0x8a5a2b, 24], floorY: -4, fallY: -3, light: 0xfff0d8, ground: 0x7a5a40,
+  const DESK = { cam: "chase", sky: "studio", bg: 0x2a2038, topTex: "paper", sideTex: "pages", under: ["desk", 0x8a5a2b, 24], floorY: -4, fallY: -3, light: 0xfff0d8, ground: 0x7a5a40,
     decor: { 1: ["mug", 0.62, 2], 2: ["paintjar", 0.9, 1.6], 3: ["inkjar", 0.9, 1.6], 4: ["books", 0.6, 0.9], 5: ["pencil_log", 0.75, 4.5], 6: ["pencil_red", 0.75, 4.5], 7: ["lamp", 0.8, 0.3], 8: ["sharpener", 1.1, 0.8], 9: ["pencil_blue", 0.75, 4.5], 0: ["tack", 1, 1.1] } };
   const C = [];
 
@@ -42,14 +42,14 @@
     ] });
 
   /* ================= 2. STAR SCRAP ================= */
-  const SCRAP = { cam: "chase", sky: "space", bg: 0x0a0a22, topTex: "scrap", sideTex: "scrap", floorY: -9, fallY: -5, light: 0xd8e0ff, ground: 0x504070, tile: 8,
+  const SCRAP = { cam: "chase", sky: "space", bg: 0x0a0a22, topTex: "scrap", sideTex: "metal", floorY: -9, fallY: -5, light: 0xd8e0ff, ground: 0x504070, tile: 8,
     decor: { 1: ["junk", 1.2, 1.4], 2: ["asteroid", 1.1, 1.4], 3: ["barrier", 0.8, 0.9], 4: ["canyonrock", 1, 2.5] } };
   C.push({ name: "Star Scrap", kind: "Space shooter, speeder chase, duel", world: "world-02", music: "space",
     blurb: "A space movie world of junk and scrap. Fly the two-seat starfighter, race the canyon and face the Scrap Baron.",
     levels: [
       { id: "2-1", name: "Two-Seat Starfighter", kind: "One flies, one shoots", mode: "space", page: 3, par: 90, cfg: { time: 75, goal: "scrapyard" } },
       { id: "2-2", name: "Canyon Speeder Chase", kind: "One steers, one swats", mode: "lane", page: 4, par: 80,
-        cfg: { vehicle: "speeder", hover: true, job: "swat", road: "scrap", side: "crosshatch", sideCol: 0xd89060, sky: "space", bg: 0x1a1030, fog: 0x4a3058, gcol: 0x805040, scenery: ["canyonrock", "canyonrock", "junk"], arches: true, len: 1500,
+        cfg: { vehicle: "speeder", hover: true, job: "swat", road: "scrap", side: "sand", sideCol: 0xf0b890, sky: "space", bg: 0x1a1030, fog: 0x4a3058, gcol: 0x805040, scenery: ["canyonrock", "canyonrock", "junk"], arches: true, len: 1500,
           seats: [[0, 0.8, -0.25], [0, 0.85, 0.5]], hscale: 0.7, icon: "s-speeder", tipFace: "s-speeder",
           tipText: "The canyon! The DRIVER steers around the rocks. The RIDER swats ink bats: point the stick at the bat's side and press [A]. Press [T] to swap seats." } },
       { id: "2-3", name: "Light Sword Duel", kind: "Rick shields, Courtnee swings", mode: "grid", par: 110,
@@ -67,7 +67,7 @@
     ] });
 
   /* ================= 3. THE KINGDOM OF INKMOOR ================= */
-  const KING = { cam: "top", crystalTime: 8, sky: "kingdom", bg: 0x7ab8e8, topTex: "dungeon", sideTex: "dungeon", floorY: -3, fallY: -2, liquid: 0x3f8fd8, liquidY: -0.5, light: 0xffffff, ground: 0x607050, hp: 5, tile: 6,
+  const KING = { cam: "top", crystalTime: 8, sky: "kingdom", bg: 0x7ab8e8, topTex: "dungeon", sideTex: "brick", floorY: -3, fallY: -2, liquid: 0x3f8fd8, liquidY: -0.5, light: 0xffffff, ground: 0x607050, hp: 5, tile: 6,
     foes: { e: ["k-slime", "walk", 1.3], b: ["k-bat", "bat", 1.3], m: ["k-mushroom", "spit", 1.5], a: ["k-skeleton", "walk", 1.7] },
     decor: { 1: ["tree", 0.9, 0], 2: ["torch", 1, 0], 3: ["pillar", 0.9, 3], 9: ["rock", 1.15, 1.5], 6: ["sign", 1, 0], 7: ["fence", 1, 1], 8: ["water_lily", 1, 0], 4: ["house", 0.8, 0], 5: ["tower", 0.8, 0] } };
   C.push({ name: "The Kingdom of Inkmoor", kind: "Top-down sword and dungeon adventure", world: "world-03", music: "kingdom",
@@ -142,21 +142,21 @@
     levels: [
       { id: "6-1", name: "Eli's Relay", kind: "Foot race relay", mode: "relay", page: 11, par: 60, cfg: {} },
       { id: "6-2", name: "Felix's Two-Seat Kart", kind: "One drives, one pumps the turbo", mode: "lane", par: 80,
-        cfg: { vehicle: "kart", job: "pump", road: "dungeon", side: "grass", sky: "kingdom", fog: 0xbfe0f5, scenery: ["tree", "tree", "house"], scenScale: 0.7, rock: "cone", rockScale: 2, len: 1700, goalText: "Felix's kart race", speed: 29, seats: [[0, 0.3, -0.2], [0, 0.45, 0.55]], hscale: 0.62, icon: "sk-felix", tipFace: "sk-felix",
+        cfg: { vehicle: "kart", job: "pump", road: "road", roadRep: [1, 33], side: "grass", sky: "kingdom", fog: 0xbfe0f5, scenery: ["tree", "tree", "house"], scenScale: 0.7, rock: "cone", rockScale: 2, len: 1700, goalText: "Felix's kart race", speed: 29, seats: [[0, 0.3, -0.2], [0, 0.45, 0.55]], hscale: 0.62, icon: "sk-felix", tipFace: "sk-felix",
           tipText: "Felix's kart race! The DRIVER steers. The RIDER taps [A] when it says TAP to fill the turbo, and throws pies with [B] at karts ahead. Press [T] to swap seats." } },
       { id: "6-3", name: "Karah's Duet", kind: "Bass and keytar", mode: "stage", par: 80,
-        cfg: { act: "band", bpm: 120, beats: 96, seed: 23, band: ["sk-karah"], art: ["sk-karah", "sk-karah"], names: ["Rick: bass", "Courtnee: keytar"], word: "Groove", look: { sky0: "#3a1a6a", sky1: "#b03a8a", crowd: ["sk-eli", "sk-felix", "sk-oliver", "sk-laurel", "sk-dog"] },
+        cfg: { act: "band", bpm: 120, beats: 96, seed: 23, band: ["sk-karah"], art: ["sk-karah", "sk-karah"], names: ["Rick: bass", "Courtnee: keytar"], word: "Groove", look: { sky0: "#3a1a6a", sky1: "#b03a8a", back: "world-06", crowd: ["sk-eli", "sk-felix", "sk-oliver", "sk-laurel", "sk-dog"] },
           tipText: "Karah counts you in: one, two, three, four! Rick plays bass, Courtnee plays keytar. Press [A] and [B] when your notes reach the line." } },
       { id: "6-4", name: "Oliver's Story", kind: "Take turns wrecking a story", mode: "story", page: 12, par: 60, cfg: { tale: 0 } },
       { id: "6-5", name: "Laurel's Van Dash", kind: "One drives, one works the door", mode: "lane", boss: true, par: 110,
         post: [["story-14", "And then they all drew together on one giant sheet of paper, Rick and his sketchbook kids, while Courtnee held the lamp. Nobody wanted to stop."],
           ["story-15", "But when they looked up, almost everything was blank. Only a small island of color was left, and a wave of ink was rising all around it."]],
-        cfg: { vehicle: "van", job: "door", road: "dungeon", side: "grass", sky: "kingdom", fog: 0xbfe0f5, scenery: ["house", "tree", "house"], scenScale: 0.8, rock: "barrier", rockScale: 1.3, len: 1650, speed: 27, sparse: 1.5, seats: [[-0.45, 1.05, -1.0], [0.45, 1.05, -1.0]], hscale: 0.55, icon: "sk-laurel", tipFace: "sk-laurel",
+        cfg: { vehicle: "van", job: "door", road: "road", roadRep: [1, 33], side: "grass", sky: "kingdom", fog: 0xbfe0f5, scenery: ["house", "tree", "house"], scenScale: 0.8, rock: "barrier", rockScale: 1.3, len: 1650, speed: 27, sparse: 1.5, seats: [[-0.45, 1.05, -1.0], [0.45, 1.05, -1.0]], hscale: 0.55, icon: "sk-laurel", tipFace: "sk-laurel",
           tipText: "Laurel's van! Pick up everybody. DRIVER: pull over to the green stop and slow down with [B]. RIDER: hold [A] to open the door while you roll through the stop." } }
     ] });
 
   /* ================= 7. THE BLANK PAGES ================= */
-  const BLANK = { sky: "blank", bg: 0xf4f0e8, topTex: "paper", sideTex: "paper", floorY: -9, fallY: -5, light: 0xffffff, ground: 0xd8d0c0, fog: 0xf4f0e8, drawLife: 26 };
+  const BLANK = { sky: "blank", bg: 0xf4f0e8, topTex: "gridpaper", sideTex: "pages", floorY: -9, fallY: -5, light: 0xffffff, ground: 0xd8d0c0, fog: 0xf4f0e8, drawLife: 26 };
   C.push({ name: "The Blank Pages", kind: "The game keeps changing", world: "world-07", music: "blank",
     blurb: "The Blot has erased almost everything. The kind of game switches every minute, and Rick has to draw the world back.",
     levels: [
@@ -195,7 +195,7 @@
           map: ["0000000000000", "0000000000000", "0000000000000", "0000000000000", "0000000000000", "0000000000000", "0000000000000", "0000000000000", "0000000000000"],
           obj: ["             ", "             ", "      E      ", "             ", "             ", " s    h    s ", "             ", "    R   C    ", "             "] }) },
       { id: "8-3", name: "Lullaby for a Blot", kind: "Sing it to sleep", mode: "stage", par: 80,
-        cfg: { act: "band", bpm: 104, beats: 84, seed: 47, band: ["blot-face"], word: "Lullaby", look: { sky0: "#0e0e1c", sky1: "#2a2a5a", curtain: "ink", crowd: ["ink-drop", "ink-bat", "ink-spider", "ink-bottle"] }, tipText: "Even a Great Blot gets sleepy. Play it a lullaby: [A] and [B] when your notes reach the line." } },
+        cfg: { act: "band", bpm: 104, beats: 84, seed: 47, band: ["blot-face"], word: "Lullaby", look: { sky0: "#0e0e1c", sky1: "#2a2a5a", back: "world-08", curtain: "ink", crowd: ["ink-drop", "ink-bat", "ink-spider", "ink-bottle"] }, tipText: "Even a Great Blot gets sleepy. Play it a lullaby: [A] and [B] when your notes reach the line." } },
       { id: "8-B", name: "The Last Panel", kind: "Final boss", boss: true, mode: "lastpanel", page: 13, par: 120,
         parts: [{ mode: "lastpanel", name: "The line", cfg: {} }, { mode: "finale", name: "The last page", music: "menu", cfg: {} }],
         post: function () { const e = R.ENDINGS[R.S.ending2] || R.ENDINGS.home; return [["story-18", "One pencil line, drawn together, and the Great Blot shrank down to a small, friendly puddle with big eyes. It only ever wanted to be in the story. So they gave it a bottle to sit in, and a tiny pencil."],
@@ -214,7 +214,7 @@
       cfg: Object.assign({}, SCRAP, { oneCam: true, zoom: 1.2, rick: ["poke"], court: ["knight"], map: ARENA, obj: ["1     4     2", "             ", "   3     3   ", "             ", "             ", "             ", "   3     3   ", "    R   C    ", "2           1"],
         waves: [[["j", 3, 1], ["j", 9, 1], ["j", 6, 1]], [["j", 2, 1], ["j", 6, 1], ["j", 10, 1], ["j", 4, 2]], [["j", 1, 2], ["j", 4, 1], ["j", 8, 1], ["j", 11, 2], ["j", 6, 2]]] }) },
     { id: "speeder", name: "Speeder Dash", kind: "Canyon race", need: 2, mode: "lane", music: "space", tip: "Race through the canyon! Steer around the rocks, hit the green boost pads.",
-      cfg: { vehicle: "speeder", hover: true, road: "scrap", side: "crosshatch", sideCol: 0xd89060, sky: "space", bg: 0x1a1030, fog: 0x4a3058, scenery: ["canyonrock", "junk"], len: 1100, half: 10, seats: [[0, 0.8, -0.1]], hscale: 0.7 } },
+      cfg: { vehicle: "speeder", hover: true, road: "scrap", side: "sand", sideCol: 0xf0b890, sky: "space", bg: 0x1a1030, fog: 0x4a3058, scenery: ["canyonrock", "junk"], len: 1100, half: 10, seats: [[0, 0.8, -0.1]], hscale: 0.7 } },
     { id: "bush", name: "Bush Bash", kind: "Cut the most bushes", need: 3, mode: "grid", music: "kingdom", tip: "45 seconds. Swing with [A], cut bushes and smash pots for ink!",
       cfg: Object.assign({}, KING, { topTex: "grass", timeLimit: 45, oneCam: true, zoom: 1.2, rick: ["shield"], court: ["pot"], map: ["3333333333333", "3000000000003", "3000000000003", "3000000000003", "3000000000003", "3000000000003", "3000000000003", "3000000000003", "3333333333333"],
         obj: ["1  1  1  1  1", " xxoxx xxoxx ", " x x o x x x ", " xox x x xox ", " x x e x x x ", " xxo x x oxx ", " x x o x x x ", "    R   C    ", "             "] }) },
@@ -226,7 +226,7 @@
     { id: "dream", name: "Dream Dash", kind: "Race on a melting page", need: 5, mode: "comic", music: "comic", cfg: { rule: "race", melt: true, dream: true, time: 60, versus: true, bothDraw: true, title: "DREAM DASH", recipe: "F6 Fi8 G3 Fi8 G4 Fi8 U2 Fi8 G3 Fi8 D2 Fi8 G4 Fi8 T", tipText: "The page melts where you step. Do not stop running!" } },
     { id: "sprint", name: "Hundred Metre Sprint", kind: "Tap as fast as you can", need: 6, mode: "relay", music: "sparks", cfg: {} },
     { id: "kart", name: "Kart Sprint", kind: "Kart race", need: 6, mode: "lane", music: "sparks", tip: "Kart race! Steer around the cones and grab the boost pads.",
-      cfg: { vehicle: "kart", road: "dungeon", side: "grass", sky: "kingdom", fog: 0xbfe0f5, scenery: ["tree", "house"], scenScale: 0.7, rock: "cone", rockScale: 2, len: 1200, half: 10, seats: [[0, 0.3, -0.2]], hscale: 0.62 } }
+      cfg: { vehicle: "kart", road: "road", roadRep: [1, 33], side: "grass", sky: "kingdom", fog: 0xbfe0f5, scenery: ["tree", "house"], scenScale: 0.7, rock: "cone", rockScale: 2, len: 1200, half: 10, seats: [[0, 0.3, -0.2]], hscale: 0.62 } }
   ];
 
   /* ================= THE SKETCHBOOK ================= */

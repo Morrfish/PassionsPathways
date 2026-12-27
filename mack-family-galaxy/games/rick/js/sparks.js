@@ -43,8 +43,14 @@
     }
     function render(g, W, H) {
       const sky = R.img("sky-kingdom"); g.fillStyle = "#8fd0f5"; g.fillRect(0, 0, W, H); if (R.ok(sky)) g.drawImage(sky, 0, 0, W, 400);
-      g.fillStyle = SB().pat(g, "grass", "#4fae4a"); g.fillRect(0, 380, W, H - 380);
       const lead = vs ? Math.max(run[0].d, run[1].d) : run[0].d, PX = 26, camD = lead - (W * 0.35) / PX, sx = d => (d - camD) * PX;
+      if (R.dress) { if (R.have("bg-stadium")) R.dress.cover(g, "bg-stadium", 0, 0, W, 400); R.dress.layer(g, "par-hills", camD * PX, 0.2, 196, 200, W); }
+      g.fillStyle = SB().pat(g, "grass", "#4fae4a"); g.fillRect(0, 380, W, H - 380);
+      // a white rail fence and bunting between the crowd and the track
+      g.strokeStyle = "#22264a"; g.lineWidth = 2; for (let x = -((camD * PX * 0.6) % 46); x < W; x += 46) { g.fillStyle = "#fffaf0"; g.fillRect(x, 392, 8, 44); g.strokeRect(x, 392, 8, 44); }
+      g.fillStyle = "#fffaf0"; g.fillRect(0, 400, W, 7); g.fillRect(0, 418, W, 7); g.fillStyle = "rgba(34,38,74,.5)"; g.fillRect(0, 407, W, 2); g.fillRect(0, 425, W, 2);
+      for (let x = -((camD * PX * 0.6) % 60), k = Math.floor(camD * PX * 0.6 / 60); x < W; x += 60, k++) { g.fillStyle = ["#e2504a", "#f2c21b", "#3f8fd8", "#6dc45a", "#9b5fd0"][((k % 5) + 5) % 5]; g.beginPath(); g.moveTo(x, 372); g.lineTo(x + 44, 372); g.lineTo(x + 22, 398); g.closePath(); g.fill(); g.stroke(); }
+      g.strokeStyle = "#22264a"; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 372); g.lineTo(W, 372); g.stroke();
       g.fillStyle = "#c8553a"; g.fillRect(0, 440, W, 200); g.strokeStyle = "#fff"; g.lineWidth = 4; [440, 506, 572, 640].forEach(y => { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); });
       for (let d = Math.floor(camD / 10) * 10; d < camD + W / PX + 10; d += 10) { const x = sx(d); g.fillStyle = "rgba(255,255,255,.7)"; g.fillRect(x, 440, 3, 200); if (d % 100 === 0 && d > 0 && d <= total) { g.fillStyle = d >= total ? "#1b1b22" : "#f2c21b"; g.fillRect(x - 6, 440, 12, 200); SB().label(g, d >= total ? "FINISH" : "PASS!", x, 425, 30, "#fff"); } }
       ["sk-karah", "sk-felix", "sk-oliver", "sk-laurel", "sk-dog"].forEach((n, i) => R.draw(g, n, sx(Math.floor(camD / 40) * 40 + 20 + i * 14) % (W + 200), 420 + (i % 2) * 8 - Math.abs(Math.sin(t * 6 + i)) * 10, 120));
