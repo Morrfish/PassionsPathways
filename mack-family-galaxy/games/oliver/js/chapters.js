@@ -4,6 +4,8 @@
 // Words are kept in G.w under their key, so later steps (and later chapters) can use them again.
 'use strict';
 var CHAPTERS = [null];
+// the page before chapter 1, shown when a new story starts
+var OPENING = 'It was a quiet morning in the Kingdom of Maybe. Uncle Courtnee opened his big storybook, cleared his throat, and began to read. There was just one problem. Somebody had left blanks all over the story...';
 function WD(k){ return G.w[k]; }
 function npcPos(id){ for(var i = 0; i < npcs.length; i++) if(npcs[i].id === id) return npcs[i]; }
 function ensureWords(o){ for(var k in o) if(!G.w[k]){ G.w[k] = pick(Object.keys(WORDS[o[k]])); G.wt[k] = o[k]; } }
@@ -26,7 +28,7 @@ var MEADOW_RING = [0, 1, 2, 3, 4, 5, 6, 7].map(function(k){ var a = k*Math.PI/4 
 
 // ================= 1. ONCE UPON A WHOOPS =================
 CHAPTERS[1] = {title:'Once Upon a Whoops', place:'village', sky:'day', start:[0, 139], face:0,
-  intro:'It was a quiet morning in the Kingdom of Maybe. Uncle Courtnee opened his big storybook, cleared his throat, and began to read. There was just one problem. Somebody had left blanks all over the story...',
+  intro:'The story began in a sleepy little village, on a morning when nothing at all was supposed to go wrong. Oliver was still in bed. The story, however, was already wide awake...',
   steps:[
     {blank:{text:'Once upon a time, in the Kingdom of Maybe, a boy named Oliver woke up feeling very {feel}.', blanks:{feel:['mod', ['giant', 'tiny', 'sparkly', 'bouncy', 'ghostly', 'sleepy', 'stinky', 'backwards', 'polite', 'fiery']]}}, then:function(){ G.feel = WD('feel'); }},
     {goal:'Find Rick the blacksmith at his forge', at:function(){ return npcPos('rick'); }, say:'Every hero needs something to swing. Rick the blacksmith would know what to do.', talk:{rick:'Morning, Oliver! Feeling {feel} today, I hear. Every hero needs something to swing. Let me see what I have in the back...'}, done:function(){ return ST.v.talk_rick; }},

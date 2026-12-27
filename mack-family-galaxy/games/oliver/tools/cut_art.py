@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Cut ChatGPT's pictures for "Oliver and the Story That Wouldn't Behave" into the webp files the game loads.
-Usage: python3 tools/cut_art.py <folder with Oliver's PNGs> <library art folder (courtnee-costumes-a/b.png)> <game folder>
-Writes <game>/sprites/*.webp, <game>/tex/*.webp and <game>/sprites/have.js (the list of every picture that exists).
+Usage: python3 tools/cut_art.py <folder with Oliver's PNGs> <library art folder (courtnee-costumes-a/b.png)> <game folder> [<folder with the round 2 story pictures>]
+Writes <game>/sprites/*.webp, <game>/tex/*.webp and <game>/sprites/have.js (the list of every picture that exists,
+and where the blank word card sits in each story picture).
+ONLY=story in the environment cuts just the story pictures (story-00..13) and rewrites have.js.
 
 Sheets are cut by finding the empty gaps between the drawings (the grids ChatGPT makes are never quite
 even), then each cell is trimmed to its alpha bounding box. Faint haze (low alpha) is removed first."""
@@ -10,6 +12,7 @@ import numpy as np
 from PIL import Image
 
 src, lib, game = sys.argv[1], sys.argv[2], sys.argv[3]
+src2 = sys.argv[4] if len(sys.argv) > 4 else src
 SPR, TEX = os.path.join(game, "sprites"), os.path.join(game, "tex")
 os.makedirs(SPR, exist_ok=True); os.makedirs(TEX, exist_ok=True)
 made = []
@@ -104,6 +107,82 @@ def trimmed(name, out, height=None, width=None):
     bb = im.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox()
     save(im.crop(bb), out, height=height, width=width)
 
+# ---------- story pictures (round 2) ----------
+# Seven of them hold a blank parchment card with a big "?": the game writes the word Oliver picked on it.
+# For each: E = the box around the "?" (left, top, right, bottom) that gets wiped clean, T = where the word
+# goes (middle x, middle y, width, height, tilt in degrees), all measured on the 1536 x 1024 picture.
+# grow = how far past the purple to wipe (covers a gold outline), gold = also wipe gold marks inside E.
+STORY_CARDS = {
+    1:  dict(E=(915, 325, 1145, 660), T=(1050, 500, 235, 350, -3), grow=7),
+    2:  dict(E=(850, 300, 1070, 595), T=(970, 450, 360, 270, -1), grow=12),
+    3:  dict(E=(415, 560, 750, 820), T=(587, 690, 300, 225, 2), grow=12, gold=True),
+    4:  dict(E=(450, 195, 705, 545), T=(580, 368, 355, 320, -9), grow=7),
+    5:  dict(E=(706, 440, 934, 556), T=(820, 498, 224, 106, 0), grow=6, gold=True),
+    10: dict(E=(410, 160, 700, 585), T=(555, 372, 430, 425, 0), grow=7),
+    12: dict(E=(690, 132, 905, 380), T=(782, 265, 440, 205, -3), grow=12),
+}
+STORY_W = 1024
+
+def wipe_mark(im, E, grow, gold):
+    """Paint the "?" out of the card: find the purple (and gold) pixels inside E, grow that a little, and
+    fill it with parchment blended in from the clean pixels around it. Returns the patch (RGBA, E-sized)."""
+    from PIL import ImageFilter
+    a = np.asarray(im.convert("RGB").crop(E)).astype(np.float32)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    mark = (g < r * 0.66) & (b > g * 0.9)                       # purple
+    if gold: mark |= (b < r * 0.5) & (g < r * 0.86)             # gold bursts and leaves
+    m = Image.fromarray((mark * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(2 * grow + 1))
+    mask = np.asarray(m) > 0
+    mask[:2] = mask[-2:] = False; mask[:, :2] = mask[:, -2:] = False
+    ring = (np.asarray(m.filter(ImageFilter.MaxFilter(7))) > 0) & ~mask
+    ry, rx = np.nonzero(ring); rc = a[ry, rx]
+    med = np.median(rc, axis=0); ok = np.abs(rc - med).sum(axis=1) < 110   # drop anything that is not parchment
+    ry, rx, rc = ry[ok], rx[ok], rc[ok]
+    my, mx = np.nonzero(mask); out = a.copy()
+    for i in range(0, len(my), 4000):
+        d2 = (my[i:i + 4000, None] - ry[None]) ** 2 + (mx[i:i + 4000, None] - rx[None]) ** 2
+        w = 1.0 / np.maximum(d2, 1.0) ** 1.5
+        out[my[i:i + 4000], mx[i:i + 4000]] = (w[..., None] * rc[None]).sum(axis=1) / w.sum(axis=1)[:, None]
+    rng = np.random.default_rng(7)                               # a little paper grain so the fill is not flat
+    grain = np.asarray(Image.fromarray((rng.normal(0, 1, mask.shape) * 40 + 128).clip(0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.6))).astype(np.float32) - 128
+    out[mask] += grain[mask][:, None] * 0.6
+    alpha = Image.fromarray((mask * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(2))
+    patch = Image.fromarray(out.clip(0, 255).astype(np.uint8), "RGB").convert("RGBA"); patch.putalpha(alpha)
+    return patch
+
+def story():
+    """story-00..13: whole pictures, plus story-NN-card (the wiped patch) for the ones with a word card.
+    Returns {chapter: [patch x, y, w, h, word x, y, w, h, tilt]} with every number a percent of the picture."""
+    cards = {}
+    for i in range(14):
+        p = os.path.join(src2, "story-%02d.png" % i)
+        if not os.path.exists(p): p = os.path.join(src, "story-%02d.png" % i)
+        if not os.path.exists(p): print("MISSING story-%02d" % i); continue
+        im = Image.open(p).convert("RGB"); W, H = im.size
+        save(im, "story-%02d" % i, width=STORY_W, q=78, rgb=True)
+        c = STORY_CARDS.get(i)
+        if not c: continue
+        E = c["E"]; patch = wipe_mark(im, E, c.get("grow", 7), c.get("gold", False))
+        k = STORY_W / W
+        save(patch.resize((round(patch.width * k), round(patch.height * k)), Image.LANCZOS), "story-%02d-card" % i, q=86)
+        tx, ty, tw, th, ta = c["T"]
+        cards[i] = [round(v, 2) for v in (E[0] * 100 / W, E[1] * 100 / H, (E[2] - E[0]) * 100 / W, (E[3] - E[1]) * 100 / H,
+                                           (tx - tw / 2) * 100 / W, (ty - th / 2) * 100 / H, tw * 100 / W, th * 100 / H)] + [ta]
+    return cards
+
+def write_have(cards):
+    names = sorted([f[:-5] for f in os.listdir(SPR) if f.endswith(".webp")] + ["tex/" + f[:-5] for f in os.listdir(TEX) if f.endswith(".webp")])
+    with open(os.path.join(SPR, "have.js"), "w") as f:
+        f.write("// made by tools/cut_art.py: every picture that exists (the game only ever asks for these)\n")
+        f.write("window.OLIVER_HAVE = " + repr(names).replace("'", '"') + ";\n")
+        f.write("// the blank word card in each story picture, in percent of the picture:\n")
+        f.write("// chapter: [patch left, top, width, height,  word box left, top, width, height, tilt in degrees]\n")
+        f.write("window.OLIVER_CARDS = {" + ", ".join("%d:%s" % (k, repr(v)) for k, v in sorted(cards.items())) + "};\n")
+    return names
+
+if os.environ.get("ONLY") == "story":
+    print(len(write_have(story())), "pictures in have.js"); sys.exit()
+
 CRE = ["dragon", "goblin", "chicken", "troll", "slime", "skeleton", "frog", "llama", "penguin", "sheep", "robot", "crab"]
 MOD = ["giant", "tiny", "sparkly", "grumpy", "sleepy", "bouncy", "stinky", "ghostly", "fiery", "frozen", "polite", "backwards"]
 THI = ["sword", "rubberchicken", "spatula", "trombone", "noodle", "wand", "fishingpole", "umbrella", "baguette", "mop", "boomerang", "sandwich"]
@@ -156,9 +235,7 @@ for n in ["day", "sunset", "night", "storm", "paper"]:
     if not os.path.exists(p): print("MISSING sky-" + n); continue
     save(Image.open(p).convert("RGB").resize((2048, 1024), Image.LANCZOS), "sky-" + n, q=78, folder=TEX, rgb=True)
 
-with open(os.path.join(SPR, "have.js"), "w") as f:
-    f.write("// made by tools/cut_art.py: every picture that exists (the game only ever asks for these)\n")
-    f.write("window.OLIVER_HAVE = " + repr(sorted(made)).replace("'", '"') + ";\n")
+made = write_have(story())
 # Pictures used inside the 3D view cannot be read from file:// pages (the browser blocks it), so they are
 # also packed as data URLs into sprites/pack.js. index.html only loads that file when opened from disk.
 import base64

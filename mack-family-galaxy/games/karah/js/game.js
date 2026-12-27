@@ -64,7 +64,7 @@
     hudCache = {};
     KG.bg($("venueBg"), "sprites/venue-0" + (venue + 1));
     St.setVenue(venue);
-    St.setBand({ player: ch.id, rival: g.rival }).then(function () { if (G.on && !g.done) St.anim("Play"); });
+    St.setBand({ player: ch.id, rival: g.rival }); St.anim("Play");
     St.setHighway(lanes, KG.save.skin, !!ch.keys);
     St.resize();
     A.init();
@@ -103,6 +103,7 @@
     var top = Math.max(r.top + 20, r.y - Math.min(120, Hh * 0.18));
     pads.style.left = r.left + "px"; pads.style.width = r.width + "px"; pads.style.top = top + "px"; pads.style.height = (Hh - top) + "px";
     $("judge").style.top = (r.y - 110) + "px";
+    St.layoutBand();
     var sp = $("spBtn"), portrait = Hh > window.innerWidth * 1.05;
     sp.style.top = portrait ? (top - sp.offsetHeight - 10) + "px" : ""; sp.style.bottom = portrait ? "auto" : "";
   }
@@ -153,7 +154,7 @@
     g.rock = Math.min(1, g.rock + [0.035, 0.028, 0.022, 0.02][g.diff]);
     var pn = g.built.parts[g.part][n.pi], v = A.hit(pn, n.dur, n.twin);
     if (n.dur > 0) { n.holding = true; hold[n.lane] = { n: n, v: v, until: n.t + n.dur }; }
-    St.spark(n.lane, perfect);
+    St.spark(n.lane, perfect); St.strum();
     judge(perfect ? "Perfect!" : Math.abs(d) < 0.09 ? "Great!" : d < 0 ? "Early" : "Late", perfect ? "p" : "g");
     if (n.star && n.starEnd && !g.phraseBad[n.star]) {
       g.spFill = Math.min(1, g.spFill + 0.25); A.sfx("phrase");
@@ -170,7 +171,7 @@
     n.missed = true; g.misses++; g.streak = 0; g.groove = 0; g.mult = 1;
     if (n.star) g.phraseBad[n.star] = true;
     g.rock = Math.max(0, g.rock - [0.03, 0.04, 0.05, 0.06][g.diff] * (g.hits + g.misses < 10 ? 0.3 : 1));
-    A.miss(); judge("Miss", "m");
+    A.miss(); judge("Miss", "m"); St.miss();
   }
   var judgeEl, judgeTimer = 0;
   function judge(txt, cls) { judgeEl = judgeEl || $("judge"); judgeEl.textContent = txt; judgeEl.className = cls + " show"; judgeTimer = 0.45; }
@@ -227,7 +228,7 @@
     St.frame(dt, frameState());
   };
   function frameState() {
-    return { tv: g.tv, chart: g.chart, first: g.first, look: g.D.look, pressed: pressed, sp: g.sp, energy: g.energy, beat: g.tv / g.spb, spb: g.spb, turn: g.turn };
+    return { tv: g.tv, chart: g.chart, first: g.first, look: g.D.look, pressed: pressed, sp: g.sp, energy: g.energy, beat: g.tv / g.spb, spb: g.spb, turn: g.turn, streak: g.streak };
   }
   function drawHud(tv) {
     setText("hudScore", KG.fmt(g.score));

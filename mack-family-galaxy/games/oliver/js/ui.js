@@ -10,7 +10,7 @@ function caption(s, t){ cap_ = {s:s, t:t || 5}; SFX.teller(); }
 function blankOn(){ return $('blank').classList.contains('on'); }
 function dlgOn(){ return $('dlg').classList.contains('on'); }
 function syncPause(){ paused = !!(curOv || blankOn() || dlgOn() || MG); if(paused){ for(var k in IN) IN[k] = 0; if(document.exitPointerLock && document.pointerLockElement) document.exitPointerLock(); } }
-function show(id){ ['title', 'chsel', 'intro', 'book', 'pause', 'places', 'custom', 'cost', 'name', 'end'].forEach(function(k){ $(k).classList.toggle('on', k === id); }); curOv = id; camFace = id === 'custom' ? 1 : 0; syncPause(); focusFirst(); }
+function show(id){ ['title', 'open', 'chsel', 'intro', 'book', 'pause', 'places', 'custom', 'cost', 'name', 'end'].forEach(function(k){ $(k).classList.toggle('on', k === id); }); curOv = id; if(id){ var wl = $(id).querySelectorAll('.wc'); for(var wi = 0; wi < wl.length; wi++) fitCard(wl[wi]); } camFace = id === 'custom' ? 1 : 0; syncPause(); focusFirst(); }
 function mode(){ if(MG) return 'mini'; if(blankOn()) return 'blank'; if(dlgOn()) return 'dlg'; if(curOv) return 'menu'; return 'play'; }
 
 // ---------- moving around menus with keys or a controller ----------
@@ -269,11 +269,25 @@ function drawHud(dt){
 
 // ---------- the storybook ----------
 var BK = {src:null, n:1, end:false};
+// A story picture, whole, in a .pic box. Some story pictures hold a blank card with a "?": once Oliver has
+// picked the word that belongs there, the "?" is wiped (story-NN-card) and the word is written on the card.
+var CARD_KEYS = {1:['c1', 'm1'], 2:['c2', 'm2b'], 3:['ride3'], 4:['c4', 'm4'], 5:['gift5'], 10:['c10b'], 12:['f_c', 'f_m1', 'f_m2']}, CARDS = window.OLIVER_CARDS || {};
+function pc(v){ return (+v).toFixed(2) + '%'; }
+function setPic(el, name, n, s_){ el.style.backgroundImage = have(name) ? 'url(' + src(name) + ')' : ''; el.innerHTML = '';
+  var k = CARD_KEYS[n], c = CARDS[n], w = s_ && s_.w, wt = s_ && s_.wt; if(!k || !c || !w || !w[k[0]] || !have(name + '-card') || name.indexOf('story') !== 0) return;
+  var noun = W_(wt[k[0]], w[k[0]]), mods = k.slice(1).filter(function(q){ return w[q]; }).map(function(q){ return W_(wt[q], w[q]).n; }), row = c[7]*2/(c[6]*3) < .6, ic = noun.ic && have(noun.ic) && c[7] > 15;
+  el.innerHTML = '<img class="wipe" alt="" src="' + src(name + '-card') + '" style="left:' + pc(c[0]) + ';top:' + pc(c[1]) + ';width:' + pc(c[2]) + ';height:' + pc(c[3]) + '">' +
+    '<div class="wc' + (row ? ' row' : '') + '" style="left:' + pc(c[4]) + ';top:' + pc(c[5]) + ';width:' + pc(c[6]) + ';height:' + pc(c[7]) + ';transform:rotate(' + c[8] + 'deg)">' + (ic ? '<img alt="" src="' + src(noun.ic) + '">' : '') + '<span>' + (mods.length ? '<i>' + mods.join(', ') + '</i>' : '') + noun.n + '</span></div>';
+  var wc = el.lastChild, im = wc.querySelector('img'); fitCard(wc); if(im && !im.complete) im.onload = function(){ fitCard(wc); }; }
+// the biggest letters that keep every word whole inside the card; sized in frame widths so it follows the screen
+function fitCard(wc){ if(!wc.clientHeight) return; var fw = $('frame').clientWidth || 960, sp = wc.querySelector('span'), fs = wc.clientHeight*.6/fw*100, ok = function(){ return wc.scrollWidth <= wc.clientWidth && wc.scrollHeight <= wc.clientHeight && sp.scrollWidth <= sp.clientWidth + 1; };
+  wc.style.fontSize = fs + 'cqw'; while(fs > .4 && !ok()){ fs *= .95; wc.style.fontSize = fs + 'cqw'; } }
+function storyPic(n){ var a = 'story-' + (n < 10 ? '0' : '') + n; return have(a) ? a : 'chapter-' + (n < 10 ? '0' : '') + n; }
 function pageHtml(src_, n){ var lines = (src_.pages[n] || []), title = (src_.titles && src_.titles[n]) || CHAPTERS[n].title;
   var body = lines.map(function(l){ return l.replace(/</g, '&lt;').replace(/\[\[(\w+)\|([^\]]*)\]\]/g, function(m, t, s){ return wordSpan(t, s); }); }).join(' ');
-  return '<small>CHAPTER ' + n + '</small><h3>' + title + '</h3>' + (have('chapter-' + (n < 10 ? '0' : '') + n) ? '<img alt="" src="' + src('chapter-' + (n < 10 ? '0' : '') + n) + '">' : '') + '<p>' + (body || '<i>This page is still blank. Play the chapter to fill it in!</i>') + '</p>'; }
+  return '<small>CHAPTER ' + n + '</small><h3>' + title + '</h3><p>' + (body || '<i>This page is still blank. Play the chapter to fill it in!</i>') + '</p>'; }
 function bookPages(s){ var out = []; for(var i = 1; i <= 12; i++) if(s.pages[i] && s.pages[i].length) out.push(i); return out; }
-function showStoryPage(n, fromEnd, src_){ BK.src = src_ || G; BK.n = n; BK.end = !!fromEnd; var bb = $('bookB'), bt = $('bookT'); bb.classList.toggle('art', have('storybook')); if(have('storybook')) bb.style.backgroundImage = 'url(' + src('storybook') + ')';
+function showStoryPage(n, fromEnd, src_){ BK.src = src_ || G; BK.n = n; BK.end = !!fromEnd; var bt = $('bookT'); if(have('tex/tex-paper')) bt.style.backgroundImage = 'url(tex/tex-paper.webp)'; setPic($('bookPic'), storyPic(n), n, BK.src);
   bt.innerHTML = pageHtml(BK.src, n); bt.style.fontSize = ''; show('book');
   var btns = $('bookBtns'), list = bookPages(BK.src), ix = list.indexOf(n), h = '';
   if(fromEnd) h = '<button class="btn nav first" id="bkNext">' + (n >= 12 ? 'The End' : 'Next chapter') + '</button>';
@@ -282,12 +296,12 @@ function showStoryPage(n, fromEnd, src_){ BK.src = src_ || G; BK.n = n; BK.end =
   if(fromEnd) $('bkNext').onclick = function(){ if(n >= 12) showEnding(); else playChapter(n + 1); };
   else { $('bkP').onclick = function(){ showStoryPage(list[ix - 1], false, BK.src); }; $('bkN').onclick = function(){ showStoryPage(list[ix + 1], false, BK.src); }; $('bkX').onclick = function(){ bookClose(); };
     if($('bkS')) $('bkS').onclick = function(){ var all = (G ? [G] : []).concat(META.books), k = (all.indexOf(BK.src) + 1) % all.length, s = all[k], pl = bookPages(s); showStoryPage(pl[0] || 1, false, s); msg('Story number ' + (s.no || '?')); }; }
-  // shrink the words until the whole chapter fits on the two pages
-  var fs = 100; var fit = function(){ while(fs > 46 && (bt.scrollWidth > bt.clientWidth + 2 || bt.scrollHeight > bt.clientHeight + 2)){ fs -= 4; bt.style.fontSize = fs + '%'; } }; fit(); var im = bt.querySelector('img'); if(im && !im.complete) im.onload = fit; focusFirst(); }
+  // shrink the words until the whole chapter fits on the page
+  var fs = 100; while(fs > 40 && (bt.scrollWidth > bt.clientWidth + 2 || bt.scrollHeight > bt.clientHeight + 2)){ fs -= 3; bt.style.fontSize = fs + '%'; } focusFirst(); }
 var bookBack = 'title';
 function openBook(from){ bookBack = from; var s = G || META.books[0]; if(!s){ openTalk('courtnee', 'The storybook is empty! Start a story and I will write down every silly word you pick.', [['Okay!', null]]); return; } var pl = bookPages(s); if(!pl.length && META.books.length){ s = META.books[0]; pl = bookPages(s); } showStoryPage(pl[pl.length - 1] || 1, false, s); }
 function bookClose(){ if(bookBack === 'pause') openPause(); else if(bookBack === 'end') showEnding(true); else menu(); }
-function archive(){ if(!G || G.arch || !bookPages(G).length) return; G.arch = 1; META.books = META.books.filter(function(b){ return b.no !== G.no; }); META.books.unshift({no:G.no, pages:G.pages, titles:G.titles}); META.books = META.books.slice(0, 6); lsSet('meta', META); }
+function archive(){ if(!G || G.arch || !bookPages(G).length) return; G.arch = 1; META.books = META.books.filter(function(b){ return b.no !== G.no; }); META.books.unshift({no:G.no, pages:G.pages, titles:G.titles, w:G.w, wt:G.wt}); META.books = META.books.slice(0, 6); lsSet('meta', META); }
 
 // ---------- menus ----------
 function btn(label, fn, cls){ var b = document.createElement('button'); b.className = 'btn nav ' + (cls || ''); b.textContent = label; b.onclick = function(){ audio(); fn(); }; return b; }
@@ -298,9 +312,12 @@ function menu(){ running = false; G = loadSave(); var t = $('tbtns'); t.innerHTM
   t.appendChild(btn('Storybook', function(){ openBook('title'); }, 'alt')); t.appendChild(btn('Costume hunt', function(){ openCost('title'); }, 'alt')); t.appendChild(btn('Dress Oliver', function(){ openCustom('title'); }, 'alt'));
   t.appendChild(btn('Sound: ' + (META.sound ? 'on' : 'off'), function(){ META.sound = !META.sound; lsSet('meta', META); menu(); }, 'alt sm'));
   hintText(); show('title'); }
-function newGame(){ archive(); G = fresh(); lsSet('meta', META); playChapter(1); }
+function newGame(){ archive(); G = fresh(); lsSet('meta', META); if(have('story-00')) openStory(); else playChapter(1); }
+// the very first page of a new story: Uncle Courtnee opens the book
+function openStory(){ running = false; setPic($('openPic'), 'story-00'); paper('open'); $('openH').textContent = 'Once upon a time...'; $('openP').textContent = OPENING; show('open'); $('openB').onclick = function(){ audio(); SFX.page(); playChapter(1); }; }
+function paper(id){ if(have('tex/tex-paper')) $(id).querySelector('.side').style.backgroundImage = 'url(tex/tex-paper.webp)'; }
 function contGame(){ if(G.done){ G.ch = 12; } if(G.step > 0){ running = true; startChapter(G.ch, G.step, true); show(null); } else playChapter(G.ch); }
-function playChapter(n){ var C_ = CHAPTERS[n], pic = 'chapter-' + (n < 10 ? '0' : '') + n, el = $('intro'); running = false; el.style.backgroundImage = have(pic) ? 'url(' + src(pic) + ')' : ''; $('introN').textContent = 'CHAPTER ' + n; $('introH').textContent = C_.title; $('introP').textContent = C_.intro; if(have('teller-0')){ $('introT').src = src('teller-0'); $('introT').hidden = false; } show('intro');
+function playChapter(n){ var C_ = CHAPTERS[n], pic = 'chapter-' + (n < 10 ? '0' : '') + n, el = $('intro'); running = false; setPic($('introPic'), pic); paper('intro'); $('introN').textContent = 'CHAPTER ' + n; $('introH').textContent = C_.title; $('introP').textContent = C_.intro; if(have('teller-0')){ $('introT').src = src('teller-0'); $('introT').hidden = false; } show('intro');
   $('introB').onclick = function(){ audio(); running = true; G.step = 0; startChapter(n, 0); show(null); SFX.page(); }; }
 function openChapters(){ var gr = $('chgrid'); gr.innerHTML = ''; for(var i = 1; i <= 12; i++){ (function(n){ var c = document.createElement('button'), ok = n <= G.maxCh, pic = 'chapter-' + (n < 10 ? '0' : '') + n; c.className = 'chc nav' + (ok ? '' : ' lock'); if(have(pic)) c.style.backgroundImage = 'url(' + src(pic) + ')'; c.innerHTML = '<i>' + n + '</i><b>' + (ok ? (G.titles[n] || CHAPTERS[n].title) : 'Not yet...') + '</b>'; c.onclick = function(){ if(!ok){ SFX.no(); return; } playChapter(n); }; gr.appendChild(c); })(i); } show('chsel'); }
 $('chX').onclick = menu;
@@ -326,15 +343,15 @@ function drawCustom(keep){ var c = META.custom, box = $('custB'), fi = navEl ? n
 function openCustom(from){ custBack = from; drawCustom(); show('custom'); }
 $('custX').onclick = function(){ if(custBack === 'pause'){ show(null); openPause(); } else menu(); };
 var costBack = 'title';
-function openCost(from){ costBack = from; var gr = $('costG'); gr.innerHTML = ''; COSTUMES.forEach(function(c, i){ var f = META.found.indexOf(i) >= 0, d = document.createElement('div'); d.className = 'cs' + (f ? '' : ' no'); d.innerHTML = (have('costume-' + i) ? '<img alt="" src="' + src('costume-' + i) + '">' : '') + (f ? '<b>' + c.n + '</b>' : '??? <br>' + c.hint); gr.appendChild(d); });
+function openCost(from){ costBack = from; var gr = $('costG'); gr.innerHTML = ''; COSTUMES.forEach(function(c, i){ var f = META.found.indexOf(i) >= 0, d = document.createElement('div'); d.className = 'cs' + (f ? '' : ' no'); d.innerHTML = (have('costume-' + i) ? '<img alt="" src="' + src('costume-' + i) + '">' : '') + (f ? '<b>' + c.n + '</b>' : '??? <br>' + c.hint); gr.appendChild(d); }); setPic($('costPic'), 'story-13'); paper('cost');
   $('costP').textContent = 'Uncle Courtnee is hiding all over the kingdom in his homemade space-movie costumes. Found: ' + META.found.length + ' of 12.' + (META.prize ? ' You won the space helmet!' : ' Find them all for a prize.'); show('cost'); }
 $('costX').onclick = function(){ if(costBack === 'pause'){ show(null); openPause(); } else menu(); };
-function showEnding(again){ var el = $('end'); if(!again){ G.done = 1; G.ch = 12; G.step = 0; archive(); lsSet('save', G); SFX.win(); } running = false; el.style.backgroundImage = have('ending') ? 'url(' + src('ending') + ')' : ''; if(have('teller-3')){ $('endT').src = src('teller-3'); $('endT').hidden = false; } $('endH').textContent = 'The End. (Maybe.)';
+function showEnding(again){ var el = $('end'); if(!again){ G.done = 1; G.ch = 12; G.step = 0; archive(); lsSet('save', G); SFX.win(); } running = false; setPic($('endPic'), 'ending'); paper('end'); if(have('teller-3')){ $('endT').src = src('teller-3'); $('endT').hidden = false; } $('endH').textContent = 'The End. (Maybe.)';
   $('endP').textContent = 'Uncle Courtnee closed the big storybook. "Well," he said, "that was the silliest story I ever told. Same time tomorrow, Oliver? I promise it will be completely different."';
   var b = $('endB'); b.innerHTML = ''; b.appendChild(btn('Read my storybook', function(){ openBook('end'); }, 'first')); b.appendChild(btn('Tell a new story', newGame, 'grn')); b.appendChild(btn('Back to the title', menu, 'alt')); show('end'); }
 
 // ---------- the loop ----------
-var last = 0, OPAQUE = {title:1, chsel:1, intro:1, book:1, cost:1, end:1, name:1};
+var last = 0, OPAQUE = {title:1, open:1, chsel:1, intro:1, book:1, cost:1, end:1, name:1};
 function frame(ts){
   requestAnimationFrame(frame);
   var dt = Math.min(.05, (ts - last)/1000 || .016); last = ts;

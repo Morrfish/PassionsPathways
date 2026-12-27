@@ -73,10 +73,30 @@ def grid(name, cols, rows, names, height, square=False, folder=SP):
                 sq.paste(cell, ((s - cell.width)//2, (s - cell.height)//2)); cell = sq
             save(cell, os.path.join(folder, n + ".webp"), height)
 
+def cells(name, cols, rows):
+    """Every cell of a sheet as (picture cut to its edges, (x, y) of its corner on the sheet), or None."""
+    im = load(name)
+    if not im: print("MISSING", name); return [None]*(cols*rows)
+    im = clean(im)
+    mask = im.getchannel("A").point(lambda a: 255 if a > 40 else 0)
+    ys = cuts(mask, rows, False); res = []
+    for r in range(rows):
+        band = im.crop((0, ys[r], im.width, ys[r + 1]))
+        xs = cuts(band.getchannel("A").point(lambda a: 255 if a > 40 else 0), cols, True)
+        for c in range(cols):
+            cell = band.crop((xs[c], 0, xs[c + 1], band.height)); b = bbox(cell)
+            res.append((cell.crop(b), (xs[c] + b[0], ys[r] + b[1])) if b else None)
+    return res
+
 def whole(name, dest, width, q=78):
     im = load(name)
     if not im: print("MISSING", name); return
     save(im.convert("RGB"), dest, width=width, q=q)
+
+BAND_ONLY = os.environ.get("BAND_ONLY")
+if BAND_ONLY:      # only the 2D band, for trying things out (have.js and pack.js are not rewritten)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import cut_band; cut_band.band(load, save, cells, out); sys.exit(0)
 
 # ---- covers, menus, story
 logo = load("logo.png")
@@ -123,6 +143,11 @@ for n in ["highway", "highway-keys"]:
     if im: save(im.convert("RGB").resize((512, 512), Image.LANCZOS), os.path.join(TX, n + ".webp"), q=80)
 for i in range(1, 9):
     whole("venue-%02d.png" % i, os.path.join(SP, "venue-%02d.webp" % i), 1024, q=76)   # shown behind the 3D stage as a page background
+
+# ---- the 2D band on stage (tools/cut_band.py)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cut_band
+cut_band.band(load, save, cells, out)
 
 with open(os.path.join(SP, "have.js"), "w") as f:
     f.write("// written by tools/cut_art.py: every picture that exists, without \".webp\"\n")
