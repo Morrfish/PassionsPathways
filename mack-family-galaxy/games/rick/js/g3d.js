@@ -45,7 +45,7 @@
         layerU.tex.value = t; layerU.on.value = 1;
       } catch (e) { console.warn("prop layers", e); }
     };
-    im.src = (FILE && window.RICK_PACK && window.RICK_PACK[key]) ? window.RICK_PACK[key] : key + ".webp";
+    im.src = (FILE && window.RICK_PACK && window.RICK_PACK[key]) ? window.RICK_PACK[key] : key + ".webp?v=3";
   }
   G3.size = function (w, h) { if (renderer) renderer.setSize(w, h, false); G3.w = w; G3.h = h; };
 
@@ -55,7 +55,7 @@
     if (id in texCache) return texCache[id];
     const have = (window.RICK_HAVE || []).indexOf(key) >= 0 || key.startsWith("data:");
     if (!have) return texCache[id] = null;
-    const url = key.startsWith("data:") ? key : (FILE && window.RICK_PACK && window.RICK_PACK[key]) ? window.RICK_PACK[key] : key + ".webp";
+    const url = key.startsWith("data:") ? key : (FILE && window.RICK_PACK && window.RICK_PACK[key]) ? window.RICK_PACK[key] : key + ".webp?v=3";
     const t = new T.TextureLoader().load(url); t.colorSpace = T.SRGBColorSpace;
     if (rx) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry || rx); }
     return texCache[id] = t;

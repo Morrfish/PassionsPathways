@@ -210,8 +210,10 @@
       // paper, sky and far hills
       const sky = R.img(R.have("bg-storybook") ? "bg-storybook" : "sky-comic"), paper = R.stageBits.pat(g, "paper", "#fff4d6");
       g.fillStyle = paper; g.fillRect(0, 0, W, H);
-      if (R.ok(sky)) { const sw = H * sky.naturalWidth / sky.naturalHeight, off = -(camX * 0.25) % sw; for (let x = off; x < W; x += sw) g.drawImage(sky, x, 0, sw, H); }
-      if (R.dress) { if (R.have("cp-cloud")) R.dress.layer(g, "cp-cloud", camX + t * 12, 0.12, 60, 120, W * 3, 0.9); R.dress.layer(g, "par-hills", camX, 0.45, H - 330, 300, W, cfg.wash === "paper" ? 0.35 : 0.8); }
+      if (R.ok(sky)) { const sw = Math.round(H * sky.naturalWidth / sky.naturalHeight), k0 = Math.floor(camX * 0.25 / sw);      // every other copy is mirrored, so a painting that does not repeat shows no seam
+        for (let k = k0; k * sw - camX * 0.25 < W; k++) { const x = Math.round(k * sw - camX * 0.25); if (k % 2 && sky !== R.img("sky-comic")) { g.save(); g.translate(x + sw, 0); g.scale(-1, 1); g.drawImage(sky, 0, 0, sw + 1, H); g.restore(); } else g.drawImage(sky, x, 0, sw + 1, H); } }
+      if (R.dress) { if (R.have("cp-cloud")) { const cl = R.img("cp-cloud"); if (R.ok(cl)) { const gap = 560, sh = camX * 0.12 + t * 12, k0 = Math.floor(sh / gap) - 1; g.globalAlpha = 0.92;      // a few drifting clouds, each its own size and height
+          for (let k = k0; k * gap - sh < W + 200; k++) { const q = ((k * 2654435761) >>> 0) % 97, ch = 70 + q % 50, cw = ch * cl.naturalWidth / cl.naturalHeight; g.drawImage(cl, k * gap - sh + q * 2, 40 + (q * 7) % 150, cw, ch); } g.globalAlpha = 1; } } R.dress.layer(g, "par-hills", camX, 0.45, H - 330, 300, W, cfg.wash === "paper" ? 0.35 : 0.8); }
       if (rule === "dream" || cfg.dream) { g.fillStyle = "hsla(" + (R.reduced ? 260 : (t * 30) % 360) + ",60%,55%,.22)"; g.fillRect(0, 0, W, H); }
       g.save(); g.translate(-Math.round(camX), 0);
       const c0 = Math.max(0, Math.floor(camX / TS) - 1), c1 = Math.min(NC - 1, Math.floor((camX + W) / TS) + 1);

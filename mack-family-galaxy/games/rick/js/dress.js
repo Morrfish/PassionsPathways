@@ -10,6 +10,9 @@
   function rng(seed) { let s = (seed % 2147483646) + 1; return function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
   const themeOf = cfg => cfg.theme || ({ studio: "desk", space: "scrap", kingdom: "kingdom", blank: "blank" })[cfg.sky] || "ink";
   const TAU = Math.PI * 2;
+  // how tall each painted cut-out stands next to the others of its sheet (a mailbox is not as tall as a house)
+  const TALL = { "tn-tree": 0.95, "tn-mailbox": 0.28, "tn-lamp": 0.6, "tn-hedge": 0.3, "kg-castle": 1.7, "kg-windmill": 1.3, "kg-oak": 1.15, "kg-bridge": 0.5, "kg-stall": 0.75, "kg-well": 0.65, "kg-banner": 0.7,
+    "ds-books": 0.8, "ds-clock": 0.8, "ds-tape": 0.6, "ds-figure": 1.15, "ds-glue": 0.9 };
 
   /* ---------- liquids: painted water, coffee or ink that drifts slowly ---------- */
   D.liquid = function (cfg, w, h) {
@@ -39,7 +42,7 @@
       free.forEach(function (c) { if (c[2] <= ly && cfg.liquid) return; if (rnd() > frac) return; for (let k = 0; k < (per || 1); k++) put(name, c[0] * CS + (rnd() - 0.5) * CS * 0.84, c[2], c[1] * CS + (rnd() - 0.5) * CS * 0.84, smin + rnd() * (smax - smin)); });
     };
     // painted cut-outs from ChatGPT's set-*.png sheets stand around the level as soon as they exist
-    const cutouts = function (names, n, dmin, dmax, h, y) { const have = names.filter(R.have); if (have.length) around(n, dmin, dmax, function (x, z, i) { const s = G3.sprite(have[i % have.length], h * (0.8 + rnd() * 0.4)); s.position.set(x, y, z); scene.add(s); }); };
+    const cutouts = function (names, n, dmin, dmax, h, y) { const have = names.filter(R.have); if (have.length) around(n, dmin, dmax, function (x, z, i) { const nm = have[i % have.length], s = G3.sprite(nm, h * (TALL[nm] || 1) * (0.85 + rnd() * 0.3)); s.position.set(x, y, z); scene.add(s); }); };
     const far = (name, h, x, y, z) => { if (!R.have(name)) return; const s = G3.sprite(name, h); s.position.set(x, y, z); s.material.fog = false; scene.add(s); };
 
     if (th === "desk") {              // the page lies on Rick's desk: giant art things all around it
@@ -114,11 +117,11 @@
     const a = G3.merge(items), b = a.clone(); a.position.z = 20; b.position.z = 20 - L; scene.add(a); scene.add(b);
     if (th === "town") {        // painted houses and trees from set-town.png, when ChatGPT has made it
       const have = ["tn-house1", "tn-house2", "tn-house3", "tn-shop", "tn-tree", "tn-mailbox", "tn-lamp", "tn-hedge"].filter(R.have);
-      if (have.length) [a, b].forEach(function (grp, gi) { for (let i = 0; i < 7; i++) { const s = G3.sprite(have[(i + gi * 3) % have.length], 9 + rnd() * 3); s.position.set((i % 2 ? 1 : -1) * (HW + 30 + rnd() * 10), 0, -i * 40 - 20); grp.add(s); } });
+      if (have.length) [a, b].forEach(function (grp, gi) { for (let i = 0; i < 7; i++) { const nm = have[(i * 3 + gi * 4) % have.length], s = G3.sprite(nm, (9 + rnd() * 3) * (TALL[nm] || 1)); s.position.set((i % 2 ? 1 : -1) * (HW + 30 + rnd() * 10), 0, -i * 40 - 20); grp.add(s); } });
     }
     // painted cut-outs at the horizon
     const back = function (name, w, h, x, y) { const m = G3.board("sprites/" + name, w, h, { alpha: true }); if (m) { m.position.set(x, y, -256); m.renderOrder = -0.5; scene.add(m); } };
-    if (th === "town") back("par-hills", 620, 155, 0, 60);
+    if (th === "town") back("par-hills", 760, 123, 0, 44);
     if (th === "canyon") { back("sp-mesa", 260, 130, -170, 50); back("sp-mesa", 200, 100, 190, 36); const p = R.have("sp-planet") && G3.sprite("sp-planet", 90); if (p) { p.position.set(-120, 96, -330); p.material.fog = false; scene.add(p); } }
     return { step: function (mv) { [a, b].forEach(function (g) { g.position.z += mv; if (g.position.z > L + 20) g.position.z -= L * 2; }); } };
   };
@@ -139,10 +142,10 @@
 
   /* ---------- the flat (2D) levels ---------- */
   // a picture drawn to cover a box, cropped like a photo
-  D.cover = function (g, n, x, y, w, h, alpha) {
+  D.cover = function (g, n, x, y, w, h, alpha, fy) {      // fy: which part shows when the top and bottom are cropped (0 top, 0.5 middle, 1 bottom)
     const i = R.img(n); if (!R.ok(i)) return false;
     const k = Math.max(w / i.naturalWidth, h / i.naturalHeight), sw = w / k, sh = h / k;
-    g.save(); if (alpha != null) g.globalAlpha = alpha; g.drawImage(i, (i.naturalWidth - sw) / 2, (i.naturalHeight - sh) / 2, sw, sh, x, y, w, h); g.restore(); return true;
+    g.save(); if (alpha != null) g.globalAlpha = alpha; g.drawImage(i, (i.naturalWidth - sw) / 2, (i.naturalHeight - sh) * (fy == null ? 0.5 : fy), sw, sh, x, y, w, h); g.restore(); return true;
   };
   // a see-through layer that repeats sideways and slides with the camera
   D.layer = function (g, n, camX, speed, y, h, W, alpha) {
