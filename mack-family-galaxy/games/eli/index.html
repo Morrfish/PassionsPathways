@@ -52,6 +52,8 @@ html.pad button.bk::before{content:"B";left:-.5em;background:#c8102e}
 #s-title .menu .wide{grid-column:1/3}
 #s-title .lib{position:absolute;left:calc(var(--u)*3 + var(--sl));bottom:calc(var(--u)*2.4 + var(--sb))}
 #s-title .snd{position:absolute;left:calc(var(--u)*3 + var(--sl));top:calc(var(--u)*2.4 + var(--st))}
+#s-title .ph{position:absolute;left:calc(var(--u)*3 + var(--sl));top:calc(var(--u)*11 + var(--st))}
+.how.phn{grid-template-columns:1fr;flex:0 1 auto;font-size:calc(var(--u)*3.1);max-width:calc(var(--u)*120);margin:auto 0}
 /* map */
 #s-map{padding:0;background:#0d1330}
 #mapbox{position:relative;height:100%;aspect-ratio:3/2;max-width:100%;margin:auto;background:#2a4a8a center/cover no-repeat}
@@ -209,6 +211,7 @@ html.touch .h-item .key{display:none!important}
 #touch{position:absolute;inset:0;display:none;pointer-events:none;z-index:3}
 html.touch #touch.on{display:block}
 html.pad #touch{opacity:.25}
+html.mackpad-active #touch{display:none!important}
 #touch>*{pointer-events:auto;position:absolute;touch-action:none}
 #tsteer{left:calc(var(--u)*2 + var(--sl));bottom:calc(var(--u)*3 + var(--sb));width:calc(var(--u)*46);height:calc(var(--u)*24);border-radius:calc(var(--u)*12);background:rgba(255,255,255,.14);border:.15em solid rgba(255,255,255,.5)}
 #tsteer::before,#tsteer::after{content:"";position:absolute;top:50%;border:calc(var(--u)*3.2) solid transparent;margin-top:calc(var(--u)*-3.2);opacity:.8}
@@ -253,11 +256,13 @@ html.pad #touch{opacity:.25}
   <div class="scr shade" id="s-train"></div>
   <div class="scr shade" id="s-locker"></div>
   <div class="scr dim" id="s-how"></div>
+  <div class="scr dim" id="s-phone"></div>
   <div class="scr dim" id="s-pause"></div>
   <div class="scr dim" id="s-ask"></div>
   <div id="padhint"></div>
   <div id="loading"><span>Lacing up...</span></div>
 </div>
+<script src="../../pad/host.js?v=2" data-game="Eli: Run for the Planet" data-layout="gamepad" data-launcher="off" data-corner="bl"></script>
 <script src="three.min.js?v=1"></script>
 <script src="sprites/have.js?v=2"></script>
 <script src="js/util.js?v=1"></script>
@@ -267,8 +272,8 @@ html.pad #touch{opacity:.25}
 <script src="js/models.js?v=3"></script>
 <script src="js/course.js?v=1"></script>
 <script src="js/races.js?v=2"></script>
-<script src="js/race.js?v=3"></script>
-<script src="js/app.js?v=2"></script>
-<script src="js/menus.js?v=2"></script>
+<script src="js/race.js?v=4"></script>
+<script src="js/app.js?v=3"></script>
+<script src="js/menus.js?v=3"></script>
 </body>
 </html>

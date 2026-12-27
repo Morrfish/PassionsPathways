@@ -134,7 +134,7 @@
   function useItem(G, r){
     if(r.item < 0 || r.finished || G.state !== 'run') return;
     var id = EL.PU[r.item].id, C = G.C, h = r.view && r.view.hud, flame = r.st && r.st.perk.flame ? 1.4 : 1, i, o;
-    r.item = -1; r.used++;
+    r.item = -1; r.used++; if(r.human) EL.padFx(r.pi, 'use');
     if(id === 'rocket'){ r.fx.rocket = 3*flame; EL.sfx('boost'); }
     else if(id === 'juice'){ r.stam = r.stamMax; r.tired = 0; r.lock = false; EL.sfx('cup'); }
     else if(id === 'bubble'){ r.fx.shield = 25; EL.sfx('shield'); }
@@ -155,7 +155,7 @@
     if(G.mode === 'tt' || G.mode === 'endless') pool = [0, 1, 2, 3, 4, 8, 9, 10, 5];
     if(!r.human) pool = [0, 7, 6, 2];
     r.item = pool[(Math.random()*pool.length) | 0];
-    if(r.human){ EL.sfx('box'); if(r.view) hint(r.view.hud, EL.PU[r.item].name + ': ' + EL.PU[r.item].tip, 2.5); } else r.ai.itemT = 1 + Math.random()*4;
+    if(r.human){ EL.sfx('box'); EL.padFx(r.pi, 'item', 'You got ' + EL.PU[r.item].name + '!'); if(r.view) hint(r.view.hud, EL.PU[r.item].name + ': ' + EL.PU[r.item].tip, 2.5); } else r.ai.itemT = 1 + Math.random()*4;
   }
   // a runner hits something. Returns true if the runner really went down.
   function trip(G, r, ob, how){
@@ -165,7 +165,7 @@
     if(r.fx.shield > 0){ r.fx.shield = 0; r.inv = 1.2; EL.sfx('pop'); if(h) say(h, 'Shield saved you!', 1.2); return false; }
     if(r.fx.wind > 0){ r.fx.wind = 0; r.inv = 1.4; EL.sfx('shield'); if(h) say(h, 'Second Wind!', 1.2); return false; }
     r.trip = r.human ? 0.85 : 0.75; r.v *= 0.35; r.inv = 1.7; r.sl = 0; r.trips++;
-    if(r.human){ EL.sfx(how === 'splash' ? 'splash' : 'trip'); if(!EL.reduced) G.shake = Math.max(G.shake, 0.25); if(G.mode === 'endless'){ r.hearts--; if(h) say(h, r.hearts > 0 ? 'Ouch!' : 'Out of hearts!', 1.2, 'bad'); } else if(h) say(h, how === 'splash' ? 'SPLASH!' : pick(['Oof!', 'Ouch!', 'Whoops!']), 0.9, 'bad'); }
+    if(r.human){ EL.sfx(how === 'splash' ? 'splash' : 'trip'); EL.padFx(r.pi, 'trip'); if(!EL.reduced) G.shake = Math.max(G.shake, 0.25); if(G.mode === 'endless'){ r.hearts--; if(h) say(h, r.hearts > 0 ? 'Ouch!' : 'Out of hearts!', 1.2, 'bad'); } else if(h) say(h, how === 'splash' ? 'SPLASH!' : pick(['Oof!', 'Ouch!', 'Whoops!']), 0.9, 'bad'); }
     burst(G, r, how === 'splash' ? 0x8ad0ff : 0xffe0a0, 10);
     return true;
   }
@@ -324,7 +324,7 @@
     // --- gaps
     if(r.y <= 0.02 && fx.jet <= 0 && C.isGap(r.dist - 0.55) && C.isGap(r.dist + 0.55) && !r.finished){
       if(fx.wind > 0 || fx.shield > 0){ if(fx.shield > 0) fx.shield = 0; else fx.wind = 0; r.vy = 9; r.y = 0.01; if(h) say(h, 'Saved!', 1); EL.sfx('shield'); }
-      else { r.fall = 0.75; r.trips++; if(human){ EL.sfx('trip'); if(h) say(h, pick(['Missed it!', 'Whoa!', 'Mind the gap!']), 1, 'bad'); if(G.mode === 'endless') r.hearts--; } }
+      else { r.fall = 0.75; r.trips++; if(human){ EL.sfx('trip'); EL.padFx(r.pi, 'trip'); if(h) say(h, pick(['Missed it!', 'Whoa!', 'Mind the gap!']), 1, 'bad'); if(G.mode === 'endless') r.hearts--; } }
     }
     // --- laps
     if(C.loop){ var lp = lapOf(G, r); if(lp !== r.lap && r.dist < C.total){ r.lap = lp; if(human){ EL.sfx('lap'); C.resetLaces(); C.picks.forEach(function(pk2){ if(!pk2.alive){ pk2.alive = true; pk2.sp.visible = true; } }); if(h){ h.lap.textContent = 'Lap ' + (lp + 1) + '/' + C.laps; say(h, C.gim.lapMsg && C.gim.lapMsg[lp] ? C.gim.lapMsg[lp] : (lp === C.laps - 1 ? 'FINAL LAP!' : 'Lap ' + (lp + 1)), 2.4); } } } }

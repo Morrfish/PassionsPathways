@@ -114,8 +114,9 @@
   var counts = [], axes = [0, 0, 0, 0], lastKey = '', lastSent = 0, i0;
   for (i0 = 0; i0 < 17; i0++) counts.push(0);
   function mask() { var m = 0; for (var i = 0; i < 17; i++) if (counts[i] > 0) m |= 1 << i; return m; }
+  var leaving = false;
   function push(force) {
-    if (!conn) return;
+    if (!conn || leaving) return;
     var a = [Math.round(axes[0] * 100) / 100, Math.round(axes[1] * 100) / 100, Math.round(axes[2] * 100) / 100, Math.round(axes[3] * 100) / 100], b = mask(), key = b + '|' + a.join(',');
     if (!force && key === lastKey && now() - lastSent < 400) return;
     lastKey = key; lastSent = now(); conn.send({ t: 'i', q: ++seq, b: b, a: a });
@@ -375,7 +376,8 @@
   $('lostLeave').addEventListener('click', function () { stop(''); });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { wake(); if (want && !conn) attempt(); } else releaseAll(); });
   window.addEventListener('online', function () { if (want && !conn) attempt(); });
-  window.addEventListener('pagehide', function () { releaseAll(); });
+  window.addEventListener('pagehide', function () { releaseAll(); if (conn) conn.send({ t: 'away' }); leaving = true; });
+  window.addEventListener('pageshow', function () { if (leaving) { leaving = false; push(true); } });   // tell the game at once; the player number is kept
   window.addEventListener('orientationchange', function () { setTimeout(function () { if (bass && !bass.raf) drawStrings(); }, 300); });
 
   onTap($('lay'), function () { opts.layout = LAYOUTS[(LAYOUTS.indexOf(opts.layout) + 1) % LAYOUTS.length]; store('mackpad-opts', opts); manualMenu = false; buildView(); });

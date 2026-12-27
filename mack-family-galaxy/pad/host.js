@@ -10,7 +10,7 @@
   var script = document.currentScript, src = script && script.src || 'pad/host.js';
   var BASE = src.replace(/[^\/]*(\?.*)?$/, ''), VER = (/[?&]v=([\w.]+)/.exec(src) || [0, '1'])[1];
   var PUBLIC = 'https://morrfish.github.io/PassionsPathways/mack-family-galaxy/pad/';
-  var PREFIX = 'mackpad-', SKEY = 'mackpad-session', MAX = 8, GRACE = 30000, MINHOLD = 70;
+  var PREFIX = 'mackpad-', SKEY = 'mackpad-session', MAX = 8, GRACE = 30000, MINHOLD = 70, SILENT = 3000;
   var LETTERS = 'BCDFGHJKMNPQRSTVWXYZ';                       // no vowels (no words), no I, L or O
   var COLORS = ['#3fb8ff', '#ff5f8a', '#b6f03c', '#ffd23f', '#b98bff', '#ff9d3f', '#5fd38a', '#ff6b5b'];
   var ds = script && script.dataset || {};
@@ -18,7 +18,7 @@
   var LOCAL = /[?&]padlocal=1/.test(location.search);
   var S = { code: null, local: LOCAL, slots: [], kicked: [] };   // slot: {token,name,player,conn,connected,lastSeen,awayAt,pad,rel}
   var status = 'off', statusMsg = '', peer = null, chan = null, started = false, resuming = false;
-  var vpads = [], listeners = {}, panelOpen = false, mute = false, lastCfg = '', playingNow = true;
+  var lastPing = 0, vpads = [], listeners = {}, panelOpen = false, mute = false, lastCfg = '', playingNow = true;
   var now = function () { return (window.performance && performance.now) ? performance.now() : Date.now(); };
 
   /* ---------------------------------------------------------------- virtual gamepads */
@@ -118,7 +118,9 @@
         return;
       }
       if (!slot || slot.conn !== c) return;
+      if (m.t === 'away') { away(slot); return; }                // the phone says its page is closing or going to sleep
       slot.lastSeen = now();
+      if (!slot.connected) back(slot);                           // it was only held up for a moment: same link, same player
       if (m.t === 'i') applyInput(slot, m);
       else if (m.t === 'ev') { var d = m.d && typeof m.d === 'object' ? m.d : {}; d.player = slot.player; active(true); emit(String(m.n || 'event'), d); }
       else if (m.t === 'name') { slot.name = cleanName(m.name, slot.player); saveSession(); emit('change'); render(); }
@@ -130,6 +132,11 @@
     if (!slot.connected) return;
     slot.connected = false; slot.awayAt = now(); if (slot.pad) neutral(slot);
     emit('leave', { player: slot.player, name: slot.name }); emit('change'); render();
+  }
+  function back(slot) {
+    if (slot.connected || S.slots.indexOf(slot) < 0) return;
+    slot.connected = true; addPad(slot); sendSlot(slot, cfgMsg(slot));
+    emit('join', { player: slot.player, name: slot.name, rejoin: true }); emit('change'); render();
   }
   function removeSlot(slot, quiet) {
     var i = S.slots.indexOf(slot); if (i < 0) return;
@@ -149,11 +156,12 @@
     if (!started) return;
     var t = now();
     S.slots.forEach(function (s) {
-      if (s.connected && t - s.lastSeen > 4500) away(s);
+      if (s.connected && t - s.lastSeen > SILENT) away(s);         // a phone sends at least every 0.4 s, so this is a dropped phone
       if (!s.connected && s.pad && t - s.awayAt > GRACE) { dropPad(s); render(); }
-      if (s.connected) sendSlot(s, { t: 'ping' });
     });
-  }, 1500);
+    if (t - lastPing < 1400) return; lastPing = t;
+    S.slots.forEach(function (s) { if (s.connected) sendSlot(s, { t: 'ping' }); });
+  }, 500);
   setInterval(function () { if (started) checkCfg(); }, 200);
 
   /* ---------------------------------------------------------------- transports */

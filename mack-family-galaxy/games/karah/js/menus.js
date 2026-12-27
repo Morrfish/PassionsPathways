@@ -194,7 +194,7 @@
     $("setupNofail").innerHTML = "No-Fail: " + (S.nofail ? "ON" : "off") + "<small>&nbsp;the song never stops early</small>"; $("setupNofail").classList.toggle("sel", S.nofail);
     $("setupSpeed").innerHTML = "Practice speed: " + Math.round(ctx.speed * 100) + "%"; $("setupSpeed").classList.toggle("sel", ctx.speed < 1);
     var n = G.laneNames(KG.DIFFS[S.diff].lanes);
-    $("setupHint").textContent = "Lanes: keys " + n.kb.join(" ") + "  |  controller " + n.pad.join(" ") + "  |  or tap the lanes." + (ctx.speed < 1 ? "  Practice runs do not save stars." : "");
+    $("setupHint").textContent = "Lanes: keys " + n.kb.join(" ") + "  |  controller " + n.pad.join(" ") + "  |  or tap the lanes" + (KG.Phone && KG.Phone.ok ? ", or pluck the strings on a phone." : ".") + (ctx.speed < 1 ? "  Practice runs do not save stars." : "");
     $("setupPlay").setAttribute("data-first", "");
   };
   function keep(fn, parent, idx) { fn(); var k = parent.children[idx]; if (k) setFocus(k, true); }
@@ -322,7 +322,11 @@
     row("Sound", "", S.sound ? "On" : "Off", function () { A.init(); A.setSound(!S.sound); KG.store(); });
     row("Volume", "", Math.round(S.vol * 100) + "%", function () { S.vol = S.vol <= 0.3 ? 1 : S.vol - 0.25; A.setSound(S.sound); KG.store(); });
     row("Controller type", "Guitar: the five colored buttons are the lanes, no strumming needed", S.pad === "guitar" ? "Guitar controller" : "Game controller", function () { S.pad = S.pad === "guitar" ? "pad" : "guitar"; KG.store(); });
-    row("Sound delay", "If the notes feel early or late, fix it here", S.calib + " ms", function () { UI.show("calib"); });
+    row("Sound delay", "If the notes feel early or late, fix it here", S.calib + " ms", function () { cal.mode = "sound"; UI.show("calib"); });
+    if (KG.Phone && KG.Phone.ok) {
+      row("Phone bass", "Use a phone as the bass: it shows the strings", "Connect", function () { KG.Phone.open(); });
+      row("Phone delay", "If plucks on the phone count late, fix it here", S.padDelay + " ms", function () { cal.mode = "pad"; UI.show("calib"); });
+    }
     row("No-Fail kid mode", "The song never stops early", S.nofail ? "On" : "Off", function () { S.nofail = !S.nofail; KG.store(); });
     row("Band name", "", KG.BANDS[S.band % KG.BANDS.length], function () { S.band = (S.band + 1) % KG.BANDS.length; KG.store(); });
     row("Erase my saved game", "Start over from the garage", "Erase", function () {
@@ -333,30 +337,40 @@
       "<div class='say'><div class='keys'><b>Keyboard</b><span>Lanes A S D F G (or 1 to 5). Space: Star Power. Shift: wiggle a long note. Esc: pause. Arrows and Enter in menus.</span>" +
       "<b>Controller</b><span>Lanes LB, X, A, B, RB (the d-pad left, down, right also work). Y: Star Power. Move a stick to wiggle long notes. Start: pause. In menus: d-pad, A to pick, B to go back.</span>" +
       "<b>Touch</b><span>Tap the lanes at the bottom. Tap the round Star Power button when it glows.</span>" +
+      (KG.Phone && KG.Phone.ok ? "<b>Phone</b><span>Pick \"Use your phone as the bass\", then open the address shown on your phone and type the 4 letters. The phone shows the strings: tap or strum a string to play its lane, keep your finger on it for a long gem, or use the colored buttons under the strings. Tap Star Power when it glows. In the menus the phone is a small controller.</span>" : "") +
       "<b>Guitar</b><span>Pick \"Guitar controller\" on the left: Green, Red, Yellow, Blue, Orange are the lanes. Select: Star Power.</span></div></div>";
   };
 
   // ---- sound delay
-  var cal = { on: false, times: [], taps: [], n: 10, gap: 0.6 };
+  var cal = { on: false, times: [], taps: [], n: 10, gap: 0.6, mode: "sound" };
+  var CALTXT = {
+    sound: "Some speakers and TVs play sound a little late. Press <b>Start</b>, listen to the clicks, and tap along with every click (any lane button, the big button below, or A).",
+    pad: "A phone sends its plucks through the air, and that takes a moment. Fix the <b>Sound delay</b> first. Then press <b>Start</b>, listen to the clicks, and tap <b>A</b> on the phone with every click. Only taps on the phone count here. Or set it by hand: if plucks on the phone are judged \"Late\", make this bigger."
+  };
+  UI.cal = cal; UI.calTap = function (phone) { calTap(phone); };
+  function calKey() { return cal.mode === "pad" ? "padDelay" : "calib"; }
+  function calSet(v) { if (cal.mode === "pad") S.padDelay = KG.clamp(v, 0, 300); else S.calib = KG.clamp(v, -150, 400); KG.store(); return S[calKey()]; }
+  function calLabel() { return (cal.mode === "pad" ? "Phone delay: " : "Delay: ") + S[calKey()] + " ms"; }
   render.calib = function () {
     KG.bg($("s-calib"), "sprites/bg-menu");
-    $("calNow").textContent = "Delay: " + S.calib + " ms";
+    $("calTitle").textContent = cal.mode === "pad" ? "Phone Delay" : "Sound Delay"; $("calText").innerHTML = CALTXT[cal.mode];
+    $("calNow").textContent = calLabel();
     var d = $("calDots"); d.innerHTML = ""; for (var i = 0; i < cal.n; i++) d.appendChild(el("i"));
     $("calStart").textContent = "Start"; $("calStart").setAttribute("data-first", "");
   };
-  $("calMinus").onclick = function () { S.calib = KG.clamp(S.calib - 10, -150, 400); KG.store(); $("calNow").textContent = "Delay: " + S.calib + " ms"; };
-  $("calPlus").onclick = function () { S.calib = KG.clamp(S.calib + 10, -150, 400); KG.store(); $("calNow").textContent = "Delay: " + S.calib + " ms"; };
-  $("calZero").onclick = function () { S.calib = 0; KG.store(); $("calNow").textContent = "Delay: 0 ms"; };
+  $("calMinus").onclick = function () { calSet(S[calKey()] - 10); $("calNow").textContent = calLabel(); };
+  $("calPlus").onclick = function () { calSet(S[calKey()] + 10); $("calNow").textContent = calLabel(); };
+  $("calZero").onclick = function () { calSet(0); $("calNow").textContent = calLabel(); };
   $("calStart").onclick = function () {
     if (cal.on) return calTap();
     A.init(); A.stopSong();
     var t0 = A.now() + 1.0; cal.times = []; cal.taps = []; cal.on = true; cal.shown = 0;
     for (var i = 0; i < cal.n; i++) { cal.times.push(t0 + i * cal.gap); A.clickAt(t0 + i * cal.gap); }
-    $("calStart").textContent = "Tap here with the clicks!";
+    $("calStart").textContent = cal.mode === "pad" ? "Tap A on the phone with the clicks!" : "Tap here with the clicks!";
     Array.prototype.forEach.call($("calDots").children, function (c) { c.className = ""; });
   };
-  function calTap() {
-    if (!cal.on) return;
+  function calTap(phone) {
+    if (!cal.on || (cal.mode === "pad" && phone !== true)) return;
     var t = A.now() - A.latency(), best = -1, bd = 9;
     cal.times.forEach(function (c, i) { if (Math.abs(t - c) < bd) { bd = Math.abs(t - c); best = i; } });
     if (best >= 0 && bd < 0.3) { cal.taps[best] = t - cal.times[best]; $("calDots").children[best].className = "hit"; }
@@ -368,8 +382,8 @@
     if (now > cal.times[cal.n - 1] + 0.5) {
       cal.on = false;
       var v = cal.taps.slice(2).filter(function (x) { return x != null; });
-      if (v.length >= 4) { var sum = 0; v.forEach(function (x) { sum += x; }); S.calib = KG.clamp(Math.round(sum / v.length * 1000 / 5) * 5, -150, 400); KG.store(); $("calNow").textContent = "Delay set to " + S.calib + " ms"; A.sfx("ok"); }
-      else $("calNow").textContent = "Tap along with more of the clicks, then try again.";
+      if (v.length >= 4) { var sum = 0; v.forEach(function (x) { sum += x; }); var ms = Math.round(sum / v.length * 1000 / 5) * 5; $("calNow").textContent = (cal.mode === "pad" ? "Phone delay set to " : "Delay set to ") + calSet(cal.mode === "pad" ? ms - S.calib : ms) + " ms"; A.sfx("ok"); }
+      else $("calNow").textContent = cal.mode === "pad" ? "Tap A on the phone along with more of the clicks, then try again." : "Tap along with more of the clicks, then try again.";
       $("calStart").textContent = "Start";
     }
   }
@@ -489,7 +503,7 @@
   var LKEYS = { a: 0, s: 1, d: 2, f: 3, g: 4, "1": 0, "2": 1, "3": 2, "4": 3, "5": 4, j: 0, k: 1, l: 2 };
   function useKb() { document.body.classList.remove("gp"); }
   window.addEventListener("keydown", function (e) {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || e.key === "F2") return;
     A.init(); useKb();
     var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     if (UI.base === "play" && !UI.over) {
@@ -528,13 +542,22 @@
   // ---------------------------------------------------------------- game controller
   var gpPrev = [], gpRep = { dx: 0, dy: 0, t: 0 };
   function pollPad(dt) {
-    var pads = navigator.getGamepads ? navigator.getGamepads() : [], p = null;
-    for (var i = 0; i < pads.length; i++) if (pads[i] && pads[i].connected !== false && pads[i].buttons) { p = pads[i]; break; }
-    if (!p) return;
-    var b = [], any = false;
-    for (i = 0; i < p.buttons.length; i++) { b[i] = !!(p.buttons[i] && (p.buttons[i].pressed || p.buttons[i].value > 0.5)); if (b[i]) any = true; }
+    // every controller counts, and so does every phone (MackPad); during a song only the phone that is playing
+    // works the lanes, the other phones can just pause
+    var pads = navigator.getGamepads ? navigator.getGamepads() : [], p, i, j, found = false, b = [], any = false, lx = 0, ly = 0, ax = [0, 0, 0, 0];
+    var inSong = UI.base === "play" && !UI.over, lead = KG.Phone ? KG.Phone.lead() : 0;
+    for (i = 0; i < 17; i++) b[i] = false;
+    for (i = 0; i < pads.length; i++) {
+      p = pads[i]; if (!p || p.connected === false || !p.buttons) continue;
+      found = true;
+      var extra = inSong && p.mackpad && p.player !== lead;
+      for (j = 0; j < p.buttons.length; j++) if (p.buttons[j] && (p.buttons[j].pressed || p.buttons[j].value > 0.5) && (!extra || j === 9)) { b[j] = true; any = true; }
+      if (extra || !p.axes) continue;
+      for (j = 0; j < Math.min(4, p.axes.length); j++) if (Math.abs(p.axes[j] || 0) > Math.abs(ax[j])) ax[j] = p.axes[j];
+    }
+    if (!found) return;
     function down(n) { return b[n] && !gpPrev[n]; }
-    var ax = p.axes || [], lx = ax[0] || 0, ly = ax[1] || 0;
+    lx = ax[0]; ly = ax[1];
     if (any || Math.abs(lx) > 0.5 || Math.abs(ly) > 0.5) { if (!document.body.classList.contains("gp")) { document.body.classList.add("gp"); document.body.classList.remove("touch"); } A.init(); }
     if (UI.base === "play" && !UI.over) {
       var lanes = G.cur ? G.cur.lanes : 5, map = G.laneButtons(lanes), guitar = S.pad === "guitar";
@@ -545,7 +568,7 @@
       }
       if (guitar ? down(8) : (down(3) || down(12))) G.star();
       if (down(9)) G.pause();
-      var w = 0; for (i = 0; i < Math.min(4, ax.length); i++) w = Math.max(w, Math.abs(ax[i] || 0)); G.whammy(w);
+      var w = 0; for (i = 0; i < 4; i++) w = Math.max(w, Math.abs(ax[i] || 0)); G.whammy(w);
     } else {
       var dx = (b[15] || lx > 0.55 ? 1 : 0) - (b[14] || lx < -0.55 ? 1 : 0), dy = (b[13] || ly > 0.55 ? 1 : 0) - (b[12] || ly < -0.55 ? 1 : 0);
       if (dx !== gpRep.dx || dy !== gpRep.dy) { gpRep.dx = dx; gpRep.dy = dy; gpRep.t = 0.38; if (dx) UI.move(dx, 0); else if (dy) UI.move(0, dy); }

@@ -41,6 +41,9 @@ Details that matter:
 
 * A very quick tap is held for at least 70 ms so a game that polls once a frame never misses it.
 * A phone that drops out keeps its (now neutral) pad for 30 seconds so the other players do not shift down a slot.
+  The game knows at once when the controller page is closed (the phone says so), and within about 3 seconds when a
+  phone just goes silent (locked, out of range): `players()[i].connected` turns `false` and `leave` fires. The player
+  number is kept either way; if the same link wakes up again the phone is simply back (`join` with `rejoin: true`).
 * While the panel is open `getGamepads()` returns nothing (the panel uses the controllers); it stays empty until the
   button that closed the panel is let go.
 * `pad.vibrationActuator.playEffect(...)` on a phone's pad buzzes that phone.
@@ -134,11 +137,12 @@ Feedback keys for `MackPad.send(player, {...})` (use any together):
 | Felix | wheel | Gas RT(7), Brake LT(6), Drift RB(5), Item X(2), Horn up(12), Start pauses. 2 to 4 phones = split screen players 1 to 4 |
 | Laurel | wheel | Gas 7, Brake 6, Drift X, Boost Y, Hop RB, Snack up(12), Honk LB. Phone 2 in a one-player game is the helper (honk, snacks, boost); in Two Players it is player 2 |
 | Oliver | gamepad, 2 sticks | A jump/use, X bonk, Y action word, B ride, L/R view, Sneak (LT), right stick looks |
+| Eli | gamepad, or wheel (tilt) | Stick/d-pad steers, A jump, B slide (or stick down), X/RT/R sprint (hold), Y/L use power-up, Start pauses. Menu → Phone controller has a Style button: Buttons, or Tilt to steer (wheel layout: tilt steers, big Jump = A and Slide = B, Use = Y, Sprint = RT; the game adds a dead zone and a soft curve to a phone's tilt). One player: the pad or phone used last runs. Two players: phone 1 and phone 2, or with fewer than two phones the first two pads (real ones first). A trip buzzes that player's phone; a power-up flashes it and names the item |
 | Rick | gamepad | A, X, Y, B (hand), L/R swap. Two players: phone 1 = Rick, phone 2 = Uncle Courtnee |
 
-## Still to wire: Karah (bass) and Eli
+## Still to wire: Karah (bass)
 
-Both follow the three steps above. The specifics:
+It follows the three steps above. The specifics:
 
 ### Karah and the Cosmic Low End: the phone is the bass
 
@@ -194,35 +198,6 @@ MackPad.send(0, { flash: '#ffd23f', rumble: [60, 40, 120] });                   
 On the phone: Settings has **Left-handed bass** (moves Star Power, Pause and Menu to the other side) and **Shake for
 Star Power**. Start = pause (button 9). While `playing` is false the phone shows the menu pad, so Karah's menus work
 with d-pad / A / B as with any controller.
-
-### Eli: Run for the Planet
-
-1. Script tag in `games/eli/index.html`:
-   `<script src="../../pad/host.js?v=1" data-game="Eli: Run for the Planet" data-layout="gamepad" data-launcher="off" data-corner="bl"></script>`
-2. Menu button → `MackPad.open()`.
-3. Labels for the buttons Eli's controller code already reads (look at its `getGamepads` code for the numbers):
-
-   ```js
-   if (window.MackPad) MackPad.init({
-     playing: function () { return racing && !paused; },
-     pad: { labels: { 0: 'Jump', 1: 'Slide', 9: 'Pause' } }      // change the numbers to match the game
-   });
-   ```
-
-   Lane changes come from the stick or d-pad (axis 0, buttons 14/15) like a real controller. If the run code reads only
-   the first pad, switch it to `MackPad.lastPad()`.
-4. **Optional tilt to change lanes:** use the wheel layout with Jump and Slide as the two big buttons. Tilt arrives as
-   axis 0, which the game's existing "stick left/right changes lane" code already reads:
-
-   ```js
-   MackPad.set({ layout: 'wheel',
-     wheel: { gas: [0], gasLabel: 'Jump', brake: [1], brakeLabel: 'Slide', buttons: [] } });
-   ```
-
-   Offer it as an option in Eli's menu (switch between `layout: 'gamepad'` and `layout: 'wheel'`), or leave the game on
-   `gamepad` and let the player pick **Wheel** with the Layout button on the phone. If lane changes trigger on a stick
-   threshold, make sure the stick has to come back near the middle before the next change, or one long tilt will slide
-   across every lane.
 
 ## Limits and things to know
 
