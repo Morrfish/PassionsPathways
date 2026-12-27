@@ -379,12 +379,12 @@
     spots.forEach(function(f, k){
       var s = Math.round(len*f), side = k % 2 ? 1 : -1;
       if(part >= 3){ var ci; do { ci = (r()*12) | 0; } while(used[ci]); used[ci] = 1; var c = EL.COSTUMES[ci]; C.cheer('cos-' + (ci + 1), s, side, 2.3, 'Uncle Courtnee, dressed as ' + c.n, c.s, 'cos-' + (ci + 1)); }
-      else C.cheer(k % 2 ? 'coach-side' : 'coach-front', s, side, 2.2, 'Coach Courtnee', EL.SHOUTS[(r()*EL.SHOUTS.length) | 0], 'coach-cheer');
+      else { var fan = C.fan('courtnee', s, side*(C.width(s) + C.side), {Shirt:'#f2c230', Sleeve:'#f2c230', Pants:'#243a73', Leg:'#243a73', Shoes:'#ffffff'}); C.cheer(fan ? null : (k % 2 ? 'coach-side' : 'coach-front'), s, side, 2.2, 'Coach Courtnee', EL.SHOUTS[(r()*EL.SHOUTS.length) | 0], 'coach-cheer'); }
     });
     // the family, cheering with a table of water cups
     if(part <= 3 || def.id === 'final'){
       var fsS = Math.round(len*(C.loop ? 0.45 : 0.5)), sd = 1, who = ['fam-rick', 'fam-laurel', 'fam-karah', 'fam-oliver', 'fam-felix'], wl = C.width(fsS);
-      who.forEach(function(n, k){ C.bill(n, fsS + k*1.3, sd*(wl + C.side + (k % 2)*0.5), [2.3, 2.1, 2.05, 1.85, 1.6][k]); });
+      who.forEach(function(n, k){ var ss = fsS + k*1.3, la = sd*(wl + C.side + (k % 2)*0.5); if(!C.fan(n.slice(4), ss, la)) C.bill(n, ss, la, [2.3, 2.1, 2.05, 1.85, 1.6][k]); });
       C.prop(fsS - 3, sd*(wl + C.side), function(b){ b.box(1, 0.9, 2.4, 0, 0.45, 0, 0xffffff); b.box(1.1, 0.06, 2.5, 0, 0.93, 0, 0x2a6ae0); for(var z = -0.9; z <= 0.9; z += 0.45) b.cyl(0.09, 0.2, 0, 1.06, z, 0xe8f4ff); });
       C.shouts.push({s:fsS - 4, who:'The Mack family', text:pk(r, ['GO ELI GO! Grab some water!', 'Water here! You have got this!', 'That is our runner! Drink up!']), face:'face-felix', lap:-1, fam:true});
       if(def.id !== 'final') for(i = 0; i < 3; i++) C.pick('cup', fsS - 3 + i*4, sd*(wl - 0.9 - i*0.5));
@@ -405,6 +405,10 @@
     // extra obstacle kinds that are not simple meshes
     C.jogger = function(s, lat, sp, i){ var rig = EL.makeJogger(i), ob = {type:'jogger', d:{}, s:s, lat:lat, w:0.45, l:0.5, mode:'bump', h:0, top:9, on:true, lap:-1, s0:s, lat0:lat, yo:0, rig:rig, mesh:rig.root, ph:i*1.3, sp:sp, mv:{kind:'jog', sp:sp, wob:0.3 + (i % 5)*0.07, wa:0.5, ph:i}};
       C.group.add(rig.root); C.obs.push(ob); C.movers.push(ob); (C.joggers || (C.joggers = [])).push(ob); return ob; };
+    // a family model cheering beside the course (false if the model is not there: the caller puts the picture up instead)
+    C.fans = [];
+    C.fan = function(id, s, lat, colors){ var rig = EL.makeFan ? EL.makeFan(id, colors) : null; if(!rig) return null; var a = {}, b = {}; C.at(s, lat, a); C.at(s + 3, lat*0.2, b);
+      rig.root.position.set(a.x, a.y + (C.P.void && C.side > 0 ? 0.0 : 0), a.z); rig.root.rotation.y = Math.atan2(b.x - a.x, b.z - a.z); C.group.add(rig.root); C.fans.push({rig:rig, s:s, t:Math.random()*5}); return rig; };
     B[def.id](C, C.rnd);
     common(C, def.id === 'endless' ? null : def, C.rnd);
     return C.seal();

@@ -185,7 +185,7 @@
   // ---- starting and stopping a race
   EL.startRace = function(cfg){
     $('#loading').classList.add('on'); EL.show(null); EL.preview(null);
-    setTimeout(function(){
+    var begin = function(){ setTimeout(function(){
       if(A.race){ A.race.dispose(); A.race = null; }
       var n = cfg.chars.length; hudEl.innerHTML = ''; A.views = [];
       for(var i = 0; i < n; i++){ var box = document.createElement('div'); box.className = 'vp'; hudEl.appendChild(box); A.views.push({cam:cams[i], box:box}); }
@@ -195,20 +195,21 @@
       frame.style.backgroundImage = 'none'; edge = [{}, {}];
       EL.music(cfg.def.music || 'home');
       $('#loading').classList.remove('on');
-    }, 60);
+    }, 60); };
+    if(EL.whenModels) EL.whenModels(begin); else begin();
   };
   EL.endRace = function(){ if(A.race){ A.race.dispose(); A.race = null; } hudEl.classList.remove('on'); hudEl.innerHTML = ''; $('#touch').classList.remove('on'); $('#bpause').classList.remove('on'); A.views = []; A.paused = false; A.dirty = true; if(renderer){ renderer.setScissorTest(false); renderer.setViewport(0, 0, A.fw, A.fh); renderer.clear(); } };
   EL.hideHud = function(){ hudEl.classList.remove('on'); $('#touch').classList.remove('on'); $('#bpause').classList.remove('on'); };
   EL.pause = function(on){ if(!A.race || A.race.ended) return; A.paused = on; if(on){ EL.over('pause'); EL.music(null, true); } else { EL.over(null); EL.show(null); EL.music(EL.musicName()); edge = [{}, {}]; keys = {}; } };
 
   // ---- a little 3D runner beside the menus
-  var pscene = new T.Scene(), pcam = new T.PerspectiveCamera(32, 1, 0.1, 50), prig = null, pkey = '';
+  var pscene = new T.Scene(), pcam = new T.PerspectiveCamera(32, 1, 0.1, 50), prig = null, pkey = '', pgen = -1;
   pscene.add(new T.HemisphereLight(0xffffff, 0x8090b0, 1.7)); var pl = new T.DirectionalLight(0xffffff, 1.6); pl.position.set(2, 4, 3); pscene.add(pl);
   var pdisc = new T.Mesh(new T.CylinderGeometry(0.95, 1.05, 0.12, 28), new T.MeshLambertMaterial({color:0x2a5ae0})); pdisc.position.y = -0.07; pscene.add(pdisc);
   // p: {id, rect:[x0, y0, x1, y1] as fractions of the screen, pose}
   EL.preview = function(p){
     A.prev = p; A.dirty = true; if(!p) return;
-    var st = EL.CH[p.id].look ? EL.stats(p.id, 0) : null, key = p.id + JSON.stringify(st ? st.look : 0);
+    var st = EL.CH[p.id].look ? EL.stats(p.id, 0) : null, key = p.id + JSON.stringify(st ? st.look : 0) + (EL.modelFor ? EL.modelFor(p.id) : '');
     if(key !== pkey){ if(prig) pscene.remove(prig.root); prig = EL.makeRunner(p.id, {look:st ? st.look : null}); if(prig.shadow) prig.shadow.visible = false; pscene.add(prig.root); pkey = key; }
   };
 
@@ -224,10 +225,11 @@
       renderer.setScissorTest(A.views.length > 1);
       for(var i = 0; i < A.views.length; i++){ var v = A.views[i]; A.race.preView(A.race.views[i]); renderer.setViewport(v.x, 0, v.w, v.h); if(A.views.length > 1) renderer.setScissor(v.x, 0, v.w, v.h); renderer.render(scene, v.cam); }
     } else if(A.prev && prig){
+      if(pgen !== EL.modelGen){ pgen = EL.modelGen; EL.preview(A.prev); }   // a model arrived: swap the stand-in for it
       ptime += dt; var p = A.prev, x0 = p.rect[0]*A.fw, y0 = p.rect[1]*A.fh, w = (p.rect[2] - p.rect[0])*A.fw, h = (p.rect[3] - p.rect[1])*A.fh;
       renderer.setScissorTest(false); renderer.setViewport(0, 0, A.fw, A.fh); renderer.clear();
       prig.root.rotation.y = p.spin === false ? 0.5 : ptime*0.7; prig.pose(p.pose || 'run', ptime*9, ptime, 0.3, 0.3);
-      var hh = (prig.kind === 'skitter' ? 1.3 : (EL.CH[p.id].look ? EL.CH[p.id].look.h : 1.8)) + 0.2;
+      var hh = (prig.h ? Math.max(1.3, prig.h) : prig.kind === 'skitter' ? 1.3 : (EL.CH[p.id].look ? EL.CH[p.id].look.h : 1.8)) + 0.2;
       pcam.aspect = w/h; pcam.position.set(0, hh*0.62, 3.3 + hh*1.5); pcam.lookAt(0, hh*0.5, 0); pcam.updateProjectionMatrix();
       renderer.setViewport(x0, A.fh - y0 - h, w, h); renderer.render(pscene, pcam);
     } else if(A.dirty){ A.dirty = false; renderer.setScissorTest(false); renderer.setViewport(0, 0, A.fw, A.fh); renderer.clear(); }
