@@ -2,6 +2,7 @@
 #
 #   blender -b --python tools/build_aliens.py                       (all of them, into ../models, plus pack.js)
 #   blender -b --python tools/build_aliens.py -- vex thudd          (just these; pack.js is rewritten from what is there)
+#   blender -b --python tools/build_aliens.py -- gear               (the locker headgear, models/gear.glb)
 #   blender -b --python tools/build_aliens.py -- --preview /tmp/x   (also render look-at-me pictures with Cycles)
 #   blender -b --python tools/build_aliens.py -- --noexport --preview /tmp/x
 #
@@ -559,6 +560,198 @@ def shot(co, path, yaw, centre, scale, pitch=10):
     co.location = Vector(centre) + d*8; co.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler()
     bpy.context.scene.render.filepath = path; bpy.ops.render.render(write_still=True)
 
+# ------------------------------------------------------------------------------------------------ locker headgear
+# Things Eli wears on his head (models/gear.glb): plain meshes with painted corners, one object each, built round a
+# head of about Eli's size. The game measures each family model's head and stretches them to fit (js/models.js,
+# "headgear"): the numbers marked FIT below are what it stretches from, so change them there too.
+#   band, star: a ring in the plane y = 0, middle on the y axis, inside radii RING            (FIT)
+#   cap, beanie: a dome standing on the plane y = 0, inside half-sizes DOME (x, y, z)         (FIT)
+#   shades, visor: a face of radius FACE round the y axis, eyes at y = 0                      (FIT)
+#   helmet, glass: a ball of radius 1 round the middle of the head; crown: stands on y = 0, ring radius CROWN
+RING = (0.18, 0.19); DOME = (0.19, 0.18, 0.2); FACE = 0.2; CROWN = 0.118
+def gear():
+    W = 'x'; O = {}
+    def ring(Ps, h, t, col, ro=0.0, seg=32):      # a band round the head: h tall, t thick, lying on the RING ellipse
+        prof = [(ro, -h/2), (ro + t*0.75, -h/2), (ro + t, -h*0.3), (ro + t, h*0.3), (ro + t*0.75, h/2), (ro, h/2)]; n = len(prof); Vs = []; F = []
+        for i in range(seg):
+            a = 2*math.pi*i/seg
+            for r, y in prof: Vs.append(((RING[0] + r)*math.sin(a), y, (RING[1] + r)*math.cos(a)))
+        for i in range(seg):
+            for j in range(n):
+                a = i*n + j; b = i*n + (j + 1) % n; i2 = ((i + 1) % seg)*n; F.append((a, b, i2 + (j + 1) % n, i2 + j))
+        Ps.add(Vs, F, col, W)
+    def strip(Ps, pts, wid, th, col, across=(1, 0, 0)):      # a flat ribbon through points
+        Ps.tube(pts, [(th, w) for w in wid], col, W, seg=6, ref=across)
+    def star(Ps, c, R, col, face=1, depth=0.008):          # a five-pointed star facing +z (face = 1) or -z
+        c = Vector(c); Vs = [c + Vector((0, 0, face*depth))]; F = []
+        for i in range(10):
+            a = math.pi/2 + face*2*math.pi*i/10; r = R if i % 2 == 0 else R*0.45; Vs.append(c + Vector((r*math.cos(a), r*math.sin(a), 0)))
+        Vs.append(c - Vector((0, 0, face*depth)))
+        for i in range(10): F.append((0, 1 + i, 1 + (i + 1) % 10)); F.append((11, 1 + (i + 1) % 10, 1 + i))
+        Ps.add(Vs, F, col, W, True)
+    def dome(Ps, cols, under, seg=24, rings=7, gap=None, out=0.008):   # a hat crown on DOME; cols(lon) gives the colour; gap(lon, ring) leaves a hole
+        Vs = []; F = []; C = []
+        for k in range(rings):
+            u = math.pi/2*k/rings; rr = math.cos(u)**0.75; hh = math.sin(u)**0.9
+            for s in range(seg):
+                a = 2*math.pi*s/seg; Vs.append(((DOME[0] + out)*rr*math.sin(a), (DOME[1] + out)*hh, (DOME[2] + out)*rr*math.cos(a)))
+        Vs.append((0, DOME[1] + out, 0)); top = len(Vs) - 1
+        for k in range(rings - 1):
+            for s in range(seg):
+                if gap and gap(s, k): continue
+                a = k*seg + s; b = k*seg + (s + 1) % seg; F.append((a, b, b + seg, a + seg)); C.append(cols(s))
+        for s in range(seg): F.append(((rings - 1)*seg + s, (rings - 1)*seg + (s + 1) % seg, top)); C.append(cols(s))
+        n = len(Vs)      # the underside of the rim, so nobody sees up into the hat where the hair holds it off the forehead
+        for s in range(seg): a = 2*math.pi*s/seg; Vs.append(((DOME[0] - 0.05)*math.sin(a), 0.0, (DOME[2] - 0.05)*math.cos(a)))
+        for s in range(seg): F.append((s, n + s, n + (s + 1) % seg, (s + 1) % seg)); C.append(under)
+        Ps.add(Vs, F, C, W)
+    # ---- the yellow headband (painted white: the game tints it), tied at the back
+    P = Parts(); ring(P, 0.04, 0.011, '#ffffff')
+    zb = -(RING[1] + 0.014)
+    P.ell((0, 0, zb - 0.006), (0.02, 0.019, 0.014), '#e6e6e6', W, seg=8, rings=6)
+    for d in (1, -1): strip(P, [(d*0.008, -0.006, zb - 0.008), (d*0.03, -0.045, zb - 0.026), (d*0.042, -0.095, zb - 0.03), (d*0.05, -0.13, zb - 0.022)], [0.012, 0.017, 0.018, 0.012], 0.004, '#f2f2f2')
+    O['band'] = P
+    # ---- the star sweatband: a wide red towelling band, white stripes, a gold star front and back
+    P = Parts(); ring(P, 0.062, 0.014, '#e03a3a')
+    for y in (0.02, -0.02): 
+        i0 = len(P.v); ring(P, 0.008, 0.0035, '#ffffff', ro=0.0125)
+        for i in range(i0, len(P.v)): P.v[i].y += y
+    star(P, (0, 0, RING[1] + 0.017), 0.03, '#ffd21f', 1); star(P, (0, 0, -(RING[1] + 0.017)), 0.03, '#ffd21f', -1)
+    O['star'] = P
+    # ---- the backwards cap: the peak points back, the strap gap is over the forehead
+    P = Parts(); BLUE = '#2a6ae0'; RED = '#e03a3a'
+    dome(P, lambda s: BLUE, '#163f94', gap=lambda s, k: k < 1 and s in (23, 0))
+    P.torus((0, 0.004, 0), (DOME[0] + 0.008, DOME[2] + 0.008), 0.0065, '#1f55c0', W, seg=24, sides=6)
+    P.ell((0, DOME[1] + 0.01, 0), (0.016, 0.008, 0.016), RED, W, seg=8, rings=4)
+    nx, nt = 11, 5; top = []; Vs = []; F = []
+    for i in range(nx):
+        s = -1 + 2*i/(nx - 1); a = rad(46)*s; bx = (DOME[0] + 0.006)*math.sin(a); bz = -(DOME[2] + 0.006)*math.cos(a); tz = -(DOME[2] + 0.115)*(1 - 0.16*s*s) ; tx = bx*1.02
+        for j in range(nt):
+            t = j/(nt - 1); e = 1 - (1 - t)**1.6; Vs.append((bx + (tx - bx)*t, 0.012 - 0.03*t - 0.02*s*s*(0.4 + 0.6*t), bz + (tz - bz)*e if abs(s) < 1 else bz + (tz - bz)*e))
+    n = len(Vs); Vs += [(x, y - 0.008, z) for x, y, z in Vs]
+    for i in range(nx - 1):
+        for j in range(nt - 1):
+            a = i*nt + j; b = a + nt; F.append((a, a + 1, b + 1, b)); F.append((n + a, n + b, n + b + 1, n + a + 1))
+    for i in range(nx - 1): a = i*nt + nt - 1; b = a + nt; F.append((a, n + a, n + b, b))
+    for j in range(nt - 1):
+        a = j; F.append((a, n + a, n + a + 1, a + 1)); a = (nx - 1)*nt + j; F.append((a, a + 1, n + a + 1, n + a))
+    P.add(Vs, F, RED, W)
+    O['cap'] = P
+    # ---- sport sunglasses that wrap round the face (shades), and the same in white for the game to tint (visor)
+    def glasses(lens, frame, glint):
+        P = Parts(); R = FACE + 0.012; A = 54; nx = 15; ny = 4; Vs = []; F = []
+        def edge(a):   # bottom and top of the lens at an angle
+            k = abs(a)/A; bot = -0.031 + 0.021*math.exp(-(a/8.0)**2) + 0.014*k**3; return bot, 0.021 - 0.004*k**3
+        for i in range(nx):
+            a = -A + 2*A*i/(nx - 1); bot, tp = edge(a)
+            for j in range(ny):
+                v = j/(ny - 1); r = R + 0.004*math.sin(math.pi*v); Vs.append((r*math.sin(rad(a)), bot + (tp - bot)*v, r*math.cos(rad(a))))
+        n = len(Vs)
+        for i in range(nx):
+            a = -A + 2*A*i/(nx - 1); bot, tp = edge(a)
+            for j in range(ny): v = j/(ny - 1); Vs.append(((R - 0.006)*math.sin(rad(a)), bot + (tp - bot)*v, (R - 0.006)*math.cos(rad(a))))
+        for i in range(nx - 1):
+            for j in range(ny - 1):
+                a = i*ny + j; b = a + ny; F.append((a, b, b + 1, a + 1)); F.append((n + a, n + a + 1, n + b + 1, n + b))
+            a = i*ny; b = a + ny; F.append((a, n + a, n + b, b)); a = i*ny + ny - 1; b = a + ny; F.append((a, b, n + b, n + a))
+        for j in range(ny - 1):
+            a = j; F.append((a, a + 1, n + a + 1, n + a)); a = (nx - 1)*ny + j; F.append((a, n + a, n + a + 1, a + 1))
+        P.add(Vs, F, lens, W)
+        if glint:
+            for d in (1, -1):
+                a0 = d*20; Vs = []
+                for a, y in ((a0 - 5, 0.012), (a0 + 1, 0.012), (a0 + 7, -0.006), (a0 + 1, -0.006)): Vs.append(((R + 0.0052)*math.sin(rad(a)), y, (R + 0.0052)*math.cos(rad(a))))
+                P.add(Vs, [(0, 1, 2, 3)] if d > 0 else [(0, 1, 2, 3)], glint, W, True)
+        P.tube([((R + 0.002)*math.sin(rad(a)), edge(a)[1] + 0.001, (R + 0.002)*math.cos(rad(a))) for a in range(-A, A + 1, 9)], [(0.0055, 0.0045)]*13, frame, W, seg=6, ref=(0, 1, 0))
+        for d in (1, -1):
+            x0 = R*math.sin(rad(A))*d; z0 = R*math.cos(rad(A))
+            P.tube([(x0, 0.012, z0), (d*(FACE + 0.006), 0.012, 0.045), (d*(FACE + 0.008), 0.01, -0.01), (d*(FACE + 0.004), -0.012, -0.04)], [(0.0035, 0.009), (0.0035, 0.008), (0.0035, 0.006), (0.003, 0.005)], frame, W, seg=6, ref=(0, 1, 0))
+        return P
+    O['shades'] = glasses('#1d1848', '#2a8ce0', '#7f8fe6'); O['visor'] = glasses('#ffffff', '#d8d8d8', None)
+    # ---- the space helmet: a neck ring and shine marks (helmet), and the glass ball (glass) the game makes see-through
+    P = Parts(); CY = -0.74; CR = math.sqrt(1 - CY*CY)
+    P.torus((0, CY, 0), CR + 0.02, 0.085, '#f0f0f0', W, seg=24, sides=8)
+    P.torus((0, CY + 0.075, 0), CR + 0.075, 0.022, '#e03a3a', W, seg=24, sides=5)
+    for d in (1, -1): P.ell((d*(CR + 0.1), CY, 0), (0.05, 0.075, 0.075), '#9aa4b4', W, seg=8, rings=6)
+    for lon0, lat0, face in ((28, 38, 1), (208, 38, 1)):      # a curved glint high on the front and on the back
+        Vs = []; F = []
+        for i in range(6):
+            lat = rad(lat0 + i*6)
+            for k, lo in enumerate((lon0 - 5 + i*1.5, lon0 + 5 + i*1.5)):
+                lo = rad(lo); Vs.append((1.004*math.cos(lat)*math.sin(lo), 1.004*math.sin(lat), 1.004*math.cos(lat)*math.cos(lo)))
+        for i in range(5): a = i*2; F.append((a, a + 1, a + 3, a + 2))
+        P.add(Vs, F, '#ffffff', W)
+    O['helmet'] = P
+    P = Parts(); Vs = [(0, 1, 0)]; F = []; seg = 24; lats = 11; th1 = math.acos(CY)
+    for k in range(1, lats + 1):
+        th = th1*k/lats
+        for s in range(seg): a = 2*math.pi*s/seg; Vs.append((math.sin(th)*math.sin(a), math.cos(th), math.sin(th)*math.cos(a)))
+    for s in range(seg): F.append((0, 1 + s, 1 + (s + 1) % seg))
+    for k in range(lats - 1):
+        for s in range(seg): a = 1 + k*seg + s; b = 1 + k*seg + (s + 1) % seg; F.append((a, a + seg, b + seg, b))
+    P.add(Vs, F, '#ffffff', W); O['glass'] = P
+    # ---- the propeller beanie (the propeller is its own object, so the game can spin it)
+    P = Parts(); CO = ['#e03a3a', '#ffd21f', '#2a6ae0', '#2f9e3c']
+    dome(P, lambda s: CO[(s//3) % 4], '#b8860f', out=0.007)
+    P.torus((0, 0.006, 0), (DOME[0] + 0.008, DOME[2] + 0.008), 0.011, '#ffd21f', W, seg=24, sides=6)
+    P.tube([(0, DOME[1], 0), (0, DOME[1] + 0.05, 0)], 0.006, '#2f9e3c', W, seg=6)
+    O['beanie'] = P
+    P = Parts(); P.ell((0, 0, 0), (0.013, 0.013, 0.013), '#e03a3a', W, seg=8, rings=6)
+    for d in (1, -1): P.ell((d*0.062, 0, 0), (0.056, 0.004, 0.02), '#ffd21f', W, e=(d*22, 0, 0), seg=10, rings=6)
+    O['prop'] = P
+    # ---- the gold crown: hollow, five points, jewels
+    P = Parts(); GD = '#f2c230'; seg = 40; rows = 4; Vs = []; F = []; C = []
+    def top(i): t = (i % 8)/8.0; return 0.058 + 0.062*(1 - abs(2*t - 1))**1.3
+    def cr(y): return CROWN + 0.2*y
+    for wall in (0, 1):
+        for i in range(seg):
+            a = 2*math.pi*(i + 4)/seg; h = top(i + 4)
+            for k in range(rows): y = h*k/(rows - 1); r = cr(y) - wall*0.009; Vs.append((r*math.sin(a), y, r*math.cos(a)))
+    n = seg*rows
+    for i in range(seg):
+        i2 = (i + 1) % seg
+        for k in range(rows - 1):
+            a = i*rows + k; b = i2*rows + k; F.append((a, b, b + 1, a + 1)); C.append(GD); F.append((n + a, n + a + 1, n + b + 1, n + b)); C.append('#b8860f')
+        a = i*rows + rows - 1; b = i2*rows + rows - 1; F.append((a, b, n + b, n + a)); C.append('#ffe066')
+        a = i*rows; b = i2*rows; F.append((a, n + a, n + b, b)); C.append(GD)
+    P.add(Vs, F, C, W, True)
+    P.torus((0, 0.006, 0), CROWN + 0.002, 0.009, '#ffe066', W, seg=24, sides=6)
+    P.torus((0, 0.05, 0), cr(0.05) + 0.001, 0.005, '#ffe066', W, seg=24, sides=5)
+    for i in range(5):
+        a = 2*math.pi*i/5; y = 0.12; r = cr(y) - 0.004; P.ell((r*math.sin(a), y + 0.006, r*math.cos(a)), 0.012, '#ffe066', W, seg=8, rings=6)
+        r = cr(0.028) + 0.002; P.ell((r*math.sin(a), 0.028, r*math.cos(a)), (0.014, 0.014, 0.008), ['#e03a3a', '#2a6ae0'][i % 2], W, e=(0, math.degrees(a), 0), seg=8, rings=6)
+    O['crown'] = P
+    return O, {'prop': (0, DOME[1] + 0.056, 0)}
+
+def run_gear():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    O, at = gear(); G = lambda p: Vector((p[0], -p[2], p[1])); obs = []
+    m = bpy.data.materials.new('Paint'); m.use_nodes = True; nt = m.node_tree; bs = nt.nodes['Principled BSDF']
+    cn = nt.nodes.new('ShaderNodeVertexColor'); cn.layer_name = 'Col'; nt.links.new(cn.outputs['Color'], bs.inputs['Base Color']); bs.inputs['Roughness'].default_value = 1.0
+    for name, Ps in O.items():
+        me = bpy.data.meshes.new(name + 'Mesh'); me.from_pydata([tuple(G(v)) for v in Ps.v], [], Ps.f)
+        bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free(); me.update()
+        for i, p in enumerate(me.polygons): p.use_smooth = not Ps.flat[i]
+        ca = me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER'); cache = {}
+        for p in me.polygons:
+            hx = Ps.c[p.index]; c = cache.get(hx) or cache.setdefault(hx, lin(hx))
+            for li in p.loop_indices: ca.data[li].color = (c[0], c[1], c[2], 1)
+        me.color_attributes.active_color = ca; me.color_attributes.render_color_index = 0; me.materials.append(m)
+        ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob); obs.append(ob)
+        if name in at: ob.location = G(at[name])
+        print('GEAR', name, 'tris', sum(len(p.vertices) - 2 for p in me.polygons))
+    if PREVIEW:
+        os.makedirs(PREVIEW, exist_ok=True); co = setup_render(300, 300)
+        for ob in obs:
+            for o in obs: o.hide_render = o is not ob
+            for nm, yaw in (('q', 35), ('back', 160)): shot(co, os.path.join(PREVIEW, 'gear_' + ob.name + '_' + nm + '.png'), yaw, tuple(ob.location) if ob.name == 'prop' else (0, 0, 0.03 if ob.name not in ('helmet', 'glass') else 0), 2.6 if ob.name in ('helmet', 'glass') else 0.62, 18)
+    if NOEXPORT: return
+    for o in bpy.context.scene.objects: o.select_set(o in obs)
+    os.makedirs(OUT, exist_ok=True)
+    bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, 'gear.glb'), export_format='GLB', use_selection=True, export_texcoords=False, export_normals=True, export_materials='EXPORT', export_colors=True,
+        export_skins=False, export_animations=False, export_extras=False, export_yup=True, export_morph=False, export_cameras=False, export_lights=False, export_apply=False)
+    print('WROTE gear', os.path.getsize(os.path.join(OUT, 'gear.glb')))
+
 # ------------------------------------------------------------------------------------------------ main
 def run(aid):
     bpy.ops.wm.read_factory_settings(use_empty=True); bpy.context.scene.render.fps = FPS
@@ -631,12 +824,13 @@ def shrink(path):
 def pack():
     # models/pack.js: the same files as base64, for the game opened straight from the disk (file://), where fetch is blocked
     parts = []
-    for aid in ORDER:
+    for aid in ORDER + ['gear']:
         f = os.path.join(OUT, aid + '.glb')
         if os.path.exists(f): parts.append('"%s.glb":"%s"' % (aid, base64.b64encode(open(f, 'rb').read()).decode()))
-    open(os.path.join(OUT, 'pack.js'), 'w').write('// made by tools/build_aliens.py: the alien .glb files as base64, for file://\n(function(p){var w=window;w.MackModelsPack=w.MackModelsPack||{};for(var k in p)w.MackModelsPack[k]=p[k];})({\n' + ',\n'.join(parts) + '\n});\n')
+    open(os.path.join(OUT, 'pack.js'), 'w').write('// made by tools/build_aliens.py: the alien and headgear .glb files as base64, for file://\n(function(p){var w=window;w.MackModelsPack=w.MackModelsPack||{};for(var k in p)w.MackModelsPack[k]=p[k];})({\n' + ',\n'.join(parts) + '\n});\n')
 
-for aid in (argv or ORDER):
-    run(aid)
+for aid in (argv or ORDER + ['gear']):
+    if aid == 'gear': run_gear()
+    else: run(aid)
     if not NOEXPORT: print('SHRUNK', aid, shrink(os.path.join(OUT, aid + '.glb')))
 if not NOEXPORT: pack()

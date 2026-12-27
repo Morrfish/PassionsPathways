@@ -3,7 +3,7 @@
 // half are the stand-in for when a model has not loaded (or the page is opened with ?nomodels).
 'use strict';
 (function(){
-  var PI = Math.PI;
+  var PI = Math.PI, clamp = EL.clamp;
   var GEO = {
     limb: new T.CapsuleGeometry(0.16, 0.68, 3, 8).translate(0, -0.5, 0),   // hangs down from its joint, 1 long
     sph: new T.SphereGeometry(1, 12, 9),
@@ -210,7 +210,7 @@
   // Blender models. The family (and the human rivals, who are family models in other colours with their own hair) are
   // the shared models in ../../models, one draw call each; the aliens are this game's own models in models/*.glb,
   // built by tools/build_aliens.py. Everything above stays as the stand-in for when a model has not loaded.
-  var MM = window.MackModels, MV = '2', FAMILY = ['eli', 'rick', 'laurel', 'karah', 'oliver', 'felix', 'courtnee'];
+  var MM = window.MackModels, MV = '3', FAMILY = ['eli', 'rick', 'laurel', 'karah', 'oliver', 'felix', 'courtnee'];
   var ALIENS = ['skitter', 'glacia', 'vex', 'thudd', 'zoom', 'zigzag', 'crew'], alienProto = {}, alienMat = null, vcMat = null, off = EL.q('nomodels') !== null;
   // which family model a runner is built on, and what happens to its hair: 'own' keeps the model's hair in the
   // runner's colour, 'code' hides it and builds the old code hair in its place
@@ -225,8 +225,9 @@
   // run fn when every model has loaded or failed (or after a few seconds, with whatever is there)
   EL.whenModels = function(fn){ if(waiting <= 0) return fn(); var done = false, go = function(){ if(!done){ done = true; fn(); } }; waiters.push(go); setTimeout(go, 6000); };
   if(MM && !off){
-    waiting = 1 + ALIENS.length;
+    waiting = 2 + ALIENS.length;
     MM.preload(FAMILY).then(settle, settle);
+    MM.loadGLB('models/gear.glb?v=' + MV, {pack:'models/pack.js?v=' + MV}).then(function(g){ var o = {}; g.scene.traverse(function(m){ if(m.isMesh) o[m.name] = {geo:m.geometry}; }); if(o.band && o.crown) gearGeo = o; }).then(settle, settle);
     ALIENS.forEach(function(id){
       MM.loadGLB('models/' + id + '.glb?v=' + MV, {pack:'models/pack.js?v=' + MV}).then(function(g){
         var info = {}; g.scene.traverse(function(o){ if(o.userData && o.userData.alien){ try{ info = JSON.parse(o.userData.alien); }catch(e){} } });
@@ -266,6 +267,103 @@
     if(!vcMat) vcMat = new T.MeshLambertMaterial({vertexColors:true});
     var m = new T.Mesh(geo, vcMat); m.frustumCulled = false; g.add(m); return m;
   }
+  // ================================================================================================================
+  // Headgear. The pieces are Blender models (models/gear.glb, built by tools/build_aliens.py "gear") made for a head
+  // of about Eli's size. Each family model's head and hair are measured from its own mesh, and every piece is
+  // stretched and seated to fit that head: bands hug the head where they cross it, hats stand on a tilted rim and are
+  // just big enough to hold the hair above it, glasses sit at eye height on the face, the helmet is a ball round
+  // the lot and the crown rests on top of the hair.
+  var RING = [0.18, 0.19], DOME = [0.19, 0.18, 0.2], FACE = 0.2, CROWN = 0.118, PROPY = 0.236;   // the sizes the models are built to (see the tools script)
+  var gearGeo = null, gearM = null, tintM = {}, shapeCache = {};
+  function gearMat(){ return gearM || (gearM = new T.MeshLambertMaterial({vertexColors:true})); }
+  function tintMat(c){ return tintM[c] || (tintM[c] = new T.MeshLambertMaterial({vertexColors:true, color:c})); }
+  // points all over the head of a family model, in the Head bone's own space (y up from the base of the skull, z out
+  // of the face): env is skin and hair (skin only when bare: the rivals whose hair is built in code), face is skin and eyes
+  function headShape(p, bare){
+    var key = p.id + (bare ? '!' : ''), S = shapeCache[key]; if(S) return S;
+    var m = p.mesh, sk = m.skeleton, hi = sk.bones.indexOf(p.bones.Head), M = new T.Matrix4().multiplyMatrices(sk.boneInverses[hi], m.bindMatrix), ge = m.geometry, a = ge.attributes, ix = ge.index, names = p.materials;
+    var n = a.position.count, pos = new Float32Array(n*3), cls = new Uint8Array(n), v = new T.Vector3(), i, k, w, nm, env = [], face = [];
+    for(i = 0; i < n; i++){
+      w = 0; for(k = 0; k < 4; k++) if(a.skinIndex.getComponent(i, k) === hi) w += a.skinWeight.getComponent(i, k);
+      nm = names[Math.round(a.uv.getX(i)*32 - 0.5)];
+      cls[i] = w < 0.5 ? 0 : nm === 'Hair' || nm === 'Fuzz' ? 2 : nm === 'Skin' || nm === 'Eye' || nm === 'White' || nm === 'Brow' ? 1 : 0;
+      v.fromBufferAttribute(a.position, i).applyMatrix4(M); pos[i*3] = v.x; pos[i*3 + 1] = v.y; pos[i*3 + 2] = v.z;
+    }
+    // the corners are far apart, so take points across every triangle too
+    var nt = (ix ? ix.count : n)/3, B = [[1, 0, 0], [0, 1, 0], [0, 0, 1], [0.5, 0.5, 0], [0, 0.5, 0.5], [0.5, 0, 0.5], [0.34, 0.33, 0.33]], t, j, i0, i1, i2, c, bb, x, y, z;
+    for(t = 0; t < nt; t++){
+      i0 = ix ? ix.getX(t*3) : t*3; i1 = ix ? ix.getX(t*3 + 1) : t*3 + 1; i2 = ix ? ix.getX(t*3 + 2) : t*3 + 2; c = cls[i0];
+      if(!c || !cls[i1] || !cls[i2]) continue;
+      for(j = 0; j < 7; j++){ bb = B[j]; x = pos[i0*3]*bb[0] + pos[i1*3]*bb[1] + pos[i2*3]*bb[2]; y = pos[i0*3 + 1]*bb[0] + pos[i1*3 + 1]*bb[1] + pos[i2*3 + 1]*bb[2]; z = pos[i0*3 + 2]*bb[0] + pos[i1*3 + 2]*bb[1] + pos[i2*3 + 2]*bb[2];
+        if(c === 1) face.push(x, y, z); if(c === 1 || !bare) env.push(x, y, z); }
+    }
+    var I = p.info;
+    return (shapeCache[key] = {env:env, face:face, eye:I.eyeY - I.headJointY, mid:I.headCenterY - I.headJointY, R:I.headRadius});
+  }
+  // a tilted plane across the head: yF above the joint over the forehead, yB at the back of the head
+  function plane(yF, yB){ var t = Math.atan2(yF - yB, 0.38); return {y:(yF + yB)/2, t:t, s:Math.sin(t), c:Math.cos(t)}; }
+  // the ellipse that holds the head where the plane cuts it (hs: half the height of the band)
+  function ringFit(P, pl, hs){
+    var i, y, z, x, xm = 0, z0 = 9, z1 = -9, q = [];
+    for(i = 0; i < P.length; i += 3){ y = (P[i + 1] - pl.y)*pl.c - P[i + 2]*pl.s; if(y > hs || y < -hs) continue; z = (P[i + 1] - pl.y)*pl.s + P[i + 2]*pl.c; x = Math.abs(P[i]); q.push(x, z); if(x > xm) xm = x; if(z < z0) z0 = z; if(z > z1) z1 = z; }
+    if(!q.length) return {a:RING[0], c:RING[1], z:0};
+    var zc = (z0 + z1)/2, c = (z1 - z0)/2, k = 1, d;
+    for(i = 0; i < q.length; i += 2){ d = Math.sqrt(q[i]*q[i]/(xm*xm) + (q[i + 1] - zc)*(q[i + 1] - zc)/(c*c)); if(d > k) k = d; }
+    k = Math.min(k, 1.06); return {a:xm*k + 0.003, c:c*k + 0.003, z:zc};
+  }
+  // the hat crown standing on the plane that just holds everything above it (the same rounded shape as the models:
+  // straighter sides and a flatter top than half an egg)
+  function domeFit(P, pl){
+    var i, y, z, x, xm = 0, z0 = 9, z1 = -9, ym = 0, q = [];
+    for(i = 0; i < P.length; i += 3){ y = (P[i + 1] - pl.y)*pl.c - P[i + 2]*pl.s; if(y < -0.012) continue; z = (P[i + 1] - pl.y)*pl.s + P[i + 2]*pl.c; x = Math.abs(P[i]); q.push(x, y, z); if(x > xm) xm = x; if(z < z0) z0 = z; if(z > z1) z1 = z; if(y > ym) ym = y; }
+    if(!q.length) return {a:DOME[0], b:DOME[1], c:DOME[2], z:0};
+    var zc = (z0 + z1)/2, c = (z1 - z0)/2, lo = 1, hi = 1.3, k, ok, h, rr, n;
+    for(n = 0; n < 9; n++){
+      k = (lo + hi)/2; ok = true;
+      for(i = 0; i < q.length && ok; i += 3){ if(q[i + 1] <= 0) continue; h = q[i + 1]/(ym*k); if(h >= 1){ ok = false; break; } rr = Math.pow(Math.cos(Math.asin(Math.pow(h, 1/0.9))), 0.75)*k; x = q[i]/(xm*rr); z = (q[i + 2] - zc)/(c*rr); if(x*x + z*z > 1) ok = false; }
+      if(ok) hi = k; else lo = k;
+    }
+    return {a:xm*hi + 0.006, b:ym*hi + 0.004, c:c*hi + 0.006, z:zc};
+  }
+  // what a runner wears on the head, as one group for the Head bone (null: nothing to wear)
+  function wear(p, L, ghost, bare, r){
+    var id = L.gear && L.gear !== 'none' ? L.gear : null; if(!id && L.band == null && L.glasses == null) return null;
+    var S = headShape(p, bare), e = S.eye, g = new T.Group(), i, P, d;
+    function mesh(name, mat){ var m = new T.Mesh(gearGeo[name].geo, ghost ? ghostMaterial() : mat || gearMat()); m.userData.keep = true; return m; }
+    function seat(pl, z, m){ var a = new T.Group(); a.position.y = pl.y; a.rotation.x = -pl.t; m.position.z = z; a.add(m); g.add(a); return m; }
+    function ring(name, yF, yB, hs, mat){ var pl = plane(e + yF, e + yB), f = ringFit(S.env, pl, hs); seat(pl, f.z, mesh(name, mat)).scale.set(f.a/RING[0], 1, f.c/RING[1]); }
+    function dome(name, yF, yB){ var pl = plane(e + yF, e + yB), f = domeFit(S.env, pl); var m = seat(pl, f.z, mesh(name)); m.scale.set(f.a/DOME[0], f.b/DOME[1], f.c/DOME[2]); return m; }
+    function glasses(name, mat){ var rf = 0, m = mesh(name, mat); P = S.face; for(i = 0; i < P.length; i += 3){ if(P[i + 2] < 0.05 || Math.abs(P[i + 1] - e) > 0.03) continue; d = P[i]*P[i] + P[i + 2]*P[i + 2]; if(d > rf) rf = d; }
+      rf = rf ? Math.sqrt(rf)/FACE : 1; m.scale.set(rf, rf, rf); m.position.y = e + 0.002; g.add(m); }
+    if(L.band != null && id !== 'band' && id !== 'star') ring('band', 0.1, 0.045, 0.02, tintMat(L.band));
+    if(L.glasses != null && id !== 'shades') glasses('visor', tintMat(L.glasses));
+    if(id === 'band') ring('band', 0.1, 0.045, 0.02, tintMat(0xffd21f));
+    else if(id === 'star') ring('star', 0.112, 0.055, 0.031);
+    else if(id === 'cap') dome('cap', 0.082, 0.03);
+    else if(id === 'prop'){ var bn = dome('beanie', 0.115, 0.07); r.prop = mesh('prop'); r.prop.position.y = PROPY; bn.add(r.prop); }
+    else if(id === 'shades') glasses('shades');
+    else if(id === 'helmet'){
+      // a ball round the head and its hair (not hair that hangs below the chin), no smaller than a real one would be
+      var z0 = 9, z1 = -9, rb = 0, cz; P = S.env;
+      for(i = 0; i < P.length; i += 3){ if(P[i + 1] < S.mid - 0.12) continue; if(P[i + 2] < z0) z0 = P[i + 2]; if(P[i + 2] > z1) z1 = P[i + 2]; }
+      cz = clamp((z0 + z1)/2, -0.03, 0.03);
+      for(i = 0; i < P.length; i += 3){ if(P[i + 1] < S.mid - 0.12) continue; d = P[i]*P[i] + (P[i + 1] - S.mid)*(P[i + 1] - S.mid) + (P[i + 2] - cz)*(P[i + 2] - cz); if(d > rb) rb = d; }
+      rb = clamp(Math.sqrt(rb) + 0.022, 0.26, 0.31);
+      var hm = mesh('helmet'); hm.position.set(0, S.mid, cz); hm.scale.setScalar(rb); g.add(hm);
+      if(!ghost){ if(!glassMat) glassMat = new T.MeshLambertMaterial({color:0xcfeaff, transparent:true, opacity:0.3, depthWrite:false}); var gl = mesh('glass', glassMat); gl.renderOrder = 2; hm.add(gl); }
+    }
+    else if(id === 'crown'){
+      // stands on the hair: as high as the hair under its ring
+      var k = S.R/0.205*1.1, rc = CROWN*k, top = -9, zs = 0, zn = 0, rest = -9; P = S.env;
+      for(i = 0; i < P.length; i += 3) if(P[i + 1] > top) top = P[i + 1];
+      for(i = 0; i < P.length; i += 3) if(P[i + 1] > top - 0.05){ zs += P[i + 2]; zn++; }
+      zs = clamp(zs/zn, -0.04, 0.04);
+      for(i = 0; i < P.length; i += 3){ d = Math.sqrt(P[i]*P[i] + (P[i + 2] - zs)*(P[i + 2] - zs)); if(d > rc - 0.03 && d < rc + 0.006 && P[i + 1] > rest) rest = P[i + 1]; }
+      if(rest < top - 0.12) rest = top - 0.05;
+      var cw = mesh('crown'); cw.position.set(0, rest - 0.028, zs); cw.rotation.x = -0.07; cw.scale.setScalar(k); g.add(cw);
+    }
+    return g.children.length ? g : null;
+  }
   // where the back of the shirt is at a height (model space), not counting hair: for the race number
   var backCache = {};
   function backZ(p, y){
@@ -294,14 +392,17 @@
     if(!fam && b[1] === 'code') p.show('Hair', false);
     // things on the head: hair for the rivals, headband, glasses, locker headgear
     var R = I.headRadius, hb = new T.Group(); hb.position.set(0, I.headCenterY - I.headJointY, 0);
+    var bare = !fam && b[1] === 'code', worn = !plain && gearGeo ? wear(p, L, ghost, bare, r) : null;
     if(ghost) curMat = ghostMaterial;
     try{
-      var hl = {band:L.band, glasses:L.glasses, tie:L.tie, streak:L.streak}; if(!fam && b[1] === 'code'){ hl.hair = L.hair; hl.style = L.style; }
+      var hl = {tie:L.tie, streak:L.streak}; if(!worn){ hl.band = L.band; hl.glasses = L.glasses; } if(bare){ hl.hair = L.hair; hl.style = L.style; }
       var Rh = R*(b[1] === 'code' ? 1.0 : 1.06); hb.scale.set(I.headHalfWidth/R, 1, 1);
       if(!plain) headBits(hb, hl, Rh);
-      if(L.gear && L.gear !== 'none' && !plain){ var gh = {head:new T.Group()}, Rg = L.gear === 'band' || L.gear === 'star' || L.gear === 'shades' ? R*1.0 : Math.max(R, (I.hairTopY - I.headCenterY)*0.94); gh.head.scale.set(R/I.headHalfWidth, 1, 1); hb.add(gh.head); gear(gh, L.gear, Rg); if(gh.prop){ gh.prop.userData.keep = true; r.prop = gh.prop; } }
+      // the stand-in headgear, for when models/gear.glb has not loaded
+      if(!worn && L.gear && L.gear !== 'none' && !plain){ var gh = {head:new T.Group()}, Rg = L.gear === 'band' || L.gear === 'star' || L.gear === 'shades' ? R*1.0 : Math.max(R, (I.hairTopY - I.headCenterY)*0.94); gh.head.scale.set(R/I.headHalfWidth, 1, 1); hb.add(gh.head); gear(gh, L.gear, Rg); if(gh.prop){ gh.prop.userData.keep = true; r.prop = gh.prop; } }
     } finally { curMat = EL.mat; }
     if(hb.children.length){ if(!ghost) mergeGroup(hb); p.attach('Head', hb); }
+    if(worn) p.attach('Head', worn);
     // the race number on the back
     if(L.bib != null && !ghost && !plain){
       var by = I.hipY + (I.shoulderY - I.hipY)*0.6, cp = new T.Vector3(); p.root.updateMatrixWorld(true); p.bones.Chest.getWorldPosition(cp); p.root.worldToLocal(cp);
