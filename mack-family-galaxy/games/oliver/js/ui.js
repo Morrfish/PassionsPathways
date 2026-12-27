@@ -152,7 +152,7 @@ function blankTick(dt){ if(!BL || !BL.t0 || BL.i >= BL.keys.length || !BL.t) ret
 
 // ---------- talking ----------
 var DLG = null;
-function openTalk(id, text, opts, name, portrait){ var who = PEOPLE[id] || {}; DLG = {opts:opts}; var p = portrait || who.face || 'teller-0'; $('dlgP').style.display = p && have(p) ? '' : 'none'; if(p && have(p)) $('dlgP').src = src(p); $('dlgN').textContent = name || who.n || 'Uncle Courtnee'; $('dlgT').textContent = text;
+function openTalk(id, text, opts, name, portrait){ var who = PEOPLE[id] || {}; DLG = {opts:opts, id:id, cameo:/^costume/.test(id)}; var p = portrait || who.face || 'teller-0'; $('dlgP').style.display = p && have(p) ? '' : 'none'; if(p && have(p)) $('dlgP').src = src(p); $('dlgN').textContent = name || who.n || 'Uncle Courtnee'; $('dlgT').textContent = text;
   var o = $('dlgO'); o.innerHTML = ''; opts.forEach(function(op, i){ var b = document.createElement('button'); b.className = 'btn nav' + (i ? ' alt' : ''); b.textContent = op[0]; if(op[1] === null) b.setAttribute('data-back', ''); b.onclick = function(){ closeTalk(); if(op[1]) op[1](); }; o.appendChild(b); });
   $('dlg').classList.add('on'); syncPause(); focusFirst(); SFX.card(); }
 function closeTalk(){ DLG = null; $('dlg').classList.remove('on'); syncPause(); for(var k in IN){ IN[k] = 0; PREV[k] = 1; } keys = {}; focusFirst(); }
@@ -341,7 +341,7 @@ function frame(ts){
   resize(); readInput(dt); uiTick(); blankTick(dt); miniTick(dt);
   if(running && G && !paused){ var n = dt > .034 ? 2 : 1; for(var i = 0; i < n; i++){ update(dt/n); for(var k in IN) PREV[k] = IN[k]; if(paused) break; } }
   if(AC) music();
-  if(!OPAQUE[curOv]){ if(G || curOv === 'custom'){ if(!G){ heroShadow.position.set(P.x, groundAt(P.x, P.z) + .06, P.z); hero.position.set(P.x, groundAt(P.x, P.z), P.z); hero.rotation.y = P.yaw; hero.visible = true; cull(P.x, P.z); } else drawWorld(dt); } updCam(dt); renderer.render(scene, cam); }
+  if(!OPAQUE[curOv]){ if(G || curOv === 'custom'){ if(!G){ heroShadow.position.set(P.x, groundAt(P.x, P.z) + .06, P.z); hero.position.set(P.x, groundAt(P.x, P.z), P.z); hero.rotation.y = P.yaw; hero.visible = true; if(hero.userData.mp){ var hm = hero.userData.mp; hm.root.position.y = 0; mplay(hm, 'Idle', .2); hm.update(dt); if(hero.userData.cape) hero.userData.cape.rotation.x = .05 + Math.sin(ts*.003)*.03; } cull(P.x, P.z); } else drawWorld(dt); } updCam(dt); renderer.render(scene, cam); }
   drawHud(dt);
 }
 // debug hooks for tests: ?ch=7 jumps to a chapter with a fresh story, ?step=3 to a step
@@ -352,7 +352,7 @@ window.__game = {get G(){ return G; }, get P(){ return P; }, get ST(){ return ST
   if(have('bg-menu')) $('title').style.backgroundImage = 'url(' + src('bg-menu') + ')';
   ['oliver-face-0', 'oliver-face-2', 'oliver-face-3', 'oliver-face-4', 'ui-heart', 'ui-coin', 'teller-0'].forEach(img); Object.keys(WORDS.thing).forEach(function(k){ img('ic-' + k); }); Object.keys(WORDS.action).forEach(function(k){ img('ic-' + k); }); Object.keys(RIDE).forEach(function(k){ img('ride-' + k); });
   dress(HP, META.custom); setSky('day'); setWeatherLook('sunny'); placeP(0, 139); camYaw = 0; P.yaw = Math.PI;
-  menu(); $('loading').style.display = 'none';
+  menu(); OM.ready.then(function(){ $('loading').style.display = 'none'; });
   var q = new URLSearchParams(location.search); if(q.get('ch')){ G = fresh(); __game.go(+q.get('ch') || 1, +q.get('step') || 0); }
   requestAnimationFrame(frame);
   addEventListener('pagehide', function(){ if(running) save(); }); document.addEventListener('visibilitychange', function(){ if(document.hidden && running && mode() === 'play') openPause(); });

@@ -146,32 +146,38 @@ function many(geo, mat, list, par){ if(!list.length) return; var m = new T.Insta
 var KEEP = [[0, 130, 34], [78, 150, 26], [0, 10, 40], [-112, 100, 13], [165, 95, 16], [0, -95, 12], [-150, -10, 12], [100, -150, 60], [84, 166, 30]];
 function clearOf(x, z, r){ for(var i = 0; i < KEEP.length; i++) if(dist(x, z, KEEP[i][0], KEEP[i][1]) < KEEP[i][2] + r) return false; return !onPath(x, z, 3.6 + r); }
 (function(){
-  var trunks = [], tops = [], tops2 = [], rocks = [], shrooms = [], caps = [], cacti = [], cactiA = [], spikes = [], pads = [], reeds = [], lrocks = [], ptrees = [], ptops = [], flowers = [], i, x, z, r, h, s, reg;
+  var trunks = [], tops = [], tops2 = [], rocks = [], shrooms = [], caps = [], cacti = [], cactiA = [], spikes = [], pads = [], reeds = [], lrocks = [], ptrees = [], ptops = [], flowers = [], treesA = [], treesB = [], snags = [], shr = [], rks = [], cac = [], swt = [], i, x, z, r, h, s, reg;
   for(i = 0; i < 2600; i++){
     x = sr(-205, 205); z = sr(-205, 205); reg = region(x, z); h = heightW(x, z);
-    if(reg === 'forest' || (reg === 'grass' && srnd() < .2)){ if(!clearOf(x, z, 1.5)) continue; if(reg === 'forest' && srnd() < .45){ shrooms.push([x, h + .25, z, .22, .5, .22]); caps.push([x, h + .55, z, .8, .45, .8]); continue; }
-      s = sr(.8, 1.5)*(reg === 'forest' ? 1.25 : 1); trunks.push([x, h + 1.6*s, z, .7*s, 3.4*s, .7*s, 0, sr(-.08, .08), sr(-.08, .08)]); tops.push([x, h + 4.3*s, z, 4.2*s, 3.6*s, 4.2*s, sr(0, 6)]); tops2.push([x + sr(-.6, .6)*s, h + 6*s, z + sr(-.6, .6)*s, 2.8*s, 2.6*s, 2.8*s, sr(0, 6)]); solid(x, z, .7*s); }
-    else if(reg === 'grass' && srnd() < .1){ if(clearOf(x, z, 1)){ s = sr(.7, 1.8); rocks.push([x, h + .2*s, z, s, s*.7, s, sr(0, 6)]); if(s > 1.2) solid(x, z, s*.45); } }
+    if(reg === 'forest' || (reg === 'grass' && srnd() < .2)){ if(!clearOf(x, z, 1.5)) continue; if(reg === 'forest' && srnd() < .45){ shr.push([x, h, z, 1, hash(x, z)*6]); shrooms.push([x, h + .25, z, .22, .5, .22]); caps.push([x, h + .55, z, .8, .45, .8]); continue; }
+      s = sr(.8, 1.5)*(reg === 'forest' ? 1.25 : 1); trunks.push([x, h + 1.6*s, z, .7*s, 3.4*s, .7*s, 0, sr(-.08, .08), sr(-.08, .08)]); tops.push([x, h + 4.3*s, z, 4.2*s, 3.6*s, 4.2*s, sr(0, 6)]); tops2.push([x + sr(-.6, .6)*s, h + 6*s, z + sr(-.6, .6)*s, 2.8*s, 2.6*s, 2.8*s, sr(0, 6)]); (hash(x*3.1, z*1.7) < (reg === 'forest' ? .42 : .14) ? treesB : treesA).push([x, h, z, s, hash(z, x)*6.28]); solid(x, z, .7*s); }
+    else if(reg === 'grass' && srnd() < .1){ if(clearOf(x, z, 1)){ s = sr(.7, 1.8); rks.push([x, h, z, s, hash(x, z)*6]); rocks.push([x, h + .2*s, z, s, s*.7, s, sr(0, 6)]); if(s > 1.2) solid(x, z, s*.45); } }
     else if(reg === 'grass' && srnd() < .25){ flowers.push([x, h + .18, z, .28, .28, .28]); }
-    else if(reg === 'sand' && srnd() < .13){ if(dist(x, z, 150, -20) < 14 || onPath(x, z, 4)) continue; s = sr(.8, 1.5); cacti.push([x, h + 1.3*s, z, .7*s, 2.8*s, .7*s]); cactiA.push([x + .55*s, h + 1.7*s, z, .35*s, 1.1*s, .35*s]); solid(x, z, .5*s); }
+    else if(reg === 'sand' && srnd() < .13){ if(dist(x, z, 150, -20) < 14 || onPath(x, z, 4)) continue; s = sr(.8, 1.5); cac.push([x, h, z, s, hash(x, z)*6]); cacti.push([x, h + 1.3*s, z, .7*s, 2.8*s, .7*s]); cactiA.push([x + .55*s, h + 1.7*s, z, .35*s, 1.1*s, .35*s]); solid(x, z, .5*s); }
     else if(reg === 'ice' && srnd() < .3){ r = dist(x, z, -100, -150); if((r < 34 && srnd() < .8) || onPath(x, z, 5)) continue; s = sr(1, 2.6)*(r > 36 ? 2.4 : 1); spikes.push([x, h + 1.7*s, z, 1.3*s, 3.6*s, 1.3*s, 0, sr(-.2, .2), sr(-.2, .2)]); solid(x, z, .55*s); }
-    else if(reg === 'swamp' && srnd() < .35){ if(dist(x, z, -150, -10) < 9 || onPath(x, z, 3.5)) continue; if(h < .45) pads.push([x, .46, z, sr(1, 1.8), .06, sr(1, 1.8), sr(0, 6)]); else if(srnd() < .5){ s = sr(.7, 1.2); trunks.push([x, h + 1.4*s, z, .5*s, 3*s, .5*s, 0, sr(-.2, .2), sr(-.2, .2)]); solid(x, z, .5*s); } else reeds.push([x, h + .7, z, .12, 1.5, .12]); }
+    else if(reg === 'swamp' && srnd() < .35){ if(dist(x, z, -150, -10) < 9 || onPath(x, z, 3.5)) continue; if(h < .45) pads.push([x, .46, z, sr(1, 1.8), .06, sr(1, 1.8), sr(0, 6)]); else if(srnd() < .5){ s = sr(.7, 1.2); snags.push([x, h, z, s, hash(x, z)*6]); swt.push([x, h + 1.4*s, z, .5*s, 3*s, .5*s, 0, sr(-.2, .2), sr(-.2, .2)]); solid(x, z, .5*s); } else reeds.push([x, h + .7, z, .12, 1.5, .12]); }
     else if(reg === 'lava' && srnd() < .16){ r = dist(x, z, 100, -150); if(r < 27 || onPath(x, z, 5)) continue; s = sr(.8, 2); lrocks.push([x, h + .25*s, z, s, s*.9, s, sr(0, 6)]); }
     else if(reg === 'paper' && srnd() < .2){ if(dist(x, z, 0, -178) < 24) continue; s = sr(.8, 1.4); ptrees.push([x, h + 1.3*s, z, .35*s, 2.6*s, .35*s]); ptops.push([x, h + 3.6*s, z, 2.6*s, 3.2*s, 2.6*s]); solid(x, z, .5*s); }
   }
-  many('cyl6', M('tex-bark', 1), trunks); many('rock', M('tex-leaves', 1), tops); many('rock', M('tex-leaves', 1, 0xc8f0a8), tops2);
-  many('rock', C(0x9a9a92), rocks); many('cyl6', C(0xf4ead8), shrooms); many('half', C(0xd8463a), caps); many('rock', C(0xf48ab0), flowers);
-  many('cyl', C(0x4a9a4a), cacti); many('cyl', C(0x4a9a4a), cactiA); many('cone', M('tex-ice', 1, 0xffffff, {transparent:true, opacity:.9}), spikes);
+  // trees, mushrooms, rocks and cacti: the Blender models, or the old simple shapes when they did not arrive
+  OM.ready.then(function(ok){
+    if(ok && OM.lib.tree_a && OM.lib.tree_b){ scatter('tree_a', treesA); scatter('tree_b', treesB); scatter('snag', snags, 1000); scatter('mushroom', shr, 1000); scatter('rock', rks, 1000); scatter('cactus', cac, 1000); }
+    else { many('cyl6', M('tex-bark', 1), trunks.concat(swt)); many('rock', M('tex-leaves', 1), tops); many('rock', M('tex-leaves', 1, 0xc8f0a8), tops2); many('rock', C(0x9a9a92), rocks); many('cyl6', C(0xf4ead8), shrooms); many('half', C(0xd8463a), caps); many('cyl', C(0x4a9a4a), cacti); many('cyl', C(0x4a9a4a), cactiA); }
+  });
+  many('rock', C(0xf48ab0), flowers);
+  many('cone', M('tex-ice', 1, 0xffffff, {transparent:true, opacity:.9}), spikes);
   many('disc', C(0x5aa84a), pads); many('cyl6', C(0x7a9a4a), reeds); many('rock', M('tex-lava', 1), lrocks);
   many('cyl6', M('tex-paper', 1, 0xd8d0c0), ptrees); many('cone', M('tex-paper', 1), ptops);
 })();
 
 // ---------- the places ----------
-function cottage(par, x, z, yaw, s, roofCol){ var g = grp(par, x, heightW(x, z), z); g.rotation.y = yaw; g.scale.setScalar(s || 1);
-  add(g, 'box', C(0xf2e2c0), 0, 1.6, 0, 5.4, 3.2, 4.6); add(g, 'box', M('tex-wood', 1), 0, .3, 0, 5.6, .6, 4.8); add(g, 'box', M('tex-wood', 1), 0, 1.1, 2.33, 1.2, 2.2, .12); add(g, 'box', C(0x8ad0f0), 1.7, 1.9, 2.33, .9, .9, .1); add(g, 'box', C(0x8ad0f0), -1.7, 1.9, 2.33, .9, .9, .1);
-  var roof = add(g, 'cone4', roofCol ? C(roofCol) : M('tex-thatch', 2), 0, 4.5, 0, 8.6, 2.8, 7.6); roof.rotation.y = Math.PI/4; add(g, 'box', C(0xb86a4a), 1.6, 4.8, -.8, .7, 1.6, .7); solid(x, z, 3.4*(s || 1)); return g; }
-function lantern(par, x, z, col){ var h = heightW(x, z); add(par, 'cyl6', M('tex-wood', 1), x, h + 1.1, z, .16, 2.2, .16); add(par, 'sph', B(col || 0xffe08a), x, h + 2.4, z, .5); }
-function sign(par, x, z, yaw){ var g = grp(par, x, heightW(x, z), z); g.rotation.y = yaw || 0; add(g, 'cyl6', M('tex-wood', 1), 0, 1.2, 0, .18, 2.4, .18); add(g, 'box', C(0xf2e2c0), .5, 2.1, 0, 1.3, .4, .08); add(g, 'box', C(0xf2e2c0), -.5, 1.55, 0, 1.3, .4, .08); return g; }
+// Each thing is a Blender model (prop); the function after it builds the old simple shapes if the model did not arrive.
+function cottage(par, x, z, yaw, s, roofCol){ prop(roofCol ? 'cottage_red' : 'cottage', par, x, heightW(x, z), z, yaw, s || 1, 0, function(g){
+    add(g, 'box', C(0xf2e2c0), 0, 1.6, 0, 5.4, 3.2, 4.6); add(g, 'box', M('tex-wood', 1), 0, .3, 0, 5.6, .6, 4.8); add(g, 'box', M('tex-wood', 1), 0, 1.1, 2.33, 1.2, 2.2, .12); add(g, 'box', C(0x8ad0f0), 1.7, 1.9, 2.33, .9, .9, .1); add(g, 'box', C(0x8ad0f0), -1.7, 1.9, 2.33, .9, .9, .1);
+    var roof = add(g, 'cone4', roofCol ? C(roofCol) : M('tex-thatch', 2), 0, 4.5, 0, 8.6, 2.8, 7.6); roof.rotation.y = Math.PI/4; add(g, 'box', C(0xb86a4a), 1.6, 4.8, -.8, .7, 1.6, .7); });
+  solid(x, z, 3.4*(s || 1)); }
+function lantern(par, x, z, col){ prop('lantern', par, x, heightW(x, z), z, 0, 1, col || 0xffe08a, function(g){ add(g, 'cyl6', M('tex-wood', 1), 0, 1.1, 0, .16, 2.2, .16); add(g, 'sph', B(col || 0xffe08a), 0, 2.4, 0, .5); }); }
+function sign(par, x, z, yaw){ prop('sign', par, x, heightW(x, z), z, yaw || 0, 1, 0, function(g){ add(g, 'cyl6', M('tex-wood', 1), 0, 1.2, 0, .18, 2.4, .18); add(g, 'box', C(0xf2e2c0), .5, 2.1, 0, 1.3, .4, .08); add(g, 'box', C(0xf2e2c0), -.5, 1.55, 0, 1.3, .4, .08); }); }
 var SPR_GEO = null;
 function billboard(name, h, par, x, y, z){ var o = stex(name), m = new T.SpriteMaterial({map:o.t, transparent:true, alphaTest:.08}), s = new T.Sprite(m); s.center.set(.5, 0); s.scale.set(h, h, 1); whenTex(o, function(){ s.scale.set(h*o.asp, h, 1); }); s.position.set(x || 0, y || 0, z || 0); if(par) par.add(s); s.userData.o = o; s.userData.h = h; return s; }
 var beanLeaves = [], cloudDisc = null, bridgeBlock = null, lastPage = null, pedestals = [], throneSpr = null;
@@ -180,70 +186,75 @@ var beanLeaves = [], cloudDisc = null, bridgeBlock = null, lastPage = null, pede
   // ----- the village: cottages around a square with a well, a market stall and a forge
   g = rg('village');
   [[.45, 25], [1.1, 27], [1.75, 25], [2.6, 26], [3.4, 27], [4.4, 26], [5.2, 27], [5.85, 25]].forEach(function(o, k){ a = o[0]; cottage(g, Math.sin(a)*o[1], 130 + Math.cos(a)*o[1], a + Math.PI, 1, k % 3 === 1 ? 0xc85a4a : 0); });
-  h = heightW(0, 130); add(g, 'cyl', M('tex-cobble', 1), 0, h + .5, 130, 3, 1, 3); add(g, 'cyl', C(0x4aa8d8), 0, h + 1.01, 130, 2.4, .05, 2.4); add(g, 'cyl6', M('tex-wood', 1), -1.4, h + 1.8, 130, .2, 2.6, .2); add(g, 'cyl6', M('tex-wood', 1), 1.4, h + 1.8, 130, .2, 2.6, .2); add(g, 'cone4', M('tex-thatch', 1), 0, h + 3.6, 130, 4.4, 1.4, 4.4, 0, Math.PI/4); solid(0, 130, 2);
+  prop('well', g, 0, heightW(0, 130), 130, 0, 1, 0, function(q){ add(q, 'cyl', M('tex-cobble', 1), 0, .5, 0, 3, 1, 3); add(q, 'cyl', C(0x4aa8d8), 0, 1.01, 0, 2.4, .05, 2.4); add(q, 'cyl6', M('tex-wood', 1), -1.4, 1.8, 0, .2, 2.6, .2); add(q, 'cyl6', M('tex-wood', 1), 1.4, 1.8, 0, .2, 2.6, .2); add(q, 'cone4', M('tex-thatch', 1), 0, 3.6, 0, 4.4, 1.4, 4.4, 0, Math.PI/4); }); solid(0, 130, 2);
   // market stall
-  h = heightW(14, 139); var st = grp(g, 14, h, 139); st.rotation.y = -.5; add(st, 'box', M('tex-wood', 1), 0, .6, 0, 4.4, 1.2, 1.8); [-2, 2].forEach(function(sx){ add(st, 'cyl6', M('tex-wood', 1), sx, 1.7, -.8, .14, 3.4, .14); add(st, 'cyl6', M('tex-wood', 1), sx, 1.5, .8, .14, 3, .14); });
-  add(st, 'box', C(0xd63a36), 0, 3.25, 0, 4.8, .12, 2.4, .2); add(st, 'box', C(0xf4ead8), -1.2, 3.3, 0, 1.2, .13, 2.42, .2); add(st, 'box', C(0xf4ead8), 1.2, 3.3, 0, 1.2, .13, 2.42, .2);
-  [[-1.4, 0xe8463a], [-.5, 0xf2a83a], [.4, 0x6ab84a], [1.3, 0xe8463a]].forEach(function(o){ add(st, 'sph', C(o[1]), o[0], 1.35, 0, .45); }); solid(14, 139, 2.4);
+  prop('stall', g, 14, heightW(14, 139), 139, -.5, 1, 0, function(st){ add(st, 'box', M('tex-wood', 1), 0, .6, 0, 4.4, 1.2, 1.8); [-2, 2].forEach(function(sx){ add(st, 'cyl6', M('tex-wood', 1), sx, 1.7, -.8, .14, 3.4, .14); add(st, 'cyl6', M('tex-wood', 1), sx, 1.5, .8, .14, 3, .14); });
+    add(st, 'box', C(0xd63a36), 0, 3.25, 0, 4.8, .12, 2.4, .2); add(st, 'box', C(0xf4ead8), -1.2, 3.3, 0, 1.2, .13, 2.42, .2); add(st, 'box', C(0xf4ead8), 1.2, 3.3, 0, 1.2, .13, 2.42, .2);
+    [[-1.4, 0xe8463a], [-.5, 0xf2a83a], [.4, 0x6ab84a], [1.3, 0xe8463a]].forEach(function(o){ add(st, 'sph', C(o[1]), o[0], 1.35, 0, .45); }); }); solid(14, 139, 2.4);
   // the forge
-  h = heightW(-15, 121); var fo = grp(g, -15, h, 121); fo.rotation.y = .7; add(fo, 'box', M('tex-castle', 1), 0, 1, 0, 2.4, 2, 2); add(fo, 'box', B(0xff8a2a), 0, 1, 1.01, 1.2, .9, .05); add(fo, 'box', M('tex-castle', 1), 0, 3, 0, 1, 2.4, 1); add(fo, 'box', C(0x4a4a52), 2.4, .7, .8, 1.2, .5, .6); add(fo, 'box', M('tex-wood', 1), 2.4, .25, .8, .7, .5, .5); solid(-15, 121, 1.8);
+  prop('forge', g, -15, heightW(-15, 121), 121, .7, 1, 0, function(fo){ add(fo, 'box', M('tex-castle', 1), 0, 1, 0, 2.4, 2, 2); add(fo, 'box', B(0xff8a2a), 0, 1, 1.01, 1.2, .9, .05); add(fo, 'box', M('tex-castle', 1), 0, 3, 0, 1, 2.4, 1); add(fo, 'box', C(0x4a4a52), 2.4, .7, .8, 1.2, .5, .6); add(fo, 'box', M('tex-wood', 1), 2.4, .25, .8, .7, .5, .5); }); solid(-15, 121, 1.8);
   sign(g, 4, 110, 0); sign(g, -22, 127, 1.2); sign(g, 24, 134, -1.2);
   for(i = 0; i < 6; i++){ a = i*1.05 + .3; lantern(g, Math.sin(a)*13, 130 + Math.cos(a)*13); }
   // ----- the meadow: a stable, a fence and a race ring
-  g = rg('meadow'); h = heightW(78, 140); var sb = grp(g, 78, h, 138); add(sb, 'box', M('tex-wood', 2), 0, 1.7, 0, 9, 3.4, 5); add(sb, 'cone4', M('tex-thatch', 2), 0, 4.6, 0, 13, 2.6, 8, 0, Math.PI/4); add(sb, 'box', C(0x3a2a1a), -2, 1.3, 2.52, 2.2, 2.6, .1); add(sb, 'box', C(0x3a2a1a), 2, 1.3, 2.52, 2.2, 2.6, .1); wall(74.5, 138, 81.5, 138, 2.6);
-  for(i = 0; i < 26; i++){ a = i/26*6.2832; if(Math.abs(angDiff(a, 3.1416)) < .5) continue; x = 84 + Math.sin(a)*26; z = 166 + Math.cos(a)*20; h = heightW(x, z); add(g, 'cyl6', M('tex-wood', 1), x, h + .6, z, .2, 1.2, .2); var rail = add(g, 'box', M('tex-wood', 1), x, h + .9, z, 5.4, .14, .12); rail.rotation.y = a; }
+  g = rg('meadow'); prop('stable', g, 78, heightW(78, 140), 138, 0, 1, 0, function(sb){ add(sb, 'box', M('tex-wood', 2), 0, 1.7, 0, 9, 3.4, 5); add(sb, 'cone4', M('tex-thatch', 2), 0, 4.6, 0, 13, 2.6, 8, 0, Math.PI/4); add(sb, 'box', C(0x3a2a1a), -2, 1.3, 2.52, 2.2, 2.6, .1); add(sb, 'box', C(0x3a2a1a), 2, 1.3, 2.52, 2.2, 2.6, .1); }); wall(74.5, 138, 81.5, 138, 2.6);
+  for(i = 0; i < 26; i++){ a = i/26*6.2832; if(Math.abs(angDiff(a, 3.1416)) < .5) continue; x = 84 + Math.sin(a)*26; z = 166 + Math.cos(a)*20; prop('fence', g, x, heightW(x, z), z, a, 1, 0, function(q){ add(q, 'cyl6', M('tex-wood', 1), 0, .6, 0, .2, 1.2, .2); add(q, 'box', M('tex-wood', 1), 0, .9, 0, 5.4, .14, .12); }); }
   // ----- the forest: one huge twisty tree in the middle, and Karah's lookout
-  g = rg('forest'); h = heightW(-112, 100); var bt = grp(g, -112, h, 92); add(bt, 'cyl', M('tex-bark', 2), 0, 5, 0, 4.4, 10, 4.4, 0, 0, .1); add(bt, 'cyl', M('tex-bark', 2), .8, 11.5, 0, 3, 6, 3, 0, 0, -.25); add(bt, 'rock', M('tex-leaves', 3), 0, 17, 0, 16, 9, 16); add(bt, 'rock', M('tex-leaves', 2, 0xc8f0a8), 5, 14, 3, 9, 6, 9); add(bt, 'rock', M('tex-leaves', 2, 0xc8f0a8), -5, 15, -2, 9, 6, 9); add(bt, 'box', C(0x2a1a10), 0, 1.5, 2.15, 1.4, 2.4, .2); solid(-112, 92, 2.6);
-  for(i = 0; i < 9; i++){ a = i*.7; x = -112 + Math.sin(a)*(7 + i % 3); z = 100 + Math.cos(a)*(7 + i % 3); h = heightW(x, z); add(g, 'cyl6', C(0xf4ead8), x, h + .5, z, .4, 1, .4); add(g, 'half', C(i % 2 ? 0xd8463a : 0x8a4fc8), x, h + 1, z, 1.6, .9, 1.6); }
+  g = rg('forest'); prop('bigtree', g, -112, heightW(-112, 100), 92, 0, 1, 0, function(bt){ add(bt, 'cyl', M('tex-bark', 2), 0, 5, 0, 4.4, 10, 4.4, 0, 0, .1); add(bt, 'cyl', M('tex-bark', 2), .8, 11.5, 0, 3, 6, 3, 0, 0, -.25); add(bt, 'rock', M('tex-leaves', 3), 0, 17, 0, 16, 9, 16); add(bt, 'rock', M('tex-leaves', 2, 0xc8f0a8), 5, 14, 3, 9, 6, 9); add(bt, 'rock', M('tex-leaves', 2, 0xc8f0a8), -5, 15, -2, 9, 6, 9); add(bt, 'box', C(0x2a1a10), 0, 1.5, 2.15, 1.4, 2.4, .2); }); solid(-112, 92, 2.6);
+  for(i = 0; i < 9; i++){ a = i*.7; x = -112 + Math.sin(a)*(7 + i % 3); z = 100 + Math.cos(a)*(7 + i % 3); (function(i){ prop(i % 2 ? 'mushroom' : 'mushroom_p', g, x, heightW(x, z), z, i*1.3, 1.9, 0, function(q){ q.scale.setScalar(1); add(q, 'cyl6', C(0xf4ead8), 0, .5, 0, .4, 1, .4); add(q, 'half', C(i % 2 ? 0xd8463a : 0x8a4fc8), 0, 1, 0, 1.6, .9, 1.6); }); })(i); }
   sign(g, -60, 115, .8); lantern(g, -64, 109, 0xb8ff8a); lantern(g, -88, 108, 0xb8ff8a); lantern(g, -102, 104, 0xb8ff8a);
   // ----- the swamp: a rope bridge over the river, lanterns and a little shrine
-  g = rg('swamp'); var br = grp(g, -147.5, 0, -10); for(i = -7; i <= 7; i++) add(br, 'box', M('tex-wood', 1), i*1.5, 1.0 - Math.abs(i)*.02, 0, 1.3, .16, 3.4);
-  [-11, 11].forEach(function(sx){ [-1.8, 1.8].forEach(function(sz){ add(br, 'cyl6', M('tex-wood', 1), sx, 1.4, sz, .3, 2.6, .3); }); }); [-1.8, 1.8].forEach(function(sz){ add(br, 'box', C(0xc8a86a), 0, 2.2, sz, 22, .08, .08); });
+  g = rg('swamp'); prop('bridge', g, -147.5, 0, -10, 0, 1, 0, function(br){ for(var i = -7; i <= 7; i++) add(br, 'box', M('tex-wood', 1), i*1.5, 1.0 - Math.abs(i)*.02, 0, 1.3, .16, 3.4);
+    [-11, 11].forEach(function(sx){ [-1.8, 1.8].forEach(function(sz){ add(br, 'cyl6', M('tex-wood', 1), sx, 1.4, sz, .3, 2.6, .3); }); }); [-1.8, 1.8].forEach(function(sz){ add(br, 'box', C(0xc8a86a), 0, 2.2, sz, 22, .08, .08); }); });
   for(i = -8; i <= 8; i++) PLAT.push({x:-147.5 + i*1.3, z:-10, r:1.75, y:1.08});
   for(i = 0; i < 9; i++){ a = i*.7; lantern(g, -150 + Math.sin(a)*(22 + (i % 3)*11), -10 + Math.cos(a)*(18 + (i % 4)*9), 0xa8ffb0); }
-  h = heightW(-188, -10); add(g, 'cyl', M('tex-castle', 1), -188, h + .3, -10, 5, .6, 5); for(i = 0; i < 4; i++){ a = i*1.5708 + .78; add(g, 'cyl', M('tex-castle', 1), -188 + Math.sin(a)*2, h + 2, -10 + Math.cos(a)*2, .5, 3.4, .5); } add(g, 'cone', C(0x6a5aa8), -188, h + 4.6, -10, 5.4, 1.8, 5.4); add(g, 'sph', B(0xa8ffb0), -188, h + 1.6, -10, .9);
+  prop('shrine', g, -188, heightW(-188, -10), -10, 0, 1, 0, function(q){ add(q, 'cyl', M('tex-castle', 1), 0, .3, 0, 5, .6, 5); for(var i = 0; i < 4; i++){ var a = i*1.5708 + .78; add(q, 'cyl', M('tex-castle', 1), Math.sin(a)*2, 2, Math.cos(a)*2, .5, 3.4, .5); } add(q, 'cone', C(0x6a5aa8), 0, 4.6, 0, 5.4, 1.8, 5.4); add(q, 'sph', B(0xa8ffb0), 0, 1.6, 0, .9); });
   // ----- the castle: walls, four towers, banners, a red carpet and the throne made of books
   g = rg('castle'); h = 7; var wm = M('tex-castle', 3), pm = C(0x7a4fc0);
-  [[-22, -14, 22, -14], [-22, -14, -22, 34], [22, -14, 22, 34], [-22, 34, -4.5, 34], [4.5, 34, 22, 34]].forEach(function(w){ var len = dist(w[0], w[1], w[2], w[3]), m = add(g, 'box', wm, (w[0] + w[2])/2, h + 3, (w[1] + w[3])/2, w[0] === w[2] ? 1.6 : len, 6, w[0] === w[2] ? len : 1.6); wall(w[0], w[1], w[2], w[3], 1.1); });
-  [[-22, -14], [22, -14], [-22, 34], [22, 34]].forEach(function(t){ add(g, 'cyl', wm, t[0], h + 5, t[1], 5.6, 10, 5.6); add(g, 'cone', pm, t[0], h + 12, t[1], 7, 4.4, 7); solid(t[0], t[1], 3); });
-  add(g, 'box', wm, 0, h + 7, 34, 11, 2, 1.8); [-5.2, 5.2].forEach(function(sx){ add(g, 'box', wm, sx, h + 4, 34, 1.6, 8, 2.2); });
-  add(g, 'box', C(0xc8303a), 0, h + .04, 12, 4, .06, 40); add(g, 'box', M('tex-castle', 2), 0, h + .4, -8, 12, .8, 8);
-  throneSpr = billboard('throne', 6, g, 0, h + .8, -9);
-  for(i = 0; i < 6; i++){ x = i % 2 ? 12 : -12; z = -6 + Math.floor(i/2)*13; add(g, 'cyl', wm, x, h + 3, z, 1.2, 6, 1.2); add(g, 'box', i % 2 ? pm : C(0xd8a83a), x, h + 4.4, z + .7, 1.6, 3, .08); solid(x, z, .9); }
+  prop('castle', g, 0, h, 0, 0, 1, 0, function(q){
+    [[-22, -14, 22, -14], [-22, -14, -22, 34], [22, -14, 22, 34], [-22, 34, -4.5, 34], [4.5, 34, 22, 34]].forEach(function(w){ var len = dist(w[0], w[1], w[2], w[3]); add(q, 'box', wm, (w[0] + w[2])/2, 3, (w[1] + w[3])/2, w[0] === w[2] ? 1.6 : len, 6, w[0] === w[2] ? len : 1.6); });
+    [[-22, -14], [22, -14], [-22, 34], [22, 34]].forEach(function(t){ add(q, 'cyl', wm, t[0], 5, t[1], 5.6, 10, 5.6); add(q, 'cone', pm, t[0], 12, t[1], 7, 4.4, 7); });
+    add(q, 'box', wm, 0, 7, 34, 11, 2, 1.8); [-5.2, 5.2].forEach(function(sx){ add(q, 'box', wm, sx, 4, 34, 1.6, 8, 2.2); });
+    add(q, 'box', C(0xc8303a), 0, .04, 12, 4, .06, 40); add(q, 'box', M('tex-castle', 2), 0, .4, -8, 12, .8, 8); });
+  [[-22, -14, 22, -14], [-22, -14, -22, 34], [22, -14, 22, 34], [-22, 34, -4.5, 34], [4.5, 34, 22, 34]].forEach(function(w){ wall(w[0], w[1], w[2], w[3], 1.1); });
+  [[-22, -14], [22, -14], [-22, 34], [22, 34]].forEach(function(t){ solid(t[0], t[1], 3); });
+  prop('throne', g, 0, h + .8, -9.4, 0, 1, 0, function(q){ throneSpr = billboard('throne', 6, q, 0, 0, .4); });
+  for(i = 0; i < 6; i++){ x = i % 2 ? 12 : -12; z = -6 + Math.floor(i/2)*13; (function(i){ prop('pillar', g, x, h, z, 0, 1, i % 2 ? 0x7a4fc0 : 0xd8a83a, function(q){ add(q, 'cyl', wm, 0, 3, 0, 1.2, 6, 1.2); add(q, 'box', i % 2 ? pm : C(0xd8a83a), 0, 4.4, .7, 1.6, 3, .08); }); })(i); solid(x, z, .9); }
   [-9, 9].forEach(function(sx){ lantern(g, sx, 40, 0xffe08a); });
   // ----- the desert: giant lost things half buried in the sand
   g = rg('desert');
-  h = heightW(132, -40); var sp = grp(g, 132, h, -40); sp.rotation.set(0, .6, .5); add(sp, 'cyl', C(0xd8dde4), 0, 5, 0, .9, 10, .5); add(sp, 'sph', C(0xd8dde4), 0, 11.5, 0, 4.4, 5.6, 1.2); solid(132, -40, 1.6);
-  h = heightW(172, -4); var bo = grp(g, 172, h - .4, -4); bo.rotation.y = -.7; add(bo, 'box', C(0x8a5a34), 0, 3, 0, 4, 6.4, 4.4); add(bo, 'box', C(0x8a5a34), 0, 1.2, 3.2, 3.8, 2.6, 5); add(bo, 'box', C(0x4a2e1a), 0, .15, 1.4, 4.2, .5, 8); add(bo, 'tor', C(0xd8c8a8), 0, 6.2, 0, 4, 4, 4, 1.5708); solid(172, -4, 3.2); solid(170, -1, 2.4);
-  h = heightW(160, -52); var tp = grp(g, 160, h + 1, -52); tp.rotation.z = .25; add(tp, 'sph', C(0x4aa8c8), 0, 2.4, 0, 7, 6, 7); add(tp, 'cyl', C(0x4aa8c8), 3.8, 3, 0, .9, 4, .9, 0, 0, -1); add(tp, 'tor', C(0x4aa8c8), -3.6, 2.6, 0, 3, 3, 3); add(tp, 'sph', C(0xf2c95a), 0, 5.6, 0, 1.2); solid(160, -52, 3.6);
-  h = heightW(126, 0); var bt2 = grp(g, 126, h, 0); add(bt2, 'cyl', C(0xd63a36), 0, .5, 0, 5, 1.4, 5, 1.2); for(i = 0; i < 4; i++) add(bt2, 'sph', C(0xf4ead8), Math.sin(i*1.57 + .7)*.9, .9, Math.cos(i*1.57 + .7)*.9 + .9, .5); solid(126, 0, 2.2);
+  prop('spoon', g, 132, heightW(132, -40), -40, .6, 1, 0, function(sp){ add(sp, 'cyl', C(0xd8dde4), 0, 5, 0, .9, 10, .5); add(sp, 'sph', C(0xd8dde4), 0, 11.5, 0, 4.4, 5.6, 1.2); }, {rz:.5}); solid(132, -40, 1.6);
+  prop('boot', g, 172, heightW(172, -4) - .4, -4, -.7, 1, 0, function(bo){ add(bo, 'box', C(0x8a5a34), 0, 3, 0, 4, 6.4, 4.4); add(bo, 'box', C(0x8a5a34), 0, 1.2, 3.2, 3.8, 2.6, 5); add(bo, 'box', C(0x4a2e1a), 0, .15, 1.4, 4.2, .5, 8); add(bo, 'tor', C(0xd8c8a8), 0, 6.2, 0, 4, 4, 4, 1.5708); }); solid(172, -4, 3.2); solid(170, -1, 2.4);
+  prop('teapot', g, 160, heightW(160, -52) + .2, -52, 0, 1, 0, function(tp){ tp.position.y += .8; add(tp, 'sph', C(0x4aa8c8), 0, 2.4, 0, 7, 6, 7); add(tp, 'cyl', C(0x4aa8c8), 3.8, 3, 0, .9, 4, .9, 0, 0, -1); add(tp, 'tor', C(0x4aa8c8), -3.6, 2.6, 0, 3, 3, 3); add(tp, 'sph', C(0xf2c95a), 0, 5.6, 0, 1.2); }, {rz:.25}); solid(160, -52, 3.6);
+  prop('button', g, 126, heightW(126, 0) + 1.2, 0, 0, 1, 0, function(bt2){ bt2.position.y -= 1.2; bt2.rotation.x = 0; add(bt2, 'cyl', C(0xd63a36), 0, .5, 0, 5, 1.4, 5, 1.2); for(var i = 0; i < 4; i++) add(bt2, 'sph', C(0xf4ead8), Math.sin(i*1.57 + .7)*.9, .9, Math.cos(i*1.57 + .7)*.9 + .9, .5); }, {rx:1.2}); solid(126, 0, 2.2);
   // ----- the ice cave: tall blue walls, frozen lumps and a glowing path
   g = rg('icecave'); var im = M('tex-ice', 2, 0xffffff, {transparent:true, opacity:.88});
   for(i = 0; i < 26; i++){ a = i/26*6.2832; if(Math.abs(angDiff(a, .86)) < .34) continue; x = -100 + Math.sin(a)*44; z = -150 + Math.cos(a)*44; h = heightW(x, z); add(g, 'cone', im, x, h + 9, z, 13, 22 + (i % 3)*6, 13); solid(x, z, 5.4); }
   for(i = 0; i < 7; i++){ a = i*.9 + .4; x = -100 + Math.sin(a)*(12 + i*2.4); z = -150 + Math.cos(a)*(12 + i*2.4); add(g, 'sph', B(0x8af0ff), x, heightW(x, z) + .25, z, .7, .3, .7); }
   // ----- the volcano: a kitchen in the crater with a giant stone oven, pots and a chef's hat on a rock
-  g = rg('volcano'); h = 14; var ov = grp(g, 100, h, -167); add(ov, 'box', M('tex-castle', 2, 0x9a8a80), 0, 2.6, 0, 9, 5.2, 4); add(ov, 'half', M('tex-castle', 2, 0x9a8a80), 0, 5.2, 0, 9, 5, 4); add(ov, 'box', B(0xff9a2a), 0, 1.8, 2.02, 4, 2.6, .1); add(ov, 'cyl', M('tex-castle', 1, 0x9a8a80), 3, 8, -.6, 1.4, 5, 1.4); wall(96, -167, 104, -167, 2.2);
-  add(g, 'rock', M('tex-lava', 1), 115, h + .8, -143, 2.6, 1.8, 2.6); add(g, 'cyl', C(0xffffff), 115, h + 2.2, -143, 1.1, 1, 1.1); add(g, 'sph', C(0xffffff), 115, h + 2.9, -143, 1.7, 1, 1.7); solid(115, -143, 1.4);
-  [[89, -141], [87, -158]].forEach(function(p){ add(g, 'cyl', C(0x4a4a52), p[0], h + .8, p[1], 2.2, 1.6, 2.2); add(g, 'cyl', C(0xd88a3a), p[0], h + 1.62, p[1], 1.9, .04, 1.9); solid(p[0], p[1], 1.3); });
+  g = rg('volcano'); h = 14;
+  prop('oven', g, 100, h, -167, 0, 1, 0, function(ov){ add(ov, 'box', M('tex-castle', 2, 0x9a8a80), 0, 2.6, 0, 9, 5.2, 4); add(ov, 'half', M('tex-castle', 2, 0x9a8a80), 0, 5.2, 0, 9, 5, 4); add(ov, 'box', B(0xff9a2a), 0, 1.8, 2.02, 4, 2.6, .1); add(ov, 'cyl', M('tex-castle', 1, 0x9a8a80), 3, 8, -.6, 1.4, 5, 1.4); }); wall(96, -167, 104, -167, 2.2);
+  prop('hatrock', g, 115, h, -143, 0, 1, 0, function(q){ add(q, 'rock', M('tex-lava', 1), 0, .8, 0, 2.6, 1.8, 2.6); add(q, 'cyl', C(0xffffff), 0, 2.2, 0, 1.1, 1, 1.1); add(q, 'sph', C(0xffffff), 0, 2.9, 0, 1.7, 1, 1.7); }); solid(115, -143, 1.4);
+  [[89, -141], [87, -158]].forEach(function(p){ prop('pot', g, p[0], h, p[1], p[0], 1, 0, function(q){ add(q, 'cyl', C(0x4a4a52), 0, .8, 0, 2.2, 1.6, 2.2); add(q, 'cyl', C(0xd88a3a), 0, 1.62, 0, 1.9, .04, 1.9); }); solid(p[0], p[1], 1.3); });
   // ----- the beanstalk and the cloud land on top of it
   g = rg('bean'); var gm = C(0x4aa83a), lm = C(0x6ac84a);
-  for(i = 0; i < 20; i++){ a = i*.8; add(g, 'cyl', gm, 165 + Math.sin(a)*1.1, 2 + i*4.1 + 2, 95 + Math.cos(a)*1.1, 4.2 - i*.06, 4.6, 4.2 - i*.06, .12*Math.cos(a), 0, .12*Math.sin(a)); }
+  prop('beanstalk', g, 165, 2, 95, 0, 1, 0, function(q){ for(var i = 0; i < 20; i++){ var a = i*.8; add(q, 'cyl', gm, Math.sin(a)*1.1, i*4.1 + 2, Math.cos(a)*1.1, 4.2 - i*.06, 4.6, 4.2 - i*.06, .12*Math.cos(a), 0, .12*Math.sin(a)); } });
   solid(165, 95, 2.6);
-  for(i = 0; i < 41; i++){ a = i*.82; x = 165 + Math.sin(a)*6.4; z = 95 + Math.cos(a)*6.4; var ly = 3.4 + i*1.86, lf = add(g, 'disc', lm, x, ly - .15, z, 5.4, .3, 5.4), pl = {x:x, z:z, r:2.7, y:ly, leaf:i, mesh:lf}; lf.userData.p = pl; PLAT.push(pl); beanLeaves.push(pl); }
+  for(i = 0; i < 41; i++){ a = i*.82; x = 165 + Math.sin(a)*6.4; z = 95 + Math.cos(a)*6.4; var ly = 3.4 + i*1.86, lf = add(g, 'disc', lm, x, ly - .15, z, 5.4, .3, 5.4), pl = {x:x, z:z, r:2.7, y:ly, leaf:i, mesh:lf}; lf.rotation.y = a; lf.userData.p = pl; PLAT.push(pl); beanLeaves.push(pl); }
+  OM.ready.then(function(ok){ if(ok && OM.lib.leaf){ var d = omDraws('leaf')[0].geo; beanLeaves.forEach(function(p){ p.mesh.geometry = d; }); } });
   g = rg('clouds'); g.userData.c = {x:165, z:95};
   cloudDisc = add(g, new T.CylinderGeometry(62, 58, 1, 28), M('tex-cloud', 10), 165, CLOUD_Y - .5, 95); PLAT.push({x:165, z:95, r:60, y:CLOUD_Y, cloud:1});
-  var cm = M('tex-cloud', 2), cc = grp(g, 165, CLOUD_Y, 58);
-  add(cc, 'box', cm, 0, 4, 0, 18, 8, 10); [-10, 10].forEach(function(sx){ add(cc, 'cyl', cm, sx, 6, 3, 5, 12, 5); add(cc, 'cone', C(0xf4a8c8), sx, 14, 3, 6.4, 4, 6.4); }); add(cc, 'cone', C(0xf4a8c8), 0, 10.5, 0, 12, 5, 9); add(cc, 'box', C(0x8a6ac8), 0, 2, 5.05, 3, 4, .1); wall(156, 58, 174, 58, 4.2);
-  for(i = 0; i < 16; i++){ a = i*.9; x = 165 + Math.sin(a)*(24 + (i % 4)*8); z = 95 + Math.cos(a)*(24 + (i % 4)*8); add(g, 'sph', cm, x, CLOUD_Y + 1, z, 5 + (i % 3)*2, 3.6, 5 + (i % 2)*2); }
+  var cm = M('tex-cloud', 2);
+  prop('cloudcastle', g, 165, CLOUD_Y, 58, 0, 1, 0, function(cc){ add(cc, 'box', cm, 0, 4, 0, 18, 8, 10); [-10, 10].forEach(function(sx){ add(cc, 'cyl', cm, sx, 6, 3, 5, 12, 5); add(cc, 'cone', C(0xf4a8c8), sx, 14, 3, 6.4, 4, 6.4); }); add(cc, 'cone', C(0xf4a8c8), 0, 10.5, 0, 12, 5, 9); add(cc, 'box', C(0x8a6ac8), 0, 2, 5.05, 3, 4, .1); }); wall(156, 58, 174, 58, 4.2);
+  var puffs = []; for(i = 0; i < 16; i++){ a = i*.9; x = 165 + Math.sin(a)*(24 + (i % 4)*8); z = 95 + Math.cos(a)*(24 + (i % 4)*8); puffs.push([x, CLOUD_Y + 1, z, 5 + (i % 3)*2, 3.6, 5 + (i % 2)*2]); } many('sph', cm, puffs, g);
   // ----- the paper land: five story stones in a ring
   g = rg('paper');
   for(i = 0; i < 5; i++){ a = i/5*6.2832; x = Math.sin(a)*17; z = -178 + Math.cos(a)*17; h = heightW(x, z); add(g, 'cyl', M('tex-castle', 1), x, h + .5, z, 2.4, 1, 2.4); var glow = add(g, 'sph', B(0xffd84a), x, h + 2, z, 1.2); var pg = add(g, 'box', M('tex-paper', 1), x, h + 2, z, 1.5, 2, .1); pedestals.push({x:x, z:z, y:h, glow:glow, page:pg, erased:false}); solid(x, z, 1.3); }
   // ----- Last Page Hill: one giant glowing page standing like a doorway
   g = rg('hill'); h = heightW(0, -95); lastPage = grp(g, 0, h, -99); add(lastPage, 'box', M('tex-paper', 2), 0, 6, 0, 8.4, 12, .5); add(lastPage, 'box', B(0xffe08a, {transparent:true, opacity:.75}), 0, 5.4, .3, 5, 9.6, .1); add(lastPage, 'box', C(0x7a4fc0), -4.5, 6, 0, .7, 12.4, .8); add(lastPage, 'box', C(0x7a4fc0), 4.5, 6, 0, .7, 12.4, .8); add(lastPage, 'box', C(0x7a4fc0), 0, 12.3, 0, 9.7, .7, .8); wall(-4.5, -99, 4.5, -99, 1);
 })();
-function cull(px, pz){ for(var k in RG){ var g = RG[k], c = g.userData.c; g.visible = !c || dist(px, pz, c.x, c.z) < 215; } }
+function cull(px, pz){ for(var k in RG){ var g = RG[k], c = g.userData.c; g.visible = !c || dist(px, pz, c.x, c.z) < 215; } scatterCull(px, pz); }
 
-// ---------- people built from simple shapes (colours matched to the turnaround sheets) ----------
+// ---------- people built from simple shapes: the stand-ins for the Blender family models (see figure() in models.js) ----------
 var SKIN = 0xf2c8a0;
 function person(o){
   var g = new T.Group(), s = o.s || 1, p = g.userData.parts = {};
@@ -284,11 +295,14 @@ function setHat(p, kind, col){ var h = p.hat; while(h.children.length) h.remove(
   else if(kind === 6){ add(h, 'sph', C(0xd8e8ff, {transparent:true, opacity:.45}), 0, -.2, 0, .95); add(h, 'cyl', C(0xe8791c), 0, -.52, 0, .7, .1, .7); }
 }
 var TUNICS = [0x5a8a3a, 0x3a6ad0, 0xd63a36, 0x8a4fc8, 0xe8791c, 0x1fa39a, 0x3a3a44, 0xf2c230], CAPES = [0xb83a34, 0x3a6ad0, 0x5a8a3a, 0x8a4fc8, 0xf2c230, 0x2a2a34, 0xf4ead8, 0], BAGS = [0x8a5a34, 0x3a3a44, 0xd63a36, 0x1fa39a];
-function dress(p, c){ p.mTop.color.set(TUNICS[c.tunic] || TUNICS[0]); var cc = CAPES[c.cape]; p.cape.visible = p.collar.visible = !!cc; if(cc) p.cape.material.color.set(cc); p.bag.material.color.set(BAGS[c.bag] || BAGS[0]); setHat(p, c.hat || 0); }
+function dress(p, c){ if(p.g && p.g.userData.mp) dressModel(p.g, c); p.mTop.color.set(TUNICS[c.tunic] || TUNICS[0]); var cc = CAPES[c.cape]; p.cape.visible = p.collar.visible = !!cc; if(cc) p.cape.material.color.set(cc); p.bag.material.color.set(BAGS[c.bag] || BAGS[0]); setHat(p, c.hat || 0); }
 function walkAnim(p, ph, amt){ var s = Math.sin(ph)*amt; p.legL.rotation.x = s; p.legR.rotation.x = -s; p.armL.rotation.x = -s*.8; if(!p.busy) p.armR.rotation.x = s*.8; }
 
 // ---------- rides built from simple shapes (matched to rides.png) ----------
+var RIDESEAT = {snail:[2.07], ostrich:[2.38], skateboard:[.37, 1], carpet:[.57, 0, 1], cart:[.75, 1], horse:[1.38]};
 function rideModel(kind){
+  var mo = omMake(kind), rs = RIDESEAT[kind];
+  if(mo && rs){ mo.userData.seat = rs[0]; if(rs[1]) mo.userData.stand = 1; if(rs[2]) mo.userData.sit = 1; var lg = mo.children.filter(function(c){ return /_leg\d/.test(c.name); }); mo.userData.parts = {legs:lg.length ? lg : null}; return mo; }
   var g = new T.Group(), p = g.userData.parts = {}, i;
   if(kind === 'snail'){ add(g, 'sph', C(0xf2c95a), 0, .4, .3, 1.1, .6, 2.6); add(g, 'sph', C(0xd8662a), 0, 1.15, -.3, 1.5, 1.7, 1.7); add(g, 'sph', C(0xb8461a), 0, 1.15, -.3, 1.56, 1.1, 1.1); add(g, 'sph', C(0xf2c95a), 0, 1.0, 1.4, .7); [-.2, .2].forEach(function(x){ add(g, 'cyl6', C(0xf2c95a), x, 1.6, 1.5, .08, .7, .08); add(g, 'sph', C(0x2a1a10), x, 2, 1.5, .16); }); add(g, 'box', C(0x7a4fc0), 0, 2.02, -.2, .8, .12, .9); g.userData.seat = 2.0; }
   else if(kind === 'ostrich'){ add(g, 'sph', C(0x3a3a6a), 0, 1.7, 0, 1.2, 1.1, 1.7); add(g, 'sph', C(0xf4ead8), 0, 1.8, -.9, .9, .8, .7); add(g, 'cyl6', C(0xf4ead8), 0, 2.6, .9, .2, 1.6, .2, .3); add(g, 'sph', C(0xf4ead8), 0, 3.4, 1.2, .5); add(g, 'cone', C(0xf2a83a), 0, 3.4, 1.6, .2, .5, .2, 1.57); p.legs = [-.3, .3].map(function(x){ var l = grp(g, x, 1.3, 0); add(l, 'cyl6', C(0xf2a83a), 0, -.65, 0, .1, 1.3, .1); add(l, 'box', C(0xf2a83a), 0, -1.27, .15, .2, .06, .5); return l; }); add(g, 'box', C(0x7a4fc0), 0, 2.28, 0, .8, .12, .8); g.userData.seat = 2.25; }
