@@ -319,3 +319,11 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:none}
   .v-bass .strings,.v-bass.lefty .strings{bottom:calc(var(--u)*40)}
   .v-bass .lanes,.v-bass.lefty .lanes{bottom:calc(var(--u)*16.5);height:calc(var(--u)*22)}
 }
+
+/* full screen: the tip for iPhones (same look as the "finding the game" card) */
+#fstip{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:#05060fd9;padding:16px}
+#fstip[hidden]{display:none}
+#fstip .lcard{max-width:440px}
+#fstip h2{margin:0;font:400 22px/1.1 var(--block);letter-spacing:.04em;text-transform:uppercase;color:var(--yellow)}
+#fstip p{margin:.6em 0 0;color:var(--dim)}
+#fstip .lrow{display:flex;justify-content:flex-end;margin-top:12px}

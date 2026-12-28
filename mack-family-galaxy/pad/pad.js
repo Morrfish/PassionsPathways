@@ -495,9 +495,25 @@
     if (c.length !== 4) { jmsg('Type the 4 letters shown on the game screen.', true); $('code').focus(); return; }
     code = c; store('mackpad-name', $('name').value.trim().slice(0, 12)); store('mackpad-code', { c: c, t: Date.now() });
     want = true; everJoined = false; t0 = Date.now(); view = ''; $('go').disabled = true; jmsg('Connecting to ' + c + '...');
-    try { var d = document.documentElement; if (!Q.has('nofs') && matchMedia('(pointer:coarse)').matches && d.requestFullscreen && !document.fullscreenElement) { var fp = d.requestFullscreen({ navigationUI: 'hide' }); if (fp && fp.catch) fp.catch(function () { }); } } catch (e) { }
+    goFull();
     wake(); attempt();
   }
+  /* full screen. Android and iPad: asked for on Connect, again on the first tap after it was left (a swipe, or the page
+     joined again by itself after a reload, which cannot ask without a tap), and with the Full screen button. iPhone
+     pages cannot go full screen: the button explains Add to Home Screen, where the manifest opens it full screen. */
+  var FSD = document.documentElement, canFS = !!(FSD.requestFullscreen || FSD.webkitRequestFullscreen), touchy = matchMedia('(pointer:coarse)').matches;
+  var standalone = (window.matchMedia && (matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches)) || navigator.standalone === true;
+  function isFull() { return !!(document.fullscreenElement || document.webkitFullscreenElement) || standalone; }
+  function goFull() {
+    if (Q.has('nofs') || !touchy || isFull() || !canFS) return;
+    try { var fp = FSD.requestFullscreen ? FSD.requestFullscreen({ navigationUI: 'hide' }) : FSD.webkitRequestFullscreen(); if (fp && fp.catch) fp.catch(function () { }); } catch (e) { }
+  }
+  function fullBtn() { var b = $('full'); if (b) b.hidden = Q.has('nofs') || !touchy || isFull(); }
+  ['fullscreenchange', 'webkitfullscreenchange', 'resize'].forEach(function (n) { (n === 'resize' ? window : document).addEventListener(n, fullBtn); });
+  ['touchend', 'click'].forEach(function (n) { $('pad').addEventListener(n, function (e) { if (joined && !(e.target.closest && e.target.closest('#full,#gear,#lay'))) goFull(); }, true); });
+  onTap($('full'), function () { if (canFS) goFull(); else $('fstip').hidden = false; });
+  onTap($('fstipX'), function () { $('fstip').hidden = true; });
+  fullBtn();
   $('jform').addEventListener('submit', join);
   $('code').addEventListener('input', function () { helper('point'); var v = this.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); if (v !== this.value) this.value = v; if (v.length === 4 && !$('name').value) $('name').focus(); });
   $('lostRetry').addEventListener('click', function () { t0 = Date.now(); attempt(); });
