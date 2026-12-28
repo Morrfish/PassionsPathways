@@ -476,60 +476,116 @@ def player():
 # ---------------------------------------------------------------- the sideline coach (metres)
 
 def coach():
+    """The sideline coach (rebuilt Dec 2026): team polo with a fold-down collar and buttons, a ball cap with panels,
+    a headset, a whistle on a lanyard, pleated slacks, real shoes and fingers. Stands still; same parts and materials as before."""
     reset()
     shirt = mat('Shirt', (0.75, 0.06, 0.08)); slk = mat('Slacks', (0.72, 0.66, 0.52)); skin = mat('Skin', (0.8, 0.58, 0.44), rough=0.6)
     cap = mat('Cap', (0.75, 0.06, 0.08)); hair = mat('Hair', (0.2, 0.15, 0.1)); shoe = mat('Shoe', (0.95, 0.95, 0.95), rough=0.5)
     hs = mat('Headset', (0.06, 0.06, 0.07), rough=0.4); clip = mat('Clipboard', (0.5, 0.33, 0.16)); pap = mat('Paper', (0.96, 0.96, 0.93))
+    ew = mat('EyeWhite', (0.93, 0.92, 0.89), rough=0.4); pu = mat('Pupil', (0.05, 0.04, 0.03)); ink = mat('Ink', (0.15, 0.2, 0.45))
+    btn = mat('Button', (0.92, 0.92, 0.9), rough=0.3); whs = mat('Whistle', (0.75, 0.77, 0.8), rough=0.25, metal=0.8); sole = mat('Sole', (0.85, 0.84, 0.8))
+    lan = mat('Lanyard', (0.95, 0.95, 0.95))
     hips = Part('Hips', (0, 0, 0.95))
-    hips.loft([(.79, .06, .07), (.82, .135, .11), (.90, .160, .124), (1.0, .162, .128, 0, -.006), (1.04, .158, .124, 0, -.008)], slk, seg=18, n=2.3)
-    hips.loft([(1.0, .164, .13, 0, -.006), (1.03, .164, .13, 0, -.008)], hs, seg=18, n=2.3, cap0=False, cap1=False)                   # belt
+    HIP = [(.79, .06, .07), (.82, .138, .112, 0, .004), (.90, .162, .128, 0, .006), (1.0, .166, .134, 0, -.006), (1.04, .162, .130, 0, -.010)]
+    hips.loft(HIP, slk, seg=22, n=2.3)
+    hips.loft([(.995, .170, .138, 0, -.006), (1.035, .166, .134, 0, -.010)], hs, seg=22, n=2.3, cap0=False, cap1=False)                   # belt
+    hips.box((.04, .012, .03), (0, -.146, 1.015), whs)                                                                                   # buckle
+    for s in (-1, 1):
+        for a in (.35, 1.25, 1.95): hips.box((.012, .01, .04), tuple(surf(HIP, (0, 0), 2.3, -a if s > 0 else PI + a, 1.015, .006)), slk, rot=(0, 0, 0))   # belt loops
     hips = hips.done()
     torso = Part('Torso', (0, 0, 1.05), hips)
-    T = [(1.02, .160, .127, 0, -.008), (1.10, .172, .140, 0, -.016), (1.20, .180, .140, 0, -.014), (1.32, .200, .128, 0, -.004), (1.40, .205, .112), (1.44, .16, .095), (1.462, .072, .070), (1.455, .058, .058)]
-    torso.loft(T, shirt, seg=20, n=2.3, cap0=False, cap1=False)
-    torso.loft([(1.452, .066, .068), (1.49, .07, .074), (1.495, .064, .066)], shirt, c=(0, .004), seg=12, cap0=False, cap1=False)       # polo collar
-    torso.box((.012, .006, .10), (0, -.118, 1.38), hs, rot=(-.12, 0, 0))                                                               # button placket
+    # a coach's build: a bit of a belly, round shoulders
+    T = [(1.02, .164, .131, 0, -.010), (1.08, .176, .146, 0, -.022), (1.15, .184, .150, 0, -.026), (1.22, .188, .144, 0, -.018), (1.30, .198, .132, 0, -.006),
+         (1.37, .206, .118), (1.415, .196, .106), (1.445, .150, .092), (1.462, .074, .070), (1.455, .058, .058)]
+    torso.loft(T, shirt, seg=24, n=2.3, cap0=False, cap1=False)
+    torso.loft([(1.02, .168, .135, 0, -.010), (1.045, .169, .136, 0, -.011)], shirt, seg=24, n=2.3, cap0=False, cap1=False)                # shirt hem tucked over the belt
+    # polo collar: a stand-up band, then the flap folding down over it
+    torso.loft([(1.452, .066, .068), (1.488, .070, .072, 0, .004), (1.494, .066, .068, 0, .004)], shirt, seg=16, cap0=False, cap1=False)
+    torso.loft([(1.492, .074, .076, 0, .004), (1.462, .096, .090, 0, .006), (1.450, .100, .094, 0, .008)], shirt, seg=16, cap0=False, cap1=False)
+    torso.box((.016, .006, .11), (0, -.104, 1.395), shirt, rot=(-.30, 0, 0))                                                         # placket
+    for z in (1.43, 1.39, 1.35): torso.cyl(.0055, .0055, .004, (0, -.108 - (1.43 - z) * .30, z), btn, rot=(H - .3, 0, 0), seg=8)
+    # whistle on a lanyard
+    lpath = [surf(T, (0, 0), 2.3, -H + s * (1 - t) * .62, 1.452 - t * .17, .006 + .004 * t) for s in (-1, 1) for t in (np.linspace(0, 1, 6) if s < 0 else np.linspace(1, 0, 6))]
+    torso.tube([tuple(q) for q in lpath], .0042, lan, seg=4, caps=False)
+    wy = surf(T, (0, 0), 2.3, -H, 1.268, .016).y
+    torso.cyl(.010, .012, .042, (0, wy, 1.268), whs, rot=(0, H, 0), seg=10).cyl(.006, .006, .026, (.028, wy, 1.268), whs, rot=(0, H, 0), seg=8)
     torso = torso.done()
     head = Part('Head', (0, 0, 1.46), torso)
-    head.loft([(1.43, .052, .055), (1.56, .05, .054)], skin, c=(0, .004), seg=12)
-    head.sph((0, -.004, 1.60), (.09, .10, .11), skin, seg=16).sph((0, -.104, 1.59), (.014, .016, .022), skin, seg=8)
+    head.loft([(1.43, .054, .056), (1.50, .052, .054, 0, .004), (1.56, .050, .054, 0, .01)], skin, c=(0, .004), seg=12)
+    HEADR = [(1.505, .018, .016, 0, -.062), (1.512, .044, .036, 0, -.056), (1.53, .064, .064, 0, -.032), (1.56, .078, .088, 0, -.014),
+             (1.595, .087, .099, 0, -.005), (1.63, .089, .101), (1.66, .084, .095, 0, .004), (1.69, .068, .080, 0, .006), (1.708, .040, .048, 0, .006), (1.714, .012, .014, 0, .006)]
+    head.loft(HEADR, skin, seg=20, n=2.15)
+    head.sph((0, -.101, 1.619), (.062, .013, .010), skin, seg=10)                                       # brow
+    head.sph((0, -.110, 1.586), (.013, .015, .022), skin, seg=8).sph((0, -.115, 1.571), (.018, .009, .008), skin, seg=8)   # nose
     for s in (-1, 1):
-        head.sph((s * .034, -.092, 1.618), (.012, .007, .009), hair, seg=8).sph((s * .091, 0, 1.60), (.012, .02, .028), skin, seg=8)   # eyes, ears
-    head.sph((0, .018, 1.598), (.091, .094, .098), hair, seg=14)                                                                        # hair under the cap
-    # ball cap: top half of a ball, plus a bill
-    NP = 20
-    R = [[head.bm.verts.new((.097 * math.cos(2 * PI * k / NP) * math.cos(e), .004 + .108 * math.sin(2 * PI * k / NP) * math.cos(e), 1.645 + .085 * math.sin(e))) for k in range(NP)] for e in np.linspace(-0.12, H * 0.93, 7)]
-    for j in range(6):
+        head.sph((s * .031, -.0985, 1.603), (.015, .007, .0095), ew, seg=10).sph((s * .030, -.1040, 1.603), (.0068, .0035, .0072), pu, seg=8)
+        head.sph((s * .033, -.1055, 1.625), (.019, .005, .0048), hair, seg=8, rot=(0, -s * .12, 0))            # eyebrows
+        head.sph((s * .087, .004, 1.598), (.012, .022, .028), skin, seg=8)                                    # ears
+        head.sph((s * .06, -.074, 1.573), (.02, .013, .016), skin, seg=8)                                     # cheeks
+    head.tube([(.024 * math.sin(a), -.1005 - .002 * math.cos(a), 1.547 + .003 * math.cos(a)) for a in np.linspace(-1.1, 1.1, 5)], .0032, pu, seg=4)   # mouth
+    head.sph((0, .022, 1.61), (.091, .090, .085), hair, seg=16)                                          # hair under the cap
+    for s in (-1, 1): head.sph((s * .084, .012, 1.615), (.012, .05, .036), hair, seg=8)                  # sideburns
+    # ball cap: six panels (seams), a button, a curved bill, a strap at the back
+    NP = 24
+    def cp(k, e, s=1.0): a = 2 * PI * k / NP; return Vector((.095 * s * math.cos(a) * math.cos(e), .006 + .106 * s * math.sin(a) * math.cos(e), 1.638 + .082 * s * math.sin(e)))
+    R = [[head.bm.verts.new(cp(k, e)) for k in range(NP)] for e in np.linspace(-0.14, H * 0.94, 8)]
+    for j in range(7):
         for k in range(NP): head._face((R[j][k], R[j][(k + 1) % NP], R[j + 1][(k + 1) % NP], R[j + 1][k]), cap)
     head._face(R[-1], cap)
-    head.sph((0, -.125, 1.648), (.078, .075, .007), cap, seg=12, rot=(-.12, 0, 0)).sph((0, .004, 1.732), (.012, .012, .006), cap, seg=8)
+    for k in range(0, NP, NP // 6): head.tube([cp(k, e, 1.012) for e in np.linspace(.05, H * .9, 6)], .0028, cap, seg=4)
+    head.sph((0, .006, 1.721), (.013, .013, .007), cap, seg=8)
+    head.sph((0, -.122, 1.640), (.080, .078, .007), cap, seg=14, rot=(-.14, 0, 0))                    # bill
+    head.sph((0, -.122, 1.6455), (.074, .072, .004), cap, seg=14, rot=(-.14, 0, 0))
+    head.box((.06, .006, .014), (0, .108, 1.62), hs)
     # headset: band over the cap, ear cups, boom mic
     head.tube([(.104 * math.cos(a), .012, 1.61 + .128 * math.sin(a)) for a in np.linspace(0, PI, 13)], .009, hs, seg=6, squash=(1, 1.6), up=(0, 1, 0))
-    for s in (-1, 1): head.cyl(.034, .034, .03, (s * .104, .004, 1.60), hs, rot=(0, H, 0), seg=12)
+    for s in (-1, 1): head.cyl(.034, .034, .03, (s * .104, .004, 1.60), hs, rot=(0, H, 0), seg=14).cyl(.026, .026, .006, (s * .121, .004, 1.60), hs, rot=(0, H, 0), seg=14)
     head.tube([(.108, -.01, 1.585), (.095, -.07, 1.555), (.05, -.112, 1.548)], .005, hs, seg=5).sph((.042, -.114, 1.548), (.014, .01, .01), hs, seg=8)
     head.done()
     for s, sd in ((1, 'L'), (-1, 'R')):
         c = (s * .225, 0)
         ua = Part('UpperArm' + sd, (s * .225, 0, 1.40), torso)
-        ua.loft([(1.11, .042, .044), (1.14, .046, .048), (1.28, .054, .056), (1.40, .052, .054)], skin, c=c, seg=12)
-        ua.loft([(1.225, .056, .058), (1.232, .062, .064), (1.36, .066, .068), (1.425, .056, .06)], shirt, c=c, seg=12)                # polo sleeve
+        ua.loft([(1.11, .040, .042), (1.14, .046, .048), (1.22, .052, .054, 0, -.003), (1.30, .056, .058, 0, -.004), (1.40, .056, .058)], skin, c=c, seg=12)
+        ua.loft([(1.228, .058, .060, 0, -.003), (1.236, .064, .066, 0, -.003), (1.34, .070, .072), (1.40, .068, .070), (1.44, .046, .050)], shirt, c=c, seg=14, cap0=False)   # polo sleeve
+        ua.loft([(1.236, .0645, .0665, 0, -.003), (1.246, .0655, .0675, 0, -.003)], shirt, c=c, seg=14, cap0=False, cap1=False)           # sleeve band
         ua = ua.done()
         fa = Part('Forearm' + sd, (s * .225, 0, 1.12), ua)
-        fa.sph((c[0], 0, 1.12), (.047, .049, .047), skin, seg=10)
-        fa.loft([(.865, .032, .034), (.88, .034, .037), (1.02, .047, .049), (1.12, .045, .047)], skin, c=c, seg=12)
-        fa.sph((c[0], -.004, .825), (.026, .042, .055), skin, seg=10).sph((c[0] - s * .01, -.04, .845), (.014, .018, .026), skin, seg=8)
-        if s > 0:                                                                       # clipboard held flat against the left leg
-            fa.box((.012, .23, .31), (c[0] + .034, -.03, .80), clip).box((.004, .20, .26), (c[0] + .042, -.03, .79), pap).box((.012, .09, .025), (c[0] + .044, -.03, .935), hs)
+        fa.sph((c[0], .002, 1.12), (.046, .048, .046), skin, seg=10)
+        fa.loft([(.865, .031, .033), (.88, .034, .037), (.96, .040, .042), (1.04, .047, .049, 0, -.002), (1.12, .044, .046)], skin, c=c, seg=12)
+        x0 = c[0]
+        fa.loft([(.79, .018, .034), (.80, .022, .042), (.835, .024, .045), (.86, .027, .040), (.875, .030, .036)], skin, c=(x0, -.004), seg=10, n=2.6)   # hand
+        if s > 0:                                                                       # left hand grips the clipboard against the leg
+            fa.box((.012, .23, .31), (c[0] + .034, -.03, .80), clip).box((.004, .20, .26), (c[0] + .042, -.03, .79), pap)
+            fa.box((.014, .07, .022), (c[0] + .044, -.03, .932), whs).box((.008, .02, .016), (c[0] + .052, -.03, .946), whs)    # metal clip
+            for k in range(7):                                                          # a play drawn on the sheet: lines and x's
+                z = .72 + k * .03; fa.box((.002, .12 - (k % 3) * .03, .0035), (c[0] + .045, -.03 - (k % 2) * .02, z), ink)
+            for y, z in ((-.09, .86), (-.03, .87), (.03, .86)): fa.box((.002, .014, .014), (c[0] + .045, y, z), ink, rot=(.78, 0, 0))
+            for y, L in ((-.026, .9), (-.008, 1), (.010, .95), (.026, .82)):
+                fa.tube([(x0 + .006, y, .80), (x0 + .03, y, .795 - .02 * L), (x0 + .046, y, .80 - .03 * L)], .0085, skin, seg=5)
+        else:
+            for y, L in ((-.026, .9), (-.008, 1), (.010, .95), (.026, .82)):
+                fa.tube([(x0 + s * .002, y, .795), (x0 - s * .002, y, .795 - .024 * L), (x0 - s * .010, y * .96, .795 - .042 * L), (x0 - s * .020, y * .92, .795 - .048 * L)], .0085, skin, seg=5)
+        fa.tube([(x0 - s * .012, -.034, .846), (x0 - s * .022, -.046, .826), (x0 - s * .028, -.048, .806)], [.0095, .009, .008], skin, seg=5)   # thumb
         fa.done()
     for s, sd in ((1, 'L'), (-1, 'R')):
         c = (s * .092, 0)
+        TH = [(.47, .058, .064), (.60, .072, .080), (.80, .090, .102), (.90, .094, .106), (.93, .07, .085)]
         th = Part('Thigh' + sd, (s * .092, 0, .90), hips)
-        th.loft([(.47, .058, .064), (.60, .070, .078), (.80, .088, .10), (.90, .092, .104), (.93, .07, .085)], slk, c=c, seg=14)
+        th.loft(TH, slk, c=c, seg=16)
+        th.tube([tuple(surf(TH, c, 2, -H, z, .002)) for z in np.linspace(.49, .90, 5)], .0035, slk, seg=4)            # front crease
+        a0 = 0 if s > 0 else PI
+        th.tube([tuple(surf(TH, c, 2, a0 - s * .55, z, .002)) for z in (.88, .83, .79)], .003, hs, seg=4)            # pocket seam
         th = th.done()
         sh = Part('Shin' + sd, (s * .092, 0, .50), th)
-        sh.sph((c[0], 0, .50), (.058, .064, .058), slk, seg=10)
-        sh.loft([(.055, .052, .062, 0, -.006), (.075, .054, .064, 0, -.006), (.30, .054, .062), (.50, .056, .062)], slk, c=c, seg=14)
-        sh.loft([(0, .044, .118, 0, -.044), (.012, .05, .126, 0, -.044), (.045, .05, .12, 0, -.04), (.075, .044, .075, 0, -.012), (.085, .036, .05)], shoe, c=c, seg=14, n=2.4)
+        sh.sph((c[0], 0, .50), (.060, .066, .060), slk, seg=10)
+        SH = [(.065, .055, .064, 0, -.004), (.085, .056, .066, 0, -.004), (.30, .055, .062), (.50, .058, .064)]
+        sh.loft(SH, slk, c=c, seg=16)
+        sh.tube([tuple(surf(SH, c, 2, -H, z, .002)) for z in np.linspace(.08, .48, 5)], .0035, slk, seg=4)            # front crease
+        SHOE = [(0, .032, .036, 0, .046), (.02, .044, .050, 0, .054), (.06, .050, .060, 0, .062), (.12, .050, .052, 0, .052), (.18, .050, .040, 0, .040),
+                (.235, .046, .030, 0, .032), (.27, .034, .022, 0, .026), (.282, .018, .012, 0, .022)]
+        Rm = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0))).to_4x4()
+        sh.mark().loft(SHOE, shoe, c=(c[0], 0), seg=14, n=2.5).xform(Matrix.Translation((0, .084, 0)) @ Rm)
+        sh.mark().loft([(0, .034, .009, 0, .009), (.02, .046, .010, 0, .009), (.15, .052, .010, 0, .009), (.25, .046, .010, 0, .010), (.284, .026, .009, 0, .011)], sole, c=(c[0], 0), seg=12, n=3.0).xform(Matrix.Translation((0, .086, 0)) @ Rm)
         sh.done()
     export('coach')
 
@@ -920,57 +976,109 @@ def mascot():
 # ---------------------------------------------------------------- the cheerleader (metres): same part names as the player
 
 def cheer():
+    """The cheerleader (rebuilt Dec 2026): shell top with a V-neck and trim, a pleated skirt, sneakers, hands, a face with
+    lashes and two hair styles with bangs, and fluffy pom-poms made of strands. Same part names and materials as before."""
     reset()
     top = mat('Top', (0.75, 0.06, 0.08)); skirt = mat('Skirt', (0.75, 0.06, 0.08)); trim = mat('Trim', (0.97, 0.97, 0.97)); skin = mat('Skin', (0.8, 0.58, 0.44), rough=0.6)
     hair = mat('Hair', (0.3, 0.2, 0.1), rough=0.8); bow = mat('Bow', (0.97, 0.97, 0.97)); shoe = mat('Shoe', (0.97, 0.97, 0.97), rough=0.5); sock = mat('Sock', (0.97, 0.97, 0.97))
     pom = mat('Pom', (0.75, 0.06, 0.08), rough=0.4); pom2 = mat('Pom2', (0.97, 0.97, 0.97), rough=0.4); ew = mat('EyeWhite', (0.97, 0.97, 0.97)); pu = mat('Pupil', (0.03, 0.03, 0.04)); mouth = mat('Mouth', (0.7, 0.2, 0.25))
+    sole = mat('Sole', (0.8, 0.8, 0.82))
     hips = Part('Hips', (0, 0, .90))
-    hips.loft([(.76, .05, .06), (.80, .12, .10), (.90, .145, .115), (1.0, .125, .1)], skin, seg=14, n=2.2)
-    hips.loft([(.70, .25, .22), (.80, .2, .17), (.92, .15, .122), (1.01, .128, .104)], skirt, seg=18, n=2.1, cap0=False)
-    hips.loft([(.70, .25, .22), (.73, .238, .208)], trim, seg=18, n=2.1, cap0=False, cap1=False)
-    hips.loft([(.705, .245, .215), (.80, .12, .10)], skirt, seg=18, n=2.1, cap0=False, cap1=False)                              # inside of the skirt
+    hips.loft([(.76, .05, .06), (.80, .12, .10, 0, .004), (.86, .136, .108, 0, .006), (.93, .126, .100, 0, .003), (1.0, .112, .090)], skin, seg=18, n=2.2)
+    # pleated skirt: the hem zig-zags in and out, flat at the waistband
+    NS, PL = 48, 16; ZS = [(.70, .245, .215), (.75, .222, .192), (.82, .188, .158), (.90, .150, .122), (.96, .132, .106), (1.01, .126, .102)]
+    rings = []
+    for z, rx, ry in ZS:
+        depth = max(0, (.93 - z) / .23) * .07
+        rings.append([hips.bm.verts.new((rx * (1 + depth * (1 if (k % 3) == 0 else -.3)) * math.cos(2 * PI * k / NS), ry * (1 + depth * (1 if (k % 3) == 0 else -.3)) * math.sin(2 * PI * k / NS), z)) for k in range(NS)])
+    for i in range(len(rings) - 1):
+        for k in range(NS): hips._face((rings[i][k], rings[i][(k + 1) % NS], rings[i + 1][(k + 1) % NS], rings[i + 1][k]), skirt)
+    for k in range(NS): hips._face((rings[0][(k + 1) % NS], rings[0][k], hips.bm.verts.new(rings[0][k].co * .96 + Vector((0, 0, .03))), hips.bm.verts.new(rings[0][(k + 1) % NS].co * .96 + Vector((0, 0, .03)))), skirt)   # inside of the hem
+    fs = [f for f in hips.bm.faces if f.material_index == hips._mi(skirt)]
+    for f in fs[:NS * (len(rings) - 1)]: f.normal_update()
+    hips.loft([(.993, .129, .105), (1.012, .130, .106)], trim, seg=24, n=2.1, cap0=False, cap1=False)                       # waistband
+    hips.loft([(.712, .247, .217), (.728, .236, .206)], trim, seg=24, n=2.1, cap0=False, cap1=False)                         # stripe near the hem
+    hips.loft([(.705, .245, .215), (.80, .12, .10)], skirt, seg=24, n=2.1, cap0=False, cap1=False)                            # inside of the skirt
     hips = hips.done()
     torso = Part('Torso', (0, 0, 1.0), hips)
-    torso.loft([(.99, .13, .106), (1.08, .125, .10), (1.2, .15, .11), (1.3, .16, .1), (1.34, .11, .08), (1.36, .05, .05)], top, seg=18, n=2.2, cap0=False)
-    torso.loft([(1.15, .142, .109), (1.19, .151, .113)], trim, seg=18, n=2.2, cap0=False, cap1=False)
+    TOP = [(.99, .128, .104), (1.06, .118, .094), (1.12, .128, .100, 0, -.004), (1.20, .150, .112, 0, -.010), (1.27, .160, .108, 0, -.008), (1.31, .158, .100), (1.34, .118, .082), (1.36, .052, .052)]
+    torso.loft(TOP, top, seg=22, n=2.2, cap0=False)
+    torso.loft([(1.335, .058, .058), (1.40, .045, .047)], skin, seg=12, cap0=False, cap1=False)                                # neck base
+    for z0, z1 in ((1.008, 1.020), (1.034, 1.042)):                                                                          # trim at the bottom of the top
+        torso.loft([(z,) + tuple(v + (.003 if i < 2 else 0) for i, v in enumerate(ring_at(TOP, z))) for z in (z0, z1)], trim, seg=22, n=2.2, cap0=False, cap1=False)
+    # V-neck: skin showing in a V at the front, outlined in trim
+    def vpt(x, z, off): rx, ry, dx, dy = ring_at(TOP, z); y = (ry + off) * max(0, 1 - abs(x / rx) ** 2.2) ** (1 / 2.2); return Vector((x, dy - y, z))
+    torso.patch(lambda u, v: vpt((u - .5) * 2 * (.010 + .040 * v), 1.25 + v * .078, .010), 4, 4, skin, (0, -1, 0), uv=False)
+    for s in (-1, 1): torso.tube([vpt(s * (.010 + .040 * v), 1.25 + v * .078, .011) for v in np.linspace(0, 1, 5)], .0055, trim, seg=4)
+    torso.box((.07, .004, .045), (0, -.106, 1.185), trim, rot=(-.08, 0, 0))                                                    # letter patch on the chest
     torso = torso.done()
-    head = Part('Head', (0, 0, 1.36), torso); HZ = 1.51; HR = (.1, .105, .115)
-    head.loft([(1.33, .04, .042), (1.43, .04, .042)], skin, seg=8).sph((0, 0, HZ), HR, skin, seg=16).sph((0, -.105, 1.495), (.012, .014, .016), skin, seg=6)
+    head = Part('Head', (0, 0, 1.36), torso); HZ = 1.51
+    head.loft([(1.33, .040, .042), (1.43, .039, .041, 0, .004)], skin, seg=10)
+    HEADR = [(1.425, .016, .014, 0, -.050), (1.433, .040, .034, 0, -.045), (1.45, .066, .064, 0, -.026), (1.48, .086, .088, 0, -.010),
+             (1.515, .096, .100, 0, -.002), (1.55, .098, .102), (1.585, .090, .096, 0, .004), (1.612, .070, .078, 0, .006), (1.628, .038, .044, 0, .006), (1.633, .010, .012, 0, .006)]
+    head.loft(HEADR, skin, seg=20, n=2.1)
+    head.sph((0, -.104, 1.500), (.011, .013, .016), skin, seg=8)                                                         # nose
     for s in (-1, 1):
-        head.sph((s * .038, -.094, 1.525), (.015, .008, .019), ew, seg=8).sph((s * .037, -.1, 1.523), (.008, .005, .011), pu, seg=6).sph((s * .1, 0, 1.51), (.012, .02, .026), skin, seg=6)
-    head.tube([(.03 * math.sin(a), -.097 - .004 * math.cos(a), 1.468 - .012 * math.cos(a)) for a in np.linspace(-1.1, 1.1, 5)], .005, mouth, seg=4)
+        head.sph((s * .036, -.091, 1.526), (.017, .008, .020), ew, seg=10).sph((s * .035, -.0975, 1.524), (.0085, .004, .011), pu, seg=8)
+        head.tube([(s * (.022 + .03 * t), -.098 + .006 * abs(t - .5), 1.546 + .006 * math.sin(t * PI)) for t in np.linspace(0, 1, 5)], .0028, pu, seg=4)   # lashes
+        head.sph((s * .038, -.093, 1.566), (.018, .004, .004), hair, seg=8, rot=(0, -s * .15, 0))                             # eyebrows
+        head.sph((s * .060, -.080, 1.484), (.018, .010, .013), mouth, seg=8)                                                  # rosy cheeks
+        head.sph((s * .097, .002, 1.51), (.012, .02, .026), skin, seg=8)                                                     # ears
+    head.tube([(.028 * math.sin(a), -.096 - .005 * math.cos(a), 1.468 - .012 * math.cos(a)) for a in np.linspace(-1.2, 1.2, 7)], .0055, mouth, seg=5)   # smile
     head = head.done()
+    def scalp(p_, lift=0):
+        p_.sph((0, .016, HZ + .02 + lift), (.106, .108, .112), hair, seg=16)
+        p_.loft([(HZ + .07, .099, .104, 0, .01), (HZ - .02, .104, .106, 0, .03), (HZ - .08, .094, .086, 0, .05)], hair, seg=16, cap0=False, cap1=False)   # back and sides
+        for k in range(5):                                                                                                     # side-swept bangs
+            x = -.06 + k * .03; p_.tube([(x - .01, -.06, HZ + .105), (x + .006, -.092, HZ + .074), (x + .02, -.101, HZ + .045 - .006 * k)], [.022, .019, .008], hair, seg=6)
     hp_ = Part('HairPony', (0, 0, 1.36), head)
-    hp_.sph((0, .018, HZ + .012), (.106, .108, .116), hair, seg=14)
-    hp_.sph((0, -.07, HZ + .085), (.085, .05, .04), hair, seg=8, rot=(.5, 0, 0))
-    hp_.tube([(0, .1, 1.6), (0, .18, 1.6), (0, .22, 1.5), (0, .2, 1.36), (0, .17, 1.27)], [.035, .045, .05, .04, .012], hair, seg=6)
-    for s in (-1, 1): hp_.box((.07, .02, .05), (s * .04, .115, 1.615), bow, rot=(0, s * .5, 0))
+    scalp(hp_)
+    hp_.sph((0, .105, 1.615), (.03, .03, .03), bow, seg=8)
+    hp_.tube([(0, .11, 1.62), (0, .17, 1.63), (0, .215, 1.55), (0, .205, 1.42), (0, .18, 1.32), (0, .16, 1.26)], [.032, .046, .052, .046, .03, .008], hair, seg=8)
+    for s in (-1, 1):
+        hp_.cyl(.012, .036, .07, (s * .04, .118, 1.625), bow, rot=(0, s * H, 0), seg=8)                                       # bow loops
+        hp_.tube([(s * .008, .12, 1.61), (s * .025, .13, 1.57), (s * .03, .128, 1.545)], [.01, .009, .004], bow, seg=4, squash=(1, .4), up=(0, 1, 0))
     hp_.done()
-    hs = Part('HairShort', (0, 0, 1.36), head)
-    hs.sph((0, .02, HZ + .014), (.108, .11, .118), hair, seg=14).sph((0, -.065, HZ + .088), (.09, .055, .04), hair, seg=8, rot=(.5, 0, 0))
-    for s in (-1, 1): hs.sph((s * .095, .01, 1.47), (.025, .06, .07), hair, seg=6)
-    hs.done()
+    hsh = Part('HairShort', (0, 0, 1.36), head)
+    scalp(hsh)
+    for s in (-1, 1): hsh.tube([(s * .092, -.02, 1.56), (s * .108, -.01, 1.49), (s * .104, .0, 1.44), (s * .09, -.03, 1.42)], [.03, .034, .028, .01], hair, seg=8)   # bob
+    hsh.tube([(-.09, .07, 1.50), (0, .11, 1.44), (.09, .07, 1.50)], .04, hair, seg=8)
+    hsh.box((.07, .016, .016), (.045, -.05, HZ + .1), bow, rot=(.6, 0, -.3))                                                    # hair clip
+    hsh.done()
     for s, sd in ((1, 'L'), (-1, 'R')):
         c = (s * .19, 0)
         ua = Part('UpperArm' + sd, (s * .185, 0, 1.30), torso)
-        ua.sph((c[0], 0, 1.3), (.042, .044, .042), skin, seg=8).loft([(1.06, .032, .034), (1.3, .04, .042)], skin, c=c, seg=10)
+        ua.sph((c[0], 0, 1.3), (.044, .046, .044), skin, seg=10).loft([(1.06, .030, .032), (1.12, .034, .036), (1.22, .040, .041, 0, -.002), (1.3, .042, .044)], skin, c=c, seg=12)
         ua = ua.done()
         fa = Part('Forearm' + sd, (s * .19, 0, 1.06), ua)
-        fa.sph((c[0], 0, 1.06), (.034, .036, .034), skin, seg=8).loft([(.84, .025, .027), (1.06, .033, .035)], skin, c=c, seg=10).sph((c[0], -.005, .81), (.024, .034, .042), skin, seg=6)
+        fa.sph((c[0], 0, 1.06), (.033, .035, .033), skin, seg=10).loft([(.85, .022, .024), (.90, .026, .028), (1.0, .032, .034), (1.06, .032, .034)], skin, c=c, seg=12)
+        fa.loft([(.778, .016, .030), (.79, .019, .036), (.82, .021, .038), (.845, .023, .032)], skin, c=(c[0], -.002), seg=10, n=2.6)     # hand round the pom handle
+        fa.tube([(c[0] - s * .012, -.026, .838), (c[0] - s * .02, -.034, .815), (c[0] - s * .016, -.03, .795)], [.008, .0075, .007], skin, seg=5)   # thumb
         fa = fa.done()
         pm = Part('Pom' + sd, (s * .19, 0, .80), fa)
-        pm.ico((c[0], 0, .76), (.17, .17, .17), pom, sub=1).ico((c[0], 0, .76), (.175, .175, .175), pom2, sub=1, rot=(.6, .5, .3))
-        for i in range(8): a = i * 2.4; e = (i % 3 - 1) * .8; pm.cyl(.05, .004, .2, (c[0] + .13 * math.cos(a) * math.cos(e), .13 * math.sin(a) * math.cos(e), .76 + .13 * math.sin(e)), pom if i % 2 else pom2, rot=(0, H - e, a), seg=4)
+        pm.ico((c[0], 0, .755), (.10, .10, .10), pom, sub=1)
+        N = 84; gold = PI * (3 - math.sqrt(5))
+        for i in range(N):                                                    # strands spread over a sphere: two colours
+            zz = 1 - 2 * (i + .5) / N; rr = math.sqrt(1 - zz * zz); a = i * gold
+            d_ = Vector((rr * math.cos(a), rr * math.sin(a), zz)); L = .15 + .03 * ((i * 7) % 5) / 4
+            base = Vector((c[0], 0, .755)) + d_ * .05; tip = Vector((c[0], 0, .755)) + d_ * L
+            pm.tube([tuple(base), tuple(base.lerp(tip, .6) + d_.orthogonal().normalized() * .006), tuple(tip)], [.023, .017, .003], pom if i % 3 else pom2, seg=3, caps=False)
         pm.done()
     for s, sd in ((1, 'L'), (-1, 'R')):
         c = (s * .08, 0)
         th = Part('Thigh' + sd, (s * .08, 0, .85), hips)
-        th.loft([(.46, .045, .05), (.6, .058, .064), (.85, .072, .08)], skin, c=c, seg=12)
+        th.loft([(.46, .043, .048), (.52, .050, .056, 0, -.002), (.65, .060, .066, s * .003, -.004), (.78, .068, .074), (.85, .070, .078)], skin, c=c, seg=14)
         th = th.done()
         sh = Part('Shin' + sd, (s * .08, 0, .46), th)
-        sh.sph((c[0], 0, .46), (.046, .05, .046), skin, seg=8).loft([(.09, .034, .038), (.3, .05, .054), (.46, .044, .048)], skin, c=c, seg=12)
-        sh.loft([(.07, .04, .044), (.16, .042, .046)], sock, c=c, seg=10, cap0=False)
-        sh.loft([(0, .042, .11, 0, -.04), (.012, .046, .116, 0, -.04), (.045, .046, .11, 0, -.036), (.075, .042, .07, 0, -.01), (.085, .034, .046)], shoe, c=c, seg=12, n=2.4)
+        sh.sph((c[0], 0, .46), (.045, .049, .045), skin, seg=10)
+        sh.loft([(.09, .032, .036), (.14, .035, .040, 0, .004), (.26, .046, .054, 0, .012), (.34, .048, .054, 0, .008), (.46, .043, .047)], skin, c=c, seg=14)
+        sh.loft([(.06, .038, .042), (.15, .041, .046, 0, .004), (.165, .043, .048, 0, .004)], sock, c=c, seg=12, cap0=False)
+        SHOE = [(0, .030, .034, 0, .044), (.02, .040, .046, 0, .050), (.06, .044, .054, 0, .058), (.12, .045, .046, 0, .048), (.17, .044, .036, 0, .038),
+                (.215, .040, .028, 0, .030), (.245, .030, .020, 0, .024), (.256, .016, .011, 0, .021)]
+        Rm = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0))).to_4x4()
+        sh.mark().loft(SHOE, shoe, c=(c[0], 0), seg=14, n=2.5).xform(Matrix.Translation((0, .074, 0)) @ Rm)
+        sh.mark().loft([(0, .032, .009, 0, .009), (.02, .042, .010, 0, .009), (.13, .046, .010, 0, .009), (.23, .041, .010, 0, .010), (.258, .022, .009, 0, .011)], sole, c=(c[0], 0), seg=12, n=3.0).xform(Matrix.Translation((0, .076, 0)) @ Rm)
+        for k in range(3): sh.tube([(c[0] - .02, -.01 - k * .022, .092 - k * .012), (c[0], -.012 - k * .022, .097 - k * .012), (c[0] + .02, -.01 - k * .022, .092 - k * .012)], .004, trim, seg=4)   # laces
         sh.done()
     export('cheer')
 
