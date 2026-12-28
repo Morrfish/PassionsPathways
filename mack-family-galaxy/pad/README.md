@@ -90,6 +90,15 @@ if (window.MackPad) MackPad.init({
 returns `true` the phone flips to the wheel or the bass. It also makes the corner badges small and click-through
 during play. The player can flip by hand with the **Menu** / **Back to wheel** button on the phone.
 
+**Used by the Morrfish Arcade too.** Every arcade game page loads this host through `arcade/phone.js` (with
+`data-brand="arcade"`, so the QR link adds `&b=arcade` and the phone's join screen says Morrfish Arcade, and the panel
+leaves out Uncle Courtnee). Two options exist for that:
+
+* `data-brand="arcade"`: the arcade name on the phone's join screen (and `arcade/pad-art/arcade-join.webp` as its
+  background, when it exists).
+* `data-art="https://…/folder/"` (or `MackPad.set({art: …})`): a folder with the game's own controller pictures, named
+  as in `art/`. The phone tries that folder first and falls back to `art/` for anything missing. See `arcade/pad-art/README.md`.
+
 ### The three layouts
 
 * **gamepad**: left stick (or d-pad: button on the phone), A B X Y, L (4), R (5), Select (8), Start (9).

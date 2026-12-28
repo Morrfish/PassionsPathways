@@ -14,7 +14,7 @@
   var LETTERS = 'BCDFGHJKMNPQRSTVWXYZ';                       // no vowels (no words), no I, L or O
   var COLORS = ['#3fb8ff', '#ff5f8a', '#b6f03c', '#ffd23f', '#b98bff', '#ff9d3f', '#5fd38a', '#ff6b5b'];
   var ds = script && script.dataset || {};
-  var cfg = { game: ds.game || document.title || 'Mack Family Galaxy', layout: ds.layout || 'gamepad', playing: null, corner: ds.corner || 'tr', launcher: ds.launcher !== 'off', hotkey: 'F2' };
+  var cfg = { brand: ds.brand || '', art: ds.art || '', game: ds.game || document.title || 'Mack Family Galaxy', layout: ds.layout || 'gamepad', playing: null, corner: ds.corner || 'tr', launcher: ds.launcher !== 'off', hotkey: 'F2' };
   var LOCAL = /[?&]padlocal=1/.test(location.search);
   var S = { code: null, local: LOCAL, slots: [], kicked: [] };   // slot: {token,name,player,conn,connected,lastSeen,awayAt,pad,rel}
   var status = 'off', statusMsg = '', peer = null, chan = null, started = false, resuming = false;
@@ -106,7 +106,7 @@
   function setStatus(s, msg) { status = s; statusMsg = msg || ''; render(); }
   function cfgMsg(slot) {
     var c = { t: 'cfg', game: cfg.game, layout: cfg.layout, playing: playingNow, player: slot ? slot.player : 0, color: slot ? COLORS[(slot.player - 1) % COLORS.length] : '', count: S.slots.length };
-    ['pad', 'wheel', 'bass'].forEach(function (k) { if (cfg[k]) c[k] = cfg[k]; });
+    ['pad', 'wheel', 'bass', 'art'].forEach(function (k) { if (cfg[k]) c[k] = cfg[k]; });
     return c;
   }
   function sendSlot(slot, m) { if (slot && slot.conn && slot.connected) { try { slot.conn.send(m); } catch (e) { } } }
@@ -335,12 +335,12 @@
     var cols = el('div', 'cols', null, card), qr = el('div', 'qr', null, cols), how = el('div', 'how', null, cols), url = padUrl(), shown = url.replace(/^https?:\/\//, '').replace(/\/$/, '');
     var ok = status === 'ready';
     if (S.code) {
-      var full = url + '?c=' + S.code + (S.local ? '&padlocal=1' : '');
+      var full = url + '?c=' + S.code + (S.local ? '&padlocal=1' : '') + (cfg.brand ? '&b=' + encodeURIComponent(cfg.brand) : '');
       if (!drawQR(qr, full)) { qr.textContent = 'Getting the picture ready...'; if (!window.qrcode && !build.q) { build.q = 1; loadScript('qrcode.js', function () { if (panelOpen) renderPanel(); }); } }
       var p1 = el('p', '', '1. Point your phone camera at the square, or open ', how); el('span', 'url', shown, p1);
       el('p', '', '2. Type this code on the phone:', how);
       var code = el('div', 'code', null, how); code.setAttribute('aria-label', 'Code ' + S.code.split('').join(' ')); S.code.split('').forEach(function (ch) { el('b', '', ch, code); });
-      pic('courtnee-point', 'guy', cols);
+      if (!cfg.brand) pic('courtnee-point', 'guy', cols);
     } else { qr.textContent = 'No code yet'; }
     var st = el('p', 'st' + (status === 'error' || status === 'offline' ? ' bad' : ''), status === 'ready' ? (S.local ? 'Test mode: open the controller page in another tab of this browser.' : 'Ready. Up to ' + MAX + ' phones can join.') : status === 'connecting' ? 'Getting the code ready...' : status === 'offline' ? 'Phone controllers need the internet, and this device is offline. Everything else still works.' : status === 'error' ? statusMsg : 'Phone controllers are off.', how);
     st.setAttribute('aria-live', 'polite');
