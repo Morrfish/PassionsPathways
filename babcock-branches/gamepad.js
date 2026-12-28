@@ -71,7 +71,7 @@
     cx = Math.max(r.left + 2, Math.min(r.right - 2, cx + dx)); cy = Math.max(r.top + 2, Math.min(r.bottom - 2, cy + dy));
     if(downEl) ptr('pointermove', downEl, true); else { var u = under(); if(u !== overEl){ overEl = u; } ptr('pointermove', u, false); }
   }
-  function overlay(){ return document.querySelector('.ov.on, #dlg.on'); }
+  function overlay(){ return document.querySelector('#bbphov.on, .ov.on, #dlg.on'); }
   // hop to the nearest button in a direction (d: 0 up, 1 down, 2 left, 3 right, in the game's own directions)
   function hop(d, pts){   // pts: extra spots inside the game picture, as [x, y] in the canvas's own pixels (a game's CFG.snap gives them)
     var vx = d === 2 ? -1 : d === 3 ? 1 : 0, vy = d === 0 ? -1 : d === 1 ? 1 : 0, t; if(turned()){ t = vx; vx = -vy; vy = t; }
@@ -123,7 +123,11 @@
   // a real mouse or finger takes over: hide the pointer until the controller is used again
   ['pointerdown', 'pointermove', 'touchstart'].forEach(function(ev){ window.addEventListener(ev, function(e){ if(e.isTrusted && shown){ used = false; showCur(false); } }, true); });
 
-  function pad(){ var l = navigator.getGamepads ? navigator.getGamepads() : [], best = null; for(var i = 0; i < l.length; i++){ var p = l[i]; if(p && p.connected !== false && p.buttons && p.buttons.length){ if(p.mapping === 'standard') return p; best = best || p; } } return best; }
+  function realPad(){ var l = navigator.getGamepads ? navigator.getGamepads() : [], best = null; for(var i = 0; i < l.length; i++){ var p = l[i]; if(p && p.connected !== false && p.buttons && p.buttons.length){ if(p.mapping === 'standard') return p; best = best || p; } } return best; }
+  // A phone joined through phonepad.js counts as a controller too. With both, whichever was touched last is used.
+  var usePhone = false;
+  function busy(p){ for(var i = 0; i < p.buttons.length; i++){ var b = p.buttons[i]; if(b && (b.pressed || b.value > .5)) return true; } for(i = 0; i < 4; i++) if(Math.abs(p.axes[i] || 0) > .5) return true; return false; }
+  function pad(){ var r = realPad(), ph = window.__bbphone && window.__bbphone.pad ? window.__bbphone.pad() : null; if(!ph || !r) return ph || r; var rb = busy(r), pb = busy(ph); if(pb && !rb) usePhone = true; else if(rb && !pb) usePhone = false; return usePhone ? ph : r; }
   function dz2(x, y){ x = x || 0; y = y || 0; var m = Math.hypot(x, y); if(m < DEAD) return [0, 0]; var k = Math.min(1, (m - DEAD)/(1 - DEAD))/m; return [x*k, y*k]; }   // round dead zone, so small diagonal pushes still count
   function loop(now){
     requestAnimationFrame(loop);
@@ -170,6 +174,6 @@
   window.addEventListener('blur', function(){ releaseKeys(); if(downEl) release(); });
   function go(){ requestAnimationFrame(loop); }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
-  window.__bbpad = {game:game, to:function(el){ if(!hadPad || !used || !el) return; var r = el.getBoundingClientRect(); cx = r.left + r.width/2; cy = r.top + r.height/2; moveBy(0, 0); },   // a page can put the pointer on a button it just showed
+  window.__bbpad = {game:game, help:C.help, to:function(el){ if(!hadPad || !used || !el) return; var r = el.getBoundingClientRect(); cx = r.left + r.width/2; cy = r.top + r.height/2; moveBy(0, 0); },   // a page can put the pointer on a button it just showed
     state:function(){ return {mode:mode, x:cx, y:cy, shown:shown, held:Object.keys(held), down:!!downEl, pad:hadPad}; }};
 })();
