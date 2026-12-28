@@ -126,7 +126,7 @@
         build(g) { const R = rng(31); for (let i = 0; i < 46; i++) { const x = 2 + Math.floor(R() * 23), z = 3 + Math.floor(R() * 16); g.set(x, z, '2'); } } },
       { name: 'TRAFFIC DASH', goal: 'Cross the road and grab the trophies', k: 'cup', n: 4, clear: false, foes: [['invader', 3]], spawnZ: [2, 3],
         pal: { floor: ['#0c0c0c', '#ffd43b'], wall: ['#1a1400', '#ffe98a'], block: ['#001a1a', '#3bd0ff'] },
-        build(g) { let i = 0; for (let z = 7; z <= 17; z += 2) { g.put('V', 3 + (i * 7) % 20, z, { dir: i % 2 ? 1 : -1 }).put('V', 14 + (i * 5) % 10, z, { dir: i % 2 ? 1 : -1 }); i++; } for (const x of [4, 10, 16, 22]) g.put('o', x, 4); g.rect(1, 19, 25, 19, '1'); } },
+        start: [13, 22], build(g) { let i = 0; for (let z = 7; z <= 17; z += 2) { for (const x of [2 + (i * 3) % 6, 10 + (i * 5) % 6, 18 + (i * 4) % 6]) g.put('V', x, z, { dir: i % 2 ? 1 : -1 }); i++; } for (const c of [[13, 3], [21, 8], [5, 12], [18, 16]]) g.put('o', c[0], c[1]); g.rect(1, 19, 25, 19, '1'); } },
       { name: 'MOTHERSHIP', goal: 'Destroy the motherships', foes: [['mothership', 2], ['invader', 8], ['chomper', 4]],
         pal: { floor: ['#100008', '#ff3b3b'], wall: ['#200010', '#ff5ad0'], block: ['#201400', '#ffd43b'] },
         build(g) { for (const x of [6, 13, 20]) g.rect(x - 1, 16, x + 1, 16, '2'); } }
