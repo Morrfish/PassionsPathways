@@ -302,7 +302,10 @@
     St.drumMid = !!dAbove; if (St.midAmp) St.midAmp.visible = !dAbove;      // the middle amp would stand in front of the riser there
     if (St.floor) { var fz = 1; St.floor.scale.z = fz; St.floor.position.z = -4.7 - 4.5 * fz; }
     if (drummer) {
-      var dz = tall ? zAt(Math.max(tall.yD, top + dh + 4), -30) : DRUM.z, dx = tall ? cx : cx - sL * 0.95 - dgap * 0.45;
+      // dh and dw are the room the kit takes. A drawing that is much taller than its kit is wide (Rick, sitting up with
+      // his sticks in the air) is shown taller than that, so that the kit keeps its size
+      var dph = dh * Math.max(1, 0.95 * (drummer.kitRel || 0));
+      var dz = tall ? zAt(Math.max(tall.yD, top + dph + 4), -30) : DRUM.z, dx = tall ? cx : cx - sL * 0.95 - dgap * 0.45;
       // he sits on a low riser, so the band in front of him does not hide him
       var du = perUnit(dz), rw = dw * 1.3 / du, rh = dh * 0.2 / du;
       if (!St.riser) {
@@ -311,8 +314,8 @@
         sScene.add(St.riser);
       }
       St.riser.visible = true; St.riser.scale.set(rw, rh, rw * 0.6); St.riser.position.set((dx - cx) / du, rh / 2, dz - 0.05);
-      drummer.root.visible = true; drummer.root.position.set((dx - cx) / du, rh, dz); drummer.root.scale.setScalar(dh / ((drummer.total || 1.4) * du));
-      drummer.rig.rotation.x = -St.pitch; if (drummer.kit) drummer.kit.rotation.x = -St.pitch; drummer.px = dx; drummer.hpx = dh;
+      drummer.root.visible = true; drummer.root.position.set((dx - cx) / du, rh, dz); drummer.root.scale.setScalar(dph / ((drummer.total || 1.4) * du));
+      drummer.rig.rotation.x = -St.pitch; if (drummer.kit) drummer.kit.rotation.x = -St.pitch; drummer.px = dx; drummer.hpx = dph;
     }
     var halfW = Math.tan(sCam.fov * Math.PI / 360) * (sCam.position.z + 3.6) * sCam.aspect;
     crowd.forEach(function (c) { c.userData.span = halfW; });
