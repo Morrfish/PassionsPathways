@@ -139,15 +139,21 @@ DRAWN = {
     "rivals-playing.png":   [[("gremlin", "play"), ("yeti", "play"), ("alien", "play"), ("feedback", "play")],
                              [("gremlin", "oops"), ("yeti", "oops"), ("alien", "oops"), ("feedback", "oops")]],
     "karah-outfit-poses.png": [[("o%d" % i, "cheer") for i in range(8)], [("o%d" % i, "oops") for i in range(8)]],
+    # the four kids wincing with their guitars. The fifth figure is Gus wincing behind a toy kit: it is not used (the kit
+    # is not the one of drummer.png, so as a fourth drummer picture the kit would change shape on every miss)
+    "family-oops.png":      [[("felix", "oops"), ("oliver", "oops"), ("eli", "oops"), ("laurel", "oops"), None]],
 }
 # how much of the standing height is between the top of the head and the floor in each kind of pose
 STAND = {"play": 0.97, "cheer": 1.0, "oops": 0.99, "power": 0.86}
-STAND_WHO = {("gremlin", "play"): 1.0, ("yeti", "play"): 1.0, ("alien", "play"): 1.0, ("feedback", "play"): 1.0}
+STAND_WHO = {("gremlin", "play"): 1.0, ("yeti", "play"): 1.0, ("alien", "play"): 1.0, ("feedback", "play"): 1.0,
+             # the kids' "oops" drawings (family-oops.png) are slimmer, with smaller heads, than their playing ones: shown
+             # a little taller, so the head does not shrink when a note is missed
+             ("felix", "oops"): 1.07, ("oliver", "oops"): 1.07, ("eli", "oops"): 1.07, ("laurel", "oops"): 1.07}
 
 
-def cutout(im, pocket=140, grow=5):
+def cutout(im, pocket=140, grow=5, white=252):
     """A sheet without its background. A white background is flooded away from the edges, the white pockets between
-    arms, legs and guitars go too, and the pale rim that is left is made see-through."""
+    arms, legs and guitars go too (lumps at least as white as `white`), and the pale rim that is left is made see-through."""
     import numpy as np
     a = np.asarray(im.convert("RGBA")).astype(np.float32)
     if (a[..., 3] < 10).mean() > 0.15:                       # already cut out
@@ -159,7 +165,7 @@ def cutout(im, pocket=140, grow=5):
     ImageDraw.floodfill(big, (0, 0), 128)
     bg = np.asarray(big)[1:-1, 1:-1] == 128
     # pockets: lumps of the very same white that the flood could not reach
-    pk = (mn >= 252) & ~bg
+    pk = (mn >= white) & ~bg
     core = np.asarray(Image.fromarray((pk * 255).astype("uint8")).filter(ImageFilter.MinFilter(grow))) > 0
     lab = np.zeros((H, W), bool)
     seen = np.zeros((H, W), bool)
@@ -238,29 +244,36 @@ def head_top(im, fx):
     return col[1] if col else 0
 
 
+def drawn_sheet(sheet, load, put, meta):
+    """Cut one sheet of DRAWN into tex/p-<who>-<state> (or tex/k-o<n>-<state>) and note the sizes in meta. False: not there."""
+    rows = DRAWN[sheet]; im = load(sheet)
+    if not im: return False
+    im = cutout(im); found = blobs(im, len(rows))
+    if len(found) != len(rows) or any(len(a) != len(b) for a, b in zip(found, rows)):
+        print("LAYOUT?", sheet, [len(r) for r in found], "figures found, wanted", [len(r) for r in rows]); return False
+    for names, boxes in zip(rows, found):
+        for who_state, box in zip(names, boxes):
+            if not who_state: continue
+            who, state = who_state
+            c = figure(im, box); fx = feet_x(c)
+            top = head_top(c, fx) if state == "cheer" else 0
+            body = (c.height - top) / STAND_WHO.get((who, state), STAND.get(state, 1.0))    # the standing height, in pixels of this drawing
+            rec = {"w": round(c.width / c.height, 4), "fx": round(fx / c.height, 4), "h": round(c.height / body, 4)}
+            px = round(440 * c.height / body)
+            if who[0] == "o" and who[1:].isdigit():
+                i = int(who[1:]); meta["opose"][i] = meta["opose"][i] or {}; meta["opose"][i][state] = rec
+                put(c, "k-o%d-%s" % (i, state), px)
+                hl = hair_layer(c, px)
+                if hl: put(hl, "k-o%d-%s-hair" % (i, state), px, q=70)
+            else:
+                meta["poses"].setdefault(who, {})[state] = rec
+                put(c, "p-%s-%s" % (who, state), px)
+    return True
+
+
 def drawn(load, put, meta):
     meta["poses"] = {}; meta["opose"] = [None] * 8
-    for sheet, rows in DRAWN.items():
-        im = load(sheet)
-        if not im: continue
-        im = cutout(im); found = blobs(im, len(rows))
-        if len(found) != len(rows) or any(len(a) != len(b) for a, b in zip(found, rows)):
-            print("LAYOUT?", sheet, [len(r) for r in found], "figures found, wanted", [len(r) for r in rows]); continue
-        for names, boxes in zip(rows, found):
-            for (who, state), box in zip(names, boxes):
-                c = figure(im, box); fx = feet_x(c)
-                top = head_top(c, fx) if state == "cheer" else 0
-                body = (c.height - top) / STAND_WHO.get((who, state), STAND.get(state, 1.0))    # the standing height, in pixels of this drawing
-                rec = {"w": round(c.width / c.height, 4), "fx": round(fx / c.height, 4), "h": round(c.height / body, 4)}
-                px = round(440 * c.height / body)
-                if who[0] == "o" and who[1:].isdigit():
-                    i = int(who[1:]); meta["opose"][i] = meta["opose"][i] or {}; meta["opose"][i][state] = rec
-                    put(c, "k-o%d-%s" % (i, state), px)
-                    hl = hair_layer(c, px)
-                    if hl: put(hl, "k-o%d-%s-hair" % (i, state), px, q=70)
-                else:
-                    meta["poses"].setdefault(who, {})[state] = rec
-                    put(c, "p-%s-%s" % (who, state), px)
+    for sheet in DRAWN: drawn_sheet(sheet, load, put, meta)
     # the drummer behind the kit: three pictures (sticks up, right stick down, left stick down), lined up on the kit
     im = load("drummer.png")
     if im:
@@ -269,16 +282,62 @@ def drawn(load, put, meta):
     rick_drummer(load, put, meta)
 
 
-def drummer_sheet(im, put, name, label):
+def bass_drum(c):
+    """The skin of the bass drum in a drummer picture (the biggest cream lump in its lower half): (middle x, middle y, width), or None."""
+    import numpy as np
+    a = np.asarray(c).astype(int); r, g, b, al = a[..., 0], a[..., 1], a[..., 2], a[..., 3]
+    m = (al > 200) & (r > 236) & (g > 210) & (g < 248) & (b > 165) & (b < 228) & (r - b > 22)
+    m[:c.height // 2] = False
+    m = np.asarray(Image.fromarray((m * 255).astype("uint8")).filter(ImageFilter.MinFilter(9))) > 0    # thin cream things (laces, soles, drum rims) let go of it
+    H, W = m.shape; seen = np.zeros((H, W), bool); best = None
+    for y0, x0 in zip(*np.nonzero(m)):
+        if seen[y0, x0]: continue
+        st = [(y0, x0)]; seen[y0, x0] = True; n = 0; bx = [x0, y0, x0, y0]
+        while st:
+            y, x = st.pop(); n += 1
+            bx[0] = min(bx[0], x); bx[1] = min(bx[1], y); bx[2] = max(bx[2], x); bx[3] = max(bx[3], y)
+            for yy, xx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+                if 0 <= yy < H and 0 <= xx < W and m[yy, xx] and not seen[yy, xx]: seen[yy, xx] = True; st.append((yy, xx))
+        if best is None or n > best[0]: best = (n, bx)
+    if not best or best[0] < 400: return None
+    bx = best[1]
+    return ((bx[0] + bx[2]) / 2.0, (bx[1] + bx[3]) / 2.0, bx[2] - bx[0] + 1)
+
+
+def drummer_sheet(im, put, name, label, register=False):
     """A sheet of three drummer pictures in a row on white (both sticks up, right stick down, left stick down):
-    cut out and saved as <name>-0..2. Returns what the game needs to line them up on the kit, or None."""
-    im = cutout(im, 24, 3); found = blobs(im, 1)             # small white gaps between the stands and the drums
+    cut out and saved as <name>-0..2. Returns what the game needs to line them up on the kit, or None.
+    register: the three are laid on one canvas with their bass drums on the same spot (and made the same size if the
+    kits were drawn at different sizes), so the kit does not move when the picture changes."""
+    # small white gaps between the stands and the drums. Rick's sheet has a faint shadow in those gaps, so there the
+    # gaps count from a duller white on (his teeth and the shine on the chrome are too small to be taken for gaps)
+    im = cutout(im, 24, 3, 246 if register else 252); found = blobs(im, 1)
     if len(found) != 1 or len(found[0]) != 3:
         print("LAYOUT?", label, [len(r) for r in found]); return None
+    figs = [figure(im, box) for box in found[0]]
+    opaque = lambda c: c.getchannel("A").point(lambda a: 255 if a > 40 else 0).getbbox()
+    if register:
+        bd = [bass_drum(c) for c in figs]
+        if any(d is None for d in bd): print("NO BASS DRUM?", label, "- the pictures are lined up on their own edges"); register = False
+    if register:
+        for i in (1, 2):                                      # the same kit, the same size
+            k = bd[0][2] / float(bd[i][2])
+            if abs(k - 1) > 0.012:
+                figs[i] = figs[i].resize((round(figs[i].width * k), round(figs[i].height * k)), Image.LANCZOS); bd[i] = bass_drum(figs[i])
+        left = max(round(d[0]) for d in bd); up = max(round(d[1]) for d in bd)
+        W = left + max(c.width - round(d[0]) for c, d in zip(figs, bd)); H = up + max(c.height - round(d[1]) for c, d in zip(figs, bd))
+        lay = []
+        for c, d in zip(figs, bd):
+            o = Image.new("RGBA", (W, H), (0, 0, 0, 0)); o.paste(c, (left - round(d[0]), up - round(d[1]))); lay.append(o)
+        print(label, "bass drums at", [(round(d[0]), round(d[1]), d[2]) for d in bd], "->", (left, up), "on", (W, H))
+        # the kit: what the picture with both sticks up has in its lower part (an arm reaching out does not count)
+        low = opaque(lay[0].crop((0, int(H * 0.72), W, H))); kw = low[2] - low[0]
+        rec = {"w": round(W / H, 4), "fx": round((low[0] + low[2]) / 2 / H, 4), "h": round(H / kw, 4)}
+        for i, o in enumerate(lay): put(o, "%s-%d" % (name, i), min(H, 440))
+        return [dict(rec) for _ in lay]
     fr = []
-    for i, box in enumerate(found[0]):
-        c = figure(im, box)
-        low = c.crop((0, int(c.height * 0.72), c.width, c.height)).getchannel("A").point(lambda a: 255 if a > 40 else 0).getbbox()
+    for i, c in enumerate(figs):
+        low = opaque(c.crop((0, int(c.height * 0.72), c.width, c.height)))
         kw = low[2] - low[0]
         fr.append({"w": round(c.width / c.height, 4), "fx": round((low[0] + low[2]) / 2 / c.height, 4), "h": round(c.height / kw, 4)})   # h: height in kit widths
         put(c, "%s-%d" % (name, i), min(c.height, 420))
@@ -287,16 +346,19 @@ def drummer_sheet(im, put, name, label):
 
 # ---- Rick on the drums (he drums for the band until he is unlocked as a player; see KG.rickDrums in js/data.js)
 # The real drawing is "rick-drummer.png": three pictures in a row on white, laid out like drummer.png. When it is in
-# the art folder it is cut exactly like drummer.png. Until then a stand-in is put together from the art there is:
+# the art folder it is cut like drummer.png, with the three pictures lined up on the bass drum (the arm that comes
+# down widens one of them, so their own edges do not line up). Without it a stand-in is put together from the art there is:
 # the gremlin's kit with the gremlin taken out, and Rick's cheering picture (fists up) behind it holding two sticks;
 # for the two hits one of his arms is turned down at the shoulder.
 #   python3 tools/cut_band.py rick-drummer <folder with rick-drummer.png> [game folder]
 # cuts only these three pictures (tex/drummer-rick-0..2.webp) and puts them into tex/band.js, tex/pack.js and
 # sprites/have.js. (A full run of cut_art.py does the same thing as part of everything else.)
+#   python3 tools/cut_band.py sheets family-playing-a.png,family-oops.png <folder>[,<another>...] [game folder]
+# does the same for sheets of drawn poses (the names in DRAWN): only those pictures are cut again.
 def rick_drummer(load, put, meta):
     im = load("rick-drummer.png")
     if im:
-        fr = drummer_sheet(im, put, "drummer-rick", "rick-drummer.png")
+        fr = drummer_sheet(im, put, "drummer-rick", "rick-drummer.png", register=True)
         if fr: meta["drummerRick"] = {"frames": fr}; return True
     kit, sheet = load("drummer.png"), load("family-playing-b.png")
     if not kit or not sheet: return False
@@ -573,12 +635,17 @@ def band(load, save, cells, out):
 
 if __name__ == "__main__":
     # python3 tools/cut_band.py rick-drummer <art folder>[,<another>...] [game folder]
-    # Only Rick on the drums: cuts rick-drummer.png (or builds the stand-in when it is not there yet) and puts the three
-    # pictures into tex/band.js, tex/pack.js and sprites/have.js, leaving every other picture alone.
+    #   Only Rick on the drums: cuts rick-drummer.png (or builds the stand-in when it is not there) into three pictures.
+    # python3 tools/cut_band.py sheets <sheet.png>[,<sheet.png>...] <art folder>[,<another>...] [game folder]
+    #   Only those sheets of drawn poses (names in DRAWN).
+    # Either way the new pictures are put into tex/band.js, tex/pack.js and sprites/have.js; every other picture is left alone.
     import sys, base64, re
-    if len(sys.argv) < 3 or sys.argv[1] != "rick-drummer":
-        sys.exit("usage: python3 tools/cut_band.py rick-drummer <folder with rick-drummer.png>[,<another folder>...] [game folder]")
-    src = sys.argv[2]; out = sys.argv[3] if len(sys.argv) > 3 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+    a = sys.argv[1:]
+    if len(a) >= 2 and a[0] == "rick-drummer": which = None; a = a[1:]
+    elif len(a) >= 3 and a[0] == "sheets": which = a[1].split(","); a = a[2:]
+    else: sys.exit("usage: python3 tools/cut_band.py rick-drummer <art folder>[,<another>...] [game folder]\n"
+                   "       python3 tools/cut_band.py sheets <sheet.png>[,...] <art folder>[,<another>...] [game folder]")
+    src = a[0]; out = a[1] if len(a) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
     TX = os.path.join(out, "tex"); made = []
     def load(name):
         for d in src.split(","):
@@ -588,15 +655,23 @@ if __name__ == "__main__":
     def put(im, name, height=None, q=86):
         if height and im.height > height: im = im.resize((max(1, round(im.width * height / im.height)), height), Image.LANCZOS)
         im.save(os.path.join(TX, name + ".webp"), "WEBP", quality=q, method=6); made.append("tex/" + name); print("tex/" + name, im.size)
-    meta = {}
-    if not rick_drummer(load, put, meta) or len(made) != 3: sys.exit("nothing cut: no rick-drummer.png (and no drummer.png + family-playing-b.png for the stand-in) in " + src)
-    print("the real drawing" if not meta["drummerRick"].get("standin") else "the stand-in (no rick-drummer.png found)")
     p = os.path.join(TX, "band.js"); lines = open(p).read().split("\n"); i = [n for n, l in enumerate(lines) if "KG.BAND = " in l][0]
-    head, body = lines[i].split("KG.BAND = ", 1); all_ = json.loads(body.rstrip().rstrip(";")); all_["drummerRick"] = meta["drummerRick"]
+    head, body = lines[i].split("KG.BAND = ", 1); all_ = json.loads(body.rstrip().rstrip(";"))
+    if which is None:
+        meta = {}
+        if not rick_drummer(load, put, meta) or len(made) != 3: sys.exit("nothing cut: no rick-drummer.png (and no drummer.png + family-playing-b.png for the stand-in) in " + src)
+        print("the real drawing" if not meta["drummerRick"].get("standin") else "the stand-in (no rick-drummer.png found)")
+        all_["drummerRick"] = meta["drummerRick"]
+    else:
+        all_.setdefault("poses", {}); all_.setdefault("opose", [None] * 8)
+        for sheet in which:
+            if sheet not in DRAWN: sys.exit("not a sheet of drawn poses: " + sheet + " (they are: " + ", ".join(DRAWN) + ")")
+            if not drawn_sheet(sheet, load, put, all_): sys.exit("nothing cut from " + sheet + " in " + src)
     lines[i] = head + "KG.BAND = " + json.dumps(all_, separators=(",", ":")) + ";"; open(p, "w").write("\n".join(lines))
     p = os.path.join(out, "sprites", "have.js"); t = open(p).read(); m = re.search(r'"([^"]*)"\.split', t)
     names = sorted(set(m.group(1).split(" ")) | set(made)); open(p, "w").write(t[:m.start(1)] + " ".join(names) + t[m.end(1):])
-    p = os.path.join(TX, "pack.js"); lines = [l for l in open(p).read().split("\n") if not l.startswith('"tex/drummer-rick-')]
+    p = os.path.join(TX, "pack.js"); again = set('"%s.webp"' % n for n in made)
+    lines = [l for l in open(p).read().split("\n") if l.split(":", 1)[0] not in again]
     end = [n for n, l in enumerate(lines) if l.startswith('"":""')][0]; rows = lines[2:end]
     for n in made:
         with open(os.path.join(out, n + ".webp"), "rb") as g: rows.append('"%s.webp":"data:image/webp;base64,%s",' % (n, base64.b64encode(g.read()).decode()))

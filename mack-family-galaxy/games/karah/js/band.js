@@ -165,7 +165,7 @@
     if (DP) {
       m.frames = DP.frames.map(function (f, i) {
         var fh = f.h * kw, o = pic(m, DP.name + i, f.w * fh, fh, i * 0.1); o.position.x = (f.w / 2 - f.fx) * fh; o.position.y = fh / 2; o.visible = i === 0; m.rig.add(o);
-        m.total = Math.max(m.total || 0, fh);
+        m.total = Math.max(m.total || 0, fh); m.kitRel = Math.max(m.kitRel || 0, f.h);     // kitRel: how tall the picture is, in widths of the kit
         return o;
       });
       m.frame = 0; m.hold = 0;
