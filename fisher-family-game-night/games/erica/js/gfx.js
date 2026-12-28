@@ -409,7 +409,8 @@ G.person = function(def, opts){
 // ---------- animals, vehicles, props (each one mesh, 'plain' material) ----------
 function mk(fn){ var b = new GB(); fn(b); var g = b.build(); if(g.children.length === 1){ var m = g.children[0]; g.remove(m); return m; } return g; }
 var PROPS = {
-  dog:function(b){ b.box('plain', 0xc89a5a, 0, .32, 0, .26, .26, .6); b.box('plain', 0xc89a5a, 0, .5, .36, .24, .24, .26); b.box('plain', 0x8a5a2a, 0, .46, .52, .12, .1, .12); b.box('plain', 0x8a5a2a, -.12, .62, .32, .06, .14, .08); b.box('plain', 0x8a5a2a, .12, .62, .32, .06, .14, .08); [[-.09, .22], [.09, .22], [-.09, -.22], [.09, -.22]].forEach(function(p){ b.box('plain', 0xc89a5a, p[0], .1, p[1], .08, .2, .08); }); b.box('plain', 0xc89a5a, 0, .48, -.34, .06, .22, .06); b.box('plain', 0xba0c2f, 0, .42, .24, .27, .05, .06);
+  dog:function(b){ if(b.bl('pets', 'dog', {c:0xc89a5a, dk:0x8a5a2a, collar:0xba0c2f, white:0xffffff, pupil:0x1a1410, nose:0x1a1410, tongue:0xe8707a})) return;   /* the smooth dog from models/pets.js (Mailman Joe's Rocket); the boxes are the stand-in */
+    b.box('plain', 0xc89a5a, 0, .32, 0, .26, .26, .6); b.box('plain', 0xc89a5a, 0, .5, .36, .24, .24, .26); b.box('plain', 0x8a5a2a, 0, .46, .52, .12, .1, .12); b.box('plain', 0x8a5a2a, -.12, .62, .32, .06, .14, .08); b.box('plain', 0x8a5a2a, .12, .62, .32, .06, .14, .08); [[-.09, .22], [.09, .22], [-.09, -.22], [.09, -.22]].forEach(function(p){ b.box('plain', 0xc89a5a, p[0], .1, p[1], .08, .2, .08); }); b.box('plain', 0xc89a5a, 0, .48, -.34, .06, .22, .06); b.box('plain', 0xba0c2f, 0, .42, .24, .27, .05, .06);
     [-1, 1].forEach(function(sd){ b.box('plain', 0xffffff, sd*.066, .555, .491, .05, .052, .012); b.box('plain', 0x1a1410, sd*.066, .553, .497, .03, .036, .01); b.box('plain', 0x8a5a2a, sd*.066, .592, .492, .056, .012, .014); });   // eyes and brows
     b.box('plain', 0x1a1410, 0, .5, .578, .052, .034, .02); b.box('plain', 0xe8707a, 0, .422, .575, .04, .03, .016); },
   cat:function(b, c, coon){ c = c || 0xe8943a;
@@ -461,9 +462,14 @@ var VEH = {
   bus:function(b){ b.box('plain', 0xf2b400, 0, 1.55, -.6, 2.3, 2.1, 7.4); b.box('plain', 0xf2b400, 0, 1.05, 3.6, 2.2, 1.1, 1.2); b.box('plain', 0x222222, 0, 1.2, -.6, 2.33, .1, 7.4); b.box('plain', 0x4a6a8a, 0, 2.05, 3.11, 2, .8, .04); for(var i = 0; i < 5; i++){ b.box('plain', 0x4a6a8a, 1.16, 2.05, 2.2 - i*1.3, .02, .65, 1); b.box('plain', 0x4a6a8a, -1.16, 2.05, 2.2 - i*1.3, .02, .65, 1); } b.box('plain', 0xd03030, .8, 2.45, 3.12, .22, .16, .03); b.box('plain', 0xd03030, -.8, 2.45, 3.12, .22, .16, .03); wheels(b, [-1.1, 1.1], [3, -2.8], .5, .35); }
 };
 G.VEH_SIZE = {van:[1.9, 1.75, 4.5], pickup:[1.9, 1.7, 4.7], tractor:[1.9, 2.5, 3.6], bus:[2.4, 2.7, 8.8]};
+// the smooth props from models/town.js stand in front of the code-built ones above (which stay as the stand-in)
+var PROP_COL = {toy:0x3a8ae0, sock:0xf0f0f0, plant:0xff6a9a, booth:0xba0c2f};
+['box', 'log', 'generator', 'furnace', 'breaker', 'lampfix', 'toy', 'sock', 'plot', 'plant', 'corn', 'trophy', 'lunch', 'folder', 'pie', 'booth', 'crate', 'bag', 'sign', 'basket', 'flag', 'gear', 'shoe', 'float'].forEach(function(k){
+  var old = PROPS[k]; PROPS[k] = function(b, c){ if(b.bl('town', k, {c:c || PROP_COL[k] || 0xffffff})) return; old(b, c); }; });
 G.prop = function(name, arg){ var f = PROPS[name] || VEH[name] || PROPS.box; return mk(function(b){ f(b, arg); }); };
 G.tree = function(b, x, z, s, kind){
   s = s || 1;
+  if(b.bl('town', kind === 1 ? 'pine' : 'tree', null, x, 0, z, s)) return;   /* the smooth trees from models/town.js; the shapes below are the stand-in */
   if(kind === 1){ b.cyl('plain', 0x6a4a2a, x, 1*s, z, .16*s, .22*s, 2*s, 6); b.pyr('plain', 0x2f7a3a, x, 1.4*s, z, 3*s, 2.6*s, 3*s); b.pyr('plain', 0x378a42, x, 3*s, z, 2.2*s, 2.4*s, 2.2*s); }
   else { b.cyl('plain', 0x6a4a2a, x, 1.3*s, z, .2*s, .3*s, 2.6*s, 6); b.sph('plain', 0x3f9a34, x, 3.6*s, z, 1.9*s, 1, .85, 1); b.sph('plain', 0x4fae40, x + .9*s, 3*s, z + .4*s, 1.2*s); b.sph('plain', 0x378a2e, x - .8*s, 3.1*s, z - .5*s, 1.3*s); }
 };

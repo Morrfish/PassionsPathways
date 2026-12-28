@@ -51,10 +51,36 @@ def cat():
     return p
 
 
+def dog():
+    """Rocket, Mailman Joe's dog (not a Fisher pet): stands where the old box dog stood, nose toward +z, about 0.95 long.
+    Roles: 'c' coat, 'dk' ears / muzzle patch / tail tip, 'collar', 'white' chest and eyes, 'pupil', 'nose', 'tongue'."""
+    p = Part('dog')
+    p.hull([(-.31, .05, .3, .42, 2.4), (-.26, .11, .2, .46, 2.6), (-.05, .125, .19, .455, 2.6), (.12, .12, .2, .46, 2.6), (.24, .1, .24, .47, 2.4), (.3, .06, .3, .46, 2.2)], 'c', n=10)
+    for x in (-.09, .09):
+        for z in (-.22, .22):
+            p.loft([(0, .045, .055, 2, x, z + .012), (.03, .04, .042, 2, x, z), (.24, .046, .05, 2, x, z)], 'c', n=6)
+    p.tube([(0, .42, -.29), (0, .52, -.36), (0, .6, -.36)], [.035, .03, .024], 'c', sides=5)
+    p.tube([(0, .6, -.36), (0, .66, -.34), (0, .69, -.31)], [.024, .022, .012], 'dk', sides=5)
+    p.tube([(0, .4, .24), (0, .46, .3)], [.1, .095], 'c', sides=8)                       # neck
+    p.ring(.1, .022, 0, .425, .262, 'collar', rot=(-.75, 0, 0), seg=10, sides=4, sx=1.02, sy=1.0)
+    p.sph(.012 + .012, 0, .37, .34, '#f2c400', seg=5, rings=3)                         # tag
+    p.sph(.13, 0, .52, .37, 'c', sx=.98, sy=.95, sz=1.0, seg=10, rings=7)
+    p.sph(.075, 0, .475, .49, 'dk', sx=.95, sy=.8, sz=1.25, seg=8, rings=5)             # muzzle
+    p.sph(.03, 0, .5, .585, 'nose', sx=1.2, sy=.85, sz=.8, seg=6, rings=4)
+    p.sph(.028, 0, .425, .53, 'tongue', sx=.9, sy=.45, sz=1.5, seg=5, rings=3)
+    for sd in (-1, 1):
+        p.sph(.075, sd*.125, .54, .34, 'dk', sx=.42, sy=1.25, sz=.8, rot=(0, 0, sd*.35), seg=7, rings=5)      # floppy ears
+        F = (PI/2, 0, 0)
+        p.dome(.028, sd*.055, .555, .468, 'white', sy=.5, rot=F, seg=7, rings=6)
+        p.dome(.015, sd*.055, .553, .48, 'pupil', sy=.5, rot=F, seg=6, rings=4)
+    p.sph(.07, 0, .3, .27, 'white', sx=.9, sy=1.1, sz=.6, seg=7, rings=5)             # chest
+    return p
+
+
 def main():
     os.makedirs(os.path.join(GAME, 'models'), exist_ok=True)
     path = os.path.join(GAME, 'models', 'pets.js')
-    tris = write_js(path, 'pets', [cat()])
+    tris = write_js(path, 'pets', [cat(), dog()])
     for k, v in tris.items(): print('%-10s %5d tris' % (k, v))
     print('wrote', path, os.path.getsize(path), 'bytes')
 
