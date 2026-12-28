@@ -2,7 +2,8 @@
 """Cut ChatGPT's art for Felix's Cosmic Kart Cup (Drive folder "7 Felix") into the webp files the game loads.
 Usage: python3 tools/cut_art.py <folder with the PNGs> <game folder> [<library art folder with courtnee-costumes-a/b.png>]
 Writes sprites/*.webp, tex/*.webp and sprites/have.js (the list of pictures that exist).
-Oliver's portrait is the one exception: it comes from tools/src/oliver-portrait.webp (see tools/oliver_portrait.py)."""
+Oliver is the one exception: his portrait and his three reaction faces come from tools/src/oliver-portrait.webp and
+tools/src/oliver-reactions.webp (see tools/oliver_portrait.py)."""
 import sys, os
 from PIL import Image
 
@@ -95,9 +96,9 @@ if poster:
 # ---- racer portraits and reaction faces
 FAM = ["felix", "oliver", "eli", "karah", "laurel", "rick", "courtnee"]
 WEIRD = ["burrito", "turtle", "yeti", "sprinkles", "moo", "lizard", "toaster", "blorp"]
-# Oliver is the exception: the sheets drew him with long hair, so his portrait comes from his own picture
-# (tools/src/oliver-portrait.webp, see tools/oliver_portrait.py) and his three reaction faces are not cut at all;
-# the game shows his portrait for those, as it does for the oddballs. None in a name list = skip that cell.
+# Oliver is the exception: the sheets drew him with long hair, so his portrait and his three reaction faces come
+# from his own pictures (tools/src/oliver-portrait.webp and oliver-reactions.webp, see tools/oliver_portrait.py).
+# None in a name list = skip that cell.
 OWN = ["oliver"]
 grid("faces-family.png", 4, 2, [None if n in OWN else "face-" + n for n in FAM] + ["face-mystery"], 260)
 for kind in ("happy", "dizzy", "lose"):
@@ -105,9 +106,8 @@ for kind in ("happy", "dizzy", "lose"):
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import oliver_portrait
 print("sprites/face-oliver", oliver_portrait.make(os.path.join(SP, "face-oliver.webp"))); made.append("sprites/face-oliver")
-for kind in ("happy", "dizzy", "lose"):   # left over from an older run
-    old = os.path.join(SP, "face-oliver-%s.webp" % kind)
-    if os.path.exists(old): os.remove(old)
+for n in oliver_portrait.make_reactions(SP):
+    print("sprites/" + n); made.append("sprites/" + n)
 grid("faces-weird.png", 4, 2, ["face-" + n for n in WEIRD], 260)
 # the turnaround sheets are only looked at while modelling the 3D racers; nothing is cut from them.
 

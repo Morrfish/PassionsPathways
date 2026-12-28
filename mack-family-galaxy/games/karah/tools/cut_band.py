@@ -264,17 +264,169 @@ def drawn(load, put, meta):
     # the drummer behind the kit: three pictures (sticks up, right stick down, left stick down), lined up on the kit
     im = load("drummer.png")
     if im:
-        im = cutout(im, 24, 3); found = blobs(im, 1)             # small white gaps between the stands and the drums
-        if len(found) == 1 and len(found[0]) == 3:
-            fr = []
-            for i, box in enumerate(found[0]):
-                c = figure(im, box)
-                low = c.crop((0, int(c.height * 0.72), c.width, c.height)).getchannel("A").point(lambda a: 255 if a > 40 else 0).getbbox()
-                kw = low[2] - low[0]
-                fr.append({"w": round(c.width / c.height, 4), "fx": round((low[0] + low[2]) / 2 / c.height, 4), "h": round(c.height / kw, 4)})   # h: height in kit widths
-                put(c, "drummer-%d" % i, min(c.height, 420))
-            meta["drummer"] = {"frames": fr}
-        else: print("LAYOUT?", "drummer.png", [len(r) for r in found])
+        fr = drummer_sheet(im, put, "drummer", "drummer.png")
+        if fr: meta["drummer"] = {"frames": fr}
+    rick_drummer(load, put, meta)
+
+
+def drummer_sheet(im, put, name, label):
+    """A sheet of three drummer pictures in a row on white (both sticks up, right stick down, left stick down):
+    cut out and saved as <name>-0..2. Returns what the game needs to line them up on the kit, or None."""
+    im = cutout(im, 24, 3); found = blobs(im, 1)             # small white gaps between the stands and the drums
+    if len(found) != 1 or len(found[0]) != 3:
+        print("LAYOUT?", label, [len(r) for r in found]); return None
+    fr = []
+    for i, box in enumerate(found[0]):
+        c = figure(im, box)
+        low = c.crop((0, int(c.height * 0.72), c.width, c.height)).getchannel("A").point(lambda a: 255 if a > 40 else 0).getbbox()
+        kw = low[2] - low[0]
+        fr.append({"w": round(c.width / c.height, 4), "fx": round((low[0] + low[2]) / 2 / c.height, 4), "h": round(c.height / kw, 4)})   # h: height in kit widths
+        put(c, "%s-%d" % (name, i), min(c.height, 420))
+    return fr
+
+
+# ---- Rick on the drums (he drums for the band until he is unlocked as a player; see KG.rickDrums in js/data.js)
+# The real drawing is "rick-drummer.png": three pictures in a row on white, laid out like drummer.png. When it is in
+# the art folder it is cut exactly like drummer.png. Until then a stand-in is put together from the art there is:
+# the gremlin's kit with the gremlin taken out, and Rick's cheering picture (fists up) behind it holding two sticks;
+# for the two hits one of his arms is turned down at the shoulder.
+#   python3 tools/cut_band.py rick-drummer <folder with rick-drummer.png> [game folder]
+# cuts only these three pictures (tex/drummer-rick-0..2.webp) and puts them into tex/band.js, tex/pack.js and
+# sprites/have.js. (A full run of cut_art.py does the same thing as part of everything else.)
+def rick_drummer(load, put, meta):
+    im = load("rick-drummer.png")
+    if im:
+        fr = drummer_sheet(im, put, "drummer-rick", "rick-drummer.png")
+        if fr: meta["drummerRick"] = {"frames": fr}; return True
+    kit, sheet = load("drummer.png"), load("family-playing-b.png")
+    if not kit or not sheet: return False
+    kit = cutout(kit, 24, 3); kf = blobs(kit, 1); sheet = cutout(sheet); sf = blobs(sheet, 2)
+    if len(kf) != 1 or len(kf[0]) != 3 or len(sf) != 2 or len(sf[0]) != 4:
+        print("LAYOUT?", "the stand-in for Rick on the drums"); return False
+    frames, kw, cx = rick_standin(figure(kit, kf[0][0]), figure(sheet, sf[0][1]))
+    fr = []
+    for i, c in enumerate(frames):
+        fr.append({"w": round(c.width / c.height, 4), "fx": round(cx / c.height, 4), "h": round(c.height / kw, 4)})
+        put(c, "drummer-rick-%d" % i, min(c.height, 440))
+    meta["drummerRick"] = {"frames": fr, "standin": 1}
+    return True
+
+
+def _poly(size, pts, blur=0.0):
+    m = Image.new("L", size, 0); ImageDraw.Draw(m).polygon(pts, fill=255)
+    return m.filter(ImageFilter.GaussianBlur(blur)) if blur else m
+
+
+def kit_alone(g):
+    """The gremlin's drum kit (his picture with both sticks up, 498 x 513) without the gremlin: everything above the
+    toms is taken away, and what shows of him between the drums is painted as jeans and brown boots."""
+    import numpy as np
+    W, H = g.size; sx, sy = W / 498.0, H / 513.0
+    P = lambda pts: [(x * sx, y * sy) for x, y in pts]
+    up = P([(88, 0), (412, 0), (412, 183), (368, 187), (351, 204), (347, 226), (334, 252), (330, 263), (322, 257), (305, 251), (283, 249), (260, 251), (246, 257),
+            (241, 268), (236, 268), (232, 257), (215, 250), (188, 247), (160, 250), (143, 257), (138, 265), (150, 240), (156, 228), (155, 214), (140, 201), (118, 191), (88, 183)])
+    a = np.asarray(g).astype(np.float32).copy()
+    a[..., 3] *= 1 - np.asarray(_poly(g.size, up, 0.7)).astype(np.float32) / 255
+    r, gg, b, al = a[..., 0], a[..., 1], a[..., 2], a[..., 3]
+    mx = a[..., :3].max(-1); mn = a[..., :3].min(-1); v = mx / 255; sat = (mx - mn) / np.maximum(mx, 1)
+    low = np.asarray(_poly(g.size, P([(136, 333), (400, 333), (400, 475), (96, 475), (96, 436), (128, 420), (128, 398), (136, 395)]))) > 0
+    yy, xx = np.mgrid[0:H, 0:W]; yy = yy / sy; xx = xx / sx
+    drum = (xx - 238) ** 2 + (yy - 415) ** 2 < 94 ** 2      # the bass drum stays as it is
+    green = low & (gg > r * 1.02) & (gg > b * 1.15)
+    purple = low & (b > gg * 1.25) & (r > gg * 1.05) & (b < 175) & (sat > 0.3)
+    pale = low & ~drum & (yy > 392) & (v > 0.72) & (sat < 0.22) & (r >= gg) & (gg >= b) & (r - b > 10)
+    white = (mn >= 238) & ~drum & (al > 0)                  # white paper left between the stands
+    wm = np.asarray(Image.fromarray((white * 255).astype("uint8")).filter(ImageFilter.MaxFilter(3))) > 0
+    a[..., 3] = np.where(wm & (mn >= 205) & ~drum, 0, a[..., 3])
+    lum = (0.3 * r + 0.59 * gg + 0.11 * b) / 255
+    def paint(mask, col, gain):
+        for i in range(3): a[..., i] = np.where(mask, np.clip(col[i] * (0.35 + lum * gain), 0, 255), a[..., i])
+    paint(green, (70, 96, 150), 1.1)                        # his knees: jeans
+    paint(purple & (yy <= 396), (58, 80, 128), 2.2)         # the shorts: jeans in the shade
+    paint(purple & (yy > 396), (150, 88, 52), 2.4)          # the purple of the sneakers: brown leather
+    paint(pale, (214, 180, 132), 0.78)                      # their white: tan soles and toe caps
+    return Image.fromarray(a.astype("uint8"), "RGBA")
+
+
+def drum_stick(size, hand, ang, length=64, back=10, wd=5.2):
+    """A drum stick through the fist at `hand`, pointing `ang` degrees (0 = to the right, 90 = down)."""
+    S = 4; im = Image.new("RGBA", (size[0] * S, size[1] * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    c, s = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+    p0 = ((hand[0] - c * back) * S, (hand[1] - s * back) * S); p1 = ((hand[0] + c * length) * S, (hand[1] + s * length) * S)
+    def seg(w, col):
+        d.line([p0, p1], fill=col, width=int(w * S))
+        for q in (p0, p1): d.ellipse([q[0] - w * S / 2, q[1] - w * S / 2, q[0] + w * S / 2, q[1] + w * S / 2], fill=col)
+    seg(wd + 2.6, (48, 26, 14, 255)); seg(wd, (226, 172, 96, 255))
+    n = (-s, c); o = wd * 0.22 * S
+    d.line([(p0[0] - n[0] * o, p0[1] - n[1] * o), (p1[0] - n[0] * o, p1[1] - n[1] * o)], fill=(250, 216, 150, 255), width=int(wd * 0.3 * S))
+    t = wd * 0.95 * S
+    d.ellipse([p1[0] - t - 1.3 * S, p1[1] - t - 1.3 * S, p1[0] + t + 1.3 * S, p1[1] + t + 1.3 * S], fill=(48, 26, 14, 255)); d.ellipse([p1[0] - t, p1[1] - t, p1[0] + t, p1[1] + t], fill=(240, 196, 120, 255))
+    return im.resize(size, Image.LANCZOS)
+
+
+# Rick's cheering picture (241 x 470 on the sheet): each arm (poly: the piece that turns, cut: what leaves the body),
+# where it hinges at the shoulder, and the middle of the fist
+RICK_ARM = {"L": dict(poly=[(0, 0), (46, 0), (50, 55), (66, 63), (73, 80), (75, 98), (80, 108), (82, 128), (73, 160), (48, 142), (18, 108), (-6, 55), (-6, 0)],
+                      cut=[(0, 0), (46, 0), (50, 55), (66, 63), (73, 80), (75, 98), (75, 106), (71, 128), (68, 160), (48, 142), (18, 108), (-6, 55), (-6, 0)], piv=(72, 122), fist=(22, 26)),
+            "R": dict(poly=[(241, 0), (195, 0), (190, 50), (174, 62), (163, 82), (157, 100), (160, 108), (160, 128), (171, 160), (195, 140), (219, 108), (248, 60), (248, 0)],
+                      cut=[(241, 0), (195, 0), (190, 50), (174, 62), (163, 82), (158, 100), (165, 106), (170, 128), (174, 160), (195, 140), (219, 108), (248, 60), (248, 0)], piv=(167, 122), fist=(217, 24))}
+# the three pictures: how far each arm is turned (degrees, clockwise), where its stick points, which arm is in front of the kit
+RICK_HITS = [dict(L=(0, -108), R=(0, -72), front=""), dict(L=(0, -108), R=(122, 52), front="R"), dict(L=(-72, 150), R=(0, -72), front="L")]
+
+
+def rick_standin(kit_src, rick, S=1.12, seat=(238, 318), top=60):
+    """Rick behind the gremlin's kit, three pictures. Returns (pictures, width of the kit, middle of the kit) in pixels."""
+    kit = kit_alone(kit_src); kw, kh = kit.size; size = (kw, kh + top)
+    fx, fy = rick.width / 241.0, rick.height / 470.0
+    S = S * kw / 498.0; seat = (seat[0] * kw / 498.0, seat[1] * kh / 513.0)
+    ox, oy = seat[0] - 120 * S, seat[1] + top - 245 * S      # where the corner of his picture goes
+    def R(pts): return [(x * fx, y * fy) for x, y in pts]
+    arms = {}
+    for k, A in RICK_ARM.items():
+        arm = rick.copy(); arm.putalpha(ImageChops.multiply(arm.getchannel("A"), _poly(rick.size, R(A["poly"]), 0.6))); arms[k] = arm
+    def torso(without):
+        b = rick.copy()
+        for k in without:
+            A = RICK_ARM[k]; c = R(A["cut"])
+            b.putalpha(ImageChops.multiply(b.getchannel("A"), _poly(rick.size, c, 0.6).point(lambda v: 255 - v)))
+        return b.crop((0, 0, b.width, int(262 * fy)))         # nothing of him below the belt: the drums stand there
+    def place(im, ang=0, piv=None):
+        lay = Image.new("RGBA", size, (0, 0, 0, 0))
+        sc = im.resize((round(im.width * S / fx), round(im.height * S / fy)), Image.LANCZOS)
+        lay.paste(sc, (round(ox), round(oy)))
+        if ang: lay = lay.rotate(-ang, resample=Image.BICUBIC, center=(ox + piv[0] * S, oy + piv[1] * S))
+        return lay
+    def at(p, ang=0, piv=None):
+        x, y = ox + p[0] * S, oy + p[1] * S
+        if ang:
+            cx, cy = ox + piv[0] * S, oy + piv[1] * S; a = math.radians(ang); dx, dy = x - cx, y - cy
+            x, y = cx + dx * math.cos(a) - dy * math.sin(a), cy + dx * math.sin(a) + dy * math.cos(a)
+        return (x, y)
+    kitL = Image.new("RGBA", size, (0, 0, 0, 0)); kitL.alpha_composite(kit, (0, top))
+    out = []
+    for hit in RICK_HITS:
+        res = Image.new("RGBA", size, (0, 0, 0, 0)); moved = [k for k in "LR" if hit[k][0]]
+        def arm(k):
+            A = RICK_ARM[k]; a, sa = hit[k]
+            res.alpha_composite(drum_stick(size, at(A["fist"], a, A["piv"]), sa, 64 * S / 1.12))
+            if a: res.alpha_composite(place(arms[k], a, A["piv"]))
+        # back to front: the sticks of the raised arms, Rick, an arm that is down behind the kit, the kit, an arm in front of it
+        for k in "LR":
+            if not hit[k][0]: arm(k)
+        res.alpha_composite(place(torso(moved)))
+        for k in moved:
+            if k not in hit["front"]: arm(k)
+        res.alpha_composite(kitL)
+        for k in moved:
+            if k in hit["front"]: arm(k)
+        out.append(res)
+    # all three cut to the same box, so they stay lined up
+    box = None
+    for o in out:
+        b = o.getchannel("A").point(lambda a: 255 if a > 40 else 0).getbbox()
+        box = b if box is None else (min(box[0], b[0]), min(box[1], b[1]), max(box[2], b[2]), max(box[3], b[3]))
+    kb = kit.getchannel("A").point(lambda a: 255 if a > 40 else 0).getbbox()
+    return [o.crop(box) for o in out], kb[2] - kb[0], (kb[0] + kb[2]) / 2 - box[0]
 
 
 def band(load, save, cells, out):
@@ -417,3 +569,37 @@ def band(load, save, cells, out):
         f.write("// written by tools/cut_band.py: where the pieces of the 2D band go\n")
         f.write("window.KG = window.KG || {}; KG.BAND = " + json.dumps(meta, separators=(",", ":")) + ";\n")
     return meta
+
+
+if __name__ == "__main__":
+    # python3 tools/cut_band.py rick-drummer <art folder>[,<another>...] [game folder]
+    # Only Rick on the drums: cuts rick-drummer.png (or builds the stand-in when it is not there yet) and puts the three
+    # pictures into tex/band.js, tex/pack.js and sprites/have.js, leaving every other picture alone.
+    import sys, base64, re
+    if len(sys.argv) < 3 or sys.argv[1] != "rick-drummer":
+        sys.exit("usage: python3 tools/cut_band.py rick-drummer <folder with rick-drummer.png>[,<another folder>...] [game folder]")
+    src = sys.argv[2]; out = sys.argv[3] if len(sys.argv) > 3 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+    TX = os.path.join(out, "tex"); made = []
+    def load(name):
+        for d in src.split(","):
+            p = os.path.join(d, name)
+            if os.path.exists(p): return Image.open(p).convert("RGBA")
+        return None
+    def put(im, name, height=None, q=86):
+        if height and im.height > height: im = im.resize((max(1, round(im.width * height / im.height)), height), Image.LANCZOS)
+        im.save(os.path.join(TX, name + ".webp"), "WEBP", quality=q, method=6); made.append("tex/" + name); print("tex/" + name, im.size)
+    meta = {}
+    if not rick_drummer(load, put, meta) or len(made) != 3: sys.exit("nothing cut: no rick-drummer.png (and no drummer.png + family-playing-b.png for the stand-in) in " + src)
+    print("the real drawing" if not meta["drummerRick"].get("standin") else "the stand-in (no rick-drummer.png found)")
+    p = os.path.join(TX, "band.js"); lines = open(p).read().split("\n"); i = [n for n, l in enumerate(lines) if "KG.BAND = " in l][0]
+    head, body = lines[i].split("KG.BAND = ", 1); all_ = json.loads(body.rstrip().rstrip(";")); all_["drummerRick"] = meta["drummerRick"]
+    lines[i] = head + "KG.BAND = " + json.dumps(all_, separators=(",", ":")) + ";"; open(p, "w").write("\n".join(lines))
+    p = os.path.join(out, "sprites", "have.js"); t = open(p).read(); m = re.search(r'"([^"]*)"\.split', t)
+    names = sorted(set(m.group(1).split(" ")) | set(made)); open(p, "w").write(t[:m.start(1)] + " ".join(names) + t[m.end(1):])
+    p = os.path.join(TX, "pack.js"); lines = [l for l in open(p).read().split("\n") if not l.startswith('"tex/drummer-rick-')]
+    end = [n for n, l in enumerate(lines) if l.startswith('"":""')][0]; rows = lines[2:end]
+    for n in made:
+        with open(os.path.join(out, n + ".webp"), "rb") as g: rows.append('"%s.webp":"data:image/webp;base64,%s",' % (n, base64.b64encode(g.read()).decode()))
+    rows.sort(key=lambda l: l.split('"')[1][:-5])
+    open(p, "w").write("\n".join(lines[:2] + rows + lines[end:]))
+    print("tex/band.js, tex/pack.js and sprites/have.js updated")

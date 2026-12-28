@@ -342,7 +342,7 @@ def pose_sheet(kind, who):
         lb = balls.get(i)
         if lb: meta[n] += [round((lb[0] - (b[0] + fx * c.width)) / ref, 4), round((b[3] - lb[1]) / ref, 4)]     # where the ball leaves the hand: across from the legs, up from the feet
         save(c.resize((max(1, round(c.width * k)), max(1, round(c.height * k))), Image.LANCZOS), n, q=84)
-for who in ("gideon", "erica", "caleb", "corbin", "courtnee", "claire"):
+for who in ("gideon", "erica", "caleb", "corbin", "courtnee", "claire", "champ"):
     pose_sheet("pitch", who); pose_sheet("bat", who)
 
 open(os.path.join(out, "manifest.js"), "w").write("window.CLAIRE_ART=" + json.dumps(sorted(made)) + ";\nwindow.CLAIRE_META=" + json.dumps(meta) + ";\n")

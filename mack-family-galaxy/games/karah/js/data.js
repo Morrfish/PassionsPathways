@@ -18,7 +18,7 @@
     { id: "oliver", name: "Oliver", inst: "Dragon Guitar", part: "lead", fx: "fx-flame", blurb: "His guitar growls. He says that is normal.", model: 1, unlock: 1, prop: "inst-oliver" },
     { id: "eli", name: "Eli", inst: "Wing Guitar", part: "rhythm", fx: "fx-confetti", blurb: "Fastest strumming hand in the family.", model: 1, unlock: 3, prop: "inst-eli" },
     { id: "laurel", name: "Laurel", inst: "Heart Guitar", part: "rhythm", fx: "fx-notes", blurb: "Mom keeps the whole band in time.", model: 1, unlock: 4, prop: "inst-laurel" },
-    { id: "rick", name: "Rick", inst: "Double-Neck Guitar", part: "lead", fx: "fx-flash", blurb: "Two necks. Twice the dad solos.", model: 1, unlock: 5, prop: "inst-rick" },
+    { id: "rick", name: "Rick", inst: "Double-Neck Guitar", part: "lead", fx: "fx-flash", blurb: "Two necks. Twice the dad solos.", model: 1, unlock: 5, prop: "inst-rick", drums: 1 },
     { id: "courtnee", name: "Uncle Courtnee", inst: "Keytar", part: "lead", fx: "fx-fog", blurb: "A keyboard you wear like a guitar. Of course he has one.", model: 1, unlock: 6, prop: "inst-courtnee", keys: 1 },
     { id: "gremlin", name: "Gus the Gremlin", inst: "Taped-Up Bass", part: "bass", fx: "fx-string", blurb: "Beat him at the pizza place to play as him.", rival: 1, unlock: 2 },
     { id: "yeti", name: "DJ Yeti", inst: "Snow Bass", part: "bass", fx: "fx-fog", blurb: "Big, fluffy, and very into bass.", rival: 1, unlock: 4 },
@@ -127,4 +127,7 @@
   KG.venueOpen = function (v) { return v === 0 || KG.venueDone(v - 1) || !!KG.Q.all; };
   KG.totalStars = function () { var n = 0; for (var i = 0; i < KG.Songs.LIST.length; i++) n += KG.bestOf(i).stars; return n; };
   KG.charOpen = function (c) { return c.id === "karah" || !!KG.save.chars[c.id] || !!KG.Q.all; };
+  // Rick plays the drums in real life: until he is unlocked as a player he is the band's drummer (behind the kit,
+  // not in the line of guitars). Once he is unlocked he steps out front with his guitar and Gus takes the sticks.
+  KG.rickDrums = function (playerId) { return playerId !== "rick" && !KG.charOpen(KG.char("rick")); };
 })();

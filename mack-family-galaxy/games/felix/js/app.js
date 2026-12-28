@@ -159,7 +159,7 @@
     resize();
   }
   function set(v, key, val, fn){ if(v.c[key] !== val){ v.c[key] = val; fn(val); } }
-  var faceCache = {}, FACEV = {oliver:2};   // FACEV: bump a racer's number when their portrait file is redrawn, so browsers fetch the new one
+  var faceCache = {}, FACEV = {oliver:3};   // FACEV: bump a racer's number when their portrait or reaction files are redrawn, so browsers fetch the new ones
   // sprites/have.js (written by tools/cut_art.py) lists every picture there is. A missing one is drawn here instead.
   FK.faceSrc = function(id){
     if(FK.HAVE && FK.HAVE['sprites/face-' + id]) return 'sprites/face-' + id + '.webp' + (FACEV[id] ? '?v=' + FACEV[id] : '');
@@ -175,7 +175,7 @@
   // reaction faces: kind is 'happy', 'dizzy' or 'lose'. The family have all three; the oddballs (or a missing
   // picture) fall back to the everyday portrait.
   FK.reactSrc = function(id, kind){
-    if(kind && FK.HAVE && FK.HAVE['sprites/face-' + id + '-' + kind]) return 'sprites/face-' + id + '-' + kind + '.webp';
+    if(kind && FK.HAVE && FK.HAVE['sprites/face-' + id + '-' + kind]) return 'sprites/face-' + id + '-' + kind + '.webp' + (FACEV[id] ? '?v=' + FACEV[id] : '');
     return FK.faceSrc(id);
   };
   // a picture if we have it, or a plain drawn tile with a word on it

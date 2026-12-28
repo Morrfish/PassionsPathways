@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Phone controller - Babcock Branches</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../art/icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../art/icon-192.png">
+<link rel="apple-touch-icon" href="../art/icon-180.png">
+<meta name="theme-color" content="#170a2c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="Turn your phone into the controller for the Babcock Branches games.">
+<style>
+:root{--u:min(1vh,.47vw);--night:#170a2c;--plum:#3a1d63;--plum-l:#6a4aa0;--slime:#b6ff3c;--cream:#f6e7c8}
+@supports (height:1dvh){:root{--u:min(1dvh,.47vw)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--night);color:var(--cream);font-family:"Trebuchet MS",system-ui,sans-serif;touch-action:none}
+body{position:fixed;inset:0}
+button{font:inherit;color:inherit}
+#join{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;text-align:center;background:radial-gradient(circle at 50% 20%,#3a1d63,#170a2c 70%);z-index:5}
+#join h1{margin:0;font-size:clamp(20px,6vmin,34px);color:var(--slime)}
+#join p{margin:0;max-width:30em;font-size:clamp(13px,3.6vmin,17px);line-height:1.35}
+#codeIn{width:6.2em;font:900 clamp(30px,10vmin,56px)/1 "Trebuchet MS",system-ui,sans-serif;letter-spacing:.16em;text-align:center;text-transform:uppercase;padding:.15em 0 .15em .16em;border-radius:14px;border:3px solid var(--plum-l);background:#0c0518;color:var(--slime);outline:none;-webkit-user-select:text;user-select:text;touch-action:manipulation}
+#codeIn:focus{border-color:var(--slime)}
+.big{all:unset;cursor:pointer;font-weight:900;font-size:clamp(16px,5vmin,24px);padding:.5em 1.4em;border-radius:999px;background:var(--slime);color:#1a0c30;box-shadow:0 4px 0 #5d8a12;touch-action:manipulation}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 #5d8a12}
+#joinMsg{min-height:1.4em;color:#ffcf6a;font-weight:700}
+#pad{position:absolute;inset:0;background:radial-gradient(circle at 50% 110%,#4a2580,#170a2c 70%);background-size:cover;background-position:center;overflow:hidden}
+.ctl{position:absolute;touch-action:none}
+.sh{top:calc(2*var(--u));width:calc(25*var(--u));height:calc(14*var(--u));border-radius:calc(4*var(--u));background:linear-gradient(#5b3d92,#3a2466);border:calc(.5*var(--u)) solid var(--plum-l);box-shadow:0 calc(1*var(--u)) 0 #150a28;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:calc(6*var(--u));background-repeat:no-repeat}
+#bLT{left:calc(3*var(--u))}#bLB{left:calc(30*var(--u))}#bRB{right:calc(30*var(--u))}#bRT{right:calc(3*var(--u))}
+.sm{top:calc(3*var(--u));height:calc(11*var(--u));min-width:calc(20*var(--u));padding:0 calc(3*var(--u));border-radius:999px;background:#241640;border:calc(.4*var(--u)) solid var(--plum-l);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:calc(4.4*var(--u));background-repeat:no-repeat}
+#bBack{left:calc(58*var(--u))}#bStart{right:calc(58*var(--u))}
+#mid{position:absolute;left:calc(80*var(--u));right:calc(80*var(--u));top:calc(2*var(--u));height:calc(14*var(--u));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(.6*var(--u));pointer-events:none;text-align:center;overflow:hidden}
+#gname{font-weight:900;font-size:calc(4.2*var(--u));color:var(--slime);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#stat{font-size:calc(3.6*var(--u));font-weight:700;white-space:nowrap}
+#stat i{display:inline-block;width:calc(2.4*var(--u));height:calc(2.4*var(--u));border-radius:50%;background:#ffb400;margin-right:calc(1.4*var(--u))}
+#stat.ok i{background:#5dff6a}#stat.bad i{background:#ff5a5a}
+.stick{width:calc(50*var(--u));height:calc(50*var(--u));top:calc(32*var(--u))}
+#sL{left:calc(4*var(--u))}#sR{right:calc(58*var(--u))}
+.stick .base{position:absolute;inset:calc(4*var(--u));border-radius:50%;background:radial-gradient(circle,#2a1548 55%,#1b0d33);border:calc(.7*var(--u)) solid var(--plum-l);box-shadow:inset 0 0 calc(3*var(--u)) #000;background-size:100% 100%;pointer-events:none}
+.stick .knob{position:absolute;left:50%;top:50%;width:calc(22*var(--u));height:calc(22*var(--u));margin:calc(-11*var(--u)) 0 0 calc(-11*var(--u));border-radius:50%;background:radial-gradient(circle at 35% 30%,#d4ff7a,#8fd620 60%,#5d8a12);box-shadow:0 calc(1*var(--u)) calc(2*var(--u)) rgba(0,0,0,.7);background-size:100% 100%;pointer-events:none;will-change:transform}
+.stick .tag{position:absolute;left:0;right:0;bottom:calc(-1*var(--u));text-align:center;font-size:calc(3.2*var(--u));opacity:.6;pointer-events:none}
+.dpad{width:calc(46*var(--u));height:calc(46*var(--u));top:calc(36*var(--u));left:calc(58*var(--u));background-size:100% 100%}
+.dpad s{position:absolute;background:#3a2466;border:calc(.5*var(--u)) solid var(--plum-l);display:flex;align-items:center;justify-content:center;font-size:calc(6*var(--u));text-decoration:none;color:var(--cream);pointer-events:none}
+.dpad .u{left:33%;top:4%;width:34%;height:34%;border-radius:calc(3*var(--u)) calc(3*var(--u)) 0 0;border-bottom:0}
+.dpad .d{left:33%;bottom:4%;width:34%;height:34%;border-radius:0 0 calc(3*var(--u)) calc(3*var(--u));border-top:0}
+.dpad .l{left:4%;top:33%;width:34%;height:34%;border-radius:calc(3*var(--u)) 0 0 calc(3*var(--u));border-right:0}
+.dpad .r{right:4%;top:33%;width:34%;height:34%;border-radius:0 calc(3*var(--u)) calc(3*var(--u)) 0;border-left:0}
+.dpad .c{left:33%;top:33%;width:34%;height:34%;border:0}
+.dpad s.on{background:var(--slime);color:#1a0c30}
+.fb{width:calc(21*var(--u));height:calc(21*var(--u));border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:calc(9*var(--u));color:#fff;border:calc(.6*var(--u)) solid rgba(255,255,255,.55);box-shadow:0 calc(1.2*var(--u)) 0 rgba(0,0,0,.55);text-shadow:0 calc(.4*var(--u)) 0 rgba(0,0,0,.5);background-repeat:no-repeat}
+#bA{right:calc(18.5*var(--u));top:calc(66*var(--u));background-color:#2f9e3f}
+#bB{right:calc(3*var(--u));top:calc(47*var(--u));background-color:#c93a3a}
+#bX{right:calc(34*var(--u));top:calc(47*var(--u));background-color:#2f6fd0}
+#bY{right:calc(18.5*var(--u));top:calc(28*var(--u));background-color:#d6a312}
+.btn.on{transform:scale(.92);filter:brightness(1.35)}
+.pic.btn,.pic.dpad{background-color:transparent!important;border-color:transparent!important;box-shadow:none!important;color:transparent!important;text-shadow:none!important}
+.pic.dpad s{background:none;border-color:transparent;color:transparent}.pic.dpad s.on{background:rgba(182,255,60,.35)}
+.stick.pic .base,.stick.pic .knob{background-color:transparent;border-color:transparent;box-shadow:none}
+#bar{position:absolute;left:calc(56*var(--u));right:calc(56*var(--u));bottom:calc(1.5*var(--u));height:calc(10*var(--u));display:flex;justify-content:center;gap:calc(2*var(--u))}
+#bar button{all:unset;cursor:pointer;box-sizing:border-box;height:100%;min-width:calc(12*var(--u));padding:0 calc(3*var(--u));border-radius:999px;background:rgba(12,5,24,.75);border:calc(.4*var(--u)) solid var(--plum-l);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:calc(4.2*var(--u));white-space:nowrap;touch-action:manipulation}
+#bar button.lit{border-color:var(--slime);color:var(--slime)}#bar button.dim{opacity:.45}
+#mmsg{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(13*var(--u));max-width:92vw;background:rgba(12,5,24,.95);border:calc(.4*var(--u)) solid var(--slime);border-radius:calc(3*var(--u));padding:calc(1.6*var(--u)) calc(3.5*var(--u));font-size:calc(4*var(--u));font-weight:700;text-align:center;z-index:3;pointer-events:none;opacity:0;transition:opacity .25s}
+#mmsg.on{opacity:1}
+#help{position:absolute;left:50%;top:calc(19*var(--u));transform:translateX(-50%);width:min(92vw,calc(150*var(--u)));background:rgba(12,5,24,.96);border:calc(.5*var(--u)) solid var(--slime);border-radius:calc(4*var(--u));padding:calc(4*var(--u)) calc(5*var(--u));font-size:calc(4.6*var(--u));line-height:1.4;z-index:3;display:none;text-align:left}
+#help.on{display:block}#help b{color:var(--slime)}
+#turn{position:absolute;inset:0;z-index:4;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;background:var(--night)}
+#turn .ph{width:min(60vw,240px);aspect-ratio:3/2;margin:calc(min(60vw,240px)*.2) 0;border:6px solid var(--slime);border-radius:22px;position:relative;animation:tilt 2.2s ease-in-out infinite;background:center/contain no-repeat}
+#turn .ph:after{content:"";position:absolute;right:8px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--slime)}
+#turn .ph.pic{margin:0;border:0;animation:none;border-radius:0;width:min(86vw,420px)}#turn .ph.pic:after{display:none}
+#turn b{font-size:22px;color:var(--slime)}#turn span{font-size:15px;max-width:22em}
+@keyframes tilt{0%,25%{transform:rotate(90deg)}60%,100%{transform:rotate(0)}}
+@media (orientation:portrait){body.playing #turn{display:flex}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="pad" hidden>
+  <div class="ctl btn sh" id="bLT" data-b="6">LT</div>
+  <div class="ctl btn sh" id="bLB" data-b="4">LB</div>
+  <div class="ctl btn sm" id="bBack" data-b="8">Back</div>
+  <div id="mid"><div id="gname">Babcock Branches</div><div id="stat"><i></i><span>Connecting&hellip;</span></div></div>
+  <div class="ctl btn sm" id="bStart" data-b="9">Start</div>
+  <div class="ctl btn sh" id="bRB" data-b="5">RB</div>
+  <div class="ctl btn sh" id="bRT" data-b="7">RT</div>
+
+  <div class="ctl stick" id="sL"><div class="base"></div><div class="knob"></div><div class="tag">MOVE</div></div>
+  <div class="ctl dpad" id="dp"><s class="c"></s><s class="u">&#9650;</s><s class="d">&#9660;</s><s class="l">&#9664;</s><s class="r">&#9654;</s></div>
+  <div class="ctl stick" id="sR"><div class="base"></div><div class="knob"></div><div class="tag">LOOK</div></div>
+  <div class="ctl btn fb" id="bY" data-b="3">Y</div>
+  <div class="ctl btn fb" id="bX" data-b="2">X</div>
+  <div class="ctl btn fb" id="bB" data-b="1">B</div>
+  <div class="ctl btn fb" id="bA" data-b="0">A</div>
+
+  <div id="bar">
+    <button id="bMotion" type="button">Motion: Off</button>
+    <button id="bCentre" type="button" hidden>Re-centre</button>
+    <button id="bHelp" type="button" aria-label="How to play">?</button>
+    <button id="bFull" type="button" aria-label="Full screen">&#x26F6;</button>
+    <button id="bQuit" type="button" aria-label="Disconnect">&#x2715;</button>
+  </div>
+  <div id="mmsg"></div>
+  <div id="help"><b id="helpName">Controls</b><br><span id="helpText">Left stick moves the pointer and A picks. Tap ? again to close.</span></div>
+  <div id="turn"><div class="ph"></div><b>Turn your phone sideways</b><span>The controller needs the long way across. If it does not turn, switch off the rotation lock.</span></div>
+</div>
+
+<div id="join">
+  <h1>&#128241; Phone controller</h1>
+  <p>Type the 4 letters shown on the game screen. On that screen, press <b>Phone controller</b> to see them.</p>
+  <input id="codeIn" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" inputmode="text" aria-label="4 letter code" placeholder="&middot;&middot;&middot;&middot;">
+  <button class="big" id="joinGo" type="button">Connect</button>
+  <div id="joinMsg"></div>
+</div>
+
+<script>
+// Pictures in art/<name>.webp are used only when listed here; without them everything is drawn by the page itself.
+// Names: pad-bg, stick-base, stick-knob, dpad, buttons (2x2: A B / X Y), shoulders (2x2: LB RB / LT RT), small (2x1: BACK START), turn-phone.
+window.PAD_ART = [];
+</script>
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  var ART = window.PAD_ART || [];
+  function art(n){ return ART.indexOf(n) >= 0 ? 'art/' + n + '.webp' : ''; }
+  function sheet(el, n, cols, rows, i){ var a = art(n); if(!a) return; el.classList.add('pic'); el.style.backgroundImage = 'url(' + a + ')'; el.style.backgroundSize = cols*100 + '% ' + rows*100 + '%'; el.style.backgroundPosition = (cols > 1 ? (i % cols)/(cols - 1)*100 : 0) + '% ' + (rows > 1 ? Math.floor(i/cols)/(rows - 1)*100 : 0) + '%'; }
+  (function dress(){
+    var a = art('pad-bg'); if(a) $('pad').style.backgroundImage = 'url(' + a + ')';
+    var b = art('stick-base'), k = art('stick-knob');
+    [].forEach.call(document.querySelectorAll('.stick'), function(s){ if(b || k) s.classList.add('pic'); if(b) s.querySelector('.base').style.backgroundImage = 'url(' + b + ')'; if(k) s.querySelector('.knob').style.backgroundImage = 'url(' + k + ')'; });
+    sheet($('dp'), 'dpad', 1, 1, 0);
+    sheet($('bA'), 'buttons', 2, 2, 0); sheet($('bB'), 'buttons', 2, 2, 1); sheet($('bX'), 'buttons', 2, 2, 2); sheet($('bY'), 'buttons', 2, 2, 3);
+    sheet($('bLB'), 'shoulders', 2, 2, 0); sheet($('bRB'), 'shoulders', 2, 2, 1); sheet($('bLT'), 'shoulders', 2, 2, 2); sheet($('bRT'), 'shoulders', 2, 2, 3);
+    sheet($('bBack'), 'small', 2, 1, 0); sheet($('bStart'), 'small', 2, 1, 1);
+    var t = art('turn-phone'); if(t){ var ph = document.querySelector('#turn .ph'); ph.classList.add('pic'); ph.style.backgroundImage = 'url(' + t + ')'; }
+  })();
+
+  // ----- controller state -----
+  var ax = [0, 0, 0, 0], touching = [false, false, false, false], tilt = [0, 0], motion = 0, mask = 0, sent = '', lastSend = 0;
+  function portrait(){ return window.matchMedia && matchMedia('(orientation:portrait)').matches; }
+  function packet(){
+    if(portrait()) return [0, 0, 0, 0, 0];
+    var a = ax.slice(), o = motion === 1 ? 0 : motion === 2 ? 2 : -1;
+    if(o >= 0 && !touching[o]){ a[o] = tilt[0]; a[o + 1] = tilt[1]; }   // a thumb on that stick wins over tilting
+    return [Math.round(a[0]*100), Math.round(a[1]*100), Math.round(a[2]*100), Math.round(a[3]*100), mask];
+  }
+  function buzz(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e){} }
+  function setBit(i, on){ var was = mask & (1 << i); if(on) mask |= (1 << i); else mask &= ~(1 << i); if(on && !was) buzz(12); push(); }
+
+  [].forEach.call(document.querySelectorAll('.btn'), function(el){
+    var i = +el.getAttribute('data-b'), ids = {};
+    function upd(){ var on = Object.keys(ids).length > 0; el.classList.toggle('on', on); setBit(i, on); }
+    el.addEventListener('pointerdown', function(e){ e.preventDefault(); ids[e.pointerId] = 1; try{ el.setPointerCapture(e.pointerId); }catch(x){} upd(); });
+    function up(e){ if(ids[e.pointerId]){ delete ids[e.pointerId]; upd(); } }
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
+  });
+  function stick(el, a0){
+    var knob = el.querySelector('.knob'), id = null;
+    function at(e){ var r = el.getBoundingClientRect(), R = r.width*.32, dx = (e.clientX - (r.left + r.width/2))/R, dy = (e.clientY - (r.top + r.height/2))/R, m = Math.hypot(dx, dy); if(m > 1){ dx /= m; dy /= m; } ax[a0] = dx; ax[a0 + 1] = dy; knob.style.transform = 'translate(' + dx*R + 'px,' + dy*R + 'px)'; push(); }
+    el.addEventListener('pointerdown', function(e){ e.preventDefault(); if(id !== null) return; id = e.pointerId; touching[a0] = true; try{ el.setPointerCapture(id); }catch(x){} at(e); });
+    el.addEventListener('pointermove', function(e){ if(e.pointerId === id) at(e); });
+    function up(e){ if(e.pointerId !== id) return; id = null; touching[a0] = false; ax[a0] = ax[a0 + 1] = 0; knob.style.transform = ''; push(); }
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
+  }
+  stick($('sL'), 0); stick($('sR'), 2);
+  (function(){   // d-pad: one zone, direction from where the thumb is, so sliding between arrows works
+    var el = $('dp'), id = null, arms = {12:el.querySelector('.u'), 13:el.querySelector('.d'), 14:el.querySelector('.l'), 15:el.querySelector('.r')};
+    function show(bits){ var ch = false; for(var b = 12; b <= 15; b++){ var on = !!(bits & (1 << b)), was = !!(mask & (1 << b)); if(on !== was){ ch = true; if(on) buzz(10); } arms[b].classList.toggle('on', on); } mask = (mask & ~(15 << 12)) | bits; if(ch) push(); }
+    function at(e){ var r = el.getBoundingClientRect(), dx = (e.clientX - (r.left + r.width/2))/(r.width/2), dy = (e.clientY - (r.top + r.height/2))/(r.height/2), bits = 0;
+      if(Math.hypot(dx, dy) > .16){ var a = Math.atan2(dy, dx)*180/Math.PI; if(a > -67.5 && a < 67.5) bits |= 1 << 15; if(a > 112.5 || a < -112.5) bits |= 1 << 14; if(a > 22.5 && a < 157.5) bits |= 1 << 13; if(a < -22.5 && a > -157.5) bits |= 1 << 12; }
+      show(bits); }
+    el.addEventListener('pointerdown', function(e){ e.preventDefault(); if(id !== null) return; id = e.pointerId; try{ el.setPointerCapture(id); }catch(x){} at(e); });
+    el.addEventListener('pointermove', function(e){ if(e.pointerId === id) at(e); });
+    function up(e){ if(e.pointerId !== id) return; id = null; show(0); }
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
+  })();
+
+  // ----- motion: tilt the phone instead of a stick -----
+  var centre = null, raw = null, gotTilt = false, listening = false, msgT = 0, RANGE = 25, DEADZ = 3;
+  var NAMES = ['Motion: Off', 'Tilt moves', 'Tilt aims'];
+  function note(t){ var m = $('mmsg'); m.textContent = t; m.classList.add('on'); clearTimeout(msgT); msgT = setTimeout(function(){ m.classList.remove('on'); }, 3200); }
+  function motionWhyNot(){ return !window.DeviceOrientationEvent ? 'This phone has no motion sensor the page can use.' : window.isSecureContext === false ? 'Motion only works on a secure (https) page.' : ''; }
+  function onTilt(e){
+    if(e.beta == null || e.gamma == null) return; gotTilt = true;
+    var ang = screen.orientation && typeof screen.orientation.angle === 'number' ? screen.orientation.angle : +window.orientation || 0; ang = ((ang % 360) + 360) % 360;
+    var x, y; if(ang === 90){ x = e.beta; y = -e.gamma; } else if(ang === 270){ x = -e.beta; y = e.gamma; } else if(ang === 180){ x = -e.gamma; y = -e.beta; } else { x = e.gamma; y = e.beta; }
+    raw = [x, y]; if(!motion) return; if(!centre) centre = [x, y];
+    function f(d){ if(d > 90) d -= 180; if(d < -90) d += 180; var m = Math.abs(d); return m < DEADZ ? 0 : (d < 0 ? -1 : 1)*Math.min(1, (m - DEADZ)/(RANGE - DEADZ)); }
+    var tx = f(x - centre[0]), ty = f(y - centre[1]);
+    tilt[0] += (tx - tilt[0])*.4; tilt[1] += (ty - tilt[1])*.4; if(Math.abs(tilt[0] - tx) < .004) tilt[0] = tx; if(Math.abs(tilt[1] - ty) < .004) tilt[1] = ty;
+    push();
+  }
+  function listen(){ if(!listening){ listening = true; window.addEventListener('deviceorientation', onTilt); } }
+  function setMotion(m, quiet){
+    motion = m; tilt = [0, 0]; centre = null; var b = $('bMotion'); b.textContent = NAMES[m]; b.classList.toggle('lit', m > 0); $('bCentre').hidden = !m;
+    try{ localStorage.setItem('bb-motion', String(m)); }catch(e){}
+    if(m){ listen(); gotTilt = false; setTimeout(function(){ if(motion && !gotTilt){ setMotion(0, true); note('No motion sensor answered on this phone.'); } }, 2500);
+      if(!quiet) note(m === 1 ? 'Tilt the phone to move. Hold it how you like, this is the middle.' : 'Tilt the phone to aim or point. This is the middle.'); }
+    push();
+  }
+  $('bMotion').addEventListener('click', function(){
+    var why = motionWhyNot(); if(why){ note(why); return; }
+    var next = (motion + 1) % 3; if(!next){ setMotion(0); return; }
+    var D = window.DeviceOrientationEvent;
+    if(D && typeof D.requestPermission === 'function' && !listening){   // iPhone: has to be asked from a tap
+      D.requestPermission().then(function(r){ if(r === 'granted') setMotion(next); else note('Motion was not allowed. Allow "Motion & Orientation" for this site to use tilt.'); }).catch(function(){ note('Motion could not be turned on.'); });
+    } else setMotion(next);
+  });
+  $('bCentre').addEventListener('click', function(){ centre = raw ? raw.slice() : null; tilt = [0, 0]; push(); note('Centred.'); });
+  (function(){
+    var why = motionWhyNot(); if(why){ $('bMotion').classList.add('dim'); $('bMotion').textContent = 'Motion: n/a'; return; }
+    var saved = 0; try{ saved = +localStorage.getItem('bb-motion') || 0; }catch(e){}
+    if(saved !== 1 && saved !== 2) return; var D = window.DeviceOrientationEvent;
+    if(typeof D.requestPermission !== 'function') setMotion(saved, true);
+    else { try{ D.requestPermission().then(function(r){ if(r === 'granted') setMotion(saved, true); }).catch(function(){}); }catch(e){} }   // an iPhone says no here (it wants a tap), so tilt starts Off there
+  })();
+
+  // ----- connection -----
+  var code = '', peer = null, conn = null, state = 'join', everOn = false, since = 0, retryT = 0, wantStop = false;
+  function opts(){ try{ var o = JSON.parse(localStorage.getItem('bb-peer') || 'null'); if(o) return o; }catch(e){} return {}; }
+  function setStat(kind, text){ var s = $('stat'); s.className = kind; s.querySelector('span').textContent = text; }
+  function push(){ var p = packet(), k = p.join(','); if(k === sent) return; if(conn && conn.open){ try{ conn.send(p); sent = k; lastSend = performance.now(); }catch(e){} } }
+  setInterval(function(){   // about 30 times a second while anything is held, a slow heartbeat otherwise
+    if(!conn || !conn.open) return; var p = packet(), held = p[0] || p[1] || p[2] || p[3] || p[4], now = performance.now();
+    if(now - lastSend > (held ? 30 : 700)){ try{ conn.send(p); sent = p.join(','); lastSend = now; }catch(e){} }
+  }, 33);
+  function dial(){
+    clearTimeout(retryT); if(wantStop || !peer || peer.destroyed) return;
+    if(peer.disconnected){ try{ peer.reconnect(); }catch(e){} retryT = setTimeout(dial, 1200); return; }
+    if(conn){ try{ conn.close(); }catch(e){} conn = null; }
+    var c; try{ c = peer.connect('bbranch-' + code, {reliable:true, serialization:'json'}); }catch(e){ retryT = setTimeout(dial, 1200); return; }
+    conn = c;
+    c.on('open', function(){ if(c !== conn) return; everOn = true; since = 0; sent = ''; setStat('ok', 'Connected'); push(); });
+    c.on('data', function(d){ if(c !== conn || !d) return;
+      if(d.t === 'hi'){ $('gname').textContent = d.name || 'Babcock Branches'; $('helpName').textContent = d.name || 'Controls'; $('helpText').textContent = d.help || ''; }
+      else if(d.t === 'bye'){ leave('The game screen disconnected the phone.'); } });
+    function lost(){ if(c !== conn) return; conn = null; again(); }
+    c.on('close', lost); c.on('error', lost);
+    retryT = setTimeout(function(){ if(c === conn && !c.open){ try{ c.close(); }catch(e){} conn = null; again(); } }, 5000);
+  }
+  function again(){
+    if(wantStop) return; if(!since) since = performance.now(); var long = performance.now() - since > 12000;
+    setStat(long ? 'bad' : '', everOn ? 'Reconnecting\u2026' : long ? 'No game screen with code ' + code + ' yet\u2026' : 'Connecting\u2026');
+    clearTimeout(retryT); retryT = setTimeout(dial, 700);
+  }
+  function join(c){
+    code = c; wantStop = false; everOn = false; since = 0; state = 'pad';
+    $('join').hidden = true; $('pad').hidden = false; document.body.classList.add('playing'); setStat('', 'Connecting\u2026'); awake();
+    try{ history.replaceState(null, '', '?c=' + code); }catch(e){}
+    if(!window.Peer){ var s = document.createElement('script'); s.src = '../vendor/peerjs.min.js?v=1'; s.onload = make; s.onerror = function(){ leave('Could not load the connection code. Check the internet on this phone.'); }; document.head.appendChild(s); } else make();
+  }
+  function make(){
+    if(peer){ try{ peer.destroy(); }catch(e){} }
+    var p; try{ p = new window.Peer(opts()); }catch(e){ leave('This browser cannot make the connection.'); return; }
+    peer = p;
+    p.on('open', function(){ if(p === peer) dial(); });
+    p.on('disconnected', function(){ if(p !== peer || wantStop) return; setStat('', 'Reconnecting\u2026'); setTimeout(function(){ if(p === peer && !p.destroyed){ try{ p.reconnect(); }catch(e){} } }, 1200); });
+    p.on('error', function(e){ if(p !== peer) return; var t = e && e.type;
+      if(t === 'peer-unavailable'){ conn = null; again(); return; }
+      if(t === 'browser-incompatible'){ leave('This browser cannot make the connection.'); return; }
+      setStat('bad', t === 'network' || t === 'server-error' || t === 'socket-error' || t === 'socket-closed' ? 'No internet connection\u2026' : 'Connection problem\u2026'); clearTimeout(retryT); retryT = setTimeout(function(){ if(p === peer){ if(p.destroyed) make(); else dial(); } }, 2000); });
+  }
+  function leave(msg){
+    wantStop = true; clearTimeout(retryT); if(conn && conn.open){ try{ conn.send([0, 0, 0, 0, 0]); }catch(e){} }
+    var p = peer, c = conn; peer = null; conn = null; setTimeout(function(){ try{ if(c) c.close(); }catch(e){} try{ if(p) p.destroy(); }catch(e){} }, 120);
+    state = 'join'; $('pad').hidden = true; $('join').hidden = false; document.body.classList.remove('playing'); $('joinMsg').textContent = msg || ''; $('help').classList.remove('on');
+    try{ history.replaceState(null, '', location.pathname); }catch(e){}
+  }
+  function clean(v){ return (v || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); }
+  $('codeIn').addEventListener('input', function(){ var v = clean(this.value); if(v !== this.value) this.value = v; $('joinMsg').textContent = ''; });
+  function go(){ var v = clean($('codeIn').value); if(v.length !== 4){ $('joinMsg').textContent = 'The code is 4 letters.'; return; } $('codeIn').blur(); full(); join(v); }
+  $('joinGo').addEventListener('click', go); $('codeIn').addEventListener('keydown', function(e){ if(e.key === 'Enter') go(); });
+  $('bQuit').addEventListener('click', function(){ leave(''); $('codeIn').value = ''; });
+  $('bHelp').addEventListener('click', function(){ $('help').classList.toggle('on'); });
+  $('help').addEventListener('click', function(){ $('help').classList.remove('on'); });
+
+  // ----- phone manners -----
+  function awake(){ try{ if(navigator.wakeLock && !document.hidden && state === 'pad') navigator.wakeLock.request('screen').catch(function(){}); }catch(e){} }
+  function full(){ try{ var d = document.documentElement, r = d.requestFullscreen || d.webkitRequestFullscreen; if(r && !document.fullscreenElement){ var q = r.call(d), after = function(){ try{ if(screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){}); }catch(e){} }; if(q && q.then) q.then(after).catch(function(){}); else after(); } }catch(e){} }
+  $('bFull').addEventListener('click', function(){ if(document.fullscreenElement){ try{ document.exitFullscreen(); }catch(e){} } else full(); });
+  document.addEventListener('visibilitychange', function(){ if(document.hidden){ tilt = [0, 0]; if(conn && conn.open){ try{ conn.send([0, 0, 0, 0, 0]); sent = '0,0,0,0,0'; }catch(e){} } } else { awake(); if(state === 'pad' && peer && (!conn || !conn.open)) again(); } });
+  window.addEventListener('orientationchange', function(){ centre = null; tilt = [0, 0]; push(); }); window.addEventListener('resize', push);
+  ['contextmenu', 'selectstart', 'dblclick', 'gesturestart', 'gesturechange'].forEach(function(ev){ document.addEventListener(ev, function(e){ if(e.target.id !== 'codeIn') e.preventDefault(); }); });
+  document.addEventListener('touchmove', function(e){ e.preventDefault(); }, {passive:false});
+  window.addEventListener('pagehide', function(){ try{ if(conn && conn.open) conn.send([0, 0, 0, 0, 0]); }catch(e){} try{ if(peer) peer.destroy(); }catch(e){} });
+
+  var q = clean((/[?&]c=([A-Za-z]{4})\b/.exec(location.search) || [])[1]);
+  if(q.length === 4){ $('codeIn').value = q; join(q); }
+  window.__pad = {state:function(){ return {state:state, code:code, open:!!(conn && conn.open), packet:packet(), motion:motion, stat:$('stat').textContent}; }};
+})();
+</script>
+</body>
+</html>

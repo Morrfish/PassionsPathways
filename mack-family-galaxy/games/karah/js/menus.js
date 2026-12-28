@@ -225,7 +225,7 @@
     plSel = plSel || KG.char(S.char);
     KG.CHARS.forEach(function (c) {
       var open = KG.charOpen(c), b = el("button", "card nav" + (open ? "" : " lock") + (c.id === S.char ? " sel" : ""));
-      b.innerHTML = KG.imgHTML("sprites/face-" + (open || !c.rival ? c.id : "mystery"), "main", c.name) + "<b>" + (open || !c.rival ? c.name : "???") + "</b>" + (c.id === S.char ? '<span class="tag">PLAYING</span>' : "");
+      b.innerHTML = KG.imgHTML("sprites/face-" + (open || !c.rival ? c.id : "mystery"), "main", c.name) + "<b>" + (open || !c.rival ? c.name : "???") + "</b>" + (c.id === S.char ? '<span class="tag">PLAYING</span>' : !open && c.drums ? '<span class="tag">ON DRUMS</span>' : "");
       b._onfocus = function () { plSel = c; playerDetail(); };
       b.onclick = function () {
         plSel = c; playerDetail();
@@ -245,7 +245,7 @@
     var pic = c.id === "karah" ? "sprites/bass-" + S.bass : c.rival ? null : "sprites/inst-" + c.id;
     var how = c.rival ? "Win the bass duel at " + KG.VENUES[c.unlock].name + "." : "Finish the encore at " + KG.VENUES[c.unlock || 0].name + ".";
     d.innerHTML = (pic && (open || !c.rival) ? KG.imgHTML(pic, "big", c.inst) : KG.imgHTML("sprites/face-" + (open ? c.id : "mystery"), "big", "")) +
-      "<h3>" + (open || !c.rival ? c.name : "Secret player") + "</h3><div class='say'>" + (open ? "<b>" + c.inst + "</b><br>" + c.blurb + "<br><small>Plays the " + (c.part === "bass" ? "bass line" : c.part === "lead" ? "lead tune" : "chords") + (c.part === "bass" ? " (Groove up to x6)" : " (up to x4)") + "</small>" : "<b>Locked.</b> " + how) + "</div>";
+      "<h3>" + (open || !c.rival ? c.name : "Secret player") + "</h3><div class='say'>" + (open ? "<b>" + c.inst + "</b><br>" + c.blurb + "<br><small>Plays the " + (c.part === "bass" ? "bass line" : c.part === "lead" ? "lead tune" : "chords") + (c.part === "bass" ? " (Groove up to x6)" : " (up to x4)") + "</small>" : c.drums ? "<b>On drums for now.</b> " + how + " Then he steps out front with his guitar." : "<b>Locked.</b> " + how) + "</div>";
   }
 
   // ---- merch table
@@ -466,7 +466,7 @@
     var steps = [];
     if (sm.out && !S.seen[sm.out]) steps.push(function (next) { story(sm.out, next); });
     fresh.forEach(function (c) {
-      steps.push(function (next) { A.sfx("win"); UI.popup({ pic: "sprites/face-" + c.id, title: c.name + " joins as a player!", text: "You can now play as " + c.name + " on the " + c.inst + ". Pick players from the main menu or before a song.", then: next }); });
+      steps.push(function (next) { A.sfx("win"); UI.popup({ pic: "sprites/face-" + c.id, title: c.drums ? c.name + " steps out front!" : c.name + " joins as a player!", text: (c.drums ? c.name + " hands the drum sticks to Gus and straps on his " + c.inst + ". You can now play as " + c.name + "." : "You can now play as " + c.name + " on the " + c.inst + ".") + " Pick players from the main menu or before a song.", then: next }); });
     });
     if (r.first && v < 7) steps.push(function (next) { S.venue = v + 1; KG.store(); UI.popup({ pic: "sprites/ico-bus", round: false, title: "Next stop: " + KG.VENUES[v + 1].name + "!", text: KG.VENUES[v + 1].sub, then: next }); });
     if (r.first && v === 7) steps.push(function (next) { UI.popup({ pic: "sprites/ico-trophy", round: false, title: "You finished the tour!", text: "Every song is open in Quick Play. Go back for gold stars, try the harder levels, and collect every bass.", then: next }); });
