@@ -426,7 +426,7 @@ var Toby = (function(){
   function move(dx, dy){
     var list = targets(), cur = document.activeElement;
     if(!list.length) return;
-    if(list.indexOf(cur) < 0){ list[0].focus(); return; }
+    if(list.indexOf(cur) < 0){ (list.filter(function(e){ return e.classList.contains('case'); })[0] || list[0]).focus(); return; }   // start on the first game, not the header
     var c = centre(cur), best = null, bs = 1e9;
     // sideways only reaches things roughly level with you; up and down fall back to anything in that direction
     function scan(cone){ list.forEach(function(e){
