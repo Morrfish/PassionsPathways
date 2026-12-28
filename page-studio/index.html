@@ -3168,7 +3168,7 @@ h1{font-size:16px;font-weight:600;margin:0;opacity:.9}
 #stage{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;cursor:pointer}
 #book{position:relative;width:calc(var(--pw) * 2);height:var(--ph);transition:transform .7s ease}
 .leaf{position:absolute;top:0;left:50%;width:50%;height:100%;transform-origin:0 50%;transform:perspective(2600px) rotateY(0deg);transition:transform .9s cubic-bezier(.45,.05,.35,1);transform-style:preserve-3d}
-.leaf.flipped{transform:perspective(2600px) rotateY(-180deg)}
+.leaf.flipped{transform:perspective(2600px) rotateY(-180deg)}.leaf.far .face{box-shadow:none}
 .rtl .leaf{left:0;transform-origin:100% 50%}
 .rtl .leaf.flipped{transform:perspective(2600px) rotateY(180deg)}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;overflow:hidden;box-shadow:0 12px 34px rgba(0,0,0,.4)}
@@ -3449,7 +3449,7 @@ if(D.mode==='scroll'){
   var update=function(){
     var end=at===leaves.length,shift=at===0?-25:(end?(N%2===0?25:0):0);
     if(RTL)shift=-shift;
-    book.style.transform='translateX('+shift+'%)';
+    book.style.transform='translateX('+shift+'%)';leaves.forEach(function(lf,i){lf.classList.toggle('far',i<at-2||i>at+1);});
     var txt;if(at===0)txt='Cover';else{var l=2*at,r=2*at+1;txt=r<=N?('Pages '+l+'\\u2013'+r+' of '+N):('Page '+l+' of '+N);}
     $('info').textContent=txt;
     showPops(at===0?[0]:[2*at-1,2*at]);
