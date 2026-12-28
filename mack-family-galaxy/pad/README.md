@@ -17,7 +17,7 @@ In the panel you can **Move up** a phone (swap player numbers), **Remove** one, 
 | File | What it is |
 | --- | --- |
 | `host.js` | Included by each game page. Makes `window.MackPad`, the panel, the corner badge and the virtual gamepads. |
-| `index.html`, `pad.js`, `pad.css`, `manifest.webmanifest` | The controller page that runs on the phone ("Mack Pad" when put on the home screen). |
+| `index.html`, `pad.js`, `pad.css`, `manifest.webmanifest` | The controller page that runs on the phone ("Controller" when put on the home screen). |
 | `art/` | The pictures (small webp files, about 0.85 MB in all; a phone only fetches what its layout needs). |
 | `tools/cut_art.py` | Cuts the artist's sheets into `art/`: `python3 pad/tools/cut_art.py <folder with the pad-*.png sheets>` (needs Pillow). The sheets themselves are not kept here. |
 | `peerjs.min.js` | PeerJS (MIT), the same copy the other games in this repo use. Loaded only when needed. |
@@ -38,7 +38,7 @@ Extra test switches on the controller page: `&dev=2` (pretend to be a second dev
 | Phone | What happens |
 | --- | --- |
 | Android (Chrome, Firefox, Samsung), iPad, computers | The **Connect** tap goes full screen (computers: only with the button). The top bar has a **Full screen** button (icon only on small screens) and Settings has the same switch. If full screen is lost (swiped out, turned, another app, a permission question) the button lights up yellow and the next tap on anything, also a game button, brings it back; that tap still counts as a press. Turning it off with the button or in Settings is remembered (`localStorage` `mackpad-fs`). In full screen the **wheel** layout is kept sideways; Settings > Turn the screen (Auto / Landscape / Portrait) overrides it. |
-| iPhone (Safari) | Safari on an iPhone cannot go full screen. The only way is **Share > Add to Home Screen**, then open **Mack Pad** from the home screen. The Full screen button shows those steps, and the join screen shows a small tip once (gone after the X, "Show me how", or the first game). A home-screen page starts with nothing remembered from Safari, so on an iPhone the web manifest is taken off and the address is kept as `?c=CODE&n=Name&t=time`: the home-screen icon then opens with the code and name and joins by itself (a carried code older than 6 hours is ignored). |
+| iPhone (Safari) | Safari on an iPhone cannot go full screen. The only way is **Share > Add to Home Screen**, then open **Controller** from the home screen. The Full screen button shows those steps, and the join screen shows a small tip once (gone after the X, "Show me how", or the first game). A home-screen page starts with nothing remembered from Safari, so on an iPhone the web manifest is taken off and the address is kept as `?c=CODE&n=Name&t=time` (with `b=arcade` and `padlocal` left in place): the home-screen icon then opens with the code and name and joins by itself (a carried code older than 6 hours is ignored). |
 | Opened from the home screen | No button and no tip: it already fills the screen. Android installs it from `manifest.webmanifest` (`display: fullscreen`). |
 | Browser inside another app (QR opened in a chat or social app) with no full screen | No button, no tip. The layout still uses every pixel the app leaves. Settings says to open the page in Chrome or Safari. |
 
@@ -47,7 +47,8 @@ the browser bars, the notch, the rounded corners or the home bar; pull-to-refres
 menus and (as far as a page can) the edge swipe are off; the screen is kept awake and that is asked for again whenever the
 page shows again. The last code and name are kept on the phone: after a reload, or from the home screen, a game this
 phone was in is looked for again for a few seconds, and if it is gone the code just stays in the box.
-There is no service worker (the controller needs the network anyway). Icons: `python3 pad/tools/make_icons.py`.
+The library (`b=arcade` or not) is kept with the last code, so a reload or the installed copy shows the same name.
+There is no service worker (the controller needs the network anyway).
 
 ## How input reaches a game: virtual gamepads
 
@@ -106,6 +107,15 @@ if (window.MackPad) MackPad.init({
 (d-pad, A = OK, B = Back, Start, Select, L, R) so menus are easy and tilting the phone does not move the menu; when it
 returns `true` the phone flips to the wheel or the bass. It also makes the corner badges small and click-through
 during play. The player can flip by hand with the **Menu** / **Back to wheel** button on the phone.
+
+**Used by the Morrfish Arcade too.** Every arcade game page loads this host through `arcade/phone.js` (with
+`data-brand="arcade"`, so the QR link adds `&b=arcade` and the phone's join screen says Morrfish Arcade, and the panel
+leaves out Uncle Courtnee). Two options exist for that:
+
+* `data-brand="arcade"`: the arcade name on the phone's join screen (and `arcade/pad-art/arcade-join.webp` as its
+  background, when it exists).
+* `data-art="https://…/folder/"` (or `MackPad.set({art: …})`): a folder with the game's own controller pictures, named
+  as in `art/`. The phone tries that folder first and falls back to `art/` for anything missing. See `arcade/pad-art/README.md`.
 
 ### The three layouts
 
@@ -179,8 +189,8 @@ on together (`.pic`, `.bgd`, `.ico` classes; rules at the end of `pad.css`). Tou
 | Bass | behind the strings `bg-bass` (phone on its side) / `bg-bass-tall` (upright), or `skin-felix / oliver / eli / laurel / rick / courtnee` when the game sends `bass.skin` or the player picks one in Settings > Bass look (turned neck-up on an upright phone); `lane-pink / cyan / gold / lime` (+ `-on`): the painted button nearest a lane's colour, any other colour is made from the cyan one by turning the cap's hue; `star`, `star-on` (blazing from half a meter up) |
 | Game screen (`host.js`) | `icon` in the panel title and launcher button, `courtnee-point` next to the code, medals in the phone list and corner badges |
 
-`icon-48.png` is the tab icon; `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` (manifest) and `apple-touch-180.png`
-(iPhone / iPad) are the home-screen icons, made by `tools/make_icons.py` from `icon.webp`. `icon-180.png` is the older one.
+`icon-48.png` is the tab icon; `icon-180.png` is the iPhone / iPad home-screen icon; `icon-192.png`, `icon-512.png` and
+`icon-maskable-512.png` are the manifest icons. Only the maskable one is made by `tools/make_icons.py` (from `icon.webp`).
 
 ## What is wired in now
 

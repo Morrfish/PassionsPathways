@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Home-screen icons for the controller page ("Mack Pad"), made from art/icon.webp.
+"""The maskable home-screen icon of the controller page, made from art/icon.webp.
 
     python3 pad/tools/make_icons.py        (needs Pillow)
 
-Writes into pad/art/:
-  icon-192.png, icon-512.png     square navy tile, picture with a little room around it (manifest, purpose "any")
-  icon-maskable-512.png          the same with more room, so a round or squircle mask never cuts the picture
-  apple-touch-180.png            iPhone / iPad home screen (no see-through corners: iOS would paint them black)
+Writes pad/art/icon-maskable-512.png only: the picture on a square navy tile with enough room around it that a round or
+squircle mask (Android) never cuts it. The other icons (icon-48.png, icon-180.png, icon-192.png, icon-512.png) are not
+made here; this script does not touch them.
 """
 import os
 from PIL import Image
@@ -14,19 +13,14 @@ from PIL import Image
 ART = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'art')
 NAVY = (18, 22, 58, 255)          # the tile colour of icon-180.png / icon-48.png
 
-def tile(size, fill):
-    src = Image.open(os.path.join(ART, 'icon.webp')).convert('RGBA')
-    box = src.getbbox()
-    if box:
-        src = src.crop(box)
-    side = int(round(size * fill))
-    k = side / max(src.size)
-    pic = src.resize((max(1, int(round(src.width * k))), max(1, int(round(src.height * k)))), Image.LANCZOS)
-    out = Image.new('RGBA', (size, size), NAVY)
-    out.alpha_composite(pic, ((size - pic.width) // 2, (size - pic.height) // 2))
-    return out.convert('RGB')
-
-for name, size, fill in [('icon-192.png', 192, 0.80), ('icon-512.png', 512, 0.80),
-                         ('icon-maskable-512.png', 512, 0.60), ('apple-touch-180.png', 180, 0.82)]:
-    tile(size, fill).save(os.path.join(ART, name), optimize=True)
-    print('wrote', name)
+src = Image.open(os.path.join(ART, 'icon.webp')).convert('RGBA')
+box = src.getbbox()
+if box:
+    src = src.crop(box)
+size, fill = 512, 0.60
+k = size * fill / max(src.size)
+pic = src.resize((max(1, round(src.width * k)), max(1, round(src.height * k))), Image.LANCZOS)
+out = Image.new('RGBA', (size, size), NAVY)
+out.alpha_composite(pic, ((size - pic.width) // 2, (size - pic.height) // 2))
+out.convert('RGB').save(os.path.join(ART, 'icon-maskable-512.png'), optimize=True)
+print('wrote icon-maskable-512.png')

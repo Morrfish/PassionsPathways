@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#ba0c2f">
 <meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FFGN Pad">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="../art/icon-180.png">
 <title>Phone controller - Fisher Family Game Night</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -67,7 +73,9 @@ button{font:inherit;color:inherit}
 .mid{background:url(art/pill.webp) center/100% 100% no-repeat;box-shadow:none;border-radius:0;padding:0;aspect-ratio:260/153;display:flex;align-items:center;justify-content:center;text-shadow:0 1px 2px #000;font-size:min(3.3vh,12px)}
 .mid.down{background-image:url(art/pill-on.webp);color:#1c1c22;text-shadow:none;filter:none}
 #mz{gap:2%}#motion.on{color:#ffd166}
-#leave{background:rgba(22,23,28,.7);aspect-ratio:auto;padding:5% 0;border-radius:999px;color:#fff;text-decoration:none;width:80%}
+.mid.sm,#leave{background:rgba(22,23,28,.7);aspect-ratio:auto;padding:4% 0;border-radius:999px;color:#fff;text-decoration:none;width:86%;font-weight:400;font-size:min(3vh,11px)}
+.mid.sm[hidden]{display:none}.mid.sm.down{background:rgba(22,23,28,.7);color:#fff}
+#tip{font-size:13px;display:none}
 </style>
 <link rel="preload" as="image" href="art/btn-a-on.webp"><link rel="preload" as="image" href="art/btn-b-on.webp"><link rel="preload" as="image" href="art/btn-x-on.webp"><link rel="preload" as="image" href="art/btn-y-on.webp"><link rel="preload" as="image" href="art/shoulder-on.webp"><link rel="preload" as="image" href="art/pill-on.webp">
 </head>
@@ -79,6 +87,7 @@ button{font:inherit;color:inherit}
   <button id="go" type="button">Join</button>
   <div id="msg" role="status"></div>
   <p>Hold your phone sideways. Keep this page open while you play.</p>
+  <p id="tip">For full screen on an iPhone: tap Share, then Add to Home Screen, and open it from there.</p>
 </div>
 
 <div id="pad" aria-label="Game controller">
@@ -95,7 +104,8 @@ button{font:inherit;color:inherit}
     <button class="mid" data-b="9" type="button">START</button>
     <button class="mid" data-b="8" type="button">SELECT</button>
     <button class="mid" id="motion" type="button" aria-label="Motion controls"><span id="motionS">MOTION</span></button>
-    <button class="mid" id="leave" type="button">Leave</button>
+    <button class="mid sm" id="full" type="button" hidden>Full screen</button>
+    <button class="mid sm" id="leave" type="button">Leave</button>
   </div>
   <div class="zone" id="bz"><div class="ctl" id="face">
     <button class="f y" data-b="3" type="button">Y</button><button class="f x" data-b="2" type="button">X</button>
@@ -207,7 +217,7 @@ button{font:inherit;color:inherit}
   if (saved > 0 && saved < MODES.length) document.addEventListener('click', function first() { document.removeEventListener('click', first); if (!motion) askMotion(function (ok) { if (ok) setMotion(saved); }); });
   pad.addEventListener('pointerdown', function (e) {
     e.preventDefault(); wake(); touched = true;
-    if (e.target === $('leave') || $('motion').contains(e.target)) return;
+    if (e.target === $('leave') || e.target === $('full') || $('motion').contains(e.target)) return;
     var r = stick.getBoundingClientRect();
     if (e.clientX >= r.left - 10 && e.clientX <= r.right + 10 && e.clientY >= r.top - 10 && e.clientY <= r.bottom + 10 && !btnAt(e.clientX, e.clientY)) { fingers[e.pointerId] = 'stick'; stickMove(e.clientX, e.clientY); return; }
     var b = btnAt(e.clientX, e.clientY); fingers[e.pointerId] = b ? +b.dataset.b : null; if (b) buzz(); refresh(); send(true);
@@ -224,6 +234,25 @@ button{font:inherit;color:inherit}
   document.addEventListener('touchmove', function (e) { if (pad.classList.contains('on')) e.preventDefault(); }, { passive: false });
   function letGo() { fingers = {}; swingOn = false; refresh(); stickUp(); }
   addEventListener('blur', letGo); document.addEventListener('visibilitychange', function () { if (document.hidden) letGo(); else if (want && !ws) connect(); });
+
+  // ---------- full screen: hides the browser's bars and turns the phone's screen sideways where the phone allows it ----------
+  var root = document.documentElement, fsAsk = root.requestFullscreen || root.webkitRequestFullscreen, autoFull = true;
+  var standalone = (window.matchMedia && (matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches)) || navigator.standalone;
+  function isFull() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function goFull() {
+    if (!fsAsk || isFull()) return;
+    try { var p = fsAsk.call(root, { navigationUI: 'hide' }); if (p && p.then) p.then(sideways, function () {}); else sideways(); } catch (e) {}
+  }
+  function sideways() { try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {}); } catch (e) {} setTimeout(fit, 300); }
+  function leaveFull() { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {} }
+  function fullLabel() { $('full').textContent = isFull() ? 'Exit full' : 'Full screen'; setTimeout(fit, 300); }
+  document.addEventListener('fullscreenchange', fullLabel); document.addEventListener('webkitfullscreenchange', fullLabel);
+  if (fsAsk && !standalone) {
+    $('full').hidden = false;
+    $('full').addEventListener('click', function () { if (isFull()) { autoFull = false; leaveFull(); } else { autoFull = true; goFull(); } });
+    // the first finger lifted on the controller goes full screen by itself (a phone that scanned the code never pressed Join)
+    pad.addEventListener('pointerup', function (e) { if (autoFull && !isFull() && e.target !== $('full') && e.target !== $('leave')) { autoFull = false; goFull(); } });
+  } else if (!standalone && /iPhone|iPod/.test(navigator.userAgent)) $('tip').style.display = 'block';
 
   // keep the screen awake while playing
   var lock = null;
@@ -255,15 +284,16 @@ button{font:inherit;color:inherit}
   }
   function again() { if (!want) return; clearTimeout(timer); timer = setTimeout(connect, Math.min(6000, 500 * Math.pow(1.7, retry++))); if (retry > 4 && !pad.classList.contains('on')) msg.textContent = 'Still trying\u2026 check the code and your Wi-Fi.'; }
   function back(text) { want = false; clearTimeout(timer); var s = ws; ws = null; if (s) try { s.close(1000); } catch (e) {} pad.classList.remove('on'); join.style.display = ''; msg.textContent = text || ''; letGo(); }
-  function start() {
+  function start(byHand) {
     var c = codeIn.value.toUpperCase().replace(/[^A-Z]/g, ''); codeIn.value = c;
     if (c.length !== 4) { msg.textContent = 'The code is 4 letters.'; codeIn.focus(); return; }
     room = c; want = true; retry = 0; seatN = 0; codeIn.blur(); wake(); connect();
+    if (byHand && fsAsk && !standalone) { autoFull = false; goFull(); }
   }
-  $('go').addEventListener('click', start);
+  $('go').addEventListener('click', function () { start(true); });
   codeIn.addEventListener('input', function () { codeIn.value = codeIn.value.toUpperCase().replace(/[^A-Z]/g, ''); msg.textContent = ''; });
-  codeIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') start(); });
-  $('leave').addEventListener('click', function () { back(''); try { history.replaceState(null, '', location.pathname); } catch (e) {} });
+  codeIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') start(true); });
+  $('leave').addEventListener('click', function () { if (isFull()) leaveFull(); back(''); try { history.replaceState(null, '', location.pathname); } catch (e) {} });
   var q = /[?&]r=([A-Za-z]{4})/.exec(location.search);
   if (q) { codeIn.value = q[1].toUpperCase(); start(); } else setTimeout(function () { codeIn.focus(); }, 200);
 })();

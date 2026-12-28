@@ -22,20 +22,30 @@
   /* ================================================================ pictures (pad/art). Every control is first drawn with CSS
      alone, so the controller works at once; when all the pictures of a layout have arrived they are put on together.
      A picture that fails to load is simply left out and that control keeps its CSS look. */
-  var ART = new URL('art/', location.href).href, AV = '?v=3', NOART = Q.has('noart'), artSt = {}, artCb = {}, artImg = {};
-  function artUrl(n) { return ART + n + '.webp' + AV; }
+  var ART = new URL('art/', location.href).href, AV = '?v=3', NOART = Q.has('noart'), artSt = {}, artCb = {}, artImg = {}, artSrc = {};
+  /* a game can send its own pictures (cfg.art: a folder address ending in /). Any picture it does not have falls back to the
+     standard one in pad/art. The Morrfish Arcade join screen (?b=arcade) has its own background the same way. */
+  var BRAND = Q.get('b') === 'arcade' ? 'arcade' : '', GART = '';
+  if (!BRAND && !Q.get('b') && !(Q.get('c') && !Q.get('t'))) { var lb = load('mackpad-code', null); if (lb && lb.b === 'arcade' && Date.now() - lb.t < 6 * 3600e3) BRAND = 'arcade'; }   // opened again without the QR link (reload, home screen): same library as last time
+  var BRAND_ART = BRAND ? { 'bg-join': new URL('../../arcade/pad-art/arcade-join.webp', location.href).href } : {};
+  function akey(n) { return GART + '|' + n; }
+  function srcs(n) { var l = []; if (GART) l.push(GART + n + '.webp'); if (BRAND_ART[n]) l.push(BRAND_ART[n]); l.push(ART + n + '.webp' + AV); return l; }
   function artLoad(n, cb) {
-    if (NOART || artSt[n] === 1) { cb(); return; }
-    if (artSt[n] === 2) { if (now() - artImg[n] < 15000) { cb(); return; } delete artSt[n]; }      // failed a moment ago: do not hammer; later, try again
-    if (artCb[n]) { artCb[n].push(cb); return; }
-    artCb[n] = [cb];
-    var im = new Image(), done = function (ok) { if (!artCb[n]) return; artSt[n] = ok ? 1 : 2; artImg[n] = ok ? im : now(); var l = artCb[n]; delete artCb[n]; l.forEach(function (f) { f(); }); };
-    im.onload = function () { done(im.naturalWidth > 0); }; im.onerror = function () { done(false); };
-    im.src = artUrl(n);
+    var k = akey(n);
+    if (NOART || artSt[k] === 1) { cb(); return; }
+    if (artSt[k] === 2) { if (now() - artImg[k] < 15000) { cb(); return; } delete artSt[k]; }      // failed a moment ago: do not hammer; later, try again
+    if (artCb[k]) { artCb[k].push(cb); return; }
+    artCb[k] = [cb];
+    var list = srcs(n), done = function (ok, im) { if (!artCb[k]) return; artSt[k] = ok ? 1 : 2; artImg[k] = ok ? im : now(); var l = artCb[k]; delete artCb[k]; l.forEach(function (f) { f(); }); };
+    (function next(i) {
+      if (i >= list.length) { done(false); return; }
+      var im = new Image(); im.onload = function () { if (im.naturalWidth > 0) { artSrc[k] = list[i]; done(true, im); } else next(i + 1); }; im.onerror = function () { next(i + 1); };
+      im.src = list[i];
+    })(0);
   }
   function artAll(list, cb) { var left = list.length; if (!left) { cb(); return; } list.forEach(function (n) { artLoad(n, function () { if (!--left) cb(); }); }); }
-  function has(n) { return artSt[n] === 1; }
-  function css(n) { return 'url("' + artUrl(n) + '")'; }
+  function has(n) { return artSt[akey(n)] === 1; }
+  function css(n) { return 'url("' + (artSrc[akey(n)] || srcs(n)[srcs(n).length - 1]) + '")'; }
   /* items: [element, picture, pressed picture (optional), class to add (default "pic"), CSS variable (default --img)] */
   function dress(root, items, then) {
     if (NOART) return;
@@ -47,7 +57,7 @@
       items.forEach(function (it) {
         if (!has(it[1]) || (it[2] && !has(it[2]))) return;
         it[0].style.setProperty(it[4] || '--img', css(it[1])); if (it[2]) { it[0].style.setProperty('--on', css(it[2])); it[0].classList.add('two'); }
-        it[0].classList.add(it[3] || 'pic'); any = true;
+        it[0].classList.add(it[3] || 'pic'); it[0].classList.toggle('gpic', !!GART && artSrc[akey(it[1])] === GART + it[1] + '.webp'); any = true;
       });
       if (any) root.classList.add('art'); if (then) then();
     });
@@ -114,7 +124,7 @@
   function stop(msg, soft) {                                     // back to the join screen
     want = false; joined = false; attempting = false; autoTry = false; attemptId++; clearTimeout(retryT); clearTimeout(watchT);
     dropConn(); releaseAll(); $('pad').hidden = true; $('lost').hidden = true; $('sheet').hidden = true; $('join').hidden = false; $('go').disabled = false; jmsg(msg || '', !!msg && !soft);
-    if (code) store('mackpad-code', { c: code, t: Date.now(), ok: false });   // do not join this one again by itself
+    if (code) store('mackpad-code', { c: code, t: Date.now(), ok: false, b: BRAND });   // do not join this one again by itself
     carry(false); if (fsNow()) fsLeave(); fsShow(); orient();
   }
   function dropConn() { var c = conn, p = pending; conn = pending = null; if (c) c.close(); if (p) p.close(); }
@@ -130,7 +140,7 @@
       if (c !== pending) return; pending = null; conn = c; attempting = false; clearTimeout(watchT); joined = true; everJoined = true; userAgain = false; seq = 0;
       var fresh = $('pad').hidden;
       clearTimeout(lostTimer); $('lost').hidden = true; $('dot').classList.remove('bad'); cfg.player = m.player | 0; showPad(); push(true);
-      autoTry = false; var at = Date.now(); store('mackpad-code', { c: code, t: at, ok: true }); carry(true, at); tipDone();   // a reload or the home-screen copy joins again by itself
+      autoTry = false; var at = Date.now(); store('mackpad-code', { c: code, t: at, ok: true, b: BRAND }); carry(true, at); tipDone();   // a reload or the home-screen copy joins again by itself
       if (fresh) hi(cfg.player);
     }
     else if (m.t === 'ping') { if (typeof m.h === 'number') c.send({ t: 'pong', h: m.h, p: Math.round(now() * 10) / 10 }); }   // lets the game work out how old a pluck is when it arrives
@@ -458,6 +468,8 @@
     var before = wantView() + '|' + JSON.stringify([cfg.pad, cfg.wheel, cfg.bass]);
     if (forced && m.playing === false) m.playing = true; else forced = false;
     if (m.playing !== cfg.playing) manualMenu = false;
+    var ga = typeof m.art === 'string' && /^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)[:\/])[^"'()\\\s]+\/$/.test(m.art) ? m.art : '';
+    if (ga !== GART) { GART = ga; view = ''; }
     cfg = m; if (!cfg.layout) cfg.layout = 'gamepad';
     document.documentElement.style.setProperty('--pc', /^#[0-9a-f]{3,8}$/i.test(m.color || '') ? m.color : '#3fb8ff');
     $('pnum').textContent = 'P' + (m.player || '?'); badge($('pnum'), m.player); gameText();
@@ -566,6 +578,7 @@
     if (!iPhone || standalone) return;
     try {
       var u = new URLSearchParams(location.search); u.delete('c'); u.delete('t'); u.delete('n');
+      if (BRAND) u.set('b', BRAND);
       if (on) { u.set('c', code); u.set('t', String(at || Date.now())); var nm = $('name').value.trim().slice(0, 12); if (nm) u.set('n', nm); }
       var q = u.toString().replace(/=(?=&|$)/g, ''); history.replaceState(null, '', location.pathname + (q ? '?' + q : ''));
     } catch (e) { }
@@ -591,7 +604,7 @@
     if (ev) ev.preventDefault();
     var c = $('code').value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); $('code').value = c;
     if (c.length !== 4) { jmsg('Type the 4 letters shown on the game screen.', true); $('code').focus(); return; }
-    code = c; store('mackpad-name', $('name').value.trim().slice(0, 12)); store('mackpad-code', { c: c, t: Date.now(), ok: false });
+    code = c; store('mackpad-name', $('name').value.trim().slice(0, 12)); store('mackpad-code', { c: c, t: Date.now(), ok: false, b: BRAND });
     want = true; everJoined = false; autoTry = auto === true; t0 = Date.now(); view = ''; $('go').disabled = true; jmsg(autoTry ? 'Looking for your game ' + c + '...' : 'Connecting to ' + c + '...');
     if (!autoTry && fsAuto()) fsEnter(false);                    // the Connect tap is what lets the browser go full screen
     wake(); attempt();
@@ -650,6 +663,13 @@
   else if (qc) { $('code').value = autoC = qc; }
   else if (lastC) { $('code').value = lastC.c; if (lastC.ok) autoC = lastC.c; }
   if (Q.get('n') && (!qt || !$('name').value)) $('name').value = Q.get('n').slice(0, 12);
+  /* the Morrfish Arcade sends phones to this same page with ?b=arcade: name the arcade on the join screen */
+  if (BRAND === 'arcade') {
+    document.title = 'Phone Controller: Morrfish Arcade';
+    var bh = document.querySelector('#join h1'), bf = document.querySelector('#join .fine');
+    if (bh) bh.innerHTML = 'Morrfish <span>Arcade</span>';
+    if (bf) bf.textContent = 'On the game, tap the Phone button at the top (or press F2) to see the code. Your name is only shown on that game screen.';
+  }
   window.MackPadPhone = { state: function () { return { joined: joined, view: view, player: cfg.player, code: code, mask: mask(), axes: axes.slice(), tilt: tilt.val, game: cfg.game, base: baseLayout(), fs: !!fsNow(), fsKind: fsKind, fsPref: fsPref, fsNeed: $('fsb').classList.contains('need'), standalone: standalone, orient: orientNow, art: !!(stage.firstChild && stage.firstChild.classList && stage.firstChild.classList.contains('art')), skin: view === 'bass' ? skinNow() : '', pics: document.querySelectorAll('#stage .pic').length }; }, art: function () { return JSON.parse(JSON.stringify(artSt)); } };
   /* get the pictures of the layout most likely to be next while the player is still typing the code */
   if (!NOART) setTimeout(function () { artAll(['badge-cyan', 'courtnee-ok', 'bg-pad', 'stick-base', 'stick-top', 'btn-a', 'btn-b', 'btn-x', 'btn-y', 'pill', 'shoulder'], function () { }); }, 600);
