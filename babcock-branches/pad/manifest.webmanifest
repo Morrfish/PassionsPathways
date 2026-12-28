@@ -1,0 +1,13 @@
+{
+  "name": "Babcock Branches Controller",
+  "short_name": "BB Controller",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#170a2c",
+  "theme_color": "#170a2c",
+  "icons": [
+    { "src": "../art/icon-192.png", "sizes": "192x192", "type": "image/png" }
+  ]
+}
