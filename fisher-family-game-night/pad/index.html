@@ -42,11 +42,34 @@ button{font:inherit;color:inherit}
 #face .f{position:absolute;width:36%;height:36%;border-radius:50%;border:3px solid rgba(255,255,255,.85);font-weight:800;font-size:min(9vh,30px);box-shadow:inset 0 -5px 0 rgba(0,0,0,.3)}
 #face .a{left:32%;bottom:0;background:#2e9e4f}#face .b{right:0;top:32%;background:#ba0c2f}#face .x{left:0;top:32%;background:#2f6fd0}#face .y{left:32%;top:0;background:#d9a200}
 /* middle */
-#mz{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9%}
-.mid{width:92%;border:0;border-radius:999px;background:#454854;padding:9% 0;font-weight:700;font-size:min(3.6vh,13px);box-shadow:inset 0 -3px 0 rgba(0,0,0,.35)}
+#mz{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6%}
+.mid{width:92%;border:0;border-radius:999px;background:#454854;padding:7% 0;font-weight:700;font-size:min(3.6vh,13px);box-shadow:inset 0 -3px 0 rgba(0,0,0,.35)}
 #leave{background:none;color:#a7b1b7;text-decoration:underline;box-shadow:none;font-weight:400}
 .down{filter:brightness(1.7)}.f.down,.sh.down,.mid.down,.d.down{transform:translateY(2px)}
+/* ---- Buckeye skin (art/) ---- */
+#join{justify-content:flex-end;padding-bottom:max(18px,env(safe-area-inset-bottom));background:linear-gradient(rgba(22,23,28,.8),rgba(22,23,28,0) 24%,rgba(22,23,28,0) 42%,rgba(22,23,28,.9) 66%),url(art/join.webp) center 35%/cover #16171c}
+#join h1{margin-bottom:auto;font-size:28px;text-shadow:0 2px 6px #000}#join p{color:#fff;text-shadow:0 1px 4px #000}
+@media(orientation:landscape) and (max-height:480px){#join{justify-content:center;gap:6px;background:linear-gradient(rgba(22,23,28,.72),rgba(22,23,28,.72)),url(art/join.webp) center 40%/cover}#join h1{margin:0;font-size:20px}#code{font-size:32px;padding:6px 4px 6px 12px}#go{padding:6px 26px}}
+#pad{background:url(art/body.webp) center/100% 100% #ba0c2f}
+.sh{background:url(art/shoulder.webp) center/100% 100% no-repeat;box-shadow:none;border-radius:0;color:#1c1c22;max-width:19%}
+.sh.down{background-image:url(art/shoulder-on.webp);color:#fff;filter:none}
+#info,#info b{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+#dpad{background:url(art/dpad.webp) center/100% 100% no-repeat}
+#dpad .c{display:none}#dpad .d{background:none;box-shadow:none}#dpad .d:after{display:none}
+#dpad .u{left:30%;top:0;width:40%;height:36%}#dpad .dn{left:30%;bottom:0;width:40%;height:36%}#dpad .l{left:0;top:30%;width:36%;height:40%}#dpad .r{right:0;top:30%;width:36%;height:40%}
+#dpad .d.down{background:rgba(255,255,255,.38);filter:none;transform:none}
+#stick{background:url(art/stick-base.webp) center/100% 100% no-repeat;border:0}
+#knob{background:url(art/stick-cap.webp) center/contain no-repeat;box-shadow:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5));width:50%;height:50%;margin:-25% 0 0 -25%}
+#face .f{border:0;box-shadow:none;background:center/100% 100% no-repeat;font-size:0;width:40%;height:40%}
+#face .a{left:30%;background-image:url(art/btn-a.webp)}#face .b{top:30%;background-image:url(art/btn-b.webp)}#face .x{top:30%;background-image:url(art/btn-x.webp)}#face .y{left:30%;background-image:url(art/btn-y.webp)}
+#face .a.down{background-image:url(art/btn-a-on.webp)}#face .b.down{background-image:url(art/btn-b-on.webp)}#face .x.down{background-image:url(art/btn-x-on.webp)}#face .y.down{background-image:url(art/btn-y-on.webp)}
+#face .f.down{filter:none}
+.mid{background:url(art/pill.webp) center/100% 100% no-repeat;box-shadow:none;border-radius:0;padding:0;aspect-ratio:260/153;display:flex;align-items:center;justify-content:center;text-shadow:0 1px 2px #000;font-size:min(3.3vh,12px)}
+.mid.down{background-image:url(art/pill-on.webp);color:#1c1c22;text-shadow:none;filter:none}
+#mz{gap:2%}#motion.on{color:#ffd166}
+#leave{background:rgba(22,23,28,.7);aspect-ratio:auto;padding:5% 0;border-radius:999px;color:#fff;text-decoration:none;width:80%}
 </style>
+<link rel="preload" as="image" href="art/btn-a-on.webp"><link rel="preload" as="image" href="art/btn-b-on.webp"><link rel="preload" as="image" href="art/btn-x-on.webp"><link rel="preload" as="image" href="art/btn-y-on.webp"><link rel="preload" as="image" href="art/shoulder-on.webp"><link rel="preload" as="image" href="art/pill-on.webp">
 </head>
 <body>
 <div id="join">
@@ -71,6 +94,7 @@ button{font:inherit;color:inherit}
   <div class="zone" id="mz">
     <button class="mid" data-b="9" type="button">START</button>
     <button class="mid" data-b="8" type="button">SELECT</button>
+    <button class="mid" id="motion" type="button" aria-label="Motion controls"><span id="motionS">MOTION</span></button>
     <button class="mid" id="leave" type="button">Leave</button>
   </div>
   <div class="zone" id="bz"><div class="ctl" id="face">
@@ -96,7 +120,8 @@ button{font:inherit;color:inherit}
     if (!now && t - lastT < 28) { clearTimeout(sendT); sendT = setTimeout(send, 30); return; }
     lastT = t; lastSent = s; if (ws && ws.readyState === 1) try { ws.send(s); } catch (e) {}
   }
-  function buzz(n) { try { if (navigator.vibrate) navigator.vibrate(n || 12); } catch (e) {} }
+  var touched = false;
+  function buzz(n) { if (!touched) return; try { if (navigator.vibrate) navigator.vibrate(n || 12); } catch (e) {} }
 
   // the controller is always drawn sideways, even if the phone itself stays upright
   var turned = false;
@@ -108,12 +133,12 @@ button{font:inherit;color:inherit}
   addEventListener('resize', fit); addEventListener('orientationchange', function () { setTimeout(fit, 250); }); fit();
 
   // ---------- buttons: every finger is tracked on its own, and sliding from one button to the next works ----------
-  var fingers = {};   // pointerId -> button number (or 'stick')
+  var fingers = {}, swingOn = false;   // pointerId -> button number (or 'stick')
   function btnAt(x, y) { var e = document.elementFromPoint(x, y); while (e && e !== pad) { if (e.dataset && e.dataset.b !== undefined) return e; e = e.parentNode; } return null; }
   function setBtn(n, on, el) { var m = 1 << n; if (on) bits |= m; else bits &= ~m; if (el) el.classList.toggle('down', on); }
   function elOf(n) { return pad.querySelector('[data-b="' + n + '"]'); }
   function refresh() {   // rebuild bits from the fingers that are down
-    var held = {}; for (var k in fingers) if (fingers[k] !== 'stick' && fingers[k] != null) held[fingers[k]] = 1;
+    var held = {}; if (swingOn) held[0] = 1; for (var k in fingers) if (fingers[k] !== 'stick' && fingers[k] != null) held[fingers[k]] = 1;
     for (var n = 0; n < 17; n++) { var on = !!held[n]; if (!!(bits & (1 << n)) !== on) setBtn(n, on, elOf(n)); }
   }
   var stick = $('stick'), knob = $('knob');
@@ -125,9 +150,64 @@ button{font:inherit;color:inherit}
     knob.style.transform = 'translate(' + (dx * 55) + '%,' + (dy * 55) + '%)'; send();
   }
   function stickUp() { ax[0] = ax[1] = 0; knob.style.transform = ''; send(true); }
+  function onStick() { for (var k in fingers) if (fingers[k] === 'stick') return true; return false; }
+
+  // ---------- motion controls: tilt the phone to steer or move, or swing it to press A ----------
+  // 0 off, 1 tilt left and right (steering wheel), 2 tilt all four ways, 3 swing the phone = A
+  var MODES = ['MOTION', 'STEER', 'MOVE', 'SWING'], HINT = ['', 'tilt to steer', 'tilt to move', 'swing = A'];
+  var motion = 0, listening = false, gotMotion = false, cal = null, tilt = [0, 0], lastSwing = 0, noSensor = 0, hint = '';
+  function clamp1(v) { return v < -1 ? -1 : v > 1 ? 1 : v; }
+  function dead(v, d) { var a = Math.abs(v); return a < d ? 0 : (v < 0 ? -1 : 1) * (a - d) / (1 - d); }
+  function scrAngle() { var a = (screen.orientation && typeof screen.orientation.angle === 'number') ? screen.orientation.angle : (window.orientation || 0); return ((a % 360) + 360) % 360; }
+  function onOri(e) {
+    if (e.beta == null || e.gamma == null) return; gotMotion = true;
+    if (motion !== 1 && motion !== 2) return;
+    // which way is up, in the phone's own left/right, top/bottom and screen-out directions
+    var b = e.beta * Math.PI / 180, g = e.gamma * Math.PI / 180, ux = -Math.cos(b) * Math.sin(g), uy = Math.sin(b), uz = Math.cos(b) * Math.cos(g);
+    var ang = turned ? 90 : scrAngle(), sr, su;   // the same, along the controller picture's right and top
+    if (ang === 90) { sr = -uy; su = ux; } else if (ang === 270) { sr = uy; su = -ux; } else if (ang === 180) { sr = -ux; su = -uy; } else { sr = ux; su = uy; }
+    var pitch = Math.atan2(uz, su); if (cal == null) cal = pitch;
+    var dp = pitch - cal; if (dp > Math.PI) dp -= 2 * Math.PI; else if (dp < -Math.PI) dp += 2 * Math.PI;
+    var tx = clamp1(-sr / 0.5), ty = motion === 2 ? clamp1(-dp / 0.45) : 0;
+    tilt[0] += (tx - tilt[0]) * 0.5; tilt[1] += (ty - tilt[1]) * 0.5;
+    if (onStick()) return;
+    ax[0] = dead(tilt[0], 0.14); ax[1] = dead(tilt[1], 0.22);
+    knob.style.transform = 'translate(' + (ax[0] * 55) + '%,' + (ax[1] * 55) + '%)'; send();
+  }
+  function onMot(e) {
+    gotMotion = true; if (motion !== 3) return;
+    var r = e.rotationRate || {}, a = e.acceleration || {}, rr = Math.hypot(r.alpha || 0, r.beta || 0, r.gamma || 0), aa = Math.hypot(a.x || 0, a.y || 0, a.z || 0);
+    var t = performance.now(); if ((rr < 320 && aa < 16) || t - lastSwing < 450) return;
+    lastSwing = t; swingOn = true; refresh(); send(true); buzz(30);
+    setTimeout(function () { swingOn = false; refresh(); send(true); }, 130);
+  }
+  function showMotion() { $('motionS').textContent = MODES[motion]; $('motion').classList.toggle('on', motion > 0); show(); }
+  function setMotion(m) {
+    motion = m; cal = null; tilt = [0, 0]; swingOn = false; hint = HINT[m];
+    if (!onStick()) stickUp(); refresh(); showMotion();
+    try { localStorage.setItem('ffgn-pad-motion', String(m)); } catch (e) {}
+    clearTimeout(noSensor);
+    if (m && !gotMotion) noSensor = setTimeout(function () { if (!gotMotion && motion) { setMotion(0); hint = 'No motion sensor found on this device'; show(); } }, 2500);
+  }
+  // iPhones only hand over the motion sensor after a tap and a yes on their own question
+  function askMotion(cb) {
+    var O = window.DeviceOrientationEvent, M = window.DeviceMotionEvent, need = [O, M].filter(function (x) { return x && x.requestPermission; });
+    function go(ok) { if (ok && !listening) { listening = true; addEventListener('deviceorientation', onOri); addEventListener('devicemotion', onMot); } cb(ok); }
+    if (!O && !M) return go(false);
+    if (!need.length) return go(true);
+    Promise.all(need.map(function (x) { return x.requestPermission(); })).then(function (r) { go(r.every(function (v) { return v === 'granted'; })); }).catch(function () { go(false); });
+  }
+  $('motion').addEventListener('click', function () {
+    var next = (motion + 1) % MODES.length;
+    if (!next) { setMotion(0); return; }
+    askMotion(function (ok) { if (ok) setMotion(next); else { setMotion(0); hint = 'Motion is blocked on this phone'; show(); } });
+  });
+  // remember the choice: it comes back at the first tap after joining
+  var saved = 0; try { saved = +localStorage.getItem('ffgn-pad-motion') || 0; } catch (e) {}
+  if (saved > 0 && saved < MODES.length) document.addEventListener('click', function first() { document.removeEventListener('click', first); if (!motion) askMotion(function (ok) { if (ok) setMotion(saved); }); });
   pad.addEventListener('pointerdown', function (e) {
-    e.preventDefault(); wake();
-    if (e.target === $('leave')) return;
+    e.preventDefault(); wake(); touched = true;
+    if (e.target === $('leave') || $('motion').contains(e.target)) return;
     var r = stick.getBoundingClientRect();
     if (e.clientX >= r.left - 10 && e.clientX <= r.right + 10 && e.clientY >= r.top - 10 && e.clientY <= r.bottom + 10 && !btnAt(e.clientX, e.clientY)) { fingers[e.pointerId] = 'stick'; stickMove(e.clientX, e.clientY); return; }
     var b = btnAt(e.clientX, e.clientY); fingers[e.pointerId] = b ? +b.dataset.b : null; if (b) buzz(); refresh(); send(true);
@@ -142,7 +222,7 @@ button{font:inherit;color:inherit}
   pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up);
   ['contextmenu', 'gesturestart', 'dblclick', 'selectstart'].forEach(function (t) { document.addEventListener(t, function (e) { e.preventDefault(); }); });
   document.addEventListener('touchmove', function (e) { if (pad.classList.contains('on')) e.preventDefault(); }, { passive: false });
-  function letGo() { fingers = {}; refresh(); stickUp(); }
+  function letGo() { fingers = {}; swingOn = false; refresh(); stickUp(); }
   addEventListener('blur', letGo); document.addEventListener('visibilitychange', function () { if (document.hidden) letGo(); else if (want && !ws) connect(); });
 
   // keep the screen awake while playing
@@ -154,7 +234,7 @@ button{font:inherit;color:inherit}
     var info = $('info'), ok = ws && ws.readyState === 1;
     info.classList.toggle('bad', !ok || !hostOn);
     $('who').textContent = !ok ? 'Reconnecting\u2026' : !hostOn ? 'Waiting for the game' : seatN ? 'Controller ' + seatN : 'Connected';
-    $('what').textContent = 'Room ' + room;
+    $('what').textContent = 'Room ' + room + (hint ? ' \u00b7 ' + hint : '');
   }
   function connect() {
     if (!want || ws) return; var s;
