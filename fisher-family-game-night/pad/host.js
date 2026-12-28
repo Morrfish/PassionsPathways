@@ -74,6 +74,10 @@
     // "<id>|<buttons as a number>,<lx>,<ly>,<rx>,<ry>"   sticks are -100..100
     var k = m.indexOf('|'); if (k < 1) return; var pad = pads[+m.slice(0, k)]; if (!pad) return;
     var v = m.slice(k + 1).split(','), bits = +v[0] || 0;
+    // While the phone panel is showing, phones do not reach the game underneath: A, B or Start on any phone
+    // closes the panel, and that phone's buttons stay ignored until they are let go.
+    if (panel && panel.classList.contains('open')) { pad.hold = 1; if (bits & 0x203) close(); bits = 0; v = [0, 0, 0, 0, 0]; }
+    else if (pad.hold) { if (bits) { bits = 0; v = [0, 0, 0, 0, 0]; } else pad.hold = 0; }
     for (var i = 0; i < 17; i++) { var on = !!(bits & (1 << i)), b = pad.buttons[i]; b.pressed = on; b.touched = on; b.value = on ? 1 : 0; }
     for (i = 0; i < 4; i++) { var a = (+v[i + 1] || 0) / 100; pad.axes[i] = a > 1 ? 1 : a < -1 ? -1 : a; }
     pad.timestamp = performance.now();
@@ -126,7 +130,7 @@
         (state === 'off' ? '<p>Phone controllers are off.</p><p><button class="go" data-a="start">Turn on</button><button data-a="close">Close</button></p>' :
           '<p>On each phone, point the camera at this square, or go to <span class="url">' + short + '</span> and type the code.</p>' +
           '<div class="row"><img class="qr" alt="QR code to join" src="' + qrSrc(url) + '"><div><div class="code">' + code + '</div></div></div>' +
-          '<p class="who"></p><p>Up to 8 phones. Each phone is one more controller, so two or more people can play the games that have more than one player.</p>' +
+          '<p class="who"></p><p>Press A on a phone when you are ready. Up to 8 phones. Each phone is one more controller, so two or more people can play the games that have more than one player.</p>' +
           '<p><button class="go" data-a="close">Done</button><button data-a="fresh">New code</button><button data-a="stop">Turn off</button></p>') + '</div>';
       panel.querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { var a = b.getAttribute('data-a'); if (a === 'close') close(); else if (a === 'fresh') { fresh(); paint(true); } else if (a === 'stop') { stop(); paint(true); } else if (a === 'start') { start(); paint(true); } }); });
     }
