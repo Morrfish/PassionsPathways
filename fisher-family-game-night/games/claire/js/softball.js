@@ -357,9 +357,9 @@
   // Where each batter stands when Claire pitches: the right-hand box, bat on the plate side, clear of the strike zone (which ends at 950) and the plate.
   // The batter Claire pitches to, seen from the mound the way a ball game shows it: standing IN the chalk batter's box on the
   // right of the plate (the box runs from about 823 to 940; the plate is at 757), side-on, chest to the plate, bat up by the
-  // back shoulder and leaning over toward the plate. Every picture was painted facing right, so every frame is mirrored here:
-  // stance, swing, miss and cheer all face the plate and the swing sweeps across it.
-  var BATX = { corbin: 893, caleb: 895, erica: 908, gideon: 916, champ: 897, courtnee: 910 }, BATFEET = 486, BBASE = 268;      // BBASE: a painted batter's tallest pose (bat up) before the person's own size
+  // back shoulder. The painted batting sets (bat-<name>-0..5) are drawn for exactly this view and already face the plate, so
+  // they go on as painted. The older pictures (kept as a fallback) were painted facing right, so those are mirrored.
+  var BATX = { corbin: 880, caleb: 882, erica: 884, gideon: 886, champ: 884, courtnee: 886 }, BATFEET = 488, BBASE = 268;      // BBASE: a painted batter's tallest pose (bat up) before the person's own size
   var FACECUT = { corbin: .7, caleb: .7, erica: .7, gideon: .7 };
   // which painted pose: ready while waiting; wind-up, stride, release across the .8 s wind-up (the ball goes at the end of it);
   // follow-through while the ball flies; the laugh once the pitch is settled (hit, strike or foul)
@@ -493,7 +493,7 @@
         var bo = G.bat && CW.img("batov-" + G.bat + "-" + fr), nb = bo && CW.claire("claire-nobat-" + fr);
         if (bo && nb) { spr(bo, 578, 1010, 510); spr(nb, 578, 1010, 510); } else spr(CW.claire("claire-bat-" + fr), 578, 1010, 510);
       }
-      else if (CW.has("bat-" + bid + "-0") && CW.img("bat-" + bid + "-" + (fr = !s ? (ph === "show" && G.msg && G.msg.kind === "hr" ? 5 : 0) : s.done && b && b.state !== "hit" && fr >= 2 ? 4 : ph === "show" && G.msg && G.msg.kind === "hr" ? 5 : fr))) cspr("bat-" + bid + "-" + fr, 572, 1010, 545 * (SIZE[bid] || .9));
+      else if (CW.has("bat-" + bid + "-0") && CW.img("bat-" + bid + "-" + (fr = !s ? (ph === "show" && G.msg && G.msg.kind === "hr" ? 5 : 0) : s.done && b && b.state !== "hit" && fr >= 2 ? 4 : ph === "show" && G.msg && G.msg.kind === "hr" ? 5 : fr))) cspr("bat-" + bid + "-" + fr, 572, 1010, 545 * (SIZE[bid] || .9), true);      // painted facing left (for the view from the mound); from behind the plate the batter is in the left box, so mirrored to face the plate
       else if (bid === "courtnee" && CW.img("courtnee-stance")) cspr(fr >= 2 ? (s && s.done && b && b.state !== "hit" ? "courtnee-miss" : "courtnee-swing") : "courtnee-stance", 572, 1010, 430);
       else spr(CW.img(bid === "champ" ? (fr >= 2 ? "champ-swing" : "champ-stance") : bid + (fr >= 2 ? "-swing" : "-stance")), 572, 1010, 480);
       // hit ball
@@ -519,10 +519,10 @@
       var id = G.opp, swung = ph === "presult" || (ph === "show" && G.msg && G.pball), im;
       if (id === "champ") im = CW.img(swung ? (G.pball.out === "miss" ? "champ-swing" : "champ-hit") : "champ-stance");
       else im = CW.img(id + (swung ? "-swing" : "-stance"));
-      var batx = BATX[id] || 897; shadow(batx, BATFEET - 5, 62);
+      var batx = BATX[id] || 897; shadow(batx, BATFEET - 4, 46);
       // painted batting set when the game has it: 0 stance, 1 start of swing, 2 contact, 3 follow-through, 4 miss, 5 cheer
       var bn = "bat-" + id + "-" + (!swung ? (ph === "throw" && G.pt / th.dur > .8 ? 1 : 0) : G.pball.out === "miss" ? 4 : ph === "show" ? (G.pball.out === "hr" ? 5 : 3) : G.pt < .15 ? 2 : 3);
-      if (CW.has("bat-" + id + "-0") && CW.img(CW.has(bn) ? bn : (bn = "bat-" + id + "-0"))) cspr(bn, batx, BATFEET, BBASE * (SIZE[id] || .9), true);
+      if (CW.has("bat-" + id + "-0") && CW.img(CW.has(bn) ? bn : (bn = "bat-" + id + "-0"))) cspr(bn, batx, BATFEET, BBASE * (SIZE[id] || .9));
       else if (id === "courtnee" && CW.img("courtnee-stance")) cspr(!swung ? "courtnee-stance" : G.pball.out === "miss" ? "courtnee-miss" : ph === "show" && G.pball.out === "hr" ? "courtnee-cheer" : "courtnee-swing", batx, BATFEET, 222, true);
       else spr(im, batx, BATFEET, 250, true);
       // strike zone
