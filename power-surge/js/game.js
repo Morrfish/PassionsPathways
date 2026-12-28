@@ -135,6 +135,7 @@
     clearThings();
     const g = new PS.Grid(def.grid.w, def.grid.h).border(); r.build(g);
     setGrid(g); meshTerrain(A.world(Wd.era, r.pal)); placeEnts(g, false); spawnFoes(r);
+    if (r.start) { p.x = (r.start[0] + 0.5) * CS; p.z = (r.start[1] + 0.5) * CS; }
     if (hAt(p.x, p.z) !== 0 || blockAt(p.x, p.z)) { p.x = (def.start[0] + 0.5) * CS; p.z = (def.start[1] + 0.5) * CS; }
     p.y = Math.max(0, ground(p.x, p.z, PR)); p.vy = 0; p.safe = [p.x, p.y, p.z];
     if (i > 0) for (const k of ['health', 'ammo']) { const s = freeSpot(Wd.h - 8, Wd.h - 3); addPick(k, s[0], s[1], 0); }
