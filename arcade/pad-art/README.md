@@ -17,7 +17,7 @@ a back picture, plus a wheel and a wheel-back if it is a tilt game. Use a theme 
 
 1. Download the PNGs from the Drive folder into a new, empty folder.
 2. Run `python3 arcade/pad-art/tools/add_art.py <that folder>`. It writes `arcade/pad-art/<game>/*.webp` (needs Pillow).
-3. Set `art: true` on the game's line in `arcade/phone.js`.
+3. Add the game's folder name to the `ART` list near the top of `arcade/phone.js`.
 4. Check it: open the game with `?padlocal=1`, press Phone, open the controller page from the panel in another tab, and
    look at both the gamepad and (for tilt games) the wheel. `arcade/tests/phone-e2e.js` does this and takes screenshots.
 

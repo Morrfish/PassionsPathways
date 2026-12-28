@@ -55,7 +55,7 @@
       items.forEach(function (it) {
         if (!has(it[1]) || (it[2] && !has(it[2]))) return;
         it[0].style.setProperty(it[4] || '--img', css(it[1])); if (it[2]) { it[0].style.setProperty('--on', css(it[2])); it[0].classList.add('two'); }
-        it[0].classList.add(it[3] || 'pic'); any = true;
+        it[0].classList.add(it[3] || 'pic'); it[0].classList.toggle('gpic', !!GART && artSrc[akey(it[1])] === GART + it[1] + '.webp'); any = true;
       });
       if (any) root.classList.add('art'); if (then) then();
     });

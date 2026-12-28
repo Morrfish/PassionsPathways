@@ -36,6 +36,11 @@
     title: title, keys: { up: 'KeyW', down: 'KeyS', left: 'KeyA', right: 'KeyD', a: ['KeyE', 'Space'], b: 'KeyC', x: 'KeyG', y: 'KeyF', lb: 'ShiftLeft', rb: 'ShiftLeft', select: 'KeyN', start: 'Escape' },
     look: true, labels: { 0: 'Use / Hide', 1: 'Sneak', 2: 'Throw', 3: 'Light', 4: 'Run', 5: 'Run', 8: 'Map', ls: 'Walk', rs: 'Look' },
     play: function () { var s = gv('G.state'); return s === undefined ? undefined : s === 'play' || s === 'cine'; } }; };
+  /* games whose own phone-controller pictures are in arcade/pad-art/<game>/ (made with the prompts in the Drive doc) */
+  var ART = ('friday-night-thunder grimvale promptlands power-surge atomic-knockout sunclaw-squad bricks-of-bethlehem extraordinary-bricks ' +
+    'star-crossed-bricks specimen-zero elephantman console-history-games bot-shop pocket-rally starpipe cryptid-patrol monster-canyon ' +
+    'xeno-swarm animal-tag hearthguard charlotte-ostrich 12-frights-of-xmas rotdolph sanity-claws checkfire pixel-pour wildkin-outpost ' +
+    'twenty-questions robot-arcade').split(' ');
   var GAMES = {
     'arcade': { title: 'Morrfish Arcade', cursor: false },
     'friday-night-thunder': {}, 'grimvale': {}, 'promptlands': {}, 'power-surge': {}, 'atomic-knockout': {}, 'sunclaw-squad': {},
@@ -75,7 +80,7 @@
   host.src = HOST; host.async = false;
   host.dataset.game = C.title || (document.title || 'Morrfish Arcade').split(/ [|\-–—] /)[0].slice(0, 40);
   host.dataset.layout = 'gamepad'; host.dataset.launcher = 'off'; host.dataset.corner = 'bl'; host.dataset.brand = 'arcade';
-  if (C.art && /^(https:|http:\/\/(localhost|127\.0\.0\.1)[:\/])/.test(HOME)) host.dataset.art = new URL('pad-art/' + GID + '/', HOME).href;
+  if ((C.art || ART.indexOf(GID) >= 0) && /^(https:|http:\/\/(localhost|127\.0\.0\.1)[:\/])/.test(HOME)) host.dataset.art = new URL('pad-art/' + GID + '/', HOME).href;
   host.onload = ready;
   (document.head || document.documentElement).appendChild(host);
 

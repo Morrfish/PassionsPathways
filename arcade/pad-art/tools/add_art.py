@@ -10,7 +10,7 @@ Looks in the folder for files named as in the Drive doc "START HERE - phone cont
     <game>-wheel-back.png  background behind the wheel and pedals (3:2)  tilt games only
     arcade-join.png        the Morrfish Arcade join screen (2:3)
 and writes arcade/pad-art/<game>/*.webp (and arcade/pad-art/arcade-join.webp). Any file can be missing.
-Then set art: true for the game in arcade/phone.js. Needs Pillow.
+Then add the game to the ART list in arcade/phone.js. Needs Pillow.
 """
 import os
 import re
@@ -103,7 +103,7 @@ def main(src):
                 if t is not None:
                     save(fit(t, (448, 448)), folder, 'wheel')
             done += 1
-    print('%d picture(s) done. Now set art: true for each game in arcade/phone.js.' % done)
+    print('%d picture(s) done. Now add each game to the ART list in arcade/phone.js.' % done)
 
 
 if __name__ == '__main__':
