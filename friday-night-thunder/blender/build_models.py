@@ -271,6 +271,8 @@ def export(name):
 # ---------------------------------------------------------------- the football player (metres)
 
 def player():
+    """The football player, rebuilt Dec 2026: shoulder-pad shells, shaped arms and legs, gloved fingers, cleats, a face.
+    Same part names, pivots (joints) and material names as before, so models.js poses and dresses it unchanged."""
     reset()
     JERSEY_UV, PANTS_UV = (22, 20), (18, 18)       # how many times the cloth texture repeats (around, per metre)
     jer = mat('Jersey', (0.75, 0.06, 0.08), tex='jersey'); pan = mat('Pants', (0.95, 0.95, 0.95), tex='pants')
@@ -279,21 +281,24 @@ def player():
     hel = mat('Helmet', (0.75, 0.06, 0.08), rough=0.25, ds=True); fm = mat('Facemask', (0.55, 0.57, 0.6), rough=0.4, metal=0.3)
     strap = mat('Strap', (0.95, 0.95, 0.95)); stripe = mat('Stripe', (0.97, 0.97, 0.97), rough=0.3)
     visor = mat('Visor', (0.05, 0.08, 0.14), rough=0.1, alpha=0.6, ds=True); eye = mat('Eye', (0.06, 0.04, 0.03), rough=0.4)
+    ewhite = mat('EyeWhite', (0.93, 0.92, 0.89), rough=0.4)
     glove = mat('Glove', (0.92, 0.92, 0.92)); band = mat('Band', (0.97, 0.97, 0.97)); pstr = mat('PantStripe', (0.75, 0.06, 0.08))
     sock = mat('Sock', (0.95, 0.95, 0.95)); shoe = mat('Shoe', (0.07, 0.07, 0.08), rough=0.5)
     nf = mat('NumFront', (1, 1, 1)); nb = mat('NumBack', (1, 1, 1)); trim = mat('Trim', (0.97, 0.97, 0.97)); nameb = mat('NameBack', (1, 1, 1)); ll = mat('LogoL', (1, 1, 1), rough=0.3); lr = mat('LogoR', (1, 1, 1), rough=0.3)
     TN = 2.3                                        # torso boxiness
     MID = [(1.03, .174, .128), (1.06, .180, .132), (1.12, .186, .138), (1.185, .192, .142)]
-    JER = [(1.052, .178, .131), (1.060, .188, .138), (1.12, .195, .144), (1.17, .204, .152), (1.23, .216, .162), (1.30, .242, .182), (1.36, .278, .200), (1.42, .306, .208),
-           (1.47, .314, .202), (1.50, .298, .188), (1.528, .245, .160), (1.545, .165, .120), (1.552, .100, .096)]
-    BODY = JER                                      # the jersey now runs down to the belt
+    # the jersey over the pads: narrow waist, full chest (pushed forward), broad back; the pad shells add the shoulder width
+    JER = [(1.052, .178, .131), (1.060, .188, .138, 0, .002), (1.12, .196, .145, 0, .002), (1.18, .207, .155, 0, -.002), (1.24, .222, .166, 0, -.006),
+           (1.30, .246, .182, 0, -.009), (1.36, .272, .196, 0, -.010), (1.42, .286, .204, 0, -.008), (1.468, .282, .198, 0, -.004),
+           (1.505, .258, .184), (1.530, .212, .156), (1.546, .150, .118), (1.553, .100, .096)]
+    BODY = JER
 
-    # ---- hips
+    # ---- hips (a little seat at the back)
     hips = Part('Hips', (0, 0, 0.95), uv=True)
-    HIP = [(.80, .07, .08), (.83, .15, .115), (.90, .185, .135), (.98, .182, .132), (1.045, .168, .124)]
-    hips.loft(HIP, pan, seg=20, n=2.4, tex=PANTS_UV)
-    hips.loft([(1.012, .178, .130), (1.018, .185, .136), (1.050, .180, .132), (1.056, .170, .125)], belt, seg=20, n=2.4, cap0=False, cap1=False)
-    hips.box((.036, .012, .03), (0, -.138, 1.034), mat('Facemask', (0, 0, 0)))                      # belt buckle
+    HIP = [(.80, .07, .08), (.83, .15, .115, 0, .006), (.90, .186, .138, 0, .008), (.98, .182, .133, 0, .004), (1.045, .168, .124)]
+    hips.loft(HIP, pan, seg=24, n=2.4, tex=PANTS_UV)
+    hips.loft([(1.012, .178, .130), (1.018, .185, .136), (1.050, .180, .132), (1.056, .170, .125)], belt, seg=24, n=2.4, cap0=False, cap1=False)
+    hips.box((.040, .012, .032), (0, -.138, 1.034), mat('Facemask', (0, 0, 0)))                      # belt buckle
     for s in (-1, 1):
         a0 = 0 if s > 0 else PI
         hips.patch(lambda u, v, a0=a0: surf(HIP, (0, 0), 2.4, a0 + (u - .5) * .30, .93 + v * .085, .004), 2, 2, pstr, (s, 0, 0), uv=False)
@@ -301,29 +306,34 @@ def player():
 
     # ---- torso
     torso = Part('Torso', (0, 0, 1.05), hips, uv=True)
-    torso.loft(JER + [(1.546, .078, .076)], jer, seg=24, n=TN, cap0=False, cap1=False, tex=JERSEY_UV)
-    for s in (-1, 1):                               # rounded shoulder-pad caps so the pads read as pads
-        torso.sph((s * .258, 0, 1.462), (.112, .168, .078), jer, seg=16, rot=(0, s * 0.30, 0), tex=JERSEY_UV)
+    torso.loft(JER + [(1.547, .078, .076)], jer, seg=28, n=TN, cap0=False, cap1=False, tex=JERSEY_UV)
+    torso.loft([(1.540, .112, .100), (1.548, .118, .104), (1.556, .104, .098)], trim, seg=28, n=2.2, cap0=False, cap1=False)   # collar
+    # shoulder-pad shells: a flat, boxy shell from the collar out past the shoulder, tipped down a little at the outside
+    EPA = [(0, .100, .016, 0, -.010), (.04, .138, .034, 0, .000), (.10, .152, .046, 0, .008), (.155, .150, .046, 0, .008), (.198, .138, .040, 0, .004), (.224, .110, .028), (.232, .066, .014)]
+    def epa_M(s):
+        a = math.radians(17); Z_ = Vector((s * math.cos(a), 0, -math.sin(a))); X_ = Vector((0, 1, 0)); Y_ = Z_.cross(X_)
+        R = Matrix((X_, Y_, Z_)).transposed().to_4x4(); return Matrix.Translation((s * .090, -.004, 1.522)) @ R
+    def epa_pt(s, lz, lx, off=0.0):                 # a point on the TOP of shell s: lz = distance out, lx = front(-)/back(+)
+        rx, ry, dx, dy = ring_at(EPA, lz); k = max(0.0, 1 - abs(lx / rx) ** 3) ** (1 / 3)
+        return epa_M(s) @ Vector((lx, dy + ry * k + off, lz))
+    for s in (-1, 1):
+        torso.mark().loft(EPA, jer, seg=20, n=2.7, tex=JERSEY_UV).xform(epa_M(s))
     torso = torso.done()
-    Part('Midriff', (0, 0, 1.05), torso).loft(MID, und, seg=24, n=TN, cap0=False, cap1=False).done()
+    Part('Midriff', (0, 0, 1.05), torso).loft(MID, und, seg=28, n=TN, cap0=False, cap1=False).done()
 
     def chest(u, v, back, x0, z0, z1, off):
         x = (u - .5) * 2 * x0 * (-1 if back else 1); z = z0 + v * (z1 - z0)
         rx, ry, dx, dy = ring_at(BODY, z)
         y = (ry + off) * (1 - abs(x / rx) ** TN) ** (1 / TN)
-        return Vector((x, y if back else -y, z))
+        return Vector((x, dy + y if back else dy - y, z))
     Part('NumFront', (0, 0, 1.33), torso, uv=True).patch(lambda u, v: chest(u, v, False, .150, 1.190, 1.430, .005), 6, 6, nf, (0, -1, 0)).done()
     Part('NumBack', (0, 0, 1.33), torso, uv=True).patch(lambda u, v: chest(u, v, True, .165, 1.180, 1.440, .005), 6, 6, nb, (0, 1, 0)).done()
-
-    Part('NameBack', (0, 0, 1.47), torso, uv=True).patch(lambda u, v: chest(u, v, True, .165, 1.444, 1.499, .006), 6, 2, nameb, (0, 1, 0)).done()
+    Part('NameBack', (0, 0, 1.47), torso, uv=True).patch(lambda u, v: chest(u, v, True, .160, 1.446, 1.498, .006), 6, 2, nameb, (0, 1, 0)).done()
     for s, sd in ((1, 'L'), (-1, 'R')):               # small numbers on top of the shoulder pads
-        rm = Euler((0, s * 0.30, 0)).to_matrix()
-        def shn(u, v, s=s, rm=rm):
-            x, y = (u - .5) * .105, (v - .5) * .105 - .03
-            return Vector((s * .258, 0, 1.462)) + rm @ Vector((x, y, .078 * 1.035 * math.sqrt(max(0, 1 - (x / .112) ** 2 - (y / .168) ** 2))))
-        Part('NumSh' + sd, (s * .258, 0, 1.52), torso, uv=True).patch(shn, 4, 4, nf, (0, 0, 1)).done()
+        Part('NumSh' + sd, tuple(epa_pt(s, .12, 0, .01)), torso, uv=True).patch(
+            lambda u, v, s=s: epa_pt(s, .07 + (u if s > 0 else 1 - u) * .10, (v - .5) * .11 * (1 if s > 0 else 1), .004), 4, 4, nf, (0, 0, 1)).done()
     nr = Part('NeckRoll', (0, .10, 1.57), torso)
-    pts = [(.138 * math.cos(a), .018 + .13 * math.sin(a), 1.570 - .012 * abs(math.cos(a))) for a in np.linspace(-0.25, PI + 0.25, 15)]
+    pts = [(.138 * math.cos(a), .018 + .13 * math.sin(a), 1.572 - .012 * abs(math.cos(a))) for a in np.linspace(-0.25, PI + 0.25, 15)]
     nr.tube(pts, [.018, .034] + [.043] * 11 + [.034, .018], pad, seg=10, squash=(1, 0.85), up=(0, 0, 1)).done()
 
     rp = Part('RibPads', (0, 0, 1.15), torso)
@@ -340,10 +350,20 @@ def player():
     HS = Matrix.Translation((0, 0, -.025)) @ Matrix.Translation((0, 0, 1.60)) @ Matrix.Scale(1.13, 4) @ Matrix.Translation((0, 0, -1.60))   # big arcade helmet
     hpv = lambda q: tuple(HS @ Vector(q))
     head = Part('Head', (0, 0, 1.50), torso)
-    head.loft([(1.46, .060, .062), (1.63, .056, .060)], skin, c=(0, .005), seg=12)
-    head.sph((0, -.005, 1.675), (.098, .108, .115), skin, seg=18)
-    head.sph((0, -.112, 1.668), (.014, .014, .02), skin, seg=8)                                      # nose
-    for s in (-1, 1): head.sph((s * .036, -.099, 1.698), (.015, .008, .011), eye, seg=8)
+    head.loft([(1.46, .070, .068), (1.55, .066, .064, 0, .004), (1.63, .060, .060, 0, .01)], skin, c=(0, .005), seg=14)       # neck
+    # the face: a jaw that comes forward to the chin, cheekbones, a rounded skull
+    HEADR = [(1.585, .020, .018, 0, -.068), (1.592, .048, .040, 0, -.060), (1.612, .070, .070, 0, -.034), (1.642, .084, .094, 0, -.014),
+             (1.678, .093, .106, 0, -.005), (1.712, .095, .108), (1.744, .089, .101, 0, .005), (1.770, .072, .084, 0, .008), (1.787, .042, .052, 0, .008), (1.793, .012, .014, 0, .008)]
+    head.loft(HEADR, skin, seg=22, n=2.15)
+    head.sph((0, -.097, 1.708), (.074, .016, .012), skin, seg=12)                                  # brow
+    head.sph((0, -.110, 1.668), (.015, .016, .023), skin, seg=10).sph((0, -.116, 1.652), (.020, .010, .009), skin, seg=8)   # nose
+    for s in (-1, 1):
+        head.sph((s * .034, -.097, 1.690), (.017, .008, .0105), ewhite, seg=10)                      # eyes
+        head.sph((s * .033, -.1035, 1.690), (.0075, .004, .0078), eye, seg=8)
+        head.sph((s * .036, -.1045, 1.7135), (.020, .0045, .0045), eye, seg=8, rot=(0, s * .18, 0))  # eyebrows
+        head.sph((s * .066, -.083, 1.655), (.022, .014, .018), skin, seg=8)                          # cheeks
+        head.sph((s * .093, .004, 1.680), (.012, .024, .030), skin, seg=8)                           # ears
+    head.sph((0, -.101, 1.627), (.022, .0045, .0035), eye, seg=8)                                   # mouth
     C, RAD = Vector((0, .01, 1.70)), Vector((.138, .160, .147))
     SQ = .80                                         # under 1 = flatter sides, so the shell is less of a ball
     tl = math.radians(12); d = Vector((0, -math.cos(tl), -math.sin(tl))); e1 = Vector((1, 0, 0)); e2 = d.cross(e1)
@@ -369,8 +389,7 @@ def player():
     def ell(al, z, s=1.0):                           # a point on the helmet: al = angle round from the front, z = height
         zz = max(-1, min(1, (z - C.z) / (RAD.z * s))); r = math.sqrt(1 - zz * zz)
         return Vector((RAD.x * s * r * math.sin(al), C.y - RAD.y * s * r * math.cos(al), z))
-    # facemask: three bars that sweep up to the temples, two uprights
-    def bar(z0, z1, r=.0086):
+    def bar(z0, z1, r=.0086):                        # facemask: three bars that sweep up to the temples, two uprights
         pts = []
         for a in np.linspace(-1, 1, 17):
             al = a * math.radians(100); w = abs(a) ** 2.6
@@ -383,8 +402,7 @@ def player():
     for s in (-1, 1): head.sph((s * .1215, .035, 1.630), (.007, .019, .019), eye, seg=10)          # ear holes
     head.tube([tuple(hp(rim(a) * 1.04, a, 1.012)) for a in np.linspace(math.radians(52), math.radians(128), 9)], .0095, strap, seg=6)   # forehead bumper
     head.tube([(.062 * math.sin(a), C.y + RAD.y * 1.0 * math.cos(a * .42), 1.636) for a in np.linspace(-1.2, 1.2, 7)], .0095, strap, seg=6)   # neck bumper
-    # chin strap
-    head.sph((0, -.086, 1.586), (.04, .022, .024), strap, seg=10)
+    head.sph((0, -.086, 1.586), (.04, .022, .024), strap, seg=10)                                    # chin strap
     for s in (-1, 1): head.tube([(s * .03, -.09, 1.588), (s * .075, -.078, 1.60), (s * .108, -.042, 1.628)], .009, strap, seg=6, squash=(1, .45), up=(0, 0, 1))
     head = head.xform(HS).done()
 
@@ -402,38 +420,56 @@ def player():
     vz = Part('Visor', hpv((0, -.14, 1.71)), head)
     vz.patch(lambda u, v: ell((u - .5) * math.radians(128), 1.668 + v * .086, 0.975), 12, 3, visor, (0, -1, 0), uv=False).xform(HS).done()
 
-    # ---- arms
+    # ---- arms: deltoid under the pad, biceps in front, an elbow that overlaps so bending never opens a gap
     for s, sd in ((1, 'L'), (-1, 'R')):
         c = (s * .30, 0)
+        UA = [(1.095, .040, .044), (1.115, .064, .068), (1.17, .076, .080, 0, -.002), (1.24, .086, .092, s * .002, -.007), (1.31, .092, .098, s * .004, -.008),
+              (1.38, .100, .104, s * .008, -.002), (1.44, .096, .100, s * .004, .002), (1.475, .062, .066)]
         ua = Part('UpperArm' + sd, (s * .30, 0, 1.42), torso, uv=True)
-        ua.loft([(1.13, 0.0737, 0.0762), (1.16, 0.0813, 0.0838), (1.30, 0.0953, 0.0991), (1.42, 0.0889, 0.0914)], skin, c=c, seg=14)
-        ua.loft([(1.322, 0.0965, 0.1016), (1.330, 0.1054, 0.1105), (1.40, 0.1080, 0.1130), (1.455, 0.0889, 0.0965)], jer, c=c, seg=14, tex=JERSEY_UV)
+        ua.loft(UA, skin, c=c, seg=16)
+        SL = [(1.318, .098, .104, s * .004, -.008), (1.326, .106, .112, s * .004, -.007), (1.40, .110, .114, s * .008, -.002), (1.458, .098, .102, s * .004, .002), (1.478, .070, .074)]
+        ua.loft(SL, jer, c=c, seg=16, cap0=False, tex=JERSEY_UV)
         for z0, z1 in ((1.334, 1.350), (1.360, 1.372)):      # sleeve stripes
-            ua.loft([(z, .1054 + .004 + (z - 1.33) * .037, .1105 + .004 + (z - 1.33) * .036) for z in (z0, z1)], trim, c=c, seg=14, cap0=False, cap1=False)
+            ua.loft([(z,) + tuple(v + (.004 if i < 2 else 0) for i, v in enumerate(ring_at(SL, z))) for z in (z0, z1)], trim, c=c, seg=16, cap0=False, cap1=False)
         ua = ua.done()
-        Part('TeeSleeve' + sd, (s * .30, 0, 1.30), ua).loft([(1.180, 0.0864, 0.0889), (1.188, 0.0927, 0.0953), (1.30, 0.1035, 0.1073), (1.36, 0.1035, 0.1086)], und, c=c, seg=14, cap0=False, cap1=False).done()
+        Part('TeeSleeve' + sd, (s * .30, 0, 1.30), ua).loft([(1.200, .084, .089, s * .002, -.006), (1.208, .091, .096, s * .002, -.007), (1.30, .097, .103, s * .004, -.008), (1.33, .099, .105, s * .004, -.008)], und, c=c, seg=16, cap0=False, cap1=False).done()
         fa = Part('Forearm' + sd, (s * .30, 0, 1.14), ua)
-        fa.sph((c[0], 0, 1.14), (.080, .083, .078), skin, seg=12)
-        fa.loft([(.895, 0.0525, 0.0561), (.91, 0.0561, 0.0598), (1.05, 0.0805, 0.0830), (1.14, 0.0756, 0.0781)], skin, c=c, seg=14)
-        fa.sph((c[0], -.004, .842), (.046, .070, .082), glove, seg=12).sph((c[0] - s * .016, -.062, .870), (.022, .028, .040), glove, seg=8, rot=(0.5, 0, 0))
+        fa.sph((c[0], .004, 1.138), (.068, .072, .066), skin, seg=14)                                 # elbow
+        FA = [(.892, .046, .048), (.905, .050, .052), (.96, .058, .061, 0, -.002), (1.03, .070, .073, s * .002, -.004), (1.09, .076, .078, s * .003, -.004), (1.14, .066, .068), (1.165, .040, .042)]
+        fa.loft(FA, skin, c=c, seg=16)
+        # gloved hand: palm faces the leg, four curled fingers and a thumb
+        x0 = c[0]
+        fa.loft([(.808, .022, .040), (.822, .027, .050), (.86, .030, .054), (.885, .033, .050), (.902, .036, .046)], glove, c=(x0, -.004), seg=12, n=2.6)
+        for y, L in ((-.033, .95), (-.011, 1.0), (.011, .96), (.032, .84)):
+            fa.tube([(x0 + s * .002, y, .818), (x0 - s * .002, y, .818 - .030 * L), (x0 - s * .012, y * .96, .818 - .052 * L), (x0 - s * .026, y * .92, .818 - .060 * L)], [.0122, .0118, .0112, .0102], glove, seg=6)
+        fa.tube([(x0 - s * .016, -.040, .872), (x0 - s * .030, -.056, .850), (x0 - s * .038, -.060, .826), (x0 - s * .040, -.054, .808)], [.0135, .0128, .0118, .0105], glove, seg=6)
         fa = fa.done()
-        Part('Wristband' + sd, (s * .30, 0, .93), fa).loft([(.898, 0.0598, 0.0634), (.904, 0.0659, 0.0695), (.956, 0.0720, 0.0756), (.962, 0.0647, 0.0683)], band, c=c, seg=14, cap0=False, cap1=False).done()
+        Part('Wristband' + sd, (s * .30, 0, .93), fa).loft([(.900, .053, .055), (.906, .058, .060), (.952, .064, .067, 0, -.002), (.958, .059, .062, 0, -.002)], band, c=c, seg=16, cap0=False, cap1=False).done()
 
-    # ---- legs
+    # ---- legs: quads in front, calves behind, cleats with a white sole and laces
     for s, sd in ((1, 'L'), (-1, 'R')):
         c = (s * .112, 0)
-        TH = [(.455, .068, .072), (.47, .080, .084), (.54, .088, .096), (.66, .104, .114), (.80, .118, .130), (.90, .118, .130), (.935, .088, .10)]
+        TH = [(.455, .062, .066), (.47, .074, .078), (.52, .086, .092, 0, -.004), (.60, .100, .110, s * .004, -.010), (.70, .112, .124, s * .008, -.010),
+              (.80, .120, .130, s * .006, -.006), (.90, .118, .130), (.935, .090, .10)]
         th = Part('Thigh' + sd, (s * .112, 0, .90), hips, uv=True)
-        th.loft(TH, pan, c=c, seg=16, tex=PANTS_UV)
-        th.sph((c[0], -.064, .535), (.05, .032, .06), pan, seg=10, tex=PANTS_UV)            # knee pad
-        th.sph((c[0], -.088, .72), (.06, .032, .11), pan, seg=10, tex=PANTS_UV)               # thigh pad
+        th.loft(TH, pan, c=c, seg=18, tex=PANTS_UV)
+        th.sph((c[0], -.066, .530), (.052, .030, .058), pan, seg=10, tex=PANTS_UV)            # knee pad
+        th.sph((c[0] + s * .004, -.094, .72), (.060, .030, .11), pan, seg=10, tex=PANTS_UV)    # thigh pad
         a0 = 0 if s > 0 else PI
         th.patch(lambda u, v, a0=a0, c=c: surf(TH, c, 2, a0 + (u - .5) * .42, .468 + v * .43, .004), 2, 8, pstr, (s, 0, 0), uv=False)
         th = th.done()
         sh = Part('Shin' + sd, (s * .112, 0, .49), th, uv=True)
-        sh.sph((c[0], 0, .49), (.076, .08, .072), pan, seg=12, tex=PANTS_UV)                 # knee
-        sh.loft([(.07, .054, .058), (.10, .054, .058), (.25, .070, .078, 0, .008), (.38, .086, .094, 0, .014), (.47, .074, .078), (.50, .066, .068)], sock, c=c, seg=14)
-        sh.loft([(0, .052, .135, 0, -.052), (.012, .060, .146, 0, -.052), (.045, .062, .148, 0, -.052), (.078, .056, .12, 0, -.038), (.105, .050, .068, 0, -.004), (.115, .042, .055)], shoe, c=c, seg=14, n=2.4)
+        sh.sph((c[0], -.004, .49), (.076, .080, .072), pan, seg=14, tex=PANTS_UV)               # knee, still in the pants
+        sh.loft([(.085, .046, .050), (.13, .049, .054, 0, .004), (.20, .060, .068, 0, .012), (.29, .075, .086, 0, .020), (.36, .078, .088, 0, .016), (.44, .072, .076, 0, .006), (.47, .068, .070), (.50, .060, .062)], sock, c=c, seg=16)
+        SHOE = [(0, .034, .040, 0, .050), (.022, .046, .056, 0, .060), (.07, .052, .068, 0, .072), (.13, .054, .058, 0, .062), (.19, .056, .044, 0, .048),
+                (.245, .052, .034, 0, .038), (.285, .040, .024, 0, .030), (.300, .022, .014, 0, .026)]
+        R = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0))).to_4x4()            # loft axis (heel to toe) -> forward (-Y), ring "y" -> up
+        sh.mark().loft(SHOE, shoe, c=(c[0], 0), seg=16, n=2.5).xform(Matrix.Translation((0, .088, 0)) @ R)
+        SOLE = [(0, .036, .010, 0, .010), (.02, .048, .011, 0, .010), (.15, .054, .011, 0, .009), (.27, .050, .011, 0, .010), (.302, .030, .010, 0, .012)]
+        sh.mark().loft(SOLE, pad, c=(c[0], 0), seg=14, n=3.0).xform(Matrix.Translation((0, .090, 0)) @ R)
+        for k in range(4):                                                   # laces across the top of the foot
+            yk = -.020 - k * .026; zk = .118 - k * .016
+            sh.tube([(c[0] - .024, yk, zk - .004), (c[0], yk - .002, zk + .002), (c[0] + .024, yk, zk - .004)], .0045, strap, seg=5)
         sh.done()
     export('player')
 
