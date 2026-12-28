@@ -10,6 +10,11 @@
 <meta name="theme-color" content="#170a2c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BB Controller">
+<meta name="theme-color" content="#170a2c">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="description" content="Turn your phone into the controller for the Babcock Branches games.">
 <style>
 :root{--u:min(1vh,.47vw);--night:#170a2c;--plum:#3a1d63;--plum-l:#6a4aa0;--slime:#b6ff3c;--cream:#f6e7c8}
@@ -279,7 +284,16 @@ window.PAD_ART = [];
   // ----- phone manners -----
   function awake(){ try{ if(navigator.wakeLock && !document.hidden && state === 'pad') navigator.wakeLock.request('screen').catch(function(){}); }catch(e){} }
   function full(){ try{ var d = document.documentElement, r = d.requestFullscreen || d.webkitRequestFullscreen; if(r && !document.fullscreenElement){ var q = r.call(d), after = function(){ try{ if(screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){}); }catch(e){} }; if(q && q.then) q.then(after).catch(function(){}); else after(); } }catch(e){} }
-  $('bFull').addEventListener('click', function(){ if(document.fullscreenElement){ try{ document.exitFullscreen(); }catch(e){} } else full(); });
+  var noAuto = false, canFull = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen), isFull = function(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); };
+  $('bFull').addEventListener('click', function(e){ e.stopPropagation(); if(isFull()){ noAuto = true; try{ (document.exitFullscreen || document.webkitExitFullscreen).call(document); }catch(x){} } else { noAuto = false; full(); } });
+  // The controller goes full screen by itself on the first touch (browsers only allow it from a touch), and again after a rotate or reconnect drops it.
+  ['touchend', 'pointerup', 'click'].forEach(function(ev){ document.addEventListener(ev, function(e){ if(noAuto || !canFull || isFull() || $('pad').hidden) return; if(e.target && e.target.closest && e.target.closest('#bFull')) return; full(); }, true); });
+  // iPhones cannot go full screen from a web page: offer the Home Screen way once.
+  (function(){ var ios = /iPhone|iPod/.test(navigator.userAgent), alone = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches); var seen = false; try{ seen = localStorage.getItem('bb-pad-tip') === '1'; }catch(x){}
+    if(canFull || alone || !ios || seen) return; var t = document.createElement('div'); t.id = 'iosTip'; t.innerHTML = 'For full screen on iPhone: tap <b>Share</b>, then <b>Add to Home Screen</b>, and open the controller from there. <button type="button">OK</button>';
+    t.style.cssText = 'position:fixed;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;max-width:92vw;background:#fff7e0;color:#2a1640;font:600 13px/1.35 system-ui,sans-serif;padding:8px 12px;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.6);text-align:center';
+    t.querySelector('button').style.cssText = 'margin-left:8px;font:700 13px system-ui;padding:4px 12px;border-radius:999px;border:0;background:#b6ff3c;color:#1a0d2e';
+    t.querySelector('button').addEventListener('click', function(e){ e.stopPropagation(); try{ localStorage.setItem('bb-pad-tip', '1'); }catch(x){} t.remove(); }); document.body.appendChild(t); })();
   document.addEventListener('visibilitychange', function(){ if(document.hidden){ tilt = [0, 0]; if(conn && conn.open){ try{ conn.send([0, 0, 0, 0, 0]); sent = '0,0,0,0,0'; }catch(e){} } } else { awake(); if(state === 'pad' && peer && (!conn || !conn.open)) again(); } });
   window.addEventListener('orientationchange', function(){ centre = null; tilt = [0, 0]; push(); }); window.addEventListener('resize', push);
   ['contextmenu', 'selectstart', 'dblclick', 'gesturestart', 'gesturechange'].forEach(function(ev){ document.addEventListener(ev, function(e){ if(e.target.id !== 'codeIn') e.preventDefault(); }); });
