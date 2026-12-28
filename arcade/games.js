@@ -12,7 +12,10 @@
               With no logo or case, the cabinet shows the title in neon instead (logoInShot: true skips that
               when the shot already shows the logo)
      players- optional, e.g. '1-2 players'
-   Then put  <script src="../arcade/back.js"></script>  before </body> in the game's page so it gets the "◀ Arcade" button. */
+   Then put  <script src="../arcade/back.js"></script>  before </body> in the game's page so it gets the "◀ Arcade" button
+   and the "Phone" button (any phone can be the controller). Two more steps for every new game:
+     - add a line for it to GAMES in arcade/phone.js (its keys if it does not read game controllers, tilt if it steers);
+     - add its phone-controller picture prompts to the Drive doc (see arcade/pad-art/README.md). */
 window.ARCADE_GAMES = [
   { title: 'Friday Night Thunder', url: '../friday-night-thunder/', logo: '../friday-night-thunder/art/logo.webp', shot: 'shots/friday-night-thunder.jpg?v=2', genre: 'Action', players: '1-4 players', isNew: true,
     blurb: 'Hometown high school football. Build teams, players and playbooks, lay big hits with the hit stick, and run a whole season.' },

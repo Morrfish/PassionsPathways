@@ -12,7 +12,8 @@
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" href="art/icon-48.png?v=3">
 <link rel="apple-touch-icon" href="art/icon-180.png?v=3">
-<link rel="stylesheet" href="pad.css?v=3">
+<link rel="manifest" href="manifest.webmanifest?v=1">
+<link rel="stylesheet" href="pad.css?v=4">
 </head>
 <body>
 <main id="join">
@@ -42,6 +43,7 @@
     <span id="gname"></span>
     <span id="dot" aria-hidden="true"></span>
     <button id="lay" type="button" aria-label="Change the controller layout">Layout</button>
+    <button id="full" type="button" hidden aria-label="Fill the whole screen">Full screen</button>
     <button id="gear" type="button">Settings</button>
   </header>
   <div id="stage"></div>
@@ -60,6 +62,11 @@
   </div>
 </div>
 
-<script src="pad.js?v=3"></script>
+<div id="fstip" hidden role="dialog" aria-modal="true" aria-labelledby="fstipT">
+  <div class="lcard"><h2 id="fstipT">Full screen on iPhone</h2>
+    <p>iPhones only let a page fill the screen when it is opened from the home screen. Tap the Share button, then <b>Add to Home Screen</b>, and open <b>Controller</b> from there. Type the code again and it fills the whole screen.</p>
+    <div class="lrow"><button id="fstipX" type="button">OK</button></div></div>
+</div>
+<script src="pad.js?v=5"></script>
 </body>
 </html>

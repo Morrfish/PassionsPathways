@@ -22,20 +22,28 @@
   /* ================================================================ pictures (pad/art). Every control is first drawn with CSS
      alone, so the controller works at once; when all the pictures of a layout have arrived they are put on together.
      A picture that fails to load is simply left out and that control keeps its CSS look. */
-  var ART = new URL('art/', location.href).href, AV = '?v=3', NOART = Q.has('noart'), artSt = {}, artCb = {}, artImg = {};
-  function artUrl(n) { return ART + n + '.webp' + AV; }
+  var ART = new URL('art/', location.href).href, AV = '?v=3', NOART = Q.has('noart'), artSt = {}, artCb = {}, artImg = {}, artSrc = {};
+  /* a game can send its own pictures (cfg.art: a folder address ending in /). Any picture it does not have falls back to the
+     standard one in pad/art. The Morrfish Arcade join screen (?b=arcade) has its own background the same way. */
+  var BRAND = Q.get('b') === 'arcade' ? 'arcade' : '', GART = '', BRAND_ART = BRAND ? { 'bg-join': new URL('../../arcade/pad-art/arcade-join.webp', location.href).href } : {};
+  function akey(n) { return GART + '|' + n; }
+  function srcs(n) { var l = []; if (GART) l.push(GART + n + '.webp'); if (BRAND_ART[n]) l.push(BRAND_ART[n]); l.push(ART + n + '.webp' + AV); return l; }
   function artLoad(n, cb) {
-    if (NOART || artSt[n] === 1) { cb(); return; }
-    if (artSt[n] === 2) { if (now() - artImg[n] < 15000) { cb(); return; } delete artSt[n]; }      // failed a moment ago: do not hammer; later, try again
-    if (artCb[n]) { artCb[n].push(cb); return; }
-    artCb[n] = [cb];
-    var im = new Image(), done = function (ok) { if (!artCb[n]) return; artSt[n] = ok ? 1 : 2; artImg[n] = ok ? im : now(); var l = artCb[n]; delete artCb[n]; l.forEach(function (f) { f(); }); };
-    im.onload = function () { done(im.naturalWidth > 0); }; im.onerror = function () { done(false); };
-    im.src = artUrl(n);
+    var k = akey(n);
+    if (NOART || artSt[k] === 1) { cb(); return; }
+    if (artSt[k] === 2) { if (now() - artImg[k] < 15000) { cb(); return; } delete artSt[k]; }      // failed a moment ago: do not hammer; later, try again
+    if (artCb[k]) { artCb[k].push(cb); return; }
+    artCb[k] = [cb];
+    var list = srcs(n), done = function (ok, im) { if (!artCb[k]) return; artSt[k] = ok ? 1 : 2; artImg[k] = ok ? im : now(); var l = artCb[k]; delete artCb[k]; l.forEach(function (f) { f(); }); };
+    (function next(i) {
+      if (i >= list.length) { done(false); return; }
+      var im = new Image(); im.onload = function () { if (im.naturalWidth > 0) { artSrc[k] = list[i]; done(true, im); } else next(i + 1); }; im.onerror = function () { next(i + 1); };
+      im.src = list[i];
+    })(0);
   }
   function artAll(list, cb) { var left = list.length; if (!left) { cb(); return; } list.forEach(function (n) { artLoad(n, function () { if (!--left) cb(); }); }); }
-  function has(n) { return artSt[n] === 1; }
-  function css(n) { return 'url("' + artUrl(n) + '")'; }
+  function has(n) { return artSt[akey(n)] === 1; }
+  function css(n) { return 'url("' + (artSrc[akey(n)] || srcs(n)[srcs(n).length - 1]) + '")'; }
   /* items: [element, picture, pressed picture (optional), class to add (default "pic"), CSS variable (default --img)] */
   function dress(root, items, then) {
     if (NOART) return;
@@ -449,6 +457,8 @@
     var before = wantView() + '|' + JSON.stringify([cfg.pad, cfg.wheel, cfg.bass]);
     if (forced && m.playing === false) m.playing = true; else forced = false;
     if (m.playing !== cfg.playing) manualMenu = false;
+    var ga = typeof m.art === 'string' && /^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)[:\/])[^"'()\\\s]+\/$/.test(m.art) ? m.art : '';
+    if (ga !== GART) { GART = ga; view = ''; }
     cfg = m; if (!cfg.layout) cfg.layout = 'gamepad';
     document.documentElement.style.setProperty('--pc', /^#[0-9a-f]{3,8}$/i.test(m.color || '') ? m.color : '#3fb8ff');
     $('pnum').textContent = 'P' + (m.player || '?'); badge($('pnum'), m.player); gameText();
@@ -485,9 +495,25 @@
     if (c.length !== 4) { jmsg('Type the 4 letters shown on the game screen.', true); $('code').focus(); return; }
     code = c; store('mackpad-name', $('name').value.trim().slice(0, 12)); store('mackpad-code', { c: c, t: Date.now() });
     want = true; everJoined = false; t0 = Date.now(); view = ''; $('go').disabled = true; jmsg('Connecting to ' + c + '...');
-    try { var d = document.documentElement; if (!Q.has('nofs') && matchMedia('(pointer:coarse)').matches && d.requestFullscreen && !document.fullscreenElement) { var fp = d.requestFullscreen({ navigationUI: 'hide' }); if (fp && fp.catch) fp.catch(function () { }); } } catch (e) { }
+    goFull();
     wake(); attempt();
   }
+  /* full screen. Android and iPad: asked for on Connect, again on the first tap after it was left (a swipe, or the page
+     joined again by itself after a reload, which cannot ask without a tap), and with the Full screen button. iPhone
+     pages cannot go full screen: the button explains Add to Home Screen, where the manifest opens it full screen. */
+  var FSD = document.documentElement, canFS = !!(FSD.requestFullscreen || FSD.webkitRequestFullscreen), touchy = matchMedia('(pointer:coarse)').matches;
+  var standalone = (window.matchMedia && (matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches)) || navigator.standalone === true;
+  function isFull() { return !!(document.fullscreenElement || document.webkitFullscreenElement) || standalone; }
+  function goFull() {
+    if (Q.has('nofs') || !touchy || isFull() || !canFS) return;
+    try { var fp = FSD.requestFullscreen ? FSD.requestFullscreen({ navigationUI: 'hide' }) : FSD.webkitRequestFullscreen(); if (fp && fp.catch) fp.catch(function () { }); } catch (e) { }
+  }
+  function fullBtn() { var b = $('full'); if (b) b.hidden = Q.has('nofs') || !touchy || isFull(); }
+  ['fullscreenchange', 'webkitfullscreenchange', 'resize'].forEach(function (n) { (n === 'resize' ? window : document).addEventListener(n, fullBtn); });
+  ['touchend', 'click'].forEach(function (n) { $('pad').addEventListener(n, function (e) { if (joined && !(e.target.closest && e.target.closest('#full,#gear,#lay'))) goFull(); }, true); });
+  onTap($('full'), function () { if (canFS) goFull(); else $('fstip').hidden = false; });
+  onTap($('fstipX'), function () { $('fstip').hidden = true; });
+  fullBtn();
   $('jform').addEventListener('submit', join);
   $('code').addEventListener('input', function () { helper('point'); var v = this.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); if (v !== this.value) this.value = v; if (v.length === 4 && !$('name').value) $('name').focus(); });
   $('lostRetry').addEventListener('click', function () { t0 = Date.now(); attempt(); });
@@ -532,6 +558,13 @@
   if (qc) { $('code').value = qc; jmsg('Tap Connect to join the game ' + qc + '.'); }
   else if (lastC && lastC.c && Date.now() - lastC.t < 6 * 3600e3) $('code').value = lastC.c;
   if (Q.get('n')) $('name').value = Q.get('n').slice(0, 12);
+  /* the Morrfish Arcade sends phones to this same page with ?b=arcade: name the arcade on the join screen */
+  if (BRAND === 'arcade') {
+    document.title = 'Phone Controller: Morrfish Arcade';
+    var bh = document.querySelector('#join h1'), bf = document.querySelector('#join .fine');
+    if (bh) bh.innerHTML = 'Morrfish <span>Arcade</span>';
+    if (bf) bf.textContent = 'On the game, tap the Phone button at the top (or press F2) to see the code. Your name is only shown on that game screen.';
+  }
   window.MackPadPhone = { state: function () { return { joined: joined, view: view, player: cfg.player, code: code, mask: mask(), axes: axes.slice(), tilt: tilt.val, game: cfg.game, base: baseLayout(), art: !!(stage.firstChild && stage.firstChild.classList && stage.firstChild.classList.contains('art')), skin: view === 'bass' ? skinNow() : '', pics: document.querySelectorAll('#stage .pic').length }; }, art: function () { return JSON.parse(JSON.stringify(artSt)); } };
   /* get the pictures of the layout most likely to be next while the player is still typing the code */
   if (!NOART) setTimeout(function () { artAll(['badge-cyan', 'courtnee-ok', 'bg-pad', 'stick-base', 'stick-top', 'btn-a', 'btn-b', 'btn-x', 'btn-y', 'pill', 'shoulder'], function () { }); }, 600);
