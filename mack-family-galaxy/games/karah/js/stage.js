@@ -155,12 +155,14 @@
     var star = KG.Band.make(me.id, { star: true }); star.slot = "star"; band.push(star);
     if (opts.rival) { rival = KG.Band.make(opts.rival, {}); rival.slot = "rival"; band.push(rival); }
     // keep Karah near the front when someone else is the star
-    var others = fam.filter(function (c) { return c.id !== me.id; });
+    // Rick drums until he is unlocked as a player (KG.rickDrums): then he is behind the kit, not in the line of guitars
+    var rickDrums = KG.rickDrums(me.id) && KG.Band.canDrum("rick");
+    var others = fam.filter(function (c) { return c.id !== me.id && !(rickDrums && c.id === "rick"); });
     others.sort(function (a, b) { return (a.id === "karah" ? -1 : 0) - (b.id === "karah" ? -1 : 0); });
     others.forEach(function (c) { band.push(KG.Band.make(c.id, {})); });
-    // the drummer: Gus the Gremlin (he drums in the story's encore), or DJ Yeti when Gus is busy
+    // the drummer: Rick at first; once Rick is out front it is Gus the Gremlin, or DJ Yeti when Gus is busy
     var busy = {}; busy[me.id] = busy[opts.rival || ""] = 1;
-    drummer = KG.Band.drummer(busy.gremlin ? (busy.yeti ? "alien" : "yeti") : "gremlin"); band.push(drummer);
+    drummer = KG.Band.drummer(rickDrums ? "rick" : busy.gremlin ? (busy.yeti ? "alien" : "yeti") : "gremlin"); band.push(drummer);
     band.forEach(function (m) { bandGroup.add(m.root); });
     St.clip = "Idle";
     St.layoutBand();
@@ -211,7 +213,8 @@
     var mates = band.filter(function (m) { return !m.slot && !m.drummer; });
     var fyF = floorY(FRONTZ), E = star.ext, sL = E.l * starPx, sR = E.r * starPx;
     // the drummer: on the riser in the gap at the player's left shoulder; on a tall screen up behind the player's head
-    var dh = starPx * (portrait ? 0.4 : 0.42), dw = dh * 0.95, dAbove = portrait, dgap = dAbove ? 0 : dw * 0.8;
+    // (Rick is family: his kit is a size bigger than a rival's, and stands clear of the player's hair)
+    var dRick = drummer && drummer.id === "rick", dh = starPx * (portrait ? (dRick ? 0.46 : 0.4) : (dRick ? 0.52 : 0.42)), dw = dh * 0.95, dAbove = portrait, dgap = dAbove ? 0 : dw * (dRick ? 0.92 : 0.8);
     // one try: band-mates `s` times the player's size, nL of them on the left. Returns { k: how squeezed, at: [...] } or null
     function tryOut(s, nL) {
       var base = s * starPx, rise = base * (portrait ? 0.62 : 0.2), zB = zAt(fyF - rise), fyB = floorY(zB), k = 0, at = [], side, worst = 0;

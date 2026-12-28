@@ -1,5 +1,5 @@
 // The band as illustrated 2D cut-outs. Whoever has drawn poses in tex/band.js (KG.BAND.pose for Karah, KG.BAND.poses
-// for everybody else, KG.BAND.opose for Karah's outfits, KG.BAND.drummer) is shown as those whole pictures; anybody
+// for everybody else, KG.BAND.opose for Karah's outfits, KG.BAND.drummer and KG.BAND.drummerRick) is shown as those whole pictures; anybody
 // without them is a paper puppet: a few flat pictures (body, instrument, strumming forearm) standing up on the 3D stage. tools/cut_band.py cuts the pieces and writes tex/band.js (KG.BAND),
 // which says where every piece goes in units of the body's height.
 (function () {
@@ -147,17 +147,24 @@
     m.pop = 1; m.opose = name;
   };
 
-  // the drummer: one of the rivals behind the drum kit, with two sticks
+  // the drawn drummers: three whole pictures each (both sticks up, right stick down, left stick down)
+  var DRAWN_DRUMMER = { gremlin: ["drummer", "tex/drummer-"], rick: ["drummerRick", "tex/drummer-rick-"] };
+  function drummerPics(id) {
+    var q = DRAWN_DRUMMER[id], F = q && !KG.Q.rig && D[q[0]] && D[q[0]].frames;
+    return F && F.length === 3 && KG.texURL(q[1] + 0) && KG.texURL(q[1] + 1) && KG.texURL(q[1] + 2) ? { frames: F, name: q[1] } : null;
+  }
+  Bd.canDrum = function (id) { return !!drummerPics(id); };
+  // the drummer: Rick (while he is not a player yet) or one of the rivals behind the drum kit, with two sticks
   Bd.drummer = function (id) {
     var H = (Bd.H[id] || 1.3) * (id === "yeti" ? 0.8 : 1), m = { id: id, drummer: true, H: H, mats: [], root: new T.Group(), rig: new T.Group(), ph: 0, hitL: 0, hitR: 0, bright: 0.9, kitH: 1.3 };
     var R = D.rival[id] || { w: 0.8 }, K = D.drums || { w: 1.2 }, kh = m.kitH;
     m.shadow = flat(shadowTex, kh * K.w * 1.1, 0.5); m.root.add(m.shadow);
     m.root.add(m.rig);
-    // drawn: Gus behind the kit in three pictures (both sticks up, right stick down, left stick down)
-    var DF = id === "gremlin" && !KG.Q.rig && D.drummer && D.drummer.frames, kw = K.w * kh;
-    if (DF && DF.length === 3 && KG.texURL("tex/drummer-0") && KG.texURL("tex/drummer-1") && KG.texURL("tex/drummer-2")) {
-      m.frames = DF.map(function (f, i) {
-        var fh = f.h * kw, o = pic(m, "tex/drummer-" + i, f.w * fh, fh, i * 0.1); o.position.x = (f.w / 2 - f.fx) * fh; o.position.y = fh / 2; o.visible = i === 0; m.rig.add(o);
+    // drawn: Gus or Rick behind the kit in three pictures
+    var DP = drummerPics(id), kw = K.w * kh;
+    if (DP) {
+      m.frames = DP.frames.map(function (f, i) {
+        var fh = f.h * kw, o = pic(m, DP.name + i, f.w * fh, fh, i * 0.1); o.position.x = (f.w / 2 - f.fx) * fh; o.position.y = fh / 2; o.visible = i === 0; m.rig.add(o);
         m.total = Math.max(m.total || 0, fh);
         return o;
       });
