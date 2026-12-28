@@ -32,6 +32,6 @@
     (document.body || document.documentElement).appendChild(bar);
     if (window.__arcadePhoneButton) window.__arcadePhoneButton();
   }
-  if (!window.__arcadePhone) { const s = document.createElement('script'); s.src = home + 'phone.js?v=1'; (document.head || document.documentElement).appendChild(s); }
+  if (!window.__arcadePhone) { const s = document.createElement('script'); s.src = home + 'phone.js?v=2'; (document.head || document.documentElement).appendChild(s); }
   if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
 })();
