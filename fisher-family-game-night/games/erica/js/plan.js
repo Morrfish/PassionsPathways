@@ -60,6 +60,11 @@ P.ITEMS = {
   toybox:{n:'Toy box', w:1, d:1, h:.5, b:function(b){ b.box('plain', 0xf2c400, 0, .25, 0, .85, .5, .6); b.box('plain', 0xba0c2f, 0, .52, 0, .9, .06, .65); b.sph('plain', 0x3a8ae0, .15, .62, 0, .14); b.box('plain', 0x4aa04a, -.2, .62, .1, .2, .14, .2); }},
   stairs:{n:'Stairs', w:1, d:3, h:0, stairs:1, b:function(b){ for(var i = 0; i < 10; i++){ var hh = (i + 1)*.28; b.box('plain', i % 2 ? WOOD : 0xa87848, 0, hh/2, 1.5 - (i + .5)*.3, .96, hh, .3); } b.box('plain', WD, -.47, 1.9, 0, .05, 1, 3); b.box('plain', WD, .47, 1.9, 0, .05, 1, 3); }}
 };
+// smooth furniture made in Blender (models/home.js, built by tools/blender/build_home.py). Each piece sits where the boxes above sit,
+// so footprints, bumping and the spots people use stay the same. A piece with no model is built from its boxes as before.
+var ITEM_COL = {couch:0x5a7fb0, kidbed:0x3a8ae0};
+Object.keys(P.ITEMS).forEach(function(k){ var d = P.ITEMS[k], boxes = d.b; d.boxes = boxes;
+  d.b = function(b, c){ if(b.bl && b.bl('home', k, {c:c || ITEM_COL[k] || 0xffffff})) return; boxes(b, c); }; });
 P.ITEM_ORDER = ['couch', 'armchair', 'tv', 'coffee', 'rug', 'table', 'chair', 'fridge', 'stove', 'sink', 'counter', 'bed', 'kidbed', 'dresser', 'shelf', 'desk', 'lamp', 'plant', 'toilet', 'tub', 'vanity', 'washer', 'piano', 'toybox', 'stairs'];
 P.foot = function(it){ var d = P.ITEMS[it.t]; return (it.r & 1) ? [d.d, d.w] : [d.w, d.d]; };
 
