@@ -10,9 +10,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-title" content="Mack Pad">
+<meta name="application-name" content="Mack Pad">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" id="mani" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="art/icon-48.png?v=3">
-<link rel="apple-touch-icon" href="art/icon-180.png?v=3">
-<link rel="stylesheet" href="pad.css?v=3">
+<link rel="icon" type="image/png" sizes="192x192" href="art/icon-192.png?v=4">
+<link rel="apple-touch-icon" sizes="180x180" href="art/apple-touch-180.png?v=4">
+<link rel="stylesheet" href="pad.css?v=4">
 </head>
 <body>
 <main id="join">
@@ -33,6 +38,11 @@
       <p id="jmsg" role="status" aria-live="polite"></p>
     </form>
     <p class="fine">On the game, open "Phone controller" to see the code. Your name is only shown on that game screen.</p>
+    <div id="fstip" hidden role="note">
+      <span>Tip: on an iPhone this can fill the whole screen.</span>
+      <button id="fstipHow" type="button">Show me how</button>
+      <button id="fstipX" type="button" aria-label="Close this tip">&#10005;</button>
+    </div>
   </div>
 </main>
 
@@ -42,6 +52,7 @@
     <span id="gname"></span>
     <span id="dot" aria-hidden="true"></span>
     <button id="lay" type="button" aria-label="Change the controller layout">Layout</button>
+    <button id="fsb" type="button" hidden aria-pressed="false" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fin" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="fout" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg><span>Full screen</span></button>
     <button id="gear" type="button">Settings</button>
   </header>
   <div id="stage"></div>
@@ -60,6 +71,22 @@
   </div>
 </div>
 
-<script src="pad.js?v=3"></script>
+<div id="fshelp" hidden role="dialog" aria-modal="true" aria-labelledby="fshelpT">
+  <div class="hcard">
+    <button id="fshelpX" type="button" aria-label="Close">&#10005;</button>
+    <h2 id="fshelpT">Fill the whole screen</h2>
+    <p id="fshelpLead">An iPhone only does this from the Home Screen. It takes a moment:</p>
+    <ol>
+      <li>Tap the <b>Share</b> button <svg class="shareico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg> in Safari.</li>
+      <li>Choose <b>Add to Home Screen</b>, then tap <b>Add</b>.</li>
+      <li>Open <b>Mack Pad</b> from your Home Screen.</li>
+    </ol>
+    <p id="fshelpNote" class="hnote"></p>
+    <button id="fshelpOk" type="button">OK</button>
+  </div>
+</div>
+<div id="toast" hidden role="status" aria-live="polite"></div>
+
+<script src="pad.js?v=4"></script>
 </body>
 </html>

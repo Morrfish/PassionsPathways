@@ -10,14 +10,14 @@
   function el(tag, cls, text, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 
-  var opts = load('mackpad-opts', {}), DEF = { layout: 'auto', steer: 'tilt', sens: 1, flip: false, vib: true, dpad: false, lefty: false, shake: false, skin: 'auto' };
+  var opts = load('mackpad-opts', {}), DEF = { layout: 'auto', steer: 'tilt', sens: 1, flip: false, vib: true, dpad: false, lefty: false, shake: false, skin: 'auto', orient: 'auto' };
   for (var k0 in DEF) if (opts[k0] === undefined) opts[k0] = DEF[k0];
   var token = load('mackpad-id', null); if (!token) { token = Math.random().toString(36).slice(2, 10) + Date.now().toString(36); store('mackpad-id', token); }
   if (Q.get('dev')) token += '-' + Q.get('dev').replace(/\W/g, '').slice(0, 8);            // for testing several controllers in one browser
   var cfg = { game: '', layout: 'gamepad', playing: true, player: 0, color: '#3fb8ff' };
   var LAYOUTS = ['auto', 'gamepad', 'wheel', 'bass'], LNAME = { auto: 'Auto', gamepad: 'Gamepad', wheel: 'Wheel', bass: 'Bass', menu: 'Menu' };
   var BASS_BTN = { 3: [2, 0, 1], 4: [4, 2, 0, 1], 5: [4, 2, 0, 1, 5] }, BASS_COL = ['#27d3c3', '#ff3f9a', '#ffc928', '#9a4dff', '#ff8a1f'];
-  var SKINS = ['auto', 'karah', 'felix', 'oliver', 'eli', 'laurel', 'rick', 'courtnee'], SKIN_NAME = ['Auto', 'Purple star', 'Lightning', 'Dragon', 'Wings', 'Heart', 'Flame', 'Keytar'];
+  var ORIENTS = ['auto', 'landscape', 'portrait'], SKINS = ['auto', 'karah', 'felix', 'oliver', 'eli', 'laurel', 'rick', 'courtnee'], SKIN_NAME = ['Auto', 'Purple star', 'Lightning', 'Dragon', 'Wings', 'Heart', 'Flame', 'Keytar'];
 
   /* ================================================================ pictures (pad/art). Every control is first drawn with CSS
      alone, so the controller works at once; when all the pictures of a layout have arrived they are put on together.
@@ -89,7 +89,7 @@
   var code = '', want = false, joined = false, everJoined = false, t0 = 0, attempting = false, attemptId = 0, retryT = 0, watchT = 0;
   var conn = null, pending = null, peer = null, chan = null, chanCode = '', curId = '', lastHost = 0, seq = 0;
   function hello(again) { return { t: 'hello', v: 1, id: token, name: $('name').value.trim().slice(0, 12), again: again ? 1 : 0 }; }
-  var userAgain = false;
+  var userAgain = false, autoTry = false;
   function loadScript(file, cb) { var s = document.createElement('script'); s.src = file + '?v=1'; s.onload = function () { cb(true); }; s.onerror = function () { cb(false); }; document.head.appendChild(s); }
 
   function attempt() {
@@ -105,15 +105,17 @@
     if (!want) return;
     var waited = Date.now() - t0;
     if (why === 'browser') { stop('This browser cannot connect as a controller. Try Chrome or Safari.'); return; }
+    if (!everJoined && autoTry && waited > 4500) { stop('The game ' + code + ' was not found any more. Type the code that is on the game screen now.', true); return; }
     if (!everJoined && waited > 11000) { stop(why === 'nohost' || why === 'timeout' || why === 'closed' ? 'No game found with the code ' + code + '. Check the code on the game screen.' : why === 'offline' ? 'This phone is offline. The controller needs the internet.' : 'Could not reach the connection service. Check the internet on this phone and try again.'); return; }
     if (everJoined) lostText(waited > 150000 ? 'Still looking for the game with code ' + code + '. Is it still open?' : 'Keep this page open. It joins again by itself.');
     else jmsg(why === 'net' || why === 'offline' ? 'Still trying to connect...' : 'Looking for the game ' + code + '...');
     retryT = setTimeout(attempt, everJoined && waited > 150000 ? 5000 : 1300);
   }
-  function stop(msg) {                                           // back to the join screen
-    want = false; joined = false; attempting = false; attemptId++; clearTimeout(retryT); clearTimeout(watchT);
-    dropConn(); releaseAll(); $('pad').hidden = true; $('lost').hidden = true; $('sheet').hidden = true; $('join').hidden = false; $('go').disabled = false; jmsg(msg || '', !!msg);
-    try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) { }
+  function stop(msg, soft) {                                     // back to the join screen
+    want = false; joined = false; attempting = false; autoTry = false; attemptId++; clearTimeout(retryT); clearTimeout(watchT);
+    dropConn(); releaseAll(); $('pad').hidden = true; $('lost').hidden = true; $('sheet').hidden = true; $('join').hidden = false; $('go').disabled = false; jmsg(msg || '', !!msg && !soft);
+    if (code) store('mackpad-code', { c: code, t: Date.now(), ok: false });   // do not join this one again by itself
+    carry(false); if (fsNow()) fsLeave(); fsShow(); orient();
   }
   function dropConn() { var c = conn, p = pending; conn = pending = null; if (c) c.close(); if (p) p.close(); }
   function onGone(c) {
@@ -128,6 +130,7 @@
       if (c !== pending) return; pending = null; conn = c; attempting = false; clearTimeout(watchT); joined = true; everJoined = true; userAgain = false; seq = 0;
       var fresh = $('pad').hidden;
       clearTimeout(lostTimer); $('lost').hidden = true; $('dot').classList.remove('bad'); cfg.player = m.player | 0; showPad(); push(true);
+      autoTry = false; var at = Date.now(); store('mackpad-code', { c: code, t: at, ok: true }); carry(true, at); tipDone();   // a reload or the home-screen copy joins again by itself
       if (fresh) hi(cfg.player);
     }
     else if (m.t === 'ping') { if (typeof m.h === 'number') c.send({ t: 'pong', h: m.h, p: Math.round(now() * 10) / 10 }); }   // lets the game work out how old a pluck is when it arrives
@@ -256,6 +259,7 @@
     var base = baseLayout();
     $('lay').textContent = 'Layout: ' + LNAME[base]; $('lay').setAttribute('aria-label', 'Change the controller layout. Now: ' + LNAME[base] + (opts.layout === 'auto' ? ', picked by the game' : ''));
     if (view === 'wheel') buildWheel(); else if (view === 'bass') buildBass(); else buildPad(view === 'menu', base);
+    orient();
   }
   function stickArt(s, items) { items.push([s, 'stick-base'], [s.firstChild, 'stick-top']); }
   /* the controller shell behind the gamepad: sized and placed so its two hollows sit under the stick and the buttons */
@@ -442,7 +446,12 @@
   function pup(ev) { var p = ptrs[ev.pointerId]; if (!p) return; touched(ev); if (p.c) end(p); touchT = 0; delete ptrs[ev.pointerId]; }
   stage.addEventListener('pointerup', pup); stage.addEventListener('pointercancel', pup);
   ['contextmenu', 'gesturestart', 'dblclick', 'selectstart'].forEach(function (n) { document.addEventListener(n, function (e) { e.preventDefault(); }); });
-  document.addEventListener('touchmove', function (e) { if (!(e.target.closest && e.target.closest('.scard,.lcard,#join'))) e.preventDefault(); }, { passive: false });
+  document.addEventListener('touchmove', function (e) { if (!(e.target.closest && e.target.closest('.scard,.lcard,.hcard,#join'))) e.preventDefault(); }, { passive: false });
+  /* a touch that starts at the very edge of the controller must not become the iPhone's "swipe back" */
+  document.addEventListener('touchstart', function (e) {
+    if ($('pad').hidden || !e.cancelable || !(e.target.closest && e.target.closest('#stage,#bar'))) return;
+    for (var i = 0, t; i < e.changedTouches.length; i++) { t = e.changedTouches[i]; if (t.clientX < 24 || t.clientX > window.innerWidth - 24) { e.preventDefault(); return; } }
+  }, { passive: false });
 
   /* ================================================================ messages from the game */
   function applyCfg(m) {
@@ -476,16 +485,115 @@
     h.hidden = false; h.classList.remove('go'); void h.offsetWidth; h.classList.add('go'); clearTimeout(hiT); hiT = setTimeout(function () { h.hidden = true; }, 1700);
   }
   dress(document.body, [[$('join'), 'bg-join', null, 'bgd'], [$('helper'), 'courtnee-point'], [$('helper'), 'courtnee-huh', null, 'pic2', '--img2'], [$('hiC'), 'courtnee-ok'], [$('lostC'), 'courtnee-huh']]);
-  var lock = null;
-  function wake() { try { if (navigator.wakeLock && document.visibilityState === 'visible') navigator.wakeLock.request('screen').then(function (l) { lock = l; }).catch(function () { }); } catch (e) { } }
-  function showPad() { $('join').hidden = true; $('pad').hidden = false; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); wake(); if (!view) buildView(); }
-  function join(ev) {
+  var lock = null;                                               // keep the screen on; the browser drops it when the page is hidden, so it is asked for again each time the page shows
+  function wake() { try { if (navigator.wakeLock && want && document.visibilityState === 'visible' && (!lock || lock.released)) navigator.wakeLock.request('screen').then(function (l) { lock = l; }).catch(function () { }); } catch (e) { } }
+
+  /* ================================================================ full screen
+     Three kinds of phone:  'api'  the browser can do it (Android, iPad, computers): asked for on the Connect tap, by the
+                                   button in the top bar and in Settings, and again on the next tap when it got lost
+                            'ios'  iPhone Safari cannot; the only real full screen there is "Add to Home Screen", so the
+                                   button shows how ('ios2' = another iPhone browser: the same steps, via Safari)
+                            'none' already running from the home screen, or a browser inside another app: no button */
+  var ROOT = document.documentElement, UA = navigator.userAgent || '', NOFS = Q.has('nofs');
+  function mm(q) { try { return !!matchMedia(q).matches; } catch (e) { return false; } }
+  var fsReq = ROOT.requestFullscreen || ROOT.webkitRequestFullscreen, fsOut = document.exitFullscreen || document.webkitExitFullscreen;
+  var fsApi = !!(fsReq && fsOut && document.fullscreenEnabled !== false && (document.fullscreenEnabled || document.webkitFullscreenEnabled !== false));
+  var appFull = mm('(display-mode: fullscreen)'), standalone = navigator.standalone === true || appFull || mm('(display-mode: standalone)') || mm('(display-mode: minimal-ui)');
+  var iPhone = /iPhone|iPod/.test(UA), iosOther = /CriOS|FxiOS|EdgiOS|OPiOS|OPT\//.test(UA);
+  var iosSafari = iPhone && /Safari\//.test(UA) && /Version\//.test(UA) && !iosOther && !/GSA\/|FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|Snapchat|TikTok|musical_ly|Pinterest|Twitter|LinkedInApp|DuckDuckGo/.test(UA);
+  var fsKind = appFull || (iPhone && standalone) ? 'none' : fsApi ? 'api' : iosSafari ? 'ios' : (iPhone && iosOther) ? 'ios2' : 'none';
+  var fsPref = load('mackpad-fs', ''), fsOwn = false, fsBusy = 0, fsAt = 0, fsQuick = 0, fsFails = 0, fsGiveUp = false, coarse = mm('(pointer:coarse)');
+  function fsNow() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  /* should this phone be in full screen by itself? (not when the player turned it off, and not on a computer unless asked) */
+  function fsAuto() { return fsKind === 'api' && !NOFS && !fsGiveUp && fsPref !== 'off' && (fsPref === 'on' || coarse); }
+  function fsEnter(asked) {
+    if (fsKind !== 'api' || fsNow() || now() < fsBusy) return;
+    fsBusy = now() + 700; var p = null;
+    try { p = fsReq.call(ROOT, { navigationUI: 'hide' }); } catch (e) { try { p = fsReq.call(ROOT); } catch (e2) { fsBusy = 0; fsFail(asked); return; } }
+    if (p && p.then) p.then(function () { fsBusy = 0; fsFails = 0; }, function () { fsBusy = 0; fsFail(asked); });
+  }
+  function fsFail(asked) {                                       // a browser inside another app often says no: say so once when asked, never nag
+    if (iPhone && !standalone) { fsKind = iosSafari ? 'ios' : iosOther ? 'ios2' : 'none'; fsShow(); if (asked && fsKind !== 'none') openHelp(); return; }   // an iPhone that only pretends
+    if (asked) toast('This browser would not go full screen. Try opening this page in Chrome or Safari.');
+    if (++fsFails >= 3) fsGiveUp = true; fsShow();
+  }
+  function fsLeave() { fsOwn = true; try { var p = fsOut.call(document); if (p && p.catch) p.catch(function () { fsOwn = false; }); } catch (e) { fsOwn = false; } }
+  function fsChange() {
+    if (fsNow()) fsAt = now();
+    else {                                                        // lost twice right after going in (a browser that will not stay): stop pulling the player back in
+      if (!fsOwn) { if (fsAt && now() - fsAt < 2500) { if (++fsQuick >= 2) fsGiveUp = true; } else fsQuick = 0; }
+      fsOwn = false; orientNow = '';
+    }
+    fsShow(); orient(); wake();
+  }
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach(function (n) { document.addEventListener(n, fsChange); });
+  if (!ROOT.requestFullscreen) document.addEventListener('webkitfullscreenerror', function () { fsBusy = 0; fsFail(false); });
+  function fsShow() {
+    var b = $('fsb'), on = !!fsNow(); if (!b) return;
+    b.hidden = fsKind === 'none'; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.classList.toggle('need', !on && fsAuto() && !$('pad').hidden);          // lit up: the next tap anywhere brings full screen back
+    b.lastChild.textContent = on ? 'Exit' : 'Full screen'; b.setAttribute('aria-label', on ? 'Leave full screen' : fsKind === 'api' ? 'Full screen' : 'How to make this full screen');
+  }
+  function fsSet(on) {                                            // the player's own choice (button or Settings); it is remembered
+    fsPref = on ? 'on' : 'off'; store('mackpad-fs', fsPref); fsGiveUp = false; fsQuick = 0; fsFails = 0;
+    if (on) fsEnter(true); else if (fsNow()) fsLeave(); fsShow();
+  }
+  onTap($('fsb'), function () { if (fsKind === 'api') fsSet(!fsNow()); else openHelp(); });
+  /* full screen was lost (swiped out, rotated, another app, a permission question): the next tap on anything brings it back.
+     Nothing is stopped here, so the same touch still presses its button. A touch only counts as "the player asked" when the
+     finger lifts, which is why this listens to the end of the touch. */
+  function fsTap(ev) {
+    if ($('pad').hidden || fsNow() || !fsAuto()) return;
+    var t = ev.target; if (t && t.closest && t.closest('#fsb,#fshelp,.fsrow,input')) return;
+    fsEnter(false);
+  }
+  ['pointerup', 'touchend', 'click'].forEach(function (n) { document.addEventListener(n, fsTap, true); });
+  /* turning: the wheel is held sideways, so in full screen the phone is kept that way; the player can pick in Settings */
+  var orientNow = '';
+  function orient() {
+    try {
+      var so = screen.orientation; if (!so || typeof so.lock !== 'function') return;
+      var w = !(fsNow() || standalone) || $('pad').hidden ? '' : opts.orient === 'landscape' || opts.orient === 'portrait' ? opts.orient : baseLayout() === 'wheel' ? 'landscape' : '';
+      if (w === orientNow) return; orientNow = w;
+      if (w) { var p = so.lock(w); if (p && p.catch) p.catch(function () { }); } else if (so.unlock) so.unlock();
+    } catch (e) { }
+  }
+  /* --- iPhone: how to put it on the Home Screen, and taking the code and the name along ---
+     An iPhone opens a home-screen page with nothing remembered from Safari, so the code and name ride in the address:
+     the manifest (which would pin the address to "./") is taken off on an iPhone, and the address is kept up to date. */
+  if (iPhone && !standalone) { var mani = $('mani'); if (mani && mani.parentNode) mani.parentNode.removeChild(mani); }
+  function carry(on, at) {
+    if (!iPhone || standalone) return;
+    try {
+      var u = new URLSearchParams(location.search); u.delete('c'); u.delete('t'); u.delete('n');
+      if (on) { u.set('c', code); u.set('t', String(at || Date.now())); var nm = $('name').value.trim().slice(0, 12); if (nm) u.set('n', nm); }
+      var q = u.toString().replace(/=(?=&|$)/g, ''); history.replaceState(null, '', location.pathname + (q ? '?' + q : ''));
+    } catch (e) { }
+  }
+  function tipDone() { if ($('fstip').hidden && load('mackpad-tip', 0)) return; $('fstip').hidden = true; store('mackpad-tip', 1); }
+  function openHelp() {
+    releaseAll(); tipDone(); $('sheet').hidden = true;
+    $('fshelpLead').textContent = fsKind === 'ios2' ? 'An iPhone only does this from the Home Screen. Open this page in Safari, then:' : 'An iPhone only does this from the Home Screen. It takes a moment:';
+    $('fshelpNote').textContent = joined ? 'Your name and code go along, so it joins this game by itself. If it asks, type the code again.' : 'Best to connect first. Then your name and code go along, and it joins by itself.';
+    $('fshelp').hidden = false; try { $('fshelpX').focus({ preventScroll: true }); } catch (e) { }
+  }
+  function closeHelp() { $('fshelp').hidden = true; }
+  $('fshelpX').addEventListener('click', closeHelp); $('fshelpOk').addEventListener('click', closeHelp);
+  $('fshelp').addEventListener('click', function (e) { if (e.target === this) closeHelp(); });
+  $('fstipX').addEventListener('click', tipDone); $('fstipHow').addEventListener('click', openHelp);
+  if (fsKind === 'ios' && !NOFS && !load('mackpad-tip', 0)) $('fstip').hidden = false;   // once, small, never again after the X or the first game
+  var toastT = 0;
+  function toast(t) { var e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { e.hidden = true; }, 4500); }
+  fsShow();
+
+  function showPad() { $('join').hidden = true; $('pad').hidden = false; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); wake(); if (!view) buildView(); fsShow(); orient(); }
+  function join(ev, auto) {
     if (ev) ev.preventDefault();
     var c = $('code').value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); $('code').value = c;
     if (c.length !== 4) { jmsg('Type the 4 letters shown on the game screen.', true); $('code').focus(); return; }
-    code = c; store('mackpad-name', $('name').value.trim().slice(0, 12)); store('mackpad-code', { c: c, t: Date.now() });
-    want = true; everJoined = false; t0 = Date.now(); view = ''; $('go').disabled = true; jmsg('Connecting to ' + c + '...');
-    try { var d = document.documentElement; if (!Q.has('nofs') && matchMedia('(pointer:coarse)').matches && d.requestFullscreen && !document.fullscreenElement) { var fp = d.requestFullscreen({ navigationUI: 'hide' }); if (fp && fp.catch) fp.catch(function () { }); } } catch (e) { }
+    code = c; store('mackpad-name', $('name').value.trim().slice(0, 12)); store('mackpad-code', { c: c, t: Date.now(), ok: false });
+    want = true; everJoined = false; autoTry = auto === true; t0 = Date.now(); view = ''; $('go').disabled = true; jmsg(autoTry ? 'Looking for your game ' + c + '...' : 'Connecting to ' + c + '...');
+    if (!autoTry && fsAuto()) fsEnter(false);                    // the Connect tap is what lets the browser go full screen
     wake(); attempt();
   }
   $('jform').addEventListener('submit', join);
@@ -496,7 +604,7 @@
   window.addEventListener('online', function () { if (want && !conn) attempt(); });
   window.addEventListener('pagehide', function () { releaseAll(); if (conn) conn.send({ t: 'away' }); leaving = true; });
   window.addEventListener('pageshow', function () { if (leaving) { leaving = false; push(true); } });   // tell the game at once; the player number is kept
-  window.addEventListener('orientationchange', function () { setTimeout(function () { if (bass && !bass.raf) drawStrings(); }, 300); });
+  window.addEventListener('orientationchange', function () { setTimeout(function () { if (bass && !bass.raf) drawStrings(); fsShow(); }, 300); });
 
   onTap($('lay'), function () { opts.layout = LAYOUTS[(LAYOUTS.indexOf(opts.layout) + 1) % LAYOUTS.length]; store('mackpad-opts', opts); manualMenu = false; buildView(); });
   /* --- settings --- */
@@ -506,6 +614,10 @@
   function openSheet() {
     releaseAll(); var b = $('sbody'); b.textContent = '';
     seg(row(b, 'Layout', 'Auto lets the game pick'), ['Auto', 'Gamepad', 'Wheel', 'Bass'], LAYOUTS.indexOf(opts.layout), function (i) { manualMenu = false; setOpt('layout', LAYOUTS[i]); });
+    if (fsKind === 'api') seg(row(b, 'Full screen', 'Hides the bars of the browser'), ['On', 'Off'], fsNow() || fsAuto() ? 0 : 1, function (i) { fsSet(!i); }).parentNode.classList.add('fsrow');
+    else if (fsKind !== 'none') { var hb = el('button', 'sbtn', 'Show me how', row(b, 'Full screen', 'On an iPhone: add this page to the Home Screen')); hb.type = 'button'; hb.addEventListener('click', openHelp); }
+    else if (!standalone) row(b, 'Full screen', 'This browser cannot do it. Open this page in Chrome or Safari for full screen.');
+    if (fsKind !== 'ios' && fsKind !== 'ios2' && screen.orientation && typeof screen.orientation.lock === 'function') seg(row(b, 'Turn the screen', 'Auto keeps the wheel sideways. Works in full screen'), ['Auto', 'Landscape', 'Portrait'], Math.max(0, ORIENTS.indexOf(opts.orient)), function (i) { opts.orient = ORIENTS[i]; store('mackpad-opts', opts); orient(); });
     seg(row(b, 'Left thumb', 'Gamepad layout'), ['Stick', 'D-pad'], opts.dpad ? 1 : 0, function (i) { setOpt('dpad', !!i); });
     seg(row(b, 'Steering', 'Wheel layout'), ['Tilt the phone', 'Thumb stick'], opts.steer === 'tilt' ? 0 : 1, function (i) { setOpt('steer', i ? 'stick' : 'tilt'); });
     seg(row(b, 'Tilt strength', 'How far you have to tilt'), ['Gentle', 'Medium', 'Twitchy'], opts.sens, function (i) { setOpt('sens', i); });
@@ -518,7 +630,7 @@
     });
     seg(row(b, 'Buzz when you press', 'Not every phone can buzz'), ['Off', 'On'], opts.vib ? 1 : 0, function (i) { setOpt('vib', !!i); if (i) vib(30); });
     var r = row(b, 'Your name'), inp = el('input', '', null, r); inp.type = 'text'; inp.maxLength = 12; inp.value = $('name').value; inp.setAttribute('aria-label', 'Your name'); inp.autocomplete = 'off';
-    inp.addEventListener('change', function () { $('name').value = inp.value.trim().slice(0, 12); store('mackpad-name', $('name').value); if (conn) conn.send({ t: 'name', name: $('name').value }); });
+    inp.addEventListener('change', function () { $('name').value = inp.value.trim().slice(0, 12); store('mackpad-name', $('name').value); if (conn) conn.send({ t: 'name', name: $('name').value }); if (joined) carry(true); });
     var r2 = row(b, 'Game code ' + code, 'Leaving frees your player number'), lv = el('button', 'sbtn warn', 'Leave the game', r2); lv.type = 'button';
     lv.addEventListener('click', function () { if (conn) conn.send({ t: 'bye' }); setTimeout(function () { stop(''); }, 60); });
     $('sheet').hidden = false;
@@ -528,11 +640,18 @@
 
   /* --- start --- */
   $('name').value = load('mackpad-name', '') || '';
-  var qc = (Q.get('c') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4), lastC = load('mackpad-code', null);
-  if (qc) { $('code').value = qc; jmsg('Tap Connect to join the game ' + qc + '.'); }
-  else if (lastC && lastC.c && Date.now() - lastC.t < 6 * 3600e3) $('code').value = lastC.c;
-  if (Q.get('n')) $('name').value = Q.get('n').slice(0, 12);
-  window.MackPadPhone = { state: function () { return { joined: joined, view: view, player: cfg.player, code: code, mask: mask(), axes: axes.slice(), tilt: tilt.val, game: cfg.game, base: baseLayout(), art: !!(stage.firstChild && stage.firstChild.classList && stage.firstChild.classList.contains('art')), skin: view === 'bass' ? skinNow() : '', pics: document.querySelectorAll('#stage .pic').length }; }, art: function () { return JSON.parse(JSON.stringify(artSt)); } };
+  /* the code: from the QR link (?c=), or the last one used on this phone (kept 6 hours). After a reload, or when the page is
+     opened from the home screen (an iPhone brings ?c=..&t=when in its address, see carry()), a game this phone was in is
+     looked for again by itself for a few seconds; if it is gone the code just stays in the box. */
+  var FRESH = 6 * 3600e3, qc = (Q.get('c') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4), qt = +Q.get('t') || 0, lastC = load('mackpad-code', null), autoC = '';
+  if (!lastC || typeof lastC.c !== 'string' || !(Date.now() - lastC.t < FRESH)) lastC = null;
+  if (qc && qt && (!(Date.now() - qt < FRESH) || qt > Date.now() + 6e4 || (lastC && lastC.t > qt))) qc = '';   // a carried code that is old, or older than what this phone did since
+  if (qc && !qt) { $('code').value = qc; jmsg('Tap Connect to join the game ' + qc + '.'); }
+  else if (qc) { $('code').value = autoC = qc; }
+  else if (lastC) { $('code').value = lastC.c; if (lastC.ok) autoC = lastC.c; }
+  if (Q.get('n') && (!qt || !$('name').value)) $('name').value = Q.get('n').slice(0, 12);
+  window.MackPadPhone = { state: function () { return { joined: joined, view: view, player: cfg.player, code: code, mask: mask(), axes: axes.slice(), tilt: tilt.val, game: cfg.game, base: baseLayout(), fs: !!fsNow(), fsKind: fsKind, fsPref: fsPref, fsNeed: $('fsb').classList.contains('need'), standalone: standalone, orient: orientNow, art: !!(stage.firstChild && stage.firstChild.classList && stage.firstChild.classList.contains('art')), skin: view === 'bass' ? skinNow() : '', pics: document.querySelectorAll('#stage .pic').length }; }, art: function () { return JSON.parse(JSON.stringify(artSt)); } };
   /* get the pictures of the layout most likely to be next while the player is still typing the code */
   if (!NOART) setTimeout(function () { artAll(['badge-cyan', 'courtnee-ok', 'bg-pad', 'stick-base', 'stick-top', 'btn-a', 'btn-b', 'btn-x', 'btn-y', 'pill', 'shoulder'], function () { }); }, 600);
+  if (autoC && !Q.has('noauto')) join(null, true);
 })();
