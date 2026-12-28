@@ -98,6 +98,43 @@ GB.prototype.build = function(group){
   }
   return group;
 };
+// ---------- smooth models made in Blender (tools/blender -> models/*.js, loaded by <script> tags before this file) ----------
+// E.MODELS[set] = {pal:[role, ...], parts:{name:{p, n, c, i}}}: int16 positions (1/4096), int8 normals, one palette byte per vertex, uint16 indices.
+// A role is a colour name the game fills in ('skin', 'shirt', 'c' ...) or a fixed colour like '#9a6a3c'.
+// If a file did not load (or the address ends in ?blocky=1) G.model gives null and everything is built in code the old way.
+var MD = {}, BLOCKY = /[?&]blocky=1/.test(location.search);
+function b64(s, Type){ var bin = atob(s), n = bin.length, u = new Uint8Array(n), i; for(i = 0; i < n; i++) u[i] = bin.charCodeAt(i); return new Type(u.buffer); }
+G.model = function(set, name){
+  var c = MD[set] || (MD[set] = {}); if(c[name] !== undefined) return c[name];
+  var m = !BLOCKY && E.MODELS && E.MODELS[set], sp = m && m.parts && m.parts[name], out = null;
+  if(sp){ try{
+    var p16 = b64(sp.p, Int16Array), n8 = b64(sp.n, Int8Array), pos = new Float32Array(p16.length), nor = new Float32Array(n8.length), i;
+    for(i = 0; i < p16.length; i++) pos[i] = p16[i]/4096;
+    for(i = 0; i < n8.length; i++) nor[i] = n8[i]/127;
+    out = {pos:pos, nor:nor, ci:b64(sp.c, Uint8Array), idx:b64(sp.i, Uint16Array), pal:m.pal, n:pos.length/3};
+    if(out.ci.length !== out.n || nor.length !== pos.length || !out.idx.length || out.idx.length % 3) out = null;
+    else { for(i = 0; i < out.idx.length; i++) if(out.idx[i] >= out.n){ out = null; break; } if(out) for(i = 0; i < out.n; i++) if(out.ci[i] >= m.pal.length){ out = null; break; } }
+  }catch(err){ out = null; } }
+  return (c[name] = out);
+};
+G.hasModels = function(set, names){ for(var i = 0; i < names.length; i++) if(!G.model(set, names[i])) return false; return true; };
+// draw a model part: cols = {role: colour}; moved to (ox, oy, oz) and stretched by (sx, sy, sz) before the batcher's own at()/scl()
+var blN = new T.Matrix3(), blLut = [];
+GB.prototype.bl = function(set, name, cols, ox, oy, oz, sx, sy, sz, mat){
+  var mp = G.model(set, name); if(!mp) return false;
+  ox = ox || 0; oy = oy || 0; oz = oz || 0; sx = sx === undefined ? 1 : sx; sy = sy === undefined ? sx : sy; sz = sz === undefined ? sx : sz; mat = mat || 'plain';
+  var P = this.p[mat] || (this.p[mat] = {pos:[], nor:[], uv:[], col:[], idx:[], n:0}), base = P.n, e = this.m.elements, ne = blN.getNormalMatrix(this.m).elements, i, k, pal = mp.pal;
+  for(i = 0; i < pal.length; i++){ var r = pal[i], cv = cols && cols[r]; if(cv === undefined || cv === null) cv = r.charAt(0) === '#' ? parseInt(r.slice(1), 16) : 0xff00ff; tc.set(cv); blLut[i*3] = tc.r; blLut[i*3 + 1] = tc.g; blLut[i*3 + 2] = tc.b; }
+  var pos = mp.pos, nor = mp.nor, ci = mp.ci, idx = mp.idx;
+  for(i = 0; i < mp.n; i++){ k = i*3;
+    var x = pos[k]*sx + ox, y = pos[k + 1]*sy + oy, z = pos[k + 2]*sz + oz, nx = nor[k]/sx, ny = nor[k + 1]/sy, nz = nor[k + 2]/sz;
+    P.pos.push(e[0]*x + e[4]*y + e[8]*z + e[12], e[1]*x + e[5]*y + e[9]*z + e[13], e[2]*x + e[6]*y + e[10]*z + e[14]);
+    var ax = ne[0]*nx + ne[3]*ny + ne[6]*nz, ay = ne[1]*nx + ne[4]*ny + ne[7]*nz, az = ne[2]*nx + ne[5]*ny + ne[8]*nz, l = Math.sqrt(ax*ax + ay*ay + az*az) || 1;
+    P.nor.push(ax/l, ay/l, az/l); P.uv.push(0, 0); k = ci[i]*3; P.col.push(blLut[k], blLut[k + 1], blLut[k + 2]);
+  }
+  for(i = 0; i < idx.length; i++) P.idx.push(idx[i] + base);
+  P.n += mp.n; return true;
+};
 G.one = function(fn, mat){ var b = new GB(); fn(b); var g = b.build(); return g.children.length === 1 ? g.children[0] : g; };
 G.dispose = function(o){ o.traverse(function(c){ if(c.geometry && !c.geometry.userData.shared) c.geometry.dispose(); }); if(o.parent) o.parent.remove(o); };
 
@@ -136,6 +173,16 @@ G.person = function(def, opts){
   var d = typeof def === 'string' ? G.PEOPLE[def] : def, s = d.h/1.7, kid = d.kid || 1, wide = d.wide || 1;
   var root = new T.Group(), body = new T.Group(); root.add(body); body.scale.setScalar(s);
   var M = G.mat('plain');
+  // the smooth body parts made in Blender (models/people.js). If any is missing this person is built in code as before.
+  var HAIRM = {curly:d.cap || d.hat ? 'hairCurlyCov' : 'hairCurly', long:'hairLong', short:d.cap || d.hat ? 'hairShortCov' : d.tuft ? 'hairShortTuft' : 'hairShort', crown:'hairCrown', bun:'hairBun', bob:'hairBob', buzz:'hairBuzz'}[d.style];
+  var MP = !!HAIRM && G.hasModels('people', ['torso', 'thigh', 'shin', 'shoe', 'upArm', 'upArmShort', 'foreArm', 'foreSleeve', 'hood', 'head', 'ears', 'earsBig', 'eyes', 'mouth', 'glasses', 'glassesThick', 'glassArms',
+    'beard', 'stache', 'goatee', 'studs', 'earrings', 'mask', 'tiara', 'cap', 'sunhat', HAIRM]);
+  var C = !MP ? null : {skin:d.skin, nose:shade(d.skin, .93), blush:mixc(d.skin, 0xe8707a, .22), white:0xffffff, eye:d.eye || 0x5a4028, pupil:0x15110e, lid:shade(d.skin, .6), teeth:0xffffff, lip:0xa8443c,
+    brow:shade(d.hair, d.hair > 0xc00000 && (d.hair & 0xff00) > 0xc000 ? .6 : .72), hair:d.hair, hair2:shade(d.hair, .87), side:d.side || d.hair, thin:mixc(d.skin, d.hair, .5),
+    beard:d.beard, stache:d.beard || d.hair, goatee:d.goatee, glasses:d.glasses, earring:d.earrings !== undefined ? d.earrings : d.studs, cap:d.cap, cap2:shade(d.cap || 0, .86),
+    hat:d.hat && d.hat.col, band:d.hat && d.hat.band, mask:d.mask, tiara:d.tiara, gem:0xff5a8a, hood:d.hood, shirt:d.shirt, hips:d.skirt || d.bare ? d.shirt : d.pants, collar:d.sleeve,
+    pants:d.bare ? d.skin : d.pants, shoes:d.shoes, sole:d.sole !== undefined ? d.sole : shade(d.shoes, .8), sleeve:d.sleeve, lower:d.lower, wrist:d.wrist !== undefined ? d.wrist : d.lower, hand:d.gloves !== undefined ? d.gloves : d.skin};
+  function bl(b, name, x, y, z, sx, sy, sz){ return b.bl('people', name, C, x, y, z, sx, sy, sz); }
   function part(fn){ var b = new GB(); fn(b); var g = b.build(); var m = g.children[0]; g.remove(m); return m; }
   // outfit and costume details (all optional; only Erica's closet and Uncle Courtnee use them)
   function band(b, col, y, h, grow){ b.rbox('plain', col, 0, y, 0, .42*wide + grow*2, h, .25*wide + grow*2, .07 + grow, .004); }
@@ -149,8 +196,13 @@ G.person = function(def, opts){
       if(ap.stuff === 'garden'){ b.box('plain', 0xb8bcc2, -.1*wide, py + .1, az + .04, .04, .1, .014); b.box('plain', 0x7a5230, -.1*wide, py + .17, az + .04, .02, .05, .016); b.box('plain', 0xd03030, .1*wide, py + .09, az + .04, .05, .07, .014); } }
   function extras(b, hc, r){
     var fz = .125*wide, tw = .42*wide, g, i;
-        if(d.earrings !== undefined){ b.sph('plain', d.earrings, -r*1.04, hy - .05, .005, .024); b.sph('plain', d.earrings, r*1.04, hy - .05, .005, .024); }
-    if(d.goatee){ b.sph('plain', d.goatee, 0, hy - .15*kid, r*.74, .045, 1, 1.1, .7); }
+    if(MP){   // head things from the smooth parts
+      if(d.earrings !== undefined) bl(b, 'earrings', 0, hy, 0, kid); if(d.goatee) bl(b, 'goatee', 0, hy, 0, kid);
+      if(d.hat) bl(b, 'sunhat', 0, hy, 0, kid); if(d.mask !== undefined) bl(b, 'mask', 0, hy, 0, kid);
+      if(d.tiara !== undefined && !d.hat) bl(b, 'tiara', 0, hy, 0, kid); if(d.hood !== undefined) bl(b, 'hood');
+    }
+    else if(d.earrings !== undefined){ b.sph('plain', d.earrings, -r*1.04, hy - .05, .005, .024); b.sph('plain', d.earrings, r*1.04, hy - .05, .005, .024); }
+    if(d.goatee && !MP){ b.sph('plain', d.goatee, 0, hy - .15*kid, r*.74, .045, 1, 1.1, .7); }
     if(d.tee !== undefined) b.box('plain', d.tee, 0, 1.385, fz*.93, .11, .08, .03);
     if(d.vneck) b.box('plain', d.skin, 0, 1.37, fz - .005, .12, .1, .03);
     if(d.necklace !== undefined) b.sph('plain', d.necklace, 0, 1.36, fz + .012, .022);
@@ -165,11 +217,11 @@ G.person = function(def, opts){
     if(d.belt !== undefined){ band(b, d.belt, .98, .05, .014); if(d.bow){ b.box('plain', d.belt, .1, .97, fz + .02, .1, .07, .03); b.box('plain', d.belt, .08, .88, fz + .02, .03, .16, .02); b.box('plain', d.belt, .13, .9, fz + .02, .03, .12, .02); } }
     if(d.apron) apronParts(b, d.apron);
     if(d.scarf){ b.box('plain', d.scarf[0], 0, 1.425, .005, .3, .085, .3); for(i = 0; i < 5; i++){ b.box('plain', d.scarf[i % 2], -.09, 1.35 - i*.085, fz + .03, .085, .085, .03); if(i < 3) b.box('plain', d.scarf[(i + 1) % 2], .07, 1.36 - i*.085, fz + .028, .08, .085, .028); } }
-    if(d.hat){ var hb = hy + r*.92;   // a sun hat: the brim rests on the hair above the forehead, the crown covers the top of the head
+    if(d.hat && !MP){ var hb = hy + r*.92;   // a sun hat: the brim rests on the hair above the forehead, the crown covers the top of the head
       b.cyl('plain', d.hat.col, 0, hb, -.01, .33, .34, .022, 16); b.cyl('plain', d.hat.col, 0, hb + .075, -.01, r*.98, r*1.08, .15, 14); b.cyl('plain', d.hat.band, 0, hb + .03, -.01, r*1.1, r*1.1, .04, 14); }
-    if(d.mask !== undefined){ g = new T.SphereGeometry(r*1.035, 16, 3, 0, Math.PI*2, 1.2, .5); g.scale(1, 1.08, 1); g.translate(0, hy, 0); b.push(g, 'plain', d.mask); }
-    if(d.tiara !== undefined && !d.hat){ g = new T.TorusGeometry(r*1.2, .017, 5, 14, Math.PI); g.translate(0, hy + .03, .075*kid); b.push(g, 'plain', d.tiara); b.sph('plain', 0xff5a8a, 0, hy + .03 + r*1.2, .075*kid + .01, .03); }
-    if(d.hood !== undefined){ b.sph('plain', d.hood, 0, 1.42, -.1*wide, .13, 1.25, .62, .8, 10); g = new T.TorusGeometry(.105, .034, 6, 12); g.rotateX(Math.PI/2); g.scale(1, 1, 1.05); g.translate(0, 1.415, .0); b.push(g, 'plain', d.hood); }
+    if(d.mask !== undefined && !MP){ g = new T.SphereGeometry(r*1.035, 16, 3, 0, Math.PI*2, 1.2, .5); g.scale(1, 1.08, 1); g.translate(0, hy, 0); b.push(g, 'plain', d.mask); }
+    if(d.tiara !== undefined && !d.hat && !MP){ g = new T.TorusGeometry(r*1.2, .017, 5, 14, Math.PI); g.translate(0, hy + .03, .075*kid); b.push(g, 'plain', d.tiara); b.sph('plain', 0xff5a8a, 0, hy + .03 + r*1.2, .075*kid + .01, .03); }
+    if(d.hood !== undefined && !MP){ b.sph('plain', d.hood, 0, 1.42, -.1*wide, .13, 1.25, .62, .8, 10); g = new T.TorusGeometry(.105, .034, 6, 12); g.rotateX(Math.PI/2); g.scale(1, 1, 1.05); g.translate(0, 1.415, .0); b.push(g, 'plain', d.hood); }
     if(d.strings !== undefined && !d.apron){ b.box('plain', d.strings, -.045, 1.3, fz + .006, .014, .16, .01); b.box('plain', d.strings, .045, 1.3, fz + .006, .014, .16, .01); }
     if(d.strings !== undefined && d.apron){ b.box('plain', d.strings, -.045, 1.365, fz + .008, .014, .05, .01); b.box('plain', d.strings, .045, 1.365, fz + .008, .014, .05, .01); }
     if(d.pouch !== undefined && !d.apron) b.rbox('plain', d.pouch, 0, 1.0, fz + .004, .26*wide, .13, .02, .01);
@@ -252,6 +304,15 @@ G.person = function(def, opts){
       b.sph('plain', shade(d.cap, .88), 0, hy + r*1.24, -.012, .018); }
   }
   var torso = part(function(b){
+    if(MP){   // one smooth torso, a head with a jaw, ears, a face, one hair style and whatever is worn on the head
+      bl(b, 'torso', 0, 0, 0, wide, 1, wide);
+      bl(b, 'head', 0, hy, 0, kid); bl(b, d.ears ? 'earsBig' : 'ears', 0, hy, 0, kid); bl(b, HAIRM, 0, hy, 0, kid);
+      bl(b, 'eyes', 0, hy, d.mask !== undefined ? .012 : 0, kid); bl(b, 'mouth', 0, hy, d.beard ? .013 : 0, kid);
+      if(d.beard) bl(b, 'beard', 0, hy, 0, kid); if(d.stache || d.beard) bl(b, 'stache', 0, hy, d.beard ? .011 : 0, kid);
+      if(d.glasses !== undefined){ bl(b, d.thick ? 'glassesThick' : 'glasses', 0, hy, d.mask !== undefined ? .006 : 0, kid); if(d.style !== 'curly') bl(b, 'glassArms', 0, hy, 0, kid); }
+      if(d.studs !== undefined) bl(b, 'studs', 0, hy, 0, kid); if(d.cap) bl(b, 'cap', 0, hy, 0, kid);
+      extras(b, d.hair, hr); return;
+    }
     b.rbox('plain', d.shirt, 0, 1.13, 0, .42*wide, .57, .25*wide, .075, .075, 4);
     b.rbox('plain', d.skirt || d.bare ? d.shirt : d.pants, 0, .87, 0, .4*wide, .14, .235*wide, .07);   // hips, so the legs do not start in thin air
     var g = new T.TorusGeometry(.085, .028, 6, 12); g.rotateX(Math.PI/2); g.translate(0, 1.405, 0); b.push(g, 'plain', d.sleeve);   // raglan collar
@@ -264,25 +325,29 @@ G.person = function(def, opts){
   function limb(x, y, fn, par){ var g = new T.Group(); g.position.set(x, y, 0); g.add(part(fn)); (par || body).add(g); return g; }
   // legs and arms are two pieces each, so knees and elbows bend
   var KN = .42, EL = .29;
-  function thigh(b){ var c = d.bare ? d.skin : d.pants, w = (d.bare ? .13 : .17)*wide, dp = d.bare ? .14 : .19; b.rbox('plain', c, 0, -KN/2 + .02, 0, w, KN + .1, dp, .07); }
+  function thigh(b){ var c = d.bare ? d.skin : d.pants, w = (d.bare ? .13 : .17)*wide, dp = d.bare ? .14 : .19; if(MP){ bl(b, 'thigh', 0, 0, 0, wide*(d.bare ? .76 : 1), 1, d.bare ? .74 : 1); return; } b.rbox('plain', c, 0, -KN/2 + .02, 0, w, KN + .1, dp, .07); }
   function shin(b){
     var c = d.bare ? d.skin : d.pants, w = (d.bare ? .125 : .168)*wide, dp = d.bare ? .135 : .187;
+    if(MP) bl(b, 'shin', 0, 0, 0, wide*(d.bare ? .76 : 1), 1, d.bare ? .74 : 1); else
     b.rbox('plain', c, 0, -.17, 0, w, .42, dp, .065);
     if(d.cuff !== undefined) b.rbox('plain', d.cuff, 0, -.3, 0, w + .02, .07, dp + .02, .07, .012);
     if(d.boot !== undefined) b.rbox('plain', d.boot, 0, -.26, 0, .18*wide, .2, .2, .07, .02);
     if(d.sandal){ b.rbox('plain', d.shoes, 0, -.42, .04, .16, .04, .28, .06, .015); b.box('plain', d.shoes, 0, -.37, .1, .15, .03, .04); b.rbox('plain', d.skin, 0, -.38, .06, .12, .06, .22, .05, .025); }
+    else if(MP) bl(b, 'shoe');
     else { b.rbox('plain', d.shoes, 0, -.385, .045, .18, .11, .3, .08, .045); if(d.sole !== undefined) b.rbox('plain', d.sole, 0, -.43, .045, .19, .035, .31, .08, .012); }
   }
   function upArm(b){
     var sl = d.short ? .16 : .32;
+    if(MP) bl(b, d.short ? 'upArmShort' : 'upArm'); else {
     b.sph('plain', d.sleeve, 0, -.01, 0, .071, 1, 1, 1.02, 10);   // round shoulder
     b.rbox('plain', d.sleeve, 0, -Math.min(sl, EL + .04)/2, 0, .125, Math.min(sl, EL + .04) + .04, .135, .06);
-    if(sl < EL) b.rbox('plain', d.skin, 0, -(sl + EL)/2 - .02, 0, .1, EL - sl + .08, .105, .05);
+    if(sl < EL) b.rbox('plain', d.skin, 0, -(sl + EL)/2 - .02, 0, .1, EL - sl + .08, .105, .05); }
     if(d.armStripes){ b.rbox('plain', d.armStripes[0], 0, -.2, 0, .132, .035, .142, .064, .006); b.rbox('plain', d.armStripes[1], 0, -.25, 0, .132, .025, .142, .064, .006); }
     if(d.plaid){ b.rbox('plain', d.plaid[0], 0, -.1, 0, .132, .02, .142, .064, .006); b.rbox('plain', d.plaid[0], 0, -.22, 0, .132, .02, .142, .064, .006); b.box('plain', d.plaid[1], 0, -.15, 0, .016, .28, .14); }
   }
   function foreArm(b){
     var sl = d.short ? .16 : .32, hand = d.gloves !== undefined ? d.gloves : d.skin;
+    if(MP){ bl(b, d.lower !== undefined ? 'foreSleeve' : 'foreArm'); if(d.gloves !== undefined && d.lower === undefined) b.rbox('plain', d.gloves, 0, -.2, 0, .112, .1, .117, .055, .02); return; }
     if(d.lower !== undefined){ b.rbox('plain', d.lower, 0, -.11, 0, .11, .26, .115, .055); if(d.wrist !== undefined) b.rbox('plain', d.wrist, 0, -.21, 0, .118, .05, .123, .058, .01); }
     else { b.rbox('plain', d.skin, 0, -.11, 0, .095, .26, .1, .047); if(sl > EL) b.rbox('plain', d.sleeve, 0, -(sl - EL)/2 + .015, 0, .125, sl - EL + .05, .135, .06, .015); if(d.gloves !== undefined) b.rbox('plain', d.gloves, 0, -.2, 0, .112, .1, .117, .055, .02); }
     b.sph('plain', hand, 0, -.275, .004, .058, .9, 1.15, 1);
@@ -347,12 +412,14 @@ var PROPS = {
   dog:function(b){ b.box('plain', 0xc89a5a, 0, .32, 0, .26, .26, .6); b.box('plain', 0xc89a5a, 0, .5, .36, .24, .24, .26); b.box('plain', 0x8a5a2a, 0, .46, .52, .12, .1, .12); b.box('plain', 0x8a5a2a, -.12, .62, .32, .06, .14, .08); b.box('plain', 0x8a5a2a, .12, .62, .32, .06, .14, .08); [[-.09, .22], [.09, .22], [-.09, -.22], [.09, -.22]].forEach(function(p){ b.box('plain', 0xc89a5a, p[0], .1, p[1], .08, .2, .08); }); b.box('plain', 0xc89a5a, 0, .48, -.34, .06, .22, .06); b.box('plain', 0xba0c2f, 0, .42, .24, .27, .05, .06);
     [-1, 1].forEach(function(sd){ b.box('plain', 0xffffff, sd*.066, .555, .491, .05, .052, .012); b.box('plain', 0x1a1410, sd*.066, .553, .497, .03, .036, .01); b.box('plain', 0x8a5a2a, sd*.066, .592, .492, .056, .012, .014); });   // eyes and brows
     b.box('plain', 0x1a1410, 0, .5, .578, .052, .034, .02); b.box('plain', 0xe8707a, 0, .422, .575, .04, .03, .016); },
-  cat:function(b, c){ c = c || 0xe8943a; b.box('plain', c, 0, .2, 0, .16, .16, .4); b.box('plain', c, 0, .32, .24, .17, .16, .16); b.box('plain', c, -.06, .43, .24, .05, .07, .04); b.box('plain', c, .06, .43, .24, .05, .07, .04); [[-.05, .15], [.05, .15], [-.05, -.15], [.05, -.15]].forEach(function(p){ b.box('plain', c, p[0], .06, p[1], .05, .12, .05); }); b.box('plain', c, 0, .32, -.26, .04, .26, .04); b.box('plain', 0xffffff, 0, .28, .33, .08, .05, .02);
+  cat:function(b, c, coon){ c = c || 0xe8943a;
+    if(b.bl('pets', 'cat', {c:c, dk:coon ? shade(c, .8) : shade(c, .7), mask:coon ? 0x222222 : c, tail2:coon ? 0x222222 : shade(c, .78), white:0xffffff, eye:coon ? 0xffffff : 0xd8e86a, pupil:0x15110e, nose:coon ? 0x222222 : 0xe8707a, ear:0xf0a8a0})) return;   /* the smooth cat from models/pets.js; the boxes below are the stand-in */
+    b.box('plain', c, 0, .2, 0, .16, .16, .4); b.box('plain', c, 0, .32, .24, .17, .16, .16); b.box('plain', c, -.06, .43, .24, .05, .07, .04); b.box('plain', c, .06, .43, .24, .05, .07, .04); [[-.05, .15], [.05, .15], [-.05, -.15], [.05, -.15]].forEach(function(p){ b.box('plain', c, p[0], .06, p[1], .05, .12, .05); }); b.box('plain', c, 0, .32, -.26, .04, .26, .04); b.box('plain', 0xffffff, 0, .28, .33, .08, .05, .02);
     var dk = shade(c, .78);   // a face (eyes, nose, inner ears) and tabby stripes
     [-1, 1].forEach(function(sd){ b.box('plain', 0xd8e86a, sd*.045, .345, .321, .036, .034, .01); b.box('plain', 0x15110e, sd*.045, .345, .326, .014, .03, .006); b.box('plain', 0xf0a8a0, sd*.06, .428, .262, .026, .04, .006); });
     b.box('plain', 0xe8707a, 0, .303, .342, .024, .016, .008);
     [-.12, -.02, .08].forEach(function(z){ b.box('plain', dk, 0, .245, z, .164, .08, .028); }); b.box('plain', dk, 0, .385, .24, .03, .034, .1); b.box('plain', dk, 0, .4, -.26, .044, .03, .044); b.box('plain', dk, 0, .33, -.26, .044, .03, .044); },
-  raccoon:function(b){ PROPS.cat(b, 0x8a8a90); b.box('plain', 0x222222, 0, .345, .322, .172, .05, .016); b.box('plain', 0x222222, 0, .36, -.26, .05, .06, .05);
+  raccoon:function(b){ if(G.model('pets', 'cat')){ PROPS.cat(b, 0x8a8a90, 1); return; } PROPS.cat(b, 0x8a8a90); b.box('plain', 0x222222, 0, .345, .322, .172, .05, .016); b.box('plain', 0x222222, 0, .36, -.26, .05, .06, .05);
     [-1, 1].forEach(function(sd){ b.box('plain', 0xffffff, sd*.045, .345, .332, .03, .03, .006); b.box('plain', 0x15110e, sd*.045, .345, .336, .014, .018, .004); }); },   /* bright eyes in the mask */
   box:function(b){ b.box('plain', 0xc49a5c, 0, .25, 0, .55, .5, .45); b.box('plain', 0xe8d8a8, 0, .505, 0, .1, .01, .45); },
   log:function(b){ var g = new T.CylinderGeometry(.35, .42, 5, 8); g.rotateZ(Math.PI/2); g.translate(0, .42, 0); b.push(g, 'plain', 0x7a5230); b.sph('plain', 0x3f8f2f, 2.9, .9, 0, 1.3, 1, .8, 1); b.sph('plain', 0x4fa53a, 3.6, .8, .5, .9); b.box('plain', 0x7a5230, -1, .8, .3, .15, .7, .15); },
