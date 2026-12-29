@@ -99,7 +99,8 @@
       } else {
         opts('Paint', FK.PAINTS.length, function(){ return FK.PAINTS.indexOf(L.paint); }, function(i){ return sw(FK.PAINTS[i]); }, function(i){ L.paint = FK.PAINTS[i]; }, null, 'sw');
         opts('Pattern', FK.PATTERNS.length, function(){ return L.pattern; }, function(i){ return FK.PATTERNS[i]; }, function(i){ L.pattern = i; }, null, 'sw');
-        opts('Sticker', FK.STICKERS.length, function(){ return L.sticker; }, function(i){ return i ? '<img alt="' + FK.STICKERS[i] + '" src="' + pic('sticker-' + i, FK.STICKERS[i]) + '">' : 'None'; }, function(i){ L.sticker = i; });
+        var nSt = FK.STICKERS.length, decals = FK.HAVE['tex/kart-decals'] ? 16 : 0;   // 16 more choices when tex/kart-decals.webp (a 4 x 4 sheet) exists
+        opts('Sticker', nSt + decals, function(){ return L.sticker < nSt + decals ? L.sticker : 0; }, function(i){ if(i >= nSt){ var d = i - nSt; return '<span role="img" aria-label="Decal ' + (d + 1) + '" style="display:block;width:100%;height:100%;background:url(tex/kart-decals.webp) ' + (d % 4)*100/3 + '% ' + Math.floor(d/4)*100/3 + '% / 400% 400% no-repeat"></span>'; } return i ? '<img alt="' + FK.STICKERS[i] + '" src="' + pic('sticker-' + i, FK.STICKERS[i]) + '">' : 'None'; }, function(i){ L.sticker = i; });
         opts('Boost flame', FK.TRAILS.length, function(){ return FK.TRAILS.indexOf(L.trail); }, function(i){ return sw(FK.TRAILS[i]); }, function(i){ L.trail = FK.TRAILS[i]; }, null, 'sw');
         opts('Horn', FK.HORNS.length, function(){ return L.horn; }, function(i){ return FK.HORNS[i]; }, function(i){ L.horn = i; FK.sfx('horn' + i); }, null, 'sw');
       }
