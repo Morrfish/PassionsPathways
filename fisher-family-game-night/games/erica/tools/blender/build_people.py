@@ -243,6 +243,12 @@ def fringe(p, x, y, z, r, sx, sy, sz, role='hair'):
     p.sph(R*r, x, y, z, role, sx=sx, sy=sy, sz=sz, seg=8, rings=5)
 
 
+def soft_fringe(p, rad, sx, sy, sz, cy, cz):
+    """A fringe that lies on the forehead (it used to be two flat slabs that stood out like a visor): a second, slightly
+    fuller layer of hair over the front of the head whose edge comes down to just above the eyebrows."""
+    p.shell([(0, .5), (24, .47), (48, .5), (64, .6), (80, .7)], rad, 'hair2', sx=sx, sy=sy, sz=sz, cy=cy, cz=cz, unit=R, limit=80, tight=True)
+
+
 def hair_short(kind):
     p = Part({'plain': 'hairShort', 'tuft': 'hairShortTuft', 'cov': 'hairShortCov'}[kind])
     p.shell(HAIRLINE['short'], R*(1.03 if kind == 'cov' else 1.05), 'hair', sx=1.03, sy=1.1, sz=1.04, cy=.008, cz=-.012, unit=R)
@@ -263,24 +269,25 @@ def hair_bun():
 
 def hair_bob():
     p = Part('hairBob')
-    p.shell(HAIRLINE['bob'], R*1.09, 'hair', sx=1.06, sy=1.1, sz=1.06, cy=.012, cz=-.014, unit=R)
+    p.shell(HAIRLINE['bob'], R*1.09, 'hair', sx=1.06, sy=1.1, sz=1.06, cy=.012, cz=-.014, unit=R, tight=True)
     p.loft([(-.15, .13, .04, 3, 0, -.105), (-.12, .162, .055, 3, 0, -.1), (0, .16, .05, 3, 0, -.1), (.02, .12, .03, 3, 0, -.1)], 'hair', n=10)
-    fringe(p, .05, .165, .06, .5, 1.5, .4, 1, 'hair2'); fringe(p, -.07, .16, .045, .42, 1.3, .4, 1)
+    soft_fringe(p, R*1.125, 1.06, 1.1, 1.06, .012, -.014)
     return p
 
 
 def hair_long():
     p = Part('hairLong')
-    p.shell(HAIRLINE['long'], R*1.075, 'hair', sx=1.05, sy=1.1, sz=1.06, cy=.01, cz=-.012, unit=R)
+    p.shell(HAIRLINE['long'], R*1.075, 'hair', sx=1.05, sy=1.1, sz=1.06, cy=.01, cz=-.012, unit=R, tight=True)
     # the curtain down the back, past the shoulders
     p.loft([(-.47, .12, .04, 3, 0, -.11), (-.44, .16, .06, 3, 0, -.105), (-.2, .165, .065, 3, 0, -.1), (0, .16, .06, 3, 0, -.1), (.04, .11, .03, 3, 0, -.1)], 'hair', n=10)
     # wavy locks down each side, in front of the shoulders
     for sd in (-1, 1):
-        pts, rs = [], []
-        for i in range(7):
-            pts.append((sd*(.16 + math.sin(i*1.9)*.014), -.01 - i*.073, .03 - i*.012)); rs.append(.05 + (i % 2)*.012 if i < 6 else .03)
-        p.tube(pts, rs, 'hair2' if sd > 0 else 'hair', sides=6)
-    fringe(p, .05, .165, .058, .5, 1.5, .4, 1, 'hair2'); fringe(p, -.07, .16, .045, .42, 1.3, .4, 1)
+        secs = []
+        for i in range(8):
+            t = i/7.0; w = .05*(1 - .55*t**2.2)                                   # a soft lock that narrows to its tip
+            secs.append((.02 - t*.47, w*.8, w*1.15, 2, sd*(.168 + math.sin(t*5)*.008 - .018*t), .028 - t*.05 + math.sin(t*6 + sd)*.008))
+        p.loft(list(reversed(secs)), 'hair2' if sd > 0 else 'hair', n=8)
+    soft_fringe(p, R*1.11, 1.05, 1.1, 1.06, .01, -.012)
     return p
 
 
@@ -298,8 +305,8 @@ def hair_crown():
 
 def hair_buzz():
     p = Part('hairBuzz')
-    p.shell(HAIRLINE['short'], R*1.02, 'side', sx=1.03, sy=1.08, sz=1.03, cy=0, cz=-.012, unit=R)
-    p.shell(HAIRLINE['buzztop'], R*1.028, 'hair', sx=1.02, sy=1.09, sz=1.03, cy=.004, cz=-.012, unit=R)
+    p.shell(HAIRLINE['short'], R*1.02, 'side', sx=1.03, sy=1.08, sz=1.03, cy=0, cz=-.012, unit=R, tight=True)
+    p.shell(HAIRLINE['buzztop'], R*1.03, 'hair', sx=1.03, sy=1.085, sz=1.03, cy=.002, cz=-.012, unit=R, tight=True)        # the darker top lies flat on the head: no ledge
     return p
 
 

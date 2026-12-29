@@ -149,12 +149,14 @@ function leafFree(d, sgn, ang){   // would the open leaf sit inside furniture or
   return true;
 }
 function mkDoor(d){
-  var S = P.S, len = S - .32, h = 2.08*P.SY, m = G.one(function(b){ b.box('plain', d.col, len/2, h/2, 0, len, h, .06); b.sph('plain', 0xe8c860, len - .14, h*.46, .06, .05); b.sph('plain', 0xe8c860, len - .14, h*.46, -.06, .05); });
+  var S = P.S, len = S - .32, h = 2.08*P.SY, m = G.one(function(b){ if(Math.abs(len - 1.18) < .01 && Math.abs(h - 2.496) < .01 && b.bl('rest', 'homedoor', {c:d.col, c2:new THREE.Color(d.col).multiplyScalar(.82).getHex()})) return;   /* the panelled door from models/rest.js */
+    b.box('plain', d.col, len/2, h/2, 0, len, h, .06); b.sph('plain', 0xe8c860, len - .14, h*.46, .06, .05); b.sph('plain', 0xe8c860, len - .14, h*.46, -.06, .05); });
   d.hx = d.hz ? d.x - S/2 + .16 : d.x; d.hzz = d.hz ? d.z : d.z - S/2 + .16; m.position.set(d.hx, d.y + .012, d.hzz); d.base = d.hz ? 0 : -Math.PI/2; m.rotation.y = d.base; d.mesh = addMesh(m);
   d.a = 0; d.hold = 0; d.dir = 1; d.ang = DOOR_ANG; d.linger = 0; d.max = null; d.sol.cam = 0; d.sol.soft = false; TH.doors.push(d);
 }
 function doorLimits(d){ d.max = {}; [1, -1].forEach(function(sg){ var a = 0; [DOOR_ANG, 1.1, .8].some(function(t){ if(leafFree(d, sg, t)){ a = t; return true; } return false; }); d.max[sg] = a; }); }
-function mkGarage(d){ var S = P.S, m = G.one(function(b){ b.box('plain', 0xf0f0ee, 0, d.h/2, 0, d.hz ? S : .09, d.h, d.hz ? .09 : S); for(var i = 1; i < 4; i++) b.box('plain', 0xc9cdd0, 0, d.h*i/4, 0, d.hz ? S : .13, .045, d.hz ? .13 : S); }); m.position.set(d.x, d.y, d.z); d.mesh = addMesh(m); d.a = 0; d.open = false; d.y0 = d.sol.y0; }
+function mkGarage(d){ var S = P.S, m = G.one(function(b){ if(Math.abs(S - 1.5) < .01){ b.at(0, 0, 0, d.hz ? 0 : Math.PI/2); var ok = b.bl('rest', 'garageseg', null, 0, 0, 0, 1, d.h/2.7, 1); b.at(0, 0, 0, 0); if(ok) return; }
+  b.box('plain', 0xf0f0ee, 0, d.h/2, 0, d.hz ? S : .09, d.h, d.hz ? .09 : S); for(var i = 1; i < 4; i++) b.box('plain', 0xc9cdd0, 0, d.h*i/4, 0, d.hz ? S : .13, .045, d.hz ? .13 : S); }); m.position.set(d.x, d.y, d.z); d.mesh = addMesh(m); d.a = 0; d.open = false; d.y0 = d.sol.y0; }
 function ease(t){ return t*t*(3 - 2*t); }
 // which side of the door (+1 / -1) a point is on, and how far from its middle
 function dside(d, x, z){ return (d.hz ? z - d.z : x - d.x) >= 0 ? 1 : -1; }

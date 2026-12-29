@@ -308,7 +308,7 @@ function gameShop(A, hp){
   else { var q = W.freeSpot(hp.x - 13, hp.z + 11, 1.6); yaw = 0; g.position.set(q.x, 0, q.z); g.add(G.prop('booth', 0x2f5ad0)); sign.scale.set(2.4, .45, 1); sign.position.set(0, 2.72, .62); stand = {x:q.x + 1.9, z:q.z + .9}; }
   g.add(sign);
   // a big die and a stack of game boxes by the door
-  g.add(G.one(function(b){ var ox = a ? 2.9 : -1.6, oz = a ? 5.5 : .9;
+  g.add(G.one(function(b){ var ox = a ? 2.9 : -1.6, oz = a ? 5.5 : .9; if(b.bl('rest', 'gamepile', null, ox, 0, oz)) return;   /* the smooth one from models/rest.js */
     b.box('plain', 0xffffff, ox, .3, oz, .6, .6, .6); [[0, 0], [-.17, .17], [.17, -.17]].forEach(function(d){ b.sph('plain', 0xba0c2f, ox + d[0], .3 + d[1], oz + .3, .06, 1, 1, .4); b.sph('plain', 0x2f5ad0, ox + d[0], .6, oz + d[1], .06, 1, .4, 1); });
     b.box('plain', 0x2f5ad0, ox - .1, .68, oz, .5, .14, .36, 0, .2); b.box('plain', 0xf2c400, ox - .05, .82, oz, .46, .12, .34, 0, -.25); b.box('plain', 0x3a8a5a, ox - .1, .95, oz, .42, .12, .3, 0, .1); }));
   W.Tg.add(g);

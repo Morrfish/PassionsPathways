@@ -11,7 +11,16 @@ var BRICKS = [0xffffff, 0xe8c8a8, 0xd0d0d0, 0xf0e0b0, 0xc8a890];
 var AWN = [0xba0c2f, 0x2f7a4a, 0x2f5a9a, 0xd89a20, 0x7a3f9a];
 var WIN = 0x3f5f80, WHITE = 0xf6f6f6, ROOF = 0xffffff;
 // a window: dark glass in a white frame (the frame is a slightly bigger, thinner box behind the glass)
-function win(b, x, y, z, w, h, side){ if(side){ b.box('bplain', WIN, x, y, z, .1, h, w); b.box('plain', WHITE, x, y - .03, z, .06, h + .26, w + .2); } else { b.box('bplain', WIN, x, y, z, w, h, .1); b.box('plain', WHITE, x, y - .03, z, w + .2, h + .26, .06); } }
+function win(b, x, y, z, w, h, side){
+  if(b.fit && w >= .7 && h >= .7 && G.model('rest', 'u_win') && G.model('rest', 'u_glass') && G.model('rest', 'u_shopwin')){   // the smooth frame from models/rest.js: casing, glazing bars and a sill
+    var ry = side ? (x < 0 ? -Math.PI/2 : Math.PI/2) : 0, big = w > 2;
+    b.fit('rest', 'u_glass', null, x, y, z, w, h, 'bplain', ry); b.fit('rest', big ? 'u_shopwin' : 'u_win', null, x, y, z, w, h, 'plain', ry); return; }
+  if(side){ b.box('bplain', WIN, x, y, z, .1, h, w); b.box('plain', WHITE, x, y - .03, z, .06, h + .26, w + .2); } else { b.box('bplain', WIN, x, y, z, w, h, .1); b.box('plain', WHITE, x, y - .03, z, w + .2, h + .26, .06); } }
+// a front door (panels, casing, knob), a garage door and a porch post from models/rest.js; each returns false when the model is missing
+function shadeC(c, f){ return (Math.round(((c >> 16) & 255)*f) << 16) | (Math.round(((c >> 8) & 255)*f) << 8) | Math.round((c & 255)*f); }
+function door(b, col, x, y, z, w, h){ if(b.fit && b.fit('rest', 'u_door', {c:col, c2:shadeC(col, .8)}, x, y, z, w, h, 'bplain', 0)) return b; return b.box('bplain', col, x, y, z, w, h, .08); }
+function gdoor(b, col, x, y, z, w, h, t){ if(b.fit && b.fit('rest', 'u_garage', {c:col, c2:shadeC(col, .82)}, x, y, z, w, h, 'bplain', 0)) return b; return b.box('bplain', col, x, y, z, w, h, t); }
+function post(b, col, x, y, z, w, h){ if(b.fit && b.fit('rest', 'u_post', {c:col}, x, y, z, null, h, 'bplain', 0, w/.22)) return b; return b.box('bplain', col, x, y, z, w, h, w); }
 var SHING = {mat:'shingles', col:ROOF, uvw:2};
 function roof(b, x0, z0, x1, z1, y, along, slope, wall, o){ o = o || SHING; return E.arch.roofBox(b, x0, z0, x1, z1, y, {along:along, slope:slope, mat:o.mat, col:o.col, uvw:o.uvw, wall:wall, ov:o.ov, shape:o.shape}); }
 function found(b, cx, cz, sx, sz){ b.box('kblock', 0xffffff, cx, .2, cz, sx + .1, .4, sz + .1, 1.6); }
@@ -21,6 +30,7 @@ function winrow(b, n, x0, x1, y, z, w, h){ for(var i = 0; i < n; i++) win(b, x0 
 // smooth props from models/town.js (made in Blender); when the file is missing each one is built from the boxes that follow
 function mdl(b, name, x, z, mat, cols, s){ return !!(b.bl && b.bl('town', name, cols, x, 0, z, s === undefined ? 1 : s, undefined, undefined, mat)); }
 TW.mdl = mdl;
+function mdl2(b, name, x, z, mat, cols, s, y){ return !!(b.bl && b.bl('rest', name, cols, x, y || 0, z, s === undefined ? 1 : s, undefined, undefined, mat)); }   // the same, from models/rest.js
 function lamp(b, x, z){ if(mdl(b, 'lamp', x, z)) return; b.cyl('plain', 0x2a2a2e, x, 1.8, z, .07, .11, 3.6, 6); b.sph('plain', 0xfff0b0, x, 3.75, z, .24); b.box('plain', 0x2a2a2e, x + .35, 3, z, .7, .05, .05); b.sph('plain', 0xe85a9a, x + .65, 2.72, z, .26, 1, .7, 1); b.sph('plain', 0x4aa040, x + .65, 2.6, z, .2, 1, .6, 1); }
 function bush(b, x, z, s){ if(mdl(b, 'bush', x, z, 'plain', null, s)) return; b.sph('plain', 0x3f9a34, x, .4*s, z, .7*s, 1, .7, 1); }
 // catalogue. Local space: footprint centred on 0,0; front faces +z. solids: [x0,z0,x1,z1,top,(bottom)]
@@ -31,10 +41,10 @@ var B = TW.B = {
   farmhouse:{n:'Farmhouse', fw:2, fd:2, h:9, cat:'Homes', thumb:'farmhouse', build:function(b, c){
     var col = HOUSE_COLS[c % HOUSE_COLS.length];
     b.box('siding', col, 0, 3, -1.5, 8, 6, 7, 2); roof(b, -4, -5, 4, 2, 6, 'x', .62, ['siding', col, 2]); found(b, 0, -1.5, 8, 7);
-    b.box('brick', 0xffffff, 2.8, 7.6, -2.5, .8, 2.6, .8, 2);
+    b.box('brick', 0xffffff, 2.8, 7.6, -2.5, .8, 2.6, .8, 2); mdl2(b, 'chimcap', 2.8, -2.5, 'bplain', null, 1, 8.9);
     b.box('bplain', 0xd8d4cc, 0, .2, 3.4, 8, .4, 2.8); b.prism('shingles', ROOF, 0, 3.05, 2.5, 8.8, .9, 5.4, 'x', 2); b.box('bplain', WHITE, 0, 2.97, 4.6, 8.4, .2, .26);   // a porch roof that leans on the wall and sits on a beam over the posts (it was a loose flat board)
-    [-3.7, -1.3, 1.3, 3.7].forEach(function(x){ b.box('bplain', WHITE, x, 1.75, 4.6, .22, 2.7, .22); });
-    b.box('bplain', 0xba0c2f, 0, 1.45, 2.03, 1, 2.1, .08); winrow(b, 2, -2.6, 2.6, 1.7, 2.03, 1.1, 1.3); winrow(b, 3, -2.6, 2.6, 4.6, 2.03, 1, 1.2);
+    [-3.7, -1.3, 1.3, 3.7].forEach(function(x){ post(b, WHITE, x, 1.75, 4.6, .22, 2.7); });
+    door(b, 0xba0c2f, 0, 1.45, 2.03, 1, 2.1); winrow(b, 2, -2.6, 2.6, 1.7, 2.03, 1.1, 1.3); winrow(b, 3, -2.6, 2.6, 4.6, 2.03, 1, 1.2);
     win(b, -4.03, 1.7, -1.5, 1.2, 1.3, 1); win(b, 4.03, 1.7, -1.5, 1.2, 1.3, 1); win(b, -4.03, 4.6, -1.5, 1.2, 1.2, 1); win(b, 4.03, 4.6, -1.5, 1.2, 1.2, 1);
     bush(b, -3, 5.6, 1); bush(b, 3, 5.6, 1);
   }, use:[[0, 2.6, 'knock', 1.3]], solids:[[-4, -5, 4, 2, 6], [-4.2, 2, 4.2, 4.8, .4]]},
@@ -42,7 +52,7 @@ var B = TW.B = {
     var col = HOUSE_COLS[(c + 3) % HOUSE_COLS.length];
     b.box('siding', col, -1.5, 1.6, -1, 9, 3.2, 7, 2); roof(b, -6, -4.5, 3, 2.5, 3.2, 'x', .46, ['siding', col, 2]); found(b, -1.5, -1, 9, 7);
     b.box('siding', col, 4.6, 1.5, .2, 4.4, 3, 6.4, 2); roof(b, 2.4, -3, 6.8, 3.4, 3, 'z', .56, ['siding', col, 2], {mat:'shingles', col:ROOF, uvw:2, ov:.4});
-    b.box('bplain', WHITE, 4.6, 1.2, 3.43, 3.4, 2.3, .08); b.box('bplain', 0xba0c2f, -.5, 1.1, 2.53, 1, 2.1, .08);
+    gdoor(b, WHITE, 4.6, 1.2, 3.43, 3.4, 2.3, .08); door(b, 0xba0c2f, -.5, 1.1, 2.53, 1, 2.1);
     winrow(b, 2, -4.4, -2.2, 1.7, 2.53, 1.4, 1.2); win(b, 1.3, 1.7, 2.53, 1.1, 1.2); win(b, -6.03, 1.7, -1, 1.2, 1.2, 1);
     b.box('bplain', 0xc8c4be, 4.6, .03, 5.6, 3.6, .06, 4.2); bush(b, -3.3, 3.3, .9); bush(b, 1.6, 3.3, .8);
   }, use:[[-.5, 3.1, 'knock', 1.3], [4.6, 4, 'garageN', 1.6]], solids:[[-6, -4.5, 3, 2.5, 3.2], [2.4, -3, 6.8, 3.4, 3]]},
@@ -53,9 +63,9 @@ var B = TW.B = {
     b.box(bc[0], bc[1], 0, 4.3, -1.6, 7.8, 8.6, 12, bc[2]); b.box('bplain', 0xe8dcc0, 0, 8.7, -1.6, 8, .22, 12.2); b.box('bplain', 0x4a4a50, 0, 8.02, -1.6, 7.3, .1, 11.5);
     b.box('bplain', 0xe8dcc0, 0, 7.75, 4.5, 8, .3, .26); b.box('bplain', 0xd8ccb0, 0, 7.45, 4.46, 7.8, .16, .16);
     b.box('bplain', 0xe8dcc0, 0, 3.6, 4.44, 7.8, .3, .1); E.arch.sign(b, TW.shopSign(c), 0, 4.25, 4.52, 4.6, .78);
-    win(b, -2.1, 1.7, 4.43, 2.6, 2.2); win(b, 2.1, 1.7, 4.43, 2.6, 2.2); b.box('bplain', 0xba0c2f, 0, 1.25, 4.43, 1.1, 2.3, .1);
+    win(b, -2.1, 1.7, 4.43, 2.6, 2.2); win(b, 2.1, 1.7, 4.43, 2.6, 2.2); door(b, 0xba0c2f, 0, 1.25, 4.43, 1.1, 2.3);
     winrow(b, 3, -2.4, 2.4, 5.8, 4.43, 1.2, 1.9);
-    for(var i = 0; i < 6; i++) b.box('bplain', i % 2 ? WHITE : ac, -3.25 + i*1.3, 3.1 - .0, 5.2, 1.3, .12, 1.5).box('bplain', i % 2 ? WHITE : ac, -3.25 + i*1.3, 2.85, 5.95, 1.3, .4, .06);
+    if(!mdl2(b, 'awning6', 0, 5.2, 'bplain', {c:ac, white:WHITE}, 1, 3.04)) for(var i = 0; i < 6; i++) b.box('bplain', i % 2 ? WHITE : ac, -3.25 + i*1.3, 3.1 - .0, 5.2, 1.3, .12, 1.5).box('bplain', i % 2 ? WHITE : ac, -3.25 + i*1.3, 2.85, 5.95, 1.3, .4, .06);
     lamp(b, 3.4, 7.2); if(!mdl(b, 'planter', -3, 5.2)){ b.cyl('plain', 0x7a7a80, -3, .35, 5.2, .35, .28, .5, 8); b.sph('plain', 0xe04040, -3, .75, 5.2, .36, 1, .7, 1); }
     // something on the sidewalk out front: a bench, a mailbox or a fire hydrant, and an ice cream cart by the ice cream shop
     var sp = Math.floor(c/3) % 3, px = -1.3, pz = 7.1;
@@ -70,8 +80,8 @@ var B = TW.B = {
     b.box('bplain', 0xd8dce0, 0, 1.9, -1, 13, 3.8, 8); b.box('bplain', 0xba0c2f, 0, .7, -1, 13.1, .5, 8.1); b.box('bplain', 0xba0c2f, 0, 3.3, -1, 13.1, .35, 8.1);
     b.cylx('bplain', 0xc8ccd0, 0, 3.8, -1, 1.6, 13, 10); b.box('bplain', 0xba0c2f, 0, 4.9, -1, 9, .5, 2.4);
     for(var i = 0; i < 5; i++) win(b, -5 + i*2.1, 2.1, 3.03, 1.7, 1.3);
-    b.box('bplain', 0xba0c2f, 5, 1.3, 3.03, 1.1, 2.3, .08);
-    for(i = 0; i < 9; i++) b.box('bplain', i % 2 ? WHITE : 0xba0c2f, -5.6 + i*1.4, 3, 3.8, 1.4, .12, 1.6);
+    door(b, 0xba0c2f, 5, 1.3, 3.03, 1.1, 2.3);
+    if(!mdl2(b, 'awning9', 0, 3.8, 'bplain', {c:0xba0c2f, white:WHITE}, 1, 2.94)) for(i = 0; i < 9; i++) b.box('bplain', i % 2 ? WHITE : 0xba0c2f, -5.6 + i*1.4, 3, 3.8, 1.4, .12, 1.6);
     b.box('bplain', 0xc8c4be, 5, .25, 4.2, 2.2, .3, 2); bush(b, -5, 4, .9); bush(b, 0, 4, .9);
   }, use:[[5, 4, 'diner', 1.4]], solids:[[-6.5, -5, 6.5, 3, 4.4]]},
   church:{n:'Church', fw:2, fd:3, h:17, cat:'Town', thumb:'church', build:function(b){
@@ -79,14 +89,14 @@ var B = TW.B = {
     [[0, 9.24, 0], [0, 5.56, Math.PI], [1.84, 7.4, Math.PI/2], [-1.84, 7.4, -Math.PI/2]].forEach(function(q){ for(var li = 0; li < 4; li++) b.box('bplain', 0x8a9098, q[0], 9.4 + li*.34, q[1], 1.5, .1, .1, 0, q[2]); });
     b.box('siding', 0xffffff, 0, 5.5, 7.4, 3.6, 11, 3.6, 2); b.box('bplain', WHITE, 0, 11.2, 7.4, 4.1, .4, 4.1); b.pyr('shingles', ROOF, 0, 11.4, 7.4, 3.8, 5, 3.8, 2);
     b.box('plain', 0xf2c400, 0, 17.1, 7.4, .14, 1.5, .14); b.box('plain', 0xf2c400, 0, 17.3, 7.4, .9, .14, .14);
-    b.box('bplain', 0xba0c2f, 0, 1.4, 9.23, 1.6, 2.8, .08); b.box('bplain', 0x8a9aa8, 0, 8.4, 9.23, 1.2, 1.8, .08);
+    door(b, 0xba0c2f, 0, 1.4, 9.23, 1.6, 2.8); b.box('bplain', 0x8a9aa8, 0, 8.4, 9.23, 1.2, 1.8, .08);
     for(var i = 0; i < 4; i++){ win(b, -4.53, 3, -8 + i*3.6, 1.1, 2.6, 1); win(b, 4.53, 3, -8 + i*3.6, 1.1, 2.6, 1); }
     b.box('bplain', 0xc8c4be, 0, .15, 10.2, 3, .3, 1.8); bush(b, -3.2, 6.6, 1); bush(b, 3.2, 6.6, 1);
   }, use:[[0, 10, 'bell', 1.5]], solids:[[-4.5, -10, 4.5, 6, 6.4], [-1.8, 5.6, 1.8, 9.2, 11.4]]},
   school:{n:'School', fw:4, fd:3, h:9.5, cat:'Town', thumb:'school', build:function(b){
     b.box('kbrick', 0xffffff, 0, 4.2, -3, 28, 8.4, 13, 1.2); b.box('bplain', 0xe8dcc0, 0, 8.5, -3, 28.3, .22, 13.3); b.box('bplain', 0x4a4a50, 0, 8.05, -3, 27.5, .1, 12.5); b.box('bplain', 0xe8dcc0, 0, 4.1, -3, 28.1, .25, 13.1);
     b.box('kbrick', 0xffffff, 0, 4.6, 4.3, 8, 9.2, 2.2, 1.2); b.prism('bplain', 0xe8dcc0, 0, 9.2, 4.3, 8.4, 1.6, 2.6, 'x'); E.arch.sign(b, 8, 0, 4.75, 5.46, 4.4, .8);
-    b.box('bplain', 0x7a5230, 0, 1.6, 5.43, 2.4, 2.8, .08); b.box('bplain', 0x8a9aa8, 0, 3.6, 5.43, 3, 1, .08); winrow(b, 3, -2.4, 2.4, 6.4, 5.43, 1.5, 1.8);
+    door(b, 0x7a5230, 0, 1.6, 5.43, 2.4, 2.8); b.box('bplain', 0x8a9aa8, 0, 3.6, 5.43, 3, 1, .08); winrow(b, 3, -2.4, 2.4, 6.4, 5.43, 1.5, 1.8);
     for(var i = 0; i < 4; i++){ [-1, 1].forEach(function(s){ win(b, s*(5.6 + i*2.4), 2.2, 3.53, 1.7, 1.9); win(b, s*(5.6 + i*2.4), 5.8, 3.53, 1.7, 1.9); }); }
     b.box('bplain', 0xc8c4be, 0, .15, 7.4, 6, .3, 4); b.box('bplain', 0xc8c4be, 0, .03, 10.4, 3, .06, 3);
     if(!mdl(b, 'flagpole', 9, 8.5, 'plain', null, 2)){ b.cyl('plain', 0xd0d0d0, 9, 5, 8.5, .08, .1, 10, 6); b.sph('plain', 0xf2c400, 9, 10.1, 8.5, .18); b.box('plain', 0xba0c2f, 9.9, 9, 8.5, 1.7, 1.1, .05); b.box('plain', 0xffffff, 9.9, 9, 8.52, 1.7, .25, .05); b.box('plain', 0x2f4a8a, 9.4, 9.3, 8.54, .7, .5, .05); }
@@ -97,13 +107,13 @@ var B = TW.B = {
     b.box('brick', 0xf0d8c0, 9, 7, 2, 5, 14, 5, 2.4); b.box('bplain', 0xe8dcc0, 9, 14.2, 2, 5.5, .5, 5.5);
     [[-2, -2], [2, -2], [-2, 2], [2, 2]].forEach(function(p){ b.box('brick', 0xf0d8c0, 9 + p[0], 15.6, 2 + p[1], .8, 2.4, .8, 2.4); });
     b.sph('plain', 0xd8a030, 9, 15.5, 2, .8, 1, 1.1, 1); b.pyr('shingles', ROOF, 9, 16.8, 2, 5.6, 3, 5.6, 2);
-    b.box('bplain', 0x7a5230, 9, 1.5, 4.53, 1.8, 2.8, .08); win(b, 9, 6, 4.53, 1.3, 2.2); win(b, 9, 10, 4.53, 1.3, 2.2);
+    door(b, 0x7a5230, 9, 1.5, 4.53, 1.8, 2.8); win(b, 9, 6, 4.53, 1.3, 2.2); win(b, 9, 10, 4.53, 1.3, 2.2);
     for(var i = 0; i < 6; i++){ win(b, -11 + i*3, 2.2, 2.53, 1.4, 2); win(b, -11 + i*3, 5.8, 2.53, 1.4, 2); }
     b.box('bplain', 0xc8c4be, 9, .15, 6, 4, .3, 3); bush(b, -8, 3.6, 1.1); bush(b, 0, 3.6, 1.1); bush(b, 4.5, 3.6, 1);
   }, use:[[9, 5.3, 'library', 1.5]], solids:[[-13, -8.5, 9, 2.5, 8], [6.5, -.5, 11.5, 4.5, 14.4]]},
   firestation:{n:'Fire station', fw:2, fd:2, h:7, cat:'Town', thumb:'firestation', build:function(b){
     b.box('kbrick', 0xffffff, 0, 2.6, -1, 13, 5.2, 11, 1.2); roof(b, -6.5, -6.5, 6.5, 4.5, 5.2, 'z', .4, ['kbrick', 0xffffff, 1.2]);
-    b.box('bplain', 0xc8281e, 1.6, 2, 4.53, 6, 4, .1); b.box('bplain', WIN, 1.6, 2.6, 4.56, 5.4, .9, .08); winrow(b, 2, -5, -3.2, 2.2, 4.53, 1.1, 1.5);
+    gdoor(b, 0xc8281e, 1.6, 2, 4.53, 6, 4, .1); b.box('bplain', WIN, 1.6, 2.6, 4.56 + (G.model('rest', 'u_garage') ? .02 : 0), 5.4, .9, .08); winrow(b, 2, -5, -3.2, 2.2, 4.53, 1.1, 1.5);
     b.box('bplain', 0xe8dcc0, 0, 6.4, -1, 1.6, 1.4, 1.6); b.pyr('shingles', ROOF, 0, 7.1, -1, 2, .9, 2);
     b.box('bplain', 0xc8c4be, 1.6, .03, 6.2, 6.4, .06, 3.4); bush(b, -4.4, 5.4, 1);
   }, use:[[1.6, 5.3, 'siren', 2]], solids:[[-6.5, -6.5, 6.5, 4.5, 5.2]]},
@@ -116,6 +126,7 @@ var B = TW.B = {
     [0, 1, 2, 3].forEach(function(i){ win(b, -5, 8 + i*3.6, -.47, .9, 1.1); });
   }, solids:[[-8.5, -7.5, -1.5, -.5, 21], [-7.2, -6.2, -2.8, -1.8, 25], [-9.5, -.5, -.5, 8.5, 7], [1, -8, 7, -2, 16], [1, -1.5, 7, 4.5, 16], [6, -4.8, 12, 1.2, 16]], use:[[-5, 9.3, 'elevator', 1.8]], top:[-5, 25, -4]},
   watertower:{n:'Water tower', fw:1, fd:1, h:22, cat:'Town', thumb:'watertower', build:function(b){
+    if(mdl2(b, 'watertower', 0, 0, 'bplain', null, 3)){ bush(b, -3, 3, .9); bush(b, 3, -3, .9); return; }
     [[-2.4, -2.4], [2.4, -2.4], [-2.4, 2.4], [2.4, 2.4]].forEach(function(p){ b.cyl('bplain', 0x9aa0a8, p[0], 8, p[1], .22, .28, 16, 6); });
     [5, 10].forEach(function(y){ b.box('bplain', 0x8a9098, 0, y, -2.4, 5, .16, .16); b.box('bplain', 0x8a9098, 0, y, 2.4, 5, .16, .16); b.box('bplain', 0x8a9098, -2.4, y, 0, .16, .16, 5); b.box('bplain', 0x8a9098, 2.4, y, 0, .16, .16, 5); });
     b.cyl('bplain', 0x9aa0a8, 0, 8, 0, .35, .35, 16, 8); b.cyl('bplain', 0xe8ecf0, 0, 18, 0, 3.4, 3.2, 4.4, 14); b.cyl('bplain', 0xd0d6dc, 0, 15.6, 0, 3.2, 1, .8, 14);
@@ -126,12 +137,12 @@ var B = TW.B = {
     b.box('barn', 0xffffff, -3, 3, -1, 13, 6, 11, 2.5); roof(b, -9.5, -6.5, 3.5, 4.5, 6, 'z', .56, ['barn', 0xffffff, 2.5], {mat:'kseam', col:0x8a9098, uvw:1.8});
     b.box('bplain', WHITE, -3, 2.1, 4.55, 4.6, 4.2, .08); b.box('barn', 0xffffff, -4.15, 2.1, 4.6, 2, 3.8, .06, 2.5); b.box('barn', 0xffffff, -1.85, 2.1, 4.6, 2, 3.8, .06, 2.5);
     b.box('bplain', WHITE, -3, 7.2, 4.55, 1.6, 1.6, .08); win(b, 1.6, 1.8, 4.55, 1, 1); win(b, -7.6, 1.8, 4.55, 1, 1);
-    b.cyl('bplain', 0xc8c4bc, 8, 5.5, -2, 2.4, 2.4, 11, 12); b.sph('bplain', 0xa8acb4, 8, 11, -2, 2.4, 1, .7, 1);
+    if(!mdl2(b, 'silo', 8, -2, 'bplain', null, 2)){ b.cyl('bplain', 0xc8c4bc, 8, 5.5, -2, 2.4, 2.4, 11, 12); b.sph('bplain', 0xa8acb4, 8, 11, -2, 2.4, 1, .7, 1); }
     bush(b, 2.6, 5.2, 1); bush(b, -9, 5, 1);
   }, use:[[-3, 5.4, 'barn', 1.8], [8, 1, 'silo', 1.6]], solids:[[-9.5, -6.5, 3.5, 4.5, 6], [5.6, -4.4, 10.4, .4, 12]], top:[8, 12.7, -2]},
   shelter:{n:'Park shelter', fw:2, fd:2, h:5, cat:'Park', thumb:'shelter', build:function(b){
     b.box('sidewalk', 0xffffff, 0, .06, 0, 12, .12, 9, 4);
-    [[-5, -3.5], [5, -3.5], [-5, 3.5], [5, 3.5], [0, -3.5], [0, 3.5]].forEach(function(p){ b.box('bplain', 0xb8b0a4, p[0], .5, p[1], .7, 1, .7); b.box('bplain', 0x9a6a3c, p[0], 2, p[1], .3, 2.4, .3); });
+    [[-5, -3.5], [5, -3.5], [-5, 3.5], [5, 3.5], [0, -3.5], [0, 3.5]].forEach(function(p){ b.box('bplain', 0xb8b0a4, p[0], .5, p[1], .7, 1, .7); post(b, 0x9a6a3c, p[0], 2, p[1], .3, 2.4); });
     [-3.5, 3.5].forEach(function(z){ b.box('bplain', 0x8a5c32, 0, 3.1, z, 10.6, .24, .26); }); [-5, 0, 5].forEach(function(x){ b.box('bplain', 0x8a5c32, x, 3.1, 0, .22, .2, 7.2); });   // beams the roof rests on
     b.prism('bplain', 0x5a6068, 0, 3.2, 0, 12.6, 1.9, 9.6, 'x');
     [-2.6, 2.6].forEach(function(x){ if(mdl(b, 'picnic', x, 0, 'bplain')) return; b.box('bplain', 0x9a6a3c, x, .8, 0, 2.2, .1, .9); b.box('bplain', 0x9a6a3c, x, .45, .8, 2.2, .08, .35); b.box('bplain', 0x9a6a3c, x, .45, -.8, 2.2, .08, .35); b.box('bplain', 0x7a5230, x - .8, .4, 0, .1, .8, 1.6); b.box('bplain', 0x7a5230, x + .8, .4, 0, .1, .8, 1.6); });
@@ -146,18 +157,18 @@ var B = TW.B = {
   ballfield:{n:'Ball field', fw:4, fd:4, h:4, cat:'Park', build:function(b){
     var g = new THREE.CircleGeometry(15, 4, 0, Math.PI/2); g.rotateX(-Math.PI/2); g.rotateY(Math.PI*.75); g.translate(0, .04, 12); b.push(g, 'bplain', 0xb98a55);
     b.cyl('bplain', 0xb98a55, 0, .05, 3.5, 1.4, 1.4, .06, 12);
-    [[0, 12], [-8.4, 3.6], [8.4, 3.6], [0, -4.8]].forEach(function(p){ b.box('plain', WHITE, p[0], .1, p[1], .6, .08, .6); });
-    b.box('bplain', 0x6a7078, 0, 1.8, 14.6, 8, 3.6, .1); b.box('bplain', 0x6a7078, -4.6, 1.8, 13.2, .1, 3.6, 3, 0, -.5); b.box('bplain', 0x6a7078, 4.6, 1.8, 13.2, .1, 3.6, 3, 0, .5);
+    [[0, 12], [-8.4, 3.6], [8.4, 3.6], [0, -4.8]].forEach(function(p){ if(mdl2(b, 'base', p[0], p[1])) return; b.box('plain', WHITE, p[0], .1, p[1], .6, .08, .6); });
+    if(!mdl2(b, 'backstop', 0, 14.6, 'bplain')){ b.box('bplain', 0x6a7078, 0, 1.8, 14.6, 8, 3.6, .1); b.box('bplain', 0x6a7078, -4.6, 1.8, 13.2, .1, 3.6, 3, 0, -.5); b.box('bplain', 0x6a7078, 4.6, 1.8, 13.2, .1, 3.6, 3, 0, .5); }
     [-9, 9].forEach(function(x){ if(mdl(b, 'ballbench', x, 11, 'bplain')) return; b.box('bplain', 0x9a6a3c, x, .5, 11, 4, .1, .7); b.box('bplain', 0x7a5230, x - 1.6, .25, 11, .1, .5, .6); b.box('bplain', 0x7a5230, x + 1.6, .25, 11, .1, .5, .6); });
   }, use:[[0, 12, 'bat', 1.3], [-9, 11, 'bench', 1.5], [9, 11, 'bench', 1.5], [0, 3.5, 'pitch', 1.3]], solids:[[-4, 14.4, 4, 14.8, 3.6]]},
   garden:{n:'Flower garden', fw:1, fd:1, h:1, cat:'Park', build:function(b){
-    b.box('bplain', 0x6a4424, 0, .1, 0, 6, .2, 6); var cs = [0xff6a9a, 0xffd23a, 0xba0c2f, 0xffffff, 0x9a6ae0];
+    var bed = mdl2(b, 'gardenbed', 0, 0, 'bplain'); if(!bed) b.box('bplain', 0x6a4424, 0, .1, 0, 6, .2, 6); var cs = [0xff6a9a, 0xffd23a, 0xba0c2f, 0xffffff, 0x9a6ae0];
     for(var i = 0; i < 16; i++){ var x = -2.25 + (i % 4)*1.5, z = -2.25 + Math.floor(i/4)*1.5; if(mdl(b, 'flower', x, z, 'plain', {c:cs[(i*7) % 5]})) continue; b.cyl('plain', 0x3a9a3a, x, .45, z, .04, .05, .5, 5); b.sph('plain', cs[(i*7) % 5], x, .8, z, .26); }
-    [[-3, 0, .12, 6], [3, 0, .12, 6], [0, -3, 6, .12], [0, 3, 6, .12]].forEach(function(f){ b.box('bplain', WHITE, f[0], .45, f[1], f[2], .12, f[3]); });
+    if(!bed) [[-3, 0, .12, 6], [3, 0, .12, 6], [0, -3, 6, .12], [0, 3, 6, .12]].forEach(function(f){ b.box('bplain', WHITE, f[0], .45, f[1], f[2], .12, f[3]); });
   }, use:[[0, 0, 'flowers', 3.4]], solids:[]},
   tree:{n:'Tree', fw:1, fd:1, h:6, cat:'Park', build:function(b, c){ G.tree(b, 0, 0, .9 + (c % 4)*.12, 0); }, use:[[0, 0, 'tree', 1.3]], solids:[[-.3, -.3, .3, .3, 5]]},
   pine:{n:'Pine tree', fw:1, fd:1, h:6, cat:'Park', build:function(b, c){ G.tree(b, 0, 0, 1 + (c % 3)*.15, 1); }, use:[[0, 0, 'pine', 1.3]], solids:[[-.3, -.3, .3, .3, 5]]},
-  dock:{n:'Swimming dock', fw:1, fd:1, h:1, cat:'Park', water:1, build:function(b){ b.box('bplain', 0xa87848, 0, .15, 0, 4, .2, 8); [[-1.8, -3.6], [1.8, -3.6], [-1.8, 3.6], [1.8, 3.6]].forEach(function(p){ b.cyl('bplain', 0x7a5230, p[0], -.2, p[1], .15, .15, 1.2, 6); }); b.box('plain', 0xc0c4c8, 1.6, .7, -3.6, .06, 1, .06); b.box('plain', 0xc0c4c8, 1, .7, -3.6, .06, 1, .06); }, use:[[0, -2.5, 'dock', 2]], solids:[[-2, -4, 2, 4, .25, -1]]}
+  dock:{n:'Swimming dock', fw:1, fd:1, h:1, cat:'Park', water:1, build:function(b){ if(mdl2(b, 'dock', 0, 0, 'bplain', null, 2)) return; b.box('bplain', 0xa87848, 0, .15, 0, 4, .2, 8); [[-1.8, -3.6], [1.8, -3.6], [-1.8, 3.6], [1.8, 3.6]].forEach(function(p){ b.cyl('bplain', 0x7a5230, p[0], -.2, p[1], .15, .15, 1.2, 6); }); b.box('plain', 0xc0c4c8, 1.6, .7, -3.6, .06, 1, .06); b.box('plain', 0xc0c4c8, 1, .7, -3.6, .06, 1, .06); }, use:[[0, -2.5, 'dock', 2]], solids:[[-2, -4, 2, 4, .25, -1]]}
 };
 TW.ORDER = ['farmhouse', 'ranch', 'shop', 'diner', 'school', 'church', 'college', 'firestation', 'watertower', 'elevator', 'barn', 'shelter', 'playground', 'ballfield', 'garden', 'dock', 'tree', 'pine', 'home'];
 TW.foot = function(b){ var d = B[b.t]; return (b.r & 1) ? [d.fd, d.fw] : [d.fw, d.fd]; };

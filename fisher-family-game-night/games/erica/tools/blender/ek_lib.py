@@ -178,10 +178,11 @@ class Part:
         bmesh.ops.recalc_face_normals(self.bm, faces=faces)
         self._paint(faces, role); return self
 
-    def shell(self, line, R, role, sx=1, sy=1, sz=1, cy=0.0, cz=0.0, unit=1.0, seg=18, rings=10, below=False, limit=None):
+    def shell(self, line, R, role, sx=1, sy=1, sz=1, cy=0.0, cz=0.0, unit=1.0, seg=18, rings=10, below=False, limit=None, tight=False):
         """A cap of hair (or a hat) with a hairline: a ball whose lower edge follows `line`, a list of
         (degrees round from the nose, height in `unit`s above the centre). below=True keeps what is under the line (a beard).
-        limit: drop everything further round than this many degrees."""
+        limit: drop everything further round than this many degrees.
+        tight: points pulled to the line also move in onto the ball there, so the edge lies on the head instead of standing out as a brim."""
         def at(deg):
             for i in range(1, len(line)):
                 if deg <= line[i][0]:
@@ -192,9 +193,13 @@ class Part:
         for v in tb.verts:
             x, y, z = v.co.x, v.co.y + cy, v.co.z + cz; deg = abs(math.degrees(math.atan2(x, z))); m = at(deg)*unit
             if limit is not None and deg > limit: dead.append(v); continue
+            y0 = v.co.y; moved = False
             if below:
-                if y > m: v.co.y = m - cy
-            elif y < m: v.co.y = m - cy
+                if y > m: v.co.y = m - cy; moved = True
+            elif y < m: v.co.y = m - cy; moved = True
+            if tight and moved:
+                b = R*sy; q0 = 1 - (y0/b)**2; q1 = 1 - (v.co.y/b)**2
+                if q0 > 1e-4 and q1 > 0: k = math.sqrt(q1/q0); v.co.x *= k; v.co.z = (v.co.z)*k
         if dead: bmesh.ops.delete(tb, geom=dead, context='VERTS')
         # faces squashed flat onto the line have no area: drop them
         bmesh.ops.dissolve_degenerate(tb, dist=1e-5, edges=tb.edges[:])
