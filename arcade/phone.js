@@ -14,6 +14,8 @@
      title   name shown on the phone
      keys    { up, down, left, right, a, b, x, y, lb, rb, lt, rt, select, start }: key codes ('Space', 'KeyE', 'ArrowLeft'...)
      labels  words under the phone's buttons: { 0: 'Jump' } (0 A, 1 B, 2 X, 3 Y, 4 L, 5 R, 8 Select, 9 Start, ls, rs)
+     sticks  2: the phone shows a right stick too. Give it to every game that reads the right stick itself (first-person and
+             camera games); the stick's word goes in labels.rs ('Look', 'Camera'...)
      analog  left / right keys are pulsed so a light tilt steers gently       steps  left / right are taps, faster when pushed harder
      look    the right stick turns the camera like a mouse                    fire   RT = left mouse button, LT = right mouse button
      cursor  'canvas': a pointer on the game's canvas (tapping and dragging games), the highlight in menus;
@@ -32,6 +34,7 @@
   var WASD = { up: 'KeyW', down: 'KeyS', left: 'KeyA', right: 'KeyD' };
   function gv(expr) { try { return Function('try{return (' + expr + ')}catch(e){return undefined}')(); } catch (e) { return undefined; } }   // reads a game's top-level variable
   function shown(sel) { var e = document.querySelector(sel); if (!e) return false; var r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && +s.opacity > 0.05; }
+  var TWO = function (rs) { return { sticks: 2, labels: { rs: rs } }; };          // a game that reads both sticks itself
   var HORROR = function (title) { return {
     title: title, keys: { up: 'KeyW', down: 'KeyS', left: 'KeyA', right: 'KeyD', a: ['KeyE', 'Space'], b: 'KeyC', x: 'KeyG', y: 'KeyF', lb: 'ShiftLeft', rb: 'ShiftLeft', select: 'KeyN', start: 'Escape' },
     look: true, labels: { 0: 'Use / Hide', 1: 'Sneak', 2: 'Throw', 3: 'Light', 4: 'Run', 5: 'Run', 8: 'Map', ls: 'Walk', rs: 'Look' },
@@ -43,9 +46,9 @@
     'twenty-questions robot-arcade').split(' ');
   var GAMES = {
     'arcade': { title: 'Morrfish Arcade', cursor: false },
-    'friday-night-thunder': {}, 'grimvale': {}, 'promptlands': {}, 'power-surge': {}, 'atomic-knockout': {}, 'sunclaw-squad': {},
-    'bricks-of-bethlehem': {}, 'extraordinary-bricks': {}, 'star-crossed-bricks': {}, 'specimen-zero': {}, 'elephantman': {},
-    'console-history-games': {}, 'bot-shop': {},
+    'friday-night-thunder': TWO('Hit stick'), 'grimvale': TWO('Look'), 'promptlands': TWO('Look'), 'power-surge': TWO('Look'), 'atomic-knockout': {},
+    'sunclaw-squad': TWO('Camera'), 'bricks-of-bethlehem': TWO('Camera'), 'extraordinary-bricks': TWO('Camera'), 'star-crossed-bricks': TWO('Camera'),
+    'specimen-zero': TWO('Camera'), 'elephantman': TWO('Camera'), 'console-history-games': TWO('Camera'), 'bot-shop': {},
     'pocket-rally': { tilt: true, wheel: { gas: [10], gasLabel: 'Drive', brake: [6], brakeLabel: 'Brake', buttons: [] } },
     'starpipe': { title: 'Starpipe', keys: { left: 'ArrowLeft', right: 'ArrowRight', up: 'Space', a: 'Space', b: 'Space', start: 'Escape' }, analog: true, labels: { 0: 'Jump', 1: 'Jump' },
       tilt: true, wheel: { gas: [0], gasLabel: 'Jump', brake: [0], brakeLabel: 'Jump', buttons: [] } },
@@ -91,7 +94,7 @@
     var orig = navigator.getGamepads;
     if (orig) { var wrap = function () { if (!mine) lastNative = performance.now(); return orig.apply(navigator, arguments); }; try { navigator.getGamepads = wrap; } catch (e) { } if (navigator.getGamepads !== wrap) { try { Object.defineProperty(navigator, 'getGamepads', { value: wrap, configurable: true, writable: true }); } catch (e) { } } }
     var o = { playing: function () { return !inMenu; } };
-    if (C.labels || C.look) o.pad = { sticks: C.look ? 2 : 1, labels: C.labels || {} };
+    if (C.labels || C.look || C.sticks) o.pad = { sticks: C.look || C.sticks === 2 ? 2 : 1, labels: C.labels || {} };
     if (C.tilt) { o.layout = 'wheel'; o.wheel = C.wheel || {}; }
     M.init(o);
     M.on('change', label); label();

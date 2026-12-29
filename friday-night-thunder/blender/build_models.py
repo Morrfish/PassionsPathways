@@ -757,6 +757,9 @@ def stadium():
 # and colours everything by material name (Fur, Fur2, Shirt, ...).
 
 def mascot():
+    """Sideline mascot (rebuilt Dec 2026): one costume body (round jersey with a V collar and stripes, a light belly,
+    big paws, big sneakers) and 18 heads; the game shows one head (Head_<type>) and colours everything by material.
+    Part names, joints, head names and material names are the same as before."""
     reset()
     fur = mat('Fur', (0.55, 0.36, 0.2), rough=0.9); fur2 = mat('Fur2', (0.9, 0.82, 0.68), rough=0.9); shirt = mat('Shirt', (0.75, 0.06, 0.08)); trim = mat('Trim', (0.95, 0.95, 0.95))
     shoe = mat('Shoe', (0.12, 0.12, 0.14), rough=0.5); ew = mat('EyeWhite', (0.97, 0.97, 0.97), rough=0.3); pu = mat('Pupil', (0.03, 0.03, 0.04), rough=0.3)
@@ -765,178 +768,260 @@ def mascot():
     hair = mat('Hair', (0.3, 0.2, 0.1), rough=0.9); beak = mat('Beak', (0.95, 0.7, 0.1), rough=0.5); stripe = mat('Stripe', (0.08, 0.06, 0.05)); hat = mat('Hat', (0.3, 0.2, 0.12), rough=0.8)
     wing = mat('Wing', (0.85, 0.92, 1.0), rough=0.3, ds=True); cape = mat('Cape', (0.75, 0.06, 0.08), ds=True); lace = mat('Lace', (0.97, 0.97, 0.95))
 
+    # ---- body
     hips = Part('Hips', (0, 0, .66))
-    hips.loft([(.46, .16, .15), (.52, .30, .27), (.66, .36, .32, 0, -.01), (.80, .37, .33, 0, -.015), (.86, .36, .32, 0, -.015)], fur, seg=18, n=2.2)
-    hips.sph((0, -.2, .66), (.24, .16, .17), fur2, seg=12)                                                                # belly patch under the jersey
+    HIPM = [(.44, .14, .13), (.50, .29, .26, 0, -.01), (.60, .37, .33, 0, -.03), (.72, .39, .35, 0, -.035), (.82, .385, .345, 0, -.025), (.86, .375, .335, 0, -.02)]
+    hips.loft(HIPM, fur, seg=24, n=2.2)
+    hips.patch(lambda u, v: surf(HIPM, (0, 0), 2.2, -H + (u - .5) * 1.5 * math.sin(.4 + v * 2.2), .47 + v * .34, .013), 12, 8, fur2, (0, -1, 0), uv=False)   # light belly fur
     hips = hips.done()
     tail = Part('Tail', (0, .3, .66), hips)
-    tail.tube([(0, .28, .66), (0, .45, .62), (0, .6, .7), (0, .68, .88), (0, .66, 1.06)], [.04, .035, .03, .028, .026], fur, seg=6)
-    tail.sph((0, .65, 1.12), (.06, .06, .09), hair, seg=8)
+    tail.tube([(0, .30, .64), (0, .45, .60), (0, .60, .68), (0, .68, .86), (0, .67, 1.02)], [.05, .045, .04, .036, .03], fur, seg=10)
+    tail.sph((0, .66, 1.09), (.075, .07, .11), hair, seg=12)
     tail.done()
     torso = Part('Torso', (0, 0, .80), hips)
-    TT = [(.80, .385, .345, 0, -.015), (.92, .40, .355, 0, -.02), (1.06, .385, .33, 0, -.01), (1.18, .35, .28), (1.26, .26, .21), (1.31, .15, .14)]
-    torso.loft(TT, shirt, seg=20, n=2.2, cap0=False)
-    torso.loft([(.80, .392, .352, 0, -.015), (.835, .398, .357, 0, -.017)], trim, seg=20, n=2.2, cap0=False, cap1=False)      # hem
-    torso.loft([(1.29, .17, .16), (1.33, .15, .145)], trim, seg=14, cap0=False, cap1=False)                                 # collar
+    TT = [(.80, .395, .355, 0, -.025), (.92, .415, .37, 0, -.03), (1.04, .405, .35, 0, -.02), (1.15, .37, .30, 0, -.005), (1.23, .29, .23), (1.29, .18, .16), (1.315, .13, .125)]
+    torso.loft(TT, shirt, seg=28, n=2.2, cap0=False)
+    torso.loft([(.80, .402, .362, 0, -.025), (.84, .41, .368, 0, -.027)], trim, seg=28, n=2.2, cap0=False, cap1=False)       # hem band
+    torso.loft([(1.28, .19, .17), (1.32, .16, .15), (1.335, .14, .135)], trim, seg=20, cap0=False, cap1=False)              # collar
+    def tpt(x, z, off):
+        rx, ry, dx, dy = ring_at(TT, z); y = (ry + off) * max(0, 1 - abs(x / rx) ** 2.2) ** (1 / 2.2); return Vector((x, dy - y, z))
+    for s in (-1, 1):
+        torso.tube([tpt(s * (.02 + .12 * t), 1.17 + .13 * t, .006) for t in np.linspace(0, 1, 6)], .016, trim, seg=5)        # V collar
+        torso.patch(lambda u, v, s=s: surf(TT, (0, 0), 2.2, (0 if s > 0 else PI) + (u - .5) * .22, .84 + v * .30, .005), 2, 6, trim, (s, 0, 0), uv=False)   # side stripes
     torso = torso.done()
     w = Part('Wings', (0, .28, 1.15), torso)
-    for s in (-1, 1): w.sph((s * .3, .36, 1.3), (.24, .02, .34), wing, seg=10, rot=(.25, s * .5, s * .35))
+    for s in (-1, 1):
+        for big, (sz, rot, off) in enumerate((((.15, .25), (.2, s * .55, s * .55), (s * .30, .36, 1.12)), ((.20, .32), (.28, s * .45, s * .3), (s * .30, .38, 1.34)))):
+            M = Matrix.Translation(off) @ Euler(rot).to_matrix().to_4x4()
+            w.mark().patch(lambda u, v, sz=sz: Vector(((u - .5) * 2 * sz[0] * math.sin(v * PI) ** .6, 0, (v - .5) * 2 * sz[1])), 4, 6, wing, (0, 1, 0), uv=False).xform(M)
+            for e in (-1, 1): w.mark().tube([(e * sz[0] * math.sin(v * PI) ** .6, 0, (v - .5) * 2 * sz[1]) for v in np.linspace(.04, .96, 7)], .006, pu, seg=4).xform(M)   # outline
+            w.mark().tube([(0, 0, -sz[1] * .9), (sz[0] * .2, 0, 0), (0, 0, sz[1] * .9)], .004, pu, seg=4).xform(M)            # vein
     w.done()
     cp = Part('Cape', (0, .22, 1.27), torso)
-    cp.patch(lambda u, v: Vector(((u - .5) * (.56 + .3 * v), .2 + .2 * math.sin(v * 1.4) + .03 * math.cos(u * PI * 4) * v, 1.27 - .68 * v)), 8, 5, cape, (0, 1, 0))
+    cp.patch(lambda u, v: Vector(((u - .5) * (.60 + .34 * v), .22 + .22 * math.sin(v * 1.4) + .035 * math.cos(u * PI * 5) * v, 1.27 - .72 * v)), 12, 7, cape, (0, 1, 0))
     for s in (-1, 1): cp.sph((s * .2, .06, 1.27), (.05, .2, .035), cape, seg=8)
-    cp.sph((0, -.15, 1.3), (.04, .03, .04), metal, seg=8)
+    cp.cyl(.05, .05, .02, (0, -.15, 1.3), metal, rot=(H, 0, 0), seg=12)
     cp.done()
     head = Part('Head', (0, 0, 1.30), torso)
-    head.loft([(1.26, .12, .12), (1.38, .13, .13)], fur, seg=10)
+    head.loft([(1.26, .13, .13), (1.38, .14, .14)], fur, seg=14)
     head = head.done()
 
+    # ---- head helpers
     CZ = 1.58
     def fy(x, z, r, cz=CZ): return -r[1] * math.sqrt(max(.04, 1 - (x / r[0]) ** 2 - ((z - cz) / r[2]) ** 2))
-    def eyes(p, r, dx=.1, z=1.65, e=.05, cz=CZ, sides=(-1, 1), yoff=0):
+    def eyes(p, r, dx=.1, z=1.65, e=.05, cz=CZ, sides=(-1, 1), yoff=0, brow=None, ang=.25):
         for s in sides:
             y = fy(s * dx, z, r, cz) + yoff
-            p.sph((s * dx, y + e * .12, z), (e, e * .5, e * 1.2), ew, seg=10)
-            p.sph((s * dx - s * e * .12, y - e * .3, z - e * .08), (e * .5, e * .3, e * .62), pu, seg=8)
+            p.sph((s * dx, y + e * .12, z), (e, e * .5, e * 1.2), ew, seg=14)
+            p.sph((s * dx - s * e * .1, y - e * .3, z - e * .1), (e * .55, e * .3, e * .68), pu, seg=12)
+            p.sph((s * dx - s * e * .3, y - e * .52, z + e * .25), (e * .17, e * .08, e * .2), ew, seg=8)             # shine
+            if brow is not None:
+                bz = z + e * 1.45; by = fy(s * dx, bz, r, cz) + yoff - .006
+                p.tube([(s * (dx - e * .9), by + .004, bz - s * 0 - ang * e * .5), (s * dx, by - .004, bz + e * .15), (s * (dx + e * .9), by + .006, bz + ang * e * .3)], [.011, .014, .009], brow, seg=5)
     def hp(name): return Part('Head_' + name, (0, 0, 1.30), head)
     def smile(p, y, z, wd=.08, m=None):
-        p.tube([(wd * math.sin(a), y - .012 * math.cos(a), z - wd * .45 * math.cos(a)) for a in np.linspace(-1.1, 1.1, 7)], .011, m or pu, seg=4)
+        p.tube([(wd * math.sin(a), y - .012 * math.cos(a), z - wd * .45 * math.cos(a)) for a in np.linspace(-1.1, 1.1, 7)], .011, m or pu, seg=5)
+    def grin(p, y, z, wd=.07, fangs=False, top=True):
+        """open, smiling mouth: dark inside, a tongue, a row of top teeth"""
+        p.sph((0, y + .012, z), (wd, .03, wd * .55), mouth, seg=14)
+        p.sph((0, y - .008, z - wd * .28), (wd * .55, .022, wd * .26), tongue, seg=10)
+        if top: p.sph((0, y - .006, z + wd * .36), (wd * .78, .014, wd * .14), teeth, seg=10)
+        if fangs:
+            for s in (-1, 1): p.cyl(.016, .002, .045, (s * wd * .55, y - .012, z + wd * .18), teeth, rot=(PI, 0, 0), seg=6)
+        p.tube([(wd * 1.05 * math.sin(a), y - .006 - .005 * math.cos(a), z + wd * .05 - wd * .6 * math.cos(a) * (abs(a) < 1.2)) for a in np.linspace(-1.45, 1.45, 9)], .008, pu, seg=4)   # lip line
+    def ear(p, x, z, m_out, m_in, r=(.085, .05, .085), rot=(0, 0, 0), y=0):
+        p.sph((x, y, z), r, m_out, seg=12, rot=rot).sph((x, y - r[1] * .55, z), (r[0] * .6, r[1] * .5, r[2] * .6), m_in, seg=10, rot=rot)
+    def pointy(p, x, z, s, m_out, m_in, h=.17, rr=.085, tilt=.25):
+        p.cyl(rr, .006, h, (x, 0, z), m_out, rot=(0, s * tilt, 0), seg=10).cyl(rr * .6, .004, h * .7, (x, -rr * .35, z - .005), m_in, rot=(0, s * tilt, 0), seg=8)
+    def whiskers(p, y, z, x0=.1, m=None):
+        for s in (-1, 1):
+            for k in (-1, 0, 1): p.tube([(s * x0, y, z + k * .012), (s * (x0 + .09), y + .02, z + k * .03), (s * (x0 + .17), y + .05, z + k * .05)], .0035, m or lace, seg=3)
     R = (.27, .25, .26)
 
-    p = hp('bear'); p.sph((0, 0, CZ), R, fur, seg=18)
-    for s in (-1, 1): p.sph((s * .2, 0, 1.82), (.085, .05, .085), fur, seg=10).sph((s * .2, -.025, 1.82), (.05, .035, .05), fur2, seg=8)
-    p.sph((0, -.21, 1.52), (.12, .1, .085), fur2, seg=12).sph((0, -.31, 1.55), (.042, .03, .03), nose, seg=8); smile(p, -.3, 1.5, .05); eyes(p, R); p.done()
-
-    p = hp('dog'); RD = (.29, .25, .25); p.sph((0, 0, CZ), RD, fur, seg=18)
+    p = hp('bear'); RB_ = (.285, .255, .26); p.sph((0, 0, CZ), RB_, fur, seg=24)
     for s in (-1, 1):
-        p.sph((s * .095, -.2, 1.5), (.115, .1, .1), fur2, seg=10)                                # jowls
-        p.sph((s * .27, -.03, 1.66), (.05, .1, .14), fur2, seg=10, rot=(0, s * .35, 0))           # flop ears
-        p.cyl(.022, .004, .06, (s * .075, -.275, 1.445), teeth, seg=6)                           # underbite fangs
-    p.sph((0, -.2, 1.41), (.15, .11, .06), fur, seg=10).sph((0, -.3, 1.56), (.05, .03, .035), nose, seg=8)
-    p.box((.2, .02, .012), (0, -.245, 1.75), stripe, rot=(.3, 0, 0)); eyes(p, RD, dx=.11, z=1.66); p.done()
+        ear(p, s * .2, 1.83, fur, fur2, (.09, .055, .09))
+        p.cyl(.05, .004, .09, (s * .265, -.02, 1.5), fur, rot=(0, s * 1.6, 0), seg=6)                         # cheek tufts
+    p.sph((0, -.19, 1.515), (.135, .115, .095), fur2, seg=16)
+    p.sph((0, -.31, 1.555), (.05, .032, .034), nose, seg=12).sph((-.016, -.338, 1.57), (.012, .006, .008), ew, seg=6)
+    p.tube([(0, -.33, 1.53), (0, -.325, 1.505)], .006, pu, seg=4)
+    grin(p, -.29, 1.475, .055); eyes(p, RB_, z=1.66, brow=fur2); p.done()
 
-    p = hp('cat'); p.sph((0, 0, CZ), R, fur, seg=18)
+    p = hp('dog'); RD = (.29, .25, .25); p.sph((0, 0, CZ), RD, fur, seg=24)
     for s in (-1, 1):
-        p.cyl(.085, .004, .17, (s * .17, 0, 1.86), fur, rot=(0, s * .25, 0), seg=8).cyl(.05, .004, .11, (s * .17, -.03, 1.85), fur2, rot=(0, s * .25, 0), seg=6)
-        p.sph((s * .052, -.225, 1.5), (.07, .06, .055), fur2, seg=10)
-        for k in (-1, 0, 1): p.tube([(s * .1, -.25, 1.5 + k * .012), (s * .26, -.22, 1.5 + k * .045)], .004, lace, seg=3)
-    p.sph((0, -.265, 1.545), (.032, .022, .022), nose, seg=8); smile(p, -.275, 1.475, .035); eyes(p, R, z=1.655)
-    for s in (-1, 1): p.box((.1, .02, .014), (s * .1, fy(.1, 1.72, R) - .005, 1.725), stripe, rot=(.35, 0, -s * .3))
+        p.sph((s * .095, -.2, 1.5), (.12, .105, .105), fur2, seg=14)                             # jowls
+        p.mark().sph((0, 0, 0), (.055, .11, .15), fur2, seg=12).xform(Matrix.Translation((s * .275, -.02, 1.65)) @ Euler((0, s * .45, 0)).to_matrix().to_4x4())   # flop ears
+        p.cyl(.024, .004, .065, (s * .075, -.282, 1.445), teeth, seg=6)                           # underbite fangs
+        for k in (0, 1): p.tube([(s * .02, fy(.02, 1.74 + k * .03, RD) - .004, 1.74 + k * .03), (s * .1, fy(.1, 1.75 + k * .03, RD) - .004, 1.755 + k * .03)], .006, stripe, seg=4)   # brow wrinkles
+    p.sph((0, -.2, 1.41), (.155, .115, .065), fur, seg=12)
+    p.sph((0, -.3, 1.565), (.06, .035, .04), nose, seg=12)
+    for s in (-1, 1): p.sph((s * .022, -.332, 1.56), (.012, .006, .01), pu, seg=6)
+    p.sph((0, -.285, 1.44), (.07, .022, .02), mouth, seg=10).sph((0, -.29, 1.425), (.04, .015, .02), tongue, seg=8)
+    # spiked collar
+    p.loft([(1.33, .148, .148), (1.38, .150, .150)], stripe, seg=18, cap0=False, cap1=False)
+    for k in range(10): a = 2 * PI * k / 10; p.cyl(.016, .002, .04, (.158 * math.cos(a), .158 * math.sin(a), 1.355), metal, rot=(0, H, a), seg=5)
+    eyes(p, RD, dx=.11, z=1.66, brow=stripe, ang=-.4); p.done()
+
+    p = hp('cat'); p.sph((0, 0, CZ), R, fur, seg=24)
+    for s in (-1, 1):
+        pointy(p, s * .17, 1.86, s, fur, fur2)
+        p.sph((s * .05, -.225, 1.5), (.072, .062, .056), fur2, seg=12)
+        p.cyl(.05, .004, .1, (s * .255, -.03, 1.52), fur, rot=(0, s * 1.5, 0), seg=6)                         # cheek fluff
+    p.sph((0, -.215, 1.45), (.05, .04, .035), fur2, seg=10)
+    p.sph((0, -.268, 1.545), (.032, .022, .022), nose, seg=10)
+    p.tube([(0, -.282, 1.53), (0, -.284, 1.505)], .005, pu, seg=4)
+    for s in (-1, 1): p.tube([(0, -.284, 1.505), (s * .025, -.282, 1.495), (s * .045, -.275, 1.502)], .005, pu, seg=4)
+    for s in (-1, 1): p.cyl(.01, .002, .03, (s * .022, -.276, 1.488), teeth, rot=(PI, 0, 0), seg=5)
+    whiskers(p, -.27, 1.51, .09)
+    eyes(p, R, z=1.655, e=.052)
+    for s in (-1, 1): p.box((.1, .02, .014), (s * .1, fy(.1, 1.735, R) - .005, 1.738), stripe, rot=(.35, 0, -s * .3))
     cat = p.done()
     st = Part('Stripes', (0, 0, 1.30), cat)
-    for x, z, a in ((0, 1.80, 0), (-.07, 1.79, .2), (.07, 1.79, -.2)): st.sph((x, fy(x, z, R), z), (.014, .03, .06), stripe, seg=6, rot=(-.5, 0, a))
+    for x, z, a in ((0, 1.80, 0), (-.07, 1.79, .2), (.07, 1.79, -.2), (-.13, 1.76, .5), (.13, 1.76, -.5)): st.sph((x, fy(x, z, R), z), (.014, .03, .06), stripe, seg=8, rot=(-.5, 0, a))
     for s in (-1, 1):
-        for z in (1.5, 1.57, 1.64): st.sph((s * .255, -.07, z), (.02, .07, .013), stripe, seg=6, rot=(0, 0, s * .3))
+        for z in (1.5, 1.57, 1.64): st.sph((s * .255, -.07, z), (.02, .07, .013), stripe, seg=8, rot=(0, 0, s * .3))
     st.done()
 
-    p = hp('devil'); p.sph((0, 0, CZ), R, fur, seg=18)
+    p = hp('devil'); p.sph((0, 0, CZ), R, fur, seg=24)
     for s in (-1, 1):
-        p.tube([(s * .15, 0, 1.78), (s * .2, -.01, 1.88), (s * .2, -.03, 1.97), (s * .16, -.05, 2.02)], [.05, .04, .025, .006], horn, seg=6)
-        p.cyl(.06, .004, .16, (s * .3, 0, 1.62), fur, rot=(0, s * 1.2, 0), seg=6)
-        p.box((.11, .02, .018), (s * .1, fy(.1, 1.72, R) - .005, 1.725), pu, rot=(.35, 0, -s * .4))
-    p.cyl(.004, .06, .13, (0, -.2, 1.34), hair, rot=(-.3, 0, 0), seg=6)
-    p.sph((0, -.235, 1.47), (.125, .03, .04), mouth, seg=10).box((.17, .02, .022), (0, -.262, 1.482), teeth).sph((0, -.26, 1.56), (.03, .03, .025), fur, seg=6)
-    eyes(p, R, z=1.655); p.done()
+        p.tube([(s * .15, 0, 1.78), (s * .2, -.01, 1.88), (s * .21, -.03, 1.97), (s * .17, -.06, 2.04)], [.055, .044, .028, .006], horn, seg=8)
+        p.cyl(.065, .004, .17, (s * .3, 0, 1.62), fur, rot=(0, s * 1.2, 0), seg=8)
+    p.cyl(.004, .065, .15, (0, -.2, 1.33), hair, rot=(-.3, 0, 0), seg=8)                                            # goatee
+    for s in (-1, 1): p.tube([(s * .02, -.27, 1.515), (s * .08, -.265, 1.52), (s * .13, -.23, 1.55)], [.012, .016, .006], hair, seg=5)   # mustache
+    p.sph((0, -.255, 1.56), (.032, .03, .028), fur, seg=8)
+    grin(p, -.245, 1.47, .1, fangs=True)
+    eyes(p, R, z=1.655, brow=pu, ang=-.9); p.done()
 
-    p = hp('hornet'); RH = (.25, .24, .25); p.sph((0, 0, CZ), RH, fur, seg=18)
+    p = hp('hornet'); RH = (.25, .24, .25); p.sph((0, 0, CZ), RH, fur, seg=24)
     for s in (-1, 1):
-        p.sph((s * .13, -.15, 1.64), (.115, .09, .135), ew, seg=12, rot=(0, s * .25, 0)).sph((s * .125, -.225, 1.63), (.05, .03, .065), pu, seg=8)
-        p.tube([(s * .07, -.04, 1.8), (s * .1, -.08, 1.93), (s * .15, -.14, 2.0)], .012, pu, seg=5).sph((s * .15, -.14, 2.0), (.03, .03, .03), pu, seg=6)
-        p.cyl(.03, .004, .08, (s * .05, -.22, 1.41), pu, rot=(PI - .3, 0, s * .3), seg=5)
-    p.loft([(1.50, .235, .225), (1.54, .252, .242)], stripe, c=(0, .02), seg=16, cap0=False, cap1=False); smile(p, -.24, 1.49, .05); p.done()
+        p.sph((s * .13, -.15, 1.64), (.118, .092, .138), ew, seg=16, rot=(0, s * .25, 0)).sph((s * .125, -.228, 1.63), (.055, .032, .07), pu, seg=12)
+        p.sph((s * .105, -.255, 1.665), (.014, .008, .018), ew, seg=6)
+        p.tube([(s * .07, -.04, 1.8), (s * .1, -.08, 1.93), (s * .15, -.14, 2.0)], .012, pu, seg=6).sph((s * .15, -.14, 2.0), (.032, .032, .032), pu, seg=10)
+        p.cyl(.032, .004, .085, (s * .05, -.225, 1.41), pu, rot=(PI - .3, 0, s * .3), seg=6)
+    p.loft([(1.48, .236, .226), (1.52, .25, .240)], stripe, c=(0, .02), seg=20, cap0=False, cap1=False)
+    p.loft([(1.74, .218, .208), (1.775, .2, .19)], stripe, c=(0, .01), seg=20, cap0=False, cap1=False)
+    smile(p, -.245, 1.50, .055); p.done()
 
     RS = (.24, .24, .25)
-    def human(p, hatless=False):
-        p.sph((0, 0, CZ), RS, skin, seg=18).sph((0, -.25, 1.56), (.04, .04, .045), skin, seg=8)
-        for s in (-1, 1): p.sph((s * .24, 0, 1.58), (.03, .045, .06), skin, seg=6)
+    def human(p):
+        p.sph((0, 0, CZ), RS, skin, seg=24).sph((0, -.25, 1.565), (.042, .042, .05), skin, seg=10).sph((0, -.27, 1.54), (.04, .02, .02), skin, seg=8)
+        for s in (-1, 1): p.sph((s * .24, 0, 1.58), (.03, .048, .065), skin, seg=8).sph((s * .14, -.19, 1.52), (.05, .03, .04), skin, seg=8)
     p = hp('viking'); human(p)
-    p.sph((0, -.1, 1.43), (.2, .17, .17), hair, seg=12)
+    for k, (x, z, r) in enumerate(((0, 1.40, .16), (-.12, 1.45, .12), (.12, 1.45, .12), (0, 1.33, .1), (-.07, 1.37, .1), (.07, 1.37, .1))):
+        p.sph((x, -.13 - (.03 if k == 0 else 0), z), (r, r * .8, r), hair, seg=12)                                     # big beard
     for s in (-1, 1):
-        p.sph((s * .06, -.25, 1.5), (.07, .03, .028), hair, seg=8, rot=(0, s * .3, 0))
-        p.tube([(s * .2, -.1, 1.36), (s * .21, -.14, 1.2)], [.04, .015], hair, seg=5)                                   # beard braids
-        p.tube([(s * .24, 0, 1.76), (s * .36, 0, 1.8), (s * .42, -.02, 1.92), (s * .4, -.04, 2.02)], [.055, .05, .03, .006], horn, seg=6)
-    p.sph((0, 0, 1.7), (.262, .262, .19), metal, seg=14).cyl(.268, .268, .05, (0, 0, 1.71), metal, seg=16).box((.04, .03, .14), (0, -.255, 1.66), metal)
-    eyes(p, RS, dx=.095, z=1.625, e=.04); p.done()
+        p.tube([(s * .015, -.265, 1.515), (s * .07, -.258, 1.505), (s * .12, -.23, 1.47)], [.018, .022, .01], hair, seg=6)    # mustache
+        p.tube([(s * .12, -.15, 1.36), (s * .13, -.17, 1.26), (s * .12, -.17, 1.18)], [.04, .03, .012], hair, seg=6)          # braids
+        p.loft([(1.25, .025, .025), (1.27, .028, .028)], metal, c=(s * .13, -.17), seg=8)
+        p.tube([(s * .24, 0, 1.76), (s * .36, 0, 1.8), (s * .43, -.02, 1.92), (s * .41, -.05, 2.04)], [.058, .05, .03, .006], horn, seg=8)
+    p.sph((0, 0, 1.7), (.262, .262, .19), metal, seg=18).cyl(.268, .268, .05, (0, 0, 1.71), metal, seg=20).box((.04, .03, .15), (0, -.258, 1.655), metal)
+    for k in range(10): a = 2 * PI * k / 10; p.sph((.27 * math.cos(a), .27 * math.sin(a), 1.71), (.014, .014, .014), horn, seg=6)
+    p.box((.024, .3, .02), (0, 0, 1.885), horn, rot=(H * 0, 0, 0))
+    eyes(p, RS, dx=.095, z=1.625, e=.04, brow=hair, ang=-.5); p.done()
 
-    p = hp('bird'); RB = (.25, .25, .26); p.sph((0, 0, CZ), RB, fur, seg=18)
-    p.cyl(.095, .02, .24, (0, -.3, 1.55), beak, rot=(H + .25, 0, 0), seg=8).sph((0, -.41, 1.5), (.028, .03, .05), beak, seg=6)
-    p.cyl(.06, .01, .14, (0, -.25, 1.46), beak, rot=(H - .1, 0, 0), seg=6)
-    for s in (-1, 1): p.box((.13, .03, .03), (s * .1, fy(.1, 1.715, RB) - .01, 1.72), fur2, rot=(.4, 0, -s * .45))
-    for x, a in ((-.07, -.3), (0, 0), (.07, .3)): p.cyl(.05, .004, .16, (x, .03, 1.86), fur2, rot=(-.5, a, 0), seg=5)
+    p = hp('bird'); RB = (.25, .25, .26); p.sph((0, 0, CZ), RB, fur, seg=24)
+    for s in (-1, 1): p.sph((s * .09, -.17, 1.655), (.09, .08, .09), fur2, seg=12)                               # light face around the eyes
+    # hooked beak
+    p.mark().loft([(0, .095, .075), (.10, .082, .066), (.18, .055, .05, 0, -.018), (.235, .026, .03, 0, -.05), (.25, .006, .01, 0, -.075)], beak, seg=12).xform(Matrix.Translation((0, -.2, 1.565)) @ Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0))).to_4x4())
+    p.cyl(.06, .01, .14, (0, -.25, 1.47), beak, rot=(H - .1, 0, 0), seg=8)
+    for s in (-1, 1): p.sph((s * .02, -.33, 1.585), (.008, .01, .006), pu, seg=6)
+    for s in (-1, 1): p.box((.14, .035, .035), (s * .1, fy(.1, 1.72, RB) - .012, 1.725), fur2, rot=(.4, 0, -s * .45))    # angry brow
+    for x, a, L in ((-.08, -.35, .16), (0, 0, .2), (.08, .35, .16), (-.04, -.15, .18), (.04, .15, .18)): p.cyl(.05, .004, L, (x, .04, 1.86), fur2 if abs(x) > .05 else fur, rot=(-.55, a, 0), seg=6)
     eyes(p, RB, dx=.105, z=1.65, e=.045); p.done()
 
     p = hp('knight')
-    p.loft([(1.32, .2, .2), (1.42, .25, .25), (1.72, .255, .255), (1.82, .2, .2), (1.87, .08, .08)], metal, seg=16, n=2.1)
-    p.box((.36, .05, .05), (0, -.235, 1.64), pu).box((.03, .05, .22), (0, -.25, 1.52), pu)
+    p.loft([(1.32, .2, .2), (1.42, .25, .25), (1.72, .255, .255), (1.82, .21, .21), (1.88, .1, .1), (1.9, .02, .02)], metal, seg=22, n=2.1)
+    p.box((.36, .05, .05), (0, -.237, 1.64), pu).box((.03, .05, .22), (0, -.252, 1.52), pu)
+    p.tube([(0, fy(0, z, (.255, .255, .3), 1.6) - .006, z) for z in np.linspace(1.36, 1.86, 8)], .014, metal, seg=6)   # ridge
     for s in (-1, 1):
-        p.sph((s * .09, -.24, 1.64), (.03, .02, .022), ew, seg=6)
+        p.sph((s * .09, -.24, 1.64), (.03, .02, .022), ew, seg=8)
         for k in (0, 1, 2): p.box((.012, .03, .1), (s * (.07 + k * .04), -.243 + k * .012, 1.49), pu)
-    p.loft([(1.715, .262, .262), (1.74, .262, .262)], trim, seg=16, n=2.1, cap0=False, cap1=False)
-    p.tube([(0, -.12, 1.86), (0, -.02, 1.99), (0, .14, 2.0), (0, .28, 1.88), (0, .34, 1.68)], [.05, .09, .1, .09, .03], plume, seg=6, squash=(.6, 1), up=(1, 0, 0))
+        for z in (1.45, 1.80): p.sph((s * .2, -.15, z), (.016, .016, .016), horn, seg=6)                            # rivets
+    p.loft([(1.715, .262, .262), (1.745, .262, .262)], trim, seg=22, n=2.1, cap0=False, cap1=False)
+    p.loft([(1.40, .254, .254), (1.425, .256, .256)], trim, seg=22, n=2.1, cap0=False, cap1=False)
+    p.tube([(0, -.12, 1.86), (0, -.02, 1.99), (0, .14, 2.02), (0, .28, 1.9), (0, .36, 1.7), (0, .36, 1.56)], [.05, .095, .11, .1, .06, .02], plume, seg=8, squash=(.6, 1), up=(1, 0, 0))
     p.done()
 
-    p = hp('ram'); p.sph((0, 0, CZ), R, fur, seg=18).sph((0, -.2, 1.5), (.12, .15, .1), fur2, seg=12).sph((0, -.345, 1.52), (.04, .02, .025), nose, seg=6)
+    p = hp('ram'); p.sph((0, 0, CZ), R, fur, seg=24).sph((0, -.2, 1.5), (.125, .16, .105), fur2, seg=16)
+    p.sph((0, -.35, 1.52), (.045, .022, .028), nose, seg=8)
+    for s in (-1, 1): p.sph((s * .018, -.362, 1.515), (.01, .006, .008), pu, seg=6)
+    for x, z in ((0, 1.84), (-.09, 1.82), (.09, 1.82), (-.045, 1.86), (.045, 1.86), (0, 1.79)): p.sph((x, -.06, z), (.06, .06, .05), fur2, seg=8)   # wool tuft
     for s in (-1, 1):
-        N = 12; P, RR = [], []
+        N = 16; P, RR = [], []
         for i in range(N):
-            a = 1.9 + i * 6.2 / (N - 1); rr = .14 - i * .004
-            P.append((s * (.2 + i * .013), .05 + rr * math.cos(a), 1.68 + rr * math.sin(a))); RR.append(.07 - i * .0055)
-        p.tube(P, RR, horn, seg=6)
-        p.sph((s * .26, -.05, 1.56), (.07, .03, .035), fur, seg=6, rot=(0, s * .4, 0))
-    smile(p, -.33, 1.47, .035); eyes(p, R, dx=.105, z=1.66); p.done()
+            a = 1.9 + i * 6.2 / (N - 1); rr = .14 - i * .0035
+            P.append((s * (.2 + i * .01), .05 + rr * math.cos(a), 1.68 + rr * math.sin(a))); RR.append(.072 - i * .0042)
+        p.tube(P, RR, horn, seg=8)
+        p.sph((s * .26, -.05, 1.56), (.075, .03, .035), fur, seg=8, rot=(0, s * .4, 0))
+    smile(p, -.345, 1.47, .04); eyes(p, R, dx=.105, z=1.66, brow=fur2); p.done()
 
     p = hp('pirate'); human(p)
-    p.sph((0, 0, 1.7), (.258, .258, .19), hat, seg=14).sph((.24, .08, 1.68), (.045, .045, .045), hat, seg=6)
-    p.tube([(.25, .1, 1.66), (.3, .16, 1.5)], [.035, .012], hat, seg=4).tube([(.25, .1, 1.66), (.26, .2, 1.52)], [.035, .012], hat, seg=4)
-    p.sph((.1, fy(.1, 1.63, RS) - .01, 1.63), (.058, .02, .058), pu, seg=8).cyl(.247, .247, .02, (0, 0, 1.66), pu, rot=(0, .28, 0), seg=16)
-    p.sph((0, -.215, 1.47), (.1, .03, .035), mouth, seg=8).box((.13, .02, .02), (0, -.24, 1.48), teeth)
-    for s in (-1, 1): p.sph((s * .055, -.245, 1.52), (.06, .022, .02), hair, seg=6, rot=(0, 0, -s * .25))
-    p.sph((-.245, -.01, 1.5), (.02, .02, .03), metal, seg=6); eyes(p, RS, dx=.095, z=1.63, e=.04, sides=(-1,)); p.done()
+    p.sph((0, 0, 1.7), (.258, .258, .19), hat, seg=18).sph((.24, .08, 1.68), (.045, .045, .045), hat, seg=8)
+    p.tube([(.25, .1, 1.66), (.3, .16, 1.5)], [.035, .012], hat, seg=5).tube([(.25, .1, 1.66), (.26, .2, 1.52)], [.035, .012], hat, seg=5)
+    p.sph((.095, fy(.095, 1.63, RS) - .012, 1.63), (.06, .022, .06), pu, seg=10).cyl(.247, .247, .02, (0, 0, 1.66), pu, rot=(0, .28, 0), seg=20)
+    grin(p, -.222, 1.465, .07)
+    for s in (-1, 1): p.tube([(s * .015, -.262, 1.51), (s * .06, -.258, 1.505), (s * .1, -.236, 1.485)], [.014, .018, .006], hair, seg=5)
+    p.tube([(-.245, -.01, 1.53), (-.25, -.025, 1.495), (-.245, -.01, 1.47), (-.24, .005, 1.495), (-.245, -.01, 1.53)], .006, metal, seg=5)   # earring
+    eyes(p, RS, dx=.095, z=1.63, e=.04, sides=(-1,), brow=hair, ang=-.4); p.done()
 
     p = hp('rocket')
-    p.loft([(1.31, .17, .17), (1.42, .25, .25), (1.68, .26, .26), (1.80, .22, .22)], metal, seg=16, cap1=False)
-    p.loft([(1.80, .22, .22), (1.9, .14, .14), (1.98, .06, .06), (2.02, .01, .01)], fur, seg=16, cap0=False)
-    p.loft([(1.42, .256, .256), (1.455, .262, .262)], fur, seg=16, cap0=False, cap1=False)
-    p.cyl(.16, .16, .06, (0, -.235, 1.6), fur, rot=(H, 0, 0), seg=14).cyl(.13, .13, .07, (0, -.238, 1.6), fur2, rot=(H, 0, 0), seg=14)
+    p.loft([(1.31, .17, .17), (1.42, .25, .25), (1.68, .26, .26), (1.80, .22, .22)], metal, seg=22, cap1=False)
+    p.loft([(1.80, .22, .22), (1.9, .14, .14), (1.98, .06, .06), (2.02, .01, .01)], fur, seg=22, cap0=False)
+    p.loft([(1.42, .256, .256), (1.455, .262, .262)], fur, seg=22, cap0=False, cap1=False)
+    p.loft([(1.75, .236, .236), (1.775, .232, .232)], fur, seg=22, cap0=False, cap1=False)
+    p.cyl(.16, .16, .06, (0, -.235, 1.6), fur, rot=(H, 0, 0), seg=18).cyl(.13, .13, .07, (0, -.238, 1.6), fur2, rot=(H, 0, 0), seg=18)
+    for k in range(8): a = 2 * PI * k / 8; p.sph((.145 * math.cos(a), -.27, 1.6 + .145 * math.sin(a)), (.012, .01, .012), metal, seg=6)
     for s in (-1, 1):
-        p.sph((s * .05, -.275, 1.625), (.032, .014, .04), ew, seg=8).sph((s * .05, -.285, 1.62), (.016, .01, .022), pu, seg=6)
+        p.sph((s * .05, -.275, 1.628), (.034, .014, .042), ew, seg=10).sph((s * .05, -.287, 1.622), (.017, .01, .024), pu, seg=8).sph((s * .043, -.296, 1.634), (.006, .004, .007), ew, seg=6)
         p.box((.2, .025, .26), (s * .31, 0, 1.44), fur, rot=(0, s * .5, 0))
-    p.box((.025, .2, .26), (0, .31, 1.44), fur, rot=(-.5, 0, 0)); smile(p, -.275, 1.565, .045); p.done()
+    p.box((.025, .2, .26), (0, .31, 1.44), fur, rot=(-.5, 0, 0)); smile(p, -.278, 1.565, .045); p.done()
 
-    p = hp('gopher'); p.sph((0, 0, CZ), R, fur, seg=18)
+    p = hp('gopher'); p.sph((0, 0, CZ), R, fur, seg=24)
     for s in (-1, 1):
-        p.sph((s * .2, 0, 1.8), (.06, .04, .06), fur, seg=8).sph((s * .2, -.022, 1.8), (.035, .025, .035), fur2, seg=6)
-        p.sph((s * .09, -.2, 1.5), (.11, .09, .09), fur2, seg=10).box((.036, .02, .075), (s * .02, -.292, 1.445), teeth)
-    p.sph((0, -.285, 1.555), (.04, .028, .03), nose, seg=8); eyes(p, R, dx=.095, z=1.665); p.done()
+        ear(p, s * .2, 1.8, fur, fur2, (.065, .042, .065))
+        p.sph((s * .09, -.2, 1.5), (.115, .095, .095), fur2, seg=12)
+    p.box((.036, .02, .08), (-.02, -.295, 1.44), teeth).box((.036, .02, .08), (.02, -.295, 1.44), teeth)
+    p.sph((0, -.285, 1.56), (.045, .03, .032), nose, seg=10).sph((-.014, -.31, 1.572), (.01, .006, .008), ew, seg=6)
+    p.tube([(-.04, -.29, 1.49), (0, -.295, 1.48), (.04, -.29, 1.49)], .007, pu, seg=4)
+    whiskers(p, -.28, 1.53, .1, pu)
+    for x, a in ((-.03, -.3), (0, 0), (.03, .3)): p.cyl(.02, .003, .07, (x, -.05, 1.85), fur, rot=(-.3, a, 0), seg=5)   # hair tuft
+    eyes(p, R, dx=.095, z=1.665, brow=fur2); p.done()
 
-    p = hp('horse'); RO = (.22, .24, .27); p.sph((0, 0, CZ + .02), RO, fur, seg=18)
-    p.sph((0, -.24, 1.5), (.13, .24, .125), fur, seg=12, rot=(.35, 0, 0)).sph((0, -.42, 1.435), (.11, .08, .09), fur2, seg=10)
+    p = hp('horse'); RO = (.22, .24, .27); p.sph((0, 0, CZ + .02), RO, fur, seg=24)
+    p.sph((0, -.24, 1.5), (.135, .245, .13), fur, seg=16, rot=(.35, 0, 0)).sph((0, -.42, 1.435), (.115, .085, .095), fur2, seg=14)
     for s in (-1, 1):
-        p.sph((s * .05, -.495, 1.45), (.018, .012, .022), nose, seg=6).cyl(.05, .004, .16, (s * .13, .02, 1.9), fur, rot=(0, s * .2, 0), seg=6)
-    for i in range(7): p.sph((0, -.06 + i * .055, 1.9 - i * i * .012), (.05, .07, .09), hair, seg=6)
-    p.sph((0, -.17, 1.83), (.07, .06, .06), hair, seg=6); smile(p, -.47, 1.39, .05); eyes(p, RO, dx=.12, z=1.68, e=.045, cz=CZ + .02); p.done()
+        p.sph((s * .05, -.5, 1.45), (.02, .014, .026), nose, seg=8)
+        pointy(p, s * .13, 1.9, s, fur, fur2, h=.17, rr=.055, tilt=.2)
+    for i in range(9): p.sph((0, -.08 + i * .05, 1.92 - i * i * .011), (.055, .075, .095), hair, seg=8)                  # mane
+    for x in (-.05, 0, .05): p.sph((x, -.17, 1.84 - abs(x)), (.05, .05, .07), hair, seg=8)                             # forelock
+    grin(p, -.475, 1.38, .05, top=True); eyes(p, RO, dx=.12, z=1.68, e=.045, cz=CZ + .02, brow=hair); p.done()
 
     p = hp('cowboy'); human(p)
-    p.sph((0, 0, 1.745), (.42, .38, .028), hat, seg=16).loft([(1.74, .225, .235), (1.88, .2, .21), (1.95, .17, .19), (1.96, .1, .15)], hat, seg=14, n=2.3, cap0=False)
-    p.loft([(1.765, .23, .24), (1.8, .224, .234)], trim, seg=14, n=2.3, cap0=False, cap1=False)
-    for s in (-1, 1): p.sph((s * .07, -.245, 1.51), (.085, .028, .03), hair, seg=8, rot=(0, 0, -s * .35))
-    p.cyl(.004, .13, .12, (0, -.1, 1.36), trim, rot=(-.5, 0, 0), seg=6); smile(p, -.235, 1.46, .04, mouth); eyes(p, RS, dx=.095, z=1.63, e=.04); p.done()
+    p.mark().patch(lambda u, v: Vector((math.cos(u * 2 * PI) * (.24 + v * .19), math.sin(u * 2 * PI) * (.25 + v * .16), 1.745 + .06 * (v ** 2) * abs(math.cos(u * 2 * PI)) ** 1.5)), 24, 3, hat, (0, 0, 1), uv=False)
+    p.mark().patch(lambda u, v: Vector((math.cos(u * 2 * PI) * (.24 + v * .19), math.sin(u * 2 * PI) * (.25 + v * .16), 1.737 + .06 * (v ** 2) * abs(math.cos(u * 2 * PI)) ** 1.5)), 24, 3, hat, (0, 0, -1), uv=False)
+    p.loft([(1.74, .225, .235), (1.88, .2, .21), (1.95, .17, .19, 0, .01), (1.96, .1, .15, 0, .01)], hat, seg=18, n=2.3, cap0=False)
+    p.tube([(0, -.06, 1.97), (0, .05, 1.965)], .03, hat, seg=6)                                                         # crown dent
+    p.loft([(1.765, .23, .24), (1.8, .224, .234)], trim, seg=18, n=2.3, cap0=False, cap1=False)
+    for s in (-1, 1): p.tube([(s * .015, -.262, 1.51), (s * .07, -.255, 1.505), (s * .12, -.225, 1.475)], [.016, .022, .008], hair, seg=6)
+    p.cyl(.004, .13, .12, (0, -.1, 1.36), trim, rot=(-.5, 0, 0), seg=8); p.loft([(1.36, .15, .15), (1.39, .152, .152)], trim, seg=16, cap0=False, cap1=False)   # bandana
+    grin(p, -.225, 1.455, .055); eyes(p, RS, dx=.095, z=1.63, e=.04, brow=hair); p.done()
 
-    p = hp('lion'); p.sph((0, 0, CZ), (.24, .24, .245), fur, seg=18)
-    for i in range(13): a = 2 * PI * i / 13; p.sph((.29 * math.cos(a), .05, CZ + .29 * math.sin(a)), (.11, .12, .11), hair, seg=6)
-    p.sph((0, .12, CZ), (.3, .2, .3), hair, seg=10)
-    for s in (-1, 1): p.sph((s * .19, -.07, 1.8), (.06, .035, .06), fur, seg=6).sph((s * .055, -.21, 1.5), (.07, .06, .055), fur2, seg=8)
-    p.sph((0, -.255, 1.55), (.04, .025, .028), nose, seg=6); smile(p, -.26, 1.475, .035)
-    p.cyl(.12, .135, .07, (0, -.02, 1.93), metal, seg=10)
-    for i in range(5): a = 2 * PI * i / 5 + H; p.cyl(.03, .003, .07, (.12 * math.cos(a), -.02 + .12 * math.sin(a), 1.995), metal, seg=4)
-    eyes(p, (.24, .24, .245), z=1.65, e=.045); p.done()
+    p = hp('lion'); RL = (.24, .24, .245); p.sph((0, 0, CZ), RL, fur, seg=24)
+    for i in range(16): a = 2 * PI * i / 16; p.sph((.29 * math.cos(a), .05, CZ + .29 * math.sin(a)), (.11, .12, .11), hair, seg=8)
+    for i in range(14): a = 2 * PI * (i + .5) / 14; p.sph((.36 * math.cos(a), .12, CZ + .34 * math.sin(a)), (.1, .1, .1), hair, seg=8)
+    p.sph((0, .14, CZ), (.32, .2, .32), hair, seg=12)
+    for s in (-1, 1): ear(p, s * .19, 1.8, fur, fur2, (.06, .035, .06), y=-.07); p.sph((s * .055, -.21, 1.5), (.075, .062, .058), fur2, seg=10)
+    p.sph((0, -.258, 1.55), (.045, .028, .03), nose, seg=10); grin(p, -.25, 1.455, .055, fangs=True); whiskers(p, -.255, 1.5, .1)
+    p.cyl(.12, .135, .07, (0, -.02, 1.93), metal, seg=14)
+    for i in range(5): a = 2 * PI * i / 5 + H; p.cyl(.03, .003, .07, (.12 * math.cos(a), -.02 + .12 * math.sin(a), 1.995), metal, seg=5).sph((.12 * math.cos(a), -.02 + .12 * math.sin(a), 2.035), (.012, .012, .012), plume, seg=6)
+    eyes(p, RL, z=1.65, e=.045, brow=hair); p.done()
 
-    p = hp('ball'); RF = (.37, .24, .25); FZ = 1.6; p.sph((0, 0, FZ), RF, fur, seg=18)
+    p = hp('ball'); RF = (.37, .24, .25); FZ = 1.6; p.sph((0, 0, FZ), RF, fur, seg=24)
     for s in (-1, 1):
-        rr = .25 * math.sqrt(1 - (.29 / .37) ** 2) + .004; p.cyl(rr, rr * .93, .03, (s * .29, 0, FZ), lace, rot=(0, s * H, 0), seg=14)
+        rr = .25 * math.sqrt(1 - (.29 / .37) ** 2) + .004; p.cyl(rr, rr * .93, .03, (s * .29, 0, FZ), lace, rot=(0, s * H, 0), seg=18)
     p.box((.2, .03, .02), (0, -.08, FZ + .238), lace)
     for k in range(-2, 3): p.box((.018, .1, .02), (k * .04, -.08, FZ + .242), lace)
-    p.sph((0, -.225, 1.5), (.1, .02, .035), mouth, seg=8); eyes(p, RF, dx=.1, z=1.66, e=.055, cz=FZ); p.done()
+    grin(p, -.232, 1.49, .1); eyes(p, RF, dx=.1, z=1.66, e=.055, cz=FZ, brow=pu); p.done()
 
     p = hp('star'); SZ = 1.63; pts = []
     for i in range(10):
@@ -948,28 +1033,44 @@ def mascot():
         p._face((cf, F[i], F[j]), fur, False); p._face((cb, Bk[j], Bk[i]), fur, False); p._face((F[i], Bk[i], Bk[j], F[j]), fur, False)
     bmesh.ops.recalc_face_normals(p.bm, faces=p.bm.faces[:])
     for s in (-1, 1):
-        p.sph((s * .075, -.125, 1.68), (.045, .022, .055), ew, seg=10).sph((s * .07, -.143, 1.675), (.022, .012, .03), pu, seg=8)
-    smile(p, -.14, 1.59, .06); p.loft([(1.3, .1, .1), (1.42, .08, .06)], fur, seg=8); p.done()
+        p.sph((s * .075, -.128, 1.68), (.047, .022, .058), ew, seg=12).sph((s * .07, -.146, 1.675), (.024, .012, .032), pu, seg=10).sph((s * .062, -.156, 1.69), (.008, .004, .01), ew, seg=6)
+        p.sph((s * .13, -.115, 1.6), (.03, .01, .02), tongue, seg=8)                                                     # rosy cheeks
+    grin(p, -.152, 1.585, .055); p.loft([(1.3, .1, .1), (1.42, .08, .06)], fur, seg=10); p.done()
 
+    # ---- arms: furry arms in jersey sleeves, big paws with three fingers and a thumb
     for s, sd in ((1, 'L'), (-1, 'R')):
         c = (s * .40, 0)
         ua = Part('UpperArm' + sd, (s * .36, 0, 1.19), torso)
-        ua.sph((s * .385, 0, 1.17), (.105, .11, .1), shirt, seg=10)
-        ua.loft([(.90, .075, .08), (1.0, .085, .09), (1.18, .09, .095)], fur, c=c, seg=10)
-        ua.loft([(1.03, .1, .105), (1.2, .105, .11)], shirt, c=c, seg=10, cap1=False).loft([(1.02, .104, .109), (1.05, .106, .111)], trim, c=c, seg=10, cap0=False, cap1=False)
+        ua.sph((s * .385, 0, 1.17), (.112, .118, .108), shirt, seg=14)
+        ua.loft([(.90, .078, .082), (1.0, .088, .092), (1.18, .094, .098)], fur, c=c, seg=14)
+        ua.loft([(1.02, .104, .108), (1.1, .110, .114), (1.2, .110, .114)], shirt, c=c, seg=14, cap1=False)
+        for z0, z1 in ((1.02, 1.04), (1.055, 1.07)): ua.loft([(z0, .107, .111), (z1, .112, .116)], trim, c=c, seg=14, cap0=False, cap1=False)
         ua = ua.done()
         fa = Part('Forearm' + sd, (s * .40, 0, .92), ua)
-        fa.sph((c[0], 0, .92), (.08, .085, .08), fur, seg=8).loft([(.70, .07, .075), (.92, .078, .083)], fur, c=c, seg=10)
-        fa.sph((c[0], -.01, .62), (.085, .1, .11), fur, seg=10).sph((c[0] - s * .03, -.09, .66), (.035, .04, .05), fur, seg=6)
+        fa.sph((c[0], 0, .92), (.084, .088, .084), fur, seg=12).loft([(.70, .072, .076), (.80, .078, .082), (.92, .082, .086)], fur, c=c, seg=14)
+        fa.sph((c[0], -.005, .64), (.088, .1, .1), fur, seg=14)                                                          # palm
+        for k, y in enumerate((-.055, 0, .055)):
+            fa.tube([(c[0], y, .62), (c[0] - s * .01, y * 1.05, .56), (c[0] - s * .03, y * 1.1, .52)], [.04, .037, .032], fur, seg=8)
+            fa.sph((c[0] - s * .03, y * 1.1, .515), (.033, .033, .03), fur, seg=8)
+        fa.tube([(c[0] - s * .05, -.07, .68), (c[0] - s * .085, -.09, .64), (c[0] - s * .09, -.085, .6)], [.038, .034, .028], fur, seg=8)   # thumb
         fa.done()
+    # ---- legs: furry legs, big sneakers with a sole and laces
     for s, sd in ((1, 'L'), (-1, 'R')):
         c = (s * .17, 0)
         th = Part('Thigh' + sd, (s * .17, 0, .60), hips)
-        th.loft([(.30, .1, .105), (.45, .125, .13), (.62, .14, .145)], fur, c=c, seg=12)
+        th.loft([(.30, .1, .105), (.38, .115, .12), (.50, .13, .135), (.62, .14, .145)], fur, c=c, seg=14)
         th = th.done()
         sh = Part('Shin' + sd, (s * .17, 0, .34), th)
-        sh.sph((c[0], 0, .34), (.105, .11, .1), fur, seg=8).loft([(.08, .095, .1), (.34, .1, .105)], fur, c=c, seg=12)
-        sh.sph((c[0], -.09, .075), (.13, .21, .075), shoe, seg=12).loft([(.0, .12, .19, 0, -.085), (.03, .13, .2, 0, -.085)], shoe, c=c, seg=12, n=2.3)
+        sh.sph((c[0], 0, .34), (.108, .112, .104), fur, seg=12).loft([(.12, .096, .1), (.22, .1, .104), (.34, .104, .108)], fur, c=c, seg=14)
+        SHOE = [(0, .06, .07, 0, .07), (.03, .10, .10, 0, .085), (.09, .125, .13, 0, .11), (.17, .13, .11, 0, .095), (.25, .125, .085, 0, .075),
+                (.31, .11, .065, 0, .06), (.35, .08, .045, 0, .048), (.37, .04, .024, 0, .042)]
+        Rm = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0))).to_4x4()
+        sh.mark().loft(SHOE, shoe, c=(c[0], 0), seg=18, n=2.4).xform(Matrix.Translation((0, .12, 0)) @ Rm)
+        sh.mark().loft([(0, .062, .018, 0, .018), (.03, .1, .02, 0, .018), (.17, .132, .02, 0, .018), (.31, .112, .02, 0, .019), (.372, .042, .018, 0, .02)], pu, c=(c[0], 0), seg=16, n=3.0).xform(Matrix.Translation((0, .123, 0)) @ Rm)
+        sh.loft([(.13, .108, .112), (.17, .112, .116)], lace, c=c, seg=14, cap0=False, cap1=False)                       # sock cuff
+        for k in range(4):
+            yk = -.0 - k * .045; zk = .205 - k * .02
+            sh.tube([(c[0] - .055, yk, zk - .006), (c[0], yk - .006, zk + .006), (c[0] + .055, yk, zk - .006)], .008, lace, seg=5)
         sh.done()
     export('mascot')
 
