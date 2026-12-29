@@ -80,7 +80,7 @@ Standard button numbers: 0 A, 1 B, 2 X, 3 Y, 4 LB, 5 RB, 6 LT, 7 RT, 8 Select, 9
 **1. The script tag**, before the game's own scripts:
 
 ```html
-<script src="../../pad/host.js?v=3" data-game="Name shown on the phone" data-layout="gamepad"
+<script src="../../pad/host.js?v=5" data-game="Name shown on the phone" data-layout="gamepad"
         data-launcher="off" data-corner="bl"></script>
 ```
 
@@ -212,7 +212,7 @@ that wants the bass.
 ### Karah and the Cosmic Low End: the phone is the bass
 
 1. Script tag in `games/karah/index.html` before the game scripts:
-   `<script src="../../pad/host.js?v=3" data-game="Karah and the Cosmic Low End" data-layout="bass" data-launcher="off" data-corner="bl"></script>`
+   `<script src="../../pad/host.js?v=5" data-game="Karah and the Cosmic Low End" data-layout="bass" data-launcher="off" data-corner="bl"></script>`
 2. A "Phone bass" / "Phone controllers" button in the main menu → `MackPad.open()`.
 3. Each time a song starts (in `G.start`, where `lanes` is known) and once at load:
 

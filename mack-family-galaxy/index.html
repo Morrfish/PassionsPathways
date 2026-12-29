@@ -21,6 +21,8 @@ img{max-width:100%;display:block}
 [hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 :focus-visible{outline:4px solid var(--yellow);outline-offset:3px}
+/* a game controller or a phone is moving the focus: always show where it is (the browser hides the ring after a mouse click or a tap) */
+html.padnav :focus{outline:4px solid var(--yellow);outline-offset:3px}
 #stars{position:fixed;inset:0;width:100%;height:100%;z-index:0}
 
 /* ---------- splash: title flies away, then the story crawl ---------- */
@@ -45,19 +47,37 @@ img{max-width:100%;display:block}
 #start{position:relative;z-index:2;margin:0 0 max(5vh,env(safe-area-inset-bottom));padding:.55em 1.6em;border-radius:14px;
   font-family:var(--block);font-size:clamp(24px,5vw,40px);letter-spacing:.05em;text-transform:uppercase;color:var(--yellow);
   background:#0d1226;border:3px solid var(--blue);box-shadow:0 0 18px #3fb8ffaa, inset 0 0 14px #3fb8ff55}
-#start:hover,#start:focus-visible{background:#16204a}
+#start:hover,#start:focus-visible,html.padnav #start:focus{background:#16204a}
+html.padnav #start:focus{box-shadow:0 0 0 4px #05060f,0 0 26px 6px var(--yellow)}
+#splashPad{position:absolute;z-index:3;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));
+  background:#0d1226cc;color:var(--yellow);border:2px solid var(--yellow);border-radius:999px;padding:.4em .9em;font-weight:700;font-size:clamp(13px,2vw,16px)}
+#splashPad:hover,#splashPad:focus-visible,html.padnav #splashPad:focus{background:#16204a}
+/* the short "how to use the controller" note when a phone joins */
+#padHint{position:fixed;z-index:60;left:50%;bottom:calc(52px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:min(92vw,640px);
+  padding:.6em 1em;border-radius:14px;background:#05060fee;color:var(--ink);border:2px solid var(--yellow);box-shadow:0 0 20px #ffd23f66;
+  font-weight:700;font-size:clamp(14px,2.2vw,18px);line-height:1.3;text-align:center;pointer-events:none}
+#padHint.up{bottom:auto;top:calc(58px + env(safe-area-inset-top))}   /* on the opening screen: clear of Let's Play */
+#padHint b{color:var(--yellow)}
 
 /* ---------- the game bay ---------- */
 #library{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column}
 #library::before{content:"";position:fixed;inset:0;z-index:-1;background:center/cover no-repeat var(--bay,none);opacity:.55}
-header{display:flex;align-items:center;gap:clamp(8px,2vw,18px);padding:clamp(8px,1.6vw,16px) var(--pad);
+header{display:flex;align-items:center;gap:clamp(8px,2vw,18px);padding:clamp(5px,.7vw,9px) var(--pad);
   background:linear-gradient(#141a33,#0a0e1f);border-bottom:3px solid var(--blue);box-shadow:0 0 22px #3fb8ff66}
-header .logo{height:clamp(44px,8vw,78px);width:auto;flex:none}
-header h1{margin:0;font-family:var(--block);font-weight:400;letter-spacing:.05em;text-transform:uppercase;line-height:1;
+header h1{margin:0 auto 0 0;min-width:0;font-family:var(--block);font-weight:400;letter-spacing:.05em;text-transform:uppercase;line-height:1;
   font-size:clamp(22px,5.2vw,50px);color:var(--yellow)}
-header h1 span{color:var(--ink)}
-#padBtn{margin-left:auto;flex:none;background:#0d1226;color:var(--yellow);border:2px solid var(--yellow);border-radius:999px;padding:.35em .9em;font-weight:700;font-size:clamp(13px,2vw,16px)}
-@media (max-width:640px){header{flex-wrap:wrap}header h1{flex:1 1 55%}#padBtn{margin-left:auto}}
+header h1 .word span{color:var(--ink)}
+/* the title picture from the opening screen is the logo; the words stay for screen readers (and show when there is no picture) */
+header h1 .logo{height:clamp(60px,9vw,112px);width:auto;max-width:none;filter:drop-shadow(0 2px 5px #000a)}
+header h1.pic .word{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+header button{scroll-margin:60px}
+#padBtn{flex:none;background:#0d1226;color:var(--yellow);border:2px solid var(--yellow);border-radius:999px;padding:.35em .9em;font-weight:700;font-size:clamp(13px,2vw,16px)}
+@media (max-width:560px){
+  header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center}
+  header h1{grid-row:1 / span 2}
+  header h1 .logo{height:clamp(62px,22vw,96px)}
+  #padBtn,#cToggle{justify-self:end}
+}
 #cToggle{flex:none;background:#0d1226;color:var(--ink);border:2px solid var(--metal);border-radius:999px;
   padding:.35em .9em;font-weight:700;font-size:clamp(13px,2vw,16px)}
 #cToggle[aria-pressed="false"]{opacity:.6}
@@ -76,7 +96,9 @@ main{flex:1;padding:clamp(14px,3vw,34px) var(--pad) 0}
   animation:float 4.5s ease-in-out infinite;transition:transform .15s}
 .shelf .case:nth-child(2n){animation-delay:-1.6s}.shelf .case:nth-child(3n){animation-delay:-3s}
 @keyframes float{50%{translate:0 -7px}}
-.case:hover,.case:focus-visible{transform:scale(1.05)}
+.case{scroll-margin:56px}
+.case:hover,.case:focus-visible,html.padnav .case:focus{transform:scale(1.05)}
+html.padnav .case:focus{outline:5px solid #fff;outline-offset:3px;box-shadow:0 0 0 13px var(--yellow),0 0 36px 14px var(--yellow);animation-play-state:paused;z-index:3}
 .case.wobble{animation:wobble .7s}
 @keyframes wobble{20%{rotate:-7deg}50%{rotate:6deg}75%{rotate:-3deg}}
 .case .cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -145,12 +167,12 @@ dialog::backdrop{background:#02030bcc}
     <p>Now the first game cases are floating into the family starship, and the fate of game night is in your hands....</p>
   </div></div>
   <button id="start" type="button">Let&rsquo;s Play</button>
+  <button id="splashPad" type="button" hidden>Phone controller</button>
 </div>
 
 <div id="library" hidden>
   <header>
-    <img class="logo" id="logo" alt="" hidden>
-    <h1>Mack Family <span>Galaxy</span></h1>
+    <h1 id="brand"><span class="word">Mack Family <span>Galaxy</span></span><img class="logo" id="logo" alt="" hidden></h1>
     <button id="padBtn" type="button" hidden>Phone controller</button>
     <button id="cToggle" type="button" aria-pressed="true">Uncle Courtnee: on</button>
   </header>
@@ -178,9 +200,10 @@ dialog::backdrop{background:#02030bcc}
     </div>
   </div>
 </dialog>
+<div id="padHint" role="status" aria-live="polite" hidden></div>
 
 <script src="games.js?v=12"></script>
-<script src="pad/host.js?v=3" data-game="Mack Family Galaxy" data-layout="gamepad" data-launcher="off" data-corner="bl"></script>
+<script src="pad/host.js?v=5" data-game="Mack Family Galaxy" data-layout="gamepad" data-launcher="off" data-corner="bl"></script>
 <script>
 (function(){
 'use strict';
@@ -217,7 +240,7 @@ var splash = $('splash'), library = $('library');
 if(have('splash')) splash.style.backgroundImage = 'url(art/' + (innerWidth < innerHeight && have('splash-phone') ? 'splash-phone' : 'splash') + '.webp)';
 if(have('title')){ var bt = $('bigTitle'); bt.textContent = ''; var ti = new Image(); ti.src = 'art/title.webp'; ti.alt = 'Mack Family Galaxy'; bt.appendChild(ti); }
 if(have('icon')){ var ic = document.createElement('link'); ic.rel = 'icon'; ic.href = 'art/icon.webp'; document.head.appendChild(ic); }
-if(have('logo')){ $('logo').src = 'art/logo.webp'; $('logo').hidden = false; }
+if(have('title')){ var lg = $('logo'); lg.onload = function(){ lg.hidden = false; $('brand').classList.add('pic'); }; lg.src = 'art/title.webp'; }   // same picture as the opening title
 if(have('family-ship')){ $('crew').src = 'art/family-ship.webp'; $('crew').hidden = false; }
 if(have('shelf-bg')) library.style.setProperty('--bay', 'url(art/shelf-bg.webp)');
 
@@ -399,30 +422,40 @@ var Court = (function(){
   };
 })();
 
-/* ---------- game controller: d-pad or stick moves between buttons, A presses, B goes back, X talks to Uncle Courtnee ---------- */
+/* ---------- game controller (a real one or a phone): d-pad or stick moves between buttons, A presses, B goes back, X talks to Uncle Courtnee ---------- */
 (function(){
-  var was = {}, raf = 0;
+  var was = {}, root = document.documentElement, hint = $('padHint'), hintT = 0, hintText = '', closeT = 0;
+  function onSplash(){ return !splash.hidden && !splash.classList.contains('gone'); }
   function targets(){
-    if(!splash.hidden && !splash.classList.contains('gone')) return [$('start')];
-    var root = pop.open ? pop : library;
-    return Array.prototype.filter.call(root.querySelectorAll('button, a[href]'), function(e){ return e.id !== 'court' && e.getClientRects().length && !e.disabled; });
+    var box = onSplash() ? splash : pop.open ? pop : library;
+    return Array.prototype.filter.call(box.querySelectorAll('button, a[href]'), function(e){ return e.id !== 'court' && e.getClientRects().length && !e.disabled; });
   }
+  /* where the first press lands when nothing useful has the focus */
+  function home(){
+    if(onSplash()) return $('start');
+    if(pop.open) return $('popPlay').hasAttribute('href') ? $('popPlay') : $('popClose');
+    return library.querySelector('.case') || targets()[0] || null;
+  }
+  function navOn(){ root.classList.add('padnav'); }
+  ['mousedown', 'touchstart'].forEach(function(n){ addEventListener(n, function(){ root.classList.remove('padnav'); }, true); });
+  function show(e){ if(e.scrollIntoView) e.scrollIntoView({ block:'nearest', inline:'nearest' }); }
   function centre(e){ var r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
   function move(dx, dy){
     var list = targets(), cur = document.activeElement;
+    navOn();
     if(!list.length) return;
-    if(list.indexOf(cur) < 0){ list[0].focus(); return; }
+    if(list.indexOf(cur) < 0){ var h = home(); if(h){ h.focus(); show(h); } return; }
     var c = centre(cur), best = null, bs = 1e9;
     function scan(cone){ list.forEach(function(e){
       if(e === cur) return; var p = centre(e), ax = p[0] - c[0], ay = p[1] - c[1], along = ax * dx + ay * dy, off = Math.abs(ax * dy) + Math.abs(ay * dx);
       if(along < 8 || off > along * cone) return; var score = along + off * 2.5; if(score < bs){ bs = score; best = e; }
     }); }
-    scan(dx ? 0.6 : 2); if(!best && dy) scan(1e9);
-    if(best){ best.focus(); best.scrollIntoView({ block:'nearest', inline:'nearest' }); }
+    scan(dx ? 0.6 : 2); if(!best) scan(1e9);
+    if(best){ best.focus(); show(best); if(best.closest('header')) scrollTo(0, 0); }
   }
   function press(name, down, fn){ if(down && !was[name]) fn(); was[name] = down; }
   function poll(){
-    raf = requestAnimationFrame(poll);
+    requestAnimationFrame(poll);
     var pads = navigator.getGamepads ? navigator.getGamepads() : [], pad = null;
     if(window.MackPad) pad = MackPad.lastPad();   // a phone controller or a real one, whichever was used last
     else for(var i = 0; i < pads.length; i++) if(pads[i] && pads[i].connected !== false){ pad = pads[i]; break; }
@@ -434,15 +467,46 @@ var Court = (function(){
     press('d', b(13) || ax[1] > .6, function(){ move(0, 1); });
     press('a', b(0) || b(9), function(){
       var list = targets(), cur = document.activeElement;
-      if(list.indexOf(cur) < 0){ if(list[0]) list[0].focus(); if(list.length !== 1) return; cur = list[0]; }
+      navOn();
+      if(list.indexOf(cur) < 0){ cur = home(); if(!cur) return; cur.focus(); show(cur); if(!onSplash()) return; }   // on the opening screen A always starts
       cur.click();
     });
-    press('b', b(1), function(){ if(pop.open) pop.close(); });
+    press('b', b(1), function(){ navOn(); if(pop.open) pop.close(); });
     press('x', b(2), function(){ var t = $('court'); if(!t.hidden && !pop.open && !library.hidden) t.click(); });
   }
-  addEventListener('gamepadconnected', function(){ if(!raf) poll(); });
-  if(window.MackPad){ var pb = $('padBtn'); pb.hidden = false; pb.onclick = function(){ MackPad.open(); }; }
-  if(navigator.getGamepads && Array.prototype.some.call(navigator.getGamepads(), Boolean)) poll();
+  if(navigator.getGamepads) poll();   // always running: a phone can join at any moment (before this page, while the panel is open, after a visit to a game)
+
+  /* ---- phones ---- */
+  function say(text){
+    hint.textContent = ''; text.split('|').forEach(function(t, i){ var e = document.createElement(i % 2 ? 'b' : 'span'); e.textContent = t; hint.appendChild(e); });
+    hint.classList.toggle('up', onSplash()); hint.hidden = false; clearTimeout(hintT); hintT = setTimeout(function(){ hint.hidden = true; }, 9000);
+  }
+  /* after a phone joined or the panel closed: put the focus where the next press does something you can see */
+  function settle(){
+    if(MackPad.isOpen()) return;
+    if(MackPad.count() > 0){
+      var cur = document.activeElement, list = targets();
+      navOn();
+      if(list.indexOf(cur) < 0 || cur.id === 'padBtn' || cur.id === 'splashPad'){ var h = home(); if(h){ h.focus({ preventScroll:true }); } }
+    }
+    if(hintText){ say(hintText); hintText = ''; }
+  }
+  if(window.MackPad){
+    [$('padBtn'), $('splashPad')].forEach(function(pb){ pb.hidden = false; pb.addEventListener('click', function(){ MackPad.open(); }); });
+    MackPad.init({ playing:function(){ return false; } });   // nothing is being played here: a phone set to the wheel or the bass shows its menu buttons
+    MackPad.on('join', function(e){
+      var seen = false; try{ seen = sessionStorage.getItem('mfg-padhint') === '1'; sessionStorage.setItem('mfg-padhint', '1'); }catch(er){}
+      if(!seen){
+        hintText = e.name + ' joined as player ' + e.player + '. Move with the |stick or arrows|, | A | to pick, | B | to go back.';
+        MackPad.send(e.player, { text:'Stick or arrows move, A picks, B goes back' });
+      }
+      clearTimeout(closeT);
+      if(MackPad.isOpen() && !e.rejoin && MackPad.count() === 1) closeT = setTimeout(function(){ MackPad.close(); }, 1800);   // the first phone is in: show the page again
+      settle();
+    });
+    MackPad.on('open', function(){ clearTimeout(closeT); });
+    MackPad.on('close', function(){ clearTimeout(closeT); settle(); });
+  }
 })();
 
 if(location.hash === '#shelf'){ splash.hidden = true; splash.classList.add('gone'); openLibrary(); }
