@@ -69,6 +69,8 @@
     'checkfire': { title: 'Checkfire', keys: { dirs: WASD, a: 'Space', b: 'KeyV', x: 'KeyR', y: 'KeyQ', lb: 'ShiftLeft', rb: 'KeyF', select: 'Escape', start: 'Escape' },
       look: true, fire: true, cursor: 'canvas', labels: { 0: 'Jump', 1: 'Melee', 2: 'Reload', 3: 'Power', 4: 'Sprint', 5: 'Hook', 6: 'Aim', 7: 'Fire', rs: 'Aim' },
       play: function () { return !!gv('G.mode==="duel"&&D.active&&D.fighting&&!D.paused'); } },
+    'the-floor-is-fine': { title: 'The Floor Is Fine', keys: { left: 'ArrowLeft', right: 'ArrowRight', a: 'Space', b: 'Space', x: 'KeyR', start: 'Escape' },
+      labels: { 0: 'Jump', 1: 'Jump', 2: 'Restart', 9: 'Levels', ls: 'Run' }, play: function () { return !document.querySelector('.over:not([hidden])'); } },
     'pixel-pour': { title: 'Pixel Pour', cursor: 'canvas' },
     'wildkin-outpost': { title: 'Wildkin Outpost', cursor: 'canvas' },
     'twenty-questions': { title: 'Mind Reader 20' },
