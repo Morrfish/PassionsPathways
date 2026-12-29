@@ -177,6 +177,76 @@ html.mackpad-active #pads,html.mackpad-active #spBtn{display:none!important}
 html.mackpad-active body.touch #spHint.on{display:block!important}
 body.nophone .phoneBtn{display:none!important}
 .btn.phoneBtn.linked{border-color:var(--tl)}
+/* Band Mode: the lobby */
+#bandSlots{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.bslot{--c:#8a6ac8;position:relative;background:#1a0f2eeb;border:3px dashed #6a4aa8;border-radius:14px;padding:6px;display:flex;flex-direction:column;gap:4px;min-width:0;min-height:0;overflow:hidden;justify-content:center;text-align:center}
+.bslot.on{border-style:solid;border-color:var(--c);justify-content:flex-start}
+.bslot.rdy{background:#123a2eeb;box-shadow:0 0 14px var(--c)}
+.bslot .hd{display:flex;justify-content:space-between;align-items:center;gap:4px;font-weight:900;font-size:clamp(11px,1.5vw,14px);flex:none}
+.bslot .pn{color:#12081f;background:var(--c);border-radius:8px;padding:1px 7px}.bslot .dv{opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.brow{display:flex;align-items:center;gap:2px;background:#22113e;border:2px solid #4a3a7a;border-radius:10px;min-height:32px;padding:1px;flex:none;width:100%;font-weight:800;font-size:clamp(12px,1.6vw,15px)}
+.brow.cur{border-color:var(--gd);box-shadow:0 0 0 2px var(--gd)}
+.brow .ar{width:clamp(24px,3vw,34px);align-self:stretch;font-weight:900;font-size:17px;flex:none;border-radius:8px;background:#3a2468}
+.brow .v{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;padding:1px 0}
+.brow .v img,.brow .v .noimg{width:clamp(34px,5.4vh,50px);height:clamp(34px,5.4vh,50px);min-width:0;min-height:0;border-radius:50%;border:2px solid var(--c);flex:none}
+.brow .v b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.brow small{font-size:clamp(9px,1.2vw,11px);font-weight:600;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.brow.tog{justify-content:center;gap:6px}
+.brow.go{justify-content:center;background:linear-gradient(#a45cff,#6a2fc8);border-color:#e9d6ff;min-height:36px}
+.bslot.rdy .brow.go{background:linear-gradient(#5ae08a,#1a9a5a);color:#06281a}
+.bslot .hint2{font-size:clamp(9px,1.15vw,11px);opacity:.85;line-height:1.15;flex:none}
+.bslot .join{font-weight:800;font-size:clamp(12px,1.7vw,16px);line-height:1.35;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.bslot .join b{font-size:clamp(15px,2.3vw,22px);color:var(--gd)}.bslot .join small{font-weight:600;font-size:clamp(10px,1.3vw,12px);opacity:.9}
+#bandBar{flex:none;display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+#bandBar .btn .gp{display:none}body.gp #bandBar .btn .gp{display:inline}body.gp #bandBar .btn .kb{display:none}body.touch #bandBar .btn i{display:none}
+#bandBar .btn i{font:inherit;font-style:normal;font-size:11px;background:#12081f;border-radius:6px;padding:1px 5px;color:#fff;text-shadow:none}
+#bandMsg{flex:1 1 200px;min-width:0;text-align:center;font-weight:800;font-size:clamp(12px,1.8vw,17px);background:#12081fcc;border-radius:10px;padding:5px 8px}
+#bandMsg.go{background:#1a8a5ae6}
+body.nophone #bandPhone{display:none}
+/* Band Mode: the play screen */
+#bandBox,#bandCrowd,#bandHud{display:none}
+#hud.band #hudFace,#hud.band #hudTop .sc,#hud.band #hudMult,#hud.band #meters,#hud.band #pads,#hud.band #spBtn,#hud.band #spHint,#hud.band #judge,#hud.band #duel,#hud.band #turn{display:none!important}
+#hud.band #bandBox{display:block;background:#12081fcc;border-radius:12px;padding:3px 10px;flex:none;line-height:1}
+#bandBox small{display:block;font-size:9px;font-weight:800;opacity:.85}#bandScore{font-weight:900;font-size:clamp(18px,3vw,30px)}
+#hud.band #bandCrowd{display:flex;margin:3px auto 0;max-width:min(100%,420px)}
+#bandCrowd .bar i{background:linear-gradient(90deg,#ff5a3a,#ffd84a,#4ade5a)}#bandCrowd.low{animation:warn .5s infinite}
+#bandTag{font-size:10px;font-weight:900;white-space:nowrap;border-radius:8px;padding:1px 6px;flex:none}#bandTag:empty{display:none}
+#bandTag.sync{background:#9a4dff}#bandTag.bp{background:var(--gd);color:#3a1a00}#bandTag.hint{background:#0a4a6a}
+#banner.bp{color:var(--gd);text-shadow:0 3px 0 #000,0 0 26px #fff}
+#hud.band #bandHud{display:block;position:absolute;inset:0;pointer-events:none}
+.bp{position:absolute;pointer-events:none;font-size:14px;--c:#fff}
+.bp::before{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--c);opacity:.9}
+.bp .bh{position:absolute;left:3px;right:3px;top:calc(var(--ty,0px) + 3px);display:flex;align-items:flex-start;gap:.3em}
+.bp .f img,.bp .f .noimg{width:2.5em;height:2.5em;min-width:0;min-height:0;border-radius:50%;border:2px solid var(--c);display:block;background:#12081f}
+.bp .s{min-width:0;background:#12081fd9;border-radius:.55em;padding:.12em .45em;border-left:3px solid var(--c);text-align:left}
+.bp .nm{display:block;font-size:.8em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:8em;color:var(--c);line-height:1.15}
+.bp .sc{display:block;font-style:normal;font-weight:900;font-size:1.12em;line-height:1.05}
+.bp .mx{margin-left:auto;font-weight:900;font-size:1.15em;background:#12081fd9;border:2px solid var(--c);border-radius:.55em;padding:.08em .35em;line-height:1.1;flex:none}
+.bp .sb{position:absolute;right:3px;top:calc(var(--ty,0px) + 2.9em);display:flex;flex-direction:column;align-items:flex-end;gap:1px;pointer-events:auto;opacity:.8}
+.bp .sb .bar{display:block;width:3.6em;height:.5em;border-color:#fff8}.bp .sb .bar i{background:linear-gradient(90deg,#4ab8ff,#b0f0ff)}
+.bp .sb em{font-style:normal;font-weight:900;font-size:.68em;background:#0a4a6a;border:1px solid #7df9ff;border-radius:.5em;padding:0 .4em;display:none;white-space:nowrap}
+.bp .sb.ready{opacity:1}.bp .sb.ready em{display:block;animation:bob 1s infinite}.bp .sb.ready .bar{box-shadow:0 0 8px #7df9ff}
+.bp .sb.on{opacity:1}.bp .sb.on .bar{box-shadow:0 0 10px #fff}
+.bp .st{position:absolute;left:3.2em;top:calc(var(--ty,0px) + 3.2em);font-size:.78em;font-weight:800;color:var(--gd);text-shadow:0 1px 2px #000;white-space:nowrap}
+.bp .jd{position:absolute;left:0;right:0;text-align:center;font-weight:900;font-size:1.2em;text-shadow:0 2px 0 #000;opacity:0;white-space:nowrap}
+.bp .jd.show{opacity:1}.bp .jd.p{color:#7df9ff}.bp .jd.g{color:#b8ff6a}.bp .jd.m{color:#ff6a6a}
+.bp .wt{position:absolute;left:6%;right:6%;top:calc(var(--ty,0px) + 4.6em);text-align:center;font-weight:800;font-size:.9em;background:#12081fe6;border:2px solid var(--c);border-radius:.8em;padding:.4em;display:none;line-height:1.2}
+.bp.away .wt,.bp.out .wt{display:block}
+.bp.low{animation:lowp .6s infinite}@keyframes lowp{50%{box-shadow:inset 0 0 0 3px #ff3a3a}}
+.bp .pads{position:absolute;display:flex}
+.bp .pad{pointer-events:none}.bp .pad .k{bottom:calc(3px + var(--sb));min-width:0;font-size:.82em;padding:1px .4em;border-width:1px;border-radius:.5em}
+.bp.touch .pad{pointer-events:auto;background:linear-gradient(transparent,color-mix(in srgb,var(--c) 30%,transparent));border:2px solid color-mix(in srgb,var(--c) 60%,transparent);border-bottom:0}
+body.touch .bp .pad .k{display:block}
+/* Band Mode: the results */
+#resBand{display:none;width:100%;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:6px}
+#s-results.band #resBand{display:grid}#s-results.band #resBody{display:none}
+.rp{--c:#fff;background:#22113e;border:2px solid var(--c);border-radius:12px;padding:5px;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;font-size:clamp(11px,1.6vw,14px);line-height:1.2}
+.rp img,.rp .noimg{width:clamp(36px,7vh,56px);height:clamp(36px,7vh,56px);min-width:0;min-height:0;border-radius:50%;border:2px solid var(--c)}
+.rp b{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rp .aw{background:var(--gd);color:#3a1a00;font-weight:900;border-radius:8px;padding:0 6px;font-size:.86em;white-space:nowrap}
+.rp .sc{font-weight:900;font-size:1.25em}.rp small{opacity:.9}
+#resBandLine{display:none;font-weight:800;font-size:clamp(13px,2vw,18px)}#s-results.band #resBandLine{display:block}
+@media (max-height:480px){#s-results.band .rp{padding:3px;line-height:1.12}#s-results.band .rp img,#s-results.band .rp .noimg{width:30px;height:30px}#s-results.band .panel{gap:3px}}
+#pzWho{display:none;font-weight:800;font-size:14px;opacity:.9}
 #rotate{display:none}
 @media (orientation:portrait){
   #s-title{padding-right:calc(12px + var(--sr));justify-content:flex-start;padding-top:calc(88px + var(--st));background-position:78% center}
@@ -193,6 +263,8 @@ body.nophone .phoneBtn{display:none!important}
   #duel{top:calc(104px + var(--st));left:calc(8px + var(--sl));right:calc(8px + var(--sr));width:auto}
   #turn{top:calc(150px + var(--st))}
   #resBody img.pose{height:16vh}
+  #bandSlots{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+  #hud.band #bandCrowd small{display:none}
 }
 @media (max-height:460px){
   .btn{min-height:40px;padding:5px 14px}
@@ -207,6 +279,8 @@ body.nophone .phoneBtn{display:none!important}
   .card img,.card .noimg{height:58px}
   #spBtn{bottom:calc(90px + var(--sb))}
   .detail .big{height:20vh}
+  .bslot{padding:4px;gap:3px}.brow{min-height:28px}.brow.go{min-height:30px}#bandBar{margin-top:5px}
+  #s-band .top{min-height:38px;margin-bottom:5px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -229,6 +303,7 @@ body.nophone .phoneBtn{display:none!important}
   <div class="col">
     <button class="btn gold nav" data-go="map">Tour</button>
     <button class="btn nav" data-go="quick">Quick Play</button>
+    <button class="btn nav" data-go="together">Play Together (1 to 4 players)</button>
     <button class="btn nav" data-go="players">Players</button>
     <button class="btn nav" data-go="shop">Merch Table</button>
     <button class="btn nav" data-go="jam">Jam Room</button>
@@ -256,7 +331,7 @@ body.nophone .phoneBtn{display:none!important}
     <div class="lbl">How hard?</div>
     <div class="opts" id="setupDiff"></div>
     <div class="opts"><button class="btn sm nav" id="setupNofail"></button><button class="btn sm nav" id="setupSpeed"></button><button class="btn sm nav phoneBtn" id="setupPhone">Phone bass</button></div>
-    <button class="btn gold nav" id="setupPlay">Play!</button>
+    <div class="opts"><button class="btn gold nav" id="setupPlay">Play!</button><button class="btn nav" id="setupBand">Play Together<small>up to 4 players, each on their own instrument</small></button></div>
     <p class="hint" id="setupHint"></p>
   </div>
 </section>
@@ -264,6 +339,12 @@ body.nophone .phoneBtn{display:none!important}
 <section class="screen dim" id="s-players">
   <div class="top"><button class="btn sm ghost nav" data-back>&larr; Back</button><h2>Players</h2></div>
   <div class="split"><div class="side detail" id="playerDetail"></div><div class="list"><div class="grid" id="playerGrid"></div></div></div>
+</section>
+
+<section class="screen dim" id="s-band">
+  <div class="top"><button class="btn sm ghost" id="bandBack" data-back>&larr; Back</button><h2>Play Together</h2><div class="wallet" id="bandSong"></div></div>
+  <div id="bandSlots"></div>
+  <div id="bandBar"><button class="btn sm phoneBtn2" id="bandPhone">Phone controllers <i class="kb">P</i><i class="gp">Y</i></button><button class="btn sm" id="bandNofail"></button><div id="bandMsg"></div></div>
 </section>
 
 <section class="screen dim" id="s-shop">
@@ -302,8 +383,8 @@ body.nophone .phoneBtn{display:none!important}
 <section class="screen" id="s-play">
   <div id="hud">
     <div id="hudTop">
-      <div id="hudFace"></div><div class="sc"><div id="hudScore">0</div><div id="hudStreak"></div></div><div id="hudMult">x1</div>
-      <div id="hudMid"><div id="hudTitle"></div><div class="bar"><i id="progFill"></i></div><div id="hudTags"><span id="hudNofail">No-Fail</span><span id="hudSpeed"></span></div></div>
+      <div id="hudFace"></div><div class="sc"><div id="hudScore">0</div><div id="hudStreak"></div></div><div id="hudMult">x1</div><div id="bandBox"><small>BAND SCORE</small><b id="bandScore">0</b></div>
+      <div id="hudMid"><div id="hudTitle"></div><div class="bar"><i id="progFill"></i></div><div class="meter" id="bandCrowd"><span id="icoBandRock"></span><small>CROWD</small><div class="bar"><i id="bandRock"></i></div><span id="bandTag"></span></div><div id="hudTags"><span id="hudNofail">No-Fail</span><span id="hudSpeed"></span></div></div>
       <button id="pauseBtn" aria-label="Pause">II</button>
     </div>
     <div id="meters">
@@ -313,6 +394,7 @@ body.nophone .phoneBtn{display:none!important}
     </div>
     <div id="duel"><div class="r"><span>You <b id="duelYou">0</b></span><span><b id="duelRival">0</b></span><span id="rivalFace"></span></div><div class="bar"><i id="duelBar"></i></div></div>
     <div id="turn"></div><div id="banner"></div><div id="judge"></div><div id="count"></div>
+    <div id="bandHud"></div>
     <div id="pads"></div>
     <button id="spBtn">STAR POWER</button>
     <div id="spHint">Star Power is ready! Press <span class="kb">Space</span><span class="gp">Y</span><span class="ph">Star Power on the phone</span></div>
@@ -320,7 +402,7 @@ body.nophone .phoneBtn{display:none!important}
 </section>
 
 <section class="screen overlay" id="s-pause">
-  <div class="panel"><h2>Paused</h2>
+  <div class="panel"><h2>Paused</h2><div id="pzWho"></div>
     <div class="rowb colm">
       <button class="btn gold nav" id="pzResume">Keep playing</button>
       <button class="btn nav" id="pzJam">Finish and save my jam</button>
@@ -333,7 +415,7 @@ body.nophone .phoneBtn{display:none!important}
 </section>
 
 <section class="screen overlay" id="s-results">
-  <div class="panel"><h2 id="resTitle"></h2><div id="resSong"></div><div class="stars" id="resStars"></div>
+  <div class="panel"><h2 id="resTitle"></h2><div id="resSong"></div><div class="stars" id="resStars"></div><div id="resBandLine"></div><div id="resBand"></div>
     <div id="resBody"><span id="resPose"></span><div><div id="resStats"></div><div class="say" id="resSay" style="margin-top:6px"></div></div></div>
     <div class="rowb" id="resBtns"></div>
   </div>
@@ -348,15 +430,16 @@ body.nophone .phoneBtn{display:none!important}
 <script src="sprites/have.js?v=5"></script>
 <script src="tex/band.js?v=5"></script>
 <script>if(location.protocol==="file:"){document.write('<script src="tex/pack.js?v=6"><\/script><script src="models/pack.js?v=1"><\/script>');}</script>
-<script src="js/core.js?v=6"></script>
+<script src="js/core.js?v=7"></script>
 <script src="js/models.js?v=2"></script>
-<script src="js/songs.js?v=1"></script>
-<script src="js/data.js?v=2"></script>
-<script src="js/audio.js?v=1"></script>
+<script src="js/songs.js?v=2"></script>
+<script src="js/data.js?v=3"></script>
+<script src="js/audio.js?v=2"></script>
 <script src="js/band.js?v=6"></script>
-<script src="js/stage.js?v=6"></script>
-<script src="js/game.js?v=3"></script>
-<script src="js/menus.js?v=3"></script>
-<script src="js/phone.js?v=2"></script>
+<script src="js/stage.js?v=7"></script>
+<script src="js/game.js?v=4"></script>
+<script src="js/menus.js?v=4"></script>
+<script src="js/together.js?v=1"></script>
+<script src="js/phone.js?v=3"></script>
 </body>
 </html>

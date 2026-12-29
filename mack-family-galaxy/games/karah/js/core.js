@@ -46,7 +46,8 @@
   var DEF = {
     picks: 0, fans: 0, best: {}, seen: {}, chars: { karah: 1 }, char: "karah",
     basses: { 0: 1 }, bass: 0, outfits: { 0: 1 }, outfit: 0, hairs: { 0: 1 }, hair: 0, skins: { 0: 1 }, skin: 0, fx: {},
-    diff: 0, nofail: false, speed: 1, calib: 0, padDelay: 0, sound: true, vol: 0.9, pad: "pad", band: 0, jams: [], venue: 0
+    diff: 0, nofail: false, speed: 1, calib: 0, padDelay: 0, sound: true, vol: 0.9, pad: "pad", band: 0, jams: [], venue: 0,
+    bandBest: {}, bandLast: {}       // Band Mode: band stars for each song (kept apart from the solo stars), and what each seat picked last
   };
   KG.save = JSON.parse(JSON.stringify(DEF));
   KG.loadSave = function () {

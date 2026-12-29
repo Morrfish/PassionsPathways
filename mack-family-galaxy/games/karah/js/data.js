@@ -129,5 +129,15 @@
   KG.charOpen = function (c) { return c.id === "karah" || !!KG.save.chars[c.id] || !!KG.Q.all; };
   // Rick plays the drums in real life: until he is unlocked as a player he is the band's drummer (behind the kit,
   // not in the line of guitars). Once he is unlocked he steps out front with his guitar and Gus takes the sticks.
-  KG.rickDrums = function (playerId) { return playerId !== "rick" && !KG.charOpen(KG.char("rick")); };
+  // (playerId: who is playing; in Band Mode the list of everybody who is playing)
+  KG.rickDrums = function (playerId) { var ids = [].concat(playerId); return ids.indexOf("rick") < 0 && !KG.charOpen(KG.char("rick")); };
+  // Band Mode: who can be picked. Everybody who is unlocked, and on a new saved game the family is lent to the band
+  // (in the order they join the tour) until there are four to pick from, so four people can always play together.
+  // Lending unlocks nothing: alone, a lent player is still locked. Rivals are never lent.
+  KG.bandChars = function () {
+    var open = KG.CHARS.filter(KG.charOpen), fam = KG.CHARS.filter(function (c) { return !c.rival && !KG.charOpen(c); }).sort(function (a, b) { return (a.unlock || 0) - (b.unlock || 0); });
+    while (open.length < 4 && fam.length) open.push(fam.shift());
+    return KG.CHARS.filter(function (c) { return open.indexOf(c) >= 0; });
+  };
+  KG.bandBestOf = function (songId) { var b = KG.save.bandBest[songId]; return b || { stars: 0, gold: false, score: 0, n: 0 }; };
 })();

@@ -137,7 +137,7 @@
     return out;
   }
 
-  // Build the whole song. Returns { spb, beats, sections, ev (band sounds, by beat), parts: { bass, lead, rhythm } }
+  // Build the whole song. Returns { spb, beats, sections, ev (band sounds, by beat), parts: { bass, lead, rhythm }, bars (the chord of every bar) }
   S.build = function (song, opts) {
     opts = opts || {};
     var st = S.STYLES[song.st], rng = KG.rng(song.id * 7 + 13), sw = st.sw || 0;
@@ -152,7 +152,7 @@
       pick[L] = { bass: bl[rng.int(bl.length)], bass2: bl[rng.int(bl.length)], drums: dr, comp: st.comp[L] || st.comp.A };
     });
     pick.I = pick.A; pick.O = pick.A;
-    var ev = [], bass = [], lead = [], rhythm = [], sections = [], bar = 0;
+    var ev = [], bass = [], lead = [], rhythm = [], sections = [], bar = 0, bars = [];
     var compType = opts.strum ? (st.comp.type === "power" ? "power" : "strum") : st.comp.type;
     function bassRoot(c) { return 28 + ((key + c.root - 4 + 24) % 12); }
     function at(b, s) { return b * 4 + s * 0.25 + (s % 4 === 2 ? sw : 0); }
@@ -192,6 +192,7 @@
       for (var b = 0; b < nb; b++) {
         var c = sec.chords[b], next = b + 1 < nb ? sec.chords[b + 1] : (seq[si + 1] ? seq[si + 1].chords[0] : c), B0 = bar + b;
         var last = b === nb - 1 && sec.L !== "O" && sec.L !== "I";
+        bars[B0] = { root: (key + c.root) % 12, minor: c.minor, L: sec.L, i: b, n: nb, last: last };
         if (sec.L === "O") {
           ev.push({ b: B0 * 4, k: "kick", v: 1 }, { b: B0 * 4, k: "crash", v: 1 });
           bass.push({ b: B0 * 4, d: 3, p: bassRoot(c) });
@@ -247,7 +248,71 @@
     ev.sort(function (x, y) { return x.b - y.b; });
     // duels: after the intro the rival and the player take turns, part by part
     if (song.duel) { var turn = 0; sections.forEach(function (s) { if (s.L !== "I" && s.L !== "O") { s.turn = turn % 2 === 0 ? "rival" : "you"; turn++; } else s.turn = s.L === "O" ? "you" : "none"; }); }
-    return { spb: 60 / song.bpm, beats: bar * 4, sections: sections, ev: ev, parts: { bass: bass, lead: lead, rhythm: rhythm }, compType: compType, style: st };
+    return { spb: 60 / song.bpm, beats: bar * 4, sections: sections, ev: ev, parts: { bass: bass, lead: lead, rhythm: rhythm }, compType: compType, style: st, bars: bars, key: key };
+  };
+
+  // ---- Band Mode: who plays what. Everybody asks for the part they play alone (Karah the bass line, Felix the tune,
+  // Eli the chords...). When that part is already taken by a band-mate earlier in the family list, they get a part of
+  // their own, worked out from the song's chords, bass and drums with a different rhythm (S.derive).
+  S.OWN = { karah: "bass", felix: "lead", oliver: "harmony", eli: "rhythm", laurel: "pick", rick: "riff", courtnee: "keys", gremlin: "low1", yeti: "low2", alien: "low3", feedback: "low4" };
+  S.PARTNAME = { bass: "the bass line", lead: "the lead tune", rhythm: "the chords", harmony: "the harmony tune", pick: "finger-picking", riff: "the power riff", keys: "the keytar chords", low1: "the stomp line", low2: "the deep notes", low3: "the pop notes", low4: "the gallop line" };
+  // ids: the characters in the band (any order). Returns the part of each, in the same order.
+  S.roles = function (ids) {
+    var taken = {}, out = [], order = ids.map(function (id, i) { return i; });
+    order.sort(function (a, b) { return KG.CHARS.indexOf(KG.char(ids[a])) - KG.CHARS.indexOf(KG.char(ids[b])); });
+    order.forEach(function (i) { var c = KG.char(ids[i]), want = c.part; if (taken[want]) want = S.OWN[c.id] || want; taken[want] = 1; out[i] = want; });
+    return out;
+  };
+  // Makes one of the extra parts and puts it in built.parts[role]. Every note is a chord tone, so it always fits.
+  S.derive = function (built, role) {
+    if (built.parts[role]) return built.parts[role];
+    var bars = built.bars, key = built.key, out = [], B, i;
+    function tones(c, lo, n) {            // the first n notes of chord c from midi note lo upward
+      var pcs = [c.root, (c.root + (c.minor ? 3 : 4)) % 12, (c.root + 7) % 12], r = [];
+      for (var m = lo; r.length < n && m < lo + 40; m++) if (pcs.indexOf(m % 12) >= 0) r.push(m);
+      return r;
+    }
+    function rootFrom(c, lo) { var m = lo; while (m % 12 !== c.root) m++; return m; }
+    function steps(pat, fn) { for (var s = 0; s < pat.length; s++) if (pat[s] !== "." && pat[s] !== "-") { var len = 1; while (pat[s + len] === "-") len++; fn(s, len, pat[s]); } }
+    function ending(B, c, lo, ch) { var t = tones(c, lo, 3); out.push(ch ? { b: B * 4, d: 3, p: t[2], ch: t } : { b: B * 4, d: 3, p: t[0] }); }
+    for (B = 0; B < bars.length; B++) {
+      var c = bars[B]; if (!c) continue;
+      if (c.L === "O") { ending(B, c, role === "keys" ? 64 : role === "pick" ? 52 : role === "riff" ? 45 : role === "harmony" ? 67 : 38, role === "keys" || role === "riff"); continue; }
+      if (c.L === "I" && c.i === 0) continue;                       // the first bar of the intro is the drummer's
+      var v = (c.L === "B" ? 1 : c.L === "C" ? 2 : 0), t;
+      if (role === "pick") {
+        t = tones(c, 52, 4);
+        steps(["x.xxx.xx", "xxx.xxx.", "x.x.xxxx"][v], function (s) { out.push({ b: B * 4 + s * 0.5, d: 0.45, p: t[[0, 1, 2, 3, 2, 1, 2, 1][s]] }); });
+      } else if (role === "keys") {
+        steps(["x---x.x.", "x.x---x.", "x--x--x."][v], function (s, len) { var u = tones(c, 60 + ((B + s) % 3) * 3, 3); out.push({ b: B * 4 + s * 0.5, d: len > 1 ? len * 0.5 * 0.9 : 0.4, p: u[2], ch: u }); });
+      } else if (role === "riff") {
+        t = tones(c, rootFrom(c, 40), 6);                            // root, third, fifth, octave...
+        if (c.last) [0, 1, 2, 3].forEach(function (k) { out.push({ b: B * 4 + 2 + k * 0.5, d: 0.4, p: t[k + 1] }); });
+        steps(c.last ? "x-x." : ["x-.xx-x.", "xx.x.xx-", "x-x-.xxx"][v], function (s, len) { var p = t[s % 4 === 3 ? 2 : s >= 4 ? 3 : 0]; out.push({ b: B * 4 + s * 0.5, d: len > 1 ? 0.9 : 0.4, p: p, ch: [p, p + 7] }); });
+      } else if (role === "low1" || role === "low2" || role === "low3" || role === "low4") {
+        t = tones(c, rootFrom(c, 38), 6);
+        var pat = { low1: ["x..x..x.", "x..x.x.x", "x.x..x.."], low2: ["x---x---", "x-----x-", "x---..x-"], low3: [".x.x.x.x", ".xx..x.x", ".x.xx.x."], low4: ["xx.xxx.x", "x.xxx.xx", "xxx.x.xx"] }[role][v];
+        steps(pat, function (s, len) { var k = role === "low3" ? (s % 4 === 3 ? 2 : 3) : role === "low2" ? (s >= 4 ? 2 : 0) : (s % 3 === 0 ? 0 : s % 3 === 1 ? 2 : 1); out.push({ b: B * 4 + s * 0.5, d: len > 1 ? len * 0.5 * 0.92 : 0.3, p: t[k], slap: role === "low3" }); });
+      }
+    }
+    if (role === "harmony") {
+      // the tune's long notes sung a chord tone higher, with little answers where the tune rests
+      var lead = built.parts.lead, busy = {};
+      lead.forEach(function (n) {
+        var Bn = Math.floor(n.b / 4), cc = bars[Bn]; busy[Math.floor(n.b)] = 1;
+        if (!cc || cc.L === "O") return;
+        if (n.d >= 0.4 || Math.abs(n.b - Math.round(n.b)) < 0.02) out.push({ b: n.b, d: n.d, p: tones(cc, n.p + 3, 1)[0] });
+      });
+      for (B = 0; B < bars.length; B++) {
+        var c2 = bars[B]; if (!c2 || c2.L === "O" || (c2.L === "I" && c2.i === 0)) continue;
+        for (i = 0; i < 4; i++) if (!busy[B * 4 + i]) { var u2 = tones(c2, 64, 3); out.push({ b: B * 4 + i, d: 0.4, p: u2[i % 3] }, { b: B * 4 + i + 0.5, d: 0.4, p: u2[(i + 1) % 3] }); }
+      }
+    }
+    out.sort(function (x, y) { return x.b - y.b; });
+    // one note at a time
+    var clean = []; out.forEach(function (n) { if (!clean.length || n.b - clean[clean.length - 1].b > 0.05) clean.push(n); });
+    built.parts[role] = clean;
+    return clean;
   };
 
   // ---- the chart: which of the part's notes the player has to hit, and in which lane

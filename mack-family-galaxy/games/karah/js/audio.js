@@ -6,6 +6,10 @@
   var A = KG.Audio = { ctx: null, ready: false };
   var ctx, master, comp, bus = {}, noise, shaper;
   var off = 0, fake = 0, lastPerf = 0, paused = false;
+  // every player has a bus of their own (bus.part, bus.part1...): a miss turns only that player's instrument down
+  var PNAMES = ["part", "part1", "part2", "part3"], PARTS = [];
+  function partBus(i) { return bus[PNAMES[i || 0]]; }
+  function setParts() { PARTS = PNAMES.map(function (n) { return bus[n]; }); }
 
   // ---- instrument sounds. w/w2 wave shapes, oct2 second wave's pitch offset, cut/env filter, a/d/s/r loudness shape
   var BASS = { w: "sawtooth", w2: "triangle", oct2: 12, m2: 0.35, a: 0.004, d: 0.18, s: 0.7, r: 0.07, cut: 260, env: 1300, fd: 0.13, q: 3, g: 0.55 };
@@ -51,9 +55,10 @@
     var curve = new Float32Array(257); for (var i = 0; i < 257; i++) { var x = i / 128 - 1; curve[i] = Math.tanh(x * 4); }
     shaper.curve = curve;
     var sg = ctx.createGain(); sg.gain.value = 0.45; shaper.connect(sg); sg.connect(master);
-    ["drums", "bass", "comp", "lead", "part", "rival", "sfx", "song"].forEach(function (n) { bus[n] = ctx.createGain(); });
+    ["drums", "bass", "comp", "lead", "rival", "sfx", "song"].concat(PNAMES).forEach(function (n) { bus[n] = ctx.createGain(); });
+    setParts();
     bus.song.connect(master); bus.sfx.connect(master);
-    ["drums", "bass", "comp", "lead", "part", "rival"].forEach(function (n) { bus[n].connect(bus.song); });
+    ["drums", "bass", "comp", "lead", "rival"].concat(PNAMES).forEach(function (n) { bus[n].connect(bus.song); });
     bus.drums.gain.value = 0.85; bus.bass.gain.value = 0.9; bus.comp.gain.value = 0.75; bus.lead.gain.value = 0.8; bus.sfx.gain.value = 0.8;
     var len = ctx.sampleRate, b = ctx.createBuffer(1, len, ctx.sampleRate), d = b.getChannelData(0);
     for (i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
@@ -90,7 +95,7 @@
     g.gain.exponentialRampToValueAtTime(Math.max(0.0005, peak * P.s), t + P.a + P.d);
     var end = t + dur;
     g.gain.setValueAtTime(Math.max(0.0005, peak * P.s), Math.max(end, t + P.a + P.d + 0.001)); g.gain.linearRampToValueAtTime(0.0001, Math.max(end, t + P.a + P.d + 0.001) + P.r);
-    if (P.drive && dest !== bus.rival && dest !== bus.part) { g.connect(shaper); } else g.connect(dest);
+    if (P.drive && dest !== bus.rival && PARTS.indexOf(dest) < 0) { g.connect(shaper); } else g.connect(dest);
     var lfo = null;
     if (P.vib && dur > 0.3) {
       lfo = ctx.createOscillator(); lfo.frequency.value = P.vib; var lg = ctx.createGain(); lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * 0.012, t + 0.35);
@@ -126,20 +131,25 @@
   // ---------------------------------------------------------------- playing a song
   var song = null;
   // cfg: { part: "bass"|"lead"|"rhythm"|null, preset, rivalPreset, bassPreset, speed, auto (band plays everything), vol }
+  // or, with several players: { players: [{ part, preset }], ... }. A player with .auto set is played by the band.
   A.startSong = function (built, cfg) {
+    if (!cfg.players) cfg.players = cfg.part ? [{ part: cfg.part, preset: cfg.preset }] : [];
+    var own = {}; cfg.players.forEach(function (pl, i) { own[pl.part] = i; });
     if (!ctx) { song = { fake: true, t0: A.now() + 2.6, len: built.beats * built.spb / (cfg.speed || 1), q: [], i: 0, cfg: cfg, built: built }; return song; }
     A.stopSong();
     var sp = cfg.speed || 1, k = built.spb / sp, q = [], st = built.style;
     built.ev.forEach(function (e) { q.push({ t: e.b * k, e: e }); });
-    ["bass", "lead", "rhythm"].forEach(function (pn) {
+    Object.keys(built.parts).forEach(function (pn) {
       if (cfg.mute && cfg.mute[pn]) return;
-      built.parts[pn].forEach(function (n) { q.push({ t: n.b * k, n: n, pn: pn }); });
+      if (own[pn] == null && pn !== "bass" && pn !== "lead" && pn !== "rhythm") return;     // an extra part nobody plays
+      built.parts[pn].forEach(function (n) { q.push({ t: n.b * k, n: n, pn: pn, pi: own[pn] }); });
     });
     if (!cfg.noCount) for (var c = 0; c < 4; c++) q.push({ t: (-4 + c) * k, e: { k: "stick", v: 1 } });
     q.sort(function (a, b) { return a.t - b.t; });
     song = { t0: A.now() + (cfg.noCount ? 0.4 : Math.max(2.6, 4 * k + 0.6)), q: q, i: 0, cfg: cfg, built: built, k: k, len: built.beats * k, st: st };
     bus.song.gain.cancelScheduledValues(ctx.currentTime); bus.song.gain.value = cfg.vol == null ? 1 : cfg.vol;
-    bus.part.gain.cancelScheduledValues(ctx.currentTime); bus.part.gain.value = 1; bus.rival.gain.value = 1;
+    var pg = cfg.players.length > 2 ? 0.85 : 1; song.pg = pg;
+    PARTS.forEach(function (b) { b.gain.cancelScheduledValues(ctx.currentTime); b.gain.value = pg; }); bus.rival.gain.value = 1;
     return song;
   };
   A.songTime = function () { return song ? A.now() - song.t0 : 0; };
@@ -157,11 +167,12 @@
         else if (e.k === "pad") e.ch.forEach(function (p) { tone(t, p, e.d * k, A.SOUNDS.pad, bus.comp, e.v); });
         continue;
       }
-      var n = it.n, mine = cfg.part === it.pn, rivalTurn = n.rv;
-      if (mine && n.chart && !cfg.auto) continue;           // the player makes this note
-      var dest = mine ? (rivalTurn ? bus.rival : bus.part) : bus[it.pn === "rhythm" ? "comp" : it.pn];
-      var P = mine ? (rivalTurn ? cfg.rivalPreset : cfg.preset) : it.pn === "bass" ? A.BASSES[0] : it.pn === "lead" ? A.SOUNDS[st.leadS] : A.SOUNDS[st.chord];
-      playNoteAt(t, n, n.d * k, P, dest, it.pn === "rhythm");
+      var n = it.n, mine = it.pi != null, pl = mine ? cfg.players[it.pi] : null, rivalTurn = n.rv;
+      if (mine && n.chart && !cfg.auto && !pl.auto) continue;          // the player makes this note
+      if (mine && pl.quiet) continue;                       // this player is sitting out: their instrument is silent
+      var dest = mine ? (rivalTurn ? bus.rival : partBus(it.pi)) : bus[it.pn === "rhythm" ? "comp" : it.pn];
+      var P = mine ? (rivalTurn ? cfg.rivalPreset : pl.preset) : it.pn === "bass" ? A.BASSES[0] : it.pn === "lead" ? A.SOUNDS[st.leadS] : A.SOUNDS[st.chord];
+      playNoteAt(t, n, n.d * k, P, dest, !!n.ch);
     }
   };
   function playNoteAt(t, n, dur, P, dest, chord) {
@@ -170,14 +181,22 @@
     return tone(t, n.p, dur, P, dest, 1);
   }
   // the player hit a note: sound it right now
-  A.hit = function (n, dur, twinUp) {
+  // pi: which player (0 when there is only one)
+  A.hit = function (n, dur, twinUp, pi) {
     if (!ctx || !song || song.fake) return null;
-    var cfg = song.cfg, t = ctx.currentTime + 0.001;
-    bus.part.gain.cancelScheduledValues(t); bus.part.gain.setTargetAtTime(1, t, 0.01);
-    if (twinUp) return tone(t, n.p + 12, Math.max(dur, n.d * song.k), cfg.preset, bus.part, 0.6);
-    return playNoteAt(t, n, Math.max(dur, n.d * song.k), cfg.preset, bus.part, cfg.part === "rhythm");
+    var pl = song.cfg.players[pi || 0], t = ctx.currentTime + 0.001, b = partBus(pi);
+    if (!pl) return null;
+    b.gain.cancelScheduledValues(t); b.gain.setTargetAtTime(song.pg || 1, t, 0.01);
+    if (twinUp) return tone(t, n.p + 12, Math.max(dur, n.d * song.k), pl.preset, b, 0.6);
+    return playNoteAt(t, n, Math.max(dur, n.d * song.k), pl.preset, b, !!n.ch);
   };
-  A.miss = function () { if (ctx && song && !song.fake) bus.part.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.015); };
+  A.miss = function (pi) { if (ctx && song && !song.fake) partBus(pi).gain.setTargetAtTime(0.0001, ctx.currentTime, 0.015); };
+  // Band Mode: a player whose controller dropped out is played by the band (auto); one who is sitting out is silent (quiet)
+  A.setPlayer = function (pi, auto, quiet) {
+    if (!song || !song.cfg.players[pi]) return;
+    song.cfg.players[pi].auto = !!auto; song.cfg.players[pi].quiet = !!quiet;
+    if (ctx && !song.fake) partBus(pi).gain.setTargetAtTime(quiet ? 0.0001 : song.pg || 1, ctx.currentTime, 0.02);
+  };
   A.cut = function (v) { if (v && ctx) { var t = ctx.currentTime; try { v.g.gain.cancelScheduledValues(t); v.g.gain.setTargetAtTime(0.0001, t, 0.03); } catch (e) { /* already over */ } } };
   A.bend = function (v, cents) { if (v && v.o1) { v.o1.detune.value = cents; if (v.o2) v.o2.detune.value = cents; } };
   A.free = function (midi, P, dur) { if (ctx) { bus.part.gain.value = 1; return tone(ctx.currentTime + 0.001, midi, dur || 0.4, P, bus.part, 1); } return null; };
@@ -188,7 +207,8 @@
       // everything already scheduled is on the old song bus: swap in a fresh one
       setTimeout(function () { try { old.disconnect(); } catch (e) { /* gone */ } }, 600);
       bus.song = ctx.createGain(); bus.song.connect(master);
-      ["drums", "bass", "comp", "lead", "part", "rival"].forEach(function (n) { var v = bus[n].gain.value; bus[n] = ctx.createGain(); bus[n].gain.value = n === "part" || n === "rival" ? 1 : v; bus[n].connect(bus.song); });
+      ["drums", "bass", "comp", "lead", "rival"].concat(PNAMES).forEach(function (n) { var v = bus[n].gain.value; bus[n] = ctx.createGain(); bus[n].gain.value = PNAMES.indexOf(n) >= 0 || n === "rival" ? 1 : v; bus[n].connect(bus.song); });
+      setParts();
     }
     song = null;
   };
