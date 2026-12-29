@@ -99,10 +99,10 @@ button{font:inherit;color:inherit}
 #dNote{flex:0 0 auto;font-weight:800;font-size:14px;color:#ffd166;text-shadow:0 1px 3px rgba(0,0,0,.7)}
 .tb{flex:0 0 auto;min-width:64px;min-height:40px;border:3px solid #fff;border-radius:12px;background:#a7b1b7;color:#1c1c22;font-weight:800;font-size:14px;padding:4px 10px;background-position:center;background-size:100% 100%;background-repeat:no-repeat}
 .tb.go,#dTopTools .tl{background-color:#fff;color:#ba0c2f}.tb.down,.tl.down{filter:brightness(1.25);transform:translateY(2px)}
-#dBtns.art{background-image:url(art/touch-buttons.webp);background-color:transparent;border:0;color:transparent}#dBtns.art.down{background-image:url(art/touch-buttons-on.webp);filter:none}
+#dBtns.art{background-image:url(art/touch-buttons.webp);background-color:transparent;border:0;color:transparent;width:86px;min-height:48px;padding:0}#dBtns.art.down{background-image:url(art/touch-buttons-on.webp);filter:none}
 #dTopTools{display:flex;gap:6px}#dTopTools .tg{margin:0;padding:0;flex-wrap:nowrap}
 #dTopTools .tl{min-width:72px;min-height:40px;border-color:#fff;font-size:15px}
-#dTopTools.art .tl{background:url(art/touch-done.webp) center/100% 100% no-repeat;border:0;color:transparent}#dTopTools.art .tl.down{background-image:url(art/touch-done-on.webp);filter:none}
+#dTopTools.art .tl{background:url(art/touch-done.webp) center/100% 100% no-repeat;border:0;color:transparent;width:90px;min-height:50px;padding:0}#dTopTools.art .tl img{display:none}#dTopTools.art .tl.down{background-image:url(art/touch-done-on.webp);filter:none}
 #dMain{flex:1;min-height:0;display:flex;flex-direction:column}
 @media(orientation:landscape){#dMain{flex-direction:row}}
 #dStage{flex:0 0 auto;position:relative;background:center/100% 100% no-repeat}
@@ -116,7 +116,8 @@ button{font:inherit;color:inherit}
 .tl img{width:30px;height:30px;display:block;pointer-events:none}.tl span{pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:9em}
 .tl.sel{border-color:#f2c400;background-color:#fff;box-shadow:0 0 0 3px #1c1c22}
 .tl.sw{width:46px;min-width:46px;height:46px;min-height:46px;padding:0;border-radius:50%;border-color:#fff}.tl.sw.sel{border-color:#f2c400;box-shadow:0 0 0 3px #1c1c22,inset 0 0 0 3px #fff}
-.tl.tile{background-image:url(art/touch-tool.webp);border-color:transparent;background-color:transparent}.tl.tile.sel{background-image:url(art/touch-tool-on.webp);box-shadow:none}
+/* the tile picture has a leafy rim: the icon and its word sit on the white face inside it */
+.tl.tile{background-image:url(art/touch-tool.webp);border:0;background-color:transparent;min-width:66px;min-height:70px;padding:16px 13px 12px;font-size:10px}.tl.tile img{width:32px;height:32px}.tl.tile span{max-width:6.4em}.tl.tile.sel{background-image:url(art/touch-tool-on.webp);box-shadow:none}
 .tl[disabled]{opacity:.4}
 .th{flex:1 0 100%;font-size:12px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);padding:0 2px}
 #toDraw{color:#ffd166;font-weight:800}
