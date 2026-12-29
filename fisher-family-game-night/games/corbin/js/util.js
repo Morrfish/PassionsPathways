@@ -8,6 +8,7 @@ var KC = {};   // the game's one namespace
   KC.wrapA = function(a){ while(a > Math.PI) a -= 2*Math.PI; while(a < -Math.PI) a += 2*Math.PI; return a; };
   KC.rng = function(seed){ var s = seed >>> 0 || 1; return function(){ s = (s + 0x6D2B79F5) | 0; var t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0)/4294967296; }; };
   KC.debug = /[?&]debug/.test(location.search);
+  KC.blocky = /[?&]blocky=1/.test(location.search);   // ?blocky=1: the old look, everything built from simple shapes in code
   KC.reduced = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   KC.touch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
 
@@ -78,6 +79,7 @@ var KC = {};   // the game's one namespace
   Batch.prototype.addModel = function(part, pal, mat){
     var P = part.pos, N = part.nor, C = part.ci, I = part.idx, base = this.n, n = C.length, i, lin = [];
     for(i = 0; i < pal.length; i++){ col.set(pal[i]); lin.push(col.r, col.g, col.b); }
+    if(this.xf){ mat = mat ? mx.copy(mat).premultiply(this.xf) : this.xf; }
     if(mat) n3.getNormalMatrix(mat);
     for(i = 0; i < n; i++){
       v3.set(P[i*3], P[i*3 + 1], P[i*3 + 2]); if(mat) v3.applyMatrix4(mat); this.pos.push(v3.x, v3.y, v3.z);
@@ -88,21 +90,31 @@ var KC = {};   // the game's one namespace
     this.n += n; return this;
   };
   KC.Batch = Batch;
+  // Drop a ready-made prop (models/props.json) into a batch: cols fills in its named colours, s/sy/sz scale it.
+  // Returns false when there is no such model (file not loaded, or ?blocky=1), so the caller builds it in code instead.
+  var mx = new T.Matrix4(), sm4 = new T.Matrix4(), sq = new T.Quaternion(), se = new T.Euler(), sp3 = new T.Vector3(), ss3 = new T.Vector3();
+  KC.stamp = function(b, name, cols, x, y, z, ry, s, sy, sz, rx, rz){
+    var m = KC.PM[name]; if(!m) return false;
+    if(s == null) s = 1;
+    se.set(rx || 0, ry || 0, rz || 0); sq.setFromEuler(se); sm4.compose(sp3.set(x || 0, y || 0, z || 0), sq, ss3.set(s, sy == null ? s : sy, sz == null ? s : sz));
+    var pal = m.pal.map(function(r){ return r.charAt(0) === '#' ? r : (cols && cols[r]) || m.def[r]; });
+    b.addModel(m.parts.m, pal, sm4); return true;
+  };
 
   // ---- the smooth racer and kart models made in Blender (tools/blender -> models/racers.json and models/karts.json).
   // KC.RM[racer id] = {top:[y, r], sh:[x, y, z], reach, pal:[...], parts:{body, armL, armR, own?, hat2?, ..._lo}}.
   // KC.KM[kart number] = {seat, hood, rear, pal:[...], parts:{body, body_lo}}.
   // If a file cannot be loaded its table stays empty and those models are built in code as before.
-  KC.RM = {}; KC.KM = {};
+  KC.RM = {}; KC.KM = {}; KC.PM = {};   // KC.PM[name] = {pal, def:{colour name: default}, parts:{m}}: scenery, items, hats, wheels
   KC.loadModels = function(done){
-    var fin = false, left = 2, end = function(){ if(!fin){ fin = true; done(); } }, one = function(){ if(--left <= 0) end(); };
+    var fin = false, left = 3, end = function(){ if(!fin){ fin = true; done(); } }, one = function(){ if(--left <= 0) end(); };
     function arr(s, Type){ var bin = atob(s), n = bin.length, b = new Uint8Array(n); for(var i = 0; i < n; i++) b[i] = bin.charCodeAt(i); return new Type(b.buffer); }
     function unpack(src){
       var m = {}, k; for(k in src) if(k !== 'parts') m[k] = src[k];
       m.parts = {};
       Object.keys(src.parts).forEach(function(pn){
         var sp = src.parts[pn], p16 = arr(sp.p, Int16Array), n8 = arr(sp.n, Int8Array), pos = new Float32Array(p16.length), nor = new Float32Array(n8.length), i;
-        for(i = 0; i < p16.length; i++) pos[i] = p16[i]/4096;
+        for(i = 0; i < p16.length; i++) pos[i] = p16[i]/(sp.q || 4096);
         for(i = 0; i < n8.length; i++) nor[i] = n8[i]/127;
         m.parts[pn] = {pos:pos, nor:nor, ci:arr(sp.c, Uint8Array), idx:arr(sp.i, Uint16Array), pivot:sp.pivot};
       });
@@ -117,9 +129,11 @@ var KC = {};   // the game's one namespace
         }).catch(one);
       }catch(e){ one(); }
     }
+    if(KC.blocky){ end(); return; }
     setTimeout(end, 8000);   // never hold the game up for long
     get('models/racers.json', 'racers', 'RM', ['body', 'armL', 'armR']);
     get('models/karts.json', 'karts', 'KM', ['body']);
+    get('models/props.json', 'props', 'PM', ['m']);
   };
 
   // ---- sound: everything is made in code
