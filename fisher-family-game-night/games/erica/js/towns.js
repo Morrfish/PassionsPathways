@@ -18,8 +18,11 @@ function found(b, cx, cz, sx, sz){ b.box('kblock', 0xffffff, cx, .2, cz, sx + .1
 // brick fronts for Main Street: Keystone's brick patterns, plus two tints of the painted brick picture
 var FRONTS = [['kbrick', 0xffffff, 1.2], ['kbrickTan', 0xffffff, 1.2], ['kbrickWhite', 0xffffff, 1.2], ['brick', 0xf0e0b0, 2.4], ['kbrick', 0xd8c8c0, 1.2]];
 function winrow(b, n, x0, x1, y, z, w, h){ for(var i = 0; i < n; i++) win(b, x0 + (x1 - x0)*(n === 1 ? .5 : i/(n - 1)), y, z, w, h); }
-function lamp(b, x, z){ b.cyl('plain', 0x2a2a2e, x, 1.8, z, .07, .11, 3.6, 6); b.sph('plain', 0xfff0b0, x, 3.75, z, .24); b.box('plain', 0x2a2a2e, x + .35, 3, z, .7, .05, .05); b.sph('plain', 0xe85a9a, x + .65, 2.72, z, .26, 1, .7, 1); b.sph('plain', 0x4aa040, x + .65, 2.6, z, .2, 1, .6, 1); }
-function bush(b, x, z, s){ b.sph('plain', 0x3f9a34, x, .4*s, z, .7*s, 1, .7, 1); }
+// smooth props from models/town.js (made in Blender); when the file is missing each one is built from the boxes that follow
+function mdl(b, name, x, z, mat, cols, s){ return !!(b.bl && b.bl('town', name, cols, x, 0, z, s === undefined ? 1 : s, undefined, undefined, mat)); }
+TW.mdl = mdl;
+function lamp(b, x, z){ if(mdl(b, 'lamp', x, z)) return; b.cyl('plain', 0x2a2a2e, x, 1.8, z, .07, .11, 3.6, 6); b.sph('plain', 0xfff0b0, x, 3.75, z, .24); b.box('plain', 0x2a2a2e, x + .35, 3, z, .7, .05, .05); b.sph('plain', 0xe85a9a, x + .65, 2.72, z, .26, 1, .7, 1); b.sph('plain', 0x4aa040, x + .65, 2.6, z, .2, 1, .6, 1); }
+function bush(b, x, z, s){ if(mdl(b, 'bush', x, z, 'plain', null, s)) return; b.sph('plain', 0x3f9a34, x, .4*s, z, .7*s, 1, .7, 1); }
 // catalogue. Local space: footprint centred on 0,0; front faces +z. solids: [x0,z0,x1,z1,top,(bottom)]
 // which sign a Main Street shop gets (an index into E.arch.SIGNS), mixed so that a street does not repeat
 TW.shopSign = function(c){ return [0, 1, 2, 3, 4, 5, 6, 7, 11][(Math.floor(c/3)*4 + c) % 9]; };
@@ -53,13 +56,14 @@ var B = TW.B = {
     win(b, -2.1, 1.7, 4.43, 2.6, 2.2); win(b, 2.1, 1.7, 4.43, 2.6, 2.2); b.box('bplain', 0xba0c2f, 0, 1.25, 4.43, 1.1, 2.3, .1);
     winrow(b, 3, -2.4, 2.4, 5.8, 4.43, 1.2, 1.9);
     for(var i = 0; i < 6; i++) b.box('bplain', i % 2 ? WHITE : ac, -3.25 + i*1.3, 3.1 - .0, 5.2, 1.3, .12, 1.5).box('bplain', i % 2 ? WHITE : ac, -3.25 + i*1.3, 2.85, 5.95, 1.3, .4, .06);
-    lamp(b, 3.4, 7.2); b.cyl('plain', 0x7a7a80, -3, .35, 5.2, .35, .28, .5, 8); b.sph('plain', 0xe04040, -3, .75, 5.2, .36, 1, .7, 1);
+    lamp(b, 3.4, 7.2); if(!mdl(b, 'planter', -3, 5.2)){ b.cyl('plain', 0x7a7a80, -3, .35, 5.2, .35, .28, .5, 8); b.sph('plain', 0xe04040, -3, .75, 5.2, .36, 1, .7, 1); }
     // something on the sidewalk out front: a bench, a mailbox or a fire hydrant, and an ice cream cart by the ice cream shop
     var sp = Math.floor(c/3) % 3, px = -1.3, pz = 7.1;
-    if(sp === 0){ b.box('bplain', 0x9a6a3c, px, .5, pz, 1.9, .08, .5); b.box('bplain', 0x9a6a3c, px, .85, pz + .26, 1.9, .5, .07); b.box('bplain', 0x3a3a40, px - .8, .25, pz, .08, .5, .5); b.box('bplain', 0x3a3a40, px + .8, .25, pz, .08, .5, .5); }
+    if(mdl(b, ['bench', 'mailbox', 'hydrant'][sp], px, pz, sp ? 'plain' : 'bplain')){ }
+    else if(sp === 0){ b.box('bplain', 0x9a6a3c, px, .5, pz, 1.9, .08, .5); b.box('bplain', 0x9a6a3c, px, .85, pz + .26, 1.9, .5, .07); b.box('bplain', 0x3a3a40, px - .8, .25, pz, .08, .5, .5); b.box('bplain', 0x3a3a40, px + .8, .25, pz, .08, .5, .5); }
     else if(sp === 1){ b.box('plain', 0x2f5aa8, px, .85, pz, .6, .8, .55); b.cylx('plain', 0x2f5aa8, px, 1.25, pz, .275, .6, 10); b.box('plain', 0x2a2a2e, px - .22, .22, pz, .07, .45, .07); b.box('plain', 0x2a2a2e, px + .22, .22, pz, .07, .45, .07); b.box('plain', 0xf4f4f4, px, 1.05, pz - .285, .4, .12, .02); }
     else { b.cyl('plain', 0xd02a2a, px, .35, pz, .17, .2, .7, 10); b.sph('plain', 0xd02a2a, px, .72, pz, .18); b.cylx('plain', 0xd02a2a, px, .45, pz, .08, .56, 8); b.cyl('plain', 0xb0b0b0, px, .84, pz, .06, .06, .1, 6); }
-    if(TW.shopSign(c) === 7){ b.box('plain', 0xfdf6e3, 1.4, .75, 6.9, 1.3, .8, .8); b.cyl('plain', 0x3a3a40, 1, .22, 7.3, .22, .22, .08, 10).cyl('plain', 0x3a3a40, 1.8, .22, 7.3, .22, .22, .08, 10); b.cyl('plain', 0xb0b0b0, 1.4, 1.6, 6.9, .03, .03, 1, 6); b.cyl('plain', 0xff8ab0, 1.4, 2.15, 6.9, .1, .9, .3, 10); b.sph('plain', 0xffd0e0, .95, 1.25, 6.9, .14); b.sph('plain', 0xc89060, 1.3, 1.25, 6.9, .14); }
+    if(TW.shopSign(c) === 7 && !mdl(b, 'icecream', 1.4, 6.9)){ b.box('plain', 0xfdf6e3, 1.4, .75, 6.9, 1.3, .8, .8); b.cyl('plain', 0x3a3a40, 1, .22, 7.3, .22, .22, .08, 10).cyl('plain', 0x3a3a40, 1.8, .22, 7.3, .22, .22, .08, 10); b.cyl('plain', 0xb0b0b0, 1.4, 1.6, 6.9, .03, .03, 1, 6); b.cyl('plain', 0xff8ab0, 1.4, 2.15, 6.9, .1, .9, .3, 10); b.sph('plain', 0xffd0e0, .95, 1.25, 6.9, .14); b.sph('plain', 0xc89060, 1.3, 1.25, 6.9, .14); }
   }, use:function(c){ var u = [[0, 5, 'shop', 1.3], [-3, 5.2, 'planter', 1.1], [3.4, 7.2, 'lamp', 1], [-1.3, 7.1, ['bench', 'mailbox', 'hydrant'][Math.floor(c/3) % 3], 1.2]]; if(TW.shopSign(c) === 7) u.push([1.4, 6.9, 'icecream', 1.3]); return u; }, solids:[[-3.9, -7.6, 3.9, 4.4, 8.3]]},
   diner:{n:'Diner', fw:2, fd:2, h:4.6, cat:'Main Street', thumb:'diner', build:function(b){
     b.box('sidewalk', 0xffffff, 0, .06, 0, 16, .12, 16, 4);
@@ -85,7 +89,7 @@ var B = TW.B = {
     b.box('bplain', 0x7a5230, 0, 1.6, 5.43, 2.4, 2.8, .08); b.box('bplain', 0x8a9aa8, 0, 3.6, 5.43, 3, 1, .08); winrow(b, 3, -2.4, 2.4, 6.4, 5.43, 1.5, 1.8);
     for(var i = 0; i < 4; i++){ [-1, 1].forEach(function(s){ win(b, s*(5.6 + i*2.4), 2.2, 3.53, 1.7, 1.9); win(b, s*(5.6 + i*2.4), 5.8, 3.53, 1.7, 1.9); }); }
     b.box('bplain', 0xc8c4be, 0, .15, 7.4, 6, .3, 4); b.box('bplain', 0xc8c4be, 0, .03, 10.4, 3, .06, 3);
-    b.cyl('plain', 0xd0d0d0, 9, 5, 8.5, .08, .1, 10, 6); b.sph('plain', 0xf2c400, 9, 10.1, 8.5, .18); b.box('plain', 0xba0c2f, 9.9, 9, 8.5, 1.7, 1.1, .05); b.box('plain', 0xffffff, 9.9, 9, 8.52, 1.7, .25, .05); b.box('plain', 0x2f4a8a, 9.4, 9.3, 8.54, .7, .5, .05);
+    if(!mdl(b, 'flagpole', 9, 8.5, 'plain', null, 2)){ b.cyl('plain', 0xd0d0d0, 9, 5, 8.5, .08, .1, 10, 6); b.sph('plain', 0xf2c400, 9, 10.1, 8.5, .18); b.box('plain', 0xba0c2f, 9.9, 9, 8.5, 1.7, 1.1, .05); b.box('plain', 0xffffff, 9.9, 9, 8.52, 1.7, .25, .05); b.box('plain', 0x2f4a8a, 9.4, 9.3, 8.54, .7, .5, .05); }
     bush(b, -5, 4.6, 1.1); bush(b, 5, 4.6, 1.1); bush(b, -10, 4.4, 1); bush(b, 10, 4.4, 1);
   }, use:[[0, 6.2, 'schoolbell', 1.6], [9, 8.5, 'flag', 1.3]], solids:[[-14, -9.5, 14, 3.5, 8.3], [-4, 3.5, 4, 5.4, 9.2]]},
   college:{n:'College hall', fw:4, fd:3, h:19, cat:'Town', thumb:'college', build:function(b){
@@ -130,25 +134,25 @@ var B = TW.B = {
     [[-5, -3.5], [5, -3.5], [-5, 3.5], [5, 3.5], [0, -3.5], [0, 3.5]].forEach(function(p){ b.box('bplain', 0xb8b0a4, p[0], .5, p[1], .7, 1, .7); b.box('bplain', 0x9a6a3c, p[0], 2, p[1], .3, 2.4, .3); });
     [-3.5, 3.5].forEach(function(z){ b.box('bplain', 0x8a5c32, 0, 3.1, z, 10.6, .24, .26); }); [-5, 0, 5].forEach(function(x){ b.box('bplain', 0x8a5c32, x, 3.1, 0, .22, .2, 7.2); });   // beams the roof rests on
     b.prism('bplain', 0x5a6068, 0, 3.2, 0, 12.6, 1.9, 9.6, 'x');
-    [-2.6, 2.6].forEach(function(x){ b.box('bplain', 0x9a6a3c, x, .8, 0, 2.2, .1, .9); b.box('bplain', 0x9a6a3c, x, .45, .8, 2.2, .08, .35); b.box('bplain', 0x9a6a3c, x, .45, -.8, 2.2, .08, .35); b.box('bplain', 0x7a5230, x - .8, .4, 0, .1, .8, 1.6); b.box('bplain', 0x7a5230, x + .8, .4, 0, .1, .8, 1.6); });
+    [-2.6, 2.6].forEach(function(x){ if(mdl(b, 'picnic', x, 0, 'bplain')) return; b.box('bplain', 0x9a6a3c, x, .8, 0, 2.2, .1, .9); b.box('bplain', 0x9a6a3c, x, .45, .8, 2.2, .08, .35); b.box('bplain', 0x9a6a3c, x, .45, -.8, 2.2, .08, .35); b.box('bplain', 0x7a5230, x - .8, .4, 0, .1, .8, 1.6); b.box('bplain', 0x7a5230, x + .8, .4, 0, .1, .8, 1.6); });
   }, use:[[-2.6, .8, 'picnic', 1.2], [2.6, .8, 'picnic', 1.2]], solids:[[-3.7, -.5, -1.5, .5, .85], [1.5, -.5, 3.7, .5, .85]]},
   playground:{n:'Playground', fw:2, fd:2, h:3, cat:'Park', build:function(b){
     b.box('bplain', 0xe0c890, 0, .04, 0, 13, .08, 13);
-    b.box('plain', 0x3a6ab0, -3.5, 1.5, -3, .15, 3, .15, 0, 0); b.box('plain', 0x3a6ab0, .5, 1.5, -3, .15, 3, .15); b.box('plain', 0x3a6ab0, -1.5, 3, -3, 4.3, .15, .15);
-    [-2.5, -.5].forEach(function(x){ b.box('plain', 0x555555, x - .25, 1.85, -3, .03, 2.3, .03); b.box('plain', 0x555555, x + .25, 1.85, -3, .03, 2.3, .03); b.box('plain', 0xba0c2f, x, .7, -3, .6, .06, .25); });
-    b.box('plain', 0xf2c400, 3.5, 1, 2.6, 1.6, 2, 1.6); b.pyr('plain', 0xba0c2f, 3.5, 2.6, 2.6, 2, 1, 2); var g = new THREE.BoxGeometry(1, .1, 3.6); g.rotateX(.5); g.translate(3.5, 1, .2); b.push(g, 'plain', 0x3a8ae0);
-    b.cyl('plain', 0xd03030, -3, .3, 3, 1.5, 1.5, .12, 12); b.cyl('plain', 0x888888, -3, .35, 3, .08, .08, .7, 6);
+    if(!mdl(b, 'swingset', 0, 0)){ b.box('plain', 0x3a6ab0, -3.5, 1.5, -3, .15, 3, .15, 0, 0); b.box('plain', 0x3a6ab0, .5, 1.5, -3, .15, 3, .15); b.box('plain', 0x3a6ab0, -1.5, 3, -3, 4.3, .15, .15);
+    [-2.5, -.5].forEach(function(x){ b.box('plain', 0x555555, x - .25, 1.85, -3, .03, 2.3, .03); b.box('plain', 0x555555, x + .25, 1.85, -3, .03, 2.3, .03); b.box('plain', 0xba0c2f, x, .7, -3, .6, .06, .25); }); }
+    if(!mdl(b, 'slide', 0, 0)){ b.box('plain', 0xf2c400, 3.5, 1, 2.6, 1.6, 2, 1.6); b.pyr('plain', 0xba0c2f, 3.5, 2.6, 2.6, 2, 1, 2); var g = new THREE.BoxGeometry(1, .1, 3.6); g.rotateX(.5); g.translate(3.5, 1, .2); b.push(g, 'plain', 0x3a8ae0); }
+    if(!mdl(b, 'spinner', 0, 0)){ b.cyl('plain', 0xd03030, -3, .3, 3, 1.5, 1.5, .12, 12); b.cyl('plain', 0x888888, -3, .35, 3, .08, .08, .7, 6); }
   }, use:[[-2.5, -3, 'swing', 1], [-.5, -3, 'swing', 1], [3.5, .2, 'slide', 1.6], [-3, 3, 'spinner', 1.9]], solids:[[2.7, 1.8, 4.3, 3.4, 2]]},
   ballfield:{n:'Ball field', fw:4, fd:4, h:4, cat:'Park', build:function(b){
     var g = new THREE.CircleGeometry(15, 4, 0, Math.PI/2); g.rotateX(-Math.PI/2); g.rotateY(Math.PI*.75); g.translate(0, .04, 12); b.push(g, 'bplain', 0xb98a55);
     b.cyl('bplain', 0xb98a55, 0, .05, 3.5, 1.4, 1.4, .06, 12);
     [[0, 12], [-8.4, 3.6], [8.4, 3.6], [0, -4.8]].forEach(function(p){ b.box('plain', WHITE, p[0], .1, p[1], .6, .08, .6); });
     b.box('bplain', 0x6a7078, 0, 1.8, 14.6, 8, 3.6, .1); b.box('bplain', 0x6a7078, -4.6, 1.8, 13.2, .1, 3.6, 3, 0, -.5); b.box('bplain', 0x6a7078, 4.6, 1.8, 13.2, .1, 3.6, 3, 0, .5);
-    [-9, 9].forEach(function(x){ b.box('bplain', 0x9a6a3c, x, .5, 11, 4, .1, .7); b.box('bplain', 0x7a5230, x - 1.6, .25, 11, .1, .5, .6); b.box('bplain', 0x7a5230, x + 1.6, .25, 11, .1, .5, .6); });
+    [-9, 9].forEach(function(x){ if(mdl(b, 'ballbench', x, 11, 'bplain')) return; b.box('bplain', 0x9a6a3c, x, .5, 11, 4, .1, .7); b.box('bplain', 0x7a5230, x - 1.6, .25, 11, .1, .5, .6); b.box('bplain', 0x7a5230, x + 1.6, .25, 11, .1, .5, .6); });
   }, use:[[0, 12, 'bat', 1.3], [-9, 11, 'bench', 1.5], [9, 11, 'bench', 1.5], [0, 3.5, 'pitch', 1.3]], solids:[[-4, 14.4, 4, 14.8, 3.6]]},
   garden:{n:'Flower garden', fw:1, fd:1, h:1, cat:'Park', build:function(b){
     b.box('bplain', 0x6a4424, 0, .1, 0, 6, .2, 6); var cs = [0xff6a9a, 0xffd23a, 0xba0c2f, 0xffffff, 0x9a6ae0];
-    for(var i = 0; i < 16; i++){ var x = -2.25 + (i % 4)*1.5, z = -2.25 + Math.floor(i/4)*1.5; b.cyl('plain', 0x3a9a3a, x, .45, z, .04, .05, .5, 5); b.sph('plain', cs[(i*7) % 5], x, .8, z, .26); }
+    for(var i = 0; i < 16; i++){ var x = -2.25 + (i % 4)*1.5, z = -2.25 + Math.floor(i/4)*1.5; if(mdl(b, 'flower', x, z, 'plain', {c:cs[(i*7) % 5]})) continue; b.cyl('plain', 0x3a9a3a, x, .45, z, .04, .05, .5, 5); b.sph('plain', cs[(i*7) % 5], x, .8, z, .26); }
     [[-3, 0, .12, 6], [3, 0, .12, 6], [0, -3, 6, .12], [0, 3, 6, .12]].forEach(function(f){ b.box('bplain', WHITE, f[0], .45, f[1], f[2], .12, f[3]); });
   }, use:[[0, 0, 'flowers', 3.4]], solids:[]},
   tree:{n:'Tree', fw:1, fd:1, h:6, cat:'Park', build:function(b, c){ G.tree(b, 0, 0, .9 + (c % 4)*.12, 0); }, use:[[0, 0, 'tree', 1.3]], solids:[[-.3, -.3, .3, .3, 5]]},
@@ -285,7 +289,7 @@ TW.build = function(t){
       if(ew && !ns){ b.quad('plain', 0xf2d040, wx - 3, wz - .1, wx - .6, wz + .1, .025); b.quad('plain', 0xf2d040, wx + .6, wz - .1, wx + 3, wz + .1, .025); }
       else if(ns && !ew){ b.quad('plain', 0xf2d040, wx - .1, wz - 3, wx + .1, wz - .6, .025); b.quad('plain', 0xf2d040, wx - .1, wz + .6, wx + .1, wz + 3, .025); }
       // crossing signals where a road meets the tracks
-      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(d){ if(tl(x + d[0], y + d[1]) === 5){ var px = wx + d[0]*3 + d[1]*3.4, pz = wz + d[1]*3 + d[0]*3.4; b.cyl('plain', 0xb0b4b8, px, 1.6, pz, .08, .1, 3.2, 6); b.box('plain', 0xf6f6f6, px, 3, pz, 1.5, .2, .06, 0, .8); b.box('plain', 0xf6f6f6, px, 3, pz, 1.5, .2, .06, 0, -.8); b.sph('plain', 0xd02020, px - .3, 2.2, pz, .16); b.sph('plain', 0xd02020, px + .3, 2.2, pz, .16); solids.push({x0:px - .2, x1:px + .2, z0:pz - .2, z1:pz + .2, y0:0, y1:3.2}); } });
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(d){ if(tl(x + d[0], y + d[1]) === 5){ var px = wx + d[0]*3 + d[1]*3.4, pz = wz + d[1]*3 + d[0]*3.4; b.at(px, 0, pz, d[0] ? Math.PI/2 : 0); var smooth = mdl(b, 'crossing', 0, 0); b.at(0, 0, 0, 0); if(!smooth){ b.cyl('plain', 0xb0b4b8, px, 1.6, pz, .08, .1, 3.2, 6); b.box('plain', 0xf6f6f6, px, 3, pz, 1.5, .2, .06, 0, .8); b.box('plain', 0xf6f6f6, px, 3, pz, 1.5, .2, .06, 0, -.8); b.sph('plain', 0xd02020, px - .3, 2.2, pz, .16); b.sph('plain', 0xd02020, px + .3, 2.2, pz, .16); } solids.push({x0:px - .2, x1:px + .2, z0:pz - .2, z1:pz + .2, y0:0, y1:3.2}); } });
     } else if(c2 === 5){ var hz = tl(x - 1, y) === 5 || tl(x + 1, y) === 5 || !(tl(x, y - 1) === 5 || tl(x, y + 1) === 5);
       if(hz){ b.box('plain', 0x6a6e76, wx, .12, wz - .75, C, .1, .1); b.box('plain', 0x6a6e76, wx, .12, wz + .75, C, .1, .1); for(var i = 0; i < 5; i++) b.box('plain', 0x5a4028, wx - 3.2 + i*1.6, .05, wz, .3, .08, 2.4); }
       else { b.box('plain', 0x6a6e76, wx - .75, .12, wz, .1, .1, C); b.box('plain', 0x6a6e76, wx + .75, .12, wz, .1, .1, C); for(i = 0; i < 5; i++) b.box('plain', 0x5a4028, wx, .05, wz - 3.2 + i*1.6, 2.4, .08, .3); }

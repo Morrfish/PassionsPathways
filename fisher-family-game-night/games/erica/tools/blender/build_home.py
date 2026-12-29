@@ -292,6 +292,46 @@ def build():
     p.box(.19, .14, .19, -.2, .62, .1, '#4aa04a', rot=(0, .4, 0), bevel=.02, seg=1)
     p.star(.09, .045, .04, .02, .62, .2, '#f2c400', rot=(-.9, 0, 0))
     parts.append(p)
+
+    # ---- stairs: ten steps with a nosing on closed white risers, a sloping board and a hand rail on turned posts each side.
+    # They fill the same 1 x 3 cells and climb the same 2.8 (toward -z) as the old blocks; people still walk up the same ramp.
+    p = Part('stairs'); N, RISE, RUN, HW = 10, .28, .3, .42
+    prof = [(1.5, 0)]
+    for i in range(N): prof += [(1.5 - i*RUN, (i + 1)*RISE), (1.5 - (i + 1)*RUN, (i + 1)*RISE)]
+    prof += [(-1.5, 0)]
+    for sx in (-1, 1):
+        vs = [p.bm.verts.new((sx*HW, y, z)) for (z, y) in prof]
+        f = p.bm.faces.new(vs)
+        f.normal_update()
+        if f.normal.x*sx < 0: f.normal_flip()
+        p._paint([f], '#efe6d6', smooth=False)
+    for i in range(N):
+        z0, y0, y1 = 1.5 - i*RUN, i*RISE, (i + 1)*RISE
+        f = p.bm.faces.new([p.bm.verts.new(v) for v in ((-HW, y0, z0), (HW, y0, z0), (HW, y1, z0), (-HW, y1, z0))])
+        f.normal_update()
+        if f.normal.z < 0: f.normal_flip()
+        p._paint([f], '#efe6d6', smooth=False)
+        B(p, WOOD if i % 2 else '#a87848', 0, y1 - .012, z0 - RUN/2 + .02, .9, .045, RUN + .04, 0)
+    f = p.bm.faces.new([p.bm.verts.new(v) for v in ((-HW, 0, -1.5), (HW, 0, -1.5), (HW, 2.8, -1.5), (-HW, 2.8, -1.5))])
+    f.normal_update()
+    if f.normal.z > 0: f.normal_flip()
+    p._paint([f], '#efe6d6', smooth=False)
+    ang = math.atan2(RISE, RUN); ln = math.hypot(3, 2.8)
+    for sx in (-1, 1):
+        x = sx*.455
+        old = set(p.bm.verts)
+        p.box(.05, .42, ln + .4, x, 1.4 + .06, 0, WD, rot=(ang, 0, 0), bevel=0)                       # the sloping side board
+        for v in p.bm.verts:
+            if v not in old: v.co.y = max(0.0, v.co.y); v.co.z = max(-1.5, min(1.5, v.co.z))
+        rail = lambda z: (1.5 - z)/RUN*RISE + .92
+        p.tube([(x, rail(1.4), 1.4), (x, rail(-1.4), -1.4)], .035, WD, sides=5)
+        for z in (1.4, -1.4):
+            foot = max(0.0, (1.5 - z)/RUN*RISE - .3)
+            p.loft([(foot, .042, .042, 4, x, z), (rail(z) + .04, .042, .042, 4, x, z)], WD, n=4)
+            p.sph(.055, x, rail(z) + .09, z, WD, seg=6, rings=4)
+        for z in (.84, .28, -.28, -.84):
+            p.loft([((1.5 - z)/RUN*RISE - .05, .016, .016, 2, x, z), (rail(z), .016, .016, 2, x, z)], WHITE, n=4, caps=False)
+    parts.append(p)
     return parts
 
 

@@ -48,6 +48,7 @@ function beacon(dim){
 }
 function prop(kind){
   if(!propCache[kind]) propCache[kind] = shared(G.one(function(b){
+    if(kind === 'tool' && b.bl('town', 'tool')) return; if((kind === 'die' || kind === 'bigdie') && b.bl('town', 'die', null, 0, 0, 0, kind === 'die' ? .34 : .8)) return;   /* smooth ones from models/town.js */
     if(kind === 'box'){ b.box('plain', 0x2f5ad0, 0, 0, 0, .62, .2, .44); b.box('plain', 0xf2c400, 0, 0, 0, .64, .06, .46); b.box('plain', 0xffffff, 0, .11, 0, .3, .02, .2); }
     else if(kind === 'die' || kind === 'bigdie'){ var s = kind === 'die' ? .34 : .8, h = s/2; b.box('plain', 0xffffff, 0, 0, 0, s, s, s);
       [[0, 0], [-.27, .27], [.27, -.27], [-.27, -.27], [.27, .27]].forEach(function(d){ b.sph('plain', 0xba0c2f, d[0]*s, d[1]*s, h, s*.09, 1, 1, .35); b.sph('plain', 0x2f5ad0, d[0]*s, d[1]*s, -h, s*.09, 1, 1, .35); });
@@ -162,6 +163,7 @@ X.count = function(id){ return Math.min(N, foundIn(id).length); };
 function nice(t){ var n = (TW.B[t] && TW.B[t].n || 'building').toLowerCase(); return n.replace(/ and silo/, ''); }
 function treasure(kind){
   if(!propCache['h' + kind]) propCache['h' + kind] = shared(G.one(function(b){
+    if(b.bl('town', 'h_' + kind)) return;   /* smooth treasures from models/town.js */
     if(kind === 'buckeye'){ b.sph('plain', 0xf2c400, 0, 0, 0, .26); b.sph('plain', 0xfff2b0, 0, .05, .17, .15, 1, 1, .5); b.box('plain', 0x4a9a3a, .05, .27, 0, .16, .04, .08, 0, .5); }
     else if(kind === 'star'){ b.pyr('plain', 0xe8f0fa, 0, 0, 0, .26, .36, .12); b.box('plain', 0xe8f0fa, 0, -.02, 0, .6, .14, .1); b.box('plain', 0xcfd8e6, 0, -.14, 0, .14, .3, .1, 0, 0); b.sph('plain', 0xffffff, 0, 0, .07, .08); }
     else if(kind === 'mouse'){ b.sph('plain', 0x9aa0aa, 0, 0, 0, .2, 1, .8, 1.5); b.sph('plain', 0xf2a8c0, -.09, .14, .2, .07); b.sph('plain', 0xf2a8c0, .09, .14, .2, .07); b.sph('plain', 0x222222, 0, .02, .31, .035); b.box('plain', 0xff8a3a, 0, 0, -.42, .04, .04, .34); b.box('plain', 0xba0c2f, 0, .12, 0, .3, .04, .08); }
@@ -212,8 +214,8 @@ function trophies(){
   var dx = H.door.x - H.door.ix, dz = H.door.z - H.door.iz, l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; var bx = H.door.x + dx*.8 - dz*1.6, bz = H.door.z + dz*.8 + dx*1.6, all = MAIN.every(function(id){ return E.S.hidT[id]; });
   trophyMesh = G.one(function(b){ var n = done.length + (all ? 1 : 0), w = n*.5 + .3; b.box('plain', 0x8a5a2a, bx - dz*(w/2 - .3), .3, bz + dx*(w/2 - .3), Math.abs(dz)*w + Math.abs(dx)*.5, .08, Math.abs(dx)*w + Math.abs(dz)*.5);
     [[0, 0], [1, 0]].forEach(function(e){ var q = e[0]*(w - .3) - .15; b.box('plain', 0x6a4420, bx - dz*q, .15, bz + dx*q, .08, .3, .08); });
-    done.forEach(function(id, i){ var x = bx - dz*i*.5, z = bz + dx*i*.5, c = SETS[id].col; b.box('plain', c, x, .39, z, .22, .1, .22); b.cyl('plain', 0xf2c400, x, .52, z, .04, .06, .16, 8); b.cyl('plain', 0xf2c400, x, .7, z, .15, .07, .22, 10); });
-    if(all){ var x = bx - dz*done.length*.5, z = bz + dx*done.length*.5; b.box('plain', 0xf2c400, x, .5, z, .16, .22, .2); b.box('plain', 0xf2c400, x, .7, z, .2, .18, .18); b.box('plain', 0xf2c400, x - .07, .82, z, .05, .08, .05); b.box('plain', 0xf2c400, x + .07, .82, z, .05, .08, .05); } });
+    done.forEach(function(id, i){ var x = bx - dz*i*.5, z = bz + dx*i*.5, c = SETS[id].col; if(b.bl('town', 'cup', {c:c}, x, .34, z)) return; b.box('plain', c, x, .39, z, .22, .1, .22); b.cyl('plain', 0xf2c400, x, .52, z, .04, .06, .16, 8); b.cyl('plain', 0xf2c400, x, .7, z, .15, .07, .22, 10); });
+    if(all){ var x = bx - dz*done.length*.5, z = bz + dx*done.length*.5, gd = 0xf2c400, gk = 0xd8a800; if(b.bl('pets', 'cat', {c:gd, dk:gk, mask:gd, tail2:gk, white:0xffe36a, eye:0xffe36a, pupil:gk, nose:gk, ear:gk}, x, .34, z, 1.15)) return; b.box('plain', 0xf2c400, x, .5, z, .16, .22, .2); b.box('plain', 0xf2c400, x, .7, z, .2, .18, .18); b.box('plain', 0xf2c400, x - .07, .82, z, .05, .08, .05); b.box('plain', 0xf2c400, x + .07, .82, z, .05, .08, .05); } });
   scene().add(trophyMesh);
 }
 function collect(h){
