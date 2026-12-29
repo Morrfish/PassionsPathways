@@ -1,5 +1,5 @@
 /* MackPad host: lets phones join a game as controllers. Include on any game page:
-     <script src="../../pad/host.js?v=3" data-game="My Game" data-layout="gamepad"></script>
+     <script src="../../pad/host.js?v=5" data-game="My Game" data-layout="gamepad"></script>
    Phones show up as extra standard gamepads in navigator.getGamepads(), so a game that already works with a
    controller needs no other code. See pad/README.md for everything else (layouts, string events, feedback).
    Nothing is loaded or connected until the player opens the phone-controller panel (or a session was already
@@ -246,6 +246,8 @@
   }
   window.addEventListener('pagehide', function () { saveSession(); stopTransport(); });
   window.addEventListener('online', function () { if (started && status === 'offline') { started = false; start(); } });
+  /* the page came back out of the browser's back/forward cache (Back from a game): pagehide closed the link, so open it again with the same code */
+  window.addEventListener('pageshow', function (e) { if (e.persisted && started && !peer && !chan && S.code) { started = false; resuming = true; start(); } });
   function turnOff() { S.slots.slice().forEach(function (s) { sendSlot(s, { t: 'kick', off: 1 }); removeSlot(s, true); }); stopTransport(); started = false; S.code = null; S.kicked = []; saveSession(); setStatus('off'); emit('change'); }
   function freshCode() { S.slots.slice().forEach(function (s) { sendSlot(s, { t: 'kick', off: 1 }); removeSlot(s, true); }); stopTransport(); started = false; S.code = null; S.kicked = []; resuming = false; start(); emit('change'); }
 
