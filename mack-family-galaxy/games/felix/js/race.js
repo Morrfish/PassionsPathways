@@ -28,7 +28,8 @@
     for(i = 0; i < total - cfg.players.length; i++) order.push({ai:pool[i]});
     cfg.players.forEach(function(p, pi){ order.push({pl:p, pi:pi}); });
     order.forEach(function(o, slot){
-      var prof = o.pl ? o.pl.prof : aiProfile(o.ai), R = FK.racer(prof.racer), k = {i:slot, prof:prof, R:R, st:stats(R), human:o.pl ? o.pi : -1, name:R.name,
+      var prof = o.pl ? o.pl.prof : aiProfile(o.ai); if(FK.debug) prof = debugProf(prof, !!o.pl, slot);
+      var R = FK.racer(prof.racer), k = {i:slot, prof:prof, R:R, st:stats(R), human:o.pl ? o.pi : -1, name:R.name,
         x:0, y:0, z:0, h:0, va:0, speed:0, vy:0, air:false, idx:0, s:0, d:0, prog:0, lap:0, rank:slot + 1, finished:false, ftime:0, out:false,
         item:null, itemN:0, roll:0, drift:null, boost:0, spin:0, spinA:0, shrink:0, mega:0, shield:0, invuln:0, scramble:0, mud:0, magnet:0, fly:0, fall:0, dance:0, wallT:0, wrong:0, hop:0, scale:1,
         inp:{steer:0, gas:0, brake:0, drift:0, item:0, horn:0}, balloons:3, coins:0, potato:false, pts:0, zone:null, rail:false, best:0, lapT:0, lapStart:0, gvy:0, tilt:0, stuck:0, noPass:0};
@@ -86,6 +87,14 @@
     G.karts.forEach(function(k){ place(G, k, 0); });
   };
 
+  // testing: ?debug&race=..&kart=3&paint=ff0000&pattern=1&sticker=2 dresses the player's kart, &aikart=0 gives the
+  // computer karts the kart shapes 0, 1, 2... in turn (so every body can be looked at in a race)
+  function debugProf(prof, human, slot){
+    var q = new URLSearchParams(location.search), p = Object.assign({}, prof);
+    if(human){ if(q.has('kart')) p.kart = +q.get('kart'); if(q.has('paint')) p.paint = '#' + q.get('paint'); if(q.has('pattern')) p.pattern = +q.get('pattern'); if(q.has('sticker')) p.sticker = +q.get('sticker'); }
+    else if(q.has('aikart')) p.kart = (+q.get('aikart') + slot) % FK.KARTS.length;
+    return p;
+  }
   function aiProfile(id){ var R = FK.racer(id); return {racer:id, kart:R.kart, wheels:(id.length*3) % 8, paint:R.paint, pattern:id.length % 3, sticker:(id.charCodeAt(0) % 9), hat:R.hat || 0, trail:FK.TRAILS[id.length % FK.TRAILS.length]}; }
   FK.aiProfile = aiProfile;
   function say(G, k, text, cls, face){ if(k.human >= 0) G.msgs.push({h:k.human, text:text, cls:cls || '', face:face}); }

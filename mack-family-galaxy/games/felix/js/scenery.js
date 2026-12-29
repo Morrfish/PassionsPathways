@@ -245,7 +245,8 @@
     var deco = tr.deco || new FK.Batch(), glow = tr.glow || new FK.Batch(), rnd = FK.rng(def.seed || (def.name || 'x').length*977 + 13);
     if(!opt.noScenery){
       // a mirrored track keeps only the scenery that is placed along the road, so nothing ends up standing on it
-      if(def.scen && SCEN[def.scen] && !(opt.mirror && !def.shape)) SCEN[def.scen](tr, deco, glow, rnd);
+      if(FK.scenery2 && FK.scenery2(def, tr, deco, glow, rnd, opt)){ /* made of the Blender props (js/props.js) */ }
+      else if(def.scen && SCEN[def.scen] && !(opt.mirror && !def.shape)) SCEN[def.scen](tr, deco, glow, rnd);
       else if(def.scen || def.theme) FK.themeScenery(def.scen || def.theme, tr, deco, glow, rnd);
     }
     // the black hole: a dark ball with a bright spinning ring

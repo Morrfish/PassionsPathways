@@ -344,7 +344,7 @@
   FK.noPeople = /[?&]nopeople/.test(location.search);   // testing: use the code-built figures
   FK.peopleReady = MM && MM.preload && !FK.noPeople ? MM.preload(FAMILY, {base:'../../models/', v:1}).then(function(){ return true; }, function(){ return false; }) : Promise.resolve(false);
   // run fn once the models are in (or after a few seconds without them: the stand-in figures still work)
-  FK.whenPeople = function(fn){ var done = false, go = function(){ if(!done){ done = true; fn(); } }; FK.peopleReady.then(go, go); setTimeout(go, 6000); };
+  FK.whenPeople = function(fn){ var done = false, go = function(){ if(!done){ done = true; fn(); } }; Promise.all([FK.peopleReady, FK.modelsReady || true]).then(go, go); setTimeout(go, 6000); };
   // hat and glasses for one person: one small shared mesh that rides on the Head bone
   function headGear(R, I, hatId, gl){
     if(!hatId && !gl) return null;
@@ -388,6 +388,44 @@
     var mat = m.person.mesh.material; mat.transparent = true; mat.opacity = gm.opacity; mat.depthWrite = false;
     m.racer.traverse(function(o){ if(o.isMesh && !o.isSkinnedMesh) o.material = gm; });
   };
+  // ---- the Blender-made bodies. Where the sticker goes, how high the seat is and so on: the same numbers the
+  // code-built bodies above return, so wheels, racer, hat and stickers sit exactly where they always did.
+  var INFO = [
+    {hood:[0.79, 1.05, 0], rear:[0.62, -1.52]}, {hood:[1.26, 0.85, 0], rear:[0.75, -1.37], lift:0.18, rs:1.15}, {hood:[0.8, 0.85, 0.14], rear:[0.55, -1.86]},
+    {hood:[1.08, 0.95, 0], rear:[0.7, -1.76], seat:0.05}, {hood:[0.85, 0.95, 0], rear:[0.72, -1.95], nohood:1}, {hood:[1.36, 1.0, 0], rear:[0.8, -1.47], seat:0.05, nohood:1},
+    {hood:[1.5, 0.9, 0], rear:[0.7, -1.52], nohood:1}, {hood:[1.2, 1.0, 0], rear:[0.8, -1.67], seat:0.08, nohood:1}, {hood:[1.02, 0.95, 0.3], rear:[0.9, -1.36]},
+    {hood:[1.47, 0.75, 0], rear:[0.9, -1.42], seat:0.12}, {hood:[1.0, 1.0, 0.25], rear:[0.9, -1.5], seat:0.12, nohood:1}, {hood:[1.4, 0.3, 0], rear:[0.85, -1.87], seat:0.12, nohood:1}
+  ];
+  var kartGeos = {}, kartMaterial = null;
+  // one geometry per (kart, colours), shared by every kart that looks the same and kept for the whole visit
+  function kartGeo(ki, c1, c2, dk, pat){
+    var key = ki + c1 + c2 + (pat === 1 ? 's' : ''), g = kartGeos[key]; if(g) return g;
+    var m = FK.MODELS['kart' + ki], parts = [m.lit, m.glow].filter(Boolean), n = 0, ni = 0;
+    parts.forEach(function(p){ n += p.n; ni += p.idx.length; });
+    var pos = new Float32Array(n*3), nor = new Float32Array(n*3), col = new Float32Array(n*3), uv = new Float32Array(n*2), idx = new Uint16Array(ni), o = 0, oi = 0;
+    var slot = {PAINT:c1, PAINT2:c2, DARK:dk, STRIPE:pat === 1 ? '#f4f4f4' : c1};
+    parts.forEach(function(p){
+      pos.set(p.pos, o*3); nor.set(p.nor, o*3); col.set(p.col, o*3); if(p.uv) uv.set(p.uv, o*2);
+      var swap = p.names.map(function(nm){ return slot[nm] ? FK.linCol(slot[nm]) : null; });
+      for(var i = 0; i < p.n; i++){ var sw = swap[p.pal[i]]; if(sw){ col[(o + i)*3] = sw[0]; col[(o + i)*3 + 1] = sw[1]; col[(o + i)*3 + 2] = sw[2]; } }
+      for(i = 0; i < p.idx.length; i++) idx[oi + i] = p.idx[i] + o;
+      o += p.n; oi += p.idx.length;
+    });
+    g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 3)); g.setAttribute('color', new T.BufferAttribute(col, 3)); g.setAttribute('uv', new T.BufferAttribute(uv, 2));
+    g.setIndex(new T.BufferAttribute(idx, 1)); g.userData.shared = true;
+    return (kartGeos[key] = g);
+  }
+  // the paint (vertex colours) times the little detail pictures: carbon, brushed metal, grille, number plate...
+  function kartMat(){
+    if(kartMaterial) return kartMaterial;
+    if(!(FK.HAVE && FK.HAVE['tex/kart-detail'])) return (kartMaterial = FK.vcMat());
+    var t = FK.tex('tex/kart-detail.webp', false); t.anisotropy = 4;
+    return (kartMaterial = new T.MeshLambertMaterial({vertexColors:true, map:t}));
+  }
+  // fetch the picture before the first kart is shown - but not before the page has finished loading its scripts,
+  // because opened from the disk the picture comes from tex/pack2.js, which is further down the page
+  if(FK.modelsReady) FK.modelsReady.then(function(){ if(!FK.kartsOK) return; if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', kartMat); else kartMat(); });
+
   FK.freeKart = function(m){   // tidy up a kart that is taken off the screen (shared geometry stays)
     m.group.traverse(function(o){ if(o.geometry && o.geometry.type === 'BufferGeometry' && !o.geometry.userData.shared) o.geometry.dispose(); });
     if(m.person) m.person.dispose();
@@ -400,11 +438,17 @@
   FK.makeKart = function(prof){
     var R = FK.racer(prof.racer), g = new T.Group(), tilt = new T.Group(), b = new FK.Batch();
     var c1 = prof.paint || R.paint, pat = prof.pattern || 0, c2 = pat === 2 ? '#f4f4f4' : shade(c1, 0.62), dk = '#2a2c30';
-    var ki = prof.kart == null ? R.kart : prof.kart, info = (BODY[ki] || BODY[0])(b, c1, c2, dk);
-    var lift = info.lift || 0;
-    if(pat === 1 && !info.nohood){ b.add('box', 0.3, 0.04, 1.1, 0, info.hood[0] + 0.01, info.hood[1], '#f4f4f4', -(info.hood[2] || 0), 0, 0); }
-    b.add('cyl6', 0.04, 0.6, 0.04, 0, 1.0 + (info.seat || 0), 0.5, dk, 0.9, 0, 0); b.add('tor', 0.26, 0.26, 0.2, 0, 1.22 + (info.seat || 0), 0.72, dk, -0.65, 0, 0);
-    var body = b.mesh(); tilt.add(body);
+    var ki = prof.kart == null ? R.kart : prof.kart, info, body;
+    if(!BODY[ki]) ki = 0;
+    if(FK.kartsOK && FK.MODELS['kart' + ki]){   // the Blender-made body (models/karts.glb), tinted with this racer's paint
+      info = INFO[ki]; body = new T.Mesh(kartGeo(ki, c1, c2, dk, pat), kartMat());
+    } else {                                    // the code-built body, when the model file could not be read
+      info = BODY[ki](b, c1, c2, dk);
+      if(pat === 1 && !info.nohood){ b.add('box', 0.3, 0.04, 1.1, 0, info.hood[0] + 0.01, info.hood[1], '#f4f4f4', -(info.hood[2] || 0), 0, 0); }
+      b.add('cyl6', 0.04, 0.6, 0.04, 0, 1.0 + (info.seat || 0), 0.5, dk, 0.9, 0, 0); b.add('tor', 0.26, 0.26, 0.2, 0, 1.22 + (info.seat || 0), 0.72, dk, -0.65, 0, 0);
+      body = b.mesh();
+    }
+    var lift = info.lift || 0; tilt.add(body);
     var wset = wheelSet(tilt, FK.WHEELS[prof.wheels || 0] || FK.WHEELS[0], info);
     var rb = new FK.Batch(), hatId = prof.hat == null ? (R.hat || 0) : prof.hat, top, suitC = prof.suit || R.suit, racer, mp = null;
     if(WEIRD[R.id]){ top = WEIRD[R.id](rb, R, suitC, R.trim, hatId); if(hatId) hat(rb, hatId, top[0], top[1], 0); specs(rb, prof.glasses, top[2], top[3]); }
@@ -417,8 +461,16 @@
       arms = [-1, 1].map(function(sd){ var ab = new FK.Batch(); ab.box(0.18, 0.62, 0.18, 0, 0.31, 0, suitC); ab.box(0.2, 0.1, 0.2, 0, 0.56, 0, R.robe ? R.trim : '#2a2c30'); ab.sph(0.13, 0, 0.72, 0, R.robe ? R.skin : '#3a3f48', 1, 1, true); var m = ab.mesh(); m.position.set(sd*0.45, 0.55 + 0.7 - (R.small ? 0.1 : 0), 0); m.rotation.z = -sd*0.5; m.userData.side = sd; racer.add(m); return m; });
     }
     // sticker: flat on the hood and upright on the back
-    if(prof.sticker && FK.HAVE && FK.HAVE['sprites/sticker-' + prof.sticker]){
-      var sm = stickerMats[prof.sticker] || (stickerMats[prof.sticker] = new T.MeshBasicMaterial({map:FK.tex('sprites/sticker-' + prof.sticker + '.webp', false), transparent:true, alphaTest:0.3, side:T.DoubleSide}));
+    // stickers 1-8 are their own pictures; 9-24 are the 16 decals of tex/kart-decals.webp (4 x 4), when that sheet exists
+    var nSt = FK.STICKERS.length, decal = prof.sticker >= nSt && prof.sticker < nSt + 16 && FK.HAVE && FK.HAVE['tex/kart-decals'];
+    if(prof.sticker && FK.HAVE && (decal || FK.HAVE['sprites/sticker-' + prof.sticker])){
+      var sm = stickerMats[prof.sticker];
+      if(!sm){
+        var stx;
+        if(decal){ var di = prof.sticker - nSt; stx = FK.tex('tex/kart-decals.webp', false).clone(); stx.repeat.set(0.25, 0.25); stx.offset.set((di % 4)*0.25, 0.75 - Math.floor(di/4)*0.25); stx.needsUpdate = true; }
+        else stx = FK.tex('sprites/sticker-' + prof.sticker + '.webp', false);
+        sm = stickerMats[prof.sticker] = new T.MeshBasicMaterial({map:stx, transparent:true, alphaTest:0.3, side:T.DoubleSide});
+      }
       if(!info.nohood){ var s1 = new T.Mesh(new T.PlaneGeometry(0.75, 0.75), sm); s1.rotation.x = -PI/2 + (info.hood[2] ? -info.hood[2] : 0); s1.rotation.z = PI; s1.position.set(0, info.hood[0] + 0.03, info.hood[1]); tilt.add(s1); }
       var s2 = new T.Mesh(new T.PlaneGeometry(0.8, 0.8), sm); s2.rotation.y = PI; s2.position.set(0, info.rear[0] + 0.1, info.rear[1] - 0.03); tilt.add(s2);
     }

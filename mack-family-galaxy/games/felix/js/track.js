@@ -190,10 +190,26 @@
   FK.starBoxTex = function(){ return starBoxTex || (starBoxTex = FK.canvasTex(64, 64, function(c){ c.fillStyle = '#6a2fc0'; c.fillRect(0, 0, 64, 64); c.strokeStyle = '#9dff3b'; c.lineWidth = 8; c.strokeRect(4, 4, 56, 56); c.fillStyle = '#fff'; c.beginPath(); for(var i = 0; i < 10; i++){ var a = -Math.PI/2 + i*Math.PI/5, r = i % 2 ? 9 : 21; c[i ? 'lineTo' : 'moveTo'](32 + Math.cos(a)*r, 34 + Math.sin(a)*r); } c.closePath(); c.fill(); })); };
 
   FK.groundScale = function(def){ return {lava:34, crystal:34, moon:40, metal:16, cloth:22, concrete:18}[def.ground] || 14; };
-  FK.groundMat = function(def){
+  // verge: the copy used for the strips beside the road, which get darker toward the road (vertex colours)
+  FK.groundMat = function(def, verge){
     if(!def.ground || def.ground === 'none') return null;
-    var t = (GROUND[def.ground] || GROUND.grass)(), m = new T.MeshLambertMaterial({map:t});
+    var t = (GROUND[def.ground] || GROUND.grass)(), m = new T.MeshLambertMaterial({map:t, vertexColors:!!verge});
     if(GTINT[def.ground]) m.color.set(GTINT[def.ground]);
+    // Ground variety: tex/ground-detail.webp is laid over the ground again at a much larger scale (soft light and dark
+    // patches, fine mottling), so the ground is not one flat repeat. If tex/ground2-<theme>.webp exists, that second
+    // ground picture shows through in the big patches.
+    if(has('tex/ground-detail')){
+      var th = def.scen || def.theme || def.id, g2 = has('tex/ground2-' + th) ? FK.tex('tex/ground2-' + th + '.webp') : null, gs = FK.groundScale(def);
+      var k = {cloth:0.35, concrete:0.6, metal:0.6}[def.ground] || 1, un = {gdMap:{value:FK.tex('tex/ground-detail.webp')}, gdScale:{value:gs/170}, gdK:{value:k}, g2Map:{value:g2}};
+      m.onBeforeCompile = function(sh){
+        sh.uniforms.gdMap = un.gdMap; sh.uniforms.gdScale = un.gdScale; sh.uniforms.gdK = un.gdK; if(g2) sh.uniforms.g2Map = un.g2Map;
+        sh.fragmentShader = 'uniform sampler2D gdMap;\nuniform float gdScale;\nuniform float gdK;\n' + (g2 ? 'uniform sampler2D g2Map;\n' : '') + sh.fragmentShader.replace('#include <map_fragment>',
+          '#include <map_fragment>\n  vec4 gdA = texture2D(gdMap, vMapUv*gdScale);\n  vec4 gdB = texture2D(gdMap, vMapUv*gdScale*4.7 + 0.37);\n' +
+          (g2 ? '  diffuseColor.rgb = mix(diffuseColor.rgb, texture2D(g2Map, vMapUv*0.83).rgb, smoothstep(0.42, 0.62, gdA.r));\n' : '') +
+          '  diffuseColor.rgb *= 1.0 + gdK*((gdA.r - 0.5)*0.42 + (gdB.g - 0.5)*0.2);');
+      };
+      m.customProgramCacheKey = function(){ return 'fk-ground' + (g2 ? 2 : 1) + (verge ? 'v' : ''); };
+    }
     return m;
   };
 
@@ -239,9 +255,15 @@
     var rm = new T.Mesh(rbGeo(road), roadMat); G.add(rm);
     var curbMat = star ? new T.MeshBasicMaterial({color:'#ffe066', side:T.DoubleSide}) : new T.MeshLambertMaterial(has('tex/curb') ? {map:FK.tex('tex/curb.webp'), side:T.DoubleSide} : {color:'#ff7a1a', side:T.DoubleSide});
     G.add(new T.Mesh(rbGeo(curbL), curbMat)); G.add(new T.Mesh(rbGeo(curbR), curbMat));
-    if(groundMat){ [shL, shR, skL, skR].forEach(function(r){ if(r.n >= 4){ var m = new T.Mesh(rbGeo(r), groundMat); G.add(m); } }); }
+    if(groundMat){
+      // the strips beside the road: a darker, worn verge next to the curb that fades out into the ground
+      var vergeMat = FK.groundMat(def, true), VC = [[0.92, 0.74], [0.74, 0.92], [1, 0.92], [0.92, 1]];
+      [shL, shR, skL, skR].forEach(function(r, ri){ if(r.n >= 4){ var ge = rbGeo(r), cl = new Float32Array(r.n*3); for(var ci = 0; ci < r.n; ci++){ cl[ci*3] = cl[ci*3 + 1] = cl[ci*3 + 2] = VC[ri][ci % 2]; } ge.setAttribute('color', new T.BufferAttribute(cl, 3)); G.add(new T.Mesh(ge, vergeMat)); } });
+    }
     if(under.n >= 4) G.add(new T.Mesh(rbGeo(under), new T.MeshLambertMaterial({color:star ? '#3a2a8a' : def.raised ? '#8a5a2c' : '#7a7f86'})));
-    if(wall.n){ var wm = new T.MeshLambertMaterial({map:FK.canvasTex(32, 16, function(cx){ cx.fillStyle = '#ff7a1a'; cx.fillRect(0, 0, 16, 16); cx.fillStyle = '#f4f4f4'; cx.fillRect(16, 0, 16, 16); cx.fillStyle = 'rgba(0,0,0,.18)'; cx.fillRect(0, 0, 32, 3); }, true), side:T.DoubleSide}); G.add(new T.Mesh(rbGeo(wall), wm)); }
+    var trimName = 'tex/trim-' + (def.scen || def.theme || def.id), trimTex = null;
+    if(has(trimName)){ trimTex = FK.tex(trimName + '.webp'); trimTex.repeat.set(2.5/4, 1); }   // a painted strip for the walls: 4 m of wall per picture
+    if(wall.n){ var wm = new T.MeshLambertMaterial({map:trimTex || FK.canvasTex(32, 16, function(cx){ cx.fillStyle = '#ff7a1a'; cx.fillRect(0, 0, 16, 16); cx.fillStyle = '#f4f4f4'; cx.fillRect(16, 0, 16, 16); cx.fillStyle = 'rgba(0,0,0,.18)'; cx.fillRect(0, 0, 32, 3); }, true), side:T.DoubleSide}); G.add(new T.Mesh(rbGeo(wall), wm)); }
     // zones: [colour, opacity, picture or 'belt', glows]
     var ZC = {sand:['#e6c98a', 1, 'sand'], water:['#3fb6e8', 0.55], ice:['#dff4ff', 0.75], cheese:['#f2b83a', 1, 'cheese'], lava:['#ff6a1a', 1, null, 1], conv:['#5a626c', 1, 'belt'], convb:['#7a4a52', 1, 'belt'],
       wood:['#b98350', 1], slide:['#ffd23a', 1], pull:['#b05cff', 0.4, null, 1]};
@@ -260,8 +282,10 @@
     sl.position.copy(o.p).addScaledVector(q0.u, 0.07); sl.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(q0.n, q0.t, q0.u)); G.add(sl);
     var deco = new FK.Batch(), glow = new FK.Batch();
     deco.xf = new T.Matrix4().makeBasis(q0.n, q0.u, q0.t).setPosition(o.p);
-    deco.cyl(0.35, 7, -hw - 1.6, 3.5, 0, '#6a2fc0').cyl(0.35, 7, hw + 1.6, 3.5, 0, '#6a2fc0').box(def.w + 4, 1.6, 0.5, 0, 7, 0, '#20232a'); glow.xf = deco.xf; glow.sph(0.5, -hw - 1.6, 7.3, 0, '#9dff3b', 1, 1).sph(0.5, hw + 1.6, 7.3, 0, '#9dff3b', 1, 1); glow.xf = null;
-    for(i = 0; i < 12; i++) deco.box((def.w + 3.4)/12, 0.7, 0.56, -hw - 1.7 + (def.w + 3.4)/12*(i + 0.5), 7 + (i % 2 ? 0.36 : -0.36), 0, '#f4f4f4');
+    if(!(FK.archModels && FK.archModels(tr, deco, glow))){
+      deco.cyl(0.35, 7, -hw - 1.6, 3.5, 0, '#6a2fc0').cyl(0.35, 7, hw + 1.6, 3.5, 0, '#6a2fc0').box(def.w + 4, 1.6, 0.5, 0, 7, 0, '#20232a'); glow.xf = deco.xf; glow.sph(0.5, -hw - 1.6, 7.3, 0, '#9dff3b', 1, 1).sph(0.5, hw + 1.6, 7.3, 0, '#9dff3b', 1, 1); glow.xf = null;
+      for(i = 0; i < 12; i++) deco.box((def.w + 3.4)/12, 0.7, 0.56, -hw - 1.7 + (def.w + 3.4)/12*(i + 0.5), 7 + (i % 2 ? 0.36 : -0.36), 0, '#f4f4f4');
+    }
     deco.xf = null;
 
     // boost pads
