@@ -8,9 +8,9 @@
   var $ = CW.$, P = window.FFGNPad;
   if (!P || !P.touchMode) return;
   var ART = { pencil: "pencil", marker: "marker", brush: "brush", water: "water", spray: "spray", fill: "fill", eraser: "eraser", stamp: "stamp",
-    cut: "scissors", style: "comb", wash: "shampoo", curl: "curler", straight: "dryer", color: "dye", clips: "clip",
+    cut: "scissors", grow: "grow", streaks: "streaks", style: "comb", wash: "shampoo", curl: "curler", straight: "dryer", color: "dye", clips: "clip",
     found: "foundation", blush: "blush", shadow: "eyeshadow", liner: "eyeliner", mascara: "mascara", lipstick: "lipstick", gems: "gem", wipe: "wipe",
-    shape: "file", polish: "polish", sticker: "sticker", glitter: "glitter", ngem: "gem", remover: "wipe" };
+    shape: "file", polish: "polish", design: "design", sticker: "sticker", glitter: "glitter", ngem: "gem", remover: "wipe" };
   function seen(el) { return el && el.getClientRects().length > 0 && !el.closest("[hidden]"); }
   // the game's own buttons in a box, as tools for the phone
   function row(box, g, out) {
@@ -23,8 +23,8 @@
       var t = { g: g, el: el, s: /\bsel\b/.test(el.className), d: el.disabled }, cv = el.querySelector("canvas"), id = el.dataset.tool || el.dataset.v || el.getAttribute("aria-label") || "";
       if (/\bcolb\b/.test(el.className) && !/colmore/.test(el.className)) { t.c = el.style.backgroundColor || el.style.background; t.l = ""; }
       else if (/colmore/.test(el.className)) t.l = "More";
-      else if (/\bszb\b/.test(el.className)) { t.icon = sizeIcon(i); t.i = "size:" + i; }
-      else { t.l = el.textContent.trim(); if (cv) { t.icon = cv; t.i = g + ":" + id; } if (el.dataset.tool && ART[el.dataset.tool]) t.a = ART[el.dataset.tool]; }
+      else if (/\bszb\b/.test(el.className)) { t.icon = sizeIcon(i); t.i = "size:" + i; t.a = "size-" + (i + 1); }      // the phone shows its own picture when it has one, else the drawn dot
+      else { t.l = el.textContent.trim(); if (cv) { t.icon = cv; t.i = g + ":" + id; } if (el.dataset.tool && ART[el.dataset.tool]) t.a = ART[el.dataset.tool]; else if (g === "stamp" && / stamp$/.test(id)) t.a = "stamp-" + id.replace(/ stamp$/, ""); }
       out.push(t);
     }
   }
