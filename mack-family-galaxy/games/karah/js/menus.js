@@ -5,7 +5,7 @@
   var UI = KG.UI = { base: "title", over: null, foc: null };
   var S = KG.save;
   var ctx = { venue: 0, song: 0, mode: "tour", shopTab: 0, speed: 1 };
-  var NAMES = ["title", "main", "map", "venue", "setup", "players", "shop", "jam", "options", "calib", "story", "play", "pause", "results", "popup"];
+  var NAMES = ["title", "main", "map", "venue", "setup", "band", "players", "shop", "jam", "options", "calib", "story", "play", "pause", "results", "popup"];
   var OVER = { pause: 1, results: 1, popup: 1 };
   var render = {}, backTo = {};
 
@@ -93,12 +93,12 @@
   function go(where) {
     if (where === "map") { UI.show("map"); }
     else if (where === "quick") { ctx.mode = "quick"; UI.show("venue"); }
+    else if (where === "together") { ctx.mode = "band"; UI.show("venue"); }
     else UI.show(where);
   }
   backTo.main = function () { UI.show("title"); };
   ["map", "players", "shop", "jam", "options"].forEach(function (n) { backTo[n] = function () { if (n === "players" && ctx.fromSetup) { ctx.fromSetup = false; return UI.show("setup"); } UI.show("main"); }; });
-  backTo.venue = function () { if (ctx.mode === "quick") UI.show("main"); else UI.show("map"); };
-  backTo.setup = function () { UI.show("venue"); };
+  backTo.venue = function () { if (ctx.mode === "quick" || ctx.mode === "band") UI.show("main"); else UI.show("map"); };
   backTo.calib = function () { cal.on = false; UI.show("options"); };
 
   render.title = function () {
@@ -152,25 +152,25 @@
 
   // ---- venue song list (also Quick Play: every open song)
   render.venue = function () {
-    var quick = ctx.mode === "quick", V = KG.VENUES[ctx.venue], list = $("songList");
+    var band = ctx.mode === "band", quick = ctx.mode === "quick" || band, V = KG.VENUES[ctx.venue], list = $("songList");
     KG.bg($("s-venue"), "sprites/bg-menu");
-    $("venueName").textContent = quick ? "Quick Play" : V.name;
+    $("venueName").textContent = band ? "Play Together" : quick ? "Quick Play" : V.name;
     wallet("venueWallet");
     KG.bg($("venuePic"), quick ? "sprites/banner" : "sprites/venue-0" + (ctx.venue + 1));
-    $("venueSay").textContent = quick ? "Any song you have opened, any player, any level." : V.sub + " Play every song to open the " + (KG.Songs.LIST[V.songs[V.songs.length - 1]].duel ? "bass duel." : "encore.");
+    $("venueSay").textContent = band ? "Pick a song for the whole band: 1 to 4 players, each on their own instrument. Band stars are kept apart from your solo stars. Bass duels are for one player." : quick ? "Any song you have opened, any player, any level." : V.sub + " Play every song to open the " + (KG.Songs.LIST[V.songs[V.songs.length - 1]].duel ? "bass duel." : "encore.");
     list.innerHTML = "";
     var vs = quick ? KG.VENUES.map(function (x, i) { return i; }).filter(KG.venueOpen) : [ctx.venue], firstNew = null;
     vs.forEach(function (v) {
       var VV = KG.VENUES[v];
       if (quick) list.appendChild(el("div", "lbl", (v + 1) + ". " + VV.name));
       VV.songs.forEach(function (id, i) {
-        var s = KG.Songs.LIST[id], open = KG.songOpen(id), best = KG.bestOf(id), last = i === VV.songs.length - 1;
+        var s = KG.Songs.LIST[id], open = KG.songOpen(id) && !(band && s.duel), best = band ? KG.bandBestOf(id) : KG.bestOf(id), last = i === VV.songs.length - 1;
         var r = el("button", "row nav" + (open ? "" : " lock") + (s.duel ? " boss" : ""));
         r.innerHTML = (s.duel ? KG.imgHTML("sprites/face-" + s.duel, "", "") : "") + '<div class="t"><b>' + s.t + "</b><small>" + (s.duel ? "Bass duel against " + KG.char(s.duel).name : (last ? "Encore: " : "") + KG.Songs.STYLES[s.st].name) +
-          (open ? "" : " (play the other songs first)") + "</small></div>" + (open ? stars(best.stars, best.gold) : KG.imgHTML("sprites/ico-lock", "", "locked"));
+          (open ? "" : band && s.duel ? " (one player only)" : " (play the other songs first)") + "</small></div>" + (open ? stars(best.stars, best.gold) : KG.imgHTML("sprites/ico-lock", "", "locked"));
         var im = r.querySelector("img"); if (im && s.duel) { im.style.width = im.style.height = "44px"; im.style.borderRadius = "50%"; }
         var lk = r.querySelector(":scope > img:last-child"); if (lk && !open) lk.style.width = "30px";
-        r.onclick = function () { if (!open) return A.sfx("no"); A.sfx("ok"); ctx.song = id; ctx.venue = v; UI.show("setup"); };
+        r.onclick = function () { if (!open) return A.sfx("no"); A.sfx("ok"); ctx.song = id; ctx.venue = v; if (band) { ctx.bandFrom = "venue"; UI.show("band"); } else UI.show("setup"); };
         if (open && !best.stars && !firstNew) { firstNew = r; r.setAttribute("data-first", ""); }
         list.appendChild(r);
       });
@@ -196,7 +196,12 @@
     var n = G.laneNames(KG.DIFFS[S.diff].lanes);
     $("setupHint").textContent = "Lanes: keys " + n.kb.join(" ") + "  |  controller " + n.pad.join(" ") + "  |  or tap the lanes" + (KG.Phone && KG.Phone.ok ? ", or pluck the strings on a phone." : ".") + (ctx.speed < 1 ? "  Practice runs do not save stars." : "");
     $("setupPlay").setAttribute("data-first", "");
+    $("setupBand").style.display = s.duel ? "none" : "";
   };
+  $("setupBand").onclick = function () { A.sfx("ok"); ctx.bandFrom = "setup"; UI.show("band"); };
+  backTo.setup = function () { UI.show("venue"); };
+  backTo.band = function () { if (KG.Together) KG.Together.leave(); UI.show(ctx.bandFrom === "setup" ? "setup" : "venue"); };
+  render.band = function () { if (KG.Together) KG.Together.render(); };
   function keep(fn, parent, idx) { fn(); var k = parent.children[idx]; if (k) setFocus(k, true); }
   $("setupNofail").onclick = function () { S.nofail = !S.nofail; KG.store(); A.sfx("move"); render.setup(); setFocus($("setupNofail"), true); };
   $("setupSpeed").onclick = function () { ctx.speed = ctx.speed === 1 ? 0.75 : ctx.speed === 0.75 ? 0.5 : 1; A.sfx("move"); render.setup(); setFocus($("setupSpeed"), true); };
@@ -338,7 +343,8 @@
       "<b>Controller</b><span>Lanes LB, X, A, B, RB (the d-pad left, down, right also work). Y: Star Power. Move a stick to wiggle long notes. Start: pause. In menus: d-pad, A to pick, B to go back.</span>" +
       "<b>Touch</b><span>Tap the lanes at the bottom. Tap the round Star Power button when it glows.</span>" +
       (KG.Phone && KG.Phone.ok ? "<b>Phone</b><span>Pick \"Use your phone as the bass\", then open the address shown on your phone and type the 4 letters. The phone shows the strings: tap or strum a string to play its lane, keep your finger on it for a long gem, or use the colored buttons under the strings. Tap Star Power when it glows. In the menus the phone is a small controller.</span>" : "") +
-      "<b>Guitar</b><span>Pick \"Guitar controller\" on the left: Green, Red, Yellow, Blue, Orange are the lanes. Select: Star Power.</span></div></div>";
+      "<b>Guitar</b><span>Pick \"Guitar controller\" on the left: Green, Red, Yellow, Blue, Orange are the lanes. Select: Star Power.</span>" +
+      "<b>Together</b><span>\"Play Together\" on the main menu: 1 to 4 players, each with their own highway, player and instrument. Join with a keyboard (A S D F G, and a second player on J K L ; '), a controller, a phone, or by tapping. Everybody shares the crowd meter. Fire Star Power at the same time as a band-mate for Band Power!</span></div></div>";
   };
 
   // ---- sound delay
@@ -411,6 +417,8 @@
   // ---------------------------------------------------------------- results and what comes next
   UI.results = function (r) {
     var btns = $("resBtns"); btns.innerHTML = "";
+    $("s-results").classList.toggle("band", !!r.band);
+    if (r.band) return KG.Together.results(r, stars);
     function B(label, fn, gold) { var b = el("button", "btn nav" + (gold ? " gold" : ""), label); b.onclick = function () { A.sfx("ok"); UI.hideOver(); fn(); }; btns.appendChild(b); if (gold) b.setAttribute("data-first", ""); }
     var again = function (extra) { return function () { var o = {}; for (var k in r.o) o[k] = r.o[k]; if (extra) for (k in extra) o[k] = extra[k]; G.start(o); }; };
     var toList = function () { if (r.o.mode === "jam") UI.show("jam"); else UI.show("venue"); };
@@ -480,12 +488,16 @@
     $("pzJam").style.display = free ? "" : "none";
     $("pzSound").textContent = "Sound: " + (S.sound ? "On" : "Off");
     $("pzResume").setAttribute("data-first", "");
+    // Band Mode: anybody can pause, and anybody's controller works the menu; say who stopped the song
+    var by = G.cur && G.cur.band && G.cur.pausedBy != null ? G.cur.players[G.cur.pausedBy] : null;
+    $("pzWho").style.display = by ? "block" : "none"; $("pzWho").textContent = by ? "P" + (by.i + 1) + " " + by.name + " paused. Anybody can pick." : "";
+    $("pzWho").style.color = by ? by.color : "";
   };
   $("pzResume").onclick = function () { UI.hideOver(); G.resume(); };
   $("pzJam").onclick = function () { UI.hideOver(); G.finishJam(); };
   $("pzRestart").onclick = function () { var o = G.cur.o; UI.hideOver(); G.quit(); G.start(o); };
   $("pzSound").onclick = function () { A.setSound(!S.sound); KG.store(); render.pause(); };
-  $("pzQuit").onclick = function () { var m = G.cur.o.mode; UI.hideOver(); G.quit(); if (m === "jam") UI.show("jam"); else UI.show("venue"); };
+  $("pzQuit").onclick = function () { var m = G.cur.o.mode; UI.hideOver(); G.quit(); if (m === "jam") UI.show("jam"); else if (m === "band") UI.show("band"); else UI.show("venue"); };
   $("pauseBtn").onclick = function () { G.pause(); };
   $("spBtn").onclick = function () { G.star(); };
 
@@ -506,6 +518,7 @@
     if (e.metaKey || e.ctrlKey || e.altKey || e.key === "F2") return;
     A.init(); useKb();
     var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (KG.Together && KG.Together.active()) { if (KG.Together.key(e, k, true)) e.preventDefault(); return; }
     if (UI.base === "play" && !UI.over) {
       if (k in LKEYS) { if (!e.repeat) G.press(LKEYS[k]); e.preventDefault(); }
       else if (k === " ") { G.star(); e.preventDefault(); }
@@ -522,6 +535,7 @@
   });
   window.addEventListener("keyup", function (e) {
     var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (KG.Together && G.cur && G.cur.band) { KG.Together.key(e, k, false); return; }
     if (k in LKEYS) G.release(LKEYS[k]);
     if (k === "Shift") G.shift = false;
   });
@@ -545,6 +559,9 @@
     // every controller counts, and so does every phone (MackPad); during a song only the phone that is playing
     // works the lanes, the other phones can just pause
     var pads = navigator.getGamepads ? navigator.getGamepads() : [], p, i, j, found = false, b = [], any = false, lx = 0, ly = 0, ax = [0, 0, 0, 0];
+    // the Band Mode lobby and a Band Mode song: every controller is its own player (js/together.js)
+    if (KG.Together && KG.Together.active()) { gpPrev = KG.Together.pads(pads, dt); return; }
+    if (KG.Together) KG.Together.idle();
     var inSong = UI.base === "play" && !UI.over, lead = KG.Phone ? KG.Phone.lead() : 0;
     for (i = 0; i < 17; i++) b[i] = false;
     for (i = 0; i < pads.length; i++) {
@@ -592,7 +609,7 @@
   }
   window.addEventListener("resize", function () { St.resize(); G.layout(); });
   document.addEventListener("visibilitychange", function () { if (document.hidden) G.pause(); });
-  window.addEventListener("blur", function () { for (var i = 0; i < 5; i++) G.release(i); });
+  window.addEventListener("blur", function () { G.releaseAll(); });
 
   // ---------------------------------------------------------------- go
   if (KG.TOUCH) document.body.classList.add("touch");
@@ -608,8 +625,9 @@
 
   // ---- test hooks: ?song=12&diff=2&auto=0.9 starts a song straight away; ?all=1 opens everything
   window.__game = { KG: KG, UI: UI, G: G, ctx: ctx, story: story, afterWin: afterWin };
+  UI.ctx = ctx; UI.stars = stars; UI.setFocus = setFocus;
   if (KG.Q.auto != null) G.auto(parseFloat(KG.Q.auto));
-  if (KG.Q.song != null) {
+  if (KG.Q.song != null && !KG.Q.band) {
     KG.Models.loadProps().then(function () {
       if (KG.Q.char) S.char = KG.Q.char;
       ctx.song = +KG.Q.song; ctx.venue = KG.venueOf(ctx.song); S.seen.help = 1;

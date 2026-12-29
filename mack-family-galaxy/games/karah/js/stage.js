@@ -8,7 +8,9 @@
   var texCache = {}, loader;
   var band = [], bandGroup, gearGroup, floorMat, beams = [], lights = [], crowd = [], fxPool = [], fogPuffs = [], rival = null, drummer = null, bandOpts = null, venueLight = [0xffffff, 0xffffff];
   var CAM = { y: 2.2, z: 3.2, ly: 1.0, fov: 36 }, lightCol = null, lightRaw = null, bst = {};
-  var hw = { lanes: 5, notes: [], tails: [], targets: [], lines: [], sparks: [], dividers: [], surface: null, gemTex: [], starTex: [], rings: [] };
+  // the note highways: one alone, up to four side by side in Band Mode. They share shapes and pictures (HS); each has
+  // its own little scene and its own box on the screen (h.vp)
+  var hws = [], hw = null, HS = null, nViews = 1, viewRows = 1;
   var tmp = null, time = 0, tmp2 = T ? new T.Color() : null;
   function still0() { return KG.REDUCED; }
 
@@ -58,72 +60,117 @@
       var s = new T.Sprite(new T.SpriteMaterial({ transparent: true, depthWrite: false, opacity: 0 })); s.visible = false; s.renderOrder = 4; sScene.add(s); fxPool.push({ s: s, life: 0, max: 1, vy: 0, grow: 0 });
     }
     // ---- the note highway
-    hScene = new T.Scene();
     hCam = new T.PerspectiveCamera(50, 1, 0.5, 60);
     hCam.position.set(0, 4.3, 4.7); hCam.lookAt(0, 0, -6.5);
-    var alpha = canvasTex(4, 128, function (g, w, h) { var gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#000"); gr.addColorStop(0.3, "#fff"); gr.addColorStop(1, "#fff"); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
-    var sg = new T.PlaneGeometry(HW, LEN + 2); sg.rotateX(-Math.PI / 2); sg.translate(0, 0, -(LEN + 2) / 2 + 2);
-    hw.surface = new T.Mesh(sg, new T.MeshBasicMaterial({ color: 0x3a1a5a, transparent: true, alphaMap: alpha, opacity: 0.93, depthWrite: false }));
-    hw.surface.renderOrder = 0; hScene.add(hw.surface);
-    var railG = new T.BoxGeometry(0.14, 0.12, LEN + 2); railG.translate(0, 0.03, -(LEN + 2) / 2 + 2);
-    var railM = new T.MeshBasicMaterial({ color: 0xffc928, transparent: true, alphaMap: canvasTex(4, 4, function (g) { g.fillStyle = "#fff"; g.fillRect(0, 0, 4, 4); }) });
-    St.railM = railM;
-    [-1, 1].forEach(function (sx) { var r = new T.Mesh(railG, railM); r.position.x = sx * (HW / 2 + 0.07); hScene.add(r); });
-    var lineG = new T.PlaneGeometry(HW, 0.07); lineG.rotateX(-Math.PI / 2);
-    for (i = 0; i < 14; i++) { var l = new T.Mesh(lineG, new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.3, depthWrite: false })); l.position.y = 0.01; l.renderOrder = 1; hScene.add(l); hw.lines.push(l); }
-    var hit = new T.Mesh(new T.PlaneGeometry(HW, 0.1).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8, depthWrite: false })); hit.position.y = 0.012; hit.renderOrder = 1; hScene.add(hit);
-    var divG = new T.PlaneGeometry(0.04, LEN + 2); divG.rotateX(-Math.PI / 2); divG.translate(0, 0.008, -(LEN + 2) / 2 + 2);
-    var divM = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, depthWrite: false });
-    for (i = 0; i < 4; i++) { var d = new T.Mesh(divG, divM); d.renderOrder = 1; hScene.add(d); hw.dividers.push(d); }
-    var ringG = new T.RingGeometry(0.3, 0.44, 24); ringG.rotateX(-Math.PI / 2);
-    var discG = new T.CircleGeometry(0.3, 24); discG.rotateX(-Math.PI / 2);
+    // (the highways themselves are made by makeHighway, below)
+    HS = { gemTex: [], starTex: [], cols: [] };
+    HS.alpha = canvasTex(4, 128, function (g, w, h) { var gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#000"); gr.addColorStop(0.3, "#fff"); gr.addColorStop(1, "#fff"); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+    HS.sg = new T.PlaneGeometry(HW, LEN + 2); HS.sg.rotateX(-Math.PI / 2); HS.sg.translate(0, 0, -(LEN + 2) / 2 + 2);
+    HS.railG = new T.BoxGeometry(0.14, 0.12, LEN + 2); HS.railG.translate(0, 0.03, -(LEN + 2) / 2 + 2);
+    HS.railA = canvasTex(4, 4, function (g) { g.fillStyle = "#fff"; g.fillRect(0, 0, 4, 4); });
+    HS.lineG = new T.PlaneGeometry(HW, 0.07); HS.lineG.rotateX(-Math.PI / 2);
+    HS.hitG = new T.PlaneGeometry(HW, 0.1).rotateX(-Math.PI / 2);
+    HS.hitM = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8, depthWrite: false });
+    HS.divG = new T.PlaneGeometry(0.04, LEN + 2); HS.divG.rotateX(-Math.PI / 2); HS.divG.translate(0, 0.008, -(LEN + 2) / 2 + 2);
+    HS.divM = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, depthWrite: false });
+    HS.ringG = new T.RingGeometry(0.3, 0.44, 24); HS.ringG.rotateX(-Math.PI / 2);
+    HS.discG = new T.CircleGeometry(0.3, 24); HS.discG.rotateX(-Math.PI / 2);
+    HS.slapG = new T.RingGeometry(0.46, 0.58, 20); HS.slapG.rotateX(-Math.PI / 2);
+    HS.tailG = new T.BoxGeometry(0.2, 0.06, 1); HS.tailG.translate(0, 0.04, -0.5);
     for (i = 0; i < 5; i++) {
-      var col = new T.Color(KG.LANE_COLORS[i]);
-      var ring = new T.Mesh(ringG, new T.MeshBasicMaterial({ color: col, depthWrite: false, transparent: true })); ring.position.y = 0.02; ring.renderOrder = 2;
-      var disc = new T.Mesh(discG, new T.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.25, depthWrite: false })); disc.position.y = 0.018; disc.renderOrder = 2;
-      hScene.add(ring, disc); hw.targets.push({ ring: ring, disc: disc, flash: 0 });
-      hw.gemTex.push(tex("tex/gem-" + i) || gemFallback(KG.LANE_COLORS[i], false));
-      hw.starTex.push(tex("tex/gemstar-" + i) || gemFallback(KG.LANE_COLORS[i], true));
+      HS.cols.push(new T.Color(KG.LANE_COLORS[i]));
+      HS.gemTex.push(tex("tex/gem-" + i) || gemFallback(KG.LANE_COLORS[i], false));
+      HS.starTex.push(tex("tex/gemstar-" + i) || gemFallback(KG.LANE_COLORS[i], true));
     }
-    var slapG = new T.RingGeometry(0.46, 0.58, 20); slapG.rotateX(-Math.PI / 2);
-    for (i = 0; i < 56; i++) {
-      var sp = new T.Sprite(new T.SpriteMaterial({ map: hw.gemTex[0], transparent: true, depthWrite: false })); sp.visible = false; sp.renderOrder = 4; sp.center.set(0.5, 0.35);
-      var rg = new T.Mesh(slapG, new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, depthWrite: false })); rg.visible = false; rg.renderOrder = 3; rg.position.y = 0.03;
-      hScene.add(sp, rg); hw.notes.push({ s: sp, ring: rg });
-    }
-    var tailG = new T.BoxGeometry(0.2, 0.06, 1); tailG.translate(0, 0.04, -0.5);
-    for (i = 0; i < 20; i++) { var tl = new T.Mesh(tailG, new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, depthWrite: false })); tl.visible = false; tl.renderOrder = 3; hScene.add(tl); hw.tails.push(tl); }
-    var sparkT = tex("tex/spark") || canvasTex(64, 64, function (g) { var gr = g.createRadialGradient(32, 32, 2, 32, 32, 30); gr.addColorStop(0, "#fff"); gr.addColorStop(1, "rgba(255,220,80,0)"); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
-    for (i = 0; i < 8; i++) { var sk = new T.Sprite(new T.SpriteMaterial({ map: sparkT, transparent: true, depthWrite: false, blending: T.AdditiveBlending })); sk.visible = false; sk.renderOrder = 6; hScene.add(sk); hw.sparks.push({ s: sk, life: 0 }); }
+    HS.white = new T.Color(0xffffff);
+    HS.sparkT = tex("tex/spark") || canvasTex(64, 64, function (g) { var gr = g.createRadialGradient(32, 32, 2, 32, 32, 30); gr.addColorStop(0, "#fff"); gr.addColorStop(1, "rgba(255,220,80,0)"); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
+    hw = makeHighway(56); hws.push(hw); hScene = hw.scene; St.railM = hw.railM;
     St.ok = true;
     St.resize();
     return true;
   };
+
+  // one note highway: the neck, the rails, the beat lines, the targets and its own pool of gems, tails and sparks
+  function makeHighway(pool) {
+    var h = { lanes: 5, notes: [], tails: [], targets: [], lines: [], sparks: [], dividers: [], surface: null, scene: new T.Scene(), vp: { x: 0, y: 0, w: 1, h: 1 }, tex: null, lw: 1, gs: 1 }, sc = h.scene, i;
+    h.surface = new T.Mesh(HS.sg, new T.MeshBasicMaterial({ color: 0x3a1a5a, transparent: true, alphaMap: HS.alpha, opacity: 0.93, depthWrite: false }));
+    h.surface.renderOrder = 0; sc.add(h.surface);
+    h.railM = new T.MeshBasicMaterial({ color: 0xffc928, transparent: true, alphaMap: HS.railA });
+    [-1, 1].forEach(function (sx) { var r = new T.Mesh(HS.railG, h.railM); r.position.x = sx * (HW / 2 + 0.07); sc.add(r); });
+    for (i = 0; i < 14; i++) { var l = new T.Mesh(HS.lineG, new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.3, depthWrite: false })); l.position.y = 0.01; l.renderOrder = 1; sc.add(l); h.lines.push(l); }
+    var hit = new T.Mesh(HS.hitG, HS.hitM); hit.position.y = 0.012; hit.renderOrder = 1; sc.add(hit);
+    for (i = 0; i < 4; i++) { var d = new T.Mesh(HS.divG, HS.divM); d.renderOrder = 1; sc.add(d); h.dividers.push(d); }
+    for (i = 0; i < 5; i++) {
+      var ring = new T.Mesh(HS.ringG, new T.MeshBasicMaterial({ color: HS.cols[i], depthWrite: false, transparent: true })); ring.position.y = 0.02; ring.renderOrder = 2;
+      var disc = new T.Mesh(HS.discG, new T.MeshBasicMaterial({ color: HS.cols[i], transparent: true, opacity: 0.25, depthWrite: false })); disc.position.y = 0.018; disc.renderOrder = 2;
+      sc.add(ring, disc); h.targets.push({ ring: ring, disc: disc, flash: 0 });
+    }
+    for (i = 0; i < pool; i++) {
+      var sp = new T.Sprite(new T.SpriteMaterial({ map: HS.gemTex[0], transparent: true, depthWrite: false })); sp.visible = false; sp.renderOrder = 4; sp.center.set(0.5, 0.35);
+      var rg = new T.Mesh(HS.slapG, new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, depthWrite: false })); rg.visible = false; rg.renderOrder = 3; rg.position.y = 0.03;
+      sc.add(sp, rg); h.notes.push({ s: sp, ring: rg });
+    }
+    for (i = 0; i < (pool > 40 ? 20 : 12); i++) { var tl = new T.Mesh(HS.tailG, new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, depthWrite: false })); tl.visible = false; tl.renderOrder = 3; sc.add(tl); h.tails.push(tl); }
+    for (i = 0; i < (pool > 40 ? 8 : 5); i++) { var sk = new T.Sprite(new T.SpriteMaterial({ map: HS.sparkT, transparent: true, depthWrite: false, blending: T.AdditiveBlending })); sk.visible = false; sk.renderOrder = 6; sc.add(sk); h.sparks.push({ s: sk, life: 0 }); }
+    return h;
+  }
+  // how many highways are on the screen (Band Mode: one for each player)
+  St.setViews = function (n) {
+    if (!St.ok) return;
+    n = KG.clamp(n | 0, 1, 4);
+    while (hws.length < n) hws.push(makeHighway(40));
+    nViews = n;
+  };
+  // where each highway is drawn. Alone: a box at the bottom middle of the screen. Band Mode: side by side on a wide
+  // screen; on a tall screen two side by side, and three or four as two rows of two, so no highway gets too thin to read.
+  function layoutViews() {
+    var portrait = H > W * 1.05, n = nViews, i;
+    if (n <= 1) {
+      vp.h = Math.round(portrait ? Math.min(H * 0.62, W * 1.3) : H * 0.7);
+      vp.w = Math.round(Math.min(W, vp.h * (portrait ? 1.0 : 1.45)));
+      vp.x = Math.round((W - vp.w) / 2); vp.y = 0;
+      hws[0].vp = vp; viewRows = 1;
+      hCam.aspect = vp.w / vp.h;
+      // keep the whole width of the highway inside the box on narrow screens
+      hCam.fov = hCam.aspect < 0.9 ? 62 : 50; hCam.updateProjectionMatrix();
+      return;
+    }
+    var cols = portrait ? Math.min(n, 2) : n, rows = Math.ceil(n / cols), cw = Math.floor(W / cols), ch;
+    if (portrait) ch = Math.round(Math.min(cw / 0.72, H * 0.66 / rows));
+    else { ch = Math.round(H * 0.6); cw = Math.floor(Math.min(cw, ch * 1.3)); }
+    for (i = 0; i < n; i++) {
+      var r = Math.floor(i / cols), c = i % cols, inRow = r === rows - 1 ? n - r * cols : cols;
+      hws[i].vp = { x: Math.round((W - inRow * cw) / 2 + c * cw), y: (rows - 1 - r) * ch, w: cw, h: ch };
+    }
+    viewRows = rows;
+    hCam.aspect = cw / ch;
+    for (var f = 50; f <= 84; f += 2) { hCam.fov = f; hCam.updateProjectionMatrix(); hCam.updateMatrixWorld(); tmp.set(HW / 2 + 0.2, 0, 0).project(hCam); if (tmp.x <= 0.97) break; }
+  }
+  // Band Mode: the box of highway i in CSS pixels, and the line the band's feet stand on (the top of the highways)
+  St.viewRect = function (i) { var v = hws[i || 0].vp; return { left: v.x, top: H - v.y - v.h, width: v.w, height: v.h }; };
+  St.viewCount = function () { return nViews; };
+  // the far end of highway i (CSS y): where the neck fades out
+  St.farY = function (i) { var v = hws[i || 0].vp; hCam.updateMatrixWorld(); tmp.set(0, 0, -LEN).project(hCam); return H - (v.y + (tmp.y + 1) / 2 * v.h); };
+  function multiFeet() { return St.farY(0); }
 
   St.resize = function () {
     if (!renderer) return;
     var el = renderer.domElement; W = el.clientWidth || window.innerWidth; H = el.clientHeight || window.innerHeight;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, KG.TOUCH ? 1.5 : 2));
     renderer.setSize(W, H, false);
-    var portrait = H > W * 1.05;
-    // where the highway is drawn: a box at the bottom middle of the screen
-    vp.h = Math.round(portrait ? Math.min(H * 0.62, W * 1.3) : H * 0.7);
-    vp.w = Math.round(Math.min(W, vp.h * (portrait ? 1.0 : 1.45)));
-    vp.x = Math.round((W - vp.w) / 2); vp.y = 0;
-    hCam.aspect = vp.w / vp.h;
-    // keep the whole width of the highway inside the box on narrow screens
-    hCam.fov = hCam.aspect < 0.9 ? 62 : 50; hCam.updateProjectionMatrix();
+    layoutViews();
     sCam.aspect = W / H; sCam.fov = CAM.fov;
     sCam.position.set(0, CAM.y, CAM.z); sCam.lookAt(0, CAM.ly, -8);
     sCam.clearViewOffset(); sCam.updateProjectionMatrix();
     St.layoutBand();
   };
   // where the lanes cross the hit line on the screen (CSS pixels): { left, width, y }
-  St.padRect = function () {
+  St.padRect = function (idx) {
+    var v = hws[idx || 0].vp;
     hCam.updateMatrixWorld();
     var a = new T.Vector3(-HW / 2, 0, 0).project(hCam), b = new T.Vector3(HW / 2, 0, 0).project(hCam);
-    var x0 = vp.x + (a.x + 1) / 2 * vp.w, x1 = vp.x + (b.x + 1) / 2 * vp.w, y = H - (vp.y + (a.y + 1) / 2 * vp.h);
-    return { left: x0, width: x1 - x0, y: y, top: H - vp.h };
+    var x0 = v.x + (a.x + 1) / 2 * v.w, x1 = v.x + (b.x + 1) / 2 * v.w, y = H - (v.y + (a.y + 1) / 2 * v.h);
+    return { left: x0, width: x1 - x0, y: y, top: H - v.y - v.h };
   };
 
   // ---------------------------------------------------------------- venue, gear, band
@@ -146,23 +193,24 @@
     for (var i = 0; i < 5; i++) put("spot", -6 + i * 3, 8.4, -9.2, 0, 1.4);
   };
 
-  // who is on stage. opts: { player: charId, rival: rivalId or null }
+  // who is on stage. opts: { player: charId, rival: rivalId or null }, or in Band Mode { players: [charId, ...] }:
+  // everybody who is playing stands out front (band[0], band[1]...), the rest of the family behind them
   St.setBand = function (opts) {
     band.forEach(function (m) { m.mats.forEach(function (mt) { mt.dispose(); }); });
     while (bandGroup.children.length) bandGroup.remove(bandGroup.children[0]);
     band = []; rival = null; drummer = null; bandOpts = opts; if (St.riser) St.riser.visible = false;
-    var me = KG.char(opts.player), fam = KG.CHARS.filter(function (c) { return c.model; });
-    var star = KG.Band.make(me.id, { star: true }); star.slot = "star"; band.push(star);
+    var ids = opts.players && opts.players.length ? opts.players : [opts.player], fam = KG.CHARS.filter(function (c) { return c.model; });
+    ids.forEach(function (id, i) { var star = KG.Band.make(KG.char(id).id, { star: true }); star.slot = "star"; star.pi = i; band.push(star); });
     if (opts.rival) { rival = KG.Band.make(opts.rival, {}); rival.slot = "rival"; band.push(rival); }
     // keep Karah near the front when someone else is the star
     // Rick drums until he is unlocked as a player (KG.rickDrums): then he is behind the kit, not in the line of guitars
-    var rickDrums = KG.rickDrums(me.id) && KG.Band.canDrum("rick");
-    var others = fam.filter(function (c) { return c.id !== me.id && !(rickDrums && c.id === "rick"); });
+    var rickDrums = KG.rickDrums(ids) && KG.Band.canDrum("rick");
+    var others = fam.filter(function (c) { return ids.indexOf(c.id) < 0 && !(rickDrums && c.id === "rick"); });
     others.sort(function (a, b) { return (a.id === "karah" ? -1 : 0) - (b.id === "karah" ? -1 : 0); });
     others.forEach(function (c) { band.push(KG.Band.make(c.id, {})); });
     // the drummer: Rick at first; once Rick is out front it is Gus the Gremlin, or DJ Yeti when Gus is busy
-    var busy = {}; busy[me.id] = busy[opts.rival || ""] = 1;
-    drummer = KG.Band.drummer(rickDrums ? "rick" : busy.gremlin ? (busy.yeti ? "alien" : "yeti") : "gremlin"); band.push(drummer);
+    var busy = {}; ids.forEach(function (id) { busy[id] = 1; }); busy[opts.rival || ""] = 1;
+    drummer = KG.Band.drummer(rickDrums ? "rick" : !busy.gremlin ? "gremlin" : !busy.yeti ? "yeti" : !busy.alien ? "alien" : !busy.feedback ? "feedback" : "gremlin"); band.push(drummer);
     band.forEach(function (m) { bandGroup.add(m.root); });
     St.clip = "Idle";
     St.layoutBand();
@@ -180,8 +228,67 @@
   function perUnit(z) { var y0 = floorY(z); tmp.set(0, Math.cos(St.pitch || 0), z - Math.sin(St.pitch || 0)).project(sCam); return y0 - (1 - tmp.y) / 2 * H; }
   function zAt(y, deep) { var a = deep || -13.2, b = STARZ, i, m; for (i = 0; i < 18; i++) { m = (a + b) / 2; if (floorY(m) > y) b = m; else a = m; } return (a + b) / 2; }
   function rectOf(id) { var e = KG.$(id); if (!e || !e.offsetParent) return null; var r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 ? r : null; }
+  // Band Mode with two to four players: the players in a row at the front, each over their own highway when the
+  // highways are in one row; the rest of the family in a smaller row behind them, in the gaps; the drummer on his riser
+  // in the middle gap. Worked out in screen pixels like the layout for one player, so nobody is cut off.
+  function layoutMulti() {
+    var C = CAMS.wide, cx = W / 2, i;
+    sCam.position.set(0, C.y, C.z); sCam.lookAt(0, C.ly, -8); St.pitch = Math.atan2(C.y - C.ly, C.z + 8);
+    sCam.clearViewOffset(); sCam.updateProjectionMatrix(); sCam.updateMatrixWorld();
+    var stars = band.filter(function (m) { return m.slot === "star"; }), N = stars.length, mates = band.filter(function (m) { return !m.slot && !m.drummer; });
+    var tr = rectOf("hudTop"), top = (tr ? tr.bottom : H * 0.09) + 2, feet = multiFeet(), zone = Math.max(40, feet - top), slotW = W / N;
+    function rel(m) { return KG.clamp(m.H / KG.Band.H.karah, 0.8, 1.06); }
+    var tmax = 1, wmax = 0.5; stars.forEach(function (m) { tmax = Math.max(tmax, (m.ext.t || 1) * rel(m)); wmax = Math.max(wmax, (m.ext.l + m.ext.r) * rel(m)); });
+    var p = Math.min(zone / 1.1 / 1.06, (feet - 4) / (tmax * 1.15), slotW * 0.96 / wmax, H * 0.34);
+    var off = Math.round(floorY(STARZ) - feet);
+    sCam.setViewOffset(W, H, 0, off, W, H); sCam.updateProjectionMatrix();
+    St.bandK = p / (perUnit(STARZ) * KG.Band.H.karah); St.bandPx = p; St.fit = { s: 0.74, k: 0 };
+    function stand(m, x, z, hpx, flip) {
+      m.root.visible = true; m.root.position.set((x - cx) / perUnit(z), 0, z); m.root.scale.setScalar(hpx / (m.H * perUnit(z)));
+      m.rig.rotation.x = -St.pitch; if (m.kit) m.kit.rotation.x = -St.pitch;
+      m.flip = flip; m.px = x; m.hpx = hpx; m.fy = floorY(z);
+    }
+    var oneRow = viewRows === 1 && nViews === N;
+    stars.forEach(function (m, i) {
+      var vr = oneRow ? St.viewRect(i) : null, mid = vr ? vr.left + vr.width / 2 : slotW * (i + 0.5), h = p * rel(m);
+      var x = KG.clamp(mid + (m.ext.l - m.ext.r) * h / 2, m.ext.l * h + 4, W - m.ext.r * h - 4);
+      stand(m, x, STARZ - i * 0.02, h, 1); m.mid = mid;
+    });
+    // the gaps between the players (and the two ends); the middle one is the drummer's
+    var gaps = [], dg = Math.floor(N / 2);
+    for (i = 0; i <= N; i++) gaps.push({ k: i, x: i === 0 ? 0 : i === N ? W : (stars[i - 1].mid + stars[i].mid) / 2, list: [] });
+    var order = gaps.filter(function (q) { return q.k !== dg; }).sort(function (a, b) { return (a.k === 0 || a.k === N ? 1 : 0) - (b.k === 0 || b.k === N ? 1 : 0) || Math.abs(a.x - cx) - Math.abs(b.x - cx); });
+    mates.slice().sort(function (a, b) { return b.H - a.H; }).forEach(function (m, j) { order[j % order.length].list.push(m); });
+    var fyB = feet - p * 0.34, zB = zAt(fyB, -30), hB = Math.min(p * 0.74, (fyB - top) / 1.14);
+    order.forEach(function (q) {
+      var n = q.list.length, step = hB * 0.52;
+      q.list.forEach(function (m, j) {
+        var h = hB * KG.clamp(m.H / 1.8, 0.72, 1), x = q.x + (j - (n - 1) / 2) * step;
+        if (q.k === 0) x = (m.ext.r + 0.06) * h + 4 + j * step; else if (q.k === N) x = W - (m.ext.r + 0.06) * h - 4 - j * step;
+        x = KG.clamp(x, Math.max(m.ext.l, m.ext.r) * h + 4, W - Math.max(m.ext.l, m.ext.r) * h - 4);
+        stand(m, x, zB - j * 0.04, h, x < cx ? -1 : 1);
+      });
+    });
+    St.drumMid = false; if (St.midAmp) St.midAmp.visible = false;
+    if (St.floor) { St.floor.scale.z = 1; St.floor.position.z = -4.7 - 4.5; }
+    if (drummer) {
+      var dRick = drummer.id === "rick", dh = p * (dRick ? 0.56 : 0.48), dw = dh * 0.95, dph = dh * Math.max(1, 0.95 * (drummer.kitRel || 0));
+      var yD = Math.max(feet - p * 0.5, top + dph + 4), dz = zAt(yD, -30), dx = KG.clamp(gaps[dg].x, dw * 0.7 + 4, W - dw * 0.7 - 4), du = perUnit(dz), rw = dw * 1.3 / du, rh = dh * 0.2 / du;
+      if (!St.riser) {
+        St.riser = new T.Mesh(new T.BoxGeometry(1, 1, 1), new T.MeshStandardMaterial({ color: 0x3b2a63, roughness: 0.6 }));
+        var lipR = new T.Mesh(new T.BoxGeometry(1.02, 0.14, 1.02), new T.MeshStandardMaterial({ color: 0xf2c12e, roughness: 0.4, emissive: 0x4a3600 })); lipR.position.y = 0.45; St.riser.add(lipR);
+        sScene.add(St.riser);
+      }
+      St.riser.visible = true; St.riser.scale.set(rw, rh, rw * 0.6); St.riser.position.set((dx - cx) / du, rh / 2, dz - 0.05);
+      drummer.root.visible = true; drummer.root.position.set((dx - cx) / du, rh, dz); drummer.root.scale.setScalar(dph / ((drummer.total || 1.4) * du));
+      drummer.rig.rotation.x = -St.pitch; if (drummer.kit) drummer.kit.rotation.x = -St.pitch; drummer.px = dx; drummer.hpx = dph;
+    }
+    var halfW = Math.tan(sCam.fov * Math.PI / 360) * (sCam.position.z + 3.6) * sCam.aspect;
+    crowd.forEach(function (c) { c.userData.span = halfW; });
+  }
   St.layoutBand = function () {
     if (!sCam || !bandOpts || !band.length) return;
+    if (band.length > 1 && band[1].slot === "star") return layoutMulti();
     var portrait = H > W * 1.05, C = portrait ? CAMS.tall : CAMS.wide;
     sCam.position.set(0, C.y, C.z); sCam.lookAt(0, C.ly, -8); St.pitch = Math.atan2(C.y - C.ly, C.z + 8);
     sCam.clearViewOffset(); sCam.updateProjectionMatrix(); sCam.updateMatrixWorld();
@@ -322,26 +429,32 @@
   };
   // "Play", "Cheer", "Sad" or "Idle"; starOnly: only the player's own musician
   St.anim = function (clip, starOnly) { band.forEach(function (m) { if (!m.drummer && (!starOnly || m.star)) KG.Band.mode(m, clip); }); St.clip = clip; };
-  St.strum = function () { if (band[0] && band[0].star) KG.Band.strum(band[0]); };
-  St.miss = function () { band.forEach(function (m) { if (!m.drummer && !m.rival) KG.Band.miss(m, m.star); }); };
+  // pi: which player (Band Mode); alone it is always the one out front
+  St.strum = function (pi) { var m = band[pi || 0]; if (m && m.star) KG.Band.strum(m); };
+  St.miss = function (pi) {
+    if (band.length > 1 && band[1].slot === "star") { if (band[pi || 0]) KG.Band.miss(band[pi || 0], true); return; }   // Band Mode: only the one who missed winces
+    band.forEach(function (m) { if (!m.drummer && !m.rival) KG.Band.miss(m, m.star); });
+  };
 
-  St.setHighway = function (lanes, skinIdx, keys) {
-    hw.lanes = lanes;
-    var skin = KG.SKINS[skinIdx] || KG.SKINS[0], name = keys ? "tex/highway-keys" : skin.tex, m = hw.surface.material;
+  St.setHighway = function (lanes, skinIdx, keys, idx) {
+    var h = hws[idx || 0]; if (!h) return;
+    h.lanes = lanes;
+    var skin = KG.SKINS[skinIdx] || KG.SKINS[0], name = keys ? "tex/highway-keys" : skin.tex, m = h.surface.material;
     var t = tex(name);
     if (t) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(1, name === "tex/highway-keys" ? 3 : 5); m.map = t; m.color.setHex(keys ? 0xffffff : skin.tint); }
     else { m.map = null; m.color.setHex(0x3a1a5a); }
-    m.needsUpdate = true; hw.tex = t;
+    m.needsUpdate = true; h.tex = t;
     var lw = HW / lanes;
-    hw.dividers.forEach(function (d, i) { d.visible = i < lanes - 1; d.position.x = -HW / 2 + (i + 1) * lw; });
-    hw.targets.forEach(function (tg, i) { var on = i < lanes, x = -HW / 2 + (i + 0.5) * lw, s = Math.min(1.5, lw); tg.ring.visible = tg.disc.visible = on; tg.ring.position.x = tg.disc.position.x = x; tg.ring.scale.setScalar(s); tg.disc.scale.setScalar(s); });
-    hw.lw = lw; hw.gs = Math.min(1.35, lw) * 1.02;
+    h.dividers.forEach(function (d, i) { d.visible = i < lanes - 1; d.position.x = -HW / 2 + (i + 1) * lw; });
+    h.targets.forEach(function (tg, i) { var on = i < lanes, x = -HW / 2 + (i + 0.5) * lw, s = Math.min(1.5, lw); tg.ring.visible = tg.disc.visible = on; tg.ring.position.x = tg.disc.position.x = x; tg.ring.scale.setScalar(s); tg.disc.scale.setScalar(s); });
+    h.lw = lw; h.gs = Math.min(1.35, lw) * 1.02;
   };
-  St.laneX = function (l) { return -HW / 2 + (l + 0.5) * hw.lw; };
+  St.laneX = function (l, idx) { return -HW / 2 + (l + 0.5) * hws[idx || 0].lw; };
 
-  St.spark = function (lane, big) {
-    for (var i = 0; i < hw.sparks.length; i++) { var k = hw.sparks[i]; if (k.life <= 0) { k.life = 0.22; k.s.visible = true; k.s.position.set(St.laneX(lane), 0.4, 0.05); k.big = big ? 1.6 : 1; break; } }
-    hw.targets[lane].flash = 1;
+  St.spark = function (lane, big, idx) {
+    var h = hws[idx || 0];
+    for (var i = 0; i < h.sparks.length; i++) { var k = h.sparks[i]; if (k.life <= 0) { k.life = 0.22; k.s.visible = true; k.s.position.set(St.laneX(lane, idx), 0.4, 0.05); k.big = big ? 1.6 : 1; break; } }
+    h.targets[lane].flash = 1;
   };
   St.show = function (texName, n) {            // star power show: effect pictures over the stage
     var t = tex(texName); if (!t) return;
@@ -372,7 +485,7 @@
     lightCol.setRGB(1, 1, 1).lerp(lightRaw, g.sp ? 0.3 : 0.2);
     bst.dt = dt; bst.time = time; bst.beat = beat; bst.sp = !!g.sp; bst.energy = e; bst.streak = g.streak || 0; bst.light = lightCol; bst.lightRaw = lightRaw;
     bst.still = KG.REDUCED; bst.rivalTurn = g.turn === "rival"; bst.playing = St.clip === "Play" && (g.beat == null || g.beat > -0.5);
-    for (i = 0; i < band.length; i++) if (band[i].root.visible) KG.Band.update(band[i], bst);
+    for (i = 0; i < band.length; i++) if (band[i].root.visible) { if (g.streaks && band[i].star) bst.streak = g.streaks[band[i].pi || 0] || 0; KG.Band.update(band[i], bst); }
     if (rival) { var rs = KG.lerp(rival.rig.userData.s || 1, bst.rivalTurn ? 1.1 : 0.96, Math.min(1, dt * 6)); rival.rig.userData.s = rs; rival.rig.scale.multiplyScalar(rs); }
     // lights and crowd
     var still = KG.REDUCED;
@@ -396,56 +509,67 @@
       f.s.material.opacity = k < 0.15 ? k / 0.15 : Math.min(1, (1 - k) * 2.5);
       f.s.scale.setScalar(f.size * (0.6 + k * 0.6)); f.s.position.y += f.vy * dt;
     }
-    // highway
-    var lw = hw.lw, look = g.look || 2, tv = g.tv || 0, chart = g.chart, used = 0, usedT = 0, n;
-    if (hw.tex) hw.tex.offset.y = (tv / look) * hw.tex.repeat.y * (LEN / (LEN + 2)) % 1;
-    for (i = 0; i < hw.lines.length; i++) hw.lines[i].visible = false;
+    // draw: the stage first, then every highway in its own box
+    renderer.setViewport(0, 0, W, H); renderer.setScissorTest(false); renderer.clear();
+    if (!g.noStage) renderer.render(sScene, sCam);
+    if (!g.noHighway) {
+      renderer.clearDepth();
+      var nv = g.views ? Math.min(g.views.length, nViews) : 1;
+      for (i = 0; i < nv; i++) {
+        var h = hws[i], v = g.views ? g.views[i] : g;
+        drawHighway(h, v, g, dt, i);
+        renderer.setViewport(h.vp.x, h.vp.y, h.vp.w, h.vp.h); renderer.render(h.scene, hCam);
+      }
+    }
+  };
+  // v: this highway's player { chart, first, look, pressed, sp, dim, max }; g: the song { tv, spb, bandPower }
+  function drawHighway(h, v, g, dt, idx) {
+    var look = v.look || 2, tv = g.tv || 0, chart = v.chart, used = 0, usedT = 0, n, i, dim = v.dim ? 0.35 : 1, lit = v.sp, maxN = Math.min(h.notes.length, v.max || 99);
+    if (h.tex) h.tex.offset.y = (tv / look) * h.tex.repeat.y * (LEN / (LEN + 2)) % 1;
+    h.surface.material.opacity = v.dim ? 0.55 : 0.93;
+    for (i = 0; i < h.lines.length; i++) h.lines[i].visible = false;
     if (g.spb) {
       var b0 = Math.ceil(tv / g.spb), li = 0;
-      for (var bb = b0; li < hw.lines.length; bb++) {
+      for (var bb = b0; li < h.lines.length; bb++) {
         var z = -((bb * g.spb - tv) / look) * LEN; if (z < -LEN) break;
-        var ln = hw.lines[li++]; ln.visible = true; ln.position.z = z; ln.material.opacity = (bb % 4 === 0 ? 0.5 : 0.16) * Math.min(1, (z + LEN) / 5);
+        var ln = h.lines[li++]; ln.visible = true; ln.position.z = z; ln.material.opacity = (bb % 4 === 0 ? 0.5 : 0.16) * Math.min(1, (z + LEN) / 5);
       }
     }
     if (chart) {
-      for (i = g.first || 0; i < chart.length && used < hw.notes.length; i++) {
+      for (i = v.first || 0; i < chart.length && used < maxN; i++) {
         n = chart[i];
         var dtn = n.t - tv;
         if (dtn > look) break;
-        var zz = -(dtn / look) * LEN, endz = -((n.t + n.dur - tv) / look) * LEN;
-        if (n.dur > 0 && !n.missed && endz < 1 && usedT < hw.tails.length && !(n.hit && !n.holding)) {
-          var tl = hw.tails[usedT++], z0 = Math.min(0, n.holding ? 0 : zz), z1 = Math.max(-LEN, endz);
-          if (z0 - z1 > 0.02) { tl.visible = true; tl.position.set(St.laneX(n.lane), 0, z0); tl.scale.set(n.holding ? 1.5 : 1, 1, z0 - z1); tl.material.color.set(g.sp || n.star ? "#ffffff" : KG.LANE_COLORS[n.lane]); tl.material.opacity = n.holding ? 1 : 0.75; }
+        var zz = -(dtn / look) * LEN, endz = -((n.t + n.dur - tv) / look) * LEN, lx = -HW / 2 + (n.lane + 0.5) * h.lw;
+        if (n.dur > 0 && !n.missed && endz < 1 && usedT < h.tails.length && !(n.hit && !n.holding)) {
+          var tl = h.tails[usedT++], z0 = Math.min(0, n.holding ? 0 : zz), z1 = Math.max(-LEN, endz);
+          if (z0 - z1 > 0.02) { tl.visible = true; tl.position.set(lx, 0, z0); tl.scale.set(n.holding ? 1.5 : 1, 1, z0 - z1); tl.material.color.copy(lit || n.star ? HS.white : HS.cols[n.lane]); tl.material.opacity = (n.holding ? 1 : 0.75) * dim; }
           else usedT--;
         }
         if (n.hit || zz > 1.6) continue;
-        var o = hw.notes[used++], fade = Math.min(1, (zz + LEN) / 4);
-        o.s.visible = true; o.s.position.set(St.laneX(n.lane), 0.12, zz);
-        o.s.material.map = (n.star || g.sp) ? hw.starTex[n.lane] : hw.gemTex[n.lane];
-        o.s.material.opacity = n.missed ? 0.3 : fade;
-        var gs = hw.gs * (n.slap ? 1.12 : 1); o.s.scale.set(gs, gs, 1);
-        o.ring.visible = !!n.slap && !n.missed; if (n.slap) { o.ring.position.set(St.laneX(n.lane), 0.03, zz); o.ring.scale.setScalar(hw.gs); o.ring.material.opacity = fade; }
+        var o = h.notes[used++], fade = Math.min(1, (zz + LEN) / 4) * dim;
+        o.s.visible = true; o.s.position.set(lx, 0.12, zz);
+        o.s.material.map = (n.star || lit) ? HS.starTex[n.lane] : HS.gemTex[n.lane];
+        o.s.material.opacity = n.missed ? 0.3 * dim : fade;
+        var gs = h.gs * (n.slap ? 1.12 : 1); o.s.scale.set(gs, gs, 1);
+        o.ring.visible = !!n.slap && !n.missed; if (n.slap) { o.ring.position.set(lx, 0.03, zz); o.ring.scale.setScalar(h.gs); o.ring.material.opacity = fade; }
       }
     }
-    for (i = used; i < hw.notes.length; i++) { hw.notes[i].s.visible = false; hw.notes[i].ring.visible = false; }
-    for (i = usedT; i < hw.tails.length; i++) hw.tails[i].visible = false;
-    for (i = 0; i < hw.lanes; i++) {
-      var tg = hw.targets[i]; tg.flash = Math.max(0, tg.flash - dt * 5);
-      var down = g.pressed && g.pressed[i];
+    for (i = used; i < h.notes.length; i++) { h.notes[i].s.visible = false; h.notes[i].ring.visible = false; }
+    for (i = usedT; i < h.tails.length; i++) h.tails[i].visible = false;
+    for (i = 0; i < h.lanes; i++) {
+      var tg = h.targets[i]; tg.flash = Math.max(0, tg.flash - dt * 5);
+      var down = v.pressed && v.pressed[i];
       tg.disc.material.opacity = down ? 0.85 : 0.22 + tg.flash * 0.6;
-      tg.ring.position.y = down ? 0.02 : 0.05; tg.ring.material.color.set(tg.flash > 0.5 ? "#ffffff" : KG.LANE_COLORS[i]);
+      tg.ring.position.y = down ? 0.02 : 0.05; tg.ring.material.color.copy(tg.flash > 0.5 ? HS.white : HS.cols[i]);
     }
-    for (i = 0; i < hw.sparks.length; i++) {
-      var sk = hw.sparks[i]; if (sk.life <= 0) continue;
+    for (i = 0; i < h.sparks.length; i++) {
+      var sk = h.sparks[i]; if (sk.life <= 0) continue;
       sk.life -= dt; if (sk.life <= 0) { sk.s.visible = false; continue; }
       var q = 1 - sk.life / 0.22; sk.s.scale.setScalar((0.8 + q * 1.5) * sk.big); sk.s.material.opacity = 1 - q;
     }
-    St.railM.color.set(g.sp ? "#7df9ff" : "#ffc928");
-    // draw: the stage first, then the highway in its box
-    renderer.setViewport(0, 0, W, H); renderer.setScissorTest(false); renderer.clear();
-    if (!g.noStage) renderer.render(sScene, sCam);
-    if (!g.noHighway) { renderer.clearDepth(); renderer.setViewport(vp.x, vp.y, vp.w, vp.h); renderer.render(hScene, hCam); }
-  };
+    h.railM.color.set(g.bandPower ? "#fff27a" : lit ? "#7df9ff" : "#ffc928");
+  }
   St.tex = tex;
-  St.debug = function () { return { band: band, sScene: sScene, sCam: sCam, hw: hw, renderer: renderer, slots: SLOTS, drum: DRUM, cam: CAM }; };
+  St.debug = function () { return { band: band, sScene: sScene, sCam: sCam, hw: hw, hws: hws, renderer: renderer, slots: SLOTS, drum: DRUM, cam: CAM }; };
 })();
