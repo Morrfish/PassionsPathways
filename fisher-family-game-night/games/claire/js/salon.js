@@ -385,6 +385,8 @@
 
   // ---------- screen ----------
   function layout() { var d = CW.fit(cv), W = cv.width, H = cv.height, s = Math.min(W / HW, H / HH) * .98; view = { s: s, ox: (W - HW * s) / 2, oy: (H - HH * s) / 2 + H * .01, d: d }; }
+  // for the phone salon screen (js/phone.js): the tool in hand, its colours, and where the head or hand sits on the canvas
+  CW.salPeek = function () { return S && C ? { tool: S.tool, station: S.station, col: S.col, view: view, cv: cv, w: HW, h: HH, skin: C.w.skin, hair: C.hair.color, name: C.w.name, say: C.def.req ? C.def.say : "Free style: anything goes!" } : null; };
   function toH(e) { var r = cv.getBoundingClientRect(); return { x: ((e.clientX - r.left) * view.d - view.ox) / view.s, y: ((e.clientY - r.top) * view.d - view.oy) / view.s }; }
   function draw() {
     layout(); x.setTransform(1, 0, 0, 1, 0, 0); room(x, cv.width, cv.height);

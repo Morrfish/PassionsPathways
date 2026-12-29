@@ -138,6 +138,8 @@
     }
     var T2 = toolOf(A.tool); stroke.style.opacity = T2.alpha;
   }
+  // for the phone drawing screen (js/phone.js): what is in hand right now, and the paper itself
+  CW.artPeek = function () { return A ? { tool: A.tool, color: A.color, size: SIZES[A.size], alpha: toolOf(A.tool).alpha, seat: A.task.seat || 0, paper: paper, stroke: stroke, wrap: wrap, w: PW, h: PH } : null; };
   function toolOf(id) { for (var i = 0; i < TOOLS.length; i++) if (TOOLS[i].id === id) return TOOLS[i]; return TOOLS[0]; }
 
   // task: {subject, hint, tools, twist, time, starter, face, by}; cb(resultCanvas, stats)
@@ -606,7 +608,7 @@
     body("<p style='font-size:22px'>Pass the screen to <b style='color:#d81b70'>" + esc(P.names[i]) + "</b></p><p>Draw: <b>" + P.subject + "</b></p><p>" + (P.time ? "You get 2 minutes." : "Take your time.") + " No peeking, everybody else!</p><button class='big pink' id='pReady'>I'm ready</button>");
     $("pReady").onclick = function () {
       CW.sfx("pick");
-      openStudio({ subject: P.subject, by: P.names[i], time: P.time || 0, twist: P.time ? "time" : null }, function (pic) { P.pics[i] = pic; if (i + 1 < P.n) pass(i + 1); else vote(0); });
+      openStudio({ subject: P.subject, by: P.names[i], time: P.time || 0, twist: P.time ? "time" : null, seat: i + 1 }, function (pic) { P.pics[i] = pic; if (i + 1 < P.n) pass(i + 1); else vote(0); });
     };
   }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
