@@ -135,6 +135,26 @@ GB.prototype.bl = function(set, name, cols, ox, oy, oz, sx, sy, sz, mat){
   for(i = 0; i < idx.length; i++) P.idx.push(idx[i] + base);
   P.n += mp.n; return true;
 };
+// draw a 'unit' part (a window, a door, a post: one unit wide and high in the model) fitted to w x h at (cx, cy, cz), turned ry about y.
+// Only the middle stretches: everything within a quarter unit of an edge keeps its distance from that edge, so frames keep their thickness.
+// w null: the width is left as modelled (times s); h null the same for the height.
+GB.prototype.fit = function(set, name, cols, cx, cy, cz, w, h, mat, ry, s){
+  var mp = G.model(set, name); if(!mp) return false; mat = mat || 'plain'; s = s || 1;
+  var P = this.p[mat] || (this.p[mat] = {pos:[], nor:[], uv:[], col:[], idx:[], n:0}), base = P.n, e = this.m.elements, ne = blN.getNormalMatrix(this.m).elements, i, k, pal = mp.pal, c = Math.cos(ry || 0), sn = Math.sin(ry || 0);
+  for(i = 0; i < pal.length; i++){ var r = pal[i], cv = cols && cols[r]; if(cv === undefined || cv === null) cv = r.charAt(0) === '#' ? parseInt(r.slice(1), 16) : 0xff00ff; tc.set(cv); blLut[i*3] = tc.r; blLut[i*3 + 1] = tc.g; blLut[i*3 + 2] = tc.b; }
+  var pos = mp.pos, nor = mp.nor, ci = mp.ci, idx = mp.idx, kw = w == null ? 0 : (w/2 - .25)/.25, kh = h == null ? 0 : (h/2 - .25)/.25;
+  for(i = 0; i < mp.n; i++){ k = i*3;
+    var x = pos[k], y = pos[k + 1], z = pos[k + 2], a;
+    if(w == null){ x *= s; z *= s; } else { a = Math.abs(x); x = a >= .25 ? (x < 0 ? -1 : 1)*(w/2 - (.5 - a)) : x*kw; }
+    if(h == null) y *= s; else { a = Math.abs(y); y = a >= .25 ? (y < 0 ? -1 : 1)*(h/2 - (.5 - a)) : y*kh; }
+    var X = x*c + z*sn + cx, Z = -x*sn + z*c + cz, Y = y + cy, nx = nor[k]*c + nor[k + 2]*sn, ny = nor[k + 1], nz = -nor[k]*sn + nor[k + 2]*c;
+    P.pos.push(e[0]*X + e[4]*Y + e[8]*Z + e[12], e[1]*X + e[5]*Y + e[9]*Z + e[13], e[2]*X + e[6]*Y + e[10]*Z + e[14]);
+    var ax = ne[0]*nx + ne[3]*ny + ne[6]*nz, ay = ne[1]*nx + ne[4]*ny + ne[7]*nz, az = ne[2]*nx + ne[5]*ny + ne[8]*nz, l = Math.sqrt(ax*ax + ay*ay + az*az) || 1;
+    P.nor.push(ax/l, ay/l, az/l); P.uv.push(0, 0); k = ci[i]*3; P.col.push(blLut[k], blLut[k + 1], blLut[k + 2]);
+  }
+  for(i = 0; i < idx.length; i++) P.idx.push(idx[i] + base);
+  P.n += mp.n; return true;
+};
 G.one = function(fn, mat){ var b = new GB(); fn(b); var g = b.build(); return g.children.length === 1 ? g.children[0] : g; };
 G.dispose = function(o){ o.traverse(function(c){ if(c.geometry && !c.geometry.userData.shared) c.geometry.dispose(); }); if(o.parent) o.parent.remove(o); };
 
@@ -184,9 +204,11 @@ G.person = function(def, opts){
     pants:d.bare ? d.skin : d.pants, shoes:d.shoes, sole:d.sole !== undefined ? d.sole : shade(d.shoes, .8), sleeve:d.sleeve, lower:d.lower, wrist:d.wrist !== undefined ? d.wrist : d.lower, hand:d.gloves !== undefined ? d.gloves : d.skin};
   function bl(b, name, x, y, z, sx, sy, sz){ return b.bl('people', name, C, x, y, z, sx, sy, sz); }
   function part(fn){ var b = new GB(); fn(b); var g = b.build(); var m = g.children[0]; g.remove(m); return m; }
+  // the smooth clothes made in Blender (models/wear.js) go on the smooth body; each falls back to the code-built one that follows it
+  function wr(b, name, cols, x, y, z, sx, sy, sz){ return MP && b.bl('wear', name, cols, x || 0, y || 0, z || 0, sx === undefined ? wide : sx, sy === undefined ? 1 : sy, sz === undefined ? wide : sz); }
   // outfit and costume details (all optional; only Erica's closet and Uncle Courtnee use them)
   function band(b, col, y, h, grow){ b.rbox('plain', col, 0, y, 0, .42*wide + grow*2, h, .25*wide + grow*2, .07 + grow, .004); }
-  function apronParts(b, ap){ var fz = .125*wide, az = fz + .014;
+  function apronParts(b, ap){ var fz = .125*wide, az = fz + .014; if(wr(b, ap.stuff === 'shop' ? 'apronShop' : 'apronGarden', {apron:ap.col, pocket:ap.pocket})) return;
       b.box('plain', ap.col, 0, 1.13, az, .27*wide, .4, .02); b.box('plain', ap.col, 0, .93 - ap.len/2, az + .02, .4*wide, ap.len + .06, .02);
       b.box('plain', ap.col, -.115*wide, 1.37, 0, .03, .03, .27*wide + .03); b.box('plain', ap.col, .115*wide, 1.37, 0, .03, .03, .27*wide + .03);   // straps over the shoulders
       b.box('plain', ap.col, -.115*wide, 1.36, az, .03, .08, .02); b.box('plain', ap.col, .115*wide, 1.36, az, .03, .08, .02);
@@ -203,29 +225,30 @@ G.person = function(def, opts){
     }
     else if(d.earrings !== undefined){ b.sph('plain', d.earrings, -r*1.04, hy - .05, .005, .024); b.sph('plain', d.earrings, r*1.04, hy - .05, .005, .024); }
     if(d.goatee && !MP){ b.sph('plain', d.goatee, 0, hy - .15*kid, r*.74, .045, 1, 1.1, .7); }
-    if(d.tee !== undefined) b.box('plain', d.tee, 0, 1.385, fz*.93, .11, .08, .03);
-    if(d.vneck) b.box('plain', d.skin, 0, 1.37, fz - .005, .12, .1, .03);
-    if(d.necklace !== undefined) b.sph('plain', d.necklace, 0, 1.36, fz + .012, .022);
-    if(d.zip !== undefined) b.box('plain', d.zip, 0, 1.12, fz + .004, .024, .52, .012);
-    if(d.hem !== undefined) band(b, d.hem, .875, .06, .012);
-    if(d.ribs !== undefined) for(i = -1; i <= 1; i++){ b.box('plain', d.ribs, i*.1*wide, 1.12, fz + .003, .035, .46, .012); b.box('plain', d.ribs, i*.1*wide, 1.12, -fz - .003, .035, .46, .012); }
-    if(d.plaid){ [1.0, 1.14, 1.28].forEach(function(y){ band(b, d.plaid[0], y, .022, .008); });
+    if(d.tee !== undefined && !wr(b, 'tee', {tee:d.tee})) b.box('plain', d.tee, 0, 1.385, fz*.93, .11, .08, .03);
+    if(d.vneck && !wr(b, 'vneck', {skin:d.skin})) b.box('plain', d.skin, 0, 1.37, fz - .005, .12, .1, .03);
+    if(d.necklace !== undefined && !wr(b, 'necklace', {necklace:d.necklace})) b.sph('plain', d.necklace, 0, 1.36, fz + .012, .022);
+    if(d.zip !== undefined && !wr(b, 'zip', {zip:d.zip})) b.box('plain', d.zip, 0, 1.12, fz + .004, .024, .52, .012);
+    if(d.hem !== undefined && !wr(b, 'hem', {hem:d.hem})) band(b, d.hem, .875, .06, .012);
+    if(d.ribs !== undefined && !wr(b, 'ribs', {ribs:d.ribs})) for(i = -1; i <= 1; i++){ b.box('plain', d.ribs, i*.1*wide, 1.12, fz + .003, .035, .46, .012); b.box('plain', d.ribs, i*.1*wide, 1.12, -fz - .003, .035, .46, .012); }
+    if(d.plaid && !wr(b, 'plaid', {plaid0:d.plaid[0], plaid1:d.plaid[1]})){ [1.0, 1.14, 1.28].forEach(function(y){ band(b, d.plaid[0], y, .022, .008); });
       [-.11, 0, .11].forEach(function(x){ b.box('plain', d.plaid[1], x*wide, 1.13, 0, .016, .5, .25*wide + .012); }); }
-    if(d.skirt){ var sk = d.skirt; g = new T.CylinderGeometry(.215*wide, sk.flare, sk.len, 12); g.scale(1, 1, .82); g.translate(0, .97 - sk.len/2, 0); b.push(g, 'plain', sk.col);
+    if(d.skirt && !wr(b, d.skirt.len < .6 ? 'skirtSun' : 'skirtEve', {skirt:d.skirt.col, dots:d.dots !== undefined ? d.dots : d.skirt.col})){ var sk = d.skirt; g = new T.CylinderGeometry(.215*wide, sk.flare, sk.len, 12); g.scale(1, 1, .82); g.translate(0, .97 - sk.len/2, 0); b.push(g, 'plain', sk.col);
       if(d.dots !== undefined) for(i = 0; i < 14; i++){ var a = i*2.4, t2 = .2 + (i*.37) % .75, rr = (.215*wide + (sk.flare - .215*wide)*t2)*1.0; b.sph('plain', d.dots, Math.sin(a)*rr, .97 - sk.len*t2, Math.cos(a)*rr*.82, .03, 1, 1, .5); } }
-    if(d.dots !== undefined){ [[-.1, 1.26], [.11, 1.14], [-.05, 1.04], [.12, 1.3], [-.14, 1.12]].forEach(function(q){ b.sph('plain', d.dots, q[0]*wide, q[1], fz, .028, 1, 1, .4); b.sph('plain', d.dots, -q[0]*wide, q[1] - .03, -fz, .028, 1, 1, .4); }); }
-    if(d.belt !== undefined){ band(b, d.belt, .98, .05, .014); if(d.bow){ b.box('plain', d.belt, .1, .97, fz + .02, .1, .07, .03); b.box('plain', d.belt, .08, .88, fz + .02, .03, .16, .02); b.box('plain', d.belt, .13, .9, fz + .02, .03, .12, .02); } }
+    if(d.dots !== undefined && !wr(b, 'dots', {dots:d.dots})){ [[-.1, 1.26], [.11, 1.14], [-.05, 1.04], [.12, 1.3], [-.14, 1.12]].forEach(function(q){ b.sph('plain', d.dots, q[0]*wide, q[1], fz, .028, 1, 1, .4); b.sph('plain', d.dots, -q[0]*wide, q[1] - .03, -fz, .028, 1, 1, .4); }); }
+    if(d.belt !== undefined && !(wr(b, 'belt', {belt:d.belt}) && (!d.bow || wr(b, 'bow', {belt:d.belt})))){ band(b, d.belt, .98, .05, .014); if(d.bow){ b.box('plain', d.belt, .1, .97, fz + .02, .1, .07, .03); b.box('plain', d.belt, .08, .88, fz + .02, .03, .16, .02); b.box('plain', d.belt, .13, .9, fz + .02, .03, .12, .02); } }
     if(d.apron) apronParts(b, d.apron);
-    if(d.scarf){ b.box('plain', d.scarf[0], 0, 1.425, .005, .3, .085, .3); for(i = 0; i < 5; i++){ b.box('plain', d.scarf[i % 2], -.09, 1.35 - i*.085, fz + .03, .085, .085, .03); if(i < 3) b.box('plain', d.scarf[(i + 1) % 2], .07, 1.36 - i*.085, fz + .028, .08, .085, .028); } }
+    if(d.scarf && !wr(b, 'scarf', {scarf0:d.scarf[0], scarf1:d.scarf[1]})){ b.box('plain', d.scarf[0], 0, 1.425, .005, .3, .085, .3); for(i = 0; i < 5; i++){ b.box('plain', d.scarf[i % 2], -.09, 1.35 - i*.085, fz + .03, .085, .085, .03); if(i < 3) b.box('plain', d.scarf[(i + 1) % 2], .07, 1.36 - i*.085, fz + .028, .08, .085, .028); } }
     if(d.hat && !MP){ var hb = hy + r*.92;   // a sun hat: the brim rests on the hair above the forehead, the crown covers the top of the head
       b.cyl('plain', d.hat.col, 0, hb, -.01, .33, .34, .022, 16); b.cyl('plain', d.hat.col, 0, hb + .075, -.01, r*.98, r*1.08, .15, 14); b.cyl('plain', d.hat.band, 0, hb + .03, -.01, r*1.1, r*1.1, .04, 14); }
     if(d.mask !== undefined && !MP){ g = new T.SphereGeometry(r*1.035, 16, 3, 0, Math.PI*2, 1.2, .5); g.scale(1, 1.08, 1); g.translate(0, hy, 0); b.push(g, 'plain', d.mask); }
     if(d.tiara !== undefined && !d.hat && !MP){ g = new T.TorusGeometry(r*1.2, .017, 5, 14, Math.PI); g.translate(0, hy + .03, .075*kid); b.push(g, 'plain', d.tiara); b.sph('plain', 0xff5a8a, 0, hy + .03 + r*1.2, .075*kid + .01, .03); }
     if(d.hood !== undefined && !MP){ b.sph('plain', d.hood, 0, 1.42, -.1*wide, .13, 1.25, .62, .8, 10); g = new T.TorusGeometry(.105, .034, 6, 12); g.rotateX(Math.PI/2); g.scale(1, 1, 1.05); g.translate(0, 1.415, .0); b.push(g, 'plain', d.hood); }
-    if(d.strings !== undefined && !d.apron){ b.box('plain', d.strings, -.045, 1.3, fz + .006, .014, .16, .01); b.box('plain', d.strings, .045, 1.3, fz + .006, .014, .16, .01); }
-    if(d.strings !== undefined && d.apron){ b.box('plain', d.strings, -.045, 1.365, fz + .008, .014, .05, .01); b.box('plain', d.strings, .045, 1.365, fz + .008, .014, .05, .01); }
-    if(d.pouch !== undefined && !d.apron) b.rbox('plain', d.pouch, 0, 1.0, fz + .004, .26*wide, .13, .02, .01);
-    if(d.emblem){ g = emblemGeo(d.emblem.t, .075); g.translate(0, 1.2, fz + (d.apron ? .04 : .006)); b.push(g, 'plain', d.emblem.col); }
+    if(d.strings !== undefined && wr(b, d.apron ? 'stringsShort' : 'strings', {strings:d.strings})){ }
+    else if(d.strings !== undefined && !d.apron){ b.box('plain', d.strings, -.045, 1.3, fz + .006, .014, .16, .01); b.box('plain', d.strings, .045, 1.3, fz + .006, .014, .16, .01); }
+    else if(d.strings !== undefined && d.apron){ b.box('plain', d.strings, -.045, 1.365, fz + .008, .014, .05, .01); b.box('plain', d.strings, .045, 1.365, fz + .008, .014, .05, .01); }
+    if(d.pouch !== undefined && !d.apron && !wr(b, 'pouch', {pouch:d.pouch})) b.rbox('plain', d.pouch, 0, 1.0, fz + .004, .26*wide, .13, .02, .01);
+    if(d.emblem && !wr(b, d.emblem.t === 'star' ? 'badgeStar' : 'badgeHeart', {badge:d.emblem.col}, 0, 1.2, fz + (d.apron ? .04 : .004), 1, 1, 1)){ g = emblemGeo(d.emblem.t, .075); g.translate(0, 1.2, fz + (d.apron ? .04 : .006)); b.push(g, 'plain', d.emblem.col); }
   }
   // torso + head (one mesh)
   var hy = 1.625, hr = .188*kid;
@@ -330,9 +353,10 @@ G.person = function(def, opts){
     var c = d.bare ? d.skin : d.pants, w = (d.bare ? .125 : .168)*wide, dp = d.bare ? .135 : .187;
     if(MP) bl(b, 'shin', 0, 0, 0, wide*(d.bare ? .76 : 1), 1, d.bare ? .74 : 1); else
     b.rbox('plain', c, 0, -.17, 0, w, .42, dp, .065);
-    if(d.cuff !== undefined) b.rbox('plain', d.cuff, 0, -.3, 0, w + .02, .07, dp + .02, .07, .012);
-    if(d.boot !== undefined) b.rbox('plain', d.boot, 0, -.26, 0, .18*wide, .2, .2, .07, .02);
-    if(d.sandal){ b.rbox('plain', d.shoes, 0, -.42, .04, .16, .04, .28, .06, .015); b.box('plain', d.shoes, 0, -.37, .1, .15, .03, .04); b.rbox('plain', d.skin, 0, -.38, .06, .12, .06, .22, .05, .025); }
+    if(d.cuff !== undefined && !(MP && (d.bare || d.boot !== undefined)) && !wr(b, 'cuff', {cuff:d.cuff}, 0, 0, 0, wide, 1, 1)) b.rbox('plain', d.cuff, 0, -.3, 0, w + .02, .07, dp + .02, .07, .012);
+    if(d.boot !== undefined && !wr(b, 'boot', {boot:d.boot}, 0, 0, 0, wide, 1, 1)) b.rbox('plain', d.boot, 0, -.26, 0, .18*wide, .2, .2, .07, .02);
+    if(d.sandal && wr(b, 'sandal', {shoes:d.shoes, skin:d.skin}, 0, 0, 0, 1, 1, 1)){ }
+    else if(d.sandal){ b.rbox('plain', d.shoes, 0, -.42, .04, .16, .04, .28, .06, .015); b.box('plain', d.shoes, 0, -.37, .1, .15, .03, .04); b.rbox('plain', d.skin, 0, -.38, .06, .12, .06, .22, .05, .025); }
     else if(MP) bl(b, 'shoe');
     else { b.rbox('plain', d.shoes, 0, -.385, .045, .18, .11, .3, .08, .045); if(d.sole !== undefined) b.rbox('plain', d.sole, 0, -.43, .045, .19, .035, .31, .08, .012); }
   }
@@ -342,12 +366,12 @@ G.person = function(def, opts){
     b.sph('plain', d.sleeve, 0, -.01, 0, .071, 1, 1, 1.02, 10);   // round shoulder
     b.rbox('plain', d.sleeve, 0, -Math.min(sl, EL + .04)/2, 0, .125, Math.min(sl, EL + .04) + .04, .135, .06);
     if(sl < EL) b.rbox('plain', d.skin, 0, -(sl + EL)/2 - .02, 0, .1, EL - sl + .08, .105, .05); }
-    if(d.armStripes){ b.rbox('plain', d.armStripes[0], 0, -.2, 0, .132, .035, .142, .064, .006); b.rbox('plain', d.armStripes[1], 0, -.25, 0, .132, .025, .142, .064, .006); }
-    if(d.plaid){ b.rbox('plain', d.plaid[0], 0, -.1, 0, .132, .02, .142, .064, .006); b.rbox('plain', d.plaid[0], 0, -.22, 0, .132, .02, .142, .064, .006); b.box('plain', d.plaid[1], 0, -.15, 0, .016, .28, .14); }
+    if(d.armStripes && !wr(b, 'armStripes', {stripe0:d.armStripes[0], stripe1:d.armStripes[1]}, 0, 0, 0, 1, 1, 1)){ b.rbox('plain', d.armStripes[0], 0, -.2, 0, .132, .035, .142, .064, .006); b.rbox('plain', d.armStripes[1], 0, -.25, 0, .132, .025, .142, .064, .006); }
+    if(d.plaid && !wr(b, 'plaidArm', {plaid0:d.plaid[0], plaid1:d.plaid[1]}, 0, 0, 0, 1, 1, 1)){ b.rbox('plain', d.plaid[0], 0, -.1, 0, .132, .02, .142, .064, .006); b.rbox('plain', d.plaid[0], 0, -.22, 0, .132, .02, .142, .064, .006); b.box('plain', d.plaid[1], 0, -.15, 0, .016, .28, .14); }
   }
   function foreArm(b){
     var sl = d.short ? .16 : .32, hand = d.gloves !== undefined ? d.gloves : d.skin;
-    if(MP){ bl(b, d.lower !== undefined ? 'foreSleeve' : 'foreArm'); if(d.gloves !== undefined && d.lower === undefined) b.rbox('plain', d.gloves, 0, -.2, 0, .112, .1, .117, .055, .02); return; }
+    if(MP){ bl(b, d.lower !== undefined ? 'foreSleeve' : 'foreArm'); if(d.gloves !== undefined && d.lower === undefined && !wr(b, 'gloveCuff', {gloves:d.gloves}, 0, 0, 0, 1, 1, 1)) b.rbox('plain', d.gloves, 0, -.2, 0, .112, .1, .117, .055, .02); return; }
     if(d.lower !== undefined){ b.rbox('plain', d.lower, 0, -.11, 0, .11, .26, .115, .055); if(d.wrist !== undefined) b.rbox('plain', d.wrist, 0, -.21, 0, .118, .05, .123, .058, .01); }
     else { b.rbox('plain', d.skin, 0, -.11, 0, .095, .26, .1, .047); if(sl > EL) b.rbox('plain', d.sleeve, 0, -(sl - EL)/2 + .015, 0, .125, sl - EL + .05, .135, .06, .015); if(d.gloves !== undefined) b.rbox('plain', d.gloves, 0, -.2, 0, .112, .1, .117, .055, .02); }
     b.sph('plain', hand, 0, -.275, .004, .058, .9, 1.15, 1);
@@ -364,6 +388,7 @@ G.person = function(def, opts){
     if(color === null || color === undefined) return;
     var cg = new T.Group(); cg.position.set(0, 1.4, -.14);
     cg.add(part(function(b){
+      if(wr(b, ['capeLong', 'capeShort', 'capeHood', 'capeScarf'][style | 0] || 'capeLong', {cape:color}, 0, 0, 0, 1, 1, 1)) return;
       if(style === 1){ b.box('plain', color, 0, -.17, -.02, .58, .36, .025); b.box('plain', color, -.27, -.13, .1, .025, .26, .24); b.box('plain', color, .27, -.13, .1, .025, .26, .24); b.box('plain', color, 0, -.02, .05, .5, .07, .22); b.sph('plain', 0xf2c400, 0, -.02, .28, .035); }
       else if(style === 2){ b.box('plain', color, 0, -.45, -.03, .6, .92, .025); b.box('plain', color, -.29, -.4, .08, .025, .78, .2); b.box('plain', color, .29, -.4, .08, .025, .78, .2); b.box('plain', color, 0, -.02, .05, .5, .07, .22); b.sph('plain', color, 0, -.07, -.075, .17, 1.35, .62, .8, 10); b.rbox('plain', color, 0, .0, .04, .56, .09, .3, .1, .04); b.sph('plain', 0xf2c400, 0, -.02, .28, .035); }   // hood worn down on the shoulders
       else if(style === 3){ b.box('plain', color, 0, .03, .14, .3, .085, .3); b.box('plain', color, -.08, -.3, -.02, .11, .62, .022); b.box('plain', color, .07, -.24, -.035, .1, .5, .022); }
@@ -466,6 +491,10 @@ G.VEH_SIZE = {van:[1.9, 1.75, 4.5], pickup:[1.9, 1.7, 4.7], tractor:[1.9, 2.5, 3
 var PROP_COL = {toy:0x3a8ae0, sock:0xf0f0f0, plant:0xff6a9a, booth:0xba0c2f};
 ['box', 'log', 'generator', 'furnace', 'breaker', 'lampfix', 'toy', 'sock', 'plot', 'plant', 'corn', 'trophy', 'lunch', 'folder', 'pie', 'booth', 'crate', 'bag', 'sign', 'basket', 'flag', 'gear', 'shoe', 'float'].forEach(function(k){
   var old = PROPS[k]; PROPS[k] = function(b, c){ if(b.bl('town', k, {c:c || PROP_COL[k] || 0xffffff})) return; old(b, c); }; });
+// and the ones from models/rest.js: the last props, the trouble effects and the four vehicles (the bus is stored half size, the tornado one sixth)
+var REST_S = {bus:2};
+['tire', 'tv', 'clue'].forEach(function(k){ var old = PROPS[k]; PROPS[k] = function(b, c){ if(b.bl('rest', k, null, 0, 0, 0, REST_S[k] || 1)) return; old(b, c); }; });
+['van', 'pickup', 'tractor', 'bus'].forEach(function(k){ var old = VEH[k]; VEH[k] = function(b){ if(b.bl('rest', k, null, 0, 0, 0, REST_S[k] || 1)) return; old(b); }; });
 G.prop = function(name, arg){ var f = PROPS[name] || VEH[name] || PROPS.box; return mk(function(b){ f(b, arg); }); };
 G.tree = function(b, x, z, s, kind){
   s = s || 1;

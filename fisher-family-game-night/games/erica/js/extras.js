@@ -49,6 +49,7 @@ function beacon(dim){
 function prop(kind){
   if(!propCache[kind]) propCache[kind] = shared(G.one(function(b){
     if(kind === 'tool' && b.bl('town', 'tool')) return; if((kind === 'die' || kind === 'bigdie') && b.bl('town', 'die', null, 0, 0, 0, kind === 'die' ? .34 : .8)) return;   /* smooth ones from models/town.js */
+    if(kind === 'box' && b.bl('rest', 'gamebox', {c:0x2f5ad0})) return; if(kind !== 'box' && kind !== 'die' && kind !== 'bigdie' && kind !== 'tool' && b.bl('rest', 'card')) return;   /* from models/rest.js */
     if(kind === 'box'){ b.box('plain', 0x2f5ad0, 0, 0, 0, .62, .2, .44); b.box('plain', 0xf2c400, 0, 0, 0, .64, .06, .46); b.box('plain', 0xffffff, 0, .11, 0, .3, .02, .2); }
     else if(kind === 'die' || kind === 'bigdie'){ var s = kind === 'die' ? .34 : .8, h = s/2; b.box('plain', 0xffffff, 0, 0, 0, s, s, s);
       [[0, 0], [-.27, .27], [.27, -.27], [-.27, -.27], [.27, .27]].forEach(function(d){ b.sph('plain', 0xba0c2f, d[0]*s, d[1]*s, h, s*.09, 1, 1, .35); b.sph('plain', 0x2f5ad0, d[0]*s, d[1]*s, -h, s*.09, 1, 1, .35); });
@@ -212,8 +213,9 @@ function buildHidden(){
 function trophies(){
   if(trophyMesh){ G.dispose(trophyMesh); trophyMesh = null; } var H = W.home, done = MAIN.concat(['custom']).filter(function(id){ return E.S.hidT && E.S.hidT[id]; }); if(!H || H.empty || !H.door || !done.length) return;
   var dx = H.door.x - H.door.ix, dz = H.door.z - H.door.iz, l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; var bx = H.door.x + dx*.8 - dz*1.6, bz = H.door.z + dz*.8 + dx*1.6, all = MAIN.every(function(id){ return E.S.hidT[id]; });
-  trophyMesh = G.one(function(b){ var n = done.length + (all ? 1 : 0), w = n*.5 + .3; b.box('plain', 0x8a5a2a, bx - dz*(w/2 - .3), .3, bz + dx*(w/2 - .3), Math.abs(dz)*w + Math.abs(dx)*.5, .08, Math.abs(dx)*w + Math.abs(dz)*.5);
-    [[0, 0], [1, 0]].forEach(function(e){ var q = e[0]*(w - .3) - .15; b.box('plain', 0x6a4420, bx - dz*q, .15, bz + dx*q, .08, .3, .08); });
+  trophyMesh = G.one(function(b){ var n = done.length + (all ? 1 : 0), w = n*.5 + .3, smooth = !!G.model('rest', 'plank') && !!G.model('rest', 'shelfleg');
+    if(smooth) b.bl('rest', 'plank', null, bx - dz*(w/2 - .3), .3, bz + dx*(w/2 - .3), Math.abs(dz)*w + Math.abs(dx)*.5, 1, (Math.abs(dx)*w + Math.abs(dz)*.5)*2); else b.box('plain', 0x8a5a2a, bx - dz*(w/2 - .3), .3, bz + dx*(w/2 - .3), Math.abs(dz)*w + Math.abs(dx)*.5, .08, Math.abs(dx)*w + Math.abs(dz)*.5);
+    [[0, 0], [1, 0]].forEach(function(e){ var q = e[0]*(w - .3) - .15; if(smooth) b.bl('rest', 'shelfleg', null, bx - dz*q, 0, bz + dx*q); else b.box('plain', 0x6a4420, bx - dz*q, .15, bz + dx*q, .08, .3, .08); });
     done.forEach(function(id, i){ var x = bx - dz*i*.5, z = bz + dx*i*.5, c = SETS[id].col; if(b.bl('town', 'cup', {c:c}, x, .34, z)) return; b.box('plain', c, x, .39, z, .22, .1, .22); b.cyl('plain', 0xf2c400, x, .52, z, .04, .06, .16, 8); b.cyl('plain', 0xf2c400, x, .7, z, .15, .07, .22, 10); });
     if(all){ var x = bx - dz*done.length*.5, z = bz + dx*done.length*.5, gd = 0xf2c400, gk = 0xd8a800; if(b.bl('pets', 'cat', {c:gd, dk:gk, mask:gd, tail2:gk, white:0xffe36a, eye:0xffe36a, pupil:gk, nose:gk, ear:gk}, x, .34, z, 1.15)) return; b.box('plain', 0xf2c400, x, .5, z, .16, .22, .2); b.box('plain', 0xf2c400, x, .7, z, .2, .18, .18); b.box('plain', 0xf2c400, x - .07, .82, z, .05, .08, .05); b.box('plain', 0xf2c400, x + .07, .82, z, .05, .08, .05); } });
   scene().add(trophyMesh);

@@ -624,9 +624,11 @@ def finds():
     out.append(p)
 
     # rainbow marbles
-    p = Part('h_marble')
-    for (x, y, z, r, col) in ((0, 0, 0, .24, '#ff6ad0'), (.1, .1, .14, .14, '#6ad0ff'), (-.12, -.05, .15, .12, '#ffe36a'), (0, .14, -.15, .13, '#7ae08a')):
-        S(p, col, x, y, z, r, seg=8 if r > .2 else 6, rings=6 if r > .2 else 4)
+    p = Part('h_marble')                                   # a little drawstring bag with marbles spilling out
+    p.loft([(-.24, .1, .1), (-.2, .17, .16), (-.08, .19, .18), (.04, .13, .12), (.08, .07, .07), (.1, .1, .1), (.14, .12, .12)], '#3a6ab0', n=8)
+    p.ring(.075, .018, 0, .085, 0, GOLD, rot=(PI/2, 0, 0), seg=8, sides=4)
+    for (x, y, z, r, col) in ((.22, -.17, .1, .075, '#ff6ad0'), (.08, -.18, .22, .07, '#6ad0ff'), (-.16, -.185, .17, .065, '#ffe36a'), (.24, -.185, -.08, .065, '#7ae08a'), (0, .15, 0, .06, '#ff8a3a')):
+        S(p, col, x, y, z, r, seg=7, rings=4)
     out.append(p)
 
     # a die with rounded corners (unit size: the game stretches it), pips in the family colours
