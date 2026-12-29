@@ -60,19 +60,22 @@
     s.onerror = function () {};
   }
   function again() { if (!want) return; setState('connecting'); clearTimeout(timer); timer = setTimeout(connect, Math.min(8000, 600 * Math.pow(1.7, retry++))); }
-  function dropAll() { Object.keys(pads).forEach(function (id) { var p = pads[id]; delete pads[id]; fire('gamepaddisconnected', p); }); paint(); }
+  function dropAll() { Object.keys(pads).forEach(function (id) { var p = pads[id]; letUp(+id); delete tst[id]; delete pads[id]; fire('gamepaddisconnected', p); }); paint(); }
   function tell(id, o) { if (ws && ws.readyState === 1) try { ws.send(id + '|' + JSON.stringify(o)); } catch (e) {} }
-  function seats() { Object.keys(pads).forEach(function (id) { tell(id, { t: 'seat', n: seat(+id), title: document.title }); }); }
+  // A page can ask for another button layout on the phones with data-layout on this script tag: "twin" = two sticks (first-person games).
+  var LAYOUT = (document.currentScript && document.currentScript.getAttribute('data-layout')) || '';
+  function seats() { Object.keys(pads).forEach(function (id) { var o = { t: 'seat', n: seat(+id), title: document.title }; if (LAYOUT) o.lay = LAYOUT; tell(id, o); }); }
   function handle(m) {
     if (m === 'p') return;
     if (m[0] === '{') {
       var o; try { o = JSON.parse(m); } catch (e) { return; }
-      if (o.t === 'join') { if (!pads[o.id]) { pads[o.id] = blank(o.id, o.n); fire('gamepadconnected', pads[o.id]); toast('Phone ' + seat(o.id) + ' joined'); } seats(); paint(); }
-      else if (o.t === 'leave') { var p = pads[o.id]; if (p) { delete pads[o.id]; fire('gamepaddisconnected', p); toast('A phone left'); seats(); paint(); } }
+      if (o.t === 'join') { if (!pads[o.id]) { pads[o.id] = blank(o.id, o.n); fire('gamepadconnected', pads[o.id]); toast('Phone ' + seat(o.id) + ' joined'); } seats(); paint(); modeTo(o.id); }
+      else if (o.t === 'leave') { var p = pads[o.id]; if (p) { letUp(o.id); delete tst[o.id]; delete pads[o.id]; fire('gamepaddisconnected', p); toast('A phone left'); seats(); paint(); } }
       return;
     }
     // "<id>|<buttons as a number>,<lx>,<ly>,<rx>,<ry>"   sticks are -100..100
     var k = m.indexOf('|'); if (k < 1) return; var pad = pads[+m.slice(0, k)]; if (!pad) return;
+    if (m.charAt(k + 1) === 'T') { touchMsg(+m.slice(0, k), m.slice(k + 2)); return; }      // a finger on the phone's drawing screen, not a button
     var v = m.slice(k + 1).split(','), bits = +v[0] || 0;
     // While the phone panel is showing, phones do not reach the game underneath: A, B or Start on any phone
     // closes the panel, and that phone's buttons stay ignored until they are let go.
@@ -82,6 +85,97 @@
     for (i = 0; i < 4; i++) { var a = (+v[i + 1] || 0) / 100; pad.axes[i] = a > 1 ? 1 : a < -1 ? -1 : a; }
     pad.timestamp = performance.now();
   }
+
+  // ---------- touch mode: a phone becomes a drawing surface instead of a gamepad ----------
+  // FFGNPad.touchMode(who, cfg) : who is 'all' or one phone's id (see FFGNPad.pads()). cfg:
+  //   title   text or function -> text shown on the phone
+  //   aspect  width / height of the picture being worked on
+  //   snap    function (ctx, w, h): draw that picture into a small canvas (it is sent to the phone when it changes)
+  //   width   how many pixels wide to send it (default 300); quality 0..1 (default .55)
+  //   target  element that gets pretend pointer events (pointerdown / pointermove / pointerup) where the finger is
+  //   area    function -> { left, top, width, height } in page pixels: where the picture sits on this screen (default: target's box)
+  //   tools   function -> [{ g: group, l: label, c: colour, i: icon key, icon: canvas or img for that key, a: art name, s: selected, d: disabled, h: just a hint line, el: element to click }]
+  //   pen     function -> { k: 'line' | 'dot' | 'cut', c: colour, w: width as a part of the picture's width, a: alpha } for the phone's instant echo
+  //   note    function -> short text beside the title (a timer, a count)
+  //   onTouch function ({ id, seat, type: 'down' | 'move' | 'up', x, y }) with x, y 0..1 ; onTool function (tool, id) instead of clicking el
+  // The same things also arrive as window 'ffgnpadtouch' events. FFGNPad.padMode(who) gives the gamepad back.
+  // The relay passes at most 600 characters a message, so settings, icons and pictures go in numbered pieces: "#<kind><n>,<piece>,<pieces>|<text>".
+  var touchAll = null, touchOne = {}, tst = {}, touchT = 0, PIECE = 540, snapCv = null, iconCv = null, webp = null;
+  function cfgOf(id) { return Object.prototype.hasOwnProperty.call(touchOne, id) ? touchOne[id] : touchAll; }
+  function raw(id, t) { if (ws && ws.readyState === 1) try { ws.send(id + '|' + t); } catch (e) {} }
+  function blob(id, kind, data) { var st = tst[id], n = Math.max(1, Math.ceil(data.length / PIECE)); st.seq++; for (var i = 0; i < n; i++) raw(id, '#' + kind + st.seq + ',' + i + ',' + n + '|' + data.substr(i * PIECE, PIECE)); st.sent += n; }
+  function enc(c, q) { var u; if (webp !== false) { u = c.toDataURL('image/webp', q); if (u.indexOf('data:image/webp') === 0) { webp = true; return u; } webp = false; } return c.toDataURL('image/jpeg', q); }
+  function val(f) { try { return typeof f === 'function' ? f() : f; } catch (e) { return null; } }
+  function snapOf(cfg) {
+    var now = performance.now(); if (cfg._t && now - cfg._t < 90) return cfg._s;
+    var w = cfg.width || 300, h = Math.max(8, Math.round(w / (cfg.aspect || 1))); snapCv = snapCv || document.createElement('canvas');
+    if (snapCv.width !== w || snapCv.height !== h) { snapCv.width = w; snapCv.height = h; }
+    var c = snapCv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.fillStyle = '#fff'; c.fillRect(0, 0, w, h);
+    try { c.save(); cfg.snap(c, w, h); c.restore(); cfg._s = enc(snapCv, cfg.quality || 0.55); } catch (e) { cfg._s = ''; }
+    cfg._t = now; return cfg._s;
+  }
+  function iconOf(el) {
+    try { iconCv = iconCv || document.createElement('canvas'); iconCv.width = iconCv.height = 44; var c = iconCv.getContext('2d'); c.clearRect(0, 0, 44, 44); c.drawImage(el, 0, 0, 44, 44); var u = iconCv.toDataURL('image/webp', 0.8); return u.indexOf('data:image/webp') === 0 ? u : iconCv.toDataURL('image/png'); } catch (e) { return ''; }
+  }
+  function newSt() { return { seq: 0, ver: 0, cfg: '', pic: '', note: null, icons: {}, tools: [], down: 0, sq: 0, ack: 0, upT: 0, picT: 0, lt: 0, x: 0, y: 0, view: 1, sent: 0 }; }
+  function touchTick() {
+    var any = false, now = performance.now();
+    Object.keys(pads).forEach(function (k) {
+      var id = +k, cfg = cfgOf(id), st = tst[id]; if (!cfg || !st) return; any = true;
+      var tools = val(cfg.tools) || []; st.tools = tools;
+      var j = JSON.stringify({ title: String(val(cfg.title) || ''), a: cfg.aspect || 1, pen: val(cfg.pen) || null, tools: tools.map(function (t) { var o = {}; if (t.g) o.g = t.g; if (t.l) o.l = String(t.l).slice(0, 40); if (t.c) o.c = t.c; if (t.i) o.i = t.i; if (t.a) o.a = t.a; if (t.s) o.s = 1; if (t.d) o.d = 1; if (t.h) o.h = 1; return o; }) });
+      if (j !== st.cfg) { st.cfg = j; st.ver++; blob(id, 'c', '{"v":' + st.ver + ',' + j.slice(1)); }
+      tools.forEach(function (t) { if (t.i && t.icon && !st.icons[t.i]) { st.icons[t.i] = 1; var u = iconOf(t.icon); if (u) blob(id, 'k', t.i + '\n' + u); } });
+      var note = cfg.note ? String(val(cfg.note) || '') : ''; if (note !== st.note) { st.note = note; tell(id, { t: 'tn', s: note.slice(0, 60) }); }
+      if (!st.view || !cfg.snap || (ws && ws.bufferedAmount > 60000)) return;
+      var due = st.ack && now - st.upT > 90;      // a stroke just ended: show its result straight away
+      if (due || now - st.picT > (st.down ? 500 : 300)) { st.picT = now; var s = snapOf(cfg); if (s && s !== st.pic) { st.pic = s; blob(id, 'i', s); } }
+      if (due) { tell(id, { t: 'tk', q: st.ack }); st.ack = 0; }
+    });
+    if (!any) { clearInterval(touchT); touchT = 0; }
+  }
+  function modeTo(id) {
+    if (!pads[id]) return; letUp(id);
+    if (cfgOf(id)) { tst[id] = newSt(); if (!touchT) touchT = setInterval(touchTick, 100); setTimeout(touchTick, 0); }
+    else { delete tst[id]; tell(id, { t: 'mode', m: 'pad' }); }
+  }
+  function finger(type, id, cfg, x, y, t) {
+    var d = { id: id, seat: seat(id), type: type, x: x, y: y };
+    try { if (cfg.onTouch) cfg.onTouch(d); } catch (e) {}
+    try { window.dispatchEvent(new CustomEvent('ffgnpadtouch', { detail: d })); } catch (e) {}
+    var el = cfg.target; if (!el || !el.isConnected) return;
+    var r = val(cfg.area) || el.getBoundingClientRect(), ev;
+    try {
+      ev = new PointerEvent(type === 'down' ? 'pointerdown' : type === 'move' ? 'pointermove' : 'pointerup', { bubbles: true, cancelable: true, composed: true, view: window, clientX: r.left + x * r.width, clientY: r.top + y * r.height, pointerId: 900 + id, pointerType: 'touch', isPrimary: true, button: type === 'move' ? -1 : 0, buttons: type === 'up' ? 0 : 1, pressure: type === 'up' ? 0 : 0.5 });
+      try { Object.defineProperty(ev, 'timeStamp', { value: t }); } catch (e) {}
+      el.dispatchEvent(ev);
+    } catch (e) {}
+  }
+  function letUp(id) { var st = tst[id], cfg = cfgOf(id); if (st && st.down) { st.down = 0; if (cfg) finger('up', id, cfg, st.x, st.y, performance.now()); } }
+  function n01(v) { v = (+v || 0) / 10000; return v < 0 ? 0 : v > 1 ? 1 : v; }
+  // from a phone: "Td<stroke>,<x>,<y>" finger down, "Tm<x>,<y>;<x>,<y>..." moves, "Tu" finger up, "Tk<settings number>,<tool number>" a tool was tapped,
+  // "Tr" send everything again, "Tv<1 or 0>" the phone is showing the picture (or its buttons). x and y are 0..10000 across and down the picture.
+  function touchMsg(id, b) {
+    var cfg = cfgOf(id), st = tst[id], c = b.charAt(0), v = b.slice(1), now = performance.now(), p, i;
+    if (!cfg || !st) { if (c === 'r' || c === 'v') modeTo(id); return; }
+    if (panel && panel.classList.contains('open')) { letUp(id); return; }
+    if (c === 'd') { p = v.split(','); letUp(id); st.down = 1; st.sq = +p[0] || 0; st.lt = now; st.x = n01(p[1]); st.y = n01(p[2]); finger('down', id, cfg, st.x, st.y, now); }
+    else if (c === 'm') { if (!st.down) return; p = v.split(';'); for (i = 0; i < p.length; i++) { var q = p[i].split(','); st.x = n01(q[0]); st.y = n01(q[1]); finger('move', id, cfg, st.x, st.y, st.lt + (now - st.lt) * (i + 1) / p.length); } st.lt = now; }
+    else if (c === 'u') { if (st.down) { st.down = 0; finger('up', id, cfg, st.x, st.y, now); st.ack = st.sq; st.upT = now; } }
+    else if (c === 'k') { p = v.split(','); var t = +p[0] === st.ver ? st.tools[+p[1]] : null; if (t && !t.d && !t.h) { try { if (cfg.onTool) cfg.onTool(t, id); else if (t.el) t.el.click(); } catch (e) {} } setTimeout(touchTick, 30); }
+    else if (c === 'r') { st.cfg = ''; st.pic = ''; st.note = null; st.icons = {}; st.view = 1; setTimeout(touchTick, 0); }
+    else if (c === 'v') { st.view = v === '0' ? 0 : 1; if (st.view) { st.pic = ''; st.picT = 0; } else letUp(id); }
+  }
+  function touchMode(who, cfg) {
+    if (!cfg) return padMode(who);
+    if (who === 'all' || who == null) { touchAll = cfg; touchOne = {}; Object.keys(pads).forEach(function (k) { modeTo(+k); }); }
+    else { touchOne[who] = cfg; modeTo(+who); }
+  }
+  function padMode(who) {
+    if (who === 'all' || who == null) { Object.keys(pads).forEach(function (k) { letUp(+k); }); touchAll = null; touchOne = {}; Object.keys(pads).forEach(function (k) { modeTo(+k); }); }
+    else { letUp(+who); touchOne[who] = null; modeTo(+who); }
+  }
+
   function start() { want = true; LS.set('ffgn-pad-on', String(Date.now())); connect(); }
   function stop() { want = false; LS.del('ffgn-pad-on'); clearTimeout(timer); var s = ws; ws = null; if (s) try { s.close(1000); } catch (e) {} dropAll(); setState('off'); }
   function fresh() { stop(); code = newCode(); LS.set('ffgn-pad-room', code); start(); }
@@ -141,5 +235,8 @@
   window.addEventListener('pageshow', function (e) { if (e.persisted && want && !ws) connect(); });
   setInterval(seats, 4000);
 
-  window.FFGNPad = { open: function () { build(); open(); }, close: close, start: start, stop: stop, code: function () { return code; }, count: function () { return Object.keys(pads).length; }, state: function () { return state; }, joinUrl: function () { return JOIN + '?r=' + code; } };
+  window.FFGNPad = { open: function () { build(); open(); }, close: close, start: start, stop: stop, code: function () { return code; }, count: function () { return Object.keys(pads).length; }, state: function () { return state; }, joinUrl: function () { return JOIN + '?r=' + code; },
+    touchMode: touchMode, padMode: padMode, touching: function (id) { return !!cfgOf(id); },
+    pads: function () { return Object.keys(pads).map(function (k) { return { id: +k, seat: seat(+k), name: (pads[k].id.match(/^Phone controller \d+ ?(.*?) \(/) || [])[1] || '' }; }).sort(function (a, b) { return a.seat - b.seat; }); },
+    touchStats: function () { var o = {}; Object.keys(tst).forEach(function (k) { o[k] = { pieces: tst[k].sent, picture: tst[k].pic.length, settings: tst[k].cfg.length, version: tst[k].ver }; }); return o; } };
 })();
