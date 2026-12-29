@@ -90,6 +90,7 @@
   // One wheel, built around its own centre with the outside face on +x, so it can spin on its axle.
   function wheelGeo(b, w, r){
     var GREY = '#b9bec6', W = w.w, sg = 1, x = 0, z = 0, xo = W/2, i, a, k = w.k;
+    if(KC.stamp(b, 'wheel' + KC.WHEELS.indexOf(w), null, 0, 0, 0, 0, 1, r/w.r, r/w.r)) return;   // the smooth Blender wheel
     function disc(rr, ww, c, dx){ b.add('cyl', rr, ww, rr, x + (dx || 0), 0, z, c, 0, 0, PI/2); }
     function ring(rr, wide, c, dx){ b.add('tor', rr, rr, wide*4, x + (dx || 0), 0, z, c, 0, PI/2, 0); }   // rr: middle of the tube, which is rr/4 thick
     function spoke(ang, from, to, th, c, dx){ var m = (from + to)/2; b.add('box', 0.05, to - from, th, xo + (dx || 0.02), Math.cos(ang)*m, z + Math.sin(ang)*m, c, ang, 0, 0); }
@@ -168,6 +169,7 @@
   // ---- hats (1-8): cx, y is the top of the head, r the head radius
   function hat(b, id, y, r, z, c){
     z = z || 0;
+    if(KC.stamp(b, 'hat' + id, {c:c || '#f4f4f4'}, 0, y, z, 0, r)) return;
     if(id === 1){ b.sph(r*1.16, 0, y - r*0.92, z, c || '#f4f4f4', 1, 1); b.box(r*1.5, r*0.5, 0.2, 0, y - r*0.85, z + r*1.02, '#22262c'); }
     else if(id === 2){ b.add('dome', r*1.06, r*0.95, r*1.06, 0, y - r*0.55, z, c || '#f4f4f4'); b.box(r*1.3, 0.08, r*0.9, 0, y - r*0.5, z + r*1.2, c || '#f4f4f4'); }
     else if(id === 3){ b.cyl(r*1.9, 0.1, 0, y - r*0.35, z, '#9a6234'); b.cyl(r*0.95, r*0.9, 0, y + r*0.05, z, '#8a5630'); b.cyl(r*0.97, 0.14, 0, y - r*0.2, z, '#5a3418'); }
@@ -364,7 +366,7 @@
   };
   KC.balloons = function(color){
     var b = new KC.Batch(), g = new T.Group(), out = [];
-    for(var i = 0; i < 3; i++){ var bb = new KC.Batch(); bb.sph(0.5, 0, 0, 0, color, 1.2, 1); bb.cyl(0.02, 1.3, 0, -1.2, 0, '#ffffff', 0, 0, 0, 'cyl6'); var m = bb.mesh(); m.position.set((i - 1)*0.75, 3.6 + (i % 2)*0.35, -1.1); g.add(m); out.push(m); }
+    for(var i = 0; i < 3; i++){ var bb = new KC.Batch(); if(!KC.stamp(bb, 'balloon', {c:color})){ bb.sph(0.5, 0, 0, 0, color, 1.2, 1); bb.cyl(0.02, 1.3, 0, -1.2, 0, '#ffffff', 0, 0, 0, 'cyl6'); } var m = bb.mesh(); m.position.set((i - 1)*0.75, 3.6 + (i % 2)*0.35, -1.1); g.add(m); out.push(m); }
     g.userData.list = out; return g;
   };
   // ---- victory dances for the kart on the results screen. m: a model from makeKart, t: seconds, calm: reduced motion

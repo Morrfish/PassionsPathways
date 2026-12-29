@@ -240,8 +240,10 @@
     sl.position.copy(o.p).addScaledVector(q0.u, 0.07); sl.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(q0.n, q0.t, q0.u)); G.add(sl);
     var deco = new KC.Batch(), glow = new KC.Batch();
     deco.xf = new T.Matrix4().makeBasis(q0.n, q0.u, q0.t).setPosition(o.p);
+    if(!KC.stamp(deco, 'gantry', null, 0, 0, 0, 0, (hw + 1.6)/10.1, 1, 1)){
     deco.cyl(0.35, 7, -hw - 1.6, 3.5, 0, '#c8102e').cyl(0.35, 7, hw + 1.6, 3.5, 0, '#c8102e').box(def.w + 4, 1.6, 0.5, 0, 7, 0, '#20232a');
     for(i = 0; i < 12; i++) deco.box((def.w + 3.4)/12, 0.7, 0.56, -hw - 1.7 + (def.w + 3.4)/12*(i + 0.5), 7 + (i % 2 ? 0.36 : -0.36), 0, '#f4f4f4');
+    }
     deco.xf = null;
 
     // boost pads
@@ -255,9 +257,14 @@
     // jump ramps: a wedge across the road
     tr.jumps.forEach(function(ju){
       var f = tr.at(ju.s, 0, 0), m = new T.Matrix4().makeBasis(f.n, f.u, f.t).setPosition(f.p);
-      deco.xf = m; deco.add('box', def.w, 0.25, 6, 0, 0.55, -3, '#c98a4b', -0.2, 0, 0);
+      deco.xf = m;
+      if(KC.stamp(deco, 'ramp', null, 0, 0, 0, 0, def.w, 1, 1)){ for(k = -1; k <= 1; k++) KC.stamp(deco, 'arrow', null, k*def.w*0.3, 0.93, -1.9, 0, 1, 1, 1, -0.2); }
+      else {
+      deco.add('box', def.w, 0.25, 6, 0, 0.55, -3, '#c98a4b', -0.2, 0, 0);
       for(k = -1; k <= 1; k++) deco.add('box', 2.4, 0.27, 1.1, k*def.w*0.3, 0.86, -1.6, '#ffd23a', -0.2, 0, 0);
-      deco.box(def.w, 1.1, 0.4, 0, 0.55, -0.2, '#8a5a2c'); deco.xf = null;
+      deco.box(def.w, 1.1, 0.4, 0, 0.55, -0.2, '#8a5a2c');
+      }
+      deco.xf = null;
     });
     // tunnels
     tr.tunnels.forEach(function(tu){ KC.tunnelMesh(tr, tu, deco, glow); });
@@ -278,6 +285,7 @@
     var S = tr.S, n = tr.n, hw = tr.hw, len = ((tu.b - tu.a + n) % n), i, k;
     if(tu.k === 'tramp'){   // a trampoline standing over the road
       var mid = S[(tu.a + (len >> 1)) % n], r = hw + 4.5;
+      if(KC.stamp(deco, 'tramp', null, mid.p.x, mid.p.y, mid.p.z, Math.atan2(mid.t.x, mid.t.z), r, 1, r)) return;
       deco.cyl(r, 0.5, mid.p.x, mid.p.y + 5.2, mid.p.z, '#1f6fe0'); deco.cyl(r - 1.4, 0.52, mid.p.x, mid.p.y + 5.22, mid.p.z, '#2a2f3a');
       for(k = 0; k < 6; k++){ var an = k*Math.PI/3 + Math.atan2(mid.t.x, mid.t.z) + Math.PI/6; deco.cyl(0.3, 5.2, mid.p.x + Math.sin(an)*(r - 0.6), mid.p.y + 2.6, mid.p.z + Math.cos(an)*(r - 0.6), '#f2c400', 0, 0, 0, 'cyl6'); deco.cyl(0.14, 3, mid.p.x + Math.sin(an)*(r - 0.3), mid.p.y + 6.9, mid.p.z + Math.cos(an)*(r - 0.3), '#2a2f3a', 0, 0, 0, 'cyl6'); }
       return;

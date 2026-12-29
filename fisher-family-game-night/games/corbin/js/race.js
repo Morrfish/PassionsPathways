@@ -54,7 +54,10 @@
     G.obst = [];
     (tr.obst || []).forEach(function(o){
       var b = new KC.Batch(), mat = null, r = 1.5;
-      if(o.k === 'tractor'){ b.box(1.8, 1.4, 2.6, 0, 1.6, 0.6, '#c8102e').box(2, 1.6, 1.8, 0, 2.3, -1.2, '#c8102e').box(1.7, 1, 1.4, 0, 2.6, -1.2, '#9fd0ff').cyl(0.12, 1.4, 0.5, 2.9, 1.2, '#3a3f4a'); [[-1.2, 1.3, 0.8], [1.2, 1.3, 0.8], [-1.3, -1.2, 1.4], [1.3, -1.2, 1.4]].forEach(function(w){ b.add('cyl', w[2], 0.6, w[2], w[0], w[2], w[1], '#2a2c30', 0, 0, PI/2); b.add('cyl', w[2]*0.5, 0.66, w[2]*0.5, w[0], w[2], w[1], '#f2c400', 0, 0, PI/2); }); r = 2.6; }
+      if(o.k === 'tractor' && KC.stamp(b, 'otractor')){ r = 2.6; }
+      else if(o.k === 'ghost' && KC.stamp(b, 'oghost')){ mat = new T.MeshBasicMaterial({vertexColors:true, transparent:true, opacity:0.75}); r = 1.6; }
+      else if(o.k !== 'tractor' && o.k !== 'snowman' && o.k !== 'ghost' && KC.stamp(b, 'ocone')){ r = 0.9; }
+      else if(o.k === 'tractor'){ b.box(1.8, 1.4, 2.6, 0, 1.6, 0.6, '#c8102e').box(2, 1.6, 1.8, 0, 2.3, -1.2, '#c8102e').box(1.7, 1, 1.4, 0, 2.6, -1.2, '#9fd0ff').cyl(0.12, 1.4, 0.5, 2.9, 1.2, '#3a3f4a'); [[-1.2, 1.3, 0.8], [1.2, 1.3, 0.8], [-1.3, -1.2, 1.4], [1.3, -1.2, 1.4]].forEach(function(w){ b.add('cyl', w[2], 0.6, w[2], w[0], w[2], w[1], '#2a2c30', 0, 0, PI/2); b.add('cyl', w[2]*0.5, 0.66, w[2]*0.5, w[0], w[2], w[1], '#f2c400', 0, 0, PI/2); }); r = 2.6; }
       else if(o.k === 'snowman'){ KC.props.snowman(b, 0, 0, 0.8); r = 1.4; }
       else if(o.k === 'ghost'){ b.sph(1.1, 0, 1.9, 0, '#eaf4ff', 1.2, 1).cyl(1.1, 1.2, 0, 1.2, 0, '#eaf4ff').sph(0.16, -0.35, 2.1, 0.95, '#2a2a4a', 1.4, 0.5).sph(0.16, 0.35, 2.1, 0.95, '#2a2a4a', 1.4, 0.5).sph(0.2, 0, 1.7, 1.0, '#2a2a4a', 0.7, 0.5); mat = new T.MeshBasicMaterial({vertexColors:true, transparent:true, opacity:0.75}); r = 1.6; }
       else { b.cone(0.6, 1.4, 0, 0.8, 0, '#ff7a1a').box(1.3, 0.14, 1.3, 0, 0.1, 0, '#ff7a1a').cyl(0.42, 0.25, 0, 0.8, 0, '#ffffff'); r = 0.9; }
@@ -63,13 +66,13 @@
     // hidden token
     var got = KC.load('tokens', {});
     if(tr.token && cfg.def.id && !got[cfg.def.id] && cfg.mode !== 'tt' && !cfg.def.custom){
-      var tb = new KC.Batch(); tb.add('cyl', 1, 0.2, 1, 0, 0, 0, '#ffd23a', PI/2, 0, 0); tb.add('cyl', 0.6, 0.26, 0.6, 0, 0, 0, '#fff2a0', PI/2, 0, 0);
+      var tb = new KC.Batch(); if(!KC.stamp(tb, 'token')){ tb.add('cyl', 1, 0.2, 1, 0, 0, 0, '#ffd23a', PI/2, 0, 0); tb.add('cyl', 0.6, 0.26, 0.6, 0, 0, 0, '#fff2a0', PI/2, 0, 0); }
       var tm = tb.mesh(new T.MeshBasicMaterial({vertexColors:true})), tp = tr.at(tr.token.s, tr.token.d, tr.token.h, tmp); tm.position.copy(tp.p); G.scene.add(tm); G.token = {mesh:tm, x:tp.p.x, y:tp.p.y, z:tp.p.z};
     }
     // battle extras
     if(G.battle === 'coins'){ G.coins = []; G.timeLeft = 90; for(i = 0; i < 14; i++) spawnCoin(G); }
     if(G.battle === 'balloon') G.timeLeft = 180;
-    if(G.battle === 'potato'){ G.potT = 0; var pb = new KC.Batch(); pb.sph(0.7, 0, 0, 0, '#b07a3a', 0.75, 1.2); pb.sph(0.12, 0.3, 0.3, 0.3, '#8a5a2c', 1, 1, true); G.potMesh = pb.mesh(new T.MeshBasicMaterial({vertexColors:true})); G.scene.add(G.potMesh); newPotato(G); }
+    if(G.battle === 'potato'){ G.potT = 0; var pb = new KC.Batch(); if(!KC.stamp(pb, 'potato')){ pb.sph(0.7, 0, 0, 0, '#b07a3a', 0.75, 1.2); pb.sph(0.12, 0.3, 0.3, 0.3, '#8a5a2c', 1, 1, true); } G.potMesh = pb.mesh(new T.MeshBasicMaterial({vertexColors:true})); G.scene.add(G.potMesh); newPotato(G); }
     // time trial: three sodas and the ghost of the best run
     if(cfg.mode === 'tt'){ G.karts[0].item = 'triple'; G.karts[0].itemN = 3; G.rec = []; G.recT = 0;
       if(cfg.ghost && cfg.ghost.d){ var gk = KC.makeKart(cfg.ghost.prof || G.karts[0].prof), gm = new T.MeshLambertMaterial({vertexColors:true, transparent:true, opacity:0.4, depthWrite:false}); gk.body.material = gm; gk.racer.material = gm; gk.wheels.front.concat(gk.wheels.rear).forEach(function(wm){ wm.material = gm; }); if(gk.wheels.glow) gk.wheels.glow.forEach(function(h){ h.visible = false; }); gk.shadow.visible = false; G.scene.add(gk.group); G.ghost = {m:gk, d:cfg.ghost.d}; } }
@@ -134,7 +137,8 @@
     var th = {type:type, owner:k, ttl:type === 'pancake' ? 45 : type === 'chicken' ? 9 : 3.4, arm:0.5, x:k.x, y:k.y, z:k.z, big:false, r:1.6};
     if(o) for(var key in o) th[key] = o[key];
     var b = new KC.Batch();
-    if(type === 'pancake'){ b.cyl(1.3, 0.16, 0, 0.12, 0, '#e8a84a').cyl(1.0, 0.1, 0, 0.22, 0, '#b86a1e').box(0.5, 0.22, 0.5, 0, 0.34, 0, '#ffe066'); }
+    if(KC.stamp(b, type === 'pancake' ? 'pancake' : type === 'bomb' ? 'bomb' : 'chicken', null, 0, 0, 0, 0, type === 'bomb' && th.big ? 1.7 : 1)){}
+    else if(type === 'pancake'){ b.cyl(1.3, 0.16, 0, 0.12, 0, '#e8a84a').cyl(1.0, 0.1, 0, 0.22, 0, '#b86a1e').box(0.5, 0.22, 0.5, 0, 0.34, 0, '#ffe066'); }
     else if(type === 'bomb'){ var s = th.big ? 1.7 : 1; b.sph(0.8*s, 0, 0.8*s, 0, '#6b2f16', 1, 1).sph(0.45*s, 0, 1.35*s, 0, '#d9b27a', 0.5, 1).cyl(0.06, 0.5, 0, 1.75*s, 0, '#f2c400', 0, 0, 0, 'cyl6'); }
     else { b.sph(0.6, 0, 1, 0, '#ffd23a', 1.3, 1).sph(0.4, 0, 1.9, 0.2, '#ffd23a', 1, 1).cone(0.14, 0.4, 0, 1.9, 0.7, '#ff7a1a', PI/2).sph(0.16, 0, 2.3, 0.1, '#e8243a', 1.4, 1, true); }
     th.mesh = b.mesh(); G.scene.add(th.mesh);
@@ -197,7 +201,7 @@
     var tr = G.tr, def = tr.def, tries = 0;
     do { var a = Math.random()*PI*2, r = Math.sqrt(Math.random()); if(x == null || tries){ x = Math.cos(a)*r*(def.r || def.hx)*0.9; z = Math.sin(a)*r*(def.r || def.hz)*0.9; } tries++; } while(tries < 8 && blocked(tr, x, z));
     x = clamp(x, -(def.r || def.hx)*0.9, (def.r || def.hx)*0.9); z = clamp(z, -(def.r || def.hz)*0.9, (def.r || def.hz)*0.9);
-    var b = new KC.Batch(); b.add('cyl', 0.7, 0.14, 0.7, 0, 0, 0, '#ffd23a', PI/2, 0, 0);
+    var b = new KC.Batch(); if(!KC.stamp(b, 'coin')) b.add('cyl', 0.7, 0.14, 0.7, 0, 0, 0, '#ffd23a', PI/2, 0, 0);
     var m = b.mesh(new T.MeshBasicMaterial({vertexColors:true})); m.position.set(x, 1.1, z); G.scene.add(m); G.coins.push({x:x, z:z, m:m});
   }
   function blocked(tr, x, z){ for(var i = 0; i < tr.obs.length; i++){ var o = tr.obs[i]; if(Math.hypot(x - o.x, z - o.z) < o.r + 2) return true; } return false; }

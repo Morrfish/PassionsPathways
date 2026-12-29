@@ -55,11 +55,11 @@ class Part:
         bmesh.ops.create_cone(self.bm, cap_ends=caps, cap_tris=False, segments=seg, radius1=r, radius2=r if r2 is None else r2, depth=h, matrix=xf((x, y, z), rot))
         self._new(n, role); return self
 
-    def box(self, sx, sy, sz, x, y, z, role, rot=None, bevel=0.03):
+    def box(self, sx, sy, sz, x, y, z, role, rot=None, bevel=0.03, seg=2):
         n = self._old(); olde = set(self.bm.edges)
         bmesh.ops.create_cube(self.bm, size=1, matrix=xf((x, y, z), rot, (sx, sy, sz), axis=False))
         if bevel:
-            bmesh.ops.bevel(self.bm, geom=[e for e in self.bm.edges if e not in olde], offset=min(bevel, min(sx, sy, sz)*0.45), segments=2, profile=0.5, affect='EDGES')
+            bmesh.ops.bevel(self.bm, geom=[e for e in self.bm.edges if e not in olde], offset=min(bevel, min(sx, sy, sz)*0.45), segments=seg, profile=0.5, affect='EDGES')
         self._new(n, role); return self
 
     def tube(self, pts, r, role, sides=6, closed=False, caps=True):
@@ -128,6 +128,50 @@ class Part:
             if f.normal.y < 0: f.normal_flip()
         self._paint(faces, role); return self
 
+    def lathe(self, prof, role, n=10, at=(0, 0, 0), rot=None, scale=(1, 1, 1), lobes=None, caps=True):
+        """Spin a profile [(radius, y), ...] round the y axis. role: one role, or one per band. lobes(k) scales the radius at step k."""
+        m = xf(at, rot, scale, axis=False); rings = []; made = []
+        for (r, y) in prof:
+            if r < 1e-6: rings.append([self.bm.verts.new(m @ Vector((0, y, 0)))])
+            else: rings.append([self.bm.verts.new(m @ Vector((math.cos(k/n*math.tau)*r*(lobes(k) if lobes else 1), y, math.sin(k/n*math.tau)*r*(lobes(k) if lobes else 1)))) for k in range(n)])
+        for i in range(len(rings) - 1):
+            A, B = rings[i], rings[i + 1]; faces = []
+            for k in range(n):
+                k2 = (k + 1) % n
+                if len(A) == 1 and len(B) == 1: break
+                if len(A) == 1: f = (A[0], B[k], B[k2])
+                elif len(B) == 1: f = (A[k], B[0], A[k2])
+                else: f = (A[k], B[k], B[k2], A[k2])
+                faces.append(self.bm.faces.new(f))
+            self._paint(faces, role[i] if isinstance(role, (list, tuple)) else role); made += faces
+        if caps:
+            for ring, rv, rl in ((rings[0], False, 0), (rings[-1], True, -1)):
+                if len(ring) > 1:
+                    f = self.bm.faces.new(list(reversed(ring)) if rv else ring); self._paint([f], role[rl] if isinstance(role, (list, tuple)) else role); made.append(f)
+        return self
+
+    def prism(self, pts, z0, z1, role, at=(0, 0, 0), rot=None):
+        """Push a flat outline [(x, y), ...] (anticlockwise seen from +z) from z0 to z1."""
+        m = xf(at, rot, axis=False)
+        A = [self.bm.verts.new(m @ Vector((x, y, z0))) for (x, y) in pts]; B = [self.bm.verts.new(m @ Vector((x, y, z1))) for (x, y) in pts]; n = len(pts)
+        faces = [self.bm.faces.new(B), self.bm.faces.new(list(reversed(A)))]
+        for k in range(n): faces.append(self.bm.faces.new((A[k], A[(k + 1) % n], B[(k + 1) % n], B[k])))
+        self._paint(faces, role); return self
+
+    def slab(self, a, b, z0, z1, thick, role):
+        """A flat board from point a to point b of an outline in (x, y), running from z0 to z1: roofs."""
+        dx, dy = b[0] - a[0], b[1] - a[1]; L = math.hypot(dx, dy)
+        return self.box(L, thick, abs(z1 - z0), (a[0] + b[0])/2, (a[1] + b[1])/2, (z0 + z1)/2, role, rot=(0, 0, math.atan2(dy, dx)), bevel=0)
+
+    def rock(self, r, x, y, z, role, sx=1, sy=1, sz=1, seed=1, sub=2, rough=0.22):
+        """A lumpy boulder with flat faces."""
+        import random
+        rn = random.Random(seed); n = self._old()
+        res = bmesh.ops.create_icosphere(self.bm, subdivisions=sub, radius=r, matrix=xf((x, y, z), None, (sx, sy, sz), axis=False))
+        for v in res['verts']:
+            d = v.co - Vector((x, y, z)); v.co = Vector((x, y, z)) + d*(1 + (rn.random() - 0.5)*2*rough)
+        self._paint([f for f in self.bm.faces if f not in n], role, smooth=False); return self
+
     def blob(self, balls, role, res=0.07, faces=500):
         """Metaballs melted together and turned into a smooth mesh: hair, fur, noodles. balls: (x, y, z, radius)."""
         mb = bpy.data.metaballs.new('mb'); mb.resolution = res; mb.threshold = 0.6
@@ -180,7 +224,7 @@ class Part:
             for v in f.verts:
                 n = Vector((0, 0, 0))
                 for g in v.link_faces:
-                    if g.normal.dot(f.normal) >= lim: n += g.normal*g.calc_area()
+                    if f.smooth and g.smooth and g.normal.dot(f.normal) >= lim: n += g.normal*g.calc_area()
                 n = n.normalized() if n.length > 1e-9 else f.normal
                 key = (v.index, f.material_index, round(n.x, 2), round(n.y, 2), round(n.z, 2))
                 if key not in seen:
@@ -191,10 +235,12 @@ class Part:
     def pack(self, palette):
         """Compact form for the game: int16 positions (1/4096), int8 normals, one palette byte per vertex, uint16 indices."""
         pos, nor, col, idx = self.triangles()
-        assert len(col) < 65536 and all(abs(p) < 7.9 for p in pos), self.name
+        assert len(col) < 65536, self.name
+        big = max([abs(p) for p in pos] + [0.001]); q = 4096
+        while big*q > 32760: q //= 2                                   # big props are stored more coarsely ('q' steps to the metre)
         col = [palette.index(self.roles[c]) for c in col]
         b64 = lambda fmt, a: base64.b64encode(struct.pack('<%d%s' % (len(a), fmt), *a)).decode()
-        return {'p': b64('h', [round(p*4096) for p in pos]), 'n': b64('b', [max(-127, min(127, round(n*127))) for n in nor]),
+        return {'q': q, 'p': b64('h', [round(p*q) for p in pos]), 'n': b64('b', [max(-127, min(127, round(n*127))) for n in nor]),
                 'c': b64('B', col), 'i': b64('H', idx), 'pivot': [round(v, 4) for v in self.pivot], 'tris': len(idx)//3, 'verts': len(col)}
 
     def to_object(self, colors, matrix=None):
