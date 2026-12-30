@@ -37,8 +37,12 @@
     { name: "The Big City Club", sub: "Neon lights and a line outside.", spot: [49.3, 46.6], songs: [17, 18, 19, 20, 21], light: [0x9a4dff, 0x27d3c3], floor: 0x2a2440 },
     { name: "Rock Arena", sub: "Ten thousand tiny lights.", spot: [26.9, 35.3], songs: [22, 23, 24, 25], light: [0x4a8aff, 0xff3f9a], floor: 0x22203a },
     { name: "Moon Base Amphitheater", sub: "Low gravity, high notes.", spot: [49.3, 15], songs: [26, 27, 28, 29, 30], light: [0x27d3c3, 0xb0e8ff], floor: 0x3a4250 },
-    { name: "The Galactic Bowl", sub: "The whole galaxy is watching.", spot: [78.1, 20.5], songs: [31, 32, 33, 34, 35], light: [0xff3f9a, 0x9a4dff], floor: 0x2a1a4a }
+    { name: "The Galactic Bowl", sub: "The whole galaxy is watching.", spot: [78.1, 20.5], songs: [31, 32, 33, 34, 35], light: [0xff3f9a, 0x9a4dff], floor: 0x2a1a4a },
+    // the secret album (Smash Mode, js/smash.js): not a tour stop. It is open only while Smash Mode is unlocked, every
+    // song at once, and it has no story, no encore and nothing to unlock.
+    { name: "Smash Hits", sub: "The secret album: six giant purple and green stompers.", spot: [88, 86], songs: [36, 37, 38, 39, 40, 41], light: [0x8a3ffc, 0x3ddc4a], floor: 0x2a1648, smash: 1 }
   ];
+  KG.TOUR_VENUES = 8;
   KG.venueOf = function (songId) { for (var v = 0; v < KG.VENUES.length; v++) if (KG.VENUES[v].songs.indexOf(songId) >= 0) return v; return 0; };
 
   // ---- the merch table
@@ -119,13 +123,14 @@
   KG.songOpen = function (songId) {
     var v = KG.venueOf(songId), V = KG.VENUES[v];
     if (!KG.venueOpen(v)) return false;
+    if (V.smash) return true;
     if (songId !== V.songs[V.songs.length - 1]) return true;
     for (var i = 0; i < V.songs.length - 1; i++) if (!KG.bestOf(V.songs[i]).stars) return false;   // the encore needs the other songs first
     return true;
   };
   KG.venueDone = function (v) { var s = KG.VENUES[v].songs; return KG.bestOf(s[s.length - 1]).stars > 0; };
-  KG.venueOpen = function (v) { return v === 0 || KG.venueDone(v - 1) || !!KG.Q.all; };
-  KG.totalStars = function () { var n = 0; for (var i = 0; i < KG.Songs.LIST.length; i++) n += KG.bestOf(i).stars; return n; };
+  KG.venueOpen = function (v) { if (KG.VENUES[v].smash) return KG.smashOn(); return v === 0 || KG.venueDone(v - 1) || !!KG.Q.all; };
+  KG.totalStars = function () { var n = 0; for (var i = 0; i < KG.Songs.TOUR; i++) n += KG.bestOf(i).stars; return n; };
   KG.charOpen = function (c) { return c.id === "karah" || !!KG.save.chars[c.id] || !!KG.Q.all; };
   // Rick plays the drums in real life: until he is unlocked as a player he is the band's drummer (behind the kit,
   // not in the line of guitars). Once he is unlocked he steps out front with his guitar and Gus takes the sticks.

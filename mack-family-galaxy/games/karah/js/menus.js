@@ -5,7 +5,7 @@
   var UI = KG.UI = { base: "title", over: null, foc: null };
   var S = KG.save;
   var ctx = { venue: 0, song: 0, mode: "tour", shopTab: 0, speed: 1 };
-  var NAMES = ["title", "main", "map", "venue", "setup", "band", "players", "shop", "jam", "options", "calib", "story", "play", "pause", "results", "popup"];
+  var NAMES = ["title", "main", "map", "venue", "setup", "band", "players", "shop", "jam", "options", "calib", "code", "story", "play", "pause", "results", "popup"];
   var OVER = { pause: 1, results: 1, popup: 1 };
   var render = {}, backTo = {};
 
@@ -100,14 +100,56 @@
   ["map", "players", "shop", "jam", "options"].forEach(function (n) { backTo[n] = function () { if (n === "players" && ctx.fromSetup) { ctx.fromSetup = false; return UI.show("setup"); } UI.show("main"); }; });
   backTo.venue = function () { if (ctx.mode === "quick" || ctx.mode === "band") UI.show("main"); else UI.show("map"); };
   backTo.calib = function () { cal.on = false; UI.show("options"); };
+  backTo.code = function () { UI.show("options"); };
+
+  // ---- Smash Mode (js/smash.js): the secret code screen and the "unlocked" banner
+  var code = { txt: "" }, CODEMAX = 16;
+  function codeOpen() { code.txt = ""; UI.show("code"); }
+  function codeDraw(msg, bad) {
+    var sh = $("codeShow"); sh.textContent = code.txt.replace(/ /g, "\u2423") || "\u00a0";
+    sh.classList.remove("bad"); if (bad) { void sh.offsetWidth; sh.classList.add("bad"); }
+    $("codeMsg").textContent = msg || "Pick the letters, then OK. A keyboard can just type them.";
+  }
+  function codeKey(k) {
+    if (k === "OK") {
+      if (KG.smashCode(code.txt)) { A.sfx("win"); UI.show("main"); smashHello(); return; }
+      A.sfx("no"); code.txt = ""; codeDraw("That is not a secret code. Try again!", true); return;
+    }
+    if (k === "DEL") code.txt = code.txt.slice(0, -1); else if (code.txt.length < CODEMAX) code.txt += k;
+    A.sfx("move"); codeDraw();
+  }
+  render.code = function () {
+    KG.bg($("s-code"), "sprites/bg-menu");
+    var box = $("codeKeys");
+    if (!box.firstChild) {
+      "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").concat(["SPACE", "DEL", "OK"]).forEach(function (k) {
+        var b = el("button", "btn nav" + (k.length > 1 ? " wide" : "") + (k === "OK" ? " gold" : ""), k === "SPACE" ? "Space" : k === "DEL" ? "&larr; Delete" : k);
+        b.onclick = function () { codeKey(k === "SPACE" ? " " : k); };
+        if (k === "A") b.setAttribute("data-first", "");
+        box.appendChild(b);
+      });
+      box.insertBefore(el("span"), box.children[26]);      // 26 letters in rows of nine: fill the last row out
+    }
+    codeDraw();
+  };
+  // the one-time "SMASH MODE UNLOCKED!" banner (again: asked for from the options)
+  function smashHello(again) {
+    if (!KG.smashOn() || (S.smash.seen && !again)) return;
+    if (!again) { if (KG.Q.smash == null) { S.smash.seen = 1; KG.store(); } else S.smash.seen = 1; A.sfx("win"); }
+    UI.popup({ pic: "sprites/smash-cover", round: false, title: "SMASH MODE UNLOCKED!", text: "<b>Smash Hits:</b> a secret album of six giant stompers. Find it in Quick Play, Play Together, and at the purple and green <b>S</b> on the tour map.<br><br>" +
+      "<b>The Smash Guitar:</b> purple, with green strings, for any player. Switch it on in Players or before a song, and <b>Star Power never runs out</b>.",
+      buttons: [{ label: "SMASH!", fn: function () { UI.show(again ? "options" : "main"); } }] });
+  }
+  UI.smashHello = smashHello; UI.codeKey = codeKey;
 
   render.title = function () {
     KG.bg($("s-title"), "sprites/banner");
     if (!$("titleLogo").firstChild) $("titleLogo").appendChild(KG.has("sprites/logo") ? KG.img("sprites/logo", "logo", "Karah and the Cosmic Low End") : el("h1", "", "KARAH and the Cosmic Low End"));
     $("btnStart").textContent = KG.totalStars() ? "Keep rocking!" : "Start the tour!";
   };
-  $("btnStart").onclick = function () { A.init(); A.sfx("ok"); UI.show("main"); };
+  $("btnStart").onclick = function () { A.init(); A.sfx("ok"); UI.show("main"); smashHello(); };
   render.main = function () {
+    KG.smashRefresh();
     KG.bg($("s-main"), "sprites/bg-menu");
     if (!$("mainLogo").firstChild && KG.has("sprites/logo")) $("mainLogo").appendChild(KG.img("sprites/logo", "logo", ""));
     $("mainStats").innerHTML = '<div class="wallet">' + KG.imgHTML("sprites/hud-pick", "", "") + KG.fmt(S.picks) + '</div><div class="wallet">' + KG.imgHTML("sprites/hud-star", "", "") + KG.totalStars() + " / " + KG.Songs.LIST.length * 5 +
@@ -121,12 +163,13 @@
     var pic = $("mapPic"); KG.bg(pic, "sprites/map"); pic.innerHTML = "";
     $("mapStars").innerHTML = KG.imgHTML("sprites/hud-star", "", "") + KG.totalStars() + " stars";
     ctx.mode = "tour";
-    var cur = 0; KG.VENUES.forEach(function (V, v) { if (KG.venueOpen(v)) cur = v; });
-    mapSel = Math.min(S.venue, cur);
+    var cur = 0; KG.VENUES.forEach(function (V, v) { if (!V.smash && KG.venueOpen(v)) cur = v; });
+    mapSel = KG.VENUES[S.venue] && KG.VENUES[S.venue].smash && KG.smashOn() ? S.venue : Math.min(S.venue, cur);
     KG.VENUES.forEach(function (V, v) {
-      var open = KG.venueOpen(v), b = el("button", "spot nav" + (open ? "" : " lock") + (KG.venueDone(v) ? " done" : "") + (v === cur ? " cur" : ""));
+      if (V.smash && !KG.smashOn()) return;                    // the secret album: on the map only once Smash Mode is unlocked
+      var open = KG.venueOpen(v), b = el("button", "spot nav" + (open ? "" : " lock") + (KG.venueDone(v) && !V.smash ? " done" : "") + (v === cur ? " cur" : "") + (V.smash ? " smash" : ""));
       b.style.left = V.spot[0] + "%"; b.style.top = V.spot[1] + "%";
-      b.innerHTML = open ? String(v + 1) : KG.imgHTML("sprites/ico-lock", "", "X");
+      b.innerHTML = V.smash ? "S" : open ? String(v + 1) : KG.imgHTML("sprites/ico-lock", "", "X");
       b.setAttribute("aria-label", V.name);
       b._onfocus = function () { mapSel = v; mapInfo(); };
       b.onclick = function () { mapSel = v; mapInfo(); if (open) { A.sfx("ok"); openVenue(v); } else A.sfx("no"); };
@@ -138,6 +181,7 @@
   function mapInfo() {
     var V = KG.VENUES[mapSel], open = KG.venueOpen(mapSel), n = 0;
     V.songs.forEach(function (s) { n += KG.bestOf(s).stars; });
+    if (V.smash) $("mapName").innerHTML = V.name + KG.smashTag(); else
     $("mapName").textContent = (mapSel + 1) + ". " + V.name;
     $("mapSub").textContent = open ? V.sub + "  " + n + " of " + V.songs.length * 5 + " stars" : "Finish the encore at " + KG.VENUES[mapSel - 1].name + " to open this stop.";
     $("mapGo").disabled = !open; $("mapGo").classList.toggle("off", !open);
@@ -145,7 +189,7 @@
   $("mapGo").onclick = function () { if (KG.venueOpen(mapSel)) { A.sfx("ok"); openVenue(mapSel); } };
   function openVenue(v) {
     ctx.venue = v; ctx.mode = "tour"; S.venue = v; KG.store();
-    var sm = KG.STORYMAP[v];
+    var sm = KG.STORYMAP[v] || {};
     if (sm.in && !S.seen[sm.in]) return story(sm.in, function () { UI.show("venue"); });
     UI.show("venue");
   }
@@ -156,17 +200,18 @@
     KG.bg($("s-venue"), "sprites/bg-menu");
     $("venueName").textContent = band ? "Play Together" : quick ? "Quick Play" : V.name;
     wallet("venueWallet");
-    KG.bg($("venuePic"), quick ? "sprites/banner" : "sprites/venue-0" + (ctx.venue + 1));
-    $("venueSay").textContent = band ? "Pick a song for the whole band: 1 to 4 players, each on their own instrument. Band stars are kept apart from your solo stars. Bass duels are for one player." : quick ? "Any song you have opened, any player, any level." : V.sub + " Play every song to open the " + (KG.Songs.LIST[V.songs[V.songs.length - 1]].duel ? "bass duel." : "encore.");
+    KG.bg($("venuePic"), quick ? "sprites/banner" : V.smash ? "sprites/smash-cover" : "sprites/venue-0" + (ctx.venue + 1));
+    $("venueSay").textContent = !quick && V.smash ? V.sub + " Every song is open. Switch on the Smash Guitar (Players, or before a song) for Star Power that never runs out." : band ? "Pick a song for the whole band: 1 to 4 players, each on their own instrument. Band stars are kept apart from your solo stars. Bass duels are for one player." : quick ? "Any song you have opened, any player, any level." : V.sub + " Play every song to open the " + (KG.Songs.LIST[V.songs[V.songs.length - 1]].duel ? "bass duel." : "encore.");
     list.innerHTML = "";
     var vs = quick ? KG.VENUES.map(function (x, i) { return i; }).filter(KG.venueOpen) : [ctx.venue], firstNew = null;
     vs.forEach(function (v) {
       var VV = KG.VENUES[v];
-      if (quick) list.appendChild(el("div", "lbl", (v + 1) + ". " + VV.name));
+      if (quick) list.appendChild(VV.smash ? el("div", "lbl smlbl", VV.name + KG.smashTag("SMASH ALBUM")) : el("div", "lbl", (v + 1) + ". " + VV.name));
       VV.songs.forEach(function (id, i) {
         var s = KG.Songs.LIST[id], open = KG.songOpen(id) && !(band && s.duel), best = band ? KG.bandBestOf(id) : KG.bestOf(id), last = i === VV.songs.length - 1;
-        var r = el("button", "row nav" + (open ? "" : " lock") + (s.duel ? " boss" : ""));
-        r.innerHTML = (s.duel ? KG.imgHTML("sprites/face-" + s.duel, "", "") : "") + '<div class="t"><b>' + s.t + "</b><small>" + (s.duel ? "Bass duel against " + KG.char(s.duel).name : (last ? "Encore: " : "") + KG.Songs.STYLES[s.st].name) +
+        var r = el("button", "row nav" + (open ? "" : " lock") + (s.duel ? " boss" : "") + (s.smash ? " smrow" : ""));
+        if (VV.smash) last = false;                              // the secret album has no encore
+        r.innerHTML = (s.duel ? KG.imgHTML("sprites/face-" + s.duel, "", "") : "") + '<div class="t"><b>' + s.t + (s.smash ? KG.smashTag() : "") + "</b><small>" + (s.duel ? "Bass duel against " + KG.char(s.duel).name : (last ? "Encore: " : "") + KG.Songs.STYLES[s.st].name) +
           (open ? "" : band && s.duel ? " (one player only)" : " (play the other songs first)") + "</small></div>" + (open ? stars(best.stars, best.gold) : KG.imgHTML("sprites/ico-lock", "", "locked"));
         var im = r.querySelector("img"); if (im && s.duel) { im.style.width = im.style.height = "44px"; im.style.borderRadius = "50%"; }
         var lk = r.querySelector(":scope > img:last-child"); if (lk && !open) lk.style.width = "30px";
@@ -183,7 +228,9 @@
     KG.bg($("s-setup"), "sprites/venue-0" + (KG.venueOf(ctx.song) + 1));
     $("setupTitle").textContent = s.t;
     $("setupFace").innerHTML = KG.imgHTML("sprites/face-" + ch.id, "", ch.name);
-    $("setupWho").textContent = ch.name; $("setupInst").textContent = "on " + ch.inst + (s.duel ? "  -  bass duel!" : "");
+    $("setupWho").textContent = ch.name; $("setupInst").textContent = "on " + (KG.smashSkin() ? "the Smash Guitar (" + ch.inst + ")" : ch.inst) + (s.duel ? "  -  bass duel!" : "");
+    $("setupSmash").style.display = KG.smashOn() ? "" : "none";
+    $("setupSmash").innerHTML = "Smash Guitar: " + (KG.smashSkin() ? "ON" : "off") + "<small>&nbsp;purple and green, Star Power never runs out</small>"; $("setupSmash").classList.toggle("sel", KG.smashSkin());
     var d = $("setupDiff"); d.innerHTML = "";
     KG.DIFFS.forEach(function (D, i) {
       var b = el("button", "btn sm nav" + (i === S.diff ? " sel" : ""), D.name + "<small>" + D.note + "</small>");
@@ -203,12 +250,15 @@
   backTo.band = function () { if (KG.Together) KG.Together.leave(); UI.show(ctx.bandFrom === "setup" ? "setup" : "venue"); };
   render.band = function () { if (KG.Together) KG.Together.render(); };
   function keep(fn, parent, idx) { fn(); var k = parent.children[idx]; if (k) setFocus(k, true); }
+  function smashToggle() { if (!KG.smashOn()) return; S.smash.skin = S.smash.skin ? 0 : 1; KG.store(); A.sfx(S.smash.skin ? "buy" : "move"); if (KG.Phone && KG.Phone.relayout) KG.Phone.relayout(); }
+  $("setupSmash").onclick = function () { smashToggle(); render.setup(); setFocus($("setupSmash"), true); };
+  $("plSmash").onclick = function () { smashToggle(); render.players(); setFocus($("plSmash"), true); };
   $("setupNofail").onclick = function () { S.nofail = !S.nofail; KG.store(); A.sfx("move"); render.setup(); setFocus($("setupNofail"), true); };
   $("setupSpeed").onclick = function () { ctx.speed = ctx.speed === 1 ? 0.75 : ctx.speed === 0.75 ? 0.5 : 1; A.sfx("move"); render.setup(); setFocus($("setupSpeed"), true); };
   $("setupChange").onclick = function () { ctx.fromSetup = true; A.sfx("ok"); UI.show("players"); };
   $("setupPlay").onclick = function () { A.sfx("ok"); playSong(); };
   function playSong() {
-    var s = KG.Songs.LIST[ctx.song], v = KG.venueOf(ctx.song), sm = KG.STORYMAP[v];
+    var s = KG.Songs.LIST[ctx.song], v = KG.venueOf(ctx.song), sm = KG.STORYMAP[v] || {};
     var begin = function () {
       if (!S.seen.help) { S.seen.help = 1; KG.store(); return UI.popup({ pic: "sprites/pose-play", round: false, title: "How to play", text: helpShort(), buttons: [{ label: "Got it!", fn: begin }] }); }
       G.start({ song: ctx.song, mode: ctx.mode, speed: ctx.speed });
@@ -243,6 +293,8 @@
       if (c.id === S.char) b.setAttribute("data-first", "");
       g.appendChild(b);
     });
+    var sb = $("plSmash"); sb.style.display = KG.smashOn() ? "flex" : "none";
+    sb.innerHTML = KG.imgHTML("sprites/smash-guitar", "", "") + "<span>Smash Guitar: " + (KG.smashSkin() ? "ON" : "off") + KG.smashTag() + "<br><small>Any player. Purple and green, and Star Power never runs out.</small></span>"; sb.classList.toggle("sel", KG.smashSkin());
     playerDetail();
   };
   function playerDetail() {
@@ -250,7 +302,10 @@
     var pic = c.id === "karah" ? "sprites/bass-" + S.bass : c.rival ? null : "sprites/inst-" + c.id;
     var how = c.rival ? "Win the bass duel at " + KG.VENUES[c.unlock].name + "." : "Finish the encore at " + KG.VENUES[c.unlock || 0].name + ".";
     d.innerHTML = (pic && (open || !c.rival) ? KG.imgHTML(pic, "big", c.inst) : KG.imgHTML("sprites/face-" + (open ? c.id : "mystery"), "big", "")) +
-      "<h3>" + (open || !c.rival ? c.name : "Secret player") + "</h3><div class='say'>" + (open ? "<b>" + c.inst + "</b><br>" + c.blurb + "<br><small>Plays the " + (c.part === "bass" ? "bass line" : c.part === "lead" ? "lead tune" : "chords") + (c.part === "bass" ? " (Groove up to x6)" : " (up to x4)") + "</small>" : c.drums ? "<b>On drums for now.</b> " + how + " Then he steps out front with his guitar." : "<b>Locked.</b> " + how) + "</div>";
+      "<h3>" + (open || !c.rival ? c.name : "Secret player") + "</h3><div class='say'>" + (open ? "<b>" + c.inst + "</b><br>" + c.blurb + "<br><small>Plays the " + (c.part === "bass" ? "bass line" : c.part === "lead" ? "lead tune" : "chords") + (c.part === "bass" ? " (Groove up to x6)" : " (up to x4)") + "</small>" + (KG.smashSkin() ? "<br><small>" + KG.smashTag("SMASH GUITAR") + " on: unlimited Star Power</small>" : "") : c.drums ? "<b>On drums for now.</b> " + how + " Then he steps out front with his guitar." : "<b>Locked.</b> " + how) + "</div>";
+    // with the Smash Guitar on, the picture is the player's own instrument in purple and green
+    var big = d.querySelector("img.big");
+    if (KG.smashSkin() && open && pic && big && KG.has(pic)) { var cv = KG.recolor(KG.src(pic), "inst"); cv.className = "big"; big.parentNode.replaceChild(cv, big); }
   }
 
   // ---- merch table
@@ -334,6 +389,8 @@
     }
     row("No-Fail kid mode", "The song never stops early", S.nofail ? "On" : "Off", function () { S.nofail = !S.nofail; KG.store(); });
     row("Band name", "", KG.BANDS[S.band % KG.BANDS.length], function () { S.band = (S.band + 1) % KG.BANDS.length; KG.store(); });
+    if (KG.smashOn()) row("Smash Mode" + KG.smashTag("UNLOCKED"), "The Smash Hits album and the Smash Guitar", "What is it?", function () { smashHello(true); });
+    else row("Secret code", "Know a secret code? Type it in here", "Enter", function () { codeOpen(); });
     row("Erase my saved game", "Start over from the garage", "Erase", function () {
       UI.popup({ pic: "sprites/mood-oops", title: "Erase everything?", text: "All stars, picks and unlocked players will be gone.", buttons: [{ label: "No, keep it", fn: function () { UI.show("options"); } }, { label: "Yes, erase", fn: function () { KG.resetSave(); S = KG.save; A.setSound(true); UI.show("title"); } }] });
     });
@@ -344,6 +401,7 @@
       "<b>Touch</b><span>Tap the lanes at the bottom. Tap the round Star Power button when it glows.</span>" +
       (KG.Phone && KG.Phone.ok ? "<b>Phone</b><span>Pick \"Use your phone as the bass\", then open the address shown on your phone and type the 4 letters. The phone shows the strings: tap or strum a string to play its lane, keep your finger on it for a long gem, or use the colored buttons under the strings. Tap Star Power when it glows. In the menus the phone is a small controller.</span>" : "") +
       "<b>Guitar</b><span>Pick \"Guitar controller\" on the left: Green, Red, Yellow, Blue, Orange are the lanes. Select: Star Power.</span>" +
+      (KG.smashOn() ? "<b>Smash</b><span>Smash Mode is unlocked! The Smash Hits album is in Quick Play, Play Together and at the purple and green S on the tour map. Switch the Smash Guitar on in Players or before a song (in Play Together every player has their own switch): Star Power is on for the whole song, and its button sets off a Mega Smash. Scores made with it are kept as Smash scores, apart from your ordinary best scores.</span>" : "") +
       "<b>Together</b><span>\"Play Together\" on the main menu: 1 to 4 players, each with their own highway, player and instrument. Join with a keyboard (A S D F G, and a second player on J K L ; '), a controller, a phone, or by tapping. Everybody shares the crowd meter. Fire Star Power at the same time as a band-mate for Band Power!</span></div></div>";
   };
 
@@ -433,7 +491,7 @@
       return UI.show("results");
     }
     var pct = Math.round(r.pct * 100), lost = r.why === "fail" || !r.won;
-    $("resStats").innerHTML = "<span>Score</span><b>" + KG.fmt(r.score) + "</b><span>Notes hit</span><b>" + r.hits + " of " + r.total + " (" + pct + "%)</b><span>Best run</span><b>" + r.best + " in a row</b>" +
+    $("resStats").innerHTML = "<span>" + (r.smash ? "Smash score" + KG.smashTag() : "Score") + "</span><b>" + KG.fmt(r.score) + "</b><span>Notes hit</span><b>" + r.hits + " of " + r.total + " (" + pct + "%)</b><span>Best run</span><b>" + r.best + " in a row</b>" +
       (r.rival ? "<span>" + KG.char(r.rival).name + "</span><b>" + KG.fmt(r.rivalScore) + "</b>" : "") + (r.picks ? "<span>Picks earned</span><b>+" + r.picks + "</b>" : "");
     if (lost) {
       $("resTitle").textContent = r.why === "fail" ? "The crowd wandered off..." : KG.char(r.rival).name + " wins this round!";
@@ -447,7 +505,7 @@
       $("resTitle").textContent = r.rival ? "You won the bass duel!" : r.gold ? "PERFECT! Every single note!" : r.stars >= 4 ? "You rocked it!" : r.stars >= 3 ? "Great show!" : "Song finished!";
       $("resStars").innerHTML = stars(r.stars, r.gold); $("resStars").className = "stars" + (r.gold ? " gold" : "");
       $("resPose").innerHTML = KG.imgHTML(r.ch.id === "karah" ? (r.stars >= 4 ? "sprites/pose-victory" : "sprites/pose-power") : "sprites/face-" + r.ch.id, "pose", "");
-      $("resSay").textContent = r.practice ? "Practice run: play at full speed to earn stars and picks." : r.gold ? "Gold stars! Not one note missed." : r.newBest ? "A new best score!" : r.stars < 3 ? "Hit more notes for more stars. 3 stars at 70%." : "The crowd loved it.";
+      $("resSay").textContent = r.practice ? "Practice run: play at full speed to earn stars and picks." : r.gold ? "Gold stars! Not one note missed." : r.smash ? (r.newBest ? "A new best Smash score! " : "") + "Smash Guitar scores are kept apart from your ordinary best scores." : r.newBest ? "A new best score!" : r.stars < 3 ? "Hit more notes for more stars. 3 stars at 70%." : "The crowd loved it.";
       B("Next", function () { afterWin(r); }, true);
       B("Play again", again());
     }
@@ -461,6 +519,7 @@
   }
   function afterWin(r) {
     if (r.o.mode === "jam") return UI.show("jam");
+    if (KG.VENUES[KG.venueOf(r.song.id)].smash) return UI.show("venue");          // the secret album: no encore, no story, nothing to unlock
     var v = KG.venueOf(r.song.id), V = KG.VENUES[v], last = r.song.id === V.songs[V.songs.length - 1], fresh = syncUnlocks(), sm = KG.STORYMAP[v];
     if (!last || !KG.venueDone(v)) {
       // when this was the last ordinary song, say that the encore is open
@@ -506,7 +565,7 @@
   function menuMusic() {
     if (!A.ready || G.on || UI.base === "play" || cal.on || UI.base === "calib") return;
     if (A.songLen() && A.songTime() < A.songLen() + 0.5) return;
-    var open = []; KG.Songs.LIST.forEach(function (s) { if (KG.bestOf(s.id).stars || s.id < 3) open.push(s); });
+    var open = []; KG.Songs.LIST.forEach(function (s) { if ((KG.bestOf(s.id).stars || s.id < 3) && (!s.smash || KG.smashOn())) open.push(s); });
     musicIdx = (musicIdx + 1 + Math.floor(Math.random() * 2)) % open.length;
     A.startSong(KG.Songs.build(open[musicIdx], {}), { auto: true, part: null, vol: 0.32, noCount: true });
   }
@@ -527,6 +586,11 @@
       return;
     }
     if (cal.on && (k === " " || k === "Enter" || k in LKEYS)) { if (!e.repeat) calTap(); e.preventDefault(); return; }
+    if (UI.base === "code" && !UI.over) {                       // the secret code: letters type, Backspace rubs out, Enter is OK
+      // (typing puts the highlight on OK, so Enter then sends the code; with the arrows, Enter picks the lit letter)
+      var typed = /^[a-z]$/.test(k) ? k.toUpperCase() : k === " " ? " " : k === "Backspace" ? "DEL" : null;
+      if (typed) { codeKey(typed); setFocus($("codeKeys").lastChild, true); e.preventDefault(); return; }
+    }
     if (k === "ArrowUp" || k === "w") UI.move(0, -1); else if (k === "ArrowDown") UI.move(0, 1); else if (k === "ArrowLeft") UI.move(-1, 0); else if (k === "ArrowRight") UI.move(1, 0);
     else if (k === "Enter" || k === " ") { if (!e.repeat) { if (UI.foc && UI.foc.tagName === "A") return; UI.ok(); } }
     else if (k === "Escape" || k === "Backspace") UI.back();

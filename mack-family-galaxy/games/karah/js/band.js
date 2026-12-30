@@ -75,7 +75,10 @@
     if (m.star) { m.pool = flat(poolTex, H * 1.5, H * 0.5, T.AdditiveBlending); m.pool.position.y = 0.008; m.pool.material.opacity = 0.5; m.root.add(m.pool); }
     m.root.add(m.rig);
     if (id === "karah") m.reach = 0.56;
-    var F = D.fam[id], hand, L, a, n, PS = poseSet(id);
+    // o.smash: the Smash Guitar. The player is built from the cut-out pieces (not the whole drawn poses), because there
+    // the instrument is a picture of its own, and that picture is swapped for its purple and green copy.
+    var smash = !!o.smash && !!KG.Stage.smashInst, sn = function (name) { return smash ? KG.Stage.smashInst(name) : name; };
+    var F = D.fam[id], hand, L, a, n, PS = smash ? null : poseSet(id);
     m.rival = id !== "karah" && !F;
     if (PS) {
       m.type = "pose"; m.pre = PS.px; m.P = PS.P; m.body = pic(m, m.pre + "play", 1, 1, 0); m.rig.add(m.body);
@@ -92,7 +95,7 @@
       m.body = pic(m, "tex/k-outfit-" + KG.save.outfit, O.w * H, H, 0); m.body.position.set((O.w / 2 - O.fx) * H, H / 2, 0); m.rig.add(m.body);
       if (hairTint()) { m.hair = pic(m, "tex/k-outfit-" + KG.save.outfit + "-hair", O.w * H, H, 0.5); m.hair.position.copy(m.body.position); m.hair.position.z = 0.5 * STEP; m.hair.material.userData.tint = hairTint(); m.rig.add(m.hair); }
       L = 0.66 * H; hand = [O.hand[0] * H, O.hand[1] * H];
-      m.inst = pic(m, bn, bi.w * L, L, 1); instAt(m.inst, hand, L, 0.52, -0.02 * H); m.rig.add(m.inst); m.instRot = m.inst.rotation.z;
+      m.inst = pic(m, sn(bn), bi.w * L, L, 1); instAt(m.inst, hand, L, 0.52, -0.02 * H); m.rig.add(m.inst); m.instRot = m.inst.rotation.z;
       if (O.arm) { m.armL = limb(m, "tex/k-arm-" + KG.save.outfit, O.arm, H, 2, null); m.rig.add(m.armL); m.armBase = 0; m.armSwing = 0.5; }
       m.w = 0.75;
       // the drawn cheer and "oops" of this outfit (empty hands; the bass stays where it hangs)
@@ -102,7 +105,7 @@
       m.type = "fam";
       m.body = pic(m, "tex/band-" + id, F.w * H, H, 0); m.body.position.y = H / 2; m.rig.add(m.body);
       a = F.inst; n = D.inst["inst-" + id] || { w: 0.6 };
-      m.inst = pic(m, "tex/inst-" + id, n.w * a.h * H, a.h * H, 1); m.inst.position.x = a.at[0] * H; m.inst.position.y = a.at[1] * H; m.inst.rotation.z = a.rot; m.rig.add(m.inst); m.instRot = a.rot;
+      m.inst = pic(m, sn("tex/inst-" + id), n.w * a.h * H, a.h * H, 1); m.inst.position.x = a.at[0] * H; m.inst.position.y = a.at[1] * H; m.inst.rotation.z = a.rot; m.rig.add(m.inst); m.instRot = a.rot;
       m.armR = limb(m, "tex/band-" + id + "-ar", F.arms.R, H, 2, F.arms.R.rest); m.armR.rotation.z = F.arms.R.play; m.fretBase = F.arms.R.play; m.rig.add(m.armR);
       m.armL = limb(m, "tex/band-" + id + "-al", F.arms.L, H, 3, F.arms.L.rest); m.armBase = F.arms.L.play; m.armL.rotation.z = m.armBase; m.armSwing = 1; m.rig.add(m.armL);
       m.reach = { rick: 0.66, courtnee: 0.6, oliver: 0.56, eli: 0.56 }[id] || 0.52;   // how far the neck sticks out, in body heights
@@ -114,7 +117,7 @@
       m.type = "rival";
       m.body = pic(m, "tex/rival-" + id, R.w * H, H, 0); m.body.position.y = H / 2; m.rig.add(m.body);
       n = D.inst["inst-" + id] || { w: 0.5 }; L = H * (id === "gremlin" ? 0.78 : 0.62);
-      m.inst = pic(m, "tex/inst-" + id, n.w * L, L, 1); instAt(m.inst, [-0.02 * H, (id === "gremlin" ? 0.3 : 0.36) * H], L, 0.5); m.rig.add(m.inst); m.instRot = m.inst.rotation.z;
+      m.inst = pic(m, sn("tex/inst-" + id), n.w * L, L, 1); instAt(m.inst, [-0.02 * H, (id === "gremlin" ? 0.3 : 0.36) * H], L, 0.5); m.rig.add(m.inst); m.instRot = m.inst.rotation.z;
       m.w = Math.max(0.8, R.w);
     }
     // how far the picture reaches behind (l) and in front (r, the neck side) of the feet, in body heights: the stage uses it to seat everybody

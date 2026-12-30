@@ -47,7 +47,9 @@
       i: i, ch: ch, part: part, diff: diff, D: D, lanes: D.lanes, chart: [], first: 0, missFrom: 0, score: 0, streak: 0, best: 0, hits: 0, misses: 0, total: 0,
       mult: 1, groove: 0, sp: false, spFill: 0, spAt: -99, phraseBad: {}, whammy: 0, pressed: [false, false, false, false, false], hold: [null, null, null, null, null],
       dev: opt.dev || { type: "all" }, name: opt.name || ch.name, color: opt.color || G.PCOLORS[i % 4], mirror: !!opt.mirror,
-      nerve: 0.6, out: false, outUntil: 0, away: false, off: 0, perfect: 0, sumAbs: 0, stars: 0, saves: 0, judgeT: 0, shift: false
+      nerve: 0.6, out: false, outUntil: 0, away: false, off: 0, perfect: 0, sumAbs: 0, stars: 0, saves: 0, judgeT: 0, shift: false,
+      // Smash Mode: the purple and green Smash Guitar. Its Star Power never runs out.
+      smash: !!opt.smash && KG.smashOn(), cols: opt.smash && KG.smashOn() ? KG.SMASH.lanes : KG.LANE_COLORS
     };
   }
   // the old names (g.score, g.lanes, g.chart...) still work: they are the first player's
@@ -59,10 +61,10 @@
   // o: { song (index) | jam (saved jam) | free (jam room set-up), mode: "tour"|"quick"|"jam"|"band", diff, speed, nofail,
   //      band: { players: [{ char, diff, dev, name, color, mirror }] } }
   G.start = function (o) {
-    var band = !!(o.band && o.band.players && o.band.players.length), list = band ? o.band.players : [{ char: KG.save.char, diff: o.diff == null ? KG.save.diff : o.diff }];
+    var band = !!(o.band && o.band.players && o.band.players.length), list = band ? o.band.players : [{ char: KG.save.char, diff: o.diff == null ? KG.save.diff : o.diff, smash: KG.smashSkin() }];
     var song, built, players = [], speed = o.speed || 1, k = 1 / speed, i;
     if (o.free || o.jam) {
-      var j = o.free || o.jam, P0 = mkPlayer(0, KG.char(KG.save.char), "bass", list[0].diff, {});
+      var j = o.free || o.jam, P0 = mkPlayer(0, KG.char(KG.save.char), "bass", list[0].diff, { smash: list[0].smash });
       song = { id: 90 + j.st, t: o.free ? "Jam Room" : j.name, st: KG.JAMSTYLES[j.st].st, bpm: KG.JAMSTYLES[j.st].bpm, key: 4, mode: "min", A: "i i bVII i", B: "bVI bVII i i", C: "bVI bVII i i", form: "AABAABAB" };
       built = KG.Songs.build(song, {}); P0.lanes = 5;
       built.parts.bass = (o.jam ? j.notes : []).map(function (n) { return { b: n[0], d: Math.max(0.25, n[2]), p: jamPitch(n[1]), chart: true, lane: n[1] }; });
@@ -87,7 +89,8 @@
     g = G.cur = {
       o: o, song: song, built: built, players: players, band: band, speed: speed, spb: built.spb * k,
       rock: 0.6, nofail: o.nofail == null ? KG.save.nofail : o.nofail, rival: band ? null : song.duel || null, rivalScore: 0, venue: venue, done: false, tv: -9, energy: 0.5, rec: [], recDown: [],
-      len: built.beats * built.spb * k, judgeT: 0, turn: "you", free: !!o.free, fogT: 4, sync: false, bandPower: false, bpCount: 0, bpAt: -99, pausedBy: null
+      len: built.beats * built.spb * k, judgeT: 0, turn: "you", free: !!o.free, fogT: 4, sync: false, bandPower: false, bpCount: 0, bpAt: -99, pausedBy: null,
+      anySmash: !o.free && players.some(function (P) { return P.smash; })
     };
     alias(g);
     if (g.rival) {
@@ -103,9 +106,11 @@
     hudCache = {};
     KG.bg($("venueBg"), "sprites/venue-0" + (venue + 1));
     St.setVenue(venue);
-    St.setBand(band ? { players: players.map(function (P) { return P.ch.id; }) } : { player: players[0].ch.id, rival: g.rival }); St.anim("Play");
+    var sm = players.map(function (P) { return P.smash; });
+    St.setBand(band ? { players: players.map(function (P) { return P.ch.id; }), smash: sm } : { player: players[0].ch.id, rival: g.rival, smash: sm }); St.anim("Play");
     St.setViews(players.length);
-    players.forEach(function (P, i) { St.setHighway(P.lanes, KG.save.skin, !!P.ch.keys, i); });
+    players.forEach(function (P, i) { St.setHighway(P.lanes, KG.save.skin, !!P.ch.keys, i, P.smash); });
+    $("hud").classList.toggle("smash", !band && players[0].smash && !o.free);
     $("hud").classList.toggle("band", band); document.body.classList.toggle("bandmode", band);
     St.resize();
     A.init();
@@ -136,7 +141,7 @@
     $("hudSpeed").style.display = g.speed < 1 ? "" : "none"; $("hudSpeed").textContent = "Practice " + Math.round(g.speed * 100) + "%";
     if (g.band) return buildBandHud();
     for (var i = 0; i < P0.lanes; i++) {
-      var p = KG.el("button", "pad"); p.dataset.lane = i; p.style.setProperty("--c", KG.LANE_COLORS[i]);
+      var p = KG.el("button", "pad"); p.dataset.lane = i; p.style.setProperty("--c", P0.cols[i]);
       p.innerHTML = '<span class="k kb">' + names.kb[i] + '</span><span class="k gp">' + names.pad[i] + "</span>";
       p.tabIndex = -1; pads.appendChild(p);
     }
@@ -149,11 +154,12 @@
     g.players.forEach(function (P, i) {
       var e = KG.el("div", "bp"), labels = G.devLanes(P.dev, P.lanes), h = "";
       e.style.setProperty("--c", P.color);
-      for (var l = 0; l < P.lanes; l++) h += '<button class="pad" tabindex="-1" data-p="' + i + '" data-lane="' + l + '" style="--c:' + KG.LANE_COLORS[l] + '">' + (labels[l] ? '<span class="k">' + labels[l] + "</span>" : "") + "</button>";
+      for (var l = 0; l < P.lanes; l++) h += '<button class="pad" tabindex="-1" data-p="' + i + '" data-lane="' + l + '" style="--c:' + P.cols[l] + '">' + (labels[l] ? '<span class="k">' + labels[l] + "</span>" : "") + "</button>";
       e.innerHTML = '<div class="bh"><span class="f">' + KG.imgHTML("sprites/face-" + P.ch.id, "", "") + '</span><div class="s"><b class="nm"></b><i class="sc">0</i></div><span class="mx">x1</span></div>' +
         '<button class="sb" tabindex="-1" data-p="' + i + '"><span class="bar"><i></i></span><em>' + G.devStar(P.dev) + '</em></button><div class="st"></div><div class="jd"></div><div class="wt"></div><div class="pads">' + h + "</div>";
       e.querySelector(".nm").textContent = "P" + (i + 1) + " " + P.name;
       if (P.dev.type === "touch") e.classList.add("touch");
+      if (P.smash) e.classList.add("smash");
       box.appendChild(e);
       P.el = { root: e, sc: e.querySelector(".sc"), m: e.querySelector(".mx"), st: e.querySelector(".st"), jd: e.querySelector(".jd"), wt: e.querySelector(".wt"), sp: e.querySelector(".sb i"), sb: e.querySelector(".sb"), pads: e.querySelector(".pads") };
       P.hud = {};
@@ -223,19 +229,22 @@
   G.now = function () { return A.songTime() - A.latency() - KG.save.calib / 1000; };
   G.star = function (pi) {
     var P = g ? g.players[pi || 0] : null;
-    if (!G.on || G.paused || !P || P.sp || P.spFill < 0.5 || g.free || P.away || P.out) return;
+    if (!G.on || G.paused || !P || g.free || P.away || P.out) return;
+    // the Smash Guitar's Star Power is always on: its button sets off the show again (at most every few seconds)
+    if (P.smash) { if (g.tv < 0 || g.tv - P.spAt < 4) return; }
+    else if (P.sp || P.spFill < 0.5) return;
     P.sp = true; P.spAt = g.tv; P.stars++; A.sfx("star"); A.sfx("cheer", 1); if (G.onStar) G.onStar(g, P.i);
-    St.show(P.ch.fx, 4); if (KG.save.fx.confetti) St.show("tex/fx-confetti", 3);
-    if (!g.band) { $("spHint").classList.remove("on"); banner("STAR POWER!", "sp"); return; }
+    St.show(P.ch.fx, 4); if (P.smash) St.show("tex/fx-smash", 3); if (KG.save.fx.confetti) St.show("tex/fx-confetti", 3);
+    if (!g.band) { $("spHint").classList.remove("on"); banner(P.smash ? "MEGA SMASH!" : "STAR POWER!", P.smash ? "sm" : "sp"); return; }
     // Band Mode: Star Power brings back anybody who dropped out, and two close together make Band Power
     var saved = [];
     g.players.forEach(function (Q) { if (Q.out) { comeBack(Q, true); saved.push(Q.name); P.saves++; } });
-    var together = g.players.filter(function (Q) { return Q !== P && Q.sp && g.tv - Q.spAt <= BP_WINDOW; }).length > 0;
+    var together = g.players.filter(function (Q) { return Q !== P && Q.sp && !Q.out && !Q.away && (Q.smash || g.tv - Q.spAt <= BP_WINDOW); }).length > 0;
     if (together && !g.bandPower) {
       g.bandPower = true; g.bpCount++; g.bpAt = g.tv; g.rock = Math.min(1, g.rock + 0.25);
       g.players.forEach(function (Q) { St.show(Q.ch.fx, 2); });
       A.sfx("win"); banner("BAND POWER!", "bp"); if (G.onBandPower) G.onBandPower(g);
-    } else if (!g.bandPower) banner(saved.length ? P.name + " saves " + saved.join(" and ") + "!" : P.name + ": STAR POWER!", "sp");
+    } else if (!g.bandPower) banner(saved.length ? P.name + " saves " + saved.join(" and ") + "!" : P.name + (P.smash ? ": MEGA SMASH!" : ": STAR POWER!"), P.smash ? "sm" : "sp");
   };
   G.whammy = function (v, pi) { var P = g ? g.players[pi || 0] : null; if (P) P.whammy = v; };
   // Band Mode: a player's controller went away (a phone fell asleep, a controller was unplugged) or came back.
@@ -337,7 +346,14 @@
         if (wob) { A.bend(h.v, Math.sin(tv * 40) * 35); P.spFill = Math.min(1, P.spFill + dt * 0.03); P.score += 10 * dt; }
         else A.bend(h.v, 0);
       }
-      if (P.sp) { P.spFill -= dt / (g.spb * 32); if (P.spFill <= 0) { P.spFill = 0; P.sp = false; } else if (Math.random() < dt * 1.5 / N) St.show(P.ch.fx, 1); }
+      if (P.smash && !g.free) {
+        // Smash Mode: Star Power that never runs out. It comes on with the first beat and stays on.
+        P.spFill = 1;
+        if (!P.sp && tv >= 0 && !P.away && !P.out) {
+          P.sp = true; if (P.spAt < -90) { P.spAt = tv - 2; A.sfx("star"); St.show("tex/fx-smash", 3); banner((g.band ? P.name + ": " : "") + "UNLIMITED STAR POWER!", "sm"); }
+        }
+        if (P.sp && Math.random() < dt * 0.5 / N) St.show(Math.random() < 0.5 ? "tex/fx-smash" : P.ch.fx, 1);
+      } else if (P.sp) { P.spFill -= dt / (g.spb * 32); if (P.spFill <= 0) { P.spFill = 0; P.sp = false; } else if (Math.random() < dt * 1.5 / N) St.show(P.ch.fx, 1); }
       if (P.sp) anySp = true;
       if (P.out && tv >= P.outUntil) comeBack(P);
       if (P.judgeT > 0) { P.judgeT -= dt; if (P.judgeT <= 0) P.el.jd.className = "jd"; }
@@ -348,7 +364,8 @@
       var sync = N > 1 && act > 1 && held === act;
       if (sync && !g.sync) { banner("IN SYNC! Everybody +1", "mult"); A.sfx("mult"); }
       g.sync = sync;
-      if (g.bandPower && live < 2) g.bandPower = false;
+      // (with a Smash Guitar in the band Star Power never ends, so there Band Power lasts as long as one full Star Power)
+      if (g.bandPower && (live < 2 || (g.anySmash && tv - g.bpAt > 32 * g.spb))) g.bandPower = false;
       if (outs && !g.nofail) g.rock = Math.max(0, g.rock - dt * 0.012 * outs);         // the crowd misses the ones who are sitting out
     }
     if (KG.save.fx.fog) { g.fogT -= dt; if (g.fogT < 0) { g.fogT = 5 + Math.random() * 4; St.fog(); } }
@@ -441,7 +458,7 @@
     if (G.onEnd) G.onEnd(g);
     if (g.band) return finishBand(why);
     var P0 = g.players[0];
-    var o = g.o, res = { why: why, song: g.song, score: Math.round(P0.score), hits: P0.hits, total: P0.total, best: P0.best, diff: P0.diff, mode: o.mode, o: o, rival: g.rival, rivalScore: Math.round(g.rivalScore), stars: 0, picks: 0, gold: false, ch: P0.ch };
+    var o = g.o, res = { why: why, song: g.song, score: Math.round(P0.score), hits: P0.hits, total: P0.total, best: P0.best, diff: P0.diff, mode: o.mode, o: o, rival: g.rival, rivalScore: Math.round(g.rivalScore), stars: 0, picks: 0, gold: false, ch: P0.ch, smash: P0.smash && !g.free };
     if (g.free) {
       // the jam room: keep what was played as a new level
       var notes = g.rec.map(function (n) { return [Math.round(n[0] * 4) / 4, n[1], Math.round(n[2] * 4) / 4]; }).filter(function (n) { return n[0] >= 0 && n[0] < g.built.beats - 4; });
@@ -466,9 +483,13 @@
       res.first = first;
       res.picks = Math.round(res.stars * 8 * [1, 1.5, 2, 3][P0.diff] * (g.nofail ? 0.5 : 1)) + (res.gold ? 20 : 0) + (first ? 15 : 0);
       var b = KG.save.best[o.song] = KG.save.best[o.song] || {}, old = b[P0.diff] || { stars: 0, score: 0, gold: false };
-      res.newBest = res.score > old.score;
-      b[P0.diff] = { stars: Math.max(old.stars, res.stars), score: Math.max(old.score, res.score), gold: old.gold || res.gold };
-      KG.save.picks += res.picks; KG.save.fans += Math.round(res.score / 40);
+      // a score made with the Smash Guitar (Star Power all song long) is kept as a "Smash score" of its own (sm): it never
+      // replaces the ordinary best score. Stars and gold go by notes hit, which the guitar does not change, so they count.
+      var sm = P0.smash;
+      res.newBest = sm ? res.score > (old.sm || 0) : res.score > old.score;
+      b[P0.diff] = { stars: Math.max(old.stars, res.stars), score: sm ? old.score : Math.max(old.score, res.score), gold: old.gold || res.gold };
+      if (sm || old.sm) b[P0.diff].sm = Math.max(old.sm || 0, sm ? res.score : 0);
+      KG.save.picks += res.picks; KG.save.fans += Math.round(res.score / (sm ? 80 : 40));
       KG.store();
     } else if (res.stars && o.jam) { res.picks = 5; KG.save.picks += 5; KG.store(); }
     res.practice = g.speed < 1;
@@ -478,12 +499,12 @@
   // Band stars are kept in their own list (save.bandBest): they never count as solo stars, so they open nothing on the tour.
   function finishBand(why) {
     var o = g.o, N = g.players.length, sum = 0, cnt = 0, allHit = true, dsum = 0;
-    var res = { band: true, why: why, song: g.song, o: o, mode: "band", score: Math.round(G.bandScore()), stars: 0, picks: 0, gold: false, n: N, bandPower: g.bpCount, nofail: g.nofail, practice: g.speed < 1 };
+    var res = { band: true, why: why, song: g.song, o: o, mode: "band", score: Math.round(G.bandScore()), stars: 0, picks: 0, gold: false, n: N, bandPower: g.bpCount, nofail: g.nofail, practice: g.speed < 1, smash: g.anySmash };
     res.players = g.players.map(function (P) {
       var pct = P.total > 0 ? P.hits / P.total : 0;
       if (P.total > 0) { sum += pct; cnt++; if (P.hits < P.total) allHit = false; }
       dsum += [1, 1.5, 2, 3][P.diff];
-      return { i: P.i, id: P.ch.id, name: P.name, color: P.color, inst: P.ch.inst, part: P.part, diff: P.diff, score: Math.round(P.score), hits: P.hits, total: P.total, pct: pct, best: P.best, perfect: P.perfect, avg: P.hits ? P.sumAbs / P.hits : 9, stars: P.stars, saves: P.saves, dev: P.dev.type };
+      return { i: P.i, id: P.ch.id, name: P.name, color: P.color, inst: P.ch.inst, part: P.part, diff: P.diff, score: Math.round(P.score), hits: P.hits, total: P.total, pct: pct, best: P.best, perfect: P.perfect, avg: P.hits ? P.sumAbs / P.hits : 9, stars: P.stars, saves: P.saves, dev: P.dev.type, smash: P.smash };
     });
     res.pct = cnt ? sum / cnt : 0;
     giveAwards(res.players);
@@ -495,10 +516,12 @@
     }
     if (res.stars && g.speed >= 1 && o.song != null) {
       var bb = KG.save.bandBest, old = bb[o.song] || { stars: 0, score: 0, gold: false, n: 0 };
-      res.first = !old.stars; res.newBest = res.score > old.score;
+      var sm = g.anySmash;          // as alone: a band score made with a Smash Guitar is kept apart (sm)
+      res.first = !old.stars; res.newBest = sm ? res.score > (old.sm || 0) : res.score > old.score;
       res.picks = Math.round(res.stars * 8 * (dsum / N) * (g.nofail ? 0.5 : 1)) + (res.gold ? 20 : 0) + (res.first ? 15 : 0) + (N - 1) * 3;
-      bb[o.song] = { stars: Math.max(old.stars, res.stars), score: Math.max(old.score, res.score), gold: old.gold || res.gold, n: Math.max(old.n || 0, N) };
-      KG.save.picks += res.picks; KG.save.fans += Math.round(res.score / 40 / N);
+      bb[o.song] = { stars: Math.max(old.stars, res.stars), score: sm ? old.score : Math.max(old.score, res.score), gold: old.gold || res.gold, n: Math.max(old.n || 0, N) };
+      if (sm || old.sm) bb[o.song].sm = Math.max(old.sm || 0, sm ? res.score : 0);
+      KG.save.picks += res.picks; KG.save.fans += Math.round(res.score / (sm ? 80 : 40) / N);
       KG.store();
     }
     setTimeout(function () { KG.UI.results(res); }, why === "fail" ? 900 : 1500);
@@ -550,7 +573,7 @@
         }
       }
       for (i = 0; i < 5; i++) if (P.hold[i] && !P.hold[i].free && tv >= P.hold[i].until - 0.05) G.release(i, pi);
-      if (P.spFill >= 0.5 && !P.sp) ready.push(pi);
+      if (P.smash ? tv - P.spAt > 12 : P.spFill >= 0.5 && !P.sp) ready.push(pi);
     });
     if (G.autoStar === "off") return;
     if (G.autoStar === "together" && g.players.length > 1) { if (ready.length >= 2) ready.forEach(function (pi) { G.star(pi); }); return; }
