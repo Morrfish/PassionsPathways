@@ -83,6 +83,16 @@ button{font:inherit;color:inherit}
 #pad.steer #stick{display:none}#pad.steer #item{display:block}
 #pad.twin.steer #stick{display:block}#pad.twin.steer #item{display:none}
 #item.art{background:url(art/item.webp) center/100% 100% no-repeat;box-shadow:none}#item.art svg{display:none}#item.art.down{background-image:url(art/item-on.webp);filter:none}
+/* STEER only: the big button sits at the top of its space and two smaller left-thumb buttons go under it: throw behind (L3) and look behind (R3, hold) */
+#pad.steer #item{top:0;transform:translateX(-50%);width:var(--ib,min(100%,70vh))}#pad.steer #item.down{transform:translateX(-50%) scale(.95)}
+.ib2{display:none;position:absolute;bottom:0;width:46%;height:23%;border:3px solid #ba0c2f;border-radius:16px;padding:0;background:linear-gradient(#c4ccd1,#a7b1b7 55%,#8b959b);color:#1c1c22;font-weight:800;font-size:min(3.2vh,11px);line-height:1;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25),0 3px 7px rgba(0,0,0,.5);overflow:hidden}
+#ibBack{left:2%}#ibLook{right:2%}
+.ib2 svg{display:block;height:68%;width:100%;margin:0 auto -2%;pointer-events:none}.ib2 span{display:block;pointer-events:none}
+.ib2.down{background:linear-gradient(#d4284a,#ba0c2f 55%,#8f0a24);border-color:#fff;color:#fff;filter:none;transform:translateY(2px)}
+.ib2.down svg .k{fill:#fff}.ib2.down svg .w{fill:#ba0c2f}.ib2.down svg .ks{stroke:#fff}
+#pad.steer .ib2{display:block}#pad.twin.steer .ib2{display:none}
+.ib2.art{background:center/100% 100% no-repeat;border:0;box-shadow:none;border-radius:0}.ib2.art svg,.ib2.art span{display:none}
+#ibBack.art{background-image:url(art/item-back.webp)}#ibBack.art.down{background-image:url(art/item-back-on.webp)}#ibLook.art{background-image:url(art/item-look.webp)}#ibLook.art.down{background-image:url(art/item-look-on.webp)}
 /* ---- two sticks (first-person games ask for it): left stick far left, right stick far right, the four buttons beside it ---- */
 #rz,#run{display:none}
 #pad.twin #sz{left:1%;width:24%}#pad.twin #dz{left:25.5%;width:15%;top:44%}#pad.twin #mz{left:41.5%;width:11%}
@@ -145,7 +155,9 @@ button{font:inherit;color:inherit}
     <button class="d u" data-b="12" type="button" aria-label="Up"></button><button class="d dn" data-b="13" type="button" aria-label="Down"></button>
     <button class="d l" data-b="14" type="button" aria-label="Left"></button><button class="d r" data-b="15" type="button" aria-label="Right"></button></div></div>
   <div class="zone" id="sz"><div class="ctl" id="stick" aria-label="Stick"><div id="knob"></div></div>
-    <button class="ctl" id="item" data-b="4" type="button" aria-label="Power-up (LB)"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="14" y="14" width="72" height="72" rx="14" fill="#fff" stroke="#1c1c22" stroke-width="5"/><path d="M50 24l7.6 16.6 18.1 2-13.5 12.2 3.8 17.8L50 63.4l-16 9.2 3.8-17.8-13.5-12.2 18.1-2z" fill="#ba0c2f" stroke="#1c1c22" stroke-width="4" stroke-linejoin="round"/></svg></button></div>
+    <button class="ctl" id="item" data-b="4" type="button" aria-label="Power-up (LB)"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="14" y="14" width="72" height="72" rx="14" fill="#fff" stroke="#1c1c22" stroke-width="5"/><path d="M50 24l7.6 16.6 18.1 2-13.5 12.2 3.8 17.8L50 63.4l-16 9.2 3.8-17.8-13.5-12.2 18.1-2z" fill="#ba0c2f" stroke="#1c1c22" stroke-width="4" stroke-linejoin="round"/></svg></button>
+    <button class="ib2" id="ibBack" data-b="10" type="button" aria-label="Throw power-up behind (L3)"><svg viewBox="0 0 100 60" aria-hidden="true"><rect class="w" x="8" y="8" width="40" height="40" rx="8" fill="#fff"/><rect class="ks" x="8" y="8" width="40" height="40" rx="8" fill="none" stroke="#1c1c22" stroke-width="4"/><path class="k" d="M28 14l4.3 9.3 10.2 1.1-7.6 6.9 2.1 10L28 36.2l-9 5.1 2.1-10-7.6-6.9 10.2-1.1z" fill="#ba0c2f"/><path class="k" d="M66 8h16v24h12L74 54 54 32h12z" fill="#ba0c2f"/><path class="ks" d="M66 8h16v24h12L74 54 54 32h12z" fill="none" stroke="#1c1c22" stroke-width="3.5" stroke-linejoin="round"/></svg><span>BEHIND</span></button>
+    <button class="ib2" id="ibLook" data-b="11" type="button" aria-label="Look behind (hold, R3)"><svg viewBox="0 0 100 60" aria-hidden="true"><path class="w" d="M10 30q40-40 80 0q-40 40-80 0z" fill="#fff"/><path class="ks" d="M10 30q40-40 80 0q-40 40-80 0z" fill="none" stroke="#1c1c22" stroke-width="4" stroke-linejoin="round"/><circle class="k" cx="50" cy="30" r="13" fill="#ba0c2f"/><circle class="w" cx="50" cy="30" r="5.5" fill="#fff"/><path class="k" d="M78 54l-12-7 12-7v5h14v4H78z" fill="#1c1c22"/></svg><span>LOOK BACK</span></button></div>
   <button id="run" data-b="10" type="button" aria-label="Run (left stick click)">RUN<br>L3</button>
   <div class="zone" id="rz"><div class="ctl" id="stick2" aria-label="Right stick"><div id="knob2"></div></div></div>
   <div class="zone" id="mz">
@@ -193,6 +205,7 @@ button{font:inherit;color:inherit}
     var w = window.innerWidth, h = window.innerHeight; turned = h > w;
     if (turned) { pad.style.width = h + 'px'; pad.style.height = w + 'px'; pad.style.transform = 'translateX(' + w + 'px) rotate(90deg)'; }
     else { pad.style.width = ''; pad.style.height = ''; pad.style.transform = ''; }
+    var pw = turned ? h : w, ph = turned ? w : h; pad.style.setProperty('--ib', Math.floor(Math.min(pw * 0.23, ph * 0.83 * 0.74)) + 'px');   // STEER: the big button leaves room for the two small ones under it
   }
   addEventListener('resize', fit); addEventListener('orientationchange', function () { setTimeout(fit, 250); }); fit();
 
@@ -333,10 +346,11 @@ button{font:inherit;color:inherit}
   var draw = $('draw'), dPic = $('dPic'), dInk = $('dInk'), dFrame = $('dFrame'), ink = dInk.getContext('2d');
   var tcfg = null, tview = false, joined = false, bufs = {}, icons = {}, strokes = [], cur = null, sq = 0, moveQ = [], moveT = 0, inkT = 0;
   var ART = { frame: 0, done: 0, buttons: 0, tool: 0, item: 0, brush: 0, pencil: 0, marker: 0, water: 0, spray: 0, fill: 0, stamp: 0, eraser: 0, undo: 0, clear: 0, scissors: 0, comb: 0, clippers: 0, dryer: 0, curler: 0, dye: 0, shampoo: 0, clip: 0, lipstick: 0, blush: 0, eyeshadow: 0, eyeliner: 0, mascara: 0, foundation: 0, gem: 0, wipe: 0, polish: 0, glitter: 0, sticker: 0, file: 0, grow: 0, streaks: 0, design: 0,
-    'size-1': 0, 'size-2': 0, 'size-3': 0, 'size-4': 0, 'stamp-star': 0, 'stamp-heart': 0, 'stamp-flower': 0, 'stamp-softball': 0, 'stamp-paw': 0, 'stamp-smiley': 0, 'stamp-sparkle': 0, 'stamp-bolt': 0 };
+    'size-1': 0, 'size-2': 0, 'size-3': 0, 'size-4': 0, 'stamp-star': 0, 'stamp-heart': 0, 'stamp-flower': 0, 'stamp-softball': 0, 'stamp-paw': 0, 'stamp-smiley': 0, 'stamp-sparkle': 0, 'stamp-bolt': 0, 'item-back': 0, 'item-look': 0 };
   // pictures from art/ replace the drawn stand-ins when the files are there: item.webp / item-on.webp and touch-<name>.webp (see the art list)
-  function art(name, yes) { if (!(name in ART)) return; if (ART[name] === 1) { yes(); return; } if (ART[name]) { ART[name].push(yes); return; } ART[name] = [yes]; var im = new Image(); im.onload = function () { var l = ART[name]; ART[name] = 1; l.forEach(function (f) { f(); }); }; im.onerror = function () { ART[name] = -1; }; im.src = 'art/' + (name === 'item' ? 'item' : 'touch-' + name) + '.webp'; }
+  function art(name, yes) { if (!(name in ART)) return; if (ART[name] === 1) { yes(); return; } if (ART[name]) { ART[name].push(yes); return; } ART[name] = [yes]; var im = new Image(); im.onload = function () { var l = ART[name]; ART[name] = 1; l.forEach(function (f) { f(); }); }; im.onerror = function () { ART[name] = -1; }; im.src = 'art/' + (name.slice(0, 4) === 'item' ? name : 'touch-' + name) + '.webp'; }
   art('item', function () { $('item').classList.add('art'); new Image().src = 'art/item-on.webp'; });
+  art('item-back', function () { $('ibBack').classList.add('art'); new Image().src = 'art/item-back-on.webp'; }); art('item-look', function () { $('ibLook').classList.add('art'); new Image().src = 'art/item-look-on.webp'; });
   function tsend(t) { if (ws && ws.readyState === 1) try { ws.send('T' + t); } catch (e) {} }
   function setView(v) {
     var was = tview; tview = !!(v && tcfg && joined);

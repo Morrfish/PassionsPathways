@@ -20,6 +20,29 @@ var KC = {};   // the game's one namespace
 
   // ---- textures
   var loader = new T.TextureLoader(), TEX = {};
+  // trackside pictures in tex/ (painted by the owner): take a name out of this list and that spot goes back to the plain look
+  KC.TS = ['banner', 'boards', 'signs', 'crowd', 'sky2-day', 'sky2-sunset', 'sky2-snow', 'sky2-space', 'quilt', 'itembox'];
+  KC.pic = function(name){ return !KC.blocky && KC.TS.indexOf(name) >= 0; };
+  // flat pictures standing in the world: KC.quad collects them while a world is built, KC.quadMeshes turns them into one mesh per picture
+  var QUADS = null;
+  KC.quadStart = function(){ QUADS = {}; };
+  KC.quad = function(file, cx, cy, cz, rx, ry, rz, ux, uy, uz, w, h, u0, v0, u1, v1){
+    if(!QUADS || !KC.pic(file)) return false;
+    var q = QUADS[file] || (QUADS[file] = {p:[], uv:[], ix:[]}), n = q.p.length/3, a = w/2, b = h/2;
+    q.p.push(cx - rx*a - ux*b, cy - ry*a - uy*b, cz - rz*a - uz*b, cx + rx*a - ux*b, cy + ry*a - uy*b, cz + rz*a - uz*b, cx + rx*a + ux*b, cy + ry*a + uy*b, cz + rz*a + uz*b, cx - rx*a + ux*b, cy - ry*a + uy*b, cz - rz*a + uz*b);
+    q.uv.push(u0, v0, u1, v0, u1, v1, u0, v1); q.ix.push(n, n + 1, n + 2, n, n + 2, n + 3);
+    return true;
+  };
+  // an upright picture whose face points along the heading ry
+  KC.sign = function(file, x, y, z, ry, w, h, u0, v0, u1, v1){ return KC.quad(file, x, y, z, Math.cos(ry), 0, -Math.sin(ry), 0, 1, 0, w, h, u0, v0, u1, v1); };
+  KC.quadMeshes = function(group, dim){
+    var Q = QUADS; QUADS = null; if(!Q) return;
+    Object.keys(Q).forEach(function(f){
+      var q = Q[f], g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(q.p, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(q.uv, 2)); g.setIndex(q.ix);
+      var cut = f === 'crowd' || f === 'quilt', m = new T.Mesh(g, new T.MeshBasicMaterial({map:KC.tex('tex/' + f + '.webp', f === 'crowd'), color:dim ? 0x8a90b4 : 0xffffff, alphaTest:cut ? 0.5 : 0}));
+      group.add(m);
+    });
+  };
   KC.tex = function(path, repeat){
     var t = TEX[path];
     if(!t){ t = TEX[path] = loader.load(path); t.colorSpace = T.SRGBColorSpace; if(repeat !== false){ t.wrapS = t.wrapT = T.RepeatWrapping; } t.anisotropy = 2; }
@@ -107,7 +130,7 @@ var KC = {};   // the game's one namespace
   // If a file cannot be loaded its table stays empty and those models are built in code as before.
   KC.RM = {}; KC.KM = {}; KC.PM = {};   // KC.PM[name] = {pal, def:{colour name: default}, parts:{m}}: scenery, items, hats, wheels
   KC.loadModels = function(done){
-    var fin = false, left = 3, end = function(){ if(!fin){ fin = true; done(); } }, one = function(){ if(--left <= 0) end(); };
+    var fin = false, left = 3 + KC.TS.length, end = function(){ if(!fin){ fin = true; KC.TS = KC.TS.filter(function(n){ return picOk[n]; }); done(); } }, one = function(){ if(--left <= 0) end(); }, picOk = {};
     function arr(s, Type){ var bin = atob(s), n = bin.length, b = new Uint8Array(n); for(var i = 0; i < n; i++) b[i] = bin.charCodeAt(i); return new Type(b.buffer); }
     function unpack(src){
       var m = {}, k; for(k in src) if(k !== 'parts') m[k] = src[k];
@@ -131,6 +154,8 @@ var KC = {};   // the game's one namespace
     }
     if(KC.blocky){ end(); return; }
     setTimeout(end, 8000);   // never hold the game up for long
+    // the trackside pictures: one that is missing (or still loading when time is up) is taken off the list, and that spot keeps the plain look
+    KC.TS.forEach(function(n){ var im = new Image(); im.onload = function(){ picOk[n] = im.naturalWidth > 0; one(); }; im.onerror = one; im.src = 'tex/' + n + '.webp'; });
     get('models/racers.json', 'racers', 'RM', ['body', 'armL', 'armR']);
     get('models/karts.json', 'karts', 'KM', ['body']);
     get('models/props.json', 'props', 'PM', ['m']);

@@ -156,17 +156,32 @@ html.turn .turnhint{display:inline-block}
 .tb.on{filter:brightness(1.5)}
 #tDrift{right:calc(var(--u)*4);bottom:calc(var(--u)*6);width:calc(var(--u)*22);height:calc(var(--u)*22)}
 #tItem{right:calc(var(--u)*28);bottom:calc(var(--u)*4);width:calc(var(--u)*17);height:calc(var(--u)*17);background:rgba(242,196,0,.82);color:#3a2a00}
+#tFwd,#tBack{right:calc(var(--u)*46.5);width:calc(var(--u)*11);height:calc(var(--u)*11);background:rgba(242,196,0,.82);color:#3a2a00;font-size:calc(var(--u)*4)}#tFwd{bottom:calc(var(--u)*14.5)}#tBack{bottom:calc(var(--u)*2.5)}
+#tLook{right:calc(var(--u)*7);bottom:calc(var(--u)*47);width:calc(var(--u)*12);height:calc(var(--u)*12);background:rgba(60,66,76,.8);font-size:calc(var(--u)*2.2);line-height:1.05}
+.vp .item em{position:absolute;right:100%;top:50%;margin-right:.25em;transform:translateY(-50%);font-style:normal;font-size:calc(var(--v)*5.2);line-height:1;color:#fff;background:#ba0c2f;border:.12em solid #fff;border-radius:99px;width:1.5em;height:1.5em;display:none;align-items:center;justify-content:center;pointer-events:none}
+.vp .item em.up{display:flex}.vp .item em.dn{display:flex;background:#59606a}
+.vp.lookb:after{content:"LOOKING BACK";position:absolute;left:50%;bottom:6%;transform:translateX(-50%);background:rgba(0,0,0,.6);border:.15em solid #a7b1b7;border-radius:99px;padding:.1em .9em;font-weight:bold;font-size:calc(var(--v)*4)}
+#pause .ctl{font-size:.72em;line-height:1.35;max-width:46em;opacity:.95}
 #tBrake{right:calc(var(--u)*6);bottom:calc(var(--u)*31);width:calc(var(--u)*14);height:calc(var(--u)*14);background:rgba(60,66,76,.8);font-size:calc(var(--u)*2.6)}
 #tGas{right:calc(var(--u)*23);bottom:calc(var(--u)*24);width:calc(var(--u)*15);height:calc(var(--u)*15);background:rgba(47,150,60,.8);font-size:calc(var(--u)*2.8);display:none}
 /* builder */
 #builder{padding:calc(var(--u)*1.5)}
+#title .menu .build{display:flex;align-items:center;gap:.6em;text-align:left;padding:.25em .6em;background:linear-gradient(#f4f5f7,#cfd6db);color:#20242c;text-shadow:none;box-shadow:0 .22em 0 #6f7a82,0 .3em .5em rgba(0,0,0,.4);border:.16em solid #ba0c2f;min-height:calc(var(--u)*13)}
+#title .menu .build img{height:calc(var(--u)*11);width:auto;border-radius:.4em;border:.12em solid #20242c;pointer-events:none}#title .menu .build img.pcs{border:0;height:calc(var(--u)*9);margin-left:auto}
+#title .menu .build span{display:flex;flex-direction:column;min-width:0}#title .menu .build b{font-size:calc(var(--u)*4.2);color:#ba0c2f}#title .menu .build small{font-size:calc(var(--u)*2.3);font-weight:normal;line-height:1.15}
+.brow{display:flex;gap:calc(var(--u)*.8)}.brow .btn{flex:1;margin:0;padding:.2em .2em;min-width:0;font-size:calc(var(--u)*2.5);min-height:calc(var(--u)*7.6);white-space:nowrap}
+.brow .btn:disabled,.pc:disabled{opacity:.4}
+#bstat{position:absolute;left:.6em;right:.6em;bottom:calc(var(--u)*4.6);font-size:calc(var(--u)*2.8);font-weight:bold;text-shadow:0 1px 3px #000;padding:.25em .6em;border-radius:.5em;background:rgba(14,16,24,.72);border:.15em solid #ffd23a;color:#ffe9a0}#bstat.ok{border-color:#5fd65a;color:#b8ffb0}#bstat:empty{display:none}
+.pc .big{font-size:calc(var(--u)*5.4);line-height:calc(var(--u)*7.6)}.pc.del{background:#f6d5da;color:#8f0a24}.pc.cur{outline:.2em solid #ffd23a}
+#bhelp{flex:1;min-height:0;overflow:hidden;background:rgba(14,16,24,.7);border-radius:.5em;padding:.5em .7em;font-size:calc(var(--u)*2.3);line-height:1.35}#bhelp i{color:#b8ffb0;font-style:normal;font-weight:bold}
+.bnm{font-size:calc(var(--u)*6.5);font-weight:bold;color:#ffd23a;text-shadow:0 .08em 0 #000;min-height:1.3em}
 #bwrap{display:flex;gap:calc(var(--u)*1.5);width:100%;flex:1;min-height:0}
 #bmap{flex:1;min-width:0;border-radius:.6em;background:#2f6b34;position:relative;overflow:hidden}
 #bmap canvas{position:absolute;inset:0;width:100%;height:100%}
-#bmsg{position:absolute;left:.6em;top:.4em;right:.6em;font-size:calc(var(--u)*2.7);font-weight:bold;text-shadow:0 1px 3px #000}
+#bmsg{position:absolute;left:.6em;top:.4em;right:.6em;font-size:calc(var(--u)*2.5);font-weight:bold;text-shadow:0 1px 3px #000}
 #bside{width:44%;display:flex;flex-direction:column;gap:calc(var(--u)*1);min-height:0}
 #bpieces{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*.9)}
-.pc{border:0;border-radius:.5em;background:#e9edf2;color:#20242c;font-weight:bold;font-size:calc(var(--u)*2.1);padding:.15em;min-width:0;display:flex;flex-direction:column;align-items:center;line-height:1.1;min-height:calc(var(--u)*12)}
+.pc{border:0;border-radius:.5em;background:#e9edf2;color:#20242c;font-weight:bold;font-size:calc(var(--u)*2.1);padding:.15em;min-width:0;display:flex;flex-direction:column;align-items:center;line-height:1.1;min-height:calc(var(--u)*11.4)}
 .pc img{height:calc(var(--u)*7.6);width:auto;max-width:100%;object-fit:contain;pointer-events:none}
 .pc.flip img{transform:scaleX(-1)}
 #bslots{flex:1;overflow-y:auto;touch-action:pan-y;min-height:0;background:rgba(14,16,24,.7);border-radius:.5em;padding:.3em;font-size:calc(var(--u)*2.7)}
@@ -187,7 +202,7 @@ html.turn .turnhint{display:inline-block}
   <div id="hud"><div id="hudAll"></div></div>
   <div id="touch">
     <div id="steer"><div id="stick"><div id="knob"></div></div></div>
-    <button class="tb" id="tBrake">BRAKE</button><button class="tb" id="tGas">GAS</button><button class="tb" id="tItem">ITEM</button><button class="tb" id="tDrift">DRIFT<br>HOP</button>
+    <button class="tb" id="tBrake">BRAKE</button><button class="tb" id="tGas">GAS</button><button class="tb" id="tItem">ITEM</button><button class="tb sm" id="tFwd" aria-label="Throw item ahead">&#9650;</button><button class="tb sm" id="tBack" aria-label="Drop item behind">&#9660;</button><button class="tb sm" id="tLook" aria-label="Look behind (hold)">LOOK<br>BACK</button><button class="tb" id="tDrift">DRIFT<br>HOP</button>
   </div>
   <button id="pauseB" aria-label="Pause">II</button>
   <div id="ui"></div>
