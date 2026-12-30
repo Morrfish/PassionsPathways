@@ -64,6 +64,11 @@
       else if(o.k === 'boulder'){ b.add('sphLo', 1.8, 1.8, 1.8, 0, 1.8, 0, '#3a2a26', 0, 0, 0); for(var a3 = 0; a3 < 6; a3++) b.sph(0.4, Math.sin(a3*2.4)*1.5, 1.8 + Math.cos(a3*1.7)*1.3, Math.cos(a3*2.4)*1.5, '#ff7a1a', 1, 1, true); r = 1.9; }
       else if(o.k === 'crab'){ b.sph(1.1, 0, 0.8, 0, '#e8452e', 0.55, 0.8); [-1, 1].forEach(function(sd){ b.sph(0.45, sd*1.5, 1.0, 0.5, '#ff6a4a', 1, 1, true); b.box(0.2, 0.2, 0.9, sd*1.2, 0.8, 0.2, '#e8452e', sd*0.9); b.cyl(0.05, 0.6, sd*0.35, 1.5, 0.5, '#e8452e', 0, 0, 0, 'cyl6'); b.sph(0.16, sd*0.35, 1.85, 0.5, '#ffffff', 1, 1, true); b.sph(0.08, sd*0.35, 1.85, 0.63, '#22262c', 1, 1, true); for(var l = 0; l < 3; l++) b.box(0.9, 0.12, 0.12, sd*1.2, 0.4, -0.5 + l*0.4, '#c8351e', 0, 0, sd*0.5); }); r = 1.5; }
       else if(o.k === 'bat'){ b.sph(0.6, 0, 1.9, 0, '#5a3a8a', 1.1, 1); b.cone(0.16, 0.4, -0.3, 2.6, 0, '#5a3a8a'); b.cone(0.16, 0.4, 0.3, 2.6, 0, '#5a3a8a'); b.add('box', 1.6, 0.08, 0.9, -1.2, 2.1, 0, '#7a52b8', 0, 0, 0.3); b.add('box', 1.6, 0.08, 0.9, 1.2, 2.1, 0, '#7a52b8', 0, 0, -0.3); b.sph(0.12, -0.2, 2.05, 0.5, '#5dff9a', 1, 0.6, true); b.sph(0.12, 0.2, 2.05, 0.5, '#5dff9a', 1, 0.6, true); r = 1.6; }
+      else if(o.k === 'rubble'){   // Smash City: a pile of broken wall that bursts when a kart goes through it
+        var rc = ['#8a74c8', '#6a5aa0', '#9d8ad8', '#55448a']; for(var a6 = 0; a6 < 10; a6++){ var an6 = a6*2.4, rd6 = a6 < 3 ? 0.6 : 1.8; b.add('box', 1.7 - a6*0.08, 1.2, 1.4, Math.sin(an6)*rd6, a6 < 3 ? 1.9 + a6*0.25 : 0.65, Math.cos(an6)*rd6, rc[a6 % 4], a6*0.5, an6, a6*0.3); } b.add('cone', 0.6, 2, 0.6, 0.2, 3.3, 0, '#3ddc4a', 0.2, 0, 0.3); b.add('cone', 0.4, 1.3, 0.4, -1.4, 1.6, 0.6, '#b6f03c', -0.3, 0, -0.5); r = 2.4; }
+      else if(o.k === 'barrel'){   // Smash City: a bouncy green barrel
+        b.cyl(1.05, 2.1, 0, 1.05, 0, '#2fb83c'); b.cyl(1.12, 0.3, 0, 0.5, 0, '#7b2ff7'); b.cyl(1.12, 0.3, 0, 1.6, 0, '#7b2ff7'); b.cyl(0.9, 0.12, 0, 2.14, 0, '#b6f03c'); r = 1.3; }
+      else if(o.k === 'stomper' && tr.def.smash){ b.box(4.4, 3, 4.4, 0, 1.5, 0, '#5a3fa8'); b.box(4.6, 0.5, 4.6, 0, 0.25, 0, '#3ddc4a'); b.box(1.4, 9, 1.4, 0, 7.5, 0, '#2c2146'); for(var a7 = -1; a7 <= 1; a7++){ b.box(0.5, 0.52, 4.62, a7*1.5, 0.25, 0, '#12082a'); } r = 2.6; }
       else if(o.k === 'stomper'){ b.box(4.4, 3, 4.4, 0, 1.5, 0, '#8d96a4'); b.box(4.6, 0.5, 4.6, 0, 0.25, 0, '#f2b800'); b.box(1.4, 9, 1.4, 0, 7.5, 0, '#5a626c'); for(var a4 = -1; a4 <= 1; a4++){ b.box(0.5, 0.52, 4.62, a4*1.5, 0.25, 0, '#22262c'); } r = 2.6; }
       else if(o.k === 'robot'){ FK.props.robot(b, b, 0, 0, 1.1, '#ffd23a'); r = 1.7; }
       else if(o.k === 'rover'){ b.box(2.4, 0.8, 3.2, 0, 1.2, 0, '#e9edf2'); b.box(1.6, 0.1, 2, 0, 2.3, -0.2, '#2a55c8'); b.cyl(0.08, 1.4, 0.6, 2.2, 1.2, '#8d96a4', 0, 0, 0, 'cyl6'); b.box(0.6, 0.4, 0.5, 0.6, 3, 1.2, '#3a3f4a'); for(var a5 = 0; a5 < 6; a5++) b.add('cyl', 0.6, 0.5, 0.6, a5 % 2 ? 1.4 : -1.4, 0.6, -1.2 + (a5 >> 1)*1.2, '#3a3f4a', 0, 0, PI/2); r = 2.2; }
@@ -312,7 +317,7 @@
       sfx(q, 'bump'); say(G, q, 'Bumped by the Smash Truck!', 'bad');
     });
     for(i = 0; i < G.things.length; i++){ var th = G.things[i]; if(th.type === 'comet' || th.fly > 0) continue; if(Math.hypot(th.x - k.x, th.z - k.z) < SMASH_R && Math.abs(th.y - k.y) < 5){ poof(G, th.x, th.y, th.z, 2.5, FK.SMASH.green); th.ttl = 0; } }
-    for(i = 0; i < G.obst.length; i++){ var o = G.obst[i]; if(o.off > 0 || !(o.k === 'cone' || o.k === 'snowman' || o.k === 'bat' || o.k === 'crab')) continue; if(Math.hypot(o.x - k.x, o.z - k.z) < SMASH_R*0.8 && Math.abs(o.y - k.y) < 5){ o.off = 5; poof(G, o.x, o.y, o.z, 4, FK.SMASH.purple); } }
+    for(i = 0; i < G.obst.length; i++){ var o = G.obst[i]; if(o.off > 0 || !(o.k === 'cone' || o.k === 'snowman' || o.k === 'bat' || o.k === 'crab' || o.k === 'rubble' || o.k === 'barrel')) continue; if(Math.hypot(o.x - k.x, o.z - k.z) < SMASH_R*0.8 && Math.abs(o.y - k.y) < 5){ o.off = 5; poof(G, o.x, o.y, o.z, 4, FK.SMASH.purple); } }
     say(G, k, n ? 'SMASH! ' + n + (n === 1 ? ' kart' : ' karts') + ' bumped!' : 'SMASH!', 'good', n ? 'happy' : null);
   }
   FK.SMASH.cd = SMASH_CD;
@@ -447,7 +452,7 @@
     if(k.shrink > 0) vmax *= 0.62; if(k.mega > 0) vmax *= 1.12; if(k.mud > 0 && k.human < 0) vmax *= 0.88;
     var off = !tr.arena && !k.rail && Math.abs(k.d) > tr.hw + 1.1 && !k.air, fast = k.boost > 0 || k.mega > 0 || k.fly > 0;
     if(off && !fast) vmax *= 0.55;
-    if(!fast && !k.air){ if(k.zone === 'sand') vmax *= 0.8; else if(k.zone === 'water') vmax *= 0.88; else if(k.zone === 'cheese') vmax *= 0.72; }
+    if(!fast && !k.air){ if(k.zone === 'sand' || k.zone === 'crack') vmax *= 0.8; else if(k.zone === 'water') vmax *= 0.88; else if(k.zone === 'cheese') vmax *= 0.72; }
     var target = gas ? vmax : 0;
     if(k.boost > 0) target = vmax*1.38;
     if(k.magnet > 0 && k.magT){ target = Math.max(target, vmax*1.32); var md = Math.hypot(k.magT.x - k.x, k.magT.z - k.z); if(md < 5 || k.magT.out) k.magnet = 0; }
@@ -534,6 +539,8 @@
       if(dx*dx + dz*dz < rr*rr && Math.abs(o.y - k.y) < 3){
         if(o.k === 'bat' || o.k === 'crab'){ o.off = 2.5; if(k.mega <= 0 && k.invuln <= 0){ k.speed *= 0.55; say(G, k, o.k === 'bat' ? 'Squeak!' : 'Pinch!'); near(k, o.k === 'bat' ? 'squawk' : 'click'); } }
         else if(o.k === 'cone'){ o.off = 4; k.speed *= 0.85; near(k, 'bump'); }
+        else if(o.k === 'rubble'){ o.off = 6; poof(G, o.x, o.y + 0.6, o.z, 4.5, '#8a74c8'); if(!(k.smash || k.mega > 0 || k.boost > 0)) k.speed *= 0.78; near(k, 'bump'); if(k.human >= 0) G.shake = Math.max(G.shake || 0, 0.15); }   // Smash City: breaks apart
+        else if(o.k === 'barrel'){ o.off = 4; poof(G, o.x, o.y + 0.6, o.z, 3.5, FK.SMASH.green); k.speed *= 0.9; if(!k.air && k.fly <= 0){ k.vy = 6.5; k.air = true; k.drift = null; } near(k, 'hop'); }   // Smash City: boing
         else if(o.k === 'snowman'){ o.off = 6; poof(G, o.x, o.y, o.z, 4); if(k.mega <= 0 && k.boost <= 0) hit(G, k, 'spin'); else near(k, 'bump'); }
         else if(o.k === 'spinner' || o.k === 'moonrock'){ var dn0 = Math.hypot(dx, dz) || 1; k.x = o.x - dx/dn0*rr; k.z = o.z - dz/dn0*rr; if(k.wallT <= 0){ k.speed *= 0.7; near(k, 'bump'); } k.wallT = 0.25; }
         else if(o.k === 'stomper'){ if(o.up || k.mega > 0) continue; hit(G, k, 'squash'); }

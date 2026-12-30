@@ -120,6 +120,25 @@
       pts:[[-60,-90,10],[10,-92,10],[75,-78,11],[118,-35,14],[125,20,17],[100,68,18],[55,95,16],[5,100,13],[-30,75,11],[-28,40,10],[-60,25,10],[-95,50,12],[-130,30,15],[-138,-15,14],[-120,-58,11]],
       feats:[{t:'items',f:0.04},{t:'loop',f:0.085},{t:'items',f:0.36},{t:'items',f:0.68},{t:'boost',f:0.25,d:0},{t:'zone',k:'pull',f0:0.28,f1:0.4},{t:'jump',f:0.41},{t:'boost',f:0.6,d:0},{t:'jump',f:0.74},{t:'boost',f:0.96,d:0},{t:'token',f:0.76,d:0,h:2.6}]}
   ];
+  // ---- Smash Mode tracks: offered (Single Race, Time Trial, Knockout, My Cup, split screen) only while Smash Mode is on.
+  // They are NOT in FK.TRACKS, so the twelve tracks, the cups, the token count and every saved number stay as they were.
+  // Records and ghosts are kept under the track's id, like any other track.
+  var SC = 0.86, sp = function(a){ return a.map(function(p){ return [Math.round(p[0]*SC), Math.round(p[1]*SC), p[2] || 0]; }); };
+  FK.SMASH_TRACKS = [
+    {id:'smashcity', smash:1, name:'Smash City', blurb:'A giant figure-eight through a purple and green city. Jump the broken bridge, crash through the rubble and wave at Mega Courtnee!',
+      sky:'smash', ground:'smash', road:'smash', fog:'#2c1560', w:22, shoulder:4, music:'smash', scen:'smash', night:1, chev:'smash', curb:'#b98cff', pillarGap:8, img:'tex/track-smash',
+      pts:sp([[190,10],[190,-50],[172,-100],[125,-128],[80,-105,1],[48,-55,4.5],[0,15,8.5],[-45,75,4.5],[-90,115,0.6],[-145,125],[-185,90],[-190,30],[-170,-25],[-120,-55],[-60,-40],[0,15],[55,75],[105,115],[155,120],[185,80]]),
+      feats:[{t:'items',f:0.065},{t:'items',f:0.4},{t:'items',f:0.705},
+        {t:'obst',k:'rubble',f:0.115,d:5},{t:'obst',k:'rubble',f:0.132,d:-5},{t:'boost',f:0.215,d:0},
+        {t:'jump',k:'smash',f:0.283},{t:'zone',k:'crack',f0:0.287,f1:0.298},
+        {t:'obst',k:'barrel',f:0.44,d:-5},{t:'obst',k:'barrel',f:0.452,d:4},{t:'obst',k:'barrel',f:0.464,d:-1},{t:'boost',f:0.515,d:0},
+        {t:'jump',k:'smash',f:0.6},{t:'zone',k:'crack',f0:0.604,f1:0.613},
+        {t:'obst',k:'stomper',f:0.655,d:-4.5},{t:'obst',k:'rubble',f:0.69,d:4.5},
+        {t:'tunnel',k:'smash',f0:0.785,f1:0.825},{t:'boost',f:0.845,d:3},
+        {t:'obst',k:'barrel',f:0.895,d:4},{t:'obst',k:'rubble',f:0.91,d:-4},{t:'boost',f:0.965,d:-3},{t:'boost',f:0.965,d:3}]}
+  ];
+  // the tracks that can be picked for a race right now: the twelve, and the Smash Mode ones while Smash Mode is on
+  FK.smashTracks = function(){ return FK.smashOn() ? FK.SMASH_TRACKS : []; };
   FK.CUPS = [
     {id:'rocket', name:'Rocket Cup', tracks:[0,1,2], img:'trophy-rocket'},
     {id:'comet', name:'Comet Cup', tracks:[3,4,5], img:'trophy-comet'},

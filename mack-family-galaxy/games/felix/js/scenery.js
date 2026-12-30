@@ -209,6 +209,157 @@
       for(var i = 0; i < 12; i++){ var a = i/12*PI*2; g.box(2.4, 1.4, 0.4, Math.cos(a)*13.7, 4.4, Math.sin(a)*13.7, i % 2 ? '#9dff3b' : '#5dd6ff', -a + PI/2); }
       for(i = 0; i < 4; i++){ var a2 = i*PI/2 + PI/4; b.box(4, 1, 26, Math.cos(a2)*68, -1, Math.sin(a2)*68, '#8d96a4', -a2 + PI/2); b.box(26, 0.4, 12, Math.cos(a2)*88, -1, Math.sin(a2)*88, '#2a55c8', -a2 + PI/2); }   // solar panels
       for(i = 0; i < 40; i++){ var a3 = rnd()*PI*2, r3 = 80 + rnd()*160; g.add('sphLo', 0.7, 0.7, 0.7, Math.cos(a3)*r3, -30 + rnd()*90, Math.sin(a3)*r3, ['#fff6a0', '#a0e8ff', '#ffb0e0'][i % 3], 0, 0, 0); }
+    },
+    // ---- Smash City (the Smash Mode track): everything is placed from the road itself, so it also fits the mirrored
+    // track. c is the prop placer of js/props.js when the Blender props are in use (its grid of meshes and its list
+    // of taken places are shared), or nothing when the scenery is all built here.
+    smash:function(tr, b, g, rnd, c){
+      var S = tr.S, n = tr.n, L = tr.L, hw = tr.hw, sh = tr.def.shoulder || 0, PUR = '#7b2ff7', GRN = '#3ddc4a', LIME = '#b6f03c', i, k;
+      var WALL = ['#4a3a78', '#3a2d5c', '#55448a', '#2f2450', '#62509c'], occ = [];
+      function LB(x, z){ return c ? c.batch(x, z, false) : b; }
+      function GB(x, z){ return c ? c.batch(x, z, true, true) : g; }   // everything that glows is one mesh (few triangles, one draw call)
+      // is a circle of radius r at (x, z) clear of the road, its shoulders and banks, and of everything placed so far?
+      function clear(x, z, r, noOcc){
+        for(var ii = 0; ii < n; ii += 2){
+          var q = S[ii], d = Math.hypot(x - q.p.x, z - q.p.z) - r, flat = !(q.bridge || q.tun === 'x' || q.loop);
+          if(d < (flat ? hw + 1 + sh + 1.2 + (q.p.y > 0.3 ? Math.max(1, (q.p.y + 0.35)*1.7) : 0) + 1.6 : hw + 3.5)) return false;
+        }
+        if(!noOcc) for(var j = 0; j < occ.length; j += 3) if(Math.hypot(x - occ[j], z - occ[j + 1]) < r + occ[j + 2]) return false;
+        return true;
+      }
+      function take(x, z, r){ occ.push(x, z, r); if(c){ (c.occ || (c.occ = [])).push(x, z, r); } }
+      function place(x, z, r){ if(!clear(x, z, r)) return false; take(x, z, r); return true; }
+      // a frame standing beside the road: X along the road, Y up, Z away from the road
+      var _m = new T.Matrix4(), UP = new T.Vector3(0, 1, 0);
+      function frame(x, y, z, ox, oz, s){ var Z = new T.Vector3(ox, 0, oz).normalize(), X = new T.Vector3().crossVectors(UP, Z); return new T.Matrix4().makeBasis(X, UP, Z).scale(new T.Vector3(s || 1, s || 1, s || 1)).setPosition(x, y, z); }
+      function withXf(bt, m, fn){ var old = bt.xf; bt.xf = m; fn(bt); bt.xf = old; }
+      var cx = (tr.box.minx + tr.box.maxx)/2, cz = (tr.box.minz + tr.box.maxz)/2;
+      function inner(s){ var a = tr.at(s, 40, 0), b2 = tr.at(s, -40, 0); return Math.hypot(a.p.x - cx, a.p.z - cz) < Math.hypot(b2.p.x - cx, b2.p.z - cz) ? 1 : -1; }   // which side of the road looks at the middle of the map
+
+      // ---- the stadium round the start and finish: stands full of fans on both sides, with floodlights
+      var CROWD = [PUR, GRN, '#ffffff', '#ffd23a', LIME, '#b98cff', '#ff7ab8'];
+      function stand(s, sd, len){
+        var q = tr.at(s, sd*(hw + sh + 9.5), 0), ox = q.n.x*sd, oz = q.n.z*sd; if(q.p.y > 0.7) return;
+        for(k = -1; k <= 1; k++){ var qq = tr.at(s + k*len*0.36, sd*(hw + sh + 12), 0); if(!clear(qq.p.x, qq.p.z, 6.2)) return; }
+        for(k = -1; k <= 1; k++){ var q2 = tr.at(s + k*len*0.36, sd*(hw + sh + 12), 0); take(q2.p.x, q2.p.z, 6.2); }
+        var m = frame(q.p.x, 0, q.p.z, ox, oz);
+        withXf(LB(q.p.x, q.p.z), m, function(bt){
+          for(var r = 0; r < 5; r++){
+            bt.box(len, 1.1*(r + 1), 1.7, 0, 0.55*(r + 1), r*1.7, r % 2 ? '#3a2d5c' : '#4a3a78');
+            for(var h = 0; h < Math.floor(len/1.5); h++){ var hx = -len/2 + 0.9 + h*1.5 + (r % 2)*0.4, col = CROWD[Math.floor(rnd()*CROWD.length)]; bt.box(0.8, 0.9, 0.6, hx, 1.1*(r + 1) + 0.45, r*1.7, col); bt.box(0.5, 0.5, 0.5, hx, 1.1*(r + 1) + 1.18, r*1.7, ['#f4c9a4', '#e8b890', '#c68a5e', '#8a5a3a'][Math.floor(rnd()*4)], 0.6); }
+          }
+          bt.box(len + 1, 8.4, 0.7, 0, 4.2, 8.8, '#2c2146'); bt.add('box', len + 2, 0.5, 9.5, 0, 9.2, 4.6, PUR, -0.12, 0, 0);   // back wall and roof
+          [-1, 1].forEach(function(e){ bt.box(0.6, 9, 0.6, e*(len/2 + 0.3), 4.5, 0.2, '#2c2146'); bt.cyl(0.3, 17, e*(len/2 + 1.6), 8.5, 9.4, '#2c2146', 0, 0, 0, 'cyl6'); bt.box(3.6, 2, 0.6, e*(len/2 + 1.6), 17.4, 9.2, '#3a2d5c'); });
+        });
+        withXf(GB(q.p.x, q.p.z), m, function(gt){
+          gt.box(len + 2, 0.5, 0.4, 0, 8.7, -0.1, GRN);
+          [-1, 1].forEach(function(e){ for(var u = -1; u <= 1; u++) gt.sph(0.55, e*(len/2 + 1.6) + u*1.1, 17.4, 8.8, '#f4ffe0', 1, 0.5, true); });
+          for(var f2 = 0; f2 < 5; f2++) gt.add('box', 1.8, 1.2, 0.1, -len/2 + len*(f2 + 0.5)/5, 6.3, 8.4, f2 % 2 ? GRN : '#b98cff', 0, 0, 0.12*(f2 % 2 ? 1 : -1));   // pennants
+        });
+      }
+      [[L - 44, 1], [L - 44, -1], [38, 1], [38, -1], [66, 1], [66, -1], [L - 72, 1], [L - 72, -1]].forEach(function(q){ stand(q[0], q[1], 24); });
+
+      // ---- Mega Courtnee: a giant friendly green statue with purple shorts, cheering beside the start straight
+      (function(){
+        var sd = inner(L - 20), q = null, lat;
+        for(lat = 58; lat <= 82 && !q; lat += 6){ var t = tr.at(L - 20, sd*lat, 0); if(clear(t.p.x, t.p.z, 15)) q = t; }
+        if(!q) return;
+        take(q.p.x, q.p.z, 15); tr.mega = {x:q.p.x, z:q.p.z};
+        var SK = GRN, SK2 = '#2fb83c', m = frame(q.p.x, 0, q.p.z, -q.n.x*sd, -q.n.z*sd, 0.86);   // he looks at the start straight
+        withXf(LB(q.p.x, q.p.z), m, function(bt){
+          bt.cyl(12, 2, 0, 1, 0, '#4a3a78').cyl(10.4, 0.6, 0, 2.3, 0, '#62509c');
+          [-1, 1].forEach(function(e){
+            bt.box(4.6, 2, 7.4, e*4.2, 3.6, 1.2, SK2); bt.cyl(2.6, 8, e*4.2, 8.4, 0, SK); bt.cyl(3.3, 3.6, e*4.2, 12.6, 0, PUR);
+            for(var j = 0; j < 7; j++){ var a = j/7*PI*2; bt.add('cone', 1.1, 2, 1.1, e*4.2 + Math.cos(a)*2.5, 10.2, Math.sin(a)*2.5, PUR, PI, 0, 0); }   // torn hems
+            bt.sph(3.5, e*8.8, 26, 0, SK, 1, 1); bt.add('cyl', 2.3, 7.4, 2.3, e*11.6, 28.2, 0, SK, 0, 0, -e*0.95); bt.sph(2.5, e*14.4, 30.3, 0, SK2, 1, 1);
+            bt.add('cyl', 2.05, 7, 2.05, e*15.2, 34, 0, SK, 0, 0, e*0.2); bt.add('sph', 2.6, 2.9, 1.5, e*14.6, 39, 0, SK, 0, 0, 0);   // open hands
+            for(j = 0; j < 4; j++) bt.add('cyl', 0.55, 2.6, 0.55, e*14.6 + (j - 1.5)*1.15, 41.8, 0, SK2, 0, 0, -(j - 1.5)*0.12);
+            bt.add('cyl', 0.6, 2.2, 0.6, e*14.6 - e*2.6, 39.6, 0, SK2, 0, 0, e*0.9);
+            bt.sph(0.95, e*4.7, 33, 0.2, SK2, 1, 0.6); bt.sph(0.3, e*5.2, 32.2, 0.4, '#22262c', 1, 1, true);   // ears, ear studs
+            bt.sph(1.0, e*1.75, 33.6, 4.1, '#ffffff', 1, 0.5); bt.sph(0.5, e*1.7, 33.6, 4.65, '#3a2a1e', 1, 0.6); bt.add('box', 2, 0.4, 0.4, e*1.8, 35.1, 4.2, '#3a2a1e', 0, 0, e*0.22);   // eyes and happy eyebrows
+          });
+          bt.box(13.4, 5.6, 7.8, 0, 15.4, 0, PUR); bt.box(13.8, 1, 8.2, 0, 18, 0, '#d8a43a');
+          bt.sph(7.6, 0, 21.6, 0, '#6b4a2c', 0.9, 0.7); bt.sph(8.6, 0, 24.6, 0, '#6b4a2c', 0.56, 0.66); bt.add('tor', 3.4, 3.4, 3.4, 0, 28, 0, '#d8a43a', PI/2, 0, 0);   // his brown racing vest with gold trim
+          bt.box(1.2, 8.6, 0.5, 0, 22.6, 4.9, '#d8a43a'); [-1, 1].forEach(function(e){ for(var j = 0; j < 4; j++) bt.box(1.5, 1.5, 0.4, e*(2.6 + (j % 2)*1.5), 25.6 - (j >> 1)*1.5, 5.1 - (j % 2)*0.25, (j % 3) ? '#f4f4f4' : '#22262c'); });   // zip and checkered chest patches
+          bt.cyl(2.4, 2.4, 0, 29, 0, SK2); bt.sph(4.7, 0, 32.8, 0.3, SK, 1.06, 1); bt.add('dome', 4.82, 4.4, 4.82, 0, 33.6, 0, '#3a2a1e');   // head and short hair
+          bt.sph(0.75, 0, 32.2, 4.9, SK2, 1, 1); bt.add('sph', 2.3, 1.5, 0.7, 0, 30.4, 4.2, '#5a1420', 0, 0, 0); bt.box(3.4, 0.6, 0.5, 0, 31.1, 4.5, '#ffffff'); bt.add('sph', 1.3, 0.6, 0.5, 0, 29.9, 4.5, '#ff7a8a', 0, 0, 0);   // nose and a big open smile
+          bt.box(1.7, 1.5, 0.8, 0, 28.6, 3.9, '#3a2a1e');   // goatee
+        });
+        withXf(GB(q.p.x, q.p.z), m, function(gt){ gt.add('tor', 11.4, 11.4, 2, 0, 2.2, 0, GRN, PI/2, 0, 0); for(var j = 0; j < 8; j++){ var a = j/8*PI*2; gt.sph(0.8, Math.cos(a)*12.6, 0.9, Math.sin(a)*12.6, j % 2 ? LIME : '#b98cff', 1, 1, true); } });
+        // his footprints, walking off across the city
+        var dx = -q.n.x*sd, dz = -q.n.z*sd, px = -dz, pz = dx;
+        for(k = 1; k <= 9; k++){ var e2 = k % 2 ? 1 : -1; foot(q.p.x - dx*(10 + k*17) + px*e2*8, q.p.z - dz*(10 + k*17) + pz*e2*8, Math.atan2(dx, dz), e2, 1.5); }
+      })();
+      // a giant footprint pressed into the ground (ry: the way the toes point)
+      function foot(x, z, ry, e, s){
+        if(!place(x, z, 5.4*s)) return false;
+        var m = new T.Matrix4().makeRotationY(ry).setPosition(x, 0, z), lb = LB(x, z), gb = GB(x, z);
+        withXf(gb, m, function(gt){ gt.add('cyl', 3.2*s, 0.06, 4.6*s, 0, 0.0, 0, '#2fb83c'); gt.add('cyl', 2.5*s, 0.06, 2.6*s, 0, 0.0, -3.4*s, '#2fb83c'); });
+        withXf(lb, m, function(bt){
+          bt.add('cyl', 2.8*s, 0.1, 4.2*s, 0, 0.06, 0, '#1c1238'); bt.add('cyl', 2.1*s, 0.1, 2.2*s, 0, 0.06, -3.4*s, '#1c1238');
+          for(var j = 0; j < 5; j++) bt.add('cyl', (j === (e > 0 ? 0 : 4) ? 1.15 : 0.8)*s, 0.1, (j === (e > 0 ? 0 : 4) ? 1.25 : 0.9)*s, (j - 2)*1.45*s, 0.06, (5.3 - Math.abs(j - 2)*0.35)*s, '#1c1238');
+          for(j = 0; j < 6; j++){ var a = j*1.1 + x; bt.add('box', 1.1*s, 0.5*s, 0.8*s, Math.cos(a)*4.4*s, 0.2, Math.sin(a)*5.6*s, WALL[j % 5], j, a, 0.3); }
+        });
+        return true;
+      }
+      // a stomp crater: a cracked ring with a green glow in the middle
+      function crater(x, z, r){
+        if(!place(x, z, r*1.25)) return false;
+        var lb = LB(x, z), gb = GB(x, z);
+        lb.add('tor', r, r, r*0.42, x, 0.1, z, '#46376e', PI/2, 0, 0); lb.cyl(r*0.9, 0.1, x, 0.05, z, '#1c1238');
+        gb.cyl(r*0.42, 0.1, x, 0.1, z, GRN, 0, 0, 0, 'cyl6'); gb.cyl(r*0.2, 0.12, x, 0.12, z, LIME, 0, 0, 0, 'cyl6');
+        for(var j = 0; j < 7; j++){ var a = j*0.9 + r; if(j < 5) gb.add('box', 0.3, 0.06, r*0.5, x + Math.cos(a*1.4)*r*0.62, 0.12, z + Math.sin(a*1.4)*r*0.62, GRN, 0, -a*1.4 + PI/2, 0); lb.add('box', 1.2, 0.8, 1, x + Math.cos(a + 0.4)*r*1.12, 0.3, z + Math.sin(a + 0.4)*r*1.12, WALL[j % 5], j, a, 0.4); }
+        return true;
+      }
+      // beside the road: craters and footprints
+      [0.1, 0.19, 0.36, 0.43, 0.5, 0.58, 0.64, 0.7, 0.87, 0.93].forEach(function(f, j){ var sd = j % 2 ? 1 : -1, q = tr.at(f*L, sd*(hw + sh + 13 + (j % 3)*3), 0); if(q.p.y < 0.7) crater(q.p.x, q.p.z, 5 + (j % 3)*1.6); });
+      [0.14, 0.4, 0.47, 0.55, 0.67, 0.9].forEach(function(f, j){ var sd = j % 2 ? -1 : 1, q = tr.at(f*L, sd*(hw + sh + 13), 0); if(q.p.y < 0.7) foot(q.p.x, q.p.z, Math.atan2(q.t.x, q.t.z) + 0.3*sd, sd, 1.1); });
+
+      // ---- the broken bridge: tall towers at the top of the hill, with snapped cables
+      tr.jumps.forEach(function(ju){
+        var q0 = tr.at(ju.s, 0, 0); if(q0.p.y < 4) return;
+        [-24, 26].forEach(function(ds){ [-1, 1].forEach(function(sd){
+          var q = tr.at(ju.s + ds, 0, 0), ok = true; q = tr.at(ju.s + ds, sd*(S[q.i].lim0 + 2.7), 0);
+          for(var ii = 0; ii < n; ii += 2){ var p = S[ii].p; if(p.y < q.p.y - 3 && Math.hypot(p.x - q.p.x, p.z - q.p.z) < hw + sh + 3.2) ok = false; }   // never on the road underneath
+          if(!ok) return;
+          var ry = Math.atan2(q.t.x, q.t.z), lb = LB(q.p.x, q.p.z), gb = GB(q.p.x, q.p.z), top = q.p.y + 15;
+          lb.box(2.4, top, 2.4, q.p.x, top/2, q.p.z, '#55448a', ry); lb.box(3, 1, 3, q.p.x, top, q.p.z, '#3a2d5c', ry); gb.sph(0.9, q.p.x, top + 1.3, q.p.z, GRN, 1, 1, true);
+          lb.add('cyl6', 0.22, 15, 0.22, q.p.x - q.t.x*(ds < 0 ? -6 : 6), q.p.y + 8.6, q.p.z - q.t.z*(ds < 0 ? -6 : 6), '#b98cff', (ds < 0 ? 1 : -1)*0.9, ry, 0);   // a cable, hanging loose
+          gb.box(0.3, top - q.p.y - 3, 0.3, q.p.x + q.n.x*sd*1.3, q.p.y + (top - q.p.y)/2, q.p.z + q.n.z*sd*1.3, GRN, ry);
+        }); });
+      });
+
+      // ---- the city: blocks of purple buildings with lit windows; every third one has been smashed
+      function building(x, z, w, d, h, ry, smashed){
+        var lb = LB(x, z), gb = GB(x, z), wc = WALL[Math.floor(rnd()*5)], cs = Math.cos(ry), sn = Math.sin(ry), gl = [GRN, '#b98cff', '#ffe08a', LIME][Math.floor(rnd()*4)], f, e;
+        lb.box(w, h, d, x, h/2, z, wc, ry);
+        if(smashed){ lb.add('box', w*0.9, h*0.34, d*0.9, x + cs*w*0.16, h + h*0.1, z - sn*w*0.16, wc, 0.1, ry, 0.34); for(e = 0; e < 5; e++) lb.add('cone', w*0.16, h*0.16, w*0.16, x + cs*(e - 2)*w*0.2, h + h*0.06, z - sn*(e - 2)*w*0.2, wc, 0, e, (e - 2)*0.12); gb.add('box', 0.5, h*0.7, 0.3, x + sn*(d/2 + 0.1), h*0.55, z + cs*(d/2 + 0.1), GRN, 0, ry, 0.5); gb.add('box', 0.5, h*0.5, 0.3, x - sn*(d/2 + 0.1), h*0.5, z - cs*(d/2 + 0.1), GRN, 0, ry, -0.4); }
+        else { lb.box(w*0.6, 2, d*0.6, x, h + 1, z, '#2c2146', ry); gb.sph(0.5, x, h + 2.6, z, '#ff5ca8', 1, 1, true); }
+        for(f = 4; f < h - 2; f += 4.5) gb.box(w + 0.24, 1.5, d + 0.24, x, f, z, gl, ry);   // rows of lit windows on all four sides
+      }
+      var made = 0, tries = 0;
+      while(made < 46 && tries++ < 1400){
+        var bx = cx + (rnd()*2 - 1)*250, bz = cz + (rnd()*2 - 1)*225, w = 11 + rnd()*9, d = 11 + rnd()*9, rr = Math.hypot(w, d)/2 + 1.5, dd = tr.distTo(bx, bz);
+        if(dd > 95 || !place(bx, bz, rr)) continue;
+        building(bx, bz, w, d, 13 + rnd()*26 + (dd > 50 ? 12 : 0), rnd()*PI, made % 3 === 1); made++;
+      }
+      // field craters, green puddles and loose rubble
+      for(i = 0, tries = 0; i < 14 && tries < 400; tries++){ var x1 = cx + (rnd()*2 - 1)*210, z1 = cz + (rnd()*2 - 1)*190; if(tr.distTo(x1, z1) < 80 && crater(x1, z1, 4 + rnd()*5)) i++; }
+      for(i = 0, tries = 0; i < 16 && tries < 400; tries++){ var x2 = cx + (rnd()*2 - 1)*210, z2 = cz + (rnd()*2 - 1)*190, r2 = 2.5 + rnd()*3.5; if(tr.distTo(x2, z2) < 70 && place(x2, z2, r2)){ GB(x2, z2).cyl(r2, 0.08, x2, 0.04, z2, i % 2 ? GRN : '#2fb83c'); i++; } }
+      for(i = 0, tries = 0; i < 90 && tries < 1500; tries++){ var x3 = cx + (rnd()*2 - 1)*210, z3 = cz + (rnd()*2 - 1)*190, s3 = 0.8 + rnd()*1.8; if(tr.distTo(x3, z3) < 60 && clear(x3, z3, s3)){ LB(x3, z3).add('box', 1.5*s3, 1*s3, 1.2*s3, x3, 0.35*s3, z3, WALL[i % 5], rnd()*0.6, rnd()*6, rnd()*0.6); if(i % 5 === 0) GB(x3, z3).add('cone', 0.4*s3, 1.6*s3, 0.4*s3, x3 + s3, 0.7*s3, z3, GRN, 0.2, 0, 0.3); i++; } }
+
+      // ---- street lamps that wobble (two meshes for all of them: posts, and lamps that glow)
+      var lamps = [];
+      for(var f3 = 0.02; f3 < 1; f3 += 0.042){ var sd3 = Math.round(f3*1000) % 2 ? 1 : -1, ql = tr.at(f3*L, sd3*(hw + sh + 3.6), 0), qi = S[ql.i]; if(qi.bridge || qi.tun || ql.p.y > 0.7 || tr.distTo(ql.p.x, ql.p.z) < hw + sh + 3.2) continue; lamps.push({x:ql.p.x, y:ql.p.y, z:ql.p.z, ry:Math.atan2(-ql.n.x*sd3, -ql.n.z*sd3), ph:f3*40}); }
+      if(lamps.length){
+        var pb = new FK.Batch(), hb = new FK.Batch();
+        pb.cyl(0.2, 6.4, 0, 3.2, 0, '#2c2146', 0, 0, 0, 'cyl6').add('box', 0.22, 0.22, 2.4, 0, 6.4, 1.1, '#2c2146', -0.2, 0, 0).cyl(0.42, 0.5, 0, 0.25, 0, '#55448a', 0, 0, 0, 'cyl6');
+        hb.add('sphLo', 0.62, 0.5, 0.62, 0, 6.5, 2.2, LIME, 0, 0, 0);
+        var im1 = new T.InstancedMesh(pb.geometry(), FK.vcMat(), lamps.length), im2 = new T.InstancedMesh(hb.geometry(), new T.MeshBasicMaterial({vertexColors:true}), lamps.length), eu = new T.Euler(), qt = new T.Quaternion(), v1 = new T.Vector3(), one = new T.Vector3(1, 1, 1);
+        im1.frustumCulled = im2.frustumCulled = false; tr.group.add(im1); tr.group.add(im2);
+        var setL = function(t){ for(var li = 0; li < lamps.length; li++){ var lp = lamps[li]; eu.set(Math.sin(t*2.1 + lp.ph)*0.09, lp.ry, Math.sin(t*1.7 + lp.ph*1.3)*0.11, 'YXZ'); qt.setFromEuler(eu); _m.compose(v1.set(lp.x, lp.y, lp.z), qt, one); im1.setMatrixAt(li, _m); im2.setMatrixAt(li, _m); } im1.instanceMatrix.needsUpdate = im2.instanceMatrix.needsUpdate = true; };
+        setL(0); if(!FK.reduced) tr.tick.push(function(dt, t){ setL(t); });
+      }
     }
   };
 
@@ -255,7 +406,7 @@
     if(!opt.noScenery){
       // a mirrored track keeps only the scenery that is placed along the road, so nothing ends up standing on it
       if(FK.scenery2 && FK.scenery2(def, tr, deco, glow, rnd, opt)){ /* made of the Blender props (js/props.js) */ }
-      else if(def.scen && SCEN[def.scen] && !(opt.mirror && !def.shape)) SCEN[def.scen](tr, deco, glow, rnd);
+      else if(def.scen && SCEN[def.scen] && (def.scen === 'smash' || !(opt.mirror && !def.shape))) SCEN[def.scen](tr, deco, glow, rnd);
       else if(def.scen || def.theme) FK.themeScenery(def.scen || def.theme, tr, deco, glow, rnd);
     }
     // the black hole: a dark ball with a bright spinning ring
@@ -278,6 +429,7 @@
     return tr;
   };
   // custom tracks (and mirrored ones): light scenery by theme, placed only where the road is not
+  FK.smashCity = SCEN.smash;   // js/props.js adds the Blender props to it
   FK.themeScenery = function(th, tr, b, g, rnd){
     var mc = ['#5dd6ff', '#b05cff', '#ff5ca8', '#5dff9a'];
     if(th === 'backyard' || th === 'playground' || th === 'launch') scatter(tr, rnd, 60, tr.hw + 12, 90, 220, function(x, z, r){ if(r() < 0.5) P.tree(b, x, z, 1.2 + r()); else P.bush(b, x, z, 1 + r(), r() < 0.3 ? '#8e5bd6' : '#3f9a3a'); });
