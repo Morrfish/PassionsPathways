@@ -33,21 +33,30 @@
   window.addEventListener('keydown', function(e){
     if(e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
     if(!keys[e.code]) pressed[e.code] = true; keys[e.code] = true; FK.audio();
-    if(A.race && !A.paused && /^(Arrow|Space|Shift|Slash|Period|Enter|Key[WASDQEXZH])/.test(e.code)) e.preventDefault();
+    if(A.race && !A.paused && !e.ctrlKey && !e.metaKey && /^(Arrow|Space|Shift|Slash|Period|Comma|Enter|Key[WASDQEXZHRCL])/.test(e.code)) e.preventDefault();
     if(e.code === 'Escape' || (e.code === 'KeyP' && A.race)){ if(A.race && (A.race.state === 'run' || A.race.state === 'count')) A.pause(!A.paused); else menuKey('back'); e.preventDefault(); }
     else if(!A.race || A.paused){ var mk = {ArrowLeft:'left', ArrowRight:'right', ArrowUp:'up', ArrowDown:'down', Enter:'ok', NumpadEnter:'ok', Space:'ok'}[e.code]; if(mk && !(mk === 'ok' && e.repeat)){ menuKey(mk); e.preventDefault(); } }
   });
   window.addEventListener('keyup', function(e){ keys[e.code] = false; });
   window.addEventListener('blur', function(){ keys = {}; });
-  var touchIn = {steer:0, drift:false, brake:false, gas:false, item:false, on:false};
+  var touchIn = {steer:0, drift:false, brake:false, gas:false, item:false, look:false, dir:0, tapDir:0, on:false};
   (function(){
     var pad = $('steer'), knob = $('knob'), stick = $('stick'), pid = null, x0 = 0;
     function mv(e){ if(e.pointerId !== pid) return; var p = A.pt(e), range = stick.offsetWidth*0.36; touchIn.steer = clamp((p.x - x0)/range, -1, 1); knob.style.transform = 'translateX(' + (touchIn.steer*range) + 'px)'; e.preventDefault(); }
     function up(e){ if(e.pointerId !== pid) return; pid = null; touchIn.steer = 0; knob.style.transform = ''; }
     pad.addEventListener('pointerdown', function(e){ if(pid != null) return; pid = e.pointerId; var p = A.pt(e), r = stick.getBoundingClientRect(), c = A.turn ? r.top + r.height/2 : r.left + r.width/2; x0 = A.turn ? c : c; x0 = Math.abs(p.x - c) < stick.offsetWidth*0.5 ? c : p.x; try{ pad.setPointerCapture(pid); }catch(err){} mv(e); FK.audio(); });
     pad.addEventListener('pointermove', mv); pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up);
-    function hold(id, key, tap){ var b = $(id); b.addEventListener('pointerdown', function(e){ touchIn[key] = true; b.classList.add('on'); if(tap) touchIn.itemTap = true; try{ b.setPointerCapture(e.pointerId); }catch(err){} e.preventDefault(); FK.audio(); }); var off = function(){ touchIn[key] = false; b.classList.remove('on'); }; b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); }
-    hold('tDrift', 'drift'); hold('tBrake', 'brake'); hold('tGas', 'gas'); hold('tItem', 'item', true);
+    function hold(id, key, tap){ var b = $(id); b.addEventListener('pointerdown', function(e){ touchIn[key] = true; b.classList.add('on'); if(tap) touchIn.itemTap = true; try{ b.setPointerCapture(e.pointerId); }catch(err){} e.preventDefault(); FK.audio(); }); var off = function(){ touchIn[key] = false; touchIn[key + 'Off'] = performance.now(); b.classList.remove('on'); }; b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); }
+    hold('tDrift', 'drift'); hold('tBrake', 'brake'); hold('tGas', 'gas'); hold('tLook', 'look');
+    // the ITEM button: a tap uses the item the usual way; slide the thumb up (ahead) or down (behind) and let go to pick
+    (function(){
+      var b = $('tItem'), ip = null, y0 = 0;
+      function setD(d){ touchIn.dir = d; b.setAttribute('data-d', d > 0 ? 'u' : d < 0 ? 'd' : ''); }
+      b.addEventListener('pointerdown', function(e){ if(ip != null) return; ip = e.pointerId; y0 = A.pt(e).y; setD(0); b.classList.add('on'); try{ b.setPointerCapture(ip); }catch(err){} e.preventDefault(); FK.audio(); });
+      b.addEventListener('pointermove', function(e){ if(e.pointerId !== ip) return; var dy = A.pt(e).y - y0, th = Math.max(16, b.offsetHeight*0.3); setD(dy < -th ? 1 : dy > th ? -1 : 0); e.preventDefault(); });
+      b.addEventListener('pointerup', function(e){ if(e.pointerId !== ip) return; ip = null; touchIn.itemTap = true; touchIn.tapDir = touchIn.dir || (performance.now() - (touchIn.lookOff || -1e9) < 250 ? -1 : 0); /* both thumbs lifted together still counts as looking back */ setD(0); b.classList.remove('on'); });
+      b.addEventListener('pointercancel', function(e){ if(e.pointerId !== ip) return; ip = null; setD(0); b.classList.remove('on'); });
+    })();
     document.addEventListener('contextmenu', function(e){ e.preventDefault(); });
     document.addEventListener('touchmove', function(e){ if(!(e.target.closest && e.target.closest('.grid,#gbody,#resList,#bslots,#help'))) e.preventDefault(); }, {passive:false});
     document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
@@ -67,27 +76,33 @@
     for(i = 0; i < n; i++){ if(i < needKb && kb < 2) out.push(needKb === 1 ? 'kb' : 'kb' + (++kb)); else out.push('gp' + (gp++)); }
     return out;
   };
-  A.devName = function(d){ return d === 'solo' ? 'keyboard, controller or touch' : d === 'kb' ? 'keyboard (WASD or arrows)' : d === 'kb1' ? 'keyboard: WASD, Left Shift drift, E item' : d === 'kb2' ? 'keyboard: arrows, Right Shift drift, Enter item' : 'controller ' + (parseInt(d.slice(2), 10) + 1) + (padN(parseInt(d.slice(2), 10)) ? '' : ' (not connected yet)'); };
+  A.devName = function(d){ return d === 'solo' ? 'keyboard, controller or touch' : d === 'kb' ? 'keyboard (WASD or arrows)' : d === 'kb1' ? 'keyboard: WASD, Left Shift drift, E item, R look back' : d === 'kb2' ? 'keyboard: arrows, Right Shift drift, Enter item, L look back' : 'controller ' + (parseInt(d.slice(2), 10) + 1) + (padN(parseInt(d.slice(2), 10)) ? '' : ' (not connected yet)'); };
   function readInput(v, dt){
     var inp = v.kart.inp, d = v.dev, L = 0, R = 0, gas = 0, brake = 0, drift = 0, item = 0, horn = 0, analog = null, start = false;
+    var look = 0, back = 0, fwd = 0, force = 0;   // look: see behind while held. back / fwd: which way the item goes if one is used now. force: this press says the way itself
     var k1 = d === 'solo' || d === 'kb' || d === 'kb1', k2 = d === 'solo' || d === 'kb' || d === 'kb2';
-    if(k1){ L |= keys.KeyA; R |= keys.KeyD; gas |= keys.KeyW; brake |= keys.KeyS; drift |= keys.ShiftLeft || (d !== 'kb1' && keys.Space); item |= pressed.KeyE || pressed.KeyQ; horn |= pressed.KeyH && d !== 'kb2'; }
-    if(k2){ L |= keys.ArrowLeft; R |= keys.ArrowRight; gas |= keys.ArrowUp; brake |= keys.ArrowDown; drift |= keys.ShiftRight || keys.Slash || (d !== 'kb2' && keys.KeyZ); item |= pressed.Enter || pressed.Period || (d !== 'kb2' && pressed.KeyX); }
+    if(k1){ L |= keys.KeyA; R |= keys.KeyD; gas |= keys.KeyW; brake |= keys.KeyS; drift |= keys.ShiftLeft || (d !== 'kb1' && keys.Space); item |= pressed.KeyE || pressed.KeyQ; horn |= pressed.KeyH && d !== 'kb2'; if(pressed.KeyQ) force = 1; back |= keys.KeyS; look |= keys.KeyR || (d !== 'kb2' && keys.KeyC); }   // Q: use the item AHEAD (a lobbed puddle); S held: behind
+    if(k2){ L |= keys.ArrowLeft; R |= keys.ArrowRight; gas |= keys.ArrowUp; brake |= keys.ArrowDown; drift |= keys.ShiftRight || keys.Slash || (d !== 'kb2' && keys.KeyZ); item |= pressed.Enter || pressed.Period || (d !== 'kb2' && pressed.KeyX); if(pressed.Period) force = 1; back |= keys.ArrowDown; look |= keys.KeyL || keys.Comma; }   // full stop: use the item AHEAD; down arrow held: behind
     var gi = d === 'solo' ? 0 : d.slice(0, 2) === 'gp' ? parseInt(d.slice(2), 10) : -1, p = gi >= 0 ? (d === 'solo' && window.MackPad ? MackPad.lastPad() : padN(gi)) : null;   // one player: whichever controller (or phone) was used last
     if(p){
       var ax = p.axes[0] || 0; if(Math.abs(ax) > 0.16) analog = clamp((Math.abs(ax) - 0.16)/0.8, 0, 1)*(ax > 0 ? 1 : -1);
       L |= pb(p, 14); R |= pb(p, 15); gas |= pb(p, 0) || pb(p, 7); brake |= pb(p, 1) || pb(p, 6); drift |= pb(p, 5) || pb(p, 3);   // RB (or Y) drifts
+      var ay = p.axes[1] || 0; back |= ay > 0.6 || pb(p, 13); fwd |= ay < -0.7 || pb(p, 12);   // left stick or D-pad, down / up, while pressing the item button
+      look |= pb(p, 8) || pb(p, 10) || (p.axes[3] || 0) > 0.55;   // Back / Select, a click of the left stick, or the right stick pulled back
+      var ia = pb(p, 11); if(ia && !v.pIa){ item = 1; force = 1; } v.pIa = ia;   // a click of the right stick (the phone's "Throw ahead" button): use the item ahead
       var it = pb(p, 2) || pb(p, 4), st = pb(p, 9), hn = pb(p, 12); if(it && !v.pIt) item = 1; v.pIt = it; if(st && !v.pSt) start = true; v.pSt = st; if(hn && !v.pHn) horn = 1; v.pHn = hn;
     }
     if(d === 'solo' && touchIn.on){
       if(Math.abs(touchIn.steer) > 0.02) analog = touchIn.steer;
       if(A.opts.tilt && Math.abs(tilt) > 0.06) analog = tilt;
-      drift |= touchIn.drift; brake |= touchIn.brake; gas |= touchIn.gas; if(touchIn.itemTap){ item = 1; touchIn.itemTap = false; }
+      drift |= touchIn.drift; brake |= touchIn.brake; gas |= touchIn.gas; look |= touchIn.look; if(touchIn.dir > 0) fwd = 1; else if(touchIn.dir < 0) back = 1;
     }
+    if(d === 'solo' && touchIn.itemTap){ item = 1; if(touchIn.tapDir) force = touchIn.tapDir; touchIn.itemTap = false; touchIn.tapDir = 0; }   // the ITEM button, or a tap on the item slot
     if(d === 'solo' && A.opts.autogas && !brake) gas = 1;
     var target = analog != null ? analog : (R ? 1 : 0) - (L ? 1 : 0);
     if(analog != null) inp.steer = target; else { var rate = (target === 0 ? 9 : 5.5)*dt; inp.steer += clamp(target - inp.steer, -rate, rate); }
     inp.gas = gas ? 1 : 0; inp.brake = brake ? 1 : 0; inp.drift = drift ? 1 : 0; inp.item = item ? 1 : 0; inp.horn = horn ? 1 : 0;
+    inp.dir = force || (back ? -1 : fwd ? 1 : 0); inp.look = look ? 1 : 0;
     if(start) A.pause(!A.paused);
   }
 
@@ -145,16 +160,16 @@
   function buildHud(G){
     Array.prototype.slice.call(hud.querySelectorAll('.vp')).forEach(function(e){ e.remove(); });
     A.views = G.humans.map(function(k, i){
-      var e = FK.el('div', 'vp', '<div class="mud"></div><div class="flash"></div><div class="lap"></div><div class="extra"></div><button class="item" type="button" aria-label="Use item"><img alt=""><b></b><i class="gl gX">X</i><span></span></button><canvas class="map"></canvas><div class="wrong">WRONG WAY!</div><div class="big"></div><div class="msg"></div><div class="react"><img alt=""></div><div class="pos"></div>', hud);
+      var e = FK.el('div', 'vp', '<div class="mud"></div><div class="flash"></div><div class="lap"></div><div class="extra"></div><button class="item" type="button" aria-label="Use item"><img alt=""><b></b><i class="gl gX">X</i><u class="dir"></u><span></span></button><canvas class="map"></canvas><div class="wrong">WRONG WAY!</div><div class="lookb">LOOKING BACK</div><div class="big"></div><div class="msg"></div><div class="react"><img alt=""></div><div class="pos"></div>', hud);
       var v = {kart:k, el:e, dev:G.cfg.devs[i], cam:new T.PerspectiveCamera(60, 1.6, 0.4, 1400), camH:k.h, F:new T.Vector3(Math.sin(k.h), 0, Math.cos(k.h)), U:new T.Vector3(0, 1, 0), fov:60, baseFov:60, c:{}, msgT:0, orbit:0};
-      ['mud', 'flash', 'lap', 'extra', 'item', 'map', 'wrong', 'big', 'msg', 'pos', 'react'].forEach(function(n){ v[n] = e.querySelector('.' + n); });
+      ['mud', 'flash', 'lap', 'extra', 'item', 'map', 'wrong', 'lookb', 'big', 'msg', 'pos', 'react'].forEach(function(n){ v[n] = e.querySelector('.' + n); });
       v.reactImg = v.react.querySelector('img'); v.reactT = 0; v.lastRank = 0; v.leadT = 0;
-      v.itemImg = v.item.querySelector('img'); v.itemN = v.item.querySelector('b'); v.itemT = v.item.querySelector('span');
+      v.itemImg = v.item.querySelector('img'); v.itemN = v.item.querySelector('b'); v.itemT = v.item.querySelector('span'); v.dirEl = v.item.querySelector('.dir');
       v.item.addEventListener('pointerdown', function(ev){ k.inp.itemTap = true; ev.preventDefault(); });
       return v;
     });
     hud.style.display = 'block'; $('pauseB').style.display = 'block';
-    var touchOn = FK.touch && G.humans.length === 1; touchIn.on = touchOn; $('touch').style.display = touchOn ? 'block' : 'none'; hud.classList.toggle('th', touchOn);
+    var touchOn = FK.touch && G.humans.length === 1; touchIn.on = touchOn; touchIn.itemTap = false; touchIn.tapDir = 0; touchIn.dir = 0; touchIn.look = false; $('touch').style.display = touchOn ? 'block' : 'none'; hud.classList.toggle('th', touchOn);
     $('tGas').style.display = A.opts.autogas ? 'none' : 'block';
     resize();
   }
@@ -209,6 +224,10 @@
     var it = k.roll > 0 ? 'roll' + Math.floor(G.wt*12) % 12 : k.item || '';
     set(v, 'it', it, function(t){ if(!t){ v.itemImg.style.display = 'none'; v.itemT.textContent = ''; } else { v.itemImg.style.display = 'block'; v.itemImg.src = k.roll > 0 ? itemSrc(k, ICONS[Math.floor(G.wt*12) % ICONS.length]) : itemSrc(k, k.item); if(k.roll <= 0){ v.itemT.textContent = k.item === 'special' ? k.R.sp : FK.ITEMS[k.item].n; v.itemTT = 2.5; } else v.itemT.textContent = ''; } });
     if(v.itemTT > 0){ v.itemTT -= dt; if(v.itemTT <= 0) v.itemT.textContent = ''; }
+    // which way the item will go right now: an arrow on the slot, only for the items that can go two ways
+    var two = k.item && k.roll <= 0 && !k.finished ? FK.itemDirs(k, k.item) : '', way = !two ? 0 : (k.inp.dir || (k.inp.look ? -1 : 0)) || (two === 'f' ? 1 : -1);
+    set(v, 'way', way, function(w){ v.dirEl.className = 'dir' + (w > 0 ? ' up' : w < 0 ? ' dn' : ''); v.dirEl.title = w > 0 ? 'Goes ahead' : w < 0 ? 'Goes behind' : ''; });
+    set(v, 'lookb', !!v.lookOn, function(on){ v.lookb.style.display = on ? 'block' : 'none'; });
     set(v, 'itn', k.itemN > 1 ? k.itemN : 0, function(n){ v.itemN.style.display = n ? 'block' : 'none'; v.itemN.textContent = 'x' + n; });
     set(v, 'mud', k.mud > 0 ? k.mudKind : '', function(m){ v.mud.style.display = m ? 'block' : 'none'; v.mud.className = 'mud' + (m === 'glitter' ? ' glit' : ''); });
     if(k.mud > 0) v.mud.style.opacity = Math.min(0.93, k.mud/1.2);
@@ -253,7 +272,7 @@
   }
 
   // ---- camera: behind the kart, swinging round to the front after the finish
-  var tq = {p:new T.Vector3(), t:new T.Vector3(), n:new T.Vector3(), u:new T.Vector3()}, vF = new T.Vector3(), vU = new T.Vector3(), vP = new T.Vector3(), vL = new T.Vector3();
+  var camLoc = {}, tq = {p:new T.Vector3(), t:new T.Vector3(), n:new T.Vector3(), u:new T.Vector3()}, vF = new T.Vector3(), vU = new T.Vector3(), vP = new T.Vector3(), vL = new T.Vector3();
   function camUpdate(G, v, dt){
     var k = v.kart, t = k;
     if(k.out){ t = null; G.order.forEach(function(q){ if(!t && !q.out) t = q; }); t = t || k; }
@@ -262,13 +281,30 @@
     else { var want = t.h + (t.drift ? -t.drift.dir*0.18 : 0); if(t.finished && !G.battle){ v.orbit = Math.min(Math.PI*0.86, v.orbit + dt*1.2); } else v.orbit = 0; if(t.spin > 0) want = v.camH - v.orbit; v.camH += wrapA(want + v.orbit - v.camH)*Math.min(1, (t.finished ? 3 : 6.5)*dt); vF.set(Math.sin(v.camH), 0, Math.cos(v.camH)); vU.set(0, 1, 0); }
     v.F.lerp(vF, t.rail || v.wasRail ? a : 1).normalize(); v.U.lerp(vU, a).normalize(); v.wasRail = t.rail ? 0.6 : Math.max(0, (v.wasRail || 0) - dt);
     var sc = 0.75 + 0.25*t.scale, dist = 7.6*sc*(v.cam.aspect < 1 ? 1.15 : 1), hgt = 3.3*sc;
+    // look behind: while the button is held the camera sits in front of the kart and faces back at the chasers. A cut,
+    // not a swing (a camera whipping round is what makes people queasy), softened by a very short push-in.
+    var lk = (k === t && k.inp.look && !k.finished && !k.out && G.state !== 'done' && G.state !== 'end') ? 1 : 0, sgn = lk ? -1 : 1;
+    if(lk !== (v.lookOn || 0)){ v.lookOn = lk; v.lookE = FK.reduced ? 1 : 0; }
+    v.lookE = Math.min(1, (v.lookE == null ? 1 : v.lookE) + dt/0.16); var le = 1 - (1 - v.lookE)*(1 - v.lookE);
+    dist *= 0.7 + 0.3*le; if(lk){ dist *= 0.92; hgt *= 0.95; }
     vP.set(t.x, t.y, t.z);
     if(v.cy == null) v.cy = t.y; v.cy += (t.y - v.cy)*Math.min(1, (t.rail ? 30 : 9)*dt); if(Math.abs(v.cy - t.y) > 6) v.cy = t.y;
     if(!t.rail) vP.y = v.cy;
-    v.cam.position.copy(vP).addScaledVector(v.F, -dist).addScaledVector(v.U, hgt);
+    v.cam.position.copy(vP).addScaledVector(v.F, -dist*sgn).addScaledVector(v.U, hgt);
+    if(lk && !t.rail){
+      // the camera is now out in front of the kart: keep it on the road side of walls and above the ground ahead
+      var tr = G.tr, cp = v.cam.position, tries = 0, okPos = false;
+      while(!okPos && tries++ < 4){
+        if(tr.arena){ var ad = tr.def; okPos = ad.shape === 'round' ? Math.hypot(cp.x, cp.z) < ad.r - 0.6 : (Math.abs(cp.x) < ad.hx - 0.6 && Math.abs(cp.z) < ad.hz - 0.6); }
+        else { tr.locate(cp.x, cp.z, t.idx, camLoc, 10); okPos = tr.nowalls || Math.abs(camLoc.d) < camLoc.lim + 0.3; if(okPos && cp.y < camLoc.y + 1.5 && Math.abs(camLoc.y - t.y) < 8) cp.y = camLoc.y + 1.5; }
+        if(!okPos){ dist *= 0.6; cp.copy(vP).addScaledVector(v.F, dist).addScaledVector(v.U, hgt + (7.6*sc - dist)*0.12); }
+      }
+    }
     if(G.shake > 0 && !FK.reduced && k === t){ v.cam.position.x += (Math.random() - 0.5)*G.shake*0.8; v.cam.position.y += (Math.random() - 0.5)*G.shake*0.8; }
-    vL.copy(vP).addScaledVector(v.F, 5).addScaledVector(v.U, 1.5);
-    v.cam.up.copy(v.U); v.cam.lookAt(vL);
+    vL.copy(vP).addScaledVector(v.F, 5*sgn).addScaledVector(v.U, lk ? 1.2 : 1.5);
+    v.cam.up.copy(v.U);
+    if(lk && t.rail){ var rq = G.tr.at(t.s + dist, t.d, hgt*0.8, tq); v.cam.position.copy(rq.p); v.cam.up.copy(rq.u); vL.copy(vP).addScaledVector(v.U, 1); }   // on the loop-the-loop the road bends up ahead: ride the camera along the road itself so it cannot cut through it
+    v.cam.lookAt(vL);
     var fov = v.baseFov + (t.boost > 0 && !FK.reduced ? 9 : 0); v.fov += (fov - v.fov)*Math.min(1, 5*dt); if(Math.abs(v.cam.fov - v.fov) > 0.05){ v.cam.fov = v.fov; v.cam.updateProjectionMatrix(); }
   }
 
@@ -357,7 +393,7 @@
   function padHint(G){
     var key = !A.padMode ? '' : (G && !A.paused && G.state !== 'done') ? ((G.state === 'count' || G.time < 7) ? 'race' : '') : 'menu';
     if(key === hintKey) return; hintKey = key; hintEl.style.display = key ? 'block' : 'none';
-    hintEl.innerHTML = key === 'race' ? 'Stick steer &nbsp; ' + gl('A', 'gas') + ' &nbsp; ' + gl('B', 'brake') + ' &nbsp; <b class="gl gR">RB</b> drift &nbsp; ' + gl('X', 'item') + ' &nbsp; <b class="gl gR">Start</b> pause' : 'Stick or D-pad move &nbsp; ' + gl('A', 'choose') + ' &nbsp; ' + gl('B', 'back');
+    hintEl.innerHTML = key === 'race' ? 'Stick steer &nbsp; ' + gl('A', 'gas') + ' &nbsp; ' + gl('B', 'brake') + ' &nbsp; <b class="gl gR">RB</b> drift &nbsp; ' + gl('X', 'item') + ' &nbsp; <b class="gl gR">Back</b> look behind &nbsp; <b class="gl gR">Start</b> pause' : 'Stick or D-pad move &nbsp; ' + gl('A', 'choose') + ' &nbsp; ' + gl('B', 'back');
   }
   A.boot = function(){ resize(); requestAnimationFrame(loop); };
 })();

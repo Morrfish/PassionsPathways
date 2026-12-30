@@ -51,9 +51,10 @@
   // parts that start locked, in the order they open (one per token found, two per cup won)
   FK.LOCKS = [['kart', 6], ['hat', 5], ['wheel', 4], ['kart', 7], ['hat', 6], ['wheel', 5], ['kart', 8], ['hat', 7], ['wheel', 6], ['kart', 9], ['hat', 8], ['wheel', 7], ['kart', 10], ['kart', 11]];
 
+  // dirs: 'f' = goes ahead, or behind if BACK is held; 'b' = dropped behind, or lobbed ahead if FORWARD is held
   FK.ITEMS = {
-    fizz:{n:'Rocket Fizz', d:'A burst of speed.'}, comet:{n:'Comet Ball', d:'Rolls ahead and bursts.'}, slime:{n:'Slime Puddle', d:'Drop it. They spin out.'},
-    squid:{n:'Space Squid', d:'Chases the racer ahead.'}, goggles:{n:'Goo Goggles', d:'Splats the screens ahead.'}, shield:{n:'Star Shield', d:'Blocks one hit.'},
+    fizz:{n:'Rocket Fizz', d:'A burst of speed.'}, comet:{n:'Comet Ball', d:'Rolls ahead and bursts.', dirs:'f'}, slime:{n:'Slime Puddle', d:'Drop it. They spin out.', dirs:'b'},
+    squid:{n:'Space Squid', d:'Chases the racer ahead.', dirs:'f'}, goggles:{n:'Goo Goggles', d:'Splats the screens ahead.', dirs:'f'}, shield:{n:'Star Shield', d:'Blocks one hit.'},
     shrink:{n:'Shrink Ray', d:'Shrinks everyone ahead.'}, gummy:{n:'Giant Gummy', d:'Grow huge!'}, tractor:{n:'Tractor Beam', d:'Pulls you to the next kart.'},
     triple:{n:'Triple Fizz', d:'Three boosts.'}, blackhole:{n:'Mini Black Hole', d:'Drags the leader backwards.'}, warp:{n:'Warp Gate', d:'Jump ahead two places.'}, special:{n:'Special', d:''}
   };
