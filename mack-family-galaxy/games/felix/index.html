@@ -97,6 +97,23 @@ html.turn .turnhint{display:inline-block}
 .opt.sw{aspect-ratio:1.5}
 .opt.wh{padding:3%;background:#3a3f48}.opt.wh.sel{background:#6a5a1a}
 .opt.kt{padding:4%;background:#3a3f48}.opt.kt.sel{background:#6a5a1a}.opt.kt.lock{background:#59606a}
+/* Smash Mode: the tag on its garage parts, the secret code screen and the "unlocked" banner */
+.opt.smash:before,.smtag{content:"SMASH";font-weight:bold;letter-spacing:.06em;color:#fff;background:linear-gradient(100deg,#7b2ff7 0 50%,#2fb83c 50%);border:1px solid #b9ffbf;text-shadow:0 1px 2px rgba(0,0,0,.8);border-radius:.35em;padding:0 .3em}
+.opt.smash:before{position:absolute;left:2%;top:2%;font-size:max(8px,calc(var(--u)*1.55));line-height:1.35;z-index:1;pointer-events:none}
+.opt.smash{box-shadow:inset 0 0 0 .14em #3ddc4a}
+.smtag{display:inline-block;font-size:.85em}.card.cup .cuptag{position:absolute;left:.4em;top:.4em;font-size:calc(var(--u)*2.4)}
+#codeBox{min-width:calc(var(--u)*70);max-width:96%;text-align:center;font-size:calc(var(--u)*6);font-weight:bold;letter-spacing:.12em;background:rgba(14,16,24,.85);border:.08em solid #3ddc4a;border-radius:.3em;padding:.05em .5em;margin:.1em 0 .25em;color:#b6f03c;white-space:pre}
+#codeBox.empty{border-color:#6a2fc0}
+#codeKeys{display:grid;grid-template-columns:repeat(10,1fr);gap:calc(var(--u)*.9);width:calc(var(--u)*118);max-width:98%}
+#codeKeys .key{border:0;border-radius:.4em;background:#e9edf2;color:#20242c;font-weight:bold;font-size:calc(var(--u)*3.8);min-height:calc(var(--u)*8.6);padding:0;box-shadow:0 .15em 0 #555c64}
+#codeKeys .key.wide{grid-column:span 2;background:#cfd6de;font-size:calc(var(--u)*2.8)}
+#code .sub{margin:.15em 0}
+#smashb{justify-content:center}
+.smcard{display:flex;flex-direction:column;align-items:center;max-width:calc(var(--u)*120);background:linear-gradient(160deg,rgba(74,23,184,.95),rgba(20,24,32,.95) 55%,rgba(31,120,44,.95));border:.3em solid #3ddc4a;border-radius:1.2em;padding:calc(var(--u)*2.5) calc(var(--u)*4);box-shadow:0 0 calc(var(--u)*5) rgba(123,47,247,.8);text-align:center}
+.smcard .kick{font-size:calc(var(--u)*3);letter-spacing:.35em;font-weight:bold;color:#ffd23a}
+.smcard h2{font-size:calc(var(--u)*8);color:#b6f03c;text-shadow:0 .07em 0 #4a17b8,0 .14em .2em rgba(0,0,0,.6);line-height:1.05}
+.smcard img{height:calc(var(--u)*24);width:auto;filter:drop-shadow(0 .3em .5em rgba(0,0,0,.6))}
+.smcard .sub b{color:#b6f03c}
 #gname{position:absolute;left:calc(var(--u)*3);top:calc(var(--u)*2.5);font-size:calc(var(--u)*4.4);font-weight:bold;font-style:italic;color:#ffd23a;text-shadow:0 2px 4px #000}
 #ghint{font-size:calc(var(--u)*2.4);color:#cfd6de;margin-top:.3em;min-height:1.3em}
 /* results */
@@ -173,6 +190,11 @@ html.turn .turnhint{display:inline-block}
 #tItem:before,#tItem:after{content:"\25B2";position:absolute;left:0;right:0;top:4%;font-size:calc(var(--u)*2.2);opacity:.55;pointer-events:none}
 #tItem:after{content:"\25BC";top:auto;bottom:4%}
 #tItem[data-d="u"]:before,#tItem[data-d="d"]:after{opacity:1;color:#fff;text-shadow:0 0 4px #000;font-size:calc(var(--u)*3)}
+#tSmash{display:none;right:calc(var(--u)*40);bottom:calc(var(--u)*23);width:calc(var(--u)*13);height:calc(var(--u)*13);background:linear-gradient(135deg,rgba(123,47,247,.9) 0 50%,rgba(47,184,60,.9) 50%);border-color:#b9ffbf;font-size:calc(var(--u)*2.3);padding:0;text-shadow:0 1px 2px #000}
+#tSmash.cool{opacity:.4}
+.vp .extra.smashp{background:linear-gradient(100deg,#7b2ff7 0 50%,#2fb83c 50%);border:.1em solid #b9ffbf;border-radius:99px;font-size:calc(var(--v)*3.6);padding:.1em .7em;text-shadow:0 1px 2px #000;font-weight:normal;transition:opacity .2s}
+.vp .extra.smashp b{letter-spacing:.06em}
+.vp .extra.smashp.cool{opacity:.4}
 #tGas{right:calc(var(--u)*23);bottom:calc(var(--u)*24);width:calc(var(--u)*15);height:calc(var(--u)*15);background:rgba(47,150,60,.8);font-size:calc(var(--u)*2.8);display:none}
 /* builder */
 #builder{padding:calc(var(--u)*1.5)}
@@ -206,7 +228,7 @@ html.turn .turnhint{display:inline-block}
   <div id="hud"><div id="hudAll"></div></div>
   <div id="touch">
     <div id="steer"><div id="stick"><div id="knob"></div></div></div>
-    <button class="tb" id="tBrake">BRAKE</button><button class="tb" id="tGas">GAS</button><button class="tb" id="tItem" aria-label="Item: tap to use, slide up to throw ahead, slide down to throw behind">ITEM</button><button class="tb" id="tLook" aria-label="Hold to look back">LOOK<br>BACK</button><button class="tb" id="tDrift">DRIFT<br>HOP</button>
+    <button class="tb" id="tBrake">BRAKE</button><button class="tb" id="tGas">GAS</button><button class="tb" id="tItem" aria-label="Item: tap to use, slide up to throw ahead, slide down to throw behind">ITEM</button><button class="tb" id="tLook" aria-label="Hold to look back">LOOK<br>BACK</button><button class="tb" id="tSmash" aria-label="Smash: bump the karts near you">SMASH</button><button class="tb" id="tDrift">DRIFT<br>HOP</button>
   </div>
   <button id="pauseB" aria-label="Pause">II</button>
   <div id="ui"></div>
@@ -215,20 +237,20 @@ html.turn .turnhint{display:inline-block}
 <script>(function(){var w=console.warn;console.warn=function(m){if(typeof m==="string"&&m.indexOf("are deprecated with r150")>=0)return;w.apply(console,arguments);};})();</script>
 <script src="three.min.js?v=1"></script>
 <script src="../../pad/host.js?v=5" data-game="Felix's Cosmic Kart Cup" data-layout="wheel" data-launcher="off" data-corner="br"></script>
-<script src="js/util.js?v=2"></script>
-<script src="js/data.js?v=3"></script>
+<script src="js/util.js?v=3"></script>
+<script src="js/data.js?v=4"></script>
 <script src="js/track.js?v=3"></script>
 <script src="js/scenery.js?v=3"></script>
 <script src="../../models/mack-models.js?v=1"></script>
 <script>if(location.protocol==="file:")document.write('<script src="../../models/pack.js?v=1"><\/script>');</script>
-<script src="js/props.js?v=2"></script>
-<script src="js/models.js?v=4"></script>
-<script src="js/race.js?v=4"></script>
+<script src="js/props.js?v=3"></script>
+<script src="js/models.js?v=5"></script>
+<script src="js/race.js?v=5"></script>
 <script src="sprites/have.js?v=3"></script>
-<script src="tex/hooks.js?v=3"></script>
-<script>if(location.protocol==="file:")document.write('<script src="tex/pack.js?v=1"><\/script><script src="tex/pack2.js?v=2"><\/script>');</script>
-<script src="js/app.js?v=7"></script>
+<script src="tex/hooks.js?v=4"></script>
+<script>if(location.protocol==="file:")document.write('<script src="tex/pack.js?v=1"><\/script><script src="tex/pack2.js?v=3"><\/script>');</script>
+<script src="js/app.js?v=8"></script>
 <script src="js/builder.js?v=1"></script>
-<script src="js/menus.js?v=6"></script>
+<script src="js/menus.js?v=7"></script>
 </body>
 </html>

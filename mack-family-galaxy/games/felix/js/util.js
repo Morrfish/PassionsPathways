@@ -145,7 +145,8 @@ var FK = {};   // the game's one namespace
     hole:function(){ tone('sawtooth', 500, 40, 0.9, 0.22); noise(0.8, 0.2, 200); },
     poof:function(){ noise(0.35, 0.3, 900); tone('sine', 500, 900, 0.2, 0.14); },
     sizzle:function(){ noise(0.3, 0.3, 4000); tone('square', 300, 600, 0.12, 0.1); },
-    stomp:function(){ noise(0.2, 0.4, 150); tone('sine', 90, 40, 0.25, 0.4); }
+    stomp:function(){ noise(0.2, 0.4, 150); tone('sine', 90, 40, 0.25, 0.4); },
+    smash:function(){ noise(0.45, 0.5, 130); tone('sine', 110, 32, 0.5, 0.45); tone('square', 196, 98, 0.22, 0.12, 0.02); noise(0.2, 0.2, 900, 0.05); }   // the Smash Truck's ground pound
   };
   FK.sfx = function(n){ if(FK.muted || !FK.audio()) return; var f = SFX[n]; if(f) try{ f(); }catch(err){} };
 

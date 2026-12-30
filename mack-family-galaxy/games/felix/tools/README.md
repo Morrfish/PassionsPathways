@@ -6,7 +6,7 @@ Everything here is run by hand on a computer; the game itself is plain files and
 |---|---|---|
 | `cut_art.py` | Python + Pillow, the painted source sheets | `sprites/*.webp`, `tex/*.webp`, `sprites/have.js`, `tex/pack.js` |
 | `build_props.py` (+ `props_more.py`, `blender_kit.py`) | Blender 4.x | `models/props.glb` - all the trackside scenery |
-| `build_karts.py` (+ `blender_kit.py`) | Blender 4.x | `models/karts.glb` - the 12 kart bodies |
+| `build_karts.py` (+ `blender_kit.py`) | Blender 4.x | `models/karts.glb` - the 12 kart bodies and the Smash Truck (kart 12) |
 | `make_textures.py` | Python + Pillow + numpy | `tex/kart-detail.webp`, `tex/ground-detail.webp` |
 | `cut_painted.py` | Python + Pillow + numpy, the second batch of painted PNGs | the optional pictures of `tex/` (the table under "Texture hooks") |
 | `cut_icons.py` | Python + Pillow + numpy, the three painted icon PNGs | `tex/kart-icon-0..11.webp`, `tex/icon-wheel.webp` |
@@ -16,7 +16,7 @@ Everything here is run by hand on a computer; the game itself is plain files and
 
 ```
 blender -b -P tools/build_props.py      # scenery: 118 props, about 42,000 triangles, about 1 MB
-blender -b -P tools/build_karts.py      # karts: 12 bodies, about 14,500 triangles, about 0.36 MB
+blender -b -P tools/build_karts.py      # karts: 13 bodies (12 + the Smash Truck), about 17,600 triangles, about 0.43 MB
 python3 tools/make_textures.py          # only if the code-made pictures changed
 python3 tools/pack_assets.py            # ALWAYS last: makes the copies used when the game is opened from the disk
 ```
@@ -90,3 +90,37 @@ and `ground-detail.webp` (256 x 256 seamless; red = big patches, green = fine mo
 `&mode=battle`, `&kart=3&paint=ff0000&pattern=1&sticker=2` (the player's kart; patterns 3-10 are the painted ones,
 stickers 9-24 the decals), `&aikart=0` (the computer karts
 use every kart shape in turn), `&nomodels` (the old code-built shapes).
+
+## Smash Mode (the secret unlock)
+
+Smash Mode is the secret unlock shared by the whole library. It is on when the browser's saved key `mfg-smash` is
+`"1"` (the library sets it; in this game Options > Secret code sets it too, the code is COURTNEE SMASH).
+`?smash=1` turns it on for one visit without saving anything, `?smash=0` turns it off. While it is off nothing below
+is shown, and a save that wears a Smash part shows ordinary parts (the save itself is left alone).
+
+Everything is at the END of its list, because saves remember parts by number (see `FK.SMASH` in `js/data.js`):
+
+| Part | Number | Where it comes from |
+|---|---|---|
+| Smash Truck (kart) | 12 | `smash_truck()` in `build_karts.py`; a code-built stand-in in `js/models.js` for `?nomodels` |
+| Smash Monster (wheels) | 8 | `FK.WHEELS` in `js/data.js`. Every wheel set is made bigger on the truck (`wr` in `INFO[12]`) |
+| Smash (pattern) | 11 | `tex/kart-paint-8.webp`, made by `python3 tools/make_smash.py` |
+| Smash (sticker) | 25 | `tex/sticker-smash.webp`, made by `python3 tools/make_smash.py` (a starburst, no letters) |
+
+| Picture | Size | Used for | If missing |
+|---|---|---|---|
+| `tex/kart-icon-12.webp` | longest side 256, transparent | the Smash Truck in the garage's kart picker and on the unlock banner | a round badge with the name |
+| `tex/wheel-icon-smash.webp` | 192 x 192, transparent | the Smash Monster wheels in the garage | the name as text |
+
+Both pictures were rendered from the game's own 3D model. To use a painted one, save it under the same name and size
+and run `python3 tools/pack_assets.py`.
+
+Rules of the truck (all in `js/race.js`, look for `smash`): only a human player's truck counts (`k.smash`), the
+computer never drives it. Item button with an empty slot = a turbo boost, as often as wanted. Horn button = the
+SMASH ground pound (3 s cooldown, `FK.SMASH.cd`): karts within 12 m hop and slow down, nobody spins or is pushed off
+the road. Puddles and other small hits only wobble it. Its race times and Time Trial ghosts are not saved; a Grand
+Prix cup won with it is saved with `smash:1` and shows a SMASH tag in Trophies until the same place is earned in an
+ordinary kart.
+
+Testing: `?debug&smash=1&race=backyard&kart=12&wheels=8&pattern=11&sticker=25`, and add `&auto&smashauto` to let the
+auto-driver use the turbo and the ground pound.

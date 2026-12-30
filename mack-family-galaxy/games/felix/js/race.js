@@ -33,6 +33,7 @@
         x:0, y:0, z:0, h:0, va:0, speed:0, vy:0, air:false, idx:0, s:0, d:0, prog:0, lap:0, rank:slot + 1, finished:false, ftime:0, out:false,
         item:null, itemN:0, roll:0, drift:null, boost:0, spin:0, spinA:0, shrink:0, mega:0, shield:0, invuln:0, scramble:0, mud:0, magnet:0, fly:0, fall:0, dance:0, wallT:0, wrong:0, hop:0, scale:1,
         inp:{steer:0, gas:0, brake:0, drift:0, item:0, horn:0, dir:0, look:0}, balloons:3, coins:0, potato:false, pts:0, zone:null, rail:false, best:0, lapT:0, lapStart:0, gvy:0, tilt:0, stuck:0, noPass:0};
+      k.smash = !!o.pl && prof.kart === FK.SMASH.kart; if(k.smash) G.usedSmash = true;   // a player in the Smash Truck (the computer racers never drive it)
       k.model = FK.makeKart(prof, !o.pl || cfg.players.length > 2); G.scene.add(k.model.group);   // lighter racer models for computer karts and small split screens
       if(k.human < 0) k.ai = {lane:(Math.random()*2 - 1)*(tr.hw - 2.5), cur:0, t:Math.random()*3, skill:[1, 0.985, 0.97, 0.955, 0.94, 0.925, 0.91][slot % 7], mult:1, itemT:1 + Math.random()*3, tx:0, tz:0, rev:0};
       else { G.humans.push(k); if(cfg.players.length > 1 || G.battle){ var mk = new T.Mesh(FK.PRIM.cone, new T.MeshBasicMaterial({color:FK.PCOL[k.human]})); mk.scale.set(0.35, -0.7, 0.35); mk.position.y = k.model.top + 1.1; k.model.group.add(mk); } }
@@ -93,8 +94,8 @@
   // computer karts the kart shapes 0, 1, 2... in turn (so every body can be looked at in a race)
   function debugProf(prof, human, slot){
     var q = new URLSearchParams(location.search), p = Object.assign({}, prof);
-    if(human){ if(q.has('kart')) p.kart = +q.get('kart'); if(q.has('paint')) p.paint = '#' + q.get('paint'); if(q.has('pattern')) p.pattern = +q.get('pattern'); if(q.has('sticker')) p.sticker = +q.get('sticker'); }
-    else if(q.has('aikart')) p.kart = (+q.get('aikart') + slot) % FK.KARTS.length;
+    if(human){ if(q.has('kart')) p.kart = +q.get('kart'); if(q.has('wheels')) p.wheels = +q.get('wheels'); if(q.has('paint')) p.paint = '#' + q.get('paint'); if(q.has('pattern')) p.pattern = +q.get('pattern'); if(q.has('sticker')) p.sticker = +q.get('sticker'); }
+    else if(q.has('aikart')) p.kart = (+q.get('aikart') + slot) % 12;
     return p;
   }
   function aiProfile(id){ var R = FK.racer(id); return {racer:id, kart:R.kart, wheels:(id.length*3) % 8, paint:R.paint, pattern:id.length % 3, sticker:(id.charCodeAt(0) % 9), hat:R.hat || 0, trail:FK.TRAILS[id.length % FK.TRAILS.length]}; }
@@ -118,6 +119,13 @@
     if(k.out || k.fall > 0 || (k.finished && !G.battle)) return false;
     if(k.invuln > 0 || k.mega > 0 || k.fly > 0) return false;
     if(k.shield > 0){ k.shield = 0; k.invuln = 0.8; near(k, 'pop'); say(G, k, 'Shield popped!'); return false; }
+    if(k.smash && kind === 'spin'){   // the Smash Truck does not spin out from small hits (puddles, squids, snowmen, rollers): a wobble, and on it goes
+      k.invuln = 1; k.speed *= 0.8; near(k, 'bump'); say(G, k, 'The Smash Truck shrugs it off!', 'good');
+      if(G.battle === 'balloon' && G.state === 'run') loseBalloon(G, k);   // in a battle it still costs a balloon or some stars, so the game stays fair
+      if(G.battle === 'coins' && k.coins > 0){ var sn = Math.min(3, k.coins); k.coins -= sn; for(var si = 0; si < sn; si++) spawnCoin(G, k.x + (Math.random() - 0.5)*8, k.z + (Math.random() - 0.5)*8); }
+      if(G.battle && by && by !== k && by.human >= 0){ say(G, by, 'You got ' + k.name + '!', 'good', 'happy'); FK.sfx('got'); }
+      return false;
+    }
     k.spin = kind === 'blast' ? 1.5 : 1.1; k.spinA = 0; k.speed *= kind === 'blast' ? 0.2 : 0.45; k.drift = null; k.boost = 0; k.magnet = 0; k.invuln = k.spin + 1.3;
     if(kind === 'blast' || kind === 'stomp'){ k.vy = 9; k.air = true; }
     if(k.rail){ k.speed = Math.max(k.speed, 14); }
@@ -265,7 +273,7 @@
     else if(id === 'courtnee'){
       // a puff of smoke, a new costume, and he swaps places with the racer ahead
       poof(G, k.x, k.y, k.z, 7, '#e8e0d0'); near(k, 'poof');
-      if(FK.HAVE){ var cn = 'sprites/costume-' + (COSN++ % 12); if(FK.HAVE[cn]){ if(!k.cos){ k.cos = new T.Sprite(new T.SpriteMaterial({transparent:true, alphaTest:0.25})); k.cos.center.set(0.5, 0); k.cos.scale.set(1.7, 2.7, 1); k.cos.position.set(0, 0.7, -0.25); k.model.group.add(k.cos); } k.cos.material.map = FK.tex(cn + '.webp', false); k.cos.material.needsUpdate = true; k.cosT = 3.5; } }
+      if(FK.HAVE){ var cn = 'sprites/costume-' + (COSN++ % 12); if(FK.HAVE[cn]){ if(!k.cos){ k.cos = new T.Sprite(new T.SpriteMaterial({transparent:true, alphaTest:0.25})); k.cos.center.set(0.5, 0); k.cos.scale.set(1.7, 2.7, 1); k.cos.position.set(0, 0.7 + (k.model.info.big ? k.model.info.seat : 0), -0.25); k.model.group.add(k.cos); } k.cos.material.map = FK.tex(cn + '.webp', false); k.cos.material.needsUpdate = true; k.cosT = 3.5; } }
       if(t && !G.tr.arena && !t.rail && !k.rail && !t.air && !k.air && t.fall <= 0 && t.fly <= 0 && t.mega <= 0){
         ['x', 'y', 'z', 'h', 'va', 's', 'd', 'idx', 'prog', 'lap', 'safeS', 'lapStart'].forEach(function(key){ var v = k[key]; k[key] = t[key]; t[key] = v; });
         if(k.ai) k.ai.cur = k.d; if(t.ai) t.ai.cur = t.d; k.drift = t.drift = null; k.speed = Math.max(k.speed, t.speed); k.invuln = Math.max(k.invuln, 1);
@@ -282,6 +290,32 @@
     else if(id === 'toaster') throwThing(G, k, 'comet', {big:true, dir:dir});
     else { poof(G, k.x, k.y, k.z, 9, '#9dff3b'); G.karts.forEach(function(q){ if(q !== k && Math.hypot(q.x - k.x, q.z - k.z) < 10 && Math.abs(q.y - k.y) < 5) hit(G, q, 'spin', k); }); boost(k, 1.6); }
   }
+  // The Smash Truck's ground pound (the horn button): a hop and a thump, and every kart close by is bumped - popped
+  // into the air and slowed, never spun out. It also flattens puddles, squids and the small things on the road nearby.
+  // Three seconds between pounds.
+  var SMASH_R = 12, SMASH_CD = 3;
+  var ringGeo = null;
+  function ring(G, x, y, z, r, color){   // a flat ring that spreads over the road and fades
+    if(!ringGeo){ ringGeo = new T.RingGeometry(0.72, 1, 28); ringGeo.rotateX(-PI/2); ringGeo.userData.shared = true; }
+    var m = new T.Mesh(ringGeo, new T.MeshBasicMaterial({color:color, transparent:true, opacity:0.8, depthWrite:false, side:T.DoubleSide}));
+    m.position.set(x, y + 0.25, z); G.scene.add(m); G.fx.push({m:m, t:0, life:0.55, r:r});
+  }
+  function smashPound(G, k){
+    var tr = G.tr, n = 0, i;
+    k.smashCd = SMASH_CD; k.smashN = (k.smashN || 0) + 1; if(!k.air && !k.rail) k.hop = 0.2;
+    ring(G, k.x, k.y, k.z, SMASH_R, FK.SMASH.green); ring(G, k.x, k.y + 0.05, k.z, SMASH_R*0.62, FK.SMASH.purple); poof(G, k.x, k.y - 0.4, k.z, 4.5, '#b6f03c'); near(k, 'smash'); if(k.human >= 0) G.shake = 0.35;
+    G.karts.forEach(function(q){
+      if(q === k || q.out || q.fall > 0 || (q.finished && !G.battle) || q.mega > 0 || q.fly > 0 || q.invuln > 0 || q.shield > 0) return;
+      var dx = q.x - k.x, dz = q.z - k.z, d = Math.hypot(dx, dz); if(d > SMASH_R || Math.abs(q.y - k.y) > 5) return;
+      n++; q.speed *= 0.55; q.drift = null; q.boost = 0;
+      if(!q.rail){ q.vy = tr.lowg ? 5 : 8; q.air = true; if(tr.arena){ var dn = d || 1; q.x += dx/dn*3; q.z += dz/dn*3; } }   // on a track the bump goes up, not sideways: nobody is pushed off the road
+      sfx(q, 'bump'); say(G, q, 'Bumped by the Smash Truck!', 'bad');
+    });
+    for(i = 0; i < G.things.length; i++){ var th = G.things[i]; if(th.type === 'comet' || th.fly > 0) continue; if(Math.hypot(th.x - k.x, th.z - k.z) < SMASH_R && Math.abs(th.y - k.y) < 5){ poof(G, th.x, th.y, th.z, 2.5, FK.SMASH.green); th.ttl = 0; } }
+    for(i = 0; i < G.obst.length; i++){ var o = G.obst[i]; if(o.off > 0 || !(o.k === 'cone' || o.k === 'snowman' || o.k === 'bat' || o.k === 'crab')) continue; if(Math.hypot(o.x - k.x, o.z - k.z) < SMASH_R*0.8 && Math.abs(o.y - k.y) < 5){ o.off = 5; poof(G, o.x, o.y, o.z, 4, FK.SMASH.purple); } }
+    say(G, k, n ? 'SMASH! ' + n + (n === 1 ? ' kart' : ' karts') + ' bumped!' : 'SMASH!', 'good', n ? 'happy' : null);
+  }
+  FK.SMASH.cd = SMASH_CD;
   function tr_sync(G, k){ G.tr.locate(k.x, k.z, k.idx, loc, 6); k.s = loc.s; k.d = loc.d; k.idx = loc.i; }
 
   // ---------------------------------------------------------------- battle helpers
@@ -388,16 +422,25 @@
     if(k.out) return;
     var wantItem = k.human >= 0 && inp.item;
     if(k.human < 0 || k.autoH) aiDrive(G, k, dt);
-    ['boost', 'spin', 'shrink', 'mega', 'shield', 'invuln', 'scramble', 'mud', 'magnet', 'fly', 'dance', 'wallT', 'hop', 'noPass', 'heroT', 'hole', 'cosT', 'lavaT'].forEach(function(key){ if(k[key] > 0) k[key] = Math.max(0, k[key] - dt); });
+    ['boost', 'spin', 'shrink', 'mega', 'shield', 'invuln', 'scramble', 'mud', 'magnet', 'fly', 'dance', 'wallT', 'hop', 'noPass', 'heroT', 'hole', 'cosT', 'lavaT', 'smashCd'].forEach(function(key){ if(k[key] > 0) k[key] = Math.max(0, k[key] - dt); });
     if(k.frenzy > 0 && k.boost <= 0 && k.spin <= 0){ k.frenzy--; boost(k, 1.0); poof(G, k.x, k.y, k.z, 4, '#ff7a1a'); }
     if(k.roll > 0){ k.roll -= dt; if(k.roll <= 0){ pickItem(G, k); sfx(k, 'got'); } }
     if(k.fall > 0){ k.fall -= dt; k.y -= 20*dt; k.model.group.position.y = k.y; if(k.fall <= 0) respawn(G, k); place(G, k, dt); return; }
     var run = G.state === 'run', steer = run ? inp.steer : 0, gas = run ? inp.gas : 0, brake = run ? inp.brake : 0;
     if(k.scramble > 0) steer = -steer;
     if(k.spin > 0 || k.dance > 0){ gas = 0; steer = k.dance > 0 ? Math.sin(G.time*12)*0.8 : 0; brake = 0; k.spinA += dt*14; }
+    var hadItem = !!k.item || k.roll > 0;
     if(wantItem && (!k.autoH || (FK.debug && !k.finished))) useItem(G, k, inp.dir || (inp.look ? -1 : 0));   // looking back, an item goes behind unless FORWARD is held (testing: the item button still works while the auto-driver steers)
     if(G.dbgItem && k.human >= 0 && !k.item && k.roll <= 0 && !k.finished){ k.item = G.dbgItem; k.itemN = G.dbgItem === 'triple' ? 3 : 1; }
     if(inp.horn && k.human >= 0) FK.sfx('horn' + (k.prof.horn || 0));
+    if(k.smash && run && !k.finished){
+      // Smash Truck: unlimited turbo - with the item slot empty, the item button is a boost, as often as you like - and
+      // the horn button is the ground pound. (Testing: ?debug&auto&smashauto makes the auto-driver use both.)
+      var sa = FK.debug && k.autoH && /[?&]smashauto/.test(location.search);
+      if(sa && k.item && k.roll <= 0 && k.spin <= 0){ useItem(G, k, 0); hadItem = true; }
+      if(((wantItem && !k.autoH) || (sa && k.boost <= 0.2)) && !hadItem && !k.item && k.roll <= 0 && k.spin <= 0 && k.dance <= 0){ boost(k, 1.6); k.turboN = (k.turboN || 0) + 1; }
+      if((inp.horn || sa) && !(k.smashCd > 0) && k.spin <= 0) smashPound(G, k);
+    }
     // speed
     var vmax = VMAX*G.cls.v*st.top*(k.ai && (k.human < 0 || k.autoH) ? k.ai.mult : 1);
     if(tr.arena && k.human >= 0) vmax *= 0.66;
@@ -577,7 +620,7 @@
       for(j = i + 1; j < G.karts.length; j++){ var b = G.karts[j]; if(b.out || b.fall > 0 || b.fly > 0) continue;
         var dx = b.x - a.x, dz = b.z - a.z, rr = 1.05*(a.scale + b.scale), d2 = dx*dx + dz*dz;
         if(d2 < rr*rr && d2 > 1e-4 && Math.abs(a.y - b.y) < 2.2){
-          var d = Math.sqrt(d2), ov = rr - d, wa = a.st.w*(a.mega > 0 ? 4 : 1)*(a.shrink > 0 ? 0.4 : 1), wb = b.st.w*(b.mega > 0 ? 4 : 1)*(b.shrink > 0 ? 0.4 : 1), fa = wb/(wa + wb), fb = wa/(wa + wb);
+          var d = Math.sqrt(d2), ov = rr - d, wa = a.st.w*(a.mega > 0 ? 4 : 1)*(a.shrink > 0 ? 0.4 : 1)*(a.smash ? 1.6 : 1), wb = b.st.w*(b.mega > 0 ? 4 : 1)*(b.shrink > 0 ? 0.4 : 1)*(b.smash ? 1.6 : 1), fa = wb/(wa + wb), fb = wa/(wa + wb);
           if(!a.rail){ a.x -= dx/d*ov*fa; a.z -= dz/d*ov*fa; } if(!b.rail){ b.x += dx/d*ov*fb; b.z += dz/d*ov*fb; }
           if(a.mega > 0 && b.mega <= 0) hit(G, b, 'squash', a); else if(b.mega > 0 && a.mega <= 0) hit(G, a, 'squash', b);
           else if(a.heroT > 0) hit(G, b, 'spin', a); else if(b.heroT > 0) hit(G, a, 'spin', b);

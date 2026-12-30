@@ -22,7 +22,7 @@
   FK.racer = function(id){ for(var i = 0; i < FK.RACERS.length; i++) if(FK.RACERS[i].id === id) return FK.RACERS[i]; return FK.RACERS[0]; };
 
   // the order matches the kart pictures (sprites/kart-N.webp)
-  FK.KARTS = ['Classic', 'Moon Buggy', 'Rocket Racer', 'Flying Saucer', 'Pizza Slice', 'Cardboard Box', 'Dino Skull', 'Pirate Ship', 'Snowmobile', 'Toaster', 'Banana', 'Starfighter'];
+  FK.KARTS = ['Classic', 'Moon Buggy', 'Rocket Racer', 'Flying Saucer', 'Pizza Slice', 'Cardboard Box', 'Dino Skull', 'Pirate Ship', 'Snowmobile', 'Toaster', 'Banana', 'Starfighter', 'Smash Truck'];   // 12, the Smash Truck, is only offered in Smash Mode (FK.SMASH below)
   // the order matches the wheel pictures (sprites/wheel-N.webp); k is how the 3D wheel is built
   FK.WHEELS = [
     {n:'Racing', k:'slick', r:0.42, w:0.4, tire:'#26282c', rim:'#b9bec6', dish:'#6a7078', hub:'#e9edf2'},
@@ -30,7 +30,8 @@
     {n:'Gold Rims', k:'slick', r:0.44, w:0.4, tire:'#1c1e22', rim:'#e8b020', dish:'#8a6a10', hub:'#ffd23a'},
     {n:'Moon Mesh', k:'mesh', r:0.48, w:0.4},
     {n:'Donuts', k:'donut', r:0.46, w:0.38}, {n:'Wagon Wheels', k:'wagon', r:0.52, w:0.2}, {n:'Hover Rings', k:'glow', r:0.44, w:0.36},
-    {n:'Monster', k:'lug', r:0.58, w:0.46, tire:'#2a2c30', rim:'#c8281e', dish:'#7a1418', hub:'#e9edf2'}
+    {n:'Monster', k:'lug', r:0.58, w:0.46, tire:'#2a2c30', rim:'#c8281e', dish:'#7a1418', hub:'#e9edf2'},
+    {n:'Smash Monster', k:'lug', r:0.66, w:0.52, tire:'#2c2146', rim:'#3ddc4a', dish:'#1f8f2c', hub:'#b6f03c'}   // 8: Smash Mode only
   ];
   FK.HATS = ['None', 'Helmet', 'Ball Cap', 'Space Bubble', 'Pirate Hat', 'Wizard Hat', 'Dino Hood', 'Crown', 'Alien Antennae'];
   FK.GLASSES = ['None', 'Round', 'Shades', 'Star Specs'];
@@ -38,13 +39,23 @@
   FK.PAINTS = ['#8fd61f', '#5dff3b', '#3fae3a', '#19a0a8', '#22b8e8', '#1f6fe0', '#8e5bd6', '#ff4f9a', '#d11f3a', '#ff7a1a', '#f2c400', '#ffffff', '#a7b1b7', '#1b1d22', '#6b4a2c', '#e2a23a'];
   // 0-2 are made from the paint colour alone; 3-10 are the painted patterns tex/kart-paint-0..7.webp (FK.PAINTPAT says
   // how each is used). New patterns go on the END of this list: saved karts remember a pattern by its number.
-  FK.PATTERNS = ['Plain', 'Stripe', 'Two-tone', 'Brushed metal', 'Carbon fibre', 'Glitter', 'Wood planks', 'Camouflage', 'Cardboard', 'Dragon scales', 'Starry night'];
+  FK.PATTERNS = ['Plain', 'Stripe', 'Two-tone', 'Brushed metal', 'Carbon fibre', 'Glitter', 'Wood planks', 'Camouflage', 'Cardboard', 'Dragon scales', 'Starry night', 'Smash'];   // 11, Smash, is tex/kart-paint-8.webp and only offered in Smash Mode
   // per painted pattern: [how much of its own colour it keeps (0 = it is only light and dark and takes the paint colour,
   // 1 = the picture as painted), brightness when tinted, metres of kart one picture covers]
-  FK.PAINTPAT = [[0, 2.1, 1.3], [0.12, 6.5, 0.55], [0, 2.6, 0.8], [0.45, 3.0, 1.0], [0, 3.4, 1.5], [0.5, 2.6, 1.3], [0, 3.8, 0.62], [0.55, 6, 1.0]];
+  FK.PAINTPAT = [[0, 2.1, 1.3], [0.12, 6.5, 0.55], [0, 2.6, 0.8], [0.45, 3.0, 1.0], [0, 3.4, 1.5], [0.5, 2.6, 1.3], [0, 3.8, 0.62], [0.55, 6, 1.0], [1, 1, 1.15]];
   // how many patterns can be chosen: the painted ones only when their pictures are there
-  FK.patternCount = function(){ var n = 3; while(n < FK.PATTERNS.length && FK.HAVE && FK.HAVE['tex/kart-paint-' + (n - 3)]) n++; return n; };
+  FK.patternCount = function(){ var n = 3; while(n < 11 && FK.HAVE && FK.HAVE['tex/kart-paint-' + (n - 3)]) n++; return n; };
   FK.TRAILS = ['#ffd23a', '#5dff3b', '#22b8e8', '#b05cff', '#ff4f9a', '#ff7a1a', '#ffffff'];
+  // ---- Smash Mode: the purple and green secret unlock shared by the whole Mack Family Galaxy library. It is on when
+  // the library (or the Secret code screen in Options) has stored "1" under the key mfg-smash; ?smash=1 forces it on
+  // for testing without storing anything and ?smash=0 forces it off. These parts are offered in the garage only then,
+  // and the computer racers never use them. The numbers are what a saved kart remembers, so they never change.
+  FK.SMASH = {kart:12, wheel:8, pattern:11, sticker:FK.STICKERS.length + 16, key:'mfg-smash', code:'COURTNEESMASH', purple:'#7b2ff7', green:'#3ddc4a'};
+  FK.smashOn = function(){
+    var m = /[?&]smash=([01])/.exec(location.search); if(m) return m[1] === '1';
+    if(FK.SMASH.session) return true;   // the code was typed in this visit (it counts even where nothing can be stored)
+    try{ return localStorage.getItem(FK.SMASH.key) === '1'; }catch(e){ return false; }
+  };
   FK.HORNS = ['Honk', 'Slide', 'Ta-da', 'Truck', 'Laser'];
   FK.DANCES = ['Spin', 'Jump', 'Wiggle', 'Wheelie', 'Donuts'];   // victory dances: each racer starts with the one at its place in FK.RACERS, counted round
   FK.danceOf = function(id){ for(var i = 0; i < FK.RACERS.length; i++) if(FK.RACERS[i].id === id) return i % FK.DANCES.length; return 0; };
