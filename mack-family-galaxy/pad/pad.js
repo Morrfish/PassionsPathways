@@ -74,10 +74,20 @@
   function rgb(h, s, l) { var c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2, r = 0, g = 0, b = 0; if (h < 60) { r = c; g = x; } else if (h < 120) { r = x; g = c; } else if (h < 180) { g = c; b = x; } else if (h < 240) { g = x; b = c; } else if (h < 300) { r = x; b = c; } else { r = c; b = x; } return [(r + m) * 255, (g + m) * 255, (b + m) * 255]; }
   function hexHsl(c) { var m = /^#([0-9a-f]{6})/i.exec(c) || (/^#([0-9a-f])([0-9a-f])([0-9a-f])$/i.exec(c) ? [0, c.slice(1).replace(/./g, '$&$&')] : null); if (!m) return null; var n = parseInt(m[1], 16); return hsl(n >> 16, n >> 8 & 255, n & 255); }
   var LANE_ART = [['pink', 330], ['cyan', 186], ['gold', 44], ['lime', 96]], tintCache = {};
+  /* two more painted buttons, asked only after the first four have had their say (so every colour that got one of those
+     still gets it) and loaded only when a lane wants them: [name, hue, how far off the hue may be] */
+  var LANE_MORE = [['purple', 272, 26], ['orange', 24, 12]];
+  function laneMore(col) {
+    var t = hexHsl(col), m = null; if (!t || t[1] <= 0.4) return null;
+    if (LANE_ART.some(function (a) { return Math.abs(((t[0] - a[1] + 540) % 360) - 180) <= 14; })) return null;
+    LANE_MORE.forEach(function (a) { if (!m && Math.abs(((t[0] - a[1] + 540) % 360) - 180) <= a[2]) m = 'lane-' + a[0]; });
+    return m;
+  }
   function laneArt(col) {                                           // -> {up: name or data url, on: ...} once pictures are in
     var t = hexHsl(col), best = null, bd = 999; if (!t) return { up: css('lane-cyan'), on: css('lane-cyan-on'), ok: has('lane-cyan') && has('lane-cyan-on') };
     LANE_ART.forEach(function (a) { var d = Math.abs(((t[0] - a[1] + 540) % 360) - 180); if (d < bd) { bd = d; best = a[0]; } });
     if (bd <= 14 && t[1] > 0.4 && has('lane-' + best) && has('lane-' + best + '-on')) return { up: css('lane-' + best), on: css('lane-' + best + '-on'), ok: true };
+    var m = laneMore(col); if (m && has(m) && has(m + '-on')) return { up: css(m), on: css(m + '-on'), ok: true };
     if (!has('lane-cyan') || !has('lane-cyan-on')) return { ok: false };
     var k = col.toLowerCase(); if (!tintCache[k]) tintCache[k] = { up: tint(artImg['lane-cyan'], t), on: tint(artImg['lane-cyan-on'], t) };
     return { up: tintCache[k].up, on: tintCache[k].on, ok: !!(tintCache[k].up && tintCache[k].on) };
@@ -348,7 +358,9 @@
     setStar(starLevel); drawStrings(); if (opts.shake) shakeStart();
     var B0 = bass;
     dress(v, items, function () {                                   // lane buttons: painted ones, or the cyan one turned to the lane's colour
-      artAll(['lane-pink', 'lane-pink-on', 'lane-cyan', 'lane-cyan-on', 'lane-gold', 'lane-gold-on', 'lane-lime', 'lane-lime-on'], function () {
+      var pics = ['lane-pink', 'lane-pink-on', 'lane-cyan', 'lane-cyan-on', 'lane-gold', 'lane-gold-on', 'lane-lime', 'lane-lime-on'];
+      cols.slice(0, n).forEach(function (c) { var m = laneMore(String(c)); if (m && pics.indexOf(m) < 0) pics.push(m, m + '-on'); });
+      artAll(pics, function () {
         if (bass !== B0) return;
         lb.forEach(function (b, j) { var a = laneArt(cols[j]); if (!a.ok) return; b.style.setProperty('--img', a.up); b.style.setProperty('--on', a.on); b.classList.add('pic', 'two'); });
         if (!bass.raf) drawStrings();
