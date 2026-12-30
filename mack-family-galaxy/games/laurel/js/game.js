@@ -97,11 +97,14 @@
     var sv = LT.save, V = P.veh, model = V.model, info = LT.KITINFO[model] || { size: [2, 2, 4.7], top: 2, wheels: [] };
     var paint = V.id === "van" ? LT.SHOP.paints[sv.paint][1] : V.paint, grp = new T.Group(), body = new T.Group();
     if (P.idx === 1) paint = "#3aa0f0";
-    body.add(LT.kitObject(model, { paint: paint })); grp.add(body); P.body = body; P.wheels = [];
+    grp.add(body); P.body = body; P.wheels = []; P.fly = false; P.truck = false; P.beam = null; P.spinner = null; P.wheelR = 0.4;
+    // Smash Mode rides are built in code (js/smash.js); everything else is a Blender kit model
+    var smash = V.smash && LT.Smash ? LT.Smash.build(P, grp, body) : null;
+    if (smash) info = smash; else body.add(LT.kitObject(model, { paint: paint }));
     var rim = LT.SHOP.wheels[sv.wheel][1], hover = !!(V.hover || (sv.own.hover && V.id === "van") || G.world.space && V.id === "van");
-    P.hover = !!(V.hover || sv.own.hover);
+    P.hover = smash ? !!V.hover : !!(V.hover || sv.own.hover);
     (info.wheels || []).forEach(function (w) {
-      if (hover) return;
+      if (hover || smash) return;
       var o = LT.kitObject("wheel", { tint: info.rim || rim }); o.position.set(w[0], w[1], w[2]); o.scale.set(w[3] / 0.3, w[1] / 0.4, w[1] / 0.4); body.add(o); P.wheels.push(o);
     });
     function add(name, y) { if (!LT.KIT[name]) return null; var o = LT.kitObject(name, { paint: paint }); if (y) o.position.y = y; body.add(o); return o; }
@@ -116,7 +119,7 @@
         var s3 = new T.Mesh(sg, sm); s3.position.set(-1.02, 0.78, -1.75); s3.rotation.y = -Math.PI / 2; body.add(s3);
       }
     }
-    P.seats = SEATS[model] || null; P.seatCount = V.seats;
+    P.seats = smash ? (smash.seats || null) : (SEATS[model] || null); P.seatCount = V.seats;
     // Laurel at the wheel
     if (P.seats) {
       var f = G.figure("laurel", P.idx === 1);
@@ -127,15 +130,16 @@
     var sh = new T.Mesh(new T.CircleGeometry(1, 16), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.scale.set(info.size[0] * 0.7, info.size[2] * 0.6, 1); P.shadow = sh; G.dyn.add(sh);
     var ar = LT.kitObject("arrow"); ar.traverse(function (o) { if (o.isMesh) { o.material = new T.MeshLambertMaterial({ color: 0x4be03a, emissive: 0x1c7a12, fog: false }); } });
     P.arrow = new T.Group(); P.arrow.rotation.order = "YXZ"; P.arrowIn = ar; P.arrow.add(ar); P.arrow.scale.setScalar(0.6); G.dyn.add(P.arrow);
-    P.radius = Math.max(1.35, Math.min(1.9, info.size[2] * 0.33));
+    P.radius = smash ? smash.radius : Math.max(1.35, Math.min(1.9, info.size[2] * 0.33));
     return grp;
   }
   G.makePlayer = function (idx, x, z, heading) {
-    var sv = LT.save, veh = LT.SHOP.vehicles.filter(function (v) { return v.id === sv.veh; })[0] || LT.SHOP.vehicles[0];
+    var sv = LT.save, veh = LT.Smash ? LT.Smash.pick(G.cfg) : LT.SHOP.vehicles.filter(function (v) { return v.id === sv.veh; })[0] || LT.SHOP.vehicles[0];
     var P = { idx: idx, veh: veh, x: x, z: z, y: 0, vy: 0, h: heading, speed: 0, vx: 0, vz: 0, steer: 0, boost: 1, boosting: false, air: false, airT: 0, driftT: 0, drifting: false,
       riders: [], combo: 0, comboT: 0, tips: 0, drops: 0, onTime: 0, bumps: 0, camH: heading, surf: "road", lastBump: 0, snackT: 0, guideT: 0, gx: x, gz: z, gd: 0, target: null,
-      stat: { air: 0, near: 0, drift: 0, jumps: 0 }, roll: 0, pitch: 0, fastT: 0, cornT: 0, maxNow: 30 };
+      stat: { air: 0, near: 0, drift: 0, jumps: 0 }, roll: 0, pitch: 0, fastT: 0, cornT: 0, maxNow: 30, sus: 0, susV: 0, lift: 0, overT: 0, clear: 0, beamT: 0 };
     P.van = makeVehicle(P); G.dyn.add(P.van);
+    if (P.fly) P.y = 3;
     P.cam = new T.PerspectiveCamera(62, 1.6, 0.5, 2400);
     P.cam.position.set(x - Math.sin(heading) * 10, 5, z - Math.cos(heading) * 10);
     G.players.push(P); return P;
@@ -145,6 +149,27 @@
     P.vmax = 29 * V.speed * (1 + 0.1 * u.engine); P.acc = 15 + 3 * u.engine; P.brk = 30 + 9 * u.brakes;
     P.grip = (6.5 + 1.6 * u.tires) * V.grip * S.grip; P.turn = 2.1 * (0.9 + 0.1 * V.grip);
     P.boostPow = 1.3 + 0.07 * u.turbo; P.boostUse = 1 / (2.2 + 0.9 * u.tank); P.off = 0.7 + 0.04 * u.tires + (V.off ? 0.18 : 0);
+    // the Smash rides are the same for everybody: the garage upgrades do not change them
+    var F = V.fixed; if (F) { P.vmax = F.vmax; P.acc = F.acc; P.brk = F.brk; P.grip = F.grip * S.grip; P.turn = F.turn; P.boostPow = F.boost; P.boostUse = 1 / 4; P.off = 1; }
+  }
+  // things the Smash Truck rolls right over
+  var OVER = { cow: 1, goat: 1, snowman: 1, rock: 1, asteroid: 1, lamp: 1, flag: 1, lightpole: 1, person: 1, person2: 1 }, _ovP = null;
+  function overFn(c) {
+    if (!c.kind || !OVER[c.kind]) return false;
+    var P = _ovP, d = Math.hypot(P.x - c.x, P.z - c.z);
+    if (d < (c.r || 1) + P.radius) { P.overT = 0.22; if (G.time - (P.overS || -9) > 0.7 && (c.kind === "cow" || c.kind === "goat" || c.kind === "snowman" || c.kind === "rock" || c.kind === "asteroid")) { P.overS = G.time; P.susV = 3; Sfx.play(c.kind === "cow" || c.kind === "goat" ? "moo" : "boing"); } }
+    return true;
+  }
+  // the Smash Saucer: how high it floats. Low when it is slow (so it can beam people up), higher when it moves, and always above
+  // whatever is under it or just ahead (houses, trees, traffic). Hop held = up, Drift held = down.
+  function flyAlt(P, d, dt, W) {
+    var sp = Math.abs(P.speed), top = 0, i, r = sp < 9 ? P.radius : 4.5, look = [0, 0.45, 0.95];
+    for (i = 0; i < 3; i++) { var hit = W.hit(P.x + P.vx * look[i], P.z + P.vz * look[i], r, true); if (hit) top = Math.max(top, hit.c.top || 6); if (sp < 2) break; }
+    for (i = 0; i < G.traffic.length; i++) { var t = G.traffic[i]; if (Math.abs(t.x - P.x) < 6.5 && Math.abs(t.z - P.z) < 6.5) top = Math.max(top, ((LT.KITINFO[t.K.model] || {}).top || 2) + (t.K.hover ? 0.7 : 0)); }
+    P.clear = Math.max(top, P.clear - dt * 14);
+    var base = d.drift ? 3 : d._hop ? 20 : sp < 9 ? 3 : 7.5, want = Math.max(base, P.clear > 0 ? P.clear + 2.4 : 0) + W.heightAt(P.x, P.z);
+    P.y += (want - P.y) * Math.min(1, dt * (want > P.y ? 3.4 : 1.9));
+    P.air = false; P.vy = 0; P.gvy = 0;
   }
 
   // ------------------------------------------------------------------ driving
@@ -154,7 +179,8 @@
     stats(P);
     var s = W.surfaceAt(P.x, P.z), type = s.type, f = 1;
     if (P.air) type = P.surf;
-    if (type === "road") f = s.e && s.e.R.grip && !sv.up.tires ? s.e.R.grip : 1; else if (type !== "lot") f = P.hover ? 0.97 : Math.min(1, P.off + SURF[type]);
+    if (P.fly || P.truck) f = 1;
+    else if (type === "road") f = s.e && s.e.R.grip && !sv.up.tires ? s.e.R.grip : 1; else if (type !== "lot") f = P.hover ? 0.97 : Math.min(1, P.off + SURF[type]);
     P.surf = type; P.onEdge = type === "road" ? s.e : null;
     var vmax = P.vmax * f;
     // boost
@@ -163,6 +189,7 @@
     if (!wantBoost) P.boosting = false;
     if (P.boosting) { P.boost = Math.max(0, P.boost - P.boostUse * dt); vmax *= P.boostPow; if (P.boost <= 0) P.boosting = false; }
     else P.boost = Math.min(1, P.boost + dt * 0.11);
+    if (P.truck) P.boost = 1;                 // the Smash Truck's turbo never runs out
     if (P.rush > 0) { P.rush -= dt; vmax *= 1.25; }
     P.maxNow = vmax;
     // gas and brake
@@ -174,7 +201,7 @@
     if (P.speed > vmax) P.speed -= Math.min(P.speed - vmax, (6 + (P.speed - vmax) * 2.5) * dt);
     // steering
     P.steer += (d.steer - P.steer) * Math.min(1, dt * 9);
-    var sp = Math.abs(P.speed), drifting = d.drift && sp > 9 && !P.air && Math.abs(d.steer) > 0.2;
+    var sp = Math.abs(P.speed), drifting = !P.fly && d.drift && sp > 9 && !P.air && Math.abs(d.steer) > 0.2;
     var rate = P.turn * (1 - 0.42 * Math.min(1, sp / 42)) * Math.min(1, sp / 4) * (drifting ? 1.55 : 1);
     if (!P.air || sv.own.wings) P.h -= P.steer * rate * dt * (P.speed < 0 ? -1 : 1) * (P.air ? 0.4 : 1);
     var fx = Math.sin(P.h), fz = Math.cos(P.h);
@@ -189,7 +216,8 @@
     P.x += P.vx * dt; P.z += P.vz * dt;
     // up and down: ramps, hops, gravity
     var gh = W.heightAt(P.x, P.z), grav = W.space ? 9 : 22;
-    if (!P.air) {
+    if (P.fly) flyAlt(P, d, dt, W);
+    else if (!P.air) {
       if (gh > P.y + 1.0) { P.speed *= 0.7; P.vx *= 0.7; P.vz *= 0.7; }       // the tall end of a ramp: the van just hops up onto it
       var climb = (gh - P.y) / dt;
       if (gh < P.y - 0.25) { P.air = true; P.airT = 0; P.vy = Math.max(P.gvy || 0, 0); }
@@ -199,21 +227,22 @@
       P.vy -= grav * (sv.own.wings && P.vy < 0 ? 0.55 : 1) * dt; P.y += P.vy * dt; P.airT += dt;
       if (P.y <= gh) {
         P.y = gh; P.air = false; P.gvy = 0;
-        if (P.airT > 0.45) { Sfx.play("land"); G.addPuff(P.x, 0.3, P.z, 0xdddddd, 6, 4); LT.J.stunt(P, "air", P.airT); }
+        if (P.airT > 0.45) { Sfx.play("land"); G.addPuff(P.x, 0.3, P.z, 0xdddddd, 6, 4); LT.J.stunt(P, "air", P.airT); P.susV = -5; }
       }
     }
     // bumping into things
-    if (P.y < 2.6) {
+    if (!P.fly && P.y < 2.6) {
+      _ovP = P;
       for (var pass = 0; pass < 2; pass++) {
-        var hit = W.hit(P.x, P.z, P.radius); if (!hit) break;
+        var hit = W.hit(P.x, P.z, P.radius, false, P.truck ? overFn : null); if (!hit) break;
         var c = hit.c;
-        if (c.knock) { if (W.bonk(c.knock, P.vx * 0.1, P.vz * 0.1)) { c.off = true; (function (cc) { setTimeout(function () { cc.off = false; }, 3000); })(c); Sfx.play("boing"); P.speed *= 0.95; LT.J.knocked(P, c.knock.model); } continue; }
+        if (c.knock) { if (W.bonk(c.knock, P.vx * 0.1, P.vz * 0.1)) { c.off = true; (function (cc) { setTimeout(function () { cc.off = false; }, 3000); })(c); Sfx.play("boing"); if (P.truck) P.susV = 2; else P.speed *= 0.95; LT.J.knocked(P, c.knock.model); } continue; }
         var vn = P.vx * hit.nx + P.vz * hit.nz;
         P.x += hit.nx * (hit.depth + 0.02); P.z += hit.nz * (hit.depth + 0.02);
         if (vn < 0) {
           P.vx -= hit.nx * vn * 1.4; P.vz -= hit.nz * vn * 1.4;
           var imp = -vn; P.speed *= Math.max(0.25, 1 - imp / 28);
-          if (imp > 5) LT.J.bump(P, imp, c.kind);
+          if (imp > 5) { if (!P.truck) LT.J.bump(P, imp, c.kind); else if (G.time - P.lastBump > 0.5) { P.lastBump = G.time; Sfx.play("bump"); P.shake = 0.25; P.susV = -3; } }   // the truck shrugs it off
         }
       }
     }
@@ -230,27 +259,38 @@
     if (d.honkHit) LT.J.honk(P);
     if (d.gadHit) LT.J.gadget(P);
     // place the model
-    var lean = LT.clamp(-P.steer * Math.min(1, sp / 25) * (drifting ? 0.2 : 0.07), -0.25, 0.25);
+    var lean = LT.clamp(-P.steer * Math.min(1, sp / 25) * (P.fly ? 0.3 : drifting ? 0.2 : 0.07), -0.3, 0.3);
     P.roll += (lean - P.roll) * Math.min(1, dt * 8);
     var pt = P.air ? LT.clamp(-P.vy * 0.03, -0.3, 0.3) : (W.heightAt(P.x + fx * 1.6, P.z + fz * 1.6) - W.heightAt(P.x - fx * 1.6, P.z - fz * 1.6)) / -3.2;
+    if (P.fly) pt = LT.clamp(P.speed * 0.004, -0.1, 0.2);
     P.pitch += (pt - P.pitch) * Math.min(1, dt * 10);
-    var hov = (P.hover || W.space && P.veh.id === "van") ? 0.35 + Math.sin(G.time * 3 + P.idx) * 0.08 : 0;
+    var hov = P.fly ? Math.sin(G.time * 2.2 + P.idx) * 0.14 : (P.hover || W.space && P.veh.id === "van") ? 0.35 + Math.sin(G.time * 3 + P.idx) * 0.08 : 0;
+    if (P.truck) {            // big springy suspension: the body bounces on the wheels, and the whole truck rides up over what it crushes
+      if (P.overT > 0) P.overT -= dt;
+      P.lift += ((P.overT > 0 ? 1.15 : 0) - P.lift) * Math.min(1, dt * 12);
+      if (!P.air && sp > 8 && type !== "road" && type !== "lot" && Math.random() < dt * 9) P.susV += (Math.random() - 0.3) * 2.2;
+      P.susV += (-P.sus * 70 - P.susV * 6) * dt; P.sus = LT.clamp(P.sus + P.susV * dt, -0.4, 0.55);
+      P.body.position.y = P.sus; hov = P.lift;
+    }
+    if (P.spinner) P.spinner.rotation.y += dt * (2 + sp * 0.12);
+    if (P.beam) { if (P.beamT > 0) { P.beamT -= dt; P.beam.visible = true; P.beam.scale.set(1, Math.max(0.5, P.y + hov - gh), 1); P.beam.material.opacity = 0.28 + Math.sin(G.time * 22) * 0.1; } else P.beam.visible = false; }
     P.van.position.set(P.x, P.y + hov, P.z); P.van.rotation.set(0, P.h, 0);
     var yaw = slip > 0.05 ? LT.clamp((P.vx * fz - P.vz * fx) / (sp + 1) * -0.8, -0.5, 0.5) : 0;
     P.body.rotation.set(P.pitch, yaw, P.roll, "YXZ");
-    var spin = P.speed * dt / 0.4;
+    var spin = P.speed * dt / P.wheelR;
     for (var i = 0; i < P.wheels.length; i++) { P.wheels[i].rotation.x += spin; if (P.wheels[i].position.z > 0) P.wheels[i].rotation.y = -P.steer * 0.4; }
     P.shadow.position.set(P.x, W.heightAt(P.x, P.z) + 0.14, P.z); P.shadow.rotation.z = P.h; P.shadow.material.opacity = 0.28 / (1 + P.y * 0.4);
-    if (P.boosting && Math.random() < dt * 30) G.addPuff(P.x - fx * 2.5, P.y + 0.6, P.z - fz * 2.5, 0xffa030, 1, 2);
+    if (P.boosting && Math.random() < dt * 30) G.addPuff(P.x - fx * (P.truck ? 3.6 : 2.5), P.y + (P.truck ? 2.2 : 0.6), P.z - fz * (P.truck ? 3.6 : 2.5), P.veh.smash ? (Math.random() < 0.5 ? 0x3ddc4a : 0xa060ff) : 0xffa030, 1, 2);
   }
   function camera(P, dt, snap) {
     var sp = Math.abs(P.speed), look = Math.atan2(P.vx, P.vz), target = sp > 6 && P.speed > 0 ? P.h + LT.angDiff(look, P.h) * 0.35 : P.h;
     P.camH += LT.angDiff(target, P.camH) * Math.min(1, dt * (snap ? 99 : 3.6));
-    var dist = 9.5 + sp * 0.07, hgt = 4.3 + sp * 0.02, cx = P.x - Math.sin(P.camH) * dist, cz = P.z - Math.cos(P.camH) * dist;
-    var cy = P.y * 0.6 + hgt, c = P.cam;
+    var big = P.truck ? 1 : 0, yk = P.fly ? 1 : 0.6;
+    var dist = 9.5 + sp * 0.07 + big * 4 - (P.fly ? 1.5 : 0), hgt = 4.3 + sp * 0.02 + big * 2 + (P.fly ? 0.9 : 0), cx = P.x - Math.sin(P.camH) * dist, cz = P.z - Math.cos(P.camH) * dist;
+    var cy = P.y * yk + hgt, c = P.cam;
     if (snap) c.position.set(cx, cy, cz); else { var a = Math.min(1, dt * 7); c.position.x += (cx - c.position.x) * a; c.position.y += (cy - c.position.y) * a; c.position.z += (cz - c.position.z) * a; }
     if (P.shake > 0 && !LT.reduced) { c.position.x += (Math.random() - 0.5) * P.shake; c.position.y += (Math.random() - 0.5) * P.shake; P.shake = Math.max(0, P.shake - dt * 2); }
-    c.lookAt(P.x + Math.sin(P.h) * 5, P.y * 0.6 + 1.8, P.z + Math.cos(P.h) * 5);
+    c.lookAt(P.x + Math.sin(P.h) * 5, (P.fly ? P.y + 0.8 : P.y * 0.6 + 1.8) + big * 1.2, P.z + Math.cos(P.h) * 5);
     var fov = 62 + Math.min(16, sp * 0.3) + (P.boosting ? 6 : 0); if (Math.abs(fov - c.fov) > 0.3) { c.fov += (fov - c.fov) * Math.min(1, dt * 4); c.updateProjectionMatrix(); }
   }
 
@@ -312,15 +352,18 @@
         if (t.K.bike && dist < 15 && t.offT <= 0) { t.offT = 3; t.hop = 0.6; Sfx.play("bell"); if (Math.random() < 0.4) LT.J.say("laurel", LT.pick(LT.CHAT.bike)); }
         // bump or close call
         var rr = t.K.r + P.radius;
-        if (dist < rr && P.y < 2.2 && !t.K.bike) {
+        if (P.truck && !t.K.bike) {        // the Smash Truck drives right over traffic: the car squashes flat, pops back up and nobody minds
+          if (dist < rr + 0.4 && P.y < 3) { P.overT = 0.22; if (t.bump <= 0) { t.bump = 1.2; t.sq = 1; Sfx.play("boing"); P.susV = 3.5; G.addPuff(t.x, 1, t.z, 0x3ddc4a, 6, 5); LT.J.stunt(P, "smash", 1); } }
+        } else if (dist < rr && P.y < 2.2 && !t.K.bike) {
           var nx = dx / (dist || 1), nz = dz / (dist || 1), vn = P.vx * nx + P.vz * nz;
           P.x += nx * (rr - dist); P.z += nz * (rr - dist);
           if (vn < 0) { P.vx -= nx * vn * 1.5; P.vz -= nz * vn * 1.5; P.speed *= LT.save.own.bubble ? 0.75 : 0.55; }
           if (t.bump <= 0) { t.bump = 1.2; t.offT = 2.5; t.spin = (Math.random() < 0.5 ? 1 : -1) * 5; LT.J.bump(P, 9, "traffic"); }
-        } else if (dist < rr + 2.4 && t.near <= 0 && Math.abs(P.speed) > 14 && t.bump <= 0 && !t.K.bike) { t.near = 3; t.nearP = P; t.nearT = 0.25; }
+        } else if (dist < rr + 2.4 && t.near <= 0 && Math.abs(P.speed) > 14 && t.bump <= 0 && !t.K.bike && !P.fly) { t.near = 3; t.nearP = P; t.nearT = 0.25; }
       }
       if (t.near > 0) { t.near -= dt; if (t.nearT > 0) { t.nearT -= dt; if (t.nearT <= 0 && t.bump <= 0) LT.J.stunt(t.nearP, "near", 1); } }
       if (t.bump > 0) t.bump -= dt;
+      if (t.sq > 0) t.sq -= dt / 0.9;
       if (t.offT > 0) { t.offT -= dt; t.off += ((E.w * 0.3 + 1.5) - t.off) * Math.min(1, dt * 5); } else t.off += (0 - t.off) * Math.min(1, dt * 2);
       if (t.hop > 0) t.hop -= dt;
       t.cur += (speed - t.cur) * Math.min(1, dt * 3);
@@ -340,7 +383,9 @@
     for (i = 0; i < list.length; i++) {
       t = list[i]; var ims = G.tmesh[t.K.model]; if (!ims) continue; var idx = cnt[t.K.model] || 0; cnt[t.K.model] = idx + 1;
       var y = t.K.hover ? 0.5 + Math.sin(G.time * 3 + i) * 0.15 : t.hop > 0 ? Math.sin((0.6 - t.hop) / 0.6 * Math.PI) * 1.2 : 0, hh = t.h + (t.bump > 0 ? Math.sin(t.bump * 9) * 0.5 * t.bump : 0);
-      _e.set(0, hh, t.bump > 0 ? Math.sin(t.bump * 14) * 0.12 : 0); _q.setFromEuler(_e); _p.set(t.x, y, t.z); _s.set(1, 1, 1); _m.compose(_p, _q, _s);
+      _e.set(0, hh, t.bump > 0 ? Math.sin(t.bump * 14) * 0.12 : 0); _q.setFromEuler(_e); _p.set(t.x, y, t.z); _s.set(1, 1, 1);
+      if (t.sq > 0) { var sy = t.sq > 0.3 ? 0.3 : 1 - t.sq / 0.3 * 0.7 + Math.sin((1 - t.sq / 0.3) * Math.PI) * 0.25; _s.set(1 + (1 - sy) * 0.25, sy, 1 + (1 - sy) * 0.12); }
+      _m.compose(_p, _q, _s);
       for (j = 0; j < ims.length; j++) { ims[j].setMatrixAt(idx, _m); if (ims[j].userData.tinted) { _c.set(t.color); ims[j].setColorAt(idx, _c); } }
       var info = LT.KITINFO[t.K.model], wh = info && info.wheels;
       if (wh && G.twheel && !t.K.hover) for (var w = 0; w < wh.length && wn < 120; w++) {
@@ -371,7 +416,7 @@
         if (C.hop[j] > 0) C.hop[j] -= dt;
         for (var p = 0; p < G.players.length; p++) {
           var P = G.players[p], d = Math.hypot(P.x - x, P.z - z);
-          if (d < P.radius + 0.6 && P.y < 1.5) { if (C.hop[j] <= 0) { C.hop[j] = 0.5; Sfx.play("boing"); LT.J.crowd(P); } if (Math.abs(P.speed) > 5) P.speed *= 0.86; }
+          if (d < P.radius + 0.6 && P.y < 1.5) { if (C.hop[j] <= 0) { C.hop[j] = 0.5; Sfx.play("boing"); if (!P.truck) LT.J.crowd(P); } if (Math.abs(P.speed) > 5 && !P.truck) P.speed *= 0.86; }
         }
         _e.set(0, Math.atan2(E.rx * (cyc < 8 ? 1 : -1), E.rz * (cyc < 8 ? 1 : -1)), walking ? Math.sin(G.time * 9 + j) * 0.08 : 0); _q.setFromEuler(_e);
         _p.set(x, hop + (walking ? Math.abs(Math.sin(G.time * 9 + j)) * 0.1 : 0), z); _s.set(1, 0.92 + (j % 3) * 0.06, 1); _m.compose(_p, _q, _s);
@@ -405,7 +450,7 @@
       var near = false;
       for (var j = 0; j < G.players.length; j++) {
         P = G.players[j]; var dd = Math.hypot(P.x - k.x, P.z - k.z); if (dd < 300) near = true;
-        if (dd < 2.6 && P.y < 3.5) { LT.J.picked(P, k); gone = true; break; }
+        if (dd < (P.fly ? 4 : P.truck ? 3.3 : 2.6) && (P.y < 3.5 || P.fly)) { LT.J.picked(P, k); gone = true; break; }
       }
       if (gone || (!near && !k.keep)) { if (k.sh) G.dyn.remove(k.sh); G.dyn.remove(k.s); k.s.material.dispose(); G.picks.splice(i, 1); }
     }
@@ -436,6 +481,7 @@
     var st = cfg.start || LT.J.startSpot(cfg, 0), n = cfg.two ? 2 : 1;
     for (var i = 0; i < n; i++) { var sp = i ? LT.J.startSpot(cfg, 1) : st; var P = G.makePlayer(i, sp[0], sp[1], sp[2]); camera(P, 0.016, true); }
     LT.J.begin(cfg);
+    if (LT.Smash) LT.Smash.started(G.players[0]);
   };
   G.stop = function () {
     G.running = false;
@@ -449,10 +495,12 @@
   G.refit = function () {
     G.players.forEach(function (P) {
       G.dyn.remove(P.van); G.dyn.remove(P.shadow); G.dyn.remove(P.arrow);
-      var sv = LT.save; P.veh = LT.SHOP.vehicles.filter(function (v) { return v.id === sv.veh; })[0] || LT.SHOP.vehicles[0];
+      var sv = LT.save; P.veh = LT.Smash ? LT.Smash.pick(G.cfg) : LT.SHOP.vehicles.filter(function (v) { return v.id === sv.veh; })[0] || LT.SHOP.vehicles[0];
       P.van = makeVehicle(P); G.dyn.add(P.van);
+      P.air = false; P.vy = 0; P.lift = 0; P.sus = 0; P.susV = 0; P.clear = 0; P.beamT = 0; P.y = P.fly ? 3 : G.world.heightAt(P.x, P.z);
       LT.J.jobs.forEach(function (j) { if (j.state === "riding" && j.P === P && j.fig) { var s = P.seats && P.seats[j.seat]; if (s && j.seat) { P.body.add(j.fig.root); j.fig.root.visible = true; j.fig.root.position.set(s[0], s[1] - j.fig.sitY, s[2]); } else j.fig.root.visible = false; } });
     });
+    if (LT.Smash) LT.Smash.started(G.players[0], true);
   };
 
   G.frame = function (dt) {
@@ -472,7 +520,7 @@
         if (P.target) {
           var ah = Math.atan2(P.gx - P.x, P.gz - P.z);
           P.arrowH = P.arrowH === undefined ? ah : P.arrowH + LT.angDiff(ah, P.arrowH) * Math.min(1, dt * 8);
-          P.arrow.visible = true; P.arrow.position.set(P.x, P.y + 4.1 + Math.sin(G.time * 5) * 0.12, P.z); P.arrow.rotation.set(0.95, P.camH, 0); P.arrowIn.rotation.y = P.arrowH - P.camH;
+          P.arrow.visible = true; P.arrow.position.set(P.x, P.y + (P.truck ? 6.4 : P.fly ? 5 : 4.1) + Math.sin(G.time * 5) * 0.12, P.z); P.arrow.rotation.set(0.95, P.camH, 0); P.arrowIn.rotation.y = P.arrowH - P.camH;
         } else P.arrow.visible = false;
       }
       var hp = In.helper(); if (hp && !G.cfg.two && G.players[0]) { if (hp.honk) LT.J.honk(G.players[0]); if (hp.gadget) LT.J.gadget(G.players[0]); if (hp.boost) In.t.boost = true; else if (In.t.boost && !In.t._b) In.t.boost = false; }

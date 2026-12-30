@@ -134,11 +134,48 @@ footer{padding:18px var(--pad) max(18px,env(safe-area-inset-bottom));text-align:
 #court svg,#court img{height:100%;width:auto;pointer-events:none;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 4px 4px #000a)}
 #court.flip svg,#court.flip img{transform:scaleX(-1)}
 #court.step svg,#court.step img{translate:0 -3px}
-#court.poof{animation:poof .5s}
+#court.poof svg,#court.poof img{animation:poof .5s}   /* on the picture, not the button: he shrinks where he stands and stays tappable */
 @keyframes poof{50%{scale:.2;opacity:.2;filter:blur(3px)}}
 #bubble{position:absolute;z-index:5;max-width:min(240px,60vw);padding:.5em .8em;border-radius:14px;background:#fff;color:#12162a;
   font-weight:700;font-size:clamp(13px,2vw,16px);line-height:1.25;box-shadow:0 4px 14px #000a;pointer-events:none;translate:-50% -100%}
 #bubble::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-9px;border:9px solid transparent;border-top-color:#fff;border-bottom:0}
+
+#court.newfind svg,#court.newfind img{animation:newfind .9s;transform-origin:50% 100%}
+@keyframes newfind{25%{translate:0 -22px;rotate:-8deg}50%{translate:0 0;rotate:6deg}70%{translate:0 -10px}}
+#bubble.new{background:#eaffea;box-shadow:0 0 0 3px #3ddc4a,0 0 0 6px #7b2ff7,0 4px 14px #000a}
+#bubble.new::after{border-top-color:#eaffea}
+#bubble .tl{display:block;margin:.25em auto 0;height:20px;width:auto;max-width:100%}
+
+/* ---------- the costume hunt (Smash Mode secret) ---------- */
+#hunt{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;max-width:1100px;margin:clamp(8px,1.6vw,16px) auto 0;min-height:30px}
+#hunt button{scroll-margin:60px}
+#huntTally{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 8px;padding:.3em .8em;border-radius:999px;background:#0d122699;border:2px solid #0000;
+  color:#aeb8d6;font-size:clamp(13px,1.9vw,15px);line-height:1.2;text-align:center}
+#huntTally:hover,#huntTally:focus-visible,html.padnav #huntTally:focus{background:#16204a;color:var(--ink)}
+#huntTally.going{border-color:#7b2ff7;color:var(--ink);font-weight:700}
+#huntTally svg{height:22px;width:auto;flex:none}
+#huntChange{padding:.3em .9em;border-radius:999px;background:#0d1226;color:#b9ffbf;border:2px solid #3ddc4a;font-weight:700;font-size:clamp(13px,1.9vw,15px)}
+#courtChange{position:absolute;left:0;top:0;z-index:5;padding:.35em .8em;border-radius:999px;background:#0d1226f2;color:#b9ffbf;border:2px solid #3ddc4a;font-weight:700;
+  font-size:clamp(13px,1.9vw,15px);white-space:nowrap;box-shadow:0 3px 10px #000a;touch-action:manipulation}
+#courtChange:hover{background:#123a1c}
+#huntChange:hover,#huntChange:focus-visible,html.padnav #huntChange:focus{background:#123a1c}
+#smashBadge,.smashtag{font-family:var(--block);letter-spacing:.08em;color:#fff;background:linear-gradient(100deg,#7b2ff7 0 50%,#2fb83c 50%);border:2px solid #b9ffbf;text-shadow:0 1px 2px #000c}
+#smashBadge{padding:.2em .8em;border-radius:999px;font-size:clamp(15px,2.2vw,18px);box-shadow:0 0 12px #7b2ff7aa}
+#smashBadge:hover,#smashBadge:focus-visible,html.padnav #smashBadge:focus{filter:brightness(1.25)}
+.smashtag{position:absolute;z-index:2;top:5px;right:5px;padding:.05em .45em;border-radius:6px;border-width:1px;font-size:clamp(10px,1.5vw,13px);rotate:6deg;pointer-events:none}
+.smashcard{position:relative;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;padding:clamp(12px,3vw,22px);border-radius:18px;
+  background:radial-gradient(circle at 50% 0,#2a1157,#0c0a1c 70%);border:4px solid #3ddc4a;box-shadow:0 0 0 4px #7b2ff7,0 0 40px #7b2ff7cc;max-height:calc(100vh - 24px);overflow-y:auto;margin:8px}
+.smashcard .mega{height:clamp(90px,24vh,170px);width:auto;filter:drop-shadow(0 0 14px #3ddc4a99);animation:megabob 1.6s ease-in-out infinite}
+@keyframes megabob{50%{scale:1.06;rotate:-3deg}}
+.smashcard .kicker{margin:.3em 0 0;font-family:var(--block);letter-spacing:.3em;font-size:clamp(16px,3.4vw,24px);color:var(--yellow)}
+.smashcard h2{margin:.05em 0 .15em;font-family:var(--block);font-weight:400;line-height:.95;letter-spacing:.04em;font-size:clamp(40px,11vw,84px);
+  -webkit-text-stroke:2px #0a0614;paint-order:stroke fill;text-shadow:0 4px 0 #0a0614,0 0 22px #7b2ff7}
+.smashcard h2 .g{color:#3ddc4a}.smashcard h2 .p{color:#a35bff}
+.smashcard p{margin:.25em 0;line-height:1.4;font-size:clamp(14px,2.3vw,17px)}
+.smashcard p.sub{color:#c9c3e6;font-size:clamp(13px,2vw,15px)}
+.smashcard .row{padding:.7em 0 0}
+.smashcard .btn{border-color:#3ddc4a;color:#fff;background:#3a1a80;box-shadow:0 0 14px #3ddc4a88}
+.smashcard .btn:hover,.smashcard .btn:focus-visible,html.padnav .smashcard .btn:focus{background:#5326b8}
 
 /* ---------- pop-up ---------- */
 dialog{border:0;padding:0;background:none;max-width:min(94vw,560px);width:100%;color:var(--ink)}
@@ -171,6 +208,15 @@ dialog::backdrop{background:#02030bcc}
   .card h2{grid-column:2;font-size:clamp(19px,6vh,26px)}
   .card p{grid-column:2;margin-bottom:.7em;font-size:15px;line-height:1.4}
   .card .row{grid-column:2;align-self:end;padding-bottom:.8em}
+  .smashcard{grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:14px;padding:10px 16px}
+  .smashcard .mega{grid-column:1;grid-row:1 / span 6;height:min(52vh,200px)}
+  .smashcard > :not(.mega){grid-column:2}
+  .smashcard .kicker{font-size:17px}
+  .smashcard h2{font-size:clamp(34px,13vh,54px)}
+  .smashcard p{font-size:14px;line-height:1.3;margin:.15em 0}
+  .smashcard p.sub{font-size:13px}
+  .smashcard .row{padding-top:.4em}
+  .smashcard .btn{padding:.3em 1.2em;font-size:20px}
 }
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
@@ -207,7 +253,13 @@ dialog::backdrop{background:#02030bcc}
     <div id="case-wrap">
       <div id="shelves"></div>
       <button id="court" type="button" aria-label="Say hi to Uncle Courtnee" hidden></button>
+      <button id="courtChange" type="button" tabindex="-1" hidden>Change costume</button>
       <div id="bubble" hidden></div>
+    </div>
+    <div id="hunt">
+      <button id="huntTally" type="button" hidden></button>
+      <button id="huntChange" type="button" hidden>Change costume</button>
+      <button id="smashBadge" type="button" hidden aria-label="Smash Mode: show the secret code">SMASH</button>
     </div>
     <div id="cSay" class="sr" aria-live="polite"></div>
     <img class="crew" id="crew" alt="The Mack family as a starship crew" hidden>
@@ -224,6 +276,17 @@ dialog::backdrop{background:#02030bcc}
       <a id="popPlay" class="btn go" href="#">Play</a>
       <button id="popClose" class="btn" type="button">Back</button>
     </div>
+  </div>
+</dialog>
+<dialog id="smashPop" aria-labelledby="smashTitle">
+  <div class="smashcard">
+    <img class="mega" id="smashPic" alt="Mega Courtnee: Uncle Courtnee, but big and green" src="art/smash-courtnee.webp">
+    <p class="kicker">SECRET CODE</p>
+    <h2 id="smashTitle"><span class="g">COURTNEE</span> <span class="p">SMASH</span></h2>
+    <p id="smashLine"></p>
+    <p>It unlocks a <b>Smash Mode</b> surprise in every game.</p>
+    <p class="sub">It is already switched on for this device. On another device, type it in any game&rsquo;s Secret code box.</p>
+    <div class="row"><button id="smashClose" class="btn" type="button">Smash!</button></div>
   </div>
 </dialog>
 <div id="padHint" role="status" aria-live="polite" hidden></div>
@@ -288,6 +351,33 @@ addEventListener('keydown', function(e){
   e.preventDefault(); openLibrary();
 });
 
+/* ---------- Smash Mode: the secret that finding every one of Uncle Courtnee's costumes unlocks (the games read the same key) ---------- */
+var Smash = (function(){
+  var m = /[?&]smash=([01])(&|$)/.exec(location.search), force = m ? m[1] : '';   // ?smash=1 / ?smash=0: for testing, never saved
+  var dlg = $('smashPop'), badge = $('smashBadge'), NOTE = ' (Smash Mode surprise inside)';
+  function on(){ return force ? force === '1' : store.get('mfg-smash') === '1'; }
+  function tag(b){
+    var t = b.querySelector('.smashtag');
+    if(on() && !t){ t = document.createElement('span'); t.className = 'smashtag'; t.textContent = 'SMASH'; t.setAttribute('aria-hidden', 'true'); b.appendChild(t); b.setAttribute('aria-label', b.getAttribute('aria-label') + NOTE); }
+    else if(!on() && t){ t.remove(); b.setAttribute('aria-label', b.getAttribute('aria-label').replace(NOTE, '')); }
+  }
+  function refresh(){ badge.hidden = !on(); Array.prototype.forEach.call(document.querySelectorAll('.case'), tag); }
+  function open(line){
+    $('smashLine').textContent = line || 'You found every one of Uncle Courtnee\u2019s costumes!';
+    if(dlg.open) return;
+    if(dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+    $('smashClose').focus();
+  }
+  function shut(){ if(dlg.open){ if(dlg.close) dlg.close(); else dlg.removeAttribute('open'); } }
+  $('smashPic').addEventListener('error', function(){ this.hidden = true; });
+  $('smashClose').addEventListener('click', shut);
+  dlg.addEventListener('click', function(e){ if(e.target === dlg) shut(); });
+  dlg.addEventListener('close', function(){ if(!badge.hidden) badge.focus({ preventScroll:true }); });
+  return { on:on, tag:tag, refresh:refresh, open:open, dlg:dlg,
+    unlock:function(){ store.set('mfg-smash', '1'); refresh(); },
+    url:function(u){ return force ? u + (u.indexOf('?') < 0 ? '?' : '&') + 'smash=' + force : u; } };
+})();
+
 /* ---------- shelves ---------- */
 var shelves = $('shelves'), per = 0;
 function build(){
@@ -312,6 +402,7 @@ function makeCase(g){
     var name = document.createElement('span'); name.className = 'name'; name.textContent = g.title; b.appendChild(name);
   }
   if(!g.ready){ var s = document.createElement('span'); s.className = 'soon'; s.textContent = 'COMING SOON'; b.appendChild(s); }
+  Smash.tag(b);
   b.addEventListener('click', function(){ openPop(g); });
   return b;
 }
@@ -327,7 +418,7 @@ function openPop(g){
   else top.textContent = g.star.charAt(0);
   $('popTitle').textContent = g.title; $('popBlurb').textContent = g.blurb;
   var play = $('popPlay');
-  if(g.ready && g.url){ play.textContent = 'Play'; play.href = g.url; play.removeAttribute('aria-disabled'); play.removeAttribute('tabindex'); }
+  if(g.ready && g.url){ play.textContent = 'Play'; play.href = Smash.url(g.url); play.removeAttribute('aria-disabled'); play.removeAttribute('tabindex'); }
   else { play.textContent = 'Coming soon'; play.removeAttribute('href'); play.setAttribute('aria-disabled', 'true'); play.setAttribute('tabindex', '-1'); }
   if(pop.showModal) pop.showModal(); else pop.setAttribute('open', '');
   (g.ready ? play : $('popClose')).focus();
@@ -339,19 +430,19 @@ pop.addEventListener('click', function(e){ if(e.target === pop) pop.close(); });
 var Court = (function(){
   // art: file name in art/courtnee/ once ChatGPT's sheets are cut; until then each costume is drawn in code from these colours
   var COSTUMES = [
-    { id:'plain', robe:'#8a93a6', trim:'#34507a', say:['I could not find my costume. This is just me.', 'Has anyone seen a brown bath robe?', 'Pick a game! I made them all myself.'] },
-    { id:'knight', robe:'#8a5a2b', trim:'#d9c39a', hood:1, sword:'#3fb8ff', say:['May the fun be with you.', 'This is not a bath robe. It is a space knight robe.', 'Vwoom. Vwoom. Vwoooom.'] },
-    { id:'lord', robe:'#16161c', trim:'#c33', cape:'#0b0b10', sword:'#ff3b3b', say:['*heavy breathing*', 'I find your lack of snacks disturbing.', 'Join me, and together we will rule game night.'] },
-    { id:'furry', robe:'#7a4a22', trim:'#4a2a10', fuzzy:1, say:['RRRAAAWWWGHH!', 'Rrrrr. (That means pick a game.)', 'This onesie is very warm.'] },
-    { id:'elder', robe:'#cdbb8c', trim:'#7a6a44', ears:'#7fc04a', short:1, stick:1, say:['Pick a game, you must.', 'Play or play not. There is no homework.', 'Hmm. Sore, my knees are.'] },
-    { id:'princess', robe:'#f4f4f4', trim:'#b9c0d0', buns:1, say:['Help me, Mack family. You are my only hope.', 'Do these buns look straight?', 'Somebody get this big walking carpet off my shelf.'] },
-    { id:'smuggler', robe:'#f0ead8', trim:'#222', vest:1, say:['Never tell me the high score.', 'I have a good feeling about this.', 'Fastest uncle in the galaxy.'] },
-    { id:'hunter', robe:'#4f7a52', trim:'#a33', jet:1, say:['I was paid in cookies to be here.', 'My jetpack is a pair of soda bottles.', 'As you wish. Pick a game.'] },
-    { id:'goldbot', robe:'#e8b830', trim:'#a87c12', stiff:1, say:['Oh dear. Oh dear, oh dear.', 'I am fluent in over six million video games.', 'We are doomed. Just kidding. Pick one!'] },
-    { id:'canbot', robe:'#e9eef5', trim:'#2a66c9', dome:1, short:1, say:['Beep boop bweeeep!', 'Bwoop? (I am stuck in this trash can.)', 'Whrrrr. Beep.'] },
-    { id:'trooper', robe:'#f7f7f7', trim:'#222', say:['These are not the games you are looking for.', 'Ow. I bumped my head on the door again.', 'Move along. To the next game.'] },
-    { id:'scavenger', robe:'#5b3d22', trim:'#2a1a0c', hood:1, eyes:1, short:1, say:['Utini!', 'Will trade one robot for three snacks.', '*excited jabbering*'] },
-    { id:'pilot', robe:'#f08a24', trim:'#f4f4f4', vest:1, say:['Red Uncle, standing by.', 'Stay on target. Stay on the couch.', 'Nice flying, kid. Now do it with a controller.'] }
+    { id:'plain', name:'No Costume At All', robe:'#8a93a6', trim:'#34507a', say:['I could not find my costume. This is just me.', 'Has anyone seen a brown bath robe?', 'Pick a game! I made them all myself.'] },
+    { id:'knight', name:'Space Knight', robe:'#8a5a2b', trim:'#d9c39a', hood:1, sword:'#3fb8ff', say:['May the fun be with you.', 'This is not a bath robe. It is a space knight robe.', 'Vwoom. Vwoom. Vwoooom.'] },
+    { id:'lord', name:'Dark Space Lord', robe:'#16161c', trim:'#c33', cape:'#0b0b10', sword:'#ff3b3b', say:['*heavy breathing*', 'I find your lack of snacks disturbing.', 'Join me, and together we will rule game night.'] },
+    { id:'furry', name:'Fuzzy Co-pilot', robe:'#7a4a22', trim:'#4a2a10', fuzzy:1, say:['RRRAAAWWWGHH!', 'Rrrrr. (That means pick a game.)', 'This onesie is very warm.'] },
+    { id:'elder', name:'Little Green Elder', robe:'#cdbb8c', trim:'#7a6a44', ears:'#7fc04a', short:1, stick:1, say:['Pick a game, you must.', 'Play or play not. There is no homework.', 'Hmm. Sore, my knees are.'] },
+    { id:'princess', name:'Space Princess', robe:'#f4f4f4', trim:'#b9c0d0', buns:1, say:['Help me, Mack family. You are my only hope.', 'Do these buns look straight?', 'Somebody get this big walking carpet off my shelf.'] },
+    { id:'smuggler', name:'Space Smuggler', robe:'#f0ead8', trim:'#222', vest:1, say:['Never tell me the high score.', 'I have a good feeling about this.', 'Fastest uncle in the galaxy.'] },
+    { id:'hunter', name:'Bounty Hunter', robe:'#4f7a52', trim:'#a33', jet:1, say:['I was paid in cookies to be here.', 'My jetpack is a pair of soda bottles.', 'As you wish. Pick a game.'] },
+    { id:'goldbot', name:'Golden Robot', robe:'#e8b830', trim:'#a87c12', stiff:1, say:['Oh dear. Oh dear, oh dear.', 'I am fluent in over six million video games.', 'We are doomed. Just kidding. Pick one!'] },
+    { id:'canbot', name:'Trash Can Robot', robe:'#e9eef5', trim:'#2a66c9', dome:1, short:1, say:['Beep boop bweeeep!', 'Bwoop? (I am stuck in this trash can.)', 'Whrrrr. Beep.'] },
+    { id:'trooper', name:'Space Trooper', robe:'#f7f7f7', trim:'#222', say:['These are not the games you are looking for.', 'Ow. I bumped my head on the door again.', 'Move along. To the next game.'] },
+    { id:'scavenger', name:'Desert Scavenger', robe:'#5b3d22', trim:'#2a1a0c', hood:1, eyes:1, short:1, say:['Utini!', 'Will trade one robot for three snacks.', '*excited jabbering*'] },
+    { id:'pilot', name:'Starfighter Pilot', robe:'#f08a24', trim:'#f4f4f4', vest:1, say:['Red Uncle, standing by.', 'Stay on target. Stay on the couch.', 'Nice flying, kid. Now do it with a controller.'] }
   ];
   function drawing(c){
     var H = c.short ? 96 : 120, top = 120 - H, s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 120">';
@@ -383,28 +474,106 @@ var Court = (function(){
   var on = store.get('mfg-court') !== 'off', started = false, raf = 0, timer = 0, sayTimer = 0;
   var cos = null, x = 40, shelf = 0, target = null, last = 0, stepT = 0, line = 0;
 
+  /* --- the costume hunt: every costume he is clicked in gets a tally mark; all of them opens the secret code --- */
+  var N = COSTUMES.length, tallyBtn = $('huntTally'), changeBtn = $('huntChange'), chip = $('courtChange'), chipT = 0, found = [], clicked = false, newT = 0;
+  (function(){
+    if(/[?&]smashreset=1(&|$)/.test(location.search)){   // the owner's reset: forget the hunt and the unlock on this device
+      try{ localStorage.removeItem('mfg-smash-found'); localStorage.removeItem('mfg-smash'); }catch(e){}
+      try{ history.replaceState(null, '', location.pathname + location.search.replace(/([?&])smashreset=1(&|$)/, '$1').replace(/[?&]$/, '') + location.hash); }catch(e){}
+    }
+    try{ var a = JSON.parse(store.get('mfg-smash-found') || '[]'); if(Array.isArray(a)) COSTUMES.forEach(function(c){ if(a.indexOf(c.id) >= 0) found.push(c.id); }); }catch(e){}
+    if(found.length >= N && store.get('mfg-smash') !== '1') store.set('mfg-smash', '1');
+  })();
+  function isFound(c){ return found.indexOf(c.id) >= 0; }
+  function tally(n, total, dark){   // tally marks in fives: four strokes and a slash; the ones still to find are faint
+    var s = '', i, gx, k, col, w = Math.ceil(total / 5) * 38 - 8;
+    for(i = 0; i < total; i++){
+      gx = Math.floor(i / 5) * 38; k = i % 5;
+      if(i >= n) col = dark ? '#12162a33' : '#ffffff2e';
+      else if(Math.floor(i / 5) % 2) col = dark ? '#7b2ff7' : '#a35bff';
+      else col = dark ? '#1f9a2c' : '#3ddc4a';
+      s += k < 4 ? '<path d="M' + (gx + 4 + k * 7) + ' 3 L' + (gx + 3 + k * 7) + ' 21" stroke="' + col + '"/>' : '<path d="M' + (gx - 1) + ' 18 L' + (gx + 29) + ' 6" stroke="' + col + '"/>';
+    }
+    return '<svg class="tl" xmlns="http://www.w3.org/2000/svg" viewBox="-2 0 ' + (w + 4) + ' 24" width="' + (w + 4) + '" height="24" fill="none" stroke-width="3" stroke-linecap="round" aria-hidden="true">' + s + '</svg>';
+  }
+  function huntUI(){
+    var n = found.length, label;
+    tallyBtn.hidden = !on; changeBtn.hidden = !on || !(clicked || n > 0);
+    if(n === 0) label = 'Psst: Uncle Courtnee has ' + N + ' costumes. Can you find them all?';
+    else if(n < N) label = n + ' of ' + N + ' costumes found';
+    else label = 'All ' + N + ' costumes found!';
+    tallyBtn.className = n > 0 ? 'going' : '';
+    tallyBtn.innerHTML = (n > 0 ? tally(n, N) : '') + '<span></span>'; tallyBtn.lastChild.textContent = label;
+    tallyBtn.setAttribute('aria-label', label + (n < N ? ' Go to Uncle Courtnee, then press him to count the costume he is wearing.' : ' Go to Uncle Courtnee.'));
+  }
+  function saveFound(){ store.set('mfg-smash-found', JSON.stringify(found)); }
+  var AGAIN = ['You already found this one. No new tally mark for you!', 'Same costume, same uncle. Try "Change costume".', 'Nice try. I only own one of these.', 'Already counted! My closet has more. Press "Change costume".'];
+  function onClick(e){
+    var byKey = !!e && e.detail === 0;   // Enter or Space, or a controller (A while he has the focus, or X from anywhere): no pointer to aim at the little button
+    clicked = true; if(!byKey) showChip();
+    if(!isFound(cos)){
+      found.push(cos.id); saveFound(); huntUI();
+      var n = found.length, done = n >= N;
+      speak(done ? 'That is ALL ' + N + ' of my costumes! Uh oh. I feel... BIG.' : 'You found a new costume: ' + cos.name + '! That is ' + n + ' of ' + N + '.' + (byKey ? ' Press again for the next one.' : ''), tally(n, N, true), true);
+      clearTimeout(newT); el.classList.remove('newfind'); void el.offsetWidth; el.classList.add('newfind'); newT = setTimeout(function(){ el.classList.remove('newfind'); }, 950);
+      target = null; el.classList.remove('step'); next();   // he stands still for a moment
+      if(done){ Smash.unlock(); setTimeout(function(){ Smash.open(); }, calm.matches ? 300 : 1500); }
+      line = 1; return;
+    }
+    huntUI();
+    if(byKey && found.length < N){ changeNow(); return; }   // keyboard and controller: pressing him again in a costume already counted changes it
+    if(found.length < N && line === 0){ line = 1; speak(pick(AGAIN)); return; }
+    speak(cos.say[line++ % cos.say.length]); if(line % cos.say.length === 0) setTimeout(change, 1200);
+  }
+  function lookAtMe(){   // from the tally button: put the focus on him so the next press counts his costume
+    if(!on) return;
+    target = null; el.classList.remove('step'); next();
+    el.focus(); if(el.scrollIntoView) el.scrollIntoView({ block:'nearest' });
+    speak(found.length >= N ? pick(cos.say) : isFound(cos) ? 'You have this one already. Press "Change costume"!' : 'Over here! Press me to count this costume.');
+  }
+  function changeNow(){
+    if(this === chip) showChip();
+    target = null; el.classList.remove('step'); bubble.hidden = true;
+    change();
+    setTimeout(function(){
+      if(!on) return;
+      speak(isFound(cos) ? pick(cos.say) : pick(['Ta-da! A new costume. Press me!', 'How about this one?', 'Bet you have not seen THIS one.']));
+    }, calm.matches ? 0 : 320);
+    next();
+  }
+
   function rows(){ return shelves.querySelectorAll('.shelf'); }
   function floorY(){ var r = rows()[shelf]; if(!r) return 0; return r.offsetTop + r.offsetHeight - (have('plank') ? 30 : 22); }
   function bounds(){ return [4, Math.max(4, wrap.clientWidth - el.offsetWidth - 4)]; }
-  function place(){ el.style.transform = 'translate(' + x + 'px,' + (floorY() - el.offsetHeight) + 'px)'; }
+  function place(){
+    var fy = floorY(), w = el.offsetWidth, h = el.offsetHeight;
+    el.style.transform = 'translate(' + x + 'px,' + (fy - h) + 'px)';
+    if(!chip.hidden){ var cw = chip.offsetWidth, cx = x + w + 6; if(cx + cw > wrap.clientWidth - 2) cx = Math.max(2, x - cw - 6); chip.style.transform = 'translate(' + cx + 'px,' + (fy - h * .5) + 'px)'; }   // the little Change costume button stays beside him
+  }
+  function showChip(){ clearTimeout(chipT); chip.hidden = false; place(); chipT = setTimeout(function(){ chip.hidden = true; }, 9000); }
   function dress(c){
     cos = c; line = 0;
-    if(have('courtnee/' + c.id)) el.innerHTML = '<img alt="" src="art/courtnee/' + c.id + '.webp">'; else el.innerHTML = drawing(c);
+    if(have('courtnee/' + c.id)){ el.innerHTML = '<img alt="" src="art/courtnee/' + c.id + '.webp">'; el.firstChild.onload = function(){ if(on && started) place(); }; }   // costumes are different widths: line the Change costume button up again
+    else el.innerHTML = drawing(c);
     store.set('mfg-costume', c.id);
   }
   function change(){
-    var next; do { next = pick(COSTUMES); } while(next === cos);
+    var left = COSTUMES.filter(function(c){ return c !== cos && !isFound(c); });   // the ones not found yet come first
+    var next; if(left.length) next = pick(left); else do { next = pick(COSTUMES); } while(next === cos);
     if(calm.matches){ dress(next); place(); return; }
     el.classList.remove('poof'); void el.offsetWidth; el.classList.add('poof');
-    setTimeout(function(){ dress(next); place(); }, 250);
+    var ready = !have('courtnee/' + next.id), due = false, did = false, pre;   // fetch the new picture while he ducks away, so he is never an empty spot
+    function swap(){ if(did || !due || !ready) return; did = true; dress(next); place(); }
+    if(!ready){ pre = new Image(); pre.onload = pre.onerror = function(){ ready = true; swap(); }; pre.src = 'art/courtnee/' + next.id + '.webp'; setTimeout(function(){ ready = true; swap(); }, 2500); }
+    setTimeout(function(){ due = true; swap(); }, 250);
   }
-  function speak(text){
+  function speak(text, extra, isNew){
     clearTimeout(sayTimer);
-    bubble.textContent = text; bubble.hidden = false;
+    bubble.textContent = text; if(extra) bubble.insertAdjacentHTML('beforeend', extra); bubble.classList.toggle('new', !!isNew); bubble.hidden = false;
     var bx = Math.max(110, Math.min(wrap.clientWidth - 110, x + el.offsetWidth / 2));
     bubble.style.left = bx + 'px'; bubble.style.top = (floorY() - el.offsetHeight - 12) + 'px';
     say.textContent = ''; setTimeout(function(){ say.textContent = 'Uncle Courtnee says: ' + text; }, 50);
-    sayTimer = setTimeout(function(){ bubble.hidden = true; }, 3400);
+    sayTimer = setTimeout(function(){ bubble.hidden = true; }, isNew ? 4600 : 3400);
   }
   function wobbleCase(){
     var list = rows()[shelf] ? rows()[shelf].querySelectorAll('.case') : [], c = list.length ? pick(Array.prototype.slice.call(list)) : null;
@@ -414,6 +583,7 @@ var Court = (function(){
   function next(){
     clearTimeout(timer); if(!on || calm.matches) return;
     timer = setTimeout(function(){
+      if(!chip.hidden){ next(); return; }   // someone is hunting costumes: he stays put while the Change costume button is beside him
       var r = Math.random();
       if(r < .55){ var b = bounds(); target = b[0] + Math.random() * (b[1] - b[0]); }
       else if(r < .7){ shelf = Math.floor(Math.random() * rows().length); el.classList.add('poof'); setTimeout(function(){ el.classList.remove('poof'); }, 500); place(); next(); }
@@ -435,17 +605,22 @@ var Court = (function(){
   function setOn(v){
     on = v; store.set('mfg-court', v ? 'on' : 'off');
     toggle.setAttribute('aria-pressed', v ? 'true' : 'false'); toggle.textContent = 'Uncle Courtnee: ' + (v ? 'on' : 'off');
-    el.hidden = !v; bubble.hidden = true; target = null;
+    el.hidden = !v; bubble.hidden = true; chip.hidden = true; target = null; huntUI();
     if(v){ place(); next(); } else clearTimeout(timer);
   }
-  el.addEventListener('click', function(){ speak(cos.say[line++ % cos.say.length]); if(line % cos.say.length === 0) setTimeout(change, 1200); });
+  el.addEventListener('click', onClick);
+  tallyBtn.addEventListener('click', lookAtMe);
+  changeBtn.addEventListener('click', changeNow);
+  chip.addEventListener('click', changeNow);
+  $('smashBadge').addEventListener('click', function(){ Smash.open(found.length >= N ? '' : 'Smash Mode is switched on! (' + found.length + ' of ' + N + ' costumes found so far.)'); });
   toggle.addEventListener('click', function(){ setOn(!on); });
 
   return {
     start:function(){
       if(started) return; started = true;
       var lastId = store.get('mfg-costume'), c; do { c = pick(COSTUMES); } while(c.id === lastId);
-      dress(c); setOn(on);
+      if(found.length && found.length < N && isFound(c)) c = pick(COSTUMES.filter(function(k){ return !isFound(k); }));   // mid-hunt: he arrives in one still to find
+      dress(c); setOn(on); Smash.refresh();
       if(on){ x = bounds()[1] * .5; place(); setTimeout(function(){ if(on) speak(pick(cos.say)); }, 900); }
       if(!raf && !calm.matches) raf = requestAnimationFrame(frame);
     },
@@ -460,14 +635,15 @@ var Court = (function(){
 (function(){
   var was = {}, root = document.documentElement, hint = $('padHint'), hintT = 0, hintText = '', closeT = 0;
   function onSplash(){ return !splash.hidden && !splash.classList.contains('gone'); }
+  function box(){ return onSplash() ? splash : pop.open ? pop : Smash.dlg.open ? Smash.dlg : library; }
   function targets(){
-    var box = onSplash() ? splash : pop.open ? pop : library;
-    return Array.prototype.filter.call(box.querySelectorAll('button, a[href]'), function(e){ return e.id !== 'court' && e.getClientRects().length && !e.disabled; });
+    return Array.prototype.filter.call(box().querySelectorAll('button, a[href]'), function(e){ return e.id !== 'court' && e.id !== 'courtChange' && e.getClientRects().length && !e.disabled; });
   }
   /* where the first press lands when nothing useful has the focus */
   function home(){
     if(onSplash()) return $('start');
     if(pop.open) return $('popPlay').hasAttribute('href') ? $('popPlay') : $('popClose');
+    if(Smash.dlg.open) return $('smashClose');
     return library.querySelector('.case') || targets()[0] || null;
   }
   function navOn(){ root.classList.add('padnav'); }
@@ -478,7 +654,7 @@ var Court = (function(){
     var list = targets(), cur = document.activeElement;
     navOn();
     if(!list.length) return;
-    if(list.indexOf(cur) < 0){ var h = home(); if(h){ h.focus(); show(h); } return; }
+    if(list.indexOf(cur) < 0 && !(cur && cur.id === 'court' && !cur.hidden && box() === library)){ var h = home(); if(h){ h.focus(); show(h); } return; }   // from Uncle Courtnee the stick moves to the nearest button
     var c = centre(cur), best = null, bs = 1e9;
     function scan(cone){ list.forEach(function(e){
       if(e === cur) return; var p = centre(e), ax = p[0] - c[0], ay = p[1] - c[1], along = ax * dx + ay * dy, off = Math.abs(ax * dy) + Math.abs(ay * dx);
@@ -502,11 +678,12 @@ var Court = (function(){
     press('a', b(0) || b(9), function(){
       var list = targets(), cur = document.activeElement;
       navOn();
+      if(cur && cur.id === 'court' && !cur.hidden && box() === library){ cur.click(); return; }   // he has the focus (from the costume tally): A counts his costume
       if(list.indexOf(cur) < 0){ cur = home(); if(!cur) return; cur.focus(); show(cur); if(!onSplash()) return; }   // on the opening screen A always starts
       cur.click();
     });
-    press('b', b(1), function(){ navOn(); if(pop.open) pop.close(); });
-    press('x', b(2), function(){ var t = $('court'); if(!t.hidden && !pop.open && !library.hidden) t.click(); });
+    press('b', b(1), function(){ navOn(); if(pop.open) pop.close(); else if(Smash.dlg.open) $('smashClose').click(); });
+    press('x', b(2), function(){ var t = $('court'); if(!t.hidden && !pop.open && !Smash.dlg.open && !library.hidden) t.click(); });
   }
   if(navigator.getGamepads) poll();   // always running: a phone can join at any moment (before this page, while the panel is open, after a visit to a game)
 

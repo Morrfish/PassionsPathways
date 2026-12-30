@@ -92,12 +92,13 @@
     show("title");
   }
   G.title = title;
+  const smOpen = () => !!(R.smash && R.smash.unlocked());
 
   function players(then) {
     const draw = function () {
       scr("players", "dim", '<button class="btn sm alt back fx" data-back>← Back</button><h2>Who is playing?</h2><p class="sub">The two heroes always work as a team. Play together, or let the computer be your partner.</p>' +
         '<div class="cards"><button class="card fx' + (S.players === 1 && S.hero === 0 ? " sel" : "") + '" data-p="1" data-h="0">' + R.pic("r-stand") + '<span><b>1 player: Rick</b>The computer plays Uncle Courtnee. Swap any time.</span></button>' +
-        '<button class="card fx' + (S.players === 1 && S.hero === 1 ? " sel" : "") + '" data-p="1" data-h="1">' + R.pic("c-stand") + '<span><b>1 player: Uncle Courtnee</b>The computer plays Rick. Swap any time.</span></button>' +
+        '<button class="card fx' + (S.players === 1 && S.hero === 1 ? " sel" : "") + '" data-p="1" data-h="1">' + R.pic("c-stand") + '<span><b>1 player: Uncle Courtnee' + (smOpen() ? " " + R.smash.tag : "") + '</b>The computer plays Rick. Swap any time.</span></button>' +
         '<button class="card fx' + (S.players === 2 ? " sel" : "") + '" data-p="2" data-h="0">' + R.pic("tm-back") + '<span><b>2 players</b>Player 1 is Rick, player 2 is Uncle Courtnee. Two controllers, or share the keyboard.</span></button></div>' +
         '<p class="keys">' + keysHelp() + '</p>');
       $$("#players .card").forEach(b => b.onclick = function () { S.players = +b.dataset.p; S.hero = +b.dataset.h; S.setup = 1; R.save(); then(); });
@@ -115,12 +116,13 @@
   };
   function keysHelp() {
     const d = R.padSeen ? HELP.pad : R.isTouch ? HELP.touch : HELP.keys;
-    return d.slice(1).join(" ") + (d === HELP.keys ? " Or drag with the mouse and roll the wheel." : "") + " The view turns in the 3D walking levels; the zoom works in every 3D level.";
+    return d.slice(1).join(" ") + (d === HELP.keys ? " Or drag with the mouse and roll the wheel." : "") + " The view turns in the 3D walking levels; the zoom works in every 3D level." + (smOpen() ? " <b>Smash:</b> " + (R.padSeen ? "press the left stick in" : R.isTouch ? "tap SMASH" : "Y or U") + " makes Uncle Courtnee grow into Mega Courtnee." : "");
   }
   function controls(back) {
     const order = R.padSeen ? ["pad", "phone", "keys", "mouse", "touch"] : R.isTouch ? ["touch", "pad", "phone", "keys", "mouse"] : ["keys", "mouse", "pad", "phone", "touch"];
-    scr("controls", "dim", '<button class="btn sm alt back fx" data-back data-first>← Back</button><h2>Controls</h2><div id="ctlgrid">' +
-      order.map(k => '<div class="ctl"><b>' + HELP[k][0] + "</b>" + HELP[k].slice(1).map(t => "<p>" + t + "</p>").join("") + "</div>").join("") + "</div>");
+    const sm = smOpen() ? '<div class="ctl sm"><b>' + R.smash.help[0] + R.smash.tag + "</b>" + R.smash.help.slice(1).map(t => "<p>" + t + "</p>").join("") + "</div>" : "";
+    scr("controls", "dim", '<button class="btn sm alt back fx" data-back data-first>← Back</button><h2>Controls</h2><div id="ctlgrid"' + (sm ? ' class="six"' : "") + '>' +
+      order.map(k => '<div class="ctl"><b>' + HELP[k][0] + "</b>" + HELP[k].slice(1).map(t => "<p>" + t + "</p>").join("") + "</div>").join("") + sm + "</div>");
     $("#controls [data-back]").onclick = back; show("controls");
   }
   G.controls = controls;
@@ -169,7 +171,7 @@
   G.screens = { title: () => title(), players: () => players(), chapters: () => chapters(), levels: ci => levels(ci), arcade: () => arcadeMenu(), book: t => book(t || 0), doodle: () => doodle(), opts: () => options(), pause: () => pause() };
 
   /* ---------- playing a level ---------- */
-  function newStats() { G.st = [{ ink: 0, saves: 0, falls: 0, fives: 0 }, { ink: 0, saves: 0, falls: 0, fives: 0 }]; G.time = 0; G.gotPage = false; }
+  function newStats() { G.st = [{ ink: 0, saves: 0, falls: 0, fives: 0 }, { ink: 0, saves: 0, falls: 0, fives: 0 }]; G.time = 0; G.gotPage = false; G.smashUsed = false; }
   let runTok = 0;
   G.stop = function () {
     runTok++;
@@ -266,8 +268,9 @@
     if (a.falls + b.falls > 0 && a.falls !== b.falls) add("award-falls", "Most Falls: " + (a.falls > b.falls ? "Rick" : "Courtnee"));
     if (a.saves + b.saves > 0 && a.saves !== b.saves) add("award-heart", "Best Rescuer: " + (a.saves > b.saves ? "Rick" : "Courtnee"));
     if (a.fives > 0) add("award-highfive", "High fives: " + a.fives);
-    if (G.time < (l.par || 150)) add("award-bolt", "Speedy team");
+    if (G.time < (l.par || 150) && !G.smashUsed) add("award-bolt", "Speedy team");
     if (G.gotPage) add("it-page", "Lost page found");
+    if (G.smashUsed && R.smash) aw.push("<span>&nbsp;" + R.smash.tag + "&nbsp;Mega Courtnee helped</span>");
     const w = arcade ? (G.vsWin != null ? G.vsWin : (a.ink === b.ink ? -1 : a.ink > b.ink ? 0 : 1)) : (a.ink === b.ink ? -1 : a.ink > b.ink ? 0 : 1);
     let crownMsg = "";
     if (!arcade) {
@@ -371,9 +374,10 @@
 
   function options(back) {
     scr("opts", "dim", '<div class="panel"><h2>Options</h2><div class="grid2"><button class="btn alt fx" data-first id="oSnd">Sound: ' + (S.opts.sound ? "on" : "off") + '</button><button class="btn alt fx" id="oMus">Music: ' + (S.opts.music ? "on" : "off") + '</button>' +
-      '<button class="btn alt fx" id="oScr">Screen: ' + screenName() + '</button><button class="btn alt fx" id="oCam">' + camName() + '</button><button class="btn alt fx" id="oPad">One controller plays: ' + (R.padFor === 0 ? "Rick" : "Uncle Courtnee") + '</button><button class="btn alt fx" id="oCtl">Controls</button><button class="btn red fx" id="oReset">Erase saved progress</button><button class="btn fx" data-back id="oBack">Done</button></div><p class="keys">' + keysHelp() + "</p></div>");
+      '<button class="btn alt fx" id="oScr">Screen: ' + screenName() + '</button><button class="btn alt fx" id="oCam">' + camName() + '</button><button class="btn alt fx" id="oPad">One controller plays: ' + (R.padFor === 0 ? "Rick" : "Uncle Courtnee") + '</button><button class="btn alt fx" id="oCtl">Controls</button><button class="btn alt fx" id="oCode">Secret code' + (smOpen() ? " " + R.smash.tag : "") + '</button><button class="btn red fx" id="oReset">Erase saved progress</button><button class="btn fx wide" data-back id="oBack">Done</button></div><p class="keys">' + keysHelp() + "</p></div>");
     $("#oCam").onclick = function () { R.cam.nextZoom(); this.textContent = camName(); };
     $("#oCtl").onclick = function () { controls(function () { options(back); }); };
+    $("#oCode").onclick = function () { if (R.smash) R.smash.codeScreen(function () { options(back); }); };
     $("#oSnd").onclick = function () { S.opts.sound = S.opts.sound ? 0 : 1; R.save(); this.textContent = "Sound: " + (S.opts.sound ? "on" : "off"); };
     $("#oMus").onclick = function () { S.opts.music = S.opts.music ? 0 : 1; R.save(); this.textContent = "Music: " + (S.opts.music ? "on" : "off"); };
     $("#oScr").onclick = function () { nextScreen(); this.textContent = "Screen: " + screenName(); };
@@ -398,9 +402,11 @@
       G.time += dt;
       if (camTipT > 0 && hintT <= 0) { camTipT -= dt; if (camTipT <= 0 && G.mode && G.mode.turn) { S.camTip = 1; R.save(); G.hint(R.padSeen ? "You can look around! The right stick turns the view and zooms. Press it in to put the view back." : R.isTouch ? "You can look around! Drag a finger on the picture to turn the view, pinch to zoom, and tap 🎥 to put it back." : "You can look around! N and M turn the view (or drag with the mouse), the wheel zooms, B puts the view back.", "face-both", 8); } }
       if (S.players === 1 && R.slots[0].pswap) G.swap();
+      if (R.smash) R.smash.tick();
       try { m.update(dt); } catch (e) { console.error(e); }
     }
     if (G.mode !== m) return;
+    if (R.smash && (R.paused || cur)) R.smash.paint();
     try {
       if (m.gl) m.render();
       else { const g = G.g; g.setTransform(G.cvScale, 0, 0, G.cvScale, 0, 0); m.render(g, G.V.w, G.V.h); }
@@ -417,5 +423,6 @@
     if (arc) { const a = R.ARCADE.find(x => x.id === arc); if (a) return G.playArcade(a); }
     if (lv) { for (let c = 0; c < R.CHAPTERS.length; c++) { const i = R.CHAPTERS[c].levels.findIndex(l => l.id === lv); if (i >= 0) { S.seen[lv] = R.q.get("story") ? 0 : 1; return G.play(c, i); } } }
     title();
+    if (R.smash && R.smash.wantBanner()) R.smash.banner(title);
   };
 })();

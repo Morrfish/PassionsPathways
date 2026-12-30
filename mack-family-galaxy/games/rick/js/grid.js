@@ -168,8 +168,36 @@
     const TOOLS = [cfg.rick || ["bridge", "box", "spring", "shield"], cfg.court || ["knight", "fur", "robot", "hunter"]].map(a => a.slice());
     const shieldMesh = new T.Mesh(new T.SphereGeometry(2.4, 16, 10), new T.MeshBasicMaterial({ color: penCol, transparent: true, opacity: 0.25, depthWrite: false })); shieldMesh.visible = false; scene.add(shieldMesh);
     const slashMesh = new T.Mesh(new T.RingGeometry(1.2, 2.5, 16, 1, -0.9, 1.8), new T.MeshBasicMaterial({ color: 0x9be2ff, transparent: true, opacity: 0.8, side: T.DoubleSide, depthWrite: false })); slashMesh.rotation.x = -Math.PI / 2;
+    /* Smash Mode: MEGA COURTNEE. The shared model keeps its face, hair, beard and earring; the skin, arms, legs and feet
+       turn green and the trousers become purple shorts (the lower legs are bare and green). Only in this game. */
+    const MEGA = { Skin: "#4cc23c", Sleeve: "#4cc23c", Hand: "#4cc23c", Leg: "#46b838", Shoes: "#3aa02e", Shirt: "#3fae33", Fuzz: "#2f8a2a", Pants: "#6b2fd6" };
+    const megaRing = new T.Mesh(new T.RingGeometry(0.9, 1.12, 28), new T.MeshBasicMaterial({ color: 0x3ddc4a, transparent: true, opacity: 0.4, depthWrite: false, side: T.DoubleSide })); megaRing.rotation.x = -Math.PI / 2; megaRing.visible = false; megaRing.renderOrder = 1; scene.add(megaRing);
+    function megaFx(h, grow) {
+      puffs.add(h.x, h.y + 0.1, h.z, DUST, 18, { sp: 5, up: 1.6, g: 1.5, life: 0.6, size: 0.3, flat: true, spread: 0.3 });
+      puffs.add(h.x, h.y + 1.2, h.z, grow ? 0x3ddc4a : 0x9b5fff, 14, { sp: 3.4, up: 6, g: 6, life: 0.7, size: 0.16 });
+      W.bump(grow ? 1.6 : 0.6); R.sfx(grow ? "grow" : "shrink");
+    }
+    // grow or shrink; returns "" or the reason why not
+    function megaSet(h, on) {
+      if (on === h.mega) return "";
+      if (on) {
+        if (W.done) return "The level is over";
+        if (h.out > 0) return "Wait until Uncle Courtnee is back";
+        if (h.small) { const o = ov[key(cellOf(h.x), cellOf(h.z))]; if (o && o.kind === "vent") return "No room to grow inside the vent!"; setTool(h, h.tools.find(t => t !== "robot") || h.tools[0]); if (h.small) return "No room to grow as a tiny robot"; }
+        h.mega = true; h.H.color(MEGA); megaFx(h, true); G.smashUsed = true; G.toast("COURTNEE SMASH!");
+      } else { h.mega = false; h.H.color(h.look0); dress(h); megaFx(h, false); }
+      return "";
+    }
+    // what Mega Courtnee walks into: bushes, pots, ink walls and cracked rocks burst
+    function megaBash(h, c) { const o = ov[key(c[0], c[1])]; if (o && o.w && !o.w.gone && !o.w.chest && (o.kind === "bush" || o.kind === "ink" || o.kind === "crack")) { removeWall(o.w); W.bump(0.7); return true; } return false; }
+    function megaStomp(h, fl) {
+      puffs.add(h.x, fl + 0.1, h.z, DUST, 16, { sp: 4.6, up: 1.5, g: 1.5, life: 0.55, size: 0.3, flat: true, spread: 0.3 }); W.bump(1.1); R.sfx("stomp");
+      W.foes.forEach(f => { if (!f.dead && Math.hypot(f.x - h.x, f.z - h.z) < 3.2 && Math.abs(f.y - fl) < 3) killFoe(f, h.i); });
+      walls.forEach(w => { if (!w.gone && w.bush && Math.hypot(w.cx * CS - h.x, w.cz * CS - h.z) < 2.6) removeWall(w); });
+    }
     function dress(h) {
       const H = h.H; H.dropAll(); h.small = false; H.root.scale.setScalar(1);
+      if (h.i === 1 && h.look0) { H.color(h.look0); if (h.mega && h.tools[h.ti] === "robot") { h.mega = false; megaFx(h, false); G.toast("Mega Courtnee shrinks for the tiny robot"); } }
       const hy = H.shared ? 0.12 : 0.3;
       if (h.i === 0) {
         const p = G3.prop("pencil_staff"); if (PENS[R.S.pencil]) p.traverse(o => { if (o.isMesh && o.material.vertexColors && !o.material.isMeshBasicMaterial) { o.material = new T.MeshLambertMaterial({ color: PENS[R.S.pencil] }); } });
@@ -188,13 +216,14 @@
           if (tool === "boomerang") H.hold("Hand.R", G3.prop("boomerang"), 0, 0, 0.1); if (tool === "bombs") H.hold("Hand.R", G3.prop("bomb", 0.6), 0, -0.1, 0.1);
         }
       }
+      if (h.i === 1 && h.mega) H.color(MEGA);
       if (R.S.crown === h.i) H.hold("Head", G3.prop("crown"), 0, hy + (h.i === 1 && /pot|boom|bomb|hunter|robot/.test(h.tools[h.ti]) ? 0.3 : 0.12), 0);
     }
     for (let i = 0; i < 2; i++) {
       const H = G3.hero(i ? "courtnee" : "rick"), s = start[i];
       const h = { i: i, H: H, x: s[0] * CS, z: s[1] * CS, y: baseAt(s[0], s[1]), vy: 0, face: Math.PI, dir: [0, -1], on: true, hp: cfg.hp || 4, max: cfg.hp || 4, inv: 0, tools: TOOLS[i], ti: 0, small: false, fuel: 1,
         kx: 0, kz: 0, out: 0, sx: s[0] * CS, sz: s[1] * CS, sy: baseAt(s[0], s[1]), cd: 0, act: 0, push: 0, shield: 0, five: 0, stuck: 0, far: 0, job: null, r: 0.42, toss: 0, sh: G3.shadow(0.5),
-        mvx: 0, mvz: 0, coy: 0, jbuf: 0, jt: 9, air: 0, sq: 0, stepT: 0 };
+        mvx: 0, mvz: 0, coy: 0, jbuf: 0, jt: 9, air: 0, sq: 0, stepT: 0, mega: false, mg: 0, look0: Object.assign({}, (H.model && H.model.colors) || {}) };
       scene.add(H.root); scene.add(h.sh); W.heroes.push(h); dress(h);
     }
     const hs = W.heroes, chestList = (cfg.chest || []).slice();
@@ -208,6 +237,7 @@
 
     function hurt(h, fx0, fz0, n) {
       if (h.inv > 0 || h.out > 0 || W.done) return false; if (h.shield > 0) return false;
+      if (h.mega) { if ((h.pingT || 0) < W.t) { h.pingT = W.t + 0.5; fx(h.x, h.y + 2, h.z, 0x3ddc4a, 4); R.sfx("thud"); } return false; }
       h.hp -= (n || 1); h.inv = 1.6; if (G.human(h.i)) W.bump(1); const d = Math.hypot(h.x - fx0, h.z - fz0) || 1; h.kx = (h.x - fx0) / d * 7; h.kz = (h.z - fz0) / d * 7; h.vy = top ? 0 : 5; R.sfx("hurt"); fx(h.x, h.y + 1, h.z, 0x15151f, 5);
       if (h.hp <= 0) knock(h); return true;
     }
@@ -247,13 +277,17 @@
     function lightCrystal(c) { if (c.lit > 0) return; c.lit = cfg.crystalTime || 4; c.on.visible = true; c.m.visible = false; R.sfx("n3"); if (crystals.every(q => q.lit > 0)) { crystals.forEach(q => q.lit = 1e9); openGates("#"); if (W.onCrystals) W.onCrystals(); } }
     // a sweep in front of the hero: strong (knight) cuts ink walls and bats shots back
     function slash(h, strong) {
-      h.act = 0.3; R.sfx("slash"); slashMesh.position.set(h.x, h.y + 0.9, h.z); slashMesh.rotation.z = -h.face - Math.PI / 2 + Math.PI; slashMesh.material.color.set(strong ? 0x9be2ff : penCol); scene.add(slashMesh); slashMesh.userData.t = 0.18;
-      const fxp = h.x + Math.sin(h.face) * 1.3, fzp = h.z + Math.cos(h.face) * 1.3, rr = strong ? 2.5 : 2.0;
+      const mk = h.mega ? 1.7 : 1; if (h.mega) strong = true;       // Mega Courtnee's swing is wider and always a strong one
+      h.act = 0.3; R.sfx("slash"); slashMesh.position.set(h.x, h.y + 0.9 * mk, h.z); slashMesh.scale.setScalar(mk); slashMesh.rotation.z = -h.face - Math.PI / 2 + Math.PI; slashMesh.material.color.set(h.mega ? 0x7dff6a : strong ? 0x9be2ff : penCol); scene.add(slashMesh); slashMesh.userData.t = 0.18;
+      const fxp = h.x + Math.sin(h.face) * 1.3 * mk, fzp = h.z + Math.cos(h.face) * 1.3 * mk, rr = (strong ? 2.5 : 2.0) * mk;
       W.foes.forEach(f => { if (!f.dead && Math.hypot(f.x - fxp, f.z - fzp) < rr && Math.abs(f.y - h.y) < 2.4 && (f.kind !== "spit" || strong)) { if (f.kind === "troop" && !strong) return; killFoe(f, h.i); } });
-      walls.forEach(w => { if (w.gone || w.chest) return; if (Math.hypot(w.cx * CS - fxp, w.cz * CS - fzp) < rr + 0.3 && (w.bush || (strong && !w.crack))) removeWall(w); });
+      walls.forEach(w => { if (w.gone || w.chest) return; if (Math.hypot(w.cx * CS - fxp, w.cz * CS - fzp) < rr + 0.3 && (w.bush || (strong && !w.crack) || h.mega)) removeWall(w); });
       if (strong) W.shots.forEach(s => { if (!s.friend && Math.hypot(s.x - h.x, s.z - h.z) < 3.2) { s.vx = -s.vx * 1.4; s.vz = -s.vz * 1.4; s.friend = true; s.by = h.i; R.sfx("hit"); } });
       crystals.forEach(c => { if (Math.hypot(c.cx * CS - fxp, c.cz * CS - fzp) < rr + 0.4) lightCrystal(c); });
-      if (W.boss && W.boss.onSlash) W.boss.onSlash(h, fxp, fzp, rr, strong);
+      if (W.boss && W.boss.onSlash) {      // a hit from Mega Courtnee counts double (never the last one: the boss ends its own way)
+        const hp0 = W.boss.hp; W.boss.onSlash(h, fxp, fzp, rr, strong);
+        if (h.mega && W.boss.hp < hp0 && W.boss.hp > 1) { W.boss.hp--; W.bump(1.2); G.toast("Mega hit! Double!"); }
+      }
     }
     W.slash = slash;
     const shotGeo = new T.SphereGeometry(0.3, 8, 6), shotMat = new T.MeshBasicMaterial({ color: 0x15151f }), shotMat2 = new T.MeshBasicMaterial({ color: 0x6fd0ff });
@@ -296,7 +330,7 @@
     }
     function tryPush(h, c, dx, dz) {
       const o = ov[key(c[0], c[1])]; if (!o || o.kind !== "block" || o.b.slide > 0) return;
-      if (h.i !== 1 || h.tools[h.ti] !== "fur") { if (G.human(h.i) && h.push > 0.5 && !h.told) { h.told = 1; G.hint(top ? "That block is heavy. Uncle Courtnee's fur suit can push it." : "Too heavy! Uncle Courtnee can push it in his fur suit.", "pow-fur", 4); } return; }
+      if (h.i !== 1 || (h.tools[h.ti] !== "fur" && !h.mega)) { if (G.human(h.i) && h.push > 0.5 && !h.told) { h.told = 1; G.hint(top ? "That block is heavy. Uncle Courtnee's fur suit can push it." : "Too heavy! Uncle Courtnee can push it in his fur suit.", "pow-fur", 4); } return; }
       if (Math.abs(baseAt(c[0], c[1]) - h.y) > 0.3 || h.push < 0.22) return;
       pushBlock(o.b, dx, dz);
     }
@@ -314,7 +348,7 @@
     function stepHero(h, dt) {
       const c = G.ctl(h.i), other = hs[1 - h.i], H = h.H;
       if (h.out > 0) {
-        h.out -= dt;
+        h.out -= dt; if (h.i === 1) megaRing.visible = false;
         if (h.out <= 0) { h.hp = h.max; if (other.out <= 0 && other.on) { const p = freeNear(other, h); redraw(h, p[0], p[1], p[2]); } else redraw(h, h.sx, h.sy, h.sz); }
         return;
       }
@@ -322,15 +356,15 @@
       let mx = c.x, mz = c.y; if (W.done || W.freeze) mx = mz = 0;
       // a player's stick is read the way the camera looks: up on the stick is always away from the camera
       if (camYaw && G.human(h.i)) { const cs = Math.cos(camYaw), sn = Math.sin(camYaw), x0 = mx; mx = x0 * cs + mz * sn; mz = -x0 * sn + mz * cs; }
-      const mag = Math.hypot(mx, mz), sp = (h.small ? 5 : top ? 6.2 : 6.6) * (h.act > 0 && top ? 0.4 : 1);
+      const mag = Math.hypot(mx, mz), sp = (h.small ? 5 : top ? 6.2 : 6.6) * (h.act > 0 && top ? 0.4 : 1) * (h.mega ? 1.12 : 1);
       if (mag > 0.15) { h.face = Math.atan2(mx, mz); h.dir = Math.abs(mx) > Math.abs(mz) ? [Math.sign(mx), 0] : [0, Math.sign(mz)]; }
       // speed builds up and eases off quickly instead of snapping (a little slower to change in the air)
       { const wx = mx * sp, wz = mz * sp, ex = wx - h.mvx, ez = wz - h.mvz, e = Math.hypot(ex, ez), rate = (h.on ? (mag > 0.15 ? 62 : 80) : 30) * dt;
         if (e <= rate || !G.human(h.i)) { h.mvx = wx; h.mvz = wz; } else { h.mvx += ex / e * rate; h.mvz += ez / e * rate; } }
       let vx = h.mvx + h.kx, vz = h.mvz + h.kz; const damp = h.toss > 0 ? 0.6 : 6; h.kx -= h.kx * Math.min(1, dt * damp); h.kz -= h.kz * Math.min(1, dt * damp);
       let pushing = false;
-      if (vx) { const nx = h.x + vx * dt, b = blockedAt(h, nx, h.z); if (!b) h.x = nx; else { h.mvx = 0; if (Math.abs(mx) > 0.5) { pushing = true; tryPush(h, b, Math.sign(mx), 0); } } }
-      if (vz) { const nz = h.z + vz * dt, b = blockedAt(h, h.x, nz); if (!b) h.z = nz; else { h.mvz = 0; if (Math.abs(mz) > 0.5) { pushing = true; tryPush(h, b, 0, Math.sign(mz)); } } }
+      if (vx) { const nx = h.x + vx * dt, b = blockedAt(h, nx, h.z); if (!b) h.x = nx; else { h.mvx = 0; if (h.mega && megaBash(h, b)) { } else if (Math.abs(mx) > 0.5) { pushing = true; tryPush(h, b, Math.sign(mx), 0); } } }
+      if (vz) { const nz = h.z + vz * dt, b = blockedAt(h, h.x, nz); if (!b) h.z = nz; else { h.mvz = 0; if (h.mega && megaBash(h, b)) { } else if (Math.abs(mz) > 0.5) { pushing = true; tryPush(h, b, 0, Math.sign(mz)); } } }
       h.push = pushing ? h.push + dt : 0;
       // floor under the feet
       const r = h.small ? 0.28 : h.r; let fl = VOID, flo = null;
@@ -350,7 +384,7 @@
         if (h.y <= fl && h.vy <= 0) {
           const hard = h.vy; h.y = fl; h.vy = 0; h.on = true; h.toss = 0;
           if (flo && flo.kind === "spring") { h.vy = 15.5; h.on = false; h.jumping = false; R.sfx("spring"); }
-          else if (h.air > 0.18 && fl > VOID) { h.sq = Math.min(1, -hard / 12); dust(h.x, fl, h.z, hard < -9 ? 8 : 5, 2); }
+          else if (h.air > 0.18 && fl > VOID) { h.sq = Math.min(1, -hard / 12); if (h.mega) megaStomp(h, fl); else dust(h.x, fl, h.z, hard < -9 ? 8 : 5, 2); }
           h.air = 0;
         }
       } else {
@@ -386,13 +420,17 @@
       const spd = Math.hypot(h.mvx, h.mvz);
       H.play(W.done ? "Cheer" : !h.on ? (h.air > 0.7 && h.vy < -6 ? "Fall" : "Jump") : spd > 3.4 ? "Run" : spd > 0.5 ? "Walk" : "Idle", !h.on ? 0.08 : 0.16);
       // a little squash on landing and stretch on take-off; dust from running feet
-      { const b = h.small ? 0.55 : 1, q = R.reduced ? 0 : R.clamp(h.sq, -1, 1); H.root.scale.set(b * (1 + q * 0.12), b * (1 - q * 0.16), b * (1 + q * 0.12)); }
-      if (h.on && spd > 4.5) { h.stepT -= dt; if (h.stepT <= 0) { h.stepT = 0.2; dust(h.x - Math.sin(h.face) * 0.3, h.y, h.z - Math.cos(h.face) * 0.3, 1, 0.5); } }
+      // Mega Courtnee: half a second to grow (with a little overshoot) or shrink
+      { const tg = h.mega ? 1 : 0; if (h.mg !== tg) h.mg = R.reduced ? tg : tg > h.mg ? Math.min(1, h.mg + dt / 0.55) : Math.max(0, h.mg - dt / 0.4); }
+      const mgk = h.mg <= 0 ? 0 : h.mg >= 1 ? 1 : (h.mega ? 1 + 2.4 * Math.pow(h.mg - 1, 3) + 1.4 * Math.pow(h.mg - 1, 2) : h.mg), msc = 1 + mgk; h.msc = msc;
+      { const b = (h.small ? 0.55 : 1) * msc, q = R.reduced ? 0 : R.clamp(h.sq, -1, 1); H.root.scale.set(b * (1 + q * 0.12), b * (1 - q * 0.16), b * (1 + q * 0.12)); }
+      if (h.on && spd > 4.5) { h.stepT -= dt; if (h.stepT <= 0) { if (h.mega) { h.stepT = 0.3; dust(h.x - Math.sin(h.face) * 0.5, h.y, h.z - Math.cos(h.face) * 0.5, 4, 1.6); W.bump(0.28); R.sfx("thud"); } else { h.stepT = 0.2; dust(h.x - Math.sin(h.face) * 0.3, h.y, h.z - Math.cos(h.face) * 0.3, 1, 0.5); } } }
+      if (h.i === 1) { megaRing.visible = h.mg > 0 && fl > VOID; if (megaRing.visible) { megaRing.position.set(h.x, fl + 0.05, h.z); megaRing.scale.setScalar(h.mg * (1.15 + Math.sin(W.t * 6) * 0.08)); } }
       H.root.visible = R.reduced || h.inv <= 0 || Math.floor(h.inv * 12) % 2 === 0;
       H.update(dt);
       if (h.staff) { h.staff.rotation.x = h.act > 0 ? -1.2 : 0; }
       if (h.sword) { h.sword.rotation.x = h.act > 0 ? 1.5 : 0.25; }
-      h.sh.position.set(h.x, Math.max(fl, -50) + 0.04, h.z); h.sh.visible = fl > VOID; { const k = R.clamp(1 - (h.y - fl) * 0.11, 0.45, 1) * (h.small ? 0.6 : 1) * 1.25; h.sh.scale.setScalar(k); }
+      h.sh.position.set(h.x, Math.max(fl, -50) + 0.04, h.z); h.sh.visible = fl > VOID; { const k = R.clamp(1 - (h.y - fl) * 0.11, 0.45, 1) * (h.small ? 0.6 : 1) * 1.25 * msc; h.sh.scale.setScalar(k); }
     }
     function take(p, i, h) {
       scene.remove(p.s); picks.splice(i, 1); sparkle(p.x, p.y + 0.3, p.z, { i: 0x58b8ff, g: 0xffd23a, h: 0xff6a8a, p: 0xfff4d6, k: 0xffd23a }[p.type] || 0xffffff, p.type === "g" || p.type === "p" ? 12 : 7);
@@ -551,6 +589,8 @@
         }
         f.s.position.set(f.x, f.y + by, f.z); f.sh.position.set(f.x, f.y + 0.03, f.z);
         hs.forEach(function (h) {
+          if (f.dead) return;
+          if (h.mega && h.out <= 0) { if (Math.hypot(h.x - f.x, h.z - f.z) < 1.9 && f.y + by > h.y - 1.6 && f.y + by < h.y + 4) { killFoe(f, h.i); W.bump(0.5); } return; }      // Mega Courtnee only has to touch them
           if (h.out > 0 || h.inv > 0) return; const d = Math.hypot(h.x - f.x, h.z - f.z); if (d > 1.15 || Math.abs(h.y - (f.y + by)) > 1.6) return;
           if (!top && h.vy < -1 && h.y > f.y + by + 0.4 && f.kind !== "troop" && f.kind !== "spit") { killFoe(f, h.i); h.vy = 9; return; }
           hurt(h, f.x, f.z);
@@ -586,7 +626,7 @@
     const BASE = top ? { d: 10, pitch: 0.86, fov: 42, lift: 0.8, ahead: 0 } : { d: 9, pitch: 0.6, fov: 48, lift: 1.25, ahead: 1.2 };
     const cams = [new T.PerspectiveCamera(BASE.fov, 1.6, 0.3, 900), new T.PerspectiveCamera(BASE.fov, 1.6, 0.3, 900)];
     const ct = [new T.Vector3(hs[0].x, hs[0].y, hs[0].z), new T.Vector3(hs[1].x, hs[1].y, hs[1].z)]; let split = false;
-    let camYaw = 0, yawT = 0; const rigK = [1, 1], rigP = [0, 0], zoomS = [0, 0], vT = new T.Vector3();
+    let camYaw = 0, yawT = 0; const rigK = [1, 1], rigP = [0, 0], zoomS = [0, 0], megaLift = [0, 0], vT = new T.Vector3();
     // big scenery around the map that the camera must not sink into: [x, z, radius, top]
     const blockers = [];
     if (dressing && dressing.items) dressing.items.forEach(function (q) {
@@ -607,15 +647,18 @@
       return 1;
     }
     function aim(cam, v, zoom, dt, snap, idx, who) {
+      let mg = 0; for (let j = 0; j < who.length; j++) mg = Math.max(mg, who[j].mg || 0);      // Mega Courtnee is twice as tall: look higher and stand back a little
+      zoom *= 1 + mg * (top ? 0.2 : 0.3);
       zoomS[idx] = snap || !zoomS[idx] ? zoom : zoomS[idx] + (zoom - zoomS[idx]) * (1 - Math.exp(-dt * (zoom > zoomS[idx] ? 5 : 2.5)));
+      megaLift[idx] = snap ? mg * 0.9 : megaLift[idx] + (mg * 0.9 - megaLift[idx]) * (1 - Math.exp(-dt * 6));
       const d = BASE.d * zoomS[idx], fx0 = -Math.sin(camYaw), fz0 = -Math.cos(camYaw), ah = BASE.ahead * Math.min(1.6, zoomS[idx]);
-      const lx = v.x + fx0 * ah, ly = v.y + BASE.lift, lz = v.z + fz0 * ah;
+      const lx = v.x + fx0 * ah, ly = v.y + BASE.lift + megaLift[idx], lz = v.z + fz0 * ah;
       let bestK = 0, bestP = 0;
       for (let n = 0; n < 4; n++) {      // straight back first; lift over what is in the way; come closer as the last choice
         const pit = Math.min(1.35, BASE.pitch + n * 0.24), cp = Math.cos(pit), sp = Math.sin(pit);
         // from each watched hero's chest, so a hero is never hidden behind a ledge or a wall
         const px = lx - fx0 * cp * d, py = ly + sp * d, pz = lz - fz0 * cp * d; let k = 1;
-        for (let j = 0; j < who.length; j++) k = Math.min(k, clearTo(who[j].x, who[j].y + 0.9, who[j].z, px, py, pz));
+        for (let j = 0; j < who.length; j++) k = Math.min(k, clearTo(who[j].x, who[j].y + 0.9 * (1 + (who[j].mg || 0)), who[j].z, px, py, pz));
         if (k > bestK + 0.001) { bestK = k; bestP = pit - BASE.pitch; } if (k >= 1) break;
       }
       if (snap) { rigK[idx] = bestK; rigP[idx] = bestP; }
@@ -656,7 +699,7 @@
         const o = hs[1 - G.active]; if (o.out <= 0 && sep < 9) { tx += (o.x - h.x) * 0.22; tz += (o.z - h.z) * 0.22; zoom *= 1 + Math.max(0, sep - 3) * 0.035; }
       }
       if (cfg.camFix) { tx = cfg.camFix[0]; tz = cfg.camFix[1]; ty = cfg.camFix[2] || 0; zoom = (cfg.camFix[3] || 1) * narrow; }
-      follow(ct[0], tx, ty, tz); aim(cams[0], ct[0], zoom, dt, snap, 0, G.two() ? hs : [hs[G.active]]); G3.sunAt(scene, ct[0].x, ct[0].y, ct[0].z);
+      follow(ct[0], tx, ty, tz); aim(cams[0], ct[0], zoom, dt, snap, 0, G.two() || (hs[1].mg > 0 && hs[1].out <= 0 && sep < 9) ? hs : [hs[G.active]]); G3.sunAt(scene, ct[0].x, ct[0].y, ct[0].z);
     }
     W.turnTo = function (y, now) { yawT = y; if (now) camYaw = y; };      // for tests and for levels that want to start looking another way
     camStep(0, true);
@@ -711,7 +754,7 @@
       }
       if (flag && !W.done) { flag.o.rotation.y += dt; const na = a.out <= 0 && near(a, flag.cx, flag.cz, 4.2), nb = b.out <= 0 && near(b, flag.cx, flag.cz, 4.2);
         if (na && nb) finish(); else if ((na || nb) && !G.two()) { const me = na ? a : b, ot = na ? b : a; if (G.human(me.i) && ot.out <= 0) { const p = freeNear(me, ot); aiPoof(ot, p[0], p[1], p[2]); } } else if ((na || nb) && (W.waitT = (W.waitT || 0) + dt) > 1.5) { W.waitT = -6; G.hint("Both heroes have to reach the flag.", "face-both", 3); } }
-      for (let i = 0; i < 2; i++) { const h = hs[i], t = h.tools[h.ti], d = i ? SUITS[t] : DRAWS[t]; G.hud(i, { hp: h.hp, max: h.max, tool: d[0], tname: d[1], extra: keysHeld ? "🗝" + keysHeld : "" }); }
+      for (let i = 0; i < 2; i++) { const h = hs[i], t = h.tools[h.ti], d = i ? SUITS[t] : DRAWS[t]; G.hud(i, { hp: h.hp, max: h.max, tool: d[0], tname: h.mega ? "MEGA COURTNEE: smash!" : d[1], extra: keysHeld ? "🗝" + keysHeld : "" }); }
       camStep(dt);
     }
     function finish() { if (W.done) return; W.done = true; hs.forEach(h => { if (h.out > 0) { h.out = 0; h.H.root.visible = true; } }); G.win(); }
@@ -728,11 +771,15 @@
       chaser.z -= sp * dt; chaser.m.position.z = chaser.z; chaser.m.position.y = Math.abs(Math.sin(W.t * 5)) * 0.5; chaser.m.rotation.z = Math.sin(W.t * 5) * 0.06;
       const cz = cellOf(chaser.z - 2.5);
       G.center("Run! The eraser is <b>" + Math.max(0, Math.round(back - chaser.z)) + "</b> steps behind");
-      hs.forEach(function (h) { if (h.out <= 0 && h.z > chaser.z - 3) { h.hp = 1; h.inv = 0; hurt(h, h.x, h.z + 2, 1); const o = hs[1 - h.i]; if (o.out > 0 || o.z > chaser.z - 4) { chaser.z += 14; chaser.wait = 1.5; G.toast("Rubbed out! Redrawing…"); } } });
+      hs.forEach(function (h) { if (h.mega && h.out <= 0 && h.z > chaser.z - 3.4) { chaser.z += 9; chaser.wait = 1.2; W.bump(1.4); R.sfx("stomp"); fx(h.x, h.y + 1.5, h.z + 2, 0xf08ea0, 14); G.toast("Mega Courtnee shoves the eraser back!"); return; }
+        if (h.out <= 0 && h.z > chaser.z - 3) { h.hp = 1; h.inv = 0; hurt(h, h.x, h.z + 2, 1); const o = hs[1 - h.i]; if (o.out > 0 || o.z > chaser.z - 4) { chaser.z += 14; chaser.wait = 1.5; G.toast("Rubbed out! Redrawing…"); } } });
     }
 
+    W.megaSet = megaSet;
+    // Smash Mode: only in the team levels (not in the versus games, where it would not be fair)
+    const smash = cfg.versus ? null : { kind: "grow", active: () => hs[1].mega, toggle: () => megaSet(hs[1], !hs[1].mega) };
     return {
-      gl: true, turn: true, W: W, update: update,
+      gl: true, turn: true, W: W, update: update, smash: smash, smashNo: cfg.versus ? "No Mega Courtnee in a versus game: fair is fair!" : "",
       render: function () { G3.render(scene, split ? cams : [cams[0]]); },
       dispose: function () { G3.dispose(scene); G.split(false); G.center(""); }
     };

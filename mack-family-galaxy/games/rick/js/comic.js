@@ -30,19 +30,25 @@
     return L;
   }
 
+  // a green copy of one of Uncle Courtnee's pictures (made once, kept)
+  const megaPics = {};
+  function megaPic(name) {
+    if (name in megaPics) return megaPics[name]; const i = R.img(name); if (!R.ok(i)) return null;
+    try { const c = document.createElement("canvas"); c.width = i.naturalWidth; c.height = i.naturalHeight; const x = c.getContext("2d"); x.drawImage(i, 0, 0); x.globalCompositeOperation = "source-atop"; x.fillStyle = "rgba(52,205,60,.56)"; x.fillRect(0, 0, c.width, c.height); return megaPics[name] = c; } catch (e) { return megaPics[name] = null; }
+  }
   R.modes.comic = function (cfg) {
     const V = G.V, L = build(cfg.recipe || "F20 T"), rule = cfg.rule || "", NC = L.gr.length;
     let t = 0, done = false, camX = 0, timer = cfg.time || 0, lookT = 3, looking = false, wave = 0, waveT = 3, gateHp = 10, hazT = 2, choice = null;
-    const tmp = {}, drawnList = [], foes = [], haz = [], melt = {}, fxs = [];
+    const tmp = {}, drawnList = [], foes = [], haz = [], melt = {}, fxs = []; let shakeT = 0;
     const top = c => { if (c < 0 || c >= NC) return 99; if (L.walls[c]) return 99; const g = tmp[c] != null ? tmp[c] : (melt[c] > 0 ? 0 : L.gr[c]); return g; };       // ground height in tiles (99 = wall)
     const gy = c => { const g = top(c); return g === 99 ? -9999 : g <= 0 ? 9999 : (ROWS - g) * TS; };      // y of the floor in that column
-    const hs = [0, 1].map(i => ({ i: i, x: (L.start + i * 1.2) * TS, y: gy(L.start) - 1, vx: 0, vy: 0, on: true, face: 1, hp: 4, inv: 0, act: 0, cd: 0, duck: false, ladder: null, safe: L.start * TS, stuck: 0, out: 0, five: 0, hide: false, fin: false }));
+    const hs = [0, 1].map(i => ({ i: i, x: (L.start + i * 1.2) * TS, y: gy(L.start) - 1, vx: 0, vy: 0, on: true, face: 1, hp: 4, inv: 0, act: 0, cd: 0, duck: false, ladder: null, safe: L.start * TS, stuck: 0, out: 0, five: 0, hide: false, fin: false, mega: false, mg: 0 }));
     L.foes.forEach(f => foes.push({ t: f.t, x: (f.c + 0.5) * TS, y: gy(f.c), hx: (f.c + 0.5) * TS, dir: -1, hp: f.t === "big" ? 3 : 1, stun: 0 }));
     const boss = rule === "boss" ? { x: (L.exit - 6) * TS, y: gy(L.exit - 6), hp: 4, st: "walk", t: 2.5, dir: -1, hitT: 0 } : null;
     const gateX = rule === "invade" ? 5 * TS : 0;
     if (cfg.tipText) G.hint(cfg.tipText, cfg.tipFace || "cc-squire", 9);
     function fx(x, y, col, n) { for (let i = 0; i < (n || 8); i++) fxs.push({ x: x, y: y, vx: R.rand(-200, 200), vy: R.rand(-320, -40), t: 0.5, c: col }); }
-    function hurt(h, fromX) { if (h.inv > 0 || done || h.out > 0) return; h.hp--; h.inv = 1.5; h.vy = -420; h.vx = (h.x < fromX ? -1 : 1) * 380; h.on = false; h.ladder = null; R.sfx("hurt"); if (h.hp <= 0) { h.out = 1.2; G.fell(h.i); fx(h.x, h.y - 50, "#f2c21b", 12); } }
+    function hurt(h, fromX) { if (h.inv > 0 || done || h.out > 0) return; if (h.mega) return;      /* nothing hurts Mega Courtnee */ h.hp--; h.inv = 1.5; h.vy = -420; h.vx = (h.x < fromX ? -1 : 1) * 380; h.on = false; h.ladder = null; R.sfx("hurt"); if (h.hp <= 0) { h.out = 1.2; G.fell(h.i); fx(h.x, h.y - 50, "#f2c21b", 12); } }
     function redraw(h, x) { const c = Math.floor(x / TS); let cc = c; for (let k = 0; k < 12 && (top(cc) <= 0 || top(cc) === 99); k++) cc = c - k; h.x = (cc + 0.5) * TS; h.y = gy(cc) - 2; h.vx = h.vy = 0; h.inv = 1.5; h.ladder = null; h.stuck = 0; fx(h.x, h.y - 50, "#f2c21b", 10); R.sfx("draw"); }
     function drawTool(h) {      // Rick's pencil: a bridge at a gap, a ladder at a wall, else a box
       if (h.cd > 0) return false; const c = Math.floor(h.x / TS), f = h.face, g = top(c);
@@ -56,9 +62,9 @@
     function slash(h) {
       if (h.cd > 0) return; h.cd = 0.4; h.act = 0.3; R.sfx("slash"); const c = Math.floor(h.x / TS);
       for (let k = 0; k <= 2; k++) { const w = L.walls[c + h.face * k]; if (w && w.t === "vine") { delete L.walls[c + h.face * k]; fx((c + h.face * k + 0.5) * TS, h.y - 80, "#15151f", 14); R.sfx("hit"); G.ink(1, 1); } }
-      foes.forEach(f => { if (f.hp > 0 && Math.abs(f.x - (h.x + h.face * 60)) < 100 && Math.abs(f.y - h.y) < 130) { f.hp--; f.stun = 0.5; f.x += h.face * 50; fx(f.x, f.y - 50, "#15151f", 8); R.sfx("hit"); if (f.hp <= 0) { G.ink(1, 1); R.sfx("splat"); } } });
+      foes.forEach(f => { if (f.hp > 0 && Math.abs(f.x - (h.x + h.face * 60)) < (h.mega ? 170 : 100) && Math.abs(f.y - h.y) < 130) { f.hp -= h.mega ? 3 : 1; f.stun = 0.5; f.x += h.face * 50; fx(f.x, f.y - 50, "#15151f", 8); R.sfx("hit"); if (f.hp <= 0) { G.ink(1, 1); R.sfx("splat"); } } });
       haz.forEach(z => { if (z.k === "arrow" && Math.abs(z.x - h.x) < 120 && Math.abs(z.y - (h.y - 70)) < 80) z.dead = true; });
-      if (boss && boss.hp > 0 && Math.abs(boss.x - (h.x + h.face * 60)) < 150) { if (boss.st === "down") { boss.hp--; boss.hitT = 0.7; boss.st = "walk"; boss.t = 2; R.sfx("boom"); fx(boss.x, boss.y - 120, "#e2504a", 18); G.ink(1, 2); G.ink(0, 2); G.toast(boss.hp > 0 ? "The Grand Master kicks too!" : "It's kick butt time!"); if (boss.hp <= 0) finish(); } else if (G.human(1)) G.hint("His armor is too thick! Rick: draw a BOX in his way so he trips.", "draw-box", 4); }
+      if (boss && boss.hp > 0 && Math.abs(boss.x - (h.x + h.face * 60)) < 150) { if (boss.st === "down") { boss.hp--; if (h.mega && boss.hp > 1) { boss.hp--; G.toast("Mega hit! Double!"); } boss.hitT = 0.7; boss.st = "walk"; boss.t = 2; R.sfx("boom"); fx(boss.x, boss.y - 120, "#e2504a", 18); G.ink(1, 2); G.ink(0, 2); G.toast(boss.hp > 0 ? "The Grand Master kicks too!" : "It's kick butt time!"); if (boss.hp <= 0) finish(); } else if (G.human(1)) G.hint("His armor is too thick! Rick: draw a BOX in his way so he trips.", "draw-box", 4); }
     }
     function finish() { if (done) return; done = true; if (rule === "late" && timer > 0) G.page(); if (rule === "race") { } G.win(); }
 
@@ -81,6 +87,7 @@
         let nx = h.x + h.vx * dt; const lead = nx + Math.sign(h.vx) * 22, lc = Math.floor(lead / TS), fl = gy(lc);
         if (fl < h.y - 22) {      // a wall ahead
           const w = L.walls[lc]; nx = h.x; h.vx = 0;
+          if (w && w.t === "vine" && h.mega) { delete L.walls[lc]; fx((lc + 0.5) * TS, h.y - 80, "#15151f", 14); R.sfx("hit"); G.ink(1, 1); shakeT = 0.25; }      // Mega Courtnee walks through ink vines
           if (w && w.t === "gutter" && Math.abs(mx) > 0.5) w.push = Math.max(w.push, 0) + 1;
         }
         if (nx < camX + 30) nx = camX + 30; if (nx > camX + V.w - 30 && !G.two() && !G.human(h.i)) nx = h.x; if (nx > camX + V.w - 30) nx = camX + V.w - 30;
@@ -146,6 +153,8 @@
       t += dt;
       for (let i = 0; i < 2; i++) { if (!G.human(i)) stepAI(hs[i], dt); stepHero(hs[i], dt); }
       const a = hs[0], b = hs[1];
+      { const tg = b.mega ? 1 : 0; b.mg = R.reduced ? tg : tg > b.mg ? Math.min(1, b.mg + dt / 0.5) : Math.max(0, b.mg - dt / 0.35); shakeT = Math.max(0, shakeT - dt);
+        if (b.mega && b.on && !b.wasOn && b.out <= 0) { fx(b.x, b.y - 6, "#d8cfb4", 12); shakeT = 0.25; R.sfx("stomp"); } b.wasOn = b.on; }
       if (a.five > 0 && b.five > 0 && Math.abs(a.x - b.x) < 150 && (update.fc || 0) < t) { update.fc = t + 6; a.five = b.five = 0; a.hp = Math.min(4, a.hp + 1); b.hp = Math.min(4, b.hp + 1); G.five(); fx((a.x + b.x) / 2, a.y - 120, "#f2c21b", 14); }
       // gutters: both have to push
       for (const k in L.walls) { const w = L.walls[k]; if (w.t !== "gutter") continue; if (w.push >= 2) { w.open = (w.open || 0) + dt; if (w.open > 0.7) { delete L.walls[k]; R.sfx("open"); G.toast("Pushed apart!"); } } else if (w.push === 1 && (w.told || 0) < t) { w.told = t + 6; G.hint("The panel gutter is heavy. BOTH heroes have to push it at the same time.", "face-both", 4); } w.push = 0; }
@@ -160,7 +169,8 @@
           if (rule === "invade") { f.x -= sp * dt; const bx = drawnList.find(d => d.t === "box" && Math.abs((d.c + 0.5) * TS - f.x) < 60); if (bx) f.x += sp * dt; if (f.x < gateX + 60) { f.hp = 0; gateHp--; R.sfx("hurt"); G.toast("They hit the gate!"); } }
           else { const nx = f.x + f.dir * sp * dt, nc = Math.floor((nx + f.dir * 30) / TS); if (top(nc) !== top(Math.floor(f.x / TS)) || Math.abs(nx - f.hx) > 220) f.dir *= -1; else f.x = nx; }
         }
-        hs.forEach(h => { if (h.out > 0 || Math.abs(h.x - f.x) > 50 || Math.abs(h.y - f.y) > 110) return; if (h.vy > 100 && h.y < f.y - 40) { f.hp--; f.stun = 0.6; h.vy = -560; R.sfx("splat"); fx(f.x, f.y - 50, "#15151f", 8); if (f.hp <= 0) G.ink(h.i, 1); } else hurt(h, f.x); });
+        hs.forEach(h => { if (f.hp <= 0) return; if (h.mega && h.out <= 0 && Math.abs(h.x - f.x) < 80 && Math.abs(h.y - f.y) < 190) { f.hp = 0; fx(f.x, f.y - 50, "#15151f", 12); R.sfx("splat"); G.ink(1, 1); shakeT = 0.2; return; }
+          if (h.out > 0 || Math.abs(h.x - f.x) > 50 || Math.abs(h.y - f.y) > 110) return; if (h.vy > 100 && h.y < f.y - 40) { f.hp--; f.stun = 0.6; h.vy = -560; R.sfx("splat"); fx(f.x, f.y - 50, "#15151f", 8); if (f.hp <= 0) G.ink(h.i, 1); } else hurt(h, f.x); });
       });
       if (rule === "invade" && !done) {
         if (!foes.some(f => f.hp > 0)) { waveT -= dt; if (waveT <= 0) { if (wave >= 3) finish(); else { wave++; waveT = 2.5; G.toast("Wave " + wave + " of 3!"); for (let k = 0; k < 2 + wave * 2; k++) foes.push({ t: k % 4 === 3 ? "big" : "scout", x: camX + V.w + 80 + k * 190, y: gy(10), hx: 0, dir: -1, hp: k % 4 === 3 ? 3 : 1, stun: 0 }); } } }
@@ -215,7 +225,7 @@
       if (R.dress) { if (R.have("cp-cloud")) { const cl = R.img("cp-cloud"); if (R.ok(cl)) { const gap = 560, sh = camX * 0.12 + t * 12, k0 = Math.floor(sh / gap) - 1; g.globalAlpha = 0.92;      // a few drifting clouds, each its own size and height
           for (let k = k0; k * gap - sh < W + 200; k++) { const q = ((k * 2654435761) >>> 0) % 97, ch = 70 + q % 50, cw = ch * cl.naturalWidth / cl.naturalHeight; g.drawImage(cl, k * gap - sh + q * 2, 40 + (q * 7) % 150, cw, ch); } g.globalAlpha = 1; } } R.dress.layer(g, "par-hills", camX, 0.45, H - 330, 300, W, cfg.wash === "paper" ? 0.35 : 0.8); }
       if (rule === "dream" || cfg.dream) { g.fillStyle = "hsla(" + (R.reduced ? 260 : (t * 30) % 360) + ",60%,55%,.22)"; g.fillRect(0, 0, W, H); }
-      g.save(); g.translate(-Math.round(camX), 0);
+      g.save(); g.translate(-Math.round(camX) + (shakeT > 0 && !R.reduced ? Math.sin(t * 80) * 7 * Math.min(1, shakeT * 5) : 0), shakeT > 0 && !R.reduced ? Math.cos(t * 67) * 6 * Math.min(1, shakeT * 5) : 0);
       const c0 = Math.max(0, Math.floor(camX / TS) - 1), c1 = Math.min(NC - 1, Math.floor((camX + W) / TS) + 1);
       // ground as watercolour blocks with an ink line on top
       const earth = !cfg.wash && R.img("comicground") ? "comicground" : null;      // painted earth under the platforms, when it is there
@@ -260,7 +270,13 @@
       hs.forEach(function (h) {
         if (h.out > 0 || (h.inv > 0 && Math.floor(h.inv * 12) % 2)) return;
         const pose = h.act > 0 ? "act" : !h.on && !h.ladder ? "jump" : Math.abs(h.vx) > 60 ? "run" : done ? "happy" : "stand";
-        g.globalAlpha = h.hide ? 0.55 : 1; R.draw(g, POSE[h.i][pose], h.x, h.y + (h.duck ? 0 : 0), h.duck ? 78 : 124, h.face < 0); g.globalAlpha = 1;
+        g.globalAlpha = h.hide ? 0.55 : 1;
+        if (h.mg > 0) {      // Mega Courtnee: his picture grows and turns green, with a glow behind him
+          const k = 1 + 0.7 * (h.mega ? Math.min(1, h.mg * 1.15) : h.mg), hh = (h.duck ? 78 : 124) * k, pic = megaPic(POSE[h.i][pose]);
+          const gl = g.createRadialGradient(h.x, h.y - hh / 2, 10, h.x, h.y - hh / 2, hh * 0.75); gl.addColorStop(0, "rgba(61,220,74," + 0.5 * h.mg + ")"); gl.addColorStop(1, "rgba(123,47,247,0)"); g.fillStyle = gl; g.beginPath(); g.arc(h.x, h.y - hh / 2, hh * 0.75, 0, 7); g.fill();
+          if (pic) { const w = hh * pic.width / pic.height; g.save(); g.translate(h.x, h.y - hh / 2); if (h.face < 0) g.scale(-1, 1); g.drawImage(pic, -w / 2, -hh / 2, w, hh); g.restore(); } else R.draw(g, POSE[h.i][pose], h.x, h.y, hh, h.face < 0);
+        } else R.draw(g, POSE[h.i][pose], h.x, h.y + (h.duck ? 0 : 0), h.duck ? 78 : 124, h.face < 0);
+        g.globalAlpha = 1;
         if (h.act > 0 && h.i === 1) { g.strokeStyle = "rgba(155,226,255,.9)"; g.lineWidth = 10; g.beginPath(); g.arc(h.x + h.face * 20, h.y - 60, 80, h.face > 0 ? -1 : Math.PI - 1, h.face > 0 ? 1 : Math.PI + 1); g.stroke(); }
         if (!G.two() && h.i === G.active) { g.fillStyle = "#f2c21b"; g.beginPath(); g.moveTo(h.x - 10, h.y - 146); g.lineTo(h.x + 10, h.y - 146); g.lineTo(h.x, h.y - 132); g.fill(); }
       });
@@ -271,7 +287,12 @@
       g.font = "bold 19px 'Comic Sans MS','Trebuchet MS',sans-serif"; g.textAlign = "center"; g.fillStyle = "#22264a"; g.fillText(cfg.title || "", 200, 129, 300);
       if (choice && choice.text) { g.fillStyle = "rgba(111,208,255," + (R.reduced ? 0.3 : 0.25 + 0.2 * Math.sin(t * 5)) + ")"; g.fillRect(0, 0, W, H); }
     }
-    return { gl: false, update: update, render: render, dispose: function () { G.center(""); const e = R.$("#power"); if (e) e.remove(); },
+    // Smash Mode on the comic pages (not in the versus race): Uncle Courtnee's picture grows and turns green
+    const sm = hs[1], smash = cfg.versus ? null : { kind: "grow", active: () => sm.mega, toggle: function () {
+      if (done) return "The page is over"; if (!sm.mega && sm.out > 0) return "Wait until Uncle Courtnee is back";
+      sm.mega = !sm.mega; fx(sm.x, sm.y - 80, sm.mega ? "#3ddc4a" : "#9b5fff", 16); shakeT = sm.mega ? 0.4 : 0.15; R.sfx(sm.mega ? "grow" : "shrink"); if (sm.mega) { G.smashUsed = true; G.toast("COURTNEE SMASH!"); } return "";
+    } };
+    return { gl: false, update: update, smash: smash, smashNo: cfg.versus ? "No Mega Courtnee in a versus game: fair is fair!" : "", render: render, dispose: function () { G.center(""); const e = R.$("#power"); if (e) e.remove(); },
       peek: function () { return { hs: hs, rule: rule, top: top, tmp: c => tmp[c], looking: () => looking, haz: () => haz, foes: () => foes, boss: () => boss, orbs: () => L.orbs, ladders: () => L.ladders, gateX: gateX }; } };
   };
 })();

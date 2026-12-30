@@ -193,6 +193,25 @@ html.mackpad-active #touch{display:none!important}
 #tHonk{left:max(calc(var(--u)*3),env(safe-area-inset-left));bottom:calc(max(calc(var(--u)*3.5),env(safe-area-inset-bottom)) + var(--u)*23);width:calc(var(--u)*11);height:calc(var(--u)*11)}
 #tGad{left:calc(max(calc(var(--u)*3),env(safe-area-inset-left)) + var(--u)*13);bottom:calc(max(calc(var(--u)*3.5),env(safe-area-inset-bottom)) + var(--u)*23);width:calc(var(--u)*11);height:calc(var(--u)*11);display:none!important}
 #touch.gad #tGad{display:flex!important}
+/* Smash Mode: the secret code screen, the banner, and the purple and green tags */
+#code .panel,#smashban .panel{border-color:#3ddc4a;background:linear-gradient(160deg,rgba(60,24,120,.97),rgba(34,22,62,.97) 60%,rgba(20,70,36,.97))}
+#smashban h2{color:#6dff7a;text-shadow:0 .07em 0 #3a0f8a,0 .14em .2em rgba(0,0,0,.6);font-size:calc(var(--u)*6.4)}
+#codebox{font-family:monospace;font-weight:bold;font-size:calc(var(--u)*4.6);letter-spacing:.12em;background:rgba(0,0,0,.5);border:.1em solid #3ddc4a;border-radius:.4em;padding:.15em .6em;min-width:calc(var(--u)*78);min-height:1.6em;text-align:center;color:#6dff7a;white-space:nowrap}
+#codekeys{display:grid;grid-template-columns:repeat(10,1fr);gap:calc(var(--u)*.9)}
+#codekeys .ck{font-weight:bold;font-size:calc(var(--u)*3.6);min-width:calc(var(--u)*8.2);min-height:calc(var(--u)*8.2);border-radius:.4em;background:#7b2ff7;box-shadow:0 .14em 0 #3a0f8a;padding:0}
+#codekeys .ck.wide{grid-column:span 2;font-size:calc(var(--u)*2.9);background:#2f9e3c;box-shadow:0 .14em 0 #14561e}
+#code.open #codebox,#code.open #codekeys,#code.open #codeok{display:none}
+#code:not(.open) #codegar{display:none}
+#smashpics{display:flex;gap:calc(var(--u)*3);justify-content:center}
+#smashpics .sp{display:flex;flex-direction:column;align-items:center;gap:.2em;font-size:calc(var(--u)*3)}
+#smashpics img,#smashpics .nopic{height:calc(var(--u)*24);width:calc(var(--u)*32);object-fit:cover;border-radius:calc(var(--u)*1.6);border:.18em solid #3ddc4a}
+.btn.smashbtn{background:linear-gradient(90deg,#7b2ff7,#2fae3c);box-shadow:0 .2em 0 #3a0f8a,0 .3em .5em rgba(0,0,0,.4)}
+.gi.smash{background:linear-gradient(160deg,rgba(123,47,247,.55),rgba(61,220,74,.35))}
+.gi.smash img{border-radius:calc(var(--u)*1.2)}
+.gi .smt,.smt{position:absolute;right:0;top:0;font-size:calc(var(--u)*1.9);font-weight:bold;letter-spacing:.06em;color:#fff;background:linear-gradient(90deg,#7b2ff7,#2fae3c);padding:.1em .5em;border-radius:0 0 0 .6em;z-index:1}
+#ginfo .sst{display:block;color:#8dff8a;font-weight:bold;font-size:calc(var(--u)*2.5)}#ginfo .sst i{font-style:normal;color:rgba(255,255,255,.35)}
+.ssn{display:block;font-size:calc(var(--u)*2.3);opacity:.85}
+#hud.smash .hv .bst b{background:linear-gradient(90deg,#7b2ff7,#3ddc4a)}
 @media (prefers-reduced-motion:reduce){.chip.clock.low{animation:none}.hv .big,.hv .combo{transition:none}}
 </style>
 </head>
@@ -228,6 +247,7 @@ html.mackpad-active #touch{display:none!important}
         <button class="btn alt sm" data-act="phone" id="bphone" hidden>Phone Controllers</button>
         <button class="btn alt sm" data-act="sound" id="bsound">Sound: On</button>
         <button class="btn alt sm" data-act="music" id="bmusic">Music: On</button>
+        <button class="btn alt sm" data-act="code" id="bcode">Secret Code</button>
       </div>
     </div>
   </div>
@@ -281,11 +301,25 @@ html.mackpad-active #touch{display:none!important}
       <tr><td>Drift</td><td>Space</td><td>X</td></tr><tr><td>Boost</td><td>Shift</td><td>Y</td></tr>
       <tr><td>Hop / Honk</td><td>J / H</td><td>RB / LB</td></tr><tr><td>Snack Launcher</td><td>G</td><td>D-pad up</td></tr><tr><td>Pause</td><td>Esc or P</td><td>Start</td></tr></table>
     <div class="lines" id="helpmore">Two players: player 1 uses W A S D, player 2 the arrow keys, or one controller each. A second controller can also honk and launch snacks for the driver.</div>
+    <div class="lines" id="helpsmash" style="display:none"><b>Smash Saucer:</b> Hop is up, Drift is down. <b>Smash Truck:</b> the boost never runs out.</div>
     <button class="btn go" data-back="1" data-act="helpback">OK</button></div></div>
 
   <div class="scr bg" id="setup"><div class="panel">
     <h2 id="setuptitle"></h2><div class="lines" id="setuptext"></div><div class="row" id="setupbtns"></div>
     <button class="btn alt sm" data-back="1" data-act="title">&#8592; Back</button></div></div>
+
+  <div class="scr bg" id="code"><div class="panel">
+    <h2 id="codetitle">Secret Code</h2><div class="lines" id="codemsg"></div>
+    <div id="codebox" aria-live="polite"></div><div id="codekeys"></div>
+    <div class="row"><button class="btn alt sm" data-back="1" data-act="title">&#8592; Back</button><button class="btn go sm" id="codeok">Try it</button><button class="btn go sm" id="codegar" data-act="smashgar">To the Garage</button></div>
+  </div></div>
+
+  <div class="scr dim" id="smashban"><div class="panel">
+    <h2>SMASH MODE UNLOCKED!</h2>
+    <div class="lines">Uncle Courtnee rolled out two <b>purple and green</b> surprises. Find them in his garage, on the <b>Rides</b> tab.</div>
+    <div id="smashpics"></div>
+    <div class="row"><button class="btn go" id="smashgo" data-act="smashgar">To the Garage</button><button class="btn alt" data-back="1" data-act="title">Later</button></div>
+  </div></div>
 
   <div id="padhint"></div>
 </div>
@@ -295,11 +329,12 @@ html.mackpad-active #touch{display:none!important}
 <script src="models/kit-info.js?v=2"></script>
 <script>if(location.protocol==="file:"){document.write('<script src="tex/pack.js?v=3"><\/script><script src="models/pack.js?v=2"><\/script>');}</script>
 <script src="../../pad/host.js?v=5" data-game="Laurel's Mack Attack Taxi" data-layout="wheel" data-launcher="off" data-corner="bl"></script>
-<script src="js/util.js?v=3"></script>
+<script src="js/util.js?v=4"></script>
 <script src="js/data.js?v=2"></script>
-<script src="js/world.js?v=2"></script>
-<script src="js/game.js?v=3"></script>
-<script src="js/jobs.js?v=2"></script>
-<script src="js/menus.js?v=3"></script>
+<script src="js/world.js?v=3"></script>
+<script src="js/game.js?v=4"></script>
+<script src="js/jobs.js?v=3"></script>
+<script src="js/smash.js?v=1"></script>
+<script src="js/menus.js?v=4"></script>
 </body>
 </html>
