@@ -6,6 +6,7 @@
 <title>Eli: Run for the Planet</title>
 <meta name="description" content="A 3D running game starring Eli Mack: twenty races from the school track to an alien mothership, with power-ups, training and a two-player split screen.">
 <meta name="theme-color" content="#3fb8ff">
+<link rel="icon" type="image/webp" href="../../art/icon.webp">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#0d1330;color:#fff;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -136,7 +137,7 @@ html.pad button.bk::before{content:"B";left:-.5em;background:#c8102e}
 .cardb.sel{outline:.2em solid #ffd21f}
 .cardb.item{min-height:calc(var(--u)*17);justify-content:space-between;padding:.4em .3em}
 .cardb.item img{height:calc(var(--u)*8.5);max-width:90%;object-fit:contain;position:relative}
-.cardb.item small{font-weight:normal;color:#bcd;font-size:.85em;position:relative}
+.cardb.item small{font-weight:normal;color:#bcd;font-size:max(11px,.85em);position:relative}
 .cardb.item em{font-style:normal;color:#ffe680;position:relative}
 .cardb.item.own em{color:#8aff9a}
 .cardb.who{min-height:calc(var(--u)*30)}
@@ -155,6 +156,9 @@ html.pad button.bk::before{content:"B";left:-.5em;background:#c8102e}
 /* how to play */
 .how{display:grid;grid-template-columns:1fr 1fr;gap:.5em 1.2em;max-width:calc(var(--u)*150);font-size:calc(var(--u)*2.7);background:rgba(8,12,34,.8);border-radius:.8em;padding:.8em 1em;line-height:1.3;overflow:auto;flex:1;min-height:0;touch-action:pan-y}
 .how b{color:#ffd21f}.how h3{grid-column:1/3;color:#7df0ff;font-size:1.1em}
+/* when the tips do not all fit (a phone held sideways) the box scrolls: show the scroll bar and say so, so the last line is not just cut off */
+.how::-webkit-scrollbar{width:.55em}.how::-webkit-scrollbar-track{background:rgba(255,255,255,.14);border-radius:99px}.how::-webkit-scrollbar-thumb{background:#7df0ff;border-radius:99px}
+.how.more::after{content:"\25B2\25BC  Slide up and down to read the rest";grid-column:1/-1;position:sticky;bottom:-.8em;margin:0 -1em -.8em;padding:.3em .5em;text-align:center;font-weight:bold;color:#7df0ff;background:#0a1030;border-top:1px solid rgba(125,240,255,.4)}
 kbd{background:#e8ecf4;color:#1a1f3a;border-radius:.3em;padding:0 .35em;font:inherit;font-weight:bold;font-size:.9em}
 /* race HUD */
 #hud{position:absolute;inset:0;display:none;pointer-events:none;z-index:2}
@@ -274,8 +278,8 @@ html.mackpad-active #touch{display:none!important}
 <script src="js/models.js?v=3"></script>
 <script src="js/course.js?v=1"></script>
 <script src="js/races.js?v=2"></script>
-<script src="js/race.js?v=4"></script>
+<script src="js/race.js?v=5"></script>
 <script src="js/app.js?v=3"></script>
-<script src="js/menus.js?v=3"></script>
+<script src="js/menus.js?v=4"></script>
 </body>
 </html>

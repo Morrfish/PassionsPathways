@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1f3a8a">
+<link rel="icon" type="image/webp" href="../../art/icon.webp">
 <title>Rick and Courtnee: The Sketchbook Awakens</title>
 <meta name="description" content="A two-hero team-up adventure through a living sketchbook: eight chapters, each a different kind of game, for two players or one player and a computer partner.">
 <style>
@@ -36,6 +37,8 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .nopic{display:inline-block;background:#3b4a9a;border-radius:.4em}
 #padhint{display:none;position:absolute;left:50%;bottom:calc(var(--u)*.6);transform:translateX(-50%);background:rgba(0,0,0,.7);border-radius:99px;padding:.2em 1em;font-size:calc(var(--u)*2.3);white-space:nowrap;pointer-events:none;z-index:60}
 html.pad.menu #padhint{display:block}
+/* "Who is playing?": the controls note reaches the bottom edge, so leave room for the controller hint under it */
+html.pad.menu #players{padding-bottom:calc(var(--u)*4.4)}
 .gl{display:inline-block;min-width:1.5em;text-align:center;border-radius:99px;padding:0 .35em;color:#fff;background:#59606a}.gA{background:#2f9e3c}.gB{background:#d8402e}.gX{background:#1f6fd0}.gY{background:#d6a400}
 /* title */
 #title{align-items:stretch;justify-content:flex-start;flex-direction:row;gap:calc(var(--u)*2)}
@@ -125,11 +128,11 @@ html.pad.menu #padhint{display:block}
 .hp .hearts{color:#ff6a6a;letter-spacing:.02em;white-space:nowrap}
 .hp .ink{white-space:nowrap}
 .hp .col{display:flex;flex-direction:column;line-height:1.1;min-width:0}
-.hp .tn{font-size:.8em;opacity:.9;white-space:nowrap}
+.hp .tn{font-size:max(11px,.8em);opacity:.9;white-space:nowrap}
 #hudC{position:absolute;left:50%;top:max(calc(var(--u)*1.2),env(safe-area-inset-top));transform:translateX(-50%);text-align:center;font-size:calc(var(--u)*2.6);background:rgba(16,20,44,.72);border-radius:.8em;padding:.2em .8em;max-width:24%;line-height:1.15}
 #hudC:empty{display:none}
 #hudC b{font-size:1.3em;color:#f2c21b}
-#pauseb{position:absolute;left:50%;bottom:calc(var(--u)*1);transform:translateX(-50%);pointer-events:auto;font-size:calc(var(--u)*2.4);background:rgba(16,20,44,.6);border:0;border-radius:99px;color:#fff;padding:.3em .9em;min-height:0}
+#pauseb{position:absolute;left:50%;bottom:calc(var(--u)*1);transform:translateX(-50%);pointer-events:auto;font-size:max(11px,calc(var(--u)*2.4));background:rgba(16,20,44,.6);border:0;border-radius:99px;color:#fff;padding:.3em .9em;min-height:0}
 #hint{position:absolute;left:50%;top:calc(max(calc(var(--u)*1.2),env(safe-area-inset-top)) + var(--u)*11.5);transform:translateX(-50%);max-width:min(70%,calc(var(--u)*110));background:#fff4d6;color:#22264a;border:.14em solid #1b1b22;border-radius:.8em;padding:.3em .8em;font-size:calc(var(--u)*2.8);line-height:1.2;display:none;align-items:center;gap:.6em;box-shadow:.16em .2em 0 #1b1b22}
 #hint.on{display:flex}
 #hint img{height:calc(var(--u)*8);flex:none}
