@@ -244,8 +244,9 @@ def head_top(im, fx):
     return col[1] if col else 0
 
 
-def drawn_sheet(sheet, load, put, meta):
-    """Cut one sheet of DRAWN into tex/p-<who>-<state> (or tex/k-o<n>-<state>) and note the sizes in meta. False: not there."""
+def drawn_sheet(sheet, load, put, meta, only=None):
+    """Cut one sheet of DRAWN into tex/p-<who>-<state> (or tex/k-o<n>-<state>) and note the sizes in meta. False: not there.
+    only: the names of the figures to take from the sheet (the others on it are left as they are in the game)."""
     rows = DRAWN[sheet]; im = load(sheet)
     if not im: return False
     im = cutout(im); found = blobs(im, len(rows))
@@ -255,6 +256,7 @@ def drawn_sheet(sheet, load, put, meta):
         for who_state, box in zip(names, boxes):
             if not who_state: continue
             who, state = who_state
+            if only and who not in only: continue
             c = figure(im, box); fx = feet_x(c)
             top = head_top(c, fx) if state == "cheer" else 0
             body = (c.height - top) / STAND_WHO.get((who, state), STAND.get(state, 1.0))    # the standing height, in pixels of this drawing
@@ -355,6 +357,9 @@ def drummer_sheet(im, put, name, label, register=False):
 # sprites/have.js. (A full run of cut_art.py does the same thing as part of everything else.)
 #   python3 tools/cut_band.py sheets family-playing-a.png,family-oops.png <folder>[,<another>...] [game folder]
 # does the same for sheets of drawn poses (the names in DRAWN): only those pictures are cut again.
+# A sheet can be followed by ":" and the figures to take from it, when a redrawn sheet is better for some of the family only:
+#   python3 tools/cut_band.py sheets family-playing-a.png:eli+laurel <folder>
+# cuts Eli's and Laurel's playing and cheering pictures from it and leaves Felix's and Oliver's alone.
 def rick_drummer(load, put, meta):
     im = load("rick-drummer.png")
     if im:
@@ -637,7 +642,7 @@ if __name__ == "__main__":
     # python3 tools/cut_band.py rick-drummer <art folder>[,<another>...] [game folder]
     #   Only Rick on the drums: cuts rick-drummer.png (or builds the stand-in when it is not there) into three pictures.
     # python3 tools/cut_band.py sheets <sheet.png>[,<sheet.png>...] <art folder>[,<another>...] [game folder]
-    #   Only those sheets of drawn poses (names in DRAWN).
+    #   Only those sheets of drawn poses (names in DRAWN). "<sheet.png>:eli+laurel" takes only those figures from the sheet.
     # Either way the new pictures are put into tex/band.js, tex/pack.js and sprites/have.js; every other picture is left alone.
     import sys, base64, re
     a = sys.argv[1:]
@@ -665,8 +670,10 @@ if __name__ == "__main__":
     else:
         all_.setdefault("poses", {}); all_.setdefault("opose", [None] * 8)
         for sheet in which:
+            sheet, _, only = sheet.partition(":"); only = set(only.split("+")) if only else None
             if sheet not in DRAWN: sys.exit("not a sheet of drawn poses: " + sheet + " (they are: " + ", ".join(DRAWN) + ")")
-            if not drawn_sheet(sheet, load, put, all_): sys.exit("nothing cut from " + sheet + " in " + src)
+            if only and not only <= set(w[0] for r in DRAWN[sheet] for w in r if w): sys.exit("not on " + sheet + ": " + ", ".join(sorted(only)))
+            if not drawn_sheet(sheet, load, put, all_, only): sys.exit("nothing cut from " + sheet + " in " + src)
     lines[i] = head + "KG.BAND = " + json.dumps(all_, separators=(",", ":")) + ";"; open(p, "w").write("\n".join(lines))
     p = os.path.join(out, "sprites", "have.js"); t = open(p).read(); m = re.search(r'"([^"]*)"\.split', t)
     names = sorted(set(m.group(1).split(" ")) | set(made)); open(p, "w").write(t[:m.start(1)] + " ".join(names) + t[m.end(1):])
