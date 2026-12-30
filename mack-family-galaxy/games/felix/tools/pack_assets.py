@@ -18,8 +18,10 @@ NAMES = ['kart-detail', 'ground-detail', 'banners', 'billboards', 'kart-decals']
 NAMES += ['kart-paint-%d' % i for i in range(8)] + ['road-asphalt', 'road-dirt', 'road-wood', 'road-ice', 'sky-parlor', 'sky-factory']
 NAMES += ['kart-paint-8', 'sticker-smash']   # Smash Mode: the Smash pattern and sticker (tools/make_smash.py)
 
+NAMES += ['sky-smash', 'ground-smash', 'road-smash', 'trim-smash', 'ground2-smash']   # Smash City, the Smash Mode track (tools/make_smashcity.py; ground2-smash is an optional painted ground)
+
 # menu pictures: shown with <img>, which also works from the disk, so they are listed in hooks.js but not copied into pack2.js
-MENU = ['kart-icon-%d' % i for i in range(13)] + ['icon-wheel', 'wheel-icon-smash']   # kart-icon-12 and wheel-icon-smash: the Smash Truck and its wheels
+MENU = ['kart-icon-%d' % i for i in range(13)] + ['icon-wheel', 'wheel-icon-smash', 'track-smash']   # kart-icon-12 and wheel-icon-smash: the Smash Truck and its wheels; track-smash: Smash City's card
 have = [n for n in NAMES if os.path.exists(os.path.join(TEX, n + '.webp'))]
 menu = [n for n in MENU if os.path.exists(os.path.join(TEX, n + '.webp'))]
 with open(os.path.join(TEX, 'hooks.js'), 'w') as f:

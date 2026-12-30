@@ -492,6 +492,15 @@
       sky(c, 'satellite', 110, 26, -60, 1.4, {ry:1, rz:0.4}); sky(c, 'satellite', -120, 18, 70, 1.4, {ry:2.4, rz:0.2}); sky(c, 'comet', -60, 70, -150, 1.6, {ry:0.8}); sky(c, 'ufo', 90, 30, 110, 1.4, {rz:0.2});
     }
   };
+  // Smash City (the Smash Mode track): the city itself is built in js/scenery.js (FK.smashCity), and it is the same on
+  // the mirrored track; here the Blender props are added to it, repainted purple and green
+  THEME.smash = function(c, tr, b, g, rnd, own){
+    FK.smashCity(tr, b, g, rnd, c);
+    var CR = [{'#c98a4b':'#7b2ff7', '#8a5a2c':'#4a1fa0'}, {'#c98a4b':'#3ddc4a', '#8a5a2c':'#1f8f2c'}, {'#c98a4b':'#55448a', '#8a5a2c':'#2c2146'}], DR = [{'#d11f3a':'#3ddc4a', '#8a1a26':'#1f8f2c'}, {'#d11f3a':'#7b2ff7', '#8a1a26':'#4a1fa0'}];
+    c.scatter(34, tr.hw + 7, 55, 210, function(x, z, r){ var s = 1 + r()*1.1, ry = r()*3; if(!c.put('crate', x, z, s, ry, {recol:pick(CR, r)})) return false; if(r() < 0.3) c.put('crate', x, z, s*0.75, ry + 0.5, {free:true, y:s*2, recol:pick(CR, r)}); });
+    c.scatter(26, tr.hw + 7, 55, 210, function(x, z, r){ return c.put('drum', x, z, 0.9 + r()*0.5, r()*6, {recol:pick(DR, r)}); });
+    for(var f = 0.08; f < 1; f += 0.17){ var sd = Math.round(f*100) % 2 ? 1 : -1; c.near('floodlight', f, sd*(tr.hw + 10), 1, 0, {tries:3}); }
+  };
   THEME.launch.trees = 1;
   // called by FK.buildWorld. Returns true when the scenery was made here (false: the code-built scenery is used)
   FK.scenery2 = function(def, tr, b, g, rnd, opt){

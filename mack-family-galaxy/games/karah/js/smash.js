@@ -36,7 +36,7 @@
   //   "sprites/venue-09"      the Smash Hits stage (1024 x 683, like the other venues)
   //   "sprites/smash-cover"   the album cover (512 x 512)
   //   "sprites/smash-guitar"  the Smash Guitar (300 x 300, see-through background)
-  var PAINTED = [];
+  var PAINTED = ["sprites/venue-09", "sprites/smash-cover", "sprites/smash-guitar"];
   PAINTED.forEach(function (n) { KG.HAVE[n] = true; });
 
   // ---- stand-ins, drawn once when first asked for

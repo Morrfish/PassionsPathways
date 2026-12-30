@@ -154,11 +154,7 @@ footer{padding:18px var(--pad) max(18px,env(safe-area-inset-bottom));text-align:
 #huntTally:hover,#huntTally:focus-visible,html.padnav #huntTally:focus{background:#16204a;color:var(--ink)}
 #huntTally.going{border-color:#7b2ff7;color:var(--ink);font-weight:700}
 #huntTally svg{height:22px;width:auto;flex:none}
-#huntChange{padding:.3em .9em;border-radius:999px;background:#0d1226;color:#b9ffbf;border:2px solid #3ddc4a;font-weight:700;font-size:clamp(13px,1.9vw,15px)}
-#courtChange{position:absolute;left:0;top:0;z-index:5;padding:.35em .8em;border-radius:999px;background:#0d1226f2;color:#b9ffbf;border:2px solid #3ddc4a;font-weight:700;
-  font-size:clamp(13px,1.9vw,15px);white-space:nowrap;box-shadow:0 3px 10px #000a;touch-action:manipulation}
-#courtChange:hover{background:#123a1c}
-#huntChange:hover,#huntChange:focus-visible,html.padnav #huntChange:focus{background:#123a1c}
+#huntWait{color:#b9ffbf;font-size:clamp(13px,1.9vw,15px);line-height:1.2;text-align:center}
 #smashBadge,.smashtag{font-family:var(--block);letter-spacing:.08em;color:#fff;background:linear-gradient(100deg,#7b2ff7 0 50%,#2fb83c 50%);border:2px solid #b9ffbf;text-shadow:0 1px 2px #000c}
 #smashBadge{padding:.2em .8em;border-radius:999px;font-size:clamp(15px,2.2vw,18px);box-shadow:0 0 12px #7b2ff7aa}
 #smashBadge:hover,#smashBadge:focus-visible,html.padnav #smashBadge:focus{filter:brightness(1.25)}
@@ -253,12 +249,11 @@ dialog::backdrop{background:#02030bcc}
     <div id="case-wrap">
       <div id="shelves"></div>
       <button id="court" type="button" aria-label="Say hi to Uncle Courtnee" hidden></button>
-      <button id="courtChange" type="button" tabindex="-1" hidden>Change costume</button>
       <div id="bubble" hidden></div>
     </div>
     <div id="hunt">
       <button id="huntTally" type="button" hidden></button>
-      <button id="huntChange" type="button" hidden>Change costume</button>
+      <span id="huntWait" hidden></span>
       <button id="smashBadge" type="button" hidden aria-label="Smash Mode: show the secret code">SMASH</button>
     </div>
     <div id="cSay" class="sr" aria-live="polite"></div>
@@ -280,7 +275,7 @@ dialog::backdrop{background:#02030bcc}
 </dialog>
 <dialog id="smashPop" aria-labelledby="smashTitle">
   <div class="smashcard">
-    <img class="mega" id="smashPic" alt="Mega Courtnee: Uncle Courtnee, but big and green" src="art/smash-courtnee.webp">
+    <img class="mega" id="smashPic" alt="Mega Courtnee: Uncle Courtnee, but big and green" src="art/smash-courtnee.webp?v=2">
     <p class="kicker">SECRET CODE</p>
     <h2 id="smashTitle"><span class="g">COURTNEE</span> <span class="p">SMASH</span></h2>
     <p id="smashLine"></p>
@@ -475,10 +470,13 @@ var Court = (function(){
   var cos = null, x = 40, shelf = 0, target = null, last = 0, stepT = 0, line = 0;
 
   /* --- the costume hunt: every costume he is clicked in gets a tally mark; all of them opens the secret code --- */
-  var N = COSTUMES.length, tallyBtn = $('huntTally'), changeBtn = $('huntChange'), chip = $('courtChange'), chipT = 0, found = [], clicked = false, newT = 0;
+  var N = COSTUMES.length, tallyBtn = $('huntTally'), waitEl = $('huntWait'), found = [], newT = 0;
+  /* he changes costume by himself, never on demand: once every WAIT, on the open page or on the next visit. AT_KEY holds the time of the last change, so a quick reload keeps the costume */
+  var AT_KEY = 'mfg-costume-at', WAIT = 240000, at = 0, costT = 0;
+  (function(){ var w = /[?&]costumewait=(\d+(?:\.\d+)?)(&|$)/.exec(location.search); if(w && +w[1] > 0) WAIT = Math.max(1000, w[1] * 1000); })();   // ?costumewait=seconds: for testing, never saved
   (function(){
     if(/[?&]smashreset=1(&|$)/.test(location.search)){   // the owner's reset: forget the hunt and the unlock on this device
-      try{ localStorage.removeItem('mfg-smash-found'); localStorage.removeItem('mfg-smash'); }catch(e){}
+      try{ localStorage.removeItem('mfg-smash-found'); localStorage.removeItem('mfg-smash'); localStorage.removeItem(AT_KEY); }catch(e){}
       try{ history.replaceState(null, '', location.pathname + location.search.replace(/([?&])smashreset=1(&|$)/, '$1').replace(/[?&]$/, '') + location.hash); }catch(e){}
     }
     try{ var a = JSON.parse(store.get('mfg-smash-found') || '[]'); if(Array.isArray(a)) COSTUMES.forEach(function(c){ if(a.indexOf(c.id) >= 0) found.push(c.id); }); }catch(e){}
@@ -498,68 +496,92 @@ var Court = (function(){
   }
   function huntUI(){
     var n = found.length, label;
-    tallyBtn.hidden = !on; changeBtn.hidden = !on || !(clicked || n > 0);
+    tallyBtn.hidden = !on;
     if(n === 0) label = 'Psst: Uncle Courtnee has ' + N + ' costumes. Can you find them all?';
     else if(n < N) label = n + ' of ' + N + ' costumes found';
     else label = 'All ' + N + ' costumes found!';
     tallyBtn.className = n > 0 ? 'going' : '';
     tallyBtn.innerHTML = (n > 0 ? tally(n, N) : '') + '<span></span>'; tallyBtn.lastChild.textContent = label;
-    tallyBtn.setAttribute('aria-label', label + (n < N ? ' Go to Uncle Courtnee, then press him to count the costume he is wearing.' : ' Go to Uncle Courtnee.'));
+    tallyBtn.setAttribute('aria-label', label + (n >= N ? ' Go to Uncle Courtnee.' : cos && isFound(cos) ? ' He changes costumes by himself every few minutes. Check back later.' : ' Go to Uncle Courtnee, then press him to count the costume he is wearing.'));
+    waitUI();
+  }
+  function waitUI(){   // under the shelves: the hunt is a waiting game, so say so
+    var n = found.length, t = '';
+    if(on && cos && n > 0 && n < N){
+      if(isFound(cos)){ var m = Math.ceil((at + WAIT - Date.now()) / 60000); t = 'He changes by himself. Check back in ' + (m > 1 ? 'about ' + m + ' minutes!' : 'a minute!'); }
+      else t = 'He is wearing a new one. Press him to count it!';
+    }
+    if(waitEl.textContent !== t) waitEl.textContent = t;
+    waitEl.hidden = !t;
   }
   function saveFound(){ store.set('mfg-smash-found', JSON.stringify(found)); }
-  var AGAIN = ['You already found this one. No new tally mark for you!', 'Same costume, same uncle. Try "Change costume".', 'Nice try. I only own one of these.', 'Already counted! My closet has more. Press "Change costume".'];
+  var AGAIN = ['You already found this one. No new tally mark for you!', 'Same costume, same uncle. Check back in a few minutes!', 'Nice try. I only own one of these.', 'Already counted! I change by myself. Come back later.'];
   function onClick(e){
-    var byKey = !!e && e.detail === 0;   // Enter or Space, or a controller (A while he has the focus, or X from anywhere): no pointer to aim at the little button
-    clicked = true; if(!byKey) showChip();
     if(!isFound(cos)){
       found.push(cos.id); saveFound(); huntUI();
       var n = found.length, done = n >= N;
-      speak(done ? 'That is ALL ' + N + ' of my costumes! Uh oh. I feel... BIG.' : 'You found a new costume: ' + cos.name + '! That is ' + n + ' of ' + N + '.' + (byKey ? ' Press again for the next one.' : ''), tally(n, N, true), true);
+      speak(done ? 'That is ALL ' + N + ' of my costumes! Uh oh. I feel... BIG.' : 'You found a new costume: ' + cos.name + '! That is ' + n + ' of ' + N + '. Come back later: I change costumes every few minutes.', tally(n, N, true), true);
       clearTimeout(newT); el.classList.remove('newfind'); void el.offsetWidth; el.classList.add('newfind'); newT = setTimeout(function(){ el.classList.remove('newfind'); }, 950);
       target = null; el.classList.remove('step'); next();   // he stands still for a moment
       if(done){ Smash.unlock(); setTimeout(function(){ Smash.open(); }, calm.matches ? 300 : 1500); }
       line = 1; return;
     }
-    huntUI();
-    if(byKey && found.length < N){ changeNow(); return; }   // keyboard and controller: pressing him again in a costume already counted changes it
+    huntUI();   // a costume already counted: a joke, never a new costume (mouse, touch, keyboard and controller alike)
     if(found.length < N && line === 0){ line = 1; speak(pick(AGAIN)); return; }
-    speak(cos.say[line++ % cos.say.length]); if(line % cos.say.length === 0) setTimeout(change, 1200);
+    speak(cos.say[line++ % cos.say.length]);
   }
   function lookAtMe(){   // from the tally button: put the focus on him so the next press counts his costume
     if(!on) return;
     target = null; el.classList.remove('step'); next();
     el.focus(); if(el.scrollIntoView) el.scrollIntoView({ block:'nearest' });
-    speak(found.length >= N ? pick(cos.say) : isFound(cos) ? 'You have this one already. Press "Change costume"!' : 'Over here! Press me to count this costume.');
+    speak(found.length >= N ? pick(cos.say) : isFound(cos) ? 'You have this one already. I change by myself: check back in a few minutes!' : 'Over here! Press me to count this costume.');
   }
-  function changeNow(){
-    if(this === chip) showChip();
-    target = null; el.classList.remove('step'); bubble.hidden = true;
-    change();
-    setTimeout(function(){
-      if(!on) return;
-      speak(isFound(cos) ? pick(cos.say) : pick(['Ta-da! A new costume. Press me!', 'How about this one?', 'Bet you have not seen THIS one.']));
-    }, calm.matches ? 0 : 320);
-    next();
+  function byId(id){ for(var i = 0; i < N; i++) if(COSTUMES[i].id === id) return COSTUMES[i]; return null; }
+  function pickNext(not){   // a different costume; the ones not found yet come first, so the hunt can always be finished
+    var left = COSTUMES.filter(function(c){ return c !== not && !isFound(c); });
+    return pick(left.length ? left : COSTUMES.filter(function(c){ return c !== not; }));
+  }
+  function stamp(){ at = Date.now(); store.set(AT_KEY, String(at)); }
+  function wait(){ clearTimeout(costT); costT = setTimeout(due, Math.min(Math.max(250, at + WAIT - Date.now()), 3600000)); }
+  function due(){   // the only thing that changes his costume after he has arrived
+    if(!started || document.hidden) return;   // nobody is looking: he changes when they come back
+    var now = Date.now(), sAt = +store.get(AT_KEY) || 0;
+    if(sAt > at && sAt <= now){   // another tab of the library changed him: wear the same thing here
+      at = sAt; var o = byId(store.get('mfg-costume'));
+      if(o && o !== cos){ dress(o); if(on) place(); }
+    }
+    if(at > now) stamp();   // the device clock went backwards: start the wait again
+    if(now - at < WAIT){ wait(); waitUI(); return; }
+    stamp();
+    if(!on) dress(pickNext(cos));
+    else {
+      target = null; el.classList.remove('step'); bubble.hidden = true;
+      change();
+      setTimeout(function(){
+        if(!on) return;
+        speak(isFound(cos) ? pick(cos.say) : pick(['Ta-da! A new costume. Press me!', 'How about this one?', 'Bet you have not seen THIS one.']));
+      }, calm.matches ? 0 : 320);
+      next();
+    }
+    wait();
   }
 
   function rows(){ return shelves.querySelectorAll('.shelf'); }
   function floorY(){ var r = rows()[shelf]; if(!r) return 0; return r.offsetTop + r.offsetHeight - (have('plank') ? 30 : 22); }
   function bounds(){ return [4, Math.max(4, wrap.clientWidth - el.offsetWidth - 4)]; }
   function place(){
-    var fy = floorY(), w = el.offsetWidth, h = el.offsetHeight;
+    var fy = floorY(), h = el.offsetHeight;
     el.style.transform = 'translate(' + x + 'px,' + (fy - h) + 'px)';
-    if(!chip.hidden){ var cw = chip.offsetWidth, cx = x + w + 6; if(cx + cw > wrap.clientWidth - 2) cx = Math.max(2, x - cw - 6); chip.style.transform = 'translate(' + cx + 'px,' + (fy - h * .5) + 'px)'; }   // the little Change costume button stays beside him
   }
-  function showChip(){ clearTimeout(chipT); chip.hidden = false; place(); chipT = setTimeout(function(){ chip.hidden = true; }, 9000); }
   function dress(c){
     cos = c; line = 0;
-    if(have('courtnee/' + c.id)){ el.innerHTML = '<img alt="" src="art/courtnee/' + c.id + '.webp">'; el.firstChild.onload = function(){ if(on && started) place(); }; }   // costumes are different widths: line the Change costume button up again
+    if(have('courtnee/' + c.id)){ el.innerHTML = '<img alt="" src="art/courtnee/' + c.id + '.webp">'; el.firstChild.onload = function(){ if(on && started) place(); }; }   // costumes are different widths
     else el.innerHTML = drawing(c);
     store.set('mfg-costume', c.id);
+    if(started) huntUI();
   }
   function change(){
-    var left = COSTUMES.filter(function(c){ return c !== cos && !isFound(c); });   // the ones not found yet come first
-    var next; if(left.length) next = pick(left); else do { next = pick(COSTUMES); } while(next === cos);
+    var next = pickNext(cos);
     if(calm.matches){ dress(next); place(); return; }
     el.classList.remove('poof'); void el.offsetWidth; el.classList.add('poof');
     var ready = !have('courtnee/' + next.id), due = false, did = false, pre;   // fetch the new picture while he ducks away, so he is never an empty spot
@@ -573,7 +595,7 @@ var Court = (function(){
     var bx = Math.max(110, Math.min(wrap.clientWidth - 110, x + el.offsetWidth / 2));
     bubble.style.left = bx + 'px'; bubble.style.top = (floorY() - el.offsetHeight - 12) + 'px';
     say.textContent = ''; setTimeout(function(){ say.textContent = 'Uncle Courtnee says: ' + text; }, 50);
-    sayTimer = setTimeout(function(){ bubble.hidden = true; }, isNew ? 4600 : 3400);
+    sayTimer = setTimeout(function(){ bubble.hidden = true; }, isNew ? 6000 : 3400);
   }
   function wobbleCase(){
     var list = rows()[shelf] ? rows()[shelf].querySelectorAll('.case') : [], c = list.length ? pick(Array.prototype.slice.call(list)) : null;
@@ -583,12 +605,10 @@ var Court = (function(){
   function next(){
     clearTimeout(timer); if(!on || calm.matches) return;
     timer = setTimeout(function(){
-      if(!chip.hidden){ next(); return; }   // someone is hunting costumes: he stays put while the Change costume button is beside him
       var r = Math.random();
       if(r < .55){ var b = bounds(); target = b[0] + Math.random() * (b[1] - b[0]); }
       else if(r < .7){ shelf = Math.floor(Math.random() * rows().length); el.classList.add('poof'); setTimeout(function(){ el.classList.remove('poof'); }, 500); place(); next(); }
-      else if(r < .82){ change(); next(); }
-      else if(r < .92){ wobbleCase(); next(); }
+      else if(r < .85){ wobbleCase(); next(); }
       else { speak(pick(cos.say)); next(); }
     }, 1800 + Math.random() * 3200);
   }
@@ -605,22 +625,25 @@ var Court = (function(){
   function setOn(v){
     on = v; store.set('mfg-court', v ? 'on' : 'off');
     toggle.setAttribute('aria-pressed', v ? 'true' : 'false'); toggle.textContent = 'Uncle Courtnee: ' + (v ? 'on' : 'off');
-    el.hidden = !v; bubble.hidden = true; chip.hidden = true; target = null; huntUI();
+    el.hidden = !v; bubble.hidden = true; target = null; huntUI();
     if(v){ place(); next(); } else clearTimeout(timer);
   }
   el.addEventListener('click', onClick);
   tallyBtn.addEventListener('click', lookAtMe);
-  changeBtn.addEventListener('click', changeNow);
-  chip.addEventListener('click', changeNow);
   $('smashBadge').addEventListener('click', function(){ Smash.open(found.length >= N ? '' : 'Smash Mode is switched on! (' + found.length + ' of ' + N + ' costumes found so far.)'); });
   toggle.addEventListener('click', function(){ setOn(!on); });
+  document.addEventListener('visibilitychange', due);
+  addEventListener('pageshow', function(e){ if(e.persisted) due(); });   // back from a game
+  setInterval(waitUI, 15000);
 
   return {
     start:function(){
       if(started) return; started = true;
-      var lastId = store.get('mfg-costume'), c; do { c = pick(COSTUMES); } while(c.id === lastId);
-      if(found.length && found.length < N && isFound(c)) c = pick(COSTUMES.filter(function(k){ return !isFound(k); }));   // mid-hunt: he arrives in one still to find
-      dress(c); setOn(on); Smash.refresh();
+      var prev = byId(store.get('mfg-costume')), now = Date.now();
+      at = +store.get(AT_KEY) || 0; if(at > now) at = 0;
+      if(prev && at && now - at < WAIT) dress(prev);   // back too soon: same costume as before
+      else { dress(pickNext(prev)); stamp(); }   // a new visit after the wait: one new costume
+      setOn(on); Smash.refresh(); wait();
       if(on){ x = bounds()[1] * .5; place(); setTimeout(function(){ if(on) speak(pick(cos.say)); }, 900); }
       if(!raf && !calm.matches) raf = requestAnimationFrame(frame);
     },
@@ -637,7 +660,7 @@ var Court = (function(){
   function onSplash(){ return !splash.hidden && !splash.classList.contains('gone'); }
   function box(){ return onSplash() ? splash : pop.open ? pop : Smash.dlg.open ? Smash.dlg : library; }
   function targets(){
-    return Array.prototype.filter.call(box().querySelectorAll('button, a[href]'), function(e){ return e.id !== 'court' && e.id !== 'courtChange' && e.getClientRects().length && !e.disabled; });
+    return Array.prototype.filter.call(box().querySelectorAll('button, a[href]'), function(e){ return e.id !== 'court' && e.getClientRects().length && !e.disabled; });
   }
   /* where the first press lands when nothing useful has the focus */
   function home(){

@@ -311,6 +311,7 @@
     (def.ramps || []).forEach(function (s) { put(s[0], s[1], s[2], s[3] + 180, 1); });
     if (W.id === "ohio") {
       put("falls", -205, 78, 250, 0.9); put("mound", -225, 110, 0, 14); put("fence", -196, 66, 20, 1);
+      addCol({ x: -205, z: 78, hx: 10.3, hz: 1.9, c: Math.cos(250 * Math.PI / 180), s: Math.sin(250 * Math.PI / 180), kind: "falls", top: 3.8 });      // the stone wall of the falls is solid
       // lamps, benches and bins on Main Street, mailboxes by houses
       ["C>c10", "C>c12", "XC>xe", "x01>XC", "YS>ysn", "J>j2", "CL>cl2"].forEach(function (key) {
         var E = W.edgeByKey[key]; if (!E) return;

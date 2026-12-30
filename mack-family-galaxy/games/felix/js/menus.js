@@ -137,16 +137,19 @@
     btn('<img alt="" src="' + pic('item-box', 'My Cup') + '"><span class="t">My Cup</span><small>Pick 3 to 5 tracks</small>', 'card cup', function(){ openMyCup(); }, g);
     A.show('pick');
   }
+  // the card picture of a Smash Mode track: tex/track-smash.webp when it exists, or a purple and green stand-in
+  function smashPic(t){ return t.img && FK.HAVE[t.img] ? t.img + '.webp' : FK.pic('sprites/none', t.name, '#5a1fc8'); }
   // every track that can be raced: the twelve built-in ones and the ones saved in the Track Builder
   function allTracks(){
     var out = FK.TRACKS.map(function(t, i){ return {def:t, key:t.id, img:pic('track-' + (i < 9 ? '0' : '') + (i + 1), t.name), tag:'' + (i + 1)}; });
+    FK.smashTracks().forEach(function(t){ out.push({def:t, key:t.id, img:smashPic(t), tag:'SMASH', smash:true}); });   // only while Smash Mode is on
     FK.Builder.list().forEach(function(t, i){ var def = FK.Builder.def(t, i); if(def.ok) out.push({def:def, key:def.id, img:FK.Builder.thumb(t, 240, 160), tag:'My'}); });
     return out;
   }
   // My Cup: tap 3 to 5 tracks in the order to race them
   function openMyCup(){
     var all = allTracks(), sel = (FK.load('mycup', []) || []).filter(function(k){ return all.some(function(t){ return t.key === k; }); }).slice(0, 5), cards = {};
-    pick.innerHTML = '<h2>My Cup</h2><p class="sub" id="mcsub"></p>'; var g = el('div', 'grid', null, pick); g.style.gridTemplateColumns = 'repeat(6,1fr)';
+    pick.innerHTML = '<h2>My Cup</h2><p class="sub" id="mcsub"></p>'; var g = el('div', 'grid', null, pick); g.style.gridTemplateColumns = FK.smashTracks().length ? 'repeat(7,1fr)' : 'repeat(6,1fr)';
     var bar = el('div', 'row', null, pick), sub = pick.querySelector('#mcsub');
     btn('Back', 'btn alt sm', function(){ openCups(); }, bar).setAttribute('data-back', '');
     btn('Clear', 'btn alt sm', function(){ sel = []; sync(); }, bar);
@@ -156,14 +159,15 @@
       go.disabled = sel.length < 3;
       sub.textContent = sel.length < 3 ? 'Tap 3 to 5 tracks in the order you want to race them. ' + sel.length + ' picked so far.' : sel.length + ' races picked. ' + (sel.length < 5 ? 'Add more or start!' : 'That is a full cup. Start!');
     }
-    all.forEach(function(t){ cards[t.key] = btn('<img alt="" src="' + t.img + '"><span class="n">' + t.tag + '</span><span class="ord"></span><span class="t">' + t.def.name + '</span>', 'card', function(){ var n = sel.indexOf(t.key); if(n >= 0) sel.splice(n, 1); else if(sel.length < 5) sel.push(t.key); else FK.toast('Five tracks is a full cup. Tap one to take it out.'); sync(); }, g); });
+    all.forEach(function(t){ cards[t.key] = btn('<img alt="" src="' + t.img + '"><span class="n' + (t.smash ? ' smn' : '') + '">' + t.tag + '</span><span class="ord"></span><span class="t">' + t.def.name + '</span>', 'card', function(){ var n = sel.indexOf(t.key); if(n >= 0) sel.splice(n, 1); else if(sel.length < 5) sel.push(t.key); else FK.toast('Five tracks is a full cup. Tap one to take it out.'); sync(); }, g); });
     sync(); A.show('pick');
   }
   function openPick(kind){
-    var arena = kind === 'arena', g = head(arena ? 'Pick an arena' : 'Pick a track', arena ? '' : MODES[S.mode] + ' &middot; ' + FK.CLASSES[S.cls].n), recs = FK.load('records', {}); g.style.gridTemplateColumns = arena ? 'repeat(4,1fr)' : 'repeat(6,1fr)'; if(arena) g.style.alignContent = 'center';
+    var arena = kind === 'arena', g = head(arena ? 'Pick an arena' : 'Pick a track', arena ? '' : MODES[S.mode] + ' &middot; ' + FK.CLASSES[S.cls].n), recs = FK.load('records', {}); g.style.gridTemplateColumns = arena ? 'repeat(4,1fr)' : FK.smashTracks().length ? 'repeat(7,1fr)' : 'repeat(6,1fr)';   // seven across while the Smash Mode track is listed, so thirteen cards still fit in two rows if(arena) g.style.alignContent = 'center';
     if(arena){ FK.ARENAS.forEach(function(a, i){ btn('<img alt="" src="' + arenaThumb(a) + '"><span class="t">' + a.name + '</span>', 'card', function(){ startBattle(a); }, g); }); }
     else {
       FK.TRACKS.forEach(function(t, i){ var r = recs[t.id + '-' + S.cls]; btn('<img alt="" src="' + pic('track-' + (i < 9 ? '0' : '') + (i + 1), t.name) + '"><span class="n">' + (i + 1) + '</span>' + (r ? '<span class="rec">' + FK.fmtTime(r) + '</span>' : '') + '<span class="t">' + t.name + '</span>', 'card', function(){ startRace(t); }, g).title = t.blurb; });
+      FK.smashTracks().forEach(function(t){ var r = recs[t.id + '-' + S.cls]; btn('<img alt="" src="' + smashPic(t) + '"><span class="n smn">SMASH</span>' + (r ? '<span class="rec">' + FK.fmtTime(r) + '</span>' : '') + '<span class="t">' + t.name + '</span>', 'card smcardt', function(){ startRace(t); }, g).title = t.blurb; });   // Smash Mode tracks, only while Smash Mode is on
       FK.Builder.list().forEach(function(t, i){ var def = FK.Builder.def(t, i); if(!def.ok) return; var r = recs[def.id + '-' + S.cls]; btn('<img alt="" src="' + FK.Builder.thumb(t, 240, 160) + '"><span class="n">My</span>' + (r ? '<span class="rec">' + FK.fmtTime(r) + '</span>' : '') + '<span class="t">' + t.name + '</span>', 'card', function(){ startRace(def); }, g); });
     }
     A.show('pick');
@@ -249,7 +253,7 @@
     var g = el('div', 'grid', null, troph); g.style.gridTemplateColumns = 'repeat(3,1fr)';
     FK.CUPS.forEach(function(c){ var b = cups[c.id]; el('div', 'card cup', '<img alt="" src="' + pic(c.img, c.name) + '" style="' + (b && b.place === 1 ? '' : 'filter:brightness(.25)') + '">' + (b && b.place <= 3 ? '<img class="medal" alt="" src="' + pic('medal-' + b.place, '' + b.place) + '">' : '') + (b && b.smash ? '<b class="smtag cuptag">SMASH</b>' : '') + '<span class="t">' + c.name + '</span><small>' + (b ? 'Best finish: place ' + b.place + ' on ' + FK.CLASSES[b.cls].n + (b.smash ? ' <b class="smtag">SMASH</b>' : '') : 'Not raced yet') + '</small>', g); });
     var rt = el('div', 'card', null, g); rt.style.cssText = 'grid-column:1/4;padding:.5em .8em;font-size:calc(var(--u)*2.6);line-height:1.5';
-    rt.innerHTML = '<b style="color:#ffd23a">Best race times</b> (Easy / Fast / Turbo)<br>' + FK.TRACKS.map(function(t){ return t.name + ': ' + [0, 1, 2].map(function(c){ var r = recs[t.id + '-' + c]; return r ? FK.fmtTime(r) : '-'; }).join(' / ') + (tok[t.id] ? ' &#11088;' : ''); }).join(' &nbsp;&middot;&nbsp; ');
+    rt.innerHTML = '<b style="color:#ffd23a">Best race times</b> (Easy / Fast / Turbo)<br>' + FK.TRACKS.concat(FK.smashTracks()).map(function(t){ return t.name + ': ' + [0, 1, 2].map(function(c){ var r = recs[t.id + '-' + c]; return r ? FK.fmtTime(r) : '-'; }).join(' / ') + (tok[t.id] ? ' &#11088;' : ''); }).join(' &nbsp;&middot;&nbsp; ');
     btn('Back', 'btn alt', function(){ A.show('title'); }, el('div', 'row', null, troph)).setAttribute('data-back', '');
     A.show('trophies');
   }
@@ -315,7 +319,7 @@
   function showSmashBanner(){
     FK.save('smashSeen', 1);
     smashScr.innerHTML = '<div class="smcard"><p class="kick">SECRET CODE</p><h2>SMASH MODE UNLOCKED!</h2>' + (FK.HAVE['tex/kart-icon-' + FK.SMASH.kart] ? '<img alt="The Smash Truck" src="tex/kart-icon-' + FK.SMASH.kart + '.webp">' : '') +
-      '<p class="sub">New in the Garage: the <b>Smash Truck</b>, a purple and green monster truck with <b>unlimited turbo</b> and a <b>SMASH</b> ground pound that bumps the karts near you. Plus Smash Monster wheels, the Smash pattern and the Smash sticker!</p><div class="row"></div></div>';
+      '<p class="sub">New in the Garage: the <b>Smash Truck</b>, a purple and green monster truck with <b>unlimited turbo</b> and a <b>SMASH</b> ground pound that bumps the karts near you. Plus Smash Monster wheels, the Smash pattern and the Smash sticker!</p><p class="sub">New track: <b>Smash City</b>, a giant purple and green figure-eight with a broken bridge to jump and Mega Courtnee cheering you on. Find it at the end of the track list in Single Race, Knockout and Time Trial.</p><div class="row"></div></div>';
     var bar = smashScr.querySelector('.row');
     btn('To the Garage', 'btn go', function(){ S.p = 0; gTab = 1; openGarage('title'); }, bar);
     btn('OK', 'btn alt', function(){ A.show('title'); }, bar).setAttribute('data-back', '');
@@ -332,7 +336,7 @@
       btn(cfg.mode === 'test' ? 'Back to the builder' : 'Quit to menu', 'btn alt', function(){ A.stop(); (cfg.quit || toMenu)(); }, r);
       soundRows(body); el('p', 'sub', PAUSETIP, body); if(G.usedSmash) el('p', 'sub', 'Smash Truck: the item button with an empty slot is turbo. SMASH: H, M, D-pad up, Horn on a phone, or the SMASH button.', body); el('p', 'sub', BACK, body);
     }
-    if(id === 'help'){ var hs = help.querySelector('#helpSmash'); if(hs) hs.innerHTML = FK.smashOn() ? '<br><b>Smash Truck:</b> pick it in the Garage. Turbo: use the item button when your item slot is empty, as often as you like. SMASH: press H (arrow-key player: M), D-pad up on a controller, Horn on a phone controller, or the SMASH button on a touch screen. Every kart close by is bumped. Times with the Smash Truck are not kept as records.' : ''; }
+    if(id === 'help'){ var hs = help.querySelector('#helpSmash'); if(hs) hs.innerHTML = FK.smashOn() ? '<br><b>Smash Truck:</b> pick it in the Garage. Turbo: use the item button when your item slot is empty, as often as you like. SMASH: press H (arrow-key player: M), D-pad up on a controller, Horn on a phone controller, or the SMASH button on a touch screen. Every kart close by is bumped. Times with the Smash Truck are not kept as records.<br><b>Smash City:</b> the secret track, at the end of the track list in Single Race, Knockout, Time Trial and My Cup. Rubble piles burst when you drive through them, green barrels bounce you, and the big ramps jump the broken road.' : ''; }
     if(id !== 'garage' && id !== 'results') A.preview.show(false);
     showBase(id, keep);
   };
@@ -345,7 +349,7 @@
   document.addEventListener('visibilitychange', function(){ if(document.hidden && A.race && !A.paused && A.race.state === 'run') A.pause(true); });
   var t = q.get('race');
   if(FK.debug && t){   // testing shortcut: ?debug&race=<track or arena id>&mode=..&n=2&auto&speed=4
-    var def = FK.TRACKS.filter(function(d){ return d.id === t; })[0] || FK.ARENAS.filter(function(d){ return d.id === t; })[0] || (/^custom\d$/.test(t) && FK.Builder.list()[+t.slice(6)] ? FK.Builder.def(FK.Builder.list()[+t.slice(6)], +t.slice(6)) : FK.TRACKS[0]);
+    var def = FK.TRACKS.filter(function(d){ return d.id === t; })[0] || FK.smashTracks().filter(function(d){ return d.id === t; })[0] || FK.ARENAS.filter(function(d){ return d.id === t; })[0] || (/^custom\d$/.test(t) && FK.Builder.list()[+t.slice(6)] ? FK.Builder.def(FK.Builder.list()[+t.slice(6)], +t.slice(6)) : FK.TRACKS[0]);
     S.n = +(q.get('n') || 1); S.mode = q.get('mode') || 'race'; S.cls = +(q.get('cls') || 1); S.def = def; S.battle = q.get('battle') || 'balloon'; S.mirror = q.has('mirror');
     if(S.mode === 'battle') startBattle(def); else if(S.mode === 'gp') startGP(FK.CUPS[0]); else startRace(def);
   } else {

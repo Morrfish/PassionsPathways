@@ -61,6 +61,23 @@
   function lam(color, extra) { var o = { color: color }; if (extra) for (var k in extra) o[k] = extra[k]; return new T.MeshLambertMaterial(o); }
   function mesh(geo, mat, x, y, z, parent) { var m = new T.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); if (parent) parent.add(m); return m; }
 
+  // Painted textures are optional: tex/smash-truck-paint.webp (a green zigzag and stars with a see-through background, laid over
+  // the truck's own purple on both sides and the hood) and tex/smash-saucer-hull.webp (hull plates, looked at from above).
+  // They are used when listed in sprites/have.js and the file loads; until then, and if it is missing, the flat colours stay.
+  var texWait = {};
+  function paintTex(path, done) {
+    if (!LT.HAVE || !LT.HAVE[path]) return;
+    var w = texWait[path];
+    if (w) { if (w.tex) done(w.tex); else if (w.cbs) w.cbs.push(done); return; }
+    w = texWait[path] = { cbs: [done] };
+    var url = (LT.PACK && LT.PACK[path + ".webp"]) || (path + ".webp?v=" + LT.ARTV);
+    new T.TextureLoader().load(url, function (t) {
+      t.colorSpace = T.SRGBColorSpace; t.anisotropy = LT.isTouch ? 4 : 8; w.tex = t;
+      var c = w.cbs; w.cbs = null; c.forEach(function (f) { try { f(t); } catch (e) { if (window.console) console.warn("smash texture", e && e.message); } });
+    }, undefined, function () { w.cbs = null; });
+  }
+  function uvBox(g, u0, u1, v0, v1) { var a = g.attributes.uv; for (var i = 0; i < a.count; i++) a.setXY(i, u0 + a.getX(i) * (u1 - u0), v0 + a.getY(i) * (v1 - v0)); a.needsUpdate = true; return g; }
+
   function truck(P, grp, body) {
     var two = P.idx === 1, c1 = two ? "#2fb83c" : PURPLE, c2 = two ? "#9a5cff" : GREEN, sc = 1.3, R = 1.28, lift = 1.55;
     var dark = lam(0x2a2a33), trim = lam(c2), chrome = lam(0xdfe6ee);
@@ -70,13 +87,22 @@
     mesh(new T.BoxGeometry(2.9, 0.3, 0.34), trim, 0, lift + 0.5, 3.5, body);                        // bumpers
     mesh(new T.BoxGeometry(2.9, 0.3, 0.34), trim, 0, lift + 0.5, -3.5, body);
     mesh(new T.BoxGeometry(0.9, 0.24, 1.0), trim, 0, lift + 1.36 * sc - 0.3, 2.0, body);            // hood scoop
+    var stripes = [];
     for (var sd = -1; sd <= 1; sd += 2) {
-      mesh(new T.BoxGeometry(0.06, 0.2, 3.6), trim, sd * (1.045 * sc + 0.03), lift + 1.05, 0.2, body);   // a green stripe down each side
+      stripes.push(mesh(new T.BoxGeometry(0.06, 0.2, 3.6), trim, sd * (1.045 * sc + 0.03), lift + 1.05, 0.2, body));   // a green stripe down each side
       mesh(new T.CylinderGeometry(0.11, 0.11, 1.5, 8), chrome, sd * 0.62, lift + 2.75, -0.55, body);     // exhaust stacks behind the cab
     }
     var bar = mesh(new T.TorusGeometry(1.0, 0.09, 6, 14, Math.PI), trim, 0, lift + 1.85, -0.9, body);    // roll bar
     bar.scale.set(1.05, 1.0, 1);
     for (var k = -1.5; k <= 1.5; k++) mesh(new T.SphereGeometry(0.15, 8, 6), new T.MeshBasicMaterial({ color: 0xfff6b0 }), k * 0.42, lift + 2.93, -0.9, body);   // lights on the bar
+    if (!two) paintTex("tex/smash-truck-paint", function (t) {       // the painted zigzag takes the place of the plain stripes
+      t.wrapS = T.MirroredRepeatWrapping; t.needsUpdate = true;
+      var dm = new T.MeshLambertMaterial({ map: t, transparent: true, alphaTest: 0.04, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+      stripes.forEach(function (o) { o.visible = false; });
+      for (var s3 = -1; s3 <= 1; s3 += 2) mesh(uvBox(new T.PlaneGeometry(6.2, 0.98), 0, 3, 0.14, 0.86), dm, s3 * (1.05 * sc + 0.025), lift + 1.17, 0, body).rotation.y = s3 * Math.PI / 2;
+      mesh(uvBox(new T.PlaneGeometry(2.5, 1.75), 0, 1, 0.14, 0.86), dm, 0, lift + 1.3 * sc + 0.02, 2.33, body).rotation.x = -Math.PI / 2;   // and runs across the hood
+      mesh(uvBox(new T.PlaneGeometry(2.3, 1.7), 0, 1, 0.14, 0.86), dm, 0, lift + 2.08 * sc + 0.02, 0.33, body).rotation.x = -Math.PI / 2;    // and the cab roof, which is what the driver sees most
+    });
     // axles and springs stay with the wheels; the body bounces above them
     var wz = 2.1, wx = 1.85;
     [wz, -wz].forEach(function (z) {
@@ -94,7 +120,13 @@
     var two = P.idx === 1, c1 = two ? "#2fb83c" : PURPLE, c2 = two ? "#9a5cff" : GREEN, y0 = 0.6;
     var hullM = lam(c1), trim = lam(c2, { emissive: c2, emissiveIntensity: 0.35 });
     var pts = [[0.01, -0.58], [1.0, -0.52], [2.55, -0.08], [2.85, 0.1], [2.6, 0.26], [1.3, 0.58], [0.01, 0.66]].map(function (p) { return new T.Vector2(p[0], p[1]); });
-    mesh(new T.LatheGeometry(pts, 28), hullM, 0, y0, 0, body);
+    var hull = mesh(new T.LatheGeometry(pts, 28), hullM, 0, y0, 0, body);
+    if (!two) paintTex("tex/smash-saucer-hull", function (t) {       // painted hull plates, laid flat from above so they are not stretched
+      t.wrapS = t.wrapT = T.RepeatWrapping; t.needsUpdate = true;
+      var p = hull.geometry.attributes.position, u = hull.geometry.attributes.uv;
+      for (var i = 0; i < p.count; i++) u.setXY(i, 0.5 + p.getX(i) / 5.8, 0.5 + p.getZ(i) / 5.8);
+      u.needsUpdate = true; hullM.map = t; hullM.color.set(0xffffff); hullM.needsUpdate = true;
+    });
     var rim = mesh(new T.TorusGeometry(2.82, 0.17, 8, 28), trim, 0, y0 + 0.1, 0, body); rim.rotation.x = Math.PI / 2;
     var ring2 = mesh(new T.TorusGeometry(1.32, 0.1, 6, 22), trim, 0, y0 + 0.58, 0, body); ring2.rotation.x = Math.PI / 2;
     mesh(new T.SphereGeometry(1.22, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshLambertMaterial({ color: 0xc8ffd4, transparent: true, opacity: 0.32, depthWrite: false, side: T.DoubleSide }), 0, y0 + 0.56, 0, body).renderOrder = 3;

@@ -10,6 +10,7 @@ Everything here is run by hand on a computer; the game itself is plain files and
 | `make_textures.py` | Python + Pillow + numpy | `tex/kart-detail.webp`, `tex/ground-detail.webp` |
 | `cut_painted.py` | Python + Pillow + numpy, the second batch of painted PNGs | the optional pictures of `tex/` (the table under "Texture hooks") |
 | `cut_icons.py` | Python + Pillow + numpy, the three painted icon PNGs | `tex/kart-icon-0..11.webp`, `tex/icon-wheel.webp` |
+| `make_smashcity.py` | Python + Pillow + numpy | the code-made pictures of Smash City, the Smash Mode track (see "Smash City" below) |
 | `pack_assets.py` | Python | `tex/hooks.js`, `tex/pack2.js`, `models/pack.js` |
 
 ## Rebuilding the 3D models
@@ -124,3 +125,37 @@ ordinary kart.
 
 Testing: `?debug&smash=1&race=backyard&kart=12&wheels=8&pattern=11&sticker=25`, and add `&auto&smashauto` to let the
 auto-driver use the turbo and the ground pound.
+
+## Smash City (the Smash Mode track)
+
+`FK.SMASH_TRACKS` in `js/data.js` holds the track (`id:'smashcity'`). It is **not** in `FK.TRACKS`: the twelve tracks,
+the five cups, the token count and every saved number stay as they were. It is listed (with a SMASH tag, after track
+12) in Single Race, Knockout, Time Trial, My Cup and split screen only while Smash Mode is on (`FK.smashTracks()`).
+Records and Time Trial ghosts are kept under `smashcity-<speed>` like any track's; the Smash Truck still saves none.
+A My Cup saved with it simply leaves it out while Smash Mode is off. It has no hidden token and is in no Grand Prix cup.
+Battle mode uses its own arenas, so the track is not there.
+
+What is special about it, and where:
+
+| Thing | Where |
+|---|---|
+| the road, ground and sky kinds `smash`, the green boost pads (`chev`), the tinted curbs (`curb`), the wider gap for bridge pillars (`pillarGap`), the `crack` zone (a glowing gap in the road: it slows a kart that lands in it), the purple jump ramps and the smashed-building tunnel (`k:'smash'`) | `js/track.js` |
+| the things on the road: `rubble` (bursts when driven through; a small slow-down, none for the Smash Truck), `barrel` (bounces the kart) and the purple stomper | `js/race.js` |
+| the city: stadium, Mega Courtnee, footprints, craters, buildings, broken-bridge towers, wobbling street lamps (`SCEN.smash`), all placed from the road itself so it also fits the mirrored track | `js/scenery.js` |
+| crates, drums and floodlights from the Blender props, repainted (`THEME.smash`) | `js/props.js` |
+| the tune `smash` | `js/util.js` |
+
+| Picture | Size | Used for | Made by |
+|---|---|---|---|
+| `tex/sky-smash.webp` | 1024 x 512 | the sky | `make_smashcity.py` |
+| `tex/ground-smash.webp` | 256 x 256, seamless | the ground | `make_smashcity.py` |
+| `tex/road-smash.webp` | 512 x 512, seamless | the road (8 m x 8 m) | `make_smashcity.py` |
+| `tex/trim-smash.webp` | 768 x 192, seamless left to right | the wall beside the road | `make_smashcity.py` |
+| `tex/ground2-smash.webp` | 512 x 512, seamless | optional painted second ground (not there yet) | - |
+| `tex/track-smash.webp` | 512 x 341 | the track's card in the menus | a picture of the game itself |
+
+Each can be replaced by a painted picture of the same name and size; then run `python3 tools/pack_assets.py`. If a
+picture is missing the game draws a plain stand-in.
+
+Testing: `?debug&smash=1&race=smashcity&auto&speed=4` (add `&mode=tt`, `&mode=ko`, `&n=2`, `&mirror`, `&cls=0..2`,
+`&kart=12&smashauto`, `&nomodels`). With `?smash=0` the same address falls back to the first track.

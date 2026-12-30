@@ -205,11 +205,11 @@
       } else {
         const tool = h.tools[h.ti];
         H.color(tool === "fur" ? { Shirt: "#8a5a2b", Pants: "#8a5a2b", Accent: "#6b3f1e" } : tool === "hunter" ? { Shirt: "#4f8a4a", Pants: "#5a6a3a", Accent: "#c8a06a" } : { Shirt: "#6b4426", Pants: "#3a3a44", Accent: "#d8c8a0" });
-        if (tool !== "hunter") H.hold("Chest", G3.prop("trunk_pack"), 0, 0, -0.24);
+        if (tool !== "hunter") H.hold("Chest", G3.prop("trunk_pack"), 0, 0, -0.24, true);
         if (tool === "knight") { h.sword = H.hold("Hand.R", G3.prop("lightsword"), 0.02, -0.02, 0.1); }
-        if (tool === "fur") H.hold("Chest", G3.prop("fur_belt"), 0, -0.02, 0.2);
-        if (tool === "robot") { H.hold("Chest", G3.prop("robot_box"), 0, -0.05, 0); H.hold("Head", G3.prop("robot_dome"), 0, hy, 0); h.small = true; H.root.scale.setScalar(0.55); }
-        if (tool === "hunter") { H.hold("Chest", G3.prop("jetpack"), 0, 0.02, -0.26); H.hold("Head", G3.prop("hunter_helmet"), 0, hy - 0.06, 0); }
+        if (tool === "fur") { const sash = H.hold("Chest", G3.prop("fur_belt"), 0, -0.02, H.shared ? 0 : 0.2, true); if (H.shared) sash.scale.z = 0.8; }      // a sash across the chest: it wraps the body (a little deeper than he is) instead of sticking out in front of it
+        if (tool === "robot") { H.hold("Chest", G3.prop("robot_box"), 0, -0.05, 0, true); H.hold("Head", G3.prop("robot_dome"), 0, hy, 0); h.small = true; H.root.scale.setScalar(0.55); }
+        if (tool === "hunter") { H.hold("Chest", G3.prop("jetpack"), 0, 0.02, -0.26, true); H.hold("Head", G3.prop("hunter_helmet"), 0, hy - 0.06, 0); }
         if (tool === "pot" || tool === "boomerang" || tool === "bombs") {
           H.hold("Head", G3.prop("pot_helmet"), 0, hy + 0.02, 0);
           if (tool === "pot") { h.sword = H.hold("Hand.R", G3.prop("lightsword"), 0.02, -0.02, 0.1); H.hold("Hand.L", G3.prop("lid_shield"), -0.08, 0, 0.12); }

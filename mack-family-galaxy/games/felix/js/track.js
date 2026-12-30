@@ -174,18 +174,22 @@
     desert:function(){ return texOr('sand', '#e6c98a', ['#d9b872', '#f0d8a0']); }, beach:function(){ return texOr('sand', '#e6c98a', ['#d9b872', '#f0d8a0']); },
     lava:function(){ return texOr('lava-rock', '#2a2420', ['#ff7a1a', '#1c1814']); }, crystal:function(){ return texOr('crystal', '#3a2068', ['#5dd6ff', '#2a1650']); },
     metal:function(){ return texOr('metal', '#8d96a4', ['#7a828e', '#a0a8b4']); }, moon:function(){ return texOr('moon', '#b9bcc6', ['#9d9fab', '#c9ccd6']); },
+    smash:function(){ return texOr('ground-smash', '#3a2c5e', ['#2f2450', '#46376e', '#3ddc4a']); },   // Smash City: cracked purple pavement
     cloth:function(){ return FK.canvasTex(128, 128, function(c){ c.fillStyle = '#f6f1e6'; c.fillRect(0, 0, 128, 128); c.fillStyle = 'rgba(200,16,46,.55)'; c.fillRect(0, 0, 64, 128); c.fillRect(0, 0, 128, 64); }, true); },
     concrete:function(){ return FK.canvasTex(128, 128, function(c){ c.fillStyle = '#8a8f9a'; c.fillRect(0, 0, 128, 128); var r = FK.rng(5); for(var i = 0; i < 200; i++){ c.fillStyle = ['#7f8490', '#959aa6', '#868b96'][i % 3]; c.fillRect(r()*128, r()*128, 2 + r()*4, 2 + r()*4); } c.strokeStyle = '#6a6f7a'; c.lineWidth = 2; c.strokeRect(1, 1, 126, 126); }, true); }
   };
   var ROAD = {
     asphalt:function(){ return texOr('asphalt', '#3a3d44', ['#44474e', '#303238']); }, dirt:function(){ return texOr('dirt', '#c98f5a', ['#b98350', '#d9a06a']); },
     moonroad:function(){ return texOr('asphalt', '#3a3d44', ['#44474e', '#303238']); },
+    smash:function(){ return texOr('road-smash', '#3b2a63', ['#46347a', '#2f2250', '#3ddc4a']); },   // Smash City: purple road with glowing green cracks
     star:function(){ return texOr('star-road', '#6a5cff', ['#5dff9a', '#b05cff']); },
     wood:function(){ return FK.canvasTex(128, 128, function(c){ for(var i = 0; i < 8; i++){ c.fillStyle = ['#b98350', '#a8733f', '#c48f58', '#b07a46'][i % 4]; c.fillRect(0, i*16, 128, 16); c.fillStyle = 'rgba(70,40,16,.55)'; c.fillRect(0, i*16, 128, 2); c.fillRect((i*53 + 20) % 128, i*16, 2, 16); } }, true); },
     ice:function(){ return FK.canvasTex(128, 128, function(c){ c.fillStyle = '#aab7c8'; c.fillRect(0, 0, 128, 128); var r = FK.rng(7); for(var i = 0; i < 70; i++){ c.strokeStyle = i % 2 ? 'rgba(255,255,255,.35)' : 'rgba(120,140,170,.3)'; c.lineWidth = 1 + r()*2; c.beginPath(); var x = r()*128; c.moveTo(x, 0); c.lineTo(x + r()*10 - 5, 128); c.stroke(); } }, true); }
   };
   var GTINT = {desert:'#ffcf9a', beach:'#fff2d8'}, RTINT = {moonroad:'#8ea0d8'};
-  var chevTex = null, starBoxTex = null;
+  var chevTex = null, starBoxTex = null, chevSmash = null;
+  // Smash City's boost pads: green arrows on purple
+  FK.chevSmashTex = function(){ return chevSmash || (chevSmash = FK.canvasTex(64, 128, function(c){ c.fillStyle = '#2c1560'; c.fillRect(0, 0, 64, 128); c.strokeStyle = '#3ddc4a'; c.lineWidth = 11; c.lineJoin = 'miter'; for(var i = 0; i < 3; i++){ c.beginPath(); c.moveTo(8, 118 - i*40); c.lineTo(32, 94 - i*40); c.lineTo(56, 118 - i*40); c.stroke(); } c.strokeStyle = '#b6f03c'; c.lineWidth = 3; c.strokeRect(2, 2, 60, 124); })); };
   FK.chevTex = function(){ return chevTex || (chevTex = FK.canvasTex(64, 128, function(c){ c.fillStyle = '#20232a'; c.fillRect(0, 0, 64, 128); c.strokeStyle = '#ffd23a'; c.lineWidth = 11; c.lineJoin = 'miter'; for(var i = 0; i < 3; i++){ c.beginPath(); c.moveTo(8, 118 - i*40); c.lineTo(32, 94 - i*40); c.lineTo(56, 118 - i*40); c.stroke(); } c.strokeStyle = '#5dd6ff'; c.lineWidth = 3; c.strokeRect(2, 2, 60, 124); })); };
   FK.starBoxTex = function(){ return starBoxTex || (starBoxTex = FK.canvasTex(64, 64, function(c){ c.fillStyle = '#6a2fc0'; c.fillRect(0, 0, 64, 64); c.strokeStyle = '#9dff3b'; c.lineWidth = 8; c.strokeRect(4, 4, 56, 56); c.fillStyle = '#fff'; c.beginPath(); for(var i = 0; i < 10; i++){ var a = -Math.PI/2 + i*Math.PI/5, r = i % 2 ? 9 : 21; c[i ? 'lineTo' : 'moveTo'](32 + Math.cos(a)*r, 34 + Math.sin(a)*r); } c.closePath(); c.fill(); })); };
 
@@ -280,6 +284,7 @@
     }
     var rm = new T.Mesh(rbGeo(road), roadMat); G.add(rm);
     var curbMat = star ? new T.MeshBasicMaterial({color:'#ffe066', side:T.DoubleSide}) : new T.MeshLambertMaterial(has('tex/curb') ? {map:FK.tex('tex/curb.webp'), side:T.DoubleSide} : {color:'#ff7a1a', side:T.DoubleSide});
+    if(def.curb && !star) curbMat.color.set(def.curb);
     G.add(new T.Mesh(rbGeo(curbL), curbMat)); G.add(new T.Mesh(rbGeo(curbR), curbMat));
     if(groundMat){
       // the strips beside the road: a darker, worn verge next to the curb that fades out into the ground
@@ -293,13 +298,17 @@
     if(wall.n){ var wm = new T.MeshLambertMaterial({map:trimTex || FK.canvasTex(32, 16, function(cx){ cx.fillStyle = '#ff7a1a'; cx.fillRect(0, 0, 16, 16); cx.fillStyle = '#f4f4f4'; cx.fillRect(16, 0, 16, 16); cx.fillStyle = 'rgba(0,0,0,.18)'; cx.fillRect(0, 0, 32, 3); }, true), side:T.DoubleSide}); G.add(new T.Mesh(rbGeo(wall), wm)); }
     // zones: [colour, opacity, picture or 'belt', glows]
     var ZC = {sand:['#e6c98a', 1, 'sand'], water:['#3fb6e8', 0.55], ice:['#dff4ff', 0.75], cheese:['#f2b83a', 1, 'cheese'], lava:['#ff6a1a', 1, null, 1], conv:['#5a626c', 1, 'belt'], convb:['#7a4a52', 1, 'belt'],
-      wood:['#b98350', 1, 'road-wood'], slide:['#ffd23a', 1], pull:['#b05cff', 0.4, null, 1]};
+      wood:['#b98350', 1, 'road-wood'], slide:['#ffd23a', 1], pull:['#b05cff', 0.4, null, 1], crack:['#ffffff', 1, 'crack', 1]};
     Object.keys(zoneR).forEach(function(z){
       var zc = ZC[z] || ZC.sand, o = {color:zc[0], transparent:zc[1] < 1, opacity:zc[1], side:T.DoubleSide, polygonOffset:true, polygonOffsetFactor:-2}, mat;
       if(zc[2] === 'belt'){ var bt = FK.canvasTex(64, 64, function(c){ c.fillStyle = '#fff'; c.fillRect(0, 0, 64, 64); c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(0, 0, 64, 6); c.fillStyle = '#ffd23a'; c.beginPath(); c.moveTo(32, 14); c.lineTo(50, 44); c.lineTo(14, 44); c.fill(); }, true); o.map = bt; var dir = z === 'conv' ? 1 : -1; if(dir < 0) bt.rotation = Math.PI; tr.tick.push(function(dt){ bt.offset.y = (bt.offset.y - dt*1.6 + 1) % 1; }); }
+      else if(zc[2] === 'crack'){   // Smash City: a broken gap in the road, glowing green from below
+        o.map = FK.canvasTex(128, 128, function(c){ c.fillStyle = '#12082a'; c.fillRect(0, 0, 128, 128); var r = FK.rng(41), i, k2; for(i = 0; i < 9; i++){ var x = r()*128, y = 0; c.beginPath(); c.moveTo(x, 0); for(k2 = 0; k2 < 9; k2++){ x += (r() - 0.5)*44; y += 16; c.lineTo(x, y); } c.strokeStyle = 'rgba(61,220,74,.35)'; c.lineWidth = 9; c.stroke(); c.strokeStyle = '#b6f03c'; c.lineWidth = 2.5; c.stroke(); } for(i = 0; i < 26; i++){ c.fillStyle = i % 3 ? '#3a2a66' : '#55409a'; c.beginPath(); var bx = r()*128, by = r()*128, bs = 4 + r()*9; c.moveTo(bx, by - bs); c.lineTo(bx + bs, by); c.lineTo(bx + bs*0.3, by + bs); c.lineTo(bx - bs, by + bs*0.4); c.fill(); } }, true);
+      }
       else if(zc[2] && has('tex/' + zc[2])){ o.map = FK.tex('tex/' + zc[2] + '.webp'); o.color = '#ffffff'; }
       mat = zc[3] ? new T.MeshBasicMaterial(o) : new T.MeshLambertMaterial(o);
       if(z === 'lava') tr.tick.push(function(dt, t){ mat.color.setRGB(1, 0.36 + Math.sin(t*4)*0.1, 0.08); });
+      if(z === 'crack') tr.tick.push(function(dt, t){ var p = 0.8 + Math.sin(t*3)*0.2; mat.color.setRGB(p, p, p); });
       G.add(new T.Mesh(rbGeo(zoneR[z]), mat));
     });
 
@@ -321,12 +330,12 @@
       tr.boosts.forEach(function(bo){
         for(k = 0; k <= 3; k++){ var f = tr.at(bo.s - 3.5 + k*7/3, bo.d, 0.1); a.copy(f.p).addScaledVector(f.n, -2.4); b.copy(f.p).addScaledVector(f.n, 2.4); rbPush(bp, a, b, 0, 1, k/3, f.u); if(k) rbLink(bp); }
       });
-      var bm = new T.Mesh(rbGeo(bp), new T.MeshBasicMaterial({map:FK.chevTex(), side:T.DoubleSide, polygonOffset:true, polygonOffsetFactor:-4})); G.add(bm);
+      var bm = new T.Mesh(rbGeo(bp), new T.MeshBasicMaterial({map:def.chev === 'smash' ? FK.chevSmashTex() : FK.chevTex(), side:T.DoubleSide, polygonOffset:true, polygonOffsetFactor:-4})); G.add(bm);
     }
     // jump ramps: a wedge across the road
     tr.jumps.forEach(function(ju){
       var f = tr.at(ju.s, 0, 0), m = new T.Matrix4().makeBasis(f.n, f.u, f.t).setPosition(f.p);
-      var JC = ju.k === 'bone' ? ['#f0e8d0', '#d8ccb0', '#fff8e8'] : ju.k === 'crater' ? ['#a8abb8', '#8d8f98', '#5dd6ff'] : ['#c98a4b', '#8a5a2c', '#ffd23a'];
+      var JC = ju.k === 'bone' ? ['#f0e8d0', '#d8ccb0', '#fff8e8'] : ju.k === 'crater' ? ['#a8abb8', '#8d8f98', '#5dd6ff'] : ju.k === 'smash' ? ['#5a3fa8', '#2c1560', '#3ddc4a'] : ['#c98a4b', '#8a5a2c', '#ffd23a'];
       deco.xf = m; deco.add('box', def.w, 0.25, 6, 0, 0.55, -3, JC[0], -0.2, 0, 0);
       for(k = -1; k <= 1; k++) deco.add('box', 2.4, 0.27, 1.1, k*def.w*0.3, 0.86, -1.6, JC[2], -0.2, 0, 0);
       deco.box(def.w, 1.1, 0.4, 0, 0.55, -0.2, JC[1]);
@@ -339,7 +348,7 @@
     for(i = 0; i < n; i += 6){
       var qq = S[i];
       if(qq.loop || (!def.raised && !qq.bridge) || qq.p.y < 1.2 || def.ground === 'none') continue;
-      var over = false; for(k = 0; k < n; k += 2){ var g2 = Math.abs(i - k); g2 = Math.min(g2, n - g2); if(g2 > 20 && !S[k].loop && S[k].p.y < qq.p.y - 2 && Math.abs(S[k].p.x - qq.p.x) < hw + 3 && Math.abs(S[k].p.z - qq.p.z) < hw + 3){ over = true; break; } }
+      var over = false; for(k = 0; k < n; k += 2){ var g2 = Math.abs(i - k); g2 = Math.min(g2, n - g2); if(g2 > 20 && !S[k].loop && S[k].p.y < qq.p.y - 2 && Math.abs(S[k].p.x - qq.p.x) < hw + (def.pillarGap || 3) && Math.abs(S[k].p.z - qq.p.z) < hw + (def.pillarGap || 3)){ over = true; break; } }
       if(over) continue;
       if(def.raised){ var cols = ['#e8d2a0', '#c8102e', '#f4f4f4', '#3f9a3a'], hgt = qq.p.y - 0.5, nb = Math.max(1, Math.round(hgt/1.6)); for(k = 0; k < nb; k++) deco.box(def.w*0.7, hgt/nb - 0.06, 3, qq.p.x, hgt/nb*(k + 0.5), qq.p.z, cols[(k + i) % 4], Math.atan2(qq.t.x, qq.t.z)); }
       else deco.cyl(1.1, qq.p.y - 0.4, qq.p.x, (qq.p.y - 0.4)/2, qq.p.z, '#9a9fa6');
@@ -364,6 +373,20 @@
         [-1, 1].forEach(function(sd){ deco.add('sphLo', 2.6, 4.6, 3.6, x + nx*(off + 1)*sd, y + 3, z + nz*(off + 1)*sd, i % 4 ? '#4a2f7a' : '#3f2868', 0, ry + i, 0); });
         deco.add('sphLo', off + 3.2, 2.4, 3.8, x, y + 8.3, z, '#3a2462', 0, ry, 0);
         if(i % 4 === 0){ glow.add('cone', 0.5, 1.8, 0.5, x + nx*(off - 0.6), y + 6.2, z + nz*(off - 0.6), '#5dd6ff', Math.PI, 0, 0.3); glow.add('cone', 0.45, 1.5, 0.45, x - nx*(off - 0.6), y + 6.3, z - nz*(off - 0.6), '#b05cff', Math.PI, 0, -0.3); }
+      } else if(k === 'smash'){   // Smash City: the road goes straight through a smashed building
+        var wc = ['#4a3a78', '#3a2d5c', '#55448a'][(i/2) % 3], hh = [9, 7.2, 10.4, 8][(i/2) % 4];
+        [-1, 1].forEach(function(sd){
+          deco.box(1.8, hh, L, x + nx*(off + 0.6)*sd, y + hh/2, z + nz*(off + 0.6)*sd, wc, ry);
+          deco.add('cone', 1.3, 2.2, 1.3, x + nx*(off + 0.6)*sd, y + hh + 0.9, z + nz*(off + 0.6)*sd, wc, 0, ry + i, sd*0.25);   // jagged broken tops
+          if(i % 4 === 0) glow.box(0.3, 2, 2.2, x + nx*(off - 0.36)*sd, y + 4.2, z + nz*(off - 0.36)*sd, i % 8 ? '#3ddc4a' : '#b98cff', ry);   // lit windows
+        });
+        if(i % 6 !== 4) deco.add('box', off*2 + 3, 0.8, L, x, y + 8.4, z, '#2c2146', 0, ry, (i % 4 ? 0.03 : -0.05));   // floor slabs overhead (some have fallen out)
+        if(i % 4 === 2) deco.box(off*2 + 3, 1, 1.2, x, y + 7.5, z, '#6a55a8', ry);
+        if(i % 6 === 0) glow.box(2.6, 0.3, 0.8, x, y + 6.9, z, '#3ddc4a', ry);
+        if(end){ [-1, 1].forEach(function(sd){ deco.box(3, 13, 2.4, x + nx*(off + 1.4)*sd, y + 6.5, z + nz*(off + 1.4)*sd, '#55448a', ry); glow.box(0.5, 9, 0.5, x + nx*(off - 0.3)*sd, y + 5, z + nz*(off - 0.3)*sd, '#3ddc4a', ry); }); deco.box(off*2 + 6, 3, 2.4, x, y + 11.5, z, '#3a2d5c', ry); for(var jg = -2; jg <= 2; jg++) deco.add('cone', 1.6, 3, 1.6, x + nx*jg*off*0.4, y + 9.4, z + nz*jg*off*0.4, '#3a2d5c', Math.PI, 0, jg*0.2); }
+        if(i === Math.floor(len/4)*2){ deco.add('box', off*2 + 7, 13, len*2.5*0.62, x, y + 15.6, z, '#3a2d5c', 0.03, ry, 0.04);   // the upper floors, leaning a little
+          [-1, 1].forEach(function(sd){ for(var fl = 0; fl < 3; fl++) glow.add('box', 0.3, 1.5, len*2.5*0.5, x + nx*(off + 3.75)*sd, y + 12 + fl*3.6, z + nz*(off + 3.75)*sd, fl === 1 ? '#b98cff' : '#3ddc4a', 0.03, ry, 0.04); });
+          [-1, 1].forEach(function(e2){ for(var fl = 0; fl < 3; fl++) for(var wn = -2; wn <= 2; wn++) if((fl + wn + (e2 > 0 ? 1 : 0)) % 4) glow.box(3, 1.7, 0.3, x + nx*wn*(off*2 + 7)/5.6 + Math.sin(ry)*e2*(len*2.5*0.31 + 0.3), y + 12 + fl*3.6, z + nz*wn*(off*2 + 7)/5.6 + Math.cos(ry)*e2*(len*2.5*0.31 + 0.3), (fl + wn) % 3 ? '#3ddc4a' : '#ffe08a', ry); }); }
       } else {   // a space-base tube with lights
         deco.box(1.4, 6, L, x + nx*off, y + 3, z + nz*off, '#8d96a4', ry); deco.box(1.4, 6, L, x - nx*off, y + 3, z - nz*off, '#8d96a4', ry);
         deco.box(off*2 + 1.4, 1.2, L, x, y + 6.6, z, '#6a2fc0', ry);
