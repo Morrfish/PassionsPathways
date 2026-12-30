@@ -58,6 +58,8 @@ html.pad button.bk::before{content:"B";left:-.5em;background:#c8102e}
 #s-map{padding:0;background:#0d1330}
 #mapbox{position:relative;height:100%;aspect-ratio:3/2;max-width:100%;margin:auto;background:#2a4a8a center/cover no-repeat}
 @supports not (aspect-ratio:1){#mapbox{width:100%}}
+/* the whole map always shows, never squashed or cropped (the race stops sit on the painted circles) */
+@supports (width:1cqw){#s-map{container-type:size}#mapbox{height:auto;width:min(100cqw,150cqh);flex:none}}
 .stop{position:absolute;width:calc(var(--u)*8.2);height:calc(var(--u)*8.2);margin:calc(var(--u)*-4.1) 0 0 calc(var(--u)*-4.1);border-radius:50%;background:#fff;border:.18em solid #1f5fe0;color:#12307a;font-weight:bold;font-size:calc(var(--u)*3.4);padding:0;display:flex;align-items:center;justify-content:center;box-shadow:0 .15em .3em rgba(0,0,0,.5)}
 .stop.lock{background:#7a8296;border-color:#4a5266;color:#3a4256;opacity:.85}
 .stop.m1{border-color:#c8783a;background:#ffe0c0}.stop.m2{border-color:#9aa4b4;background:#f0f4fa}.stop.m3{border-color:#e0a000;background:#fff0a0}
@@ -264,9 +266,9 @@ html.mackpad-active #touch{display:none!important}
 </div>
 <script src="../../pad/host.js?v=5" data-game="Eli: Run for the Planet" data-layout="gamepad" data-launcher="off" data-corner="bl"></script>
 <script src="three.min.js?v=1"></script>
-<script src="sprites/have.js?v=2"></script>
-<script src="js/util.js?v=1"></script>
-<script src="js/data.js?v=2"></script>
+<script src="sprites/have.js?v=3"></script>
+<script src="js/util.js?v=2"></script>
+<script src="js/data.js?v=3"></script>
 <script src="../../models/mack-models.js?v=1"></script>
 <script>if(location.protocol==="file:")document.write('<script src="../../models/pack.js?v=1"><\/script><script src="models/pack.js?v=3"><\/script>');</script>
 <script src="js/models.js?v=3"></script>

@@ -82,8 +82,11 @@
   R.forEach(function(r, i){ r.pace = 9.5 + 1.45*i/19; r.n = i + 1; r.pic = 'race-' + (i < 9 ? '0' : '') + (i + 1); });
   EL.PARTS = ['', 'The Real Race', 'The Big City', 'Earth vs. the Zoomari', 'Race for the Planet'];
   // where the 20 stops are on map.webp (fractions of the picture)
-  (function(){ var xs = [0.178, 0.338, 0.501, 0.663, 0.824], ys = [0.829, 0.615, 0.378, 0.167];
-    R.forEach(function(r, i){ var row = Math.floor(i/5), c = i % 5; if(row === 2) c = 4 - c; r.mx = xs[c]; r.my = ys[row]; }); })();
+  // 5 rows of 4 on a winding path: race 1 bottom left, race 20 top right (found by tools: the middle of each painted stop)
+  (function(){ var M = [0.185,0.892, 0.395,0.893, 0.610,0.893, 0.818,0.892,  0.816,0.696, 0.610,0.694, 0.395,0.694, 0.186,0.694,
+                        0.186,0.513, 0.395,0.513, 0.610,0.513, 0.816,0.514,  0.816,0.330, 0.610,0.328, 0.395,0.330, 0.186,0.328,
+                        0.185,0.154, 0.395,0.154, 0.610,0.153, 0.816,0.154];
+    R.forEach(function(r, i){ r.mx = M[i*2]; r.my = M[i*2 + 1]; }); })();
 
   // ---- power-ups (pictures pu-1 .. pu-12)
   EL.PU = [
@@ -194,7 +197,7 @@
          pg(CT, 'Pack your orange shoes, kid. We are going to the big city!')],
       10:[pg(N, 'Wait. Everyone has stopped running. Something very, very big is parking over the city!', 'story-03'),
           pg(Z, 'PEOPLE OF EARTH! I am Emperor Zoomulon of the Zoomari Empire. We settle everything by RACING.', 'story-05'),
-          pg(Z, 'Beat my fastest runners and we will leave. Lose... and we keep your planet. It has lovely tracks.'),
+          pg(Z, 'Beat my fastest runners and we will leave. Lose... and we keep your planet. It has lovely tracks.', 'story-08'),
           pg(P, 'Eli Mack. I am President Hart. I just watched you fly up my capitol steps.', 'story-04'),
           pg(PS, 'You are the fastest runner we have. Will you race for the planet?'),
           pg(ES, 'Yes, Madam President. I will run.'),
