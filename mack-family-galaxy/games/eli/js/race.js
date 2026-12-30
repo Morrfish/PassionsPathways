@@ -438,7 +438,9 @@
   function finishUp(G){
     var C = G.C, res = {mode:G.mode, def:G.def, time:G.raceT, list:[], humans:[]};
     // runners still out there are placed by how far they got
-    G.order.forEach(function(r, i){ var t = r.finished ? r.ftime : G.raceT + (C.total - r.dist)/Math.max(6, r.v); res.list.push({id:r.id, name:r.name, human:r.human, pi:r.pi, place:i + 1, time:t, face:r.ch.face}); });
+    // (their times are a guess from their speed; a guess is never allowed to beat the runner placed ahead of them)
+    var lastT = 0;
+    G.order.forEach(function(r, i){ var t = r.finished ? r.ftime : G.raceT + (C.total - r.dist)/Math.max(6, r.v); if(!r.finished && t < lastT + 0.05) t = lastT + 0.05; lastT = t; res.list.push({id:r.id, name:r.name, human:r.human, pi:r.pi, place:i + 1, time:t, face:r.ch.face}); });
     G.humans.forEach(function(r){ res.humans.push({pi:r.pi, id:r.id, place:r.place, time:r.ftime, laces:r.laces, dist:r.dist, trips:r.trips, launch:r.launch, hearts:r.hearts}); });
     if(G.rec) res.rec = G.rec;
     if(EL.onRaceEnd) EL.onRaceEnd(res, G);

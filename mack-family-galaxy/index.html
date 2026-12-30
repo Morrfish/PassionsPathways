@@ -6,6 +6,17 @@
 <title>Mack Family Galaxy</title>
 <meta name="description" content="The Mack family's own game library: a game for Rick, Laurel, Karah, Eli, Oliver and Felix.">
 <meta name="theme-color" content="#05060f">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Mack Family Galaxy">
+<meta property="og:description" content="A home-made family game library: six games to play together on a computer, tablet or phone.">
+<meta property="og:image" content="https://morrfish.github.io/PassionsPathways/mack-family-galaxy/art/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Mack Family Galaxy logo above a planet and a family starship">
+<meta property="og:url" content="https://morrfish.github.io/PassionsPathways/mack-family-galaxy/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/webp" href="art/icon.webp">
+<link rel="apple-touch-icon" href="art/icon-180.png">
 <style>
 :root{
   --space:#05060f; --panel:#12162a; --yellow:#ffd23f; --blue:#3fb8ff; --red:#ff3b3b; --metal:#8a93a6; --ink:#eef2ff;
@@ -146,6 +157,21 @@ dialog::backdrop{background:#02030bcc}
 .btn.go{border-color:var(--yellow);box-shadow:0 0 14px #ffd23f88}
 .btn[aria-disabled="true"]{opacity:.55;border-color:var(--metal);color:var(--ink);cursor:default}
 
+/* a phone held sideways: the screen is short, so the title and the Let's Play button shrink to leave room for the story,
+   and the game pop-up puts its picture beside the words so Play and Back are always on the screen */
+@media (orientation:landscape) and (max-height:500px){
+  #bigTitle{width:min(76vh,60vw);top:16%}
+  #crawlBox{top:28%;bottom:clamp(52px,17vh,84px);-webkit-mask-image:linear-gradient(transparent,#000 22%,#000 90%,transparent);mask-image:linear-gradient(transparent,#000 22%,#000 90%,transparent)}
+  #crawl{font-size:clamp(17px,5.6vh,24px);line-height:1.4}
+  #start{margin-bottom:max(2.5vh,env(safe-area-inset-bottom));padding:.3em 1.3em;font-size:clamp(19px,5.6vh,26px)}
+  dialog{max-width:min(96vw,780px);max-height:calc(100vh - 12px)}
+  .card{display:grid;grid-template-columns:42% minmax(0,1fr);grid-template-rows:auto 1fr auto;max-height:calc(100vh - 12px);overflow-y:auto}
+  .card .top,.card .top.wide{position:relative;grid-column:1;grid-row:1 / span 3;height:auto;min-height:150px;max-height:none;aspect-ratio:auto;align-self:stretch}
+  .card .top.wide img{position:absolute;inset:0}
+  .card h2{grid-column:2;font-size:clamp(19px,6vh,26px)}
+  .card p{grid-column:2;margin-bottom:.7em;font-size:15px;line-height:1.4}
+  .card .row{grid-column:2;align-self:end;padding-bottom:.8em}
+}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   #bigTitle{transform:translate(-50%,-50%) scale(.6);top:22%}
@@ -239,7 +265,6 @@ function pick(a){ return a[Math.floor(Math.random() * a.length)]; }
 var splash = $('splash'), library = $('library');
 if(have('splash')) splash.style.backgroundImage = 'url(art/' + (innerWidth < innerHeight && have('splash-phone') ? 'splash-phone' : 'splash') + '.webp)';
 if(have('title')){ var bt = $('bigTitle'); bt.textContent = ''; var ti = new Image(); ti.src = 'art/title.webp'; ti.alt = 'Mack Family Galaxy'; bt.appendChild(ti); }
-if(have('icon')){ var ic = document.createElement('link'); ic.rel = 'icon'; ic.href = 'art/icon.webp'; document.head.appendChild(ic); }
 if(have('title')){ var lg = $('logo'); lg.onload = function(){ lg.hidden = false; $('brand').classList.add('pic'); }; lg.src = 'art/title.webp'; }   // same picture as the opening title
 if(have('family-ship')){ $('crew').src = 'art/family-ship.webp'; $('crew').hidden = false; }
 if(have('shelf-bg')) library.style.setProperty('--bay', 'url(art/shelf-bg.webp)');
@@ -253,6 +278,15 @@ function openLibrary(){
   var first = document.querySelector('.case'); if(first) first.focus({preventScroll:true});
 }
 $('start').addEventListener('click', openLibrary);
+/* Enter or Space starts from the opening screen straight away (no Tab first). Only while the opening screen is showing,
+   and only when no button or pop-up of its own has the keys (the Phone controller button and its pop-up keep working). */
+addEventListener('keydown', function(e){
+  if(!library.hidden || splash.hidden || e.defaultPrevented || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
+  if(e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+  var t = document.activeElement;
+  if(t && t !== document.body && t !== document.documentElement) return;
+  e.preventDefault(); openLibrary();
+});
 
 /* ---------- shelves ---------- */
 var shelves = $('shelves'), per = 0;

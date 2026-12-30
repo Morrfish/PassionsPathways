@@ -232,6 +232,7 @@
       '<div><b>Stuck?</b> Visit the Training room. If a race beats you twice, Coach slows the rivals down a little.</div>' +
       '</div><div class="row"><button class="btn go" data-f="1">Got it!</button></div>';
     on(elx, 'button', function(){ EL.sfx('click'); EL.show('title'); });
+    setTimeout(function(){ var hw = elx.querySelector('.how'); if(hw && hw.scrollHeight > hw.clientHeight + 4) hw.classList.add('more'); }, 80);   // it does not all fit: show the "slide to read the rest" strip
   }, back:function(){ EL.show('title'); }};
 
   // ---------------- phones as controllers: join with a code, and pick buttons or tilt
