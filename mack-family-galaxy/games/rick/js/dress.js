@@ -51,11 +51,13 @@
       around(big.length, 5, 15, function (x, z, i) { const b = big[i]; put(b[0], x, fy + 0.02, z, b[1]); });
       around(14, 3, 20, function (x, z) { put("stickynote", x, fy + 0.03, z, 0.8 + rnd() * 0.8); });
       around(10, 16, 30, function (x, z, i) { put(["books", "mug", "brushcup", "lamp"][i % 4], x, fy, z, 2.2 + rnd()); });
+      sprinkle("paintsplat", 0.08, 0.22, 0.42);      // little paint drips on the paper itself
       cutouts(["ds-books", "ds-plant", "ds-brushes", "ds-clock", "ds-tape", "ds-figure", "ds-glue", "ds-frame"], 8, 9, 20, 9, fy);
     } else if (th === "scrap") {      // decks floating in the scrapyard: rocks, wrecks, planets
       around(26, 10, 46, function (x, z, i) { put(i % 3 ? "asteroid" : "junk", x, -10 + rnd() * 22, z, 1.2 + rnd() * 3.2); });
       around(8, 0.4, 0.8, function (x, z) { put("girder", x, -0.9, z, 0.9, Math.atan2(x - cx, z - cz)); });
       around(7, 3.5, 7, function (x, z, i) { const y = -1.5 + rnd() * 1.5; put("crate", x, y, z, 0.9 + rnd() * 0.5); if (i % 2) put("crate", x + 1.3, y + 0.4, z + 0.6, 0.7); else put(i % 4 ? "beacon" : "dish", x, y + 1.3, z, 1); });
+      sprinkle("pebbles", 0.14, 0.8, 1.5);      // loose bolts and grit on the deck plates
       put("hulk", cx - 34, -6, z0 - 42, 2.4, 0.7); put("hulk", x1 + 46, 4, cz - 10, 1.7, 2.4);
       far("sp-planet", 64, cx - 60, 6, z0 - 190); far("sp-planet2", 40, x1 + 150, 30, cz - 40); far("sp-moon", 17, cx + 46, 30, z0 - 150);
     } else if (th === "kingdom") {    // Inkmoor: flowers in the grass, islands of pines and cottages in the lake
@@ -86,7 +88,7 @@
       sprinkle("stickynote", 0.05, 0.3, 0.5);
     }
     const mesh = G3.merge(items); scene.add(mesh);
-    return { n: items.length };
+    return { n: items.length, items: items };
   };
 
   /* ---------- the driving levels: a strip of scenery that rolls past, baked into one mesh and drawn twice ---------- */

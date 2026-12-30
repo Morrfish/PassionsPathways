@@ -17,6 +17,9 @@
     try { renderer = new T.WebGLRenderer({ canvas: canvas, antialias: !R.isTouch, powerPreference: "high-performance" }); } catch (e) { return false; }
     G3.renderer = renderer; renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, R.isTouch ? 1.5 : 2));
     renderer.autoClear = false;
+    // soft sun shadows on computers; phones and tablets keep the cheap round blob shadows only
+    G3.shadows = !R.isTouch && !R.q.get("noshadow") || !!R.q.get("shadow");
+    if (G3.shadows) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; }
     litMat = new T.MeshLambertMaterial({ vertexColors: true }); glowMat = new T.MeshBasicMaterial({ vertexColors: true });
     G3.litMat = litMat; G3.glowMat = glowMat;
     if (renderer.capabilities.isWebGL2 && T.DataArrayTexture) {
@@ -30,9 +33,14 @@
       loadLayers();
     }
     shadowGeo = new T.CircleGeometry(0.5, 16); shadowGeo.rotateX(-Math.PI / 2);
-    shadowMat = new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28, depthWrite: false });
+    shadowMat = new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: G3.shadows ? 0.2 : 0.3, depthWrite: false, map: blobTex() });
     return true;
   };
+  function blobTex() {          // a soft round shadow: dark in the middle, fading out
+    const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"), gr = g.createRadialGradient(32, 32, 4, 32, 32, 31);
+    gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.55, "rgba(255,255,255,.75)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    const t = new T.CanvasTexture(c); return t;
+  }
   function loadLayers() {        // tex/prop-layers: 4 x 4 grey tiles of 256 px -> one 16-layer texture
     const key = "tex/prop-layers"; if ((window.RICK_HAVE || []).indexOf(key) < 0) return;
     const im = new Image();
@@ -84,10 +92,61 @@
     if (m._users) m._users.push(s);
     return s;
   };
-  G3.shadow = function (r) { const m = new T.Mesh(shadowGeo, shadowMat); m.scale.setScalar((r || 0.5) * 2); m.renderOrder = 1; return m; };
-  G3.lights = function (scene, sky, ground, sun) {
-    scene.add(new T.HemisphereLight(sky || 0xffffff, ground || 0x8a7a66, 1.5));
-    const d = new T.DirectionalLight(sun || 0xffffff, 1.6); d.position.set(6, 12, 8); scene.add(d); return d;
+  G3.shadow = function (r) { const m = new T.Mesh(shadowGeo, shadowMat); m.scale.setScalar((r || 0.5) * 2.5); m.renderOrder = 1; return m; };
+  // sky light from above, bounce light from the ground, one warm key light (the sun or the desk lamp) and a
+  // soft cool fill from the other side so the shaded faces keep their colour
+  const SUN = T ? new T.Vector3(7, 13, 6) : null;
+  G3.lights = function (scene, sky, ground, sun, opt) {
+    opt = opt || {};
+    scene.add(new T.HemisphereLight(sky || 0xffffff, ground || 0x8a7a66, opt.amb != null ? opt.amb : 0.95));
+    const d = new T.DirectionalLight(sun || 0xfff2dc, opt.key != null ? opt.key : 2.45); d.position.copy(SUN); scene.add(d); scene.add(d.target);
+    const f = new T.DirectionalLight(opt.fill || 0xa8c4ff, 0.4); f.position.set(-8, 5, -7); scene.add(f);
+    if (G3.shadows && opt.shadow !== false) {
+      const r = opt.range || 24; d.castShadow = true; d.shadow.mapSize.set(2048, 2048);
+      const c = d.shadow.camera; c.left = -r; c.right = r; c.top = r; c.bottom = -r; c.near = 1; c.far = 80; c.updateProjectionMatrix();
+      d.shadow.bias = -0.0006; d.shadow.normalBias = 0.05; d.shadow.radius = 2.5;
+    }
+    scene.userData.sun = d; return d;
+  };
+  // keep the sun's shadow box around the place the camera looks at
+  G3.sunAt = function (scene, x, y, z) { const d = scene.userData.sun; if (!d) return; d.target.position.set(x, y, z); d.position.set(x + SUN.x * 2, y + SUN.y * 2, z + SUN.z * 2); };
+  // let an object cast and take sun shadows (does nothing on phones)
+  G3.shade = function (o, cast, take) {
+    if (!G3.shadows || !o) return o;
+    o.traverse(function (m) { if (!m.isMesh || m.isSprite) return; const mt = m.material; if (mt && (mt.transparent || mt.isMeshBasicMaterial)) return; if (cast !== false) m.castShadow = true; if (take !== false) m.receiveShadow = true; });
+    return o;
+  };
+  // sky colour, horizon haze and fog in one call: far things fade into the haze colour
+  G3.haze = function (scene, color, near, far) { scene.fog = new T.Fog(color, near, far); };
+
+  /* ---------- little puffs: dust, sparkles, splashes. All of a level's puffs are ONE draw call. ---------- */
+  G3.puffs = function (scene, max) {
+    max = max || 120;
+    const geo = new T.IcosahedronGeometry(1, 0), mat = new T.MeshBasicMaterial({ transparent: true, opacity: 0.92, depthWrite: false });
+    const im = new T.InstancedMesh(geo, mat, max), list = [], col = new T.Color(), o = new T.Object3D();
+    im.count = 0; im.frustumCulled = false; im.renderOrder = 2; im.setColorAt(0, col.set(0xffffff)); scene.add(im);
+    return {
+      mesh: im,
+      // add(x, y, z, colour, how many, { sp: speed, up: lift, g: gravity, life, size, spread })
+      add: function (x, y, z, c, n, q) {
+        q = q || {}; const sp = q.sp != null ? q.sp : 3, up = q.up != null ? q.up : 4, sprd = q.spread || 0;
+        for (let i = 0; i < (n || 6); i++) {
+          if (list.length >= max) list.shift();
+          list.push({ x: x + R.rand(-sprd, sprd), y: y, z: z + R.rand(-sprd, sprd), vx: R.rand(-sp, sp), vy: q.ball ? R.rand(-sp, sp) : q.flat ? R.rand(0.2, up) : R.rand(up * 0.35, up), vz: R.rand(-sp, sp), t: 0, life: (q.life || 0.5) * R.rand(0.75, 1.15), g: q.g != null ? q.g : 12, s: (q.size || 0.16) * R.rand(0.7, 1.25), c: c });
+        }
+      },
+      step: function (dt, dz) {
+        let n = 0;
+        for (let i = 0; i < list.length; i++) {
+          const p = list[i]; p.t += dt; if (p.t >= p.life) continue;
+          p.vy -= p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt + (dz || 0);
+          const k = p.t / p.life, s = p.s * (k < 0.15 ? 0.5 + k / 0.3 : 1 - (k - 0.15) / 0.85 * 0.9);
+          o.position.set(p.x, p.y, p.z); o.scale.setScalar(s); o.rotation.set(p.t * 5, p.t * 3, 0); o.updateMatrix(); im.setMatrixAt(n, o.matrix); im.setColorAt(n, col.set(p.c)); list[n++] = p;
+        }
+        list.length = n; im.count = n;
+        if (n) { im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; }
+      }
+    };
   };
 
   /* ---------- a tiny .glb reader for the Blender props (flat colours become vertex colours) ---------- */
@@ -171,7 +230,7 @@
     if (G3.props[name]) o = G3.props[name].clone(true);
     else { o = new T.Mesh(new T.BoxGeometry(1, 1, 1), new T.MeshLambertMaterial({ color: 0xb08a5a })); o.position.y = 0.5; const g = new T.Group(); g.add(o); o = g; }
     o.position.set(0, 0, 0); if (scale) o.scale.setScalar(scale);
-    return o;
+    return G3.shade(o);
   };
   G3.part = (root, name) => root.getObjectByName(name);
   // many copies of one small prop as ONE draw call (two when it has glowing parts): list of [x, y, z, turn, size]
@@ -182,6 +241,7 @@
       if (!ch.isMesh) return; const im = new T.InstancedMesh(ch.geometry, ch.material, list.length);
       list.forEach(function (q, i) { dummy.position.set(q[0], q[1], q[2]); dummy.rotation.set(0, q[3] || 0, 0); dummy.scale.setScalar(q[4] || 1); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); });
       im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; grp.add(im);
+      if (G3.shadows && ch.material === litMat) { im.castShadow = true; im.receiveShadow = true; }
     });
     return grp;
   };
@@ -205,6 +265,7 @@
       if (!b.p.length) return; const g = new T.BufferGeometry();
       g.setAttribute("position", new T.Float32BufferAttribute(b.p, 3)); g.setAttribute("normal", new T.Float32BufferAttribute(b.n, 3)); g.setAttribute("color", new T.Float32BufferAttribute(b.c, 3)); g.setAttribute("puv", new T.Float32BufferAttribute(b.u, 3));
       const me = new T.Mesh(g, gi ? glowMat : litMat); me.userData.own = true; me.frustumCulled = false; grp.add(me);
+      if (G3.shadows && !gi) { me.castShadow = true; me.receiveShadow = true; }
     });
     return grp;
   };
@@ -278,13 +339,27 @@
     };
     return H;
   };
+  // the heroes' own material: the shared model's flat colours plus a soft light rim around the outline,
+  // so the two friends stand out from the ground and the scenery at any distance
+  G3.rim = { value: null };
+  function heroMat(tex) {
+    const m = new T.MeshLambertMaterial({ map: tex, alphaTest: 0.5 });
+    if (!G3.rim.value) G3.rim.value = new T.Color(0xfff3d0);
+    m.onBeforeCompile = function (sh) {
+      sh.uniforms.rimCol = G3.rim;
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec3 rimCol;")
+        .replace("#include <opaque_fragment>", "float rimK = 1.0 - clamp(dot(normalize(vViewPosition), normalize(normal)), 0.0, 1.0);\noutgoingLight += rimCol * (rimK * rimK * rimK) * 0.55;\n#include <opaque_fragment>");
+    };
+    m.customProgramCacheKey = function () { return "rickhero"; };
+    return m;
+  }
   function loadPeople() {
     return new Promise(function (res) {
       const done = () => res(); let left = 2;
       const go = function () {
         const MM = window.MackModels; if (!MM || !MM.load) return done();
         ["rick", "courtnee"].forEach(function (id) {
-          let p; try { p = MM.load(id, { base: "../../models/" }); } catch (e) { p = Promise.reject(e); }
+          let p; try { p = MM.load(id, { base: "../../models/", makeMaterial: heroMat, castShadow: G3.shadows }); } catch (e) { p = Promise.reject(e); }
           Promise.resolve(p).then(m => { if (m && m.root) G3.people[id] = m; }).catch(function () { }).then(() => { if (--left === 0) done(); });
         });
       };
