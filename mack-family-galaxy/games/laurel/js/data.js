@@ -54,7 +54,7 @@
     [11, [330, 172], [200, 142], [90, 118], [0, 112], [-75, 110], [-140, 95], [-205, 78], [-250, 20], [-330, -40], [-460, -92], [-640, -140], [-800, -170]],
     [13, [-40, -660], [-85, -540], [-95, -446], [-112, -380], [-170, -305], [-245, -268]]
   ];
-  OHIO.lakes = [[-150, -128, 34, 24], [-205, 84, 12, 9]];
+  OHIO.lakes = [[-150, -128, 34, 24], [-210, 82, 10, 9]];      // the second one is the pool at the falls: keep it clear of the gravel lane (x about -187)
   // towns: name, centre, radius (used for the map label, traffic and to keep corn fields out)
   OHIO.towns = [
     { id: "cedarville", name: "Cedarville", x: 0, z: 0, r: 190 }, { id: "clifton", name: "Clifton", x: -30, z: -460, r: 90 }, { id: "ys", name: "Yellow Springs", x: -425, z: -470, r: 140 },
@@ -80,7 +80,8 @@
     ["c22", "e1", "L", ["@high"], { setback: 8, align: "end" }], ["c21", "ne1", "R", ["@fields"], { setback: 2, align: "end" }],
     ["e2", "hm", "L", ["@home"], { setback: 26, align: "end" }],
     ["s1", "g", "L", ["@garage"], { setback: 20, align: "end" }],
-    ["w1", "rv", "R", ["@falls"], { align: "end", setback: 4 }],
+    // the falls cabin stands on the LEFT of the lane: on the right the lane and the Xenia road are too close together, and it sat in the road
+    ["w1", "rv", "L", ["@falls"], { align: "end", setback: 4 }],
     // Clifton
     ["CL", "cl2", "R", ["@mill"], { setback: 4 }], ["CL", "cl2", "L", ["house", "shop", "house"]], ["n2", "CL", "R", ["house", "house"], { align: "end" }], ["n2", "CL", "L", ["house", "church"], { align: "end" }],
     // Yellow Springs
@@ -97,11 +98,11 @@
     ["x10", "XC", "R", ["shop", "shop-tall"]], ["XC", "x12", "L", ["shop-tall", "shop"]], ["x00", "x01", "R", ["house", "house", "house"]], ["x01", "x02", "R", ["house", "house", "house"]],
     ["x20", "xe", "L", ["house", "house"]], ["xe", "x22", "L", ["house", "house"]],
     // Beavercreek
-    ["b3", "b4", "R", ["@mall"], { setback: 34 }], ["b5", "BC", "L", ["@bigbox", "bigbox"], { setback: 24 }], ["BC", "b3", "R", ["@cakeshop", "shop-wide"], { setback: 4 }],
+    ["b3", "b4", "R", ["@mall"], { setback: 34 }], ["b5", "BC", "L", ["@bigbox"], { setback: 24 }], ["BC", "b3", "R", ["@cakeshop", "shop-wide"], { setback: 4 }],
     ["b2", "BC", "R", ["bigbox"], { setback: 26, align: "end" }], ["b4", "b5", "L", ["office", "office"], { setback: 10 }], ["BC", "b3", "L", ["office", "shop-wide", "office"], { setback: 8 }],
     // Jamestown and South Charleston
     ["J", "j2", "R", ["shop", "@jstadium"], { setback: 4 }], ["J", "j2", "L", ["house", "shop", "house", "house"]], ["s2", "J", "R", ["house", "house"], { align: "end" }],
-    ["SC", "sc0", "L", ["shop", "@scgym"], { setback: 4 }], ["SC", "sc0", "R", ["house", "shop", "house"]], ["ne3", "SC", "L", ["house", "house"], { align: "end" }]
+    ["SC", "sc0", "L", ["shop", "@scgym"], { setback: 4, align: "end" }], ["SC", "sc0", "R", ["house", "shop", "house"]], ["ne3", "SC", "L", ["house", "house"], { align: "end" }]
   ];
   // places you can pick people up at and drop them off at
   LT.PLACES = {
@@ -203,8 +204,8 @@
   SPACE.rows = [
     ["mc", "m0", "R", ["@moonschool"], { setback: 8, align: "center" }], ["mc", "m2", "R", ["@moonhome"], { setback: 10, align: "center" }],
     ["mc", "m6", "R", ["@moongarage"], { setback: 12, align: "center" }], ["mc", "m4", "R", ["house", "house"], { setback: 6 }], ["mc", "m4", "L", ["house", "barn"], { setback: 8 }],
-    ["a2", "AF", "R", ["@asteroid"], { align: "end", setback: 4 }], ["s2", "SM", "L", ["@spacemall"], { align: "end", setback: 18 }],
-    ["d1", "DN", "R", ["@diner"], { align: "end", setback: 6 }], ["k1", "CM", "L", ["@comet"], { align: "end", setback: 6 }], ["h4", "RS", "R", ["@ring"], { align: "end", setback: 6 }]
+    ["a2", "AF", "L", ["@asteroid"], { align: "end", setback: 4 }], ["s2", "SM", "R", ["@spacemall"], { align: "end", setback: 18 }],
+    ["d1", "DN", "R", ["@diner"], { align: "end", setback: 6 }], ["k1", "CM", "L", ["@comet"], { align: "center", setback: 6 }], ["h4", "RS", "R", ["@ring"], { align: "end", setback: 6 }]
   ];
   SPACE.scenery = [["blackhole", 0, 480, 0, 70], ["asteroid", 150, -260, 0, 14], ["asteroid", -160, 300, 40, 18], ["asteroid", 330, 330, 80, 22], ["asteroid", -330, -60, 10, 12], ["asteroid", 520, -120, 0, 16],
     ["asteroid", -560, 330, 0, 20], ["asteroid", 120, 320, 0, 9], ["asteroid", -100, -420, 0, 15], ["woodramp", 0, 200, 0, 1], ["woodramp", 245, -180, 310, 1], ["hayramp", -250, 64, 100, 1],
