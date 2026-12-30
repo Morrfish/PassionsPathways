@@ -123,6 +123,14 @@ html.turn .turnhint{display:inline-block}
 .vp .item{position:absolute;left:50%;top:3%;width:calc(var(--v)*17);height:calc(var(--v)*17);margin-left:calc(var(--v)*-8.5);border-radius:18%;background:rgba(0,0,0,.5);border:.25em solid #9dff3b;pointer-events:auto;padding:0;display:flex;align-items:center;justify-content:center}
 .vp .item img{width:86%;height:86%;object-fit:contain;display:none;pointer-events:none}
 .vp .item b{position:absolute;right:-.3em;bottom:-.3em;background:#6a2fc0;border-radius:99px;font-size:calc(var(--v)*4);padding:0 .4em;display:none}
+.vp .item .dir{position:absolute;right:calc(var(--v)*-7.6);top:50%;width:calc(var(--v)*6.4);height:calc(var(--v)*6.4);margin-top:calc(var(--v)*-3.2);border-radius:50%;background:#14300a;border:.14em solid #9dff3b;display:none;text-decoration:none;pointer-events:none}
+.vp .item .dir:after{content:"";position:absolute;left:50%;top:50%;border:calc(var(--v)*1.5) solid transparent;margin-left:calc(var(--v)*-1.5)}
+.vp .item .dir.up,.vp .item .dir.dn{display:block}
+.vp .item .dir.up:after{border-bottom:calc(var(--v)*2.4) solid #9dff3b;border-top-width:0;margin-top:calc(var(--v)*-1.4)}
+.vp .item .dir.dn{background:#4a1a04;border-color:#ffa02e}
+.vp .item .dir.dn:after{border-top:calc(var(--v)*2.4) solid #ffa02e;border-bottom-width:0;margin-top:calc(var(--v)*-1)}
+.vp .lookb{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);white-space:nowrap;font-size:calc(var(--v)*4.6);font-weight:bold;letter-spacing:.06em;color:#fff;background:rgba(106,47,192,.9);border:.12em solid #ffd23a;border-radius:99px;padding:.12em .9em;display:none;text-shadow:0 1px 2px #000}
+.vp .lookb:before{content:"\25BC  "}
 .vp .item span{position:absolute;top:100%;left:-60%;right:-60%;text-align:center;font-size:calc(var(--v)*3.3);font-weight:bold;text-shadow:0 1px 3px #000,0 0 4px #000;margin-top:.2em}
 .vp .map{position:absolute;right:2.5%;top:16%;width:calc(var(--v)*30);height:calc(var(--v)*30);opacity:.92}
 .vp.small .map{top:4%}
@@ -158,6 +166,10 @@ html.turn .turnhint{display:inline-block}
 #tDrift{right:calc(var(--u)*4);bottom:calc(var(--u)*6);width:calc(var(--u)*22);height:calc(var(--u)*22)}
 #tItem{right:calc(var(--u)*28);bottom:calc(var(--u)*4);width:calc(var(--u)*17);height:calc(var(--u)*17);background:rgba(242,196,0,.82);color:#3a2a00}
 #tBrake{right:calc(var(--u)*6);bottom:calc(var(--u)*31);width:calc(var(--u)*14);height:calc(var(--u)*14);background:rgba(60,66,76,.8);font-size:calc(var(--u)*2.6)}
+#tLook{right:calc(var(--u)*21.5);bottom:calc(var(--u)*41);width:calc(var(--u)*11);height:calc(var(--u)*11);background:rgba(106,47,192,.82);font-size:calc(var(--u)*2.2);line-height:1.05;padding:0}
+#tItem:before,#tItem:after{content:"\25B2";position:absolute;left:0;right:0;top:4%;font-size:calc(var(--u)*2.2);opacity:.55;pointer-events:none}
+#tItem:after{content:"\25BC";top:auto;bottom:4%}
+#tItem[data-d="u"]:before,#tItem[data-d="d"]:after{opacity:1;color:#fff;text-shadow:0 0 4px #000;font-size:calc(var(--u)*3)}
 #tGas{right:calc(var(--u)*23);bottom:calc(var(--u)*24);width:calc(var(--u)*15);height:calc(var(--u)*15);background:rgba(47,150,60,.8);font-size:calc(var(--u)*2.8);display:none}
 /* builder */
 #builder{padding:calc(var(--u)*1.5)}
@@ -188,7 +200,7 @@ html.turn .turnhint{display:inline-block}
   <div id="hud"><div id="hudAll"></div></div>
   <div id="touch">
     <div id="steer"><div id="stick"><div id="knob"></div></div></div>
-    <button class="tb" id="tBrake">BRAKE</button><button class="tb" id="tGas">GAS</button><button class="tb" id="tItem">ITEM</button><button class="tb" id="tDrift">DRIFT<br>HOP</button>
+    <button class="tb" id="tBrake">BRAKE</button><button class="tb" id="tGas">GAS</button><button class="tb" id="tItem" aria-label="Item: tap to use, slide up to throw ahead, slide down to throw behind">ITEM</button><button class="tb" id="tLook" aria-label="Hold to look back">LOOK<br>BACK</button><button class="tb" id="tDrift">DRIFT<br>HOP</button>
   </div>
   <button id="pauseB" aria-label="Pause">II</button>
   <div id="ui"></div>
@@ -198,19 +210,19 @@ html.turn .turnhint{display:inline-block}
 <script src="three.min.js?v=1"></script>
 <script src="../../pad/host.js?v=5" data-game="Felix's Cosmic Kart Cup" data-layout="wheel" data-launcher="off" data-corner="br"></script>
 <script src="js/util.js?v=2"></script>
-<script src="js/data.js?v=2"></script>
+<script src="js/data.js?v=3"></script>
 <script src="js/track.js?v=3"></script>
 <script src="js/scenery.js?v=3"></script>
 <script src="../../models/mack-models.js?v=1"></script>
 <script>if(location.protocol==="file:")document.write('<script src="../../models/pack.js?v=1"><\/script>');</script>
 <script src="js/props.js?v=2"></script>
 <script src="js/models.js?v=4"></script>
-<script src="js/race.js?v=3"></script>
+<script src="js/race.js?v=4"></script>
 <script src="sprites/have.js?v=3"></script>
 <script src="tex/hooks.js?v=2"></script>
 <script>if(location.protocol==="file:")document.write('<script src="tex/pack.js?v=1"><\/script><script src="tex/pack2.js?v=2"><\/script>');</script>
-<script src="js/app.js?v=6"></script>
+<script src="js/app.js?v=7"></script>
 <script src="js/builder.js?v=1"></script>
-<script src="js/menus.js?v=4"></script>
+<script src="js/menus.js?v=5"></script>
 </body>
 </html>

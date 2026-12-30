@@ -243,8 +243,11 @@
   }
 
   // ---- help, options, pause
+  var WAYTIP = 'the arrow on the item shows where it will go. Hold Down (S, the down arrow, or the stick pulled back) as you use a Comet Ball, Space Squid or Goo Goggles to send it behind you. Press Q or the full stop key (or hold the stick up) to lob a Slime Puddle ahead. Touch: slide ITEM up or down.';
+  var LOOKTIP = 'hold R or C (arrow-key player: L or comma), Back on a controller, or LOOK BACK on a touch screen. An item used while you look back goes behind you.';
+  var PAUSETIP = FK.touch ? 'Look back: hold LOOK BACK. Items: slide the ITEM button up to throw ahead, or down to throw behind.' : 'Look back: hold R / C, or L / comma, or Back on a controller. Items: hold Down to throw behind, Q or full stop to lob a puddle ahead.';
   var help = A.addScreen('help', 'dim');
-  help.innerHTML = '<h2>How to play</h2><div id="help"><b>Drive:</b> on a phone the kart drives by itself. Slide the left pad to steer. On a keyboard use the arrow keys or WASD. A controller works too.<br><b>Drift:</b> hold DRIFT in a corner and steer. Sparks turn blue, then orange, then pink. Let go for a boost!<br><b>Items:</b> drive through a star box, then tap the item (keys: E or Enter, controller: X or LB). Each racer also has a special move. A Warp Gate jumps you ahead two places, and a Mini Black Hole drags the leader backwards!<br><b>Rocket start:</b> press the gas just as the countdown shows 1.<br><b>More players:</b> pick 2 to 4 players. Controllers first, then the keyboard: WASD + Left Shift + E, and arrows + Right Shift + Enter.<br><b>Look for:</b> one hidden gold token on every track. Tokens and cups unlock new kart parts.<br><b>Pause:</b> the II button, Esc, or Start.</div>';
+  help.innerHTML = '<h2>How to play</h2><div id="help"><b>Drive:</b> on a phone the kart drives by itself. Slide the left pad to steer. On a keyboard use the arrow keys or WASD. A controller works too.<br><b>Drift:</b> hold DRIFT in a corner and steer. Sparks turn blue, then orange, then pink. Let go for a boost!<br><b>Items:</b> drive through a star box, then tap the item (keys: E or Enter, controller: X or LB). Each racer also has a special move. A Warp Gate jumps you ahead two places, and a Mini Black Hole drags the leader backwards!<br><b>Throw ahead or behind:</b> ' + WAYTIP + '<br><b>Look back:</b> ' + LOOKTIP + '<br><b>Rocket start:</b> press the gas just as the countdown shows 1.<br><b>More players:</b> pick 2 to 4 players. Controllers first, then the keyboard: WASD + Left Shift + E, and arrows + Right Shift + Enter.<br><b>Look for:</b> one hidden gold token on every track. Tokens and cups unlock new kart parts.<br><b>Pause:</b> the II button, Esc, or Start.</div>';
   btn('Got it', 'btn go', function(){ A.show('title'); }, el('div', 'row', null, help)).setAttribute('data-back', '');
   var options = A.addScreen('options', 'dim'), pause = A.addScreen('pause', 'dim');
   function soundRows(parent){
@@ -273,7 +276,7 @@
       btn('Keep racing', 'btn go', function(){ A.pause(false); }, r).setAttribute('data-back', '');
       if(cfg.restart) btn('Start over', 'btn alt', function(){ cfg.restart(); }, r);
       btn(cfg.mode === 'test' ? 'Back to the builder' : 'Quit to menu', 'btn alt', function(){ A.stop(); (cfg.quit || toMenu)(); }, r);
-      soundRows(body); el('p', 'sub', BACK, body);
+      soundRows(body); el('p', 'sub', PAUSETIP, body); el('p', 'sub', BACK, body);
     }
     if(id !== 'garage' && id !== 'results') A.preview.show(false);
     showBase(id, keep);
@@ -295,6 +298,6 @@
 // ---- phones as controllers (pad/host.js): the wheel layout while racing, a menu pad the rest of the time
 if(window.MackPad) MackPad.init({
   playing:function(){ var A = FK.App, G = A.race; return !!(G && !A.paused && G.state !== 'done'); },
-  wheel:{gas:[7], brake:[6], buttons:[{b:5, label:'Drift', side:'l'}, {b:2, label:'Item', side:'r'}, {b:12, label:'Horn', side:'r'}]},
-  pad:{labels:{0:'Gas', 1:'Brake', 2:'Item', 3:'Drift', 5:'Drift', 4:'Item', 9:'Pause'}, extra:[{b:12, label:'Horn'}]}
+  wheel:{gas:[7], brake:[6], buttons:[{b:5, label:'Drift', side:'l'}, {b:8, label:'Look back', side:'l'}, {b:2, label:'Item', side:'r'}, {b:12, label:'Horn', side:'r'}, {b:11, label:'Throw ahead', side:'c'}]},
+  pad:{labels:{0:'Gas', 1:'Brake', 2:'Item', 3:'Drift', 5:'Drift', 4:'Item', 8:'Look back', 9:'Pause'}, extra:[{b:12, label:'Horn'}]}
 });

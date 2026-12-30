@@ -32,7 +32,7 @@
       var R = FK.racer(prof.racer), k = {i:slot, prof:prof, R:R, st:stats(R), human:o.pl ? o.pi : -1, name:R.name,
         x:0, y:0, z:0, h:0, va:0, speed:0, vy:0, air:false, idx:0, s:0, d:0, prog:0, lap:0, rank:slot + 1, finished:false, ftime:0, out:false,
         item:null, itemN:0, roll:0, drift:null, boost:0, spin:0, spinA:0, shrink:0, mega:0, shield:0, invuln:0, scramble:0, mud:0, magnet:0, fly:0, fall:0, dance:0, wallT:0, wrong:0, hop:0, scale:1,
-        inp:{steer:0, gas:0, brake:0, drift:0, item:0, horn:0}, balloons:3, coins:0, potato:false, pts:0, zone:null, rail:false, best:0, lapT:0, lapStart:0, gvy:0, tilt:0, stuck:0, noPass:0};
+        inp:{steer:0, gas:0, brake:0, drift:0, item:0, horn:0, dir:0, look:0}, balloons:3, coins:0, potato:false, pts:0, zone:null, rail:false, best:0, lapT:0, lapStart:0, gvy:0, tilt:0, stuck:0, noPass:0};
       k.model = FK.makeKart(prof, !o.pl || cfg.players.length > 2); G.scene.add(k.model.group);   // lighter racer models for computer karts and small split screens
       if(k.human < 0) k.ai = {lane:(Math.random()*2 - 1)*(tr.hw - 2.5), cur:0, t:Math.random()*3, skill:[1, 0.985, 0.97, 0.955, 0.94, 0.925, 0.91][slot % 7], mult:1, itemT:1 + Math.random()*3, tx:0, tz:0, rev:0};
       else { G.humans.push(k); if(cfg.players.length > 1 || G.battle){ var mk = new T.Mesh(FK.PRIM.cone, new T.MeshBasicMaterial({color:FK.PCOL[k.human]})); mk.scale.set(0.35, -0.7, 0.35); mk.position.y = k.model.top + 1.1; k.model.group.add(mk); } }
@@ -85,6 +85,8 @@
       if(cfg.ghost && cfg.ghost.d){ var gk = FK.makeKart(cfg.ghost.prof || G.karts[0].prof), gm = new T.MeshLambertMaterial({vertexColors:true, transparent:true, opacity:0.4, depthWrite:false}); gk.body.material = gm; FK.ghostRacer(gk, gm); gk.wheels.front.concat(gk.wheels.rear).forEach(function(wm){ wm.material = gm; }); if(gk.wheels.glow) gk.wheels.glow.forEach(function(h){ h.visible = false; }); gk.shadow.visible = false; G.scene.add(gk.group); G.ghost = {m:gk, d:cfg.ghost.d}; } }
     rankKarts(G);
     G.karts.forEach(function(k){ place(G, k, 0); });
+    G.aiAlt = {n:0, all:0};   // how often the computer racers threw something the other way (by item), for testing and tuning
+    if(FK.debug && /[?&]item=(\w+)/.test(location.search) && (FK.ITEMS[RegExp.$1])){ G.dbgItem = RegExp.$1; G.humans.forEach(function(k){ k.item = G.dbgItem; k.itemN = G.dbgItem === 'triple' ? 3 : 1; }); }   // testing: ?debug&item=comet hands the players that item (again each time it is used)
   };
 
   // testing: ?debug&race=..&kart=3&paint=ff0000&pattern=1&sticker=2 dresses the player's kart, &aikart=0 gives the
@@ -140,7 +142,19 @@
     else { var act = G.karts.filter(function(q){ return !q.out; }).length, f = act > 1 ? (k.rank - 1)/(act - 1) : 0.5; odds = FK.ITEM_ODDS[f < 0.2 ? 0 : f < 0.65 ? 1 : 2]; }
     var tot = 0, key; for(key in odds) tot += odds[key];
     var r = Math.random()*tot; for(key in odds){ r -= odds[key]; if(r <= 0) break; }
-    k.item = key; k.itemN = key === 'triple' ? 3 : 1;
+    k.item = key; k.itemN = key === 'triple' ? 3 : 1; k.altR = Math.random();
+  }
+  // Which way an item can go. 'f': normally ahead, hold BACK to send it behind. 'b': normally dropped behind, hold
+  // FORWARD to lob it ahead. '': one way only. A racer's special move follows what it throws.
+  function dirOf(k, it){
+    if(it === 'special'){ var id = k.R.id; return id === 'toaster' || id === 'sprinkles' ? 'f' : id === 'burrito' ? 'b' : ''; }
+    return (FK.ITEMS[it] && FK.ITEMS[it].dirs) || '';
+  }
+  FK.itemDirs = dirOf;
+  function behind(G, k){   // the racer one place behind (in a battle: the nearest rival at your back)
+    if(G.battle || G.tr.arena){ var best = null, bd = 1e9, any = null, ad = 1e9; G.karts.forEach(function(q){ if(q === k || q.out) return; var dx = q.x - k.x, dz = q.z - k.z, d = Math.hypot(dx, dz); if(d < ad){ ad = d; any = q; } if(dx*Math.sin(k.h) + dz*Math.cos(k.h) < 0 && d < bd){ bd = d; best = q; } }); return best || any; }
+    for(var r = k.rank; r < G.order.length; r++){ var q = G.order[r]; if(q && !q.out && !q.finished) return q; }
+    return null;
   }
   function ahead(G, k){   // the racer one place in front (or the nearest rival in a battle)
     if(G.battle || G.tr.arena){ var best = null, bd = 1e9; G.karts.forEach(function(q){ if(q === k || q.out) return; var d = Math.hypot(q.x - k.x, q.z - k.z); if(d < bd){ bd = d; best = q; } }); return best; }
@@ -149,17 +163,34 @@
   }
   function boost(k, t){ k.boost = Math.max(k.boost, t); near(k, 'boost'); }
   function throwThing(G, k, type, o){
-    var th = {type:type, owner:k, ttl:type === 'slime' ? 45 : type === 'squid' ? 9 : 3.4, arm:0.5, x:k.x, y:k.y, z:k.z, big:false, r:1.6};
+    var rev = !!(o && o.dir < 0) && type !== 'slime', lob = !!(o && o.dir > 0) && type === 'slime';   // rev: sent behind; lob: a puddle thrown ahead
+    var th = {type:type, owner:k, ttl:type === 'slime' ? 45 : type === 'squid' ? (rev ? 5 : 9) : (rev ? 2.6 : 3.4), arm:0.5, x:k.x, y:k.y, z:k.z, big:false, r:1.6};
     if(o) for(var key in o) th[key] = o[key];
+    th.rev = rev;
     var b = new FK.Batch();
     if(type === 'slime'){ var c1 = th.col || '#5dff3b', c2 = th.col ? '#ff8a5a' : '#b8ff8a'; b.cyl(1.4, 0.14, 0, 0.1, 0, c1).sph(0.7, 0.5, 0.16, 0.3, c1, 0.4, 1).sph(0.6, -0.6, 0.16, -0.3, c1, 0.4, 1).sph(0.5, 0.1, 0.16, -0.8, c1, 0.4, 1).sph(0.3, 0.2, 0.3, 0.2, c2, 0.5, 1, true).sph(0.2, -0.5, 0.28, 0.4, c2, 0.5, 1, true); }
     else if(type === 'comet'){ if(th.big){ b.box(2.6, 2.6, 0.7, 0, 1.5, 0, '#d9a45a').box(2.1, 2.1, 0.74, 0, 1.5, 0, '#f2d28a').box(0.8, 0.5, 0.78, 0, 1.6, 0, '#ffe066'); } else { b.sph(0.85, 0, 0.9, 0, '#5dd6ff', 1, 1).sph(0.5, 0.4, 1.3, 0.3, '#eaffff', 1, 1, true).sph(0.4, -0.5, 0.6, -0.3, '#2a8ae8', 1, 1, true).sph(0.35, 0.2, 0.5, 0.6, '#ffa02e', 1, 1, true).sph(0.3, -0.3, 1.4, -0.5, '#ffa02e', 1, 1, true); } }
     else { b.add('dome', 0.7, 0.9, 0.7, 0, 1.0, 0, '#b05cff').sph(0.16, -0.26, 1.3, 0.56, '#ffffff', 1, 0.6, true).sph(0.16, 0.26, 1.3, 0.56, '#ffffff', 1, 0.6, true).sph(0.08, -0.26, 1.3, 0.68, '#22262c', 1, 0.6, true).sph(0.08, 0.26, 1.3, 0.68, '#22262c', 1, 0.6, true); for(var ti = 0; ti < 6; ti++){ var ta = ti*PI/3; b.add('cyl6', 0.11, 0.9, 0.11, Math.sin(ta)*0.42, 0.55, Math.cos(ta)*0.42, ti % 2 ? '#8e3fe0' : '#c88aff', Math.cos(ta)*0.4, 0, -Math.sin(ta)*0.4); } }
     th.mesh = b.mesh(); G.scene.add(th.mesh);
     var tr = G.tr;
-    if(type === 'slime'){ var bx = k.x - Math.sin(k.h)*3.2, bz = k.z - Math.cos(k.h)*3.2; if(o && o.back) { bx -= Math.sin(k.h)*o.back; bz -= Math.cos(k.h)*o.back; } th.x = bx; th.z = bz; th.y = k.y; if(!tr.arena){ th.s = k.s - 3.2 - ((o && o.back) || 0); th.d = k.d + ((o && o.side) || 0); var q = tr.at(th.s, clamp(th.d, -tr.hw, tr.hw), 0.05, tmp); th.x = q.p.x; th.y = q.p.y; th.z = q.p.z; th.mesh.quaternion.setFromRotationMatrix(m4.makeBasis(q.n, q.u, q.t)); } }
-    else if(tr.arena){ th.h = k.h + ((o && o.spread) || 0); th.v = type === 'comet' ? 44 : 34; th.x += Math.sin(th.h)*3; th.z += Math.cos(th.h)*3; }
-    else { th.s = k.s + 3; th.d = clamp(k.d + ((o && o.side) || 0), -tr.hw + 1, tr.hw - 1); th.v = type === 'comet' ? Math.max(52, k.speed + 22)*(th.big ? 1.3 : 1) : Math.max(46, k.speed + 14); }
+    if(lob){
+      // lobbed ahead: it flies in an arc and lands on the road in front. Kind rule: the thrower cannot slip on it for the
+      // first few seconds, so there is time to drive past your own puddle.
+      var dist = 15 + Math.max(0, k.speed)*0.85 + ((o && o.back) || 0)*1.8, sd = (o && o.side) || 0;
+      th.fly = th.fly0 = 0.7; th.arm = th.fly + 3; th.x0 = k.x; th.y0 = k.y + 1.2; th.z0 = k.z;
+      if(!tr.arena){
+        var s2 = k.s + dist, g0 = 0, lq = tr.at(s2, 0, 0, tmp); while(tr.S[lq.i].rail && g0++ < 80){ s2 += 2.5; lq = tr.at(s2, 0, 0, tmp); }   // never onto the loop-the-loop
+        th.s = ((s2 % tr.L) + tr.L) % tr.L; th.d = clamp(k.d + sd, -tr.hw + 1.5, tr.hw - 1.5); lq = tr.at(th.s, th.d, 0.05, tmp);
+        th.tx = lq.p.x; th.ty = lq.p.y; th.tz = lq.p.z; th.q = new T.Quaternion().setFromRotationMatrix(m4.makeBasis(lq.n, lq.u, lq.t));
+      } else {
+        var def = tr.def, ax = k.x + Math.sin(k.h)*dist + Math.cos(k.h)*sd, az = k.z + Math.cos(k.h)*dist - Math.sin(k.h)*sd;
+        if(def.shape === 'round'){ var ar = Math.hypot(ax, az), al = def.r - 3; if(ar > al){ ax *= al/ar; az *= al/ar; } } else { ax = clamp(ax, -def.hx + 3, def.hx - 3); az = clamp(az, -def.hz + 3, def.hz - 3); }
+        th.tx = ax; th.ty = 0; th.tz = az;
+      }
+    }
+    else if(type === 'slime'){ var bx = k.x - Math.sin(k.h)*3.2, bz = k.z - Math.cos(k.h)*3.2; if(o && o.back) { bx -= Math.sin(k.h)*o.back; bz -= Math.cos(k.h)*o.back; } th.x = bx; th.z = bz; th.y = k.y; if(!tr.arena){ th.s = k.s - 3.2 - ((o && o.back) || 0); th.d = k.d + ((o && o.side) || 0); var q = tr.at(th.s, clamp(th.d, -tr.hw, tr.hw), 0.05, tmp); th.x = q.p.x; th.y = q.p.y; th.z = q.p.z; th.mesh.quaternion.setFromRotationMatrix(m4.makeBasis(q.n, q.u, q.t)); } }
+    else if(tr.arena){ th.h = k.h + ((o && o.spread) || 0) + (rev ? PI : 0); th.v = type === 'comet' ? 44 : 34; th.x += Math.sin(th.h)*3; th.z += Math.cos(th.h)*3; }
+    else { th.s = k.s + (rev ? -3 : 3); th.d = clamp(k.d + ((o && o.side) || 0), -tr.hw + 1, tr.hw - 1); th.v = rev ? (type === 'comet' ? -30*(th.big ? 1.3 : 1) : -22) : type === 'comet' ? Math.max(52, k.speed + 22)*(th.big ? 1.3 : 1) : Math.max(46, k.speed + 14); }   // sent behind, it rolls back down the road towards whoever is chasing
     th.mesh.position.set(th.x, th.y, th.z); G.things.push(th); near(k, 'throw_');
     return th;
   }
@@ -169,27 +200,28 @@
   }
   function nearHuman(G, x, z, r){ for(var i = 0; i < G.humans.length; i++){ var h = G.humans[i]; if(Math.hypot(h.x - x, h.z - z) < r) return true; } return false; }
 
-  function useItem(G, k){
+  // dir: 1 = ahead, -1 = behind, 0 or nothing = the item's usual way. Only the items dirOf() names care.
+  function useItem(G, k, dir){
     var it = k.item; if(!it || k.roll > 0 || k.spin > 0 || k.fall > 0 || G.state !== 'run') return;
-    var tgt, used = true;
+    var tgt, used = true, two = dirOf(k, it), d = !two ? 0 : dir > 0 ? 1 : dir < 0 ? -1 : two === 'f' ? 1 : -1;
     if(it === 'fizz') boost(k, 1.5);
     else if(it === 'triple'){ boost(k, 1.3); k.itemN--; if(k.itemN > 0) used = false; }
-    else if(it === 'comet') throwThing(G, k, 'comet');
-    else if(it === 'slime') throwThing(G, k, 'slime');
-    else if(it === 'squid') throwThing(G, k, 'squid', {target:ahead(G, k)});
-    else if(it === 'goggles') splat(G, k, 'goo');
+    else if(it === 'comet') throwThing(G, k, 'comet', {dir:d});
+    else if(it === 'slime') throwThing(G, k, 'slime', {dir:d});
+    else if(it === 'squid') throwThing(G, k, 'squid', {target:d < 0 ? behind(G, k) : ahead(G, k), dir:d});
+    else if(it === 'goggles') splat(G, k, 'goo', d < 0);
     else if(it === 'shield'){ k.shield = 14; near(k, 'shield'); }
     else if(it === 'shrink'){ near(k, 'sneeze'); if(k.human >= 0 || nearHuman(G, k.x, k.z, 200)) G.flash = 0.25; G.karts.forEach(function(q){ if(q === k || q.out || q.finished) return; if(!G.battle && q.rank > k.rank) return; if(q.mega > 0 || q.invuln > 0) return; if(q.shield > 0){ q.shield = 0; return; } q.shrink = 5; say(G, q, 'Zapped by a Shrink Ray!', 'bad'); }); }
     else if(it === 'gummy'){ k.mega = 7; k.shrink = 0; near(k, 'grow'); }
     else if(it === 'tractor'){ tgt = ahead(G, k); if(tgt){ k.magnet = 3.2; k.magT = tgt; near(k, 'shield'); } else boost(k, 1.2); }
     else if(it === 'blackhole') blackHole(G, k);
     else if(it === 'warp') warpGate(G, k);
-    else if(it === 'special') special(G, k);
+    else if(it === 'special') special(G, k, d);
     if(used){ k.item = null; k.itemN = 0; }
   }
-  function splat(G, k, kind){
+  function splat(G, k, kind, back){   // back: the three racers behind instead of the three ahead
     near(k, 'splat'); var n = 0;
-    G.karts.forEach(function(q){ if(q === k || q.out || q.finished) return; if(!G.battle && (q.rank > k.rank || q.rank < k.rank - 3)) return; if(q.shield > 0){ q.shield = 0; return; } q.mud = 4.5; q.mudKind = kind; n++; sfx(q, 'splat'); say(G, q, kind === 'goo' ? 'Goo on your goggles!' : 'Glitter everywhere!', 'bad'); });
+    G.karts.forEach(function(q){ if(q === k || q.out || q.finished) return; if(!G.battle && (back ? (q.rank < k.rank || q.rank > k.rank + 3) : (q.rank > k.rank || q.rank < k.rank - 3))) return; if(q.shield > 0){ q.shield = 0; return; } q.mud = 4.5; q.mudKind = kind; n++; sfx(q, 'splat'); say(G, q, kind === 'goo' ? 'Goo on your goggles!' : 'Glitter everywhere!', 'bad'); });
     if(!n) boost(k, 0.8);
   }
   // jump a kart forward along the road by dist (keeps its lane)
@@ -221,7 +253,7 @@
     if(G.battle === 'balloon') loseBalloon(G, t);
   }
   var COSN = 0;
-  function special(G, k){
+  function special(G, k, dir){
     var id = k.R.id, t = ahead(G, k), i;
     say(G, k, k.R.sp + '!', 'good', 'happy');
     if(id === 'felix'){ k.frenzy = 2; boost(k, 1.0); poof(G, k.x, k.y, k.z, 5, '#9dff3b'); }
@@ -241,13 +273,13 @@
       } else if(t && G.tr.arena){ var ox = k.x, oz = k.z; k.x = t.x; k.z = t.z; t.x = ox; t.z = oz; poof(G, k.x, k.y, k.z, 7, '#e8e0d0'); poof(G, t.x, t.y, t.z, 7, '#e8e0d0'); k.invuln = 1.5; say(G, t, 'Uncle Courtnee swapped places with you!', 'bad'); }
       else boost(k, 2);
     }
-    else if(id === 'burrito'){ for(i = 0; i < 3; i++) throwThing(G, k, 'slime', {back:i*2.5, side:(i - 1)*3, col:'#d8281e'}); }
+    else if(id === 'burrito'){ for(i = 0; i < 3; i++) throwThing(G, k, 'slime', {back:i*2.5, side:(i - 1)*3, col:'#d8281e', dir:dir}); }
     else if(id === 'turtle'){ k.fly = 3.2; boost(k, 3.2); }
     else if(id === 'yeti'){ poof(G, k.x, k.y, k.z, 13, '#9fe0ff'); near(k, 'stomp'); G.karts.forEach(function(q){ if(q !== k && Math.hypot(q.x - k.x, q.z - k.z) < 14 && Math.abs(q.y - k.y) < 5) hit(G, q, 'stomp', k); }); }
-    else if(id === 'sprinkles'){ var targets = G.karts.filter(function(q){ return q !== k && !q.out && !q.finished && (G.battle || q.rank < k.rank); }).sort(function(a, b){ return b.rank - a.rank; }); for(i = 0; i < 3; i++) throwThing(G, k, 'squid', {target:targets[i % Math.max(1, targets.length)] || null, side:(i - 1)*2.5, spread:(i - 1)*0.4}); }
+    else if(id === 'sprinkles'){ var bk = dir < 0, targets = G.karts.filter(function(q){ return q !== k && !q.out && !q.finished && (G.battle || (bk ? q.rank > k.rank : q.rank < k.rank)); }).sort(function(a, b){ return bk ? a.rank - b.rank : b.rank - a.rank; }); for(i = 0; i < 3; i++) throwThing(G, k, 'squid', {target:targets[i % Math.max(1, targets.length)] || null, side:(i - 1)*2.5, spread:(i - 1)*0.4, dir:dir}); }
     else if(id === 'moo'){ if(G.tr.arena || k.rail){ k.invuln = 2; boost(k, 2); } else jumpAhead(G, k, 42, '#bfe6ff'); near(k, 'warp'); }
     else if(id === 'lizard'){ if(t){ k.magnet = 3.2; k.magT = t; t.speed *= 0.6; say(G, t, 'Roped by Wizard Lizard!', 'bad'); } boost(k, 2); }
-    else if(id === 'toaster') throwThing(G, k, 'comet', {big:true});
+    else if(id === 'toaster') throwThing(G, k, 'comet', {big:true, dir:dir});
     else { poof(G, k.x, k.y, k.z, 9, '#9dff3b'); G.karts.forEach(function(q){ if(q !== k && Math.hypot(q.x - k.x, q.z - k.z) < 10 && Math.abs(q.y - k.y) < 5) hit(G, q, 'spin', k); }); boost(k, 1.6); }
   }
   function tr_sync(G, k){ G.tr.locate(k.x, k.z, k.idx, loc, 6); k.s = loc.s; k.d = loc.d; k.idx = loc.i; }
@@ -293,11 +325,28 @@
     // rubber band against the leading player
     if(G.humans.length && !k.autoH){ var hp = -1e9; G.humans.forEach(function(h){ if(!h.out && h.prog > hp) hp = h.prog; }); var gap = k.prog - hp; a.mult = a.skill*G.cls.ai*(gap > 60 ? 0.93 : gap > 25 ? 0.97 : gap < -90 ? 1.07 : gap < -35 ? 1.03 : 1); } else a.mult = k.autoH ? 0.9 : a.skill*G.cls.ai;
     // items
-    if(k.item && k.roll <= 0 && !k.autoH){ a.itemT -= dt; if(a.itemT <= 0){ var it = k.item, ok = true, t = ahead(G, k);
+    if(k.item && k.roll <= 0 && !k.autoH){ a.itemT -= dt; if(a.itemT <= 0){ var it = k.item, ok = true, t = ahead(G, k), dir = 0;
       if(it === 'comet' || it === 'squid' || it === 'tractor') ok = !!t && Math.abs(t.prog - k.prog) < 70;
       else if(it === 'warp' || it === 'blackhole') ok = k.rank > 1 && !k.rail;
       else if(it === 'fizz' || it === 'triple') ok = mc < 0.02;
-      if(ok){ useItem(G, k); a.itemT = k.item ? 0.8 : 1.5 + Math.random()*4; } else a.itemT = 0.5; } }
+      dir = aiDir(G, k, it, t); if(dir) ok = true;
+      if(ok){ useItem(G, k, dir); G.aiAlt.all++; if(dir){ G.aiAlt.n++; G.aiAlt[it + (dir < 0 ? ':back' : ':ahead')] = (G.aiAlt[it + (dir < 0 ? ':back' : ':ahead')] || 0) + 1; } a.itemT = k.item ? 0.8 : 1.5 + Math.random()*4; } else a.itemT = 0.5; } }
+  }
+  // Should a computer racer throw this item the other way? Returns -1 (behind), 1 (ahead) or 0 (the usual way).
+  // Each item gets one roll of the dice (k.altR) when it is picked up: on Easy the answer is nearly always "the usual
+  // way", and on Easy it is never aimed at a player.
+  function aiDir(G, k, it, t){
+    var two = dirOf(k, it); if(!two) return 0;
+    var ci = G.cfg.cls == null ? 1 : G.cfg.cls; if(!(k.altR < [0.12, 0.55, 0.8][ci])) return 0;
+    var b = behind(G, k), gb = b ? k.prog - b.prog : 1e9, gf = t ? t.prog - k.prog : 1e9;
+    if(two === 'f'){   // normally goes ahead: turn it round when someone is close behind and nobody is in reach in front
+      if(!b || (ci === 0 && b.human >= 0)) return 0;
+      var roll = it === 'comet' || (it === 'special' && k.R.id === 'toaster');
+      if(roll) return gb < 30 && Math.abs(b.d - k.d) < 5.5 && (gf > 55 || gb < 14) ? -1 : 0;
+      return gb < 50 && gf > 55 ? -1 : 0;
+    }
+    if(!t || (ci === 0 && t.human >= 0)) return 0;   // normally dropped behind: lob it ahead when someone is just in front
+    return gf > 12 && gf < 40 && Math.abs(t.d - k.d) < 7 && !k.rail ? 1 : 0;
   }
   function aiBattle(G, k, dt){
     var tr = G.tr, a = k.ai, inp = k.inp, tx = 0, tz = 0, best = 1e9, i, flee = false;
@@ -315,7 +364,8 @@
     if(Math.abs(k.speed) < 2 && G.state === 'run' && k.spin <= 0) k.stuck += dt; else k.stuck = Math.max(0, k.stuck - dt);
     if(k.stuck > 0.8 && a.rev <= 0) a.rev = 0.8;
     if(a.rev > 0){ a.rev -= dt; inp.gas = 0; inp.brake = 1; inp.steer = 1; if(a.rev <= 0) k.stuck = 0; }
-    if(k.item && k.roll <= 0){ a.itemT -= dt; if(a.itemT <= 0){ var it = k.item, ok = true; if(it === 'comet' || it === 'squid' || it === 'special') ok = best < 45 && Math.abs(diff) < 0.5; if(ok){ useItem(G, k); a.itemT = 1 + Math.random()*2.5; } else a.itemT = 0.3; } }
+    if(k.item && k.roll <= 0){ a.itemT -= dt; if(a.itemT <= 0){ var it = k.item, ok = true; if(it === 'comet' || it === 'squid' || it === 'special') ok = best < 45 && Math.abs(diff) < 0.5; var bd = 0, bci = G.cfg.cls == null ? 1 : G.cfg.cls; if(!ok && dirOf(k, it) === 'f' && best < 30 && Math.abs(diff) > 2.6 && k.altR < [0.12, 0.55, 0.8][bci]){ ok = true; bd = -1; G.aiAlt.n++; G.aiAlt[it + ':back'] = (G.aiAlt[it + ':back'] || 0) + 1; }   // the rival it is hunting is right behind: throw it backwards
+      if(ok){ useItem(G, k, bd); G.aiAlt.all++; a.itemT = 1 + Math.random()*2.5; } else a.itemT = 0.3; } }
   }
 
   // ---------------------------------------------------------------- one kart, one step
@@ -336,6 +386,7 @@
   function stepKart(G, k, dt){
     var tr = G.tr, inp = k.inp, st = k.st, i;
     if(k.out) return;
+    var wantItem = k.human >= 0 && inp.item;
     if(k.human < 0 || k.autoH) aiDrive(G, k, dt);
     ['boost', 'spin', 'shrink', 'mega', 'shield', 'invuln', 'scramble', 'mud', 'magnet', 'fly', 'dance', 'wallT', 'hop', 'noPass', 'heroT', 'hole', 'cosT', 'lavaT'].forEach(function(key){ if(k[key] > 0) k[key] = Math.max(0, k[key] - dt); });
     if(k.frenzy > 0 && k.boost <= 0 && k.spin <= 0){ k.frenzy--; boost(k, 1.0); poof(G, k.x, k.y, k.z, 4, '#ff7a1a'); }
@@ -344,7 +395,8 @@
     var run = G.state === 'run', steer = run ? inp.steer : 0, gas = run ? inp.gas : 0, brake = run ? inp.brake : 0;
     if(k.scramble > 0) steer = -steer;
     if(k.spin > 0 || k.dance > 0){ gas = 0; steer = k.dance > 0 ? Math.sin(G.time*12)*0.8 : 0; brake = 0; k.spinA += dt*14; }
-    if(inp.item && k.human >= 0 && !k.autoH) useItem(G, k);
+    if(wantItem && (!k.autoH || (FK.debug && !k.finished))) useItem(G, k, inp.dir || (inp.look ? -1 : 0));   // looking back, an item goes behind unless FORWARD is held (testing: the item button still works while the auto-driver steers)
+    if(G.dbgItem && k.human >= 0 && !k.item && k.roll <= 0 && !k.finished){ k.item = G.dbgItem; k.itemN = G.dbgItem === 'triple' ? 3 : 1; }
     if(inp.horn && k.human >= 0) FK.sfx('horn' + (k.prof.horn || 0));
     // speed
     var vmax = VMAX*G.cls.v*st.top*(k.ai && (k.human < 0 || k.autoH) ? k.ai.mult : 1);
@@ -537,7 +589,11 @@
     // thrown things
     for(i = G.things.length - 1; i >= 0; i--){
       var th = G.things[i], dead = false; th.ttl -= dt; th.arm -= dt;
-      if(th.type === 'slime'){
+      if(th.type === 'slime' && th.fly > 0){   // a lobbed puddle in the air
+        th.fly -= dt; var fu = clamp(1 - th.fly/th.fly0, 0, 1);
+        th.x = lerp(th.x0, th.tx, fu); th.z = lerp(th.z0, th.tz, fu); th.y = lerp(th.y0, th.ty, fu) + Math.sin(fu*PI)*4.2; th.mesh.rotation.set(fu*9, fu*5, 0);
+        if(th.fly <= 0){ th.x = th.tx; th.y = th.ty; th.z = th.tz; if(th.q) th.mesh.quaternion.copy(th.q); else th.mesh.rotation.set(0, 0, 0); poof(G, th.x, th.y - 0.6, th.z, 2.2, th.col || '#8dff5a'); if(nearHuman(G, th.x, th.z, 60)) FK.sfx('splat'); }
+      } else if(th.type === 'slime'){
         for(j = 0; j < G.karts.length; j++){ var kk = G.karts[j]; if(kk.out || kk.air || (kk === th.owner && th.arm > 0)) continue; if(Math.hypot(kk.x - th.x, kk.z - th.z) < 1.5 + kk.scale*0.5 && Math.abs(kk.y - th.y) < 2){ if(!hit(G, kk, 'spin', th.owner) && kk.shield <= 0 && kk.invuln <= 0.8) continue; dead = true; break; } }
       } else {
         if(tr.arena){
@@ -548,8 +604,13 @@
           for(j = 0; j < tr.obs.length; j++){ if(Math.hypot(th.x - tr.obs[j].x, th.z - tr.obs[j].z) < tr.obs[j].r + 0.6) th.ttl = Math.min(th.ttl, 0); }
           th.mesh.rotation.y = th.h;
         } else {
-          th.s += th.v*dt;
-          if(th.type === 'squid' && th.target && !th.target.out){ th.d += clamp(th.target.d - th.d, -9*dt, 9*dt); var gap = th.target.s - (((th.s % tr.L) + tr.L) % tr.L); if(gap < -tr.L/2) gap += tr.L; if(gap < -6 && gap > -tr.L/2) th.ttl = Math.min(th.ttl, 0.3); }
+          var tv = th.v;
+          if(th.type === 'squid' && th.target && !th.target.out){
+            th.d += clamp(th.target.d - th.d, -9*dt, 9*dt); var gap = th.target.s - (((th.s % tr.L) + tr.L) % tr.L); if(gap < -tr.L/2) gap += tr.L; else if(gap > tr.L/2) gap -= tr.L;
+            if(Math.abs(gap) < 9 && Math.abs(th.target.d - th.d) > 1.2) tv = th.target.speed + clamp(gap*4, -14, 14);   // right beside its target but in another lane: keep level and slide across instead of shooting past
+            else if(th.rev ? gap > 6 : gap < -6) th.ttl = Math.min(th.ttl, 0.3);
+          }
+          th.s += tv*dt;
           var q2 = tr.at(th.s, th.d, 0.1, tmp); th.x = q2.p.x; th.y = q2.p.y; th.z = q2.p.z;
           th.mesh.quaternion.setFromRotationMatrix(m4.makeBasis(v3.copy(q2.n), q2.u, q2.t));
           if(th.type === 'comet' && !th.big) th.mesh.rotateX(G.time*12);
@@ -599,6 +660,6 @@
     this.scene.traverse(function(o){ if(o.geometry && o.geometry !== FK.PRIM.cone && o.geometry !== FK.PRIM.sphLo && !(o.geometry.userData && o.geometry.userData.shared)) o.geometry.dispose(); });
     this.karts.forEach(function(k){ if(k.model.person) k.model.person.dispose(); }); if(this.ghost && this.ghost.m.person) this.ghost.m.person.dispose();   // the family models share their geometry: only their own colour textures go
   };
-  FK.Race.prototype.useItem = function(k){ useItem(this, k); };
+  FK.Race.prototype.useItem = function(k, dir){ useItem(this, k, dir); };
   FK.Race.prototype.hit = function(k, kind){ return hit(this, k, kind); };
 })();
