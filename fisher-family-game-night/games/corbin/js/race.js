@@ -12,7 +12,7 @@
     var G = this; G.cfg = cfg; G.mode = cfg.mode; G.cls = KC.CLASSES[cfg.cls == null ? 1 : cfg.cls];
     G.battle = cfg.mode === 'battle' ? (cfg.battle || 'balloon') : null;
     G.tr = KC.buildWorld(cfg.def, {mirror:cfg.mirror}); G.scene = G.tr.scene;
-    G.laps = cfg.laps || (cfg.mode === 'ko' ? 7 : 3);
+    G.laps = cfg.laps || (cfg.mode === 'ko' ? 7 : (cfg.def && cfg.def.laps) || 3);
     G.karts = []; G.humans = []; G.things = []; G.fx = []; G.time = 0; G.state = 'count'; G.count = 4.2; G.endT = 0; G.rnd = Math.random; G.msgs = [];
     var tr = G.tr, total = cfg.mode === 'tt' || cfg.mode === 'test' ? cfg.players.length : G.battle ? 4 : 8, i;
     if(cfg.mode === 'test' && cfg.withAI) total = 4;
@@ -47,7 +47,7 @@
       else tr.items.forEach(function(row){ for(var c = 0; c < 4; c++){ var o = tr.at(row.s, (c - 1.5)*tr.w*0.21, 1.3, tmp); G.boxes.push({x:o.p.x, y:o.p.y, z:o.p.z, t:0, s:row.s}); } });
     }
     if(G.boxes.length){
-      G.boxMesh = new T.InstancedMesh(new T.BoxGeometry(1.5, 1.5, 1.5), new T.MeshBasicMaterial({map:KC.starBoxTex(), transparent:true, opacity:0.9}), G.boxes.length);
+      G.boxMesh = new T.InstancedMesh(new T.BoxGeometry(1.5, 1.5, 1.5), new T.MeshBasicMaterial({map:KC.pic('itembox') ? KC.tex('tex/itembox.webp', false) : KC.starBoxTex(), transparent:true, opacity:0.94}), G.boxes.length);
       G.boxMesh.frustumCulled = false; G.scene.add(G.boxMesh);
     }
     // things on the road: tractor, snowmen, ghosts, cones
@@ -132,10 +132,19 @@
     for(var r = k.rank - 2; r >= 0; r--){ var q = G.order[r]; if(q && !q.out && !q.finished) return q; }
     return null;
   }
+  function behind(G, k){   // the racer one place behind (or the nearest rival in a battle)
+    if(G.battle || G.tr.arena) return ahead(G, k);
+    for(var r = k.rank; r < G.order.length; r++){ var q = G.order[r]; if(q && !q.out && !q.finished) return q; }
+    return null;
+  }
+  // which way an item goes: 1 ahead, -1 behind, 0 for items that have no direction. dir is the player's choice (0 = the item's usual way).
+  var WAY = {bomb:1, chicken:1, mud:1, pancake:-1}, SPWAY = {gideon:1, pickle:1, cluck:1, waffles:-1};
+  KC.itemWay = function(k, dir){ var w = k.item === 'special' ? SPWAY[k.R.id] : WAY[k.item]; return w ? (dir || w) : 0; };
   function boost(k, t){ k.boost = Math.max(k.boost, t); near(k, 'boost'); }
   function throwThing(G, k, type, o){
     var th = {type:type, owner:k, ttl:type === 'pancake' ? 45 : type === 'chicken' ? 9 : 3.4, arm:0.5, x:k.x, y:k.y, z:k.z, big:false, r:1.6};
     if(o) for(var key in o) th[key] = o[key];
+    var rev = th.dir ? th.dir < 0 : type === 'pancake', fh = k.h, far;   // rev: it goes behind the kart
     var b = new KC.Batch();
     if(KC.stamp(b, type === 'pancake' ? 'pancake' : type === 'bomb' ? 'bomb' : 'chicken', null, 0, 0, 0, 0, type === 'bomb' && th.big ? 1.7 : 1)){}
     else if(type === 'pancake'){ b.cyl(1.3, 0.16, 0, 0.12, 0, '#e8a84a').cyl(1.0, 0.1, 0, 0.22, 0, '#b86a1e').box(0.5, 0.22, 0.5, 0, 0.34, 0, '#ffe066'); }
@@ -143,7 +152,21 @@
     else { b.sph(0.6, 0, 1, 0, '#ffd23a', 1.3, 1).sph(0.4, 0, 1.9, 0.2, '#ffd23a', 1, 1).cone(0.14, 0.4, 0, 1.9, 0.7, '#ff7a1a', PI/2).sph(0.16, 0, 2.3, 0.1, '#e8243a', 1.4, 1, true); }
     th.mesh = b.mesh(); G.scene.add(th.mesh);
     var tr = G.tr;
+    if(type === 'pancake' && !rev){
+      // lobbed ahead: it flies in an arc and lands on the road in front, where it waits like a dropped one
+      // far enough ahead that the thrower has time to steer round it
+      far = Math.min(tr.arena ? 38 : 95, 24 + Math.max(0, k.speed)*1.1) + ((o && o.back) || 0)*1.6; th.fly = th.fly0 = 0.85; th.arm = 1.2; th.fx = k.x; th.fy = k.y + 1.2; th.fz = k.z;
+      if(tr.arena){ th.x = k.x + Math.sin(fh)*far + Math.cos(fh)*((o && o.side) || 0); th.z = k.z + Math.cos(fh)*far - Math.sin(fh)*((o && o.side) || 0); th.y = 0; var ad = tr.def, lim; if(ad.shape === 'round'){ lim = Math.hypot(th.x, th.z); if(lim > ad.r - 3){ th.x *= (ad.r - 3)/lim; th.z *= (ad.r - 3)/lim; } } else { th.x = clamp(th.x, -ad.hx + 3, ad.hx - 3); th.z = clamp(th.z, -ad.hz + 3, ad.hz - 3); } }
+      else { th.s = k.s + far; th.d = clamp(k.d + ((o && o.side) || 0), -tr.hw + 1, tr.hw - 1); var ql = tr.at(th.s, th.d, 0.05, tmp); th.x = ql.p.x; th.y = ql.p.y; th.z = ql.p.z; th.q = new T.Quaternion().setFromRotationMatrix(m4.makeBasis(ql.n, ql.u, ql.t)); }
+      th.mesh.position.set(th.fx, th.fy, th.fz); G.things.push(th); near(k, 'throw_'); return th;
+    }
     if(type === 'pancake'){ var bx = k.x - Math.sin(k.h)*3.2, bz = k.z - Math.cos(k.h)*3.2; if(o && o.back) { bx -= Math.sin(k.h)*o.back; bz -= Math.cos(k.h)*o.back; } th.x = bx; th.z = bz; th.y = k.y; if(!tr.arena){ th.s = k.s - 3.2 - ((o && o.back) || 0); th.d = k.d + ((o && o.side) || 0); var q = tr.at(th.s, clamp(th.d, -tr.hw, tr.hw), 0.05, tmp); th.x = q.p.x; th.y = q.p.y; th.z = q.p.z; th.mesh.quaternion.setFromRotationMatrix(m4.makeBasis(q.n, q.u, q.t)); } }
+    else if(rev){
+      // behind: a bomb sits where it is dropped and waits; a chicken trots along and goes for the racer behind
+      th.rev = true; th.ttl = type === 'bomb' ? 7 : 8; th.arm = 0.6; var bs = 3.6 + (th.big ? 1 : 0), sdx = (o && o.side) || 0;
+      if(tr.arena){ th.h = k.h + PI + ((o && o.spread) || 0); th.v = type === 'bomb' ? 0 : 30; th.x -= Math.sin(k.h)*bs - Math.cos(k.h)*sdx; th.z -= Math.cos(k.h)*bs + Math.sin(k.h)*sdx; }
+      else { th.s = k.s - bs; th.d = clamp(k.d + sdx, -tr.hw + 1, tr.hw - 1); th.v = type === 'bomb' ? 0 : Math.max(9, k.speed*0.4); }
+    }
     else if(tr.arena){ th.h = k.h + ((o && o.spread) || 0); th.v = type === 'bomb' ? 44 : 34; th.x += Math.sin(th.h)*3; th.z += Math.cos(th.h)*3; }
     else { th.s = k.s + 3; th.d = clamp(k.d + ((o && o.side) || 0), -tr.hw + 1, tr.hw - 1); th.v = type === 'bomb' ? Math.max(52, k.speed + 22)*(th.big ? 1.3 : 1) : Math.max(46, k.speed + 14); }
     th.mesh.position.set(th.x, th.y, th.z); G.things.push(th); near(k, type === 'chicken' ? 'squawk' : 'throw_');
@@ -155,42 +178,42 @@
   }
   function nearHuman(G, x, z, r){ for(var i = 0; i < G.humans.length; i++){ var h = G.humans[i]; if(Math.hypot(h.x - x, h.z - z) < r) return true; } return false; }
 
-  function useItem(G, k){
+  function useItem(G, k, dir){
     var it = k.item; if(!it || k.roll > 0 || k.spin > 0 || k.fall > 0 || G.state !== 'run') return;
-    var tgt, used = true;
+    var tgt, used = true; dir = dir || 0;
     if(it === 'soda') boost(k, 1.5);
     else if(it === 'triple'){ boost(k, 1.3); k.itemN--; if(k.itemN > 0) used = false; }
-    else if(it === 'bomb') throwThing(G, k, 'bomb');
-    else if(it === 'pancake') throwThing(G, k, 'pancake');
-    else if(it === 'chicken') throwThing(G, k, 'chicken', {target:ahead(G, k)});
-    else if(it === 'mud') splat(G, k, 'mud');
+    else if(it === 'bomb') throwThing(G, k, 'bomb', {dir:dir});
+    else if(it === 'pancake') throwThing(G, k, 'pancake', {dir:dir});
+    else if(it === 'chicken') throwThing(G, k, 'chicken', {target:dir < 0 ? behind(G, k) : ahead(G, k), dir:dir});
+    else if(it === 'mud') splat(G, k, 'mud', dir < 0);
     else if(it === 'bubble'){ k.shield = 14; near(k, 'shield'); }
     else if(it === 'sneeze'){ near(k, 'sneeze'); if(k.human >= 0 || nearHuman(G, k.x, k.z, 200)) G.flash = 0.25; G.karts.forEach(function(q){ if(q === k || q.out || q.finished) return; if(!G.battle && q.rank > k.rank) return; if(q.mega > 0 || q.invuln > 0) return; if(q.shield > 0){ q.shield = 0; return; } q.shrink = 5; say(G, q, 'Shrunk by a Thunder Sneeze!', 'bad'); }); }
     else if(it === 'mallow'){ k.mega = 7; k.shrink = 0; near(k, 'grow'); }
     else if(it === 'magnet'){ tgt = ahead(G, k); if(tgt){ k.magnet = 3.2; k.magT = tgt; near(k, 'shield'); } else boost(k, 1.2); }
-    else if(it === 'special') special(G, k);
+    else if(it === 'special') special(G, k, dir);
     if(used){ k.item = null; k.itemN = 0; }
   }
-  function splat(G, k, kind){
+  function splat(G, k, kind, back){
     near(k, 'splat'); var n = 0;
-    G.karts.forEach(function(q){ if(q === k || q.out || q.finished) return; if(!G.battle && (q.rank > k.rank || q.rank < k.rank - 3)) return; if(q.shield > 0){ q.shield = 0; return; } q.mud = 4.5; q.mudKind = kind; n++; sfx(q, 'splat'); say(G, q, kind === 'mud' ? 'Mud pie in the face!' : 'Glitter everywhere!', 'bad'); });
+    G.karts.forEach(function(q){ if(q === k || q.out || q.finished) return; if(!G.battle && (back ? (q.rank < k.rank || q.rank > k.rank + 3) : (q.rank > k.rank || q.rank < k.rank - 3))) return; if(q.shield > 0){ q.shield = 0; return; } q.mud = 4.5; q.mudKind = kind; n++; sfx(q, 'splat'); say(G, q, kind === 'mud' ? 'Mud pie in the face!' : 'Glitter everywhere!', 'bad'); });
     if(!n) boost(k, 0.8);
   }
-  function special(G, k){
+  function special(G, k, dir){
     var id = k.R.id, t = ahead(G, k), i;
     say(G, k, k.R.sp + '!', 'good', 'happy');
     if(id === 'corbin'){ poof(G, k.x, k.y, k.z, 9, '#ffe066'); G.karts.forEach(function(q){ if(q !== k && Math.hypot(q.x - k.x, q.z - k.z) < 10 && Math.abs(q.y - k.y) < 5) hit(G, q, 'spin', k); }); boost(k, 1.6); }
     else if(id === 'caleb'){ boost(k, 3); k.invuln = 3; k.heroT = 3; }
     else if(id === 'claire'){ splat(G, k, 'glitter'); boost(k, 0.9); }
     else if(id === 'erica'){ k.shield = 14; boost(k, 1.6); near(k, 'shield'); }
-    else if(id === 'gideon'){ for(i = -1; i <= 1; i++) throwThing(G, k, 'bomb', {side:i*3.4, spread:i*0.25}); }
+    else if(id === 'gideon'){ for(i = -1; i <= 1; i++) throwThing(G, k, 'bomb', {side:i*3.4, spread:i*0.25, dir:dir}); }
     else if(id === 'courtnee'){ if(t && t.shield <= 0 && t.mega <= 0){ t.scramble = 4.5; say(G, t, 'GLITCHED! Steering is backwards!', 'bad'); sfx(t, 'glitch'); } near(k, 'glitch'); boost(k, 0.8); }
-    else if(id === 'waffles'){ for(i = 0; i < 3; i++) throwThing(G, k, 'pancake', {back:i*2.5, side:(i - 1)*3}); }
+    else if(id === 'waffles'){ for(i = 0; i < 3; i++) throwThing(G, k, 'pancake', {back:i*2.5, side:(i - 1)*3, dir:dir}); }
     else if(id === 'sloth'){ poof(G, k.x, k.y, k.z, 12, '#b05cff'); G.karts.forEach(function(q){ if(q !== k && !q.out && Math.hypot(q.x - k.x, q.z - k.z) < 22 && Math.abs(q.y - k.y) < 5 && q.mega <= 0 && q.shield <= 0){ q.dance = 2.5; say(G, q, 'Disco Fever! You have to dance!', 'bad', 'dizzy'); } }); boost(k, 2); }
     else if(id === 'grandma'){ k.fly = 3.2; boost(k, 3.2); }
-    else if(id === 'pickle') throwThing(G, k, 'bomb', {big:true});
+    else if(id === 'pickle') throwThing(G, k, 'bomb', {big:true, dir:dir});
     else if(id === 'bigfoot'){ poof(G, k.x, k.y, k.z, 13, '#c9a070'); near(k, 'boom'); G.karts.forEach(function(q){ if(q !== k && Math.hypot(q.x - k.x, q.z - k.z) < 14 && Math.abs(q.y - k.y) < 5) hit(G, q, 'stomp', k); }); }
-    else if(id === 'cluck'){ var targets = G.karts.filter(function(q){ return q !== k && !q.out && !q.finished && (G.battle || q.rank < k.rank); }).sort(function(a, b){ return b.rank - a.rank; }); for(i = 0; i < 3; i++) throwThing(G, k, 'chicken', {target:targets[i % Math.max(1, targets.length)] || null, side:(i - 1)*2.5, spread:(i - 1)*0.4}); }
+    else if(id === 'cluck'){ var targets = G.karts.filter(function(q){ return q !== k && !q.out && !q.finished && (G.battle || (dir < 0 ? q.rank > k.rank : q.rank < k.rank)); }).sort(function(a, b){ return dir < 0 ? a.rank - b.rank : b.rank - a.rank; }); for(i = 0; i < 3; i++) throwThing(G, k, 'chicken', {target:targets[i % Math.max(1, targets.length)] || null, side:(i - 1)*2.5, spread:(i - 1)*0.4, dir:dir}); }
     else if(id === 'noodle'){ if(t){ k.magnet = 3.2; k.magT = t; t.speed *= 0.6; say(G, t, 'Lassoed by Professor Noodle!', 'bad'); } boost(k, 2); }
     else if(id === 'zib'){ if(G.tr.arena){ k.invuln = 2; boost(k, 2); } else { poof(G, k.x, k.y, k.z, 5, '#8fd61f'); var q2 = G.tr.at(k.s + 42, clamp(k.d, -G.tr.hw + 2, G.tr.hw - 2), 0, tmp); k.prog += 42; k.x = q2.p.x; k.y = q2.p.y; k.z = q2.p.z; k.h = k.va = Math.atan2(q2.t.x, q2.t.z); k.idx = q2.i; k.rail = false; tr_sync(G, k); poof(G, k.x, k.y, k.z, 5, '#8fd61f'); } near(k, 'shield'); }
   }
@@ -238,9 +261,13 @@
     if(G.humans.length && !k.autoH){ var hp = -1e9; G.humans.forEach(function(h){ if(!h.out && h.prog > hp) hp = h.prog; }); var gap = k.prog - hp; a.mult = a.skill*G.cls.ai*(gap > 60 ? 0.93 : gap > 25 ? 0.97 : gap < -90 ? 1.07 : gap < -35 ? 1.03 : 1); } else a.mult = k.autoH ? 0.9 : a.skill*G.cls.ai;
     // items
     if(k.item && k.roll <= 0 && !k.autoH){ a.itemT -= dt; if(a.itemT <= 0){ var it = k.item, ok = true, t = ahead(G, k);
-      if(it === 'bomb' || it === 'chicken' || it === 'magnet') ok = !!t && Math.abs(t.prog - k.prog) < 70;
+      var way = 0, bq = behind(G, k), gapB = bq ? k.prog - bq.prog : 1e9, gapA = t ? t.prog - k.prog : 1e9, wy = KC.itemWay(k, 0);
+      if(it === 'bomb' || it === 'chicken' || it === 'magnet'){ ok = !!t && Math.abs(gapA) < 70; if(it !== 'magnet' && gapB > 0 && gapB < 22 && (!ok || gapA > 40)){ ok = true; way = -1; } }   // nobody close ahead but someone right behind: drop it behind
       else if(it === 'soda' || it === 'triple') ok = mc < 0.02;
-      if(ok){ useItem(G, k); a.itemT = k.item ? 0.8 : 1.5 + Math.random()*4; } else a.itemT = 0.5; } }
+      else if(it === 'pancake'){ if(gapA > 10 && gapA < 95 && k.rank > 1 && (gapB > 14 || Math.random() < 0.5)) way = 1; }   // somebody just ahead and nobody behind: lob it ahead
+      else if(it === 'mud'){ if(k.rank === 1 || (gapB < 25 && gapA > 60)) way = -1; }
+      else if(it === 'special' && wy){ if(wy > 0 && gapB < 22 && gapA > 50) way = -1; else if(wy < 0 && gapA > 28 && gapA < 90 && gapB > 30) way = 1; }
+      if(ok){ useItem(G, k, way); a.itemT = k.item ? 0.8 : 1.5 + Math.random()*4; } else a.itemT = 0.5; } }
   }
   function aiBattle(G, k, dt){
     var tr = G.tr, a = k.ai, inp = k.inp, tx = 0, tz = 0, best = 1e9, i, flee = false;
@@ -258,7 +285,7 @@
     if(Math.abs(k.speed) < 2 && G.state === 'run' && k.spin <= 0) k.stuck += dt; else k.stuck = Math.max(0, k.stuck - dt);
     if(k.stuck > 0.8 && a.rev <= 0) a.rev = 0.8;
     if(a.rev > 0){ a.rev -= dt; inp.gas = 0; inp.brake = 1; inp.steer = 1; if(a.rev <= 0) k.stuck = 0; }
-    if(k.item && k.roll <= 0){ a.itemT -= dt; if(a.itemT <= 0){ var it = k.item, ok = true; if(it === 'bomb' || it === 'chicken' || it === 'special') ok = best < 45 && Math.abs(diff) < 0.5; if(ok){ useItem(G, k); a.itemT = 1 + Math.random()*2.5; } else a.itemT = 0.3; } }
+    if(k.item && k.roll <= 0){ a.itemT -= dt; if(a.itemT <= 0){ var it = k.item, ok = true; var bw = 0; if(it === 'bomb' || it === 'chicken' || it === 'special'){ ok = best < 45 && Math.abs(diff) < 0.5; if(!ok && best < 16 && Math.abs(diff) > 2.6 && KC.itemWay(k, 0)){ ok = true; bw = -1; } } else if(it === 'pancake' && best > 16 && best < 42 && Math.abs(diff) < 0.4) bw = 1; if(ok){ useItem(G, k, bw); a.itemT = 1 + Math.random()*2.5; } else a.itemT = 0.3; } }
   }
 
   // ---------------------------------------------------------------- one kart, one step
@@ -286,7 +313,7 @@
     var run = G.state === 'run', steer = run ? inp.steer : 0, gas = run ? inp.gas : 0, brake = run ? inp.brake : 0;
     if(k.scramble > 0) steer = -steer;
     if(k.spin > 0 || k.dance > 0){ gas = 0; steer = k.dance > 0 ? Math.sin(G.time*12)*0.8 : 0; brake = 0; k.spinA += dt*14; }
-    if(inp.item && k.human >= 0 && !k.autoH) useItem(G, k);
+    if(inp.item && k.human >= 0 && !k.autoH) useItem(G, k, inp.way || 0);
     if(inp.horn && k.human >= 0) KC.sfx('horn' + (k.prof.horn || 0));
     // speed
     var vmax = VMAX*G.cls.v*st.top*(k.ai && (k.human < 0 || k.autoH) ? k.ai.mult : 1);
@@ -462,6 +489,12 @@
     // thrown things
     for(i = G.things.length - 1; i >= 0; i--){
       var th = G.things[i], dead = false; th.ttl -= dt; th.arm -= dt;
+      if(th.fly > 0){   // a pancake in the air
+        th.fly -= dt; var fu = clamp(1 - th.fly/th.fly0, 0, 1);
+        th.mesh.position.set(th.fx + (th.x - th.fx)*fu, th.fy + (th.y - th.fy)*fu + Math.sin(PI*fu)*5.5, th.fz + (th.z - th.fz)*fu); th.mesh.rotation.x += dt*13;
+        if(th.fly <= 0){ th.mesh.rotation.set(0, 0, 0); if(th.q) th.mesh.quaternion.copy(th.q); th.mesh.position.set(th.x, th.y, th.z); poof(G, th.x, th.y, th.z, 2, '#e8a84a'); }
+        continue;
+      }
       if(th.type === 'pancake'){
         for(j = 0; j < G.karts.length; j++){ var kk = G.karts[j]; if(kk.out || kk.air || (kk === th.owner && th.arm > 0)) continue; if(Math.hypot(kk.x - th.x, kk.z - th.z) < 1.5 + kk.scale*0.5 && Math.abs(kk.y - th.y) < 2){ if(!hit(G, kk, 'spin', th.owner) && kk.shield <= 0 && kk.invuln <= 0.8) continue; dead = true; break; } }
       } else {
@@ -474,10 +507,10 @@
           th.mesh.rotation.y = th.h;
         } else {
           th.s += th.v*dt;
-          if(th.type === 'chicken' && th.target && !th.target.out){ th.d += clamp(th.target.d - th.d, -9*dt, 9*dt); var gap = th.target.s - (((th.s % tr.L) + tr.L) % tr.L); if(gap < -tr.L/2) gap += tr.L; if(gap < -6 && gap > -tr.L/2) th.ttl = Math.min(th.ttl, 0.3); }
+          if(th.type === 'chicken' && th.target && !th.target.out){ th.d += clamp(th.target.d - th.d, -9*dt, 9*dt); var gap = th.target.s - (((th.s % tr.L) + tr.L) % tr.L); if(gap < -tr.L/2) gap += tr.L; if(th.rev && gap > tr.L/2) gap -= tr.L; if(th.rev ? gap > 6 : (gap < -6 && gap > -tr.L/2)) th.ttl = Math.min(th.ttl, 0.3); }
           var q2 = tr.at(th.s, th.d, 0.1, tmp); th.x = q2.p.x; th.y = q2.p.y; th.z = q2.p.z;
           th.mesh.quaternion.setFromRotationMatrix(m4.makeBasis(v3.copy(q2.n), q2.u, q2.t));
-          if(th.type === 'bomb') th.mesh.rotateX(G.time*12);
+          if(th.type === 'bomb' && th.v) th.mesh.rotateX(G.time*12);
         }
         for(j = 0; j < G.karts.length && !dead; j++){ var k2 = G.karts[j]; if(k2 === th.owner || k2.out) continue; if(th.type === 'chicken' && th.target && k2 !== th.target) continue; var rr2 = (th.big ? 3.4 : 2.3) + k2.scale*0.4; if(Math.hypot(k2.x - th.x, k2.z - th.z) < rr2 && Math.abs(k2.y - th.y) < 3){ if(th.type === 'bomb') explode(G, th); else hit(G, k2, 'spin', th.owner); dead = true; } }
         if(!dead && th.ttl <= 0){ if(th.type === 'bomb'){ th.ttl = -1; explode(G, th); } else poof(G, th.x, th.y, th.z, 2, '#ffd23a'); dead = true; }

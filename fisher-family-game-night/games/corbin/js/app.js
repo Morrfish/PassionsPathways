@@ -33,21 +33,21 @@
   window.addEventListener('keydown', function(e){
     if(e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
     if(!keys[e.code]) pressed[e.code] = true; keys[e.code] = true; KC.audio();
-    if(A.race && !A.paused && /^(Arrow|Space|Shift|Slash|Period|Enter|Key[WASDQEXZH])/.test(e.code)) e.preventDefault();
+    if(A.race && !A.paused && /^(Arrow|Space|Shift|Slash|Period|Comma|Enter|Key[WASDQEXZHRFCM])/.test(e.code)) e.preventDefault();
     if(e.code === 'Escape' || (e.code === 'KeyP' && A.race)){ if(A.race && (A.race.state === 'run' || A.race.state === 'count')) A.pause(!A.paused); else menuKey('back'); e.preventDefault(); }
     else if(!A.race || A.paused){ var mk = {ArrowLeft:'left', ArrowRight:'right', ArrowUp:'up', ArrowDown:'down'}[e.code]; if(mk){ menuKey(mk); e.preventDefault(); } }
   });
   window.addEventListener('keyup', function(e){ keys[e.code] = false; });
   window.addEventListener('blur', function(){ keys = {}; });
-  var touchIn = {steer:0, drift:false, brake:false, gas:false, item:false, on:false};
+  var touchIn = {steer:0, drift:false, brake:false, gas:false, item:false, look:false, way:0, on:false};
   (function(){
     var pad = $('steer'), knob = $('knob'), stick = $('stick'), pid = null, x0 = 0;
     function mv(e){ if(e.pointerId !== pid) return; var p = A.pt(e), range = stick.offsetWidth*0.36; touchIn.steer = clamp((p.x - x0)/range, -1, 1); knob.style.transform = 'translateX(' + (touchIn.steer*range) + 'px)'; e.preventDefault(); }
     function up(e){ if(e.pointerId !== pid) return; pid = null; touchIn.steer = 0; knob.style.transform = ''; }
     pad.addEventListener('pointerdown', function(e){ if(pid != null) return; pid = e.pointerId; var p = A.pt(e), r = stick.getBoundingClientRect(), c = A.turn ? r.top + r.height/2 : r.left + r.width/2; x0 = A.turn ? c : c; x0 = Math.abs(p.x - c) < stick.offsetWidth*0.5 ? c : p.x; try{ pad.setPointerCapture(pid); }catch(err){} mv(e); KC.audio(); });
     pad.addEventListener('pointermove', mv); pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up);
-    function hold(id, key, tap){ var b = $(id); b.addEventListener('pointerdown', function(e){ touchIn[key] = true; b.classList.add('on'); if(tap) touchIn.itemTap = true; try{ b.setPointerCapture(e.pointerId); }catch(err){} e.preventDefault(); KC.audio(); }); var off = function(){ touchIn[key] = false; b.classList.remove('on'); }; b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); }
-    hold('tDrift', 'drift'); hold('tBrake', 'brake'); hold('tGas', 'gas'); hold('tItem', 'item', true);
+    function hold(id, key, tap, way){ var b = $(id); b.addEventListener('pointerdown', function(e){ touchIn[key] = true; b.classList.add('on'); if(tap){ touchIn.itemTap = true; touchIn.way = way || 0; } try{ b.setPointerCapture(e.pointerId); }catch(err){} e.preventDefault(); KC.audio(); }); var off = function(){ touchIn[key] = false; b.classList.remove('on'); }; b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); }
+    hold('tDrift', 'drift'); hold('tBrake', 'brake'); hold('tGas', 'gas'); hold('tItem', 'item', true); hold('tFwd', 'item', true, 1); hold('tBack', 'item', true, -1); hold('tLook', 'look');
     document.addEventListener('contextmenu', function(e){ e.preventDefault(); });
     document.addEventListener('touchmove', function(e){ if(!(e.target.closest && e.target.closest('.grid,#gbody,#resList,#bslots,#help'))) e.preventDefault(); }, {passive:false});
     document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
@@ -67,27 +67,34 @@
     for(i = 0; i < n; i++){ if(i < needKb && kb < 2) out.push(needKb === 1 ? 'kb' : 'kb' + (++kb)); else out.push('gp' + (gp++)); }
     return out;
   };
-  A.devName = function(d){ return d === 'solo' ? 'keyboard, controller or touch' : d === 'kb' ? 'keyboard (WASD or arrows)' : d === 'kb1' ? 'keyboard: WASD, Left Shift drift, E item' : d === 'kb2' ? 'keyboard: arrows, Right Shift drift, Enter item' : 'controller ' + (parseInt(d.slice(2), 10) + 1) + (padN(parseInt(d.slice(2), 10)) ? '' : ' (not connected yet)'); };
+  A.devName = function(d){ return d === 'solo' ? 'keyboard, controller or touch' : d === 'kb' ? 'keyboard (WASD or arrows)' : d === 'kb1' ? 'keyboard: WASD, Left Shift drift, E item (Q behind, R ahead), F look back' : d === 'kb2' ? 'keyboard: arrows, Right Shift drift, Enter item (. behind, , ahead), M look back' : 'controller ' + (parseInt(d.slice(2), 10) + 1) + (padN(parseInt(d.slice(2), 10)) ? '' : ' (not connected yet)'); };
   function readInput(v, dt){
-    var inp = v.kart.inp, d = v.dev, L = 0, R = 0, gas = 0, brake = 0, drift = 0, item = 0, horn = 0, analog = null, start = false;
+    var inp = v.kart.inp, d = v.dev, L = 0, R = 0, gas = 0, brake = 0, drift = 0, item = 0, horn = 0, analog = null, start = false, way = 0, look = 0, aim = 0;
     var k1 = d === 'solo' || d === 'kb' || d === 'kb1', k2 = d === 'solo' || d === 'kb' || d === 'kb2';
-    if(k1){ L |= keys.KeyA; R |= keys.KeyD; gas |= keys.KeyW; brake |= keys.KeyS; drift |= keys.ShiftLeft || (d !== 'kb1' && keys.Space); item |= pressed.KeyE || pressed.KeyQ; horn |= pressed.KeyH && d !== 'kb2'; }
-    if(k2){ L |= keys.ArrowLeft; R |= keys.ArrowRight; gas |= keys.ArrowUp; brake |= keys.ArrowDown; drift |= keys.ShiftRight || keys.Slash || (d !== 'kb2' && keys.KeyZ); item |= pressed.Enter || pressed.Period || (d !== 'kb2' && pressed.KeyX); }
+    if(k1){ L |= keys.KeyA; R |= keys.KeyD; gas |= keys.KeyW; brake |= keys.KeyS; drift |= keys.ShiftLeft || (d !== 'kb1' && keys.Space); item |= pressed.KeyE; if(pressed.KeyQ){ item = 1; way = -1; } if(pressed.KeyR){ item = 1; way = 1; } look |= keys.KeyF || (d !== 'kb1' && keys.KeyC); horn |= pressed.KeyH && d !== 'kb2'; }
+    if(k2){ L |= keys.ArrowLeft; R |= keys.ArrowRight; gas |= keys.ArrowUp; brake |= keys.ArrowDown; drift |= keys.ShiftRight || keys.Slash || (d !== 'kb2' && keys.KeyZ); item |= pressed.Enter || (d !== 'kb2' && pressed.KeyX); if(pressed.Period){ item = 1; way = -1; } if(pressed.Comma){ item = 1; way = 1; } look |= keys.KeyM; }
     var gi = d === 'solo' ? 0 : d.slice(0, 2) === 'gp' ? parseInt(d.slice(2), 10) : -1, p = gi >= 0 ? padN(gi) : null;
     if(p){
       var ax = p.axes[0] || 0; if(Math.abs(ax) > 0.16) analog = clamp((Math.abs(ax) - 0.16)/0.8, 0, 1)*(ax > 0 ? 1 : -1);
       L |= pb(p, 14); R |= pb(p, 15); gas |= pb(p, 0) || pb(p, 7); brake |= pb(p, 1) || pb(p, 6); drift |= pb(p, 5) || pb(p, 3);   // RB (or Y) drifts
-      var it = pb(p, 2) || pb(p, 4), st = pb(p, 9), hn = pb(p, 12); if(it && !v.pIt) item = 1; v.pIt = it; if(st && !v.pSt) start = true; v.pSt = st; if(hn && !v.pHn) horn = 1; v.pHn = hn;
+      // aim the item: d-pad or stick up = ahead, down = behind. It stays aimed for a moment after letting go, so one thumb can aim and then press.
+      var ay = p.axes[1] || 0, up = pb(p, 12) || (ay < -0.75 && Math.abs(ax) < 0.5), dn = pb(p, 13) || (ay > 0.75 && Math.abs(ax) < 0.5);
+      if(up){ v.aim = 1; v.aimT = 1.2; } else if(dn){ v.aim = -1; v.aimT = 1.2; } else if(v.aimT > 0){ v.aimT -= dt; if(v.aimT <= 0) v.aim = 0; }
+      aim = v.aim || 0;
+      var it = pb(p, 2) || pb(p, 4), st = pb(p, 9), hn = pb(p, 12), bk = pb(p, 10); if(it && !v.pIt){ item = 1; way = aim; } v.pIt = it; if(bk && !v.pBk){ item = 1; way = -1; } v.pBk = bk;   // L3 = behind
+      // R3, Select or the right stick pulled back = look behind
+      look |= pb(p, 11) || pb(p, 8) || (p.axes[3] || 0) > 0.6;
+      if(st && !v.pSt) start = true; v.pSt = st; if(hn && !v.pHn) horn = 1; v.pHn = hn;
     }
     if(d === 'solo' && touchIn.on){
       if(Math.abs(touchIn.steer) > 0.02) analog = touchIn.steer;
       if(A.opts.tilt && Math.abs(tilt) > 0.06) analog = tilt;
-      drift |= touchIn.drift; brake |= touchIn.brake; gas |= touchIn.gas; if(touchIn.itemTap){ item = 1; touchIn.itemTap = false; }
+      drift |= touchIn.drift; brake |= touchIn.brake; gas |= touchIn.gas; look |= touchIn.look; if(touchIn.itemTap){ item = 1; way = touchIn.way || 0; touchIn.itemTap = false; touchIn.way = 0; }
     }
     if(d === 'solo' && A.opts.autogas && !brake) gas = 1;
     var target = analog != null ? analog : (R ? 1 : 0) - (L ? 1 : 0);
     if(analog != null) inp.steer = target; else { var rate = (target === 0 ? 9 : 5.5)*dt; inp.steer += clamp(target - inp.steer, -rate, rate); }
-    inp.gas = gas ? 1 : 0; inp.brake = brake ? 1 : 0; inp.drift = drift ? 1 : 0; inp.item = item ? 1 : 0; inp.horn = horn ? 1 : 0;
+    inp.gas = gas ? 1 : 0; inp.brake = brake ? 1 : 0; inp.drift = drift ? 1 : 0; inp.item = item ? 1 : 0; inp.way = item ? way : 0; inp.horn = horn ? 1 : 0; v.look = look ? 1 : 0; v.aimNow = aim;
     if(start) A.pause(!A.paused);
   }
 
@@ -100,9 +107,17 @@
     if(k === 'back'){ var bk = bs.filter(function(b){ return b.hasAttribute('data-back'); })[0]; if(bk) bk.click(); return; }
     if(k === 'ok'){ if(focusEl && bs.indexOf(focusEl) >= 0) focusEl.click(); else setFocus(first(bs)); return; }
     if(!focusEl || bs.indexOf(focusEl) < 0){ setFocus(first(bs)); return; }
-    var r0 = focusEl.getBoundingClientRect(), cx = r0.left + r0.width/2, cy = r0.top + r0.height/2, best = null, bd = 1e9;
+    var r0 = focusEl.getBoundingClientRect(), cx = r0.left + r0.width/2, cy = r0.top + r0.height/2, best = null, bd = 1e9, ba = 0, cand = [];
+    // sideways distance is measured to a button's edge, so a wide button right below or above is not skipped
     var dir = {left:[-1, 0], right:[1, 0], up:[0, -1], down:[0, 1]}[k]; if(A.turn) dir = [-dir[1], dir[0]];
-    bs.forEach(function(b){ if(b === focusEl) return; var r = b.getBoundingClientRect(), dx = r.left + r.width/2 - cx, dy = r.top + r.height/2 - cy, along = dx*dir[0] + dy*dir[1], side = Math.abs(dx*dir[1]) + Math.abs(dy*dir[0]); if(along < 4) return; var sc = along + side*2.5; if(sc < bd){ bd = sc; best = b; } });
+    bs.forEach(function(b){ if(b === focusEl) return; var r = b.getBoundingClientRect(), dx = r.left + r.width/2 - cx, dy = r.top + r.height/2 - cy, along = dx*dir[0] + dy*dir[1], nx = clamp(cx, r.left, r.right) - cx, ny = clamp(cy, r.top, r.bottom) - cy, side = Math.abs(nx*dir[1]) + Math.abs(ny*dir[0]); if(along < 4) return; cand.push([b, along, side, along + side*2.5, along - (Math.abs(dir[0])*(r.width + r0.width) + Math.abs(dir[1])*(r.height + r0.height))/2]); });
+    // a button counts as lying that way only if it starts past the edge of this one (one above, overlapping, is not 'to the left')
+    var past = cand.filter(function(c){ return c[4] >= -2; }); if(past.length) cand = past;
+    // buttons that lie mostly in the direction pressed come first (one almost straight above is not 'to the right')
+    var all = cand, line = cand.filter(function(c){ return c[2] < 1; }), cone = cand.filter(function(c){ return c[1] >= c[2]*0.6; }); cand = line.length ? line : cone.length ? cone : cand;   // straight in line first
+    cand.forEach(function(c){ if(c[3] < bd){ bd = c[3]; best = c[0]; ba = c[1]; } });
+    // do not jump over a row: a button in a nearer row that is not far off to the side wins over one further away
+    if(best){ var ext = Math.abs(dir[1])*r0.width + Math.abs(dir[0])*r0.height, gap = Math.max(8, (Math.abs(dir[0])*r0.width + Math.abs(dir[1])*r0.height)*0.5), nb = null, ns = 1e9; all.forEach(function(c){ if(c[1] <= ba - gap && c[1] >= c[2] && c[2] <= ext*2.5 && c[3] < ns){ ns = c[3]; nb = c[0]; } }); if(nb) best = nb; }
     if(best) setFocus(best);
   }
   function first(bs){ return bs.filter(function(b){ return b.classList.contains('go'); })[0] || bs.filter(function(b){ return b.classList.contains('sel'); })[0] || bs[0]; }
@@ -145,11 +160,11 @@
   function buildHud(G){
     Array.prototype.slice.call(hud.querySelectorAll('.vp')).forEach(function(e){ e.remove(); });
     A.views = G.humans.map(function(k, i){
-      var e = KC.el('div', 'vp', '<div class="mud"></div><div class="flash"></div><div class="lap"></div><div class="extra"></div><button class="item" type="button" aria-label="Use item"><img alt=""><b></b><i class="gl gX">X</i><span></span></button><canvas class="map"></canvas><div class="wrong">WRONG WAY!</div><div class="big"></div><div class="msg"></div><div class="react"><img alt=""></div><div class="pos"></div>', hud);
+      var e = KC.el('div', 'vp', '<div class="mud"></div><div class="flash"></div><div class="lap"></div><div class="extra"></div><button class="item" type="button" aria-label="Use item"><img alt=""><b></b><i class="gl gX">X</i><em></em><span></span></button><canvas class="map"></canvas><div class="wrong">WRONG WAY!</div><div class="big"></div><div class="msg"></div><div class="react"><img alt=""></div><div class="pos"></div>', hud);
       var v = {kart:k, el:e, dev:G.cfg.devs[i], cam:new T.PerspectiveCamera(60, 1.6, 0.4, 1400), camH:k.h, F:new T.Vector3(Math.sin(k.h), 0, Math.cos(k.h)), U:new T.Vector3(0, 1, 0), fov:60, baseFov:60, c:{}, msgT:0, orbit:0};
       ['mud', 'flash', 'lap', 'extra', 'item', 'map', 'wrong', 'big', 'msg', 'pos', 'react'].forEach(function(n){ v[n] = e.querySelector('.' + n); });
       v.reactImg = v.react.querySelector('img'); v.reactT = 0; v.lastRank = 0; v.leadT = 0;
-      v.itemImg = v.item.querySelector('img'); v.itemN = v.item.querySelector('b'); v.itemT = v.item.querySelector('span');
+      v.itemWay = v.item.querySelector('em'); v.itemImg = v.item.querySelector('img'); v.itemN = v.item.querySelector('b'); v.itemT = v.item.querySelector('span');
       v.item.addEventListener('pointerdown', function(ev){ k.inp.itemTap = true; ev.preventDefault(); });
       return v;
     });
@@ -209,6 +224,9 @@
     // item slot
     var it = k.roll > 0 ? 'roll' + Math.floor(G.time*12) % 10 : k.item || '';
     set(v, 'it', it, function(t){ if(!t){ v.itemImg.style.display = 'none'; v.itemT.textContent = ''; } else { v.itemImg.style.display = 'block'; v.itemImg.src = k.roll > 0 ? 'sprites/item-' + ICONS[Math.floor(G.time*12) % 10] + '.webp' : itemSrc(k, k.item); if(k.roll <= 0){ v.itemT.textContent = k.item === 'special' ? k.R.sp : KC.ITEMS[k.item].n; v.itemTT = 2.5; } else v.itemT.textContent = ''; } });
+    // the little arrow: which way this item will go (ahead or behind), following the aim of the stick or d-pad
+    set(v, 'way', k.roll > 0 || !k.item ? 0 : KC.itemWay(k, v.aimNow || 0), function(w){ v.itemWay.className = w > 0 ? 'up' : w < 0 ? 'dn' : ''; v.itemWay.textContent = w > 0 ? '\u25B2' : w < 0 ? '\u25BC' : ''; });
+    set(v, 'lookb', !!v.look, function(l){ v.el.classList.toggle('lookb', l); });
     if(v.itemTT > 0){ v.itemTT -= dt; if(v.itemTT <= 0) v.itemT.textContent = ''; }
     set(v, 'itn', k.itemN > 1 ? k.itemN : 0, function(n){ v.itemN.style.display = n ? 'block' : 'none'; v.itemN.textContent = 'x' + n; });
     set(v, 'mud', k.mud > 0 ? k.mudKind : '', function(m){ v.mud.style.display = m ? 'block' : 'none'; v.mud.className = 'mud' + (m === 'glitter' ? ' glit' : ''); });
@@ -254,7 +272,7 @@
   }
 
   // ---- camera: behind the kart, swinging round to the front after the finish
-  var tq = {p:new T.Vector3(), t:new T.Vector3(), n:new T.Vector3(), u:new T.Vector3()}, vF = new T.Vector3(), vU = new T.Vector3(), vP = new T.Vector3(), vL = new T.Vector3();
+  var tq = {p:new T.Vector3(), t:new T.Vector3(), n:new T.Vector3(), u:new T.Vector3()}, vF = new T.Vector3(), vU = new T.Vector3(), vP = new T.Vector3(), vL = new T.Vector3(), vE = new T.Vector3();
   function camUpdate(G, v, dt){
     var k = v.kart, t = k;
     if(k.out){ t = null; G.order.forEach(function(q){ if(!t && !q.out) t = q; }); t = t || k; }
@@ -266,9 +284,12 @@
     vP.set(t.x, t.y, t.z);
     if(v.cy == null) v.cy = t.y; v.cy += (t.y - v.cy)*Math.min(1, (t.rail ? 30 : 9)*dt); if(Math.abs(v.cy - t.y) > 6) v.cy = t.y;
     if(!t.rail) vP.y = v.cy;
-    v.cam.position.copy(vP).addScaledVector(v.F, -dist).addScaledVector(v.U, hgt);
+    // looking behind: the camera swings round in about 0.15 s (or cuts straight there when motion is reduced) and back again on letting go
+    var lk = v.look && !t.finished && k === t ? 1 : 0; v.lk = v.lk || 0; v.lk = KC.reduced ? lk : clamp(v.lk + (lk ? 1 : -1)*dt/0.15, 0, 1);
+    var cF = v.F; if(v.lk > 0){ var le = v.lk*v.lk*(3 - 2*v.lk); cF = vE.copy(v.F).applyAxisAngle(v.U, Math.PI*le); }
+    v.cam.position.copy(vP).addScaledVector(cF, -dist).addScaledVector(v.U, hgt);
     if(G.shake > 0 && !KC.reduced && k === t){ v.cam.position.x += (Math.random() - 0.5)*G.shake*0.8; v.cam.position.y += (Math.random() - 0.5)*G.shake*0.8; }
-    vL.copy(vP).addScaledVector(v.F, 5).addScaledVector(v.U, 1.5);
+    vL.copy(vP).addScaledVector(cF, 5).addScaledVector(v.U, 1.5);
     v.cam.up.copy(v.U); v.cam.lookAt(vL);
     var fov = v.baseFov + (t.boost > 0 && !KC.reduced ? 9 : 0); v.fov += (fov - v.fov)*Math.min(1, 5*dt); if(Math.abs(v.cam.fov - v.fov) > 0.05){ v.cam.fov = v.fov; v.cam.updateProjectionMatrix(); }
   }

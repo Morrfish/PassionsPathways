@@ -25,9 +25,14 @@
   var title = A.addScreen('title');
   title.innerHTML = '<img class="logo" alt="Corbin\'s Kart Clash" src="sprites/logo.webp"><div class="menu"></div><div class="bar"><div>' + BACK + ' <span class="turnhint">Tip: turn your phone sideways</span></div><div class="row" id="tcorner"></div></div>';
   var menu = title.querySelector('.menu');
-  [['gp', 'Grand Prix', 'go'], ['race', 'Single Race', ''], ['ko', 'Knockout', ''], ['battle', 'Battle', ''], ['tt', 'Time Trial', ''], ['build', 'Track Builder', '']].forEach(function(m){
-    btn(m[1], 'btn ' + m[2], function(){ if(m[0] === 'build') KC.Builder.open(); else openSetup(m[0]); }, menu); });
+  [['gp', 'Grand Prix', 'go'], ['race', 'Single Race', ''], ['ko', 'Knockout', ''], ['battle', 'Battle', ''], ['tt', 'Time Trial', '']].forEach(function(m){
+    btn(m[1], 'btn ' + m[2], function(){ S.preset = null; openSetup(m[0]); }, menu); });
   btn('Garage', 'btn alt', function(){ S.p = 0; openGarage('title'); }, menu);
+  // the track builder gets a wide card of its own, with a picture of a track (your newest one once you have saved some)
+  var buildB = btn('', 'btn wide build', function(){ KC.Builder.open(); }, menu); buildB.setAttribute('aria-label', 'Build a Track');
+  M.buildCard = function(){ var n = KC.Builder.list().length; buildB.innerHTML = '<img alt="" src="' + KC.Builder.cardPic() + '"><span><b>Build a Track</b><small>' + (n ? 'You have ' + n + ' track' + (n > 1 ? 's' : '') + ' of your own. Build more, then race them!' : 'Lay road, jumps and loops, test drive it, then race it!') + '</small></span><img alt="" class="pcs" src="sprites/piece-loop.webp">'; };
+  // race a track straight from the builder: set-up and racers as usual, then that track
+  M.raceTrack = function(def, mode){ S.preset = def; openSetup(mode || 'race'); };
   btn('Trophies', 'btn alt', function(){ openTrophies(); }, menu);
   var corner = title.querySelector('#tcorner');
   btn('How to play', 'btn alt sm', function(){ A.show('help'); }, corner);
@@ -41,7 +46,7 @@
   function seg(parent, labels, cur, fn){ var s = el('div', 'seg', null, parent); labels.forEach(function(l, i){ var b = btn(l, i === cur ? 'sel' : '', function(){ Array.prototype.forEach.call(s.children, function(c){ c.classList.remove('sel'); }); b.classList.add('sel'); fn(i); }, s); }); return s; }
   function openSetup(mode){
     S.mode = mode; if(mode === 'tt') S.n = 1; if(KC.touch && !A.padCount() && S.n > 1 && !KC.load('multi', false)) S.n = 1;
-    setup.innerHTML = '<h2>' + MODES[mode] + '</h2><p class="sub">' + {gp:'Five races in a row. Score points in every race to win the cup.', race:'One race on any track, with seven computer racers.', ko:'After every lap the racer in last place is knocked out. Be the last one driving!', battle:'A small arena, four karts and lots of items.', tt:'Just you, three sodas and the clock. Race the ghost of your best run.'}[mode] + '</p>';
+    setup.innerHTML = '<h2>' + MODES[mode] + (S.preset ? ': ' + S.preset.name : '') + '</h2><p class="sub">' + {gp:'Five races in a row. Score points in every race to win the cup.', race:'One race on any track, with seven computer racers.', ko:'After every lap the racer in last place is knocked out. Be the last one driving!', battle:'A small arena, four karts and lots of items.', tt:'Just you, three sodas and the clock. Race the ghost of your best run.'}[mode] + '</p>';
     var body = el('div', '', null, setup); body.style.cssText = 'flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3em;min-height:0';
     var dev = el('p', 'sub');
     function devs(){ dev.innerHTML = S.n === 1 ? 'One player: touch, keyboard or a controller.' : A.devices(S.n).map(function(d, i){ return '<b style="color:' + KC.PCOL[i] + '">P' + (i + 1) + '</b> ' + A.devName(d); }).join(' &nbsp; '); }
@@ -49,7 +54,7 @@
     if(mode === 'battle'){ var r2 = el('div', 'row', '<span class="lbl">Game</span>', body), bd = el('p', 'sub'), bi = 0; KC.BATTLES.forEach(function(b, i){ if(b.id === S.battle) bi = i; }); seg(r2, KC.BATTLES.map(function(b){ return b.n; }), bi, function(i){ S.battle = KC.BATTLES[i].id; bd.textContent = KC.BATTLES[i].d; }); bd.textContent = KC.BATTLES[bi].d; body.appendChild(bd); }
     else { var r3 = el('div', 'row', '<span class="lbl">Speed</span>', body); seg(r3, KC.CLASSES.map(function(c){ return c.n; }), S.cls, function(i){ S.cls = i; KC.save('cls', i); });
       if(mode !== 'tt'){ var r4 = el('div', 'row', '<span class="lbl">Mirror tracks</span>', body); seg(r4, ['Off', 'On'], S.mirror ? 1 : 0, function(i){ S.mirror = !!i; }); } }
-    var bar = el('div', 'row', null, setup); btn('Back', 'btn alt', function(){ A.show('title'); }, bar).setAttribute('data-back', ''); btn('Next', 'btn go', function(){ S.p = 0; openRacers(); }, bar);
+    var bar = el('div', 'row', null, setup); btn('Back', 'btn alt', function(){ if(S.preset){ S.preset = null; KC.Builder.openList(); } else A.show('title'); }, bar).setAttribute('data-back', ''); btn('Next', 'btn go', function(){ S.p = 0; openRacers(); }, bar);
     A.show('setup');
   }
 
@@ -73,7 +78,7 @@
     var bb = btn('Back', 'btn alt sm', function(){ if(S.p > 0){ S.p--; openRacers(); } else openSetup(S.mode); }, racers); bb.setAttribute('data-back', ''); bb.style.cssText = 'position:absolute;left:calc(var(--u)*3);top:calc(var(--u)*2.5)';
     show(); A.show('racers');
   }
-  function afterRacers(){ if(S.mode === 'gp') openCups(); else if(S.mode === 'battle') openPick('arena'); else openPick('track'); }
+  function afterRacers(){ if(S.preset && (S.mode === 'race' || S.mode === 'tt' || S.mode === 'ko')){ var d = S.preset; S.preset = null; startRace(d); return; } if(S.mode === 'gp') openCups(); else if(S.mode === 'battle') openPick('arena'); else openPick('track'); }
 
   // ---- garage
   var garage = A.addScreen('garage');
@@ -239,7 +244,7 @@
 
   // ---- help, options, pause
   var help = A.addScreen('help', 'dim');
-  help.innerHTML = '<h2>How to play</h2><div id="help"><b>Drive:</b> on a phone the kart drives by itself. Slide the left pad to steer. On a keyboard use the arrow keys or WASD. A controller works too.<br><b>Drift:</b> hold DRIFT in a corner and steer. Sparks turn blue, then orange, then pink. Let go for a boost!<br><b>Items:</b> drive through a star box, then tap the item (keys: E or Enter, controller: X or LB). Each racer also has a special move.<br><b>Rocket start:</b> press the gas just as the countdown shows 1.<br><b>More players:</b> pick 2 to 4 players. Controllers first, then the keyboard: WASD + Left Shift + E, and arrows + Right Shift + Enter.<br><b>Look for:</b> one hidden gold token on every track. Tokens and cups unlock new kart parts.<br><b>Pause:</b> the II button, Esc, or Start.</div>';
+  help.innerHTML = '<h2>How to play</h2><div id="help"><b>Drive:</b> on a phone the kart drives by itself. Slide the left pad to steer. On a keyboard use the arrow keys or WASD. A controller works too.<br><b>Drift:</b> hold DRIFT in a corner and steer. Sparks turn blue, then orange, then pink. Let go for a boost!<br><b>Items:</b> drive through a star box, then tap the item (keys: E or Enter, controller: X or LB). Each racer also has a special move.<br><b>Throw ahead or behind:</b> the little arrow on your item shows which way it will go. The item button uses it the usual way. To choose: on a controller hold the stick or d-pad up (ahead) or down (behind) and press the item button, or click the left stick (L3) to drop it behind. Keys: Q or . (full stop) = behind, R or , (comma) = ahead. On a phone: the small arrow buttons by ITEM.<br><b>Look behind:</b> hold R3 (click the right stick), Select, or pull the right stick back. Keys: F, C or M. On a phone: hold LOOK BACK.<br><b>Rocket start:</b> press the gas just as the countdown shows 1.<br><b>More players:</b> pick 2 to 4 players. Controllers first, then the keyboard: WASD + Left Shift + E, and arrows + Right Shift + Enter.<br><b>Look for:</b> one hidden gold token on every track. Tokens and cups unlock new kart parts.<br><b>Pause:</b> the II button, Esc, or Start.</div>';
   btn('Got it', 'btn go', function(){ A.show('title'); }, el('div', 'row', null, help)).setAttribute('data-back', '');
   var options = A.addScreen('options', 'dim'), pause = A.addScreen('pause', 'dim');
   function soundRows(parent){
@@ -268,9 +273,10 @@
       btn('Keep racing', 'btn go', function(){ A.pause(false); }, r).setAttribute('data-back', '');
       if(cfg.restart) btn('Start over', 'btn alt', function(){ cfg.restart(); }, r);
       btn(cfg.mode === 'test' ? 'Back to the builder' : 'Quit to menu', 'btn alt', function(){ A.stop(); (cfg.quit || toMenu)(); }, r);
-      soundRows(body); el('p', 'sub', BACK, body);
+      soundRows(body); el('p', 'sub ctl', '<b>Controller:</b> A/RT gas &middot; B/LT brake &middot; RB/Y drift &middot; X/LB item (stick or d-pad up = ahead, down = behind) &middot; L3 drop behind &middot; R3 or Select look behind &middot; d-pad up horn<br><b>Keys:</b> WASD or arrows &middot; Shift drift &middot; E or Enter item &middot; Q or . behind &middot; R or , ahead &middot; F or M look behind &middot; H horn', body); el('p', 'sub', BACK, body);
     }
     if(id !== 'garage' && id !== 'results') A.preview.show(false);
+    if(id === 'title' && M.buildCard) M.buildCard();
     showBase(id, keep);
   };
   A.addScreen('loading', 'dim').innerHTML = '<div style="flex:1;display:flex;align-items:center"><h2>Get ready...</h2></div>';

@@ -245,6 +245,9 @@
     for(i = 0; i < 12; i++) deco.box((def.w + 3.4)/12, 0.7, 0.56, -hw - 1.7 + (def.w + 3.4)/12*(i + 0.5), 7 + (i % 2 ? 0.36 : -0.36), 0, '#f4f4f4');
     }
     deco.xf = null;
+    // the painted banner over the start line, readable from both sides
+    (function(){ var bw = def.w + 3.2, c = o.p.clone().addScaledVector(q0.u, 8.05), n = q0.n, u = q0.u, t = q0.t;
+      if(KC.quad('banner', c.x - t.x*0.34, c.y - t.y*0.34, c.z - t.z*0.34, -n.x, -n.y, -n.z, u.x, u.y, u.z, bw, 3.5, 0, 0, 1, 1)) KC.quad('banner', c.x + t.x*0.34, c.y + t.y*0.34, c.z + t.z*0.34, n.x, n.y, n.z, u.x, u.y, u.z, bw, 3.5, 0, 0, 1, 1); })();
 
     // boost pads
     if(tr.boosts.length){
