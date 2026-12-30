@@ -14,6 +14,8 @@
   function unlockedN(){ if(FK.debug && q.has('unlock')) return 99; var t = FK.load('tokens', {}), c = FK.load('cups', {}), n = 0, k; for(k in t) n++; for(k in c) if(c[k].place === 1) n += 2; return n; }
   function locked(kind, i){ for(var j = 0; j < FK.LOCKS.length; j++) if(FK.LOCKS[j][0] === kind && FK.LOCKS[j][1] === i) return j >= unlockedN(); return false; }
   function pic(name, word){ return FK.pic('sprites/' + name, word); }
+  // the painted icon of the Blender-built kart (tex/kart-icon-N.webp) when it exists, or the older picture
+  function kartPic(i){ return FK.HAVE['tex/kart-icon-' + i] ? 'tex/kart-icon-' + i + '.webp' : pic('kart-' + i, FK.KARTS[i]); }
   function faceImg(id){ return '<img alt="" data-face="' + id + '" src="' + FK.faceSrc(id) + '">'; }
 
   // ---- title
@@ -94,7 +96,7 @@
         opts('Glasses', FK.GLASSES.length, function(){ return L.glasses; }, function(i){ return FK.GLASSES[i]; }, function(i){ L.glasses = i; }, null, 'sw');
         opts('Victory dance', FK.DANCES.length, function(){ return L.dance; }, function(i){ return FK.DANCES[i]; }, function(i){ L.dance = i; hintNext = 'You will see it when you win!'; }, null, 'sw');
       } else if(gTab === 1){
-        opts('Kart', FK.KARTS.length, function(){ return L.kart; }, function(i){ return '<img alt="' + FK.KARTS[i] + '" src="' + pic('kart-' + i, FK.KARTS[i]) + '">'; }, function(i){ L.kart = i; hintNext = FK.KARTS[i]; }, 'kart');
+        opts('Kart', FK.KARTS.length, function(){ return L.kart; }, function(i){ return '<img alt="' + FK.KARTS[i] + '" src="' + kartPic(i) + '">'; }, function(i){ L.kart = i; hintNext = FK.KARTS[i]; }, 'kart', 'kt');
         opts('Wheels', FK.WHEELS.length, function(){ return L.wheels; }, function(i){ return FK.HAVE['sprites/wheel-' + i] ? '<img alt="' + FK.WHEELS[i].n + '" src="sprites/wheel-' + i + '.webp">' : FK.WHEELS[i].n; }, function(i){ L.wheels = i; hintNext = FK.WHEELS[i].n; }, 'wheel', FK.HAVE['sprites/wheel-0'] ? 'wh' : '');
       } else {
         opts('Paint', FK.PAINTS.length, function(){ return FK.PAINTS.indexOf(L.paint); }, function(i){ return sw(FK.PAINTS[i]); }, function(i){ L.paint = FK.PAINTS[i]; }, null, 'sw');
@@ -281,7 +283,8 @@
     if(id !== 'garage' && id !== 'results') A.preview.show(false);
     showBase(id, keep);
   };
-  A.addScreen('loading', 'dim').innerHTML = '<div style="flex:1;display:flex;align-items:center"><h2>Get ready...</h2></div>';
+  if(FK.HAVE['tex/icon-wheel']){ var fav = document.createElement('link'); fav.rel = 'icon'; fav.type = 'image/webp'; fav.href = 'tex/icon-wheel.webp'; document.head.appendChild(fav); }   // the page's icon
+  A.addScreen('loading', 'dim').innerHTML = '<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center">' + (FK.HAVE['tex/icon-wheel'] ? '<img class="lwheel" alt="" src="tex/icon-wheel.webp">' : '') + '<h2>Get ready...</h2></div>';
 
   // ---- go
   A.boot();
