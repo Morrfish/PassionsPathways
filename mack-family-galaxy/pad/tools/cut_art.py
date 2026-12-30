@@ -4,13 +4,18 @@
     python3 pad/tools/cut_art.py <folder with the 14 pad-*.png sheets>
 
 Writes pad/art/*.webp (plus two small PNG icons). The source sheets are not kept in the repo.
+    python3 pad/tools/cut_art.py --lanes <lane-buttons-extra.png> [colour ...]
+
+The second form only adds lane buttons from a later sheet painted on a plain green background: one row, two
+pictures per colour (up, lit), left to right. Colours default to: purple orange. Nothing else in pad/art is touched.
+
 Sheets are cut on their stated grid (every sheet has clear empty gutters on that grid), each cell is trimmed
 to what is drawn in it, and the two states of a button (up / pressed) are put on the same canvas so swapping them
 does not make the button jump. Needs Pillow only.
 """
 import os
 import sys
-from PIL import Image
+from PIL import Image, ImageChops, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(os.path.dirname(HERE), 'art')
@@ -74,6 +79,82 @@ def square(im):
     c = Image.new('RGBA', (s, s), (0, 0, 0, 0))
     c.paste(im, ((s - im.width) // 2, (s - im.height) // 2))
     return c
+
+
+def key_green(im):
+    """Green-screen sheet -> RGBA. How green a pixel is = g - max(r, b); that is 0 or less for every paint colour used
+    on the buttons and full on the background. Edge pixels are a mix of button and background: the mix is undone
+    (alpha from the greenness, the green taken back out of the colour), so no green or dark rim is left. Only pixels
+    next to the background can turn see-through, so nothing inside a button is touched."""
+    im = im.convert('RGB')
+    r, g, b = im.split()
+    e = ImageChops.subtract(g, ImageChops.lighter(r, b))            # greenness, 0..255
+    w, h = im.size
+    edge = sorted(e.crop(box).resize((1, 1), Image.BOX).getpixel((0, 0)) for box in
+                  [(0, 0, w, 4), (0, h - 4, w, h), (0, 0, 4, h), (w - 4, 0, w, h)])
+    bg_e = float(edge[1])                                           # the background's greenness
+    if bg_e < 100:
+        raise SystemExit('this sheet does not have a plain green background')
+    bgc = im.crop((0, 0, w, 4)).resize((1, 1), Image.BOX).getpixel((0, 0))
+    lo, hi = 0.10 * bg_e, 0.85 * bg_e                               # below lo: all button; above hi: all background
+    near = e.point(lambda v: 255 if v >= hi else 0).filter(ImageFilter.MaxFilter(9))     # within 4 px of background
+    alpha = e.point(lambda v: 255 if v <= lo else (0 if v >= hi else round(255 * (hi - v) / (hi - lo))))
+    alpha = ImageChops.lighter(alpha, ImageChops.invert(near))
+    out = im.convert('RGBA')
+    out.putalpha(alpha)
+    px, ap = out.load(), alpha.load()
+    for y in range(h):
+        for x in range(w):
+            a = ap[x, y]
+            if a == 255:
+                continue
+            if a == 0:
+                px[x, y] = (0, 0, 0, 0)
+                continue
+            k = a / 255.0                                           # colour = k * button + (1 - k) * background
+            c = [min(255, max(0, round((v - (1 - k) * q) / k))) for v, q in zip(px[x, y][:3], bgc)]
+            c[1] = min(c[1], max(c[0], c[2]))                       # whatever green is still over: off
+            px[x, y] = (c[0], c[1], c[2], a)
+    return out
+
+
+def blobs(im, n):
+    """The n pictures of a one-row sheet, left to right: cut in the empty gaps between them."""
+    cols = im.split()[3].point(lambda v: 255 if v >= A_MIN else 0).resize((im.width, 1), Image.BOX).load()
+    runs, start = [], None
+    for x in range(im.width + 1):
+        on = x < im.width and cols[x, 0] > 0
+        if on and start is None:
+            start = x
+        elif not on and start is not None:
+            runs.append([start, x])
+            start = None
+    while len(runs) > n:                                            # specks: drop the narrowest
+        runs.remove(min(runs, key=lambda q: q[1] - q[0]))
+    if len(runs) != n:
+        raise SystemExit('expected %d pictures in a row, found %d' % (n, len(runs)))
+    cuts = [0] + [(runs[i][1] + runs[i + 1][0]) // 2 for i in range(n - 1)] + [im.width]
+    return [im.crop((cuts[i], 0, cuts[i + 1], im.height)) for i in range(n)]
+
+
+LANE_SIZE, LANE_PAD = (252, 256), 2     # the canvas of the first four lane buttons, and the empty rim around them
+
+
+def lanes_extra(sheet, names):
+    """More lane buttons, on exactly the canvas of the first four: base on the same line, same width."""
+    os.makedirs(OUT, exist_ok=True)
+    parts = blobs(key_green(Image.open(sheet)), 2 * len(names))
+    bw, bh = LANE_SIZE[0] - 2 * LANE_PAD, LANE_SIZE[1] - 2 * LANE_PAD
+    for i, n in enumerate(names):
+        for im, name in [(parts[2 * i], 'lane-' + n), (parts[2 * i + 1], 'lane-' + n + '-on')]:
+            im = trim(im, 0)                                        # each state as wide as the canvas allows: the base
+            k = min(bw / float(im.width), bh / float(im.height))    # is the widest part of both, so it does not jump
+            size = (max(1, round(im.width * k)), max(1, round(im.height * k)))
+            im = im.convert('RGBa').resize(size, Image.LANCZOS).convert('RGBA')
+            c = Image.new('RGBA', LANE_SIZE, (0, 0, 0, 0))
+            c.paste(im, ((LANE_SIZE[0] - size[0]) // 2, LANE_SIZE[1] - LANE_PAD - size[1]))
+            path = save(c, name, 82)
+            print('%8d  %s  %s' % (os.path.getsize(path), os.path.basename(path), c.size))
 
 
 def main(src):
@@ -156,6 +237,9 @@ def main(src):
 
 
 if __name__ == '__main__':
+    if len(sys.argv) >= 3 and sys.argv[1] == '--lanes' and os.path.isfile(sys.argv[2]):
+        lanes_extra(sys.argv[2], sys.argv[3:] or ['purple', 'orange'])
+        sys.exit(0)
     if len(sys.argv) != 2 or not os.path.isdir(sys.argv[1]):
         sys.exit(__doc__)
     main(sys.argv[1])

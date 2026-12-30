@@ -19,7 +19,7 @@ In the panel you can **Move up** a phone (swap player numbers), **Remove** one, 
 | `host.js` | Included by each game page. Makes `window.MackPad`, the panel, the corner badge and the virtual gamepads. |
 | `index.html`, `pad.js`, `pad.css`, `manifest.webmanifest` | The controller page that runs on the phone ("Controller" when put on the home screen). |
 | `art/` | The pictures (small webp files, about 0.85 MB in all; a phone only fetches what its layout needs). |
-| `tools/cut_art.py` | Cuts the artist's sheets into `art/`: `python3 pad/tools/cut_art.py <folder with the pad-*.png sheets>` (needs Pillow). The sheets themselves are not kept here. |
+| `tools/cut_art.py` | Cuts the artist's sheets into `art/`: `python3 pad/tools/cut_art.py <folder with the pad-*.png sheets>` (needs Pillow). The sheets themselves are not kept here. More lane buttons from a later sheet on a plain green background (one row: up, lit for each colour): `python3 pad/tools/cut_art.py --lanes <sheet.png> purple orange`. |
 | `peerjs.min.js` | PeerJS (MIT), the same copy the other games in this repo use. Loaded only when needed. |
 | `qrcode.js` | Kazuhiko Arase's QR generator (MIT). Loaded only when the panel opens. |
 
@@ -186,7 +186,7 @@ on together (`.pic`, `.bgd`, `.ico` classes; rules at the end of `pad.css`). Tou
 | Top bar | `badge-cyan / pink / lime / gold`: player medal with P1..P4 on it (5 to 8 use the same four with the colour turned) |
 | Gamepad, menu pad | `bg-pad` shell placed by `fitShell()` so its hollows sit under the stick and A B X Y (upright phones: the middle of the shell as a panel); `stick-base`, `stick-top`, `btn-a/b/x/y`, `pill` (Select, Start), `shoulder` (L, R) |
 | Wheel | `bg-wheel`, `wheel` (turns with the tilt), `gas`, `brake` (+ `-on`), `item`, `drift` (+ `-on`) as the picture on Item / Use / Drift buttons; other buttons stay drawn |
-| Bass | behind the strings `bg-bass` (phone on its side) / `bg-bass-tall` (upright), or `skin-felix / oliver / eli / laurel / rick / courtnee` when the game sends `bass.skin` or the player picks one in Settings > Bass look (turned neck-up on an upright phone); `lane-pink / cyan / gold / lime` (+ `-on`): the painted button nearest a lane's colour, any other colour is made from the cyan one by turning the cap's hue; `star`, `star-on` (blazing from half a meter up) |
+| Bass | behind the strings `bg-bass` (phone on its side) / `bg-bass-tall` (upright), or `skin-felix / oliver / eli / laurel / rick / courtnee` when the game sends `bass.skin` or the player picks one in Settings > Bass look (turned neck-up on an upright phone); `lane-pink / cyan / gold / lime` (+ `-on`): the painted button nearest a lane's colour; `lane-purple`, `lane-orange` (+ `-on`): painted buttons for purple and orange lanes (Karah's 4th and 5th lane), loaded only when a lane has such a colour; any other colour is made from the cyan one by turning the cap's hue; `star`, `star-on` (blazing from half a meter up) |
 | Game screen (`host.js`) | `icon` in the panel title and launcher button, `courtnee-point` next to the code, medals in the phone list and corner badges |
 
 `icon-48.png` is the tab icon; `icon-180.png` is the iPhone / iPad home-screen icon; `icon-192.png`, `icon-512.png` and

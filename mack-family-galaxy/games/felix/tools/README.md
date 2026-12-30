@@ -9,6 +9,7 @@ Everything here is run by hand on a computer; the game itself is plain files and
 | `build_karts.py` (+ `blender_kit.py`) | Blender 4.x | `models/karts.glb` - the 12 kart bodies |
 | `make_textures.py` | Python + Pillow + numpy | `tex/kart-detail.webp`, `tex/ground-detail.webp` |
 | `cut_painted.py` | Python + Pillow + numpy, the second batch of painted PNGs | the optional pictures of `tex/` (the table under "Texture hooks") |
+| `cut_icons.py` | Python + Pillow + numpy, the three painted icon PNGs | `tex/kart-icon-0..11.webp`, `tex/icon-wheel.webp` |
 | `pack_assets.py` | Python | `tex/hooks.js`, `tex/pack2.js`, `models/pack.js` |
 
 ## Rebuilding the 3D models
@@ -58,6 +59,13 @@ Drop any of these into `tex/`, run `python3 tools/pack_assets.py`, and bump `?v=
 | `road-asphalt.webp`, `road-dirt.webp` | 320 x 720, seamless | skid marks / ruts laid over the first road picture at a larger size | the road is one small picture repeated |
 | `road-wood.webp`, `road-ice.webp` | 384 x 336, 512 x 512, seamless top to bottom | the boardwalk (laid twice across the road, nails at the edges) and the ice road | plank and ice stand-ins drawn by code |
 | `sky-parlor.webp`, `sky-factory.webp` | 1536 x 878 | the room round the Pizza Parlor and the Robot Factory: wrapped four times round, every second copy mirrored | stand-ins drawn by code (and, in the factory, plain grey walls) |
+
+| `kart-icon-0.webp` ... `-11.webp` | longest side 256, transparent | the picture of each kart body in the garage's kart picker, in the order of `FK.KARTS` (0-5 are painted grey: those bodies take the racer's paint) | the older `sprites/kart-N.webp` (karts as they were before the Blender rebuild) |
+| `icon-wheel.webp` | 192 x 192, transparent | a steering wheel with a checkered flag: it rocks on the "Get ready..." screen and is the page's icon | no picture, no page icon |
+
+The last two rows are menu pictures: they are listed in `tex/hooks.js` but not copied into `tex/pack2.js` (an `<img>` also
+works from the disk). `python3 tools/cut_icons.py <folder with kart-icons-a.png, kart-icons-b.png, kart-icon-driver.png>`
+cuts them from the painted sheets (magenta background keyed out, also in the holes, edges un-mixed so no pink is left).
 
 `<theme>` is one of: backyard, playground, pizza, dino, pirate, volcano, blizzard, cave, factory, launch, moon,
 cosmic (cosmic has no ground, so `ground2-cosmic` is never used). Custom tracks use the theme they were built with.

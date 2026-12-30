@@ -94,6 +94,7 @@ html.turn .turnhint{display:inline-block}
 .opt.lock:after{content:"\1F512";position:absolute;right:4%;bottom:2%;font-size:calc(var(--u)*3)}
 .opt.sw{aspect-ratio:1.5}
 .opt.wh{padding:3%;background:#3a3f48}.opt.wh.sel{background:#6a5a1a}
+.opt.kt{padding:4%;background:#3a3f48}.opt.kt.sel{background:#6a5a1a}.opt.kt.lock{background:#59606a}
 #gname{position:absolute;left:calc(var(--u)*3);top:calc(var(--u)*2.5);font-size:calc(var(--u)*4.4);font-weight:bold;font-style:italic;color:#ffd23a;text-shadow:0 2px 4px #000}
 #ghint{font-size:calc(var(--u)*2.4);color:#cfd6de;margin-top:.3em;min-height:1.3em}
 /* results */
@@ -190,6 +191,9 @@ html.turn .turnhint{display:inline-block}
 #help{font-size:calc(var(--u)*2.9);line-height:1.5;background:rgba(14,16,24,.85);border-radius:.8em;padding:1em 1.4em;max-width:calc(var(--u)*130);overflow-y:auto;touch-action:pan-y;text-align:left}
 #help b{color:#ffd23a}
 #loading{justify-content:center}
+.lwheel{width:calc(var(--u)*22);height:auto;filter:drop-shadow(0 .3em .5em rgba(0,0,0,.6));animation:lwheel 1.6s ease-in-out infinite}
+@keyframes lwheel{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+@media (prefers-reduced-motion:reduce){.lwheel{animation:none}}
 #toast{position:absolute;left:50%;top:6%;transform:translateX(-50%);background:#20242c;border:.15em solid #ffd23a;border-radius:.6em;padding:.4em 1em;font-size:calc(var(--u)*3);font-weight:bold;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9;text-align:center}
 @media (prefers-reduced-motion:reduce){.vp .msg,#toast,#hudAll,.vp .react{transition:none}.vp .react{transform:none}.vp .react.dizzy.plain img{animation:none}}
 </style>
@@ -219,10 +223,10 @@ html.turn .turnhint{display:inline-block}
 <script src="js/models.js?v=4"></script>
 <script src="js/race.js?v=4"></script>
 <script src="sprites/have.js?v=3"></script>
-<script src="tex/hooks.js?v=2"></script>
+<script src="tex/hooks.js?v=3"></script>
 <script>if(location.protocol==="file:")document.write('<script src="tex/pack.js?v=1"><\/script><script src="tex/pack2.js?v=2"><\/script>');</script>
 <script src="js/app.js?v=7"></script>
 <script src="js/builder.js?v=1"></script>
-<script src="js/menus.js?v=5"></script>
+<script src="js/menus.js?v=6"></script>
 </body>
 </html>
