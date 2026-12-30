@@ -13,6 +13,11 @@
   if(EL.q('unlock') !== null){ S.won = 20; S.laces = Math.max(S.laces, 5000); }
   if(EL.q('upg') !== null){ var un = clamp(+EL.q('upg') || 0, 0, 5); S.upg = [un, un, un, un, un]; }   // test hook
   EL.saveS = function(){ EL.save('save', S); };
+  // ---- Smash Mode: a secret unlock shared by the whole library (key mfg-smash). ?smash=1 / ?smash=0 force it for testing.
+  EL.smashKey = function(){ try{ return localStorage.getItem('mfg-smash') === '1'; }catch(e){ return false; } };
+  EL.smash = EL.q('smash') !== null ? EL.q('smash') !== '0' : EL.smashKey();
+  EL.unlockSmash = function(){ try{ localStorage.setItem('mfg-smash', '1'); }catch(e){} EL.smash = true; };
+  EL.suitOn = function(){ return !!(EL.smash && S.suit); };   // the Smash Suit only works while Smash Mode is unlocked
   EL.medalPts = function(){ var n = 0; for(var id in S.medals) n += S.medals[id]; return n; };
   EL.allGold = function(){ return EL.RACES.every(function(r){ return S.medals[r.id] === 3; }); };
   // what a runner can do: training + who they are + shoes
@@ -25,6 +30,8 @@
     var tr = EL.TRAILS[S.trail]; st.trail = tr && tr.c;
     st.look = {shoe:shoe.color, bib:pi ? S.bib + 1 : S.bib};
     if(id === 'eli'){ st.look.top = EL.COLORS[S.top]; st.look.shorts = EL.COLORS[S.shorts]; st.look.band = null; st.look.gear = S.gearOn; st.look.trim = S.top === 7 ? 0x1f4fd0 : 0xffd21f; }
+    // the Smash Suit (any runner): never out of breath, a higher top speed, purple with green sleeves and legs
+    if(EL.suitOn()){ st.smash = true; st.top += 1.2; st.look.top = 0x7b2ff7; st.look.shorts = 0x5f22c9; st.look.sleeves = 0x3ddc4a; st.look.legs = 0x3ddc4a; st.look.trim = 0x3ddc4a; }
     return st;
   };
 

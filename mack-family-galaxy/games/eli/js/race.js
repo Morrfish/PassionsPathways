@@ -5,11 +5,13 @@
   var BEATS = [0, 0.65, 1.3, 1.95], GO = 1.95;
 
   // ---- particles: one Points object
-  function Particles(n){
-    this.n = n; this.pos = new Float32Array(n*3); this.col = new Float32Array(n*3); this.vel = new Float32Array(n*3); this.life = new Float32Array(n); this.max = new Float32Array(n); this.base = new Float32Array(n*3); this.next = 0;
-    var g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(this.pos, 3)); g.setAttribute('color', new T.BufferAttribute(this.col, 3));
+  // solid: drawn as plain colour that fades out (it shows on a bright track), not as added light. Only the Smash Suit uses it.
+  function Particles(n, solid){
+    this.cs = solid ? 4 : 3;
+    this.n = n; this.pos = new Float32Array(n*3); this.col = new Float32Array(n*this.cs); this.vel = new Float32Array(n*3); this.life = new Float32Array(n); this.max = new Float32Array(n); this.base = new Float32Array(n*3); this.next = 0;
+    var g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(this.pos, 3)); g.setAttribute('color', new T.BufferAttribute(this.col, this.cs));
     var tex = EL.canvasTex(32, 32, function(c){ var gr = c.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, '#fff'); gr.addColorStop(0.5, 'rgba(255,255,255,.6)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(0, 0, 32, 32); });
-    this.mesh = new T.Points(g, new T.PointsMaterial({size:0.55, map:tex, vertexColors:true, transparent:true, depthWrite:false, blending:T.AdditiveBlending, sizeAttenuation:true}));
+    this.mesh = new T.Points(g, new T.PointsMaterial({size:solid ? 0.5 : 0.55, map:tex, vertexColors:true, transparent:true, depthWrite:false, blending:solid ? T.NormalBlending : T.AdditiveBlending, sizeAttenuation:true}));
     this.mesh.frustumCulled = false; for(var i = 0; i < n; i++) this.pos[i*3 + 1] = -9999;
   }
   var pc = new T.Color();
@@ -22,7 +24,9 @@
     for(var i = 0; i < this.n; i++){ if(this.life[i] <= 0) continue; var k = i*3; this.life[i] -= dt;
       if(this.life[i] <= 0){ this.pos[k + 1] = -9999; continue; }
       this.pos[k] += this.vel[k]*dt; this.pos[k + 1] += this.vel[k + 1]*dt; this.pos[k + 2] += this.vel[k + 2]*dt; this.vel[k + 1] -= 3*dt;
-      var f = this.life[i]/this.max[i]; this.col[k] = this.base[k]*f; this.col[k + 1] = this.base[k + 1]*f; this.col[k + 2] = this.base[k + 2]*f; }
+      var f = this.life[i]/this.max[i];
+      if(this.cs === 4){ var c = i*4; this.col[c] = this.base[k]; this.col[c + 1] = this.base[k + 1]; this.col[c + 2] = this.base[k + 2]; this.col[c + 3] = f < 0.5 ? f*2 : 1; }
+      else { this.col[k] = this.base[k]*f; this.col[k + 1] = this.base[k + 1]*f; this.col[k + 2] = this.base[k + 2]*f; } }
     this.mesh.geometry.attributes.position.needsUpdate = true; this.mesh.geometry.attributes.color.needsUpdate = true;
   };
 
@@ -39,7 +43,8 @@
     h.prog = el('div', 'h-prog', box, '<div class="h-line"></div>'); h.dots = [];
     G.runners.forEach(function(q){ var d = el('div', 'h-dot' + (q === r ? ' me' : q.human ? ' p2' : q.ch.alien ? ' al' : ''), h.prog); var f = EL.img(q.ch.face || ''); if(f && (q === r || q.boss)) { d.style.backgroundImage = 'url(' + f + ')'; d.classList.add('face'); } h.dots.push(d); });
     var bl = el('div', 'h-bl', box);
-    h.stamWrap = el('div', 'h-stam', bl, '<span>STAMINA</span><div class="bar"><i></i></div>'); h.stam = h.stamWrap.querySelector('i');
+    h.smash = !!(r.st && r.st.smash);
+    h.stamWrap = el('div', 'h-stam' + (h.smash ? ' sm' : ''), bl, '<span>' + (h.smash ? 'SMASH STAMINA' : 'STAMINA') + '</span><div class="bar"><i></i></div>'); h.stam = h.stamWrap.querySelector('i');
     h.status = el('div', 'h-status', bl, '');
     h.item = el('div', 'h-item', box, '<i class="key"></i>'); h.itemImg = el('img', '', h.item); h.itemImg.alt = ''; h.itemImg.style.display = 'none'; h.itemName = el('span', '', h.item, '');
     h.msg = el('div', 'h-msg', box, ''); h.hint = el('div', 'h-hint', box, '');
@@ -91,6 +96,7 @@
       scene.add(rig.root); G.runners.push(r); if(x.human) G.humans.push(r);
     });
     G.humans.sort(function(a, b){ return a.pi - b.pi; });
+    if(G.humans.some(function(r){ return r.st && r.st.smash; })){ G.sfx = new Particles(240, true); G.sfx.mesh.renderOrder = 3; scene.add(G.sfx.mesh); }   // Smash Suit streak and sparks
     G.order = G.runners.slice();
     // ghost for time trial
     if(cfg.mode === 'tt'){ G.rec = []; G.recT = 0; var gd = EL.load('ghost-' + def.id, null); if(gd && gd.d && gd.d.length > 8){ G.ghost = {d:gd.d, rig:EL.makeRunner(cfg.chars[0], {ghost:true}), ph:0}; scene.add(G.ghost.rig.root); } }
@@ -98,7 +104,7 @@
     G.kickDist = Math.max(90, C.total*0.12); if(cfg.mode === 'endless') G.kickDist = -1;
     G.views = [];
     cfg.views.forEach(function(v, k){ var r = G.humans[k]; G.views.push({cam:v.cam, r:r, hud:makeHud(v.box, G, r), cx:0, cy:0, cz:0, init:false, ang:0}); r.view = G.views[k]; });
-    G.views.forEach(function(v){ v.hud.lap.textContent = C.laps > 1 ? 'Lap 1/' + C.laps : ''; if(G.mode === 'endless'){ v.hud.prog.style.display = 'none'; v.hud.place.style.display = 'none'; } if(G.mode === 'tt') v.hud.place.style.display = 'none'; });
+    G.views.forEach(function(v){ if(v.hud.smash) hint(v.hud, 'SMASH SUIT on: sprint as long as you like!', 5); v.hud.lap.textContent = C.laps > 1 ? 'Lap 1/' + C.laps : ''; if(G.mode === 'endless'){ v.hud.prog.style.display = 'none'; v.hud.place.style.display = 'none'; } if(G.mode === 'tt') v.hud.place.style.display = 'none'; });
     G.hintI = 0; G.shoutDone = {}; G.evDone = false; G.stormOn = false; G.stormDir = 1;
     for(i = 0; i < G.runners.length; i++) place(G, G.runners[i], 0, 1);
   };
@@ -106,7 +112,7 @@
 
   RP.dispose = function(){
     var G = this, sc = G.scene;
-    sc.remove(G.C.group); sc.remove(G.fx.mesh); G.runners.forEach(function(r){ sc.remove(r.rig.root); }); if(G.ghost) sc.remove(G.ghost.rig.root);
+    sc.remove(G.C.group); sc.remove(G.fx.mesh); if(G.sfx){ sc.remove(G.sfx.mesh); G.sfx.mesh.geometry.dispose(); G.sfx.mesh.material.dispose(); } G.runners.forEach(function(r){ sc.remove(r.rig.root); }); if(G.ghost) sc.remove(G.ghost.rig.root);
     var free = function(rig){ if(rig && rig.p && rig.p.dispose) rig.p.dispose(); else if(rig && rig.mixer) rig.mixer.stopAllAction(); };   // the Blender models own a palette texture and a material each
     G.runners.forEach(function(r){ free(r.rig); }); if(G.ghost) free(G.ghost.rig); (G.C.fans || []).forEach(function(f){ free(f.rig); }); (G.C.joggers || []).forEach(function(j){ free(j.rig); });
     G.C.dispose(); G.fx.mesh.geometry.dispose(); sc.fog = null;
@@ -271,7 +277,8 @@
       if(fx.slip > 0) r.draft = true; else for(i = 0; i < G.runners.length; i++){ o = G.runners[i]; if(o === r) continue; d = o.dist - r.dist; if(d > 1 && d < 7.5 && Math.abs(o.lat - r.lat) < 1.1 && o.v > 5){ r.draft = true; break; } }
       if(!r.draft && C.joggers){ for(i = 0; i < C.joggers.length; i++){ o = C.joggers[i]; d = o.s - s; if(d > 1 && d < 6 && Math.abs(o.lat - r.lat) < 1){ r.draft = true; break; } } }
       var climb = C.gim.climb, stairs = slope > 0.1;
-      if(sprint){ var dr = 19*(r.draft ? 0.5 : 1)*(r.kick ? 0.6 : 1)*(climb && stairs ? 1.25 : 1); if(fx.slip > 0 || fx.rocket > 0) dr = 0; r.stam -= dr*dt; if(r.stam <= 0){ r.stam = 0; r.tired = 2.2; r.lock = true; if(h) say(h, 'Out of breath!', 1.1, 'bad'); } }
+      if(st.smash){ r.stam = r.stamMax; r.lock = false; r.tired = 0; }   // the Smash Suit: never out of breath
+      else if(sprint){ var dr = 19*(r.draft ? 0.5 : 1)*(r.kick ? 0.6 : 1)*(climb && stairs ? 1.25 : 1); if(fx.slip > 0 || fx.rocket > 0) dr = 0; r.stam -= dr*dt; if(r.stam <= 0){ r.stam = 0; r.tired = 2.2; r.lock = true; if(h) say(h, 'Out of breath!', 1.1, 'bad'); } }
       else { r.stam = Math.min(r.stamMax, r.stam + (8.5 + (r.draft ? 5 : 0))*(climb ? (stairs ? 0.55 : 2.4) : 1)*(r.tired > 0 ? 0.6 : 1)*dt); }
       if(r.lock && r.stam > r.stamMax*0.22) r.lock = false;
       if(r.tired > 0) r.tired -= dt;
@@ -351,6 +358,16 @@
       // trail and dust
       r.shT -= dt; if(r.shT <= 0 && r.v > 6 && r.y < 0.1){ r.shT = 0.045; var tc = st.trail; if(tc){ G.fx.emit(r.wx + (Math.random() - 0.5)*0.3, r.wy + 0.15, r.wz + (Math.random() - 0.5)*0.3, 0, 0.6, 0, 0.55, tc[(Math.random()*tc.length) | 0]); } if(sprint && Math.random() < 0.5) G.fx.emit(r.wx, r.wy + 0.1, r.wz, (Math.random() - 0.5), 1, (Math.random() - 0.5), 0.4, 0xd8c8a8); }
       if(fx.rocket > 0 || fx.pad > 0) G.fx.emit(r.wx, r.wy + 0.2 + r.y, r.wz, (Math.random() - 0.5)*2, 1, (Math.random() - 0.5)*2, 0.35, 0xff8020);
+      // the Smash Suit: a green streak behind the runner, and purple sparks from every step
+      if(st.smash && G.sfx && G.state === 'run' && !r.finished){
+        var sx = Math.sin(r.wh), sz = Math.cos(r.wh);
+        r.smT = (r.smT || 0) - dt;
+        if(r.smT <= 0 && r.v > 5){ r.smT = 0.03; for(i = 0; i < 2; i++){ var sb = 0.3 + Math.random()*0.5, sy = 0.3 + Math.random()*1.05;
+          G.sfx.emit(r.wx - sx*sb + (Math.random() - 0.5)*0.4, r.wy + r.y + sy, r.wz - sz*sb + (Math.random() - 0.5)*0.4, -sx*2.2, 0.9, -sz*2.2, 0.55, Math.random() < 0.6 ? 0x3ddc4a : 0x8dff5a); } }
+        var fs = Math.floor(r.ph/PI);
+        if(fs !== r.smStep){ r.smStep = fs; if(r.y < 0.05 && r.state === 'run' && r.v > 4){ var side = (fs & 1) ? 0.16 : -0.16;
+          for(i = 0; i < 5; i++) G.sfx.emit(r.wx + sz*side, r.wy + 0.12, r.wz - sx*side, (Math.random() - 0.5)*4.5 - sx*1.5, 1.6 + Math.random()*2.6, (Math.random() - 0.5)*4.5 - sz*1.5, 0.42, Math.random() < 0.6 ? 0x8a2ff7 : 0xc07bff); } }
+      }
     } else {
       // rivals: gift boxes and special moves
       var a2 = r.ai;
@@ -430,7 +447,7 @@
       if(G.state === 'done'){ G.endT -= dt; if(G.endT <= 0 && !G.ended){ G.ended = true; finishUp(G); } }
     }
     for(i = 0; i < G.runners.length; i++) place(G, G.runners[i], dt);
-    G.fx.update(dt);
+    G.fx.update(dt); if(G.sfx) G.sfx.update(dt);
     if(G.shake > 0) G.shake = Math.max(0, G.shake - dt*1.5);
     for(i = 0; i < G.views.length; i++){ camera(G, G.views[i], dt); hud(G, G.views[i], dt); }
   };
@@ -441,7 +458,7 @@
     // (their times are a guess from their speed; a guess is never allowed to beat the runner placed ahead of them)
     var lastT = 0;
     G.order.forEach(function(r, i){ var t = r.finished ? r.ftime : G.raceT + (C.total - r.dist)/Math.max(6, r.v); if(!r.finished && t < lastT + 0.05) t = lastT + 0.05; lastT = t; res.list.push({id:r.id, name:r.name, human:r.human, pi:r.pi, place:i + 1, time:t, face:r.ch.face}); });
-    G.humans.forEach(function(r){ res.humans.push({pi:r.pi, id:r.id, place:r.place, time:r.ftime, laces:r.laces, dist:r.dist, trips:r.trips, launch:r.launch, hearts:r.hearts}); });
+    G.humans.forEach(function(r){ res.humans.push({pi:r.pi, id:r.id, place:r.place, time:r.ftime, laces:r.laces, dist:r.dist, trips:r.trips, launch:r.launch, hearts:r.hearts, smash:!!(r.st && r.st.smash)}); });
     if(G.rec) res.rec = G.rec;
     if(EL.onRaceEnd) EL.onRaceEnd(res, G);
   }
@@ -485,7 +502,7 @@
     var t = G.state === 'run' || G.state === 'done' ? (r.finished ? r.ftime : G.raceT) : 0;
     h.time.textContent = G.mode === 'endless' ? Math.max(0, Math.floor(r.dist)) + ' m' : EL.fmt(t);
     h.stam.style.width = (100*r.stam/r.stamMax).toFixed(1) + '%';
-    var stc = r.lock ? 'bar low' : r.kick ? 'bar kick' : r.draft ? 'bar draft' : 'bar'; if(h.stam.parentNode.className !== stc) h.stam.parentNode.className = stc;
+    var stc = h.smash ? 'bar smbar' : r.lock ? 'bar low' : r.kick ? 'bar kick' : r.draft ? 'bar draft' : 'bar'; if(h.stam.parentNode.className !== stc) h.stam.parentNode.className = stc;
     var status = r.kick && !r.finished ? 'FINAL KICK!' : r.draft ? (r.fx.slip > 0 ? 'SLIPSTREAM' : 'DRAFTING') : r.fx.frozen > 0 ? 'FROZEN' : G.slow && G.slow.by === r ? 'SLOW-MO' : r.fx.magnet > 0 ? 'MAGNET' : r.fx.spring > 0 ? 'SPRING SOLES' : '';
     if(status !== h.lastStatus){ if(status === 'FINAL KICK!' && G.state === 'run'){ say(h, 'FINAL KICK! Sprint!', 1.6, 'gold'); EL.sfx('kick'); } h.lastStatus = status; h.status.textContent = status; h.status.className = 'h-status' + (status ? ' on' : '') + (status === 'FINAL KICK!' ? ' kick' : ''); }
     if(r.item !== h.lastItem){ h.lastItem = r.item; if(r.item >= 0){ var pu = EL.PU[r.item], src = EL.img(pu.pic); if(src){ h.itemImg.src = src; h.itemImg.style.display = ''; h.itemName.textContent = ''; } else { h.itemImg.style.display = 'none'; h.itemName.textContent = pu.name; } h.item.className = 'h-item full'; } else { h.itemImg.style.display = 'none'; h.itemName.textContent = ''; h.item.className = 'h-item'; } }
