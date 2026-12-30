@@ -8,6 +8,7 @@ Everything here is run by hand on a computer; the game itself is plain files and
 | `build_props.py` (+ `props_more.py`, `blender_kit.py`) | Blender 4.x | `models/props.glb` - all the trackside scenery |
 | `build_karts.py` (+ `blender_kit.py`) | Blender 4.x | `models/karts.glb` - the 12 kart bodies |
 | `make_textures.py` | Python + Pillow + numpy | `tex/kart-detail.webp`, `tex/ground-detail.webp` |
+| `cut_painted.py` | Python + Pillow + numpy, the second batch of painted PNGs | the optional pictures of `tex/` (the table under "Texture hooks") |
 | `pack_assets.py` | Python | `tex/hooks.js`, `tex/pack2.js`, `models/pack.js` |
 
 ## Rebuilding the 3D models
@@ -48,14 +49,25 @@ Drop any of these into `tex/`, run `python3 tools/pack_assets.py`, and bump `?v=
 
 | file | size | what it is | until it exists |
 |---|---|---|---|
-| `ground2-<theme>.webp` | 512 x 512, seamless tile | a second ground for big soft patches (worn grass, wet sand, darker rock...) | the ground is only shaded light and dark in patches |
-| `trim-<theme>.webp` | 1024 x 256, seamless left to right | the wall beside the road; one picture covers 4 m of wall, 1 m high | orange and white blocks |
+| `ground2-<theme>.webp` | 512 x 512, seamless tile | the painted ground: it covers about four fifths of the ground, laid at two sizes with the first ground showing between (the tablecloth, the metal floor and the concrete slabs are laid once, everywhere) | the ground is only shaded light and dark in patches |
+| `trim-<theme>.webp` | 192 high, seamless left to right | the wall beside the road, 1 m high; the picture's shape says how far it reaches (4 times as wide as high = 4 m of wall) | orange and white blocks |
 | `banners.webp` | 2048 x 512, 4 x 2 cells of 512 x 256 | 8 trackside banners (shown 5.75 m x 2.9 m) | cheerful stand-ins drawn by code |
 | `billboards.webp` | 1536 x 1024, 3 x 2 cells of 512 x 512 | 6 big billboards (shown 6.4 m square) | stand-ins drawn by code |
-| `kart-decals.webp` | 1024 x 1024, 4 x 4 cells of 256, transparent | 16 kart decals: they appear as 16 more Sticker choices in the garage | only the 8 stickers |
+| `kart-decals.webp` | square, 4 x 4 cells, transparent | 16 kart decals: they appear as 16 more Sticker choices in the garage | only the 8 stickers |
+| `kart-paint-0.webp` ... `-7.webp` | 256 x 256, seamless tile | 8 painted kart patterns: Pattern choices 4 to 11 in the garage (brushed metal, carbon fibre, glitter, wood planks, camouflage, cardboard, dragon scales, starry night) | only Plain, Stripe and Two-tone |
+| `road-asphalt.webp`, `road-dirt.webp` | 320 x 720, seamless | skid marks / ruts laid over the first road picture at a larger size | the road is one small picture repeated |
+| `road-wood.webp`, `road-ice.webp` | 384 x 336, 512 x 512, seamless top to bottom | the boardwalk (laid twice across the road, nails at the edges) and the ice road | plank and ice stand-ins drawn by code |
+| `sky-parlor.webp`, `sky-factory.webp` | 1536 x 878 | the room round the Pizza Parlor and the Robot Factory: wrapped four times round, every second copy mirrored | stand-ins drawn by code (and, in the factory, plain grey walls) |
 
 `<theme>` is one of: backyard, playground, pizza, dino, pirate, volcano, blizzard, cave, factory, launch, moon,
 cosmic (cosmic has no ground, so `ground2-cosmic` is never used). Custom tracks use the theme they were built with.
+
+`python3 tools/cut_painted.py <folder with the 22 PNGs>` makes all of these from the painted sheets (it finds the
+pictures on each sheet itself and repairs the edges of the tiles so they repeat); the PNGs themselves are not kept
+here. The numbers that go with a picture live in the game: `G2SIZE` and `ROAD2` in `js/track.js` (metres per
+picture), `PAN` in `js/scenery.js` (where the floor line is in each room picture) and `FK.PAINTPAT` in `js/data.js`
+(how much of its own colour each kart pattern keeps; the rest takes the kart's paint colour). Saved karts remember
+patterns and stickers by number, so new ones go on the end of the lists.
 
 Cells are read left to right, top row first. Keep words and pictures made-up: no real brands, logos or characters.
 
@@ -67,5 +79,6 @@ and `ground-detail.webp` (256 x 256 seamless; red = big patches, green = fine mo
 ## Testing shortcuts (add to the address)
 
 `?debug&race=<track, arena or custom0>&auto&speed=4` starts a race that drives itself; add `&mirror`,
-`&mode=battle`, `&kart=3&paint=ff0000&pattern=1&sticker=2` (the player's kart), `&aikart=0` (the computer karts
+`&mode=battle`, `&kart=3&paint=ff0000&pattern=1&sticker=2` (the player's kart; patterns 3-10 are the painted ones,
+stickers 9-24 the decals), `&aikart=0` (the computer karts
 use every kart shape in turn), `&nomodels` (the old code-built shapes).

@@ -413,7 +413,37 @@
     });
     g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 3)); g.setAttribute('color', new T.BufferAttribute(col, 3)); g.setAttribute('uv', new T.BufferAttribute(uv, 2));
     g.setIndex(new T.BufferAttribute(idx, 1)); g.userData.shared = true;
+    // for the painted patterns: where on the picture each corner lies (metres, laid flat from above, the side or the
+    // front, whichever the surface faces most) and whether it is a painted part (PAINT, STRIPE) at all
+    var kp = new Float32Array(n*3); o = 0;
+    parts.forEach(function(p){
+      var on = p.names.map(function(nm){ return nm === 'PAINT' || nm === 'STRIPE' ? 1 : 0; });
+      for(var i = 0; i < p.n; i++){
+        var j = (o + i)*3, ax = Math.abs(nor[j]), ay = Math.abs(nor[j + 1]), az = Math.abs(nor[j + 2]);
+        if(ay >= ax && ay >= az){ kp[j] = pos[j]; kp[j + 1] = pos[j + 2]; } else if(ax >= az){ kp[j] = pos[j + 2]; kp[j + 1] = pos[j + 1]; } else { kp[j] = pos[j]; kp[j + 1] = pos[j + 1]; }
+        kp[j + 2] = on[p.pal[i]];
+      }
+      o += p.n;
+    });
+    g.setAttribute('kpat', new T.BufferAttribute(kp, 3));
     return (kartGeos[key] = g);
+  }
+  // a painted pattern (tex/kart-paint-<n>.webp, garage patterns 3 and up) on the painted parts of the body. A pattern
+  // that is only light and dark is tinted with the kart's paint colour; one with colours of its own (wood, cardboard,
+  // the starry night) is mixed with it, and the kart's second colour and trim stay as they are.
+  var patMats = {};
+  function kartPatMat(pi){
+    if(patMats[pi]) return patMats[pi];
+    var K = FK.PAINTPAT[pi], pt = FK.tex('tex/kart-paint-' + pi + '.webp'), det = FK.HAVE['tex/kart-detail'] ? FK.tex('tex/kart-detail.webp', false) : null;
+    var m = new T.MeshLambertMaterial({vertexColors:true, map:det}), un = {patMap:{value:pt}, patK:{value:new T.Vector3(K[0], K[1], 1/K[2])}};
+    m.onBeforeCompile = function(sh){
+      sh.uniforms.patMap = un.patMap; sh.uniforms.patK = un.patK;
+      sh.vertexShader = 'attribute vec3 kpat;\nvarying vec3 vKpat;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vKpat = kpat;');
+      sh.fragmentShader = 'uniform sampler2D patMap;\nuniform vec3 patK;\nvarying vec3 vKpat;\n' + sh.fragmentShader.replace('#include <color_fragment>',
+        '  vec3 kpc = texture2D(patMap, vKpat.xy*patK.z).rgb;\n  diffuseColor.rgb *= mix(vColor.rgb, mix(vColor.rgb*min(dot(kpc, vec3(0.3, 0.59, 0.11))*patK.y, 1.6), kpc, patK.x), step(0.5, vKpat.z));');
+    };
+    m.customProgramCacheKey = function(){ return 'fk-kartpat'; };
+    return (patMats[pi] = m);
   }
   // the paint (vertex colours) times the little detail pictures: carbon, brushed metal, grille, number plate...
   function kartMat(){
@@ -441,7 +471,7 @@
     var ki = prof.kart == null ? R.kart : prof.kart, info, body;
     if(!BODY[ki]) ki = 0;
     if(FK.kartsOK && FK.MODELS['kart' + ki]){   // the Blender-made body (models/karts.glb), tinted with this racer's paint
-      info = INFO[ki]; body = new T.Mesh(kartGeo(ki, c1, c2, dk, pat), kartMat());
+      info = INFO[ki]; body = new T.Mesh(kartGeo(ki, c1, c2, dk, pat), pat >= 3 && pat - 3 < FK.PAINTPAT.length && FK.HAVE && FK.HAVE['tex/kart-paint-' + (pat - 3)] ? kartPatMat(pat - 3) : kartMat());
     } else {                                    // the code-built body, when the model file could not be read
       info = BODY[ki](b, c1, c2, dk);
       if(pat === 1 && !info.nohood){ b.add('box', 0.3, 0.04, 1.1, 0, info.hood[0] + 0.01, info.hood[1], '#f4f4f4', -(info.hood[2] || 0), 0, 0); }
@@ -467,9 +497,11 @@
       var sm = stickerMats[prof.sticker];
       if(!sm){
         var stx;
-        if(decal){ var di = prof.sticker - nSt; stx = FK.tex('tex/kart-decals.webp', false).clone(); stx.repeat.set(0.25, 0.25); stx.offset.set((di % 4)*0.25, 0.75 - Math.floor(di/4)*0.25); stx.needsUpdate = true; }
+        if(decal){ var di = prof.sticker - nSt; stx = FK.tex('tex/kart-decals.webp', false).clone(); stx.repeat.set(0.25, 0.25); stx.offset.set((di % 4)*0.25, 0.75 - Math.floor(di/4)*0.25); }
         else stx = FK.tex('sprites/sticker-' + prof.sticker + '.webp', false);
         sm = stickerMats[prof.sticker] = new T.MeshBasicMaterial({map:stx, transparent:true, alphaTest:0.3, side:T.DoubleSide});
+        // a decal is its own window onto the shared sheet: it can only be sent to the graphics card once the sheet has loaded
+        if(decal){ sm.visible = false; (function(tx, mat){ FK.tex('tex/kart-decals.webp', false, function(){ tx.needsUpdate = true; mat.visible = true; }); })(stx, sm); }
       }
       if(!info.nohood){ var s1 = new T.Mesh(new T.PlaneGeometry(0.75, 0.75), sm); s1.rotation.x = -PI/2 + (info.hood[2] ? -info.hood[2] : 0); s1.rotation.z = PI; s1.position.set(0, info.hood[0] + 0.03, info.hood[1]); tilt.add(s1); }
       var s2 = new T.Mesh(new T.PlaneGeometry(0.8, 0.8), sm); s2.rotation.y = PI; s2.position.set(0, info.rear[0] + 0.1, info.rear[1] - 0.03); tilt.add(s2);

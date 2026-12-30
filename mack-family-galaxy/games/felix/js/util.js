@@ -19,9 +19,14 @@ var FK = {};   // the game's one namespace
 
   // ---- textures
   var loader = new T.TextureLoader(), TEX = {};
-  FK.tex = function(path, repeat){
+  // then: called with the texture once its picture has loaded (at once if it already has)
+  FK.tex = function(path, repeat, then){
     var t = TEX[path];
-    if(!t){ t = TEX[path] = loader.load(FK.PACK && FK.PACK[path] || path); t.colorSpace = T.SRGBColorSpace; if(repeat !== false){ t.wrapS = t.wrapT = T.RepeatWrapping; } t.anisotropy = 2; }
+    if(!t){
+      t = TEX[path] = loader.load(FK.PACK && FK.PACK[path] || path, function(){ var w = t.userData.wait; t.userData.wait = null; t.userData.ready = true; if(w) w.forEach(function(f){ f(t); }); });
+      t.colorSpace = T.SRGBColorSpace; if(repeat !== false){ t.wrapS = t.wrapT = T.RepeatWrapping; } t.anisotropy = 2;
+    }
+    if(then){ if(t.userData.ready) then(t); else (t.userData.wait || (t.userData.wait = [])).push(then); }
     return t;
   };
   FK.canvasTex = function(w, h, draw, repeat){

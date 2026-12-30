@@ -36,7 +36,14 @@
   FK.GLASSES = ['None', 'Round', 'Shades', 'Star Specs'];
   FK.STICKERS = ['None', 'Flames', 'Lightning', 'Checkers', 'Planet', 'Rocket', 'Dino Track', 'Pizza', 'Alien'];
   FK.PAINTS = ['#8fd61f', '#5dff3b', '#3fae3a', '#19a0a8', '#22b8e8', '#1f6fe0', '#8e5bd6', '#ff4f9a', '#d11f3a', '#ff7a1a', '#f2c400', '#ffffff', '#a7b1b7', '#1b1d22', '#6b4a2c', '#e2a23a'];
-  FK.PATTERNS = ['Plain', 'Stripe', 'Two-tone'];
+  // 0-2 are made from the paint colour alone; 3-10 are the painted patterns tex/kart-paint-0..7.webp (FK.PAINTPAT says
+  // how each is used). New patterns go on the END of this list: saved karts remember a pattern by its number.
+  FK.PATTERNS = ['Plain', 'Stripe', 'Two-tone', 'Brushed metal', 'Carbon fibre', 'Glitter', 'Wood planks', 'Camouflage', 'Cardboard', 'Dragon scales', 'Starry night'];
+  // per painted pattern: [how much of its own colour it keeps (0 = it is only light and dark and takes the paint colour,
+  // 1 = the picture as painted), brightness when tinted, metres of kart one picture covers]
+  FK.PAINTPAT = [[0, 2.1, 1.3], [0.12, 6.5, 0.55], [0, 2.6, 0.8], [0.45, 3.0, 1.0], [0, 3.4, 1.5], [0.5, 2.6, 1.3], [0, 3.8, 0.62], [0.55, 6, 1.0]];
+  // how many patterns can be chosen: the painted ones only when their pictures are there
+  FK.patternCount = function(){ var n = 3; while(n < FK.PATTERNS.length && FK.HAVE && FK.HAVE['tex/kart-paint-' + (n - 3)]) n++; return n; };
   FK.TRAILS = ['#ffd23a', '#5dff3b', '#22b8e8', '#b05cff', '#ff4f9a', '#ff7a1a', '#ffffff'];
   FK.HORNS = ['Honk', 'Slide', 'Ta-da', 'Truck', 'Laser'];
   FK.DANCES = ['Spin', 'Jump', 'Wiggle', 'Wheelie', 'Donuts'];   // victory dances: each racer starts with the one at its place in FK.RACERS, counted round
