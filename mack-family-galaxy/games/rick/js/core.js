@@ -7,7 +7,7 @@
     active: 0, ai: [R.blankInput(), R.blankInput()], st: [], mode: null, level: null, part: 0, V: { w: 1280, h: 720 }, time: 0
   };
   const frame = $("#frame"), screens = $("#screens");
-  let cur = null, lastFocus = {}, storyQ = null, storyDone = null, won = false, arcade = null, hintT = 0, toastT = 0;
+  let cur = null, lastFocus = {}, storyQ = null, storyDone = null, won = false, arcade = null, hintT = 0, toastT = 0, camTipT = 0;
 
   /* ---------- who controls which hero ---------- */
   G.ctl = function (i) { if (S.players === 2) return R.slots[i]; return i === G.active ? R.slots[0] : G.ai[i]; };
@@ -35,7 +35,7 @@
     $$(".scr.on").forEach(e => { if (e.id !== id) e.classList.remove("on"); });
     cur = id; document.documentElement.classList.toggle("menu", !!id);
     if (id) { const e = $("#" + id); e.classList.add("on"); const f = $("[data-first]", e) || $(".fx:not([data-back])", e) || $(".fx", e); focus(lastFocus[id] && e.contains(lastFocus[id]) ? lastFocus[id] : f); }
-    $("#hud").classList.toggle("on", !id || id === "pause"); $("#touch").classList.toggle("on", !id && !!G.mode);
+    $("#hud").classList.toggle("on", !id || id === "pause"); $("#touch").classList.toggle("on", !id && !!G.mode); $("#touch").classList.toggle("cam", !!(G.mode && G.mode.turn));
   }
   G.show = show;
   function focus(el) { $$(".gpf").forEach(e => e.classList.remove("gpf")); if (el) { el.classList.add("gpf"); try { el.focus({ preventScroll: false }); } catch (e) { } if (cur) lastFocus[cur] = el; } }
@@ -105,11 +105,26 @@
     };
     draw();
   }
+  // the controls of whatever the player is holding right now (the Controls screen lists every device)
+  const HELP = {
+    keys: ["Keyboard", "<b>One player:</b> arrows or WASD move, Space = jump or act, X = power, C = change tool, V = high five, Q = swap hero, P = pause.", "<b>Two players:</b> Rick uses WASD and F G H T; Uncle Courtnee uses the arrows and J K L I.", "<b>Camera:</b> N and M turn the view, B puts it back behind you, − and + zoom."],
+    mouse: ["Mouse", "<b>Camera:</b> hold a mouse button on the picture and drag to turn the view. The wheel zooms. Double click puts the view back.", "Every menu button can be clicked."],
+    touch: ["Touch screen", "Left stick = move, A = jump or act, B = power, C = change tool, ✋ = high five, ⇄ = swap hero.", "<b>Camera:</b> drag a finger on the picture to turn the view, pinch with two fingers to zoom, tap 🎥 (or double tap the picture) to put the view back."],
+    pad: ["Controller", "Left stick = move, A = jump or act, X = power, Y = change tool, B = high five, LB or RB = swap hero, Start = pause.", "<b>Camera:</b> right stick left and right turns the view, up and down zooms (LT and RT zoom too). Press the right stick, or Back, to put the view behind you again."],
+    phone: ["Phone as a controller", "The same as a controller: A, X, Y, Hand (B), Swap, Pause.", "<b>Camera:</b> the right stick (Look) turns and zooms the view, Centre (Select) puts it back."]
+  };
   function keysHelp() {
-    return "<b>One player:</b> move with arrows or WASD, Space = jump or act, X = power, C = change tool, V = high five, Q = swap hero. " +
-      "<b>Two players:</b> Rick uses WASD and F G H T; Uncle Courtnee uses the arrows and J K L I. " +
-      "<b>Controller:</b> stick to move, A = jump or act, X = power, Y = change tool, B = high five, LB = swap hero, Start = pause.";
+    const d = R.padSeen ? HELP.pad : R.isTouch ? HELP.touch : HELP.keys;
+    return d.slice(1).join(" ") + (d === HELP.keys ? " Or drag with the mouse and roll the wheel." : "") + " The view turns in the 3D walking levels; the zoom works in every 3D level.";
   }
+  function controls(back) {
+    const order = R.padSeen ? ["pad", "phone", "keys", "mouse", "touch"] : R.isTouch ? ["touch", "pad", "phone", "keys", "mouse"] : ["keys", "mouse", "pad", "phone", "touch"];
+    scr("controls", "dim", '<button class="btn sm alt back fx" data-back data-first>← Back</button><h2>Controls</h2><div id="ctlgrid">' +
+      order.map(k => '<div class="ctl"><b>' + HELP[k][0] + "</b>" + HELP[k].slice(1).map(t => "<p>" + t + "</p>").join("") + "</div>").join("") + "</div>");
+    $("#controls [data-back]").onclick = back; show("controls");
+  }
+  G.controls = controls;
+  function camName() { return "Camera: " + (R.cam ? R.cam.zoomName() : "normal"); }
 
   function chapters() {
     G.stop(); R.music("menu");
@@ -179,6 +194,7 @@
       if (!m) { G.toast("This page is still blank"); return title(); }
       G.mode = m; $("#gl").classList.toggle("on", !!m.gl); $("#cv").classList.toggle("on", !m.gl);
       show(null); R.music(p.music || G.level.music || (G.chapter && G.chapter.music) || "desk");
+      if (R.cam) R.cam.reset(); camTipT = m.turn && !S.camTip ? 11 : 0;
       if (G.level.tip && G.part === 0) G.hint(G.level.tip, null, 7);
       if (parts().length > 1) G.toast("Part " + (G.part + 1) + ": " + (p.name || ""));
     });
@@ -224,9 +240,12 @@
   /* ---------- pause ---------- */
   function pause() {
     if (!G.mode || cur) return; R.paused = true;
-    scr("pause", "dim", (R.src("r-think") ? '<img class="pose l" src="' + R.src("r-think") + '" alt=""><img class="pose r" src="' + R.src("c-trunk") + '" alt="">' : "") + '<div class="panel"><h2>Paused</h2><button class="btn fx" data-first data-back id="pRes">Keep playing</button><button class="btn alt fx" id="pRe">Start this part again</button>' +
+    scr("pause", "dim", (R.src("r-think") ? '<img class="pose l" src="' + R.src("r-think") + '" alt=""><img class="pose r" src="' + R.src("c-trunk") + '" alt="">' : "") + '<div class="panel"><h2>Paused</h2><div class="grid2"><button class="btn fx" data-first data-back id="pRes">Keep playing</button><button class="btn alt fx" id="pRe">Start this part again</button>' +
       '<button class="btn alt fx" id="pSnd">Sound: ' + (S.opts.sound ? "on" : "off") + '</button><button class="btn alt fx" id="pMus">Music: ' + (S.opts.music ? "on" : "off") + '</button>' +
-      '<button class="btn alt fx" id="pScr">Screen: ' + screenName() + '</button><button class="btn red fx" id="pQuit">Leave to the chapters</button><p class="keys">' + keysHelp() + "</p></div>");
+      '<button class="btn alt fx" id="pCam">' + camName() + '</button><button class="btn alt fx" id="pScr">Screen: ' + screenName() + '</button>' +
+      '<button class="btn alt fx" id="pCtl">Controls</button><button class="btn red fx" id="pQuit">Leave to the chapters</button></div><p class="keys">' + keysHelp() + "</p></div>");
+    $("#pCam").onclick = function () { R.cam.nextZoom(); this.textContent = camName(); };
+    $("#pCtl").onclick = function () { controls(function () { $("#controls").classList.remove("on"); cur = null; R.paused = false; pause(); }); };
     $("#pRes").onclick = function () { R.paused = false; show(null); };
     $("#pRe").onclick = function () { show(null); G.restart(); };
     $("#pSnd").onclick = function () { S.opts.sound = S.opts.sound ? 0 : 1; R.save(); this.textContent = "Sound: " + (S.opts.sound ? "on" : "off"); };
@@ -351,8 +370,10 @@
   }
 
   function options(back) {
-    scr("opts", "dim", '<div class="panel"><h2>Options</h2><button class="btn alt fx" data-first id="oSnd">Sound: ' + (S.opts.sound ? "on" : "off") + '</button><button class="btn alt fx" id="oMus">Music: ' + (S.opts.music ? "on" : "off") + '</button>' +
-      '<button class="btn alt fx" id="oScr">Screen: ' + screenName() + '</button><button class="btn alt fx" id="oPad">One controller plays: ' + (R.padFor === 0 ? "Rick" : "Uncle Courtnee") + '</button><button class="btn red fx" id="oReset">Erase saved progress</button><button class="btn fx" data-back id="oBack">Done</button><p class="keys">' + keysHelp() + "</p></div>");
+    scr("opts", "dim", '<div class="panel"><h2>Options</h2><div class="grid2"><button class="btn alt fx" data-first id="oSnd">Sound: ' + (S.opts.sound ? "on" : "off") + '</button><button class="btn alt fx" id="oMus">Music: ' + (S.opts.music ? "on" : "off") + '</button>' +
+      '<button class="btn alt fx" id="oScr">Screen: ' + screenName() + '</button><button class="btn alt fx" id="oCam">' + camName() + '</button><button class="btn alt fx" id="oPad">One controller plays: ' + (R.padFor === 0 ? "Rick" : "Uncle Courtnee") + '</button><button class="btn alt fx" id="oCtl">Controls</button><button class="btn red fx" id="oReset">Erase saved progress</button><button class="btn fx" data-back id="oBack">Done</button></div><p class="keys">' + keysHelp() + "</p></div>");
+    $("#oCam").onclick = function () { R.cam.nextZoom(); this.textContent = camName(); };
+    $("#oCtl").onclick = function () { controls(function () { options(back); }); };
     $("#oSnd").onclick = function () { S.opts.sound = S.opts.sound ? 0 : 1; R.save(); this.textContent = "Sound: " + (S.opts.sound ? "on" : "off"); };
     $("#oMus").onclick = function () { S.opts.music = S.opts.music ? 0 : 1; R.save(); this.textContent = "Music: " + (S.opts.music ? "on" : "off"); };
     $("#oScr").onclick = function () { nextScreen(); this.textContent = "Screen: " + screenName(); };
@@ -368,13 +389,14 @@
     requestAnimationFrame(loop);
     const dt = Math.min(0.05, (t - last) / 1000 || 0.016); last = t;
     R.poll(); R.pollEnd();
-    if (cur) { uiNav(); if (G.mode && G.mode.uiTick && cur !== "pause") G.mode.uiTick(dt); }
+    if (cur) { uiNav(); if (G.mode && G.mode.uiTick && cur !== "pause" && cur !== "controls") G.mode.uiTick(dt); }
     else if (G.mode) { if (R.nav.pause) { pause(); return; } }
     if (hintT > 0) { hintT -= dt; if (hintT <= 0) $("#hint").classList.remove("on"); }
     if (toastT > 0) { toastT -= dt; if (toastT <= 0) $("#toast").classList.remove("on"); }
     const m = G.mode; if (!m) return;
     if (!R.paused && !cur) {
       G.time += dt;
+      if (camTipT > 0 && hintT <= 0) { camTipT -= dt; if (camTipT <= 0 && G.mode && G.mode.turn) { S.camTip = 1; R.save(); G.hint(R.padSeen ? "You can look around! The right stick turns the view and zooms. Press it in to put the view back." : R.isTouch ? "You can look around! Drag a finger on the picture to turn the view, pinch to zoom, and tap 🎥 to put it back." : "You can look around! N and M turn the view (or drag with the mouse), the wheel zooms, B puts the view back.", "face-both", 8); } }
       if (S.players === 1 && R.slots[0].pswap) G.swap();
       try { m.update(dt); } catch (e) { console.error(e); }
     }
@@ -387,6 +409,7 @@
   R.start = function () {
     R.padFor = S.padFor === 0 ? 0 : 1;
     G.g = $("#cv").getContext("2d"); R.G3.init($("#gl")); fit(); R.initTouch();
+    const tv = $("#tbV"); if (tv) tv.addEventListener("pointerdown", function (e) { if (R.cam) R.cam.centre(); tv.classList.add("on"); setTimeout(() => tv.classList.remove("on"), 200); e.preventDefault(); });
     $("#loading").style.display = "none";
     requestAnimationFrame(loop);
     const lv = R.q.get("level"), arc = R.q.get("arcade");

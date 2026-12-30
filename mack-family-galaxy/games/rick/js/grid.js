@@ -12,8 +12,9 @@
   R.modes.grid = function (cfg) {
     const CS = cfg.cell || 2, top = cfg.cam === "top", scene = new T.Scene();
     const W = { cfg: cfg, scene: scene, t: 0, heroes: [], foes: [], shots: [], top: top, CS: CS, done: false };
-    G3.sky(scene, cfg.sky, cfg.bg || 0x26304f); G3.lights(scene, cfg.light || 0xffffff, cfg.ground || 0x8a7a66);
-    if (cfg.fog) scene.fog = new T.Fog(cfg.fog, 30, 90);
+    G3.sky(scene, cfg.sky, cfg.bg || 0x26304f); G3.lights(scene, cfg.light || 0xffffff, cfg.ground || 0x8a7a66, cfg.sun, { range: top ? 30 : 26 });
+    const HAZE = { studio: [0xc9793c, 46, 150], space: [0x1c1446, 60, 210], kingdom: [0xbfe3f5, 52, 170], blank: [0xf4f0e8, 40, 130] }[cfg.sky];
+    if (cfg.fog) scene.fog = new T.Fog(cfg.fog, 30, 90); else if (HAZE) G3.haze(scene, HAZE[0], HAZE[1], HAZE[2]);
     const rows = cfg.map, obj = cfg.obj || [], NZ = rows.length, NX = Math.max.apply(null, rows.map(r => r.length));
     const base = new Float32Array(NX * NZ), ov = {}, at = {};      // at[key] = gadget on that cell
     const key = (cx, cz) => cz * NX + cx, inb = (cx, cz) => cx >= 0 && cz >= 0 && cx < NX && cz < NZ;
@@ -31,28 +32,46 @@
     /* ----- terrain mesh ----- */
     (function () {
       const P = [], N = [], U = [], C = [], P2 = [], N2 = [], U2 = [], C2 = [], h2 = CS / 2, uv = 1 / (cfg.tile || 6);
-      const quad = (A, Nn, Uu, Cc, a, b, c, d, n, sh, uvs) => { [a, b, c, a, c, d].forEach((p, i) => { A.push(p[0], p[1], p[2]); Nn.push(n[0], n[1], n[2]); Cc.push(sh, sh, sh); const q = uvs[[0, 1, 2, 0, 2, 3][i]]; Uu.push(q[0], q[1]); }); };
+      // a painted strip along the top edge of every drop (tex/trim-<name>: grass hanging over the cliff, a hazard-striped rim
+      // on the scrap decks). All of a level's strips are ONE mesh; [height in the world, width / height of the painting].
+      const TRIM = { kingdom: [0.8, 4.22], space: [0.5, 4.33] }[cfg.trim], trimTex = TRIM ? G3.tex("tex/trim-" + cfg.trim, 1, 1) : null, P3 = [], N3 = [], U3 = [], C3 = [];
+      if (trimTex) trimTex.wrapT = T.ClampToEdgeWrapping;
+      // sh: one shade for the whole square, or four (one for each corner) so creases and wall feet can be darker
+      const quad = (A, Nn, Uu, Cc, a, b, c, d, n, sh, uvs) => { [a, b, c, a, c, d].forEach((p, i) => { const k = [0, 1, 2, 0, 2, 3][i], v = sh.length ? sh[k] : sh; A.push(p[0], p[1], p[2]); Nn.push(n[0], n[1], n[2]); Cc.push(v, v, v); const q = uvs[k]; Uu.push(q[0], q[1]); }); };
+      // a corner of a floor square is darker when a taller square touches it (a soft shadow in the crease)
+      const crease = (x, z, dx, dz, h) => (baseAt(x + dx, z) > h + 0.4 || baseAt(x, z + dz) > h + 0.4 || baseAt(x + dx, z + dz) > h + 0.4) ? 0.66 : 1;
       for (let z = 0; z < NZ; z++) for (let x = 0; x < NX; x++) {
         const h = base[key(x, z)]; if (h === VOID) continue; const X = x * CS, Z = z * CS, sh = Math.min(1, 0.78 + h * 0.06) * (((x + z) & 1) ? 1 : 0.94);
-        quad(P, N, U, C, [X - h2, h, Z - h2], [X - h2, h, Z + h2], [X + h2, h, Z + h2], [X + h2, h, Z - h2], [0, 1, 0], sh, [[(X - h2) * uv, (Z - h2) * uv], [(X - h2) * uv, (Z + h2) * uv], [(X + h2) * uv, (Z + h2) * uv], [(X + h2) * uv, (Z - h2) * uv]]);
+        quad(P, N, U, C, [X - h2, h, Z - h2], [X - h2, h, Z + h2], [X + h2, h, Z + h2], [X + h2, h, Z - h2], [0, 1, 0], [sh * crease(x, z, -1, -1, h), sh * crease(x, z, -1, 1, h), sh * crease(x, z, 1, 1, h), sh * crease(x, z, 1, -1, h)], [[(X - h2) * uv, (Z - h2) * uv], [(X - h2) * uv, (Z + h2) * uv], [(X + h2) * uv, (Z + h2) * uv], [(X + h2) * uv, (Z - h2) * uv]]);
         [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
-          let n = baseAt(x + d[0], z + d[1]); if (n >= h) return; if (n === VOID) n = Math.min(h - 3, cfg.floorY != null ? cfg.floorY : -6);
+          let n = baseAt(x + d[0], z + d[1]); if (n >= h) return; const foot = n === VOID ? 0.55 : 0.62; if (n === VOID) n = Math.min(h - 3, cfg.floorY != null ? cfg.floorY : -6);
           const ax = X + d[0] * h2, az = Z + d[1] * h2, px = -d[1] * h2, pz = d[0] * h2, s2 = d[1] > 0 ? 0.8 : d[0] !== 0 ? 0.66 : 0.5;
-          quad(P2, N2, U2, C2, [ax + px, h, az + pz], [ax + px, n, az + pz], [ax - px, n, az - pz], [ax - px, h, az - pz], [d[0], 0, d[1]], s2, [[0, h * uv * 2], [0, n * uv * 2], [CS * uv * 2, n * uv * 2], [CS * uv * 2, h * uv * 2]]);
+          quad(P2, N2, U2, C2, [ax + px, h, az + pz], [ax + px, n, az + pz], [ax - px, n, az - pz], [ax - px, h, az - pz], [d[0], 0, d[1]], [s2, s2 * foot, s2 * foot, s2], [[0, h * uv * 2], [0, n * uv * 2], [CS * uv * 2, n * uv * 2], [CS * uv * 2, h * uv * 2]]);
+          if (trimTex && h - n >= TRIM[0] * 1.2) {      // the strip hangs down the face from its top edge, a hair in front of it
+            const th = TRIM[0], ox = d[0] * 0.03, oz = d[1] * 0.03, uw = th * TRIM[1], a0 = d[0] ? az + pz : ax + px, a1 = d[0] ? az - pz : ax - px, lit = 0.62 + s2 * 0.42;
+            quad(P3, N3, U3, C3, [ax + px + ox, h, az + pz + oz], [ax + px + ox, h - th, az + pz + oz], [ax - px + ox, h - th, az - pz + oz], [ax - px + ox, h, az - pz + oz], [d[0], 0, d[1]], lit, [[a0 / uw, 0.985], [a0 / uw, 0.01], [a1 / uw, 0.01], [a1 / uw, 0.985]]);
+          }
         });
       }
       const mk = function (A, Nn, Uu, Cc, tex, col) {
         if (!A.length) return; const g = new T.BufferGeometry();
         g.setAttribute("position", new T.Float32BufferAttribute(A, 3)); g.setAttribute("normal", new T.Float32BufferAttribute(Nn, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(Uu, 2)); g.setAttribute("color", new T.Float32BufferAttribute(Cc, 3));
         const t = tex ? G3.tex("tex/" + tex, 1, 1) : null, m = new T.MeshLambertMaterial(t ? { map: t, vertexColors: true, side: T.DoubleSide } : { color: col, vertexColors: true, side: T.DoubleSide });
-        const me = new T.Mesh(g, m); me.userData.own = true; scene.add(me);
+        const me = new T.Mesh(g, m); me.userData.own = true; scene.add(me); if (G3.shadows) { me.castShadow = true; me.receiveShadow = true; }
       };
       mk(P, N, U, C, cfg.topTex, 0xd8c9a0); mk(P2, N2, U2, C2, cfg.sideTex || cfg.topTex, 0x9a8a6a);
+      if (P3.length) {
+        const g = new T.BufferGeometry();
+        g.setAttribute("position", new T.Float32BufferAttribute(P3, 3)); g.setAttribute("normal", new T.Float32BufferAttribute(N3, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(U3, 2)); g.setAttribute("color", new T.Float32BufferAttribute(C3, 3));
+        const me = new T.Mesh(g, new T.MeshLambertMaterial({ map: trimTex, vertexColors: true, alphaTest: 0.5, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+        me.userData.own = true; scene.add(me); if (G3.shadows) me.receiveShadow = true;
+      }
       if (cfg.under) {
         const pl = new T.Mesh(new T.PlaneGeometry(NX * CS + 160, NZ * CS + 160), G3.mat(cfg.under[0], cfg.under[1], cfg.under[2] || 20)); pl.rotation.x = -Math.PI / 2;
-        pl.position.set(NX * CS / 2, cfg.floorY != null ? cfg.floorY : -6, NZ * CS / 2); scene.add(pl);
+        pl.position.set(NX * CS / 2, cfg.floorY != null ? cfg.floorY : -6, NZ * CS / 2); scene.add(pl); if (G3.shadows) pl.receiveShadow = true;
       }
     })();
+    let shake = 0;
     const dressing = R.dress ? R.dress.grid(W, cfg, { NX: NX, NZ: NZ, CS: CS, base: base, key: key, VOID: VOID, obj: obj }) : null;
 
     /* ----- gadgets from the object layer ----- */
@@ -174,20 +193,22 @@
     for (let i = 0; i < 2; i++) {
       const H = G3.hero(i ? "courtnee" : "rick"), s = start[i];
       const h = { i: i, H: H, x: s[0] * CS, z: s[1] * CS, y: baseAt(s[0], s[1]), vy: 0, face: Math.PI, dir: [0, -1], on: true, hp: cfg.hp || 4, max: cfg.hp || 4, inv: 0, tools: TOOLS[i], ti: 0, small: false, fuel: 1,
-        kx: 0, kz: 0, out: 0, sx: s[0] * CS, sz: s[1] * CS, sy: baseAt(s[0], s[1]), cd: 0, act: 0, push: 0, shield: 0, five: 0, stuck: 0, far: 0, job: null, r: 0.42, toss: 0, sh: G3.shadow(0.5) };
+        kx: 0, kz: 0, out: 0, sx: s[0] * CS, sz: s[1] * CS, sy: baseAt(s[0], s[1]), cd: 0, act: 0, push: 0, shield: 0, five: 0, stuck: 0, far: 0, job: null, r: 0.42, toss: 0, sh: G3.shadow(0.5),
+        mvx: 0, mvz: 0, coy: 0, jbuf: 0, jt: 9, air: 0, sq: 0, stepT: 0 };
       scene.add(H.root); scene.add(h.sh); W.heroes.push(h); dress(h);
     }
     const hs = W.heroes, chestList = (cfg.chest || []).slice();
     let helper = null;
     if (R.S.doodle) { helper = G3.sprite("doodle", 1.2, R.S.doodle); helper.position.set(hs[0].x - 1, hs[0].y, hs[0].z + 1); scene.add(helper); }
-    const puff = [];
-    function fx(x, y, z, col, n) { for (let i = 0; i < (n || 6); i++) { const m = new T.Mesh(fxGeo, fxMats[col] || (fxMats[col] = new T.MeshBasicMaterial({ color: col }))); m.position.set(x, y, z); scene.add(m); puff.push({ m: m, vx: R.rand(-3, 3), vy: R.rand(2, 6), vz: R.rand(-3, 3), t: 0.5 }); } }
-    const fxGeo = new T.SphereGeometry(0.16, 6, 4), fxMats = {};
-    W.fx = fx;
+    const puffs = G3.puffs(scene, 140), DUST = cfg.dust || { studio: 0xe9dcc0, space: 0xa9a3b8, kingdom: 0xd9d2b0, blank: 0xe6e0d4 }[cfg.sky] || 0xcfc8b8;
+    function fx(x, y, z, col, n, q) { puffs.add(x, y, z, col, n, q || { up: 6 }); }
+    const dust = (x, y, z, n, sp) => puffs.add(x, y + 0.08, z, DUST, n, { sp: sp || 1.6, up: 1.3, g: 1.5, life: 0.45, size: 0.2, flat: true, spread: 0.15 });
+    const sparkle = (x, y, z, col, n) => puffs.add(x, y, z, col, n || 7, { sp: 2.2, up: 4.5, g: 5, life: 0.6, size: 0.11 });
+    W.fx = fx; W.bump = function (n) { shake = Math.max(shake, n || 1); };
 
     function hurt(h, fx0, fz0, n) {
       if (h.inv > 0 || h.out > 0 || W.done) return false; if (h.shield > 0) return false;
-      h.hp -= (n || 1); h.inv = 1.6; const d = Math.hypot(h.x - fx0, h.z - fz0) || 1; h.kx = (h.x - fx0) / d * 7; h.kz = (h.z - fz0) / d * 7; h.vy = top ? 0 : 5; R.sfx("hurt"); fx(h.x, h.y + 1, h.z, 0x15151f, 5);
+      h.hp -= (n || 1); h.inv = 1.6; if (G.human(h.i)) W.bump(1); const d = Math.hypot(h.x - fx0, h.z - fz0) || 1; h.kx = (h.x - fx0) / d * 7; h.kz = (h.z - fz0) / d * 7; h.vy = top ? 0 : 5; R.sfx("hurt"); fx(h.x, h.y + 1, h.z, 0x15151f, 5);
       if (h.hp <= 0) knock(h); return true;
     }
     function knock(h) { h.out = 1.6; h.H.root.visible = false; G.fell(h.i); fx(h.x, h.y + 1, h.z, 0xffd23a, 10); h.job = null; kinHelp(h); }
@@ -212,7 +233,16 @@
     function openGates(ch) { gates.forEach(function (g) { if (g.ch === ch && !g.open) { g.open = true; delete ov[key(g.cx, g.cz)]; R.sfx("open"); } }); }
     W.openGates = openGates;
     function removeWall(w) { if (w.gone) return; w.gone = true; scene.remove(w.m); delete ov[key(w.cx, w.cz)]; fx(w.cx * CS, baseAt(w.cx, w.cz) + 1, w.cz * CS, w.bush ? (w.pot ? 0xc0764a : 0x4fae4a) : w.crack ? 0x8d939c : 0x15151f, 10); R.sfx("hit"); if (w.bush && Math.random() < 0.7) pick(Math.random() < 0.15 ? "h" : "i", w.cx, w.cz); }
-    function killFoe(f, by) { if (f.dead) return; f.dead = true; scene.remove(f.s); scene.remove(f.sh); fx(f.x, f.y + 0.7, f.z, 0x15151f, 10); R.sfx("splat"); pick("i", 0, 0, f.x, f.y, f.z); if (by != null) G.st[by].ink += 0; if (W.onKill) W.onKill(f, by); }
+    // where an ink minion pops it leaves a painted splat on the floor (tex/decal-ink; the newest 14 stay, all one mesh).
+    // Not on a square with a button, a lever or anything drawn, not in the water, not from a minion flying high.
+    const inkDec = R.dress && R.dress.decals ? R.dress.decals(scene, "ink", 14, true) : null;
+    function splat(f) {
+      if (!inkDec || String(f.art).indexOf("ink-") !== 0) return; const cx = cellOf(f.x), cz = cellOf(f.z); if (!inb(cx, cz)) return; const k = key(cx, cz), y = base[k];
+      if (y === VOID || at[k] || ov[k] || f.y > y + 1.6 || (cfg.liquid && y <= (cfg.liquidY != null ? cfg.liquidY : -0.7))) return;
+      const size = 0.95 + Math.random() * 0.4, room = Math.max(0, CS / 2 - size * 0.71 - 0.04);
+      inkDec.add(R.clamp(f.x, cx * CS - room, cx * CS + room), y + 0.03, R.clamp(f.z, cz * CS - room, cz * CS + room), size, Math.random() * 6.283, Math.floor(Math.random() * 6));
+    }
+    function killFoe(f, by) { if (f.dead) return; f.dead = true; splat(f); scene.remove(f.s); scene.remove(f.sh); fx(f.x, f.y + 0.7, f.z, 0x15151f, 10); R.sfx("splat"); pick("i", 0, 0, f.x, f.y, f.z); if (by != null) G.st[by].ink += 0; if (W.onKill) W.onKill(f, by); }
     W.killFoe = killFoe;
     function lightCrystal(c) { if (c.lit > 0) return; c.lit = cfg.crystalTime || 4; c.on.visible = true; c.m.visible = false; R.sfx("n3"); if (crystals.every(q => q.lit > 0)) { crystals.forEach(q => q.lit = 1e9); openGates("#"); if (W.onCrystals) W.onCrystals(); } }
     // a sweep in front of the hero: strong (knight) cuts ink walls and bats shots back
@@ -290,26 +320,43 @@
       }
       h.inv -= dt; h.cd -= dt; h.act -= dt; h.shield -= dt; h.five -= dt; h.toss -= dt;
       let mx = c.x, mz = c.y; if (W.done || W.freeze) mx = mz = 0;
+      // a player's stick is read the way the camera looks: up on the stick is always away from the camera
+      if (camYaw && G.human(h.i)) { const cs = Math.cos(camYaw), sn = Math.sin(camYaw), x0 = mx; mx = x0 * cs + mz * sn; mz = -x0 * sn + mz * cs; }
       const mag = Math.hypot(mx, mz), sp = (h.small ? 5 : top ? 6.2 : 6.6) * (h.act > 0 && top ? 0.4 : 1);
       if (mag > 0.15) { h.face = Math.atan2(mx, mz); h.dir = Math.abs(mx) > Math.abs(mz) ? [Math.sign(mx), 0] : [0, Math.sign(mz)]; }
-      let vx = mx * sp + h.kx, vz = mz * sp + h.kz; const damp = h.toss > 0 ? 0.6 : 6; h.kx -= h.kx * Math.min(1, dt * damp); h.kz -= h.kz * Math.min(1, dt * damp);
+      // speed builds up and eases off quickly instead of snapping (a little slower to change in the air)
+      { const wx = mx * sp, wz = mz * sp, ex = wx - h.mvx, ez = wz - h.mvz, e = Math.hypot(ex, ez), rate = (h.on ? (mag > 0.15 ? 62 : 80) : 30) * dt;
+        if (e <= rate || !G.human(h.i)) { h.mvx = wx; h.mvz = wz; } else { h.mvx += ex / e * rate; h.mvz += ez / e * rate; } }
+      let vx = h.mvx + h.kx, vz = h.mvz + h.kz; const damp = h.toss > 0 ? 0.6 : 6; h.kx -= h.kx * Math.min(1, dt * damp); h.kz -= h.kz * Math.min(1, dt * damp);
       let pushing = false;
-      if (vx) { const nx = h.x + vx * dt, b = blockedAt(h, nx, h.z); if (!b) h.x = nx; else if (Math.abs(mx) > 0.5) { pushing = true; tryPush(h, b, Math.sign(mx), 0); } }
-      if (vz) { const nz = h.z + vz * dt, b = blockedAt(h, h.x, nz); if (!b) h.z = nz; else if (Math.abs(mz) > 0.5) { pushing = true; tryPush(h, b, 0, Math.sign(mz)); } }
+      if (vx) { const nx = h.x + vx * dt, b = blockedAt(h, nx, h.z); if (!b) h.x = nx; else { h.mvx = 0; if (Math.abs(mx) > 0.5) { pushing = true; tryPush(h, b, Math.sign(mx), 0); } } }
+      if (vz) { const nz = h.z + vz * dt, b = blockedAt(h, h.x, nz); if (!b) h.z = nz; else { h.mvz = 0; if (Math.abs(mz) > 0.5) { pushing = true; tryPush(h, b, 0, Math.sign(mz)); } } }
       h.push = pushing ? h.push + dt : 0;
       // floor under the feet
       const r = h.small ? 0.28 : h.r; let fl = VOID, flo = null;
       for (let a = 0; a < 4; a++) { const px = h.x + (a & 1 ? r : -r), pz = h.z + (a & 2 ? r : -r), g = ground(px, pz, h); if (g <= h.y + 0.36 && g > fl) { fl = g; flo = ov[key(cellOf(px), cellOf(pz))]; } }
       const tool = h.tools[h.ti];
-      if (h.on && fl < h.y - 0.4) h.on = false;
+      if (h.on && fl < h.y - 0.4) { h.on = false; h.coy = 0.12; }       // just walked off an edge: a jump still counts for a moment
+      h.coy -= dt; h.jbuf -= dt; h.jt += dt; h.sq -= h.sq * Math.min(1, dt * 9);
+      if (!top && c.pa && !W.done) h.jbuf = 0.15;       // pressed a little early: the jump happens on landing
       if (!h.on) {
         let g = 25; if (h.i === 1 && tool === "hunter" && c.b && h.fuel > 0) { h.fuel -= dt / 2.6; h.vy = Math.max(h.vy, 1.2); g = 0; if (Math.random() < 0.4) fx(h.x, h.y + 0.6, h.z, 0xffb03a, 1); }
+        h.air += dt;
+        if (h.coy > 0 && h.jbuf > 0 && !W.done && h.vy <= 0) { h.vy = h.small ? 6.5 : 9; h.coy = h.jbuf = 0; h.jt = 0; h.jumping = true; h.sq = -1; R.sfx("jump"); }
+        // letting go of the button early makes a smaller hop (still enough for one step up)
+        if (h.jumping && G.human(h.i) && !c.a && h.jt > 0.12 && h.vy > 3 && h.toss <= 0) { h.vy *= 0.55; h.jumping = false; }
+        if (h.vy <= 0) h.jumping = false;
         h.vy -= g * dt; h.y += h.vy * dt;
-        if (h.y <= fl && h.vy <= 0) { h.y = fl; h.vy = 0; h.on = true; h.toss = 0; if (flo && flo.kind === "spring") { h.vy = 15.5; h.on = false; R.sfx("spring"); } }
+        if (h.y <= fl && h.vy <= 0) {
+          const hard = h.vy; h.y = fl; h.vy = 0; h.on = true; h.toss = 0;
+          if (flo && flo.kind === "spring") { h.vy = 15.5; h.on = false; h.jumping = false; R.sfx("spring"); }
+          else if (h.air > 0.18 && fl > VOID) { h.sq = Math.min(1, -hard / 12); dust(h.x, fl, h.z, hard < -9 ? 8 : 5, 2); }
+          h.air = 0;
+        }
       } else {
-        h.y = fl; h.fuel = 1;
-        if (flo && flo.kind === "spring") { h.vy = 15.5; h.on = false; R.sfx("spring"); }
-        else if (!top && c.pa && !W.done) { h.vy = h.small ? 6.5 : 9; h.on = false; R.sfx("jump"); }
+        h.y = fl; h.fuel = 1; h.air = 0;
+        if (flo && flo.kind === "spring") { h.vy = 15.5; h.on = false; h.jumping = false; R.sfx("spring"); }
+        else if (!top && h.jbuf > 0 && !W.done) { h.vy = h.small ? 6.5 : 9; h.on = false; h.coy = h.jbuf = 0; h.jt = 0; h.jumping = true; h.sq = -1; R.sfx("jump"); dust(h.x, fl, h.z, 3); }
         if (!flo && h.on) { h.sx = h.x; h.sy = h.y; h.sz = h.z; }
       }
       if (h.y < (cfg.fallY != null ? cfg.fallY : -5)) {
@@ -335,16 +382,20 @@
       hints.forEach(q => { if (!q.seen && Math.abs(q.cx * CS - h.x) < CS * 1.2 && Math.abs(q.cz * CS - h.z) < CS * 1.2 && G.human(h.i)) { q.seen = true; const t = (cfg.hints || [])[q.n]; if (t) G.hint(t[0], t[1], 8); } });
       // looks
       H.root.position.set(h.x, h.y, h.z);
-      let d = h.face - H.root.rotation.y; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; H.root.rotation.y += d * Math.min(1, dt * 14);
-      H.play(W.done ? "Cheer" : !h.on ? (h.vy > 0 ? "Jump" : "Fall") : mag > 0.15 ? "Run" : "Idle");
+      let d = h.face - H.root.rotation.y; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; H.root.rotation.y += d * (1 - Math.exp(-dt * 13));
+      const spd = Math.hypot(h.mvx, h.mvz);
+      H.play(W.done ? "Cheer" : !h.on ? (h.air > 0.7 && h.vy < -6 ? "Fall" : "Jump") : spd > 3.4 ? "Run" : spd > 0.5 ? "Walk" : "Idle", !h.on ? 0.08 : 0.16);
+      // a little squash on landing and stretch on take-off; dust from running feet
+      { const b = h.small ? 0.55 : 1, q = R.reduced ? 0 : R.clamp(h.sq, -1, 1); H.root.scale.set(b * (1 + q * 0.12), b * (1 - q * 0.16), b * (1 + q * 0.12)); }
+      if (h.on && spd > 4.5) { h.stepT -= dt; if (h.stepT <= 0) { h.stepT = 0.2; dust(h.x - Math.sin(h.face) * 0.3, h.y, h.z - Math.cos(h.face) * 0.3, 1, 0.5); } }
       H.root.visible = R.reduced || h.inv <= 0 || Math.floor(h.inv * 12) % 2 === 0;
       H.update(dt);
       if (h.staff) { h.staff.rotation.x = h.act > 0 ? -1.2 : 0; }
       if (h.sword) { h.sword.rotation.x = h.act > 0 ? 1.5 : 0.25; }
-      h.sh.position.set(h.x, Math.max(fl, -50) + 0.03, h.z); h.sh.visible = fl > VOID;
+      h.sh.position.set(h.x, Math.max(fl, -50) + 0.04, h.z); h.sh.visible = fl > VOID; { const k = R.clamp(1 - (h.y - fl) * 0.11, 0.45, 1) * (h.small ? 0.6 : 1) * 1.25; h.sh.scale.setScalar(k); }
     }
     function take(p, i, h) {
-      scene.remove(p.s); picks.splice(i, 1);
+      scene.remove(p.s); picks.splice(i, 1); sparkle(p.x, p.y + 0.3, p.z, { i: 0x58b8ff, g: 0xffd23a, h: 0xff6a8a, p: 0xfff4d6, k: 0xffd23a }[p.type] || 0xffffff, p.type === "g" || p.type === "p" ? 12 : 7);
       if (p.type === "i") G.ink(h.i, 1); else if (p.type === "g") { G.ink(h.i, 5); G.toast("Gold ink! +5"); } else if (p.type === "h") { hs.forEach(q => q.hp = Math.min(q.max, q.hp + 1)); R.sfx("key"); }
       else if (p.type === "p") G.page(); else if (p.type === "k") { keysHeld++; R.sfx("key"); G.toast("A key!"); }
     }
@@ -484,7 +535,7 @@
         f.t += dt; f.cd -= dt; f.stun -= dt;
         let tgt = null, td = 1e9; hs.forEach(h => { if (h.out > 0) return; const d = Math.hypot(h.x - f.x, h.z - f.z); if (d < td) { td = d; tgt = h; } });
         let by = 0;
-        if (f.stun <= 0 && !W.freeze) {
+        if (f.stun <= 0 && !W.freeze && W.t > 3.5) {      // enemies give the players a moment to look around first
           if (f.kind === "walk" || f.kind === "troop") {
             const want = f.kind === "troop" ? (td > 9 ? 1 : td < 5 ? -1 : 0) : (td < 9 ? 1 : 0);
             if (tgt && want) { const ux = (tgt.x - f.x) / td * want, uz = (tgt.z - f.z) / td * want, sp = f.kind === "troop" ? 2.6 : 2.3, nx = f.x + ux * sp * dt, nz = f.z + uz * sp * dt; if (Math.abs(ground(nx + ux * 0.5, f.z) - f.y) < 0.3) f.x = nx; if (Math.abs(ground(f.x, nz + uz * 0.5) - f.y) < 0.3) f.z = nz; }
@@ -528,26 +579,86 @@
       for (let i = W.bombs.length - 1; i >= 0; i--) { const b = W.bombs[i]; b.t -= dt; b.m.scale.setScalar(1 + Math.sin(b.t * 20) * 0.1); if (b.t <= 0) { scene.remove(b.m); explode(b.m.position.x, b.m.position.y, b.m.position.z); W.bombs.splice(i, 1); } }
     }
 
-    /* ----- cameras ----- */
-    const cams = [new T.PerspectiveCamera(top ? 42 : 50, 1.6, 0.5, 900), new T.PerspectiveCamera(top ? 42 : 50, 1.6, 0.5, 900)];
+    /* ----- cameras -----
+       The camera sits behind and above the spot it watches and can be turned around it (camYaw), pulled in and
+       out (the player's zoom, R.cam.zoom) and it never goes inside the ground, a wall or a big prop: when
+       something is in the way it first lifts higher, then comes closer. */
+    const BASE = top ? { d: 10, pitch: 0.86, fov: 42, lift: 0.8, ahead: 0 } : { d: 9, pitch: 0.6, fov: 48, lift: 1.25, ahead: 1.2 };
+    const cams = [new T.PerspectiveCamera(BASE.fov, 1.6, 0.3, 900), new T.PerspectiveCamera(BASE.fov, 1.6, 0.3, 900)];
     const ct = [new T.Vector3(hs[0].x, hs[0].y, hs[0].z), new T.Vector3(hs[1].x, hs[1].y, hs[1].z)]; let split = false;
-    function aim(cam, v, zoom, dt, snap) {
-      const off = top ? [0, 19 * zoom, 10.5 * zoom] : [0, 7.4 * zoom, 10.6 * zoom], k = snap ? 1 : Math.min(1, dt * 5);
-      cam.position.x += (v.x + off[0] - cam.position.x) * k; cam.position.y += (v.y + off[1] - cam.position.y) * k; cam.position.z += (v.z + off[2] - cam.position.z) * k;
-      cam.lookAt(cam.position.x - off[0], cam.position.y - off[1] + (top ? 0 : 1.2), cam.position.z - off[2] - (top ? 0 : 1.5));
+    let camYaw = 0, yawT = 0; const rigK = [1, 1], rigP = [0, 0], zoomS = [0, 0], vT = new T.Vector3();
+    // big scenery around the map that the camera must not sink into: [x, z, radius, top]
+    const blockers = [];
+    if (dressing && dressing.items) dressing.items.forEach(function (q) {
+      const src = G3.props[q[0]]; if (!src) return; let bb = src.userData.bb; if (!bb) { const c0 = src.clone(true); c0.position.set(0, 0, 0); c0.updateMatrixWorld(true); bb = src.userData.bb = new T.Box3().setFromObject(c0); }
+      const sc = q[5] || 1, r = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) / 2 * sc, hgt = bb.max.y * sc;
+      if (r > 0.9 && hgt > 1.2 && q[1] > -22 && q[1] < NX * CS + 22 && q[3] > -22 && q[3] < NZ * CS + 22) blockers.push([q[1], q[3], r * 0.85, q[2] + hgt]);
+    });
+    const floorMin = (cfg.liquid ? (cfg.liquidY != null ? cfg.liquidY : -0.7) : (cfg.under ? (cfg.floorY != null ? cfg.floorY : -6) : -1e9)) + 0.6;
+    function solidAt(x, y, z) {
+      if (y < floorMin) return true;
+      if (ground(x, z) > y - 0.45) return true;
+      for (let i = 0; i < blockers.length; i++) { const b = blockers[i]; if (y < b[3] + 0.3 && Math.abs(x - b[0]) < b[2] && Math.abs(z - b[1]) < b[2]) return true; }
+      return false;
+    }
+    // how far along the line from the watched spot (lx, ly, lz) towards the camera place the view is clear (0..1)
+    function clearTo(lx, ly, lz, px, py, pz) {
+      const N = 16; for (let i = 2; i <= N; i++) { const k = i / N; if (solidAt(lx + (px - lx) * k, ly + (py - ly) * k, lz + (pz - lz) * k)) return Math.max(0.2, (i - 1.5) / N); }
+      return 1;
+    }
+    function aim(cam, v, zoom, dt, snap, idx, who) {
+      zoomS[idx] = snap || !zoomS[idx] ? zoom : zoomS[idx] + (zoom - zoomS[idx]) * (1 - Math.exp(-dt * (zoom > zoomS[idx] ? 5 : 2.5)));
+      const d = BASE.d * zoomS[idx], fx0 = -Math.sin(camYaw), fz0 = -Math.cos(camYaw), ah = BASE.ahead * Math.min(1.6, zoomS[idx]);
+      const lx = v.x + fx0 * ah, ly = v.y + BASE.lift, lz = v.z + fz0 * ah;
+      let bestK = 0, bestP = 0;
+      for (let n = 0; n < 4; n++) {      // straight back first; lift over what is in the way; come closer as the last choice
+        const pit = Math.min(1.35, BASE.pitch + n * 0.24), cp = Math.cos(pit), sp = Math.sin(pit);
+        // from each watched hero's chest, so a hero is never hidden behind a ledge or a wall
+        const px = lx - fx0 * cp * d, py = ly + sp * d, pz = lz - fz0 * cp * d; let k = 1;
+        for (let j = 0; j < who.length; j++) k = Math.min(k, clearTo(who[j].x, who[j].y + 0.9, who[j].z, px, py, pz));
+        if (k > bestK + 0.001) { bestK = k; bestP = pit - BASE.pitch; } if (k >= 1) break;
+      }
+      if (snap) { rigK[idx] = bestK; rigP[idx] = bestP; }
+      else { rigK[idx] += (bestK - rigK[idx]) * (1 - Math.exp(-dt * (bestK < rigK[idx] ? 14 : 3))); rigP[idx] += (bestP - rigP[idx]) * (1 - Math.exp(-dt * (bestP > rigP[idx] ? 10 : 3))); }
+      const pit = BASE.pitch + rigP[idx], cp = Math.cos(pit), sp = Math.sin(pit), dd = d * rigK[idx];
+      let sx = 0, sy = 0; if (shake > 0 && !R.reduced) { sx = Math.sin(W.t * 71) * shake * 0.22; sy = Math.cos(W.t * 93) * shake * 0.22; }
+      cam.position.set(lx - fx0 * cp * dd + sx, ly + sp * dd + sy, lz - fz0 * cp * dd);
+      cam.lookAt(lx + sx, ly + sy, lz);
     }
     function camStep(dt, snap) {
       const a = hs[0], b = hs[1], sep = Math.hypot(a.x - b.x, a.z - b.z), mode = R.S.opts.screen;
+      // the player turns and zooms the view
+      const ci = R.cam ? R.cam.take(dt) : { yaw: 0 };
+      if (ci.centre) { yawT = Math.round(camYaw / (Math.PI * 2)) * Math.PI * 2; G.toast("Camera centred"); }
+      yawT += ci.yaw; camYaw += (yawT - camYaw) * (snap ? 1 : 1 - Math.exp(-dt * 16)); W.yaw = camYaw;
+      shake = Math.max(0, shake - dt * 3);
       if (G.two() && !cfg.oneCam) { if (mode === "split") split = true; else if (mode === "shared") split = false; else if (sep > 19) split = true; else if (sep < 13) split = false; } else split = false;
       G.split(split);
-      const narrow = (G.fw / G.fh) < 1.5 ? 1.25 : 1;
-      if (split) { for (let i = 0; i < 2; i++) { ct[i].lerp(new T.Vector3(hs[i].x, hs[i].on ? hs[i].y : ct[i].y, hs[i].z), snap ? 1 : Math.min(1, dt * 8)); aim(cams[i], ct[i], 1.25, dt, snap); } return; }
+      const user = R.cam ? R.cam.zoom : 1, narrow = ((G.fw / G.fh) < 1.5 ? 1.18 : 1) * user;
+      const kf = snap ? 1 : 1 - Math.exp(-dt * 9), ky = snap ? 1 : 1 - Math.exp(-dt * 5);
+      const follow = function (v, x, y, z) { v.x += (x - v.x) * kf; v.z += (z - v.z) * kf; v.y += (y - v.y) * ky; };
+      if (split) { for (let i = 0; i < 2; i++) { follow(ct[i], hs[i].x, hs[i].on ? hs[i].y : Math.min(ct[i].y, hs[i].y + 1.5), hs[i].z); aim(cams[i], ct[i], 1.3 * user, dt, snap, i, [hs[i]]); } G3.sunAt(scene, (a.x + b.x) / 2, 0, (a.z + b.z) / 2); return; }
       let tx, ty, tz, zoom = narrow * (cfg.zoom || 1);
-      if (G.two() || cfg.oneCam) { tx = (a.x + b.x) / 2; tz = (a.z + b.z) / 2; ty = Math.min(a.y, b.y) + Math.abs(a.y - b.y) * 0.5; zoom *= R.clamp(sep / 11, 1, 1.9); }
-      else { const h = hs[G.active]; tx = h.x; tz = h.z; ty = h.on ? h.y : ct[0].y; if (h.out > 0) ty = ct[0].y; }
+      if (G.two() || cfg.oneCam) {      // both heroes in one picture: only as far out as it takes to keep them both in
+        // both heroes are always in the picture; in an arena the boss and nearby enemies pull the view their way too
+        const hx = (a.x + b.x) / 2, hz = (a.z + b.z) / 2; let x0 = Math.min(a.x, b.x), x1 = Math.max(a.x, b.x), z0 = Math.min(a.z, b.z), z1 = Math.max(a.z, b.z);
+        const also = function (x, z) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; };
+        if (cfg.oneCam) {      // (only part of the way: seen from behind, far things are in view anyway, and the player can turn and zoom)
+          const w = top ? 0.7 : 0.35, B = W.boss; if (B && B.x != null && B.z != null && !(B.hp <= 0)) also(hx + (B.x - hx) * w, hz + (B.z - hz) * w);
+          W.foes.forEach(function (f) { if (!f.dead && Math.min(Math.hypot(f.x - a.x, f.z - a.z), Math.hypot(f.x - b.x, f.z - b.z)) < 14) also(hx + (f.x - hx) * w, hz + (f.z - hz) * w); });
+        }
+        const div = top ? 12 : 10, zh = (sep + 6) / div, za = Math.min((Math.hypot(x1 - x0, z1 - z0) + 6) / div, top ? 1.5 : 1.8);
+        tx = hx + ((x0 + x1) / 2 - hx) * 0.6; tz = hz + ((z0 + z1) / 2 - hz) * 0.6; ty = Math.min(a.y, b.y) + Math.abs(a.y - b.y) * 0.5;
+        zoom = narrow * R.clamp(Math.max(zh, za), cfg.oneCam ? 1.15 : 1, 2.9);
+      } else {
+        const h = hs[G.active]; tx = h.x; tz = h.z; ty = h.on || h.out > 0 ? (h.out > 0 ? ct[0].y : h.y) : (h.y < ct[0].y ? h.y : Math.max(ct[0].y, h.y - 1.6));
+        // the computer partner stays in the picture too while it is close by
+        const o = hs[1 - G.active]; if (o.out <= 0 && sep < 9) { tx += (o.x - h.x) * 0.22; tz += (o.z - h.z) * 0.22; zoom *= 1 + Math.max(0, sep - 3) * 0.035; }
+      }
       if (cfg.camFix) { tx = cfg.camFix[0]; tz = cfg.camFix[1]; ty = cfg.camFix[2] || 0; zoom = (cfg.camFix[3] || 1) * narrow; }
-      ct[0].lerp(new T.Vector3(tx, ty, tz), snap ? 1 : Math.min(1, dt * 6)); aim(cams[0], ct[0], zoom, dt, snap);
+      follow(ct[0], tx, ty, tz); aim(cams[0], ct[0], zoom, dt, snap, 0, G.two() ? hs : [hs[G.active]]); G3.sunAt(scene, ct[0].x, ct[0].y, ct[0].z);
     }
+    W.turnTo = function (y, now) { yawT = y; if (now) camYaw = y; };      // for tests and for levels that want to start looking another way
     camStep(0, true);
 
     if (cfg.boss && R.bosses[cfg.boss]) W.boss = R.bosses[cfg.boss](W, bossAt ? [bossAt[0] * CS, bossAt[1] * CS] : [NX * CS / 2, 4 * CS]);
@@ -584,7 +695,7 @@
       if (slashMesh.parent) { slashMesh.userData.t -= dt; if (slashMesh.userData.t <= 0) scene.remove(slashMesh); }
       for (let i = picks.length - 1; i >= 0; i--) { const p = picks[i]; p.s.position.y = p.y + Math.sin(W.t * 3 + p.ph) * 0.15; }
       marks.forEach(m => { m.s.position.y = baseAt(m.cx, m.cz) + 2.6 + Math.sin(W.t * 2) * 0.2; m.s.visible = !drawn[m.type].some(d => d.mark === m || (d.cx === m.cx && d.cz === m.cz)); });
-      for (let i = puff.length - 1; i >= 0; i--) { const p = puff[i]; p.t -= dt; p.vy -= 12 * dt; p.m.position.x += p.vx * dt; p.m.position.y += p.vy * dt; p.m.position.z += p.vz * dt; if (p.t <= 0) { scene.remove(p.m); puff.splice(i, 1); } }
+      puffs.step(dt);
       if (helper) { const h = hs[G.two() ? 0 : G.active], tx = h.x - 1.4, tz = h.z + 1.2; helper.position.x += (tx - helper.position.x) * dt * 3; helper.position.z += (tz - helper.position.z) * dt * 3; helper.position.y = h.y + 0.3 + Math.sin(W.t * 4) * 0.2;
         for (let i = picks.length - 1; i >= 0; i--) { const p = picks[i]; if (p.type === "i" && Math.hypot(p.x - helper.position.x, p.z - helper.position.z) < 2.6 && Math.abs(p.y - h.y) < 2.5) take(p, i, h); } }
       if (W.boss) W.boss.update(dt);
@@ -621,7 +732,7 @@
     }
 
     return {
-      gl: true, W: W, update: update,
+      gl: true, turn: true, W: W, update: update,
       render: function () { G3.render(scene, split ? cams : [cams[0]]); },
       dispose: function () { G3.dispose(scene); G.split(false); G.center(""); }
     };

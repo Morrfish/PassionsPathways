@@ -218,7 +218,8 @@
       g.save(); g.translate(-Math.round(camX), 0);
       const c0 = Math.max(0, Math.floor(camX / TS) - 1), c1 = Math.min(NC - 1, Math.floor((camX + W) / TS) + 1);
       // ground as watercolour blocks with an ink line on top
-      const wash = R.stageBits.pat(g, cfg.wash || "halftone", "#7fc8c0"), wash2 = R.stageBits.pat(g, "crosshatch", "#d8b060"), turf = R.stageBits.pat(g, "grass", "#5fb86a");
+      const earth = !cfg.wash && R.img("comicground") ? "comicground" : null;      // painted earth under the platforms, when it is there
+      const wash = R.stageBits.pat(g, earth || cfg.wash || "halftone", "#7fc8c0"), wash2 = R.stageBits.pat(g, earth || "crosshatch", "#d8b060"), turf = R.stageBits.pat(g, "grass", "#5fb86a");
       for (let c = c0; c <= c1; c++) {
         let gh = L.gr[c]; if (melt[c] > 0) gh = 0; if (gh <= 0) continue; const y = (ROWS - gh) * TS, wob = Math.sin(c * 1.7) * 5;
         g.globalAlpha = melt[c] < 0 ? 0.35 + 0.3 * Math.sin(t * 20) : 1; g.fillStyle = (c % 14 < 7) ? wash : wash2; g.fillRect(c * TS, y + wob * 0.3, TS + 1, H - y);

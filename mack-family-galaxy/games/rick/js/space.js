@@ -10,20 +10,23 @@
     if (id === "courtnee") H.color({ Shirt: "#6b4426", Pants: "#3a3a44" });
     return H;
   }
-  function fxMaker(scene) {
-    const geo = new T.SphereGeometry(0.3, 6, 4), mats = {}, list = [];
+  function fxMaker(scene) {      // sparks and smoke: all of them are one draw call (G3.puffs)
+    const pf = G3.puffs(scene, 160);
     return {
-      add: function (x, y, z, col, n, sp) { for (let i = 0; i < (n || 8); i++) { const m = new T.Mesh(geo, mats[col] || (mats[col] = new T.MeshBasicMaterial({ color: col }))); m.position.set(x, y, z); scene.add(m); const v = sp || 8; list.push({ m: m, vx: R.rand(-v, v), vy: R.rand(-v, v), vz: R.rand(-v, v), t: 0.5 }); } },
-      step: function (dt, dz) { for (let i = list.length - 1; i >= 0; i--) { const p = list[i]; p.t -= dt; p.m.position.x += p.vx * dt; p.m.position.y += p.vy * dt; p.m.position.z += p.vz * dt + (dz || 0); if (p.t <= 0) { scene.remove(p.m); list.splice(i, 1); } } }
+      add: function (x, y, z, col, n, sp) { const v = sp || 8; for (let i = 0; i < (n || 8); i++) pf.add(x, y, z, col, 1, { sp: v, ball: true, g: 0, life: 0.5, size: 0.3 }); },
+      step: function (dt, dz) { pf.step(dt, dz); }
     };
   }
+
+  // the player's zoom for the ride levels (the view itself stays behind the vehicle), eased so it never jumps
+  function zoomer() { let z = 0; return function (dt) { if (R.cam) R.cam.take(dt); const want = (R.cam ? R.cam.zoom : 1) * ((G.fw / G.fh) < 1.5 ? 1.12 : 1); z = z ? z + (want - z) * (1 - Math.exp(-dt * 8)) : want; return z; }; }
 
   /* ======================= the starfighter ======================= */
   R.modes.space = function (cfg) {
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(60, 1.6, 0.5, 900);
     const sky = G3.sky(scene, cfg.sky || "space", 0x0a0a22); if (sky) { sky.rotation.x = -0.4; sky.rotation.y = 2.2; }
     const dressing = R.dress ? R.dress.space(scene, cfg) : null;
-    G3.lights(scene, 0xcfd8ff, 0x403060);
+    G3.lights(scene, 0xcfd8ff, 0x403060, 0xfff0e0, { shadow: false, amb: 1.05, key: 2.4, fill: 0xb090ff });
     const ship = new T.Group(), body = G3.prop("fighter_open"); ship.add(body); scene.add(ship);
     const seatH = [seatHero("rick", ship, 0, -0.25, -0.75, 0.62, "Drive"), seatHero("courtnee", ship, 0, -0.2, 0.45, 0.62, "Sit")];
     seatH.forEach(h => { h.root.rotation.y = Math.PI; });
@@ -33,6 +36,7 @@
     // stars rushing past
     const SN = 160, sp = new Float32Array(SN * 3); for (let i = 0; i < SN; i++) { sp[i * 3] = R.rand(-60, 60); sp[i * 3 + 1] = R.rand(-35, 35); sp[i * 3 + 2] = R.rand(-200, 10); }
     const sg = new T.BufferGeometry(); sg.setAttribute("position", new T.BufferAttribute(sp, 3)); const stars = new T.Points(sg, new T.PointsMaterial({ color: 0xffffff, size: 0.5 })); scene.add(stars);
+    const camZ = zoomer();
     let pilot = 0, sx = 0, sy = 0, ax = 0, ay = 0, hull = 6, t = 0, spawnT = 2, fireT = 0, swapT = 0, hitT = 0, done = false, kills = 0;
     const things = [], bolts = [], LEN = cfg.time || 70, speed = 55;
     const boltGeo = new T.BoxGeometry(0.25, 0.25, 5), boltMat = new T.MeshBasicMaterial({ color: 0x6dff7a }), blobGeo = new T.SphereGeometry(0.9, 8, 6), blobMat = new T.MeshBasicMaterial({ color: 0x15151f });
@@ -115,7 +119,7 @@
       }
       const p = sg.attributes.position; for (let i = 0; i < SN; i++) { p.array[i * 3 + 2] += speed * 2 * dt; if (p.array[i * 3 + 2] > 12) p.array[i * 3 + 2] = -200; } p.needsUpdate = true;
       fx.step(dt, speed * dt * 0.5); if (dressing) dressing.step(dt, speed * 0.6);
-      cam.position.set(sx * 0.55, sy * 0.55 + 3.2, 11); cam.lookAt(sx * 0.7, sy * 0.7 + 0.5, -40);
+      { const z = camZ(dt); cam.position.set(sx * 0.62, sy * 0.62 + 2.3 * z, 7.4 * z); cam.lookAt(sx * 0.74, sy * 0.74 + 0.4, -40); }
       for (let i = 0; i < 2; i++) { let hearts = ""; G.hud(i, { hp: hull, max: 6, tool: i === pilot ? "s-fighter" : "s-sword", tname: i === pilot ? "PILOT: fly and dodge" : "GUNNER: aim, hold " + R.btn("a") }); }
     }
     return { gl: true, update: update, render: function () { G3.render(scene, [cam]); }, dispose: function () { G3.dispose(scene); G.center(""); }, onSwap: function () { } };
@@ -125,12 +129,13 @@
   const FAMILY = [["sk-karah", "Karah"], ["sk-eli", "Eli"], ["sk-oliver", "Oliver"], ["sk-felix", "Felix"], ["sk-dog", "the dog"]];
   R.modes.lane = function (cfg) {
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(58, 1.6, 0.5, 900), vs = !!cfg.versus, job = vs ? "" : cfg.job, HW = cfg.half || 7.5;
-    G3.sky(scene, cfg.sky || "kingdom", cfg.bg || 0x88c0f0); G3.lights(scene, 0xffffff, cfg.gcol || 0x8a7a66);
+    G3.sky(scene, cfg.sky || "kingdom", cfg.bg || 0x88c0f0); G3.lights(scene, 0xffffff, cfg.gcol || 0x8a7a66, 0xfff2dc, { range: 30 });
+    const camZ = zoomer();
     scene.fog = new T.Fog(cfg.fog || 0xd8c0a0, 90, 260);
-    const rr = cfg.roadRep || [4, 60], roadTex = G3.tex("tex/" + (cfg.road || "scrap"), rr[0], rr[1]), road = new T.Mesh(new T.PlaneGeometry(HW * 2 + 3, 600), new T.MeshLambertMaterial(roadTex ? { map: roadTex } : { color: 0x777777 }));
-    road.rotation.x = -Math.PI / 2; road.position.set(0, 0, -260); scene.add(road);
+    const rr = cfg.roadRep || [4, 132], roadTex = G3.tex("tex/" + (cfg.road || "scrap"), rr[0], rr[1]), road = new T.Mesh(new T.PlaneGeometry(HW * 2 + 3, 600), new T.MeshLambertMaterial(roadTex ? { map: roadTex } : { color: 0x777777 }));
+    road.rotation.x = -Math.PI / 2; road.position.set(0, 0, -260); scene.add(road); if (G3.shadows) road.receiveShadow = true;
     const sideTex = G3.tex("tex/" + (cfg.side || "grass"), 40, 60), side = new T.Mesh(new T.PlaneGeometry(500, 600), new T.MeshLambertMaterial(sideTex ? { map: sideTex, color: cfg.sideCol || 0xffffff } : { color: cfg.sideCol || 0x55aa55 }));
-    side.rotation.x = -Math.PI / 2; side.position.set(0, -0.05, -260); scene.add(side);
+    side.rotation.x = -Math.PI / 2; side.position.set(0, -0.05, -260); scene.add(side); if (G3.shadows) side.receiveShadow = true;
     const fx = fxMaker(scene), LEN = cfg.len || 1500, objs = [], scen = [];
     // scenery along both sides, recycled
     const dressing = R.dress ? R.dress.lane(scene, cfg, HW) : null;
@@ -237,7 +242,9 @@
       scen.forEach(m => { m.position.z += mv; if (m.position.z > 20) m.position.z -= 286; });
       fx.step(dt, mv);
       const cx = vs ? (cars[0].x + cars[1].x) / 2 : main.x;
-      cam.position.set(cx * 0.6, vs ? 7.5 : 5.2, vs ? 13 + Math.abs(cars[0].d - cars[1].d) * 0.5 : 9.5); cam.lookAt(cx * 0.8, 1.2, -14);
+      { const z = camZ(dt), gap = vs ? Math.abs(cars[0].d - cars[1].d) : 0, wide = vs ? Math.abs(cars[0].x - cars[1].x) : 0;
+        const big = cfg.vehicle === "van" ? 1.22 : 1;      // the van is tall: sit a little higher and further back so the road ahead stays in view
+        cam.position.set(cx * (vs ? 0.6 : 0.78), (vs ? 5.6 + wide * 0.12 : 3.5 * big) * z, (vs ? 9.2 + gap * 0.5 + wide * 0.25 : 6.4 * big) * z); cam.lookAt(cx * (vs ? 0.8 : 0.9), 1.3, -15); G3.sunAt(scene, cx, 0, -8); }
       // HUD
       const left = Math.max(0, Math.round((LEN - ref) / 10) * 10);
       if (vs) G.center("Finish in <b>" + left + "</b> m");
