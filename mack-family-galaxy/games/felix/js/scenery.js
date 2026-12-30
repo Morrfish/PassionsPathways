@@ -212,7 +212,16 @@
     }
   };
 
+  // the two indoor "skies" are painted rooms (tex/sky-parlor.webp, tex/sky-factory.webp): the picture goes four times
+  // round, every second copy mirrored so the copies join without a seam, and sits as a band 52 degrees high with its
+  // floor line (PAN: how far down the picture that is) on the horizon; its top line is stretched up to the top of the sky
+  var PAN = {parlor:0.69, factory:0.80};
   function skyTex(def){
+    if(PAN[def.sky] && has('tex/sky-' + def.sky)){
+      var pt = FK.tex('tex/sky-' + def.sky + '.webp', false), span = 52, eTop = 3 + PAN[def.sky]*span, vb = 0.5 + (eTop - span)/180;
+      pt.wrapS = T.MirroredRepeatWrapping; pt.wrapT = T.ClampToEdgeWrapping; pt.repeat.set(4, 180/span); pt.offset.set(0, -vb*180/span);
+      return pt;
+    }
     if(def.sky === 'parlor') return FK.canvasTex(512, 256, function(c){ var gr = c.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#7a2a1e'); gr.addColorStop(0.5, '#c8683a'); gr.addColorStop(0.8, '#e8b06a'); gr.addColorStop(0.81, '#5a3418'); gr.addColorStop(1, '#3a2010'); c.fillStyle = gr; c.fillRect(0, 0, 512, 256);
       for(var i = 0; i < 8; i++){ var x = 10 + i*64; c.fillStyle = '#f6e9c8'; c.fillRect(x, 70, 44, 90); c.fillStyle = i % 2 ? '#bfe6ff' : '#9fd0ff'; c.fillRect(x + 4, 74, 36, 82); c.fillStyle = '#f6e9c8'; c.fillRect(x + 20, 74, 4, 82); c.fillRect(x + 4, 112, 36, 4); c.fillStyle = i % 2 ? '#c8102e' : '#3fae3a'; c.beginPath(); c.moveTo(x - 6, 70); c.lineTo(x + 50, 70); c.lineTo(x + 44, 54); c.lineTo(x, 54); c.fill(); }
       for(i = 0; i < 26; i++){ c.fillStyle = ['#c8102e', '#f4f4f4', '#3fae3a'][i % 3]; c.beginPath(); c.moveTo(i*20, 20 + Math.sin(i*0.6)*6); c.lineTo(i*20 + 16, 20 + Math.sin(i*0.6 + 0.5)*6); c.lineTo(i*20 + 8, 40 + Math.sin(i*0.6)*6); c.fill(); } });

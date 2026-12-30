@@ -15,6 +15,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 TEX, MOD = os.path.join(ROOT, 'tex'), os.path.join(ROOT, 'models')
 THEMES = ['backyard', 'playground', 'pizza', 'dino', 'pirate', 'volcano', 'blizzard', 'cave', 'factory', 'launch', 'moon', 'cosmic']
 NAMES = ['kart-detail', 'ground-detail', 'banners', 'billboards', 'kart-decals'] + ['ground2-' + t for t in THEMES] + ['trim-' + t for t in THEMES]
+NAMES += ['kart-paint-%d' % i for i in range(8)] + ['road-asphalt', 'road-dirt', 'road-wood', 'road-ice', 'sky-parlor', 'sky-factory']
 
 have = [n for n in NAMES if os.path.exists(os.path.join(TEX, n + '.webp'))]
 with open(os.path.join(TEX, 'hooks.js'), 'w') as f:

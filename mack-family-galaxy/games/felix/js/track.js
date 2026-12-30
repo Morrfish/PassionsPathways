@@ -189,6 +189,13 @@
   FK.chevTex = function(){ return chevTex || (chevTex = FK.canvasTex(64, 128, function(c){ c.fillStyle = '#20232a'; c.fillRect(0, 0, 64, 128); c.strokeStyle = '#ffd23a'; c.lineWidth = 11; c.lineJoin = 'miter'; for(var i = 0; i < 3; i++){ c.beginPath(); c.moveTo(8, 118 - i*40); c.lineTo(32, 94 - i*40); c.lineTo(56, 118 - i*40); c.stroke(); } c.strokeStyle = '#5dd6ff'; c.lineWidth = 3; c.strokeRect(2, 2, 60, 124); })); };
   FK.starBoxTex = function(){ return starBoxTex || (starBoxTex = FK.canvasTex(64, 64, function(c){ c.fillStyle = '#6a2fc0'; c.fillRect(0, 0, 64, 64); c.strokeStyle = '#9dff3b'; c.lineWidth = 8; c.strokeRect(4, 4, 56, 56); c.fillStyle = '#fff'; c.beginPath(); for(var i = 0; i < 10; i++){ var a = -Math.PI/2 + i*Math.PI/5, r = i % 2 ? 9 : 21; c[i ? 'lineTo' : 'moveTo'](32 + Math.cos(a)*r, 34 + Math.sin(a)*r); } c.closePath(); c.fill(); })); };
 
+  // the painted second grounds (tex/ground2-<theme>.webp): how many metres one picture covers, at its two sizes (one
+  // size = a ruled pattern, laid once); battle arenas borrow the ground of the track they look like
+  var G2SIZE = {grass:[20, 31], desert:[22, 35], beach:[22, 35], snow:[24, 38], lava:[30, 47], crystal:[28, 44], moon:[38, 60], metal:[26], cloth:[44], concrete:[30]};
+  var G2ALIAS = {driveway:'backyard', pan:'pizza'};
+  // the painted road pictures (tex/road-<kind>.webp): [picture, metres wide (0 = half the road, so the boardwalk's nails
+  // sit at the edges and down the middle), metres long, how much of it shows over the first road picture]
+  var ROAD2 = {asphalt:['road-asphalt', 11, 24.75, 0.5], moonroad:['road-asphalt', 11, 24.75, 0.5], dirt:['road-dirt', 8, 18, 0.72], wood:['road-wood', 0, 0.875, 1], ice:['road-ice', 12, 12, 0.88]};
   FK.groundScale = function(def){ return {lava:34, crystal:34, moon:40, metal:16, cloth:22, concrete:18}[def.ground] || 14; };
   // verge: the copy used for the strips beside the road, which get darker toward the road (vertex colours)
   FK.groundMat = function(def, verge){
@@ -196,19 +203,26 @@
     var t = (GROUND[def.ground] || GROUND.grass)(), m = new T.MeshLambertMaterial({map:t, vertexColors:!!verge});
     if(GTINT[def.ground]) m.color.set(GTINT[def.ground]);
     // Ground variety: tex/ground-detail.webp is laid over the ground again at a much larger scale (soft light and dark
-    // patches, fine mottling), so the ground is not one flat repeat. If tex/ground2-<theme>.webp exists, that second
-    // ground picture shows through in the big patches.
+    // patches, fine mottling), so the ground is not one flat repeat. If tex/ground2-<theme>.webp exists, that painted
+    // ground is the main one: it covers about four fifths of the ground and the first ground shows in the patches
+    // between. So that it does not look like one stamp repeated, it is laid twice - at two sizes, the second copy
+    // turned a quarter - and the two swap in soft patches. Grounds with a ruled pattern (the tablecloth, the metal
+    // floor, the concrete slabs) are laid once, everywhere, so their lines stay straight.
     if(has('tex/ground-detail')){
-      var th = def.scen || def.theme || def.id, g2 = has('tex/ground2-' + th) ? FK.tex('tex/ground2-' + th + '.webp') : null, gs = FK.groundScale(def);
-      var k = {cloth:0.35, concrete:0.6, metal:0.6}[def.ground] || 1, un = {gdMap:{value:FK.tex('tex/ground-detail.webp')}, gdScale:{value:gs/170}, gdK:{value:k}, g2Map:{value:g2}};
+      var th = def.scen || def.theme || def.id; th = G2ALIAS[th] || th;
+      var g2 = has('tex/ground2-' + th) ? FK.tex('tex/ground2-' + th + '.webp') : null, gs = FK.groundScale(def), G2 = G2SIZE[def.ground] || [20, 31], ruled = g2 && G2.length < 2;
+      var k = {cloth:0.35, concrete:0.6, metal:0.6}[def.ground] || 1; if(ruled) k *= 0.6;
+      var un = {gdMap:{value:FK.tex('tex/ground-detail.webp')}, gdScale:{value:gs/170}, gdK:{value:k}, g2Map:{value:g2}, g2S:{value:new T.Vector2(gs/G2[0], gs/(G2[1] || G2[0]))}};
       m.onBeforeCompile = function(sh){
-        sh.uniforms.gdMap = un.gdMap; sh.uniforms.gdScale = un.gdScale; sh.uniforms.gdK = un.gdK; if(g2) sh.uniforms.g2Map = un.g2Map;
-        sh.fragmentShader = 'uniform sampler2D gdMap;\nuniform float gdScale;\nuniform float gdK;\n' + (g2 ? 'uniform sampler2D g2Map;\n' : '') + sh.fragmentShader.replace('#include <map_fragment>',
+        sh.uniforms.gdMap = un.gdMap; sh.uniforms.gdScale = un.gdScale; sh.uniforms.gdK = un.gdK; if(g2){ sh.uniforms.g2Map = un.g2Map; sh.uniforms.g2S = un.g2S; }
+        sh.fragmentShader = 'uniform sampler2D gdMap;\nuniform float gdScale;\nuniform float gdK;\n' + (g2 ? 'uniform sampler2D g2Map;\nuniform vec2 g2S;\n' : '') + sh.fragmentShader.replace('#include <map_fragment>',
           '#include <map_fragment>\n  vec4 gdA = texture2D(gdMap, vMapUv*gdScale);\n  vec4 gdB = texture2D(gdMap, vMapUv*gdScale*4.7 + 0.37);\n' +
-          (g2 ? '  diffuseColor.rgb = mix(diffuseColor.rgb, texture2D(g2Map, vMapUv*0.83).rgb, smoothstep(0.42, 0.62, gdA.r));\n' : '') +
+          (!g2 ? '' : ruled ? '  diffuseColor.rgb = texture2D(g2Map, vMapUv*g2S.x).rgb;\n' :
+            '  vec3 g2c = mix(texture2D(g2Map, vMapUv*g2S.x).rgb, texture2D(g2Map, vec2(-vMapUv.y, vMapUv.x)*g2S.y + 0.31).rgb, smoothstep(0.5, 0.64, texture2D(gdMap, vMapUv*gdScale*1.9 + 0.5).r));\n' +
+            '  diffuseColor.rgb = mix(diffuseColor.rgb, g2c, smoothstep(0.30, 0.46, gdA.r));\n') +
           '  diffuseColor.rgb *= 1.0 + gdK*((gdA.r - 0.5)*0.42 + (gdB.g - 0.5)*0.2);');
       };
-      m.customProgramCacheKey = function(){ return 'fk-ground' + (g2 ? 2 : 1) + (verge ? 'v' : ''); };
+      m.customProgramCacheKey = function(){ return 'fk-ground' + (!g2 ? 1 : ruled ? 3 : 2) + (verge ? 'v' : ''); };
     }
     return m;
   };
@@ -252,6 +266,18 @@
     }
     var star = def.road === 'star';
     var roadMat = star ? new T.MeshBasicMaterial({map:ROAD.star(), transparent:true, opacity:0.93, side:T.DoubleSide}) : new T.MeshLambertMaterial({map:(ROAD[def.road] || ROAD.asphalt)(), side:T.DoubleSide}); if(RTINT[def.road]) roadMat.color.set(RTINT[def.road]);
+    // a painted road picture (skid marks, ruts, planks, cracked ice) laid over the first one at its own, larger size.
+    // Boost pads, zones and the start line are separate pieces on top of the road and are not touched.
+    var R2 = !star && ROAD2[def.road];
+    if(R2 && has('tex/' + R2[0])){
+      var rw = R2[1] || def.w/2, rl = R2[1] ? R2[2] : rw*R2[2], rdU = {rdMap:{value:FK.tex('tex/' + R2[0] + '.webp')}, rdS:{value:new T.Vector3(8/rw, 8/rl, R2[3])}};
+      roadMat.onBeforeCompile = function(sh){
+        sh.uniforms.rdMap = rdU.rdMap; sh.uniforms.rdS = rdU.rdS;
+        sh.fragmentShader = 'uniform sampler2D rdMap;\nuniform vec3 rdS;\n' + sh.fragmentShader.replace('#include <map_fragment>',
+          '  vec4 sampledDiffuseColor = texture2D(map, vMapUv);\n  sampledDiffuseColor.rgb = mix(sampledDiffuseColor.rgb, texture2D(rdMap, vMapUv*rdS.xy).rgb, rdS.z);\n  diffuseColor *= sampledDiffuseColor;');
+      };
+      roadMat.customProgramCacheKey = function(){ return 'fk-road'; };
+    }
     var rm = new T.Mesh(rbGeo(road), roadMat); G.add(rm);
     var curbMat = star ? new T.MeshBasicMaterial({color:'#ffe066', side:T.DoubleSide}) : new T.MeshLambertMaterial(has('tex/curb') ? {map:FK.tex('tex/curb.webp'), side:T.DoubleSide} : {color:'#ff7a1a', side:T.DoubleSide});
     G.add(new T.Mesh(rbGeo(curbL), curbMat)); G.add(new T.Mesh(rbGeo(curbR), curbMat));
@@ -262,11 +288,12 @@
     }
     if(under.n >= 4) G.add(new T.Mesh(rbGeo(under), new T.MeshLambertMaterial({color:star ? '#3a2a8a' : def.raised ? '#8a5a2c' : '#7a7f86'})));
     var trimName = 'tex/trim-' + (def.scen || def.theme || def.id), trimTex = null;
-    if(has(trimName)){ trimTex = FK.tex(trimName + '.webp'); trimTex.repeat.set(2.5/4, 1); }   // a painted strip for the walls: 4 m of wall per picture
+    // a painted strip for the walls, 1 m high: a picture 4 times as wide as it is high covers 4 m of wall
+    if(has(trimName)){ trimTex = FK.tex(trimName + '.webp', true, function(t){ t.repeat.set(2.5*t.image.height/t.image.width, 1); }); trimTex.anisotropy = 4; }
     if(wall.n){ var wm = new T.MeshLambertMaterial({map:trimTex || FK.canvasTex(32, 16, function(cx){ cx.fillStyle = '#ff7a1a'; cx.fillRect(0, 0, 16, 16); cx.fillStyle = '#f4f4f4'; cx.fillRect(16, 0, 16, 16); cx.fillStyle = 'rgba(0,0,0,.18)'; cx.fillRect(0, 0, 32, 3); }, true), side:T.DoubleSide}); G.add(new T.Mesh(rbGeo(wall), wm)); }
     // zones: [colour, opacity, picture or 'belt', glows]
     var ZC = {sand:['#e6c98a', 1, 'sand'], water:['#3fb6e8', 0.55], ice:['#dff4ff', 0.75], cheese:['#f2b83a', 1, 'cheese'], lava:['#ff6a1a', 1, null, 1], conv:['#5a626c', 1, 'belt'], convb:['#7a4a52', 1, 'belt'],
-      wood:['#b98350', 1], slide:['#ffd23a', 1], pull:['#b05cff', 0.4, null, 1]};
+      wood:['#b98350', 1, 'road-wood'], slide:['#ffd23a', 1], pull:['#b05cff', 0.4, null, 1]};
     Object.keys(zoneR).forEach(function(z){
       var zc = ZC[z] || ZC.sand, o = {color:zc[0], transparent:zc[1] < 1, opacity:zc[1], side:T.DoubleSide, polygonOffset:true, polygonOffsetFactor:-2}, mat;
       if(zc[2] === 'belt'){ var bt = FK.canvasTex(64, 64, function(c){ c.fillStyle = '#fff'; c.fillRect(0, 0, 64, 64); c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(0, 0, 64, 6); c.fillStyle = '#ffd23a'; c.beginPath(); c.moveTo(32, 14); c.lineTo(50, 44); c.lineTo(14, 44); c.fill(); }, true); o.map = bt; var dir = z === 'conv' ? 1 : -1; if(dir < 0) bt.rotation = Math.PI; tr.tick.push(function(dt){ bt.offset.y = (bt.offset.y - dt*1.6 + 1) % 1; }); }

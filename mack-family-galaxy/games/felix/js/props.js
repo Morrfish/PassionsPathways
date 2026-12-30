@@ -412,8 +412,8 @@
       c.scatter(6, tr.hw + 7, 45, 170, function(x, z, r){ return c.put('panel', x, z, 1.3, Math.atan2(-x, -z)); });
       c.scatter(4, tr.hw + 8, 50, 170, function(x, z, r){ return c.put('forklift', x, z, 1.3, r()*6); });
       if(own){
-        // the factory walls, windows and roof beams
-        [[0, -175, 0], [0, 205, 0], [-215, 15, PI/2], [215, 15, PI/2]].forEach(function(q){ b.box(440, 60, 4, q[0], 30, q[1], '#5a6a86', q[2]); for(var k = -4; k <= 4; k++) g.box(22, 12, 0.6, q[0] + (q[2] ? (q[0] > 0 ? -2.4 : 2.4) : k*44), 34, q[1] + (q[2] ? k*40 : (q[1] > 0 ? -2.4 : 2.4)), '#bfe6ff', q[2]); });
+        // the factory walls, windows and roof beams (no walls when the painted factory hall, tex/sky-factory.webp, is the view)
+        if(!(FK.HAVE && FK.HAVE['tex/sky-factory'])) [[0, -175, 0], [0, 205, 0], [-215, 15, PI/2], [215, 15, PI/2]].forEach(function(q){ b.box(440, 60, 4, q[0], 30, q[1], '#5a6a86', q[2]); for(var k = -4; k <= 4; k++) g.box(22, 12, 0.6, q[0] + (q[2] ? (q[0] > 0 ? -2.4 : 2.4) : k*44), 34, q[1] + (q[2] ? k*40 : (q[1] > 0 ? -2.4 : 2.4)), '#bfe6ff', q[2]); });
         for(var i = -3; i <= 3; i++){ b.box(440, 2, 3, 0, 58, 15 + i*55, '#3a4660'); if(i % 2 === 0) for(var k2 = -3; k2 <= 3; k2++) g.box(8, 0.6, 3, k2*55, 56.6, 15 + i*55, '#fff6c8'); }
         // belt rollers beside the conveyor stretches
         [[0.03, 0.1], [0.64, 0.69]].forEach(function(rg){ for(var f = rg[0]; f < rg[1]; f += 0.008){ [-1, 1].forEach(function(sd){ var o = c.side(f, sd*(tr.hw + 1.9)); b.add('cyl6', 0.7, 0.8, 0.7, o.p.x, o.p.y + 0.7, o.p.z, '#f2b800', PI/2, Math.atan2(o.n.x, o.n.z), 0); }); } });

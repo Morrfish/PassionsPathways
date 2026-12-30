@@ -82,7 +82,7 @@
     function redo(){ saveProfs(); A.preview.set(M.profile(p)); hint.textContent = hintNext; hintNext = ''; }
     function opts(titleText, n, cur, cell, pick, kind, cls){
       el('h3', '', titleText, body); var g = el('div', 'opts', null, body);
-      for(var i = 0; i < n; i++)(function(i){ var lk = kind && locked(kind, i), b = btn(cell(i), 'opt ' + (cls || '') + (i === cur() ? ' sel' : '') + (lk ? ' lock' : ''), function(){ if(lk){ hint.textContent = 'Locked! Find hidden tokens on the tracks or win a cup to open it.'; return; } pick(i); Array.prototype.forEach.call(g.children, function(c){ c.classList.remove('sel'); }); b.classList.add('sel'); hint.textContent = ''; redo(); }, g); if(!b.textContent.trim() && !b.querySelector('img[alt]:not([alt=""])')) b.setAttribute('aria-label', titleText + ' ' + (i + 1)); })(i);
+      for(var i = 0; i < n; i++)(function(i){ var lk = kind && locked(kind, i), b = btn(cell(i), 'opt ' + (cls || '') + (i === cur() ? ' sel' : '') + (lk ? ' lock' : ''), function(){ if(lk){ hint.textContent = 'Locked! Find hidden tokens on the tracks or win a cup to open it.'; return; } pick(i); Array.prototype.forEach.call(g.children, function(c){ c.classList.remove('sel'); }); b.classList.add('sel'); hint.textContent = ''; redo(); }, g); if(!b.textContent.trim() && !b.querySelector('img[alt]:not([alt=""])')) { var ri = b.querySelector('[role="img"][aria-label]'); b.setAttribute('aria-label', ri ? ri.getAttribute('aria-label') : titleText + ' ' + (i + 1)); } })(i);
     }
     function sw(c){ return '<span style="display:block;width:100%;height:100%;border-radius:.3em;background:' + c + '"></span>'; }
     function fill(){
@@ -98,7 +98,9 @@
         opts('Wheels', FK.WHEELS.length, function(){ return L.wheels; }, function(i){ return FK.HAVE['sprites/wheel-' + i] ? '<img alt="' + FK.WHEELS[i].n + '" src="sprites/wheel-' + i + '.webp">' : FK.WHEELS[i].n; }, function(i){ L.wheels = i; hintNext = FK.WHEELS[i].n; }, 'wheel', FK.HAVE['sprites/wheel-0'] ? 'wh' : '');
       } else {
         opts('Paint', FK.PAINTS.length, function(){ return FK.PAINTS.indexOf(L.paint); }, function(i){ return sw(FK.PAINTS[i]); }, function(i){ L.paint = FK.PAINTS[i]; }, null, 'sw');
-        opts('Pattern', FK.PATTERNS.length, function(){ return L.pattern; }, function(i){ return FK.PATTERNS[i]; }, function(i){ L.pattern = i; }, null, 'sw');
+        // patterns 3 and up are painted pictures (tex/kart-paint-<n>.webp), shown when those exist
+        var nPat = FK.patternCount();
+        opts('Pattern', nPat, function(){ return L.pattern < nPat ? L.pattern : 0; }, function(i){ return i < 3 ? FK.PATTERNS[i] : '<span role="img" aria-label="' + FK.PATTERNS[i] + '" title="' + FK.PATTERNS[i] + '" style="display:block;width:100%;height:100%;border-radius:.3em;background:url(tex/kart-paint-' + (i - 3) + '.webp) center/150% auto"></span>'; }, function(i){ L.pattern = i; hintNext = i < 3 ? '' : FK.PATTERNS[i] + (FK.PAINTPAT[i - 3][0] < 0.2 ? ': it takes your paint color' : ''); }, null, 'sw');
         var nSt = FK.STICKERS.length, decals = FK.HAVE['tex/kart-decals'] ? 16 : 0;   // 16 more choices when tex/kart-decals.webp (a 4 x 4 sheet) exists
         opts('Sticker', nSt + decals, function(){ return L.sticker < nSt + decals ? L.sticker : 0; }, function(i){ if(i >= nSt){ var d = i - nSt; return '<span role="img" aria-label="Decal ' + (d + 1) + '" style="display:block;width:100%;height:100%;background:url(tex/kart-decals.webp) ' + (d % 4)*100/3 + '% ' + Math.floor(d/4)*100/3 + '% / 400% 400% no-repeat"></span>'; } return i ? '<img alt="' + FK.STICKERS[i] + '" src="' + pic('sticker-' + i, FK.STICKERS[i]) + '">' : 'None'; }, function(i){ L.sticker = i; });
         opts('Boost flame', FK.TRAILS.length, function(){ return FK.TRAILS.indexOf(L.trail); }, function(i){ return sw(FK.TRAILS[i]); }, function(i){ L.trail = FK.TRAILS[i]; }, null, 'sw');
