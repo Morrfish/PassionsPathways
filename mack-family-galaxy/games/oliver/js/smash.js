@@ -31,18 +31,18 @@ function beastSet(on, quiet){
   floatAt(P.x, P.y + (on ? 4.2 : 2.6), P.z, on ? 'STORY BEAST!' : 'Back to Oliver!', on ? '#8dff7a' : '#d8b8ff', true);
   if(on){ beep(90, .5, 'sawtooth', .07, 240); whoosh(.5, .12, 300); if(!calm) shake = Math.max(shake, .35); } else beep(420, .25, 'triangle', .05, 200);
 }
-// green skin, bare arms and feet, torn purple shorts and a purple story-cape: the same Oliver, same face and hair
-var BEAST_COL = {Skin:BEAST.skin, Hand:BEAST.skin, Shirt:BEAST.skin, Sleeve:BEAST.skin, Leg:BEAST.skin, Shoes:BEAST.skin2, Pants:BEAST.purple, Belt:'#4a1fa0', Accent:BEAST.purple, Brow:'#2a5a26', Mouth:'#1f5a22'};
+// green skin, bare arms and feet, torn purple shorts, no cape: the same Oliver, same face and hair
+var BEAST_COL = {Skin:BEAST.skin, Hand:BEAST.skin, Shirt:BEAST.skin, Sleeve:BEAST.skin, Leg:BEAST.skin, Shoes:BEAST.skin2, Pants:BEAST.purple, Belt:'#4a1fa0', Accent:BEAST.skin, Brow:'#2a5a26', Mouth:'#1f5a22'};
 function beastLook(on){
   var mp = hero.userData.mp, gr = hero.userData.gear, k;
   if(mp){
     if(on){ BE.saved = {}; for(k in BEAST_COL) BE.saved[k] = mp.colors[k]; mp.setColors(BEAST_COL);
-      if(gr && gr.cape){ gr.cape.visible = true; omTint(gr.cape, SMASH.PURPLE); } if(gr && gr.bag) gr.bag.visible = false;
+      if(gr && gr.cape) gr.cape.visible = false; if(gr && gr.bag) gr.bag.visible = false;
       holdModel(hero, null); beastRags(mp, true); }
     else { if(BE.saved) mp.setColors(BE.saved); BE.saved = null; if(gr && gr.bag) gr.bag.visible = true; beastRags(mp, false); beastBulk(mp, 1); dress(HP, META.custom); showWeapon(); }
   } else {   // the simple stand-in body (no models): swap the skin and the tunic
     hero.traverse(function(c){ if(!c.isMesh) return; if(on){ if(c.userData.bm === undefined){ var isSkin = c.material === C(SKIN), isTop = c.material === HP.mTop; c.userData.bm = isSkin || isTop ? c.material : null; if(isSkin) c.userData.bt = C(0x4fc24a); else if(isTop) c.userData.bt = C(0x4fc24a); } if(c.userData.bm) c.material = c.userData.bt; } else if(c.userData.bm) c.material = c.userData.bm; });
-    if(HP.cape){ if(on){ HP.cape.visible = true; BE.capeC = HP.cape.material.color.getHex(); HP.cape.material.color.set(SMASH.PURPLE); } else dress(HP, META.custom); }
+    if(HP.cape){ if(on) HP.cape.visible = false; else dress(HP, META.custom); }
   }
   weaponM.visible = !on && !!(G && G.weapon);
 }

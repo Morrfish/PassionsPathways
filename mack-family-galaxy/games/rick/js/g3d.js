@@ -314,8 +314,10 @@
       }
     };
   }
-  const tmp = T ? new T.Vector3() : null;
-  // G3.hero(id) -> { root, play(name), update(dt), hold(bone, object, dx,dy,dz), drop(object), color(map), h }
+  const tmp = T ? new T.Vector3() : null, tq = T ? new T.Quaternion() : null, tq2 = T ? new T.Quaternion() : null;
+  // G3.hero(id) -> { root, play(name), update(dt), hold(bone, object, dx,dy,dz, worn), drop(object), color(map), h }
+  // worn: the thing is strapped to that part of the body, so it also leans and twists with it (a pack on his back,
+  // a sash across his chest); without it the thing only follows the bone's position and stays upright (a held tool).
   G3.hero = function (id) {
     let m = null;
     const src = G3.people[id];
@@ -332,7 +334,7 @@
     const held = [], H = { root: root, model: m, shared: shared, h: LOOKS[id].h, id: id, cur: "" };
     H.play = function (n, fade) { if (H.cur === n) return; H.cur = n; try { m.play(n, fade == null ? 0.15 : fade); } catch (e) { } };
     H.color = function (map) { try { if (m.setColors) m.setColors(map); } catch (e) { } };
-    H.hold = function (bone, obj, dx, dy, dz) { obj.userData.bone = bone; obj.userData.off = new T.Vector3(dx || 0, dy || 0, dz || 0); held.push(obj); root.add(obj); return obj; };
+    H.hold = function (bone, obj, dx, dy, dz, worn) { obj.userData.bone = bone; obj.userData.off = new T.Vector3(dx || 0, dy || 0, dz || 0); obj.userData.worn = !!worn && shared; held.push(obj); root.add(obj); return obj; };
     H.drop = function (obj) { const i = held.indexOf(obj); if (i >= 0) held.splice(i, 1); root.remove(obj); };
     H.dropAll = function () { while (held.length) root.remove(held.pop()); };
     H.update = function (dt) {
@@ -341,7 +343,10 @@
       root.updateWorldMatrix(true, true);
       for (let i = 0; i < held.length; i++) {
         const o = held[i], b = m.bones && m.bones[o.userData.bone];
-        if (b) { b.getWorldPosition(tmp); root.worldToLocal(tmp); o.position.copy(tmp).add(o.userData.off); } else o.position.copy(o.userData.off).y += 1;
+        if (b && o.userData.worn) {       // the shared people's bones have no turn of their own at rest, so the bone's turn inside the hero IS the lean
+          b.getWorldQuaternion(tq); root.getWorldQuaternion(tq2); tq.premultiply(tq2.invert()); o.quaternion.copy(tq);
+          b.getWorldPosition(tmp); root.worldToLocal(tmp); o.position.copy(o.userData.off).applyQuaternion(tq).add(tmp);
+        } else if (b) { b.getWorldPosition(tmp); root.worldToLocal(tmp); o.position.copy(tmp).add(o.userData.off); } else o.position.copy(o.userData.off).y += 1;
       }
     };
     return H;
