@@ -228,9 +228,9 @@
       } else if (KNOCK[model]) {
         rec.knock = { model: model, x: x, z: z, r: KNOCK[model] * scale, t: 0, rec: rec, idx: W.inst[model].length - 1 }; W.knock.push(rec.knock);
         addCol({ x: x, z: z, r: KNOCK[model] * scale, knock: rec.knock });
-      } else if (ROUND[model]) addCol({ x: x, z: z, r: ROUND[model] * scale, kind: model });
+      } else if (ROUND[model]) addCol({ x: x, z: z, r: ROUND[model] * scale, kind: model, top: (info.top || info.size[1]) * (opts.sy || scale) + (opts.y || 0) });
       else if (!NOCOL[model] && model.indexOf("sign-") !== 0 && model.indexOf("roof-") !== 0 && opts.col !== false) {
-        addCol({ x: x, z: z, hx: info.size[0] * scale * 0.48, hz: info.size[2] * scale * 0.48, c: Math.cos(r), s: Math.sin(r), kind: model });
+        addCol({ x: x, z: z, hx: info.size[0] * scale * 0.48, hz: info.size[2] * scale * 0.48, c: Math.cos(r), s: Math.sin(r), kind: model, top: (info.top || info.size[1]) * (opts.sy || scale) + (opts.y || 0) });
       }
       return rec;
     }
@@ -539,11 +539,11 @@
     if (!best || dep > best.depth) { _h.nx = nx; _h.nz = nz; _h.depth = dep; _h.c = c; return _h; }
     return best;
   }
-  WP.hit = function (x, z, r, skipKnock) {
+  WP.hit = function (x, z, r, skipKnock, skipFn) {      // skipFn(collider) true = leave that one out (the Smash Truck rolls over small things)
     var best = null, cx0 = Math.floor((x - r) / CELL), cx1 = Math.floor((x + r) / CELL), cz0 = Math.floor((z - r) / CELL), cz1 = Math.floor((z + r) / CELL);
     for (var cx = cx0; cx <= cx1; cx++) for (var cz = cz0; cz <= cz1; cz++) {
       var L = this.grid[cx + "," + cz]; if (!L) continue;
-      for (var i = 0; i < L.length; i++) { if (skipKnock && L[i].knock) continue; best = testCol(L[i], x, z, r, best); }
+      for (var i = 0; i < L.length; i++) { if (skipKnock && L[i].knock) continue; if (skipFn && skipFn(L[i])) continue; best = testCol(L[i], x, z, r, best); }
     }
     for (var j = 0; j < this.temp.length; j++) best = testCol(this.temp[j], x, z, r, best);
     return best;

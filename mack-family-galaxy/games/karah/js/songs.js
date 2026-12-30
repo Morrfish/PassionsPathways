@@ -54,7 +54,27 @@
       comp: { type: "arp", A: "x", B: "x" }, lead: ["E", "L"], chord: "soft", leadS: "lead", pad: true },
     space: { name: "Space Lullaby", drums: { A: ["x...............", "........x.......", "x...x...x...x..."], B: ["x.........x.....", "........x.......", "x.x.x.x.x.x.x.x."] },
       bass: { A: ["r-----------5---", "r-------5-------"], B: ["r-------5---r---", "r-----r-5-----a-"] },
-      comp: { type: "arp", A: "x", B: "x" }, lead: ["L"], chord: "soft", leadS: "bell", pad: true }
+      comp: { type: "arp", A: "x", B: "x" }, lead: ["L"], chord: "soft", leadS: "bell", pad: true },
+    // ---- the Smash Hits album (Smash Mode). Its drums have more in them: in the kick row B is a big floor stomp, in the
+    // snare row c is a clap and C a clap with the snare, and a fourth row has the toms (t low, T middle, h high).
+    stomp: { name: "Stomp", drums: { A: ["B..B..B.........", "........C...C...", "x...x...x...x...", "..............t."], B: ["B..B..B...B.....", "........C...C.c.", "o.x.x.x.o.x.x.x.", "................"] },
+      bass: { A: ["r--r--r-....5-a-", "r--r--r-....r-3-"], B: ["r--r--r-8-r-5-a-", "r--r--r-..r-7-a-"] },
+      comp: { type: "power", A: "x--x--x-........", B: "x--x--x-..x-x-x-" }, lead: ["E", "L"], chord: "crunch", leadS: "lead" },
+    bigstomp: { name: "Giant Stomp", drums: { A: ["B.......B.B.....", "....C.......C...", "x...x...x...x...", "..............tt"], B: ["B.....B.B.B.....", "....C.......C...", "o...x...o...x...", "......T.......tt"] },
+      bass: { A: ["r-------r-r-3---", "r-------r-r-5-a-"], B: ["r---r---8---5-a-", "r-------7---5-a-"] },
+      comp: { type: "power", A: "x-------x-x-----", B: "x---x---x-------" }, lead: ["L", "E"], chord: "crunch", leadS: "lead", pad: true },
+    boogie: { name: "Boogie", sw: 0.16, drums: { A: ["B...x...B...x...", "....x.......x...", "x.x.x.x.x.x.x.x."], B: ["B...x...B...x.x.", "....x.......C...", "x.x.x.x.x.x.x.x."] },
+      bass: { A: ["r-r-3-3-5-5-6-5-", "r-r-3-3-5-5-7-5-"], B: ["r-r-3-3-5-5-6-5-", "8-8-6-6-5-5-3-a-"], C: ["r-r-5-5-r-r-5-a-", "r-r-3-3-5-5-6-a-"] },
+      comp: { type: "power", A: "x-x-..x-x-x-..x-", B: "x-x-x-x-x-x-..x-" }, lead: ["E", "S"], chord: "crunch", leadS: "twang" },
+    mash: { name: "Monster Mash-Up", drums: { A: ["x.xxx.xxx.xxx.xx", "....x.......x...", "o...o...o...o..."], B: ["B.x.B.x.B.x.B.xx", "....C.......C...", "x.x.x.x.x.x.x.x.", "..............hT"] },
+      bass: { A: ["r.rrr.rrr.rrr.rr", "r.rrr.rrr.r3r5a."], B: ["r-r-r-r-8-8-5-a-", "r.rrr.rr8.rr5.a."] },
+      comp: { type: "power", A: "x.xxx.xxx.xxx.x.", B: "x---x---x-x-x---" }, lead: ["E", "T"], chord: "crunch", leadS: "lead" },
+    thunder: { name: "Thunder", drums: { A: ["B.....B...B.....", "....c.c.....c.c.", "................", "..tt....T.....tt"], B: ["B...B.B...B.B...", "....C.c.....C.c.", "x...x...x...x...", "..............ht"] },
+      bass: { A: ["r-----r-..r-5---", "r-----r-..r-a---"], B: ["r---r-r-8---5-a-", "r-----r-7-5-3-a-"] },
+      comp: { type: "power", A: "x-----x-..x-----", B: "x---x-x-..x-x---" }, lead: ["L", "E"], chord: "crunch", leadS: "lead", pad: true },
+    smashall: { name: "Grand Smash", drums: { A: ["B.x...B.x.x...x.", "....C.......C...", "o.x.x.x.o.x.x.x."], B: ["B.x.x.B.x.x.B.x.", "....C.......C.c.", "o.o.o.o.o.o.o.o.", "..............tt"] },
+      bass: { A: ["r-r-r-r-8-r-5-a-", "r-rrr-r-8-r-3-5-"], B: ["r-r-8-8-7-7-5-a-", "r.rrr.rr8.rr5.a."] },
+      comp: { type: "power", A: "x-x-..x-x-x-..x-", B: "x-x-x-x-x-x-x-x-" }, lead: ["E", "L"], chord: "crunch", leadS: "lead", pad: true }
   };
   // two-bar lead rhythms (32 steps): x start a note, - hold it, . rest
   var LEADR = {
@@ -117,6 +137,16 @@
     sg("The Whole Galaxy Is Watching", "anthem", 108, 0, "maj", "I V vi IV", "IV V vi I", "vi IV I V", "AABABCB"),
     sg("The Cosmic Low End", "synth", 138, 4, "min", "i bVI bIII bVII", "iv V i i", null, "AABBAABBAABB", { duel: "feedback" })
   ];
+  S.TOUR = S.LIST.length;       // the tour's songs. The Smash Hits album comes after them and never counts toward the tour.
+  // 9 Smash Hits: the secret album (Smash Mode, js/smash.js). Six original stompers.
+  S.LIST.push(
+    sg("Smash and Smash and Smash", "stomp", 100, 4, "min", "i i bVII i", "bVI bVII i i", "iv iv V V", "AABABCBB", { smash: 1 }),
+    sg("Big Green Stomp", "bigstomp", 84, 2, "min", "i i bVI bVII", "i bIII bVII i", null, "AABABAB", { smash: 1 }),
+    sg("Purple Pants Boogie", "boogie", 126, 9, "maj", "I I I I", "IV IV I I", "V IV I V", "ABCABCABC", { smash: 1 }),
+    sg("Mega Mash", "mash", 152, 4, "min", "i i bVI bVII", "bIII bVII i i", "iv bVI V V", "AABABCBABB", { smash: 1 }),
+    sg("Thunder Clap", "thunder", 112, 7, "min", "i bVI bIII bVII", "iv bVI bVII i", "bVI bVI bVII bVII", "AABABCBB", { smash: 1 }),
+    sg("Smash Them All", "smashall", 140, 6, "min", "i bVII bVI V", "bVI bVII i i", "iv i bVII V", "AABABCBABB", { smash: 1 })
+  );
   S.LIST.forEach(function (s, i) { s.id = i; });
 
   var ROMAN = { i: 0, ii: 2, iii: 4, iv: 5, v: 7, vi: 9, vii: 11 };
@@ -204,8 +234,12 @@
         var D = P.drums, intro1 = sec.L === "I" && b === 0;
         for (var s = 0; s < 16; s++) {
           var t = at(B0, s), fill = last && s >= 12;
-          if (D[0][s] !== "." && !fill) ev.push({ b: t, k: "kick", v: D[0][s] === "X" ? 1 : 0.9 });
-          if (!intro1 && D[1][s] !== "." && !fill) ev.push({ b: t, k: "snare", v: D[1][s] === "g" ? 0.3 : 0.9 });
+          if (D[0][s] !== "." && !fill) ev.push({ b: t, k: D[0][s] === "B" ? "stomp" : "kick", v: D[0][s] === "X" ? 1 : 0.9 });
+          if (!intro1 && D[1][s] !== "." && !fill) {
+            if (D[1][s] === "c" || D[1][s] === "C") ev.push({ b: t, k: "claps", v: 0.9 });
+            if (D[1][s] !== "c") ev.push({ b: t, k: "snare", v: D[1][s] === "g" ? 0.3 : 0.9 });
+          }
+          if (D[3] && D[3][s] !== "." && !fill) ev.push({ b: t, k: "tom", v: 0.85, f: D[3][s] === "h" ? 165 : D[3][s] === "T" ? 120 : 85 });
           if (D[2][s] !== ".") ev.push({ b: t, k: D[2][s] === "o" ? "ohat" : D[2][s] === "c" ? "cow" : "hat", v: s % 4 === 0 ? 0.7 : 0.45 });
           if (fill && (s % 2 === 0 || song.bpm < 125)) ev.push({ b: t, k: s < 14 ? "snare" : "tom", v: 0.6 + (s - 12) * 0.1, f: s === 15 ? 90 : 130 });
         }

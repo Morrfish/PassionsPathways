@@ -233,6 +233,31 @@ html.mackpad-active #touch{display:none!important}
 #bpause.on{display:block}
 #s-pause{z-index:20}#s-pause .box,#s-ask .box{background:rgba(12,18,48,.95);border-radius:1em;padding:1em 1.6em;display:flex;flex-direction:column;align-items:stretch;gap:.1em;margin:auto;min-width:calc(var(--u)*56);max-width:90%;border:.15em solid #3fb8ff;text-align:center}
 #s-ask{z-index:25}
+/* Smash Mode (secret unlock): the tag, the Smash Suit, the secret code screen, the banner */
+.smash{display:inline-block;font-style:normal;font-weight:bold;font-size:.72em;letter-spacing:.06em;color:#fff;background:linear-gradient(90deg,#7b2ff7,#3ddc4a);border-radius:99px;padding:.05em .55em;text-shadow:0 1px 2px rgba(0,0,0,.7);box-shadow:0 0 0 .1em rgba(255,255,255,.75);vertical-align:middle;white-space:nowrap}
+.cardb .smash{position:absolute;left:.3em;top:.3em;z-index:2}
+#s-title .sc{position:absolute;left:calc(var(--u)*3 + var(--sl));top:calc(var(--u)*19.6 + var(--st))}
+#s-title .sc.up{top:calc(var(--u)*11 + var(--st))}
+.suitpic{height:calc(var(--u)*8.5);width:auto;max-width:90%;position:relative;display:block}
+.cardb.item.suit{min-height:calc(var(--u)*24)}
+.cardb.item.suit.sel{outline-color:#3ddc4a;box-shadow:0 0 1em rgba(123,47,247,.9)}
+.cardb.item.suit .suitpic,.cardb.item.suit img{height:calc(var(--u)*12)}
+.smnote{font-size:calc(var(--u)*2.5);color:#d9c8ff;text-shadow:0 1px 3px #000;text-align:center;margin:.3em 0 0;max-width:40em;line-height:1.25}
+#s-pre .pic .smtag{position:absolute;left:.4em;bottom:.4em;background:rgba(0,0,0,.65);padding:.2em .6em;border-radius:.5em;font-size:calc(var(--u)*2.3)}
+#s-results .big .smln{color:#d9c8ff}
+.h-stam.sm span{color:#c8ffb0}
+.h-stam .bar.smbar{border-color:#c8ffb0}.h-stam .bar.smbar i{background:linear-gradient(90deg,#7b2ff7,#3ddc4a)}
+#codeshow{min-width:calc(var(--u)*86);max-width:96%;min-height:1.7em;background:rgba(8,12,34,.9);border:.12em solid #7b2ff7;border-radius:.5em;padding:.15em .6em;font-size:calc(var(--u)*5);font-weight:bold;letter-spacing:.12em;text-align:center;color:#c8ffb0;white-space:pre;margin:.1em 0 .25em}
+#codeshow.bad{border-color:#e03a3a;color:#ff9a8a}
+#codeshow:empty::before{content:"_ _ _ _ _ _ _ _";color:#55607a}
+.keys{display:grid;grid-template-columns:repeat(9,1fr);gap:calc(var(--u)*.8);width:calc(var(--u)*120);max-width:98%}
+.keys .btn{margin:0;padding:.2em 0;min-height:calc(var(--u)*9.4);font-size:calc(var(--u)*4)}
+.keys .w2{grid-column:span 2}.keys .w3{grid-column:span 3}.keys .w1{font-size:calc(var(--u)*2.6)}
+#s-smash{z-index:30}
+#s-smash .box{background:linear-gradient(160deg,rgba(60,20,130,.97),rgba(12,18,48,.97) 55%,rgba(20,90,40,.97));border-radius:1em;padding:.8em 1.6em;display:flex;flex-direction:column;align-items:center;gap:.25em;margin:auto;max-width:92%;border:.18em solid #3ddc4a;box-shadow:0 0 2em rgba(123,47,247,.9);text-align:center}
+#s-smash h2{color:#c8ffb0;text-shadow:0 .07em 0 #5f22c9,0 .14em .2em rgba(0,0,0,.6);font-size:calc(var(--u)*7.5)}
+#s-smash .suitpic{height:calc(var(--u)*26)}
+#s-smash .sub{max-width:30em;margin:.1em 0}
 #loading{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#0d1330;z-index:40;font-size:calc(var(--u)*5);font-weight:bold;font-style:italic;color:#ffd21f;flex-direction:column;gap:.5em}
 #loading.on{display:flex}
 #loading img{height:40%}
@@ -265,6 +290,8 @@ html.mackpad-active #touch{display:none!important}
   <div class="scr dim" id="s-phone"></div>
   <div class="scr dim" id="s-pause"></div>
   <div class="scr dim" id="s-ask"></div>
+  <div class="scr dim" id="s-code"></div>
+  <div class="scr dim" id="s-smash"></div>
   <div id="padhint"></div>
   <div id="loading"><span>Lacing up...</span></div>
 </div>
@@ -278,8 +305,8 @@ html.mackpad-active #touch{display:none!important}
 <script src="js/models.js?v=3"></script>
 <script src="js/course.js?v=1"></script>
 <script src="js/races.js?v=2"></script>
-<script src="js/race.js?v=5"></script>
-<script src="js/app.js?v=3"></script>
-<script src="js/menus.js?v=4"></script>
+<script src="js/race.js?v=6"></script>
+<script src="js/app.js?v=4"></script>
+<script src="js/menus.js?v=5"></script>
 </body>
 </html>

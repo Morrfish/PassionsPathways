@@ -170,8 +170,10 @@
     if (j.fig) {
       var f = j.fig, seat = seatFor(P); j.seat = seat;
       if (seat) { P.body.add(f.root); f.root.position.set(P.seats[seat][0], P.seats[seat][1] - f.sitY, P.seats[seat][2]); f.root.rotation.set(0, 0, 0); if (f.shared) f.shared.pose("Sit", 0); }
+      else if (P.fly) { j.rise = 0.75; j.rx = f.root.position.x; j.rz = f.root.position.z; }     // beamed up into the saucer
       else { G.dyn.remove(f.root); f.root.visible = false; }
     }
+    if (P.fly) { P.beamT = 1.2; G.addPuff(j.wx, 1.2, j.wz, 0x3ddc4a, 10, 4); }
     Sfx.play("pickup"); J.dirty = true; syncZones(); P.guideT = 0;
     if (j.who) { J.say(j.who, LT.pick(LT.CHAT.pickup[j.who] || ["Thanks!"])); if (j.who === "oliver" && Math.random() < 0.6) J.say("oliver", LT.pick(LT.CHAT.shortcut)); }
     else J.big(P, LT.ITEMS[j.item].name + "!", "ok");
@@ -180,7 +182,8 @@
   }
   function drop(j, P) {
     var W = G.world, pl = W.places[j.to], on = !j.late && j.timer > 0;
-    j.state = "done"; j.onTime = on;
+    j.state = "done"; j.onTime = on; j.rise = 0;
+    if (P.fly) { P.beamT = 1.2; G.addPuff(pl.wx, 2.4, pl.wz, 0x3ddc4a, 10, 4); }
     var base = 3 + j.len * 0.02, moodF = 0.6 + j.mood / 100, fare = on ? base * moodF + Math.min(6, j.timer * 0.15) : base * 0.3;
     if (j.care !== undefined) fare *= 0.5 + j.care / 200;
     fare = Math.round(fare); J.tips += fare; P.tips += fare; P.drops++; J.delivered++; if (on) { J.onTime++; P.onTime++; }
@@ -216,6 +219,7 @@
     else if (kind === "near") { P.stat.near++; pts = 2; label = "Close call!"; Sfx.play("miss"); mood(P, function (j) { return trait(j) === "stunts" || trait(j) === "fast"; }, 8); if (Math.random() < 0.3) riderSay(P, LT.CHAT.near); }
     else if (kind === "drift") { pts = val > 2.5 ? 2 : 1; label = "Drift!"; }
     else if (kind === "knock") { pts = 0.5; label = "Boing!"; }
+    else if (kind === "smash") { pts = 0.25; label = "SMASH!"; }
     P.combo = P.comboT > 0 ? P.combo + 1 : 1; P.comboT = 5; J.maxCombo = Math.max(J.maxCombo || 0, P.combo);
     var tip = Math.round(pts * Math.min(P.combo, 8)); J.tips += tip; P.tips += tip;
     var h = J.huds[P.idx]; if (h) { h.combo.textContent = label + (P.combo > 1 ? "  Mom Combo x" + P.combo : "") + (tip ? "  +$" + tip : ""); h.combo.className = "combo on"; h.comboT = 1.6; }
@@ -430,7 +434,8 @@
     if (J.state === "count") {
       J.count -= dt;
       if (J.count < 1.3 && !J.said) { J.said = 1; J.big(null, "Set...", ""); Sfx.play("ready"); }
-      if (J.count <= 0) { J.state = "play"; J.said = 0; J.big(null, "GO!", "ok"); Sfx.play("go"); if (J.tut === 1) J.tip(LT.In.last === "touch" ? "Hold GAS and steer. Stop in the yellow ring to pick people up." : LT.In.last === "pad" ? "RT or A is gas, LT or B is brake. Stop in the yellow ring to pick people up." : "Arrow keys or WASD to drive. Stop in the yellow ring to pick people up.", 8); else if (cfg.mode === "chal") J.tip(cfg.chal.text, 6); else if (cfg.mode === "free") J.tip("No clock. Explore! Find the hidden Uncle Courtnees and golden coins. Stop at the garage to shop.", 8); }
+      if (J.count <= 0) { J.state = "play"; J.said = 0; J.big(null, "GO!", "ok"); Sfx.play("go"); if (J.tut === 1) J.tip(LT.In.last === "touch" ? "Hold GAS and steer. Stop in the yellow ring to pick people up." : LT.In.last === "pad" ? "RT or A is gas, LT or B is brake. Stop in the yellow ring to pick people up." : "Arrow keys or WASD to drive. Stop in the yellow ring to pick people up.", 8); else if (cfg.mode === "chal") J.tip(cfg.chal.text, 6); else if (cfg.mode === "free") J.tip("No clock. Explore! Find the hidden Uncle Courtnees and golden coins. Stop at the garage to shop.", 8);
+        if (LT.Smash && J.tut !== 1) { var st = LT.Smash.tip(G.players[0]); if (st) J.tip(st, 9); } }
       updateHud(dt); return;
     }
     if (J.state === "done") { J.endT -= dt; if (J.endT <= 0 && !J.sent) { J.sent = true; LT.Menus.result(J.res); } updateHud(dt); return; }
@@ -453,13 +458,18 @@
         if (j.fig && !j.fig.shared) j.fig.root.position.y = Math.abs(Math.sin(G.time * 4 + j.id)) * 0.25;
         for (var p = 0; p < G.players.length; p++) {
           P = G.players[p];
-          if (Math.hypot(P.x - pl.x, P.z - pl.z) < 8 && Math.abs(P.speed) < 7 && P.y < 1) {
+          if (Math.hypot(P.x - pl.x, P.z - pl.z) < 8 && Math.abs(P.speed) < 7 && (P.fly ? P.y < 5.4 : P.y < 1)) {
             if (j.item || riderCount(P) < P.seatCount) board(j, P); else if (!P.fullT || G.time - P.fullT > 4) { P.fullT = G.time; J.big(P, "The van is full!", "late"); }
             break;
           }
         }
       } else if (j.state === "riding") {
         P = j.P; j.timer -= dt;
+        if (j.rise > 0 && j.fig) {
+          j.rise -= dt; var ru = 1 - Math.max(0, j.rise) / 0.75, rf = j.fig.root;
+          rf.position.set(LT.lerp(j.rx, P.x, ru), ru * ru * Math.max(0, P.y - 1), LT.lerp(j.rz, P.z, ru)); rf.rotation.y += dt * 9;
+          if (j.rise <= 0) { G.dyn.remove(rf); rf.visible = false; }
+        }
         if (j.timer <= 0 && !j.late && !j.noLimit) { j.late = true; j.mood = Math.min(j.mood, 20); J.dirty = true; }
         var tr = j.who ? trait(j) : null, sp = Math.abs(P.speed);
         if (tr === "fast") j.mood = LT.clamp(j.mood + (sp > P.maxNow * 0.8 ? 2.5 : sp < 6 ? -1.5 : 0) * dt, 0, 100);
@@ -467,7 +477,7 @@
         if (tr === "smooth" && P.surf !== "road" && P.surf !== "lot" && sp > 8 && !LT.save.own.gyro && LT.save.veh !== "wagon") j.mood = Math.max(0, j.mood - 3 * dt);
         if (j.item && LT.ITEMS[j.item].fragile && j.care === undefined) j.care = 100;
         var dp = W.places[j.to];
-        if (Math.hypot(P.x - dp.x, P.z - dp.z) < 8.5 && sp < 8 && P.y < 1) drop(j, P);
+        if (Math.hypot(P.x - dp.x, P.z - dp.z) < 8.5 && sp < 8 && (P.fly ? P.y < 5.4 : P.y < 1)) drop(j, P);
       }
     }
     for (var k in G.figs) { var f = G.figs[k]; if (f.cheer > 0) { f.cheer -= dt; if (f.shared) f.shared.update(dt); else f.root.position.y = Math.abs(Math.sin(G.time * 8)) * 0.4; if (f.cheer <= 0 && !busy(f.who)) { G.dyn.remove(f.root); f.root.visible = false; } } else if (f.shared && f.root.parent === G.dyn) f.shared.update(dt); }
@@ -496,7 +506,10 @@
       res.win = ok; res.stars = !ok ? 0 : J.onTime >= n - (n >= 8 ? 1 : 0) ? 3 : J.onTime >= Math.ceil(n * 0.75) ? 2 : 1;
       res.need = J.need; res.day = D.n;
       if (ok) { var old = sv.stars[D.n] || 0; res.first = !old; if (res.stars > old) { res.tips += (res.stars - old) * 10; sv.stars[D.n] = res.stars; } if (D.n === 15) sv.space = 1; if (D.n === 20) sv.own["veh-cruiser"] = 1; }
-    } else if (cfg.mode === "endless") { res.win = true; var key = cfg.world === "space" ? "endlessSpace" : "endless"; res.best = sv[key]; if (J.delivered > sv[key]) { sv[key] = J.delivered; res.newBest = true; } }
+    } else if (cfg.mode === "endless") {
+      // a day driven in a Smash ride keeps its own best, so the ordinary record stays fair
+      res.smash = G.players.some(function (p) { return !!p.veh.smash; });
+      res.win = true; var key = (cfg.world === "space" ? "endlessSpace" : "endless") + (res.smash ? "Smash" : ""); res.best = sv[key] || 0; if (J.delivered > (sv[key] || 0)) { sv[key] = J.delivered; res.newBest = true; } }
     else if (cfg.mode === "versus") { var a = G.players[0], b = G.players[1]; res.win = true; res.p = [a.drops, b.drops]; res.pt = [Math.round(a.tips), Math.round(b.tips)]; res.tips = 0; }
     else if (cfg.mode === "chal") {
       var c = cfg.chal, won = J.ch.prog >= J.ch.need && why !== "broken"; res.win = won; res.chal = cfg.ci;

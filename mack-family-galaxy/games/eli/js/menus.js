@@ -10,6 +10,12 @@
   function raceOpen(i, mode){ return mode === 'story' ? i <= S.won : mode === 'quick' ? (i < S.won || i === 0) : i < Math.max(S.won, 5); }
   var ses = {mode:'story', chars:['eli'], victory:false, sel:Math.min(S.won, 19)};   // what is being set up right now
   var ENDLESS = {id:'endless', name:'Endless Run', music:'space'};
+  // Smash Mode bits: the little tag, and the Smash Suit picture (a painted sprites/smash-suit.webp replaces the drawn one when it is listed in have.js)
+  var SMTAG = '<i class="smash">SMASH</i>';
+  function suitPic(){ if(EL.have('smash-suit')) return im('smash-suit', 'suitpic');
+    return '<svg class="suitpic" viewBox="0 0 64 64" aria-hidden="true"><path d="M23 7h18l13 11-6 9-5-4v11l3 25H35l-3-19-3 19H18l3-25V23l-5 4-6-9z" fill="#7b2ff7" stroke="#2a0f5a" stroke-width="2" stroke-linejoin="round"/>' +
+      '<path d="M10 18l3-3 6 8-3 4zM54 18l-3-3-6 8 3 4zM18.4 54h11l-.6 5H18zM34.6 54h11l.4 5H35.4zM21 31h22v4H21zM27 7l5 7 5-7z" fill="#3ddc4a"/>' +
+      '<path d="M32 16l1.8 3.6 4-.9-1.9 3.6 3 2.8-4 .6-.3 4.1-2.6-3.1-2.6 3.1-.3-4.1-4-.6 3-2.8-1.9-3.6 4 .9z" fill="#9dff6a" stroke="#2a0f5a" stroke-width=".8"/></svg>'; }
 
   // ---------------- title
   SCR.title = {preview:true, hint:'<i class="gl gA">A</i> Pick', build:function(elx){
@@ -18,13 +24,14 @@
       '<div class="menu"><button class="btn go wide" data-a="story" data-f="1">' + (S.won >= 20 ? 'Story Map' : started ? 'Continue Story' : 'Start Story') + '</button>' +
       '<button class="btn" data-a="quick">Quick Race</button><button class="btn" data-a="tt">Time Trial</button><button class="btn" data-a="endless">Endless Run</button><button class="btn" data-a="2p">2 Players</button>' +
       '<button class="btn alt" data-a="train">Training</button><button class="btn alt" data-a="locker">Locker</button><button class="btn alt wide" data-a="how">How to Play</button></div>' +
-      '<button class="btn alt sm snd" data-a="snd">Sound: ' + (EL.muted ? 'Off' : 'On') + '</button>' + (window.MackPad ? '<button class="btn alt sm ph" data-a="phone">Phone controller</button>' : '') + '<button class="btn alt sm lib" data-a="lib">&#9664; Back to the library</button>' + wallet();
+      '<button class="btn alt sm snd" data-a="snd">Sound: ' + (EL.muted ? 'Off' : 'On') + '</button>' + (window.MackPad ? '<button class="btn alt sm ph" data-a="phone">Phone controller</button>' : '') + '<button class="btn alt sm sc' + (window.MackPad ? '' : ' up') + '" data-a="code">Secret code' + (EL.smash ? ' ' + SMTAG : '') + '</button>' + '<button class="btn alt sm lib" data-a="lib">&#9664; Back to the library</button>' + wallet();
     on(elx, 'button', function(b){ var a = b.getAttribute('data-a'); EL.sfx('click');
       if(a === 'story'){ ses.mode = 'story'; ses.chars = ['eli']; ses.victory = false; ses.sel = Math.min(S.won, 19); EL.show('map'); }
       else if(a === 'quick' || a === 'tt' || a === 'endless' || a === '2p'){ ses.mode = a; ses.chars = []; ses.victory = false; EL.show('who', 0); }
       else if(a === 'train') EL.show('train', 'title'); else if(a === 'locker') EL.show('locker', 'title'); else if(a === 'how') EL.show('how');
       else if(a === 'snd'){ EL.setMute(!EL.muted); b.textContent = 'Sound: ' + (EL.muted ? 'Off' : 'On'); if(!EL.muted) EL.music('menu'); }
       else if(a === 'phone') EL.show('phone');
+      else if(a === 'code') EL.show('code');
       else if(a === 'lib'){ location.href = '../../#shelf'; } });
     EL.preview({id:'eli', rect:[0.03, 0.2, 0.42, 0.9], pose:'run'}); EL.music('menu');
   }, back:function(){}};
@@ -54,7 +61,7 @@
     var pic = endless ? 'banner' : def.pic;
     var html = '<h2>' + (endless ? 'Endless Run' : def.name) + '</h2><div class="card"><div class="pic"' + (EL.img(pic) ? ' style="background-image:url(' + EL.img(pic) + ')"' : '') + '>' +
       (endless ? '' : '<div class="tag">Race ' + def.n + ' &middot; ' + def.dist + '</div>') + (m && mode !== 'tt' ? im(MEDAL[m], 'medal') : '') +
-      '<div class="best">' + (endless ? 'Best: ' + (S.endless || 0) + ' m' : mode === 'tt' ? 'Best time: ' + EL.fmt(S.tt[def.id]) : 'Best: ' + EL.fmt(S.best[def.id])) + '</div></div><div class="info">' +
+      '<div class="best">' + (endless ? 'Best: ' + (S.endless || 0) + ' m' : mode === 'tt' ? 'Best time: ' + EL.fmt(S.tt[def.id]) : 'Best: ' + EL.fmt(S.best[def.id])) + '</div>' + (EL.suitOn() && mode !== '2p' ? '<div class="smtag">' + SMTAG + ' suit on: bests are not saved</div>' : '') + '</div><div class="info">' +
       '<div class="tip">' + im('coach-talk') + '<div><b>Coach Courtnee</b>' + tip + '</div></div>';
     if(!endless && mode !== 'tt'){ html += '<div class="rivals">'; var seen = {}; def.rivals.forEach(function(id){ if(seen[id]) return; seen[id] = 1; var c = EL.CH[id], boss = def.boss === id; html += '<div' + (boss ? ' class="boss"' : '') + '>' + (im(boss ? c.pic : c.face || '') || '<i></i>') + (c.short || c.name) + '</div>'; }); html += '</div>'; }
     html += '<div class="row" style="margin-top:auto">' + (canVL ? '<button class="btn alt sm" data-a="vl">Victory Lap: ' + (ses.victory ? 'ON' : 'off') + '</button>' : '') + '<button class="btn alt sm bk" data-a="back">Back</button>' + (mode === 'story' || mode === 'quick' ? '<button class="btn alt sm" data-a="train">Training</button>' : '') + '<button class="btn go" data-a="go" data-f="1">RUN!</button></div></div></div>';
@@ -98,18 +105,20 @@
     var def = res.def, mode = res.mode, me = res.humans[0], notes = [], place = me.place, earned = 0, medal = 0, newBest = false, shoe = EL.SHOES[S.shoe] || {}, mult = shoe.k === 'lucky' ? 1.25 : shoe.k === 'gold' ? 1.2 : 1, bonus = 0;
     var wonBefore = S.won, ptsBefore = EL.medalPts(), goldBefore = EL.allGold(), advanced = false;
     var collected = 0; res.humans.forEach(function(h){ collected += h.laces; });
+    // the fair rule for the Smash Suit: medals, story progress and laces all count, but a run in the suit never sets a best time, a time trial record or ghost, or an Endless best
+    var suit = !!me.smash;
     if(mode === 'story' || mode === 'quick'){
       medal = place <= 3 ? 4 - place : 0; bonus = [60, 40, 25][place - 1] || 10;
       if(medal > (S.medals[def.id] || 0)){ S.medals[def.id] = medal; notes.push('New ' + MNAME[medal] + ' medal!'); }
-      if(place <= 3 && (!S.best[def.id] || me.time < S.best[def.id])){ S.best[def.id] = Math.round(me.time*100)/100; newBest = true; }
+      if(place <= 3 && !suit && (!S.best[def.id] || me.time < S.best[def.id])){ S.best[def.id] = Math.round(me.time*100)/100; newBest = true; }
       if(mode === 'story'){ if(place <= 3){ if(def.n - 1 === S.won){ S.won++; advanced = true; ses.sel = Math.min(S.won, 19); } S.fails[def.id] = 0; } else S.fails[def.id] = (S.fails[def.id] || 0) + 1; }
       if(A.lastCfg.victory && place === 1 && !S.vl[def.id]){ S.vl[def.id] = 1; notes.push('Victory Lap star!'); }
       earned = Math.round(collected*mult) + bonus; if(A.lastCfg.victory) earned *= 2;
     } else if(mode === 'tt'){
-      if(!S.tt[def.id] || me.time < S.tt[def.id]){ S.tt[def.id] = Math.round(me.time*100)/100; newBest = true; bonus = 20; if(res.rec && res.rec.length < 12000) EL.save('ghost-' + def.id, {t:me.time, d:res.rec}); }
+      if(!suit && (!S.tt[def.id] || me.time < S.tt[def.id])){ S.tt[def.id] = Math.round(me.time*100)/100; newBest = true; bonus = 20; if(res.rec && res.rec.length < 12000) EL.save('ghost-' + def.id, {t:me.time, d:res.rec}); }
       earned = Math.round(collected*mult) + bonus;
     } else if(mode === 'endless'){
-      var dist = Math.floor(me.dist); bonus = Math.floor(dist/100)*2; if(dist > (S.endless || 0)){ S.endless = dist; newBest = true; } earned = Math.round(collected*mult) + bonus;
+      var dist = Math.floor(me.dist); bonus = Math.floor(dist/100)*2; if(!suit && dist > (S.endless || 0)){ S.endless = dist; newBest = true; } earned = Math.round(collected*mult) + bonus;
     } else { bonus = 20; earned = collected + bonus; }
     S.laces += earned; S.total = (S.total || 0) + earned;
     EL.FAMILY.forEach(function(id){ if(id !== 'eli' && wonBefore < EL.UNLOCK[id] && S.won >= EL.UNLOCK[id]) notes.push(EL.CH[id].name + ' can now run in Quick Race!'); });
@@ -117,7 +126,7 @@
     if(!goldBefore && EL.allGold()){ S.shoes[11] = 1; notes.push('ALL GOLD! Secret Gold Wing Shoes unlocked!'); }
     EL.saveS();
     A.paused = true; EL.hideHud();
-    EL.show('results', {res:res, place:place, medal:medal, earned:earned, collected:collected, bonus:bonus, notes:notes, newBest:newBest, advanced:advanced});
+    EL.show('results', {res:res, place:place, medal:medal, earned:earned, collected:collected, bonus:bonus, notes:notes, newBest:newBest, advanced:advanced, suit:suit && mode !== '2p'});
     EL.music('menu');
   };
   SCR.results = {bg:false, hint:'<i class="gl gA">A</i> Pick', build:function(elx, d){
@@ -130,6 +139,7 @@
     if(d.newBest) html += '<div class="new">New best!</div>';
     html += '<div class="ln">Gold laces: <b>+' + d.earned + '</b> <small>(' + d.collected + ' picked up' + (d.bonus ? ' + ' + d.bonus + ' bonus' : '') + ')</small></div>';
     d.notes.forEach(function(n){ html += '<div class="new">' + n + '</div>'; });
+    if(d.suit) html += '<div class="ln smln">' + SMTAG + ' Smash Suit run: ' + (mode === 'endless' ? 'best distances' : 'best times') + ' are not saved.</div>';
     if(mode === 'story' && !good) html += '<div class="ln">Finish in the top 3 to move on. Try the Training room!</div>';
     html += '</div>';
     if(mode !== 'endless' && mode !== 'tt'){ html += '<div class="list">'; res.list.forEach(function(r){ html += '<div class="' + (r.human ? (r.pi ? 'p2' : 'me') : '') + '"><b>' + r.place + '</b>' + (im(r.face || '') || '<i></i>') + '<span>' + r.name + (r.human && res.humans.length > 1 ? ' (P' + (r.pi + 1) + ')' : '') + '</span>' + EL.fmt(r.time) + '</div>'; }); html += '</div>'; }
@@ -192,15 +202,21 @@
   function hex(c){ return '#' + ('00000' + c.toString(16)).slice(-6); }
   SCR.locker = {preview:true, build:function(elx, from){
     if(from) lockFrom = from;
-    var tabs = ['Shoes', 'Colors', 'Headgear', 'Bib', 'Trail'], keep = SCR.locker.keep, html = '<div class="side"><h2>Eli\'s Locker</h2><div class="tabs">';
+    var tabs = ['Shoes', 'Colors', 'Headgear', 'Bib', 'Trail'], keep, html; if(EL.smash) tabs.push('Outfit'); else if(tab > 4) tab = 0;
+    keep = SCR.locker.keep; html = '<div class="side"><h2>Eli\'s Locker</h2><div class="tabs">';
     function F(k){ return keep === k ? ' data-f="1"' : ''; }
-    tabs.forEach(function(t, i){ html += '<button class="btn sm' + (i === tab ? ' on' : ' alt') + '" data-t="' + i + '"' + (i === tab && !keep ? ' data-f="1"' : '') + '>' + t + '</button>'; });
+    tabs.forEach(function(t, i){ html += '<button class="btn sm' + (i === tab ? ' on' : ' alt') + '" data-t="' + i + '"' + (i === tab && !keep ? ' data-f="1"' : '') + '>' + t + (i === 5 ? ' ' + SMTAG : '') + '</button>'; });
     html += '</div>';
     if(tab === 0){ html += '<div class="grid g4">'; EL.SHOES.forEach(function(s, i){ var own = S.shoes[i], sel = S.shoe === i, secret = s.need && !own; html += '<button class="cardb item' + (own ? ' own' : '') + (sel ? ' sel' : '') + '" data-shoe="' + i + '"' + F('s' + i) + '>' + (im(s.pic) || '') + '<span>' + s.name + '</span><small>' + (secret ? 'Win gold on every race' : s.perk) + '</small><em>' + (sel ? 'Wearing' : own ? 'Wear' : secret ? 'Secret' : s.cost + ' laces') + '</em></button>'; }); html += '</div>'; }
     else if(tab === 1){ ['top', 'shorts'].forEach(function(part){ html += '<p class="sub" style="margin-top:.5em">' + (part === 'top' ? 'Singlet' : 'Shorts') + '</p><div class="row">'; EL.COLORS.forEach(function(c, i){ html += '<button class="swatch' + (S[part] === i ? ' sel' : '') + '" data-col="' + part + i + '" style="background:' + hex(c) + '" aria-label="' + EL.COLNAMES[i] + '"' + F(part + i) + '></button>'; }); html += '</div>'; }); }
     else if(tab === 2){ html += '<div class="grid g4">'; EL.GEAR.forEach(function(g, i){ var own = S.gear.indexOf(g.id) >= 0, sel = S.gearOn === g.id; html += '<button class="cardb item' + (own ? ' own' : '') + (sel ? ' sel' : '') + '" data-gear="' + i + '"' + F('g' + i) + '>' + (im(g.pic) || '<div style="height:calc(var(--u)*8.5)"></div>') + '<span>' + g.name + '</span><em>' + (sel ? 'Wearing' : own ? 'Wear' : g.cost + ' laces') + '</em></button>'; }); html += '</div>'; }
     else if(tab === 3){ var bp = EL.img('gear-8'); html += '<p class="sub" style="margin-top:1em">Eli\'s race number (it is on his back!)</p><div class="row"><button class="btn" data-bib="-10">-10</button><button class="btn" data-bib="-1"' + F('b-1') + '>-1</button><div style="position:relative;display:inline-block">' + (bp ? '<img src="' + bp + '" alt="" style="height:calc(var(--u)*22);display:block">' : '') + '<b style="position:' + (bp ? 'absolute;left:0;right:0;top:34%' : 'static') + ';text-align:center;color:#111;font-size:calc(var(--u)*8);background:' + (bp ? 'none' : '#fff') + ';padding:0 .3em">' + S.bib + '</b></div><button class="btn" data-bib="1"' + F('b1') + '>+1</button><button class="btn" data-bib="10">+10</button></div>'; }
-    else { var pts = EL.medalPts(); html += '<p class="sub">Medal points: ' + pts + ' (bronze 1, silver 2, gold 3)</p><div class="grid g4">'; EL.TRAILS.forEach(function(t, i){ var own = pts >= t.need, sel = S.trail === i, cs = t.c ? (t.c.length < 2 ? t.c.concat(t.c) : t.c).map(hex).join(',') : ''; html += '<button class="cardb item' + (own ? ' own' : '') + (sel ? ' sel' : '') + '" data-trail="' + i + '"' + F('t' + i) + '><div style="height:calc(var(--u)*7);width:80%;border-radius:99px;position:relative;background:' + (cs ? 'linear-gradient(90deg,' + cs + ')' : '#333') + '"></div><span>' + t.name + '</span><em>' + (sel ? 'On' : own ? 'Use' : t.need + ' medal points') + '</em></button>'; }); html += '</div>'; }
+    else if(tab === 4){ var pts = EL.medalPts(); html += '<p class="sub">Medal points: ' + pts + ' (bronze 1, silver 2, gold 3)</p><div class="grid g4">'; EL.TRAILS.forEach(function(t, i){ var own = pts >= t.need, sel = S.trail === i, cs = t.c ? (t.c.length < 2 ? t.c.concat(t.c) : t.c).map(hex).join(',') : ''; html += '<button class="cardb item' + (own ? ' own' : '') + (sel ? ' sel' : '') + '" data-trail="' + i + '"' + F('t' + i) + '><div style="height:calc(var(--u)*7);width:80%;border-radius:99px;position:relative;background:' + (cs ? 'linear-gradient(90deg,' + cs + ')' : '#333') + '"></div><span>' + t.name + '</span><em>' + (sel ? 'On' : own ? 'Use' : t.need + ' medal points') + '</em></button>'; }); html += '</div>'; }
+    else { var so = EL.suitOn();
+      html += '<p class="sub" style="margin-top:.4em">A secret outfit! Everyone in the family can wear it.</p><div class="grid" style="grid-template-columns:1fr 1fr;flex:0 1 auto">' +
+        '<button class="cardb item suit own' + (so ? '' : ' sel') + '" data-suit="0"' + F('u0') + '>' + (im('eli-front') || '') + '<span>Team Colors</span><small>The singlet and shorts you picked.</small><em>' + (so ? 'Wear' : 'Wearing') + '</em></button>' +
+        '<button class="cardb item suit own' + (so ? ' sel' : '') + '" data-suit="1"' + F('u1') + '>' + SMTAG + suitPic() + '<span>Smash Suit</span><small>Never out of breath. Faster top speed.</small><em>' + (so ? 'Wearing' : 'Wear') + '</em></button></div>' +
+        '<p class="smnote">Medals and gold laces still count in the Smash Suit. Best times are only saved without it.</p>'; }
     html += '<div class="row" style="margin-top:auto"><button class="btn alt sm bk" data-a="back">&#9664; Back</button></div></div>' + wallet();
     elx.innerHTML = html; SCR.locker.keep = null;
     function redo(k){ SCR.locker.keep = k; EL.saveS(); EL.show('locker'); }
@@ -209,9 +225,10 @@
     on(elx, '[data-col]', function(b){ var k = b.getAttribute('data-col'), part = k.indexOf('top') === 0 ? 'top' : 'shorts', i = +k.slice(part.length); S[part] = i; EL.sfx('click'); redo(k); });
     on(elx, '[data-gear]', function(b, i){ var g = EL.GEAR[i]; if(S.gear.indexOf(g.id) >= 0){ S.gearOn = g.id; EL.sfx('click'); } else if(S.laces >= g.cost){ S.laces -= g.cost; S.gear.push(g.id); S.gearOn = g.id; EL.sfx('buy'); } else { EL.sfx('no'); return; } redo('g' + i); });
     on(elx, '[data-bib]', function(b){ var d = +b.getAttribute('data-bib'); S.bib = ((S.bib + d - 1) % 99 + 99) % 99 + 1; EL.sfx('click'); redo(Math.abs(d) === 1 ? 'b' + d : null); });
+    on(elx, '[data-suit]', function(b, i){ S.suit = i ? 1 : 0; EL.sfx(i ? 'grow' : 'click'); redo('u' + i); });
     on(elx, '[data-trail]', function(b, i){ if(EL.medalPts() >= EL.TRAILS[i].need){ S.trail = i; EL.sfx('click'); redo('t' + i); } else EL.sfx('no'); });
     on(elx, '[data-a]', function(){ EL.sfx('back'); SCR.locker.back(); });
-    EL.preview({id:'eli', rect:PV, pose:tab === 4 ? 'run' : 'idle'});
+    EL.preview({id:'eli', rect:PV, pose:tab >= 4 ? 'run' : 'idle'});
   }, back:function(){ EL.show(lockFrom); }};
 
   // ---------------- how to play
@@ -251,6 +268,49 @@
   if(window.MackPad) MackPad.on('change', function(){ if(A.cur === 'phone' && !A.over && !MackPad.isOpen()) EL.show('phone'); });
   if(window.MackPad) MackPad.on('close', function(){ if(A.cur === 'phone' && !A.over) EL.show('phone'); });
 
+  // ---------------- secret code: an on-screen letter pad (controller, phone, touch) that a keyboard can also type into
+  var CODE = 'COURTNEESMASH', code = {txt:''};
+  SCR.code = {build:function(elx){
+    code.txt = '';
+    if(EL.smash){ elx.innerHTML = '<h2>Secret Code</h2><div style="margin:auto;display:flex;flex-direction:column;align-items:center">' + suitPic() + '<p class="sub" style="margin-top:.6em">' + SMTAG + ' Smash Mode is unlocked! The Smash Suit is in the Locker, under Outfit.</p><div class="row"><button class="btn alt sm bk" data-a="back">&#9664; Back</button><button class="btn go" data-a="locker" data-f="1">Open the Locker</button></div></div>';
+      on(elx, '[data-a]', function(b){ if(b.getAttribute('data-a') === 'locker'){ EL.sfx('click'); tab = 5; EL.show('locker', 'title'); } else { EL.sfx('back'); EL.show('title'); } }); return; }
+    var html = '<h2>Secret Code</h2><p class="sub" id="codemsg">Found a secret code in the library? Spell it here.</p><div id="codeshow"></div><div class="keys">';
+    'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(function(ch, i){ html += '<button class="btn" data-k="' + ch + '"' + (i === 0 ? ' data-f="1"' : '') + '>' + ch + '</button>'; });
+    html += '<button class="btn alt w1" data-k=" ">Space</button><button class="btn alt w2 w1 bk" data-k="back">&#9664; Back</button><button class="btn alt w3 w1" data-k="del">Delete</button><button class="btn go w3 w1" data-k="ok" id="codeok">Enter</button></div>';
+    elx.innerHTML = html;
+    on(elx, '[data-k]', function(b){ codeKey(b.getAttribute('data-k')); });
+  }, back:function(){ EL.show('title'); }};
+  function codeKey(k){
+    var show = document.querySelector('#codeshow'), msg = document.querySelector('#codemsg'); if(!show) return;
+    if(k === 'back'){ EL.sfx('back'); EL.show('title'); return; }
+    if(k === 'ok'){ codeTry(true); return; }
+    show.classList.remove('bad');
+    if(k === 'del') code.txt = code.txt.slice(0, -1); else if(code.txt.length < 20 && !(k === ' ' && (!code.txt || code.txt.slice(-1) === ' '))) code.txt += k;
+    EL.sfx('click'); show.textContent = code.txt; msg.textContent = 'Found a secret code in the library? Spell it here.';
+    codeTry(false);
+  }
+  function codeTry(pressed){
+    if(code.txt.replace(/[^A-Z]/g, '') === CODE){ EL.unlockSmash(); EL.sfx('buy'); EL.show('title'); smashBanner(); return; }
+    if(!pressed) return;
+    var show = document.querySelector('#codeshow'), msg = document.querySelector('#codemsg'); EL.sfx('no'); code.txt = ''; show.textContent = ''; show.classList.add('bad');
+    msg.textContent = 'That is not it. Uncle Courtnee knows the code: look for him in the library!';
+  }
+  // typing on a real keyboard goes into the code box (arrow keys and Enter still work the letter pad)
+  window.addEventListener('keydown', function(e){
+    if(A.cur !== 'code' || A.over || EL.smash || e.ctrlKey || e.metaKey || e.altKey) return;
+    var c = e.code, k = /^Key[A-Z]$/.test(c) ? c.slice(3) : c === 'Space' ? ' ' : c === 'Backspace' ? 'del' : null; if(!k) return;
+    e.preventDefault(); e.stopImmediatePropagation(); if(e.repeat) return; EL.audio();
+    codeKey(k); var ok = document.querySelector('#codeok'); if(ok && A.cur === 'code') EL.setFocus(ok, true);
+  }, true);
+
+  // ---------------- "SMASH MODE UNLOCKED!": shown once (remembered in this game's own save)
+  SCR.smash = {build:function(elx){
+    elx.innerHTML = '<div class="box"><h2>SMASH MODE UNLOCKED!</h2>' + suitPic() + '<p class="sub">' + SMTAG + ' A purple and green <b>Smash Suit</b> is waiting in the Locker. Wear it and you never run out of breath, and you run faster too!</p><div class="row"><button class="btn alt" data-a="later">Later</button><button class="btn go" data-a="locker" data-f="1">Open the Locker</button></div></div>';
+    on(elx, '[data-a]', function(b){ EL.sfx('click'); EL.over(null); if(b.getAttribute('data-a') === 'locker'){ tab = 5; EL.show('locker', 'title'); } });
+    EL.setHint('<i class="gl gA">A</i> Pick &nbsp; <i class="gl gB">B</i> Later');
+  }, back:function(){ EL.over(null); }};
+  function smashBanner(){ if(EL.smashKey()){ S.smashSeen = 1; EL.saveS(); } EL.over('smash'); EL.sfx('grow'); }
+
   // ---------------- pause
   SCR.pause = {build:function(elx){
     elx.innerHTML = '<div class="box"><h2>Paused</h2><button class="btn go" data-a="go" data-f="1">Keep Running</button><button class="btn" data-a="again">Start Over</button><button class="btn alt" data-a="snd">Sound: ' + (EL.muted ? 'Off' : 'On') + '</button>' + (window.MackPad ? '<button class="btn alt" data-a="phone">Phone controller</button>' : '') + '<button class="btn alt" data-a="quit">Quit Race</button></div>';
@@ -273,4 +333,5 @@
     var sm = /^(pre|post)(\d+)$/.exec(qs), sp = sm && EL.STORY[sm[1]][+sm[2]];
     if(sp) EL.story(sp, function(){ EL.show('title'); }); else EL.show('title');
   } else EL.show('title');
+  if(EL.smash && !S.smashSeen && A.cur === 'title' && !A.race) smashBanner();
 })();

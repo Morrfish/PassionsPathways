@@ -1,4 +1,4 @@
-"""Felix's Cosmic Kart Cup - the 12 kart bodies, made in Blender.
+"""Felix's Cosmic Kart Cup - the 12 kart bodies and the Smash Truck (number 12, Smash Mode only), made in Blender.
 
     blender -b -P tools/build_karts.py        (writes models/karts.glb, then run: python3 tools/pack_assets.py)
 
@@ -345,9 +345,66 @@ def starfighter():   # 11  a little starfighter of our own design, with stubby w
     k.wheel()
 
 
+def smash_truck():   # 12  the Smash Truck (Smash Mode): a purple and green monster truck of our own design, high on big wheels
+    # The game gives this body big wheels whatever wheel set is picked (INFO[12].wr in js/models.js): radius 0.78,
+    # axles at y = 0.78, z = +1.0 and -1.05. Purple and green stay; the scoop, the wing and the stripe take the paint.
+    k = Kart(12, 0.75)
+    PUR, PUR2, GRN, GRN2 = '#7b2ff7', '#5a1fc0', '#3ddc4a', '#b6f03c'
+    k.a(box(1.0, 0.16, 3.3, 0.04).at(0, 0.95, -0.02), DK, None, 'carbon')                   # the frame
+    for z in (1.0, -1.05):
+        k.a(tube([(-0.98, 0.78, z), (0.98, 0.78, z)], 0.075, 6), MET, 60, 'metal', (0, 2))   # axles
+        k.a(sph(0.24, 8, 5).at(0, 0.78, z), MET, 60)
+        for sx in (-1, 1):
+            k.a(tube([(sx*0.46, 1.14, z), (sx*0.78, 0.82, z)], 0.085, 6), GRN, 60)           # shock absorbers
+            k.a(tube([(sx*0.4, 1.2, z), (sx*0.5, 1.1, z)], 0.11, 6), CHROME, 60)
+            arch = tube(arc_pts(0, 0.78, z, 0.93, 35, 145, 6, 'zy'), 0.085, 4).sc(4.6, 1, 1)   # fenders over the tyres
+            k.a(arch.at(sx*1.27, 0, 0), PUR2, 40)
+    k.a(box(1.72, 0.85, 3.3, 0.14, 2).at(0, 1.525, -0.03), PUR, 50)                         # the body
+    k.a(box(1.76, 0.1, 3.34, 0.03).at(0, 1.2, -0.03), PUR2)
+    k.a(box(1.36, 0.2, 0.95, 0.07, 2).at(0, 1.98, 1.12), PUR, 50)                           # hood bulge
+    k.a(box(0.56, 0.24, 0.62, 0.06).at(0, 2.14, 1.08), P1, 50)                              # the scoop
+    k.a(box(0.46, 0.14, 0.03).at(0, 2.15, 1.395), DK, None, 'grille', (0, 1))
+    k.a(box(1.24, 0.42, 0.05).at(0, 1.58, 1.63), DK, None, 'grille', (0, 1))                # grille
+    k.a(box(1.36, 0.06, 0.07).at(0, 1.82, 1.635), CHROME)
+    k.bar([(-1.0, 1.2, 1.66), (-0.86, 1.2, 1.84), (0.86, 1.2, 1.84), (1.0, 1.2, 1.66)], 0.12, CHROME, 8)   # bumpers
+    k.bar([(-0.98, 1.2, -1.7), (-0.86, 1.2, -1.84), (0.86, 1.2, -1.84), (0.98, 1.2, -1.7)], 0.11, CHROME, 8)
+    for sx in (-1, 1):
+        k.a(torus(0.1, 0.035, 8, 4, 200).rot(0, 0, 90).at(sx*0.4, 1.05, 1.86), GRN, 60)       # tow hooks
+        # jagged green teeth along the top of each side, and three slashes on the doors
+        for i in range(6):
+            w = 0.5
+            tooth = prism([(0, 0), (w, 0), (w*0.3, -0.3 - 0.08*(i % 2))], 0.04).rot(0, 90, 0)
+            k.a(tooth.at(sx*0.875, 1.93, 1.4 - i*0.52), GRN)
+        for i in range(3):
+            k.a(box(0.04, 0.5, 0.09).rot(28, 0, 0).at(sx*0.88, 1.48, 0.12 - i*0.17), GRN2)
+        k.a(box(0.1, 0.07, 3.0).at(sx*0.84, 1.96, -0.05), GRN)
+        # roll bar and exhaust stacks behind the seat
+        k.bar([(sx*0.72, 1.9, -0.78), (sx*0.66, 2.95, -1.0), (0, 3.0, -1.0)], 0.07, DK)
+        k.bar([(sx*0.72, 1.9, -1.5), (sx*0.66, 2.95, -1.0)], 0.055, DK, 5)
+        k.a(tube([(sx*0.62, 1.9, -1.3), (sx*0.62, 2.6, -1.3), (sx*0.62, 2.74, -1.36)], [0.11, 0.11, 0.13], 8, False), CHROME, 60, 'metal', (2, 1))
+        k.a(cyl(0.1, 0.03, 8).at(sx*0.62, 2.6, -1.31), '#16181d')
+    for i in range(4):                                                                       # lamps on the roll bar
+        k.a(sph(0.14, 8, 5).sc(1, 1, 0.6).at(-0.42 + i*0.28, 3.14, -0.96), 'G#d8ff6a' if i % 2 else 'G#c58aff', 60)
+        k.a(cyl(0.035, 0.1, 5).at(-0.42 + i*0.28, 3.0, -1.0), DK)
+    k.a(box(1.66, 0.07, 0.5, 0.02).rot(-8, 0, 0).at(0, 2.42, -1.62), P1, None, 'checker')    # the wing on the tail
+    for sx in (-1, 1):
+        k.a(box(0.07, 0.5, 0.42, 0.02).at(sx*0.7, 2.18, -1.6), P2)
+    k.a(box(1.5, 0.05, 1.1).at(0, 1.955, -1.1), '#2a1650', None, 'carbon')                   # the bed
+    for i in range(4):                                                                       # the same teeth across the tailgate
+        k.a(prism([(0, 0), (0.42, 0), (0.14, -0.34 - 0.08*(i % 2))], 0.04).at(-0.84 + i*0.42, 1.93, -1.69), GRN)
+    k.a(box(1.72, 0.07, 0.1).at(0, 1.96, -1.66), GRN)
+    k.chair(1.7, -0.72, 0.9, 1.0)
+    k.lamps(0.6, 1.6, 1.64, 0.15)
+    k.lamps(0.64, 1.55, -1.69, 0.11, TAIL, True, None)
+    k.a(box(0.3, 0.035, 0.5, 0.01).at(0, 1.965, 0.48), ST)                                   # (the stripe runs under the scoop)
+    k.a(box(0.3, 0.035, 0.3, 0.01).at(0, 2.09, 1.5), ST)
+    k.plate(1.3, -1.69, 0.44, 0.22)
+    k.wheel()
+
+
 if __name__ == '__main__':
     reset()
-    for f in (classic, buggy, rocket, saucer, pizza, cardboard, dino, pirate, snowmobile, toaster, banana, starfighter):
+    for f in (classic, buggy, rocket, saucer, pizza, cardboard, dino, pirate, snowmobile, toaster, banana, starfighter, smash_truck):
         f()
     n = 0
     for p in Prop.all:

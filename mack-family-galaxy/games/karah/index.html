@@ -287,6 +287,30 @@ body.touch .bp .pad .k{display:block}
   .bslot{padding:4px;gap:3px}.brow{min-height:28px}.brow.go{min-height:30px}#bandBar{margin-top:5px}
   #s-band .top{min-height:38px;margin-bottom:5px}
 }
+/* Smash Mode (js/smash.js): the secret purple and green unlock. Nothing here shows while it is locked, but the code screen */
+.smtag{display:inline-block;background:linear-gradient(90deg,#7b2ff7,#2fbf46);color:#fff;font-size:10px;font-weight:900;font-style:normal;border-radius:8px;padding:1px 6px;margin-left:6px;vertical-align:middle;letter-spacing:.5px;text-shadow:0 1px 0 #0009;border:1px solid #d8ffd0;white-space:nowrap;line-height:1.4}
+.row.smrow{border-color:#3ddc4a;background:#2a1058e6}
+.lbl.smlbl{color:#b8ffbf}
+.spot.smash{background:linear-gradient(135deg,#8a3ffc 45%,#3ddc4a 55%);color:#fff;border-color:#d8ffd0;text-shadow:0 2px 0 #0009}
+.btn.smbtn{border-color:#9dffa6}.btn.smbtn.sel{background:linear-gradient(#49e05a,#7b2ff7);border-color:#eaffd8;color:#fff;text-shadow:0 2px 0 #0008}
+#plSmash{flex:none;width:100%;display:none}
+#plSmash img{width:38px;height:38px;flex:none}
+.brow.tog.smon{background:linear-gradient(90deg,#5a1fd0,#1f9a3a);border-color:#9dffa6}
+#banner.sm{color:#8dff98;text-shadow:0 3px 0 #000,0 0 22px #7b2ff7}
+#hud.smash #spMeter .bar i,.bp.smash .sb i{background:linear-gradient(90deg,#8a3ffc,#3ddc4a)}
+#hud.smash #spMeter.on{box-shadow:0 0 16px #3ddc4a;background:#3a1a80cc}
+#hud.smash #spBtn.on{border-color:#3ddc4a;background-color:#5a1fd0;box-shadow:0 0 18px #3ddc4a}
+#s-code{align-items:center}
+#s-code .top{width:100%}
+#s-code .panel{margin:auto;width:min(96vw,640px)}
+#codeShow{min-height:1.9em;min-width:60%;padding:4px 14px;border-radius:12px;background:#0c0518;border:3px solid #8a6ac8;font-weight:900;font-size:clamp(18px,4vw,30px);letter-spacing:3px;white-space:pre}
+#codeShow.bad{border-color:#ff6a6a;animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#codeMsg{font-size:clamp(12px,1.8vw,15px);min-height:1.3em;opacity:.9}
+#codeKeys{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;width:100%}
+#codeKeys .btn{min-height:40px;padding:2px;font-size:clamp(14px,2.4vw,20px);border-width:2px;border-radius:10px;min-width:0}
+#codeKeys .wide{grid-column:span 3;font-size:clamp(12px,1.9vw,16px)}
+@media (max-height:460px){#plSmash small,#plSmash br{display:none}#plSmash img{width:26px;height:26px}#codeKeys{gap:4px}#codeKeys .btn{min-height:30px}#s-code .panel{gap:4px}#codeShow{font-size:18px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -335,7 +359,7 @@ body.touch .bp .pad .k{display:block}
     <div class="who"><span id="setupFace"></span><div class="t"><b id="setupWho"></b><br><small id="setupInst"></small></div><button class="btn sm nav" id="setupChange">Change player</button></div>
     <div class="lbl">How hard?</div>
     <div class="opts" id="setupDiff"></div>
-    <div class="opts"><button class="btn sm nav" id="setupNofail"></button><button class="btn sm nav" id="setupSpeed"></button><button class="btn sm nav phoneBtn" id="setupPhone">Phone bass</button></div>
+    <div class="opts"><button class="btn sm nav" id="setupNofail"></button><button class="btn sm nav" id="setupSpeed"></button><button class="btn sm nav smbtn" id="setupSmash" style="display:none"></button><button class="btn sm nav phoneBtn" id="setupPhone">Phone bass</button></div>
     <div class="opts"><button class="btn gold nav" id="setupPlay">Play!</button><button class="btn nav" id="setupBand">Play Together<small>up to 4 players, each on their own instrument</small></button></div>
     <p class="hint" id="setupHint"></p>
   </div>
@@ -343,7 +367,7 @@ body.touch .bp .pad .k{display:block}
 
 <section class="screen dim" id="s-players">
   <div class="top"><button class="btn sm ghost nav" data-back>&larr; Back</button><h2>Players</h2></div>
-  <div class="split"><div class="side detail" id="playerDetail"></div><div class="list"><div class="grid" id="playerGrid"></div></div></div>
+  <div class="split"><div class="side detail" id="playerDetail"></div><div class="list"><button class="btn sm nav smbtn" id="plSmash"></button><div class="grid" id="playerGrid"></div></div></div>
 </section>
 
 <section class="screen dim" id="s-band">
@@ -367,6 +391,15 @@ body.touch .bp .pad .k{display:block}
 <section class="screen dim" id="s-options">
   <div class="top"><button class="btn sm ghost nav" data-back>&larr; Back</button><h2>Options and How to Play</h2></div>
   <div class="split"><div class="list" id="optList"></div><div class="list" id="helpBox"></div></div>
+</section>
+
+<section class="screen dim" id="s-code">
+  <div class="top"><button class="btn sm ghost nav" data-back>&larr; Back</button><h2>Secret Code</h2></div>
+  <div class="panel">
+    <div id="codeShow"></div>
+    <div id="codeMsg"></div>
+    <div id="codeKeys"></div>
+  </div>
 </section>
 
 <section class="screen dim" id="s-calib">
@@ -435,16 +468,17 @@ body.touch .bp .pad .k{display:block}
 <script src="sprites/have.js?v=5"></script>
 <script src="tex/band.js?v=6"></script>
 <script>if(location.protocol==="file:"){document.write('<script src="tex/pack.js?v=7"><\/script><script src="models/pack.js?v=1"><\/script>');}</script>
-<script src="js/core.js?v=9"></script>
+<script src="js/core.js?v=10"></script>
+<script src="js/smash.js?v=1"></script>
 <script src="js/models.js?v=2"></script>
-<script src="js/songs.js?v=2"></script>
-<script src="js/data.js?v=3"></script>
-<script src="js/audio.js?v=2"></script>
-<script src="js/band.js?v=6"></script>
-<script src="js/stage.js?v=7"></script>
-<script src="js/game.js?v=4"></script>
-<script src="js/menus.js?v=4"></script>
-<script src="js/together.js?v=1"></script>
-<script src="js/phone.js?v=3"></script>
+<script src="js/songs.js?v=3"></script>
+<script src="js/data.js?v=4"></script>
+<script src="js/audio.js?v=3"></script>
+<script src="js/band.js?v=7"></script>
+<script src="js/stage.js?v=8"></script>
+<script src="js/game.js?v=5"></script>
+<script src="js/menus.js?v=5"></script>
+<script src="js/together.js?v=2"></script>
+<script src="js/phone.js?v=4"></script>
 </body>
 </html>

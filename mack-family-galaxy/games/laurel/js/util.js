@@ -25,7 +25,7 @@ window.LT = window.LT || {};
   var KEY = "mfg-laurel-save";
   LT.fresh = function () {
     return { v: 1, coins: 0, stars: {}, best: {}, chal: {}, up: { engine: 0, tires: 0, brakes: 0, turbo: 0, tank: 0 }, own: { "paint-0": 1, "wheel-0": 1, "roof-box": 1, "horn-0": 1, "veh-van": 1, "sticker-0": 1 },
-      paint: 0, wheel: 0, roof: "box", sticker: 0, horn: 0, veh: "van", found: {}, seen: {}, visits: 0, sound: 1, music: 1, endless: 0, endlessSpace: 0, space: 0 };
+      paint: 0, wheel: 0, roof: "box", sticker: 0, horn: 0, veh: "van", found: {}, seen: {}, visits: 0, sound: 1, music: 1, endless: 0, endlessSpace: 0, space: 0, endlessSmash: 0, endlessSpaceSmash: 0 };
   };
   LT.save = LT.fresh();
   LT.loadSave = function () {

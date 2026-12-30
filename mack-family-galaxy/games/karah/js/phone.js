@@ -36,15 +36,19 @@
   // one and only path, so a pluck can never count twice.
   // (MackPad gives every phone the same picture. In Band Mode with phones on different levels the phones show the most
   // lanes any phone player has; a player with fewer lanes uses the first ones, and their phone says so.)
-  function layout(lanes, who) {
-    MP.set({ layout: "bass", playing: inSong, bass: { lanes: lanes, buttons: [], colors: KG.LANE_COLORS.slice(0, lanes), star: 16, skin: SKIN[who || KG.save.char] || "karah" } });
+  // smash: the Smash Guitar is on for whoever plays on the phones: the phone's lane buttons are purple and green too
+  // (KG.SMASH.phone: the purple and the lime the phone has painted buttons for). The phone's own page is not changed.
+  function layout(lanes, who, smash) {
+    MP.set({ layout: "bass", playing: inSong, bass: { lanes: lanes, buttons: [], colors: (smash ? KG.SMASH.phone : KG.LANE_COLORS).slice(0, lanes), star: 16, skin: SKIN[who || KG.save.char] || "karah" } });
   }
+  P.relayout = function () { if (!band()) layout(G.cur && G.on ? G.cur.lanes : KG.DIFFS[KG.save.diff] ? KG.DIFFS[KG.save.diff].lanes : 4, null, KG.smashSkin()); };
   MP.init({ game: "Karah and the Cosmic Low End" });
-  layout(KG.DIFFS[KG.save.diff] ? KG.DIFFS[KG.save.diff].lanes : 4);
+  layout(KG.DIFFS[KG.save.diff] ? KG.DIFFS[KG.save.diff].lanes : 4, null, KG.smashSkin());
   function bandLayout(g) {
-    var lanes = 0, who = null;
-    g.players.forEach(function (pl) { if (pl.dev.type === "ph") { lanes = Math.max(lanes, pl.lanes); who = who || pl.ch.id; } });
-    if (lanes) layout(lanes, who); else layout(g.players[0].lanes, g.players[0].ch.id);
+    // (every phone gets the same picture: the lanes are purple and green only when every phone player has the Smash Guitar)
+    var lanes = 0, who = null, sm = true;
+    g.players.forEach(function (pl) { if (pl.dev.type === "ph") { lanes = Math.max(lanes, pl.lanes); who = who || pl.ch.id; if (!pl.smash) sm = false; } });
+    if (lanes) layout(lanes, who, sm); else layout(g.players[0].lanes, g.players[0].ch.id, g.players[0].smash);
     return lanes;
   }
 
@@ -94,7 +98,7 @@
   function fresh() { sent = {}; lastHud = 0; }
   G.onStart = function (g) {
     letGo(); fresh();
-    if (!g.band) return layout(g.lanes);
+    if (!g.band) return layout(g.lanes, null, g.players[0].smash);
     var lanes = bandLayout(g);
     g.players.forEach(function (pl, i) {
       if (pl.dev.type !== "ph") return;

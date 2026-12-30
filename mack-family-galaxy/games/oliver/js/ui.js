@@ -10,7 +10,7 @@ function caption(s, t){ cap_ = {s:s, t:t || 5}; SFX.teller(); }
 function blankOn(){ return $('blank').classList.contains('on'); }
 function dlgOn(){ return $('dlg').classList.contains('on'); }
 function syncPause(){ paused = !!(curOv || blankOn() || dlgOn() || MG); if(paused){ for(var k in IN) IN[k] = 0; if(document.exitPointerLock && document.pointerLockElement) document.exitPointerLock(); } }
-function show(id){ ['title', 'open', 'chsel', 'intro', 'book', 'pause', 'places', 'custom', 'cost', 'name', 'end'].forEach(function(k){ $(k).classList.toggle('on', k === id); }); curOv = id; if(id){ var wl = $(id).querySelectorAll('.wc'); for(var wi = 0; wi < wl.length; wi++) fitCard(wl[wi]); } camFace = id === 'custom' ? 1 : 0; syncPause(); focusFirst(); }
+function show(id){ ['title', 'open', 'chsel', 'intro', 'book', 'pause', 'places', 'custom', 'cost', 'name', 'end', 'code', 'smash'].forEach(function(k){ $(k).classList.toggle('on', k === id); }); curOv = id; if(id){ var wl = $(id).querySelectorAll('.wc'); for(var wi = 0; wi < wl.length; wi++) fitCard(wl[wi]); } camFace = id === 'custom' ? 1 : 0; $('smashB').classList.toggle('away', id !== 'title'); syncPause(); focusFirst(); }
 function mode(){ if(MG) return 'mini'; if(blankOn()) return 'blank'; if(dlgOn()) return 'dlg'; if(curOv) return 'menu'; return 'play'; }
 
 // ---------- moving around menus with keys or a controller ----------
@@ -45,6 +45,7 @@ addEventListener('keydown', function(e){
   var typing = document.activeElement && document.activeElement.tagName === 'INPUT';
   if(typing){ if(e.code === 'Enter' || e.code === 'NumpadEnter'){ $('nameOK').click(); e.preventDefault(); } return; }
   if(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Tab'].indexOf(e.code) >= 0) e.preventDefault();
+  if(curOv === 'code' && !e.ctrlKey && !e.metaKey && !e.altKey){ if(/^Key[A-Z]$/.test(e.code)){ codeType(e.code.slice(3)); return; } if(e.code === 'Backspace'){ codeType('<'); e.preventDefault(); return; } }   // typing the secret code
   if(e.repeat){ if(mode() !== 'play' && KEYUI[e.code] && KEYUI[e.code] !== 'ok' && KEYUI[e.code] !== 'back') UIQ.push(KEYUI[e.code]); return; }
   keys[e.code] = 1;
   var m = mode();
@@ -75,10 +76,12 @@ function readPad(dt){
 }
 
 // ---------- touch and mouse on the game picture ----------
-var BTN = {attack:{x:878, y:462, r:56, s:'BONK'}, jump:{x:776, y:508, r:40, s:'JUMP'}, action:{x:900, y:346, r:38, s:'ACTION'}, use:{x:790, y:404, r:38, s:'USE'}, ride:{x:690, y:520, r:30, s:'RIDE'}, view:{x:928, y:258, r:22, s:'VIEW'}, pause:{x:930, y:34, r:22, s:'II'}};
+var BTN = {attack:{x:878, y:462, r:56, s:'BONK'}, jump:{x:776, y:508, r:40, s:'JUMP'}, action:{x:900, y:346, r:38, s:'ACTION'}, use:{x:790, y:404, r:38, s:'USE'}, ride:{x:690, y:520, r:30, s:'RIDE'}, view:{x:928, y:258, r:22, s:'VIEW'}, pause:{x:930, y:34, r:22, s:'II'},
+  beast:{x:826, y:300, r:30, s:'BEAST'}, rock:{x:690, y:520, r:30, s:'ROCK'}, roar:{x:752, y:322, r:30, s:'ROAR'}};   // the last three only with Smash Mode
+function btnOff(k, nt){ return (k === 'use' && !nt) || (k === 'ride' && (!G || !G.ride || BE.on)) || (k === 'action' && (!G || !G.action)) || (k === 'beast' && !smashOn()) || ((k === 'rock' || k === 'roar') && !BE.on); }
 var TB = {}, ptr = {}, stick = null, showTouch = touch, mlook = false;
 function pos(e){ var r = hud.getBoundingClientRect(); if(document.documentElement.classList.contains('turn')) return {x:(e.clientY - r.top)*W/r.height, y:(r.right - e.clientX)*H/r.width}; return {x:(e.clientX - r.left)*W/r.width, y:(e.clientY - r.top)*H/r.height}; }
-function whichBtn(p){ var best = null, bd = 1e9; for(var k in BTN){ var b = BTN[k]; if(k === 'use' && !nearThing()) continue; if(k !== 'pause' && !showTouch) continue; var d = Math.hypot(p.x - b.x, p.y - b.y) - b.r; if(d < 10 && d < bd){ bd = d; best = k; } } return best; }
+function whichBtn(p){ var best = null, bd = 1e9; for(var k in BTN){ var b = BTN[k]; if(k !== 'pause' && btnOff(k, nearThing())) continue; if(k !== 'pause' && !showTouch) continue; var d = Math.hypot(p.x - b.x, p.y - b.y) - b.r; if(d < 10 && d < bd){ bd = d; best = k; } } return best; }
 hud.addEventListener('pointerdown', function(e){
   audio(); var p = pos(e), isT = e.pointerType !== 'mouse'; if(isT){ showTouch = true; if(lastDev !== 'touch'){ lastDev = 'touch'; hintText(); } } e.preventDefault();
   var m = mode();
@@ -106,16 +109,18 @@ function readInput(dt){
   if(keys.ArrowLeft) lx -= 1; if(keys.ArrowRight) lx += 1; if(keys.ArrowUp) ly -= 1; if(keys.ArrowDown) ly += 1;
   var near_ = nearThing();
   IN.jump = keys.Space ? 1 : 0; IN.attack = keys.KeyJ || keys.KeyK || keys.mouse ? 1 : 0; IN.use = keys.KeyE || keys.Enter ? 1 : 0; IN.action = keys.KeyF ? 1 : 0; IN.ride = keys.KeyR ? 1 : 0; IN.view = keys.KeyV ? 1 : 0; IN.sneak = keys.ShiftLeft || keys.ShiftRight ? 1 : 0;
+  IN.beast = keys.KeyG ? 1 : 0; IN.rock = keys.KeyQ ? 1 : 0; IN.roar = keys.KeyC ? 1 : 0;
   if(pd){ var p = pd.p, n = pd.now, ax = p.axes[0] || 0, ay = p.axes[1] || 0, rx = p.axes[2] || 0, ry = p.axes[3] || 0; if(Math.hypot(ax, ay) > .2){ mx += ax; mz -= ay; } if(n[14]) mx -= 1; if(n[15]) mx += 1; if(n[12]) mz += 1; if(n[13]) mz -= 1; if(Math.abs(rx) > .2) lx += rx; if(Math.abs(ry) > .2) ly += ry;
-    if(n[0]){ if(near_) IN.use = 1; else IN.jump = 1; } if(n[2] || n[7]) IN.attack = 1; if(n[3]) IN.action = 1; if(n[1]) IN.ride = 1; if(n[4] || n[5]) IN.view = 1; if(n[6]) IN.sneak = 1; }
+    if(n[0]){ if(near_) IN.use = 1; else IN.jump = 1; } if(n[2] || (n[7] && !BE.on)) IN.attack = 1; if(n[3]) IN.action = 1; if(n[1]) IN.ride = 1; if(n[4] || n[5]) IN.view = 1; if(n[6]) IN.sneak = 1;
+    if(n[8] || n[10]) IN.beast = 1; if(BE.on){ if(n[7]) IN.rock = 1; if(n[6]) IN.roar = 1; } }   // Smash Mode: Select (or a stick click) is the Story Beast; as the beast RT throws and LT roars
   if(stick){ var sx = (stick.x - stick.x0)/50, sy = (stick.y - stick.y0)/50, sl = Math.hypot(sx, sy); if(sl > 1){ sx /= sl; sy /= sl; } if(sl > .15){ mx += sx; mz -= sy; } }
-  if(TB.attack) IN.attack = 1; if(TB.jump) IN.jump = 1; if(TB.use) IN.use = 1; if(TB.action) IN.action = 1; if(TB.ride) IN.ride = 1; if(TB.view) IN.view = 1;
+  if(TB.attack) IN.attack = 1; if(TB.jump) IN.jump = 1; if(TB.use) IN.use = 1; if(TB.action) IN.action = 1; if(TB.ride) IN.ride = 1; if(TB.view) IN.view = 1; if(TB.beast) IN.beast = 1; if(TB.rock) IN.rock = 1; if(TB.roar) IN.roar = 1;
   IN.mx = clamp(mx, -1, 1); IN.mz = clamp(mz, -1, 1);
   if(lx || ly){ camYaw -= lx*2.4*dt; camPitch = clamp(camPitch + ly*1.5*dt, -.5, 1.2); lookIdle = 0; }
 }
-var HINTS = {key:{move:'WASD', look:'Mouse or arrows', jump:'Space', attack:'J or click', use:'E', action:'F', ride:'R', view:'V', pause:'Esc'}, pad:{move:'Left stick', look:'Right stick', jump:'A', attack:'X', use:'A', action:'Y', ride:'B', view:'LB', pause:'Start'}, touch:{move:'Left thumb', look:'Drag', jump:'JUMP', attack:'BONK', use:'USE', action:'ACTION', ride:'RIDE', view:'VIEW', pause:'II'}};
+var HINTS = {key:{move:'WASD', look:'Mouse or arrows', jump:'Space', attack:'J or click', use:'E', action:'F', ride:'R', view:'V', pause:'Esc', beast:'G', rock:'Q', roar:'C'}, pad:{move:'Left stick', look:'Right stick', jump:'A', attack:'X', use:'A', action:'Y', ride:'B', view:'LB', pause:'Start', beast:'Select', rock:'RT', roar:'LT'}, touch:{move:'Left thumb', look:'Drag', jump:'JUMP', attack:'BONK', use:'USE', action:'ACTION', ride:'RIDE', view:'VIEW', pause:'II', beast:'BEAST', rock:'ROCK', roar:'ROAR'}};
 function hint(k){ return (HINTS[lastDev] || HINTS.key)[k]; }
-function hintText(){ var h = HINTS[lastDev] || HINTS.key; $('hint').textContent = lastDev === 'touch' ? 'Left thumb to walk, drag to look around, buttons to bonk and jump.' : 'Move: ' + h.move + '   Look: ' + h.look + '   Jump: ' + h.jump + '   Bonk: ' + h.attack + '   Use: ' + h.use + '   Action word: ' + h.action + '   Ride: ' + h.ride + '   View: ' + h.view + (lastDev === 'pad' ? '   Menus: D-pad, A picks, B goes back' : ''); }
+function hintText(){ var h = HINTS[lastDev] || HINTS.key; $('hint').textContent = lastDev === 'touch' ? 'Left thumb to walk, drag to look around, buttons to bonk and jump.' : 'Move: ' + h.move + '   Look: ' + h.look + '   Jump: ' + h.jump + '   Bonk: ' + h.attack + '   Use: ' + h.use + '   Action word: ' + h.action + '   Ride: ' + h.ride + '   View: ' + h.view + (lastDev === 'pad' ? '   Menus: D-pad, A picks, B goes back' : '') + (smashOn() && lastDev !== 'touch' ? '   Story Beast: ' + h.beast : ''); }
 
 // ---------- Uncle Courtnee stops the story: fill in the blanks ----------
 var BL = null;
@@ -234,7 +239,7 @@ function drawHud(dt){
     var ga = goalAt(); if(ga) drawMarker(ga, '#ffd84a');
   }
   // hearts, coins, Oliver's face
-  var fc = img('oliver-face-' + (G.hp <= 2 ? 2 : P.inv > 0 ? 4 : BOSS ? 3 : 0)); if(fc){ g.save(); g.beginPath(); g.arc(40, 40, 30, 0, 7); g.fillStyle = '#f6ecd0'; g.fill(); g.clip(); g.drawImage(fc, 6, 8, 68, 68*fc.height/fc.width); g.restore(); g.strokeStyle = '#f6d36a'; g.lineWidth = 4; g.beginPath(); g.arc(40, 40, 30, 0, 7); g.stroke(); }
+  var fcB = BE.on ? img('oliver-face-beast') : null, fc = fcB || img('oliver-face-' + (G.hp <= 2 ? 2 : P.inv > 0 ? 4 : BOSS ? 3 : 0)); if(fc){ g.save(); g.beginPath(); g.arc(40, 40, 30, 0, 7); g.fillStyle = '#f6ecd0'; g.fill(); g.clip(); g.drawImage(fc, 6, 8, 68, 68*fc.height/fc.width); if(BE.on && !fcB){ g.globalCompositeOperation = 'multiply'; g.fillStyle = '#62d85a'; g.fillRect(6, 6, 70, 70); g.globalCompositeOperation = 'source-over'; } g.restore(); g.strokeStyle = BE.on ? '#7b2ff7' : '#f6d36a'; g.lineWidth = 4; g.beginPath(); g.arc(40, 40, 30, 0, 7); g.stroke(); }
   var hi = img('ui-heart'), nh = G.maxHp/2; for(i = 0; i < nh; i++){ var hx = 92 + (i % 8)*27, hy = 28 + Math.floor(i/8)*24, fillK = clamp(G.hp - i*2, 0, 2)/2; if(hi){ g.globalAlpha = .28; g.drawImage(hi, hx - 12, hy - 11, 24, 22); g.globalAlpha = 1; if(fillK > 0){ g.save(); g.beginPath(); g.rect(hx - 12, hy - 11, 24*fillK, 22); g.clip(); g.drawImage(hi, hx - 12, hy - 11, 24, 22); g.restore(); } } else { g.fillStyle = fillK > 0 ? '#e8463a' : '#5a3a3a'; g.beginPath(); g.arc(hx, hy, 9*(fillK || 1), 0, 7); g.fill(); } }
   if(!icon('ui-coin', 92, 28 + Math.ceil(nh/8)*24 + 2, 22)){ g.fillStyle = '#f2c230'; g.beginPath(); g.arc(92, 54, 9, 0, 7); g.fill(); } txt('' + G.coins, 108, 28 + Math.ceil(nh/8)*24 + 9, '#ffe08a', 'bold 17px ' + FONT);
   // the goal
@@ -251,17 +256,18 @@ function drawHud(dt){
   if(ST.timer){ txt(ST.timer.label + ': ' + Math.ceil(ST.timer.t) + ' s', 16, my + 18, ST.timer.t < 10 ? '#ff8a7a' : '#fff', 'bold 18px ' + FONT); my += 30; }
   if(ST.v.carry) { icon('ic-' + G.w.food9, 40, my + 24, 44); }
   if(m === 'play' || m === 'mini'){
+    if(BE.on && META.fp) beastFists();   // under the slots and buttons
     // what Oliver has: weapon, ride, action word
-    var slots = [['weapon', G.weapon && 'ic-' + G.weapon, hint('attack'), G.wname || (G.weapon ? W_('thing', G.weapon).n : '')], ['action', G.action && 'ic-' + G.action, hint('action'), G.action ? W_('action', G.action).n : ''], ['ride', G.ride && 'ride-' + G.ride, hint('ride'), G.rname || (G.ride ? W_('ride', G.ride).n : '')]];
-    if(!showTouch) slots.forEach(function(s, k){ var x = 16 + k*86, y = H - 84; g.fillStyle = 'rgba(246,236,208,.88)'; rr(x, y, 78, 70, 10); g.fill(); g.strokeStyle = k === 2 && P.riding ? '#1fa39a' : '#b8904a'; g.lineWidth = 2.5; g.stroke(); if(s[1]) icon(s[1], x + 39, y + 28, 44); else { g.fillStyle = '#b8a888'; g.font = 'bold 22px ' + FONT; g.textAlign = 'center'; g.fillText('?', x + 39, y + 36); } g.fillStyle = '#3a2410'; g.textAlign = 'center'; g.font = 'bold 10px ' + FONT; g.fillText(s[3].slice(0, 13), x + 39, y + 58); g.fillStyle = '#8a4fc8'; g.fillText(s[2], x + 39, y + 68); });
+    var slots = [BE.on ? ['weapon', null, hint('attack'), 'Ground pound'] : ['weapon', G.weapon && 'ic-' + G.weapon, hint('attack'), G.wname || (G.weapon ? W_('thing', G.weapon).n : '')], ['action', G.action && 'ic-' + G.action, hint('action'), G.action ? W_('action', G.action).n : ''], ['ride', G.ride && 'ride-' + G.ride, hint('ride'), G.rname || (G.ride ? W_('ride', G.ride).n : '')]];
+    if(!showTouch) slots.forEach(function(s, k){ var x = 16 + k*86, y = H - 84; g.fillStyle = 'rgba(246,236,208,.88)'; rr(x, y, 78, 70, 10); g.fill(); g.strokeStyle = k === 2 && P.riding ? '#1fa39a' : '#b8904a'; g.lineWidth = 2.5; g.stroke(); if(BE.on && k === 0) beastIcon('pound', x + 39, y + 27, 1); else if(s[1]) icon(s[1], x + 39, y + 28, 44); else { g.fillStyle = '#b8a888'; g.font = 'bold 22px ' + FONT; g.textAlign = 'center'; g.fillText('?', x + 39, y + 36); } g.fillStyle = '#3a2410'; g.textAlign = 'center'; g.font = 'bold 10px ' + FONT; g.fillText(s[3].slice(0, 13), x + 39, y + 58); g.fillStyle = '#8a4fc8'; g.fillText(s[2], x + 39, y + 68); });
     else { if(G.action) icon('ic-' + G.action, BTN.action.x, BTN.action.y - 52, 30); }
     // first person: the weapon in your hand
-    if(META.fp && G.weapon){ var wi = img('ic-' + G.weapon); if(wi){ var sw = P.atk > 0 ? Math.sin((1 - P.atk/.3)*3.14) : 0; g.save(); g.translate(showTouch ? 600 : 760, H + 40 - sw*120); g.rotate(-.5 - sw*1.1); g.drawImage(wi, -110, -200, 220, 220*wi.height/wi.width); g.restore(); } }
+    if(META.fp && G.weapon && !BE.on){ var wi = img('ic-' + G.weapon); if(wi){ var sw = P.atk > 0 ? Math.sin((1 - P.atk/.3)*3.14) : 0; g.save(); g.translate(showTouch ? 600 : 760, H + 40 - sw*120); g.rotate(-.5 - sw*1.1); g.drawImage(wi, -110, -200, 220, 220*wi.height/wi.width); g.restore(); } }
     // press-to-use prompt
     var nt = nearThing(); if(nt && m === 'play'){ var lab = typeof nt.label === 'function' ? nt.label() : nt.label; g.font = 'bold 17px ' + FONT; var lw = g.measureText(lab).width + 76; g.fillStyle = 'rgba(246,236,208,.95)'; rr(W/2 - lw/2, H - 150, lw, 34, 12); g.fill(); g.strokeStyle = '#b8904a'; g.lineWidth = 2.5; g.stroke(); g.fillStyle = '#8a4fc8'; rr(W/2 - lw/2 + 6, H - 145, 50, 24, 8); g.fill(); g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = 'bold 13px ' + FONT; g.fillText(hint('use'), W/2 - lw/2 + 31, H - 128); g.fillStyle = '#3a2410'; g.font = 'bold 17px ' + FONT; g.textAlign = 'left'; g.fillText(lab, W/2 - lw/2 + 64, H - 127); }
     // on-screen buttons
-    if(showTouch && m === 'play'){ for(var k in BTN){ if(k === 'use' && !nt) continue; if(k === 'ride' && !G.ride) continue; if(k === 'action' && !G.action) continue; drawBtn(k, TB[k]); } if(stick){ g.globalAlpha = .4; g.fillStyle = '#2a1c10'; g.beginPath(); g.arc(stick.x0, stick.y0, 56, 0, 7); g.fill(); g.globalAlpha = .8; g.fillStyle = '#f6d36a'; var sx = stick.x - stick.x0, sy = stick.y - stick.y0, sl = Math.hypot(sx, sy), sk = sl > 50 ? 50/sl : 1; g.beginPath(); g.arc(stick.x0 + sx*sk, stick.y0 + sy*sk, 26, 0, 7); g.fill(); g.globalAlpha = 1; } }
-    else if(m === 'play') drawBtn('pause', false);
+    if(showTouch && m === 'play'){ for(var k in BTN){ if(btnOff(k, nt)) continue; drawBtn(k, TB[k]); if(BE.on || k === 'beast') beastBtn(k); } if(stick){ g.globalAlpha = .4; g.fillStyle = '#2a1c10'; g.beginPath(); g.arc(stick.x0, stick.y0, 56, 0, 7); g.fill(); g.globalAlpha = .8; g.fillStyle = '#f6d36a'; var sx = stick.x - stick.x0, sy = stick.y - stick.y0, sl = Math.hypot(sx, sy), sk = sl > 50 ? 50/sl : 1; g.beginPath(); g.arc(stick.x0 + sx*sk, stick.y0 + sy*sk, 26, 0, 7); g.fill(); g.globalAlpha = 1; } }
+    else if(m === 'play'){ drawBtn('pause', false); if(smashOn()) beastSlots(); }
   }
   // Uncle Courtnee reading along
   if(cap_ && m !== 'blank' && !curOv){ cap_.t -= dt; if(cap_.t <= 0) cap_ = null; else { g.font = 'italic 17px ' + SERIF; var cl = wrap(cap_.s, 470), ch = 22 + cl.length*21, cy = H - (showTouch ? 96 : 100) - ch, cx = W/2 - (showTouch ? 310 : 270); if(nearThing()) cy -= 56; g.globalAlpha = clamp(cap_.t*2, 0, 1); g.fillStyle = 'rgba(255,255,255,.95)'; rr(cx + 50, cy, 500, ch, 14); g.fill(); g.strokeStyle = '#8a4fc8'; g.lineWidth = 2.5; g.stroke(); var ti = img('teller-0'); if(ti){ g.save(); g.beginPath(); g.arc(cx + 30, cy + ch/2, 30, 0, 7); g.fillStyle = '#f6ecd0'; g.fill(); g.clip(); g.drawImage(ti, cx - 2, cy + ch/2 - 34, 94, 94*ti.height/ti.width); g.restore(); g.beginPath(); g.arc(cx + 30, cy + ch/2, 30, 0, 7); g.stroke(); } g.fillStyle = '#3a2410'; g.textAlign = 'left'; cl.forEach(function(l, k){ g.fillText(l, cx + 68, cy + 26 + k*21); }); g.globalAlpha = 1; } }
@@ -313,7 +319,8 @@ function menu(){ running = false; G = loadSave(); var t = $('tbtns'); t.innerHTM
   t.appendChild(btn('Storybook', function(){ openBook('title'); }, 'alt')); t.appendChild(btn('Costume hunt', function(){ openCost('title'); }, 'alt')); t.appendChild(btn('Dress Oliver', function(){ openCustom('title'); }, 'alt'));
   t.appendChild(btn('Sound: ' + (META.sound ? 'on' : 'off'), function(){ META.sound = !META.sound; lsSet('meta', META); menu(); }, 'alt sm'));
   if(window.MackPad) t.appendChild(btn('Phone controller', function(){ MackPad.open(); }, 'alt sm'));
-  hintText(); show('title'); }
+  if(smashOn()) t.appendChild(smashTag(btn('Story Beast', function(){ openSmash('title'); }, 'alt sm'))); else t.appendChild(btn('Secret code', openCode, 'alt sm'));
+  beastSet(false, true); smashPad(); hintText(); show('title'); smashBanner(); }
 function newGame(){ archive(); G = fresh(); lsSet('meta', META); if(have('story-00')) openStory(); else playChapter(1); }
 // the very first page of a new story: Uncle Courtnee opens the book
 function openStory(){ running = false; setPic($('openPic'), 'story-00'); paper('open'); $('openH').textContent = 'Once upon a time...'; $('openP').textContent = OPENING; show('open'); $('openB').onclick = function(){ audio(); SFX.page(); playChapter(1); }; }
@@ -325,10 +332,11 @@ function openChapters(){ var gr = $('chgrid'); gr.innerHTML = ''; for(var i = 1;
 $('chX').onclick = menu;
 function openPause(){ if(!running || mode() !== 'play') return; var b = $('pbtns'); b.innerHTML = '';
   var kp = btn('Keep playing', closePause, 'first grn'); kp.setAttribute('data-back', ''); b.appendChild(kp); b.appendChild(btn('Turn to a place', openPlaces, 'alt')); b.appendChild(btn('Storybook', function(){ openBook('pause'); }, 'alt')); b.appendChild(btn('Dress Oliver', function(){ openCustom('pause'); }, 'alt')); b.appendChild(btn('Costume hunt', function(){ openCost('pause'); }, 'alt'));
-  b.appendChild(btn('View: ' + (META.fp ? 'Oliver\'s eyes' : 'over the shoulder'), function(){ META.fp = !META.fp; camSnap = true; show(null); openPause(); }, 'alt sm')); b.appendChild(btn('Sound: ' + (META.sound ? 'on' : 'off'), function(){ META.sound = !META.sound; show(null); openPause(); }, 'alt sm')); b.appendChild(btn('Save and quit', function(){ save(); menu(); }, 'alt sm'));
+  b.appendChild(btn('View: ' + (META.fp ? 'Oliver\'s eyes' : 'over the shoulder'), function(){ META.fp = !META.fp; camSnap = true; show(null); openPause(); }, 'alt sm')); b.appendChild(btn('Sound: ' + (META.sound ? 'on' : 'off'), function(){ META.sound = !META.sound; show(null); openPause(); }, 'alt sm')); if(smashOn()) b.appendChild(smashTag(btn('Story Beast', function(){ openSmash('pause'); }, 'alt sm'))); b.appendChild(btn('Save and quit', function(){ save(); menu(); }, 'alt sm'));
   var q = '', h = HINTS[lastDev] || HINTS.key; for(var id in G.q){ var st = G.q[id], Q = QUESTS[id]; q += '<div><b>' + Q.n + '</b> (' + PEOPLE[id].n + '): ' + (st.done ? 'done!' : st.n + ' of ' + Q.need) + '</div>'; }
   q += '<div><b>Your things:</b> ' + (G.weapon ? (G.wname ? G.wname + ' the ' : '') + W_('thing', G.weapon).n + ' (' + THING[G.weapon].tip + ')' : 'no weapon yet') + (G.ride ? '<br>' + (G.rname ? G.rname + ' the ' : '') + W_('ride', G.ride).n + ' (' + RIDE[G.ride].tip + ')' : '') + (G.action ? '<br>Action word: ' + W_('action', G.action).n + ' (press ' + h.action + ' near creatures to send them home happy)' : '') + '</div>';
   q += '<div><b>Controls:</b> Move ' + h.move + ', look ' + h.look + ', jump ' + h.jump + ', bonk ' + h.attack + ', use ' + h.use + ', action ' + h.action + ', ride ' + h.ride + ', view ' + h.view + (lastDev === 'key' ? ', tiptoe Shift' : '') + '</div>';
+  if(smashOn()) q += '<div><b>Story Beast:</b> turn big or small ' + h.beast + ', ground pound ' + (lastDev === 'touch' ? 'POUND' : h.attack) + ', boulder ' + h.rock + ', roar ' + h.roar + ', super jump ' + h.jump + '</div>';
   $('qlist').innerHTML = q; show('pause'); save(); }
 function closePause(){ show(null); lsSet('meta', META); for(var k in IN){ IN[k] = 0; PREV[k] = 1; } keys = {}; }
 function openPlaces(){ var b = $('plbtns'); b.innerHTML = ''; var busy = (BOSS && BOSS.state !== 'still') || ST.climb || ST.timer;
@@ -342,7 +350,7 @@ function drawCustom(keep){ var c = META.custom, box = $('custB'), fi = navEl ? n
   var hats = HATS.slice(0, META.prize ? 7 : 6); box.appendChild(swRow('Hat', hats, c.hat, function(i){ c.hat = i; }, hats));
   if(G && running && (G.weapon || G.ride)){ var r = document.createElement('div'); r.className = 'rowb'; if(G.weapon) r.appendChild(btn('Rename my ' + W_('thing', G.weapon).n, function(){ nameIt('weapon', function(){ openCustom(custBack); }); }, 'alt sm')); if(G.ride) r.appendChild(btn('Rename my ' + W_('ride', G.ride).n, function(){ nameIt('ride', function(){ openCustom(custBack); }); }, 'alt sm')); box.appendChild(r); }
   dress(HP, c); lsSet('meta', META); if(fi >= 0) setTimeout(function(){ var l = navList(); if(l[fi]) setFocus(l[fi]); }, 0); }
-function openCustom(from){ custBack = from; drawCustom(); show('custom'); }
+function openCustom(from){ custBack = from; beastSet(false, true); drawCustom(); show('custom'); }
 $('custX').onclick = function(){ if(custBack === 'pause'){ show(null); openPause(); } else menu(); };
 var costBack = 'title';
 function openCost(from){ costBack = from; var gr = $('costG'); gr.innerHTML = ''; COSTUMES.forEach(function(c, i){ var f = META.found.indexOf(i) >= 0, d = document.createElement('div'); d.className = 'cs' + (f ? '' : ' no'); d.innerHTML = (have('costume-' + i) ? '<img alt="" src="' + src('costume-' + i) + '">' : '') + (f ? '<b>' + c.n + '</b>' : '??? <br>' + c.hint); gr.appendChild(d); }); setPic($('costPic'), 'story-13'); paper('cost');
@@ -378,4 +386,50 @@ window.__game = {get G(){ return G; }, get P(){ return P; }, get ST(){ return ST
 })();
 
 // ---------- phones as controllers (pad/host.js): a two-stick gamepad with this game's words on the buttons ----------
-if(window.MackPad) MackPad.init({playing:function(){ return mode() === 'play'; }, pad:{sticks:2, labels:{0:'Jump / Use', 1:'Ride', 2:'Bonk', 3:'Word', 4:'View', 5:'View', 9:'Pause', rs:'Look'}, extra:[{b:6, label:'Sneak'}]}});
+if(window.MackPad){ MackPad.init({playing:function(){ return mode() === 'play'; }, pad:{sticks:2, labels:{0:'Jump / Use', 1:'Ride', 2:'Bonk', 3:'Word', 4:'View', 5:'View', 9:'Pause', rs:'Look'}, extra:[{b:6, label:'Sneak'}]}}); smashPad(); }
+
+// ---------- Smash Mode: the secret code, the banner, and the Story Beast's buttons (the beast itself is in smash.js) ----------
+// phones as controllers get the beast's words too: Select = Beast, and two more buttons for the rock and the roar
+var smashPadOn = false;
+function smashPad(){ if(!window.MackPad || !smashOn() || smashPadOn) return; smashPadOn = true; try{ MackPad.set({pad:{sticks:2, labels:{0:'Jump / Use', 1:'Ride', 2:'Bonk / Pound', 3:'Word', 4:'View', 5:'View', 8:'Beast', 9:'Pause', rs:'Look'}, extra:[{b:6, label:'Sneak / Roar'}, {b:7, label:'Bonk / Rock'}]}}); }catch(e){} }
+function smashTag(b){ var t = document.createElement('i'); t.className = 'smtag'; t.textContent = 'SMASH'; b.appendChild(t); return b; }
+function smashBanner(force){ if(!smashOn() || (META.smashSeen && !force)) return; META.smashSeen = 1; lsSet('meta', META); var el = $('smashB'); el.classList.add('on'); SFX.win(); clearTimeout(smashBanner.t); smashBanner.t = setTimeout(function(){ el.classList.remove('on'); }, 7000); }
+// the secret code screen: letters to pick with a controller, a finger or the keyboard
+var codeS = '';
+function codeDraw(){ $('codeD').textContent = codeS || ' '; $('codeD').classList.toggle('empty', !codeS); }
+function codeType(ch){ if(ch === '<') codeS = codeS.slice(0, -1); else if(codeS.length < 16) codeS += ch; $('codeM').textContent = ''; SFX.card(); codeDraw(); }
+function codeTry(){ if(smashCode(codeS)){ smashUnlock(); SFX.win(); codeS = ''; menu(); smashBanner(true); } else { SFX.no(); $('codeM').textContent = codeS ? 'Hmm, that is not it. Check the spelling!' : 'Pick some letters first.'; } }
+function openCode(){ codeS = ''; var gr = $('codeG'); if(!gr.firstChild){ 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').concat(['_']).forEach(function(ch){ var b = document.createElement('button'); b.className = 'nav' + (ch === 'A' ? ' first' : ''); b.textContent = ch === '_' ? 'space' : ch; if(ch === '_') b.classList.add('wide'); b.onclick = function(){ audio(); codeType(ch === '_' ? ' ' : ch); }; gr.appendChild(b); }); }
+  $('codeM').textContent = ''; codeDraw(); show('code'); }
+$('codeE').onclick = function(){ codeType('<'); }; $('codeOK').onclick = codeTry; $('codeX').onclick = function(){ menu(); };
+// what Smash Mode gives Oliver, and which buttons do what on whatever is in your hands
+var smashBack = 'title';
+function openSmash(from){ smashBack = from; var h = HINTS[lastDev] || HINTS.key, tch = lastDev === 'touch', can = from === 'pause' && running && G;
+  var rows = [['Turn into the Story Beast (and back)', h.beast], ['Ground pound: a shockwave all round', tch ? 'POUND' : h.attack], ['Boulder throw', h.rock], ['Super jump (land hard for a thump)', h.jump], ['Roar: creatures run away', h.roar]];
+  $('smashT').innerHTML = '<p>Uncle Courtnee wrote a brand new page: whenever Oliver likes, he can turn into a great big green <b>Story Beast</b>. Nothing can bonk the beast, not even a boss, and he is too big for rides.</p><table>' + rows.map(function(r){ return '<tr><td>' + r[0] + '</td><th>' + r[1] + '</th></tr>'; }).join('') + '</table>' + (lastDev === 'pad' ? '<p><small>Phone controller: Beast is the Select button, Rock and Roar are the two extra buttons.</small></p>' : '');
+  var b = $('smashBt'); b.innerHTML = ''; if(can) b.appendChild(btn(BE.on ? 'Turn back into Oliver' : 'Turn into the Story Beast', function(){ show(null); closePause(); beastToggle(); }, 'first grn'));
+  var x = btn(can ? 'Back' : 'Close', function(){ if(smashBack === 'pause'){ show(null); openPause(); } else menu(); }, can ? 'alt' : 'first'); x.setAttribute('data-back', ''); b.appendChild(x); show('smash'); }
+// little pictures for the beast's buttons, drawn right here: no picture files needed
+function beastIcon(kind, x, y, k){ g.save(); g.translate(x, y); g.scale(k, k); g.lineJoin = 'round'; g.lineCap = 'round';
+  if(kind === 'beast'){ var fc = img('oliver-face-0'); g.beginPath(); g.arc(0, 0, 19, 0, 7); g.fillStyle = '#62d85a'; g.fill(); if(fc){ g.save(); g.clip(); g.drawImage(fc, -24, -22, 48, 48*fc.height/fc.width); g.globalCompositeOperation = 'multiply'; g.fillStyle = '#62d85a'; g.fillRect(-20, -20, 40, 40); g.restore(); } g.strokeStyle = '#7b2ff7'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 19, 0, 7); g.stroke(); }
+  else if(kind === 'pound'){ g.strokeStyle = '#7b2ff7'; g.lineWidth = 3; for(var i = 0; i < 7; i++){ var a = -3.14 + i*.52; g.beginPath(); g.moveTo(Math.cos(a)*13, 12 + Math.sin(a)*5); g.lineTo(Math.cos(a)*21, 12 + Math.sin(a)*9); g.stroke(); } g.fillStyle = '#4fc24a'; g.strokeStyle = '#2a6a2a'; g.lineWidth = 2; rr(-11, -14, 22, 24, 7); g.fill(); g.stroke(); g.beginPath(); for(i = 0; i < 3; i++){ g.moveTo(-5.5 + i*5.5, -13); g.lineTo(-5.5 + i*5.5, -4); } g.stroke(); }
+  else if(kind === 'rock'){ g.fillStyle = '#a89e88'; g.strokeStyle = '#5a5244'; g.lineWidth = 2; g.beginPath(); g.moveTo(-15, 4); g.lineTo(-9, -12); g.lineTo(5, -16); g.lineTo(16, -5); g.lineTo(13, 11); g.lineTo(-4, 15); g.closePath(); g.fill(); g.stroke(); g.beginPath(); g.moveTo(-9, -12); g.lineTo(-1, -2); g.lineTo(16, -5); g.moveTo(-1, -2); g.lineTo(-4, 15); g.stroke(); }
+  else if(kind === 'roar'){ g.fillStyle = '#4fc24a'; g.strokeStyle = '#2a6a2a'; g.lineWidth = 2; g.beginPath(); g.arc(-9, 0, 9, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#3a1410'; g.beginPath(); g.arc(-6, 2, 4.5, 0, 7); g.fill(); g.strokeStyle = '#7b2ff7'; g.lineWidth = 3; for(var j = 0; j < 3; j++){ g.beginPath(); g.arc(-4, 0, 11 + j*6, -.7, .7); g.stroke(); } }
+  g.restore(); }
+function beastCdOf(k){ return k === 'rock' ? [BE.rock, BEAST.rockCd] : k === 'roar' ? [BE.roar, BEAST.roarCd] : k === 'attack' || k === 'pound' ? [BE.pound, BEAST.poundCd] : [0, 1]; }
+function smashPill(x, y){ g.font = 'bold 8px ' + FONT; g.textAlign = 'center'; g.fillStyle = '#7b2ff7'; rr(x - 19, y - 8, 38, 11, 5); g.fill(); g.fillStyle = '#8dff7a'; g.fillText('SMASH', x, y + .5); }
+// keyboard and controller: the beast's slots sit bottom right, each with its button and its cooldown
+function beastSlots(){ var list = BE.on ? [['beast', 'Shrink back', hint('beast')], ['roar', 'Roar', hint('roar')], ['rock', 'Boulder', hint('rock')]] : [['beast', 'Story Beast', hint('beast')]];
+  list.forEach(function(s, i){ var x = W - 94 - i*86, y = H - 84, cd = beastCdOf(s[0]); g.fillStyle = BE.on ? 'rgba(226,246,214,.92)' : 'rgba(246,236,208,.88)'; rr(x, y, 78, 70, 10); g.fill(); g.strokeStyle = BE.on ? '#3ddc4a' : '#7b2ff7'; g.lineWidth = 2.5; g.stroke();
+    beastIcon(s[0], x + 39, y + 28, 1); g.fillStyle = '#3a2410'; g.textAlign = 'center'; g.font = 'bold 10px ' + FONT; g.fillText(s[1], x + 39, y + 58); g.fillStyle = '#7b2ff7'; g.fillText(s[2], x + 39, y + 68);
+    if(cd[0] > 0){ g.fillStyle = 'rgba(30,20,10,.6)'; rr(x, y, 78, 70*clamp(cd[0]/cd[1], 0, 1), 10); g.fill(); txt(cd[0].toFixed(1), x + 39, y + 34, '#fff', 'bold 18px ' + FONT, 'center'); }
+    if(s[0] === 'beast') smashPill(x + 39, y + 2); });
+  if(BE.on){ var cp = beastCdOf('pound'); if(cp[0] > 0){ g.fillStyle = 'rgba(30,20,10,.5)'; rr(16, H - 84, 78, 70*clamp(cp[0]/cp[1], 0, 1), 10); g.fill(); } } }
+// touch: a cooldown wipe over the round buttons, the pound label, and the SMASH tag on the beast button
+function beastBtn(k){ var b = BTN[k], cd = beastCdOf(k);
+  if(k === 'beast'){ if(BE.on){ g.strokeStyle = '#3ddc4a'; g.lineWidth = 4; g.beginPath(); g.arc(b.x, b.y, b.r + 3, 0, 7); g.stroke(); } smashPill(b.x, b.y - b.r - 1); return; }
+  if(k === 'attack'){ g.fillStyle = TB.attack ? '#f6d36a' : '#2a1c10'; g.globalAlpha = 1; g.beginPath(); g.arc(b.x, b.y, b.r - 8, 0, 7); g.fill(); g.fillStyle = TB.attack ? '#3a2410' : '#8dff7a'; g.textAlign = 'center'; g.font = 'bold 17px ' + FONT; g.fillText('POUND', b.x, b.y + 6); }
+  if(cd[0] > 0){ g.globalAlpha = .6; g.fillStyle = '#1e140a'; g.beginPath(); g.moveTo(b.x, b.y); g.arc(b.x, b.y, b.r, -1.571, -1.571 + 6.283*clamp(cd[0]/cd[1], 0, 1)); g.closePath(); g.fill(); g.globalAlpha = 1; if(cd[1] > 1) txt(Math.ceil(cd[0]) + '', b.x, b.y - b.r + 2, '#fff', 'bold 13px ' + FONT, 'center'); } }
+// through Oliver's eyes: two big green fists that come down with the pound
+function beastFists(){ var a = P.atk > 0 ? Math.sin((1 - P.atk/.3)*3.14) : 0, th = BE.throwT > 0 ? Math.sin((1 - BE.throwT/.4)*3.14) : 0, bob = Math.sin(performance.now()*.006)*4*Math.min(1, P.spd*.2);
+  [[showTouch ? 330 : 250, a*150, -1], [showTouch ? 560 : 710, a*150 + th*170, 1]].forEach(function(f){ var x = f[0], y = H + 40 - f[1] + bob*f[2]; g.fillStyle = '#4fc24a'; g.strokeStyle = '#2a6a2a'; g.lineWidth = 4; rr(x - 48, y - 20, 96, 200, 40); g.fill(); g.stroke(); rr(x - 60, y - 74, 120, 96, 34); g.fill(); g.stroke(); g.beginPath(); for(var i = 1; i < 4; i++){ g.moveTo(x - 60 + i*30, y - 70); g.lineTo(x - 60 + i*30, y - 36); } g.stroke(); }); }

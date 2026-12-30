@@ -16,9 +16,10 @@ TEX, MOD = os.path.join(ROOT, 'tex'), os.path.join(ROOT, 'models')
 THEMES = ['backyard', 'playground', 'pizza', 'dino', 'pirate', 'volcano', 'blizzard', 'cave', 'factory', 'launch', 'moon', 'cosmic']
 NAMES = ['kart-detail', 'ground-detail', 'banners', 'billboards', 'kart-decals'] + ['ground2-' + t for t in THEMES] + ['trim-' + t for t in THEMES]
 NAMES += ['kart-paint-%d' % i for i in range(8)] + ['road-asphalt', 'road-dirt', 'road-wood', 'road-ice', 'sky-parlor', 'sky-factory']
+NAMES += ['kart-paint-8', 'sticker-smash']   # Smash Mode: the Smash pattern and sticker (tools/make_smash.py)
 
 # menu pictures: shown with <img>, which also works from the disk, so they are listed in hooks.js but not copied into pack2.js
-MENU = ['kart-icon-%d' % i for i in range(12)] + ['icon-wheel']
+MENU = ['kart-icon-%d' % i for i in range(13)] + ['icon-wheel', 'wheel-icon-smash']   # kart-icon-12 and wheel-icon-smash: the Smash Truck and its wheels
 have = [n for n in NAMES if os.path.exists(os.path.join(TEX, n + '.webp'))]
 menu = [n for n in MENU if os.path.exists(os.path.join(TEX, n + '.webp'))]
 with open(os.path.join(TEX, 'hooks.js'), 'w') as f:

@@ -79,7 +79,9 @@
     win: t => { [523, 659, 784, 1046, 784, 1046].forEach((f, i) => tone(f, t + i * 0.13, 0.22, "square", 0.11)); },
     bad: t => { tone(200, t, 0.2, "square", 0.1); tone(150, t + 0.18, 0.3, "square", 0.1); }, tick: t => tone(1000, t, 0.03, "square", 0.05),
     n0: t => tone(392, t, 0.25, "triangle", 0.2), n1: t => tone(494, t, 0.25, "triangle", 0.2), n2: t => tone(587, t, 0.25, "triangle", 0.2), n3: t => tone(784, t, 0.25, "triangle", 0.2),
-    splat: t => { noise(t, 0.2, 0.25, 300); tone(240, t, 0.15, "sine", 0.15, 120); }, spring: t => tone(200, t, 0.3, "sine", 0.18, 900), key: t => { tone(1200, t, 0.08, "triangle", 0.12); tone(1600, t + 0.08, 0.15, "triangle", 0.12); }
+    splat: t => { noise(t, 0.2, 0.25, 300); tone(240, t, 0.15, "sine", 0.15, 120); }, spring: t => tone(200, t, 0.3, "sine", 0.18, 900),
+    grow: t => { tone(70, t, 0.55, "sawtooth", 0.2, 210); tone(140, t + 0.05, 0.5, "square", 0.08, 420); noise(t + 0.4, 0.35, 0.3, 120); }, shrink: t => tone(420, t, 0.35, "sine", 0.14, 110),
+    stomp: t => { noise(t, 0.22, 0.3, 90); tone(70, t, 0.2, "sine", 0.28, 38); }, thud: t => tone(84, t, 0.09, "sine", 0.16, 50), key: t => { tone(1200, t, 0.08, "triangle", 0.12); tone(1600, t + 0.08, 0.15, "triangle", 0.12); }
   };
   R.sfx = function (n) { if (ac && R.S.opts.sound && SFX[n]) { try { SFX[n](ac.currentTime); } catch (e) { } } };
   const TUNES = {   // [tempo, scale root, pattern of scale steps (bass), lead pattern, wave]
@@ -153,7 +155,8 @@
     }
     // menu navigation from any source
     const n = { up: 0, down: 0, left: 0, right: 0, ok: 0, back: 0, pause: 0 };
-    const h = { up: keys.ArrowUp || keys.KeyW, down: keys.ArrowDown || keys.KeyS, left: keys.ArrowLeft || keys.KeyA, right: keys.ArrowRight || keys.KeyD, ok: (keys.Enter || keys.Space) && !(document.activeElement && /^(BUTTON|A)$/.test(document.activeElement.tagName) && document.activeElement.offsetParent !== null), back: keys.Escape || keys.Backspace, pause: keys.KeyP || keys.Escape };
+    const ty = !!R.typing;      // a screen where the keyboard types letters (the secret code): only the arrow keys and Escape steer the menu there
+    const h = { up: keys.ArrowUp || (!ty && keys.KeyW), down: keys.ArrowDown || (!ty && keys.KeyS), left: keys.ArrowLeft || (!ty && keys.KeyA), right: keys.ArrowRight || (!ty && keys.KeyD), ok: !ty && (keys.Enter || keys.Space) && !(document.activeElement && /^(BUTTON|A)$/.test(document.activeElement.tagName) && document.activeElement.offsetParent !== null), back: keys.Escape || (!ty && keys.Backspace), pause: keys.KeyP || keys.Escape };
     P.forEach(p => {
       const B = i => p.buttons[i] && p.buttons[i].pressed, ax = p.axes[0] || 0, ay = p.axes[1] || 0;
       h.up = h.up || B(12) || ay < -0.6; h.down = h.down || B(13) || ay > 0.6; h.left = h.left || B(14) || ax < -0.6; h.right = h.right || B(15) || ax > 0.6;

@@ -4,7 +4,7 @@
 // If the files cannot be read the game falls back to its code-built shapes, so nothing here is required.
 'use strict';
 (function(){
-  var MM = window.MackModels, VER = 1, col = new T.Color();
+  var MM = window.MackModels, VER = 2, col = new T.Color();
   var M = FK.MODELS = {};          // name -> {lit, glow, img, r, h, tris}
   FK.noModels = /[?&]nomodels/.test(location.search);   // testing: use the code-built shapes
   function part(){ return {pos:[], nor:[], pal:[], uv:[], idx:[], n:0, map:{}}; }

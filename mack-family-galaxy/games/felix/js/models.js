@@ -94,6 +94,19 @@
       b.add('cyl', 0.3, 0.7, 0.3, -0.45, 0.85, -1.5, '#3a3f4a', PI/2, 0, 0); b.add('cyl', 0.3, 0.7, 0.3, 0.45, 0.85, -1.5, '#3a3f4a', PI/2, 0, 0); b.add('box', 0.1, 0.8, 0.7, 0, 1.5, -1.3, c2, -0.4, 0, 0);
       b.sph(0.2, -1.1, 0.9, -0.3, '#d11f3a', 1, 0.3, true); b.sph(0.2, 1.1, 0.9, -0.3, '#d11f3a', 1, 0.3, true);
       return {hood:[1.4, 0.3, 0], rear:[0.85, -1.87], seat:0.12, nohood:1};
+    },
+    function(b, c1, c2, dk){ // 12 the Smash Truck (Smash Mode): a purple and green monster truck, high on big wheels
+      var P = '#7b2ff7', P2 = '#5a1fc0', G = '#3ddc4a';
+      b.box(1.0, 0.16, 3.3, 0, 0.95, 0, dk); b.add('cyl6', 0.075, 1.96, 0.075, 0, 0.78, 1.0, '#8d9399', 0, 0, PI/2); b.add('cyl6', 0.075, 1.96, 0.075, 0, 0.78, -1.05, '#8d9399', 0, 0, PI/2);
+      [[-1, 1.0], [1, 1.0], [-1, -1.05], [1, -1.05]].forEach(function(q){ b.add('cyl6', 0.085, 0.45, 0.085, q[0]*0.62, 0.98, q[1], G, 0, 0, q[0]*0.8); b.box(0.78, 0.1, 1.5, q[0]*1.27, 1.68, q[1], P2); });
+      b.box(1.72, 0.85, 3.3, 0, 1.525, -0.03, P); b.box(1.76, 0.1, 3.34, 0, 1.2, -0.03, P2); b.box(1.36, 0.2, 0.95, 0, 1.98, 1.12, P); b.box(0.56, 0.24, 0.62, 0, 2.14, 1.08, c1);
+      b.box(1.24, 0.42, 0.05, 0, 1.58, 1.63, dk); b.box(2.0, 0.22, 0.24, 0, 1.2, 1.78, '#c9ccd2'); b.box(1.9, 0.2, 0.2, 0, 1.2, -1.8, '#c9ccd2');
+      [-1, 1].forEach(function(s){ b.box(0.1, 0.07, 3.0, s*0.84, 1.96, -0.05, G); for(var i = 0; i < 6; i++) b.add('cone', 0.2, 0.34, 0.03, s*0.875, 1.76, 1.3 - i*0.52, G, PI, 0, 0);
+        b.add('cyl6', 0.07, 1.12, 0.07, s*0.69, 2.44, -0.9, dk, 0.2, 0, 0); b.cyl(0.11, 0.8, s*0.62, 2.3, -1.3, '#c9ccd2', 0, 0, 0, 'cyl6'); b.box(0.07, 0.5, 0.42, s*0.7, 2.18, -1.6, c2);
+        b.sph(0.15, s*0.6, 1.6, 1.64, '#ffe08a', 1, 0.5, true); b.sph(0.11, s*0.64, 1.55, -1.69, '#ff4a3a', 1, 0.5, true); });
+      b.box(1.4, 0.12, 0.12, 0, 3.0, -1.0, dk); for(var i = 0; i < 4; i++) b.sph(0.14, -0.42 + i*0.28, 3.14, -0.96, i % 2 ? '#d8ff6a' : '#c58aff', 1, 0.6, true);
+      b.box(1.66, 0.07, 0.5, 0, 2.42, -1.62, c1); b.box(0.9, 1.0, 0.2, 0, 1.7, -0.72, dk); b.box(1.72, 0.07, 0.1, 0, 1.96, -1.66, G); for(i = 0; i < 4; i++) b.add('cone', 0.2, 0.34, 0.03, -0.63 + i*0.42, 1.76, -1.69, G, PI, PI/2, 0);
+      return {hood:[2.26, 1.08, 0], hs:0.55, rear:[1.5, -1.7], seat:0.75, wr:0.78, wmax:0.66, fy:1.5, big:1};
     }
   ];
 
@@ -153,6 +166,7 @@
   // Returns {front:[left, right], rear, r, rr, glow:[...]}; FK.spinWheels moves them.
   var glowMat = null, haloMat = null, haloGeo = null, poolGeo = null, poolMat = null;
   function wheelSet(parent, w, info){
+    if(info.wr){ var wk = info.wr/w.r, w2 = {}; for(var wn in w) w2[wn] = w[wn]; w2.r = info.wr; w2.w = Math.min(w.w*wk, info.wmax || 9); w = w2; }   // the Smash Truck: any wheel set, monster-truck size
     var rs = info.rs || 1, r = w.r, rr = w.r*rs, X = 0.98 + w.w/2, glow = w.k === 'glow', mat, out = {front:[], rear:null, r:r, rr:rr, glow:null, a:0, ar:0};
     if(glow){ mat = glowMat || (glowMat = new T.MeshBasicMaterial({vertexColors:true})); }
     var fb = new FK.Batch(); wheelGeo(fb, w, r); var fg = fb.geometry();
@@ -394,7 +408,9 @@
     {hood:[0.79, 1.05, 0], rear:[0.62, -1.52]}, {hood:[1.26, 0.85, 0], rear:[0.75, -1.37], lift:0.18, rs:1.15}, {hood:[0.8, 0.85, 0.14], rear:[0.55, -1.86]},
     {hood:[1.08, 0.95, 0], rear:[0.7, -1.76], seat:0.05}, {hood:[0.85, 0.95, 0], rear:[0.72, -1.95], nohood:1}, {hood:[1.36, 1.0, 0], rear:[0.8, -1.47], seat:0.05, nohood:1},
     {hood:[1.5, 0.9, 0], rear:[0.7, -1.52], nohood:1}, {hood:[1.2, 1.0, 0], rear:[0.8, -1.67], seat:0.08, nohood:1}, {hood:[1.02, 0.95, 0.3], rear:[0.9, -1.36]},
-    {hood:[1.47, 0.75, 0], rear:[0.9, -1.42], seat:0.12}, {hood:[1.0, 1.0, 0.25], rear:[0.9, -1.5], seat:0.12, nohood:1}, {hood:[1.4, 0.3, 0], rear:[0.85, -1.87], seat:0.12, nohood:1}
+    {hood:[1.47, 0.75, 0], rear:[0.9, -1.42], seat:0.12}, {hood:[1.0, 1.0, 0.25], rear:[0.9, -1.5], seat:0.12, nohood:1}, {hood:[1.4, 0.3, 0], rear:[0.85, -1.87], seat:0.12, nohood:1},
+    // 12, the Smash Truck: hs = the hood sticker's size (it lies on the scoop), wr = every wheel set is made this big (radius, metres) and at most wmax wide, fy = how high the boost flame sits
+    {hood:[2.26, 1.08, 0], hs:0.55, rear:[1.5, -1.7], seat:0.75, wr:0.78, wmax:0.66, fy:1.5, big:1}
   ];
   var kartGeos = {}, kartMaterial = null;
   // one geometry per (kart, colours), shared by every kart that looks the same and kept for the whole visit
@@ -492,28 +508,29 @@
     }
     // sticker: flat on the hood and upright on the back
     // stickers 1-8 are their own pictures; 9-24 are the 16 decals of tex/kart-decals.webp (4 x 4), when that sheet exists
-    var nSt = FK.STICKERS.length, decal = prof.sticker >= nSt && prof.sticker < nSt + 16 && FK.HAVE && FK.HAVE['tex/kart-decals'];
-    if(prof.sticker && FK.HAVE && (decal || FK.HAVE['sprites/sticker-' + prof.sticker])){
+    // 25 is the Smash sticker (tex/sticker-smash.webp), a Smash Mode part
+    var nSt = FK.STICKERS.length, decal = prof.sticker >= nSt && prof.sticker < nSt + 16 && FK.HAVE && FK.HAVE['tex/kart-decals'], smSt = prof.sticker === FK.SMASH.sticker && FK.HAVE && FK.HAVE['tex/sticker-smash'];
+    if(prof.sticker && FK.HAVE && (decal || smSt || FK.HAVE['sprites/sticker-' + prof.sticker])){
       var sm = stickerMats[prof.sticker];
       if(!sm){
         var stx;
         if(decal){ var di = prof.sticker - nSt; stx = FK.tex('tex/kart-decals.webp', false).clone(); stx.repeat.set(0.25, 0.25); stx.offset.set((di % 4)*0.25, 0.75 - Math.floor(di/4)*0.25); }
-        else stx = FK.tex('sprites/sticker-' + prof.sticker + '.webp', false);
+        else stx = FK.tex(smSt ? 'tex/sticker-smash.webp' : 'sprites/sticker-' + prof.sticker + '.webp', false);
         sm = stickerMats[prof.sticker] = new T.MeshBasicMaterial({map:stx, transparent:true, alphaTest:0.3, side:T.DoubleSide});
         // a decal is its own window onto the shared sheet: it can only be sent to the graphics card once the sheet has loaded
         if(decal){ sm.visible = false; (function(tx, mat){ FK.tex('tex/kart-decals.webp', false, function(){ tx.needsUpdate = true; mat.visible = true; }); })(stx, sm); }
       }
-      if(!info.nohood){ var s1 = new T.Mesh(new T.PlaneGeometry(0.75, 0.75), sm); s1.rotation.x = -PI/2 + (info.hood[2] ? -info.hood[2] : 0); s1.rotation.z = PI; s1.position.set(0, info.hood[0] + 0.03, info.hood[1]); tilt.add(s1); }
+      if(!info.nohood){ var s1 = new T.Mesh(new T.PlaneGeometry(info.hs || 0.75, info.hs || 0.75), sm); s1.rotation.x = -PI/2 + (info.hood[2] ? -info.hood[2] : 0); s1.rotation.z = PI; s1.position.set(0, info.hood[0] + 0.03, info.hood[1]); tilt.add(s1); }
       var s2 = new T.Mesh(new T.PlaneGeometry(0.8, 0.8), sm); s2.rotation.y = PI; s2.position.set(0, info.rear[0] + 0.1, info.rear[1] - 0.03); tilt.add(s2);
     }
     tilt.position.y = lift; g.add(tilt);
     if(!shadowGeo){ shadowGeo = new T.CircleGeometry(1.5, 14); shadowMat = new T.MeshBasicMaterial({color:'#000000', transparent:true, opacity:0.28, depthWrite:false}); }
-    var sh = new T.Mesh(shadowGeo, shadowMat); sh.rotation.x = -PI/2; sh.position.y = 0.09; sh.scale.set(1, 1.25, 1); g.add(sh);
+    var sh = new T.Mesh(shadowGeo, shadowMat); sh.rotation.x = -PI/2; sh.position.y = 0.09; sh.scale.set(info.big ? 1.3 : 1, info.big ? 1.5 : 1.25, 1); g.add(sh);
     // drift sparks and boost flame share one small unlit mesh each
     var fb = new FK.Batch(); fb.box(0.3, 0.3, 0.5, -1.1, 0.25, -1.3, '#ffffff').box(0.3, 0.3, 0.5, 1.1, 0.25, -1.3, '#ffffff');
     var sparks = fb.mesh(new T.MeshBasicMaterial({color:'#5dd6ff'})); sparks.visible = false; g.add(sparks);
     var fl = new FK.Batch(); fl.add('cone', 0.42, 1.8, 0.42, 0, 0.7, -2.5, '#ffffff', -PI/2, 0, 0);
-    var flame = fl.mesh(new T.MeshBasicMaterial({color:prof.trail || '#ffd23a', transparent:true, opacity:0.85})); flame.visible = false; g.add(flame);
+    var flame = fl.mesh(new T.MeshBasicMaterial({color:prof.trail || '#ffd23a', transparent:true, opacity:0.85})); flame.visible = false; if(info.fy) flame.position.y = info.fy - 0.7; g.add(flame);
     return {group:g, tilt:tilt, body:body, racer:racer, shadow:sh, sparks:sparks, flame:flame, top:Math.max(top[0] + (hatId ? 0.5 : 0.2), 2.33) + lift + (info.seat || 0), info:info, arms:arms, wheels:wset, lift:lift, racerY:(info.seat || 0) - 0.02, person:mp ? mp.person : null, cheer:!!prof.cheer};
   };
   FK.bubbleMesh = function(){

@@ -29,6 +29,43 @@
     });
   }
 
+  // ---- Smash Mode (js/smash.js): the purple and green Smash Guitar. Its gems are the game's own painted gems turned
+  // purple and green, its instrument is the player's own painted instrument turned purple with green strings.
+  function recolTex(name, mode, fallback) {
+    var url = KG.texURL(name);
+    if (!url || !KG.recolor) return fallback();
+    var cv = KG.recolor(url, mode, function (ok) {
+      if (!ok) { try { var f = fallback().image; cv.width = f.width; cv.height = f.height; cv.getContext("2d").drawImage(f, 0, 0); } catch (e) { /* stays empty */ } }   // the picture did not load
+      t.dispose(); t.needsUpdate = true;
+    });
+    var t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace;
+    return t;
+  }
+  function smashSet() {                     // made the first time a Smash Guitar is used
+    if (HS.smGem) return;
+    HS.smCols = KG.SMASH.lanes.map(function (c) { return new T.Color(c); }); HS.smGem = []; HS.smStar = [];
+    for (var i = 0; i < 5; i++) (function (i) {
+      var m = i % 2 ? "g" : "p", col = KG.SMASH.lanes[i];
+      HS.smGem.push(recolTex("tex/gem-" + i, m, function () { return gemFallback(col, false); }));
+      HS.smStar.push(recolTex("tex/gemstar-" + i, m, function () { return gemFallback(col, true); }));
+    })(i);
+  }
+  // the name of a painted instrument's purple and green copy (js/band.js asks for the picture by this name)
+  St.smashInst = function (name) {
+    var key = "smash:" + name;
+    if (texCache[key] === undefined) texCache[key] = recolTex(name, "inst", function () { return tex(name); });
+    return key;
+  };
+  function smashFx() {                      // the Smash Guitar's Star Power show: a green and purple "smash" burst
+    return canvasTex(256, 256, function (g) {
+      function star(r0, r1, n, rot) { g.beginPath(); for (var i = 0; i < n * 2; i++) { var a = rot + i * Math.PI / n, r = i % 2 ? r0 : r1; g.lineTo(128 + Math.cos(a) * r, 128 + Math.sin(a) * r); } g.closePath(); }
+      g.lineJoin = "round";
+      star(70, 122, 11, 0.15); g.fillStyle = "#7b2ff7"; g.fill(); g.lineWidth = 6; g.strokeStyle = "#1a0836"; g.stroke();
+      star(52, 98, 11, 0.43); g.fillStyle = "#3ddc4a"; g.fill(); g.lineWidth = 5; g.stroke();
+      star(24, 58, 8, 0.1); g.fillStyle = "#eaffd8"; g.fill();
+    });
+  }
+
   St.init = function (canvas) {
     if (!T) return false;
     try { renderer = new T.WebGLRenderer({ canvas: canvas, antialias: !KG.TOUCH, alpha: true, powerPreference: "high-performance" }); }
@@ -83,6 +120,11 @@
       HS.starTex.push(tex("tex/gemstar-" + i) || gemFallback(KG.LANE_COLORS[i], true));
     }
     HS.white = new T.Color(0xffffff);
+    HS.strG = new T.PlaneGeometry(0.07, LEN + 2); HS.strG.rotateX(-Math.PI / 2); HS.strG.translate(0, 0.014, -(LEN + 2) / 2 + 2);     // the Smash Guitar's green strings
+    HS.strM = new T.MeshBasicMaterial({ color: 0x3ddc4a, transparent: true, opacity: 0.9, depthWrite: false, alphaMap: HS.alpha });
+    HS.strGlowG = new T.PlaneGeometry(0.26, LEN + 2); HS.strGlowG.rotateX(-Math.PI / 2); HS.strGlowG.translate(0, 0.011, -(LEN + 2) / 2 + 2);
+    HS.strGlowM = new T.MeshBasicMaterial({ color: 0x3ddc4a, transparent: true, opacity: 0.2, depthWrite: false, alphaMap: HS.alpha });
+    texCache["tex/fx-smash"] = smashFx();
     HS.sparkT = tex("tex/spark") || canvasTex(64, 64, function (g) { var gr = g.createRadialGradient(32, 32, 2, 32, 32, 30); gr.addColorStop(0, "#fff"); gr.addColorStop(1, "rgba(255,220,80,0)"); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
     hw = makeHighway(56); hws.push(hw); hScene = hw.scene; St.railM = hw.railM;
     St.ok = true;
@@ -92,7 +134,8 @@
 
   // one note highway: the neck, the rails, the beat lines, the targets and its own pool of gems, tails and sparks
   function makeHighway(pool) {
-    var h = { lanes: 5, notes: [], tails: [], targets: [], lines: [], sparks: [], dividers: [], surface: null, scene: new T.Scene(), vp: { x: 0, y: 0, w: 1, h: 1 }, tex: null, lw: 1, gs: 1 }, sc = h.scene, i;
+    var h = { lanes: 5, notes: [], tails: [], targets: [], lines: [], sparks: [], dividers: [], strings: [], surface: null, scene: new T.Scene(), vp: { x: 0, y: 0, w: 1, h: 1 }, tex: null, lw: 1, gs: 1,
+      smash: false, cols: HS.cols, gemTex: HS.gemTex, starTex: HS.starTex }, sc = h.scene, i;
     h.surface = new T.Mesh(HS.sg, new T.MeshBasicMaterial({ color: 0x3a1a5a, transparent: true, alphaMap: HS.alpha, opacity: 0.93, depthWrite: false }));
     h.surface.renderOrder = 0; sc.add(h.surface);
     h.railM = new T.MeshBasicMaterial({ color: 0xffc928, transparent: true, alphaMap: HS.railA });
@@ -100,6 +143,7 @@
     for (i = 0; i < 14; i++) { var l = new T.Mesh(HS.lineG, new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.3, depthWrite: false })); l.position.y = 0.01; l.renderOrder = 1; sc.add(l); h.lines.push(l); }
     var hit = new T.Mesh(HS.hitG, HS.hitM); hit.position.y = 0.012; hit.renderOrder = 1; sc.add(hit);
     for (i = 0; i < 4; i++) { var d = new T.Mesh(HS.divG, HS.divM); d.renderOrder = 1; sc.add(d); h.dividers.push(d); }
+    for (i = 0; i < 5; i++) { var sg = new T.Mesh(HS.strGlowG, HS.strGlowM), ss = new T.Mesh(HS.strG, HS.strM); sg.renderOrder = ss.renderOrder = 1; sg.visible = ss.visible = false; sc.add(sg, ss); h.strings.push([sg, ss]); }
     for (i = 0; i < 5; i++) {
       var ring = new T.Mesh(HS.ringG, new T.MeshBasicMaterial({ color: HS.cols[i], depthWrite: false, transparent: true })); ring.position.y = 0.02; ring.renderOrder = 2;
       var disc = new T.Mesh(HS.discG, new T.MeshBasicMaterial({ color: HS.cols[i], transparent: true, opacity: 0.25, depthWrite: false })); disc.position.y = 0.018; disc.renderOrder = 2;
@@ -200,7 +244,7 @@
     while (bandGroup.children.length) bandGroup.remove(bandGroup.children[0]);
     band = []; rival = null; drummer = null; bandOpts = opts; if (St.riser) St.riser.visible = false;
     var ids = opts.players && opts.players.length ? opts.players : [opts.player], fam = KG.CHARS.filter(function (c) { return c.model; });
-    ids.forEach(function (id, i) { var star = KG.Band.make(KG.char(id).id, { star: true }); star.slot = "star"; star.pi = i; band.push(star); });
+    ids.forEach(function (id, i) { var star = KG.Band.make(KG.char(id).id, { star: true, smash: !!(opts.smash && opts.smash[i]) }); star.slot = "star"; star.pi = i; band.push(star); });
     if (opts.rival) { rival = KG.Band.make(opts.rival, {}); rival.slot = "rival"; band.push(rival); }
     // keep Karah near the front when someone else is the star
     // Rick drums until he is unlocked as a player (KG.rickDrums): then he is behind the kit, not in the line of guitars
@@ -436,17 +480,22 @@
     band.forEach(function (m) { if (!m.drummer && !m.rival) KG.Band.miss(m, m.star); });
   };
 
-  St.setHighway = function (lanes, skinIdx, keys, idx) {
+  // smash: this player has the Smash Guitar (purple neck, green strings and rails, purple and green buttons and gems)
+  St.setHighway = function (lanes, skinIdx, keys, idx, smash) {
     var h = hws[idx || 0]; if (!h) return;
-    h.lanes = lanes;
+    h.lanes = lanes; h.smash = !!smash;
+    if (smash) smashSet();
+    h.cols = smash ? HS.smCols : HS.cols; h.gemTex = smash ? HS.smGem : HS.gemTex; h.starTex = smash ? HS.smStar : HS.starTex;
     var skin = KG.SKINS[skinIdx] || KG.SKINS[0], name = keys ? "tex/highway-keys" : skin.tex, m = h.surface.material;
     var t = tex(name);
-    if (t) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(1, name === "tex/highway-keys" ? 3 : 5); m.map = t; m.color.setHex(keys ? 0xffffff : skin.tint); }
-    else { m.map = null; m.color.setHex(0x3a1a5a); }
+    if (smash) { name = "tex/highway"; t = tex(name); }                 // the purple neck, whoever plays
+    if (t) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(1, name === "tex/highway-keys" ? 3 : 5); m.map = t; m.color.setHex(smash ? 0xb48aff : keys ? 0xffffff : skin.tint); }
+    else { m.map = null; m.color.setHex(smash ? 0x4a1a9a : 0x3a1a5a); }
     m.needsUpdate = true; h.tex = t;
     var lw = HW / lanes;
-    h.dividers.forEach(function (d, i) { d.visible = i < lanes - 1; d.position.x = -HW / 2 + (i + 1) * lw; });
-    h.targets.forEach(function (tg, i) { var on = i < lanes, x = -HW / 2 + (i + 0.5) * lw, s = Math.min(1.5, lw); tg.ring.visible = tg.disc.visible = on; tg.ring.position.x = tg.disc.position.x = x; tg.ring.scale.setScalar(s); tg.disc.scale.setScalar(s); });
+    h.dividers.forEach(function (d, i) { d.visible = i < lanes - 1 && !smash; d.position.x = -HW / 2 + (i + 1) * lw; });
+    h.strings.forEach(function (st, i) { st[0].visible = st[1].visible = !!smash && i < lanes; st[0].position.x = st[1].position.x = -HW / 2 + (i + 0.5) * lw; });
+    h.targets.forEach(function (tg, i) { var on = i < lanes, x = -HW / 2 + (i + 0.5) * lw, s = Math.min(1.5, lw); tg.ring.visible = tg.disc.visible = on; tg.ring.material.color.copy(h.cols[i]); tg.disc.material.color.copy(h.cols[i]); tg.ring.position.x = tg.disc.position.x = x; tg.ring.scale.setScalar(s); tg.disc.scale.setScalar(s); });
     h.lw = lw; h.gs = Math.min(1.35, lw) * 1.02;
   };
   St.laneX = function (l, idx) { return -HW / 2 + (l + 0.5) * hws[idx || 0].lw; };
@@ -543,13 +592,14 @@
         var zz = -(dtn / look) * LEN, endz = -((n.t + n.dur - tv) / look) * LEN, lx = -HW / 2 + (n.lane + 0.5) * h.lw;
         if (n.dur > 0 && !n.missed && endz < 1 && usedT < h.tails.length && !(n.hit && !n.holding)) {
           var tl = h.tails[usedT++], z0 = Math.min(0, n.holding ? 0 : zz), z1 = Math.max(-LEN, endz);
-          if (z0 - z1 > 0.02) { tl.visible = true; tl.position.set(lx, 0, z0); tl.scale.set(n.holding ? 1.5 : 1, 1, z0 - z1); tl.material.color.copy(lit || n.star ? HS.white : HS.cols[n.lane]); tl.material.opacity = (n.holding ? 1 : 0.75) * dim; }
+          if (z0 - z1 > 0.02) { tl.visible = true; tl.position.set(lx, 0, z0); tl.scale.set(n.holding ? 1.5 : 1, 1, z0 - z1); tl.material.color.copy(h.smash ? (n.star ? HS.white : h.cols[n.lane]) : lit || n.star ? HS.white : HS.cols[n.lane]); tl.material.opacity = (n.holding ? 1 : 0.75) * dim; }
           else usedT--;
         }
         if (n.hit || zz > 1.6) continue;
         var o = h.notes[used++], fade = Math.min(1, (zz + LEN) / 4) * dim;
         o.s.visible = true; o.s.position.set(lx, 0.12, zz);
-        o.s.material.map = (n.star || lit) ? HS.starTex[n.lane] : HS.gemTex[n.lane];
+        // (the Smash Guitar's Star Power is always on: its gems keep their purple and green instead of all turning white)
+        o.s.material.map = (h.smash ? n.star : (n.star || lit)) ? h.starTex[n.lane] : h.gemTex[n.lane];
         o.s.material.opacity = n.missed ? 0.3 * dim : fade;
         var gs = h.gs * (n.slap ? 1.12 : 1); o.s.scale.set(gs, gs, 1);
         o.ring.visible = !!n.slap && !n.missed; if (n.slap) { o.ring.position.set(lx, 0.03, zz); o.ring.scale.setScalar(h.gs); o.ring.material.opacity = fade; }
@@ -561,14 +611,14 @@
       var tg = h.targets[i]; tg.flash = Math.max(0, tg.flash - dt * 5);
       var down = v.pressed && v.pressed[i];
       tg.disc.material.opacity = down ? 0.85 : 0.22 + tg.flash * 0.6;
-      tg.ring.position.y = down ? 0.02 : 0.05; tg.ring.material.color.copy(tg.flash > 0.5 ? HS.white : HS.cols[i]);
+      tg.ring.position.y = down ? 0.02 : 0.05; tg.ring.material.color.copy(tg.flash > 0.5 ? HS.white : h.cols[i]);
     }
     for (i = 0; i < h.sparks.length; i++) {
       var sk = h.sparks[i]; if (sk.life <= 0) continue;
       sk.life -= dt; if (sk.life <= 0) { sk.s.visible = false; continue; }
       var q = 1 - sk.life / 0.22; sk.s.scale.setScalar((0.8 + q * 1.5) * sk.big); sk.s.material.opacity = 1 - q;
     }
-    h.railM.color.set(g.bandPower ? "#fff27a" : lit ? "#7df9ff" : "#ffc928");
+    h.railM.color.set(g.bandPower ? "#fff27a" : h.smash ? "#3ddc4a" : lit ? "#7df9ff" : "#ffc928");
   }
   St.tex = tex;
   St.debug = function () { return { band: band, sScene: sScene, sCam: sCam, hw: hw, hws: hws, renderer: renderer, slots: SLOTS, drum: DRUM, cam: CAM }; };

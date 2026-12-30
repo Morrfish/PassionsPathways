@@ -14,3 +14,4 @@ if (window.MackPad) MackPad.init({
   pad: { sticks: 2, labels: { 1: "Hand", 4: "Swap", 5: "Swap", 8: "Centre", 9: "Pause", rs: "Look" } },      // the right stick turns and zooms the camera, Select puts it back
   wheel: { gas: [0], gasLabel: "A", brake: [2], brakeLabel: "X", buttons: [{ b: 3, label: "Y", side: "l" }, { b: 1, label: "B (hand)", side: "r" }, { b: 4, label: "Swap", side: "r" }] }
 });
+if (window.R && R.smash) R.smash.phonePad();      // once Smash Mode is open the phone controller gets a Smash key too

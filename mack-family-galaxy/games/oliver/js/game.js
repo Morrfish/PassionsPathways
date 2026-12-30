@@ -37,11 +37,11 @@ var HP = hero.userData.parts;
 var weaponM = new T.Mesh(GEO.plane, new T.MeshBasicMaterial({transparent:true, alphaTest:.3, side:T.DoubleSide})); weaponM.visible = false; weaponM.position.set(0, .35, .25); weaponM.rotation.set(0, Math.PI/2, .5); weaponM.scale.setScalar(1.25); HP.hand.add(weaponM);
 var heroShadow = shadow(1.1), rideM = null, rideKind = null;
 hero.userData.onModel = function(){ dress(HP, META.custom); showWeapon(); }; if(hero.userData.mp) hero.userData.onModel();
-function showWeapon(){ var w = G && G.weapon; if(hero.userData.mp) holdModel(hero, w || null); weaponM.visible = !!w; if(w){ var o = stex('ic-' + w); weaponM.material.map = o.t; weaponM.material.needsUpdate = true; weaponM.scale.setScalar(w === 'noodle' || w === 'fishingpole' || w === 'mop' || w === 'baguette' ? 1.7 : 1.3); } }
+function showWeapon(){ var w = G && !BE.on && G.weapon; if(hero.userData.mp) holdModel(hero, w || null); weaponM.visible = !!w; if(w){ var o = stex('ic-' + w); weaponM.material.map = o.t; weaponM.material.needsUpdate = true; weaponM.scale.setScalar(w === 'noodle' || w === 'fishingpole' || w === 'mop' || w === 'baguette' ? 1.7 : 1.3); } }
 function showRide(){ var k = G && G.ride; if(rideKind === k) return; if(rideM){ scene.remove(rideM); rideM = null; } rideKind = k; if(k){ rideM = rideModel(k); rideM.visible = false; scene.add(rideM); } }
 var P = {x:0, y:2, z:136, vx:0, vz:0, vy:0, yaw:Math.PI, ground:true, walk:0, atk:0, atkCd:0, inv:0, stink:0, chill:0, riding:false, combo:0, lastLeaf:null, hits:0, lureCd:0, actCd:0, spd:0, bow:0};
 var camYaw = 0, camPitch = .3, camSnap = true, shake = 0, camPos = new T.Vector3(), lookIdle = 9, camFace = 0;
-var IN = {mx:0, mz:0, lx:0, ly:0, jump:0, attack:0, use:0, action:0, ride:0, view:0, sneak:0}, PREV = {};
+var IN = {mx:0, mz:0, lx:0, ly:0, jump:0, attack:0, use:0, action:0, ride:0, view:0, sneak:0, beast:0, rock:0, roar:0}, PREV = {};
 function edge(k){ return IN[k] && !PREV[k]; }
 var ents = [], shots = [], zones = [], items = [], things = [], targets = [], floats = [], npcs = [];
 function floatAt(x, y, z, s, col, big){ floats.push({x:x, y:y, z:z, s:s, col:col || '#fff', t:big ? 1.6 : 1.1, t0:big ? 1.6 : 1.1, big:big}); if(floats.length > 24) floats.shift(); }
@@ -51,6 +51,7 @@ function feel(){ return G && G.feel && ST.ch === 1 ? G.feel : null; }
 function heal(n){ G.hp = Math.min(G.maxHp, G.hp + n); }
 function hurtPlayer(d, x, z, push){
   if(P.inv > 0 || !running || paused) return;
+  if(BE.on){ beastBoing(x, z); return; }   // Smash Mode: nothing hurts the Story Beast
   var R = P.riding && RIDE[G.ride];
   G.hp -= d; P.inv = 1.3; SFX.hurt(); if(!calm) shake = .3; floatAt(P.x, P.y + 2.2, P.z, 'Ouch!', '#ff8a7a');
   if(!(R && R.sticky)){ var dx = P.x - x, dz = P.z - z, l = Math.hypot(dx, dz) || 1; P.vx += dx/l*(push || 8); P.vz += dz/l*(push || 8); if(P.ground) P.vy = 5; }
@@ -64,7 +65,7 @@ function updPlayer(dt){
   if(l > 1){ mx /= l; mz /= l; l = 1; }
   var fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = Math.cos(camYaw), rz = -Math.sin(camYaw), wx = rx*mx + fx*mz, wz = rz*mx + fz*mz;
   var spd = R ? R.spd*(1 + G.buff.ride) : 7.4*(1 + G.buff.run);
-  if(IN.sneak && !R) spd *= .38; if(P.stink > 0) spd *= .62; if(P.chill > 0) spd *= .6; if(fl === 'tiny') spd *= .85; if(fl === 'sleepy') spd *= .9;
+  if(BE.on) spd *= 1.25; else if(IN.sneak && !R) spd *= .38; if(P.stink > 0) spd *= .62; if(P.chill > 0) spd *= .6; if(fl === 'tiny') spd *= .85; if(fl === 'sleepy') spd *= .9;
   var hW = heightW(P.x, P.z), inWater = hW < .4 && P.y < .5 && !(R && R.fly); if(inWater) spd *= .7;
   var wet = G.weather === 'snowing' && G.weapon !== 'umbrella' && !(R && R.sticky), grip = (R ? R.grip : 1)*(wet ? .22 : 1);
   if(R && R.hill){ var ahead = heightW(P.x + Math.sin(P.yaw)*2, P.z + Math.cos(P.yaw)*2); spd *= clamp(1 + (P.y - ahead)*.35, .8, 1.6); }
@@ -77,7 +78,7 @@ function updPlayer(dt){
   var k = Math.min(1, dt*(R ? R.acc/R.spd*5 : 13)*grip*(P.ground || (R && R.fly) ? 1 : .35)); P.vx += (tvx - P.vx)*k; P.vz += (tvz - P.vz)*k;
   if(G.weather === 'windy' && G.weapon !== 'umbrella' && !(R && R.sticky)){ P.x += (P.ground ? 1.5 : 4)*dt; }
   // jump, float, fly
-  var jv = R ? R.jump : 10.6; if(fl === 'bouncy') jv *= 1.35; if(fl === 'giant') jv *= 1.15;
+  var jv = R ? R.jump : 10.6; if(fl === 'bouncy') jv *= 1.35; if(fl === 'giant') jv *= 1.15; if(BE.on && !R) jv = BEAST.jump;
   var pl = P.ground ? platAt(P.x, P.z, P.y) : null; if(pl && pl.bouncy) jv *= 1.45;
   if(edge('jump') && P.ground && jv > 0){ P.vy = jv; P.ground = false; SFX.jump(); }
   if(R && R.fly){ var gh = Math.max(groundAt(P.x, P.z, P.y), .45), want2 = gh + (IN.jump ? 6 : 1.1); P.vy = (want2 - P.y)*3; P.ground = true; }
@@ -90,7 +91,7 @@ function updPlayer(dt){
   if(P.y > CLOUD_Y - 2 && P.onCloud){ d = dist(nx, nz, 165, 95); if(d > 57){ nx = 165 + (nx - 165)/d*57; nz = 95 + (nz - 95)/d*57; } }
   P.x = nx; P.z = nz; P.y += P.vy*dt;
   var gy = groundAt(P.x, P.z, P.y);
-  if(!(R && R.fly)){ if(P.y <= gy){ if(!P.ground && P.vy < -12){ puff(P.x, gy + .2, P.z, 0xf4ead8, 5, 3); } P.y = gy; P.vy = 0; P.ground = true; var lp = platAt(P.x, P.z, P.y); if(lp && lp.leaf !== undefined) P.lastLeaf = lp; P.onCloud = !!(lp && lp.cloud); if(!lp) P.onCloud = false; } else if(P.y > gy + .25) P.ground = false; }
+  if(!(R && R.fly)){ if(P.y <= gy){ if(!P.ground && P.vy < -12){ puff(P.x, gy + .2, P.z, 0xf4ead8, 5, 3); if(BE.on) beastLand(P.vy); } P.y = gy; P.vy = 0; P.ground = true; var lp = platAt(P.x, P.z, P.y); if(lp && lp.leaf !== undefined) P.lastLeaf = lp; P.onCloud = !!(lp && lp.cloud); if(!lp) P.onCloud = false; } else if(P.y > gy + .25) P.ground = false; }
   if(ST.climb && P.lastLeaf && P.y < P.lastLeaf.y - 7 && !P.onCloud){ placeP(P.lastLeaf.x, P.lastLeaf.z, P.lastLeaf.y); caption('Whoops! Back on the leaf you go.', 2.5); }
   if(ST.climb && P.riding){ P.riding = false; msg('No rides on the beanstalk. Hop!'); }
   if(P.onCloud && P.riding && G.ride !== 'carpet') { /* clouds hold anything */ }
@@ -101,15 +102,16 @@ function updPlayer(dt){
   if(edge('ride')) toggleRide();
   if(edge('view')){ META.fp = !META.fp; camSnap = true; msg(META.fp ? 'Looking through Oliver\'s eyes' : 'Looking over Oliver\'s shoulder'); }
   if(edge('use')){ var t = nearThing(); if(t) t.fn(t); }
+  beastTick(dt);
   // cart rams, snail slimes
   if(R && R.ram && P.spd > 9) ents.forEach(function(e){ if(!e.gone && !e.friendly && !e.calm && e.state !== 'leave' && dist(e.x, e.z, P.x, P.z) < 1.4 + e.h*.4 && !(e.ramT > 0)){ e.ramT = .8; hitEnt(e, 1.5, {push:10}, true); } });
   // pick things up
   for(i = items.length - 1; i >= 0; i--){ var it = items[i]; if(!it) continue; d = dist(it.x, it.z, P.x, P.z); if(it.magnet && d < 5 && d > .1){ it.x += (P.x - it.x)/d*dt*9; it.z += (P.z - it.z)/d*dt*9; } if(d < (R ? 2.4 : 1.7) && Math.abs(it.y - P.y) < 3 && !(it.wait > 0)){ if(it.fn(it) !== false){ scene.remove(it.spr); var ix = items.indexOf(it); if(ix >= 0) items.splice(ix, 1); } } }
 }
 function drawPlayer(dt){
-  var R = P.riding && G.ride ? RIDE[G.ride] : null, fl = feel(), sc = fl === 'giant' ? 1.7 : fl === 'tiny' ? .5 : 1, seat = 0, t = performance.now()*.001;
+  var R = P.riding && G.ride ? RIDE[G.ride] : null, fl = feel(), sc = (fl === 'giant' ? 1.7 : fl === 'tiny' ? .5 : 1)*beastScale(), seat = 0, t = performance.now()*.001;
   if(rideM){ rideM.visible = !!R; if(R){ var bob = G.ride === 'carpet' ? Math.sin(t*3)*.12 : G.ride === 'ostrich' || G.ride === 'horse' ? Math.abs(Math.sin(P.walk))*.14 : 0; rideM.position.set(P.x, P.y + bob, P.z); rideM.rotation.y = P.yaw; seat = rideM.userData.seat + bob; var lg = rideM.userData.parts.legs; if(lg) lg.forEach(function(q, i){ q.rotation.x = Math.sin(P.walk + i*3.14)*.7*(P.spd > .5 ? 1 : 0); }); } }
-  fpHand(META.fp && G && !paused, G && G.weapon, P.atk, G && G.weapon && THING[G.weapon] ? THING[G.weapon].kind : 'swing', t, P.spd);
+  fpHand(META.fp && G && !paused, G && !BE.on && G.weapon, P.atk, G && G.weapon && THING[G.weapon] ? THING[G.weapon].kind : 'swing', t, P.spd);
   hero.visible = !META.fp && !(P.inv > 0 && P.inv < 1.3 && Math.floor(t*14) % 2 === 0 && !calm);
   hero.position.set(P.x, P.y + seat + (fl === 'ghostly' ? .5 + Math.sin(t*2)*.15 : 0), P.z); hero.rotation.y = P.yaw + (fl === 'backwards' ? Math.PI : 0); hero.scale.setScalar(sc);
   var sit = R && !rideM.userData.stand;
@@ -140,7 +142,7 @@ function heroAnim(dt, R, sit, fl, t){
   if(R && sit && !carpet){ boneAdd(m, 'UpperLeg.L', 0, .5, 0, true); boneAdd(m, 'UpperLeg.R', 0, -.5, 0, true); }
   if(carpet){ boneTo(m, 'UpperArm.L', -.5, 0, .1, .8); boneTo(m, 'UpperArm.R', -.5, 0, -.1, .8); boneTo(m, 'LowerArm.L', -.4, 0, 0, .8); boneTo(m, 'LowerArm.R', -.4, 0, 0, .8); }
   // the weapon arm: elbow bent so the thing stands up out of the fist, then the swing, poke or toot laid over it
-  var wk = G && G.weapon, kind = wk && THING[wk] ? THING[wk].kind : 'swing';
+  var wk = G && !BE.on && G.weapon, kind = wk && THING[wk] ? THING[wk].kind : 'swing';
   if(wk && clip !== 'Cheer' && clip !== 'Fall'){ var sw = clip === 'Run' || clip === 'Walk' ? Math.sin(m.mixer ? m.mixer.time*9 : t*9)*.08 : Math.sin(t*2)*.03; boneTo(m, 'UpperArm.R', .15 + sw, 0, -.12, .92); boneTo(m, 'LowerArm.R', -1.75 + sw, 0, 0, .92); boneTo(m, 'Hand.R', 0, 0, 0, .9); }
   if(P.atk > 0){ var a = 1 - P.atk/.3, w = Math.min(1, a*8, (1 - a)*5 + .15), e = a*a*(3 - 2*a);
     if(kind === 'cone'){ boneTo(m, 'UpperArm.R', -.75, 0, .3, w); boneTo(m, 'LowerArm.R', -1.7, 0, 0, w); boneTo(m, 'Hand.R', 1.4, 0, 0, w); boneAdd(m, 'Spine', -.12*w, 0, 0); }
@@ -150,27 +152,29 @@ function heroAnim(dt, R, sit, fl, t){
     else { boneTo(m, 'UpperArm.R', -2.7 + e*2.5, 0, -.3 + Math.sin(a*3.14)*.35, w); boneTo(m, 'LowerArm.R', -1.0 + e*.75, 0, 0, w); boneAdd(m, 'Spine', (e - .4)*.3*w, (e - .5)*-.5*w, 0); }
     if(kind !== 'cone') boneTo(m, 'Hand.R', 0, 0, 0, w); }
   if(P.bow > 0) boneAdd(m, 'Spine', Math.sin(Math.min(1, (1.2 - P.bow)*3)*1.57)*.8*(P.bow > .3 ? 1 : P.bow/.3), 0, 0);
+  if(BE.k > 0) beastPose(m, t);
   var cp = hero.userData.cape; if(cp) cp.rotation.x = .04 + Math.min(.95, P.spd*.07) + Math.sin(t*5)*.04*(1 + P.spd*.2) + (P.ground ? 0 : .35);
 }
 function updCam(dt){
-  var R = P.riding && G && G.ride, seat = R && rideM ? rideM.userData.seat : 0, tx = P.x, ty = P.y + 1.7 + seat, tz = P.z;
+  var R = P.riding && G && G.ride, seat = R && rideM ? rideM.userData.seat : 0, bk = BE.k, tx = P.x, ty = P.y + 1.7 + seat + bk*.75, tz = P.z;   // bk: the Story Beast is taller, so the camera sits higher and further back
   if(camFace > 0){ // a slow turn around Oliver while he is being dressed
     var a = P.yaw + .5 + Math.sin(performance.now()*.0004)*.5; cam.position.set(P.x + Math.sin(a)*4.6 + Math.cos(a)*1.6, P.y + 1.9, P.z + Math.cos(a)*4.6 - Math.sin(a)*1.6); cam.lookAt(P.x + Math.cos(a)*1.6, P.y + 1.1, P.z - Math.sin(a)*1.6); return; }   // Oliver stands to the left of the dress-up panel
-  if(META.fp){ var pp = -(camPitch - .25)*1.3; cam.position.set(tx, P.y + 1.55 + seat, tz); cam.lookAt(tx - Math.sin(camYaw)*Math.cos(pp), P.y + 1.55 + seat + Math.sin(pp), tz - Math.cos(camYaw)*Math.cos(pp)); }
+  if(META.fp){ var pp = -(camPitch - .25)*1.3; cam.position.set(tx, P.y + 1.55 + seat + bk*1.05, tz); cam.lookAt(tx - Math.sin(camYaw)*Math.cos(pp), P.y + 1.55 + seat + bk*1.05 + Math.sin(pp), tz - Math.cos(camYaw)*Math.cos(pp)); }
   else {
     lookIdle += dt; if(lookIdle > 1.2 && P.spd > 2){ camYaw += angDiff(P.yaw + Math.PI, camYaw)*Math.min(1, dt*(R ? 2.2 : 1.1)); }
-    var dd = R ? 9 : 7, cx = tx + Math.sin(camYaw)*Math.cos(camPitch)*dd, cy = ty + Math.sin(camPitch)*dd, cz = tz + Math.cos(camYaw)*Math.cos(camPitch)*dd, gh = groundAt(cx, cz, cy + 1) + .7; if(cy < gh) cy = gh;
+    var dd = (R ? 9 : 7) + bk*3.4, cx = tx + Math.sin(camYaw)*Math.cos(camPitch)*dd, cy = ty + Math.sin(camPitch)*dd, cz = tz + Math.cos(camYaw)*Math.cos(camPitch)*dd, gh = groundAt(cx, cz, cy + 1) + .7; if(cy < gh) cy = gh;
     if(camSnap){ camPos.set(cx, cy, cz); camSnap = false; } else { camPos.x += (cx - camPos.x)*Math.min(1, dt*12); camPos.y += (cy - camPos.y)*Math.min(1, dt*12); camPos.z += (cz - camPos.z)*Math.min(1, dt*12); }
     cam.position.copy(camPos); cam.lookAt(tx, ty, tz);
   }
   if(shake > 0){ shake -= dt; cam.position.x += (Math.random() - .5)*shake; cam.position.y += (Math.random() - .5)*shake; }
 }
-function toggleRide(){ if(!G.ride){ msg('No ride yet. One shows up in chapter 3!'); return; } if(ST.climb){ msg('No rides on the beanstalk. Hop!'); return; } P.riding = !P.riding; beep(P.riding ? 440 : 330, .15, 'triangle', .05, P.riding ? 660 : 220); if(P.riding){ floatAt(P.x, P.y + 3, P.z, (G.rname || W_('ride', G.ride).n) + '!', '#8af0d8'); } }
+function toggleRide(){ if(BE.on){ msg('The Story Beast is too big to ride. Shrink back first!'); return; } if(!G.ride){ msg('No ride yet. One shows up in chapter 3!'); return; } if(ST.climb){ msg('No rides on the beanstalk. Hop!'); return; } P.riding = !P.riding; beep(P.riding ? 440 : 330, .15, 'triangle', .05, P.riding ? 660 : 220); if(P.riding){ floatAt(P.x, P.y + 3, P.z, (G.rname || W_('ride', G.ride).n) + '!', '#8af0d8'); } }
 
 // ---------- weapons: every THING swings its own way ----------
 var BARE = {kind:'swing', dmg:.7, reach:2.2, arc:.9, cd:.4};
 function nearestFoe(x, z, range, cone, yaw){ var b = null, bd = 1e9; ents.forEach(function(e){ if(e.gone || e.friendly || e.calm || e.state === 'leave') return; var dx = e.x - x, dz = e.z - z, d = Math.hypot(dx, dz) - e.h*.3; if(d > range) return; if(cone !== undefined && d > 1.2 && Math.abs(angDiff(Math.atan2(dx, dz), yaw)) > cone) return; if(d < bd){ bd = d; b = e; } }); return b; }
 function doAttack(){
+  if(BE.on){ beastPound(); return; }
   var w = (G.weapon && THING[G.weapon]) || BARE, reach = w.reach*(1 + G.buff.reach)*(feel() === 'giant' ? 1.5 : 1), e;
   P.atkCd = w.cd; P.atk = .3;
   // turn to face the nearest creature so swings land
@@ -300,7 +304,7 @@ function stomp(e){ var r = 3 + e.s*1.6; ringFx(e.x, e.y, e.z, r, .5, 0xffe08a); 
 function strike(e, tx, tz, isP, ally){ // the hit at the end of a wind-up
   var reach = 1.4 + e.h*.5; e.solid = 1.6;
   if(e.f.stomp && !e.boss) stomp(e);
-  if(isP){ if(dist(e.x, e.z, P.x, P.z) < reach + .9 && Math.abs(P.y - e.y) < e.h + 1.5){ hurtPlayer(e.dmg, e.x, e.z, e.K.heavy ? 12 : 7); if(e.f.ice !== undefined || e.f.slide) P.chill = 2.5; if(e.f.polite) sayE(e, 'So sorry!'); if(e.kind === 'goblin' && G.coins > 0){ var n = Math.min(3, G.coins); G.coins -= n; e.loot = (e.loot || 0) + n; sayE(e, 'Mine! (' + n + ' coins)', '#ffd84a'); } } }
+  if(isP){ if(dist(e.x, e.z, P.x, P.z) < reach + .9 && Math.abs(P.y - e.y) < e.h + 1.5){ hurtPlayer(e.dmg, e.x, e.z, e.K.heavy ? 12 : 7); if(e.f.ice !== undefined || e.f.slide) P.chill = 2.5; if(e.f.polite) sayE(e, 'So sorry!'); if(e.kind === 'goblin' && G.coins > 0 && !BE.on){ var n = Math.min(3, G.coins); G.coins -= n; e.loot = (e.loot || 0) + n; sayE(e, 'Mine! (' + n + ' coins)', '#ffd84a'); } } }
   else if(ally && !ally.gone && dist(e.x, e.z, ally.x, ally.z) < reach + 1){ ally.hp -= e.dmg; ally.flash = .15; if(ally.hp <= 0){ sayE(ally, 'I will be back!'); goneE(ally, 'tired'); } }
 }
 function updEnt(e, dt){
@@ -316,6 +320,7 @@ function updEnt(e, dt){
   if(e.state === 'leave'){ var ax = e.x - P.x, az = e.z - P.z, al = Math.hypot(ax, az) || 1; e.hx = ax/al; e.hz = az/al; e.x += e.hx*e.spd*1.5*dt; e.z += e.hz*e.spd*1.5*dt; if(e.y <= gy + .05) e.vy = 6; e.fade -= dt; if(e.fade <= 0) goneE(e, 'charm'); return; }
   e.vx *= Math.max(0, 1 - dt*(f.slide ? 1.5 : 6)); e.vz *= Math.max(0, 1 - dt*(f.slide ? 1.5 : 6));
   if(e.stun > 0){ e.stun -= dt; moveE(e, e.vx*dt, e.vz*dt); return; }
+  if(e.scare > 0){ beastScared(e, dt, gy); return; }   // Smash Mode: the Story Beast roared
   // who is it after?
   var tx = P.x, tz = P.z, isP = true, ally = null, lure = null;
   if(e.friendly){ var foe = nearestFoe(e.x, e.z, 26); isP = false; if(foe){ tx = foe.x; tz = foe.z; ally = foe; } else if(dist(e.x, e.z, P.x, P.z) < 5){ e.state = 'idle'; return; } }
@@ -428,7 +433,7 @@ function updStory(dt){
 }
 function nextStepSoon(){ nextStep(); }
 function chapterEnd(){ var n = ST.ch; running = true; paused = true; SFX.win(); if(n >= G.maxCh && n < 12) G.maxCh = n + 1; G.ch = Math.min(12, n + 1); G.step = 0; G.pos = null; lsSet('save', G); lsSet('meta', META); showStoryPage(n, true); }
-function clearWorld(){ ents.forEach(function(e){ if(!e.gone){ e.onGone = null; e.gone = true; removeSprites(e); } }); ents = []; BOSS = null; shots.forEach(function(s){ scene.remove(s.m); }); shots = []; zones.forEach(function(z){ scene.remove(z.m); if(z.spr) scene.remove(z.spr); }); zones = []; clearItems(); clearTargets();
+function clearWorld(){ beastClear(); ents.forEach(function(e){ if(!e.gone){ e.onGone = null; e.gone = true; removeSprites(e); } }); ents = []; BOSS = null; shots.forEach(function(s){ scene.remove(s.m); }); shots = []; zones.forEach(function(z){ scene.remove(z.m); if(z.spr) scene.remove(z.spr); }); zones = []; clearItems(); clearTargets();
   for(var i = things.length - 1; i >= 0; i--) if(things[i].tag){ removeThing(things[i]); } floats = []; ST.meter = null; ST.hot = null; ST.timer = null; if(window.TCOLL){ TCOLL.forEach(dropSolid); TCOLL.length = 0; } EXTRA.forEach(function(m){ scene.remove(m); figFree(m); }); EXTRA = []; beanLeaves.forEach(function(p){ p.r = 2.7; p.off = false; p.bouncy = false; p.icy = false; p.mesh.scale.set(5.4, .3, 5.4); p.mesh.visible = true; p.mesh.material = C(0x6ac84a); }); pedestals.forEach(function(p){ lightStone(p, true); }); }
 var EXTRA = [];   // extra models a chapter adds, removed when the chapter is left
 function extra(m){ EXTRA.push(m); scene.add(m); return m; }

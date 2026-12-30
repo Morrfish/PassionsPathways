@@ -25,14 +25,19 @@
   KG.has = function (name) { return !!KG.HAVE[name]; };
   KG.src = function (name) { return name + ".webp?v=7"; };
   KG.img = function (name, cls, alt) {
-    if (!KG.has(name)) { var s = KG.el("span", "noimg " + (cls || "")); s.textContent = alt || ""; return s; }
-    var i = new Image(); i.src = KG.src(name); i.alt = alt || ""; i.draggable = false; if (cls) i.className = cls; return i;
+    var art = !KG.has(name) && KG.art ? KG.art(name) : null;          // a stand-in drawn with code (js/smash.js)
+    if (!KG.has(name) && !art) { var s = KG.el("span", "noimg " + (cls || "")); s.textContent = alt || ""; return s; }
+    var i = new Image(); i.src = art || KG.src(name); i.alt = alt || ""; i.draggable = false; if (cls) i.className = cls; return i;
   };
   KG.imgHTML = function (name, cls, alt) {
-    if (!KG.has(name)) return '<span class="noimg ' + (cls || "") + '">' + (alt || "") + "</span>";
-    return '<img draggable="false" class="' + (cls || "") + '" alt="' + (alt || "") + '" src="' + KG.src(name) + '">';
+    var art = !KG.has(name) && KG.art ? KG.art(name) : null;
+    if (!KG.has(name) && !art) return '<span class="noimg ' + (cls || "") + '">' + (alt || "") + "</span>";
+    return '<img draggable="false" class="' + (cls || "") + '" alt="' + (alt || "") + '" src="' + (art || KG.src(name)) + '">';
   };
-  KG.bg = function (el, name) { if (KG.has(name)) el.style.backgroundImage = "url(" + KG.src(name) + ")"; else el.style.backgroundImage = ""; };
+  KG.bg = function (el, name) {
+    var art = !KG.has(name) && KG.art ? KG.art(name) : null;
+    if (KG.has(name)) el.style.backgroundImage = "url(" + KG.src(name) + ")"; else el.style.backgroundImage = art ? "url(" + art + ")" : "";
+  };
   // a picture for a 3D thing: from the text pack when opened from the disk, else the .webp file
   KG.texURL = function (name) {
     if (!KG.has(name)) return null;
@@ -47,7 +52,8 @@
     picks: 0, fans: 0, best: {}, seen: {}, chars: { karah: 1 }, char: "karah",
     basses: { 0: 1 }, bass: 0, outfits: { 0: 1 }, outfit: 0, hairs: { 0: 1 }, hair: 0, skins: { 0: 1 }, skin: 0, fx: {},
     diff: 0, nofail: false, speed: 1, calib: 0, padDelay: 0, sound: true, vol: 0.9, pad: "pad", band: 0, jams: [], venue: 0,
-    bandBest: {}, bandLast: {}       // Band Mode: band stars for each song (kept apart from the solo stars), and what each seat picked last
+    bandBest: {}, bandLast: {},      // Band Mode: band stars for each song (kept apart from the solo stars), and what each seat picked last
+    smash: {}                        // Smash Mode (js/smash.js): seen (the "unlocked" banner was shown), skin (the Smash Guitar is on)
   };
   KG.save = JSON.parse(JSON.stringify(DEF));
   KG.loadSave = function () {

@@ -125,6 +125,9 @@
     tom: function (t, v, e) { blip(t, (e.f || 120) * 1.5, e.f || 120, 0.2, v * 0.8, "sine"); },
     cow: function (t, v) { blip(t, 800, 780, 0.09, v * 0.25, "square"); blip(t, 540, 530, 0.09, v * 0.2, "square"); },
     clap: function (t, v) { nz(t, 0.12, "bandpass", 1400, 1.2, v * 0.8); },
+    // the Smash Hits album: a crowd of hands, and a giant foot on the floor
+    claps: function (t, v) { nz(t, 0.05, "bandpass", 1300, 1.4, v * 0.5); nz(t + 0.013, 0.05, "bandpass", 1700, 1.4, v * 0.5); nz(t + 0.027, 0.16, "bandpass", 1500, 1, v * 0.75); },
+    stomp: function (t, v) { blip(t, 130, 34, 0.36, v * 1.05, "sine"); blip(t, 64, 30, 0.3, v * 0.5, "triangle"); nz(t, 0.09, "lowpass", 420, 1, v * 0.55); },
     stick: function (t, v) { blip(t, 1800, 1500, 0.04, v * 0.5, "square"); }
   };
 

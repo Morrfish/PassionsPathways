@@ -48,6 +48,7 @@
     pad.addEventListener('pointermove', mv); pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up);
     function hold(id, key, tap){ var b = $(id); b.addEventListener('pointerdown', function(e){ touchIn[key] = true; b.classList.add('on'); if(tap) touchIn.itemTap = true; try{ b.setPointerCapture(e.pointerId); }catch(err){} e.preventDefault(); FK.audio(); }); var off = function(){ touchIn[key] = false; touchIn[key + 'Off'] = performance.now(); b.classList.remove('on'); }; b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); }
     hold('tDrift', 'drift'); hold('tBrake', 'brake'); hold('tGas', 'gas'); hold('tLook', 'look');
+    (function(){ var sb = $('tSmash'); if(!sb) return; sb.addEventListener('pointerdown', function(e){ touchIn.hornTap = true; sb.classList.add('on'); e.preventDefault(); FK.audio(); }); var so = function(){ sb.classList.remove('on'); }; sb.addEventListener('pointerup', so); sb.addEventListener('pointercancel', so); sb.addEventListener('pointerleave', so); })();
     // the ITEM button: a tap uses the item the usual way; slide the thumb up (ahead) or down (behind) and let go to pick
     (function(){
       var b = $('tItem'), ip = null, y0 = 0;
@@ -82,7 +83,7 @@
     var look = 0, back = 0, fwd = 0, force = 0;   // look: see behind while held. back / fwd: which way the item goes if one is used now. force: this press says the way itself
     var k1 = d === 'solo' || d === 'kb' || d === 'kb1', k2 = d === 'solo' || d === 'kb' || d === 'kb2';
     if(k1){ L |= keys.KeyA; R |= keys.KeyD; gas |= keys.KeyW; brake |= keys.KeyS; drift |= keys.ShiftLeft || (d !== 'kb1' && keys.Space); item |= pressed.KeyE || pressed.KeyQ; horn |= pressed.KeyH && d !== 'kb2'; if(pressed.KeyQ) force = 1; back |= keys.KeyS; look |= keys.KeyR || (d !== 'kb2' && keys.KeyC); }   // Q: use the item AHEAD (a lobbed puddle); S held: behind
-    if(k2){ L |= keys.ArrowLeft; R |= keys.ArrowRight; gas |= keys.ArrowUp; brake |= keys.ArrowDown; drift |= keys.ShiftRight || keys.Slash || (d !== 'kb2' && keys.KeyZ); item |= pressed.Enter || pressed.Period || (d !== 'kb2' && pressed.KeyX); if(pressed.Period) force = 1; back |= keys.ArrowDown; look |= keys.KeyL || keys.Comma; }   // full stop: use the item AHEAD; down arrow held: behind
+    if(k2){ L |= keys.ArrowLeft; R |= keys.ArrowRight; gas |= keys.ArrowUp; brake |= keys.ArrowDown; drift |= keys.ShiftRight || keys.Slash || (d !== 'kb2' && keys.KeyZ); item |= pressed.Enter || pressed.Period || (d !== 'kb2' && pressed.KeyX); if(pressed.Period) force = 1; back |= keys.ArrowDown; look |= keys.KeyL || keys.Comma; horn |= pressed.KeyM; }   // full stop: use the item AHEAD; down arrow held: behind
     var gi = d === 'solo' ? 0 : d.slice(0, 2) === 'gp' ? parseInt(d.slice(2), 10) : -1, p = gi >= 0 ? (d === 'solo' && window.MackPad ? MackPad.lastPad() : padN(gi)) : null;   // one player: whichever controller (or phone) was used last
     if(p){
       var ax = p.axes[0] || 0; if(Math.abs(ax) > 0.16) analog = clamp((Math.abs(ax) - 0.16)/0.8, 0, 1)*(ax > 0 ? 1 : -1);
@@ -98,6 +99,7 @@
       drift |= touchIn.drift; brake |= touchIn.brake; gas |= touchIn.gas; look |= touchIn.look; if(touchIn.dir > 0) fwd = 1; else if(touchIn.dir < 0) back = 1;
     }
     if(d === 'solo' && touchIn.itemTap){ item = 1; if(touchIn.tapDir) force = touchIn.tapDir; touchIn.itemTap = false; touchIn.tapDir = 0; }   // the ITEM button, or a tap on the item slot
+    if(d === 'solo' && touchIn.hornTap){ horn = 1; touchIn.hornTap = false; }   // the SMASH button (only there for the Smash Truck)
     if(d === 'solo' && A.opts.autogas && !brake) gas = 1;
     var target = analog != null ? analog : (R ? 1 : 0) - (L ? 1 : 0);
     if(analog != null) inp.steer = target; else { var rate = (target === 0 ? 9 : 5.5)*dt; inp.steer += clamp(target - inp.steer, -rate, rate); }
@@ -171,7 +173,26 @@
     hud.style.display = 'block'; $('pauseB').style.display = 'block';
     var touchOn = FK.touch && G.humans.length === 1; touchIn.on = touchOn; touchIn.itemTap = false; touchIn.tapDir = 0; touchIn.dir = 0; touchIn.look = false; $('touch').style.display = touchOn ? 'block' : 'none'; hud.classList.toggle('th', touchOn);
     $('tGas').style.display = A.opts.autogas ? 'none' : 'block';
+    // Smash Truck: its own touch button, and a line at the start saying which buttons do what
+    if($('tSmash')) $('tSmash').style.display = touchOn && G.humans[0].smash ? 'block' : 'none'; touchIn.hornTap = false;
+    A.views.forEach(function(v, i){ if(!v.kart.smash) return; var kb = smashKey(v, touchOn); G.msgs.push({h:i, text:'Smash Truck! ' + (touchOn ? 'Tap ITEM for turbo, tap SMASH to pound.' : kb[1] + ': turbo any time. ' + kb[0] + ': SMASH!'), cls:'good'}); });
     resize();
+  }
+  // which buttons the Smash Truck's ground pound and turbo are on, for this player's controls: [smash, turbo]
+  function smashKey(v, touchOn){
+    var d = v.dev, phone = document.documentElement.classList.contains('mackpad-active');
+    if(d === 'kb2') return ['M', 'Enter']; if(d === 'kb' || d === 'kb1') return ['H', 'E'];
+    if(d === 'solo' && !A.padMode && !phone) return touchOn ? ['SMASH', 'ITEM'] : ['H', 'E'];
+    return phone ? ['Horn', 'Item'] : ['D-pad up', 'X'];
+  }
+  var turboPic = null;
+  function turboSrc(){   // the picture in the Smash Truck's empty item slot: a green bolt on purple (unlimited turbo)
+    if(turboPic) return turboPic;
+    var c = document.createElement('canvas'); c.width = c.height = 128; var x = c.getContext('2d'), g = x.createRadialGradient(64, 56, 8, 64, 64, 62);
+    g.addColorStop(0, '#a56bff'); g.addColorStop(1, '#4a17b8'); x.fillStyle = g; x.beginPath(); x.arc(64, 64, 58, 0, 7); x.fill(); x.lineWidth = 7; x.strokeStyle = '#3ddc4a'; x.stroke();
+    x.beginPath(); [[74, 12], [34, 70], [60, 70], [48, 116], [96, 52], [68, 52]].forEach(function(p, i){ if(i) x.lineTo(p[0], p[1]); else x.moveTo(p[0], p[1]); }); x.closePath();
+    x.fillStyle = '#b6f03c'; x.fill(); x.lineWidth = 5; x.lineJoin = 'round'; x.strokeStyle = '#1e0c40'; x.stroke();
+    return (turboPic = c.toDataURL());
   }
   function set(v, key, val, fn){ if(v.c[key] !== val){ v.c[key] = val; fn(val); } }
   var faceCache = {}, FACEV = {oliver:3};   // FACEV: bump a racer's number when their portrait or reaction files are redrawn, so browsers fetch the new ones
@@ -221,8 +242,8 @@
     else { lapTxt = 'Lap ' + Math.min(G.laps, Math.max(1, k.lap + 1)) + '/' + G.laps; if(G.mode === 'tt') lapTxt += '<small>' + FK.fmtTime(k.finished ? k.ftime : G.time).slice(0, -1) + (G.cfg.ghost ? ' &middot; best ' + FK.fmtTime(G.cfg.ghost.t) : '') + '</small>'; }
     set(v, 'lap', lapTxt, function(t){ v.lap.innerHTML = t; });
     // item slot
-    var it = k.roll > 0 ? 'roll' + Math.floor(G.wt*12) % 12 : k.item || '';
-    set(v, 'it', it, function(t){ if(!t){ v.itemImg.style.display = 'none'; v.itemT.textContent = ''; } else { v.itemImg.style.display = 'block'; v.itemImg.src = k.roll > 0 ? itemSrc(k, ICONS[Math.floor(G.wt*12) % ICONS.length]) : itemSrc(k, k.item); if(k.roll <= 0){ v.itemT.textContent = k.item === 'special' ? k.R.sp : FK.ITEMS[k.item].n; v.itemTT = 2.5; } else v.itemT.textContent = ''; } });
+    var it = k.roll > 0 ? 'roll' + Math.floor(G.wt*12) % 12 : k.item || (k.smash && !k.finished && !k.out ? 'turbo' : '');
+    set(v, 'it', it, function(t){ if(!t){ v.itemImg.style.display = 'none'; v.itemT.textContent = ''; } else if(t === 'turbo'){ v.itemImg.style.display = 'block'; v.itemImg.src = turboSrc(); v.itemT.textContent = 'Turbo'; v.itemTT = 2.5; } else { v.itemImg.style.display = 'block'; v.itemImg.src = k.roll > 0 ? itemSrc(k, ICONS[Math.floor(G.wt*12) % ICONS.length]) : itemSrc(k, k.item); if(k.roll <= 0){ v.itemT.textContent = k.item === 'special' ? k.R.sp : FK.ITEMS[k.item].n; v.itemTT = 2.5; } else v.itemT.textContent = ''; } });
     if(v.itemTT > 0){ v.itemTT -= dt; if(v.itemTT <= 0) v.itemT.textContent = ''; }
     // which way the item will go right now: an arrow on the slot, only for the items that can go two ways
     var two = k.item && k.roll <= 0 && !k.finished ? FK.itemDirs(k, k.item) : '', way = !two ? 0 : (k.inp.dir || (k.inp.look ? -1 : 0)) || (two === 'f' ? 1 : -1);
@@ -231,6 +252,11 @@
     set(v, 'itn', k.itemN > 1 ? k.itemN : 0, function(n){ v.itemN.style.display = n ? 'block' : 'none'; v.itemN.textContent = 'x' + n; });
     set(v, 'mud', k.mud > 0 ? k.mudKind : '', function(m){ v.mud.style.display = m ? 'block' : 'none'; v.mud.className = 'mud' + (m === 'glitter' ? ' glit' : ''); });
     if(k.mud > 0) v.mud.style.opacity = Math.min(0.93, k.mud/1.2);
+    if(k.smash){   // the ground pound: which button, and whether it is ready
+      var sk = touchIn.on ? '' : smashKey(v, false)[0], ready = !(k.smashCd > 0) && !k.finished && !k.out;
+      set(v, 'smk', sk, function(t){ v.extra.className = 'extra smashp'; v.extra.style.display = t ? 'block' : 'none'; v.extra.innerHTML = t ? '<b>SMASH</b> ' + t : ''; });
+      set(v, 'smr', ready, function(r){ v.extra.classList.toggle('cool', !r); if(touchIn.on && $('tSmash')) $('tSmash').classList.toggle('cool', !r); });
+    }
     set(v, 'wrong', k.wrong > 1.2, function(w){ v.wrong.style.display = w ? 'block' : 'none'; });
     // big text: countdown, finish, out
     var big = '';
@@ -281,6 +307,7 @@
     else { var want = t.h + (t.drift ? -t.drift.dir*0.18 : 0); if(t.finished && !G.battle){ v.orbit = Math.min(Math.PI*0.86, v.orbit + dt*1.2); } else v.orbit = 0; if(t.spin > 0) want = v.camH - v.orbit; v.camH += wrapA(want + v.orbit - v.camH)*Math.min(1, (t.finished ? 3 : 6.5)*dt); vF.set(Math.sin(v.camH), 0, Math.cos(v.camH)); vU.set(0, 1, 0); }
     v.F.lerp(vF, t.rail || v.wasRail ? a : 1).normalize(); v.U.lerp(vU, a).normalize(); v.wasRail = t.rail ? 0.6 : Math.max(0, (v.wasRail || 0) - dt);
     var sc = 0.75 + 0.25*t.scale, dist = 7.6*sc*(v.cam.aspect < 1 ? 1.15 : 1), hgt = 3.3*sc;
+    var tall = t.model && t.model.info.big ? 1 : 0; if(tall){ dist += 1.4*sc; hgt += 0.8*sc; }   // the Smash Truck is tall: the camera sits a little further back and higher
     // look behind: while the button is held the camera sits in front of the kart and faces back at the chasers. A cut,
     // not a swing (a camera whipping round is what makes people queasy), softened by a very short push-in.
     var lk = (k === t && k.inp.look && !k.finished && !k.out && G.state !== 'done' && G.state !== 'end') ? 1 : 0, sgn = lk ? -1 : 1;
@@ -301,7 +328,7 @@
       }
     }
     if(G.shake > 0 && !FK.reduced && k === t){ v.cam.position.x += (Math.random() - 0.5)*G.shake*0.8; v.cam.position.y += (Math.random() - 0.5)*G.shake*0.8; }
-    vL.copy(vP).addScaledVector(v.F, 5*sgn).addScaledVector(v.U, lk ? 1.2 : 1.5);
+    vL.copy(vP).addScaledVector(v.F, 5*sgn).addScaledVector(v.U, (lk ? 1.2 : 1.5) + tall*0.6);
     v.cam.up.copy(v.U);
     if(lk && t.rail){ var rq = G.tr.at(t.s + dist, t.d, hgt*0.8, tq); v.cam.position.copy(rq.p); v.cam.up.copy(rq.u); vL.copy(vP).addScaledVector(v.U, 1); }   // on the loop-the-loop the road bends up ahead: ride the camera along the road itself so it cannot cut through it
     v.cam.lookAt(vL);

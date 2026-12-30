@@ -10,7 +10,11 @@
   var profs = FK.load('profiles', null) || ['felix', 'oliver', 'eli', 'karah'].map(function(id){ return {racer:id, looks:{}}; });
   function saveProfs(){ FK.save('profiles', profs); }
   function look(p, id){ var P = profs[p], R = FK.racer(id || P.racer), L = P.looks[R.id]; if(!L) L = P.looks[R.id] = {suit:R.suit, hat:R.hat || 0, kart:R.kart, wheels:0, paint:R.paint, pattern:0, sticker:0, trail:'#ffd23a', horn:0, glasses:0, dance:FK.danceOf(R.id)}; if(L.glasses == null) L.glasses = 0; if(L.dance == null) L.dance = FK.danceOf(R.id); return L; }
-  M.profile = function(p){ var L = look(p), o = {racer:profs[p].racer}; for(var k in L) o[k] = L[k]; return o; };
+  M.profile = function(p){
+    var L = look(p), o = {racer:profs[p].racer}; for(var k in L) o[k] = L[k];
+    if(!FK.smashOn()){ var SM = FK.SMASH; if(o.kart === SM.kart) o.kart = FK.racer(o.racer).kart; if(o.wheels === SM.wheel) o.wheels = 0; if(o.pattern === SM.pattern) o.pattern = 0; if(o.sticker === SM.sticker) o.sticker = 0; }   // Smash Mode parts are only worn while Smash Mode is on (the save keeps them)
+    return o;
+  };
   function unlockedN(){ if(FK.debug && q.has('unlock')) return 99; var t = FK.load('tokens', {}), c = FK.load('cups', {}), n = 0, k; for(k in t) n++; for(k in c) if(c[k].place === 1) n += 2; return n; }
   function locked(kind, i){ for(var j = 0; j < FK.LOCKS.length; j++) if(FK.LOCKS[j][0] === kind && FK.LOCKS[j][1] === i) return j >= unlockedN(); return false; }
   function pic(name, word){ return FK.pic('sprites/' + name, word); }
@@ -82,12 +86,13 @@
     garage.querySelector('#gname').innerHTML = (from === 'title' ? '<span style="color:' + FK.PCOL[p] + '">Player ' + (p + 1) + '</span> &middot; ' : '') + R.name;
     var hintNext = '';
     function redo(){ saveProfs(); A.preview.set(M.profile(p)); hint.textContent = hintNext; hintNext = ''; }
-    function opts(titleText, n, cur, cell, pick, kind, cls){
+    function opts(titleText, n, cur, cell, pick, kind, cls, smashAt){   // smashAt(i): is choice i a Smash Mode part? (it gets a SMASH tag)
       el('h3', '', titleText, body); var g = el('div', 'opts', null, body);
-      for(var i = 0; i < n; i++)(function(i){ var lk = kind && locked(kind, i), b = btn(cell(i), 'opt ' + (cls || '') + (i === cur() ? ' sel' : '') + (lk ? ' lock' : ''), function(){ if(lk){ hint.textContent = 'Locked! Find hidden tokens on the tracks or win a cup to open it.'; return; } pick(i); Array.prototype.forEach.call(g.children, function(c){ c.classList.remove('sel'); }); b.classList.add('sel'); hint.textContent = ''; redo(); }, g); if(!b.textContent.trim() && !b.querySelector('img[alt]:not([alt=""])')) { var ri = b.querySelector('[role="img"][aria-label]'); b.setAttribute('aria-label', ri ? ri.getAttribute('aria-label') : titleText + ' ' + (i + 1)); } })(i);
+      for(var i = 0; i < n; i++)(function(i){ var lk = kind && locked(kind, i), b = btn(cell(i), 'opt ' + (cls || '') + (i === cur() ? ' sel' : '') + (lk ? ' lock' : '') + (smashAt && smashAt(i) ? ' smash' : ''), function(){ if(lk){ hint.textContent = 'Locked! Find hidden tokens on the tracks or win a cup to open it.'; return; } pick(i); Array.prototype.forEach.call(g.children, function(c){ c.classList.remove('sel'); }); b.classList.add('sel'); hint.textContent = ''; redo(); }, g); if(!b.textContent.trim() && !b.querySelector('img[alt]:not([alt=""])')) { var ri = b.querySelector('[role="img"][aria-label]'); b.setAttribute('aria-label', ri ? ri.getAttribute('aria-label') : titleText + ' ' + (i + 1)); } })(i);
     }
     function sw(c){ return '<span style="display:block;width:100%;height:100%;border-radius:.3em;background:' + c + '"></span>'; }
     function fill(){
+      var SM = FK.SMASH, smOn = FK.smashOn();
       body.innerHTML = ''; hint.textContent = ''; Array.prototype.forEach.call(tabs.children, function(c, i){ c.classList.toggle('sel', i === gTab); });
       if(gTab === 0){
         if(from === 'title'){ el('h3', '', 'Who is driving', body); var g = el('div', 'opts', null, body); g.style.gridTemplateColumns = 'repeat(8,1fr)'; FK.RACERS.forEach(function(r){ btn(faceImg(r.id), 'opt' + (r.id === P.racer ? ' sel' : ''), function(){ P.racer = r.id; saveProfs(); openGarage(from); }, g).setAttribute('aria-label', r.name); }); }
@@ -96,15 +101,19 @@
         opts('Glasses', FK.GLASSES.length, function(){ return L.glasses; }, function(i){ return FK.GLASSES[i]; }, function(i){ L.glasses = i; }, null, 'sw');
         opts('Victory dance', FK.DANCES.length, function(){ return L.dance; }, function(i){ return FK.DANCES[i]; }, function(i){ L.dance = i; hintNext = 'You will see it when you win!'; }, null, 'sw');
       } else if(gTab === 1){
-        opts('Kart', FK.KARTS.length, function(){ return L.kart; }, function(i){ return '<img alt="' + FK.KARTS[i] + '" src="' + kartPic(i) + '">'; }, function(i){ L.kart = i; hintNext = FK.KARTS[i]; }, 'kart', 'kt');
-        opts('Wheels', FK.WHEELS.length, function(){ return L.wheels; }, function(i){ return FK.HAVE['sprites/wheel-' + i] ? '<img alt="' + FK.WHEELS[i].n + '" src="sprites/wheel-' + i + '.webp">' : FK.WHEELS[i].n; }, function(i){ L.wheels = i; hintNext = FK.WHEELS[i].n; }, 'wheel', FK.HAVE['sprites/wheel-0'] ? 'wh' : '');
+        // the Smash Truck (kart 12) and the Smash Monster wheels (8) are on the end of the lists, only in Smash Mode
+        opts('Kart', smOn ? SM.kart + 1 : SM.kart, function(){ return L.kart; }, function(i){ return '<img alt="' + FK.KARTS[i] + '" src="' + kartPic(i) + '">'; }, function(i){ L.kart = i; hintNext = i === SM.kart ? 'Smash Truck: unlimited turbo and the SMASH ground pound. Its race times are not kept as records.' : FK.KARTS[i]; }, 'kart', 'kt', function(i){ return i === SM.kart; });
+        opts('Wheels', smOn ? SM.wheel + 1 : SM.wheel, function(){ return L.wheels; }, function(i){ var wp = i === SM.wheel ? (FK.HAVE['tex/wheel-icon-smash'] ? 'tex/wheel-icon-smash.webp' : '') : FK.HAVE['sprites/wheel-' + i] ? 'sprites/wheel-' + i + '.webp' : ''; return wp ? '<img alt="' + FK.WHEELS[i].n + '" src="' + wp + '">' : FK.WHEELS[i].n; }, function(i){ L.wheels = i; hintNext = FK.WHEELS[i].n; }, 'wheel', FK.HAVE['sprites/wheel-0'] ? 'wh' : '', function(i){ return i === SM.wheel; });
       } else {
         opts('Paint', FK.PAINTS.length, function(){ return FK.PAINTS.indexOf(L.paint); }, function(i){ return sw(FK.PAINTS[i]); }, function(i){ L.paint = FK.PAINTS[i]; }, null, 'sw');
         // patterns 3 and up are painted pictures (tex/kart-paint-<n>.webp), shown when those exist
-        var nPat = FK.patternCount();
-        opts('Pattern', nPat, function(){ return L.pattern < nPat ? L.pattern : 0; }, function(i){ return i < 3 ? FK.PATTERNS[i] : '<span role="img" aria-label="' + FK.PATTERNS[i] + '" title="' + FK.PATTERNS[i] + '" style="display:block;width:100%;height:100%;border-radius:.3em;background:url(tex/kart-paint-' + (i - 3) + '.webp) center/150% auto"></span>'; }, function(i){ L.pattern = i; hintNext = i < 3 ? '' : FK.PATTERNS[i] + (FK.PAINTPAT[i - 3][0] < 0.2 ? ': it takes your paint color' : ''); }, null, 'sw');
+        // pats / stks: the pattern and sticker numbers on offer, in order (the Smash ones last, only in Smash Mode)
+        var nPat = FK.patternCount(), pats = [], stks = [], li;
+        for(li = 0; li < nPat; li++) pats.push(li); if(smOn && FK.HAVE['tex/kart-paint-' + (SM.pattern - 3)]) pats.push(SM.pattern);
+        opts('Pattern', pats.length, function(){ return Math.max(0, pats.indexOf(L.pattern)); }, function(j){ var i = pats[j]; return i < 3 ? FK.PATTERNS[i] : '<span role="img" aria-label="' + FK.PATTERNS[i] + '" title="' + FK.PATTERNS[i] + '" style="display:block;width:100%;height:100%;border-radius:.3em;background:url(tex/kart-paint-' + (i - 3) + '.webp) center/150% auto"></span>'; }, function(j){ var i = pats[j]; L.pattern = i; hintNext = i < 3 ? '' : FK.PATTERNS[i] + (FK.PAINTPAT[i - 3][0] < 0.2 ? ': it takes your paint color' : ''); }, null, 'sw', function(j){ return pats[j] === SM.pattern; });
         var nSt = FK.STICKERS.length, decals = FK.HAVE['tex/kart-decals'] ? 16 : 0;   // 16 more choices when tex/kart-decals.webp (a 4 x 4 sheet) exists
-        opts('Sticker', nSt + decals, function(){ return L.sticker < nSt + decals ? L.sticker : 0; }, function(i){ if(i >= nSt){ var d = i - nSt; return '<span role="img" aria-label="Decal ' + (d + 1) + '" style="display:block;width:100%;height:100%;background:url(tex/kart-decals.webp) ' + (d % 4)*100/3 + '% ' + Math.floor(d/4)*100/3 + '% / 400% 400% no-repeat"></span>'; } return i ? '<img alt="' + FK.STICKERS[i] + '" src="' + pic('sticker-' + i, FK.STICKERS[i]) + '">' : 'None'; }, function(i){ L.sticker = i; });
+        for(li = 0; li < nSt + decals; li++) stks.push(li); if(smOn && FK.HAVE['tex/sticker-smash']) stks.push(SM.sticker);
+        opts('Sticker', stks.length, function(){ return Math.max(0, stks.indexOf(L.sticker)); }, function(j){ var i = stks[j]; if(i === SM.sticker) return '<img alt="Smash" src="tex/sticker-smash.webp">'; if(i >= nSt){ var d = i - nSt; return '<span role="img" aria-label="Decal ' + (d + 1) + '" style="display:block;width:100%;height:100%;background:url(tex/kart-decals.webp) ' + (d % 4)*100/3 + '% ' + Math.floor(d/4)*100/3 + '% / 400% 400% no-repeat"></span>'; } return i ? '<img alt="' + FK.STICKERS[i] + '" src="' + pic('sticker-' + i, FK.STICKERS[i]) + '">' : 'None'; }, function(j){ L.sticker = stks[j]; }, null, '', function(j){ return stks[j] === SM.sticker; });
         opts('Boost flame', FK.TRAILS.length, function(){ return FK.TRAILS.indexOf(L.trail); }, function(i){ return sw(FK.TRAILS[i]); }, function(i){ L.trail = FK.TRAILS[i]; }, null, 'sw');
         opts('Horn', FK.HORNS.length, function(){ return L.horn; }, function(i){ return FK.HORNS[i]; }, function(i){ L.horn = i; FK.sfx('horn' + i); }, null, 'sw');
       }
@@ -178,7 +187,7 @@
   function gpRace(){
     var gp = S.gp, def = gp.cup.tracks[gp.i]; if(typeof def === 'number') def = FK.TRACKS[def];
     A.start({mode:'gp', def:def, cls:S.cls, mirror:S.mirror, players:players(), field:gp.field, quit:toMenu, onEnd:function(res, G){
-      gp.field = G.field; res.forEach(function(r, i){ r.add = FK.POINTS[i] || 0; gp.pts[r.racer] = (gp.pts[r.racer] || 0) + r.add; r.total = gp.pts[r.racer]; });
+      gp.field = G.field; if(G.usedSmash) gp.smash = true; res.forEach(function(r, i){ r.add = FK.POINTS[i] || 0; gp.pts[r.racer] = (gp.pts[r.racer] || 0) + r.add; r.total = gp.pts[r.racer]; });
       saveRecord(res, G); gp.i++;
       var last = gp.i >= gp.cup.tracks.length;
       showResults(res, G, {title:def.name + ' (' + gp.i + ' of ' + gp.cup.tracks.length + ')', next:last ? gpEnd : gpRace, nextLabel:last ? 'Trophy time!' : 'Next race'});
@@ -187,17 +196,18 @@
   function gpEnd(){
     var gp = S.gp, rows = Object.keys(gp.pts).map(function(id){ return {racer:id, name:FK.racer(id).name, total:gp.pts[id], human:-1}; }).sort(function(a, b){ return b.total - a.total; });
     var best = 9; for(var i = 0; i < S.n; i++) rows.forEach(function(r, j){ if(r.racer === profs[i].racer){ r.human = i; best = Math.min(best, j + 1); } });
-    var cups = FK.load('cups', {}), old = cups[gp.cup.id], before = unlockedN(); if(!gp.cup.own && (!old || best < old.place)){ cups[gp.cup.id] = {place:best, cls:S.cls}; FK.save('cups', cups); }   // My Cup wins no trophies or parts
+    var cups = FK.load('cups', {}), old = cups[gp.cup.id], before = unlockedN(); if(!gp.cup.own && (!old || best < old.place || (best === old.place && old.smash && !gp.smash))){ cups[gp.cup.id] = {place:best, cls:S.cls}; if(gp.smash) cups[gp.cup.id].smash = 1; FK.save('cups', cups); }   // a cup raced with the Smash Truck is kept with a Smash tag; the same place without the truck takes the tag off   // My Cup wins no trophies or parts
     A.stop(); FK.sfx(best <= 3 ? 'finish' : 'lose');
     showResults(rows, null, {title:gp.cup.name + ': ' + (best === 1 ? 'You won the cup!' : best <= 3 ? 'On the podium!' : 'Final standings'), img:best <= 3 ? pic(best === 1 && !gp.cup.own ? gp.cup.img : 'medal-' + best, '' + best) : null, final:true, again:function(){ startGP(gp.cup); }});
     if(unlockedN() > before) FK.toast('New kart parts unlocked in the Garage!', 4);
   }
   function saveRecord(res, G){
-    var k = G.humans[0]; if(!k.finished || G.cfg.mirror) return false; var key = G.cfg.def.id + '-' + S.cls, recs = FK.load('records', {}); if(recs[key] && recs[key] <= k.ftime) return false; recs[key] = Math.round(k.ftime*100)/100; FK.save('records', recs); return true;
+    var k = G.humans[0]; if(!k.finished || G.cfg.mirror || k.smash) return false;   // no best times with the Smash Truck (unlimited turbo)
+    var key = G.cfg.def.id + '-' + S.cls, recs = FK.load('records', {}); if(recs[key] && recs[key] <= k.ftime) return false; recs[key] = Math.round(k.ftime*100)/100; FK.save('records', recs); return true;
   }
   function raceDone(res, G){
     var rec = S.mode !== 'ko' && saveRecord(res, G), k = G.humans[0], t;
-    if(S.mode === 'tt'){ if(rec || !G.cfg.ghost){ FK.save('ghost-' + G.cfg.def.id + '-' + S.cls, {t:k.ftime, d:G.rec, prof:k.prof}); } t = 'Time: ' + FK.fmtTime(k.ftime) + (rec ? ' - new best!' : ''); }
+    if(S.mode === 'tt'){ if(!k.smash && (rec || !G.cfg.ghost)){ FK.save('ghost-' + G.cfg.def.id + '-' + S.cls, {t:k.ftime, d:G.rec, prof:k.prof}); } t = 'Time: ' + FK.fmtTime(k.ftime) + (k.smash ? ' (Smash Truck: just for fun, not a record)' : rec ? ' - new best!' : ''); }
     else if(S.mode === 'ko') t = res[0].human >= 0 ? 'Last one driving: ' + (S.n > 1 ? 'Player ' + (res[0].human + 1) : 'you') + '!' : res[0].name + ' wins the Knockout';
     else t = G.cfg.def.name + (rec ? ' - new best time!' : '');
     showResults(res, G, {title:t, again:function(){ startRace(S.def); }});
@@ -237,7 +247,7 @@
     var cups = FK.load('cups', {}), tok = FK.load('tokens', {}), recs = FK.load('records', {}), nt = Object.keys(tok).length;
     troph.innerHTML = '<h2>Trophies</h2><p class="sub">Hidden tokens found: ' + nt + ' of ' + FK.TRACKS.length + ' &middot; Garage parts unlocked: ' + Math.min(FK.LOCKS.length, unlockedN()) + ' of ' + FK.LOCKS.length + '</p>';
     var g = el('div', 'grid', null, troph); g.style.gridTemplateColumns = 'repeat(3,1fr)';
-    FK.CUPS.forEach(function(c){ var b = cups[c.id]; el('div', 'card cup', '<img alt="" src="' + pic(c.img, c.name) + '" style="' + (b && b.place === 1 ? '' : 'filter:brightness(.25)') + '">' + (b && b.place <= 3 ? '<img class="medal" alt="" src="' + pic('medal-' + b.place, '' + b.place) + '">' : '') + '<span class="t">' + c.name + '</span><small>' + (b ? 'Best finish: place ' + b.place + ' on ' + FK.CLASSES[b.cls].n : 'Not raced yet') + '</small>', g); });
+    FK.CUPS.forEach(function(c){ var b = cups[c.id]; el('div', 'card cup', '<img alt="" src="' + pic(c.img, c.name) + '" style="' + (b && b.place === 1 ? '' : 'filter:brightness(.25)') + '">' + (b && b.place <= 3 ? '<img class="medal" alt="" src="' + pic('medal-' + b.place, '' + b.place) + '">' : '') + (b && b.smash ? '<b class="smtag cuptag">SMASH</b>' : '') + '<span class="t">' + c.name + '</span><small>' + (b ? 'Best finish: place ' + b.place + ' on ' + FK.CLASSES[b.cls].n + (b.smash ? ' <b class="smtag">SMASH</b>' : '') : 'Not raced yet') + '</small>', g); });
     var rt = el('div', 'card', null, g); rt.style.cssText = 'grid-column:1/4;padding:.5em .8em;font-size:calc(var(--u)*2.6);line-height:1.5';
     rt.innerHTML = '<b style="color:#ffd23a">Best race times</b> (Easy / Fast / Turbo)<br>' + FK.TRACKS.map(function(t){ return t.name + ': ' + [0, 1, 2].map(function(c){ var r = recs[t.id + '-' + c]; return r ? FK.fmtTime(r) : '-'; }).join(' / ') + (tok[t.id] ? ' &#11088;' : ''); }).join(' &nbsp;&middot;&nbsp; ');
     btn('Back', 'btn alt', function(){ A.show('title'); }, el('div', 'row', null, troph)).setAttribute('data-back', '');
@@ -249,7 +259,7 @@
   var LOOKTIP = 'hold R or C (arrow-key player: L or comma), Back on a controller, or LOOK BACK on a touch screen. An item used while you look back goes behind you.';
   var PAUSETIP = FK.touch ? 'Look back: hold LOOK BACK. Items: slide the ITEM button up to throw ahead, or down to throw behind.' : 'Look back: hold R / C, or L / comma, or Back on a controller. Items: hold Down to throw behind, Q or full stop to lob a puddle ahead.';
   var help = A.addScreen('help', 'dim');
-  help.innerHTML = '<h2>How to play</h2><div id="help"><b>Drive:</b> on a phone the kart drives by itself. Slide the left pad to steer. On a keyboard use the arrow keys or WASD. A controller works too.<br><b>Drift:</b> hold DRIFT in a corner and steer. Sparks turn blue, then orange, then pink. Let go for a boost!<br><b>Items:</b> drive through a star box, then tap the item (keys: E or Enter, controller: X or LB). Each racer also has a special move. A Warp Gate jumps you ahead two places, and a Mini Black Hole drags the leader backwards!<br><b>Throw ahead or behind:</b> ' + WAYTIP + '<br><b>Look back:</b> ' + LOOKTIP + '<br><b>Rocket start:</b> press the gas just as the countdown shows 1.<br><b>More players:</b> pick 2 to 4 players. Controllers first, then the keyboard: WASD + Left Shift + E, and arrows + Right Shift + Enter.<br><b>Look for:</b> one hidden gold token on every track. Tokens and cups unlock new kart parts.<br><b>Pause:</b> the II button, Esc, or Start.</div>';
+  help.innerHTML = '<h2>How to play</h2><div id="help"><b>Drive:</b> on a phone the kart drives by itself. Slide the left pad to steer. On a keyboard use the arrow keys or WASD. A controller works too.<br><b>Drift:</b> hold DRIFT in a corner and steer. Sparks turn blue, then orange, then pink. Let go for a boost!<br><b>Items:</b> drive through a star box, then tap the item (keys: E or Enter, controller: X or LB). Each racer also has a special move. A Warp Gate jumps you ahead two places, and a Mini Black Hole drags the leader backwards!<br><b>Throw ahead or behind:</b> ' + WAYTIP + '<br><b>Look back:</b> ' + LOOKTIP + '<br><b>Rocket start:</b> press the gas just as the countdown shows 1.<br><b>More players:</b> pick 2 to 4 players. Controllers first, then the keyboard: WASD + Left Shift + E, and arrows + Right Shift + Enter.<br><b>Look for:</b> one hidden gold token on every track. Tokens and cups unlock new kart parts.<br><b>Pause:</b> the II button, Esc, or Start.<span id="helpSmash"></span></div>';
   btn('Got it', 'btn go', function(){ A.show('title'); }, el('div', 'row', null, help)).setAttribute('data-back', '');
   var options = A.addScreen('options', 'dim'), pause = A.addScreen('pause', 'dim');
   function soundRows(parent){
@@ -266,8 +276,50 @@
     var r = el('div', 'row', null, body);
     if(document.documentElement.requestFullscreen) btn('Full screen', 'btn alt sm', function(){ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function(){}); }, r);
     btn('Erase all saved progress', 'btn alt sm', function(ev, b){ if(b.textContent !== 'Tap again to erase'){ b.textContent = 'Tap again to erase'; return; } try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf('mfg-felix-') === 0) localStorage.removeItem(k); }); }catch(e){} location.reload(); }, r);
+    var r3 = el('div', 'row', null, body), on = FK.smashOn();
+    btn(on ? 'Secret code: <b class="smtag">SMASH MODE ON</b>' : 'Secret code', 'btn alt sm', function(){ openCode(); }, r3);
     btn('Back', 'btn go', function(){ A.show('title'); }, el('div', 'row', null, options)).setAttribute('data-back', '');
     A.show('options');
+  }
+  // ---- Smash Mode: the secret code screen (letters to tap, or type on a keyboard) and the "unlocked" banner
+  var codeScr = A.addScreen('code', 'dim'), smashScr = A.addScreen('smashb', 'dim'), codeTxt = '', codeSync = null;
+  function openCode(){
+    codeTxt = '';
+    codeScr.innerHTML = '<h2>Secret code</h2><p class="sub">Found a secret code in the Mack Family Galaxy library? Spell it here.</p><div id="codeBox" aria-live="polite"></div><div id="codeKeys"></div><p class="sub" id="codeMsg">&nbsp;</p>';
+    var box = codeScr.querySelector('#codeBox'), keysEl = codeScr.querySelector('#codeKeys'), msg = codeScr.querySelector('#codeMsg');
+    function check(final){
+      if(codeTxt.replace(/[^A-Z]/g, '') === FK.SMASH.code){ unlockSmash(); return; }
+      if(final){ msg.textContent = codeTxt ? 'That is not a secret code. Try again!' : 'Tap the letters to spell the code.'; FK.sfx('bump'); }
+    }
+    codeSync = function(ch){
+      if(ch === 'DEL') codeTxt = codeTxt.slice(0, -1); else if(ch === 'CLR') codeTxt = ''; else if(ch && codeTxt.length < 20) codeTxt += ch;
+      box.textContent = codeTxt.replace(/ /g, '\u00a0') || '\u00a0'; box.classList.toggle('empty', !codeTxt); if(ch) msg.innerHTML = '&nbsp;';
+      if(ch && ch.length === 1) check(false);
+    };
+    'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(function(c){ btn(c, 'key', function(){ codeSync(c); }, keysEl); });
+    btn('Space', 'key wide', function(){ codeSync(' '); }, keysEl); btn('Delete', 'key wide', function(){ codeSync('DEL'); }, keysEl);
+    var bar = el('div', 'row', null, codeScr);
+    btn('Back', 'btn alt sm', function(){ openOptions(); }, bar).setAttribute('data-back', '');
+    btn('Clear', 'btn alt sm', function(){ codeSync('CLR'); }, bar);
+    btn('OK', 'btn go sm', function(){ check(true); }, bar);
+    codeSync(''); A.show('code');
+  }
+  window.addEventListener('keydown', function(e){   // a real keyboard can type the code too
+    if(A.screen !== 'code' || !codeSync || e.ctrlKey || e.metaKey || e.altKey) return;
+    if(/^Key[A-Z]$/.test(e.code)){ codeSync(e.code.slice(3)); e.preventDefault(); } else if(e.code === 'Backspace'){ codeSync('DEL'); e.preventDefault(); }
+  });
+  function unlockSmash(){
+    try{ localStorage.setItem(FK.SMASH.key, '1'); }catch(e){} FK.SMASH.session = true;
+    FK.sfx('token'); showSmashBanner();
+  }
+  function showSmashBanner(){
+    FK.save('smashSeen', 1);
+    smashScr.innerHTML = '<div class="smcard"><p class="kick">SECRET CODE</p><h2>SMASH MODE UNLOCKED!</h2>' + (FK.HAVE['tex/kart-icon-' + FK.SMASH.kart] ? '<img alt="The Smash Truck" src="tex/kart-icon-' + FK.SMASH.kart + '.webp">' : '') +
+      '<p class="sub">New in the Garage: the <b>Smash Truck</b>, a purple and green monster truck with <b>unlimited turbo</b> and a <b>SMASH</b> ground pound that bumps the karts near you. Plus Smash Monster wheels, the Smash pattern and the Smash sticker!</p><div class="row"></div></div>';
+    var bar = smashScr.querySelector('.row');
+    btn('To the Garage', 'btn go', function(){ S.p = 0; gTab = 1; openGarage('title'); }, bar);
+    btn('OK', 'btn alt', function(){ A.show('title'); }, bar).setAttribute('data-back', '');
+    A.show('smashb');
   }
   var showBase = A.show;
   A.show = function(id, keep){
@@ -278,8 +330,9 @@
       btn('Keep racing', 'btn go', function(){ A.pause(false); }, r).setAttribute('data-back', '');
       if(cfg.restart) btn('Start over', 'btn alt', function(){ cfg.restart(); }, r);
       btn(cfg.mode === 'test' ? 'Back to the builder' : 'Quit to menu', 'btn alt', function(){ A.stop(); (cfg.quit || toMenu)(); }, r);
-      soundRows(body); el('p', 'sub', PAUSETIP, body); el('p', 'sub', BACK, body);
+      soundRows(body); el('p', 'sub', PAUSETIP, body); if(G.usedSmash) el('p', 'sub', 'Smash Truck: the item button with an empty slot is turbo. SMASH: H, M, D-pad up, Horn on a phone, or the SMASH button.', body); el('p', 'sub', BACK, body);
     }
+    if(id === 'help'){ var hs = help.querySelector('#helpSmash'); if(hs) hs.innerHTML = FK.smashOn() ? '<br><b>Smash Truck:</b> pick it in the Garage. Turbo: use the item button when your item slot is empty, as often as you like. SMASH: press H (arrow-key player: M), D-pad up on a controller, Horn on a phone controller, or the SMASH button on a touch screen. Every kart close by is bumped. Times with the Smash Truck are not kept as records.' : ''; }
     if(id !== 'garage' && id !== 'results') A.preview.show(false);
     showBase(id, keep);
   };
@@ -295,12 +348,17 @@
     var def = FK.TRACKS.filter(function(d){ return d.id === t; })[0] || FK.ARENAS.filter(function(d){ return d.id === t; })[0] || (/^custom\d$/.test(t) && FK.Builder.list()[+t.slice(6)] ? FK.Builder.def(FK.Builder.list()[+t.slice(6)], +t.slice(6)) : FK.TRACKS[0]);
     S.n = +(q.get('n') || 1); S.mode = q.get('mode') || 'race'; S.cls = +(q.get('cls') || 1); S.def = def; S.battle = q.get('battle') || 'balloon'; S.mirror = q.has('mirror');
     if(S.mode === 'battle') startBattle(def); else if(S.mode === 'gp') startGP(FK.CUPS[0]); else startRace(def);
-  } else A.show('title');
+  } else {
+    A.show('title');
+    // the first time the game starts with Smash Mode unlocked (by the library or by the code): say so, once
+    var realKey = false; try{ realKey = localStorage.getItem(FK.SMASH.key) === '1'; }catch(e){}
+    if(realKey && FK.smashOn() && !FK.load('smashSeen', 0)) showSmashBanner();
+  }
 })();
 
 // ---- phones as controllers (pad/host.js): the wheel layout while racing, a menu pad the rest of the time
 if(window.MackPad) MackPad.init({
   playing:function(){ var A = FK.App, G = A.race; return !!(G && !A.paused && G.state !== 'done'); },
-  wheel:{gas:[7], brake:[6], buttons:[{b:5, label:'Drift', side:'l'}, {b:8, label:'Look back', side:'l'}, {b:2, label:'Item', side:'r'}, {b:12, label:'Horn', side:'r'}, {b:11, label:'Throw ahead', side:'c'}]},
-  pad:{labels:{0:'Gas', 1:'Brake', 2:'Item', 3:'Drift', 5:'Drift', 4:'Item', 8:'Look back', 9:'Pause'}, extra:[{b:12, label:'Horn'}]}
+  wheel:{gas:[7], brake:[6], buttons:[{b:5, label:'Drift', side:'l'}, {b:8, label:'Look back', side:'l'}, {b:2, label:'Item', side:'r'}, {b:12, label:FK.smashOn() ? 'Horn/Smash' : 'Horn', side:'r'}, {b:11, label:'Throw ahead', side:'c'}]},
+  pad:{labels:{0:'Gas', 1:'Brake', 2:'Item', 3:'Drift', 5:'Drift', 4:'Item', 8:'Look back', 9:'Pause'}, extra:[{b:12, label:FK.smashOn() ? 'Horn/Smash' : 'Horn'}]}
 });

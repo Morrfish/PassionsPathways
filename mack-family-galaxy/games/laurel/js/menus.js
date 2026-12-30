@@ -45,6 +45,7 @@
   }
   function nav(m) {
     if (!cur || cur === "loading") return;
+    if (cur === "code" && !Sm.on()) m = codeKeys();
     if (m.left) move(-1, 0); if (m.right) move(1, 0); if (m.up) move(0, -1); if (m.down) move(0, 1);
     if (m.ok && focusEl) { focusEl.classList.add("gpf"); focusEl.click(); }
     else if (m.back) { var b = $(cur).querySelector("[data-back]"); if (b) b.click(); }
@@ -56,14 +57,19 @@
   M.title = function () {
     if (G.running) { G.stop(); }
     Sfx.music("menu"); labels(); show("title"); setFocus($("mainmenu").querySelector("[data-act=story]"));
+    // the first time the game opens with Smash Mode unlocked (from the library, or from another game)
+    if (Sm.on() && !sv().seen.smash) smashBanner();
   };
   function labels() {
     ["bsound", "psound"].forEach(function (id) { $(id).textContent = "Sound: " + (sv().sound ? "On" : "Off"); });
     ["bmusic", "pmusic"].forEach(function (id) { $(id).textContent = "Music: " + (sv().music ? "On" : "Off"); });
+    var bc = $("bcode"); if (bc) { bc.textContent = Sm.on() ? "Smash Mode" : "Secret Code"; bc.classList.toggle("smashbtn", Sm.on()); }
+    var hm = $("helpsmash"); if (hm) hm.style.display = Sm.on() ? "" : "none";
   }
   function toggle(what) { var s = sv(); if (what === "sound") { s.sound = s.sound ? 0 : 1; Sfx.setSound(!!s.sound); } else { s.music = s.music ? 0 : 1; Sfx.setMusic(!!s.music); } LT.store(); labels(); }
   var ACT = {
     phone: function () { if (window.MackPad) MackPad.open(); },
+    code: function () { M.code(); }, smashgar: function () { gtab = TABS.length - 1; gsel = { name: "Smash Truck" }; M.garage("title"); },
     title: function () { M.title(); }, story: function () { M.days(); }, chals: function () { M.chals(); }, garage: function () { M.garage("title"); },
     endless: function () { setup("endless"); }, free: function () { setup("free"); }, versus: function () { setup("versus"); },
     help: function () { helpFrom = "title"; show("help"); }, help2: function () { helpFrom = "pause"; show("help"); },
@@ -73,6 +79,52 @@
     map: function () { drawMap(); show("mapview"); }, mapback: function () { show("pause"); }
   }, helpFrom = "title";
   function leave() { var c = lastCfg; G.stop(); show(null); if (c && c.mode === "story") M.days(); else if (c && c.mode === "chal") M.chals(); else M.title(); }
+
+  // ------------------------------------------------------------------ the secret code (Smash Mode)
+  // A letter picker that works with a mouse, a finger, a controller or a phone pad; a keyboard can simply type.
+  var Sm = LT.Smash, codeText = "";
+  M.code = function () {
+    var on = Sm.on(), k = $("codekeys");
+    $("code").classList.toggle("open", on);
+    $("codetitle").textContent = on ? "Smash Mode" : "Secret Code";
+    if (on) { $("codemsg").innerHTML = "<b>Smash Mode is unlocked!</b><br>The <b>Smash Truck</b> and the <b>Smash Saucer</b> are waiting in Uncle Courtnee's Garage, on the Rides tab. Drive them in Free Drive, Endless Day and Two Players."; show("code"); setFocus($("codegar")); return; }
+    codeText = ""; $("codemsg").textContent = "Know a secret code? Spell it out.";
+    if (!k.firstChild) {
+      "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").concat(["Space", "Erase"]).forEach(function (ch) {
+        var b = document.createElement("button"); b.className = "ck" + (ch.length > 1 ? " wide" : ""); b.textContent = ch;
+        click(b, function () { b.blur(); codeType(ch === "Space" ? " " : ch === "Erase" ? "<" : ch); }); k.appendChild(b);
+      });
+    }
+    codeDraw(); show("code"); setFocus(k.firstChild);
+  };
+  function codeDraw() { $("codebox").textContent = codeText.replace(/ /g, "\u00a0") + "_"; }
+  function codeType(ch) {
+    if (ch === "<") codeText = codeText.slice(0, -1); else if (codeText.length < 18 && !(ch === " " && (!codeText || codeText.slice(-1) === " "))) codeText += ch;
+    $("codemsg").textContent = "Know a secret code? Spell it out."; codeDraw();
+  }
+  function codeTry() {
+    if (Sm.on()) return;
+    if (Sm.check(codeText)) { Sm.unlock(); Sfx.play("win"); smashBanner(); }
+    else { Sfx.play("nope"); $("codemsg").textContent = codeText ? "Hmm, that is not it. Try again!" : "Pick some letters first."; }
+  }
+  // on this screen the letter keys type, so only the arrows, Enter, Esc and a controller move the highlight
+  function codeKeys() {
+    for (var i = 0; i < 26; i++) if (In.keyHit("Key" + String.fromCharCode(65 + i))) codeType(String.fromCharCode(65 + i));
+    if (In.keyHit("Space")) codeType(" "); if (In.keyHit("Backspace")) codeType("<");
+    var ent = In.keyHit("Enter") || In.keyHit("NumpadEnter");
+    if (ent && !In.padHit("a")) { var f = focusEl; if (!f || f.classList.contains("ck")) { codeTry(); ent = false; } }
+    return { up: In.keyHit("ArrowUp") || In.padHit("up"), down: In.keyHit("ArrowDown") || In.padHit("down"), left: In.keyHit("ArrowLeft") || In.padHit("left"), right: In.keyHit("ArrowRight") || In.padHit("right"),
+      ok: ent || In.padHit("a"), back: In.keyHit("Escape") || In.padHit("b") };
+  }
+  function smashBanner() {
+    var s = sv(), tries = 0; s.seen.smash = 1; LT.store(); labels();
+    (function pics() {        // the little photos need the kit's paint sheet, which can still be on its way right after start-up
+      var ok = Sm.makePics(G.renderer);
+      $("smashpics").innerHTML = Sm.VEH.map(function (v) { var u = Sm.pic(v.id); return '<div class="sp">' + (u ? '<img src="' + u + '" alt="' + v.name + '" draggable="false">' : '<span class="nopic">' + v.name.charAt(6) + "</span>") + "<b>" + v.name + "</b></div>"; }).join("");
+      if (!ok && tries++ < 40 && !G.running) setTimeout(pics, 250);
+    })();
+    Sfx.play("star"); show("smashban"); setFocus($("smashgo"));
+  }
 
   // ------------------------------------------------------------------ small set-up screen (endless, free drive, two players)
   function setup(mode) {
@@ -172,6 +224,7 @@
       btn(r.win ? "Play Again" : "Try Again", r.win ? "alt" : "go", function () { begin(chalCfg(r.chal)); }); btn("Challenges", "alt", function () { M.chals(); });
     } else if (c.mode === "endless") {
       t.textContent = "What a day!"; L.push("Rides: <b>" + r.delivered + "</b> &nbsp; On time: <b>" + r.onTime + "</b>"); L.push(r.newBest ? "<b>New best!</b>" : "Best so far: <b>" + r.best + "</b>"); L.push("You earned <b>$" + r.tips + "</b>");
+      if (r.smash) L.splice(1, 1, r.newBest ? "<b>New Smash ride best!</b>" : "Smash ride best so far: <b>" + r.best + "</b>", '<span class="ssn">Smash rides keep their own best score.</span>');
       btn("Play Again", "go", function () { begin(c); }); btn("Garage", "alt", function () { G.stop(); M.garage("title"); }); btn("Menu", "alt", function () { M.title(); });
     } else {
       var w = r.p[0] === r.p[1] ? (r.pt[0] === r.pt[1] ? 0 : r.pt[0] > r.pt[1] ? 1 : 2) : r.p[0] > r.p[1] ? 1 : 2;
@@ -210,19 +263,26 @@
     else if (gtab === 4) S.roofs.forEach(function (p) { out.push(pick("roof-" + p[0], p[1], "roof-" + p[0], null, "Goes on top of the van. Just for fun.", P.roof, s.roof === p[0], function () { s.roof = p[0]; })); });
     else if (gtab === 5) S.stickers.forEach(function (n, i) { out.push(pick("sticker-" + i, n, i ? "sticker-" + i : null, i ? null : "#59606a", i ? "A sticker for the back and sides." : "No sticker.", P.sticker, s.sticker === i, function () { s.sticker = i; })); });
     else if (gtab === 6) S.horns.forEach(function (n, i) { var it = pick("horn-" + i, n, "gad-horn", null, "Honk! Pick it to hear it.", P.horn, s.horn === i, function () { s.horn = i; }); it.hear = i; out.push(it); });
-    else S.vehicles.forEach(function (v) { var it = pick("veh-" + v.id, v.name, v.pic, null, v.text, v.cost, s.veh === v.id, function () { s.veh = v.id; }); if (v.win && !s.own["veh-" + v.id]) { it.cost = null; it.done = true; it.tag = "Day 20"; } out.push(it); });
+    else Sm.vehicles().forEach(function (v) {
+      var it = pick("veh-" + v.id, v.name, v.pic, null, v.text, v.cost, s.veh === v.id, function () { s.veh = v.id; }); if (v.win && !s.own["veh-" + v.id]) { it.cost = null; it.done = true; it.tag = "Day 20"; }
+      if (v.smash) {     // the two Smash rides: free once the code is in, with their own picture, numbers and a SMASH tag
+        it.cost = null; it.own = true; it.tag = it.on ? "On" : "Yours"; it.smash = true; var u = Sm.pic(v.id); it.html = u ? '<img src="' + u + '" alt="' + v.name + '" draggable="false">' : '<span class="nopic">' + v.name.charAt(6) + "</span>";
+        it.text = v.text + '<span class="sst">' + v.stats.map(function (st) { return st[0] + " " + (st[0] === "Seats" ? st[1] : stars(st[1], 5)); }).join(" &nbsp; ") + " &nbsp; " + v.extra + "</span><span class=\"ssn\">For Free Drive, Endless Day and Two Players. Story days and challenges use the van.</span>";
+      }
+      out.push(it);
+    });
     return out;
     function pick(key, name, icon, sw, text, cost, on, use) { var own = !!s.own[key]; return { name: name, icon: icon, sw: sw, text: text, cost: own ? null : cost, own: own, on: on, tag: on ? "On" : own ? "Yours" : null, buy: function () { s.own[key] = 1; use(); }, use: use }; }
   }
   function tab(i) {
-    gtab = i; var t = $("gtabs"), g = $("gitems"), list = items(), keepName = gsel && gsel.name, firstEl = null; t.innerHTML = ""; g.innerHTML = "";
+    gtab = i; if (i === TABS.length - 1) Sm.makePics(G.renderer); var t = $("gtabs"), g = $("gitems"), list = items(), keepName = gsel && gsel.name, firstEl = null; t.innerHTML = ""; g.innerHTML = "";
     TABS.forEach(function (n, k) { var b = document.createElement("button"); b.textContent = n; if (k === i) b.className = "sel"; click(b, function () { gsel = null; tab(k); }); t.appendChild(b); });
     g.className = list.length <= 8 ? "few" : "";
     $("garcoins").innerHTML = coinsHtml();
     gsel = null;
     list.forEach(function (it) {
-      var e = document.createElement("button"); e.className = "gi" + (it.on ? " on" : "");
-      e.innerHTML = (it.sw ? '<span class="sw" style="background:' + it.sw + '"></span>' : LT.pic(it.icon, "", it.name)) + '<span class="nm">' + it.name + (it.lvl ? " " + stars(it.lvl) : "") + '</span><span class="pr">' + (it.cost != null ? "$" + it.cost : it.tag || "") + "</span>";
+      var e = document.createElement("button"); e.className = "gi" + (it.on ? " on" : "") + (it.smash ? " smash" : "");
+      e.innerHTML = (it.smash ? '<span class="smt">SMASH</span>' : "") + (it.html ? it.html : it.sw ? '<span class="sw" style="background:' + it.sw + '"></span>' : LT.pic(it.icon, "", it.name)) + '<span class="nm">' + it.name + (it.lvl ? " " + stars(it.lvl) : "") + '</span><span class="pr">' + (it.cost != null ? "$" + it.cost : it.tag || "") + "</span>";
       it.el = e; e._focus = function () { select(it); };
       click(e, function () { if (gsel === it && In.last !== "touch") act(); else { select(it); if (In.last !== "touch" && In.last !== "key" && In.last !== "pad") return; } });
       g.appendChild(e); if (it.name === keepName) firstEl = e; if (!firstEl && !keepName) firstEl = e;
@@ -291,17 +351,18 @@
     if (q.fresh) LT.save = LT.fresh();
     if (q.coins) LT.save.coins = +q.coins;
     if (q.unlock) { LT.save.space = 1; }
+    if (q.veh) LT.save.veh = q.veh;        // test hook: ?veh=smashtruck or ?veh=smashship (with ?smash=1)
     if (LT.isTouch) document.documentElement.classList.add("touch");
     window.addEventListener("touchstart", function () { document.documentElement.classList.add("touch"); }, { passive: true });
     Sfx.setSound(!!LT.save.sound); Sfx.setMusic(!!LT.save.music);
     G.init($("c")); layout(); window.addEventListener("resize", layout); window.addEventListener("orientationchange", function () { setTimeout(layout, 200); });
     LT.bindTouch($("touch"));
-    bgOf($("title"), "bg-menu"); bgOf($("days"), "bg-menu"); bgOf($("chals"), "map"); bgOf($("setup"), "bg-menu"); bgOf($("loading"), "bg-menu");
+    bgOf($("title"), "bg-menu"); bgOf($("days"), "bg-menu"); bgOf($("chals"), "map"); bgOf($("setup"), "bg-menu"); bgOf($("code"), "bg-menu"); bgOf($("loading"), "bg-menu");
     $("logobox").innerHTML = LT.img("logo") ? '<img class="logo" alt="Laurel\'s Mack Attack Taxi" src="' + LT.img("logo") + '">' : '<h1 class="logo">Laurel\'s Mack Attack Taxi</h1>';
     var acts = document.querySelectorAll("[data-act]"); for (var i = 0; i < acts.length; i++) (function (e) { click(e, function () { var f = ACT[e.getAttribute("data-act")]; if (f) f(); }); })(acts[i]);
     click($("storynext"), function () { if (++sq.i < sq.list.length) storyShow(); else sq.done(); });
     click($("storyback"), function () { if (sq.i > 0) { sq.i--; storyShow(); } else if (sq.back) sq.back(); });
-    click($("garback"), garageBack); click($("gbuy"), act); click($("pausebtn"), pause);
+    click($("garback"), garageBack); click($("gbuy"), act); click($("pausebtn"), pause); click($("codeok"), codeTry);
     document.addEventListener("visibilitychange", function () { if (document.hidden && G.running && !cur) pause(); });
     window.addEventListener("keydown", function (e) { if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].indexOf(e.code) >= 0) e.preventDefault(); if (e.code === "Enter" && document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
     document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
