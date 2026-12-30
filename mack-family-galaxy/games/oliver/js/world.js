@@ -71,6 +71,7 @@ var FLAT = {'tex-grass':0x6fb04a, 'tex-path':0xc49a62, 'tex-cobble':0x9a9a9a, 't
 // ---------- pictures ----------
 var loader = new T.TextureLoader();
 var PACK = window.OLIVER_PACK || {};
+var ARTV = '?v=2';   // bump when pictures in sprites/ are redone, so browsers fetch the new ones
 function loadTex(path, cb){ loader.load(PACK[path] || path, function(t){ t.colorSpace = T.SRGBColorSpace; cb(t); }, undefined, function(){}); }
 var MATS = {};
 // a shared material with a texture from tex/ (or its flat colour until, or instead of, the picture)
@@ -92,14 +93,14 @@ function stex(name){
   if(STEX[name]) return STEX[name];
   var o = STEX[name] = {t:null, flip:null, asp:1, ok:false};
   if(!have(name)){ o.t = o.flip = blobTex(name); o.ok = true; return o; }
-  o.t = loader.load(PACK['sprites/' + name + '.webp'] || 'sprites/' + name + '.webp', function(t){ o.asp = t.image.width/t.image.height; o.ok = true; o.flip = t.clone(); o.flip.wrapS = T.RepeatWrapping; o.flip.repeat.x = -1; o.flip.offset.x = 1; o.flip.needsUpdate = true; if(o.cb) o.cb.forEach(function(f){ f(o); }); o.cb = null; }, undefined, function(){});
+  o.t = loader.load(PACK['sprites/' + name + '.webp'] || 'sprites/' + name + '.webp' + ARTV, function(t){ o.asp = t.image.width/t.image.height; o.ok = true; o.flip = t.clone(); o.flip.wrapS = T.RepeatWrapping; o.flip.repeat.x = -1; o.flip.offset.x = 1; o.flip.needsUpdate = true; if(o.cb) o.cb.forEach(function(f){ f(o); }); o.cb = null; }, undefined, function(){});
   o.t.colorSpace = T.SRGBColorSpace; o.flip = o.t; return o;
 }
 function whenTex(o, f){ if(o.ok) f(o); else (o.cb = o.cb || []).push(f); }
 // 2D pictures for the HUD canvas
 var IMG = {};
-function img(name){ if(IMG[name] !== undefined) return IMG[name] && IMG[name].complete && IMG[name].naturalWidth ? IMG[name] : null; if(!have(name)){ IMG[name] = null; return null; } var i = new Image(); i.src = 'sprites/' + name + '.webp'; IMG[name] = i; return null; }
-function src(name){ return have(name) ? 'sprites/' + name + '.webp' : ''; }
+function img(name){ if(IMG[name] !== undefined) return IMG[name] && IMG[name].complete && IMG[name].naturalWidth ? IMG[name] : null; if(!have(name)){ IMG[name] = null; return null; } var i = new Image(); i.src = 'sprites/' + name + '.webp' + ARTV; IMG[name] = i; return null; }
+function src(name){ return have(name) ? 'sprites/' + name + '.webp' + ARTV : ''; }
 
 // ---------- building blocks ----------
 var GEO = {box:new T.BoxGeometry(1, 1, 1), cyl:new T.CylinderGeometry(.5, .5, 1, 10), cyl6:new T.CylinderGeometry(.5, .5, 1, 6), taper:new T.CylinderGeometry(.34, .5, 1, 10), cone:new T.ConeGeometry(.5, 1, 10), cone4:new T.ConeGeometry(.5, 1, 4), sph:new T.SphereGeometry(.5, 12, 9), half:new T.SphereGeometry(.5, 12, 6, 0, 6.2832, 0, 1.5708), rock:new T.DodecahedronGeometry(.5, 0), disc:new T.CylinderGeometry(.5, .5, 1, 14), tor:new T.TorusGeometry(.5, .12, 6, 14), plane:new T.PlaneGeometry(1, 1)};

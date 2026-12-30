@@ -273,7 +273,7 @@ function stones11(){ if(ST.v.st) return; ST.v.st = 1; pedestals.forEach(function
 CHAPTERS[11] = {title:'The Eraser', place:'paper', sky:'paper', start:[0, -148], face:0,
   intro:'Past Last Page Hill the land turned to plain paper. The trees were only pencil lines. And the farther Oliver walked, the more of the story was simply... gone.',
   steps:[
-    {blank:{text:'The paper land was going blank. A tall villain made of pencil scribbles was rubbing out the whole story. His name was the Eraser.', blanks:{}, say:'Oh no. Not HIM. He rubbed out my grocery list once.', pose:4}},
+    {blank:{text:'The paper land was going blank. A giant grumpy pink rubber villain was rubbing out the whole story, with pencil scribbles scurrying around his feet. His name was the Eraser.', blanks:{}, say:'Oh no. Not HIM. He rubbed out my grocery list once.', pose:4}},
     {goal:function(){ return 'Fill in the gray story stones faster than the Eraser rubs them out! (' + (ST.v.fill || 0) + ' of 8)'; }, say:'Run to a gray stone and press USE to fill in its blank. Bonk the scribbles if they bug you.', respawn:[0, -150],
       at:function(){ return nearestOf(pedestals.filter(function(p){ return p.erased; })); },
       enter:function(){ ST.v.fill = ST.v.fill || 0; eraser11().state = 'chase'; stones11(); },

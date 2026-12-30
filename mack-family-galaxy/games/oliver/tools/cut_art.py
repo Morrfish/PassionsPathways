@@ -4,6 +4,7 @@ Usage: python3 tools/cut_art.py <folder with Oliver's PNGs> <library art folder 
 Writes <game>/sprites/*.webp, <game>/tex/*.webp and <game>/sprites/have.js (the list of every picture that exists,
 and where the blank word card sits in each story picture).
 ONLY=story in the environment cuts just the story pictures (story-00..13) and rewrites have.js.
+ONLY=boss,icons-weather-action (any source picture names) redoes just those pictures and sprites/pack.js.
 
 Sheets are cut by finding the empty gaps between the drawings (the grids ChatGPT makes are never quite
 even), then each cell is trimmed to its alpha bounding box. Faint haze (low alpha) is removed first."""
@@ -16,8 +17,11 @@ src2 = sys.argv[4] if len(sys.argv) > 4 else src
 SPR, TEX = os.path.join(game, "sprites"), os.path.join(game, "tex")
 os.makedirs(SPR, exist_ok=True); os.makedirs(TEX, exist_ok=True)
 made = []
+ONLY = set(os.environ.get("ONLY", "").split(",")) - {"", "story"}
+def want(name): return not ONLY or name in ONLY
 
 def load(name, folder=None, haze=True):
+    if not want(name): return None
     p = os.path.join(folder or src, name + ".png")
     if not os.path.exists(p):
         print("MISSING", name); return None
@@ -93,10 +97,12 @@ def sheet(name, cols, rows, names, height, folder=None, haze=True, white=False):
     im = load(name, folder, haze and not white)
     if im is None: return
     if white: im = key_white(im)
-    for cell, n in zip(grid(im, cols, rows), names):
-        if cell is not None and n: save(cell, n, height=height)
+    for cell, n in zip(grid(im, cols, rows), names):     # a name can be a list: the same drawing saved under each
+        for one in ([n] if isinstance(n, str) else n or []):
+            if cell is not None: save(cell, one, height=height)
 
 def full(name, out, width=None, height=None, q=80):
+    if not want(name): return
     p = os.path.join(src, name + ".png")
     if not os.path.exists(p): print("MISSING", name); return
     save(Image.open(p).convert("RGB"), out, width=width, height=height, q=q, rgb=True)
@@ -214,7 +220,9 @@ for sh, part in (("creatures-a", CRE[0:4]), ("creatures-b", CRE[4:8]), ("creatur
     for n in part: names += ["cr-%s-f" % n, "cr-%s-s" % n]
     names = names[0:4] + names[4:8]
     sheet(sh, 4, 2, names, 340)
-sheet("boss", 4, 2, ["cr-eraser-f", "cr-eraser-s", "cr-scribble-f", "cr-scribble-s", "throne", None, "chest", None], 380, white=True)
+# boss.png (redone): one row of four on real transparency, front views only: Eraser, scribble, throne, chest.
+# The game turns a creature's side picture to face the way it walks, so the front drawing doubles as the side one.
+sheet("boss", 4, 1, [["cr-eraser-f", "cr-eraser-s"], ["cr-scribble-f", "cr-scribble-s"], "throne", "chest"], 380)
 sheet("rides", 3, 2, ["ride-" + n for n in RID], 300)
 
 # cards, icons, interface
@@ -228,14 +236,19 @@ sheet("ui", 3, 2, ["ui-banner", "ui-quill", "ui-heart", "ui-coin", "ui-scroll", 
 # textures and skies
 for n in ["grass", "path", "cobble", "castle", "wood", "thatch", "swamp", "sand", "ice", "lava", "cloud", "paper", "bark", "leaves"]:
     p = os.path.join(src, "tex-%s.png" % n)
+    if not want("tex-" + n): continue
     if not os.path.exists(p): print("MISSING tex-" + n); continue
     save(Image.open(p).convert("RGB").resize((512, 512), Image.LANCZOS), "tex-" + n, q=80, folder=TEX, rgb=True)
 for n in ["day", "sunset", "night", "storm", "paper"]:
     p = os.path.join(src, "sky-%s.png" % n)
+    if not want("sky-" + n): continue
     if not os.path.exists(p): print("MISSING sky-" + n); continue
     save(Image.open(p).convert("RGB").resize((2048, 1024), Image.LANCZOS), "sky-" + n, q=78, folder=TEX, rgb=True)
 
-made = write_have(story())
+if ONLY:   # the list of pictures does not change: leave have.js alone, only repack
+    made = sorted([f[:-5] for f in os.listdir(SPR) if f.endswith(".webp")] + ["tex/" + f[:-5] for f in os.listdir(TEX) if f.endswith(".webp")])
+else:
+    made = write_have(story())
 # Pictures used inside the 3D view cannot be read from file:// pages (the browser blocks it), so they are
 # also packed as data URLs into sprites/pack.js. index.html only loads that file when opened from disk.
 import base64
