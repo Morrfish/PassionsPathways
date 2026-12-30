@@ -5,6 +5,8 @@ Writes sprites/*.webp, tex/*.webp and sprites/have.js (the list of pictures that
 import sys, os
 from PIL import Image
 
+ART = 2   # bump when any picture changes: the game adds ?v=<this> to every picture so browsers fetch the new ones
+
 src, out = sys.argv[1], sys.argv[2]
 lib = sys.argv[3] if len(sys.argv) > 3 else None
 SP, TX = os.path.join(out, "sprites"), os.path.join(out, "tex")
@@ -81,6 +83,16 @@ def sheet(name, cols, rows, names, height, folder=None, q=84):
     for c, n in zip(cs, names):
         if n: save(c, SP, n, height=height, q=q)
 
+def grid_tile(im, n):
+    """Crop a picture of an even grid of bright lines to n x n squares, starting and ending on the middle of a line."""
+    def lines(strip):
+        v = list(strip.tobytes()); t = sum(v)/len(v) + (max(v) - sum(v)/len(v))*0.4
+        return [i for i in range(1, len(v) - 1) if v[i] > t and v[i] >= v[i - 1] and v[i] > v[i + 1]]
+    g = im.convert("L"); xs, ys = lines(g.resize((g.width, 1), Image.BOX)), lines(g.resize((1, g.height), Image.BOX))
+    if len(xs) <= n or len(ys) <= n: print("glow: no grid found, using the whole picture"); return im
+    a, b = (len(xs) - n)//2, (len(ys) - n)//2
+    return im.crop((xs[a], ys[b], xs[a + n], ys[b + n]))
+
 def full(name, outname, width=None, height=None, q=80, folder=SP):
     im = load(name)
     if im is None: print("missing", name); return
@@ -127,8 +139,8 @@ for n in ["track", "road", "trail", "grass", "sand", "ice", "stone", "moon", "ma
     im = load("tex-%s.png" % n)
     if im is None: print("missing tex", n); continue
     im = im.convert("RGB")
-    if n == "glow":  # ChatGPT drew track rails down both sides: keep the plain middle
-        w, h = im.size; im = im.crop((round(w*0.27), round(h*0.27), round(w*0.73), round(h*0.73)))
+    if n == "glow":  # a grid of glowing lines: cut from one line to the line 4 squares on, so the picture repeats with no seam
+        im = grid_tile(im, 4)
     save(im.resize((512, 512), Image.LANCZOS), TX, n, q=80)
     if n == "track":  # the state championship track is blue: swap the red and blue of the red track
         r, g, b = im.split(); save(Image.merge("RGB", (b, g, r)).resize((512, 512), Image.LANCZOS), TX, "track-blue", q=80)
@@ -146,4 +158,5 @@ if lib:
 with open(os.path.join(SP, "have.js"), "w") as f:
     f.write("// Every picture that exists (made by tools/cut_art.py). The game only ever asks for these.\n")
     f.write("window.ELI_HAVE = \"" + " ".join(made) + "\";\n")
+    f.write("window.ELI_ART = %d;\n" % ART)
 print(len(made), "pictures")

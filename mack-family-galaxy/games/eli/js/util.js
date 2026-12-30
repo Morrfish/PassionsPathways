@@ -21,14 +21,15 @@ var EL = {};   // the game's one namespace
 
   // ---- pictures: only ever ask for files listed in sprites/have.js
   var HAVE = {}; (window.ELI_HAVE || '').split(' ').forEach(function(n){ if(n) HAVE[n] = 1; });
+  var ARTV = window.ELI_ART ? '?v=' + window.ELI_ART : '';   // changes when the pictures change, so browsers fetch the new ones
   EL.have = function(n){ return !!HAVE[n]; };
-  EL.img = function(n){ return HAVE[n] ? (n.indexOf('tex/') === 0 ? n : 'sprites/' + n) + '.webp' : ''; };
+  EL.img = function(n){ return HAVE[n] ? (n.indexOf('tex/') === 0 ? n : 'sprites/' + n) + '.webp' + ARTV : ''; };
   var loader = new T.TextureLoader(), TEX = {}, NOTEX = location.protocol === 'file:';
   // a picture as a texture, or null when the picture does not exist
   EL.tex = function(name, repeat){
     if(!HAVE[name] || NOTEX) return null;   // opened straight from a folder, the browser will not let 3D use picture files: draw in code instead
     var t = TEX[name];
-    if(!t){ t = TEX[name] = loader.load(EL.img(name)); t.colorSpace = T.SRGBColorSpace; if(repeat){ t.wrapS = t.wrapT = name === 'tex/glow' ? T.MirroredRepeatWrapping : T.RepeatWrapping; } t.anisotropy = 2; }
+    if(!t){ t = TEX[name] = loader.load(EL.img(name)); t.colorSpace = T.SRGBColorSpace; if(repeat){ t.wrapS = t.wrapT = T.RepeatWrapping; } t.anisotropy = 2; }
     return t;
   };
   EL.canvasTex = function(w, h, draw, repeat){
