@@ -32,6 +32,10 @@
     /* ----- terrain mesh ----- */
     (function () {
       const P = [], N = [], U = [], C = [], P2 = [], N2 = [], U2 = [], C2 = [], h2 = CS / 2, uv = 1 / (cfg.tile || 6);
+      // a painted strip along the top edge of every drop (tex/trim-<name>: grass hanging over the cliff, a hazard-striped rim
+      // on the scrap decks). All of a level's strips are ONE mesh; [height in the world, width / height of the painting].
+      const TRIM = { kingdom: [0.8, 4.22], space: [0.5, 4.33] }[cfg.trim], trimTex = TRIM ? G3.tex("tex/trim-" + cfg.trim, 1, 1) : null, P3 = [], N3 = [], U3 = [], C3 = [];
+      if (trimTex) trimTex.wrapT = T.ClampToEdgeWrapping;
       // sh: one shade for the whole square, or four (one for each corner) so creases and wall feet can be darker
       const quad = (A, Nn, Uu, Cc, a, b, c, d, n, sh, uvs) => { [a, b, c, a, c, d].forEach((p, i) => { const k = [0, 1, 2, 0, 2, 3][i], v = sh.length ? sh[k] : sh; A.push(p[0], p[1], p[2]); Nn.push(n[0], n[1], n[2]); Cc.push(v, v, v); const q = uvs[k]; Uu.push(q[0], q[1]); }); };
       // a corner of a floor square is darker when a taller square touches it (a soft shadow in the crease)
@@ -43,6 +47,10 @@
           let n = baseAt(x + d[0], z + d[1]); if (n >= h) return; const foot = n === VOID ? 0.55 : 0.62; if (n === VOID) n = Math.min(h - 3, cfg.floorY != null ? cfg.floorY : -6);
           const ax = X + d[0] * h2, az = Z + d[1] * h2, px = -d[1] * h2, pz = d[0] * h2, s2 = d[1] > 0 ? 0.8 : d[0] !== 0 ? 0.66 : 0.5;
           quad(P2, N2, U2, C2, [ax + px, h, az + pz], [ax + px, n, az + pz], [ax - px, n, az - pz], [ax - px, h, az - pz], [d[0], 0, d[1]], [s2, s2 * foot, s2 * foot, s2], [[0, h * uv * 2], [0, n * uv * 2], [CS * uv * 2, n * uv * 2], [CS * uv * 2, h * uv * 2]]);
+          if (trimTex && h - n >= TRIM[0] * 1.2) {      // the strip hangs down the face from its top edge, a hair in front of it
+            const th = TRIM[0], ox = d[0] * 0.03, oz = d[1] * 0.03, uw = th * TRIM[1], a0 = d[0] ? az + pz : ax + px, a1 = d[0] ? az - pz : ax - px, lit = 0.62 + s2 * 0.42;
+            quad(P3, N3, U3, C3, [ax + px + ox, h, az + pz + oz], [ax + px + ox, h - th, az + pz + oz], [ax - px + ox, h - th, az - pz + oz], [ax - px + ox, h, az - pz + oz], [d[0], 0, d[1]], lit, [[a0 / uw, 0.985], [a0 / uw, 0.01], [a1 / uw, 0.01], [a1 / uw, 0.985]]);
+          }
         });
       }
       const mk = function (A, Nn, Uu, Cc, tex, col) {
@@ -52,6 +60,12 @@
         const me = new T.Mesh(g, m); me.userData.own = true; scene.add(me); if (G3.shadows) { me.castShadow = true; me.receiveShadow = true; }
       };
       mk(P, N, U, C, cfg.topTex, 0xd8c9a0); mk(P2, N2, U2, C2, cfg.sideTex || cfg.topTex, 0x9a8a6a);
+      if (P3.length) {
+        const g = new T.BufferGeometry();
+        g.setAttribute("position", new T.Float32BufferAttribute(P3, 3)); g.setAttribute("normal", new T.Float32BufferAttribute(N3, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(U3, 2)); g.setAttribute("color", new T.Float32BufferAttribute(C3, 3));
+        const me = new T.Mesh(g, new T.MeshLambertMaterial({ map: trimTex, vertexColors: true, alphaTest: 0.5, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+        me.userData.own = true; scene.add(me); if (G3.shadows) me.receiveShadow = true;
+      }
       if (cfg.under) {
         const pl = new T.Mesh(new T.PlaneGeometry(NX * CS + 160, NZ * CS + 160), G3.mat(cfg.under[0], cfg.under[1], cfg.under[2] || 20)); pl.rotation.x = -Math.PI / 2;
         pl.position.set(NX * CS / 2, cfg.floorY != null ? cfg.floorY : -6, NZ * CS / 2); scene.add(pl); if (G3.shadows) pl.receiveShadow = true;
@@ -219,7 +233,16 @@
     function openGates(ch) { gates.forEach(function (g) { if (g.ch === ch && !g.open) { g.open = true; delete ov[key(g.cx, g.cz)]; R.sfx("open"); } }); }
     W.openGates = openGates;
     function removeWall(w) { if (w.gone) return; w.gone = true; scene.remove(w.m); delete ov[key(w.cx, w.cz)]; fx(w.cx * CS, baseAt(w.cx, w.cz) + 1, w.cz * CS, w.bush ? (w.pot ? 0xc0764a : 0x4fae4a) : w.crack ? 0x8d939c : 0x15151f, 10); R.sfx("hit"); if (w.bush && Math.random() < 0.7) pick(Math.random() < 0.15 ? "h" : "i", w.cx, w.cz); }
-    function killFoe(f, by) { if (f.dead) return; f.dead = true; scene.remove(f.s); scene.remove(f.sh); fx(f.x, f.y + 0.7, f.z, 0x15151f, 10); R.sfx("splat"); pick("i", 0, 0, f.x, f.y, f.z); if (by != null) G.st[by].ink += 0; if (W.onKill) W.onKill(f, by); }
+    // where an ink minion pops it leaves a painted splat on the floor (tex/decal-ink; the newest 14 stay, all one mesh).
+    // Not on a square with a button, a lever or anything drawn, not in the water, not from a minion flying high.
+    const inkDec = R.dress && R.dress.decals ? R.dress.decals(scene, "ink", 14, true) : null;
+    function splat(f) {
+      if (!inkDec || String(f.art).indexOf("ink-") !== 0) return; const cx = cellOf(f.x), cz = cellOf(f.z); if (!inb(cx, cz)) return; const k = key(cx, cz), y = base[k];
+      if (y === VOID || at[k] || ov[k] || f.y > y + 1.6 || (cfg.liquid && y <= (cfg.liquidY != null ? cfg.liquidY : -0.7))) return;
+      const size = 0.95 + Math.random() * 0.4, room = Math.max(0, CS / 2 - size * 0.71 - 0.04);
+      inkDec.add(R.clamp(f.x, cx * CS - room, cx * CS + room), y + 0.03, R.clamp(f.z, cz * CS - room, cz * CS + room), size, Math.random() * 6.283, Math.floor(Math.random() * 6));
+    }
+    function killFoe(f, by) { if (f.dead) return; f.dead = true; splat(f); scene.remove(f.s); scene.remove(f.sh); fx(f.x, f.y + 0.7, f.z, 0x15151f, 10); R.sfx("splat"); pick("i", 0, 0, f.x, f.y, f.z); if (by != null) G.st[by].ink += 0; if (W.onKill) W.onKill(f, by); }
     W.killFoe = killFoe;
     function lightCrystal(c) { if (c.lit > 0) return; c.lit = cfg.crystalTime || 4; c.on.visible = true; c.m.visible = false; R.sfx("n3"); if (crystals.every(q => q.lit > 0)) { crystals.forEach(q => q.lit = 1e9); openGates("#"); if (W.onCrystals) W.onCrystals(); } }
     // a sweep in front of the hero: strong (knight) cuts ink walls and bats shots back

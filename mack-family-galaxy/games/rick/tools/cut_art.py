@@ -200,6 +200,11 @@ for n in ["bg-theater", "bg-stadium", "bg-storybook"]:
     else: standin.append(n)
 print("stand-ins still in use (no picture from ChatGPT yet):", ", ".join(standin))
 
+# ---- round 3 (more textures and detail): tiles, skies, storytime backdrop, floor decals, edge strips. See add_art.py
+import add_art
+m3, p3 = add_art.run(src, out)
+made = [k for k in made if k not in m3] + m3; packed = [k + ".webp" for k in dict.fromkeys([r[:-5] for r in packed if r[:-5] not in p3] + p3)]
+
 with open(os.path.join(SP, "have.js"), "w") as f:
     f.write("// made by tools/cut_art.py: every picture that exists\nwindow.RICK_HAVE=" + repr(sorted(made)).replace("'", '"') + ";\n")
 with open(os.path.join(TX, "pack.js"), "w") as f:

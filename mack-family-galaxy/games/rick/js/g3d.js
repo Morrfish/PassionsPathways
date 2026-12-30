@@ -53,7 +53,7 @@
         layerU.tex.value = t; layerU.on.value = 1;
       } catch (e) { console.warn("prop layers", e); }
     };
-    im.src = (FILE && window.RICK_PACK && window.RICK_PACK[key]) ? window.RICK_PACK[key] : key + ".webp?v=4";
+    im.src = (FILE && window.RICK_PACK && window.RICK_PACK[key]) ? window.RICK_PACK[key] : key + ".webp?v=5";
   }
   G3.size = function (w, h) { if (renderer) renderer.setSize(w, h, false); G3.w = w; G3.h = h; };
 
@@ -63,7 +63,7 @@
     if (id in texCache) return texCache[id];
     const have = (window.RICK_HAVE || []).indexOf(key) >= 0 || key.startsWith("data:");
     if (!have) return texCache[id] = null;
-    const url = key.startsWith("data:") ? key : (FILE && window.RICK_PACK && window.RICK_PACK[key]) ? window.RICK_PACK[key] : key + ".webp?v=4";
+    const url = key.startsWith("data:") ? key : (FILE && window.RICK_PACK && window.RICK_PACK[key]) ? window.RICK_PACK[key] : key + ".webp?v=5";
     const t = new T.TextureLoader().load(url); t.colorSpace = T.SRGBColorSpace;
     if (rx) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry || rx); }
     return texCache[id] = t;
@@ -321,6 +321,13 @@
     const src = G3.people[id];
     if (src) { try { m = src.clone ? src.clone() : null; } catch (e) { m = null; } if (m && !m.root) m = null; }
     const shared = !!m; if (!m) m = codeFigure(id);
+    // Rick's flannel: the painted plaid (tex/plaid) on the "Shirt" part of the shared model, only in this game.
+    // Without the picture, or if the model has no such part, the shirt keeps its flat colour.
+    if (shared && id === "rick") try {
+      const slot = (m.materials || []).indexOf("Shirt"), u = m.mesh && m.mesh.material && m.mesh.material.userData.plaid;
+      const t = u && slot >= 0 ? G3.tex("tex/plaid", 1, 1) : null;
+      if (t) { plaidU.value = t; u.value = slot; }
+    } catch (e) { }
     const root = new T.Group(); root.add(m.root);
     const held = [], H = { root: root, model: m, shared: shared, h: LOOKS[id].h, id: id, cur: "" };
     H.play = function (n, fade) { if (H.cur === n) return; H.cur = n; try { m.play(n, fade == null ? 0.15 : fade); } catch (e) { } };
@@ -341,16 +348,26 @@
   };
   // the heroes' own material: the shared model's flat colours plus a soft light rim around the outline,
   // so the two friends stand out from the ground and the scenery at any distance
+  // ... and, for Rick, a painted cloth pattern on one part of the body. The shared people look their colours up in a
+  // 32-texel palette (one texel for each named part), so a part is known by where its vertices point in that palette;
+  // the pattern is laid over the body as it stands in its rest pose (front/back and the two sides), so it moves with him.
   G3.rim = { value: null };
+  const plaidU = { value: null };
   function heroMat(tex) {
     const m = new T.MeshLambertMaterial({ map: tex, alphaTest: 0.5 });
     if (!G3.rim.value) G3.rim.value = new T.Color(0xfff3d0);
+    m.userData.plaid = { value: -1 };      // palette slot that wears the pattern; -1 = none
     m.onBeforeCompile = function (sh) {
-      sh.uniforms.rimCol = G3.rim;
-      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec3 rimCol;")
+      sh.uniforms.rimCol = G3.rim; sh.uniforms.plaidMap = plaidU; sh.uniforms.plaidSlot = m.userData.plaid;
+      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vRest;\nvarying vec3 vRestN;")
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvRest = position; vRestN = normal;");
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec3 rimCol;\nuniform sampler2D plaidMap;\nuniform float plaidSlot;\nvarying vec3 vRest;\nvarying vec3 vRestN;")
+        .replace("#include <map_fragment>", "#include <map_fragment>\n{ vec3 pw = abs(normalize(vRestN)); float pk = smoothstep(0.35, 0.65, pw.x / (pw.x + pw.z + 0.0001));\n"
+          + "vec3 pc = mix(texture2D(plaidMap, vRest.xy * 2.2).rgb, texture2D(plaidMap, vRest.zy * 2.2).rgb, pk);\n"
+          + "float pm = step(0.0, plaidSlot) * (1.0 - step(0.45, abs(vMapUv.x * 32.0 - 0.5 - plaidSlot)));\ndiffuseColor.rgb = mix(diffuseColor.rgb, pc, pm); }")
         .replace("#include <opaque_fragment>", "float rimK = 1.0 - clamp(dot(normalize(vViewPosition), normalize(normal)), 0.0, 1.0);\noutgoingLight += rimCol * (rimK * rimK * rimK) * 0.55;\n#include <opaque_fragment>");
     };
-    m.customProgramCacheKey = function () { return "rickhero"; };
+    m.customProgramCacheKey = function () { return "rickhero2"; };
     return m;
   }
   function loadPeople() {

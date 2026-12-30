@@ -22,6 +22,33 @@
     return { mesh: mesh, step: function (dt) { if (t && !R.reduced) { t.offset.x += dt * 0.012; t.offset.y += dt * 0.02; } } };
   };
 
+  /* ---------- painted floor decals (tex/decal-<sheet>: 2 rows of 3 pictures): every decal of a level is ONE mesh ----------
+     D.decals(scene, sheet, max) -> null when the sheet is not there, else { add(x, y, z, size, rot, cell), n }.
+     The quads lie flat just above the floor, take the floor's light and shadows and never write depth. With
+     ring = true the oldest decal is replaced once max is reached (ink splats where minions pop). */
+  D.decals = function (scene, sheet, max, ring) {
+    const t = G3.tex("tex/decal-" + sheet); if (!t) return null;
+    const pos = new Float32Array(max * 12), nor = new Float32Array(max * 12), uv = new Float32Array(max * 8), idx = new Uint16Array(max * 6);
+    for (let i = 0; i < max; i++) { for (let k = 0; k < 4; k++) nor[i * 12 + k * 3 + 1] = 1; idx.set([i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3], i * 6); }
+    const g = new T.BufferGeometry(), pa = new T.BufferAttribute(pos, 3), ua = new T.BufferAttribute(uv, 2);
+    g.setAttribute("position", pa); g.setAttribute("normal", new T.BufferAttribute(nor, 3)); g.setAttribute("uv", ua); g.setIndex(new T.BufferAttribute(idx, 1)); g.setDrawRange(0, 0);
+    const mat = new T.MeshLambertMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    const me = new T.Mesh(g, mat); me.userData.own = true; me.frustumCulled = false; me.renderOrder = 0.5; me.visible = false; if (G3.shadows) me.receiveShadow = true; scene.add(me);
+    let n = 0, next = 0;
+    return {
+      mesh: me, get n() { return n; },
+      add: function (x, y, z, size, rot, cell) {
+        if (n >= max && !ring) return; const i = next; next = (next + 1) % max; if (n < max) n++;
+        const h = size / 2, c = Math.cos(rot) * h, s = Math.sin(rot) * h, cx = cell % 3, cy = Math.floor(cell / 3) % 2, u0 = cx / 3 + 0.004, u1 = (cx + 1) / 3 - 0.004, v1 = 1 - cy / 2 - 0.006, v0 = 1 - (cy + 1) / 2 + 0.006;
+        // corners: (-h,-h) (-h,+h) (+h,+h) (+h,-h) turned by rot
+        [[-1, -1, u0, v1], [-1, 1, u0, v0], [1, 1, u1, v0], [1, -1, u1, v1]].forEach(function (q, k) {
+          pos[i * 12 + k * 3] = x + q[0] * c - q[1] * s; pos[i * 12 + k * 3 + 1] = y; pos[i * 12 + k * 3 + 2] = z + q[0] * s + q[1] * c; uv[i * 8 + k * 2] = q[2]; uv[i * 8 + k * 2 + 1] = q[3];
+        });
+        pa.needsUpdate = true; ua.needsUpdate = true; g.setDrawRange(0, n * 6); me.visible = true;
+      }
+    };
+  };
+
   /* ---------- the 3D levels on a grid (desk, scrap decks, Inkmoor, blank pages, the ink sea) ---------- */
   D.grid = function (W, cfg, m) {       // m: { NX, NZ, CS, base, key, VOID, obj }
     const scene = W.scene, th = themeOf(cfg), CS = m.CS, rnd = rng(m.NX * 131 + m.NZ * 17 + (cfg.map[0] || "").length * 7), items = [];
@@ -41,6 +68,19 @@
     const sprinkle = function (name, frac, smin, smax, per) {
       free.forEach(function (c) { if (c[2] <= ly && cfg.liquid) return; if (rnd() > frac) return; for (let k = 0; k < (per || 1); k++) put(name, c[0] * CS + (rnd() - 0.5) * CS * 0.84, c[2], c[1] * CS + (rnd() - 0.5) * CS * 0.84, smin + rnd() * (smax - smin)); });
     };
+    // painted decals lying flat on the empty squares (cfg.decal names the sheet). Each stays inside its own square, so
+    // it never hangs over an edge or lies under a button, a pickup or a target; picks = the cells of the sheet to use
+    // (a cell listed twice comes up twice as often). Returns false when the sheet is not there: the old code-drawn bits stay.
+    const DEC = cfg.decal && D.decals ? D.decals(scene, cfg.decal, 72) : null;
+    const scatter = function (frac, picks, smin, smax) {
+      if (!DEC) return false;
+      free.forEach(function (c) {
+        if (c[2] <= ly && cfg.liquid) return; if (rnd() > frac) return;
+        const size = smin + rnd() * (smax - smin), room = Math.max(0, CS / 2 - size * 0.71 - 0.04);
+        DEC.add(c[0] * CS + (rnd() * 2 - 1) * room, c[2] + 0.02, c[1] * CS + (rnd() * 2 - 1) * room, size, rnd() * TAU, picks[Math.floor(rnd() * picks.length)]);
+      });
+      return true;
+    };
     // painted cut-outs from ChatGPT's set-*.png sheets stand around the level as soon as they exist
     const cutouts = function (names, n, dmin, dmax, h, y) { const have = names.filter(R.have); if (have.length) around(n, dmin, dmax, function (x, z, i) { const nm = have[i % have.length], s = G3.sprite(nm, h * (TALL[nm] || 1) * (0.85 + rnd() * 0.3)); s.position.set(x, y, z); scene.add(s); }); };
     const far = (name, h, x, y, z) => { if (!R.have(name)) return; const s = G3.sprite(name, h); s.position.set(x, y, z); s.material.fog = false; scene.add(s); };
@@ -51,19 +91,23 @@
       around(big.length, 5, 15, function (x, z, i) { const b = big[i]; put(b[0], x, fy + 0.02, z, b[1]); });
       around(14, 3, 20, function (x, z) { put("stickynote", x, fy + 0.03, z, 0.8 + rnd() * 0.8); });
       around(10, 16, 30, function (x, z, i) { put(["books", "mug", "brushcup", "lamp"][i % 4], x, fy, z, 2.2 + rnd()); });
-      sprinkle("paintsplat", 0.08, 0.22, 0.42);      // little paint drips on the paper itself
+      // coffee rings, paint splats, doodle scraps, sticky notes, tape and pencil shavings on the paper (little paint drips until the sheet is there)
+      if (!scatter(0.13, [0, 1, 1, 2, 3, 4, 5, 5], 0.9, 1.3)) sprinkle("paintsplat", 0.08, 0.22, 0.42);
       cutouts(["ds-books", "ds-plant", "ds-brushes", "ds-clock", "ds-tape", "ds-figure", "ds-glue", "ds-frame"], 8, 9, 20, 9, fy);
     } else if (th === "scrap") {      // decks floating in the scrapyard: rocks, wrecks, planets
       around(26, 10, 46, function (x, z, i) { put(i % 3 ? "asteroid" : "junk", x, -10 + rnd() * 22, z, 1.2 + rnd() * 3.2); });
       around(8, 0.4, 0.8, function (x, z) { put("girder", x, -0.9, z, 0.9, Math.atan2(x - cx, z - cz)); });
       around(7, 3.5, 7, function (x, z, i) { const y = -1.5 + rnd() * 1.5; put("crate", x, y, z, 0.9 + rnd() * 0.5); if (i % 2) put("crate", x + 1.3, y + 0.4, z + 0.6, 0.7); else put(i % 4 ? "beacon" : "dish", x, y + 1.3, z, 1); });
-      sprinkle("pebbles", 0.14, 0.8, 1.5);      // loose bolts and grit on the deck plates
+      // vents, scorch marks and a hazard panel on the deck plates (loose bolts and grit until the sheet is there).
+      // Not the round hatch with the red wheel (it looks like a floor button), nor the porthole and the control panel (they belong on walls).
+      if (!scatter(0.11, [1, 1, 2, 5, 5], 1.0, 1.3)) sprinkle("pebbles", 0.14, 0.8, 1.5);
       put("hulk", cx - 34, -6, z0 - 42, 2.4, 0.7); put("hulk", x1 + 46, 4, cz - 10, 1.7, 2.4);
       far("sp-planet", 64, cx - 60, 6, z0 - 190); far("sp-planet2", 40, x1 + 150, 30, cz - 40); far("sp-moon", 17, cx + 46, 30, z0 - 150);
     } else if (th === "kingdom") {    // Inkmoor: flowers in the grass, islands of pines and cottages in the lake
-      const grass = cfg.topTex === "grass";
-      if (grass) { sprinkle("tuft", 0.5, 1, 1.8); sprinkle("flower", 0.1, 0.9, 1.3); sprinkle("flower2", 0.1, 0.9, 1.3); sprinkle("mushroom", 0.04, 0.8, 1.2); }
-      sprinkle("pebbles", grass ? 0.06 : 0.14, 0.7, 1.3);
+      const painted = cfg.topTex === "forestfloor", grass = cfg.topTex === "grass" || painted;      // the painted forest floor has its own small flowers
+      if (grass) { sprinkle("tuft", painted ? 0.4 : 0.5, 1, 1.8); sprinkle("flower", painted ? 0.07 : 0.1, 0.9, 1.3); sprinkle("flower2", painted ? 0.07 : 0.1, 0.9, 1.3); sprinkle("mushroom", 0.04, 0.8, 1.2); }
+      // wildflowers, worn dirt, fallen leaves and mushroom rings (not the puddle or the carved slab: they look like water and a button)
+      if (!scatter(cfg.boss ? 0.05 : grass ? 0.09 : 0.07, cfg.boss ? [1, 1, 3] : grass ? [0, 1, 3, 3, 5] : [1, 3, 3], 0.9, 1.3))      /* a boss marks danger in red on the floor: no red flowers there */ sprinkle("pebbles", grass ? 0.06 : 0.14, 0.7, 1.3); else sprinkle("pebbles", 0.04, 0.7, 1.3);
       const isl = [];
       around(11, 5, 13, function (x, z, i) {
         const r = 2.4 + rnd() * 2.6, top = ly + 0.45; isl.push([x, z, r]);
@@ -85,15 +129,15 @@
       });
     } else {                          // the ink sea of the last chapter: drowned desk things
       around(14, 3, 14, function (x, z, i) { put(["books", "pencil_log", "inkjar", "pencil_red", "eraser", "pencil_blue", "mug"][i % 7], x, ly - 0.6 - rnd(), z, 1.3 + rnd() * 1.2); });
-      sprinkle("stickynote", 0.05, 0.3, 0.5);
+      if (!scatter(0.06, [0, 1, 2, 3, 4, 5], 0.8, 1.2)) sprinkle("stickynote", 0.05, 0.3, 0.5);      // old ink on the crumpled page
     }
     const mesh = G3.merge(items); scene.add(mesh);
-    return { n: items.length, items: items };
+    return { n: items.length, items: items, decals: DEC ? DEC.n : 0 };
   };
 
   /* ---------- the driving levels: a strip of scenery that rolls past, baked into one mesh and drawn twice ---------- */
   D.lane = function (scene, cfg, HW) {
-    const th = cfg.sky === "space" ? "canyon" : cfg.sky === "blank" ? "blank" : "town", rnd = rng(HW * 100 + (cfg.len || 0)), items = [], L = 286, sc = cfg.scenScale || 1;
+    const th = cfg.sky === "space" || cfg.sky === "canyon" ? "canyon" : cfg.sky === "blank" ? "blank" : "town", rnd = rng(HW * 100 + (cfg.len || 0)), items = [], L = 286, sc = cfg.scenScale || 1;
     const put = (name, x, y, z, s, rot) => items.push([name, x, y, z, rot == null ? rnd() * TAU : rot, s]);
     const pool = cfg.scenery || ["canyonrock"];
     for (let i = 0; i < 26; i++) { const s = i % 2 ? 1 : -1; put(pool[Math.floor(rnd() * pool.length)], s * (HW + 6 + rnd() * 18), 0, -i * 11 - rnd() * 4, (2 + rnd() * 2.5) * sc); }
@@ -124,7 +168,7 @@
     // painted cut-outs at the horizon
     const back = function (name, w, h, x, y) { const m = G3.board("sprites/" + name, w, h, { alpha: true }); if (m) { m.position.set(x, y, -256); m.renderOrder = -0.5; scene.add(m); } };
     if (th === "town") back("par-hills", 760, 123, 0, 44);
-    if (th === "canyon") { back("sp-mesa", 260, 130, -170, 50); back("sp-mesa", 200, 100, 190, 36); const p = R.have("sp-planet") && G3.sprite("sp-planet", 90); if (p) { p.position.set(-120, 96, -330); p.material.fog = false; scene.add(p); } }
+    if (th === "canyon") { back("sp-mesa", 260, 130, -170, 50); back("sp-mesa", 200, 100, 190, 36); const p = cfg.sky !== "canyon" && R.have("sp-planet") && G3.sprite("sp-planet", 90);      /* the painted canyon sky has its own planet */ if (p) { p.position.set(-120, 96, -330); p.material.fog = false; scene.add(p); } }
     return { step: function (mv) { [a, b].forEach(function (g) { g.position.z += mv; if (g.position.z > L + 20) g.position.z -= L * 2; }); } };
   };
 

@@ -98,11 +98,30 @@
       },
       uiTick: function (dt) { if (shown && !G.human(turn % 2)) { aiT -= dt; if (aiT <= 0) choose(Math.floor(Math.random() * 4)); } },
       render: function (g, W, H) {
-        g.fillStyle = SB().pat(g, "paper", "#fff4d6"); g.fillRect(0, 0, W, H);
-        R.draw(g, "sk-oliver", 150, H - 40, 330); R.draw(g, "r-laugh", W - 250, H - 30, 220); R.draw(g, "c-laugh", W - 110, H - 30, 220, true);
-        g.fillStyle = "#22264a"; g.textAlign = "left"; g.font = "bold 34px 'Comic Sans MS','Trebuchet MS',sans-serif"; g.fillText(reading > 0 ? "The story, wrecked:" : "Oliver's Story", 300, 90);
-        g.font = "28px 'Comic Sans MS','Trebuchet MS',sans-serif"; const words = tale[0].replace(/\{(\d)\}/g, (m, k) => picks[+k] ? picks[+k].toUpperCase() : "____").split(" "); let x = 300, y = 150; const maxX = W - 320;
-        words.forEach(function (w) { const ww = g.measureText(w + " ").width; if (x + ww > maxX) { x = 300; y += 42; } g.fillStyle = w === w.toUpperCase() && /[A-Z]{2}/.test(w) ? "#e2504a" : "#22264a"; g.fillText(w, x, y); x += ww; });
+        const FONT = "'Comic Sans MS','Trebuchet MS',sans-serif", RED = w => w === w.toUpperCase() && /[A-Z]{2}/.test(w);
+        const words = tale[0].replace(/\{(\d)\}/g, (m, k) => picks[+k] ? picks[+k].toUpperCase() : "____").split(" "), title = reading > 0 ? "The story, wrecked:" : "Oliver's Story";
+        const bg = R.img("bg-storytime");
+        if (R.ok(bg) && R.dress && R.dress.cover(g, "bg-storytime", 0, 0, W, H, null, 0.5)) {
+          // the painted storytelling corner: the story is written on the two blank pages of the big open book
+          const k = Math.max(W / bg.naturalWidth, H / bg.naturalHeight), u = bg.naturalWidth / 1536, ox = (W - bg.naturalWidth * k) / 2, oy = (H - bg.naturalHeight * k) / 2;
+          const px = v => ox + v * u * k, py = v => oy + v * u * k;
+          const cols = [[Math.max(20, px(304)), Math.min(W - 20, px(742))], [Math.max(20, px(808)), Math.min(W - 20, px(1240))]], top = Math.max(70, py(262)), bot = Math.min(H - 60, py(735));
+          R.draw(g, "sk-oliver", 92, H - 6, 210); R.draw(g, "r-laugh", W - 150, H - 4, 150); R.draw(g, "c-laugh", W - 62, H - 4, 150, true);
+          let size = 28, lines;
+          for (; size >= 15; size -= 1) {          // the biggest letters with which the whole story fits on the two pages
+            g.font = size + "px " + FONT; const lh = Math.round(size * 1.42), per = Math.floor((bot - top - size * 1.3) / lh); lines = [[], []]; let c = 0, row = 0, x = cols[0][0], fits = true;
+            for (const w of words) { const ww = g.measureText(w + " ").width; if (x + ww > cols[c][1] + size * 0.3) { row++; if (row >= per) { c++; row = 0; if (c > 1) { fits = false; break; } } x = cols[c][0]; } lines[c].push([w, x, top + size * 1.3 + (row + 1) * lh]); x += ww; }
+            if (fits) break;
+          }
+          g.textAlign = "left"; g.fillStyle = "#22264a"; g.font = "bold " + Math.round(size * 1.15) + "px " + FONT; g.fillText(title, cols[0][0], top + size * 1.1);
+          g.font = size + "px " + FONT; lines.forEach(col => col.forEach(function (q) { g.fillStyle = RED(q[0]) ? "#c8322c" : "#22264a"; g.fillText(q[0], q[1], q[2]); }));
+        } else {
+          g.fillStyle = SB().pat(g, "paper", "#fff4d6"); g.fillRect(0, 0, W, H);
+          R.draw(g, "sk-oliver", 150, H - 40, 330); R.draw(g, "r-laugh", W - 250, H - 30, 220); R.draw(g, "c-laugh", W - 110, H - 30, 220, true);
+          g.fillStyle = "#22264a"; g.textAlign = "left"; g.font = "bold 34px " + FONT; g.fillText(title, 300, 90);
+          g.font = "28px " + FONT; let x = 300, y = 150; const maxX = W - 320;
+          words.forEach(function (w) { const ww = g.measureText(w + " ").width; if (x + ww > maxX) { x = 300; y += 42; } g.fillStyle = RED(w) ? "#e2504a" : "#22264a"; g.fillText(w, x, y); x += ww; });
+        }
         if (reading > 3) SB().label(g, "Press " + R.btn("a").split(" / ")[0] + " to go on", W / 2, H - 30, 28, "#f2c21b");
       },
       dispose: function () { G.center(""); const e = R.$("#mad"); if (e) e.remove(); }
@@ -142,7 +161,7 @@
     }
     function render(g, W, H) {
       g.fillStyle = "#0e0e1c"; g.fillRect(0, 0, W, H); const ink = SB().pat(g, "ink", "#15151f"); g.fillStyle = ink; g.fillRect(0, 0, W, H);
-      g.fillStyle = SB().pat(g, "paper", "#fff4d6"); g.fillRect(40, 110, W - 80, 570); g.strokeStyle = "#22264a"; g.lineWidth = 8; g.strokeRect(40, 110, W - 80, 570);
+      g.fillStyle = SB().pat(g, R.img("papercrumple") ? "papercrumple" : "paper", "#fff4d6"); g.fillRect(40, 110, W - 80, 570); g.strokeStyle = "#22264a"; g.lineWidth = 8; g.strokeRect(40, 110, W - 80, 570);
       const sc = fin ? 0.25 : 1 - round * 0.25; R.draw(g, fin ? "blot-shrink" : ART[Math.min(2, round)], W / 2 + Math.sin(t * 2) * 10, fin ? 330 : 560, 420 * sc + 60);
       if (!fin) { for (let i = 0; i < N; i++) { const p = path(i); if (i < prog) { if (i > 0) { const q = path(i - 1); g.strokeStyle = "#f2c21b"; g.lineWidth = 12; g.lineCap = "round"; g.beginPath(); g.moveTo(q[0], q[1]); g.lineTo(p[0], p[1]); g.stroke(); } } else { g.fillStyle = i === prog ? "#e2504a" : "rgba(34,38,74,.45)"; g.beginPath(); g.arc(p[0], p[1], i === prog ? 14 + Math.sin(t * 8) * 4 : 7, 0, 7); g.fill(); } } }
       blobs.forEach(b => R.draw(g, "ink-drop", b.x, b.y, 64, false, true, t * 4));
