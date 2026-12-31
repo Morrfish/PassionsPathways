@@ -37,6 +37,7 @@ canvas{display:block}
 .btn.plain{background:var(--paper);color:var(--ink);box-shadow:0 5px 0 var(--drop,#0d5f5b)}
 .btn:disabled{background:#b9b5ae;color:#3c394a;box-shadow:none}
 .pbtn .btn:not(.sun,.plain){background:var(--bimg) center/100% 100% no-repeat;border-radius:0;box-shadow:none;height:82px;padding:4px 34px;font-size:23px;line-height:1;color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;display:grid;place-items:center}
+.pbtn:is([data-ch=mc-stairs],[data-ch=basket-cat]) .btn:not(.sun,.plain){height:94px;padding-top:26px}
 .pbtn .btn:not(.sun,.plain):disabled{filter:grayscale(1) brightness(.85)}
 .art .top{background:color-mix(in srgb,var(--door2) 88%,transparent);border-radius:16px;padding:4px 10px 4px 4px}
 .art #phone :is(.ask,.lab,.link){text-shadow:0 0 3px var(--door2),0 0 3px var(--door2),0 0 6px var(--door2),0 0 6px var(--door2),0 0 10px var(--door2),0 0 14px var(--door2)}
