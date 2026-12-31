@@ -37,6 +37,9 @@ canvas{display:block}
 .btn.sun{background:var(--sun);color:var(--ink);box-shadow:0 5px 0 var(--sun2)}
 .btn.plain{background:var(--paper);color:var(--ink);box-shadow:0 5px 0 var(--drop,#0d5f5b)}
 .btn:disabled{background:#b9b5ae;color:#3c394a;box-shadow:none}
+.pbtn .btn:not(.sun,.plain){background:var(--bimg) center/100% 100% no-repeat;border-radius:0;box-shadow:none;height:82px;padding:4px 34px;font-size:23px;line-height:1;color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;display:grid;place-items:center}
+.pbtn:is([data-ch=mc-stairs],[data-ch=basket-cat]) .btn:not(.sun,.plain){height:94px;padding-top:26px}
+.pbtn .btn:not(.sun,.plain):disabled{filter:grayscale(1) brightness(.85)}
 .art .top{background:color-mix(in srgb,var(--door2) 88%,transparent);border-radius:16px;padding:4px 10px 4px 4px}
 .art #phone :is(.ask,.lab,.link){text-shadow:0 0 3px var(--door2),0 0 3px var(--door2),0 0 6px var(--door2),0 0 6px var(--door2),0 0 10px var(--door2),0 0 14px var(--door2)}
 .row{display:flex;gap:10px}.row>*{flex:1}
@@ -3273,7 +3276,7 @@ const TRIVIA = [
   ['Which metal is liquid at room temperature?', 'Mercury', 'Silver', 'Lead', 'Tin']
 ];
 
-const HAVE = new Set(["basket-cat","bob-sauce","cassette","da-vending","deli","game-clueless","game-franken","game-museum","game-squiggle","gelato","grandma-noses","grant-wouldnt","kahlo-rie","logo","mag-0","mag-1","mag-2","mag-3","mag-4","mag-5","mag-6","mag-7","mc-stairs","moo-net","munchies","obeef","pad-basket-cat","pad-bob-sauce","pad-cassette","pad-da-vending","pad-deli","pad-gelato","pad-grandma-noses","pad-grant-wouldnt","pad-kahlo-rie","pad-mc-stairs","pad-moo-net","pad-munchies","pad-obeef","pad-pizzacasso","pad-pokusai","pad-rem-burnt","pad-splatlock","pad-van-gone","pad-veneer","pad-warthog","pizzacasso","pokusai","rem-burnt","splatlock","van-gone","veneer","warthog","winner"]);   // the pictures in art/
+const HAVE = new Set(["basket-cat","bob-sauce","btn-basket-cat","btn-bob-sauce","btn-cassette","btn-da-vending","btn-deli","btn-gelato","btn-grandma-noses","btn-grant-wouldnt","btn-kahlo-rie","btn-mc-stairs","btn-moo-net","btn-munchies","btn-obeef","btn-pizzacasso","btn-pokusai","btn-rem-burnt","btn-splatlock","btn-van-gone","btn-veneer","btn-warthog","cassette","da-vending","deli","game-clueless","game-doodle-dome","game-franken","game-inventions","game-museum","game-not-a-word","game-raise-hand","game-show-tell","game-smart-mouths","game-sounds-fake","game-split-decision","game-squiggle","game-whisper-doodle","game-word-salad","game-worst-shirt","gelato","grandma-noses","grant-wouldnt","kahlo-rie","logo","mag-0","mag-1","mag-2","mag-3","mag-4","mag-5","mag-6","mag-7","mc-stairs","moo-net","munchies","obeef","pad-basket-cat","pad-bob-sauce","pad-cassette","pad-da-vending","pad-deli","pad-gelato","pad-grandma-noses","pad-grant-wouldnt","pad-kahlo-rie","pad-mc-stairs","pad-moo-net","pad-munchies","pad-obeef","pad-pizzacasso","pad-pokusai","pad-rem-burnt","pad-splatlock","pad-van-gone","pad-veneer","pad-warthog","pizzacasso","pokusai","rem-burnt","splatlock","van-gone","veneer","warthog","winner"]);   // the pictures in art/
 /* ===== THE 20 CHARACTERS: name, bio, who they are based on (real), and a true fact (fact) =====
    Each portrait is a small drawing in code. If there is a picture named art/<id>.webp, it is used instead. */
 const K = '#1d1a2b', LN = ` stroke="${K}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"`;
@@ -3567,6 +3570,8 @@ function theme(id) {
   set('--door', p?.[0]); set('--door2', p && `color-mix(in srgb,${p[0]} 68%,#000)`); set('--red', p?.[1]); set('--red2', p && `color-mix(in srgb,${p[1]} 62%,#000)`);
   set('--on', p && (lum(p[1]) > .3 ? '#1d1a2b' : '#fff')); set('--rad', p?.[2]); set('--drop', p && `color-mix(in srgb,${p[0]} 45%,#000)`);
   document.documentElement.classList.toggle('art', !!p && HAVE.has('pad-' + id));
+  document.documentElement.dataset.ch = id || '';
+  document.documentElement.classList.toggle('pbtn', !!p && HAVE.has('btn-' + id));
   set('--tile', p && (HAVE.has('pad-' + id) ? `url(art/pad-${id}.webp)` : tile)); set('--tsize', p && HAVE.has('pad-' + id) ? 'cover' : null); set('--bimg', p && HAVE.has('btn-' + id) ? `url(art/btn-${id}.webp)` : null);
 }
 function faceEditor() {
