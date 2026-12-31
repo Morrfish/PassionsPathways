@@ -12,7 +12,7 @@ const rosette = (kid, color, n) => HAVE.has('ribbon-' + n) ? h('div.rib', { styl
 async function artShow(list) {
   const T = [...Array(H.nteams).keys()], pts = T.map(() => 0), used = () => T.filter(t => squad(t).length); H.players.forEach(p => { p.total = 0; p.hi = 0; p.firsts = 0; p.thrown = {}; p.play = true; teamUp(p); });
   H.game = { name: 'Art Show' }; H.show = { pts }; $('#quit').classList.remove('hide');
-  const oneTeam = (t, big) => h('div.team', { style: { '--c': TEAMS[t].color } }, pic(TEAMS[t].art, '.crest'), h('h2', null, TEAMS[t].name), big != null && h('p.big', null, big), h('div', null, squad(t).map(p => face(p, squad(t).length > 6 ? 4 : 6))));
+  const oneTeam = (t, big) => h('div.team', { style: { '--c': TEAMS[t].color } }, pic(TEAMS[t].art, '.crest'), h('h2', null, TEAMS[t].name), big != null && h('p.big', null, big), h('div', null, squad(t).map(p => face(p, squad(t).length > 6 || used().length > 2 ? 4 : 6))));
   head('Welcome to the Art Show', list.length + ' games, then Awards Night'); allWait('Find your team on the TV. High-five optional.'); who(); sfx.win(); body(h('div.teams', null, used().map(t => oneTeam(t)))); await sleep(10);
   for (const [k, g] of list.entries()) {
     try { await playGame(g, 'Game ' + (k + 1) + ' of ' + list.length); } catch (e) { if (e !== STOP) console.error(e); if (H.quit) throw STOP; H.stop = false; H.wait = null; }
@@ -36,7 +36,9 @@ async function awards(pts, used, oneTeam) {
     head(q, 'Vote on your phone'); const it = ps.filter(p => !won.includes(p)), els = hang(it.map(p => ({ d: art(p), title: ti(p) })), { text: true });
     const v = await ask(ps, p => ({ k: 'pick', title: q, sub: 'You can\'t vote for your own.', opts: it.map((x, i) => ({ i, d: art(x), label: ti(x), x })).filter(o => o.x !== p).map(({ i, d, label }) => ({ i, d, label })) }), 35), c = it.map((_, i) => count(v, i)), top = Math.max(...c);
     allWait('The envelope, please…'); sfx.roll(); await sleep(2.2); if (!top) { head('Nobody voted', 'The museum is closed'); await sleep(3); continue; }
-    const w = pick(it.filter((_, i) => c[i] === top)); won.push(w); give(w.team, n); head(q, '+' + n + ' for ' + TEAMS[w.team].name); body(pap(art(w), 29, { title: ti(w), by: w.name }), h('div.ribbon', null, rosette(portrait(w, 11), col, rb), h('h1', null, w.name), h('p', null, top + (top === 1 ? ' vote' : ' votes')))); sfx.win(); await sleep(8);
+    const w = pick(it.filter((_, i) => c[i] === top)); won.push(w); give(w.team, n); head(q, '+' + n + ' for ' + TEAMS[w.team].name); const votes = top + (top === 1 ? ' vote' : ' votes');
+    if (!rb && HAVE.has('best-of-show')) { body(h('div.wall', null, h('h1', null, q), h('div.hung', null, sheet(art(w), rem(21))), rosette(portrait(w, 11), col, rb), h('div.plaque', null, h('b', null, ti(w)), h('span', null, w.name + ', ' + votes), h('span', null, '+' + n + ' for ' + TEAMS[w.team].name)))); confetti(); sfx.win(); await sleep(11); continue; }
+    body(pap(art(w), 29, { title: ti(w), by: w.name }), h('div.ribbon', null, rosette(portrait(w, 11), col, rb), h('h1', null, w.name), h('p', null, votes))); sfx.win(); await sleep(8);
   }
   const best = (f, min = 0) => { const m = Math.max(...ps.map(f)); return m > min ? ps.find(p => f(p) === m) : null; }, low = [...ps].sort((x, y) => x.total - y.total)[0], thr = k => p => p.thrown?.[k] || 0;
   const list = [['The Old Master', 'Most points of the whole show', best(p => p.total), '#c99700', 0], ['The Art Critic', 'Threw the most tomatoes', best(thr('tomato')), '#d92b2b', 2], ['Patron of the Arts', 'Threw the most hearts', best(thr('heart')), '#ff7fae', 3],

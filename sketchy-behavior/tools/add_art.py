@@ -115,7 +115,7 @@ def sheet(im, cols, rows, names, most):
 
 
 def ribbon(im, name):
-    """Puts the ribbon on a 400 x 500 canvas with its cream middle 176 wide and centred at 200, 188 (.rib in page.html)."""
+    """Puts the ribbon on a 400 x 540 canvas with its cream middle 176 wide and centred at 200, 222 (.rib in page.html)."""
     im = clean(im)
     a = np.array(im).astype(int)
     cream = (a[..., 3] > 200) & (a[..., 0] > 225) & (a[..., 1] > 210) & (a[..., 2] > 170) & (a[..., 0] - a[..., 2] < 75)
@@ -135,8 +135,8 @@ def ribbon(im, name):
         r += 1
     cx, k = (l + r) // 2, 176 / max(40, r - l)
     im = im.convert('RGBa').resize((round(W * k), round(H * k)), Image.LANCZOS).convert('RGBA')
-    c = Image.new('RGBA', (400, 500), (0, 0, 0, 0))
-    c.paste(im, (200 - round(cx * k), 188 - round(cy * k)), im)
+    c = Image.new('RGBA', (400, 540), (0, 0, 0, 0))
+    c.paste(im, (200 - round(cx * k), 222 - round(cy * k)), im)
     save(c, name)
 
 
