@@ -43,7 +43,7 @@
   var ART = ('friday-night-thunder grimvale promptlands power-surge atomic-knockout sunclaw-squad bricks-of-bethlehem extraordinary-bricks ' +
     'star-crossed-bricks specimen-zero elephantman console-history-games bot-shop pocket-rally starpipe cryptid-patrol monster-canyon ' +
     'xeno-swarm animal-tag hearthguard charlotte-ostrich 12-frights-of-xmas rotdolph sanity-claws checkfire pixel-pour wildkin-outpost ' +
-    'twenty-questions robot-arcade').split(' ');
+    'twenty-questions robot-arcade sketchy-behavior').split(' ');
   var GAMES = {
     'arcade': { title: 'Morrfish Arcade', cursor: false },
     'friday-night-thunder': TWO('Hit stick'), 'grimvale': TWO('Look'), 'promptlands': TWO('Look'), 'power-surge': TWO('Look'), 'atomic-knockout': {},
@@ -73,6 +73,7 @@
       labels: { 0: 'Jump', 1: 'Jump', 2: 'Restart', 9: 'Levels', ls: 'Run' }, play: function () { return !document.querySelector('.over:not([hidden])'); } },
     'pixel-pour': { title: 'Pixel Pour', cursor: 'canvas' },
     'wildkin-outpost': { title: 'Wildkin Outpost', cursor: 'canvas' },
+    'sketchy-behavior': { title: 'Sketchy Behavior' },
     'twenty-questions': { title: 'Mind Reader 20' },
     'robot-arcade': { title: 'Robot Code Arcade' }
   };

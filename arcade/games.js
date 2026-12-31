@@ -17,6 +17,8 @@
      - add a line for it to GAMES in arcade/phone.js (its keys if it does not read game controllers, tilt if it steers);
      - add its phone-controller picture prompts to the Drive doc (see arcade/pad-art/README.md). */
 window.ARCADE_GAMES = [
+  { title: 'Sketchy Behavior', url: '../sketchy-behavior/', cover: 'covers/sketchy-behavior.jpg', logo: '../sketchy-behavior/art/logo.webp', shot: 'shots/sketchy-behavior.jpg', genre: 'Puzzle', players: '3-20 players', isNew: true,
+    blurb: 'Twenty ridiculous party games. Put it on the TV, and everyone plays on their own phone.' },
   { title: 'The Floor Is Fine', url: '../the-floor-is-fine/', logo: '../the-floor-is-fine/img/logo.webp', shot: 'shots/the-floor-is-fine.jpg', genre: 'Action', isNew: true,
     blurb: 'Just walk to the door. The floor slides, the walls hop and the door runs away, for 100 sneaky levels.' },
   { title: 'Friday Night Thunder', url: '../friday-night-thunder/', logo: '../friday-night-thunder/art/logo.webp', shot: 'shots/friday-night-thunder.jpg?v=2', genre: 'Action', players: '1-4 players', isNew: true,
