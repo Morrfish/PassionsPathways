@@ -6,7 +6,8 @@
 
 The game uses whatever is in art/ (build.js lists the folder), so any picture can be missing: the game's own drawing or
 plain colours are used instead. Needs Pillow and NumPy. The names are the ones in the Drive prompt docs:
-    logo, winner, game-<name>, team-<name>          transparent pictures
+    logo, winner, team-<name>                       transparent pictures
+    game-<name>                                     the same, plus a small mini-<name> for the game lists
     <character>, pad-<character>                    portrait (square), phone background (2:3)
     magnets       4 x 2 sheet  -> mag-0 .. mag-7    ribbons  3 x 2 sheet -> ribbon-0 .. ribbon-5
     buttons-1..5  1 x 4 sheets -> btn-<character>   best-of-show, icon
@@ -55,8 +56,27 @@ def clean(im):
     return Image.fromarray(a)
 
 
+def unwhite(im):
+    """Makes a plain white background see-through: only white that touches the edge goes, so white inside the picture stays."""
+    a = np.array(im.convert('RGBA'))
+    if a[..., 3].min() < 200 or a[[0, 0, -1, -1], [0, -1, 0, -1], :3].min() < 240:
+        return im
+    low = a[..., :3].min(axis=2)
+    H, W = low.shape
+    out = np.zeros((H, W), bool)
+    q = deque([(y, x) for y in range(H) for x in (0, W - 1)] + [(y, x) for x in range(W) for y in (0, H - 1)])
+    while q:
+        y, x = q.popleft()
+        if 0 <= y < H and 0 <= x < W and not out[y, x] and low[y, x] > 200:
+            out[y, x] = True
+            q.extend(((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)))
+    a[out, 3] = 0
+    return Image.fromarray(a)
+
+
 def cut(im, name, most):
     """Trim, shrink to fit `most` and save a transparent picture."""
+    im = unwhite(im)
     if im.convert('RGBA').getextrema()[3][0] > 200:
         print('  !', name, 'has no transparent background: skipped')
         return
@@ -95,7 +115,7 @@ def sheet(im, cols, rows, names, most):
 
 
 def ribbon(im, name):
-    """Puts the ribbon on a 400 x 500 canvas with its cream middle 176 wide and centred at 200, 188 (.rib in page.html)."""
+    """Puts the ribbon on a 400 x 540 canvas with its cream middle 176 wide and centred at 200, 222 (.rib in page.html)."""
     im = clean(im)
     a = np.array(im).astype(int)
     cream = (a[..., 3] > 200) & (a[..., 0] > 225) & (a[..., 1] > 210) & (a[..., 2] > 170) & (a[..., 0] - a[..., 2] < 75)
@@ -115,8 +135,8 @@ def ribbon(im, name):
         r += 1
     cx, k = (l + r) // 2, 176 / max(40, r - l)
     im = im.convert('RGBa').resize((round(W * k), round(H * k)), Image.LANCZOS).convert('RGBA')
-    c = Image.new('RGBA', (400, 500), (0, 0, 0, 0))
-    c.paste(im, (200 - round(cx * k), 188 - round(cy * k)), im)
+    c = Image.new('RGBA', (400, 540), (0, 0, 0, 0))
+    c.paste(im, (200 - round(cx * k), 222 - round(cy * k)), im)
     save(c, name)
 
 
@@ -130,8 +150,11 @@ def main(folder):
         print(f)
         if n == 'logo':
             cut(im, n, 900)
-        elif n == 'winner' or n.startswith('game-'):
+        elif n == 'winner':
             cut(im, n, 640)
+        elif n.startswith('game-'):
+            cut(im, n, 640)
+            cut(im, 'mini-' + n[5:], 176)
         elif n.startswith('team-'):
             cut(im, n, 320)
         elif n == 'magnets':

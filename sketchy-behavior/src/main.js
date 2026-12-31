@@ -173,7 +173,7 @@ function vLobby(main, v, me) {
       show && h('div.card', null, h('b', null, 'Teams play 5 to 10 games in a row, then Awards Night. '), v.list.length + ' picked.'),
       show && h('div.row', null, h('button.btn.plain', { onclick: boss('auto') }, 'Pick for me'), h('button.btn.plain', { onclick: boss('teams') }, v.teams + ' teams'), h('button.btn.plain', { onclick: boss('mix') }, 'Mix teams')),
       !show && h('button.btn.plain', { onclick: boss('auto') }, 'Surprise us'),
-      h('div.opts', null, v.games.map((g, i) => { const at = v.list.indexOf(i), on = show ? at >= 0 : i === v.sel; return h('button.opt.g' + (on ? '.on' : ''), { onclick: boss('sel', i) }, h('b', null, show && on ? at + 1 + '. ' + g.name : g.name), h('i.kind', null, g.kind), g.tag); })),
+      h('div.opts', null, v.games.map((g, i) => { const at = v.list.indexOf(i), on = show ? at >= 0 : i === v.sel; return h('button.opt.g' + (on ? '.on' : ''), { onclick: boss('sel', i) }, pic('mini-' + GAME_ART[i], '.mini'), h('b', null, show && on ? at + 1 + '. ' + g.name : g.name), h('i.kind', null, g.kind), g.tag); })),
       h('div.row', null, h('button.btn.plain', { onclick: boss('bot') }, 'Add a bot'), h('button.btn.plain', { onclick: boss('nobot') }, 'No bots')));
     const why = v.n < 3 ? 'Need ' + (3 - v.n) + ' more (people or bots)' : show && left > 0 ? 'Pick ' + left + ' more game' + (left > 1 ? 's' : '') : '';
     main.after(h('button.btn', { id: 'start', disabled: !!why, onclick: boss('start') }, why || (show ? 'Open the Art Show!' : 'Everybody\'s in, start!')));
@@ -467,7 +467,7 @@ function lobby() {
     h('div.menu', null,
       h('div.tabs', null, b1('One game', () => setMode('one'), !show), b1('Art Show', () => setMode('show'), show), h('span'), show && b1(H.nteams + ' teams', moreTeams), show && b1('Mix teams', mixTeams), b1(show ? 'Pick for us' : 'Surprise us', autoPick)),
       h('div.games', null, GAMES.map((x, i) => { const at = H.list.indexOf(i), on = show ? at >= 0 : i === H.sel; return h('button' + (on ? '.on' : ''), { onclick: () => choose(i) }, h('b', null, x.name), h('i', null, show && on ? 'Game ' + (at + 1) : x.kind)); })),
-      h('div.blurb', null, show ? [h('b', null, 'Art Show: '), 'teams play 5 to 10 games in a row, then Awards Night. ' + H.list.length + ' picked' + (H.list.length < 5 ? ', pick ' + (5 - H.list.length) + ' more.' : '.')] : [h('b', null, g.name + ': '), g.tag]))));
+      h('div.blurb', null, show ? [h('b', null, 'Art Show: '), 'teams play 5 to 10 games in a row, then Awards Night. ' + H.list.length + ' picked' + (H.list.length < 5 ? ', pick ' + (5 - H.list.length) + ' more.' : '.')] : [pic('mini-' + GAME_ART[H.sel], '.mini'), h('b', null, g.name + ': '), g.tag]))));
   const w = crowd(n);
   $('#who').replaceChildren(...n ? H.players.map(p => { const f = face(p, Math.min(4.8, w - 1)); f.title = 'Click to remove'; f.style.cursor = 'pointer'; f.onclick = () => { send(p, { t: 'bye' }); H.players = H.players.filter(x => x !== p); lobby(); }; if (p.stars) f.append(h('b.star', null, p.stars + (p.stars > 1 ? ' wins' : ' win'))); return f; }) : [h('p', { style: { color: '#fff', fontWeight: 900, fontSize: '2.2rem' } }, 'Nobody\'s here yet. 3 to ' + MAX + ' players.')]);
   $('#lob')?.remove(); $('#stage').append(h('div', { id: 'lob', style: { position: 'absolute', right: '3rem', top: '2.6rem', display: 'flex', gap: '1.4rem' } }, h('button.go.b', { onclick: addBot }, 'Add bot'), h('button.go', { onclick: startGame, disabled: !ready, style: { opacity: ready ? 1 : .5 } }, 'Start')));
