@@ -204,6 +204,7 @@ function theme(id) {
   set('--door', p?.[0]); set('--door2', p && `color-mix(in srgb,${p[0]} 68%,#000)`); set('--red', p?.[1]); set('--red2', p && `color-mix(in srgb,${p[1]} 62%,#000)`);
   set('--on', p && (lum(p[1]) > .3 ? '#1d1a2b' : '#fff')); set('--rad', p?.[2]); set('--drop', p && `color-mix(in srgb,${p[0]} 45%,#000)`);
   document.documentElement.classList.toggle('art', !!p && HAVE.has('pad-' + id));
+  document.documentElement.classList.toggle('pbtn', !!p && HAVE.has('btn-' + id));
   set('--tile', p && (HAVE.has('pad-' + id) ? `url(art/pad-${id}.webp)` : tile)); set('--tsize', p && HAVE.has('pad-' + id) ? 'cover' : null); set('--bimg', p && HAVE.has('btn-' + id) ? `url(art/btn-${id}.webp)` : null);
 }
 function faceEditor() {
