@@ -436,7 +436,7 @@ function who() {
   const w = H.wait, fw = crowd(active().length); el.replaceChildren(...active().map(p => { const f = face(p, Math.min(4, fw - 1.2)); if (w?.ask && w.res.has(p)) f.classList.add('done'); if (w?.ask && !w.list.includes(p)) f.style.opacity = .5; return f; }));
 }
 function hang(items, o = {}) {                   // a wall of drawings: items = [{d,title,by}]
-  const n = items.length, ratio = items[0].d.h / 1000, tall = ratio > 1.3, rows = n > (tall ? 10 : 5) ? 2 : 1, cols = Math.ceil(n / rows), txt = o.text ? (n > 12 ? 4 : 5.4) : 0, gap = tall || n > 12 ? 1 : 2;
+  const n = items.length, ratio = Math.max(...items.map(x => x.d.h)) / 1000, tall = ratio > 1.3, rows = n > (tall ? 10 : 5) ? 2 : 1, cols = Math.ceil(n / rows), txt = o.text ? (n > 12 ? 4 : 5.4) : 0, gap = tall || n > 12 ? 1 : 2;
   const w = Math.min(90 / cols - 1.4 - gap, (34 / rows - txt - 2.6) / ratio);
   const els = items.map((x, i) => pap(x.d, w, { ...x, i, delay: i * .12 }));
   body(h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '1.8rem ' + gap + 'rem', justifyContent: 'center', width: Math.min(92, cols * (w + 1.5 + gap)) + 'rem' } }, els));
@@ -503,9 +503,45 @@ function doodle(hh, kind = rnd(4)) {
   else { ring(450, m, r * 1.2, r * .6, c(), 30); ring(760, m - r * .5, r * .4, r * .4, c()); [260, 380, 540, 640].forEach(x => line(x, m + r * .5, x + j(), m + r * 1.1)); ring(790, m - r * .55, 10, 10, INKS[0]); }
   return { h: hh, s };
 }
+/* a bot's head (0), body (1) or legs (2), lined up with the neck marks */
+function limb(k) {
+  const c = pick(INKS), s = [], j = n => rnd(n * 2) - n, add = (col, w, ...p) => s.push({ c: col, w, p });
+  const oval = (x, y, rx, ry, col = c, w = 18) => { const p = []; for (let a = 0; a <= 6.6; a += .3) p.push(Math.round(x + Math.cos(a) * rx + j(5)), Math.round(y + Math.sin(a) * ry + j(5))); add(col, w, ...p); };
+  if (k === 0) {
+    const w = 190 + rnd(110), y = 310; oval(500, y, w, 190); add(c, 18, 440, y + 180, 420, 600); add(c, 18, 560, y + 180, 580, 600);
+    const e = 1 + rnd(3); for (let i = 0; i < e; i++) { const x = 500 + (i - (e - 1) / 2) * 130; oval(x, y - 50, 40, 34 + rnd(20), INKS[0], 12); oval(x + j(12), y - 50, 7, 7, INKS[0], 14); }
+    add(INKS[0], 14, 400, y + 80, 450, y + 80 + j(40), 540, y + 80 + j(40), 600, y + 80);
+    if (rnd(2)) { add(c, 18, 500 - w * .6, y - 140, 500 - w * .8, 60, 500 - w * .3, y - 175); add(c, 18, 500 + w * .6, y - 140, 500 + w * .8, 60, 500 + w * .3, y - 175); } else for (let x = 420; x < 600; x += 40) add(c, 14, x, y - 180, x + j(40), 60);
+  } else if (k === 1) {
+    add(c, 18, 420, 0, 410, 90); add(c, 18, 580, 0, 590, 90); oval(500, 300, 170 + rnd(90), 220); add(c, 18, 420, 500, 410, 600); add(c, 18, 580, 500, 590, 600);
+    for (const d of [-1, 1]) add(c, 18, 500 + d * 170, 220, 500 + d * 330, 260 + j(140), 500 + d * 420, 260 + j(200)); for (let y = 200; y < 420; y += 80) oval(500, y, 12, 12, INKS[0], 12);
+  } else {
+    add(c, 18, 410, 0, 380, 60, 620, 60, 590, 0); const n = 2 + rnd(2); for (let i = 0; i < n; i++) { const x = 500 + (i - (n - 1) / 2) * (200 / (n - 1)), f = i < n / 2 ? -1 : 1; add(c, 22, x, 60, x + j(50), 280, x, 500); oval(x + f * 45, 520, 75, 32, INKS[0], 16); }
+  }
+  return { h: 600, s };
+}
+/* joins a head, a body and legs into one creature: closes the empty space between them, lines them up and sews the seams */
+function stitch(parts) {
+  const out = [], edge = (d, low) => {                  // where a part ends (low) or starts, not counting the eraser
+    let y = low ? -1e9 : 1e9; const each = f => d.s.forEach(s => { if (s.c !== '#fffdf7') for (let i = 0; i < s.p.length; i += 2) f(s.p[i], s.p[i + 1]); });
+    each((_, v) => { y = low ? Math.max(y, v) : Math.min(y, v); }); let a = 1e9, b = -1e9; each((x, v) => { if (Math.abs(v - y) < 60) { a = Math.min(a, x); b = Math.max(b, x); } });
+    return { y, x: (a + b) / 2, w: b - a };
+  };
+  let last = null, top = 0;
+  for (const d of parts) {
+    if (!d.s.some(s => s.c !== '#fffdf7')) continue;
+    const t = edge(d, false), b = edge(d, true); let dx = 0, dy = top;
+    if (!last) dy = 40 - t.y;
+    else { const gap = t.y + top - last.y; if (gap > 0) { dy = top - gap; dx = Math.max(-450, Math.min(450, last.x - t.x)); } }
+    if (last) { const w = Math.max(90, Math.min(260, Math.max(last.w, t.w))) / 2, y = last.y, sew = []; for (let x = last.x - w; x <= last.x + w; x += 45) sew.push({ c: '#1d1a2b', w: 9, p: [x - 8, y - 26, x + 8, y + 26].map(Math.round) }); out.push({ c: '#1d1a2b', w: 9, p: [last.x - w - 15, y, last.x + w + 15, y].map(Math.round) }, ...sew); }
+    out.push(...d.s.map(s => ({ ...s, p: s.p.map((v, i) => Math.round(i % 2 ? v + dy : v + dx)) })));
+    last = { y: b.y + dy, x: b.x + dx, w: b.w }; top = dy + 600;
+  }
+  return { h: Math.max(700, Math.min(1900, Math.round((last?.y || 0) + 50))), s: out };
+}
 function botPlay(p, v) {
   if (!v.id) return; const id = v.id;
-  setTimeout(() => answer(p, { id, a: v.k === 'draw' ? doodle(v.h || 1000) : v.k === 'text' ? v.fields.map(f => pick(f.pool || DECOYS)) : v.k === 'num' ? v.min + rnd(v.max - v.min + 1) : v.k === 'order' ? shuffle(v.items.map(o => o.i)) : pick(v.opts).i }), (1500 + rnd(6000)) / SPEED);
+  setTimeout(() => answer(p, { id, a: v.k === 'draw' ? (v.part == null ? doodle(v.h || 1000) : limb(v.part)) : v.k === 'text' ? v.fields.map(f => pick(f.pool || DECOYS)) : v.k === 'num' ? v.min + rnd(v.max - v.min + 1) : v.k === 'order' ? shuffle(v.items.map(o => o.i)) : pick(v.opts).i }), (1500 + rnd(6000)) / SPEED);
 }
 
 /* ================= THE GAMES ================= */
@@ -531,20 +567,20 @@ const GAMES = [
 { name: 'Frankenfriends', kind: 'Drawing', tag: 'One person draws the head, another the body, another the legs. Nobody sees the rest.',
   rules: ['Draw a head. Pass it on. Draw a body for someone else\'s head. Then legs.', 'You only see a tiny sliver of what came before.', 'Name the monster, then vote for the best mistake.'],
   async run(ps) {
-    const n = ps.length, parts = ['head', 'body', 'legs'], mon = ps.map(() => ({ parts: [], by: new Set() })), bits = deal('mon', MONSTER_BITS, Math.min(n * 3, MONSTER_BITS.length)); music(true);
+    const n = ps.length, parts = ['head', 'body', 'legs'], mon = ps.map(() => ({ parts: [], by: new Set() })), fit = d => Math.min(28, 31500 / d.h), bits = deal('mon', MONSTER_BITS, Math.min(n * 3, MONSTER_BITS.length)); music(true);
     for (let k = 0; k < 3; k++) {
       head(['Heads first', 'Now a body', 'Finally, legs'][k], ['Leave the neck between the dotted lines.', 'Connect it to the sliver at the top.', 'Connect it, then finish it off.'][k]); body(h('div.say', null, h('h1', null, 'Draw the ' + parts[k]), 'Your phone says what kind.'));
       const at = p => (ps.indexOf(p) + n - k % n) % n;
-      const r = await ask(ps, p => ({ k: 'draw', h: 600, y0: k ? -90 : 0, peek: k ? mon[at(p)].parts[k - 1] : null, neck: k < 2, title: 'Draw the ' + parts[k] + ' of ' + bits[(ps.indexOf(p) + k * n) % bits.length], sub: k ? 'The blue strip is the last person\'s part. Connect to it.' : 'Just the head. End at the dotted lines.' }), 60);
+      const r = await ask(ps, p => ({ k: 'draw', h: 600, y0: k ? -90 : 0, peek: k ? mon[at(p)].parts[k - 1] : null, neck: k < 2, part: k, title: 'Draw the ' + parts[k] + ' of ' + bits[(ps.indexOf(p) + k * n) % bits.length], sub: k ? 'The blue strip is the last person\'s part. Connect to it.' : 'Just the head. End at the dotted lines.' }), 60);
       ps.forEach(p => { const m = mon[at(p)]; m.parts[k] = r.get(p) || { h: 600, s: [] }; m.by.add(p); });
     }
-    mon.forEach(m => m.d = { h: 1800, s: m.parts.flatMap((d, k) => d.s.map(s => ({ ...s, p: s.p.map((v, i) => i % 2 ? v + 600 * k : v) }))) });
+    mon.forEach(m => m.d = stitch(m.parts));
     head('It lives. Now name it.', 'Each phone has one finished monster.'); body(h('div.say', null, 'Every monster deserves a name and a useless power.'));
     const nm = await ask(ps, p => ({ k: 'text', title: 'Meet your monster', d: mon[(ps.indexOf(p) + n - 3 % n) % n].d, fields: [{ label: 'Its name', max: 26, pool: MONSTER_NAMES }, { label: 'Its special power', max: 50, pool: MONSTER_POWERS }], btn: 'It is alive' }), 60); music(false);
     ps.forEach(p => { const m = mon[(ps.indexOf(p) + n - 3 % n) % n], t = nm.get(p); m.name = t?.[0] || pick(MONSTER_NAMES); m.power = t?.[1] || pick(MONSTER_POWERS); m.by.add(p); });
     for (const m of mon) {
-      allWait('A monster approaches. Arm yourself.'); head('Who goes there?'); body(pap(m.d, 17.5, { anim: 5 })); sfx.roll(); await sleep(5.6);
-      head(m.name); body(pap(m.d, 17.5), h('div.say', { style: { maxWidth: '50rem' } }, h('h1', { style: { fontSize: '4.4rem' } }, m.name), h('p', null, 'Special power: ' + m.power), h('p', { style: { fontSize: '1.9rem', marginTop: '1.4rem' } }, 'Blame ' + [...m.by].map(p => p.name).join(', ')))); sfx.win(); await readTime(m.name + '. Special power: ' + m.power, 3);
+      allWait('A monster approaches. Arm yourself.'); head('Who goes there?'); body(pap(m.d, fit(m.d), { anim: 5 })); sfx.roll(); await sleep(5.6);
+      head(m.name); body(pap(m.d, fit(m.d)), h('div.say', { style: { maxWidth: '50rem' } }, h('h1', { style: { fontSize: '4.4rem' } }, m.name), h('p', null, 'Special power: ' + m.power), h('p', { style: { fontSize: '1.9rem', marginTop: '1.4rem' } }, 'Blame ' + [...m.by].map(p => p.name).join(', ')))); sfx.win(); await readTime(m.name + '. Special power: ' + m.power, 3);
     }
     head('Which one gets to live on the fridge?', 'Vote on your phone'); const els = hang(mon.map(m => ({ d: m.d, title: m.name })), { text: true });
     const v = await ask(ps, () => ({ k: 'pick', title: 'Pick the best monster', opts: mon.map((m, i) => ({ i, d: m.d, label: m.name })) }), 30);
