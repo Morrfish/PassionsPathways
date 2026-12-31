@@ -184,7 +184,7 @@ function vLobby(main, v, me) {
 }
 /* ---- picking a character ---- */
 function castList() {
-  C.editing = 'cast'; const grid = h('div.cast'), who = id => C.taken?.[id] && C.me.ch !== id ? C.taken[id] : '';
+  C.editing = C.was = 'cast'; const grid = h('div.cast'), who = id => C.taken?.[id] && C.me.ch !== id ? C.taken[id] : '';
   C.recast = () => { const y = $('#phone main')?.scrollTop || 0; grid.replaceChildren(...CHARS.map(c => { const t = who(c.id); return h('button' + (C.me.ch === c.id ? '.on' : t ? '.gone' : ''), { onclick: () => bio(c) }, mugshot(c.id, '100%'), h('span', null, t ? 'Taken by ' + t : c.name)); })); const m = $('#phone main'); if (m) m.scrollTop = y; };
   C.recast();
   const back = () => { C.editing = false; C.recast = null; document.querySelector('.sheet')?.remove(); show(); };
@@ -203,6 +203,7 @@ function theme(id) {
   const tile = p && `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="112" height="112"><g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".17"><path d="${p[3]}"/><path transform="translate(58 58) rotate(14 24 24)" d="${p[3]}"/></g></svg>`)}")`;
   set('--door', p?.[0]); set('--door2', p && `color-mix(in srgb,${p[0]} 68%,#000)`); set('--red', p?.[1]); set('--red2', p && `color-mix(in srgb,${p[1]} 62%,#000)`);
   set('--on', p && (lum(p[1]) > .3 ? '#1d1a2b' : '#fff')); set('--rad', p?.[2]); set('--drop', p && `color-mix(in srgb,${p[0]} 45%,#000)`);
+  document.documentElement.classList.toggle('art', !!p && HAVE.has('pad-' + id));
   set('--tile', p && (HAVE.has('pad-' + id) ? `url(art/pad-${id}.webp)` : tile)); set('--tsize', p && HAVE.has('pad-' + id) ? 'cover' : null); set('--bimg', p && HAVE.has('btn-' + id) ? `url(art/btn-${id}.webp)` : null);
 }
 function faceEditor() {

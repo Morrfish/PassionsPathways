@@ -94,6 +94,32 @@ def sheet(im, cols, rows, names, most):
         cut(im.crop((round(c * w), round(r * h), round((c + 1) * w), round((r + 1) * h))), n, most)
 
 
+def ribbon(im, name):
+    """Puts the ribbon on a 400 x 500 canvas with its cream middle 176 wide and centred at 200, 188 (.rib in page.html)."""
+    im = clean(im)
+    a = np.array(im).astype(int)
+    cream = (a[..., 3] > 200) & (a[..., 0] > 225) & (a[..., 1] > 210) & (a[..., 2] > 170) & (a[..., 0] - a[..., 2] < 75)
+    H, W = cream.shape
+    # grow out from the middle of the picture: the longest cream run across and down through the ribbon's centre column
+    box = im.getbbox()
+    cx = (box[0] + box[2]) // 2
+    col = [y for y in range(box[1], box[1] + (box[3] - box[1]) * 3 // 4) if cream[y, cx]]
+    if len(col) < 40:
+        print('  ! no blank middle found in', name)
+        return
+    cy = col[len(col) // 2]
+    l, r = cx, cx
+    while l > 0 and cream[cy, l]:
+        l -= 1
+    while r < W - 1 and cream[cy, r]:
+        r += 1
+    cx, k = (l + r) // 2, 176 / max(40, r - l)
+    im = im.convert('RGBa').resize((round(W * k), round(H * k)), Image.LANCZOS).convert('RGBA')
+    c = Image.new('RGBA', (400, 500), (0, 0, 0, 0))
+    c.paste(im, (200 - round(cx * k), 188 - round(cy * k)), im)
+    save(c, name)
+
+
 def main(folder):
     os.makedirs(ART, exist_ok=True)
     for f in sorted(os.listdir(folder)):
@@ -111,7 +137,9 @@ def main(folder):
         elif n == 'magnets':
             sheet(im, 4, 2, ['mag-%d' % i for i in range(8)], 128)
         elif n == 'ribbons':
-            sheet(im, 3, 2, ['ribbon-%d' % i for i in range(6)], 440)
+            for i in range(6):
+                w, t = im.width / 3, im.height / 2
+                ribbon(im.crop((round(i % 3 * w), round(i // 3 * t), round((i % 3 + 1) * w), round((i // 3 + 1) * t))), 'ribbon-%d' % i)
         elif re.match(r'buttons-[1-5]$', n):
             k = int(n[-1]) * 4 - 4
             sheet(im, 1, 4, ['btn-' + c for c in CHARS[k:k + 4]], 720)
