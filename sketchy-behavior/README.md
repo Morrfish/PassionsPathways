@@ -16,6 +16,8 @@ Twenty party games for 3 to 20 people. The TV runs the show and everyone plays o
 
 **Characters.** After joining, each player picks one of 20 parody artists (Vincent Van Gone, Andy Warthog, Bob Sauce...) and can read a short bio with a true fact about the real one. Each character is used once per room and turns the phone into its own controller. Players can also draw their own face.
 
+**Drawing.** The pad has eight colors, an eraser and a color wheel for any other color. Each phone keeps its last 30 drawings, plus any finished Frankenfriends monsters its player helped draw, under **My drawings**, where they can be saved as pictures.
+
 **Art Show.** Two to four teams play 5 to 10 games in a row. Each game adds the team's average (0 to 1000), so uneven teams are fair. Awards Night follows: a final masterpiece, Best of Show, Most Likely to Confuse a Museum, and awards for things like throwing the most tomatoes.
 
 ## Where it lives

@@ -167,6 +167,7 @@ function heard(m) {
   if (m.t === 'grab') { if (C.view?.id === m.id && C.grab) submit(C.grab(), true); return; }
   if (m.t === 'time') { C.left = m.left; C.hold = m.hold; return; }
   if (m.t === 'bad') { C.pending = null; if (C.view?.id === m.id) { const e = $('#jerr'); e?.replaceChildren(h('div.err', null, m.msg)); document.querySelectorAll('#phone .btn').forEach(b => b.disabled = false); } return; }
+  if (m.t === 'keep') return keep(safeDraw(m.d, m.d.h), m.title, m.by);
   if (m.t !== 'view') return;
   netBadge(false); C.me = m.me; C.taken = m.taken || {}; theme(m.me.ch); if (C.editing === 'cast') C.recast?.(); C.left = m.left; C.hold = m.hold;
   const same = C.view && m.v.id && C.view.id === m.v.id;
@@ -177,11 +178,11 @@ function heard(m) {
   if (C.first) { C.first = false; if (!m.me.ch && !(store.get('face') && store.get('own'))) return castList(); }
   if (!C.editing && changed) show();
 }
-function submit(a, auto) { if (C.pending || (a == null && !auto)) return; C.pending = { a }; tell({ t: 'in', id: C.view.id, a }); document.querySelectorAll('#phone .btn').forEach(b => b.disabled = true); }
+function submit(a, auto) { if (C.pending || (a == null && !auto)) return; C.pending = { a }; if (C.view.k === 'draw' && a?.s?.length) keep(C.view.base ? { h: a.h, s: [...a.s, ...C.view.base.s] } : a, C.view.title.replace(/^(Draw:?|The problem:) /, '')); tell({ t: 'in', id: C.view.id, a }); document.querySelectorAll('#phone .btn').forEach(b => b.disabled = true); }
 setInterval(() => { if (C.hold) return; C.left = Math.max(0, C.left - .25 * SPEED); const c = $('#pclock'); if (c) { c.textContent = Math.ceil(C.left); c.classList.toggle('hot', C.left < 11); } }, 250);
 
 function show() {
-  const v = C.view, me = C.me; C.grab = null; document.querySelector('.sheet')?.remove();
+  const v = C.view, me = C.me; C.grab = null; { const s = document.querySelector('.sheet'); if (s && (v.id || !s.classList.contains('stay'))) s.remove(); }   // looking at your drawings only stops when it's your turn
   const old = $('#phone main'), y = v.k === 'lobby' && C.was === 'lobby' && old ? old.scrollTop : 0; C.was = v.k;
   const main = h('main'), top = h('div.top', null, me.ch ? mugshot(me.ch, '46px') : sheet(store.get('face'), 38), h('b', null, me.name || C.name, me.team && h('small', { style: { background: me.team.color } }, me.team.name)), v.id && h('span.clock', { id: 'pclock' }, Math.ceil(C.left)), me.play && h('span', null, me.score + ' pts'), me.vip && me.play && h('button.tb', { style: { flex: 'none', padding: '0 12px' }, onclick: vipSheet }, 'Boss'));
   app.replaceChildren(h('div', { id: 'phone' }, top, main));
@@ -207,7 +208,7 @@ function vLobby(main, v, me) {
     main.after(h('button.btn', { id: 'start', disabled: !!why, onclick: boss('start') }, why || (show ? 'Open the Art Show!' : 'Everybody\'s in, start!')));
   } else fill(main, h('div.card.big', { style: { fontSize: '26px', textAlign: 'center' } }, 'You\'re in! Look at the TV.'), h('p.ask', { style: { textAlign: 'center' } }, v.boss ? v.boss + ' picks the game.' : ''));
   if (me.team) fill(main, h('button.btn.plain', { onclick: () => tell({ t: 'team' }) }, 'Switch teams'));
-  fill(main, h('div.row', null, h('button.btn.sun', { onclick: () => tell({ t: 'hop' }) }, 'Make me jump'), h('button.btn.plain', { onclick: castList }, 'Change artist')));
+  fill(main, h('div.row', null, h('button.btn.sun', { onclick: () => tell({ t: 'hop' }) }, 'Make me jump'), h('button.btn.plain', { onclick: castList }, 'Change artist')), mineBtn());
   if (!me.vip) aimer(main);
 }
 /* ---- picking a character ---- */
@@ -243,7 +244,7 @@ function faceEditor() {
   p.fit();
 }
 function vWait(main, v) {
-  fill(main, h('div.card', { style: { textAlign: 'center', fontSize: '21px', fontWeight: 700 } }, v.msg)); aimer(main);
+  fill(main, h('div.card', { style: { textAlign: 'center', fontSize: '21px', fontWeight: 700 } }, v.msg)); aimer(main); fill(main, mineBtn());
 }
 function aimer(main) {
   const ammo = { tomato: svg(ART.tomato), heart: svg(ART.heart), ha: 'HA', boo: 'BOO' };
@@ -273,9 +274,57 @@ function makePad(o) {
   cv.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
   const sws = [...INKS, '#fffdf7'].map((c, i) => h('button.sw', { ariaLabel: i === 8 ? 'Eraser' : 'Colour ' + (i + 1), style: { background: i === 8 ? 'repeating-linear-gradient(45deg,#fff 0 6px,#ffc2d6 6px 12px)' : c }, onclick() { color = c; mark(); } }));
   const szs = [8, 14, 34].map(s => h('button.tb', { ariaLabel: 'Brush ' + s, onclick() { size = s; mark(); } }, h('span.dot', { style: { width: 6 + s / 2.2 + 'px', height: 6 + s / 2.2 + 'px' } })));
-  const mark = () => { sws.forEach((b, i) => b.classList.toggle('on', [...INKS, '#fffdf7'][i] === color)); szs.forEach((b, i) => b.classList.toggle('on', [8, 14, 34][i] === size)); }; mark();
+  let own = store.get('ink') || '#8e44e8';
+  sws.push(h('button.sw.wheel', { ariaLabel: 'Pick any color', onclick: () => colorWheel(own, c => { color = own = c; store.set('ink', c); mark(); }) }));
+  const mark = () => { const all = [...INKS, '#fffdf7']; sws.forEach((b, i) => b.classList.toggle('on', i > 8 ? !all.includes(color) : all[i] === color)); sws[9].style.setProperty('--own', own); szs.forEach((b, i) => b.classList.toggle('on', [8, 14, 34][i] === size)); }; mark();
   const tools = h('div', { style: { display: 'grid', gap: '10px', flex: 'none', paddingTop: '4px' } }, h('div.tools', null, sws), h('div.tools', null, szs, h('button.tb', { onclick() { st.pop(); redraw(); } }, 'Undo'), h('button.tb', { onclick() { st.length = 0; redraw(); } }, 'Clear')));
   return { box, tools, fit: () => requestAnimationFrame(cv._draw), get: () => ({ h: H1, s: st.filter(s => s.p.length) }) };
+}
+/* the color wheel: around is the color, toward the middle is paler, the slider makes it darker */
+function hsv(a, s, v) { const f = n => { const k = (n + a / 60) % 6; return Math.round(255 * (v - v * s * Math.max(0, Math.min(k, 4 - k, 1)))); }; return [f(5), f(3), f(1)]; }
+const hex = c => '#' + c.map(x => x.toString(16).padStart(2, '0')).join('');
+function colorWheel(start, done) {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(start.slice(i, i + 2), 16) / 255), hi = Math.max(r, g, b), d = hi - Math.min(r, g, b);
+  let hue = !d ? 0 : 60 * (hi === r ? ((g - b) / d + 6) % 6 : hi === g ? (b - r) / d + 2 : (r - g) / d + 4), sat = hi ? d / hi : 0, val = hi;
+  const N = 480, cv = h('canvas', { width: N, height: N }), dot = h('i'), wheel = h('div.wheelbox', null, cv, dot), now = () => hex(hsv(hue, sat, val));
+  const paintWheel = () => { const g = cv.getContext('2d'), im = g.createImageData(N, N), R = N / 2; for (let y = 0, o = 0; y < N; y++) for (let x = 0; x < N; x++, o += 4) { const q = Math.hypot(x - R, y - R) / R; if (q > 1) continue; const c = hsv((Math.atan2(y - R, x - R) * 180 / Math.PI + 360) % 360, q, val); im.data[o] = c[0]; im.data[o + 1] = c[1]; im.data[o + 2] = c[2]; im.data[o + 3] = 255 * Math.min(1, (1 - q) * R / 2); } g.putImageData(im, 0, 0); };
+  const show = () => { const a = hue * Math.PI / 180; dot.style.left = 50 + Math.cos(a) * sat * 50 + '%'; dot.style.top = 50 + Math.sin(a) * sat * 50 + '%'; dot.style.background = now(); go.style.background = now(); go.style.color = lum(now()) > .3 ? '#1d1a2b' : '#fff'; };
+  const grab = e => { const q = cv.getBoundingClientRect(), x = (e.clientX - q.left) / q.width * 2 - 1, y = (e.clientY - q.top) / q.height * 2 - 1; hue = (Math.atan2(y, x) * 180 / Math.PI + 360) % 360; sat = Math.min(1, Math.hypot(x, y)); if (val < .08) { val = 1; bar.value = 100; paintWheel(); } show(); };
+  let held = false; wheel.onpointerdown = e => { e.preventDefault(); held = true; try { wheel.setPointerCapture(e.pointerId); } catch {} grab(e); }; wheel.onpointermove = e => held && grab(e); wheel.onpointerup = wheel.onpointercancel = () => held = false;
+  const bar = h('input.slide', { type: 'range', min: 0, max: 100, value: Math.round(val * 100), ariaLabel: 'Darker or brighter', oninput() { val = bar.value / 100; paintWheel(); show(); } });
+  const close = () => s.remove(), go = h('button.btn.usecol', { onclick() { close(); done(now()); } }, 'Use this color');
+  const s = h('div.sheet', { onclick: e => e.target === s && close() }, h('div', null, h('p.ask', null, 'Pick any color'), wheel, h('div.dark', null, h('span', null, 'Dark'), bar, h('span', null, 'Bright')), go, h('button.link', { onclick: close }, 'Never mind')));
+  document.body.append(s); paintWheel(); show();
+}
+/* ---- keeping your drawings: the last 30 stay on this phone, and any of them can be saved as a picture ---- */
+const mine = () => C.mine ||= (store.get('mine') || []);
+function keep(d, title, by) {
+  if (!d?.s?.length) return; const l = mine(); const t = String(title || 'Untitled').slice(0, 60); l.push({ d, t: t[0].toUpperCase() + t.slice(1), by: String(by || C.me.name || C.name || '').slice(0, 80) }); while (l.length > 30) l.shift();
+  for (let k = 0; k < l.length; k++) try { localStorage.setItem('sketchy.mine', JSON.stringify(l.slice(k))); break; } catch {}     // when the phone's storage is full, only the newest are kept for next time
+  const b = $('#mine'); if (b) b.replaceWith(mineBtn());
+}
+const mineBtn = () => mine().length ? h('button.btn.plain', { id: 'mine', onclick: gallery }, 'My drawings (' + mine().length + ')') : h('i', { id: 'mine', hidden: true });
+function gallery() {
+  const close = () => s.remove(), s = h('div.sheet.stay', { onclick: e => e.target === s && close() }, h('div', null, h('p.ask', null, 'My drawings', h('small', null, 'Tap one to save it.')),
+    h('div.mygrid', null, [...mine()].reverse().map(x => h('button', { onclick: () => { close(); keepsake(x); } }, h('span', null, sheet(x.d, Math.min(130, 150000 / x.d.h))), x.t))), h('button.link', { onclick: close }, 'Close')));
+  document.querySelector('.sheet')?.remove(); document.body.append(s);
+}
+function photo(x) {                                // the drawing as a framed picture with its title
+  const W = 1200, m = 60, H = Math.round(W * x.d.h / 1000), c = h('canvas', { width: W + m * 2, height: H + m + 190 }), g = c.getContext('2d'), art = h('canvas', { width: W, height: H });
+  paint(art.getContext('2d'), x.d.s, W / 1000); g.fillStyle = '#fffdf7'; g.fillRect(0, 0, c.width, c.height); g.drawImage(art, m, m);
+  g.fillStyle = '#1d1a2b'; g.textAlign = 'center'; let z = 62; do g.font = z + 'px "Titan One",sans-serif'; while (g.measureText(x.t).width > W && --z > 24); g.fillText(x.t, c.width / 2, H + m + 85);
+  g.font = '700 32px sans-serif'; g.fillStyle = '#6b6676'; g.fillText((x.by ? 'by ' + x.by + '  |  ' : '') + 'Sketchy Behavior', c.width / 2, H + m + 145); return c.toDataURL('image/png');
+}
+function keepsake(x) {
+  const url = photo(x), name = (x.t.replace(/[^\w ]+/g, '').trim().replace(/ +/g, '-').toLowerCase() || 'drawing') + '.png', close = () => s.remove(), note = h('small');
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const load = () => { const a = h('a', { href: url, download: name }); document.body.append(a); a.click(); a.remove(); note.textContent = 'Saved. Look in your photos or downloads.'; };
+  const save = () => {
+    if (ios) try { const f = new File([Uint8Array.from(atob(url.split(',')[1]), c => c.charCodeAt(0))], name, { type: 'image/png' }); if (navigator.canShare?.({ files: [f] })) { note.textContent = 'Choose “Save Image”.'; navigator.share({ files: [f] }).catch(e => { if (e.name !== 'AbortError') load(); }); return; } } catch {}
+    load();
+  };
+  const s = h('div.sheet.stay', { onclick: e => e.target === s && close() }, h('div', null, h('img.keep', { src: url, alt: x.t }), h('p.ask', { style: { textAlign: 'center' } }, h('small', null, 'You can also press and hold the picture.'), note), h('button.btn.sun', { onclick: save }, 'Save to this device'), h('button.link', { onclick() { close(); gallery(); } }, 'Back to my drawings')));
+  document.querySelector('.sheet')?.remove(); document.body.append(s);
 }
 function vDraw(main, v) {
   const p = makePad(v); C.grab = () => p.get();
@@ -632,7 +681,7 @@ const GAMES = [
     ps.forEach(p => { const m = mon[(ps.indexOf(p) + n - 3 % n) % n], t = nm.get(p); m.name = t?.[0] || pick(MONSTER_NAMES); m.power = t?.[1] || pick(MONSTER_POWERS); m.by.add(p); });
     for (const m of mon) {
       allWait('A monster approaches. Arm yourself.'); head('Who goes there?'); body(pap(m.d, fit(m.d), { anim: 5 })); sfx.roll(); await sleep(5.6);
-      head(m.name); body(pap(m.d, fit(m.d)), h('div.say', { style: { maxWidth: '50rem' } }, h('h1', { style: { fontSize: '4.4rem' } }, m.name), h('p', null, 'Special power: ' + m.power), h('p', { style: { fontSize: '1.9rem', marginTop: '1.4rem' } }, 'Blame ' + [...m.by].map(p => p.name).join(', ')))); sfx.win(); await readTime(m.name + '. Special power: ' + m.power, 3);
+      m.by.forEach(p => send(p, { t: 'keep', d: m.d, title: m.name, by: names([...m.by]) })); head(m.name); body(pap(m.d, fit(m.d)), h('div.say', { style: { maxWidth: '50rem' } }, h('h1', { style: { fontSize: '4.4rem' } }, m.name), h('p', null, 'Special power: ' + m.power), h('p', { style: { fontSize: '1.9rem', marginTop: '1.4rem' } }, 'Blame ' + [...m.by].map(p => p.name).join(', ')))); sfx.win(); await readTime(m.name + '. Special power: ' + m.power, 3);
     }
     head('Which one gets to live on the fridge?', 'Vote on your phone'); const els = hang(mon.map(m => ({ d: m.d, title: m.name })), { text: true });
     const v = await ask(ps, () => ({ k: 'pick', title: 'Pick the best monster', opts: mon.map((m, i) => ({ i, d: m.d, label: m.name })) }), 30);
