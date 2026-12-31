@@ -39,7 +39,7 @@ canvas{display:block}
 .btn:disabled{background:#b9b5ae;color:#3c394a;box-shadow:none}
 .pbtn .btn:not(.sun,.plain){background:var(--bimg) center/100% 100% no-repeat;border-radius:0;box-shadow:none;height:82px;padding:4px 34px;font-size:23px;line-height:1;color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;display:grid;place-items:center}
 .pbtn:is([data-ch=mc-stairs],[data-ch=basket-cat]) .btn:not(.sun,.plain){height:94px;padding-top:26px}
-.pbtn .btn:not(.sun,.plain):disabled{filter:grayscale(1) brightness(.85)}
+.pbtn .btn:not(.sun,.plain):disabled{filter:grayscale(1) brightness(.85);font-size:19px;padding-inline:20px}
 .art .top{background:color-mix(in srgb,var(--door2) 88%,transparent);border-radius:16px;padding:4px 10px 4px 4px}
 .art #phone :is(.ask,.lab,.link){text-shadow:0 0 3px var(--door2),0 0 3px var(--door2),0 0 6px var(--door2),0 0 6px var(--door2),0 0 10px var(--door2),0 0 14px var(--door2)}
 .row{display:flex;gap:10px}.row>*{flex:1}
@@ -63,6 +63,7 @@ canvas{display:block}
 .opt{background:var(--paper);border-radius:10px;padding:14px;font-weight:700;font-size:18px;min-height:56px;box-shadow:0 5px 0 rgba(0,0,0,.2);text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
 .opt:active{background:var(--sun)}
 .opt.g{align-items:flex-start;text-align:left;font-size:16px;font-weight:500;gap:2px}.opt.g b{font-family:"Titan One";font-weight:400;font-size:19px}
+.opt.g{position:relative}.opt.g .mini{position:absolute;right:10px;top:8px;width:60px;height:52px;object-fit:contain}
 .opt.g.on{background:var(--sun);box-shadow:0 5px 0 var(--sun2)}
 .kind{font-style:normal;font-weight:900;font-size:13px;background:var(--ink);color:#fff;border-radius:8px;padding:1px 8px}
 .opt.num{flex-direction:row;justify-content:flex-start;gap:14px}.opt.num b{width:38px;height:38px;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;flex:none}.opt.num.on{background:var(--sun)}
@@ -128,6 +129,7 @@ canvas{display:block}
 .tabs{display:flex;gap:.8rem}.tabs span{flex:1}.tab{background:var(--door2);color:#fff;font-weight:900;font-size:1.7rem;padding:.6rem 1.4rem;border-radius:.8rem}.tab.on{background:var(--ink)}
 .games{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem}
 .games button{background:var(--door2);color:#fff;padding:.5rem .9rem;text-align:left;border-radius:.8rem;height:4.6rem;display:flex;flex-direction:column;justify-content:center;gap:.2rem}
+.blurb .mini{float:left;width:7rem;height:5.4rem;object-fit:contain;margin:-.7rem 1rem -.7rem -.6rem}
 .games b{font:400 1.32rem/1 "Titan One";white-space:nowrap}.games i{font-style:normal;font-size:1.2rem;font-weight:700;line-height:1}.games .on{background:var(--sun);color:var(--ink);box-shadow:0 .35rem 0 var(--sun2)}
 .blurb{background:var(--paper);padding:.9rem 1.4rem;font-size:1.7rem;font-weight:500;line-height:1.2;min-height:5.9rem;box-shadow:.25rem .45rem 0 rgba(0,0,0,.2)}
 .tee{position:relative;flex:none;animation:slap .35s backwards}.tee>svg{width:100%;height:100%;display:block}.tee canvas{position:absolute;left:30%;top:20%}.tee p{position:absolute;left:27%;right:27%;top:63%;text-align:center;font:400 1.7rem/1.05 "Titan One";color:var(--tx)}
@@ -3276,7 +3278,7 @@ const TRIVIA = [
   ['Which metal is liquid at room temperature?', 'Mercury', 'Silver', 'Lead', 'Tin']
 ];
 
-const HAVE = new Set(["basket-cat","bob-sauce","btn-basket-cat","btn-bob-sauce","btn-cassette","btn-da-vending","btn-deli","btn-gelato","btn-grandma-noses","btn-grant-wouldnt","btn-kahlo-rie","btn-mc-stairs","btn-moo-net","btn-munchies","btn-obeef","btn-pizzacasso","btn-pokusai","btn-rem-burnt","btn-splatlock","btn-van-gone","btn-veneer","btn-warthog","cassette","da-vending","deli","game-clueless","game-doodle-dome","game-franken","game-inventions","game-museum","game-not-a-word","game-raise-hand","game-show-tell","game-smart-mouths","game-sounds-fake","game-split-decision","game-squiggle","game-whisper-doodle","game-word-salad","game-worst-shirt","gelato","grandma-noses","grant-wouldnt","kahlo-rie","logo","mag-0","mag-1","mag-2","mag-3","mag-4","mag-5","mag-6","mag-7","mc-stairs","moo-net","munchies","obeef","pad-basket-cat","pad-bob-sauce","pad-cassette","pad-da-vending","pad-deli","pad-gelato","pad-grandma-noses","pad-grant-wouldnt","pad-kahlo-rie","pad-mc-stairs","pad-moo-net","pad-munchies","pad-obeef","pad-pizzacasso","pad-pokusai","pad-rem-burnt","pad-splatlock","pad-van-gone","pad-veneer","pad-warthog","pizzacasso","pokusai","rem-burnt","splatlock","van-gone","veneer","warthog","winner"]);   // the pictures in art/
+const HAVE = new Set(["basket-cat","bob-sauce","btn-basket-cat","btn-bob-sauce","btn-cassette","btn-da-vending","btn-deli","btn-gelato","btn-grandma-noses","btn-grant-wouldnt","btn-kahlo-rie","btn-mc-stairs","btn-moo-net","btn-munchies","btn-obeef","btn-pizzacasso","btn-pokusai","btn-rem-burnt","btn-splatlock","btn-van-gone","btn-veneer","btn-warthog","cassette","da-vending","deli","game-close-enough","game-clueless","game-doodle-dome","game-franken","game-inventions","game-museum","game-not-a-word","game-raise-hand","game-show-tell","game-smart-mouths","game-sounds-fake","game-split-decision","game-squiggle","game-whisper-doodle","game-word-salad","game-worst-shirt","game-wrong-question","gelato","grandma-noses","grant-wouldnt","kahlo-rie","logo","mag-0","mag-1","mag-2","mag-3","mag-4","mag-5","mag-6","mag-7","mc-stairs","mini-close-enough","mini-clueless","mini-doodle-dome","mini-franken","mini-inventions","mini-museum","mini-not-a-word","mini-raise-hand","mini-show-tell","mini-smart-mouths","mini-sounds-fake","mini-split-decision","mini-squiggle","mini-whisper-doodle","mini-word-salad","mini-worst-shirt","mini-wrong-question","moo-net","munchies","obeef","pad-basket-cat","pad-bob-sauce","pad-cassette","pad-da-vending","pad-deli","pad-gelato","pad-grandma-noses","pad-grant-wouldnt","pad-kahlo-rie","pad-mc-stairs","pad-moo-net","pad-munchies","pad-obeef","pad-pizzacasso","pad-pokusai","pad-rem-burnt","pad-splatlock","pad-van-gone","pad-veneer","pad-warthog","pizzacasso","pokusai","rem-burnt","splatlock","van-gone","veneer","warthog","winner"]);   // the pictures in art/
 /* ===== THE 20 CHARACTERS: name, bio, who they are based on (real), and a true fact (fact) =====
    Each portrait is a small drawing in code. If there is a picture named art/<id>.webp, it is used instead. */
 const K = '#1d1a2b', LN = ` stroke="${K}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"`;
@@ -3539,7 +3541,7 @@ function vLobby(main, v, me) {
       show && h('div.card', null, h('b', null, 'Teams play 5 to 10 games in a row, then Awards Night. '), v.list.length + ' picked.'),
       show && h('div.row', null, h('button.btn.plain', { onclick: boss('auto') }, 'Pick for me'), h('button.btn.plain', { onclick: boss('teams') }, v.teams + ' teams'), h('button.btn.plain', { onclick: boss('mix') }, 'Mix teams')),
       !show && h('button.btn.plain', { onclick: boss('auto') }, 'Surprise us'),
-      h('div.opts', null, v.games.map((g, i) => { const at = v.list.indexOf(i), on = show ? at >= 0 : i === v.sel; return h('button.opt.g' + (on ? '.on' : ''), { onclick: boss('sel', i) }, h('b', null, show && on ? at + 1 + '. ' + g.name : g.name), h('i.kind', null, g.kind), g.tag); })),
+      h('div.opts', null, v.games.map((g, i) => { const at = v.list.indexOf(i), on = show ? at >= 0 : i === v.sel; return h('button.opt.g' + (on ? '.on' : ''), { onclick: boss('sel', i) }, pic('mini-' + GAME_ART[i], '.mini'), h('b', null, show && on ? at + 1 + '. ' + g.name : g.name), h('i.kind', null, g.kind), g.tag); })),
       h('div.row', null, h('button.btn.plain', { onclick: boss('bot') }, 'Add a bot'), h('button.btn.plain', { onclick: boss('nobot') }, 'No bots')));
     const why = v.n < 3 ? 'Need ' + (3 - v.n) + ' more (people or bots)' : show && left > 0 ? 'Pick ' + left + ' more game' + (left > 1 ? 's' : '') : '';
     main.after(h('button.btn', { id: 'start', disabled: !!why, onclick: boss('start') }, why || (show ? 'Open the Art Show!' : 'Everybody\'s in, start!')));
@@ -3833,7 +3835,7 @@ function lobby() {
     h('div.menu', null,
       h('div.tabs', null, b1('One game', () => setMode('one'), !show), b1('Art Show', () => setMode('show'), show), h('span'), show && b1(H.nteams + ' teams', moreTeams), show && b1('Mix teams', mixTeams), b1(show ? 'Pick for us' : 'Surprise us', autoPick)),
       h('div.games', null, GAMES.map((x, i) => { const at = H.list.indexOf(i), on = show ? at >= 0 : i === H.sel; return h('button' + (on ? '.on' : ''), { onclick: () => choose(i) }, h('b', null, x.name), h('i', null, show && on ? 'Game ' + (at + 1) : x.kind)); })),
-      h('div.blurb', null, show ? [h('b', null, 'Art Show: '), 'teams play 5 to 10 games in a row, then Awards Night. ' + H.list.length + ' picked' + (H.list.length < 5 ? ', pick ' + (5 - H.list.length) + ' more.' : '.')] : [h('b', null, g.name + ': '), g.tag]))));
+      h('div.blurb', null, show ? [h('b', null, 'Art Show: '), 'teams play 5 to 10 games in a row, then Awards Night. ' + H.list.length + ' picked' + (H.list.length < 5 ? ', pick ' + (5 - H.list.length) + ' more.' : '.')] : [pic('mini-' + GAME_ART[H.sel], '.mini'), h('b', null, g.name + ': '), g.tag]))));
   const w = crowd(n);
   $('#who').replaceChildren(...n ? H.players.map(p => { const f = face(p, Math.min(4.8, w - 1)); f.title = 'Click to remove'; f.style.cursor = 'pointer'; f.onclick = () => { send(p, { t: 'bye' }); H.players = H.players.filter(x => x !== p); lobby(); }; if (p.stars) f.append(h('b.star', null, p.stars + (p.stars > 1 ? ' wins' : ' win'))); return f; }) : [h('p', { style: { color: '#fff', fontWeight: 900, fontSize: '2.2rem' } }, 'Nobody\'s here yet. 3 to ' + MAX + ' players.')]);
   $('#lob')?.remove(); $('#stage').append(h('div', { id: 'lob', style: { position: 'absolute', right: '3rem', top: '2.6rem', display: 'flex', gap: '1.4rem' } }, h('button.go.b', { onclick: addBot }, 'Add bot'), h('button.go', { onclick: startGame, disabled: !ready, style: { opacity: ready ? 1 : .5 } }, 'Start')));
