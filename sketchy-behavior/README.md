@@ -28,7 +28,9 @@ It's part of the PassionsPathways site, in `sketchy-behavior/`, and it's listed 
 2. Everyone scans the QR code, or opens the site and types the room code.
 3. Everyone picks a character. The first person to join is the boss and picks the game, or plans an Art Show.
 
-**Add bot** fills empty seats. Phones connect to the TV directly with [PeerJS](https://peerjs.com), using its free public server to find each other. There is no database and there are no keys.
+**Add bot** fills empty seats. Phones connect to the TV directly with [PeerJS](https://peerjs.com), using its free public server to find each other. There is no database.
+
+**The relay.** Some networks (school, guest Wi-Fi, cellular) block direct connections. If a phone isn't in after 4 seconds, it goes through our own relay, `sketchy-behavior-relay` on Cloudflare. The relay passes messages along and stores nothing. Its code is in `relay/`. To publish a change, run `npx wrangler deploy` in that folder. To test it on your own computer, run `npx wrangler dev --port 8790` there and add `?relay=ws://127.0.0.1:8790&via=relay` to the game's address.
 
 ## Change it
 
@@ -40,6 +42,7 @@ It's part of the PassionsPathways site, in `sketchy-behavior/`, and it's listed 
 | `src/main.js` | Phone screens, TV screens, sound, networking and the first four games |
 | `src/games.js` | The other sixteen games and the pieces they share |
 | `src/show.js` | Art Show: teams, team scores and Awards Night |
+| `relay/worker.js` | The relay for phones that can't connect directly |
 | `src/page.html` | Page layout and styles |
 | `build.js` | Combines everything into `index.html` |
 

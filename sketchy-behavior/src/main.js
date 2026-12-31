@@ -8,6 +8,8 @@ const PEER_OPTS = (() => {                      // ?server=host:port uses your o
   const [host, port] = s.split(':'); return { host, port: +port || 443, path: '/', secure: !/^(localhost|127\.)/.test(host) };
 })();
 const PREFIX = 'sketchy-behavior-v1-';
+/* our own relay (see relay/), for phones that can't reach the TV directly. ?relay=ws://host:port uses another one, ?via=relay skips the direct way */
+const RELAY = Q.get('relay') || (Q.get('server') ? '' : 'wss://sketchy-behavior-relay.macknmorris.workers.dev');
 const rnd = n => Math.floor(Math.random() * n), pick = a => a[rnd(a.length)];
 const shuffle = a => { a = [...a]; for (let i = a.length; i > 1;) { const j = rnd(i--); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const norm = s => String(s).toLowerCase().replace(/^(a|an|the)\s+/, '').replace(/[^a-z0-9]/g, '');
@@ -113,29 +115,55 @@ function joinForm(err) {
 function joinErr(t) { const e = $('#jerr'); if (e) e.replaceChildren(h('div.err', null, t)); const b = $('#joinbtn'); if (b) { b.disabled = false; b.textContent = 'Get in here'; } }
 function connect() {
   const b = $('#joinbtn'); if (b) { b.disabled = true; b.textContent = 'Knocking…'; }
-  try { C.peer?.destroy(); } catch {}
-  C.conn = null; clearTimeout(C.retry); clearInterval(C.beat);
-  const peer = C.peer = new Peer(PEER_OPTS), mine = () => C.peer === peer && C.on;
-  const again = why => {
+  unplug(); const run = C.run = {}, mine = () => C.run === run && C.on, why = {};
+  let won = false, wait;
+  const again = msg => {
     if (!mine()) return;
-    if (C.first) { C.on = false; peer.destroy(); return joinErr(why); }
+    clearTimeout(slow); clearTimeout(wait);
+    if (C.first) { C.on = false; unplug(); return joinErr(msg); }
     netBadge(true); clearTimeout(C.retry); C.retry = setTimeout(() => mine() && connect(), 2000);
   };
-  const slow = setTimeout(() => again('Couldn\'t reach the TV. Check the code, and try the same Wi-Fi as the TV.'), 14000);
+  const slow = setTimeout(() => again('Couldn\'t reach the TV. Check the code and your internet, then try again.'), 16000);
+  const win = (conn, via) => {                    // the first way in gets used, the other one is dropped
+    if (!mine() || won) return false;
+    won = true; clearTimeout(slow); clearTimeout(wait); C.conn = conn; C.via = via; C.heard = Date.now();
+    if (via === 'relay') { try { C.peer?.destroy(); } catch {} C.peer = null; } else { const w = C.ws; C.ws = null; try { w?.close(); } catch {} }
+    tell({ t: 'join', id: C.id, name: C.name, av: store.get('face'), ch: store.get('ch') });
+    C.beat = setInterval(() => { tell({ t: 'ping' }); if (Date.now() - C.heard > 11000) again(''); }, 3000); return true;
+  };
+  const got = m => { C.heard = Date.now(); if (mine()) try { heard(JSON.parse(m)); } catch (e) { console.error(e); } };
+  const fail = (way, msg) => { if (!mine() || won) return; why[way] = msg; if (way === 'direct') relay(); if (why.direct && why.relay) again(why.relay === 'none' ? why.direct : why.relay); };
+  const relay = () => {
+    if (!mine() || won || C.ws || why.relay) return; if (!RELAY) return fail('relay', 'none');
+    let ws; try { ws = C.ws = new WebSocket(RELAY + '/room/' + C.code); } catch { return fail('relay', 'none'); }
+    const conn = { get open() { return ws.readyState === 1; }, send: m => ws.send(m) }; let on = false, no = '';
+    ws.onmessage = e => { if (!on && /^no\d+$/.test(e.data)) { no = e.data.slice(2); ws.close(); } else if (e.data === 'ok') { on = win(conn, 'relay'); if (!on) ws.close(); } else if (on) got(e.data); };
+    ws.onclose = () => { if (on) { if (C.conn === conn) again('The TV hung up.'); } else fail('relay', no === '4004' ? 'No TV found with that code.' : no === '4002' ? 'That room is full.' : 'none'); };
+  };
+  if (C.via === 'relay' || Q.get('via') === 'relay') { why.direct = 'Couldn\'t reach the TV. Check your internet, then try again.'; C.via = null; return relay(); }
+  wait = setTimeout(relay, 4000);
+  const peer = C.peer = new Peer(PEER_OPTS);
   peer.on('open', () => {
-    const conn = peer.connect(PREFIX + C.code, { reliable: true }); C.conn = conn;
-    conn.on('open', () => { clearTimeout(slow); C.heard = Date.now(); tell({ t: 'join', id: C.id, name: C.name, av: store.get('face'), ch: store.get('ch') });
-      C.beat = setInterval(() => { tell({ t: 'ping' }); if (Date.now() - C.heard > 11000) again(''); }, 3000); });
-    conn.on('data', m => { C.heard = Date.now(); if (mine()) try { heard(JSON.parse(m)); } catch (e) { console.error(e); } });
-    conn.on('close', () => again('The TV hung up.'));
+    const conn = peer.connect(PREFIX + C.code, { reliable: true }); let on = false;
+    conn.on('open', () => { on = win(conn, 'direct'); });
+    conn.on('data', m => { if (on) got(m); });
+    conn.on('close', () => { if (on) { if (C.conn === conn) again('The TV hung up.'); } else fail('direct', 'Couldn\'t reach the TV. Check your internet, then try again.'); });
   });
-  peer.on('error', e => { clearTimeout(slow); again(e.type === 'peer-unavailable' ? 'No TV found with that code.' : 'Connection problem (' + e.type + '). Try again.'); });
+  peer.on('error', e => {
+    if (C.peer !== peer) return;
+    if (won) { if (e.type !== 'network' && e.type !== 'server-error' && e.type !== 'socket-error' && e.type !== 'socket-closed') again(''); return; }   // already talking to the TV, so the matching service doesn't matter
+    fail('direct', e.type === 'peer-unavailable' ? 'No TV found with that code.' : 'Connection problem (' + e.type + '). Try again.');
+  });
+}
+function unplug() {
+  C.run = null; clearTimeout(C.retry); clearInterval(C.beat); const p = C.peer, w = C.ws; C.conn = C.peer = C.ws = null;
+  try { p?.destroy(); } catch {} try { w?.close(); } catch {}
 }
 function tell(m) { try { if (C.conn?.open) { C.conn.send(JSON.stringify(m)); return true; } } catch {} return false; }
 function netBadge(on) { let b = $('#net'); if (on && !b) document.body.append(h('div.err', { id: 'net', style: { position: 'fixed', top: '8px', left: '50%', transform: 'translateX(-50%)', zIndex: 20 } }, 'Reconnecting to the TV…')); if (!on && b) b.remove(); }
 function heard(m) {
-  if (m.t === 'full') { C.on = false; C.peer.destroy(); return joinForm('That room is full (20 players).'); }
-  if (m.t === 'bye') { C.on = false; C.peer.destroy(); return joinForm('You were removed from the room. Awkward.'); }
+  if (m.t === 'full') { C.on = false; unplug(); return joinForm('That room is full (20 players).'); }
+  if (m.t === 'bye') { C.on = false; unplug(); return joinForm('You were removed from the room. Awkward.'); }
   if (m.t === 'grab') { if (C.view?.id === m.id && C.grab) submit(C.grab(), true); return; }
   if (m.t === 'time') { C.left = m.left; C.hold = m.hold; return; }
   if (m.t === 'bad') { C.pending = null; if (C.view?.id === m.id) { const e = $('#jerr'); e?.replaceChildren(h('div.err', null, m.msg)); document.querySelectorAll('#phone .btn').forEach(b => b.disabled = false); } return; }
@@ -316,17 +344,41 @@ function hostStart() {
   addEventListener('beforeunload', e => { if (H.game) { e.preventDefault(); e.returnValue = ''; } });
 }
 const newCode = () => { const a = 'BDHJKLMPRSTVWZ', v = 'AEO'; return pick(a) + pick(v) + pick(a) + pick(a); };
+/* one phone's line to the TV, whichever way it came in */
+function wire(c) {
+  let p = null;
+  return { data(raw) { let m; try { m = JSON.parse(raw); } catch { return; } if (m.t === 'join') p = joined(c, m) || null; else if (p && p.conn === c) fromPhone(p, m); }, gone() { if (p && p.conn === c) offline(p); } };
+}
+function openRelay() {
+  clearTimeout(H.redial); clearInterval(H.hum); const was = H.ws; H.ws = null; try { was?.close(); } catch {}
+  if (!RELAY) return; let key; try { key = sessionStorage.getItem('sketchy.key'); } catch {}
+  if (!key) { key = H.key ||= Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join(''); try { sessionStorage.setItem('sketchy.key', key); } catch {} }
+  let ws; try { ws = H.ws = new WebSocket(RELAY + '/room/' + H.code + '?role=host&k=' + key); } catch { return; }
+  const lines = new Map(); let taken = false;
+  ws.onopen = () => { if (H.ws === ws && H.net) { H.net = ''; if (!H.game) lobby(); } H.hum = setInterval(() => { try { ws.send('p'); } catch {} }, 25000); };
+  ws.onmessage = e => {
+    const s = e.data, id = s.slice(0, 8), k = s[8]; if (H.ws !== ws || s === 'p') return; if (s === 'no4009') { taken = true; return ws.close(); }
+    if (k === '!') { lines.get(id)?.gone(); lines.delete(id); return; }
+    if (k !== '|') return;
+    if (!lines.has(id)) lines.set(id, wire({ send: m => ws.send(id + '|' + m), close: () => ws.send(id + '!') }));
+    lines.get(id).data(s.slice(9));
+  };
+  ws.onclose = () => {
+    if (H.ws !== ws) return; clearInterval(H.hum); lines.forEach(l => l.gone());
+    if (taken && !H.game && !H.players.some(p => !p.bot)) { H.code = newCode(); const old = H.peer; H.peer = null; old?.destroy(); openRoom(0); lobby(); }   // another TV has this code
+    else H.redial = setTimeout(() => H.ws === ws && openRelay(), taken ? 20000 : 3000);
+  };
+}
 function openRoom(tries) {
+  if (H.wsCode !== H.code) { H.wsCode = H.code; openRelay(); }
   try { sessionStorage.setItem('sketchy.room', H.code); } catch {}
-  const peer = H.peer = new Peer(PREFIX + H.code, PEER_OPTS); H.net = 'Opening the room…';
+  const peer = H.peer = new Peer(PREFIX + H.code, PEER_OPTS); H.net = H.ws?.readyState === 1 ? '' : 'Opening the room…';
   peer.on('open', () => { H.net = ''; if (!H.game) lobby(); });
-  peer.on('connection', c => { let p = null;
-    c.on('data', raw => { let m; try { m = JSON.parse(raw); } catch { return; } if (m.t === 'join') p = joined(c, m) || null; else if (p && p.conn === c) fromPhone(p, m); });
-    const gone = () => { if (p && p.conn === c) offline(p); }; c.on('close', gone); c.on('error', gone); });
+  peer.on('connection', c => { const w = wire(c); c.on('data', w.data); c.on('close', w.gone); c.on('error', w.gone); });
   peer.on('disconnected', () => { if (H.peer === peer && !peer.destroyed) setTimeout(() => { try { peer.reconnect(); } catch {} }, 1500); });
   peer.on('error', e => {
-    if (e.type === 'unavailable-id') { peer.destroy(); if (tries > 3) H.code = newCode(); setTimeout(() => openRoom(tries + 1), tries > 3 ? 0 : 1500); if (!H.game) lobby(); }
-    else if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) { H.net = 'Can\'t reach the internet. Retrying…'; if (!H.game) lobby(); if (peer.destroyed || !peer.id || !peer.open) { peer.destroy(); setTimeout(() => H.peer === peer && openRoom(0), 4000); } }
+    if (e.type === 'unavailable-id') { peer.destroy(); if (tries > 3) H.code = newCode(); setTimeout(() => H.peer === peer && openRoom(tries + 1), tries > 3 ? 0 : 1500); if (!H.game) lobby(); }
+    else if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) { H.net = H.ws?.readyState === 1 ? '' : 'Can\'t reach the internet. Retrying…'; if (!H.game) lobby(); if (peer.destroyed || !peer.id || !peer.open) { peer.destroy(); setTimeout(() => H.peer === peer && openRoom(0), 4000); } }
     else if (e.type === 'browser-incompatible') { H.net = 'This TV\'s browser can\'t host. Plug in a laptop instead.'; lobby(); }
   });
 }
