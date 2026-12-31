@@ -1,30 +1,45 @@
 # Sketchy Behavior
 
-A party pack of drawing games for 3 to 10 people. The TV runs the show and everyone draws on their own phone.
+Twenty party games for 3 to 20 people. The TV runs the show and everyone plays on their own phone. Every game keeps score and crowns a winner.
 
-- **Museum of Lies**: draw something ridiculous, then everyone invents a fake title for it.
-- **Frankenfriends**: one person draws the head, another the body, another the legs.
-- **Squiggle Rescue**: everyone turns the same squiggle into something and wins awards they may not want.
-- **The Clueless One**: everyone draws the same thing, except one person who has to fake it.
+| Drawing | Writing and bluffing | Trivia, guessing and voting |
+| --- | --- | --- |
+| Museum of Lies | Sounds Fake | Raise Your Hand |
+| Frankenfriends | Smart Mouths | Close Enough |
+| Squiggle Rescue | Split Decision | Line 'Em Up |
+| The Clueless One | Word Salad | The Blame Game |
+| Show and Tell | Not a Real Word | Spoiled Rotten |
+| Terrible Inventions | Wrong Question | |
+| Worst Shirt Ever | | |
+| Doodle Dome | | |
+| Whisper Doodle | | |
+
+**Characters.** After joining, each player picks one of 20 parody artists (Vincent Van Gone, Andy Warthog, Bob Sauce...) and can read a short bio with a true fact about the real one. Each character is used once per room and turns the phone into its own controller. Players can also draw their own face.
+
+**Art Show.** Two to four teams play 5 to 10 games in a row. Each game adds the team's average (0 to 1000), so uneven teams are fair. Awards Night follows: a final masterpiece, Best of Show, Most Likely to Confuse a Museum, and awards for things like throwing the most tomatoes.
 
 ## Where it lives
 
-It's part of the PassionsPathways site, in `sketchy-behavior/`. The only file the game needs is `index.html`, so it also runs on any other website.
+It's part of the PassionsPathways site, in `sketchy-behavior/`, and it's listed in the arcade (`arcade/games.js`). The game needs `index.html` and the `art/` folder.
 
 ## Play
 
 1. Open the site on a laptop connected to the TV and choose **This is the TV**.
 2. Everyone scans the QR code, or opens the site and types the room code.
-3. The first person to join picks the game from their phone.
+3. Everyone picks a character. The first person to join is the boss and picks the game, or plans an Art Show.
 
-Phones connect to the TV directly with [PeerJS](https://peerjs.com), using its free public server to find each other. There is no database and there are no keys.
+**Add bot** fills empty seats. Phones connect to the TV directly with [PeerJS](https://peerjs.com), using its free public server to find each other. There is no database and there are no keys.
 
 ## Change it
 
 | File | What's in it |
 | --- | --- |
-| `src/content.js` | Prompts, awards, bot answers and the word filter. Start here. |
-| `src/main.js` | The games, phone screens, TV screens, sound and networking |
+| `src/content.js` | Prompts for the first four games, bot answers and the word filter |
+| `src/more-content.js` | Prompts, facts and trivia for the other sixteen games |
+| `src/characters.js` | The 20 characters: names, bios, drawings, and each phone's colors, shapes and pattern |
+| `src/main.js` | Phone screens, TV screens, sound, networking and the first four games |
+| `src/games.js` | The other sixteen games and the pieces they share |
+| `src/show.js` | Art Show: teams, team scores and Awards Night |
 | `src/page.html` | Page layout and styles |
 | `build.js` | Combines everything into `index.html` |
 
@@ -36,3 +51,14 @@ npm run build
 ```
 
 `npm start` serves it on your own computer at port 8080. Add `?speed=5` to the TV's address to fast-forward the timers while testing.
+
+## Pictures
+
+The prompts and finished pictures are in the Google Drive folder **Sketchy Behavior Art**. To add new ones, download the PNGs into an empty folder, then:
+
+```
+python3 sketchy-behavior/tools/add_art.py <that folder>
+cd sketchy-behavior && npm run build
+```
+
+The build looks at what is in `art/`, so nothing else has to change. A missing picture falls back to a drawing or plain color in the code.
