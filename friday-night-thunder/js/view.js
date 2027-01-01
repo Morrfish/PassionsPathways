@@ -43,6 +43,8 @@ function sprite(key, draw, w, h) {
   return sprites[key];
 }
 const btnSprite = b => sprite('b' + b, g => { g.fillStyle = BTN_COL[b]; g.strokeStyle = '#000'; g.lineWidth = 5; g.beginPath(); g.arc(32, 32, 27, 0, 7); g.fill(); g.stroke(); g.fillStyle = b === 'rb' || b === 'y' ? '#000' : '#fff'; g.font = '900 ' + (b === 'rb' ? 26 : 36) + 'px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(b.toUpperCase(), 32, 34); });
+const comboSprite = (h, b) => sprite('c' + h.idx + b, g => { g.fillStyle = h.color; g.strokeStyle = '#000'; g.lineWidth = 4; g.beginPath(); g.moveTo(8, 6); g.lineTo(88, 6); g.lineTo(88, 40); g.lineTo(58, 40); g.lineTo(48, 58); g.lineTo(38, 40); g.lineTo(8, 40); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#000'; g.font = '900 28px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('P' + (h.idx + 1), 48, 24);
+  g.fillStyle = BTN_COL[b]; g.lineWidth = 5; g.beginPath(); g.arc(124, 28, 24, 0, 7); g.fill(); g.stroke(); g.fillStyle = b === 'rb' || b === 'y' ? '#000' : '#fff'; g.font = '900 ' + (b === 'rb' ? 24 : 32) + 'px Arial'; g.fillText(b.toUpperCase(), 124, 30); }, 160, 64);
 const tagSprite = h => sprite('h' + h.idx, g => { g.fillStyle = h.color; g.strokeStyle = '#000'; g.lineWidth = 4; g.beginPath(); g.moveTo(8, 6); g.lineTo(88, 6); g.lineTo(88, 40); g.lineTo(58, 40); g.lineTo(48, 58); g.lineTo(38, 40); g.lineTo(8, 40); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#000'; g.font = '900 28px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('P' + (h.idx + 1), 48, 24); }, 96, 64);
 
 /* ----- a match begins ----- */
@@ -174,17 +176,25 @@ function camera(dt) {
   const pre = G.phase === 'presnap' || G.phase === 'huddle', wide = G.size === 11 ? 1.12 : 1, high = FNT.save.settings.camera === 'high', back = (high ? (pre ? 17 : 21) : (pre ? 10.5 : 14)) * wide, up = (high ? (pre ? 9.5 : 12.5) : (pre ? 4.6 : 6.6)) * wide;
   if (side) { camPos.set(-37, 27, focus.z); look.set(6, 0, focus.z); }
   else { camPos.set(focus.x * .55, up, focus.z - camDir * back); look.set(focus.x * .8, high ? 1 : 1.6, focus.z + camDir * (high ? 9 : 11)); }
+  if (G.pull && G.phase === 'presnap') { if (side) { camPos.set(-46, 40, focus.z); look.set(2, 0, focus.z); } else { camPos.set(0, 21 * wide, focus.z - camDir * 27 * wide); look.set(0, 0, focus.z + camDir * 6); } }   // the wide look before the snap
   if (!side && !high && b.state === 'held' && b.carrier && (b.carrier.team === 0 ? 1 : -1) !== camDir) { camPos.set(focus.x * .55, 11 * wide, focus.z - camDir * 19 * wide); look.set(focus.x * .8, 1, focus.z + camDir * 2); }   // a return comes toward the camera: pull up so the runner's path shows
   if (G.rp) { const a = (G.rp.k - .5) * 1.4, sx = focus.x > 0 ? -1 : 1; camPos.set(focus.x + sx * Math.cos(a) * 11, 3.4, focus.z + Math.sin(a) * 11 * camDir); look.set(focus.x, 1.3, focus.z); }   // instant replay: low, from the side, drifting past the play
   if (G.phase === 'final' || G.phase === 'pat') { const a = G.t * .25; camPos.set(focus.x + Math.sin(a) * 26, 12, focus.z + Math.cos(a) * 26); look.set(focus.x, 1.5, focus.z); }
   const s = camSnap || G.phase === 'final' ? 1 : 1 - Math.exp(-dt * 5); cam.position.lerp(camPos, s); lookNow.lerp(look, camSnap ? 1 : 1 - Math.exp(-dt * 7));
   if (G.shake > 0) { cam.position.x += (Math.random() - .5) * G.shake * 1.6; cam.position.y += (Math.random() - .5) * G.shake * 1.6; }
   cam.lookAt(lookNow); camSnap = false;
+  (V.posts || []).forEach(p => { const pz = p.position.z, near = Math.abs(cam.position.z - pz) < 16 || (pz > 0 ? cam.position.z > pz - 4 : cam.position.z < pz + 4), want = near && !G.rp ? .16 : 1;
+    if (p.fade === undefined) { p.fade = 1; p.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = true; } }); }
+    if (p.fade !== want) { p.fade = want; p.traverse(o => { if (o.isMesh) { o.material.opacity = want; o.material.depthWrite = want === 1; } }); } });
 }
 
 /* ----- one frame ----- */
+let hintEl = null, hintNow = '';
+function hint(t) { if (t === hintNow) return; hintNow = t; if (!hintEl) { hintEl = document.createElement('div'); hintEl.style.cssText = 'position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:30;padding:6px 16px;border-radius:8px;background:rgba(0,0,0,.72);color:#fff;font:700 15px/1.3 system-ui,sans-serif;pointer-events:none;white-space:nowrap;display:none'; document.body.appendChild(hintEl); } hintEl.textContent = t; hintEl.style.display = t ? 'block' : 'none'; }
+V.hint = hint;
 V.draw = function (g, dt) {
   G = g; if (!R) return; const b = G.ball, live = G.phase === 'live';
+  hint(G.phase === 'presnap' && !G.paused && G.humans.length && G.playKind !== 'kickoff' ? 'A: ' + (G.teams[G.poss].humans.length ? 'snap (quarterback) or jump to the man nearest the ball' : 'jump to the man nearest the ball') + '  ·  LB / RB: change player  ·  Y: ' + (G.pull ? 'close view' : 'wide view') : '');
   holders.forEach(h => h.used = false);
   for (const pl of G.players) {
     const h = holder(pl), m = h.m; h.used = true; h.g.visible = true;
@@ -203,8 +213,10 @@ V.draw = function (g, dt) {
     m.t += dt; m.ph = (m.ph || 0) + dt * (7 + sp * 1.5); FNT.pose(m, a, a === 'run' || a === 'carry' ? m.ph : a === 'idle' || a === 'block' || a === 'stumble' || a === 'celebrate' || a === 'stiff' ? m.t : pl.animT, sp, dt || .016);
     const hu = pl.ctrl; h.ring.visible = !!hu; if (hu) h.ring.material.color.set(hu.color);
     const showBtn = pl.btn && (G.phase === 'presnap' || live && !G.passed && !G.handed && G.playKind === 'pass' && !G.crossed && G.ball.carrier === G.qb) && G.teams[pl.team].humans.length && G.playKind === 'pass';
-    if (showBtn) { h.sp.visible = true; h.sp.material = btnSprite(pl.btn); h.sp.scale.set(1.5, 1.5, 1); h.sp.position.y = 3.5; }
-    else if (hu) { h.sp.visible = true; h.sp.material = tagSprite(hu); h.sp.scale.set(2.1, 1.4, 1); h.sp.position.y = 3.7; }
+    const big = FNT.clamp(Math.hypot(cam.position.x - pl.x, cam.position.y - 3.5, cam.position.z - pl.z) / 20, .42, 3) * (G.pull && G.phase === 'presnap' ? 1.3 : 1);      // labels stay about the same size on screen, near or far
+    if (showBtn && hu) { h.sp.visible = true; h.sp.material = comboSprite(hu, pl.btn); h.sp.scale.set(3.5 * big, 1.4 * big, 1); h.sp.position.y = 3.7 + (big - 1); }
+    else if (showBtn) { h.sp.visible = true; h.sp.material = btnSprite(pl.btn); h.sp.scale.set(1.5 * big, 1.5 * big, 1); h.sp.position.y = 3.5 + (big - 1); }
+    else if (hu) { h.sp.visible = true; h.sp.material = tagSprite(hu); h.sp.scale.set(2.1 * big, 1.4 * big, 1); h.sp.position.y = 3.7 + (big - 1); }
     else h.sp.visible = false;
     h.sh.visible = pl.state !== 'down';
   }
@@ -268,13 +280,13 @@ V.huddle = function (sel) {
     const s = sel[i], t = G.teams[i].team; html += '<div class="psel" style="--c:' + t.colors[0] + '"><h3>' + FNT.logoHTML(t, 30) + esc(t.name) + ' <em>' + (s.side === 'off' ? 'OFFENSE' : 'DEFENSE') + '</em></h3>';
     if (s.done) html += '<div class="ready">' + (s.hu ? 'READY ✔' : 'Coach has the call') + '</div>';
     else {
-      const pg = Math.floor(s.cur / PER), pages = Math.ceil(s.list.length / PER); html += '<div class="pgrid">';
+      const pg = Math.floor(s.cur / PER), pages = Math.ceil(s.list.length / PER); html += '<div class="pgrid">'; s.shown = s.list.map(q => s.flip && q.kind !== 'punt' && q.kind !== 'fg' ? FNT.flipPlay(q) : q);
       for (let k = pg * PER; k < Math.min(s.list.length, pg * PER + PER); k++) html += '<button class="pcard' + (k === s.cur ? ' cur' : '') + '" onclick="FNT.choosePlay(' + i + ',' + k + ')"><canvas width="150" height="100" data-t="' + i + '" data-k="' + k + '"></canvas><span>' + esc(s.list[k].name) + '</span></button>';
-      html += '</div><div class="phint">P' + (s.hu.idx + 1) + ': stick to pick · A to call it · LB / RB page ' + (pg + 1) + ' of ' + pages + '</div>';
+      html += '</div><div class="phint">P' + (s.hu.idx + 1) + ': stick to pick · A to call it · X to flip' + (s.flip ? ' (FLIPPED)' : '') + ' · LB / RB page ' + (pg + 1) + ' of ' + pages + ' <button class="btn sm" style="margin-left:8px" onclick="FNT.flipHuddle(' + i + ')">⇄ Flip plays</button></div>';
     }
     html += '</div>';
   });
-  e.innerHTML = html; e.querySelectorAll('canvas').forEach(c => FNT.drawPlay(c, sel[+c.dataset.t].list[+c.dataset.k]));
+  e.innerHTML = html; e.querySelectorAll('canvas').forEach(c => FNT.drawPlay(c, sel[+c.dataset.t].shown[+c.dataset.k]));
 };
 
 /* ----- a small turning model for the team and player editors ----- */

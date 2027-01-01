@@ -25,6 +25,6 @@ const { chromium } = require('playwright');
     FNT.teamPlays = real;
     return { plays: Object.keys(names), pitches, keeps, rushes: att, yardsPerRush: +(rush / Math.max(1, att)).toFixed(2), pointsPerTeam: +(pts / 8).toFixed(1), bad };
   });
-  console.log(JSON.stringify(out), 'page errors:', errs.length, errs[0] || ''); const ok = !Object.keys(out.bad).length && !errs.length && out.pitches > 10 && out.keeps > 10 && out.plays.length === 4;
+  console.log(JSON.stringify(out), 'page errors:', errs.length, errs[0] || ''); const ok = !Object.keys(out.bad).length && !errs.length && out.pitches > 10 && out.keeps > 10 && out.plays.length >= 4;
   console.log(ok ? 'PASSED: the quarterback keeps and pitches, every pitch is legal, and one player holds the ball at a time' : 'FAILED'); await b.close(); process.exit(ok ? 0 : 1);
 })();

@@ -79,6 +79,12 @@ The hit stick fires once per push: the right stick has to come back near the mid
 - **Option plays:** four built-in plays (`run:optR` / `run:optL` in `js/plays.js` set `play.opt`). The quarterback keeps the ball at the
   snap and a back trails him. B pitches while he is still behind the line; the computer pitches when a free defender is within
   `TUNE.option.read` yards. A pitch is a clean hand-to-hand toss: it cannot be dropped or go forward. `node tests/option-check.js` checks it.
+- **Flip a play:** in the huddle X (or the Flip button) mirrors every play left to right (`FNT.flipPlay` in `js/plays.js`). The computer flips its own calls half the time.
+- **Wide view:** before the snap Y pulls the camera back (`G.pull`) so every player's P-tag and pass button can be seen; the snap puts it back.
+  Labels are sized by distance from the camera so they stay readable. A goal post the camera is behind or beside turns see-through.
+- **A switches players** to the teammate nearest the ball on offense and defense, before and after the snap (the quarterback's A is still the snap).
+- **Special powers:** a player can have `pow: { hands, tank, hammer, rocket }` (`FNT.POWERS` in `js/data.js`), set in the player editor or with
+  "Create a player" on the Teams screen. `node tests/extras-check.js` checks the plays, flip, wide view, switching and powers.
   Not built yet: Ohio's running-clock (point differential) rule.
 
 Checks: `node tests/hitstick-check.js` feeds a pretend controller through the input code. `node tests/replay-check.js` plays the same game with and without replays and confirms the result is identical. `node tests/calls-check.js` confirms play calling is varied and repeatable from a seed. `node tests/movement-check.js` (needs a local web server at the repo root) confirms movement is the same at 30, 60 and 120 frames a second. Add `?debug=1` to the page address for a small panel showing player state, the last tackle and the plays called, and `?seed=123` to replay the same dice.
