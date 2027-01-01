@@ -57,7 +57,7 @@ V.begin = function (g) {
   [home, away].forEach((t, i) => { const n = Math.min(4, Math.max(1, (t.coaches || []).length)); for (let k = 0; k < n; k++) { const c = FNT.makeCoach(t); c.position.set((i ? 1 : -1) * 30.5, 0, -12 + k * 8); c.rotation.y = i ? -Math.PI / 2 : Math.PI / 2; scene.add(c); coaches.push(c); } });
   $('hud').classList.remove('hide'); $('menus').classList.add('hide'); V.score(); V.banner(null); V.meter(null); V.huddle(null); V.patChoice(false); V.pause(false);
   $('turbo').innerHTML = G.humans.map(h => '<div class="tb" style="--c:' + h.color + '"><b>P' + (h.idx + 1) + '</b><i><u id="tb' + h.idx + '"></u></i></div>').join('');
-  camSnap = true; lastScore = [0, 0]; hype = [0, 0]; sadT = [0, 0];
+  camSnap = true; lastScore = [0, 0]; hype = [0, 0]; sadT = [0, 0]; V.fades = null;
 };
 /* ----- the stadium: time of day, colors and which parts are there, all from a stadium description ----- */
 const TOD = { night: { sky: 0x0a1326, dark: .42, hemi: .95, sun: .33 }, dusk: { sky: 0x4a3a66, dark: .68, hemi: 1.0, sun: .42 }, day: { sky: 0x86bdf0, dark: 1, hemi: 1.12, sun: .5 } };
@@ -169,13 +169,19 @@ V.replayTag = function (t) { if (!rpEl) { rpEl = document.createElement('div'); 
 V.forward = function () { cam.getWorldDirection(tmpV); const m = Math.hypot(tmpV.x, tmpV.z) || 1; return [tmpV.x / m, tmpV.z / m]; };
 function camera(dt) {
   const b = G.ball, side = FNT.save.settings.camera === 'side'; let tx = b.x, tz = b.z;
-  if (b.state === 'kick' && b.kind !== 'fg') { const k = Math.min(1, b.t / b.dur); tz = b.z + (b.tz - b.z) * .35 * k; }
+  let recvCam = false;
+  if (b.state === 'kick' && b.kind !== 'fg') {
+    const k = Math.min(1, b.t / b.dur), rec = 1 - b.kickTeam, rd = rec === 0 ? 1 : -1; tz = b.z + (b.tz - b.z) * .35 * k;
+    // a player is receiving this kick: turn the camera around behind the returner, so he sees the ball come down and then runs up the screen
+    if (G.teams[rec] && G.teams[rec].humans.length && FNT.save.settings.camera !== 'side') { if (camDir !== rd) { camDir = rd; camSnap = true; } recvCam = true; tx = b.tx; tz = b.tz; }
+  }
   if (G.phase === 'huddle' || G.phase === 'presnap' || G.phase === 'pat') { tx = G.ballX; tz = G.los; }
   tx = FNT.clamp(tx, -24, 24); tz = FNT.clamp(tz, -58, 58);
   const k = camSnap ? 1 : 1 - Math.exp(-dt * 3.6); focus.x += (tx - focus.x) * k; focus.z += (tz - focus.z) * k;
   const pre = G.phase === 'presnap' || G.phase === 'huddle', wide = G.size === 11 ? 1.12 : 1, high = FNT.save.settings.camera === 'high', back = (high ? (pre ? 17 : 21) : (pre ? 10.5 : 14)) * wide, up = (high ? (pre ? 9.5 : 12.5) : (pre ? 4.6 : 6.6)) * wide;
   if (side) { camPos.set(-37, 27, focus.z); look.set(6, 0, focus.z); }
   else { camPos.set(focus.x * .55, up, focus.z - camDir * back); look.set(focus.x * .8, high ? 1 : 1.6, focus.z + camDir * (high ? 9 : 11)); }
+  if (recvCam) { camPos.set(focus.x * .55, 9.5 * wide, focus.z - camDir * 19 * wide); look.set(focus.x * .8, 2.5, focus.z + camDir * 14); }
   if (G.pull && G.phase === 'presnap') { if (side) { camPos.set(-46, 40, focus.z); look.set(2, 0, focus.z); } else { camPos.set(0, 21 * wide, focus.z - camDir * 27 * wide); look.set(0, 0, focus.z + camDir * 6); } }   // the wide look before the snap
   if (!side && !high && b.state === 'held' && b.carrier && (b.carrier.team === 0 ? 1 : -1) !== camDir) { camPos.set(focus.x * .55, 11 * wide, focus.z - camDir * 19 * wide); look.set(focus.x * .8, 1, focus.z + camDir * 2); }   // a return comes toward the camera: pull up so the runner's path shows
   if (G.rp) { const a = (G.rp.k - .5) * 1.4, sx = focus.x > 0 ? -1 : 1; camPos.set(focus.x + sx * Math.cos(a) * 11, 3.4, focus.z + Math.sin(a) * 11 * camDir); look.set(focus.x, 1.3, focus.z); }   // instant replay: low, from the side, drifting past the play
@@ -183,9 +189,14 @@ function camera(dt) {
   const s = camSnap || G.phase === 'final' ? 1 : 1 - Math.exp(-dt * 5); cam.position.lerp(camPos, s); lookNow.lerp(look, camSnap ? 1 : 1 - Math.exp(-dt * 7));
   if (G.shake > 0) { cam.position.x += (Math.random() - .5) * G.shake * 1.6; cam.position.y += (Math.random() - .5) * G.shake * 1.6; }
   cam.lookAt(lookNow); camSnap = false;
-  (V.posts || []).forEach(p => { const pz = p.position.z, near = Math.abs(cam.position.z - pz) < 16 || (pz > 0 ? cam.position.z > pz - 4 : cam.position.z < pz + 4), want = near && !G.rp ? .16 : 1;
-    if (p.fade === undefined) { p.fade = 1; p.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = true; } }); }
-    if (p.fade !== want) { p.fade = want; p.traverse(o => { if (o.isMesh) { o.material.opacity = want; o.material.depthWrite = want === 1; } }); } });
+  // goal posts and the big scoreboard turn see-through when they would be in the way: when the camera is behind or beside one,
+  // and (fainter) when the play is right in front of one, except on a field goal or extra point, when the kicker needs to see the posts
+  if (!V.fades) { V.fades = (V.posts || []).map(p => ({ o: p, z: p.position.z, r: 16 })); if (stadium) stadium.children.forEach(c => { if (c.name === 'Scoreboard' || c.name === 'ScoreScreen') { const bx = new T.Box3().setFromObject(c); V.fades.push({ o: c, z: (bx.min.z + bx.max.z) / 2, r: 26 }); } }); }
+  const kicking = G.playKind === 'fg' || G.phase === 'meter' || (b.state === 'kick' && b.kind === 'fg');
+  V.fades.forEach(f => { const cz = cam.position.z, behind = f.z > 0 ? cz > f.z - 4 : cz < f.z + 4, ahead = (f.z - cz) * camDir > 0 && Math.abs(focus.z - f.z) < 26 && !kicking;
+    const want = G.rp || !f.o.visible ? 1 : Math.abs(cz - f.z) < f.r || behind ? .14 : ahead ? .38 : 1;
+    if (f.fade === undefined) { f.fade = -1; f.o.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = true; } }); }
+    if (f.fade !== want) { f.fade = want; f.o.traverse(o => { if (o.isMesh) { o.material.opacity = want; o.material.depthWrite = want === 1; } }); } });
 }
 
 /* ----- one frame ----- */

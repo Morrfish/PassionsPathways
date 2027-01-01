@@ -85,6 +85,9 @@ The hit stick fires once per push: the right stick has to come back near the mid
 - **A switches players** to the teammate nearest the ball on offense and defense, before and after the snap (the quarterback's A is still the snap).
 - **Special powers:** a player can have `pow: { hands, tank, hammer, rocket }` (`FNT.POWERS` in `js/data.js`), set in the player editor or with
   "Create a player" on the Teams screen. `node tests/extras-check.js` checks the plays, flip, wide view, switching and powers.
+- **Settings:** "Fatigue and automatic substitutions" can be turned off (`settings.fatigue`).
+- **Kick camera:** when a player's team receives a punt or kickoff the camera turns around behind the returner. Goal posts and the big
+  scoreboard fade when the camera is near them or the play is right in front of them (not on field goals).
   Not built yet: Ohio's running-clock (point differential) rule.
 
 Checks: `node tests/hitstick-check.js` feeds a pretend controller through the input code. `node tests/replay-check.js` plays the same game with and without replays and confirms the result is identical. `node tests/calls-check.js` confirms play calling is varied and repeatable from a seed. `node tests/movement-check.js` (needs a local web server at the repo root) confirms movement is the same at 30, 60 and 120 frames a second. Add `?debug=1` to the page address for a small panel showing player state, the last tackle and the plays called, and `?seed=123` to replay the same dice.

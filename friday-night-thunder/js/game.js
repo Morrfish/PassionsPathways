@@ -100,7 +100,7 @@ function pick(team, posList, taken) {
 }
 /* light fatigue and substitutions. Energy belongs to the roster player (0 to 1), so it follows him through control switches,
    replays and line-ups. Only time spent running in a live play drains it, and only snaps give it back. */
-const fatOn = () => TUNE.fatigue.on[G.arcade ? 0 : 1] && !G.practice;
+const fatOn = () => TUNE.fatigue.on[G.arcade ? 0 : 1] && !G.practice && FNT.save.settings.fatigue !== false;      // Settings can turn fatigue and automatic substitutions off
 const energy = d => { const e = G.nrg && G.nrg[d.id]; return e == null ? 1 : e; };
 function tire(dt) {
   const F = TUNE.fatigue, N = G.nrg || (G.nrg = {}), on = G.onF || (G.onF = {});
