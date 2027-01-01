@@ -69,7 +69,8 @@ function blowUp(d, tall) {
   return { h: tall, s: d.s.map(s => ({ c: s.c, w: s.w * k, p: s.p.map((v, i) => Math.round(v * k + (i % 2 ? dy : dx))) })) };
 }
 function tee(d, slogan, [c, tx], w) {
-  return h('div.tee', { style: { width: w + 'rem', height: w + 'rem', '--tx': tx } }, svg(`<svg viewBox="0 0 100 100"><path d="M32 4q18 11 36 0l29 15-7 21-8-4v60H18V36l-8 4L3 19z" fill="${c}" stroke="#1d1a2b" stroke-width="2" stroke-linejoin="round"/><rect x="22" y="15.5" width="56" height="56" rx="2" fill="#fffdf7"/></svg>`), sheet(blowUp(d, 1000), rem(w * .56)), h('p', { style: { fontSize: Math.min(w / 15, w * .95 / Math.max(12, slogan.length) + w / 40) + 'rem' } }, slogan));
+  const art = sheet(blowUp(d, 1000), rem(w * .56)); art.getContext('2d').cut = true; art._draw();      // printed straight on the shirt, no white box
+  return h('div.tee', { style: { width: w + 'rem', height: w + 'rem', '--tx': tx } }, svg(`<svg viewBox="0 0 100 100"><path d="M32 4q18 11 36 0l29 15-7 21-8-4v60H18V36l-8 4L3 19z" fill="${c}" stroke="#1d1a2b" stroke-width="2" stroke-linejoin="round"/></svg>`), art, h('p', { style: { fontSize: Math.min(w / 15, w * .95 / Math.max(12, slogan.length) + w / 40) + 'rem' } }, slogan));
 }
 
 GAMES.push(

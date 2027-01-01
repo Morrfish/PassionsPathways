@@ -52,6 +52,7 @@ function paint(g, strokes, k, y0 = 0, frac = 1) {
   for (const s of strokes) {
     if (left <= 0) break;
     const p = s.p, n = Math.min(p.length, Math.ceil(left / 2) * 2); left -= p.length;
+    if (g.cut) g.globalCompositeOperation = s.c === '#fffdf7' ? 'destination-out' : 'source-over';      // see-through drawings: the eraser really erases
     g.strokeStyle = g.fillStyle = s.c; g.lineWidth = s.w; g.beginPath();
     if (n < 5) { g.moveTo(p[0], p[1]); g.lineTo(p[n - 2] + .1, p[n - 1]); }
     else { g.moveTo(p[0], p[1]); for (let i = 2; i < n - 2; i += 2) g.quadraticCurveTo(p[i], p[i + 1], (p[i] + p[i + 2]) / 2, (p[i + 1] + p[i + 3]) / 2); g.lineTo(p[n - 2], p[n - 1]); }

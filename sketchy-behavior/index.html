@@ -138,7 +138,7 @@ canvas{display:block}
 .blurb .mini{float:left;width:7rem;height:5.4rem;object-fit:contain;margin:-.7rem 1rem -.7rem -.6rem}
 .games b{font:400 1.32rem/1 "Titan One";white-space:nowrap}.games i{font-style:normal;font-size:1.2rem;font-weight:700;line-height:1}.games .on{background:var(--sun);color:var(--ink);box-shadow:0 .35rem 0 var(--sun2)}
 .blurb{background:var(--paper);padding:.9rem 1.4rem;font-size:1.7rem;font-weight:500;line-height:1.2;min-height:5.9rem;box-shadow:.25rem .45rem 0 rgba(0,0,0,.2)}
-.tee{position:relative;flex:none;animation:slap .35s backwards}.tee>svg{width:100%;height:100%;display:block}.tee canvas{position:absolute;left:22%;top:15.5%}.tee p{position:absolute;left:20%;right:20%;top:72.5%;height:22%;display:grid;place-items:center;text-align:center;font:400 1.7rem/1.05 "Titan One";color:var(--tx)}
+.tee{position:relative;flex:none;animation:slap .35s backwards}.tee>svg{width:100%;height:100%;display:block}.tee canvas{position:absolute;left:22%;top:15.5%;filter:drop-shadow(.22rem 0 0 #fffdf7) drop-shadow(-.22rem 0 0 #fffdf7) drop-shadow(0 .22rem 0 #fffdf7) drop-shadow(0 -.22rem 0 #fffdf7)}.tee p{position:absolute;left:20%;right:20%;top:72.5%;height:22%;display:grid;place-items:center;text-align:center;font:400 1.7rem/1.05 "Titan One";color:var(--tx)}
 .tee.win>svg{filter:drop-shadow(0 0 1rem var(--sun))}.tee .n{position:absolute;right:12%;top:4%;background:var(--sun);border-radius:50%;width:5rem;height:5rem;display:grid;place-items:center;font:400 2.4rem/1 "Titan One"}
 .link5{display:flex;gap:1.4rem;align-items:center;justify-content:center}.link5 .say{font-size:1.7rem;padding:1.4rem;width:16rem;overflow-wrap:anywhere}
 .teams{display:flex;gap:2rem;width:100%;justify-content:center}.team{background:var(--c);color:#fff;border-radius:1.4rem;padding:1.6rem 2rem;flex:1;max-width:40rem;text-align:center;box-shadow:.3rem .6rem 0 rgba(0,0,0,.25)}.team .face{width:9rem}.team h2{font-size:2.6rem;margin-bottom:1rem}.team>div{display:flex;flex-wrap:wrap;gap:1rem;justify-content:center}.team .big{font-size:5rem}
@@ -3436,6 +3436,7 @@ function paint(g, strokes, k, y0 = 0, frac = 1) {
   for (const s of strokes) {
     if (left <= 0) break;
     const p = s.p, n = Math.min(p.length, Math.ceil(left / 2) * 2); left -= p.length;
+    if (g.cut) g.globalCompositeOperation = s.c === '#fffdf7' ? 'destination-out' : 'source-over';      // see-through drawings: the eraser really erases
     g.strokeStyle = g.fillStyle = s.c; g.lineWidth = s.w; g.beginPath();
     if (n < 5) { g.moveTo(p[0], p[1]); g.lineTo(p[n - 2] + .1, p[n - 1]); }
     else { g.moveTo(p[0], p[1]); for (let i = 2; i < n - 2; i += 2) g.quadraticCurveTo(p[i], p[i + 1], (p[i] + p[i + 2]) / 2, (p[i + 1] + p[i + 3]) / 2); g.lineTo(p[n - 2], p[n - 1]); }
@@ -4197,7 +4198,8 @@ function blowUp(d, tall) {
   return { h: tall, s: d.s.map(s => ({ c: s.c, w: s.w * k, p: s.p.map((v, i) => Math.round(v * k + (i % 2 ? dy : dx))) })) };
 }
 function tee(d, slogan, [c, tx], w) {
-  return h('div.tee', { style: { width: w + 'rem', height: w + 'rem', '--tx': tx } }, svg(`<svg viewBox="0 0 100 100"><path d="M32 4q18 11 36 0l29 15-7 21-8-4v60H18V36l-8 4L3 19z" fill="${c}" stroke="#1d1a2b" stroke-width="2" stroke-linejoin="round"/><rect x="22" y="15.5" width="56" height="56" rx="2" fill="#fffdf7"/></svg>`), sheet(blowUp(d, 1000), rem(w * .56)), h('p', { style: { fontSize: Math.min(w / 15, w * .95 / Math.max(12, slogan.length) + w / 40) + 'rem' } }, slogan));
+  const art = sheet(blowUp(d, 1000), rem(w * .56)); art.getContext('2d').cut = true; art._draw();      // printed straight on the shirt, no white box
+  return h('div.tee', { style: { width: w + 'rem', height: w + 'rem', '--tx': tx } }, svg(`<svg viewBox="0 0 100 100"><path d="M32 4q18 11 36 0l29 15-7 21-8-4v60H18V36l-8 4L3 19z" fill="${c}" stroke="#1d1a2b" stroke-width="2" stroke-linejoin="round"/></svg>`), art, h('p', { style: { fontSize: Math.min(w / 15, w * .95 / Math.max(12, slogan.length) + w / 40) + 'rem' } }, slogan));
 }
 
 GAMES.push(
