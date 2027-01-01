@@ -34,8 +34,14 @@ const svg = s => { const d = document.createElement('div'); d.innerHTML = s; ret
 const ART = {
   tomato: '<svg viewBox="0 0 40 40"><circle cx="20" cy="23" r="15" fill="#f2412e"/><ellipse cx="14" cy="17" rx="4" ry="2.5" fill="#fff" opacity=".5"/><path d="M20 12l-9-3 6 6-3 4 6-4 6 4-3-4 6-6z" fill="#3b8f1d"/></svg>',
   splat: '<svg viewBox="0 0 100 100"><g fill="#e0301e"><path d="M50 14c8 0 9 13 17 15s17-8 21-1-9 13-8 22 14 11 10 19-15 0-22 5-5 16-14 16-9-12-17-14-17 8-22 1 7-14 5-22-14-13-9-20 14 2 21-3 9-18 18-18z"/><path d="M36 70h7v18a3.500 3.500 0 0 1-7 0zM58 72h6v26a3 3 0 0 1-6 0z"/></g><g fill="#ffb59a"><circle cx="42" cy="42" r="4"/><circle cx="60" cy="48" r="3"/><circle cx="50" cy="60" r="4"/></g></svg>',
-  heart: '<svg viewBox="0 0 40 40"><path d="M20 35C4 24 4 8 13 8c4 0 7 4 7 6 0-2 3-6 7-6 9 0 9 16-7 27z" fill="#ff5c93" stroke="#fff" stroke-width="2"/></svg>'
+  heart: '<svg viewBox="0 0 40 40"><path d="M20 35C4 24 4 8 13 8c4 0 7 4 7 6 0-2 3-6 7-6 9 0 9 16-7 27z" fill="#ff5c93" stroke="#fff" stroke-width="2"/></svg>',
+  egg: '<svg viewBox="0 0 40 40"><path d="M20 3c8 0 14 13 14 21a14 13 0 0 1-28 0C6 16 12 3 20 3z" fill="#fffdf7" stroke="#1d1a2b" stroke-width="2"/><ellipse cx="14" cy="16" rx="3" ry="5" fill="#e9e2d0" transform="rotate(20 14 16)"/></svg>',
+  pie: '<svg viewBox="0 0 40 40"><path d="M3 23h34l-5 12H8z" fill="#d98a3a" stroke="#1d1a2b" stroke-width="2" stroke-linejoin="round"/><path d="M3 23c-1-6 4-8 7-7 0-6 7-8 10-5 4-4 10 0 10 5 4-1 8 2 7 7z" fill="#fffdf7" stroke="#1d1a2b" stroke-width="2" stroke-linejoin="round"/><circle cx="20" cy="8" r="4" fill="#f2412e" stroke="#1d1a2b" stroke-width="2"/></svg>',
+  rose: '<svg viewBox="0 0 40 40"><path d="M20 20v18" stroke="#3b8f1d" stroke-width="3"/><path d="M20 31c2-6 7-7 11-6-1 5-6 8-11 6zM20 35c-2-5-6-6-10-5 1 4 6 7 10 5z" fill="#58b531" stroke="#1d1a2b" stroke-width="1.5"/><path d="M9 7c3 1 4 0 6-4 2 3 4 3 5 0 1 3 3 3 5 0 2 4 3 5 6 4 1 9-3 16-11 16S8 16 9 7z" fill="#e0301e" stroke="#1d1a2b" stroke-width="2" stroke-linejoin="round"/><path d="M15 11c2 4 8 4 10 0M17 17c2 1 4 1 6 0" fill="none" stroke="#8e1414" stroke-width="2" stroke-linecap="round"/></svg>',
+  money: '<svg viewBox="0 0 40 40"><rect x="2" y="10" width="36" height="21" rx="2" fill="#58b531" stroke="#1d1a2b" stroke-width="2"/><rect x="6" y="14" width="28" height="13" fill="none" stroke="#dff5cf" stroke-width="1.500"/><circle cx="20" cy="20.500" r="6.500" fill="#dff5cf"/><path d="M23 17.500c-2-2-6-1-5.500 1 .5 2 5 1 5 3.200 0 2-4 2.500-5.800.5M20 15v11" fill="none" stroke="#23651b" stroke-width="1.600" stroke-linecap="round"/></svg>'
 };
+/* things to throw. w is a word, mag is one of the magnet pictures, goo is the colors of the mess it makes */
+const AMMO = { tomato: { goo: ['#e0301e', '#ffb59a'] }, heart: {}, egg: { goo: ['#ffc21f', '#fffdf7'] }, pie: { goo: ['#fffdf7', '#ff8fb8'] }, rose: {}, money: {}, pizza: { mag: 0 }, goose: { mag: 5 }, taco: { mag: 4 }, donut: { mag: 7 }, banana: { mag: 1 }, star: { mag: 6 }, tooth: { mag: 3 }, bug: { mag: 2 }, ha: { w: 'HA' }, boo: { w: 'BOO' }, wow: { w: 'WOW' }, zzz: { w: 'ZZZ' } };
 const INKS = ['#1d1a2b', '#f2412e', '#ff9a1f', '#ffd02f', '#58b531', '#2c5fe0', '#ff8fb8', '#9a5b2e'];
 const TINTS = ['#f2412e', '#2c5fe0', '#e08a00', '#c93a86', '#4a9a26', '#7a4a2a', '#1d1a2b', '#0b7fb0', '#d1561c', '#5c6470', '#7a3fc0', '#a01e3c', '#3b6b12', '#b0660a', '#23407a', '#c2410c', '#94408f', '#4b5a1e', '#6b2b1a', '#375a8a'];
 const MAX = 20;                                  // players in one room
@@ -168,6 +174,7 @@ function heard(m) {
   if (m.t === 'grab') { if (C.view?.id === m.id && C.grab) submit(C.grab(), true); return; }
   if (m.t === 'time') { C.left = m.left; C.hold = m.hold; return; }
   if (m.t === 'bad') { C.pending = null; if (C.view?.id === m.id) { const e = $('#jerr'); e?.replaceChildren(h('div.err', null, m.msg)); document.querySelectorAll('#phone .btn').forEach(b => b.disabled = false); } return; }
+  if (m.t === 'floor') { const a = $('#fmore'), b = $('#fskip'); if (!a || C.view?.floor?.n !== m.n) return; a.textContent = m.full ? 'No more time' : 'More time! ' + m.m + '/' + m.needM; a.disabled = m.full; b.textContent = 'Move on ' + m.s + '/' + m.needS; a.classList.toggle('voted', m.mine === 'more'); b.classList.toggle('voted', m.mine === 'skip'); return; }
   if (m.t === 'keep') return keep(safeDraw(m.d, m.d.h), m.title, m.by);
   if (m.t !== 'view') return;
   netBadge(false); C.me = m.me; C.taken = m.taken || {}; theme(m.me.ch); if (C.editing === 'cast') C.recast?.(); C.left = m.left; C.hold = m.hold;
@@ -183,7 +190,7 @@ function submit(a, auto) { if (C.pending || (a == null && !auto)) return; C.pend
 setInterval(() => { if (C.hold) return; C.left = Math.max(0, C.left - .25 * SPEED); const c = $('#pclock'); if (c) { c.textContent = Math.ceil(C.left); c.classList.toggle('hot', C.left < 11); } }, 250);
 
 function show() {
-  const v = C.view, me = C.me; C.grab = null; { const s = document.querySelector('.sheet'); if (s && (v.id || !s.classList.contains('stay'))) s.remove(); }   // looking at your drawings only stops when it's your turn
+  const v = C.view, me = C.me; C.grab = null; document.querySelectorAll('.sheet').forEach(s => { if (v.id || !s.classList.contains('stay')) s.remove(); });   // looking at your drawings only stops when it's your turn
   const old = $('#phone main'), y = v.k === 'lobby' && C.was === 'lobby' && old ? old.scrollTop : 0; C.was = v.k;
   const main = h('main'), top = h('div.top', null, me.ch ? mugshot(me.ch, '46px') : sheet(store.get('face'), 38), h('b', null, me.name || C.name, me.team && h('small', { style: { background: me.team.color } }, me.team.name)), v.id && h('span.clock', { id: 'pclock' }, Math.ceil(C.left)), me.play && h('span', null, me.score + ' pts'), me.vip && me.play && h('button.tb', { style: { flex: 'none', padding: '0 12px' }, onclick: vipSheet }, 'Boss'));
   app.replaceChildren(h('div', { id: 'phone' }, top, main));
@@ -191,7 +198,7 @@ function show() {
 }
 function vipSheet() {
   const close = () => s.remove(), go = a => () => { tell({ t: 'boss', a }); close(); };
-  const s = h('div.sheet', { onclick: e => e.target === s && close() }, h('div', null, h('p.ask', null, 'You\'re the boss of this room'), h('button.btn.sun', { onclick: go('skip') }, 'Skip ahead'), h('button.btn.plain', { onclick: go('pause') }, C.hold ? 'Unpause' : 'Pause'), h('button.btn', { onclick: go('end') }, 'End this game'), C.me.show && h('button.btn', { onclick: go('quit') }, 'End the whole Art Show'), h('button.link', { onclick: close }, 'Never mind')));
+  const s = h('div.sheet', { onclick(e) { if (e.target === s) close(); } }, h('div', null, h('p.ask', null, 'You\'re the boss of this room'), h('button.btn.sun', { onclick: go('skip') }, 'Skip ahead'), h('button.btn.plain', { onclick: go('pause') }, C.hold ? 'Unpause' : 'Pause'), h('button.btn', { onclick: go('end') }, 'End this game'), C.me.show && h('button.btn', { onclick: go('quit') }, 'End the whole Art Show'), h('button.link', { onclick: close }, 'Never mind')));
   document.body.append(s);
 }
 function vLobby(main, v, me) {
@@ -223,7 +230,7 @@ function castList() {
 }
 function bio(c) {
   const t = C.taken?.[c.id], gone = t && C.me.ch !== c.id, close = () => s.remove();
-  const s = h('div.sheet', { onclick: e => e.target === s && close() }, h('div.bio', { style: { background: PADS[c.id][0] } }, mugshot(c.id, 'min(46vw,190px)'), h('h2', null, c.name), h('p', null, c.bio), h('p.real', null, h('b', null, 'Based on ' + c.real + '. '), c.fact),
+  const s = h('div.sheet', { onclick(e) { if (e.target === s) close(); } }, h('div.bio', { style: { background: PADS[c.id][0] } }, mugshot(c.id, 'min(46vw,190px)'), h('h2', null, c.name), h('p', null, c.bio), h('p.real', null, h('b', null, 'Based on ' + c.real + '. '), c.fact),
     h('button.btn.sun', { disabled: gone, onclick() { store.set('ch', c.id); store.set('own', false); tell({ t: 'char', ch: c.id }); C.me.ch = c.id; theme(c.id); C.castDone(); } }, gone ? t + ' got here first' : 'That\'s me'), h('button.link', { onclick: close }, 'Keep looking')));
   document.querySelector('.sheet')?.remove(); document.body.append(s);
 }
@@ -245,18 +252,37 @@ function faceEditor() {
   p.fit();
 }
 function vWait(main, v) {
-  fill(main, h('div.card', { style: { textAlign: 'center', fontSize: '21px', fontWeight: 700 } }, v.msg)); aimer(main); fill(main, mineBtn());
+  fill(main, h('div.card', { style: { textAlign: 'center', fontSize: '21px', fontWeight: 700 } }, v.msg));
+  if (v.floor?.me) fill(main, h('button.btn.sun', { onclick(e) { e.currentTarget.disabled = true; tell({ t: 'floor', v: 'next' }); } }, v.floor.next));
+  else if (v.floor) fill(main, h('div.row', null, h('button.btn.sun', { id: 'fmore', onclick: () => tell({ t: 'floor', v: 'more' }) }, 'More time!'), h('button.btn.plain', { id: 'fskip', onclick: () => tell({ t: 'floor', v: 'skip' }) }, 'Move on')));
+  aimer(main); fill(main, mineBtn());
 }
 function aimer(main) {
-  const ammo = { tomato: svg(ART.tomato), heart: svg(ART.heart), ha: 'HA', boo: 'BOO' };
+  const face = k => AMMO[k].w || (AMMO[k].mag != null ? pic('mag-' + AMMO[k].mag) : svg(ART[k]));
   const pad = h('div.aim', { onpointerdown(e) {
     const now = Date.now(); if (now - (C.shot || 0) < 350) return; C.shot = now;
     const r = pad.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    const o = ownAmmo().find(x => x.id === C.ammo); if (!o && !AMMO[C.ammo]) C.ammo = 'tomato';
+    if (o && C.sent !== C.conn) { C.sent = C.conn; C.gave = new Set(); } if (o && !C.gave.has(o.id)) { C.gave.add(o.id); tell({ t: 'ammo', ...o }); }      // the TV gets a homemade thing once, then just its name
     tell({ t: 'throw', k: C.ammo, x: +x.toFixed(3), y: +y.toFixed(3) });
     const s = h('s', { style: { left: x * 100 + '%', top: y * 100 + '%' } }); pad.append(s); setTimeout(() => s.remove(), 500); navigator.vibrate?.(15);
   } }, h('span', { style: { pointerEvents: 'none' } }, 'This box is the TV.', h('br'), 'Tap it to throw things.'));
-  const row = h('div.ammo', null, Object.entries(ammo).map(([k, x]) => h('button' + (k === C.ammo ? '.on' : ''), { ariaLabel: 'Throw ' + k, onclick(e) { C.ammo = k; row.querySelector('.on')?.classList.remove('on'); e.currentTarget.classList.add('on'); } }, x)));
-  fill(main, pad, row);
+  const row = h('div.ammo', { onscroll() { C.ammoX = row.scrollLeft; } }), one = (k, label, x) => h('button' + (k === C.ammo ? '.on' : ''), { ariaLabel: 'Throw ' + label, onclick(e) { C.ammo = k; row.querySelector('.on')?.classList.remove('on'); e.currentTarget.classList.add('on'); } }, x);
+  C.reload = () => { row.replaceChildren(...[...ownAmmo()].reverse().map(o => one(o.id, o.w || 'your drawing', o.d ? h('span.mini-d', null, cutout(o.d, 42)) : h('span.word', null, o.w))), ...Object.keys(AMMO).filter(k => face(k)).map(k => one(k, k, face(k)))); row.scrollLeft = C.ammoX || 0; };
+  C.reload();
+  fill(main, pad, row, h('div.row', null, h('button.tb', { onclick: () => makeAmmo('draw') }, 'Draw your own'), h('button.tb', { onclick: () => makeAmmo('type') }, 'Type your own'))); row.scrollLeft = C.ammoX || 0;
+}
+/* homemade things to throw: the last 6 drawings or words stay on this phone */
+const ownAmmo = () => C.own ||= (store.get('ammo') || []);
+function cutout(d, size) { const c = sheet(blowUp(d, 1000), size); c.getContext('2d').cut = true; c._draw(); return c; }
+function makeAmmo(kind) {
+  const close = () => s.remove(), err = h('div'), bad = t => err.replaceChildren(h('div.err', null, t));
+  const add = o => { o.id = 'own' + Math.random().toString(36).slice(2, 9); const l = ownAmmo(); l.push(o); if (l.length > 6) l.shift(); store.set('ammo', l); C.ammo = o.id; C.ammoX = 0; close(); C.reload?.(); };
+  const p = kind === 'draw' && makePad({}), f = kind === 'type' && h('input.fld', { maxLength: 18, autocomplete: 'off', ariaLabel: 'What to throw', placeholder: 'NICE TRY', enterKeyHint: 'done' });
+  if (p) p.box.style.height = 'min(46dvh,340px)';
+  const go = () => { if (f) return f.value.trim() ? add({ w: f.value.trim() }) : bad('Type something first.'); const d = p.get(); if (!d.s.some(s => s.c !== '#fffdf7')) return bad('Draw something first.'); add({ d: lite(blowUp(d, 1000)) }); };
+  const s = h('div.sheet.stay', { onclick(e) { if (e.target === s) close(); } }, h('form', { onsubmit(e) { e.preventDefault(); go(); } }, h('p.ask', null, p ? 'Draw something to throw' : 'Type something to throw'), p ? [p.box, p.tools] : f, err, h('button.btn.sun', { type: 'submit' }, 'Load it up'), h('button.link', { type: 'button', onclick: close }, 'Never mind')));
+  s.querySelectorAll('.tools button').forEach(b => b.type = 'button'); document.querySelector('.sheet')?.remove(); document.body.append(s); p ? p.fit() : f.focus();
 }
 function makePad(o) {
   const H1 = o.h || 1000, y0 = o.y0 || 0, st = [], base = o.base?.s || [], peek = o.peek?.s;
@@ -294,7 +320,7 @@ function colorWheel(start, done) {
   let held = false; wheel.onpointerdown = e => { e.preventDefault(); held = true; try { wheel.setPointerCapture(e.pointerId); } catch {} grab(e); }; wheel.onpointermove = e => held && grab(e); wheel.onpointerup = wheel.onpointercancel = () => held = false;
   const bar = h('input.slide', { type: 'range', min: 0, max: 100, value: Math.round(val * 100), ariaLabel: 'Darker or brighter', oninput() { val = bar.value / 100; paintWheel(); show(); } });
   const close = () => s.remove(), go = h('button.btn.usecol', { onclick() { close(); done(now()); } }, 'Use this color');
-  const s = h('div.sheet', { onclick: e => e.target === s && close() }, h('div', null, h('p.ask', null, 'Pick any color'), wheel, h('div.dark', null, h('span', null, 'Dark'), bar, h('span', null, 'Bright')), go, h('button.link', { onclick: close }, 'Never mind')));
+  const s = h('div.sheet' + (document.querySelector('.sheet.stay') ? '.stay' : ''), { onclick(e) { if (e.target === s) close(); } }, h('div', null, h('p.ask', null, 'Pick any color'), wheel, h('div.dark', null, h('span', null, 'Dark'), bar, h('span', null, 'Bright')), go, h('button.link', { onclick: close }, 'Never mind')));
   document.body.append(s); paintWheel(); show();
 }
 /* ---- keeping your drawings: the last 30 stay on this phone, and any of them can be saved as a picture ---- */
@@ -306,7 +332,7 @@ function keep(d, title, by) {
 }
 const mineBtn = () => mine().length ? h('button.btn.plain', { id: 'mine', onclick: gallery }, 'My drawings (' + mine().length + ')') : h('i', { id: 'mine', hidden: true });
 function gallery() {
-  const close = () => s.remove(), s = h('div.sheet.stay', { onclick: e => e.target === s && close() }, h('div', null, h('p.ask', null, 'My drawings', h('small', null, 'Tap one to save it.')),
+  const close = () => s.remove(), s = h('div.sheet.stay', { onclick(e) { if (e.target === s) close(); } }, h('div', null, h('p.ask', null, 'My drawings', h('small', null, 'Tap one to save it.')),
     h('div.mygrid', null, [...mine()].reverse().map(x => h('button', { onclick: () => { close(); keepsake(x); } }, h('span', null, sheet(x.d, Math.min(130, 150000 / x.d.h))), x.t))), h('button.link', { onclick: close }, 'Close')));
   document.querySelector('.sheet')?.remove(); document.body.append(s);
 }
@@ -324,7 +350,7 @@ function keepsake(x) {
     if (ios) try { const f = new File([Uint8Array.from(atob(url.split(',')[1]), c => c.charCodeAt(0))], name, { type: 'image/png' }); if (navigator.canShare?.({ files: [f] })) { note.textContent = 'Choose “Save Image”.'; navigator.share({ files: [f] }).catch(e => { if (e.name !== 'AbortError') load(); }); return; } } catch {}
     load();
   };
-  const s = h('div.sheet.stay', { onclick: e => e.target === s && close() }, h('div', null, h('img.keep', { src: url, alt: x.t }), h('p.ask', { style: { textAlign: 'center' } }, h('small', null, 'You can also press and hold the picture.'), note), h('button.btn.sun', { onclick: save }, 'Save to this device'), h('button.link', { onclick() { close(); gallery(); } }, 'Back to my drawings')));
+  const s = h('div.sheet.stay', { onclick(e) { if (e.target === s) close(); } }, h('div', null, h('img.keep', { src: url, alt: x.t }), h('p.ask', { style: { textAlign: 'center' } }, h('small', null, 'You can also press and hold the picture.'), note), h('button.btn.sun', { onclick: save }, 'Save to this device'), h('button.link', { onclick() { close(); gallery(); } }, 'Back to my drawings')));
   document.querySelector('.sheet')?.remove(); document.body.append(s);
 }
 function vDraw(main, v) {
@@ -464,6 +490,8 @@ function fromPhone(p, m) {
   if (m.t === 'ping') return send(p, { t: 'pong' });
   if (m.t === 'in') return answer(p, m);
   if (m.t === 'throw') return splat(p, m);
+  if (m.t === 'ammo') return loadAmmo(p, m);
+  if (m.t === 'floor') return floorTap(p, m.v);
   if (m.t === 'char') { takeChar(p, m.ch); sfx.pop(); if (H.game) { who(); push(p); } else lobby(); return; }
   if (m.t === 'team') { if (!H.game && H.mode === 'show') { p.team = (p.team + 1) % H.nteams; sfx.tick(); lobby(); } return; }
   if (m.t === 'av') { p.av = safeDraw(m.d); p.ch = null; if (H.game) who(); else lobby(); return; }
@@ -495,7 +523,7 @@ function tick() {
     if (w.list.every(p => w.res.has(p) || (!p.on && t - p.off > 20000))) return w.ok();
     if (w.left <= 0) { if (w.grab) return w.ok(); w.grab = true; w.left = 2.5; w.list.forEach(p => !w.res.has(p) && send(p, { t: 'grab', id: w.id })); }
     const s = w.grab ? 0 : Math.ceil(w.left), el = $('#timer'); if (s !== lastSec) { lastSec = s; el.textContent = s; el.classList.toggle('hot', s <= 10); if (s <= 10 && s > 0) sfx.tick(); }
-  } else if (w.left <= 0) w.ok();
+  } else { if (w.floor) { const s = Math.max(0, Math.ceil(w.left)), el = $('#timer'); if (s !== lastSec) { lastSec = s; el.textContent = s; el.classList.toggle('hot', s <= 5); } } if (w.left <= 0) w.ok(); }
 }
 function hold(w) { return new Promise((ok, no) => { if (H.stop) return no(STOP); H.wait = Object.assign(w, { ok: () => { H.wait = null; $('#timer').className = 'hide'; who(); ok(w.res); }, no: () => { H.wait = null; $('#timer').className = 'hide'; no(STOP); } }); }); }
 const sleep = s => hold({ left: s });
@@ -582,12 +610,40 @@ function autoPick() { if (H.game) return; if (H.mode === 'show') H.list = shuffl
 
 /* things thrown at the TV */
 function splat(p, m) {
+  const own = p.ammo?.get(m.k), kind = own || (Object.hasOwn(AMMO, m.k) ? AMMO[m.k] : null); if (!kind) return;
   const fx = $('#fx'), x = Math.max(0, Math.min(1, +m.x || 0)) * 100, y = Math.max(0, Math.min(1, +m.y || 0)) * 56, t = now();
-  if (fx.querySelectorAll('.fly,.txt').length > 13 || t - (p.shot || 0) < 250) return; p.shot = t; p.thrown = p.thrown || {}; p.thrown[m.k] = (p.thrown[m.k] || 0) + 1;
-  if (m.k === 'ha' || m.k === 'boo') { const e = h('div.txt', { style: { left: x + 'rem', top: y + 'rem', '--c': p.color } }, m.k === 'ha' ? 'HA' : 'BOO'); fx.append(e); setTimeout(() => e.remove(), 1600); m.k === 'boo' ? tone(130, 0, .4, 'sawtooth', .08, 90) : (tone(500, 0, .08), tone(420, .12, .08)); return; }
-  const tom = m.k === 'tomato', e = h('div.fly', null, svg(tom ? ART.tomato : ART.heart)); fx.append(e);
-  const end = `translate(${x}rem,${y}rem)`, a = e.animate([{ transform: `translate(${rnd(100)}rem,62rem) scale(2.4)` }, { transform: end + ' scale(1) rotate(400deg)' }], { duration: still ? 1 : 420, easing: 'ease-in', fill: 'forwards' });
-  a.onfinish = () => { if (tom) { e.replaceChildren(svg(ART.splat)); sfx.splat(); } else sfx.pop(); e.animate([{ transform: end + ' scale(1.25)', opacity: 1 }, { transform: end + ' scale(1.25)', opacity: 1, offset: .7 }, { transform: `translate(${x}rem,${y + (tom ? 4 : -9)}rem) scale(1.25)`, opacity: 0 }], { duration: 1900 }).onfinish = () => e.remove(); };
+  if (fx.querySelectorAll('.fly,.txt').length > 13 || t - (p.shot || 0) < 250) return; p.shot = t; p.thrown = p.thrown || {}; const key = own ? 'own' : m.k; p.thrown[key] = (p.thrown[key] || 0) + 1;
+  const sign = own && h('small', null, p.name);          // homemade things are signed
+  if (kind.w) { const e = h('div.txt', { style: { left: x + 'rem', top: y + 'rem', '--c': p.color, fontSize: Math.min(5, 34 / kind.w.length + 1.4) + 'rem' } }, kind.w, sign); fx.append(e); setTimeout(() => e.remove(), own ? 2600 : 1600); if (own) e.style.animation = 'linger 2.6s forwards'; m.k === 'boo' ? tone(130, 0, .4, 'sawtooth', .08, 90) : (tone(500, 0, .08), tone(420, .12, .08)); return; }
+  const e = h('div.fly' + (own ? '.own' : ''), null, own ? cutout(kind.d, rem(13)) : kind.mag != null ? pic('mag-' + kind.mag) : svg(ART[m.k]), sign); fx.append(e);
+  const end = `translate(${x}rem,${y}rem)`, a = e.animate([{ transform: `translate(${rnd(100)}rem,62rem) scale(2.4)` }, { transform: end + ' scale(1) rotate(360deg)' }], { duration: still ? 1 : 420, easing: 'ease-in', fill: 'forwards' });
+  a.onfinish = () => { if (kind.goo) { e.replaceChildren(svg(ART.splat.replace('#e0301e', kind.goo[0]).replace('#ffb59a', kind.goo[1]))); sfx.splat(); } else m.k === 'goose' ? (tone(320, 0, .12, 'sawtooth', .07, 240), tone(300, .16, .16, 'sawtooth', .07, 210)) : sfx.pop(); e.animate([{ transform: end + ' scale(1.25)', opacity: 1 }, { transform: end + ' scale(1.25)', opacity: 1, offset: .7 }, { transform: `translate(${x}rem,${y + (m.k === 'heart' || m.k === 'star' ? -9 : 4)}rem) scale(1.25)`, opacity: 0 }], { duration: own ? 2800 : 1900 }).onfinish = () => e.remove(); };
+}
+function loadAmmo(p, m) {
+  if (!/^own[a-z0-9]{1,9}$/.test(m.id)) return; const o = m.d ? { d: lite(safeDraw(m.d)) } : { w: clean(m.w, 18) }; if (m.d ? !o.d.s.length : !o.w) return;
+  p.ammo ||= new Map(); p.ammo.set(m.id, o); if (p.ammo.size > 8) p.ammo.delete(p.ammo.keys().next().value);
+}
+
+/* ================= someone has the floor: the audience can vote for more time, or to move on ================= */
+async function spotlight(p, secs, msg, next) {          // msg(player) is what their phone says. Gives 'skip' when the audience has heard enough
+  const f = { n: ++H.seq, p, more: new Set(), skip: new Set(), ext: 0 }, w = { left: secs, floor: f };
+  H.players.forEach(x => setView(x, { ...waitView(msg(x)), floor: { n: f.n, me: x === p, next } }));
+  const pr = hold(w); if (!H.stop) { lastSec = -1; $('#timer').className = ''; $('#timer').textContent = Math.ceil(secs); floorVotes(w); }
+  try { await pr; } finally { $('#votes')?.remove(); } return f.end;
+}
+function floorVotes(w, note) {
+  const f = w.floor, crowd = H.players.filter(x => !x.bot && x.on && x !== f.p), n = crowd.length, got = s => crowd.filter(x => s.has(x)).length, needM = Math.max(1, Math.ceil(n / 2)), needS = Math.floor(n / 2) + 1;
+  if (n && f.ext < 4 && got(f.more) >= needM) { f.ext++; f.more.clear(); w.left += 15; lastSec = -1; sfx.good(); note = '+15 seconds!'; }
+  if (n && got(f.skip) >= needS) { f.end = 'skip'; w.left = 0; sfx.boing(); note = 'Moving on!'; }
+  const m = got(f.more), s = got(f.skip); $('#votes')?.remove();
+  if (n) $('#stage').append(h('div', { id: 'votes' }, note && h('b', null, note), f.ext < 4 ? h('span', null, 'More time ', h('i', null, m + '/' + needM)) : h('span', null, 'No more extra time'), h('span', null, 'Move on ', h('i', null, s + '/' + needS))));
+  crowd.forEach(x => send(x, { t: 'floor', n: f.n, m, s, needM, needS, full: f.ext > 3, mine: f.more.has(x) ? 'more' : f.skip.has(x) ? 'skip' : '' }));
+}
+function floorTap(p, v) {
+  const w = H.wait, f = w?.floor; if (!f || H.paused) return;
+  if (p === f.p) { if (v === 'next') { f.end = 'next'; w.left = 0; } return; }
+  if (v !== 'more' && v !== 'skip' || (v === 'more' && f.ext > 3)) return;
+  const on = f[v].has(p); f.more.delete(p); f.skip.delete(p); if (!on) f[v].add(p); sfx.tick(); floorVotes(w);
 }
 
 /* ================= BOTS (they are terrible, on purpose) ================= */
