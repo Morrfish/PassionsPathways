@@ -73,7 +73,13 @@ V.applyStadium = function (st, home, away) {
   if (crowd && !crowd.flat) crowd.sides.forEach((sd, i) => { const on = i ? st.awayStands !== false && st.crowd === 'full' : st.crowd !== 'none'; sd.meshes.forEach(m => m.visible = on); crowdColors(sd, i ? (away || home) : home); });
   if (!stadium) return;
   const vis = { Track: st.track, Fence: st.fence, BleachersAway: st.awayStands, CrowdAway: flat && st.awayStands && st.crowd === 'full', CrowdHome: flat && st.crowd !== 'none', PressBox: st.pressBox, Lights: st.lights, Scoreboard: st.scoreboard, ScoreScreen: st.scoreboard, FieldHouse: st.fieldHouse, Trees: st.trees };
-  stadium.children.forEach(c => { if (c.name in vis) c.visible = vis[c.name] !== false; });
+  stadium.children.forEach(c => { if (c.name in vis) c.visible = vis[c.name] !== false; else if (c.name === 'BleachersHome' || c.name === 'Benches') c.visible = !st.yard; });
+  // the Backyard: cones at the corners of the end zones and a house past the fence
+  if (st.yard && !V.yardProps) { const g = V.yardProps = new T.Group(), cone = new T.ConeGeometry(.45, 1.1, 10), cm = new T.MeshLambertMaterial({ color: 0xff6a00 });
+    for (const x of [-26.67, 26.67]) for (const z of [-60, -50, 50, 60]) { const m = new T.Mesh(cone, cm); m.position.set(x, .55, z); g.add(m); }
+    const wall = new T.Mesh(new T.BoxGeometry(16, 7, 10), new T.MeshLambertMaterial({ color: 0xd9c9a3 })), roof = new T.Mesh(new T.ConeGeometry(12.5, 5, 4), new T.MeshLambertMaterial({ color: 0x7a3b2e })), door = new T.Mesh(new T.BoxGeometry(2, 4, .3), new T.MeshLambertMaterial({ color: 0x5a3a22 }));
+    wall.position.set(-48, 3.5, 12); roof.position.set(-48, 9.5, 12); roof.rotation.y = Math.PI / 4; roof.scale.set(1, 1, .72); door.position.set(-39.9, 2, 12); door.rotation.y = Math.PI / 2; g.add(wall, roof, door); scene.add(g); }
+  if (V.yardProps) V.yardProps.visible = !!st.yard;
 };
 // dress the stadium and paint the field for these teams (also used by the stadium editor, behind the menus)
 V.showStadium = function (st, home, away) {
@@ -84,7 +90,7 @@ V.showStadium = function (st, home, away) {
 V.clear = function () {
   holders.forEach(h => scene.remove(h.g)); holders = []; models = {}; coaches.forEach(c => scene.remove(c)); coaches = []; sparks.forEach(s => scene.remove(s)); sparks = [];
 };
-V.end = function () { $('hud').classList.add('hide'); $('menus').classList.remove('hide'); V.clear(); G = null; };
+V.end = function () { V.moment(null); $('hud').classList.add('hide'); $('menus').classList.remove('hide'); V.clear(); G = null; };
 function holder(pl) {
   const key = pl.team + ':' + pl.d.id; let h = models[key];
   if (!h) {
@@ -188,6 +194,7 @@ function camera(dt) {
   if (G.phase === 'final' || G.phase === 'pat') { const a = G.t * .25; camPos.set(focus.x + Math.sin(a) * 26, 12, focus.z + Math.cos(a) * 26); look.set(focus.x, 1.5, focus.z); }
   const s = camSnap || G.phase === 'final' ? 1 : 1 - Math.exp(-dt * 5); cam.position.lerp(camPos, s); lookNow.lerp(look, camSnap ? 1 : 1 - Math.exp(-dt * 7));
   if (G.shake > 0) { cam.position.x += (Math.random() - .5) * G.shake * 1.6; cam.position.y += (Math.random() - .5) * G.shake * 1.6; }
+  if (G.show) { const k = G.show.t / G.show.len, a = k * Math.PI * 2 + (camDir > 0 ? Math.PI : 0), r = 7.5 - Math.sin(k * Math.PI) * 2; cam.position.set(G.show.x + Math.sin(a) * r, 2.4 + Math.sin(k * Math.PI) * 1.2, G.show.z + Math.cos(a) * r); lookNow.set(G.show.x, 1.3, G.show.z); }   // big-play moment: one full circle around the player
   cam.lookAt(lookNow); camSnap = false;
   // goal posts and the big scoreboard turn see-through when they would be in the way: when the camera is behind or beside one,
   // and (fainter) when the play is right in front of one, except on a field goal or extra point, when the kicker needs to see the posts
@@ -245,7 +252,7 @@ V.draw = function (g, dt) {
   G.teams.forEach((t, i) => { if (t.score > lastScore[i]) { hype[i] = 6; sadT[1 - i] = 4; } lastScore[i] = t.score; });
   lively(dt);
   camera(dt);
-  R.render(scene, cam);
+  R.render(scene, cam); if (FNT.reel && FNT.reel.on) FNT.reel.frame(R.domElement);
   // little things on the scoreboard that change every frame
   const c = Math.ceil(G.clock), ck = (G.ot ? 'OT' : Math.floor(c / 60) + ':' + String(c % 60).padStart(2, '0'));
   if (V.lastClock !== ck) { V.lastClock = ck; const e = $('sbclock'); if (e) e.textContent = ck; }
@@ -276,6 +283,7 @@ V.score = function () {
   [0, 1].forEach(i => { const x = i ? 384 : 128; g.fillStyle = t[i].team.colors[0]; g.fillRect(i ? 266 : 10, 10, 236, 70); g.fillStyle = FNT.lum(t[i].team.colors[0]) > .6 ? '#111' : '#fff'; g.font = '900 40px Impact, Arial'; g.fillText(t[i].team.name.toUpperCase().slice(0, 12), x, 47, 220); g.fillStyle = '#ffb020'; g.font = '900 120px Impact, Arial'; g.fillText(t[i].score, x, 165); });
   g.fillStyle = '#fff'; g.font = '900 30px Arial'; g.fillText(q, 256, 120); g.fillStyle = '#ffb020'; g.font = '900 24px Arial'; g.fillText(G.arcade ? 'THUNDER BALL' : 'CLASSIC', 256, 232); scoreTex.needsUpdate = true;
 };
+V.moment = function (big, small) { const e = $('moment'); if (!e) return; $('hud').classList.toggle('moment', !!big); if (!big) { e.classList.add('hide'); return; } e.children[1].textContent = big; e.children[2].textContent = small || ''; e.classList.remove('hide'); e.children[1].style.animation = 'none'; void e.offsetWidth; e.children[1].style.animation = ''; };
 V.banner = function (m) { const e = $('banner'); if (!m) { e.classList.add('hide'); return; } e.classList.remove('hide'); e.innerHTML = '<b>' + esc(m.big) + '</b>' + (m.small ? '<span>' + esc(m.small) + '</span>' : ''); e.classList.remove('slam'); void e.offsetWidth; e.classList.add('slam'); };
 V.meter = function (m) {
   const e = $('meter'); if (!m) { e.classList.add('hide'); return; } e.classList.remove('hide');

@@ -88,6 +88,17 @@ The hit stick fires once per push: the right stick has to come back near the mid
 - **Settings:** "Fatigue and automatic substitutions" can be turned off (`settings.fatigue`).
 - **Kick camera:** when a player's team receives a punt or kickoff the camera turns around behind the returner. Goal posts and the big
   scoreboard fade when the camera is near them or the play is right in front of them (not on field goals).
+- **Backyard mode** (`mode: 'backyard'`, `G.yard`): arcade rules on a worn yard field (`FNT.backyard()` stadium, `st.yard` in `FNT.drawField`).
+  7-on-7, 30 yards for a first down, no flags, no substitutions, late hits, faster players, more big hits and a quicker Thunder meter (`TUNE.yard`).
+  The rule set follows the well-known late-90s arcade football style; names, art and teams are this game's own.
+- **Big-play moments** (`showcase()` in `js/game.js`, `TUNE.moment`): on a big hit, sack, interception, long bomb, long touchdown or a broken
+  tackle after a juke, spin or stiff arm, the game freezes, the camera circles the player once and big words fill the screen. A skips it.
+  Settings can turn it off. It never changes the result of a game. `node tests/backyard-check.js` checks both.
+- **Juke:** with the ball, LB cuts left and RB cuts right (the right-stick flick still works).
+- **Season highlight reel** (`js/reel.js`): in a season game you play, the instant replay of a big play by a created player (`made: true`,
+  or any special power; there is a "Highlight reel star" box in the player editor) is recorded as a video clip with his number and name on it.
+  Clips are kept in the browser (IndexedDB `fnt-reel`, 40 a season) and are not in the backup file. The season screen has a Highlight reel
+  button to watch them and to join them into one downloadable video. Needs MediaRecorder (Chrome, Chromebooks).
   Not built yet: Ohio's running-clock (point differential) rule.
 
 Checks: `node tests/hitstick-check.js` feeds a pretend controller through the input code. `node tests/replay-check.js` plays the same game with and without replays and confirms the result is identical. `node tests/calls-check.js` confirms play calling is varied and repeatable from a seed. `node tests/movement-check.js` (needs a local web server at the repo root) confirms movement is the same at 30, 60 and 120 frames a second. Add `?debug=1` to the page address for a small panel showing player state, the last tackle and the plays called, and `?seed=123` to replay the same dice.
