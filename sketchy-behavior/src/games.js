@@ -104,7 +104,7 @@ GAMES.push(
     await bestOf(ps, last, ps.map(p => ({ t: f.get(p)?.[0] || '(stared at the wall)', by: [p] })), 400);
   } },
 { name: 'Show and Tell', kind: 'Drawing', tag: 'Give a speech you have never seen, with slides somebody else drew.',
-  rules: ['Everyone draws two quick, strange pictures.', 'Then you give a speech. The topic is a surprise, and so are the slides.', 'Talk like you planned it. Everyone rates you from 1 to 5.'],
+  rules: ['Everyone draws two quick, strange pictures.', 'Then you give a speech. The topic is a surprise, and so are the slides.', 'The audience can vote for more time, or to move on. Then they rate you from 1 to 5.'],
   async run(ps) {
     const pics = []; music(true);
     for (let r = 0; r < 2; r++) {
@@ -115,7 +115,7 @@ GAMES.push(
     for (const [k, p] of line.entries()) {
       const t = talks[k]; deck = deck.length < 3 ? [...deck, ...shuffle(pics)] : deck; const mine = []; for (let i = 0; i < deck.length && mine.length < 3;) deck[i].p !== p && !mine.includes(deck[i]) ? mine.push(deck.splice(i, 1)[0]) : i++;
       H.players.forEach(x => setView(x, waitView(x === p ? 'Stand up! You\'re giving this speech: ' + t : p.name + ' is about to speak. Be polite. Or don\'t.'))); head('Please welcome ' + p.name); body(card(t, 'A speech by ' + p.name)); sfx.win(); await sleep(7);
-      for (const [i, s] of mine.entries()) { H.players.forEach(x => setView(x, waitView(x === p ? 'Slide ' + (i + 1) + ' of ' + mine.length + '. Explain it with confidence!' : 'Slide by ' + s.p.name + '. Throw hearts. Or tomatoes.'))); head(t, 'Slide ' + (i + 1)); body(pap(s.d, 32)); await sleep(14); }
+      for (const [i, s] of mine.entries()) { head(t, 'Slide ' + (i + 1) + ' of ' + mine.length); body(pap(s.d, 32)); if (await spotlight(p, 14, x => x === p ? 'Slide ' + (i + 1) + ' of ' + mine.length + '. Explain it with confidence!' : 'Slide by ' + s.p.name + '. Throw hearts. Or tomatoes.', i < mine.length - 1 ? 'Next slide' : 'I\'m done') === 'skip') break; }
       head('Big finish, ' + p.name + '!', 'Then rate the speech on your phone'); body(card('Thank you. Any questions?', 'No? Good.'));
       const v = await ask(ps.filter(x => x !== p), () => ({ k: 'pick', title: 'How was ' + p.name + '\'s speech?', opts: ['5: I cried and I\'d vote for them', '4: Very convincing', '3: I learned something, maybe', '2: I have concerns', '1: Please sit down'].map((label, i) => ({ i: 5 - i, label })) }), 20, { idle: 'They\'re rating you. Look humble.' });
       const l = [...v.values()].filter(x => x != null), avg = l.length ? l.reduce((a, b) => a + b, 0) / l.length : 0; p.score += Math.round(avg * 300); mine.forEach(s => s.p.score += Math.round(avg * 40));
@@ -172,7 +172,7 @@ GAMES.push(
     head('Now sell it', 'It needs a name and a slogan'); body(card('Marketing time', 'Say anything. That\'s how it works.'));
     const t = await ask(ps, p => ({ k: 'text', title: 'Your invention', sub: 'It fixes: ' + at(p), d: art(p), fields: [{ label: 'It\'s called…', max: 26, pool: INVENTION_NAMES }, { label: 'Slogan', max: 50, pool: INVENTION_SLOGANS }] }), 50); music(false);
     const it = ps.map(p => ({ p, d: art(p), name: t.get(p)?.[0] || pick(INVENTION_NAMES), slo: t.get(p)?.[1] || pick(INVENTION_SLOGANS) }));
-    for (const x of shuffle(it)) { allWait(x.p.name + ' has the floor.'); head('The problem: ' + at(x.p), 'Pitched by ' + x.p.name); body(pap(x.d, 30, { anim: 1.5 }), h('div.say', { style: { maxWidth: '46rem' } }, h('h1', { style: { fontSize: '4.4rem' } }, x.name), x.slo)); sfx.pop(); await sleep(ps.length > 10 ? 6 : 9); }
+    for (const x of shuffle(it)) { head('The problem: ' + at(x.p), 'Pitched by ' + x.p.name); body(pap(x.d, 30, { anim: 1.5 }), h('div.say', { style: { maxWidth: '46rem' } }, h('h1', { style: { fontSize: '4.4rem' } }, x.name), x.slo)); sfx.pop(); await spotlight(x.p, x.p.bot ? 7 : ps.length > 10 ? 9 : 14, y => y === x.p ? 'You have the floor. Sell it!' : x.p.name + ' has the floor.', 'I\'m done'); }
     for (const [q, pts] of [['Which one would you buy?', 500], ['Which one gets recalled first?', 300]]) {
       head(q, 'Vote on your phone'); const els = hang(it.map(x => ({ d: x.d, title: x.name })), { text: true });
       const v = await ask(ps, p => ({ k: 'pick', title: q, opts: it.map((x, i) => ({ i, d: x.d, label: x.name, p: x.p })).filter(o => o.p !== p).map(({ i, d, label }) => ({ i, d, label })) }), 30); await tally(els, it.map((x, i) => ({ by: [x.p], n: count(v, i), name: x.name })), pts);

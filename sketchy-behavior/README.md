@@ -18,6 +18,8 @@ Twenty party games for 3 to 20 people. The TV runs the show and everyone plays o
 
 **Drawing.** The pad has eight colors, an eraser and a color wheel for any other color. Each phone keeps its last 30 drawings, plus any finished Frankenfriends monsters its player helped draw, under **My drawings**, where they can be saved as pictures.
 
+**The audience.** While they wait, players can throw 18 things at the TV, or draw or type their own (the word filter applies, and homemade throws show the thrower's name). When someone is presenting in Show and Tell or Terrible Inventions, half the audience can vote for 15 more seconds (up to four times), and more than half can vote to move on.
+
 **Art Show.** Two to four teams play 5 to 10 games in a row. Each game adds the team's average (0 to 1000), so uneven teams are fair. Awards Night follows: a final masterpiece, Best of Show, Most Likely to Confuse a Museum, and awards for things like throwing the most tomatoes.
 
 ## Where it lives
