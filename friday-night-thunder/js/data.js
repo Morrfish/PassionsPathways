@@ -19,6 +19,8 @@ FNT.STATS = [
   ['spd', 'Speed'], ['str', 'Strength'], ['agi', 'Agility'], ['thp', 'Throw Power'], ['tha', 'Throw Accuracy'],
   ['cat', 'Catching'], ['tck', 'Tackling'], ['blk', 'Blocking'], ['kic', 'Kicking'], ['awr', 'Awareness']
 ];
+// special powers a created player can be given
+FNT.POWERS = [['hands', 'Sure Hands', 'Catches every pass that reaches him'], ['tank', 'Hard to Tackle', 'Shrugs off more than half of all tackles'], ['hammer', 'Big Hitter', 'Every tackle he makes is a big hit'], ['rocket', 'Lightning Speed', 'Faster than anyone on the field']];
 FNT.POSITIONS = ['QB', 'RB', 'WR', 'TE', 'OL', 'DL', 'LB', 'DB', 'K'];
 FNT.POS_NAMES = { QB: 'Quarterback', RB: 'Running Back', WR: 'Wide Receiver', TE: 'Tight End', OL: 'Offensive Line', DL: 'Defensive Line', LB: 'Linebacker', DB: 'Defensive Back', K: 'Kicker' };
 // the typical player at each spot:  spd str agi thp tha cat tck blk kic awr
@@ -36,7 +38,8 @@ const WEIGHT = {
 FNT.ovr = function (p) {
   const w = WEIGHT[p.pos] || WEIGHT.WR; let s = 0, n = 0;
   for (const k in w) { s += (p.stats[k] || 0) * w[k]; n += w[k]; }
-  return Math.round(s / n);
+  let pw = 0; if (p.pow) for (const k in p.pow) if (p.pow[k]) pw++;
+  return Math.min(99, Math.round(s / n) + pw * 4);
 };
 FNT.baseStats = function (pos) { const o = {}; FNT.STATS.forEach((s, i) => o[s[0]] = BASE[pos][i]); return o; };
 

@@ -58,13 +58,19 @@ const F7 = {
   spread: [['OL', -2.2, 0], ['OL', 0, 0], ['OL', 2.2, 0], ['QB', 0, -5], ['WR', -17, 0], ['WR', 17, 0], ['RB', 3, -5]],
   trips: [['OL', -2.2, 0], ['OL', 0, 0], ['OL', 2.2, 0], ['QB', 0, -5], ['WR', -17, 0], ['WR', 13, 0], ['WR', 19, -1]],
   power: [['OL', -2.2, 0], ['OL', 0, 0], ['OL', 2.2, 0], ['QB', 0, -1.2], ['TE', 4.4, 0], ['WR', -17, 0], ['RB', 0, -6]],
-  twins: [['OL', -2.2, 0], ['OL', 0, 0], ['OL', 2.2, 0], ['QB', 0, -5], ['WR', -13, -1], ['WR', -19, 0], ['RB', -3, -5]]
+  twins: [['OL', -2.2, 0], ['OL', 0, 0], ['OL', 2.2, 0], ['QB', 0, -5], ['WR', -13, -1], ['WR', -19, 0], ['RB', -3, -5]],
+  bunch: [['OL', -2.2, 0], ['OL', 0, 0], ['OL', 2.2, 0], ['QB', 0, -5], ['WR', 8, 0], ['WR', 10.5, -1], ['WR', 5.5, -1]],
+  empty: [['OL', -2.2, 0], ['OL', 0, 0], ['OL', 2.2, 0], ['QB', 0, -5], ['WR', -18, 0], ['WR', 18, 0], ['WR', -9, -1]],
+  wishbone: [['OL', -2.2, 0], ['OL', 0, 0], ['OL', 2.2, 0], ['QB', 0, -1.2], ['RB', -3, -5], ['RB', 3, -5], ['RB', 0, -6.5]]
 };
 const F11 = {
   iform: [['OL', -4, 0], ['OL', -2, 0], ['OL', 0, 0], ['OL', 2, 0], ['OL', 4, 0], ['QB', 0, -1.2], ['TE', 6, 0], ['WR', -19, 0], ['WR', 19, -1], ['RB', 0, -4.2], ['RB', 0, -7]],
   shotgun: [['OL', -4, 0], ['OL', -2, 0], ['OL', 0, 0], ['OL', 2, 0], ['OL', 4, 0], ['QB', 0, -5], ['TE', 6, 0], ['WR', -19, 0], ['WR', 19, -1], ['WR', -11, -1], ['RB', 3, -5]],
   spread: [['OL', -4, 0], ['OL', -2, 0], ['OL', 0, 0], ['OL', 2, 0], ['OL', 4, 0], ['QB', 0, -5], ['WR', 12, -1], ['WR', -20, 0], ['WR', 20, 0], ['WR', -12, -1], ['RB', -3, -5]],
-  wing: [['OL', -4, 0], ['OL', -2, 0], ['OL', 0, 0], ['OL', 2, 0], ['OL', 4, 0], ['QB', 0, -1.2], ['TE', 6, 0], ['TE', -6, 0], ['WR', 18, -1], ['RB', 7.5, -1.5], ['RB', 0, -6]]
+  wing: [['OL', -4, 0], ['OL', -2, 0], ['OL', 0, 0], ['OL', 2, 0], ['OL', 4, 0], ['QB', 0, -1.2], ['TE', 6, 0], ['TE', -6, 0], ['WR', 18, -1], ['RB', 7.5, -1.5], ['RB', 0, -6]],
+  trips: [['OL', -4, 0], ['OL', -2, 0], ['OL', 0, 0], ['OL', 2, 0], ['OL', 4, 0], ['QB', 0, -5], ['TE', -6, 0], ['WR', -19, 0], ['WR', 20, 0], ['WR', 15, -1], ['WR', 10, -1]],
+  empty: [['OL', -4, 0], ['OL', -2, 0], ['OL', 0, 0], ['OL', 2, 0], ['OL', 4, 0], ['QB', 0, -5], ['WR', 8, -1], ['WR', -20, 0], ['WR', 20, 0], ['WR', -13, -1], ['WR', 14, -1]],
+  proset: [['OL', -4, 0], ['OL', -2, 0], ['OL', 0, 0], ['OL', 2, 0], ['OL', 4, 0], ['QB', 0, -1.2], ['TE', 6, 0], ['WR', -19, 0], ['WR', 19, -1], ['RB', -3, -5], ['RB', 3, -5]]
 };
 /* a play is written short: [name, kind, formation, [job for each skill spot, in order, after the line and QB]]
    skill jobs: a route name, 'block', or 'run:<run name>' */
@@ -92,7 +98,14 @@ const OFF7 = [
   ['Power Dive', 'run', 'power', ['block', 'fly', 'run:dive']], ['Sweep Right', 'run', 'power', ['block', 'slant', 'run:sweepR']],
   ['Sweep Left', 'run', 'power', ['block', 'fly', 'run:sweepL']], ['Gun Draw', 'run', 'spread', ['fly', 'fly', 'run:drawR']],
   ['Off Tackle', 'run', 'power', ['block', 'out', 'run:offR']], ['Counter', 'run', 'power', ['block', 'fly', 'run:counterL']],
-  ['Option Right', 'run', 'spread', ['fly', 'fly', 'run:optR']], ['Option Left', 'run', 'twins', ['fly', 'fly', 'run:optL']]
+  ['Option Right', 'run', 'spread', ['fly', 'fly', 'run:optR']], ['Option Left', 'run', 'twins', ['fly', 'fly', 'run:optL']],
+  ['Bunch Rub', 'pass', 'bunch', ['corner', 'flat', 'slant']], ['Bunch Verts', 'pass', 'bunch', ['fly', 'wheel', 'seam']],
+  ['Empty Sticks', 'pass', 'empty', ['hitch', 'hitch', 'out']], ['Empty Shot', 'pass', 'empty', ['post', 'fade', 'dig']],
+  ['Comeback Kid', 'pass', 'spread', ['comeback', 'comeback', 'swing']], ['Wheel Deal', 'pass', 'spread', ['post', 'in', 'wheel']],
+  ['Trips Screen', 'pass', 'trips', ['fly', 'in', 'screen']], ['Drag Race', 'pass', 'twins', ['drag', 'post', 'swing']],
+  ['Bone Dive', 'run', 'wishbone', ['block', 'block', 'run:dive']], ['Bone Sweep', 'run', 'wishbone', ['block', 'block', 'run:sweepR']],
+  ['Bone Option', 'run', 'wishbone', ['block', 'block', 'run:optR']], ['Gun Counter', 'run', 'spread', ['fly', 'slant', 'run:counterL']],
+  ['Twins Toss', 'run', 'twins', ['block', 'block', 'run:sweepL']], ['Bone Pass', 'pass', 'wishbone', ['wheel', 'flat', 'seam']]
 ];
 const OFF11 = [
   ['I Dive', 'run', 'iform', ['block', 'fly', 'fly', 'block', 'run:dive']], ['I Off Tackle', 'run', 'iform', ['block', 'fly', 'slant', 'block', 'run:offR']],
@@ -105,7 +118,14 @@ const OFF11 = [
   ['Spread Streaks', 'pass', 'spread', ['seam', 'fly', 'fly', 'seam', 'swing']], ['Spread Outs', 'pass', 'spread', ['out', 'curl', 'curl', 'out', 'drag']],
   ['Spread Post Corner', 'pass', 'spread', ['corner', 'post', 'post', 'corner', 'flat']], ['Spread Screen', 'pass', 'spread', ['fly', 'fly', 'fly', 'in', 'screen']],
   ['TE Cross', 'pass', 'wing', ['cross', 'corner', 'post', 'flat', 'block']],
-  ['Gun Option Right', 'run', 'shotgun', ['block', 'fly', 'fly', 'slant', 'run:optR']], ['Spread Option Left', 'run', 'spread', ['fly', 'fly', 'fly', 'fly', 'run:optL']]
+  ['Gun Option Right', 'run', 'shotgun', ['block', 'fly', 'fly', 'slant', 'run:optR']], ['Spread Option Left', 'run', 'spread', ['fly', 'fly', 'fly', 'fly', 'run:optL']],
+  ['Trips Flood', 'pass', 'trips', ['drag', 'post', 'corner', 'out', 'flat']], ['Trips Verticals', 'pass', 'trips', ['seam', 'fly', 'fly', 'seam', 'post']],
+  ['Trips Bubble', 'pass', 'trips', ['block', 'slant', 'fly', 'in', 'screen']], ['Empty Quick', 'pass', 'empty', ['slant', 'hitch', 'hitch', 'out', 'out']],
+  ['Empty Deep', 'pass', 'empty', ['dig', 'post', 'fade', 'seam', 'corner']], ['Pro Curl Flat', 'pass', 'proset', ['drag', 'curl', 'curl', 'flat', 'swing']],
+  ['Pro Boot', 'pass', 'proset', ['cross', 'post', 'comeback', 'block', 'flat']], ['Wing Wheel', 'pass', 'wing', ['seam', 'drag', 'post', 'wheel', 'block']],
+  ['Pro Dive', 'run', 'proset', ['block', 'fly', 'fly', 'block', 'run:dive']], ['Pro Sweep Left', 'run', 'proset', ['block', 'fly', 'in', 'run:sweepL', 'block']],
+  ['Pro Counter', 'run', 'proset', ['block', 'fly', 'fly', 'block', 'run:counterL']], ['Pro Option', 'run', 'proset', ['block', 'fly', 'fly', 'block', 'run:optR']],
+  ['Trips Draw', 'run', 'shotgun', ['block', 'fly', 'fly', 'fly', 'run:drawR']], ['I Dive Left', 'run', 'iform', ['block', 'fly', 'fly', 'block', 'run:diveL']]
 ];
 
 /* ----- defense: [pos, x, y, job, zone point] ----- */
@@ -117,7 +137,13 @@ const DEF7 = [
   ['Edge Heat', [['DL', -5, 1.7, 'rush'], ['DL', 0, 1.7, 'rush'], ['DL', 5, 1.7, 'rush'], ['LB', 0, 5, 'zone', [0, 8]], ['DB', -17, 6, 'man'], ['DB', 17, 6, 'man'], ['DB', 0, 13, 'zone', [0, 17]]]],
   ['Prevent', [['DL', -2.2, 1.7, 'rush'], ['DL', 2.2, 1.7, 'rush'], ['DB', -9, 9, 'zone', [-10, 12]], ['DB', 9, 9, 'zone', [10, 12]], ['DB', -18, 14, 'zone', [-18, 24]], ['DB', 18, 14, 'zone', [18, 24]], ['DB', 0, 18, 'zone', [0, 28]]]],
   ['Goal Line', [['DL', -4, 1.7, 'rush'], ['DL', -1.5, 1.7, 'rush'], ['DL', 1.5, 1.7, 'rush'], ['DL', 4, 1.7, 'rush'], ['LB', 0, 3, 'spy'], ['DB', -14, 3, 'man'], ['DB', 14, 3, 'man']]],
-  ['Spy Zone', [['DL', -2.2, 1.7, 'rush'], ['DL', 2.2, 1.7, 'rush'], ['LB', 0, 4, 'spy'], ['DB', -15, 6, 'zone', [-16, 9]], ['DB', 15, 6, 'zone', [16, 9]], ['DB', -7, 13, 'zone', [-9, 19]], ['DB', 7, 13, 'zone', [9, 19]]]]
+  ['Spy Zone', [['DL', -2.2, 1.7, 'rush'], ['DL', 2.2, 1.7, 'rush'], ['LB', 0, 4, 'spy'], ['DB', -15, 6, 'zone', [-16, 9]], ['DB', 15, 6, 'zone', [16, 9]], ['DB', -7, 13, 'zone', [-9, 19]], ['DB', 7, 13, 'zone', [9, 19]]]],
+  ['Cover 1 Robber', [['DL', -2.2, 1.7, 'rush'], ['DL', 2.2, 1.7, 'rush'], ['LB', 0, 6, 'zone', [0, 10]], ['DB', -17, 5, 'man'], ['DB', 17, 5, 'man'], ['DB', 5, 6, 'man'], ['DB', 0, 15, 'zone', [0, 22]]]],
+  ['Corner Fire', [['DL', -2.2, 1.7, 'rush'], ['DL', 2.2, 1.7, 'rush'], ['DB', -12, 2.5, 'rush'], ['LB', 0, 5, 'zone', [0, 7]], ['DB', 17, 5, 'man'], ['DB', -8, 10, 'zone', [-14, 12]], ['DB', 6, 13, 'zone', [6, 18]]]],
+  ['All Out', [['DL', -4.5, 1.7, 'rush'], ['DL', -1.5, 1.7, 'rush'], ['DL', 1.5, 1.7, 'rush'], ['DL', 4.5, 1.7, 'rush'], ['LB', 0, 3, 'rush'], ['DB', -17, 4, 'man'], ['DB', 17, 4, 'man']]],
+  ['Cover 4', [['DL', -2.2, 1.7, 'rush'], ['DL', 2.2, 1.7, 'rush'], ['LB', 0, 5, 'zone', [0, 7]], ['DB', -18, 9, 'zone', [-19, 20]], ['DB', -6, 11, 'zone', [-7, 21]], ['DB', 6, 11, 'zone', [7, 21]], ['DB', 18, 9, 'zone', [19, 20]]]],
+  ['Double Spy', [['DL', -2.2, 1.7, 'rush'], ['DL', 2.2, 1.7, 'rush'], ['LB', -3, 4, 'spy'], ['LB', 3, 4, 'spy'], ['DB', -17, 5, 'man'], ['DB', 17, 5, 'man'], ['DB', 0, 14, 'zone', [0, 19]]]],
+  ['Flat Trap', [['DL', -2.2, 1.7, 'rush'], ['DL', 2.2, 1.7, 'rush'], ['DB', -14, 3, 'zone', [-16, 3]], ['DB', 14, 3, 'zone', [16, 3]], ['LB', 0, 5, 'zone', [0, 9]], ['DB', -9, 13, 'zone', [-11, 19]], ['DB', 9, 13, 'zone', [11, 19]]]]
 ];
 const L4 = [['DL', -5, 1.7, 'rush'], ['DL', -1.7, 1.7, 'rush'], ['DL', 1.7, 1.7, 'rush'], ['DL', 5, 1.7, 'rush']];
 const DEF11 = [
@@ -128,7 +154,14 @@ const DEF11 = [
   ['Storm Blitz', L4.concat([['LB', -6, 2.5, 'rush'], ['LB', 0, 4.5, 'spy'], ['LB', 6, 2.5, 'rush'], ['DB', -19, 5, 'man'], ['DB', 19, 5, 'man'], ['DB', -8, 8, 'man'], ['DB', 0, 15, 'zone', [0, 19]]])],
   ['Nickel Zone', [['DL', -4, 1.7, 'rush'], ['DL', 0, 1.7, 'rush'], ['DL', 4, 1.7, 'rush']].concat([['LB', -5, 4.5, 'zone', [-7, 7]], ['LB', 5, 4.5, 'zone', [7, 7]], ['DB', -19, 6, 'zone', [-20, 8]], ['DB', 19, 6, 'zone', [20, 8]], ['DB', -11, 6, 'zone', [-13, 12]], ['DB', 11, 6, 'zone', [13, 12]], ['DB', -8, 15, 'zone', [-10, 22]], ['DB', 8, 15, 'zone', [10, 22]]])],
   ['Goal Line Wall', [['DL', -6, 1.7, 'rush'], ['DL', -3.5, 1.7, 'rush'], ['DL', -1.2, 1.7, 'rush'], ['DL', 1.2, 1.7, 'rush'], ['DL', 3.5, 1.7, 'rush'], ['DL', 6, 1.7, 'rush'], ['LB', -2.5, 3, 'spy'], ['LB', 2.5, 3, 'rush'], ['DB', -17, 3, 'man'], ['DB', 17, 3, 'man'], ['DB', 0, 7, 'zone', [0, 8]]]],
-  ['Prevent Deep', [['DL', -4, 1.7, 'rush'], ['DL', 0, 1.7, 'rush'], ['DL', 4, 1.7, 'rush']].concat([['LB', 0, 6, 'zone', [0, 10]], ['DB', -12, 9, 'zone', [-13, 13]], ['DB', 12, 9, 'zone', [13, 13]], ['DB', -20, 12, 'zone', [-20, 24]], ['DB', 20, 12, 'zone', [20, 24]], ['DB', -7, 17, 'zone', [-8, 27]], ['DB', 7, 17, 'zone', [8, 27]], ['DB', 0, 22, 'zone', [0, 32]]])]
+  ['Prevent Deep', [['DL', -4, 1.7, 'rush'], ['DL', 0, 1.7, 'rush'], ['DL', 4, 1.7, 'rush']].concat([['LB', 0, 6, 'zone', [0, 10]], ['DB', -12, 9, 'zone', [-13, 13]], ['DB', 12, 9, 'zone', [13, 13]], ['DB', -20, 12, 'zone', [-20, 24]], ['DB', 20, 12, 'zone', [20, 24]], ['DB', -7, 17, 'zone', [-8, 27]], ['DB', 7, 17, 'zone', [8, 27]], ['DB', 0, 22, 'zone', [0, 32]]])],
+  ['4-3 Cover 1', L4.concat([['LB', -5, 4.5, 'man'], ['LB', 0, 5, 'zone', [0, 9]], ['LB', 5, 4.5, 'man'], ['DB', -19, 5, 'man'], ['DB', 19, 5, 'man'], ['DB', -9, 7, 'man'], ['DB', 0, 15, 'zone', [0, 22]]])],
+  ['4-3 Cover 4', L4.concat([['LB', -7, 4.5, 'zone', [-10, 6]], ['LB', 0, 4.5, 'zone', [0, 7]], ['LB', 7, 4.5, 'zone', [10, 6]], ['DB', -19, 8, 'zone', [-20, 20]], ['DB', 19, 8, 'zone', [20, 20]], ['DB', -7, 12, 'zone', [-7, 22]], ['DB', 7, 12, 'zone', [7, 22]]])],
+  ['Corner Blitz', L4.concat([['LB', -5, 4.5, 'zone', [-8, 7]], ['LB', 0, 4.5, 'zone', [0, 8]], ['LB', 5, 4.5, 'man'], ['DB', -14, 2.5, 'rush'], ['DB', 19, 5, 'man'], ['DB', -10, 11, 'zone', [-16, 13]], ['DB', 4, 14, 'zone', [4, 20]]])],
+  ['Safety Blitz', L4.concat([['LB', -5, 4.5, 'man'], ['LB', 0, 4.5, 'spy'], ['LB', 5, 4.5, 'man'], ['DB', -19, 5, 'man'], ['DB', 19, 5, 'man'], ['DB', 3, 4, 'rush'], ['DB', 0, 15, 'zone', [0, 20]]])],
+  ['All Out Blitz', L4.concat([['LB', -6, 2.5, 'rush'], ['LB', 0, 3, 'rush'], ['LB', 6, 2.5, 'rush'], ['DB', -19, 4, 'man'], ['DB', 19, 4, 'man'], ['DB', -9, 5, 'man'], ['DB', 8, 5, 'man']])],
+  ['Dime Man', [['DL', -4, 1.7, 'rush'], ['DL', 0, 1.7, 'rush'], ['DL', 4, 1.7, 'rush']].concat([['LB', 0, 4.5, 'spy'], ['DB', -19, 5, 'man'], ['DB', 19, 5, 'man'], ['DB', -11, 5, 'man'], ['DB', 11, 5, 'man'], ['DB', 5, 6, 'man'], ['DB', -8, 15, 'zone', [-10, 21]], ['DB', 8, 15, 'zone', [10, 21]]])],
+  ['5-2 Run Stop', [['DL', -6, 1.7, 'rush'], ['DL', -3, 1.7, 'rush'], ['DL', 0, 1.7, 'rush'], ['DL', 3, 1.7, 'rush'], ['DL', 6, 1.7, 'rush'], ['LB', -2.5, 4, 'spy'], ['LB', 2.5, 4, 'spy'], ['DB', -19, 5, 'man'], ['DB', 19, 5, 'man'], ['DB', -6, 9, 'zone', [-8, 12]], ['DB', 6, 9, 'zone', [8, 12]]]]
 ];
 function buildDef(size, id, name, rows) {
   return { id, name, side: 'def', size, kind: rows.filter(r => r[3] === 'rush').length > (size === 7 ? 2 : 4) ? 'blitz' : rows.some(r => r[3] === 'man') ? 'man' : 'zone',
@@ -157,6 +190,12 @@ DEF11.forEach((p, i) => FNT.BUILTIN_PLAYS.push(buildDef(11, 'd11-' + i, p[0], p[
 FNT.SPECIAL = {}; special(7).concat(special(11)).forEach(p => FNT.SPECIAL[p.id] = p);
 FNT.FORMATIONS = { 7: F7, 11: F11 };
 
+// the same play run the other way: every spot, route and zone mirrored left to right
+FNT.flipPlay = function (play) {
+  const f = JSON.parse(JSON.stringify(play)); f.flipped = !play.flipped; if (f.opt) f.opt = -f.opt;
+  f.slots.forEach(s => { s.x = -s.x; if (s.path) s.path.forEach(q => q[0] = -q[0]); if (s.zone) s.zone[0] = -s.zone[0]; });
+  return f;
+};
 // a new blank play for the editor
 FNT.blankPlay = function (side, size, form) {
   if (side === 'off') { const p = buildOff(size, FNT.uid(), 'My Play', 'pass', form || Object.keys(size === 7 ? F7 : F11)[0], []); p.custom = true; p.slots.forEach(s => { if (s.pos !== 'OL' && s.job === 'block') { s.job = 'route'; s.path = route('fly', s.x, s.y); } }); return p; }

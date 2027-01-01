@@ -213,8 +213,12 @@ U.sg = function (id, what, key) {
 /* =================== teams =================== */
 function teams() {
   const by = {}; S().teams.forEach(t => (by[t.conf] = by[t.conf] || []).push(t));
-  scr().innerHTML = bar('Teams & Players', '<button class="btn go" onclick="FNT.ui.newTeam()">+ New team</button>') + Object.keys(by).sort().map(c => '<div class="card" style="margin-bottom:12px"><h3 style="margin-bottom:8px">' + esc(c) + '</h3><div class="tgrid">' + by[c].map(t => teamCard(t, "FNT.ui.editTeam('" + t.id + "')")).join('') + '</div></div>').join('');
+  scr().innerHTML = bar('Teams & Players', '<button class="btn go" onclick="FNT.ui.newPlayer()">★ Create a player</button> <button class="btn go" onclick="FNT.ui.newTeam()">+ New team</button>') + Object.keys(by).sort().map(c => '<div class="card" style="margin-bottom:12px"><h3 style="margin-bottom:8px">' + esc(c) + '</h3><div class="tgrid">' + by[c].map(t => teamCard(t, "FNT.ui.editTeam('" + t.id + "')")).join('') + '</div></div>').join('');
 }
+// create a player from the Teams screen: choose the team he joins, then build him
+U.newPlayer = function () { show(pickTeam); };
+function pickTeam() { scr().innerHTML = bar('Create a Player') + '<div class="card"><h3 style="margin-bottom:8px">Which team does he play for?</h3><div class="tgrid">' + S().teams.map(t => teamCard(t, "FNT.ui.newPlayerOn('" + t.id + "')")).join('') + '</div></div>'; }
+U.newPlayerOn = function (id) { stack.pop(); U.editTeam(id, 'roster'); U.padd(); };
 U.newTeam = function () { const t = FNT.blankTeam(); S().teams.push(t); FNT.store(); U.editTeam(t.id); };
 U.editTeam = function (id, tab) { edit = { id, tab: tab || 'info', kit: 'home', player: null }; show(teamEdit, [id]); };
 U.tab = function (t) { edit.tab = t; edit.player = null; again(); };
@@ -295,7 +299,8 @@ function playerEdit(t, p) {
     '<div class="card"><div class="row"><button class="btn sm" onclick="FNT.ui.pedit(null)">◀ Roster</button><span style="flex:1"></span><span class="muted">Overall</span><span class="ovr" id="povr">' + FNT.ovr(p) + '</span></div>' +
     '<div class="row" style="margin-top:8px"><label class="f">Name<input type="text" value="' + esc(p.name) + '" onchange="FNT.ui.pset(\'name\',this.value)"></label><label class="f" style="max-width:110px">Jersey number<input type="number" min="0" max="99" value="' + p.num + '" onchange="FNT.ui.pset(\'num\',Math.max(0,Math.min(99,+this.value||0)))"></label><label class="f" style="max-width:190px">Position<select onchange="FNT.ui.pset(\'pos\',this.value)">' + FNT.POSITIONS.map(x => opt(x, FNT.POS_NAMES[x], p.pos)).join('') + '</select></label></div>' +
     '<h3 style="margin-top:14px">Stats</h3>' + FNT.STATS.map(s => '<div class="stat"><span>' + s[1] + '</span><input type="range" min="10" max="99" value="' + p.stats[s[0]] + '" oninput="FNT.ui.pstat(\'' + s[0] + '\',+this.value,this)"><b>' + p.stats[s[0]] + '</b></div>').join('') +
-    '<div class="row" style="margin-top:10px"><button class="btn sm" onclick="FNT.ui.pfill(\'scratch\')">Start from scratch (all 40)</button><button class="btn sm" onclick="FNT.ui.pfill(\'base\')">Typical ' + p.pos + '</button><button class="btn sm" onclick="FNT.ui.pfill(\'rand\')">Roll the dice</button><button class="btn sm" onclick="FNT.ui.pfill(\'max\')">Superstar</button><span style="flex:1"></span><button class="btn sm bad" onclick="FNT.ui.pfill(\'delete\')">Delete player</button></div></div></div>';
+    '<h3 style="margin-top:14px">Special powers</h3><div>' + FNT.POWERS.map(w => '<label class="chk" title="' + esc(w[2]) + '"><input type="checkbox"' + (p.pow && p.pow[w[0]] ? ' checked' : '') + ' onchange="FNT.ui.pset(\'pow.' + w[0] + '\',this.checked)"><b>' + w[1] + '</b>: ' + w[2] + '</label>').join('<br>') + '</div>' +
+    '<div class="row" style="margin-top:10px"><button class="btn sm" onclick="FNT.ui.pfill(\'scratch\')">Start from scratch (all 40)</button><button class="btn sm" onclick="FNT.ui.pfill(\'base\')">Typical ' + p.pos + '</button><button class="btn sm" onclick="FNT.ui.pfill(\'rand\')">Roll the dice</button><button class="btn sm" onclick="FNT.ui.pfill(\'max\')">Superstar</button><button class="btn sm go" onclick="FNT.ui.pfill(\'legend\')">★ Legend (all 99, every power)</button><span style="flex:1"></span><button class="btn sm bad" onclick="FNT.ui.pfill(\'delete\')">Delete player</button></div></div></div>';
 }
 const curP = () => { const t = FNT.team(edit.id); return t && t.roster.find(p => p.id === edit.player); };
 U.pedit = function (id) { edit.player = id; again(); };
@@ -305,6 +310,7 @@ U.pstat = function (k, v, el) { const p = curP(); if (!p) return; p.stats[k] = v
 U.pfill = function (how) {
   const p = curP(), t = FNT.team(edit.id); if (!p) return;
   if (how === 'delete') { if (t.roster.length <= 12) return FNT.toast('A team needs at least 12 players.'); if (!confirm('Delete ' + p.name + '?')) return; t.roster = t.roster.filter(x => x !== p); edit.player = null; }
+  else if (how === 'legend') { FNT.STATS.forEach(s => p.stats[s[0]] = 99); p.pow = {}; FNT.POWERS.forEach(w => p.pow[w[0]] = true); }
   else { const b = FNT.baseStats(p.pos); FNT.STATS.forEach(s => p.stats[s[0]] = how === 'scratch' ? 40 : how === 'base' ? b[s[0]] : how === 'max' ? Math.min(99, b[s[0]] + 18) : Math.round(FNT.clamp(b[s[0]] + (Math.random() * 2 - 1) * 16, 15, 99))); }
   FNT.store(); again();
 };
@@ -378,7 +384,7 @@ function controlsTable() {
   return '<table><tr><th></th><th>Controller</th><th>Keyboard</th></tr>' + [
     ['Move', 'Left stick or D-pad', 'W A S D or arrows'], ['Turbo', 'RT or LT', 'Shift'], ['Lob pass (high and slow, over defenders)', 'Hold RT or LT while you throw', 'Hold Shift while you throw'], ['Snap the ball / pick a play', 'A', 'Space'],
     ['Pass to a receiver', 'The button over his head: X A B Y RB', 'J · Space · K · I · L'], ['With the ball: spin / stiff arm / hurdle / dive', 'A / B / Y / X', 'Space / K / I / J'], ['With the ball: juke', 'Flick the right stick', 'H'],
-    ['Defense: HIT STICK', 'Flick the right stick at the runner', 'H'], ['Defense: dive tackle / jump to swat', 'X / Y', 'J / I'], ['Defense: switch to the man nearest the ball', 'A', 'Space'], ['Change your player', 'LB / RB', 'U / O'], ['Option play: pitch to the trailing back (before you cross the line)', 'B', 'K'], ['Fair catch (returner, while the kick is in the air)', 'B', 'K'], ['Instant replay: skip / pause / rewind', 'A / X / stick left', 'Space / J / A'], ['Pause', 'Start', 'P']
+    ['Defense: HIT STICK', 'Flick the right stick at the runner', 'H'], ['Defense: dive tackle / jump to swat', 'X / Y', 'J / I'], ['Switch to your teammate nearest the ball (offense or defense)', 'A', 'Space'], ['Before the snap: wide view, to see who everyone is', 'Y', 'I'], ['Picking a play: flip it to run the other way', 'X', 'J'], ['Change your player', 'LB / RB', 'U / O'], ['Option play: pitch to the trailing back (before you cross the line)', 'B', 'K'], ['Fair catch (returner, while the kick is in the air)', 'B', 'K'], ['Instant replay: skip / pause / rewind', 'A / X / stick left', 'Space / J / A'], ['Pause', 'Start', 'P']
   ].map(r => '<tr><td><b>' + r[0] + '</b></td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>').join('') + '</table>';
 }
 function help() {
