@@ -50,19 +50,27 @@ async function bestOf(ps, title, items, pts, sub) {
 async function gauntlet(ps, items, question) {
   const per = items.length > 8 ? 4 : 2, pool = shuffle(items); let cur = pool.splice(0, per);
   while (true) {
-    const q = question(), w = cur.length > 2 ? 19 : 30, els = cur.map(x => x.el(w)); head(q, 'Vote on your phone'); body(els); sfx.slap();
+    const q = question(), w = cur.length > 2 ? 21 : 35, els = cur.map(x => x.el(w)); head(q, 'Vote on your phone'); body(els); sfx.slap();
     let judges = ps.filter(p => !cur.some(x => x.by.includes(p))); if (!judges.length) judges = ps;
     const v = await ask(judges, () => ({ k: 'pick', title: q, opts: cur.map((x, i) => ({ i, ...x.opt })) }), 18, { idle: 'Yours is up there. Look innocent.' }), n = cur.map((x, i) => count(v, i)), top = Math.max(...n);
     let wi = n.indexOf(top); if (n.filter(x => x === top).length > 1 && !cur[0].champ) wi = pick(n.map((x, i) => i).filter(i => n[i] === top));
     cur.forEach((x, i) => { x.by.forEach(p => p.score += n[i] * 200); els[i].append(h('div.n', null, n[i])); }); els[wi].classList.add('win'); const win = cur[wi]; win.champ = true;
     head(win.name + ' wins!', pool.length ? 'Next!' : ''); allWait(pool.length ? 'Who dares go next?' : 'We have a champion.'); sfx.good(); await sleep(3.5);
-    if (!pool.length) { win.by.forEach(p => p.score += 1000); head('The champion: ' + win.name, 'By ' + win.by.map(p => p.name).join(', ')); body(win.el(31)); sfx.win(); await sleep(5); return win; }
+    if (!pool.length) { win.by.forEach(p => p.score += 1000); head('The champion: ' + win.name, 'By ' + win.by.map(p => p.name).join(', ')); body(win.el(35)); sfx.win(); await sleep(5); return win; }
     cur = [win, ...pool.splice(0, per - 1)];
   }
 }
 const TEES = [['#f2412e', '#fff'], ['#2c5fe0', '#fff'], ['#ffd02f', '#1d1a2b'], ['#58b531', '#1d1a2b'], ['#ff8fb8', '#1d1a2b'], ['#fffdf7', '#1d1a2b'], ['#7a5bb5', '#fff']];
+/* trims the blank space off a drawing and blows it up to fill a print that is 1000 wide and `tall` high */
+function blowUp(d, tall) {
+  let a = 1e9, b = -1e9, t = 1e9, u = -1e9; for (const s of d.s) if (s.c !== '#fffdf7') for (let i = 0; i < s.p.length; i += 2) { const r = s.w / 2; a = Math.min(a, s.p[i] - r); b = Math.max(b, s.p[i] + r); t = Math.min(t, s.p[i + 1] - r); u = Math.max(u, s.p[i + 1] + r); }
+  if (a > b) return { h: tall, s: [] };
+  const k = Math.min(940 / (b - a), (tall - 60) / (u - t), 5), dx = 500 - (a + b) / 2 * k, dy = tall / 2 - (t + u) / 2 * k;
+  return { h: tall, s: d.s.map(s => ({ c: s.c, w: s.w * k, p: s.p.map((v, i) => Math.round(v * k + (i % 2 ? dy : dx))) })) };
+}
 function tee(d, slogan, [c, tx], w) {
-  return h('div.tee', { style: { width: w + 'rem', height: w + 'rem', '--tx': tx } }, svg(`<svg viewBox="0 0 100 100"><path d="M34 6q16 12 32 0l30 14-9 24-12-5v55H25V39l-12 5L4 20z" fill="${c}" stroke="#1d1a2b" stroke-width="2" stroke-linejoin="round"/><rect x="29" y="19" width="42" height="42" rx="2" fill="#fffdf7"/></svg>`), sheet(d, rem(w * .4)), h('p', { style: { fontSize: Math.min(w / 15, w * .95 / Math.max(12, slogan.length) + w / 40) + 'rem' } }, slogan));
+  const art = sheet(blowUp(d, 1000), rem(w * .56)); art.getContext('2d').cut = true; art._draw();      // printed straight on the shirt, no white box
+  return h('div.tee', { style: { width: w + 'rem', height: w + 'rem', '--tx': tx } }, svg(`<svg viewBox="0 0 100 100"><path d="M32 4q18 11 36 0l29 15-7 21-8-4v60H18V36l-8 4L3 19z" fill="${c}" stroke="#1d1a2b" stroke-width="2" stroke-linejoin="round"/></svg>`), art, h('p', { style: { fontSize: Math.min(w / 15, w * .95 / Math.max(12, slogan.length) + w / 40) + 'rem' } }, slogan));
 }
 
 GAMES.push(
@@ -180,7 +188,7 @@ GAMES.push(
     const hp = new Map(ps.map(p => { const o = shuffle(pics.filter(x => x.p !== p)); return [p, (o.length ? o : pics).slice(0, 4)]; })), hs = new Map(ps.map(p => [p, shuffle(slo.filter(x => x.p !== p)).slice(0, 5)]));
     head('Build your shirt', 'First, pick a picture'); body(card('Step 1', 'Pick a picture somebody else drew.')); const v1 = await ask(ps, p => ({ k: 'pick', title: 'Pick a picture', opts: hp.get(p).map((x, i) => ({ i, d: x.d, label: '' })) }), 30);
     head('Build your shirt', 'Now pick a slogan'); body(card('Step 2', 'Pick the slogan that makes it worse.')); const v2 = await ask(ps, p => ({ k: 'pick', title: 'Pick a slogan', opts: hs.get(p).map((x, i) => ({ i, label: x.t })) }), 30); music(false);
-    await gauntlet(ps, ps.map((p, i) => { const x = hp.get(p)[v1.get(p) ?? 0], s = hs.get(p)[v2.get(p) ?? 0], c = TEES[i % TEES.length]; return { by: [...new Set([p, x.p, s.p])], name: '“' + s.t + '”', el: w => tee(x.d, s.t, c, w), opt: { d: x.d, label: s.t } }; }), () => 'Which shirt would you rather wear?');
+    await gauntlet(ps, ps.map((p, i) => { const x = hp.get(p)[v1.get(p) ?? 0], s = hs.get(p)[v2.get(p) ?? 0], c = TEES[i % TEES.length]; return { by: [...new Set([p, x.p, s.p])], name: '“' + s.t + '”', el: w => tee(x.d, s.t, c, w), opt: { d: blowUp(x.d, 1000), label: s.t } }; }), () => 'Which shirt would you rather wear?');
   } },
 { name: 'Doodle Dome', kind: 'Drawing', tag: 'Draw a fighter. Send it into the ring. The crowd decides who survives.',
   rules: ['Everyone draws the same kind of fighter and gives it a name.', 'Fighters meet in the ring. The question changes every match, so be ready for anything.', 'Winner stays on. Last one standing is the champion.'],
@@ -188,7 +196,7 @@ GAMES.push(
     const f = deal('fight', FIGHTERS, 1)[0]; head('Draw your fighter', 'Tonight: ' + f); body(card('', 'Everybody draws ', h('b', null, f), '.')); music(true);
     const a = await ask(ps, () => ({ k: 'draw', title: 'Draw ' + f }), 90), art = p => a.get(p) || { h: 1000, s: [] }; head('Name your fighter', 'Something the crowd can yell'); body(card('Who is this?', 'Every champion needs a name.'));
     const t = await ask(ps, p => ({ k: 'text', title: 'Name your fighter', d: art(p), fields: [{ label: 'Fighter name', max: 24, pool: FIGHTER_NAMES }], btn: 'Let\'s fight' }), 35); music(false); let q = [];
-    await gauntlet(ps, ps.map((p, i) => { const name = t.get(p)?.[0] || pick(FIGHTER_NAMES); return { by: [p], name, el: w => pap(art(p), w, { title: name, i }), opt: { d: art(p), label: name } }; }), () => (q = q.length ? q : shuffle(MATCHES)).pop());
+    await gauntlet(ps, ps.map((p, i) => { const name = t.get(p)?.[0] || pick(FIGHTER_NAMES); return { by: [p], name, el: w => pap(art(p), w > 30 ? 30 : 19, { title: name, i }), opt: { d: art(p), label: name } }; }), () => (q = q.length ? q : shuffle(MATCHES)).pop());
   } },
 { name: 'Whisper Doodle', kind: 'Drawing', tag: 'Write it, draw it, describe it, draw it again. Watch it fall apart.',
   rules: ['Write a silly sentence and pass it on.', 'Draw the sentence you get. The next person describes your drawing without seeing the sentence.', 'At the end, we look at what happened. Vote for the best part of the disaster.'],
