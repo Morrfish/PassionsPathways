@@ -27,6 +27,7 @@ const TUNE = FNT.TUNE = {
   powers: { tank: .45 },      // a Hard to Tackle player: every tackle try on him is this much as likely to work
   yard: { speed: 1.14, charge: 1.6, bigHit: .5, leap: .9, reach: 2.6 },      // leap: seconds in the air after jumping off a wall, car or fence; reach: how close to the wall you must be      // Backyard: everyone is faster, the Thunder meter fills faster, and half of all hard tackles are big hits
   truck: { secs: .6, base: .6, perStr: 90, cool: 1.1 },      /* truck: how long the lowered shoulder lasts; the chance to run a tackler over is base, plus the strength difference / perStr */
+  celeb: { secs: 5.5 },      /* the touchdown cutscene: the camera stays on the scorer's celebration this long, then the replay plays */
   flip: { secs: .9, slow: .45 },      /* a turnover: the game runs at this speed for this long while the camera swings around the new runner */
   juke: { secs: .35, slide: 6 },      // a juke lasts this long and slides the runner sideways at this many yards a second (about two yards in all)
   moment: { len: 2.3, gap: 16 },      // a big-play moment freezes the game this long while the camera circles; at least `gap` seconds of play between two
@@ -74,7 +75,7 @@ FNT.startMatch = function (o) {
   }
   FNT.inGame = true;
 };
-FNT.endMatch = function () { if (FNT.reel) FNT.reel.end(); if (FNT.view.hint) FNT.view.hint(''); FNT.inGame = false; if (G) { G.over = true; G.rp = null; } FNT.view.replayTag(null); FNT.view.end(); };
+FNT.endMatch = function () { if (G) G.cine = null; if (FNT.reel) FNT.reel.end(); if (FNT.view.hint) FNT.view.hint(''); FNT.inGame = false; if (G) { G.over = true; G.rp = null; } FNT.view.replayTag(null); FNT.view.end(); };
 
 function say(big, small, secs) { G.msg = { big: big || '', small: small || '', t: secs || 2 }; FNT.view.banner(G.msg); }
 function ps(pl) { const id = pl.d.id; return G.pstats[id] || (G.pstats[id] = { id, name: pl.d.name, team: pl.team, pos: pl.d.pos, pYd: 0, pAtt: 0, pCmp: 0, pTD: 0, int: 0, rYd: 0, rAtt: 0, cYd: 0, rec: 0, td: 0, tk: 0, sk: 0, pick: 0, bigHit: 0, ff: 0 }); }
@@ -692,13 +693,15 @@ function endPlay(why, car, text, tackler) {
   if (b.state !== 'dead') { b.state = 'dead'; b.x = x; b.z = z; b.y = .25; }
   if (why === 'td') {
     if (G.pat) { G.pat = false; G.result = { type: 'score', team: G.patTeam }; if (team === G.patTeam) { T[team].score += 2; T[team].byQ[Math.min(3, G.quarter - 1)] += 2; say('TWO POINT CONVERSION!', '', 2.4); FNT.sfx('cheer'); } else say('NO GOOD', '', 1.8); FNT.view.score(); return; }
-    T[team].score += 6; T[team].byQ[Math.min(3, G.quarter - 1)] += 6; T[team].stats.td++; G.hl = 'TOUCHDOWN'; G.result = { type: 'td', team }; say('TOUCHDOWN!', car.d.name + ' · ' + T[team].team.name, 2.8); G.deadLen = 3.4; FNT.sfx('cheer'); thunder(team, 15);
+    T[team].score += 6; T[team].byQ[Math.min(3, G.quarter - 1)] += 6; T[team].stats.td++; G.hl = 'TOUCHDOWN'; G.result = { type: 'td', team }; G.msg = null; FNT.view.banner(null); G.deadLen = TUNE.celeb.secs + .4; FNT.sfx('cheer'); thunder(team, 15);
     { const yd = Math.round(d * (GOAL * d - G.los)), ret = G.changed || G.playKind === 'kickoff' || G.playKind === 'return';
       G.stars.unshift({ d: car.d, team: car.team, what: ret ? 'Touchdown return' : yd + '-yard touchdown' + (G.caught ? ' catch' : ' run') }); if (G.caught && G.thrower && !ret) G.stars.push({ d: G.thrower.d, team: G.thrower.team, what: yd + '-yard touchdown pass' }); }
-    creditYards(car, GOAL * d, true); if (G.changed || G.playKind === 'kickoff' || G.playKind === 'return' || d * (GOAL * d - G.los) >= 25) showcase(car, 'house');
-    G.players.forEach(p => { if (p.team === team && p.state !== 'down') { p.state = 'celeb'; p.stT = 3; p.animT = R(); p.celebA = null; } });
+    creditYards(car, GOAL * d, true);
+    // the touchdown cutscene: movie bars, the scorer's number and name, and the camera on him for the whole celebration
+    { const long = G.changed || G.playKind === 'kickoff' || G.playKind === 'return' || d * (GOAL * d - G.los) >= 25, l = SHOUTS.house; G.cine = { big: long ? l[(G.tds || 0) % l.length] : 'TOUCHDOWN!', who: '#' + car.d.num + ' ' + car.d.name + ' · ' + T[team].team.name }; FNT.view.moment(G.cine.big, G.cine.who, true); }
+    G.players.forEach(p => { if (p.team === team && p.state !== 'down') { p.state = 'celeb'; p.stT = TUNE.celeb.secs; p.animT = R(); p.celebA = null; } });
     // the scorer does his own celebration (set in the player editor, or a different one each time); a person playing him can pick with the buttons
-    { const L = FNT.CELEBS, own = L.find(c => c[0] === car.d.celeb); G.tds = (G.tds || 0) + 1; car.celebA = own ? own[0] : L[(G.tds * 5 + car.d.num) % L.length][0]; car.animT = 0; car.stT = 3.4; G.scorer = car; }
+    { const L = FNT.CELEBS, own = L.find(c => c[0] === car.d.celeb); G.tds = (G.tds || 0) + 1; car.celebA = own ? own[0] : L[(G.tds * 5 + car.d.num) % L.length][0]; car.animT = 0; car.stT = TUNE.celeb.secs + .4; G.scorer = car; }
     FNT.view.score(); return;
   }
   if (G.pat) { G.pat = false; G.result = { type: 'score', team: G.patTeam }; say('NO GOOD', 'The conversion fails', 1.8); return; }
@@ -942,9 +945,10 @@ FNT.tick = function (dt) {
     case 'dead': {
       for (const h of G.humans) human(h, dt);
       if (G.result && G.result.type === 'td' && G.scorer && G.scorer.state === 'celeb') for (const h of G.humans) { if (h.team !== G.scorer.team) continue; const dv = FNT.device(h.dev); if (!dv) continue;      // the scoring side picks the dance
-        const k = dv.hit.a ? 1 : dv.hit.b ? 2 : dv.hit.x ? 3 : dv.hit.y ? 4 : dv.hit.lb ? 5 : dv.hit.rb ? 6 : 0; if (k) { h.celebN = ((h.celebN || 0) + k) % FNT.CELEBS.length; G.scorer.celebA = FNT.CELEBS[h.celebN][0]; G.scorer.animT = 0; FNT.view.pop(G.scorer.x, G.scorer.z, FNT.CELEBS[h.celebN][1].toUpperCase()); } }
+        const k = dv.hit.a ? 1 : dv.hit.b ? 2 : dv.hit.x ? 3 : dv.hit.y ? 4 : dv.hit.lb ? 5 : dv.hit.rb ? 6 : 0; if (k) { h.celebN = ((h.celebN || 0) + k) % FNT.CELEBS.length; G.scorer.celebA = FNT.CELEBS[h.celebN][0]; G.scorer.animT = 0; if (G.cine) FNT.view.moment(G.cine.big, G.cine.who + ' · ' + FNT.CELEBS[h.celebN][1], true, true); } }
       movePlayers(dt); if (G.ball.state === 'loose' || G.ball.state === 'kick') moveBall(dt);
-      if (G.hl && !G.rpDone && G.phaseT > TUNE.replay.wait && G.phase === 'dead') { startReplay(); break; }
+      if (G.cine && G.phaseT > TUNE.celeb.secs) { G.cine = null; FNT.view.moment(null); }
+      if (G.hl && !G.rpDone && !G.cine && G.phaseT > TUNE.replay.wait && G.phase === 'dead') { startReplay(); break; }
       if (G.phaseT > (G.deadLen || 2.2)) { if (G.preFlag) { G.preFlag = false; G.result = null; huddle(); } else afterPlay(); }
       break;
     }
@@ -971,7 +975,8 @@ function show(f, g, k) {
   Object.assign(G.ball, f.ball); if (g) { G.ball.x += (g.ball.x - f.ball.x) * k; G.ball.y += (g.ball.y - f.ball.y) * k; G.ball.z += (g.ball.z - f.ball.z) * k; }
 }
 function record() {
-  if (G.phase === 'live' || G.phase === 'dead') { const r = G.rec || (G.rec = []); r.push(shot()); if (r.length > 900) r.shift(); if (G.phase === 'live') G.rpDone = false; }
+  if (G.cine && G.phaseT > .6) { /* the celebration is not part of the replay */ }
+  else if (G.phase === 'live' || G.phase === 'dead') { const r = G.rec || (G.rec = []); r.push(shot()); if (r.length > 900) r.shift(); if (G.phase === 'live') G.rpDone = false; }
   else { if (G.rec) G.rec.length = 0; G.hl = null; G.rpDone = false; }
 }
 function startReplay() {
