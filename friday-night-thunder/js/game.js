@@ -27,6 +27,7 @@ const TUNE = FNT.TUNE = {
   powers: { tank: .45 },      // a Hard to Tackle player: every tackle try on him is this much as likely to work
   yard: { speed: 1.14, charge: 1.6, bigHit: .5, leap: .9, reach: 2.6 },      // leap: seconds in the air after jumping off a wall, car or fence; reach: how close to the wall you must be      // Backyard: everyone is faster, the Thunder meter fills faster, and half of all hard tackles are big hits
   truck: { secs: .6, base: .6, perStr: 90, cool: 1.1 },      /* truck: how long the lowered shoulder lasts; the chance to run a tackler over is base, plus the strength difference / perStr */
+  intro: { secs: 8 },        /* the run-out before kickoff: the home team comes out of the tunnel (A skips it) */
   celeb: { secs: 5.5 },      /* the touchdown cutscene: the camera stays on the scorer's celebration this long, then the replay plays */
   flip: { secs: .9, slow: .45 },      /* a turnover: the game runs at this speed for this long while the camera swings around the new runner */
   juke: { secs: .35, slide: 6 },      // a juke lasts this long and slides the runner sideways at this many yards a second (about two yards in all)
@@ -69,6 +70,8 @@ FNT.startMatch = function (o) {
   if (o.practice) {                      // practice: no kickoff, no clock, no score. One play from one spot, over and over
     G.practice = { side: o.practice.side === 'def' ? 'def' : 'off', spot: o.practice.spot || 30, cur: { off: 0, def: 0 } };
     practiceNext(); say('PRACTICE', 'Pick a play. It comes back to this spot every time.', 2.4);
+  } else if (!yard && !o.noIntro && FNT.save.settings.intro !== false) {      // the run-out: the home team comes out of the tunnel, then the kickoff
+    G.phase = 'intro'; G.phaseT = 0; FNT.view.intro(true); say('', G.teams[0].team.name + ' ' + G.teams[0].team.mascot + ' take the field!  ·  A: skip', 4); FNT.sfx('cheer'); FNT.sfx('crowd');
   } else {
     say('KICKOFF', G.teams[0].team.name + ' vs ' + G.teams[1].team.name, 2.2);
     setupKickoff(1);
@@ -668,7 +671,8 @@ function fairCatch(pl) { if (G.fair || G.ball.state !== 'kick' || G.ball.kind ==
 function kickLands() {
   const b = G.ball, kt = b.kickTeam, rt = 1 - kt, d = dirOf(kt);
   if (b.kind === 'fg') {
-    b.state = 'dead'; const pat = G.pat;
+    b.state = 'dead'; const pat = G.pat, kd = G.teams[kt].team.roster.filter(p => p.pos === 'K').sort((x, y) => y.stats.kic - x.stats.kic)[0];
+    if (kd) { const e = ps({ d: kd, team: kt }), a = pat ? 'xpA' : 'fgA', m = pat ? 'xpM' : 'fgM'; e[a] = (e[a] || 0) + 1; if (b.good) e[m] = (e[m] || 0) + 1; }
     if (b.good) { G.teams[kt].score += pat ? 1 : 3; G.teams[kt].byQ[Math.min(3, G.quarter - 1)] += pat ? 1 : 3; FNT.sfx('cheer'); say(pat ? 'EXTRA POINT IS GOOD' : "IT'S GOOD!", pat ? '' : Math.round(b.need + 10) + ' yard field goal', 2); G.result = { type: 'score', team: kt }; }
     else { say('NO GOOD', '', 1.8); FNT.sfx('whistle'); G.result = pat ? { type: 'score', team: kt } : { type: 'missfg', team: kt }; }
     G.pat = false; G.phase = 'dead'; G.phaseT = 0; G.deadLen = 2.2; FNT.view.score(); return;
@@ -715,7 +719,7 @@ function endPlay(why, car, text, tackler) {
   G.result = { type: 'spot', team, z: clamp(z, -GOAL + .5, GOAL - .5), x, oob: why === 'oob' };
   // season highlight reel: a long catch, throw or run by one of your stars gets a replay (and a clip) too
   if (G.o.seasonId && !G.hl && car && car.d && car.d.id && car.team === G.offAtSnap && !G.changed && !G.sack && G.playKind !== 'kickoff' && G.playKind !== 'return' && FNT.reel) { const yd = Math.round((z - G.los) * dirOf(car.team));
-    if (yd >= 20) { G.stars.push({ d: car.d, team: car.team, what: yd + '-yard ' + (G.caught ? 'catch' : 'run') }); if (G.caught && G.thrower) G.stars.push({ d: G.thrower.d, team: G.thrower.team, what: yd + '-yard pass' }); if (G.stars.some(x => FNT.reel.star(x.d))) G.hl = 'BIG PLAY'; } }
+    if (yd >= 20) { G.stars.push({ d: car.d, team: car.team, what: yd + '-yard ' + (G.caught ? 'catch' : 'run') }); if (G.caught && G.thrower) G.stars.push({ d: G.thrower.d, team: G.thrower.team, what: yd + '-yard pass' }); if (G.stars.some(x => FNT.reel.star(x.d)) || (yd >= 35 && G.o.seasonId)) G.hl = 'BIG PLAY'; } }
   const gain = Math.round((z - G.los) * dirOf(off));
   let t2 = text; if (!t2 && team === off && !G.changed && G.playKind !== 'kickoff' && G.playKind !== 'return') t2 = gain > 0 ? '+' + gain + ' YARDS' : gain < 0 ? 'LOSS OF ' + (-gain) : 'NO GAIN';
   say(t2 || (why === 'oob' ? 'OUT OF BOUNDS' : 'DOWN'), tackler ? 'Tackle by ' + tackler.d.name : '', 1.6);
@@ -923,6 +927,7 @@ FNT.tick = function (dt) {
   G.t += dt; G.phaseT += dt; if (G.msg && (G.msg.t -= dt) <= 0) { G.msg = null; FNT.view.banner(null); }
   G.shake = Math.max(0, G.shake - dt);
   switch (G.phase) {
+    case 'intro': if (G.phaseT > TUNE.intro.secs || (G.phaseT > .8 && G.humans.some(h => { const dv = FNT.device(h.dev); return dv && dv.hit.a; }))) { FNT.view.intro(false); say('KICKOFF', G.teams[0].team.name + ' vs ' + G.teams[1].team.name, 2.2); setupKickoff(1); } break;
     case 'meter': updMeter(dt); movePlayers(dt); break;
     case 'huddle': updHuddle(dt); break;
     case 'presnap': {
@@ -982,10 +987,10 @@ function record() {
 function startReplay() {
   G.rpDone = true; const r = G.rec, st = FNT.save.settings;
   // a season game: a big play by a player you created is always replayed, and the replay is recorded for the highlight reel
-  const star = G.o.seasonId && FNT.reel && FNT.reel.ok() && !G.o.noReel ? G.stars.find(x => FNT.reel.star(x.d)) : null;
+  const star = G.o.seasonId && FNT.reel && FNT.reel.ok() && !G.o.noReel ? G.stars.find(x => FNT.reel.star(x.d)) || G.stars[0] : null;   /* any player's big play is kept; a created star gets the name plate first */
   if (!r || r.length < 30 || (st.replays === false && !star)) return;
   if (G.hl !== 'TOUCHDOWN' && !star) { if (G.t < (G.nextRp || 0)) return; G.nextRp = G.t + TUNE.replay.gap; }      // touchdowns always; interceptions and big hits only now and then
-  if (star) { const T = G.teams[star.team].team, opp = G.teams[1 - star.team].team; FNT.reel.begin({ season: G.o.seasonId, pid: star.d.id, name: star.d.name, num: star.d.num, pos: star.d.pos, team: T.name, color: T.colors[0], ink: FNT.lum(T.colors[0]) > .6 ? '#111' : '#fff', what: star.what + ' vs ' + opp.name + (G.o.weekLabel ? ' · ' + G.o.weekLabel : '') }); }
+  if (star) { const T = G.teams[star.team].team, opp = G.teams[1 - star.team].team; FNT.reel.begin({ season: G.o.seasonId, pid: star.d.id, name: star.d.name, num: star.d.num, pos: star.d.pos, team: T.name, tid: T.id, color: T.colors[0], ink: FNT.lum(T.colors[0]) > .6 ? '#111' : '#fff', what: star.what + ' vs ' + opp.name + (G.o.weekLabel ? ' · ' + G.o.weekLabel : '') }); }
   const end = r[r.length - 1].t, from = Math.max(r[0].t, end - TUNE.replay.secs);
   G.rp = { t: from, from, end, keep: shot(), msg: G.msg, k: 0, hold: false }; FNT.view.banner(null); replayTag(); FNT.view.snap();
 }

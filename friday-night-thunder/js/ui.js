@@ -113,7 +113,7 @@ U.set = function (k, v) {
   else if (k === 'pick') setup.pick = setup.pick === v ? null : v;
   else if (k === 'mode') { setup.mode = v; S().settings.mode = v; if (v === 'backyard') setup.quarter = S().settings.quarter = 2; }
   else if (k === 'quarter' || k === 'difficulty') { setup[k] = +v; S().settings[k] = +v; }
-  else if (k === 'stadium') setup.stadium = v; else if (k === 'camera') S().settings.camera = v; else if (k === 'sound') S().settings.sound = v === '1'; else if (k === 'music') S().settings.music = v === '1'; else if (k === 'replays') S().settings.replays = v === '1'; else if (k === 'fatigue') S().settings.fatigue = v === '1'; else if (k === 'moments') S().settings.moments = v === '1';
+  else if (k === 'stadium') setup.stadium = v; else if (k === 'camera') S().settings.camera = v; else if (k === 'sound') S().settings.sound = v === '1'; else if (k === 'music') S().settings.music = v === '1'; else if (k === 'replays') S().settings.replays = v === '1'; else if (k === 'fatigue') S().settings.fatigue = v === '1'; else if (k === 'moments') S().settings.moments = v === '1'; else if (k === 'intro') S().settings.intro = v === '1';
   FNT.store(); again();
 };
 /* practice: every controller plays for the home team; one play from one spot, again and again */
@@ -173,32 +173,115 @@ U.openSeason = id => show(seasonView, [id]);
 /* ----- the season highlight reel ----- */
 let rv = null;
 U.openReel = id => show(reelView, [id]);
+/* ---------- season stats: every player, by team, position and kind of stat ---------- */
+const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 : 0, avg = (a, b) => b ? Math.round(a / b * 10) / 10 : 0;
+const STATS = {
+  pass: { name: 'Passing', pos: ['QB'], sort: 'pYd', cols: [['pCmp', 'Cmp'], ['pAtt', 'Att'], ['pPct', 'Pct', r => pct(r.pCmp, r.pAtt)], ['pYd', 'Yds'], ['pAvg', 'Yds/G', r => avg(r.pYd, r.g)], ['pTD', 'TD'], ['int', 'Int']] },
+  rush: { name: 'Rushing', pos: ['RB', 'QB'], sort: 'rYd', cols: [['rAtt', 'Att'], ['rYd', 'Yds'], ['rAvg', 'Avg', r => avg(r.rYd, r.rAtt)], ['rPG', 'Yds/G', r => avg(r.rYd, r.g)], ['td', 'TD scored']] },
+  rec: { name: 'Receiving', pos: ['WR', 'TE', 'RB'], sort: 'cYd', cols: [['rec', 'Rec'], ['cYd', 'Yds'], ['cAvg', 'Avg', r => avg(r.cYd, r.rec)], ['cPG', 'Yds/G', r => avg(r.cYd, r.g)], ['td', 'TD scored']] },
+  def: { name: 'Defense', pos: ['DL', 'LB', 'DB'], sort: 'tk', cols: [['tk', 'Tackles'], ['sk', 'Sacks'], ['pick', 'Int'], ['bigHit', 'Big hits'], ['ff', 'Forced fum']] },
+  kick: { name: 'Kicking', pos: ['K'], sort: 'fgM', cols: [['fgM', 'FG made'], ['fgA', 'FG tried'], ['fgPct', 'FG %', r => pct(r.fgM, r.fgA)], ['xpM', 'XP made'], ['xpA', 'XP tried']] }
+};
+let sv = null;
+// one row per player: everyone on a season team's roster, plus anyone with stats who has since left
+function statRows(s) {
+  const rows = {}, blank = (id, name, team, pos, num) => ({ id, name, team, pos, num, g: 0 });
+  for (const tid of s.teams) { const t = FNT.team(tid); if (t) for (const p of t.roster) rows[p.id] = blank(p.id, p.name, tid, p.pos, p.num); }
+  for (const id in s.pstats) { const x = s.pstats[id]; rows[id] = Object.assign(rows[id] || blank(id, x.name, x.team, x.pos, ''), x, rows[id] ? { name: rows[id].name, pos: rows[id].pos } : {}); }
+  if (s.region) for (const id in s.pstats) { const x = s.pstats[id], t = FNT.team(x.team), p = t && t.roster.find(q => q.id === id); if (p) rows[id].num = p.num; }
+  return Object.values(rows);
+}
+U.openStats = id => { sv = { id, team: 'all', pos: 'all', cat: 'pass', sort: 'pYd', q: '' }; show(statsView, [id]); };
+U.sv = function (k, v) {
+  if (k === 'cat') { sv.cat = v; sv.sort = STATS[v].sort; if (sv.pos !== 'all' && !STATS[v].pos.includes(sv.pos)) sv.pos = 'all'; }
+  else if (k === 'pos') { sv.pos = v; const c = Object.keys(STATS).find(c => STATS[c].pos[0] === v) || (v === 'TE' ? 'rec' : null); if (c && v !== 'all') { sv.cat = c; sv.sort = STATS[c].sort; } }
+  else if (k === 'q') { sv.q = v; const b = $('statbody'); if (b) b.innerHTML = statTable(S().seasons.find(x => x.id === sv.id)); return; }
+  else sv[k] = v;
+  again();
+};
+function statTable(s) {
+  const C = STATS[sv.cat], val = (r, c) => c[2] ? c[2](r) : r[c[0]] || 0, sc = C.cols.find(c => c[0] === sv.sort) || C.cols[0], q = sv.q.trim().toLowerCase();
+  let rows = statRows(s).filter(r => (sv.team === 'all' || r.team === sv.team) && (sv.pos === 'all' || r.pos === sv.pos) && (!q || r.name.toLowerCase().includes(q)));
+  if (sv.team === 'all' && sv.pos === 'all' && !q) rows = rows.filter(r => C.cols.some(c => !c[2] && r[c[0]] > 0));
+  rows.sort((a, b) => val(b, sc) - val(a, sc) || b.g - a.g || a.name.localeCompare(b.name));
+  const total = rows.length; rows = rows.slice(0, 100);
+  return '<table><tr><th>#</th><th>Player</th><th>Pos</th><th>Team</th><th class="num">G</th>' + C.cols.map(c => '<th class="num" style="cursor:pointer' + (c[0] === sc[0] ? ';color:#ffc638' : '') + '" onclick="FNT.ui.sv(\'sort\',\'' + c[0] + '\')">' + c[1] + (c[0] === sc[0] ? ' ▼' : '') + '</th>').join('') + '</tr>' +
+    (rows.map((r, i) => { const t = FNT.team(r.team); return '<tr class="click" onclick="FNT.ui.openPlayerStats(\'' + s.id + '\',\'' + r.id + '\')"><td class="muted">' + (i + 1) + '</td><td>' + (r.num !== '' && r.num != null ? '<span class="muted">#' + r.num + '</span> ' : '') + '<b>' + esc(r.name) + '</b></td><td>' + esc(r.pos) + '</td><td>' + (t ? FNT.logoHTML(t, 18) + ' ' + esc(t.abbr) : '') + '</td><td class="num">' + r.g + '</td>' + C.cols.map(c => '<td class="num">' + val(r, c) + '</td>').join('') + '</tr>'; }).join('') || '<tr><td colspan="12" class="muted">No players match. Play or sim a game, or change the filters.</td></tr>') + '</table>' +
+    (total > 100 ? '<p class="muted">Showing the top 100 of ' + total + '. Pick a team or a position, or type a name, to narrow it down.</p>' : '');
+}
+function statsView(id) {
+  const s = S().seasons.find(x => x.id === id); if (!s) return U.back(); if (!sv || sv.id !== id) sv = { id, team: 'all', pos: 'all', cat: 'pass', sort: 'pYd', q: '' };
+  const teams = s.teams.map(FNT.team).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name));
+  scr().innerHTML = bar(s.name + ' · Player stats') + '<div class="card"><div class="row"><label class="f">Team<select onchange="FNT.ui.sv(\'team\',this.value)">' + opt('all', 'All teams', sv.team) + teams.map(t => opt(t.id, t.name, sv.team)).join('') + '</select></label><label class="f">Position<select onchange="FNT.ui.sv(\'pos\',this.value)">' + opt('all', 'All positions', sv.pos) + FNT.POSITIONS.map(p => opt(p, p, sv.pos)).join('') + '</select></label><label class="f">Find a player<input type="text" placeholder="Type a name" value="' + esc(sv.q) + '" oninput="FNT.ui.sv(\'q\',this.value)"></label></div>' +
+    '<div class="row" style="margin:10px 0">' + Object.keys(STATS).map(c => '<button class="btn sm' + (c === sv.cat ? ' go' : '') + '" onclick="FNT.ui.sv(\'cat\',\'' + c + '\')">' + STATS[c].name + '</button>').join('') + '</div><div id="statbody">' + statTable(s) + '</div><p class="muted">Click a column to sort by it. Click a player for every stat and the game log. Totals cover every game of this season, played or simmed.</p></div>';
+}
+U.openPlayerStats = (sid, pid) => show(playerStatsView, [sid, pid]);
+function playerStatsView(sid, pid) {
+  const s = S().seasons.find(x => x.id === sid); if (!s) return U.back();
+  const r = statRows(s).find(x => x.id === pid); if (!r) return U.back();
+  const t = FNT.team(r.team), p = t && t.roster.find(q => q.id === pid), log = (s.glog || {})[pid] || [];
+  const cats = Object.keys(STATS).filter(c => STATS[c].cols.some(x => !x[2] && r[x[0]] > 0)), show2 = cats.length ? cats : Object.keys(STATS).filter(c => STATS[c].pos.includes(r.pos)).slice(0, 1);
+  const val = (row, c) => c[2] ? c[2](row) : row[c[0]] || 0;
+  let html = bar(r.name) + '<div class="card"><div class="row" style="align-items:center;gap:14px">' + (t ? FNT.logoHTML(t, 70) : '') + '<div><h2 style="margin:0">' + (r.num !== '' && r.num != null ? '#' + r.num + ' ' : '') + esc(r.name) + '</h2><div class="muted">' + esc(r.pos) + (t ? ' · ' + esc(t.name) + ' ' + esc(t.mascot) : '') + (p ? ' · ' + FNT.ovr(p) + ' overall' : '') + ' · ' + r.g + ' game' + (r.g === 1 ? '' : 's') + ' with a stat</div></div></div>';
+  html += show2.map(c => '<h3 style="margin:14px 0 6px">' + STATS[c].name + '</h3><table><tr>' + STATS[c].cols.map(x => '<th class="num">' + x[1] + '</th>').join('') + '</tr><tr>' + STATS[c].cols.map(x => '<td class="num"><b>' + val(r, x) + '</b></td>').join('') + '</tr></table>').join('');
+  const lc = []; show2.forEach(c => STATS[c].cols.forEach(x => { if (!x[2] && !lc.find(y => y[0] === x[0])) lc.push([x[0], STATS[c].name.slice(0, 4) + ' ' + x[1]]); }));
+  html += '<h3 style="margin:14px 0 6px">Game log</h3>' + (log.length ? '<table><tr><th>Game</th><th>Opponent</th><th>Score</th>' + lc.map(x => '<th class="num">' + esc(x[1]) + '</th>').join('') + '</tr>' + log.map(g => { const o = FNT.team(g.o); return '<tr><td>' + esc(g.w) + '</td><td>' + (g.at ? 'at ' : 'vs ') + esc(o ? o.name : '?') + '</td><td>' + esc(g.r) + '</td>' + lc.map(x => '<td class="num">' + (g[x[0]] || 0) + '</td>').join('') + '</tr>'; }).join('') + '</table>' : '<p class="muted">No game lines yet.</p>') +
+    (r.g > log.length ? '<p class="muted">' + (r.g - log.length) + ' earlier game' + (r.g - log.length === 1 ? ' was' : 's were') + ' played before game logs were kept. Those games are in the totals above but have no line of their own.</p>' : '') + '</div>';
+  scr().innerHTML = html;
+}
 function reelView(id) {
   const s = S().seasons.find(x => x.id === id); if (!s) return U.back();
   scr().innerHTML = bar(s.name + ' · Highlight Reel') + '<div class="card" id="reelbox"><p class="muted">Loading the clips…</p></div>';
   if (!FNT.reel.ok()) { $('reelbox').innerHTML = '<p>This browser cannot record video, so there is no highlight reel here. Chrome (and Chromebooks) can.</p>'; return; }
   FNT.reel.list(id).then(clips => {
-    const box = $('reelbox'); if (!box) return; clips.sort((a, b) => a.at - b.at); if (rv) rv.urls.forEach(u => URL.revokeObjectURL(u)); rv = { id, clips, i: 0, urls: clips.map(c => URL.createObjectURL(c.blob)), title: s.name + (s.champ ? ' · ' + ((FNT.team(s.champ) || {}).name || '') + ' are champions' : '') };
-    if (!clips.length) { box.innerHTML = '<h3>No highlights yet</h3><p class="muted">Clips are recorded when a player you created makes a big play (a touchdown, an interception, a sack or a big hit) in a season game that you play yourself. Simulated games have no video. To add any other player, open him in Teams &amp; Players and tick "Highlight reel star".</p>'; return; }
-    box.innerHTML = '<div class="row" style="align-items:flex-start;gap:16px;flex-wrap:wrap"><div style="flex:2;min-width:320px"><video id="reelv" controls playsinline style="width:100%;border-radius:10px;background:#000"></video><div class="row" style="margin-top:10px"><button class="btn go" onclick="FNT.ui.reel(\'all\')">▶ Play the whole reel</button><button class="btn" onclick="FNT.ui.reel(\'save\')">⬇ Download as one video</button><button class="btn sm bad" onclick="FNT.ui.reel(\'clear\')">Delete these clips</button></div><p class="muted" id="reelmsg" style="margin-top:8px">' + clips.length + (clips.length === 1 ? ' clip' : ' clips') + (s.champ ? '. The season is over: this is the full reel.' : ' so far. The reel keeps growing until the season ends.') + '</p></div>' +
-      '<div style="flex:1;min-width:240px"><h3 style="margin-bottom:6px">The stars</h3>' + FNT.reel.cardLines(clips, s).map(l => '<div class="muted" style="margin-bottom:4px">' + esc(l) + '</div>').join('') + '<h3 style="margin:12px 0 6px">Clips</h3><div style="max-height:300px;overflow:auto">' + clips.map((c, i) => '<button class="btn sm" style="display:block;width:100%;text-align:left;margin-bottom:4px" onclick="FNT.ui.reel(\'one\',' + i + ')">#' + c.meta.num + ' ' + esc(c.meta.name) + ': ' + esc(c.meta.what) + '</button>').join('') + '</div></div></div>';
-    const v = $('reelv'); v.onended = () => { if (rv && rv.all && rv.i < rv.clips.length - 1) { rv.i++; v.src = rv.urls[rv.i]; v.play(); } else if (rv) rv.all = false; }; v.src = rv.urls[0];
+    const box = $('reelbox'); if (!box) return; clips.sort((a, b) => a.at - b.at); if (rv) rv.urls.forEach(u => URL.revokeObjectURL(u));
+    rv = { id, clips, i: 0, urls: clips.map(c => URL.createObjectURL(c.blob)), on: clips.map(() => true), who: 'all', music: true, title: s.name + (s.champ ? ' · ' + ((FNT.team(s.champ) || {}).name || '') + ' are champions' : '') };
+    if (!clips.length) { box.innerHTML = '<h3>No highlights yet</h3><p class="muted">Clips are recorded when any player makes a big play (a touchdown, a long gain, an interception, a sack or a big hit) in a season game that you play yourself. Simulated games have no video. Then pick one player here to make a reel of just his plays.</p>'; return; }
+    reelDraw();
   });
+}
+const reelKey = c => c.meta.pid || c.meta.name;
+function reelDraw() {
+  const box = $('reelbox'), s = S().seasons.find(x => x.id === rv.id); if (!box || !s) return;
+  const clips = rv.clips, stars = []; clips.forEach(c => { if (!stars.find(x => reelKey(x) === reelKey(c))) stars.push(c); });
+  const n = rv.on.filter(Boolean).length;
+  box.innerHTML = '<div class="row" style="align-items:flex-start;gap:16px;flex-wrap:wrap"><div style="flex:2;min-width:320px"><video id="reelv" controls playsinline style="width:100%;border-radius:10px;background:#000"></video>' +
+    '<div class="row" style="margin-top:10px;align-items:flex-end"><label class="f">Whose reel<select onchange="FNT.ui.reel(\'who\',this.value)">' + opt('all', 'Everyone', rv.who) + stars.map(c => opt(reelKey(c), '#' + c.meta.num + ' ' + c.meta.name + ' only', rv.who)).join('') + '</select></label><label style="display:flex;gap:6px;align-items:center"><input type="checkbox"' + (rv.music ? ' checked' : '') + ' onchange="FNT.ui.reel(\'music\',this.checked)"> Music on the video</label></div>' +
+    '<div class="row" style="margin-top:10px"><button class="btn go" onclick="FNT.ui.reel(\'all\')">▶ Play the picked clips</button><button class="btn" onclick="FNT.ui.reel(\'save\')">⬇ Download as ' + (FNT.reel.mp4() ? 'an MP4' : 'a') + ' video</button><button class="btn sm bad" onclick="FNT.ui.reel(\'clear\')">Delete all clips</button></div><p class="muted" id="reelmsg" style="margin-top:8px">' + n + ' of ' + clips.length + (clips.length === 1 ? ' clip' : ' clips') + ' picked. The video opens with the school logo' + (FNT.reel.mp4() ? '' : '. This browser cannot record MP4, so the file will be a WebM') + '.</p></div>' +
+    '<div style="flex:1;min-width:260px"><h3 style="margin-bottom:6px">The stars</h3>' + FNT.reel.cardLines(clips, s).map(l => '<div class="muted" style="margin-bottom:4px">' + esc(l) + '</div>').join('') + '<h3 style="margin:12px 0 6px">Pick the clips</h3><div class="row" style="margin-bottom:6px"><button class="btn sm" onclick="FNT.ui.reel(\'pick\',1)">All</button><button class="btn sm" onclick="FNT.ui.reel(\'pick\',0)">None</button></div><div style="max-height:320px;overflow:auto">' +
+    clips.map((c, i) => '<div style="display:flex;gap:6px;align-items:center;margin-bottom:4px"><input type="checkbox" style="width:20px;height:20px"' + (rv.on[i] ? ' checked' : '') + ' onchange="FNT.ui.reel(\'tog\',' + i + ')"><button class="btn sm" style="flex:1;text-align:left" onclick="FNT.ui.reel(\'one\',' + i + ')">#' + c.meta.num + ' ' + esc(c.meta.name) + ': ' + esc(c.meta.what) + '</button></div>').join('') + '</div></div></div>';
+  const v = $('reelv'), next = from => { for (let i = from; i < clips.length; i++) if (rv.on[i]) return i; return -1; };
+  v.onended = () => { const k = rv && rv.all ? next(rv.i + 1) : -1; if (k >= 0) { rv.i = k; v.src = rv.urls[k]; v.play(); } else if (rv) rv.all = false; };
+  v.src = rv.urls[Math.max(0, next(0))];
 }
 U.reel = function (what, i) {
   const v = $('reelv'), msg = $('reelmsg'); if (!rv || !v) return;
+  if (rv.busy && what !== 'one' && what !== 'all') return;
+  const picked = () => rv.clips.filter((c, k) => rv.on[k]);
   if (what === 'one') { rv.all = false; rv.i = i; v.src = rv.urls[i]; v.play(); }
-  else if (what === 'all') { rv.all = true; rv.i = 0; v.src = rv.urls[0]; v.play(); }
+  else if (what === 'all') { const k = rv.on.indexOf(true); if (k < 0) return FNT.toast('Pick at least one clip.'); rv.all = true; rv.i = k; v.src = rv.urls[k]; v.play(); }
+  else if (what === 'tog') { rv.on[i] = !rv.on[i]; rv.file = null; reelDraw(); }
+  else if (what === 'pick') { rv.on = rv.clips.map(c => !!i && (rv.who === 'all' || reelKey(c) === rv.who)); rv.file = null; reelDraw(); }
+  else if (what === 'who') { rv.who = i; rv.on = rv.clips.map(c => i === 'all' || reelKey(c) === i); rv.file = null; reelDraw(); }
+  else if (what === 'music') { rv.music = !!i; rv.file = null; }
   else if (what === 'clear') { if (!confirm('Delete every clip for this season?')) return; FNT.reel.clear(rv.id).then(again); }
   else if (what === 'save') {
-    if (rv.busy) return; const s = S().seasons.find(x => x.id === rv.id), name = (rv.title.split(' · ')[0] || 'season').replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '-highlights';
+    const list = picked(); if (!list.length) return FNT.toast('Pick at least one clip.');
+    const s = S().seasons.find(x => x.id === rv.id), keys = [...new Set(list.map(reelKey))], solo = keys.length === 1 ? list[0].meta : null;
+    // the opening shows one school's logo: the player's school, or the school with the most clips
+    const count = {}; list.forEach(c => { const k = c.meta.tid || c.meta.team; count[k] = (count[k] || 0) + 1; });
+    const top = Object.keys(count).sort((a, b) => count[b] - count[a])[0], team = FNT.team(top) || S().teams.find(t => t.name === top), src = team && FNT.logoSrc(team);
+    const name = ((solo ? solo.name + ' ' : '') + (rv.title.split(' · ')[0] || 'season')).replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '-highlights';
     const give = blob => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name + (/mp4/.test(blob.type) ? '.mp4' : '.webm'); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
     if (rv.file) return give(rv.file);
     rv.busy = true; v.pause(); msg.textContent = 'Making your video. Keep this screen open: it takes about as long as the reel itself…';
-    FNT.reel.build(rv.clips, rv.title, FNT.reel.cardLines(rv.clips, s), (k, n) => { const m = $('reelmsg'); if (m) m.textContent = 'Making your video: clip ' + k + ' of ' + n + '. Keep this screen open…'; })
-      .then(blob => { rv.busy = false; rv.file = blob; const m = $('reelmsg'); if (m) m.textContent = 'Your video is ready and has been downloaded (' + (blob.size / 1048576).toFixed(1) + ' MB). Press Download again for another copy.'; give(blob); }, () => { rv.busy = false; const m = $('reelmsg'); if (m) m.textContent = 'The video could not be made in this browser.'; });
+    const o = { title: solo ? s.name : rv.title, lines: FNT.reel.cardLines(list, s), school: team ? team.name + ' ' + team.mascot : '', big: solo ? '#' + solo.num + ' ' + solo.name.toUpperCase() : '', color: team ? team.colors[0] : '', music: rv.music, logo: null };
+    const go = () => FNT.reel.build(list, o, (k, n) => { const m = $('reelmsg'); if (m) m.textContent = 'Making your video: clip ' + k + ' of ' + n + '. Keep this screen open…'; })
+      .then(blob => { rv.busy = false; rv.file = blob; const m = $('reelmsg'); if (m) m.textContent = 'Your ' + (/mp4/.test(blob.type) ? 'MP4' : 'WebM') + ' video is ready and is in your Downloads folder (' + (blob.size / 1048576).toFixed(1) + ' MB). Press Download again for another copy.'; give(blob); }, () => { rv.busy = false; const m = $('reelmsg'); if (m) m.textContent = 'The video could not be made in this browser.'; });
+    if (src) { const im = new Image(); im.onload = () => { o.logo = im; go(); }; im.onerror = go; im.src = src; } else go();
   }
 };
+
 U.delSeason = id => { if (!confirm('Delete this season?')) return; if (FNT.reel) FNT.reel.clear(id); S().seasons = S().seasons.filter(s => s.id !== id); FNT.store(); again(); };
 U.newSeason = function () { const bvc = S().teams.filter(t => /blanchard/i.test(t.conf)); ns = { name: 'BVC Season', mode: S().settings.mode, quarter: S().settings.quarter, ids: new Set((bvc.length > 1 ? bvc : S().teams).map(t => t.id)), playoffs: 212, weeks: 0 }; show(newSeasonScreen, []); };
 function newSeasonScreen() {
@@ -222,13 +305,13 @@ function seasonView(id) {
   const gi = g => s.playoffs ? 'p' + s.playoffs[s.playoffs.length - 1].indexOf(g) : 'w' + s.weeks[s.week].indexOf(g);
   const gameRow = g => '<tr><td>' + nm(g.a) + '</td><td class="num"><b>' + (g.score ? g.score[1] : '') + '</b></td><td style="text-align:center" class="muted">at</td><td>' + nm(g.h) + '</td><td class="num"><b>' + (g.score ? g.score[0] : '') + '</b></td><td class="num">' + (g.score ? '<span class="muted">Final' + (g.ot ? ' (OT)' : '') + '</span>' : '<button class="btn sm go" onclick="FNT.ui.sg(\'' + id + '\',\'play\',\'' + gi(g) + '\')">Play</button> <button class="btn sm" onclick="FNT.ui.sg(\'' + id + '\',\'sim\',\'' + gi(g) + '\')">Sim</button>') + '</td></tr>';
   const lead = (k, lab) => { const p = Object.values(s.pstats).filter(x => x[k] > 0).sort((a, b) => b[k] - a[k]).slice(0, 3); return p.length ? '<tr><th colspan="3">' + lab + '</th></tr>' + p.map(x => '<tr><td>' + esc(x.name) + '</td><td class="muted">' + esc((FNT.team(x.team) || {}).abbr || '') + '</td><td class="num">' + x[k] + '</td></tr>').join('') : ''; };
-  let html = bar(s.name, '<button class="btn sm' + (s.champ ? ' go' : '') + '" onclick="FNT.ui.openReel(\'' + id + '\')">🎬 Highlight reel</button>' + (s.champ ? '' : '<button class="btn sm" onclick="FNT.ui.sg(\'' + id + '\',\'week\')">Sim ' + (s.playoffs ? 'this round' : 'this week') + '</button><button class="btn sm" onclick="FNT.ui.sg(\'' + id + '\',\'all\')">Sim the rest</button>'));
+  let html = bar(s.name, '<button class="btn sm" onclick="FNT.ui.openStats(\'' + id + '\')">📊 Player stats</button><button class="btn sm' + (s.champ ? ' go' : '') + '" onclick="FNT.ui.openReel(\'' + id + '\')">🎬 Highlight reel</button>' + (s.champ ? '' : '<button class="btn sm" onclick="FNT.ui.sg(\'' + id + '\',\'week\')">Sim ' + (s.playoffs ? 'this round' : 'this week') + '</button><button class="btn sm" onclick="FNT.ui.sg(\'' + id + '\',\'all\')">Sim the rest</button>'));
   if (s.champ) { const c = FNT.team(s.champ); html += '<div class="card champ" style="text-align:center;margin-bottom:12px"><div class="ovr" style="font-size:54px">🏆 ' + (s.region ? FNT.REGION.short + ' Champions' : s.state ? 'State Champions' : 'Champions') + '</div>' + (c ? FNT.logoHTML(c, 110) + '<h2>' + esc(c.name) + ' ' + esc(c.mascot) + '</h2>' : '') + '</div>'; }
   html += '<div class="grid g2"><div class="card"><h3>' + (s.champ ? 'Final games' : s.playoffs ? FNT.roundName(s, games) : 'Week ' + (s.week + 1) + ' of ' + s.weeks.length) + '</h3><table>' + (s.champ ? (s.playoffs || [s.weeks[s.weeks.length - 1]]).slice(-1)[0] : games).map(gameRow).join('') + '</table>' +
     (s.playoffs ? s.playoffs.slice(0, s.champ ? -1 : -1).reverse().map(rd => '<h3 style="margin-top:12px">' + FNT.roundName(s, rd) + '</h3><table>' + rd.map(gameRow).join('') + '</table>').join('') : '') + '</div>' +
     '<div class="card"><h3>Standings</h3><table><tr><th>#</th><th>Team</th><th class="num">W</th><th class="num">L</th><th class="num">PF</th><th class="num">PA</th></tr>' + st.map((r, i) => '<tr><td>' + (i + 1) + '</td><td>' + nm(r.id) + '</td><td class="num">' + r.w + '</td><td class="num">' + r.l + '</td><td class="num">' + r.pf + '</td><td class="num">' + r.pa + '</td></tr>').join('') + '</table></div>' +
     (s.region ? '<div class="card"><h3>' + esc(FNT.REGION.name) + '</h3>' + (s.regionTable ? '<table><tr><th>Seed</th><th>Team</th><th class="num">W</th><th class="num">L</th><th></th></tr>' + s.regionTable.map((r, i) => '<tr' + (i >= FNT.REGION.spots ? ' class="muted"' : '') + '><td>' + (i + 1) + '</td><td>' + nm(r.id) + '</td><td class="num">' + r.w + '</td><td class="num">' + r.l + '</td><td class="muted">' + (i < 4 && s.byes ? 'first-round bye' : i < FNT.REGION.spots ? 'in' : 'out') + '</td></tr>').join('') + '</table>' : '<p class="muted">When the regular season ends, every school in the region is ranked by record and the best ' + FNT.REGION.spots + ' make the playoffs. Schools outside this league get a season simmed for them. In this league: ' + (FNT.REGION.ids.filter(i => s.teams.includes(i)).map(i => esc((FNT.team(i) || {}).name || '')).join(', ') || 'none') + '.</p>') + '</div>' : '') +
-    '<div class="card"><h3>Season leaders</h3><table>' + (lead('pYd', 'Passing yards') + lead('rYd', 'Rushing yards') + lead('cYd', 'Receiving yards') + lead('td', 'Touchdowns') + lead('tk', 'Tackles') + lead('pick', 'Interceptions') || '<tr><td class="muted">Play or sim a game to see the leaders.</td></tr>') + '</table></div>' +
+    '<div class="card"><h3>Season leaders</h3><table>' + '<tr><td colspan="3"><button class="btn sm" onclick="FNT.ui.openStats(\'' + id + '\')">📊 Every player\'s stats</button></td></tr>' + (lead('pYd', 'Passing yards') + lead('rYd', 'Rushing yards') + lead('cYd', 'Receiving yards') + lead('td', 'Touchdowns') + lead('tk', 'Tackles') + lead('pick', 'Interceptions') || '<tr><td class="muted">Play or sim a game to see the leaders.</td></tr>') + '</table></div>' +
     '<div class="card"><h3>Schedule</h3><table>' + s.weeks.map((w, i) => '<tr><th>Wk ' + (i + 1) + '</th><td class="muted">' + w.map(g => esc((FNT.team(g.a) || {}).abbr || '?') + (g.score ? ' ' + g.score[1] : '') + ' @ ' + esc((FNT.team(g.h) || {}).abbr || '?') + (g.score ? ' ' + g.score[0] : '')).join(' &nbsp;·&nbsp; ') + '</td></tr>').join('') + '</table></div></div>';
   scr().innerHTML = html;
 }
@@ -330,7 +413,7 @@ function playerEdit(t, p) {
     '<div class="card"><div class="row"><button class="btn sm" onclick="FNT.ui.pedit(null)">◀ Roster</button><span style="flex:1"></span><span class="muted">Overall</span><span class="ovr" id="povr">' + FNT.ovr(p) + '</span></div>' +
     '<div class="row" style="margin-top:8px"><label class="f">Name<input type="text" value="' + esc(p.name) + '" onchange="FNT.ui.pset(\'name\',this.value)"></label><label class="f" style="max-width:110px">Jersey number<input type="number" min="0" max="99" value="' + p.num + '" onchange="FNT.ui.pset(\'num\',Math.max(0,Math.min(99,+this.value||0)))"></label><label class="f" style="max-width:190px">Position<select onchange="FNT.ui.pset(\'pos\',this.value)">' + FNT.POSITIONS.map(x => opt(x, FNT.POS_NAMES[x], p.pos)).join('') + '</select></label></div>' +
     '<h3 style="margin-top:14px">Stats</h3>' + FNT.STATS.map(s => '<div class="stat"><span>' + s[1] + '</span><input type="range" min="10" max="99" value="' + p.stats[s[0]] + '" oninput="FNT.ui.pstat(\'' + s[0] + '\',+this.value,this)"><b>' + p.stats[s[0]] + '</b></div>').join('') +
-    '<div style="margin-top:12px"><label class="chk"><input type="checkbox"' + (p.made ? ' checked' : '') + ' onchange="FNT.ui.pset(\'made\',this.checked)"><b>Highlight reel star</b>: record his big plays in season games for the end-of-season video</label></div>' +
+    '<div style="margin-top:12px"><label class="chk"><input type="checkbox"' + (p.made ? ' checked' : '') + ' onchange="FNT.ui.pset(\'made\',this.checked)"><b>Highlight reel star</b>: his name goes on the clip first when he shares a big play, and his 20-yard gains are recorded too</label></div>' +
     '<div style="margin-top:12px"><label class="f">Touchdown celebration<select onchange="FNT.ui.pset(\'celeb\',this.value)">' + opt('', 'A different one every time', p.celeb || '') + FNT.CELEBS.map(c => opt(c[0], c[1], p.celeb || '')).join('') + '</select></label></div>' +
     '<h3 style="margin-top:14px">Special powers</h3><div>' + FNT.POWERS.map(w => '<label class="chk" title="' + esc(w[2]) + '"><input type="checkbox"' + (p.pow && p.pow[w[0]] ? ' checked' : '') + ' onchange="FNT.ui.pset(\'pow.' + w[0] + '\',this.checked)"><b>' + w[1] + '</b>: ' + w[2] + '</label>').join('<br>') + '</div>' +
     '<div class="row" style="margin-top:10px"><button class="btn sm" onclick="FNT.ui.pfill(\'scratch\')">Start from scratch (all 40)</button><button class="btn sm" onclick="FNT.ui.pfill(\'base\')">Typical ' + p.pos + '</button><button class="btn sm" onclick="FNT.ui.pfill(\'rand\')">Roll the dice</button><button class="btn sm" onclick="FNT.ui.pfill(\'max\')">Superstar</button><button class="btn sm go" onclick="FNT.ui.pfill(\'legend\')">★ Legend (all 99, every power)</button><span style="flex:1"></span><button class="btn sm bad" onclick="FNT.ui.pfill(\'delete\')">Delete player</button></div></div></div>';
@@ -427,7 +510,7 @@ function help() {
 }
 function settings() {
   const st = S().settings;
-  scr().innerHTML = bar('Settings') + '<div class="card"><div class="row"><label class="f">Sound' + seg('sound', [['1', 'On'], ['0', 'Off']], st.sound ? '1' : '0') + '</label><label class="f">Music' + seg('music', [['1', 'On'], ['0', 'Off']], st.music !== false ? '1' : '0') + '</label><label class="f">Instant replays' + seg('replays', [['1', 'On'], ['0', 'Off']], st.replays !== false ? '1' : '0') + '</label><label class="f">Big-play moments (freeze and camera spin)' + seg('moments', [['1', 'On'], ['0', 'Off']], st.moments !== false ? '1' : '0') + '</label><label class="f">Fatigue and automatic substitutions (Classic)' + seg('fatigue', [['1', 'On'], ['0', 'Off']], st.fatigue !== false ? '1' : '0') + '</label><label class="f">Camera' + seg('camera', [['behind', 'Low and close'], ['high', 'High'], ['side', 'Sideline']], st.camera) + '</label><label class="f">Crowd in the stands' + seg('crowd3d', [['full', '3D, packed'], ['light', '3D, lighter (faster)'], ['flat', 'Flat (fastest)']], st.crowd3d || 'full') + '</label></div>' +
+  scr().innerHTML = bar('Settings') + '<div class="card"><div class="row"><label class="f">Sound' + seg('sound', [['1', 'On'], ['0', 'Off']], st.sound ? '1' : '0') + '</label><label class="f">Music' + seg('music', [['1', 'On'], ['0', 'Off']], st.music !== false ? '1' : '0') + '</label><label class="f">Instant replays' + seg('replays', [['1', 'On'], ['0', 'Off']], st.replays !== false ? '1' : '0') + '</label><label class="f">Team run-out before kickoff' + seg('intro', [['1', 'On'], ['0', 'Off']], st.intro !== false ? '1' : '0') + '</label><label class="f">Big-play moments (freeze and camera spin)' + seg('moments', [['1', 'On'], ['0', 'Off']], st.moments !== false ? '1' : '0') + '</label><label class="f">Fatigue and automatic substitutions (Classic)' + seg('fatigue', [['1', 'On'], ['0', 'Off']], st.fatigue !== false ? '1' : '0') + '</label><label class="f">Camera' + seg('camera', [['behind', 'Low and close'], ['high', 'High'], ['side', 'Sideline']], st.camera) + '</label><label class="f">Crowd in the stands' + seg('crowd3d', [['full', '3D, packed'], ['light', '3D, lighter (faster)'], ['flat', 'Flat (fastest)']], st.crowd3d || 'full') + '</label></div>' +
     '<h3 style="margin-top:18px">Your teams, players, plays and seasons</h3><p class="muted">Everything you build is saved in this browser on this computer. Save a backup file to move it to another computer or keep it safe.</p><div class="row"><button class="btn" onclick="FNT.ui.backup()">Save a backup file</button><label class="btn">Load a backup file<input type="file" accept=".json,application/json" style="display:none" onchange="FNT.ui.restore(this)"></label><button class="btn bad" onclick="FNT.ui.wipe()">Erase everything and start over</button></div></div>';
 }
 U.backup = function () { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S())], { type: 'application/json' })); a.download = 'friday-night-thunder-backup.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
