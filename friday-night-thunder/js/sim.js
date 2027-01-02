@@ -30,8 +30,9 @@ FNT.simGame = function (home, away, mode) {
     }
     if (!res) res = yards > 62 ? 'fg' : 'punt';
     let pts = 0;
-    if (res === 'td') { S.td++; pts = 6 + (R() < .55 + o.kic / 250 ? 1 : R() < .15 ? 2 : 0); }
-    else if (res === 'fg') pts = R() < .35 + o.kic / 200 ? 3 : 0;
+    const k = top(t, 'K', 1)[0], add = key => { if (k) { const e = ps(t, k); e[key] = (e[key] || 0) + 1; } };
+    if (res === 'td') { S.td++; if (R() < .55 + o.kic / 250) { pts = 7; add('xpA'); add('xpM'); } else if (R() < .5) { pts = 6; add('xpA'); } else pts = 6 + (R() < .3 ? 2 : 0); }
+    else if (res === 'fg') { add('fgA'); if (R() < .35 + o.kic / 200) { pts = 3; add('fgM'); } }
     score[t] += pts; byQ[t][q] += pts;
   }
   for (let i = 0; i < drives; i++) { const q = Math.min(3, Math.floor(i * 4 / drives)); drive(i % 2, q); drive(1 - i % 2, q); }
@@ -59,7 +60,14 @@ FNT.standings = function (s) {
 };
 FNT.recordGame = function (s, g, res) {
   g.score = res.score.slice(); g.ot = res.ot; g.sim = !!res.sim;
-  for (const p of res.players || []) { const t = s.pstats[p.id] || (s.pstats[p.id] = { id: p.id, name: p.name, team: p.team === 0 ? g.h : g.a, pos: p.pos, g: 0 }); t.g++; for (const k in p) if (typeof p[k] === 'number' && k !== 'team') t[k] = (t[k] || 0) + p[k]; }
+  /* season totals for every player, plus one short line per game so a player's game log can be shown */
+  const wk = s.playoffs ? FNT.roundName(s, s.playoffs[s.playoffs.length - 1]) : 'Week ' + (s.week + 1), log = s.glog || (s.glog = {});
+  for (const p of res.players || []) {
+    const t = s.pstats[p.id] || (s.pstats[p.id] = { id: p.id, name: p.name, team: p.team === 0 ? g.h : g.a, pos: p.pos, g: 0 }); t.g++;
+    const line = { w: wk, o: p.team === 0 ? g.a : g.h, at: p.team === 0 ? 0 : 1, r: res.score[p.team] + '-' + res.score[1 - p.team] };
+    for (const k in p) if (typeof p[k] === 'number' && k !== 'team') { t[k] = (t[k] || 0) + p[k]; if (p[k]) line[k] = p[k]; }
+    (log[p.id] || (log[p.id] = [])).push(line);
+  }
   FNT.advanceSeason(s); FNT.store();
 };
 FNT.seasonGames = function (s) { if (s.champ) return []; if (s.playoffs) return s.playoffs[s.playoffs.length - 1]; return s.weeks[s.week] || []; };

@@ -173,6 +173,62 @@ U.openSeason = id => show(seasonView, [id]);
 /* ----- the season highlight reel ----- */
 let rv = null;
 U.openReel = id => show(reelView, [id]);
+/* ---------- season stats: every player, by team, position and kind of stat ---------- */
+const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 : 0, avg = (a, b) => b ? Math.round(a / b * 10) / 10 : 0;
+const STATS = {
+  pass: { name: 'Passing', pos: ['QB'], sort: 'pYd', cols: [['pCmp', 'Cmp'], ['pAtt', 'Att'], ['pPct', 'Pct', r => pct(r.pCmp, r.pAtt)], ['pYd', 'Yds'], ['pAvg', 'Yds/G', r => avg(r.pYd, r.g)], ['pTD', 'TD'], ['int', 'Int']] },
+  rush: { name: 'Rushing', pos: ['RB', 'QB'], sort: 'rYd', cols: [['rAtt', 'Att'], ['rYd', 'Yds'], ['rAvg', 'Avg', r => avg(r.rYd, r.rAtt)], ['rPG', 'Yds/G', r => avg(r.rYd, r.g)], ['td', 'TD scored']] },
+  rec: { name: 'Receiving', pos: ['WR', 'TE', 'RB'], sort: 'cYd', cols: [['rec', 'Rec'], ['cYd', 'Yds'], ['cAvg', 'Avg', r => avg(r.cYd, r.rec)], ['cPG', 'Yds/G', r => avg(r.cYd, r.g)], ['td', 'TD scored']] },
+  def: { name: 'Defense', pos: ['DL', 'LB', 'DB'], sort: 'tk', cols: [['tk', 'Tackles'], ['sk', 'Sacks'], ['pick', 'Int'], ['bigHit', 'Big hits'], ['ff', 'Forced fum']] },
+  kick: { name: 'Kicking', pos: ['K'], sort: 'fgM', cols: [['fgM', 'FG made'], ['fgA', 'FG tried'], ['fgPct', 'FG %', r => pct(r.fgM, r.fgA)], ['xpM', 'XP made'], ['xpA', 'XP tried']] }
+};
+let sv = null;
+// one row per player: everyone on a season team's roster, plus anyone with stats who has since left
+function statRows(s) {
+  const rows = {}, blank = (id, name, team, pos, num) => ({ id, name, team, pos, num, g: 0 });
+  for (const tid of s.teams) { const t = FNT.team(tid); if (t) for (const p of t.roster) rows[p.id] = blank(p.id, p.name, tid, p.pos, p.num); }
+  for (const id in s.pstats) { const x = s.pstats[id]; rows[id] = Object.assign(rows[id] || blank(id, x.name, x.team, x.pos, ''), x, rows[id] ? { name: rows[id].name, pos: rows[id].pos } : {}); }
+  if (s.region) for (const id in s.pstats) { const x = s.pstats[id], t = FNT.team(x.team), p = t && t.roster.find(q => q.id === id); if (p) rows[id].num = p.num; }
+  return Object.values(rows);
+}
+U.openStats = id => { sv = { id, team: 'all', pos: 'all', cat: 'pass', sort: 'pYd', q: '' }; show(statsView, [id]); };
+U.sv = function (k, v) {
+  if (k === 'cat') { sv.cat = v; sv.sort = STATS[v].sort; if (sv.pos !== 'all' && !STATS[v].pos.includes(sv.pos)) sv.pos = 'all'; }
+  else if (k === 'pos') { sv.pos = v; const c = Object.keys(STATS).find(c => STATS[c].pos[0] === v) || (v === 'TE' ? 'rec' : null); if (c && v !== 'all') { sv.cat = c; sv.sort = STATS[c].sort; } }
+  else if (k === 'q') { sv.q = v; const b = $('statbody'); if (b) b.innerHTML = statTable(S().seasons.find(x => x.id === sv.id)); return; }
+  else sv[k] = v;
+  again();
+};
+function statTable(s) {
+  const C = STATS[sv.cat], val = (r, c) => c[2] ? c[2](r) : r[c[0]] || 0, sc = C.cols.find(c => c[0] === sv.sort) || C.cols[0], q = sv.q.trim().toLowerCase();
+  let rows = statRows(s).filter(r => (sv.team === 'all' || r.team === sv.team) && (sv.pos === 'all' || r.pos === sv.pos) && (!q || r.name.toLowerCase().includes(q)));
+  if (sv.team === 'all' && sv.pos === 'all' && !q) rows = rows.filter(r => C.cols.some(c => !c[2] && r[c[0]] > 0));
+  rows.sort((a, b) => val(b, sc) - val(a, sc) || b.g - a.g || a.name.localeCompare(b.name));
+  const total = rows.length; rows = rows.slice(0, 100);
+  return '<table><tr><th>#</th><th>Player</th><th>Pos</th><th>Team</th><th class="num">G</th>' + C.cols.map(c => '<th class="num" style="cursor:pointer' + (c[0] === sc[0] ? ';color:#ffc638' : '') + '" onclick="FNT.ui.sv(\'sort\',\'' + c[0] + '\')">' + c[1] + (c[0] === sc[0] ? ' ▼' : '') + '</th>').join('') + '</tr>' +
+    (rows.map((r, i) => { const t = FNT.team(r.team); return '<tr class="click" onclick="FNT.ui.openPlayerStats(\'' + s.id + '\',\'' + r.id + '\')"><td class="muted">' + (i + 1) + '</td><td>' + (r.num !== '' && r.num != null ? '<span class="muted">#' + r.num + '</span> ' : '') + '<b>' + esc(r.name) + '</b></td><td>' + esc(r.pos) + '</td><td>' + (t ? FNT.logoHTML(t, 18) + ' ' + esc(t.abbr) : '') + '</td><td class="num">' + r.g + '</td>' + C.cols.map(c => '<td class="num">' + val(r, c) + '</td>').join('') + '</tr>'; }).join('') || '<tr><td colspan="12" class="muted">No players match. Play or sim a game, or change the filters.</td></tr>') + '</table>' +
+    (total > 100 ? '<p class="muted">Showing the top 100 of ' + total + '. Pick a team or a position, or type a name, to narrow it down.</p>' : '');
+}
+function statsView(id) {
+  const s = S().seasons.find(x => x.id === id); if (!s) return U.back(); if (!sv || sv.id !== id) sv = { id, team: 'all', pos: 'all', cat: 'pass', sort: 'pYd', q: '' };
+  const teams = s.teams.map(FNT.team).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name));
+  scr().innerHTML = bar(s.name + ' · Player stats') + '<div class="card"><div class="row"><label class="f">Team<select onchange="FNT.ui.sv(\'team\',this.value)">' + opt('all', 'All teams', sv.team) + teams.map(t => opt(t.id, t.name, sv.team)).join('') + '</select></label><label class="f">Position<select onchange="FNT.ui.sv(\'pos\',this.value)">' + opt('all', 'All positions', sv.pos) + FNT.POSITIONS.map(p => opt(p, p, sv.pos)).join('') + '</select></label><label class="f">Find a player<input type="text" placeholder="Type a name" value="' + esc(sv.q) + '" oninput="FNT.ui.sv(\'q\',this.value)"></label></div>' +
+    '<div class="row" style="margin:10px 0">' + Object.keys(STATS).map(c => '<button class="btn sm' + (c === sv.cat ? ' go' : '') + '" onclick="FNT.ui.sv(\'cat\',\'' + c + '\')">' + STATS[c].name + '</button>').join('') + '</div><div id="statbody">' + statTable(s) + '</div><p class="muted">Click a column to sort by it. Click a player for every stat and the game log. Totals cover every game of this season, played or simmed.</p></div>';
+}
+U.openPlayerStats = (sid, pid) => show(playerStatsView, [sid, pid]);
+function playerStatsView(sid, pid) {
+  const s = S().seasons.find(x => x.id === sid); if (!s) return U.back();
+  const r = statRows(s).find(x => x.id === pid); if (!r) return U.back();
+  const t = FNT.team(r.team), p = t && t.roster.find(q => q.id === pid), log = (s.glog || {})[pid] || [];
+  const cats = Object.keys(STATS).filter(c => STATS[c].cols.some(x => !x[2] && r[x[0]] > 0)), show2 = cats.length ? cats : Object.keys(STATS).filter(c => STATS[c].pos.includes(r.pos)).slice(0, 1);
+  const val = (row, c) => c[2] ? c[2](row) : row[c[0]] || 0;
+  let html = bar(r.name) + '<div class="card"><div class="row" style="align-items:center;gap:14px">' + (t ? FNT.logoHTML(t, 70) : '') + '<div><h2 style="margin:0">' + (r.num !== '' && r.num != null ? '#' + r.num + ' ' : '') + esc(r.name) + '</h2><div class="muted">' + esc(r.pos) + (t ? ' · ' + esc(t.name) + ' ' + esc(t.mascot) : '') + (p ? ' · ' + FNT.ovr(p) + ' overall' : '') + ' · ' + r.g + ' game' + (r.g === 1 ? '' : 's') + ' with a stat</div></div></div>';
+  html += show2.map(c => '<h3 style="margin:14px 0 6px">' + STATS[c].name + '</h3><table><tr>' + STATS[c].cols.map(x => '<th class="num">' + x[1] + '</th>').join('') + '</tr><tr>' + STATS[c].cols.map(x => '<td class="num"><b>' + val(r, x) + '</b></td>').join('') + '</tr></table>').join('');
+  const lc = []; show2.forEach(c => STATS[c].cols.forEach(x => { if (!x[2] && !lc.find(y => y[0] === x[0])) lc.push([x[0], STATS[c].name.slice(0, 4) + ' ' + x[1]]); }));
+  html += '<h3 style="margin:14px 0 6px">Game log</h3>' + (log.length ? '<table><tr><th>Game</th><th>Opponent</th><th>Score</th>' + lc.map(x => '<th class="num">' + esc(x[1]) + '</th>').join('') + '</tr>' + log.map(g => { const o = FNT.team(g.o); return '<tr><td>' + esc(g.w) + '</td><td>' + (g.at ? 'at ' : 'vs ') + esc(o ? o.name : '?') + '</td><td>' + esc(g.r) + '</td>' + lc.map(x => '<td class="num">' + (g[x[0]] || 0) + '</td>').join('') + '</tr>'; }).join('') + '</table>' : '<p class="muted">No game lines yet.</p>') +
+    (r.g > log.length ? '<p class="muted">' + (r.g - log.length) + ' earlier game' + (r.g - log.length === 1 ? ' was' : 's were') + ' played before game logs were kept. Those games are in the totals above but have no line of their own.</p>' : '') + '</div>';
+  scr().innerHTML = html;
+}
 function reelView(id) {
   const s = S().seasons.find(x => x.id === id); if (!s) return U.back();
   scr().innerHTML = bar(s.name + ' · Highlight Reel') + '<div class="card" id="reelbox"><p class="muted">Loading the clips…</p></div>';
@@ -222,13 +278,13 @@ function seasonView(id) {
   const gi = g => s.playoffs ? 'p' + s.playoffs[s.playoffs.length - 1].indexOf(g) : 'w' + s.weeks[s.week].indexOf(g);
   const gameRow = g => '<tr><td>' + nm(g.a) + '</td><td class="num"><b>' + (g.score ? g.score[1] : '') + '</b></td><td style="text-align:center" class="muted">at</td><td>' + nm(g.h) + '</td><td class="num"><b>' + (g.score ? g.score[0] : '') + '</b></td><td class="num">' + (g.score ? '<span class="muted">Final' + (g.ot ? ' (OT)' : '') + '</span>' : '<button class="btn sm go" onclick="FNT.ui.sg(\'' + id + '\',\'play\',\'' + gi(g) + '\')">Play</button> <button class="btn sm" onclick="FNT.ui.sg(\'' + id + '\',\'sim\',\'' + gi(g) + '\')">Sim</button>') + '</td></tr>';
   const lead = (k, lab) => { const p = Object.values(s.pstats).filter(x => x[k] > 0).sort((a, b) => b[k] - a[k]).slice(0, 3); return p.length ? '<tr><th colspan="3">' + lab + '</th></tr>' + p.map(x => '<tr><td>' + esc(x.name) + '</td><td class="muted">' + esc((FNT.team(x.team) || {}).abbr || '') + '</td><td class="num">' + x[k] + '</td></tr>').join('') : ''; };
-  let html = bar(s.name, '<button class="btn sm' + (s.champ ? ' go' : '') + '" onclick="FNT.ui.openReel(\'' + id + '\')">🎬 Highlight reel</button>' + (s.champ ? '' : '<button class="btn sm" onclick="FNT.ui.sg(\'' + id + '\',\'week\')">Sim ' + (s.playoffs ? 'this round' : 'this week') + '</button><button class="btn sm" onclick="FNT.ui.sg(\'' + id + '\',\'all\')">Sim the rest</button>'));
+  let html = bar(s.name, '<button class="btn sm" onclick="FNT.ui.openStats(\'' + id + '\')">📊 Player stats</button><button class="btn sm' + (s.champ ? ' go' : '') + '" onclick="FNT.ui.openReel(\'' + id + '\')">🎬 Highlight reel</button>' + (s.champ ? '' : '<button class="btn sm" onclick="FNT.ui.sg(\'' + id + '\',\'week\')">Sim ' + (s.playoffs ? 'this round' : 'this week') + '</button><button class="btn sm" onclick="FNT.ui.sg(\'' + id + '\',\'all\')">Sim the rest</button>'));
   if (s.champ) { const c = FNT.team(s.champ); html += '<div class="card champ" style="text-align:center;margin-bottom:12px"><div class="ovr" style="font-size:54px">🏆 ' + (s.region ? FNT.REGION.short + ' Champions' : s.state ? 'State Champions' : 'Champions') + '</div>' + (c ? FNT.logoHTML(c, 110) + '<h2>' + esc(c.name) + ' ' + esc(c.mascot) + '</h2>' : '') + '</div>'; }
   html += '<div class="grid g2"><div class="card"><h3>' + (s.champ ? 'Final games' : s.playoffs ? FNT.roundName(s, games) : 'Week ' + (s.week + 1) + ' of ' + s.weeks.length) + '</h3><table>' + (s.champ ? (s.playoffs || [s.weeks[s.weeks.length - 1]]).slice(-1)[0] : games).map(gameRow).join('') + '</table>' +
     (s.playoffs ? s.playoffs.slice(0, s.champ ? -1 : -1).reverse().map(rd => '<h3 style="margin-top:12px">' + FNT.roundName(s, rd) + '</h3><table>' + rd.map(gameRow).join('') + '</table>').join('') : '') + '</div>' +
     '<div class="card"><h3>Standings</h3><table><tr><th>#</th><th>Team</th><th class="num">W</th><th class="num">L</th><th class="num">PF</th><th class="num">PA</th></tr>' + st.map((r, i) => '<tr><td>' + (i + 1) + '</td><td>' + nm(r.id) + '</td><td class="num">' + r.w + '</td><td class="num">' + r.l + '</td><td class="num">' + r.pf + '</td><td class="num">' + r.pa + '</td></tr>').join('') + '</table></div>' +
     (s.region ? '<div class="card"><h3>' + esc(FNT.REGION.name) + '</h3>' + (s.regionTable ? '<table><tr><th>Seed</th><th>Team</th><th class="num">W</th><th class="num">L</th><th></th></tr>' + s.regionTable.map((r, i) => '<tr' + (i >= FNT.REGION.spots ? ' class="muted"' : '') + '><td>' + (i + 1) + '</td><td>' + nm(r.id) + '</td><td class="num">' + r.w + '</td><td class="num">' + r.l + '</td><td class="muted">' + (i < 4 && s.byes ? 'first-round bye' : i < FNT.REGION.spots ? 'in' : 'out') + '</td></tr>').join('') + '</table>' : '<p class="muted">When the regular season ends, every school in the region is ranked by record and the best ' + FNT.REGION.spots + ' make the playoffs. Schools outside this league get a season simmed for them. In this league: ' + (FNT.REGION.ids.filter(i => s.teams.includes(i)).map(i => esc((FNT.team(i) || {}).name || '')).join(', ') || 'none') + '.</p>') + '</div>' : '') +
-    '<div class="card"><h3>Season leaders</h3><table>' + (lead('pYd', 'Passing yards') + lead('rYd', 'Rushing yards') + lead('cYd', 'Receiving yards') + lead('td', 'Touchdowns') + lead('tk', 'Tackles') + lead('pick', 'Interceptions') || '<tr><td class="muted">Play or sim a game to see the leaders.</td></tr>') + '</table></div>' +
+    '<div class="card"><h3>Season leaders</h3><table>' + '<tr><td colspan="3"><button class="btn sm" onclick="FNT.ui.openStats(\'' + id + '\')">📊 Every player\'s stats</button></td></tr>' + (lead('pYd', 'Passing yards') + lead('rYd', 'Rushing yards') + lead('cYd', 'Receiving yards') + lead('td', 'Touchdowns') + lead('tk', 'Tackles') + lead('pick', 'Interceptions') || '<tr><td class="muted">Play or sim a game to see the leaders.</td></tr>') + '</table></div>' +
     '<div class="card"><h3>Schedule</h3><table>' + s.weeks.map((w, i) => '<tr><th>Wk ' + (i + 1) + '</th><td class="muted">' + w.map(g => esc((FNT.team(g.a) || {}).abbr || '?') + (g.score ? ' ' + g.score[1] : '') + ' @ ' + esc((FNT.team(g.h) || {}).abbr || '?') + (g.score ? ' ' + g.score[0] : '')).join(' &nbsp;·&nbsp; ') + '</td></tr>').join('') + '</table></div></div>';
   scr().innerHTML = html;
 }

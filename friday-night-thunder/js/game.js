@@ -668,7 +668,8 @@ function fairCatch(pl) { if (G.fair || G.ball.state !== 'kick' || G.ball.kind ==
 function kickLands() {
   const b = G.ball, kt = b.kickTeam, rt = 1 - kt, d = dirOf(kt);
   if (b.kind === 'fg') {
-    b.state = 'dead'; const pat = G.pat;
+    b.state = 'dead'; const pat = G.pat, kd = G.teams[kt].team.roster.filter(p => p.pos === 'K').sort((x, y) => y.stats.kic - x.stats.kic)[0];
+    if (kd) { const e = ps({ d: kd, team: kt }), a = pat ? 'xpA' : 'fgA', m = pat ? 'xpM' : 'fgM'; e[a] = (e[a] || 0) + 1; if (b.good) e[m] = (e[m] || 0) + 1; }
     if (b.good) { G.teams[kt].score += pat ? 1 : 3; G.teams[kt].byQ[Math.min(3, G.quarter - 1)] += pat ? 1 : 3; FNT.sfx('cheer'); say(pat ? 'EXTRA POINT IS GOOD' : "IT'S GOOD!", pat ? '' : Math.round(b.need + 10) + ' yard field goal', 2); G.result = { type: 'score', team: kt }; }
     else { say('NO GOOD', '', 1.8); FNT.sfx('whistle'); G.result = pat ? { type: 'score', team: kt } : { type: 'missfg', team: kt }; }
     G.pat = false; G.phase = 'dead'; G.phaseT = 0; G.deadLen = 2.2; FNT.view.score(); return;
