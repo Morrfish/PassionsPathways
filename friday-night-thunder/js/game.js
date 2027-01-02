@@ -26,6 +26,8 @@ const TUNE = FNT.TUNE = {
   option: { read: 3.3, reach: 9, shown: .35 },    // the computer pitches when a free defender is within `read` yards; a pitch needs the back within `reach`
   powers: { tank: .45 },      // a Hard to Tackle player: every tackle try on him is this much as likely to work
   yard: { speed: 1.14, charge: 1.6, bigHit: .5, leap: .9, reach: 2.6 },      // leap: seconds in the air after jumping off a wall, car or fence; reach: how close to the wall you must be      // Backyard: everyone is faster, the Thunder meter fills faster, and half of all hard tackles are big hits
+  truck: { secs: .6, base: .6, perStr: 90, cool: 1.1 },      /* truck: how long the lowered shoulder lasts; the chance to run a tackler over is base, plus the strength difference / perStr */
+  flip: { secs: .9, slow: .45 },      /* a turnover: the game runs at this speed for this long while the camera swings around the new runner */
   juke: { secs: .35, slide: 6 },      // a juke lasts this long and slides the runner sideways at this many yards a second (about two yards in all)
   moment: { len: 2.3, gap: 16 },      // a big-play moment freezes the game this long while the camera circles; at least `gap` seconds of play between two
   fair: { near: 10, late: 1.0 },   // the computer waves for a fair catch when a tackler will be within `near` yards as the ball comes down (Classic only)
@@ -279,7 +281,7 @@ function optionAI(q) {
   const wide = Math.abs(q.x - G.ballX) > 4.5; go(q, q.x + G.opt * (wide ? 3 : 6), q.z + d * (wide ? 6 : 2.5));      // a few steps toward the edge, then downhill at the line
 }
 /* big-play moments: the game freezes, the camera swings all the way around the player, and big words fill the screen */
-const SHOUTS = { leap: ['AIR MAIL!', 'SKY WALKER!', 'UP AND OVER!'], hit: ['BOOM!', 'LIGHTS OUT!', 'DE-CLEATED!', 'WHAT A HIT!'], sack: ['SACKED!', 'GET DOWN!'], pick: ['PICKED OFF!', 'THIEF!'], bomb: ['BOMB!', 'DEEP STRIKE!'], house: ['TO THE HOUSE!', 'SEE YA!', 'GONE!'], juke: ['ANKLE BREAKER!', 'SHAKE AND BAKE!'], spin: ['SPIN CYCLE!'], stiff: ['STIFF ARM!', 'GET OFF ME!'] };
+const SHOUTS = { truck: ['TRUCKED!', 'PANCAKE!', 'FREIGHT TRAIN!', 'RUN HIM OVER!'], leap: ['AIR MAIL!', 'SKY WALKER!', 'UP AND OVER!'], hit: ['BOOM!', 'LIGHTS OUT!', 'DE-CLEATED!', 'WHAT A HIT!'], sack: ['SACKED!', 'GET DOWN!'], pick: ['PICKED OFF!', 'THIEF!'], bomb: ['BOMB!', 'DEEP STRIKE!'], house: ['TO THE HOUSE!', 'SEE YA!', 'GONE!'], juke: ['ANKLE BREAKER!', 'SHAKE AND BAKE!'], spin: ['SPIN CYCLE!'], stiff: ['STIFF ARM!', 'GET OFF ME!'] };
 function showcase(pl, kind, small) {
   if (FNT.save.settings.moments === false || G.show || G.rp || !pl || G.t < (G.nextShow || 0)) return false;
   const l = SHOUTS[kind]; G.moments = (G.moments || 0) + 1; G.nextShow = G.t + TUNE.moment.gap;
@@ -292,12 +294,19 @@ function showStep(dt) {
 /* Backyard fields with a wall or fence: nobody goes out of bounds there, and a runner next to it can jump off it (or off a parked car) over the tacklers */
 const nearWall = pl => G.wall && ((G.wall[0] && pl.x < -HALF_W + TUNE.yard.reach) || (G.wall[1] && pl.x > HALF_W - TUNE.yard.reach));
 function leap(pl) { const side = pl.x < 0 ? -1 : 1; pl.state = 'hurdle'; pl.stT = TUNE.yard.leap; pl.animT = 0; pl.leap = TUNE.yard.leap; pl.moveCool = 1.6; pl.vx = -side * 6; pl.vz += dirOf(pl.team) * 4; G.leaps = (G.leaps || 0) + 1; FNT.sfx('whoosh'); FNT.view.pop(pl.x, pl.z, 'OFF THE ' + FNT.yardSpot(G.o.stadium, pl.x, pl.z) + '!'); }
+/* truck: lower the shoulder and run through the tackler in front of you. Strength against strength; the loser of the collision ends up on his back */
+function truck(pl) { pl.state = 'truck'; pl.stT = TUNE.truck.secs; pl.animT = 0; pl.moveCool = TUNE.truck.cool; FNT.sfx('whoosh'); if (pl.ctrl) FNT.view.pop(pl.x, pl.z, 'TRUCK'); }
+function truckOver(df, car) {
+  const a = Math.atan2(df.x - car.x, df.z - car.z); df.state = 'down'; df.stT = 1.6; df.downAnim = 'flatten'; df.animT = 0; df.vx = Math.sin(a) * 7; df.vz = Math.cos(a) * 7; df.slide = .3; df.cool = TUNE.tackle.missCool;
+  car.vx *= .88; car.vz *= .88; car.helpT = TUNE.tackle.helpT; G.shake = .35; G.trucks = (G.trucks || 0) + 1; G.dbg.miss++; FNT.sfx('bighit'); FNT.view.spark(df.x, df.z); FNT.view.pop(car.x, car.z, 'TRUCKED!'); thunder(car.team, 6);
+  if (car.ctrl) FNT.rumble(FNT.device(car.ctrl.dev), 1, 250); showcase(car, 'truck', car.d.name + ' runs over ' + df.d.name);
+}
 function juke(pl, jx, jz) { const side = (jx * Math.cos(pl.face) - jz * Math.sin(pl.face)) >= 0 ? 1 : -1; jukeGo(pl, Math.cos(pl.face) * side, -Math.sin(pl.face) * side); FNT.view.pop(pl.x, pl.z, 'JUKE'); }
 // the juke itself: a hard sideways jump of about two yards (TUNE.juke) while tacklers reaching for him mostly miss
 function jukeGo(pl, ux, uz) { pl.jukeT = TUNE.juke.secs; pl.jukeX = ux; pl.jukeZ = uz; pl.vx += ux * 4; pl.vz += uz * 4; pl.moveCool = .8; G.jukes = (G.jukes || 0) + 1; FNT.sfx('whoosh'); }
 function giveBall(pl, how) {
   const b = G.ball; G.players.forEach(p => p.hasBall = false); pl.hasBall = true; b.carrier = pl; b.state = 'held';
-  if (how === 'int' || how === 'fumble') { const prev = how === 'int' ? G.offAtSnap : b.last; if (pl.team !== prev) G.teams[prev].stats.to++; G.changed = pl.team !== G.offAtSnap; }
+  if (how === 'int' || how === 'fumble') { const prev = how === 'int' ? G.offAtSnap : b.last; if (pl.team !== prev) { G.teams[prev].stats.to++; G.flip = { t: 0, len: TUNE.flip.secs, pl, dir: dirOf(pl.team) }; G.flips = (G.flips || 0) + 1; } G.changed = pl.team !== G.offAtSnap; }
   if (!pl.ctrl) { const T = G.teams[pl.team]; if (T.humans.length) { const h = (G.thrower && G.thrower.team === pl.team && T.humans.find(x => x.pl === pl)) || T.humans[0]; take(h, pl); } }
 }
 
@@ -319,6 +328,7 @@ function tryTackle(df, car, kind) {
   if (kind === 'dive') p += .04; if (kind === 'hit') p += .26;
   if (df.pow.hammer) p += .2;
   if (car.state === 'spin') p -= .5; if (car.jukeT > 0) p -= .32;
+  if (car.state === 'truck') { const fx = Math.sin(car.face), fz = Math.cos(car.face); if (fx * (df.x - car.x) + fz * (df.z - car.z) > -.2 && R() < clamp(TUNE.truck.base + (car.st.str - df.st.str) / TUNE.truck.perStr - (kind === 'hit' ? .2 : 0) + (car.pow.tank ? .2 : 0), .2, .92)) { truckOver(df, car); return; } }
   if (car.state === 'stiff') { const fx = Math.sin(car.face), fz = Math.cos(car.face), dx = df.x - car.x, dz = df.z - car.z; if (fx * dx + fz * dz > -.2) p -= .34; }
   if (car === G.qb && !G.passed && car.z * dirOf(car.team) < G.los * dirOf(car.team)) p += .15;
   p = clamp(p, .08, .97); if (car.pow.tank) p *= TUNE.powers.tank; G.dbg.last = df.d.name + ' on ' + car.d.name + ': ' + kind + ', ' + why + ', ' + Math.round(p * 100) + '%';
@@ -415,7 +425,7 @@ function carrierAI(pl) {
   pl.lane = best; pl.wantX = Math.sin(best); pl.wantZ = Math.cos(best) * d;
   const [o, od] = near(pl, 1 - pl.team, x => !x.eng);
   if (G.wall && o && od < 3.6 && pl.state === 'norm' && (pl.moveCool || 0) <= 0 && nearWall(pl) && R() < 5 * (G.dt || .03)) leap(pl);      // by the wall with a tackler closing: up and over
-  if (o && od < 2.3 && pl.state === 'norm' && (pl.moveCool || 0) <= 0 && R() < (1.5 + pl.st.agi / 30) * (G.dt || .03)) { const m = R(); pl.moveCool = 1.6; if (nearWall(pl) && m < .6) leap(pl); else if (m < .4) jukeGo(pl, o.x > pl.x ? -.5 : .5, 0); /* the computer's juke is a shorter step, so scoring stays where it was */ else if (m < .7) { pl.state = 'spin'; pl.stT = .45; pl.animT = 0; } else { pl.state = 'stiff'; pl.stT = .6; pl.animT = 0; } }
+  if (o && od < 2.3 && pl.state === 'norm' && (pl.moveCool || 0) <= 0 && R() < (1.5 + pl.st.agi / 30) * (G.dt || .03)) { const m = R(); pl.moveCool = 1.6; if (nearWall(pl) && m < .6) leap(pl); else if (m < .4) jukeGo(pl, o.x > pl.x ? -.5 : .5, 0); /* the computer's juke is a shorter step, so scoring stays where it was */ else if (m < .7) { pl.state = 'spin'; pl.stT = .45; pl.animT = 0; } else if (m < .92 || pl.st.str < 70) { pl.state = 'stiff'; pl.stT = .6; pl.animT = 0; } else truck(pl); }
 }
 function blockAI(pl, protect, downfield) {
   if (pl.blockCool > 0) { go(pl, protect.x, protect.z + dirOf(pl.team) * 2, .5); return; }
@@ -545,7 +555,7 @@ function human(h, dt) {
     else if (dv.hit.y) { if (nearWall(pl)) leap(pl); else { pl.state = 'hurdle'; pl.stT = .55; pl.animT = 0; pl.moveCool = 1.1; } }
     else if (dv.hit.x) { pl.state = 'dive'; pl.stT = .45; pl.animT = 0; pl.lunge = [Math.sin(pl.face), Math.cos(pl.face)]; pl.ballDive = true; FNT.sfx('whoosh'); }
     else if (dv.hit.lb) juke(pl, -rx, -rz); else if (dv.hit.rb) juke(pl, rx, rz);      // juke: LB cuts left on the screen, RB cuts right
-    else if (dv.flick) juke(pl, rx * dv.flick[0] + fx * -dv.flick[1], rz * dv.flick[0] + fz * -dv.flick[1]);
+    else if (dv.flick) { if ((!dv.flick[0] && !dv.flick[1]) || -dv.flick[1] > Math.abs(dv.flick[0])) truck(pl); else juke(pl, rx * dv.flick[0] + fx * -dv.flick[1], rz * dv.flick[0] + fz * -dv.flick[1]); }      // right stick: up = truck, sideways = juke
     return;
   }
   // without the ball
@@ -565,7 +575,7 @@ function movePlayers(dt) {
     pl.cool -= dt; pl.immune -= dt; pl.blockCool -= dt; pl.jukeT -= dt; pl.animT += dt; pl.hitCool = (pl.hitCool || 0) - dt; pl.moveCool = (pl.moveCool || 0) - dt; if (pl.leap > 0) pl.leap -= dt;
     if (pl.state !== 'norm' && pl.state !== 'engaged' && pl.state !== 'blocking') { pl.stT -= dt; if (pl.stT <= 0) { if (pl.state === 'down') { pl.state = 'getup'; pl.stT = .55; pl.animT = 0; } else { if (pl.state === 'dive' || (pl.state === 'hitstick' && !pl.hitDone)) { pl.state = 'down'; pl.stT = .8; pl.downAnim = 'facedown'; pl.animT = 0; if (pl.ballDive && pl === b.carrier && live) { pl.ballDive = false; endPlay('tackle', pl, ''); } } else pl.state = 'norm'; } } }
     let ax = 0, az = 0, top = pl.maxV;
-    if (pl.state === 'norm' || pl.state === 'spin' || pl.state === 'stiff' || pl.state === 'hurdle' || pl.state === 'jump' || pl.state === 'throw') {
+    if (pl.state === 'norm' || pl.state === 'truck' || pl.state === 'spin' || pl.state === 'stiff' || pl.state === 'hurdle' || pl.state === 'jump' || pl.state === 'throw') {
       if (!pl.ctrl && (live || G.phase === 'dead')) { if (live) { if ((pl.thinkT = (pl.thinkT || 0) - dt) <= 0 || pl === b.carrier) { think(pl); pl.thinkT = .05; } } else { pl.wantX = pl.wantZ = 0; } }
       else if (!pl.ctrl) pl.wantX = pl.wantZ = 0;
       if (pl.turboOn && pl.ctrl) top *= 1.2; if (pl === b.carrier) top *= (pl.catchSlow = (pl.catchSlow || 0) - dt) > 0 ? .55 : .94;  if (pl.state === 'throw') top *= .3; if (pl.state === 'stiff') top *= .92; if (pl.state === 'jump') top *= .5;
@@ -906,6 +916,7 @@ FNT.tick = function (dt) {
   if (G.rp) { replayStep(dt); return; }
   if (G.show) { showStep(dt); return; }
   if (G.slow > 0) { G.slow -= dt; dt *= .3; }
+  if (G.flip) { G.flip.t += dt; if (G.flip.t >= G.flip.len) G.flip = null; else dt *= TUNE.flip.slow; }      // turnover: a beat of slow motion while the camera swings around
   G.t += dt; G.phaseT += dt; if (G.msg && (G.msg.t -= dt) <= 0) { G.msg = null; FNT.view.banner(null); }
   G.shake = Math.max(0, G.shake - dt);
   switch (G.phase) {
