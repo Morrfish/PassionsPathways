@@ -27,6 +27,7 @@ const TUNE = FNT.TUNE = {
   powers: { tank: .45 },      // a Hard to Tackle player: every tackle try on him is this much as likely to work
   yard: { speed: 1.14, charge: 1.6, bigHit: .5, leap: .9, reach: 2.6 },      // leap: seconds in the air after jumping off a wall, car or fence; reach: how close to the wall you must be      // Backyard: everyone is faster, the Thunder meter fills faster, and half of all hard tackles are big hits
   truck: { secs: .6, base: .6, perStr: 90, cool: 1.1 },      /* truck: how long the lowered shoulder lasts; the chance to run a tackler over is base, plus the strength difference / perStr */
+  intro: { secs: 8 },        /* the run-out before kickoff: the home team comes out of the tunnel (A skips it) */
   celeb: { secs: 5.5 },      /* the touchdown cutscene: the camera stays on the scorer's celebration this long, then the replay plays */
   flip: { secs: .9, slow: .45 },      /* a turnover: the game runs at this speed for this long while the camera swings around the new runner */
   juke: { secs: .35, slide: 6 },      // a juke lasts this long and slides the runner sideways at this many yards a second (about two yards in all)
@@ -69,6 +70,8 @@ FNT.startMatch = function (o) {
   if (o.practice) {                      // practice: no kickoff, no clock, no score. One play from one spot, over and over
     G.practice = { side: o.practice.side === 'def' ? 'def' : 'off', spot: o.practice.spot || 30, cur: { off: 0, def: 0 } };
     practiceNext(); say('PRACTICE', 'Pick a play. It comes back to this spot every time.', 2.4);
+  } else if (!yard && !o.noIntro && FNT.save.settings.intro !== false) {      // the run-out: the home team comes out of the tunnel, then the kickoff
+    G.phase = 'intro'; G.phaseT = 0; FNT.view.intro(true); say('', G.teams[0].team.name + ' ' + G.teams[0].team.mascot + ' take the field!  ·  A: skip', 4); FNT.sfx('cheer'); FNT.sfx('crowd');
   } else {
     say('KICKOFF', G.teams[0].team.name + ' vs ' + G.teams[1].team.name, 2.2);
     setupKickoff(1);
@@ -924,6 +927,7 @@ FNT.tick = function (dt) {
   G.t += dt; G.phaseT += dt; if (G.msg && (G.msg.t -= dt) <= 0) { G.msg = null; FNT.view.banner(null); }
   G.shake = Math.max(0, G.shake - dt);
   switch (G.phase) {
+    case 'intro': if (G.phaseT > TUNE.intro.secs || (G.phaseT > .8 && G.humans.some(h => { const dv = FNT.device(h.dev); return dv && dv.hit.a; }))) { FNT.view.intro(false); say('KICKOFF', G.teams[0].team.name + ' vs ' + G.teams[1].team.name, 2.2); setupKickoff(1); } break;
     case 'meter': updMeter(dt); movePlayers(dt); break;
     case 'huddle': updHuddle(dt); break;
     case 'presnap': {

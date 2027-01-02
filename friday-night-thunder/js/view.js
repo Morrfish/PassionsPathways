@@ -124,6 +124,7 @@ V.showStadium = function (st, home, away) {
   paint(null); const mine = V.fieldJob = {}; FNT.logoImage(home, im => { if (V.fieldJob === mine) paint(im); });
 };
 V.clear = function () {
+  if (intro) V.intro(false);
   holders.forEach(h => scene.remove(h.g)); holders = []; models = {}; coaches.forEach(c => scene.remove(c)); coaches = []; sparks.forEach(s => scene.remove(s)); sparks = [];
 };
 V.end = function () { V.moment(null); $('hud').classList.add('hide'); $('menus').classList.remove('hide'); V.clear(); G = null; };
@@ -187,6 +188,35 @@ function lively(dt) {
     e.m.t += dt; FNT.pose(e.m, a, e.m.t, 0, dt || .016);
   }
 }
+/* ----- the run-out: before kickoff the home team charges out of an inflatable tunnel, between two lines of cheerleaders,
+   through smoke, while the visitors jog on from their sideline ----- */
+let intro = null;
+const TUN = { x: -15, z: -62.5 };
+V.intro = function (on) {
+  if (intro) { intro.things.forEach(o => scene.remove(o)); extras.forEach(e => { if (e.kind === 'cheer') { e.m.root.position.set(e.x, 0, e.z); e.m.root.rotation.y = e.face; } }); intro = null; }
+  if (!on || !G || !R) return;
+  const home = G.teams[0].team, away = G.teams[1].team, things = [], col = h => new T.Color(h).convertSRGBToLinear(), put = o => { scene.add(o); things.push(o); return o; };
+  const c2 = FNT.lum(home.colors[1]) < .12 && FNT.lum(home.colors[0]) < .12 ? '#ffffff' : home.colors[1], mats = [new T.MeshLambertMaterial({ color: col(home.colors[0]) }), new T.MeshLambertMaterial({ color: col(c2) })];
+  const tun = new T.Group(); for (let i = 0; i < 8; i++) { const a = new T.Mesh(new T.TorusGeometry(3.1, .66, 10, 22, Math.PI), mats[i % 2]); a.position.z = -i * 1.2; tun.add(a); }
+  const back = new T.Mesh(new T.CircleGeometry(3.1, 22, 0, Math.PI), new T.MeshBasicMaterial({ color: 0x05070d })); back.position.z = -8.4; tun.add(back);
+  const tex = new T.CanvasTexture(FNT.badge(home, 256)); tex.encoding = T.sRGBEncoding; const sign = new T.Mesh(new T.PlaneGeometry(2.8, 2.8), new T.MeshBasicMaterial({ map: tex, transparent: true })); sign.position.set(0, 5.3, .2); tun.add(sign);
+  tun.position.set(TUN.x, 0, TUN.z); put(tun);
+  const puffs = [], pg = new T.SphereGeometry(1, 8, 6); for (let i = 0; i < 16; i++) { const m = put(new T.Mesh(pg, new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .4, depthWrite: false }))); m.userData = { o: i / 16, sx: (i * 7 % 11) / 11 - .5 }; puffs.push(m); }
+  const run = [], add = (team, p, t0, from, to, sp) => { const m = FNT.makePlayer(looks[team], p); m.t = 0; m.root.position.set(from[0], 0, from[1]); put(m.root); run.push({ m, t0, from, to, sp, len: Math.hypot(to[0] - from[0], to[1] - from[1]) }); };
+  home.roster.slice(0, 14).forEach((p, k) => add(0, p, .7 + k * .24, [TUN.x + (k % 2 ? .9 : -.9), TUN.z - 5], [TUN.x + 1 + (k % 5) * 2.6 - (k % 2) * 1.2, TUN.z + 33 + Math.floor(k / 5) * 2.6], 10.5));
+  away.roster.slice(0, 12).forEach((p, k) => add(1, p, 1.2 + k * .2, [29.5, 12 + k * 1.5], [9 + (k % 4) * 2.4, 14 + Math.floor(k / 4) * 2.6], 6.5));
+  let j = 0; extras.forEach(e => { if (e.kind === 'cheer' && e.team === 0) { const left = j % 2 === 0; e.m.root.position.set(TUN.x + (left ? -4.3 : 4.3), 0, TUN.z + 3.5 + Math.floor(j / 2) * 3.4); e.m.root.rotation.y = left ? Math.PI / 2 : -Math.PI / 2; j++; } });
+  intro = { things, run, puffs }; V.cheerFor(0, 9); V.cheerFor(1, 2); camSnap = true;
+};
+function introStep(dt) {
+  const t = G.phaseT;
+  for (const r of intro.run) {
+    const k = Math.max(0, Math.min(1, (t - r.t0) * r.sp / r.len)), m = r.m; m.t += dt;
+    m.root.position.set(r.from[0] + (r.to[0] - r.from[0]) * k, 0, r.from[1] + (r.to[1] - r.from[1]) * k); m.root.rotation.y = Math.atan2(r.to[0] - r.from[0], r.to[1] - r.from[1]);
+    m.root.visible = t > r.t0 - .05 || r.sp < 8; FNT.pose(m, k >= 1 ? (r.sp > 8 ? 'celebrate' : 'idle') : k > 0 ? 'run' : 'idle', m.t, k > 0 && k < 1 ? r.sp : 0, dt || .016);
+  }
+  intro.puffs.forEach(p => { const l = (t * .45 + p.userData.o) % 1; p.position.set(TUN.x + p.userData.sx * 7.5, .4 + l * 2.2, TUN.z + 1.5 + l * 5); p.scale.setScalar(.8 + l * 1.6); p.material.opacity = .26 * (1 - l) * Math.max(0, Math.min(1, (7 - t) / 2)); });
+}
 V.debug = () => ({ cam, scene, R });
 V.cheerFor = function (team, secs) { hype[team] = Math.max(hype[team], secs || 3); };
 // a picture of a team's helmet for the menus. dir 1 = facing right, -1 = facing left. cb can be called twice (again once the logo has loaded)
@@ -243,6 +273,11 @@ function camera(dt) {
     if (!f && V.flipTo) { if (!side && G.phase === 'live') { camDir = V.flipTo; camSnap = true; } V.flipTo = 0; } }
   if (G.show) { const k = G.show.t / G.show.len, a = k * Math.PI * 2 + (camDir > 0 ? Math.PI : 0), r = 7.5 - Math.sin(k * Math.PI) * 2; cam.position.set(G.show.x + Math.sin(a) * r, 2.4 + Math.sin(k * Math.PI) * 1.2, G.show.z + Math.cos(a) * r); lookNow.set(G.show.x, 1.3, G.show.z); }   // big-play moment: one full circle around the player
   if (V.yardSides) { V.yardSides[0].visible = cam.position.x > -27.6; V.yardSides[1].visible = cam.position.x < 27.6; }      // never look through the back of a building
+  // the run-out: first from the grass in front of the tunnel as they burst out, then up and to the side as they cross the field
+  if (intro && G.phase === 'intro') { const t = G.phaseT; introStep(dt);
+    if (t < 3.4) { cam.position.set(TUN.x + 3 - t * .5, 1.3 + t * .3, TUN.z + 17 + t * 2.4); lookNow.set(TUN.x, 2.2, TUN.z + 1 + t * 1.6); }
+    else { const k = Math.min(1, (t - 3.4) / 4.4); cam.position.set(TUN.x + 19 - k * 5, 6.5 + k * 2.5, TUN.z + 16 + k * 16); lookNow.set(TUN.x + 5, 1.5, TUN.z + 20 + k * 12); }
+    camSnap = true; }
   cam.lookAt(lookNow); camSnap = false;
   // goal posts and the big scoreboard turn see-through when they would be in the way: when the camera is behind or beside one,
   // and (fainter) when the play is right in front of one, except on a field goal or extra point, when the kicker needs to see the posts

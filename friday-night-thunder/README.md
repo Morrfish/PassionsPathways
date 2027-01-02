@@ -118,6 +118,10 @@ The hit stick fires once per push: the right stick has to come back near the mid
 
 **Player stats.** The season screen has a "Player stats" button: every player on every team, filtered by team and position, sorted by any column (passing, rushing, receiving, defense, kicking), with a search box. Click a player for all of his numbers and a game-by-game log. Totals cover every game of the season, played or simmed.
 
+**Run-out.** Before kickoff the home team charges out of an inflatable tunnel in its colors, through smoke and between two lines of cheerleaders, while the visitors jog on from their sideline. Press A to skip it, or turn it off in Settings. Backyard and practice games skip it.
+
+**Highlight reels.** Big plays by any player in a season game you play are recorded. On the season's Highlight reel screen, tick the clips you want or pick one player for a reel of just his plays. The video opens with the school's logo, has the game's music on it, and downloads as an MP4 (a WebM only where the browser cannot record MP4).
+
 Not built yet: Ohio's running-clock (point differential) rule.
 
 Checks: `node tests/hitstick-check.js` feeds a pretend controller through the input code. `node tests/replay-check.js` plays the same game with and without replays and confirms the result is identical. `node tests/calls-check.js` confirms play calling is varied and repeatable from a seed. `node tests/movement-check.js` (needs a local web server at the repo root) confirms movement is the same at 30, 60 and 120 frames a second. Add `?debug=1` to the page address for a small panel showing player state, the last tackle and the plays called, and `?seed=123` to replay the same dice.

@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
   const p = await b.newPage(); await p.goto((process.argv[2] || 'http://localhost:8765') + '/friday-night-thunder/'); await p.waitForTimeout(2500);
   const out = await p.evaluate(() => {
     FNT.view.draw = () => {}; const T = FNT.save.teams, rows = [];
-    FNT.startMatch({ home: T[0], away: T[1], mode: 'classic', quarter: 4, humans: [], seed: 5, onEnd: () => {} });
+    FNT.startMatch({ noIntro: true, home: T[0], away: T[1], mode: 'classic', quarter: 4, humans: [], seed: 5, onEnd: () => {} });
     const G = FNT.G(), pl = G.players[0]; G.players.length = 1; pl.ctrl = {};
     for (const [name, st] of [['slow lineman', { spd: 48, str: 85, agi: 45 }], ['average', { spd: 70, str: 65, agi: 65 }], ['fast back', { spd: 92, str: 60, agi: 92 }]]) for (const fps of [30, 60, 120]) {
       Object.assign(pl.d.stats, st); FNT.dev.effStats(pl); const dt = 1 / fps; pl.x = 0; pl.z = 0; pl.vx = pl.vz = 0; pl.state = 'norm'; pl.wantX = 0; pl.wantZ = 1;
