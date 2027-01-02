@@ -54,13 +54,54 @@ V.begin = function (g) {
   looks = [FNT.makeLook(home, 'home'), FNT.makeLook(away, 'away')];
   V.showStadium(G.o.stadium || FNT.stadiumOf(home), home, away);
   (V.posts || []).forEach((p, i) => p.traverse(o => { if (o.isMesh && o.material.name === 'PostPad') { o.material = o.material.clone(); o.material.name = 'PostPad'; o.material.color.set(i ? away.colors[0] : home.colors[0]).convertSRGBToLinear(); } }));
-  [home, away].forEach((t, i) => { const n = Math.min(4, Math.max(1, (t.coaches || []).length)); for (let k = 0; k < n; k++) { const c = FNT.makeCoach(t); c.position.set((i ? 1 : -1) * 30.5, 0, -12 + k * 8); c.rotation.y = i ? -Math.PI / 2 : Math.PI / 2; scene.add(c); coaches.push(c); } });
+  [home, away].forEach((t, i) => { if (G.wall && G.wall[i]) return; const n = Math.min(4, Math.max(1, (t.coaches || []).length)); for (let k = 0; k < n; k++) { const c = FNT.makeCoach(t); c.position.set((i ? 1 : -1) * 30.5, 0, -12 + k * 8); c.rotation.y = i ? -Math.PI / 2 : Math.PI / 2; scene.add(c); coaches.push(c); } });
   $('hud').classList.remove('hide'); $('menus').classList.add('hide'); V.score(); V.banner(null); V.meter(null); V.huddle(null); V.patChoice(false); V.pause(false);
   $('turbo').innerHTML = G.humans.map(h => '<div class="tb" style="--c:' + h.color + '"><b>P' + (h.idx + 1) + '</b><i><u id="tb' + h.idx + '"></u></i></div>').join('');
   camSnap = true; lastScore = [0, 0]; hype = [0, 0]; sadT = [0, 0]; V.fades = null;
 };
 /* ----- the stadium: time of day, colors and which parts are there, all from a stadium description ----- */
 const TOD = { night: { sky: 0x0a1326, dark: .42, hemi: .95, sun: .33 }, dusk: { sky: 0x4a3a66, dark: .68, hemi: 1.0, sun: .42 }, day: { sky: 0x86bdf0, dark: 1, hemi: 1.12, sun: .5 } };
+/* the Backyard fields: cones and a house; a school with a bus; an alley of brick buildings, parked cars and dumpsters; a fenced blacktop court */
+function buildYard(st) {
+  const kind = st.yard || null; if (V.yardKind === kind) return; V.yardKind = kind;
+  if (V.yardProps) { scene.remove(V.yardProps); V.yardProps.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); V.yardProps = V.yardSides = null; }
+  if (!kind) return;
+  const g = V.yardProps = new T.Group(), L = new T.Group(), Rt = new T.Group(); V.yardSides = [L, Rt]; g.add(L, Rt); const dim = (TOD[st.time] || TOD.day).dark, side = x => x < 0 ? L : Rt;
+  const mat = (c, o) => { const m = new T.MeshLambertMaterial(Object.assign({ color: c }, o)); m.color.multiplyScalar(dim); return m; };
+  const box = (par, w, h, d, c, x, y, z, o) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), c.isMaterial ? c : mat(c, o)); m.position.set(x, y, z); par.add(m); return m; };
+  // a wall of bricks with rows of windows, some lit
+  const wallTex = (base, cols, rows, lit) => { const c = document.createElement('canvas'); c.width = c.height = 256; const q = c.getContext('2d'); q.fillStyle = base; q.fillRect(0, 0, 256, 256);
+    q.strokeStyle = 'rgba(0,0,0,.18)'; q.lineWidth = 1; for (let y = 0; y < 256; y += 8) { q.beginPath(); q.moveTo(0, y); q.lineTo(256, y); q.stroke(); for (let x = (y / 8 % 2) * 8; x < 256; x += 16) { q.beginPath(); q.moveTo(x, y); q.lineTo(x, y + 8); q.stroke(); } }
+    const cw = 256 / cols, rh = 256 / rows; for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) { q.fillStyle = lit && (r * 7 + k * 13) % 5 < 2 ? '#ffd98a' : '#243245'; q.fillRect(k * cw + cw * .25, r * rh + rh * .22, cw * .5, rh * .5); q.strokeStyle = '#e8e2d2'; q.lineWidth = 3; q.strokeRect(k * cw + cw * .25, r * rh + rh * .22, cw * .5, rh * .5); }
+    const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; return t; };
+  const building = (par, x0, x1, z0, z1, h, base, lit) => box(par, Math.abs(x1 - x0), h, z1 - z0, new T.MeshLambertMaterial({ map: wallTex(base, Math.max(2, Math.round((z1 - z0) / 5)), Math.max(2, Math.round(h / 3.4)), lit), color: new T.Color(0xffffff).multiplyScalar(dim) }), (x0 + x1) / 2, h / 2, (z0 + z1) / 2);
+  // chain link: wire drawn on a see-through picture
+  const linkTex = (rx, ry) => { const c = document.createElement('canvas'); c.width = c.height = 64; const q = c.getContext('2d'); q.strokeStyle = '#c9ced6'; q.lineWidth = 3; q.beginPath(); q.moveTo(0, 0); q.lineTo(64, 64); q.moveTo(64, 0); q.lineTo(0, 64); q.moveTo(-32, 32); q.lineTo(32, 96); q.moveTo(32, -32); q.lineTo(96, 32); q.moveTo(32, 96); q.lineTo(96, 32); q.moveTo(-32, 32); q.lineTo(32, -32); q.stroke(); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); return t; };
+  const fence = (par, x0, z0, x1, z1, h) => { const len = Math.hypot(x1 - x0, z1 - z0), m = new T.Mesh(new T.PlaneGeometry(len, h), new T.MeshBasicMaterial({ map: linkTex(len / .9, h / .9), transparent: true, alphaTest: .35, side: T.DoubleSide })); m.position.set((x0 + x1) / 2, h / 2, (z0 + z1) / 2); m.rotation.y = Math.atan2(z1 - z0, x1 - x0) * -1; par.add(m);
+    for (let k = 0; k <= len; k += 8) box(par, .18, h + .2, .18, 0x8b9099, x0 + (x1 - x0) * k / len, (h + .2) / 2, z0 + (z1 - z0) * k / len); box(par, Math.abs(x1 - x0) + .18, .14, Math.abs(z1 - z0) + .18, 0x8b9099, (x0 + x1) / 2, h, (z0 + z1) / 2); };
+  const cones = () => { const cg = new T.ConeGeometry(.45, 1.1, 10), cm = mat(0xff6a00); for (const x of [-26.67, 26.67]) for (const z of [-60, -50, 50, 60]) { const m = new T.Mesh(cg, cm); m.position.set(x, .55, z); g.add(m); } };
+  const X = 28.4;      // parked things sit here, just past the sideline
+  for (const p of st.props || []) { const par = side(p.side), x = p.side * X;
+    if (p.t === 'car') { box(par, 1.9, .85, p.len, p.c, x, .75, p.z); box(par, 1.7, .7, p.len * .5, 0x1c2733, x, 1.5, p.z - .2); for (const dz of [-1.5, 1.5]) box(par, 2, .7, .8, 0x111111, x, .35, p.z + dz); box(par, 1.5, .18, .1, 0xfff2b0, x, .85, p.z + p.len / 2, { emissive: 0x554400 }); }
+    else if (p.t === 'dumpster') { box(par, 1.8, 1.5, p.len, 0x2f6b45, x, .75, p.z); box(par, 1.9, .12, p.len + .1, 0x1f3f2c, x, 1.56, p.z); }
+    else if (p.t === 'bus') { box(par, 2, 2.3, p.len, 0xf2b90f, x, 1.55, p.z); box(par, 2.04, .7, p.len * .86, 0x1c2733, x, 2.05, p.z); box(par, 2.06, .16, p.len, 0x111111, x, 1.2, p.z); for (const dz of [-3.6, 3.6]) box(par, 2.1, .9, 1.1, 0x111111, x, .45, p.z + dz); } }
+  if (kind === 'yard') { cones(); const wall = box(g, 16, 7, 10, 0xd9c9a3, -48, 3.5, 12), roof = new T.Mesh(new T.ConeGeometry(12.5, 5, 4), mat(0x7a3b2e)); roof.position.set(-48, 9.5, 12); roof.rotation.y = Math.PI / 4; roof.scale.set(1, 1, .72); g.add(roof); box(g, .3, 4, 2, 0x5a3a22, -39.9, 2, 12); }
+  if (kind === 'school') { cones(); building(L, -46, -29.5, -48, 48, 9.5, '#9c4a36', false); box(L, .3, 3.6, 5, 0x3a4b63, -29.4, 1.8, 0); box(L, 1.2, .5, 9, 0xd7d2c4, -29.2, 9.7, 0);
+    for (const z of [-6, -2]) { box(Rt, .15, 3.4, .15, 0x6b7280, 34, 1.7, z); } box(Rt, .15, .15, 4.2, 0x6b7280, 34, 3.4, -4); for (const z of [-5, -3]) { box(Rt, .05, 2.2, .05, 0x222222, 34, 2.2, z); box(Rt, .6, .08, .5, 0xc0392b, 34, 1.1, z); }      // a swing set
+    box(Rt, .16, 11, .16, 0xd0d4da, 33, 5.5, 20); box(Rt, .05, 1.3, 2.1, 0xc0392b, 33, 10.2, 21.1); }      // and a flagpole
+  if (kind === 'alley') {
+    const cols = ['#8a4636', '#6e5a4b', '#7d3f33', '#5f6470', '#94553c', '#6b4a3f']; let k = 0;
+    for (const sx of [-1, 1]) for (let z = -78; z < 78; k++) { const len = 18 + (k * 7) % 12, h = 10 + (k * 5) % 8; building(side(sx), sx * 29.5, sx * 44, z, z + len - .3, h, cols[k % cols.length], true); z += len; }
+    building(g, -30, 30, 88, 100, 14, '#6e5a4b', true); building(g, -30, 30, -100, -88, 12, '#8a4636', true);
+    for (const sx of [-1, 1]) for (const z of [-46, -2, 42]) { box(side(sx), .2, 6.5, .2, 0x3a3f47, sx * 29.1, 3.25, z); box(side(sx), 1.4, .15, .2, 0x3a3f47, sx * 28.5, 6.4, z); const bulb = new T.Mesh(new T.SphereGeometry(.28, 8, 6), new T.MeshBasicMaterial({ color: 0xffe2a0 })); bulb.position.set(sx * 27.9, 6.2, z); side(sx).add(bulb); }
+    fence(g, -29.4, 66, 29.4, 66, 4.5); fence(g, -29.4, -66, 29.4, -66, 4.5); }
+  if (kind === 'court') {
+    fence(L, -28.3, -64, -28.3, 64, 5); fence(Rt, 28.3, -64, 28.3, 64, 5); fence(g, -28.3, 64, 28.3, 64, 5); fence(g, -28.3, -64, 28.3, -64, 5);
+    for (const sz of [-1, 1]) for (const x of [-15, 15]) { box(g, .3, 4.2, .3, 0x30343b, x, 2.1, sz * 62.6); box(g, .25, .25, 1.4, 0x30343b, x, 4, sz * 62); box(g, 2.6, 1.7, .1, 0xf3f4f6, x, 4.2, sz * 61.3); const rim = new T.Mesh(new T.TorusGeometry(.38, .05, 6, 14), mat(0xe8590c)); rim.rotation.x = Math.PI / 2; rim.position.set(x, 3.7, sz * 60.8); g.add(rim); }
+    const cols = ['#8a6a55', '#7a7f8a', '#9a5a44', '#6e6a62']; let k = 0; for (const sx of [-1, 1]) for (let z = -90; z < 90; k++) { const len = 26 + (k * 7) % 14; building(side(sx), sx * 40, sx * 56, z, z + len - 1.5, 11 + (k * 5) % 9, cols[k % 4], false); z += len; }
+    for (const sx of [-1, 1]) for (const z of [-20, 20]) { box(side(sx), 1, .12, 5, 0x8a6a3a, sx * 30.4, .75, z); box(side(sx), .9, .7, .2, 0x4b5563, sx * 30.4, .35, z - 2); box(side(sx), .9, .7, .2, 0x4b5563, sx * 30.4, .35, z + 2); } }
+  scene.add(g);
+}
 V.applyStadium = function (st, home, away) {
   st = st || FNT.defaultStadium(); if (!scene) return; const t = TOD[st.time] || TOD.night, sm = V.stadiumMats || {};
   scene.background.setHex(t.sky); scene.fog.color.setHex(t.sky); V.hemi.intensity = t.hemi; V.suns.forEach((l, i) => l.intensity = t.sun * (i ? .25 : 2.5)); V.hemi.intensity = t.hemi * .27; V.stars.visible = st.time === 'night' || !st.time;
@@ -74,12 +115,7 @@ V.applyStadium = function (st, home, away) {
   if (!stadium) return;
   const vis = { Track: st.track, Fence: st.fence, BleachersAway: st.awayStands, CrowdAway: flat && st.awayStands && st.crowd === 'full', CrowdHome: flat && st.crowd !== 'none', PressBox: st.pressBox, Lights: st.lights, Scoreboard: st.scoreboard, ScoreScreen: st.scoreboard, FieldHouse: st.fieldHouse, Trees: st.trees };
   stadium.children.forEach(c => { if (c.name in vis) c.visible = vis[c.name] !== false; else if (c.name === 'BleachersHome' || c.name === 'Benches') c.visible = !st.yard; });
-  // the Backyard: cones at the corners of the end zones and a house past the fence
-  if (st.yard && !V.yardProps) { const g = V.yardProps = new T.Group(), cone = new T.ConeGeometry(.45, 1.1, 10), cm = new T.MeshLambertMaterial({ color: 0xff6a00 });
-    for (const x of [-26.67, 26.67]) for (const z of [-60, -50, 50, 60]) { const m = new T.Mesh(cone, cm); m.position.set(x, .55, z); g.add(m); }
-    const wall = new T.Mesh(new T.BoxGeometry(16, 7, 10), new T.MeshLambertMaterial({ color: 0xd9c9a3 })), roof = new T.Mesh(new T.ConeGeometry(12.5, 5, 4), new T.MeshLambertMaterial({ color: 0x7a3b2e })), door = new T.Mesh(new T.BoxGeometry(2, 4, .3), new T.MeshLambertMaterial({ color: 0x5a3a22 }));
-    wall.position.set(-48, 3.5, 12); roof.position.set(-48, 9.5, 12); roof.rotation.y = Math.PI / 4; roof.scale.set(1, 1, .72); door.position.set(-39.9, 2, 12); door.rotation.y = Math.PI / 2; g.add(wall, roof, door); scene.add(g); }
-  if (V.yardProps) V.yardProps.visible = !!st.yard;
+  buildYard(st); if (sm.Ground && st.ground) sm.Ground.color.set(st.ground).multiplyScalar(t.dark);
 };
 // dress the stadium and paint the field for these teams (also used by the stadium editor, behind the menus)
 V.showStadium = function (st, home, away) {
@@ -194,7 +230,9 @@ function camera(dt) {
   if (G.phase === 'final' || G.phase === 'pat') { const a = G.t * .25; camPos.set(focus.x + Math.sin(a) * 26, 12, focus.z + Math.cos(a) * 26); look.set(focus.x, 1.5, focus.z); }
   const s = camSnap || G.phase === 'final' ? 1 : 1 - Math.exp(-dt * 5); cam.position.lerp(camPos, s); lookNow.lerp(look, camSnap ? 1 : 1 - Math.exp(-dt * 7));
   if (G.shake > 0) { cam.position.x += (Math.random() - .5) * G.shake * 1.6; cam.position.y += (Math.random() - .5) * G.shake * 1.6; }
+  { const sc = G.scorer; if (sc && !G.show && !G.rp && G.phase === 'dead' && G.result && G.result.type === 'td' && sc.state === 'celeb') { const a = sc.face + Math.sin(G.phaseT * .9) * .5; cam.position.set(sc.x + Math.sin(a) * 6.5, 2.7, sc.z + Math.cos(a) * 6.5); lookNow.set(sc.x, 2.1, sc.z); camSnap = true; } }   // touchdown: the camera comes around in front of the scorer for his celebration
   if (G.show) { const k = G.show.t / G.show.len, a = k * Math.PI * 2 + (camDir > 0 ? Math.PI : 0), r = 7.5 - Math.sin(k * Math.PI) * 2; cam.position.set(G.show.x + Math.sin(a) * r, 2.4 + Math.sin(k * Math.PI) * 1.2, G.show.z + Math.cos(a) * r); lookNow.set(G.show.x, 1.3, G.show.z); }   // big-play moment: one full circle around the player
+  if (V.yardSides) { V.yardSides[0].visible = cam.position.x > -27.6; V.yardSides[1].visible = cam.position.x < 27.6; }      // never look through the back of a building
   cam.lookAt(lookNow); camSnap = false;
   // goal posts and the big scoreboard turn see-through when they would be in the way: when the camera is behind or beside one,
   // and (fainter) when the play is right in front of one, except on a field goal or extra point, when the kicker needs to see the posts
@@ -219,16 +257,18 @@ V.draw = function (g, dt) {
     // what you see eases toward where the player really is: small bumps and shoves do not show as jitter
     { const p = h.g.position, far = Math.abs(pl.x - p.x) + Math.abs(pl.z - p.z) > 2.5 || !h.seen || !dt, k = far ? 1 : 1 - Math.exp(-dt * 22); p.x += (pl.x - p.x) * k; p.z += (pl.z - p.z) * k; p.y = 0;
       let df = pl.face - (h.face === undefined || far ? pl.face : h.face); while (df > Math.PI) df -= 6.2832; while (df < -Math.PI) df += 6.2832; h.face = (h.face === undefined || far ? pl.face : h.face) + df * (far ? 1 : 1 - Math.exp(-dt * 16)); h.seen = true; }
-    m.root.rotation.y = h.face + pl.spinA;
+    m.root.rotation.y = h.face + pl.spinA; m.root.position.y = pl.leap > 0 ? Math.sin((1 - pl.leap / FNT.TUNE.yard.leap) * Math.PI) * 2.6 : 0;
     const sp = Math.hypot(pl.vx, pl.vz); let a;
     switch (pl.state) {
       case 'down': a = pl.downAnim || 'down'; break; case 'getup': a = 'getup'; break; case 'dive': a = 'dive'; break; case 'hitstick': a = 'hitstick'; break; case 'stumble': a = 'stumble'; break;
-      case 'jump': a = 'jump'; break; case 'spin': a = 'spin'; break; case 'hurdle': a = 'hurdle'; break; case 'stiff': a = 'stiff'; break; case 'throw': a = 'throw'; break; case 'kick': a = 'kick'; break; case 'celeb': a = 'celebrate'; break;
+      case 'jump': a = 'jump'; break; case 'spin': a = 'spin'; break; case 'hurdle': a = 'hurdle'; break; case 'stiff': a = 'stiff'; break; case 'throw': a = 'throw'; break; case 'kick': a = 'kick'; break; case 'celeb': a = pl.celebA || 'celebrate'; break;
       case 'engaged': case 'blocking': a = 'block'; break;
       default: a = sp > .9 ? (pl.hasBall ? 'carry' : 'run') : G.phase === 'presnap' || G.phase === 'meter' ? pl.stance : (b.state === 'air' && b.target === pl && b.dur - b.t < .4 ? 'catch' : pl.hasBall ? 'idle' : live ? 'ready' : 'idle');
     }
+    if (pl.jukeT > 0 && pl.state === 'norm' && pl.jukeX != null) a = (pl.jukeX * Math.cos(h.face) - pl.jukeZ * Math.sin(h.face)) >= 0 ? 'jukeR' : 'jukeL';
+    if (a === 'c_spin') m.root.rotation.y += m.t * 9;
     if (a !== pl.anim) { pl.anim = a; if (pl.state === 'norm') pl.animT = 0; }
-    m.t += dt; m.ph = (m.ph || 0) + dt * (7 + sp * 1.5); FNT.pose(m, a, a === 'run' || a === 'carry' ? m.ph : a === 'idle' || a === 'block' || a === 'stumble' || a === 'celebrate' || a === 'stiff' ? m.t : pl.animT, sp, dt || .016);
+    m.t += dt; m.ph = (m.ph || 0) + dt * (7 + sp * 1.5); FNT.pose(m, a, a === 'run' || a === 'carry' ? m.ph : a === 'idle' || a === 'block' || a === 'stumble' || a === 'celebrate' || a === 'stiff' ? m.t : a === 'jukeL' || a === 'jukeR' ? FNT.TUNE.juke.secs - pl.jukeT : pl.animT, sp, dt || .016);
     const hu = pl.ctrl; h.ring.visible = !!hu; if (hu) h.ring.material.color.set(hu.color);
     const showBtn = pl.btn && (G.phase === 'presnap' || live && !G.passed && !G.handed && G.playKind === 'pass' && !G.crossed && G.ball.carrier === G.qb) && G.teams[pl.team].humans.length && G.playKind === 'pass';
     const big = FNT.clamp(Math.hypot(cam.position.x - pl.x, cam.position.y - 3.5, cam.position.z - pl.z) / 20, .42, 3) * (G.pull && G.phase === 'presnap' ? 1.3 : 1);      // labels stay about the same size on screen, near or far

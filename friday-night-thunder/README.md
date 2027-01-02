@@ -91,6 +91,15 @@ The hit stick fires once per push: the right stick has to come back near the mid
 - **Backyard mode** (`mode: 'backyard'`, `G.yard`): arcade rules on a worn yard field (`FNT.backyard()` stadium, `st.yard` in `FNT.drawField`).
   7-on-7, 30 yards for a first down, no flags, no substitutions, late hits, faster players, more big hits and a quicker Thunder meter (`TUNE.yard`).
   The rule set follows the well-known late-90s arcade football style; names, art and teams are this game's own.
+- **Backyard fields** (`FNT.YARDS` in `js/data.js`, picked on Play Now; season games use the home team's): The Backyard, School Yard,
+  The Alleyway and The Cage (a fenced blacktop court). `walls: [left, right]` turns a sideline into a wall or fence: nobody goes out of
+  bounds there (`G.wall`), and a runner next to it presses Y to jump off the wall, a parked car, a dumpster or the bus (`leap()`, `TUNE.yard`).
+  Nobody can tackle him in the air. `buildYard()` in `js/view.js` makes the buildings, cars and fences; `FNT.drawField` paints the ground.
+- **Juke animation:** `jukeGo()` slides the runner about two yards sideways (`TUNE.juke`) and the `jukeL` / `jukeR` poses lean the whole body into the cut.
+- **Touchdown celebrations** (`FNT.CELEBS`, poses `c_*` in `js/models.js`): fifteen of them. Each player can be given one in the player editor;
+  otherwise the scorer does a different one each time. A person on the scoring team changes it with A, B, X, Y, LB or RB. The camera comes around in front of the scorer.
+- **Highlights:** in season games a 20-yard catch, throw or run by a highlight-reel star is replayed and recorded too (`BIG PLAY`), along with
+  touchdowns (scorer and passer), interceptions, sacks and big hits.
 - **Big-play moments** (`showcase()` in `js/game.js`, `TUNE.moment`): on a big hit, sack, interception, long bomb, long touchdown or a broken
   tackle after a juke, spin or stiff arm, the game freezes, the camera circles the player once and big words fill the screen. A skips it.
   Settings can turn it off. It never changes the result of a game. `node tests/backyard-check.js` checks both.

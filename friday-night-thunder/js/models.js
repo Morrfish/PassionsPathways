@@ -207,6 +207,22 @@ function target(anim, t, sp, o) {
     case 'stiff': { const f = t * 12; o.thL = -s(f) * .9; o.thR = s(f) * .9; o.shL = Math.max(0, c(f) * 1.2 + .2); o.shR = Math.max(0, -c(f) * 1.2 + .2); o.uaL = -1.5; o.uaLz = -.5; o.faL = -.05; o.uaR = -.35; o.faR = -1.9; o.lean = .2; break; }
     case 'hurdle': o.y = .75 * Math.sin(Math.min(1, t / .55) * Math.PI); o.thL = -1.5; o.shL = .5; o.thR = .9; o.shR = 1.3; o.uaR = -.35; o.faR = -1.9; o.uaL = -1.2; o.lean = .3; break;
     case 'kick': { const k = Math.min(1, t / .3); o.thR = .9 - k * 2.5; o.shR = .9 * (1 - k); o.thL = .15; o.uaL = -1.2; o.uaLz = -.8; o.uaR = .5; o.lean = -.15; break; }
+    // juke: plant the outside foot, drop the hips and throw the whole body the other way
+    case 'jukeL': case 'jukeR': { const d = anim === 'jukeR' ? 1 : -1, k = Math.sin(Math.min(1, t / .35) * Math.PI); o.hips = -.2 * k; o.roll = -d * .55 * k; o.twist = d * .5 * k; o.lean = .3; o.head = -.15;
+      o.uaLz = -.9 * k; o.uaRz = .9 * k; o.uaL = o.uaR = -.5; o.faL = o.faR = -.9; if (d > 0) { o.thL = -.25; o.shL = .2; o.thR = -1.0 * k; o.shR = 1.3 * k; } else { o.thR = -.25; o.shR = .2; o.thL = -1.0 * k; o.shL = 1.3 * k; } break; }
+    /* the touchdown celebrations (FNT.CELEBS in data.js) */
+    case 'c_spike': { const k = (t % 1.6) / 1.6, up = k < .45; o.uaR = up ? -3.0 : -.2; o.faR = up ? -.2 : -.1; o.uaRz = .2; o.lean = up ? -.15 : .55; o.hips = up ? 0 : -.12; o.thL = o.thR = up ? 0 : -.5; o.shL = o.shR = up ? 0 : .8; o.uaL = -.3; o.faL = -.6; o.y = up ? .15 * s(k / .45 * Math.PI) : 0; break; }
+    case 'c_flex': { const q = s(t * 5); o.uaL = o.uaR = -1.55; o.uaLz = -1.3; o.uaRz = 1.3; o.faL = o.faR = -2.1 + q * .2; o.lean = -.12; o.twist = s(t * 2.2) * .4; o.hips = -.06; o.thL = o.thR = -.25; o.shL = o.shR = .4; break; }
+    case 'c_salute': { o.uaR = -2.1; o.uaRz = .75; o.faR = -2.1; o.uaL = .05; o.faL = -.1; o.lean = -.05; o.head = .08; o.y = 0; break; }
+    case 'c_bow': { const k = .5 - .5 * Math.cos(t * 3); o.lean = 1.25 * k; o.head = .3 * k; o.uaR = -.4; o.faR = -1.5; o.uaL = .5 * k; o.uaLz = -.5 * k; o.thL = o.thR = -.15 * k; break; }
+    case 'c_pushup': { const q = .5 + .5 * s(t * 6); o.tilt = 1.45; o.y = -.5 + q * .18; o.uaL = o.uaR = -1.5; o.uaLz = -.35; o.uaRz = .35; o.faL = o.faR = -1.5 + q * 1.3; o.head = -.5; break; }
+    case 'c_robot': { const st = Math.floor(t * 3) % 4; o.uaL = st % 2 ? -1.55 : 0; o.faL = st % 2 ? 0 : -1.55; o.uaR = st % 2 ? 0 : -1.55; o.faR = st % 2 ? -1.55 : 0; o.twist = (st < 2 ? 1 : -1) * .45; o.head = (st % 2 ? 1 : -1) * .2; o.hips = -.05; break; }
+    case 'c_chicken': { const q = s(t * 12); o.uaL = o.uaR = -.3; o.uaLz = -1.0 - q * .45; o.uaRz = 1.0 + q * .45; o.faL = o.faR = -2.3; o.hips = -.16; o.thL = o.thR = -.6; o.shL = o.shR = .9; o.lean = .25; o.head = s(t * 12) * .25; o.y = Math.abs(s(t * 6)) * .08; break; }
+    case 'c_point': { o.uaR = -3.05; o.uaRz = .1; o.faR = -.05; o.uaL = -.2; o.faL = -.3; o.lean = -.2; o.head = .35; o.hips = -.28; o.thL = -1.3; o.shL = 1.5; o.thR = .1; o.shR = 1.5; break; }
+    case 'c_statue': { o.uaL = -1.5; o.uaLz = -.25; o.faL = -.1; o.uaR = -.9; o.faR = -1.9; o.thR = -1.1; o.shR = 1.3; o.lean = .15; o.twist = -.3; o.y = .03; break; }
+    case 'c_guitar': { const q = s(t * 14); o.uaL = -1.2; o.uaLz = -.8; o.faL = -.7; o.uaR = -.5; o.faR = -1.3 + q * .45; o.lean = -.3; o.hips = -.1; o.thL = -.5; o.shL = .6; o.thR = .2; o.shR = .3; o.head = s(t * 7) * .35; o.twist = .25; break; }
+    case 'c_spin': { o.uaL = o.uaR = -1.5; o.uaLz = -1.5; o.uaRz = 1.5; o.faL = o.faR = -.1; o.y = .1 + Math.abs(s(t * 5)) * .12; o.thL = -.3; o.shL = .5; break; }
+    case 'c_worm': { const q = s(t * 7); o.tilt = 1.45; o.y = -.45 + Math.max(0, q) * .3; o.lean = -.35 * q; o.uaL = o.uaR = -2.6; o.faL = o.faR = -.3; o.thL = o.thR = .35 * q; o.shL = o.shR = .5 + .4 * q; break; }
     case 'celebrate': { const f = t * 9; o.uaL = -2.9 + s(f) * .25; o.uaR = -2.9 - s(f) * .25; o.uaLz = -.3; o.uaRz = .3; o.faL = o.faR = -.3; o.y = Math.abs(s(f * .8)) * .35; o.thL = -Math.max(0, s(f * .8)) * .6; o.shL = Math.max(0, s(f * .8)) * .9; break; }
     case 'cheer': { const f = t * 10; o.uaL = -2.75 + s(f) * .22; o.uaR = -2.75 - s(f) * .22; o.uaLz = -.45; o.uaRz = .45; o.faL = o.faR = -.2; o.y = Math.abs(s(t * 6)) * .28; o.thL = o.thR = -Math.abs(s(t * 6)) * .25; o.shL = o.shR = Math.abs(s(t * 6)) * .5; break; }
     case 'pom': { const f = t * 3.2, q = s(f); o.uaL = -1.5 - q * 1.2; o.uaR = -1.5 + q * 1.2; o.uaLz = -.35; o.uaRz = .35; o.faL = -.35 - Math.max(0, -q) * .9; o.faR = -.35 - Math.max(0, q) * .9; o.twist = q * .18; o.y = Math.abs(s(f)) * .07; o.thL = -Math.max(0, q) * .35; o.shL = Math.max(0, q) * .6; o.thR = -Math.max(0, -q) * .35; o.shR = Math.max(0, -q) * .6; break; }
@@ -223,7 +239,7 @@ FNT.pose = function (m, anim, animT, speed, dt) {
   const n = m.n; if (!n.Hips) return;
   const o = target(anim, animT, speed || 0, tmp), k = Math.min(1, dt * (anim === 'flatten' || anim === 'throw' || anim === 'kick' ? 30 : 14)), c = m.cur;
   for (const key in Z) c[key] = (c[key] === undefined ? o[key] : c[key] + (o[key] - c[key]) * k);
-  n.Hips.position.y = m.hipY + c.hips; m.body.rotation.x = c.tilt; m.body.position.y = c.y + (Math.abs(c.tilt) > .2 ? Math.abs(Math.sin(c.tilt)) * .3 : 0);
+  n.Hips.position.y = m.hipY + c.hips; m.body.rotation.x = c.tilt; m.body.rotation.z = c.roll; m.body.position.y = c.y + (Math.abs(c.tilt) > .2 ? Math.abs(Math.sin(c.tilt)) * .3 : 0);
   // a body that is leaning over or lying down is measured and set on the grass, so nobody sinks into the field
   if (Math.abs(c.tilt) > .25 || c.y < -.04 || c.hips < -.02) {
     m.root.updateWorldMatrix(true, true); box.setFromObject(m.body); const base = m.root.getWorldPosition(v3).y, low = box.min.y - base, sy = m.root.scale.y || 1;
@@ -244,7 +260,35 @@ FNT.drawField = function (home, away, homeLogo, st) {
   if (A.grass) { g.fillStyle = g.createPattern(A.grass, 'repeat'); g.fillRect(0, 0, W, H); } else { g.fillStyle = '#2f7a34'; g.fillRect(0, 0, W, H); }
   if (st.turfOn) { g.globalAlpha = .82; g.fillStyle = st.turf; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
   if (st.stripes !== false) for (let i = 0; i < 20; i++) if (i % 2) { g.fillStyle = 'rgba(0,0,0,.09)'; g.fillRect(0, (10 + i * 5) * PX, W, 5 * PX); }
+  if (st.yard === 'alley' || st.yard === 'court') {
+    // blacktop: an alley with spray-painted lines, or basketball courts with football lines taped over them
+    let sd = st.yard === 'alley' ? 11 : 23; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647, alley = st.yard === 'alley';
+    g.fillStyle = alley ? '#3a3c41' : '#4d5157'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 2600; i++) { g.fillStyle = rnd() < .5 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.09)'; g.fillRect(rnd() * W, rnd() * H, 2 + rnd() * 5, 2 + rnd() * 5); }
+    for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(0,0,0,' + (.08 + rnd() * .12) + ')'; g.beginPath(); g.ellipse(rnd() * W, rnd() * H, 30 + rnd() * 110, 20 + rnd() * 70, rnd() * 3, 0, 7); g.fill(); }
+    g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 2; for (let i = 0; i < 30; i++) { let x = rnd() * W, y = rnd() * H; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 9; k++) { x += (rnd() - .5) * 90; y += (rnd() - .3) * 70; g.lineTo(x, y); } g.stroke(); }
+    if (alley) {
+      for (let i = 0; i < 9; i++) { const x = rnd() * W, y = 14 * PX + rnd() * 92 * PX, gr = g.createRadialGradient(x, y, 4, x, y, 70); gr.addColorStop(0, 'rgba(120,150,190,.45)'); gr.addColorStop(1, 'rgba(120,150,190,0)'); g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, 80, 46, rnd() * 3, 0, 7); g.fill(); }      // puddles
+      for (const [mx, my] of [[.3, 25], [.68, 58], [.4, 93]]) { g.fillStyle = '#26282c'; g.beginPath(); g.arc(mx * W, my * PX, 26, 0, 7); g.fill(); g.strokeStyle = '#55585e'; g.lineWidth = 4; g.stroke(); g.lineWidth = 2; for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(mx * W - 20, my * PX + k * 8); g.lineTo(mx * W + 20, my * PX + k * 8); g.stroke(); } }      // manhole covers
+    } else {
+      // two basketball courts end to end, painted under the football lines
+      g.fillStyle = 'rgba(40,110,80,.5)'; g.fillRect(3 * PX, 12 * PX, W - 6 * PX, 96 * PX); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 6;
+      for (const y0 of [12, 60]) { const y1 = y0 + 48, cx = W / 2; g.strokeRect(3 * PX, y0 * PX, W - 6 * PX, 48 * PX); g.beginPath(); g.moveTo(3 * PX, (y0 + 24) * PX); g.lineTo(W - 3 * PX, (y0 + 24) * PX); g.stroke(); g.beginPath(); g.arc(cx, (y0 + 24) * PX, 4 * PX, 0, 7); g.stroke();
+        for (const [ye, dir] of [[y0, 1], [y1, -1]]) { g.fillStyle = 'rgba(170,60,40,.55)'; g.fillRect(cx - 4 * PX, Math.min(ye, ye + dir * 12) * PX, 8 * PX, 12 * PX); g.strokeRect(cx - 4 * PX, Math.min(ye, ye + dir * 12) * PX, 8 * PX, 12 * PX); g.beginPath(); g.arc(cx, (ye + dir * 12) * PX, 4 * PX, dir > 0 ? 0 : Math.PI, dir > 0 ? Math.PI : 2 * Math.PI); g.stroke(); g.beginPath(); g.arc(cx, (ye + dir * 2) * PX, 17 * PX, dir > 0 ? 0 : Math.PI, dir > 0 ? Math.PI : 2 * Math.PI); g.stroke(); } }
+    }
+    // the football field on top: yellow paint, a line every ten yards, painted end zones
+    const col = alley ? 'rgba(255,214,58,.9)' : 'rgba(255,225,70,.95)'; g.strokeStyle = col; g.lineCap = 'round';
+    const line = (x0, y0, x1, y1, w) => { g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); for (let k = 1; k <= 24; k++) g.lineTo(x0 + (x1 - x0) * k / 24 + (rnd() - .5) * (alley ? 4 : 0), y0 + (y1 - y0) * k / 24 + (rnd() - .5) * (alley ? 4 : 0)); g.stroke(); };
+    for (const y0 of [0, 110]) { g.fillStyle = alley ? 'rgba(255,214,58,.13)' : 'rgba(255,225,70,.16)'; g.fillRect(0, y0 * PX, W, 10 * PX); }
+    line(5, 5, W - 5, 5, 8); line(5, H - 5, W - 5, H - 5, 8); line(5, 5, 5, H - 5, 8); line(W - 5, 5, W - 5, H - 5, 8);
+    for (let y = 10; y <= 110; y += 10) line(0, y * PX, W, y * PX, y === 10 || y === 110 ? 11 : y === 60 ? 8 : 5);
+    g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = 'bold ' + 3.2 * PX + 'px Impact, "Arial Black", sans-serif';
+    for (let y = 30; y <= 90; y += 30) for (const sx of [8, 45.3]) { g.save(); g.translate(sx * PX, y * PX); g.rotate(sx < 20 ? Math.PI / 2 : -Math.PI / 2); g.fillText(y === 60 ? '50' : '20', 0, 0); g.restore(); }
+    g.font = 'bold ' + 5 * PX + 'px Impact, "Arial Black", sans-serif'; g.globalAlpha = .8; g.fillText('END ZONE', W / 2, 5 * PX); g.save(); g.translate(W / 2, 115 * PX); g.rotate(Math.PI); g.fillText('END ZONE', 0, 0); g.restore(); g.globalAlpha = 1;
+    return c;
+  }
   if (st.yard) {
+    if (st.yard === 'school') { g.fillStyle = 'rgba(150,112,66,.75)'; g.beginPath(); g.moveTo(W, H); g.arc(W, H, 30 * PX, Math.PI, 1.5 * Math.PI); g.closePath(); g.fill(); g.fillStyle = '#fff'; g.save(); g.translate(W - 14 * PX, H - 14 * PX); g.rotate(Math.PI / 4); g.fillRect(-14, -14, 28, 28); g.restore(); }      // the corner of the ball diamond
     // a school-yard field: patchy grass, bare dirt where everyone runs, and wobbly chalk lines somebody put down by hand
     let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
     for (let i = 0; i < 260; i++) { g.fillStyle = rnd() < .5 ? 'rgba(20,60,10,.16)' : 'rgba(190,200,90,.13)'; g.beginPath(); g.ellipse(rnd() * W, rnd() * H, 30 + rnd() * 90, 20 + rnd() * 60, rnd() * 3, 0, 7); g.fill(); }

@@ -180,7 +180,21 @@ FNT.defaultStadium = function (name) {
     track: true, trackColor: '#8f3a2c', stands: '#9aa3ad', accentOwn: false, accent: '#1d4fb5', crowd: 'full', cheer: true, mascots: true, awayStands: true, pressBox: true, fieldHouse: true, scoreboard: true, lights: true, trees: true, fence: true };
 };
 // the Backyard field: worn grass, chalk lines, no stands, daylight
-FNT.backyard = () => Object.assign(FNT.defaultStadium('The Backyard'), { yard: true, time: 'day', stripes: false, midLogo: false, track: false, crowd: 'none', cheer: false, mascots: false, awayStands: false, pressBox: false, fieldHouse: false, scoreboard: false, lights: false, trees: true, fence: true });
+// the touchdown celebrations a player can be given (player editor), or picked with the buttons right after scoring
+FNT.CELEBS = [['celebrate', 'Jump for joy'], ['c_spike', 'Spike it'], ['c_flex', 'Muscle flex'], ['dance', 'Shuffle dance'], ['c_salute', 'Salute'], ['c_bow', 'Take a bow'], ['c_pushup', 'Push-ups'], ['c_robot', 'The robot'],
+  ['c_chicken', 'Chicken dance'], ['c_point', 'Kneel and point to the sky'], ['c_statue', 'Trophy pose'], ['c_guitar', 'Air guitar'], ['c_spin', 'Helicopter spin'], ['c_worm', 'The worm'], ['wave', 'Wave to the crowd']];
+FNT.YARDS = {
+  yard: { name: 'The Backyard', walls: [0, 0], time: 'day', trees: true, fence: true, props: [] },
+  school: { name: 'School Yard', walls: [1, 0], wall: 'WALL', time: 'day', trees: true, fence: true, props: [{ t: 'bus', side: -1, z: 24, len: 11 }, { t: 'dumpster', side: -1, z: -30, len: 3 }] },
+  alley: { name: 'The Alleyway', walls: [1, 1], wall: 'WALL', time: 'dusk', trees: false, fence: false, ground: '#2c2e33',
+    props: [{ t: 'car', side: -1, z: -34, len: 5, c: '#b3261e' }, { t: 'dumpster', side: -1, z: -12, len: 3 }, { t: 'car', side: -1, z: 9, len: 5, c: '#1f4f9c' }, { t: 'car', side: -1, z: 36, len: 5, c: '#d9d9d9' },
+      { t: 'car', side: 1, z: -40, len: 5, c: '#e0a81c' }, { t: 'car', side: 1, z: -18, len: 5, c: '#2d2d2d' }, { t: 'dumpster', side: 1, z: 4, len: 3 }, { t: 'car', side: 1, z: 24, len: 5, c: '#2e7d4f' }, { t: 'dumpster', side: 1, z: 44, len: 3 }] },
+  court: { name: 'The Cage (blacktop court)', walls: [1, 1], wall: 'FENCE', time: 'day', trees: false, fence: false, ground: '#4a4d52', props: [] }
+};
+// a Backyard field: no stands, and on some of them walls or a fence instead of a sideline
+FNT.backyard = kind => { const y = FNT.YARDS[kind] || FNT.YARDS.yard; return Object.assign(FNT.defaultStadium(y.name), { yard: FNT.YARDS[kind] ? kind : 'yard', walls: y.walls, wallName: y.wall, props: y.props, ground: y.ground, time: y.time, stripes: false, midLogo: false, track: false, crowd: 'none', cheer: false, mascots: false, awayStands: false, pressBox: false, fieldHouse: false, scoreboard: false, lights: false, trees: y.trees, fence: y.fence }); };
+// what a runner next to the wall at (x, z) would jump off: a car, a dumpster, the bus, or the wall or fence itself
+FNT.yardSpot = (st, x, z) => { const pr = (st.props || []).find(q => q.side === (x < 0 ? -1 : 1) && Math.abs(z - q.z) < q.len / 2 + 1); return (pr ? pr.t : st.wallName || 'wall').toUpperCase(); };
 // which costume a team's mascot wears, worked out from the mascot's name unless the team picked one
 FNT.MASCOT_TYPES = [['bear', 'Bear'], ['dog', 'Bulldog'], ['cat', 'Wildcat / Panther'], ['tiger', 'Tiger'], ['devil', 'Devil'], ['hornet', 'Hornet'], ['viking', 'Viking'], ['bird', 'Eagle / Falcon'], ['knight', 'Knight / Trojan'], ['ram', 'Ram'], ['pirate', 'Pirate'], ['rocket', 'Rocket'], ['gopher', 'Gopher'], ['horse', 'Mustang'], ['cowboy', 'Cowboy'], ['lion', 'Lion / Royal'], ['star', 'Comet / Star'], ['ball', 'Football Head']];
 const MASCOT_WORDS = [[/tiger/, 'tiger'], [/bearcat|wildcat|panther|cougar|jaguar|lynx|cat\b|cats\b/, 'cat'], [/bear/, 'bear'], [/dog|husk|wol[fv]/, 'dog'], [/devil|demon/, 'devil'], [/hornet|bee\b|bees\b|wasp|jacket/, 'hornet'], [/viking|norse/, 'viking'],
