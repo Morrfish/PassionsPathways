@@ -25,6 +25,8 @@ const TUNE = FNT.TUNE = {
   fatigue: { on: [false, true], run: .034, turbo: .03, rest: .035, bench: .11, out: .42, back: .8, tired: .6, cost: 8 },
   option: { read: 3.3, reach: 9, shown: .35 },    // the computer pitches when a free defender is within `read` yards; a pitch needs the back within `reach`
   powers: { tank: .45 },      // a Hard to Tackle player: every tackle try on him is this much as likely to work
+  yard: { speed: 1.14, charge: 1.6, bigHit: .5 },      // Backyard: everyone is faster, the Thunder meter fills faster, and half of all hard tackles are big hits
+  moment: { len: 2.3, gap: 16 },      // a big-play moment freezes the game this long while the camera circles; at least `gap` seconds of play between two
   fair: { near: 10, late: 1.0 },   // the computer waves for a fair catch when a tackler will be within `near` yards as the ball comes down (Classic only)
   kick: { converge: 16, contain: 6, fg: [14, 36], cpuPower: .85 },   // kick coverage holds its lane until `converge` yards from the ball, outside men stay `contain` yards wide; field goal range = fg[0] + power * fg[1] * leg
   replay: { secs: 3.2, speed: .5, wait: 1.0, gap: 75, scrub: 1.5 },      // instant replay: how much of the play, how slow, how long after the whistle, and the least game seconds between two replays that are not touchdowns
@@ -45,11 +47,11 @@ const dirOf = t => t === 0 ? 1 : -1;
 
 /* =================== starting a match =================== */
 FNT.startMatch = function (o) {
-  const arcade = o.mode !== 'classic';
+  const arcade = o.mode !== 'classic', yard = o.mode === 'backyard'; if (yard) o.stadium = FNT.backyard();      // Backyard: arcade rules on a yard field
   G = FNT.match = {
-    o, arcade, size: arcade ? 7 : 11, firstDown: arcade ? 20 : 10, qLen: (o.quarter || 5) * 60,
+    o, arcade, yard, size: arcade ? 7 : 11, firstDown: yard ? 30 : arcade ? 20 : 10, qLen: (o.quarter || 5) * 60,
     teams: [o.home, o.away].map((team, i) => ({ team, i, score: 0, thunder: 0, thunderPlays: 0, humans: [], stats: { plays: 0, pass: 0, rush: 0, att: 0, comp: 0, td: 0, to: 0, sacks: 0, hits: 0, first: 0, pen: 0 }, byQ: [0, 0, 0, 0] })),
-    humans: [], pstats: {}, quarter: 1, clock: 0, poss: 0, los: 0, ballX: 0, down: 1, ftd: 0, phase: 'none', phaseT: 0, t: 0, playT: 0,
+    humans: [], pstats: {}, stars: [], quarter: 1, clock: 0, poss: 0, los: 0, ballX: 0, down: 1, ftd: 0, phase: 'none', phaseT: 0, t: 0, playT: 0,
     players: [], ball: { state: 'dead', x: 0, y: 1, z: 0, vx: 0, vy: 0, vz: 0, carrier: null, spin: 0 }, sel: null, plays: [null, null], meter: null, msg: null, flag: null, ot: null, paused: false, over: false, shake: 0, slow: 0, log: []
   };
   G.clock = G.qLen; G.seed = rs = (o.seed != null ? o.seed : QS.get('seed') != null ? +QS.get('seed') : (Date.now() ^ (Math.random() * 1e9))) | 0; G.dbg = { made: 0, miss: 0, last: '', call: ['', ''] };
@@ -69,13 +71,13 @@ FNT.startMatch = function (o) {
   }
   FNT.inGame = true;
 };
-FNT.endMatch = function () { if (FNT.view.hint) FNT.view.hint(''); FNT.inGame = false; if (G) { G.over = true; G.rp = null; } FNT.view.replayTag(null); FNT.view.end(); };
+FNT.endMatch = function () { if (FNT.reel) FNT.reel.end(); if (FNT.view.hint) FNT.view.hint(''); FNT.inGame = false; if (G) { G.over = true; G.rp = null; } FNT.view.replayTag(null); FNT.view.end(); };
 
 function say(big, small, secs) { G.msg = { big: big || '', small: small || '', t: secs || 2 }; FNT.view.banner(G.msg); }
 function ps(pl) { const id = pl.d.id; return G.pstats[id] || (G.pstats[id] = { id, name: pl.d.name, team: pl.team, pos: pl.d.pos, pYd: 0, pAtt: 0, pCmp: 0, pTD: 0, int: 0, rYd: 0, rAtt: 0, cYd: 0, rec: 0, td: 0, tk: 0, sk: 0, pick: 0, bigHit: 0, ff: 0 }); }
 function thunder(t, n) {
   if (!G.arcade) return; const T = G.teams[t]; if (T.thunderPlays > 0) return;
-  T.thunder = clamp(T.thunder + n, 0, 100);
+  T.thunder = clamp(T.thunder + n * (G.yard ? TUNE.yard.charge : 1), 0, 100);
   if (T.thunder >= 100) { T.thunderPlays = 4; T.thunder = 100; say('THUNDER!', T.team.name + ' are charged up', 2.2); FNT.sfx('thunder'); G.players.forEach(p => { if (p.team === t) effStats(p); }); }
 }
 
@@ -121,7 +123,7 @@ function effStats(pl) {
   const e = energy(pl.d), F = TUNE.fatigue, tired = fatOn() && e < F.tired ? (F.tired - e) / F.tired * F.cost : 0;
   for (const k in s) o[k] = clamp(s[k] + boost + (PHYSICAL[k] ? 0 : diff) - (FADES[k] ? tired : 0), 10, 110);
   const pw = pl.pow = pl.d.pow || NOPOW; if (pw.rocket) o.spd = Math.min(118, o.spd + 14);      // a created star's special powers      // computer skill level never changes speed, strength or agility
-  pl.maxV = (4.3 + o.spd * 0.047) * (G.arcade ? 1.08 : 1);
+  pl.maxV = (4.3 + o.spd * 0.047) * (G.yard ? TUNE.yard.speed : G.arcade ? 1.08 : 1);
   const q = G.arcade ? TUNE.arcadeQuick : 1; pl.accel = (TUNE.accel[0] + (o.spd + o.agi) / 2 * TUNE.accel[1]) * q; pl.brake = (TUNE.brake[0] + o.agi * TUNE.brake[1]) * q;
 }
 function mkPl(team, d, x, z, job) {
@@ -233,7 +235,7 @@ function doKick(m) {
 
 /* =================== the snap, passes and handoffs =================== */
 function snap() {
-  G.phase = 'live'; G.playT = 0; G.shownAt = null; G.purs = null; G.pull = false; FNT.sfx('hike'); const b = G.ball; G.teams[G.poss].stats.plays++;
+  G.phase = 'live'; G.playT = 0; G.shownAt = null; G.purs = null; G.pull = false; G.stars = []; FNT.sfx('hike'); const b = G.ball; G.teams[G.poss].stats.plays++;
   if (G.playKind === 'fg' || G.playKind === 'punt') { b.x = G.qb.x; b.z = G.qb.z; startMeter(G.playKind, G.poss); return; }
   b.state = 'held'; b.carrier = G.qb; G.qb.hasBall = true;
   G.players.forEach(p => { p.aiT = R() * .2; });
@@ -275,6 +277,18 @@ function optionAI(q) {
   if (df && dd < O.read) { const r = pitchMan(q); if (r && H(df.x - r.x, df.z - r.z) > dd + 3 && pitch(q)) return; }
   const wide = Math.abs(q.x - G.ballX) > 4.5; go(q, q.x + G.opt * (wide ? 3 : 6), q.z + d * (wide ? 6 : 2.5));      // a few steps toward the edge, then downhill at the line
 }
+/* big-play moments: the game freezes, the camera swings all the way around the player, and big words fill the screen */
+const SHOUTS = { hit: ['BOOM!', 'LIGHTS OUT!', 'DE-CLEATED!', 'WHAT A HIT!'], sack: ['SACKED!', 'GET DOWN!'], pick: ['PICKED OFF!', 'THIEF!'], bomb: ['BOMB!', 'DEEP STRIKE!'], house: ['TO THE HOUSE!', 'SEE YA!', 'GONE!'], juke: ['ANKLE BREAKER!', 'SHAKE AND BAKE!'], spin: ['SPIN CYCLE!'], stiff: ['STIFF ARM!', 'GET OFF ME!'] };
+function showcase(pl, kind, small) {
+  if (FNT.save.settings.moments === false || G.show || G.rp || !pl || G.t < (G.nextShow || 0)) return false;
+  const l = SHOUTS[kind]; G.moments = (G.moments || 0) + 1; G.nextShow = G.t + TUNE.moment.gap;
+  G.show = { x: pl.x, z: pl.z, t: 0, len: TUNE.moment.len, kind, big: l[G.moments % l.length] }; FNT.view.moment(G.show.big, small || pl.d.name); FNT.sfx('thunder'); return true;
+}
+function showStep(dt) {
+  const s = G.show; s.t += dt; for (const h of G.humans) { const dv = FNT.device(h.dev); if (dv && dv.hit.a && s.t > .5) s.t = s.len; }
+  if (s.t >= s.len) { G.show = null; FNT.view.moment(null); } FNT.view.draw(G, 0);
+}
+function juke(pl, jx, jz) { const side = (jx * Math.cos(pl.face) - jz * Math.sin(pl.face)) >= 0 ? 1 : -1; pl.jukeT = .35; pl.vx += Math.cos(pl.face) * side * 7; pl.vz += -Math.sin(pl.face) * side * 7; pl.moveCool = .8; FNT.sfx('whoosh'); FNT.view.pop(pl.x, pl.z, 'JUKE'); }
 function giveBall(pl, how) {
   const b = G.ball; G.players.forEach(p => p.hasBall = false); pl.hasBall = true; b.carrier = pl; b.state = 'held';
   if (how === 'int' || how === 'fumble') { const prev = how === 'int' ? G.offAtSnap : b.last; if (pl.team !== prev) G.teams[prev].stats.to++; G.changed = pl.team !== G.offAtSnap; }
@@ -301,9 +315,9 @@ function tryTackle(df, car, kind) {
   if (car.state === 'stiff') { const fx = Math.sin(car.face), fz = Math.cos(car.face), dx = df.x - car.x, dz = df.z - car.z; if (fx * dx + fz * dz > -.2) p -= .34; }
   if (car === G.qb && !G.passed && car.z * dirOf(car.team) < G.los * dirOf(car.team)) p += .15;
   p = clamp(p, .08, .97); if (car.pow.tank) p *= TUNE.powers.tank; G.dbg.last = df.d.name + ' on ' + car.d.name + ': ' + kind + ', ' + why + ', ' + Math.round(p * 100) + '%';
-  if (R() > p) { G.dbg.miss++; G.dbg.last += ' MISSED'; miss(df, kind, car); return; }
+  if (R() > p) { G.dbg.miss++; G.dbg.last += ' MISSED'; const mv = car.jukeT > 0 ? 'juke' : car.state === 'spin' ? 'spin' : car.state === 'stiff' ? 'stiff' : null; miss(df, kind, car); if (mv) showcase(car, mv); return; }
   G.dbg.made++;
-  const big = kind === 'hit' || df.pow.hammer || (ahead > -.3 && H(df.vx - car.vx, df.vz - car.vz) > 11 && R() < .25), dd = dirOf(car.team);
+  const big = kind === 'hit' || df.pow.hammer || (ahead > -.3 && H(df.vx - car.vx, df.vz - car.vz) > 11 && R() < (G.yard ? TUNE.yard.bigHit : .25)), dd = dirOf(car.team);
   let pf = big ? (G.arcade ? .17 : .075) + (df.st.str - car.st.str) / 350 : (G.arcade ? .028 : .012);
   if (car.state === 'spin' || car.state === 'hurdle') pf += .04;
   const ang = Math.atan2(car.x - df.x, car.z - df.z);
@@ -318,6 +332,8 @@ function tryTackle(df, car, kind) {
   }
   const sack = car === G.qb && !G.passed && !G.handed && car.team === G.offAtSnap && dd * car.z < dd * G.los && !G.opt;
   if (sack) { G.sack = true; G.teams[df.team].stats.sacks++; ps(df).sk++; thunder(df.team, 12); }
+  if (big || sack) G.stars.push({ d: df.d, team: df.team, what: sack ? 'Sack' : 'Big hit' });
+  if (big || sack) showcase(car, sack ? 'sack' : 'hit', df.d.name + (sack ? ' gets the quarterback' : ' lays the wood'));
   endPlay('tackle', car, big ? (sack ? 'SACKED!' : 'BIG HIT!') : sack ? 'SACK!' : '', df);
 }
 function miss(df, kind, car) {
@@ -520,7 +536,8 @@ function human(h, dt) {
     else if (dv.hit.b) { pl.state = 'stiff'; pl.stT = .7; pl.animT = 0; pl.moveCool = 1.1; }
     else if (dv.hit.y) { pl.state = 'hurdle'; pl.stT = .55; pl.animT = 0; pl.moveCool = 1.1; }
     else if (dv.hit.x) { pl.state = 'dive'; pl.stT = .45; pl.animT = 0; pl.lunge = [Math.sin(pl.face), Math.cos(pl.face)]; pl.ballDive = true; FNT.sfx('whoosh'); }
-    else if (dv.flick) { const jx = rx * dv.flick[0] + fx * -dv.flick[1], jz = rz * dv.flick[0] + fz * -dv.flick[1], side = (jx * Math.cos(pl.face) - jz * Math.sin(pl.face)) >= 0 ? 1 : -1; pl.jukeT = .35; pl.vx += Math.cos(pl.face) * side * 7; pl.vz += -Math.sin(pl.face) * side * 7; pl.moveCool = .8; FNT.sfx('whoosh'); }
+    else if (dv.hit.lb) juke(pl, -rx, -rz); else if (dv.hit.rb) juke(pl, rx, rz);      // juke: LB cuts left on the screen, RB cuts right
+    else if (dv.flick) juke(pl, rx * dv.flick[0] + fx * -dv.flick[1], rz * dv.flick[0] + fz * -dv.flick[1]);
     return;
   }
   // without the ball
@@ -584,7 +601,7 @@ function moveBall(dt) {
     if (b.state === 'air' && k < .93 && b.t > .1 && b.y < TUNE.pass.reach) {           // a low ball can be batted by a defender it passes within reach of: one try each
       for (const o of G.players) { if (o.team === G.offAtSnap || o.tipId === b.passId || (o.state !== 'norm' && o.state !== 'jump')) continue; if (H(o.x - b.x, o.z - b.z) > TUNE.pass.tipRange) continue;
         o.tipId = b.passId; const x = R(), pt = TUNE.pass.tip[0] + o.st.awr * TUNE.pass.tip[1] + (o.state === 'jump' ? .2 : 0);
-        if (x < pt * TUNE.pass.tipPick) { giveBall(o, 'int'); G.hl = 'INTERCEPTION'; ps(o).pick++; if (G.thrower) ps(G.thrower).int++; G.teams[o.team].stats.int = (G.teams[o.team].stats.int || 0) + 1; thunder(o.team, 25); say('INTERCEPTED!', o.d.name, 1.5); FNT.sfx('crowd'); o.state = 'norm'; return; }
+        if (x < pt * TUNE.pass.tipPick) { giveBall(o, 'int'); G.stars.push({ d: o.d, team: o.team, what: 'Interception' }); showcase(o, 'pick'); G.hl = 'INTERCEPTION'; ps(o).pick++; if (G.thrower) ps(G.thrower).int++; G.teams[o.team].stats.int = (G.teams[o.team].stats.int || 0) + 1; thunder(o.team, 25); say('INTERCEPTED!', o.d.name, 1.5); FNT.sfx('crowd'); o.state = 'norm'; return; }
         if (x < pt) { FNT.view.pop(o.x, o.z, 'TIPPED'); incomplete('TIPPED'); return; } }
     }
     if (k >= 1) { if (b.state === 'air') passArrives(); else kickLands(); }
@@ -605,13 +622,13 @@ function passArrives() {
   if (df && dd < (jump ? 2.4 : 1.5) && !(r && r.pow.hands && rd < 2.3)) {
     let pi = .025 + df.st.cat / 1600 + (jump ? (df.ctrl ? .14 : .05) : 0) + (rd > 2.5 ? .12 : 0), pd = .12 + (jump ? (df.ctrl ? .3 : .14) : 0) + df.st.awr / 700;
     const x = R();
-    if (x < pi) { giveBall(df, 'int'); G.hl = 'INTERCEPTION'; ps(df).pick++; if (q) ps(q).int++; G.teams[df.team].stats.int = (G.teams[df.team].stats.int || 0) + 1; thunder(df.team, 25); say('INTERCEPTED!', df.d.name, 1.5); FNT.sfx('crowd'); df.state = 'norm'; return; }
+    if (x < pi) { giveBall(df, 'int'); G.stars.push({ d: df.d, team: df.team, what: 'Interception' }); showcase(df, 'pick'); G.hl = 'INTERCEPTION'; ps(df).pick++; if (q) ps(q).int++; G.teams[df.team].stats.int = (G.teams[df.team].stats.int || 0) + 1; thunder(df.team, 25); say('INTERCEPTED!', df.d.name, 1.5); FNT.sfx('crowd'); df.state = 'norm'; return; }
     if (x < pi + pd && rd < 3) { FNT.view.pop(df.x, df.z, 'SWATTED'); return incomplete('BROKEN UP'); }
   }
   if (rd < 2.3) {
     let pc = (G.arcade ? .5 : .4) + r.st.cat * .0066 - (dd < 1.5 ? .2 : dd < 3 ? .08 : 0) - rd * .07 + (r.ctrl ? .06 : 0) - Math.max(0, H(b.tx - b.fx, b.tz - b.fz) - 16) * .009;
     if (r.pow.hands || R() < clamp(pc, .1, .98)) {
-      giveBall(r, 'catch'); r.catchSlow = .35; G.caught = true; G.shownAt = G.playT; G.catchZ = r.z; r.x += (b.tx - r.x) * .5; r.z += (b.tz - r.z) * .5; FNT.sfx('catch');
+      giveBall(r, 'catch'); if (H(b.tx - b.fx, b.tz - b.fz) >= 30) showcase(r, 'bomb'); r.catchSlow = .35; G.caught = true; G.shownAt = G.playT; G.catchZ = r.z; r.x += (b.tx - r.x) * .5; r.z += (b.tz - r.z) * .5; FNT.sfx('catch');
       G.teams[off].stats.comp++; if (q) ps(q).pCmp++; ps(r).rec++; thunder(off, 4); r.anim = 'catch'; return;
     }
     return incomplete('DROPPED');
@@ -657,7 +674,9 @@ function endPlay(why, car, text, tackler) {
   if (why === 'td') {
     if (G.pat) { G.pat = false; G.result = { type: 'score', team: G.patTeam }; if (team === G.patTeam) { T[team].score += 2; T[team].byQ[Math.min(3, G.quarter - 1)] += 2; say('TWO POINT CONVERSION!', '', 2.4); FNT.sfx('cheer'); } else say('NO GOOD', '', 1.8); FNT.view.score(); return; }
     T[team].score += 6; T[team].byQ[Math.min(3, G.quarter - 1)] += 6; T[team].stats.td++; G.hl = 'TOUCHDOWN'; G.result = { type: 'td', team }; say('TOUCHDOWN!', car.d.name + ' · ' + T[team].team.name, 2.8); G.deadLen = 3.4; FNT.sfx('cheer'); thunder(team, 15);
-    creditYards(car, GOAL * d, true);
+    { const yd = Math.round(d * (GOAL * d - G.los)), ret = G.changed || G.playKind === 'kickoff' || G.playKind === 'return';
+      G.stars.unshift({ d: car.d, team: car.team, what: ret ? 'Touchdown return' : yd + '-yard touchdown' + (G.caught ? ' catch' : ' run') }); if (G.caught && G.thrower && !ret) G.stars.push({ d: G.thrower.d, team: G.thrower.team, what: yd + '-yard touchdown pass' }); }
+    creditYards(car, GOAL * d, true); if (G.changed || G.playKind === 'kickoff' || G.playKind === 'return' || d * (GOAL * d - G.los) >= 25) showcase(car, 'house');
     G.players.forEach(p => { if (p.team === team && p.state !== 'down') { p.state = 'celeb'; p.stT = 3; p.animT = R(); } }); FNT.view.score(); return;
   }
   if (G.pat) { G.pat = false; G.result = { type: 'score', team: G.patTeam }; say('NO GOOD', 'The conversion fails', 1.8); return; }
@@ -870,6 +889,7 @@ FNT.tick = function (dt) {
   for (const h of G.humans) { const dv = FNT.device(h.dev); if (dv && dv.hit.start) { G.paused = !G.paused; FNT.view.pause(G.paused); } }
   if (G.paused) { FNT.view.draw(G, 0); return; }
   if (G.rp) { replayStep(dt); return; }
+  if (G.show) { showStep(dt); return; }
   if (G.slow > 0) { G.slow -= dt; dt *= .3; }
   G.t += dt; G.phaseT += dt; if (G.msg && (G.msg.t -= dt) <= 0) { G.msg = null; FNT.view.banner(null); }
   G.shake = Math.max(0, G.shake - dt);
@@ -928,8 +948,11 @@ function record() {
 }
 function startReplay() {
   G.rpDone = true; const r = G.rec, st = FNT.save.settings;
-  if (st.replays === false || !r || r.length < 30) return;
-  if (G.hl !== 'TOUCHDOWN') { if (G.t < (G.nextRp || 0)) return; G.nextRp = G.t + TUNE.replay.gap; }      // touchdowns always; interceptions and big hits only now and then
+  // a season game: a big play by a player you created is always replayed, and the replay is recorded for the highlight reel
+  const star = G.o.seasonId && FNT.reel && FNT.reel.ok() && !G.o.noReel ? G.stars.find(x => FNT.reel.star(x.d)) : null;
+  if (!r || r.length < 30 || (st.replays === false && !star)) return;
+  if (G.hl !== 'TOUCHDOWN' && !star) { if (G.t < (G.nextRp || 0)) return; G.nextRp = G.t + TUNE.replay.gap; }      // touchdowns always; interceptions and big hits only now and then
+  if (star) { const T = G.teams[star.team].team, opp = G.teams[1 - star.team].team; FNT.reel.begin({ season: G.o.seasonId, pid: star.d.id, name: star.d.name, num: star.d.num, pos: star.d.pos, team: T.name, color: T.colors[0], ink: FNT.lum(T.colors[0]) > .6 ? '#111' : '#fff', what: star.what + ' vs ' + opp.name + (G.o.weekLabel ? ' · ' + G.o.weekLabel : '') }); }
   const end = r[r.length - 1].t, from = Math.max(r[0].t, end - TUNE.replay.secs);
   G.rp = { t: from, from, end, keep: shot(), msg: G.msg, k: 0, hold: false }; FNT.view.banner(null); replayTag(); FNT.view.snap();
 }
@@ -940,7 +963,7 @@ function replayStep(dt) {
   for (const h of G.humans) { const dv = FNT.device(h.dev); if (!dv) continue; if (dv.hit.a) skip = true; if (dv.hit.x) { p.hold = !p.hold; replayTag(); } if (Math.abs(dv.mx) > .3) scrub += dv.mx; }
   if (scrub) p.t = clamp(p.t + clamp(scrub, -1, 1) * dt * TUNE.replay.scrub, p.from, p.end - .001); else if (!p.hold) p.t += dt * TUNE.replay.speed;
   p.k = (p.t - p.from) / Math.max(.01, p.end - p.from);
-  if (skip || p.t >= p.end) { show(p.keep, null, 0); G.rp = null; FNT.view.replayTag(null); FNT.view.banner(p.msg && p.msg.t > 0 ? p.msg : null); FNT.view.snap(); FNT.view.draw(G, 0); return; }
+  if (skip || p.t >= p.end) { if (FNT.reel) FNT.reel.end(); show(p.keep, null, 0); G.rp = null; FNT.view.replayTag(null); FNT.view.banner(p.msg && p.msg.t > 0 ? p.msg : null); FNT.view.snap(); FNT.view.draw(G, 0); return; }
   let i = 0; while (i < r.length - 2 && r[i + 1].t <= p.t) i++;
   const a = r[i], b = r[i + 1], k = clamp((p.t - a.t) / Math.max(1e-4, b.t - a.t), 0, 1); show(a, b, k); FNT.view.draw(G, scrub || p.hold ? 0 : dt * TUNE.replay.speed);
 }

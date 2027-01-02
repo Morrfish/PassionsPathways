@@ -179,6 +179,8 @@ FNT.defaultStadium = function (name) {
   return { name: name || 'Home Field', time: 'night', turfOn: false, turf: '#2e7d32', stripes: true, midLogo: true, ezOwn: false, ez: '#1d4fb5', ezText: '', lines: '#ffffff',
     track: true, trackColor: '#8f3a2c', stands: '#9aa3ad', accentOwn: false, accent: '#1d4fb5', crowd: 'full', cheer: true, mascots: true, awayStands: true, pressBox: true, fieldHouse: true, scoreboard: true, lights: true, trees: true, fence: true };
 };
+// the Backyard field: worn grass, chalk lines, no stands, daylight
+FNT.backyard = () => Object.assign(FNT.defaultStadium('The Backyard'), { yard: true, time: 'day', stripes: false, midLogo: false, track: false, crowd: 'none', cheer: false, mascots: false, awayStands: false, pressBox: false, fieldHouse: false, scoreboard: false, lights: false, trees: true, fence: true });
 // which costume a team's mascot wears, worked out from the mascot's name unless the team picked one
 FNT.MASCOT_TYPES = [['bear', 'Bear'], ['dog', 'Bulldog'], ['cat', 'Wildcat / Panther'], ['tiger', 'Tiger'], ['devil', 'Devil'], ['hornet', 'Hornet'], ['viking', 'Viking'], ['bird', 'Eagle / Falcon'], ['knight', 'Knight / Trojan'], ['ram', 'Ram'], ['pirate', 'Pirate'], ['rocket', 'Rocket'], ['gopher', 'Gopher'], ['horse', 'Mustang'], ['cowboy', 'Cowboy'], ['lion', 'Lion / Royal'], ['star', 'Comet / Star'], ['ball', 'Football Head']];
 const MASCOT_WORDS = [[/tiger/, 'tiger'], [/bearcat|wildcat|panther|cougar|jaguar|lynx|cat\b|cats\b/, 'cat'], [/bear/, 'bear'], [/dog|husk|wol[fv]/, 'dog'], [/devil|demon/, 'devil'], [/hornet|bee\b|bees\b|wasp|jacket/, 'hornet'], [/viking|norse/, 'viking'],

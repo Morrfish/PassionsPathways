@@ -244,6 +244,19 @@ FNT.drawField = function (home, away, homeLogo, st) {
   if (A.grass) { g.fillStyle = g.createPattern(A.grass, 'repeat'); g.fillRect(0, 0, W, H); } else { g.fillStyle = '#2f7a34'; g.fillRect(0, 0, W, H); }
   if (st.turfOn) { g.globalAlpha = .82; g.fillStyle = st.turf; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
   if (st.stripes !== false) for (let i = 0; i < 20; i++) if (i % 2) { g.fillStyle = 'rgba(0,0,0,.09)'; g.fillRect(0, (10 + i * 5) * PX, W, 5 * PX); }
+  if (st.yard) {
+    // a school-yard field: patchy grass, bare dirt where everyone runs, and wobbly chalk lines somebody put down by hand
+    let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 260; i++) { g.fillStyle = rnd() < .5 ? 'rgba(20,60,10,.16)' : 'rgba(190,200,90,.13)'; g.beginPath(); g.ellipse(rnd() * W, rnd() * H, 30 + rnd() * 90, 20 + rnd() * 60, rnd() * 3, 0, 7); g.fill(); }
+    for (let i = 0; i < 46; i++) { const mid = i < 26, x = mid ? W / 2 + (rnd() - .5) * W * .5 : rnd() * W, y = mid ? 12 * PX + rnd() * 96 * PX : rnd() * H; g.fillStyle = 'rgba(122,92,52,' + (.28 + rnd() * .3) + ')'; g.beginPath(); g.ellipse(x, y, 24 + rnd() * 70, 16 + rnd() * 44, rnd() * 3, 0, 7); g.fill(); }
+    g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineCap = 'round';
+    const chalk = (x0, y0, x1, y1, w) => { g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); for (let k = 1; k <= 24; k++) g.lineTo(x0 + (x1 - x0) * k / 24 + (rnd() - .5) * 5, y0 + (y1 - y0) * k / 24 + (rnd() - .5) * 5); g.stroke(); };
+    chalk(6, 6, W - 6, 6, 6); chalk(6, H - 6, W - 6, H - 6, 6); chalk(6, 6, 6, H - 6, 6); chalk(W - 6, 6, W - 6, H - 6, 6);
+    for (let y = 10; y <= 110; y += 10) chalk(0, y * PX, W, y * PX, y === 10 || y === 110 ? 9 : y === 60 ? 6 : 4);
+    g.fillStyle = 'rgba(255,255,255,.75)'; g.font = 'bold ' + 3 * PX + 'px "Comic Sans MS", "Marker Felt", cursive'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (let y = 30; y <= 90; y += 30) { g.save(); g.translate(8 * PX, y * PX); g.rotate(Math.PI / 2); g.fillText(y === 60 ? '50' : '20', 0, 0); g.restore(); }
+    return c;
+  }
   // end zones: canvas y = 0 is the home team's own goal (world z = -60)
   const ez = (y0, team, flip) => {
     g.fillStyle = st.ezOwn ? st.ez : team.colors[0]; g.globalAlpha = .88; g.fillRect(0, y0, W, 10 * PX); g.globalAlpha = 1;
