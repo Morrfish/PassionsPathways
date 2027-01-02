@@ -234,27 +234,54 @@ function reelView(id) {
   scr().innerHTML = bar(s.name + ' · Highlight Reel') + '<div class="card" id="reelbox"><p class="muted">Loading the clips…</p></div>';
   if (!FNT.reel.ok()) { $('reelbox').innerHTML = '<p>This browser cannot record video, so there is no highlight reel here. Chrome (and Chromebooks) can.</p>'; return; }
   FNT.reel.list(id).then(clips => {
-    const box = $('reelbox'); if (!box) return; clips.sort((a, b) => a.at - b.at); if (rv) rv.urls.forEach(u => URL.revokeObjectURL(u)); rv = { id, clips, i: 0, urls: clips.map(c => URL.createObjectURL(c.blob)), title: s.name + (s.champ ? ' · ' + ((FNT.team(s.champ) || {}).name || '') + ' are champions' : '') };
-    if (!clips.length) { box.innerHTML = '<h3>No highlights yet</h3><p class="muted">Clips are recorded when a player you created makes a big play (a touchdown, an interception, a sack or a big hit) in a season game that you play yourself. Simulated games have no video. To add any other player, open him in Teams &amp; Players and tick "Highlight reel star".</p>'; return; }
-    box.innerHTML = '<div class="row" style="align-items:flex-start;gap:16px;flex-wrap:wrap"><div style="flex:2;min-width:320px"><video id="reelv" controls playsinline style="width:100%;border-radius:10px;background:#000"></video><div class="row" style="margin-top:10px"><button class="btn go" onclick="FNT.ui.reel(\'all\')">▶ Play the whole reel</button><button class="btn" onclick="FNT.ui.reel(\'save\')">⬇ Download as one video</button><button class="btn sm bad" onclick="FNT.ui.reel(\'clear\')">Delete these clips</button></div><p class="muted" id="reelmsg" style="margin-top:8px">' + clips.length + (clips.length === 1 ? ' clip' : ' clips') + (s.champ ? '. The season is over: this is the full reel.' : ' so far. The reel keeps growing until the season ends.') + '</p></div>' +
-      '<div style="flex:1;min-width:240px"><h3 style="margin-bottom:6px">The stars</h3>' + FNT.reel.cardLines(clips, s).map(l => '<div class="muted" style="margin-bottom:4px">' + esc(l) + '</div>').join('') + '<h3 style="margin:12px 0 6px">Clips</h3><div style="max-height:300px;overflow:auto">' + clips.map((c, i) => '<button class="btn sm" style="display:block;width:100%;text-align:left;margin-bottom:4px" onclick="FNT.ui.reel(\'one\',' + i + ')">#' + c.meta.num + ' ' + esc(c.meta.name) + ': ' + esc(c.meta.what) + '</button>').join('') + '</div></div></div>';
-    const v = $('reelv'); v.onended = () => { if (rv && rv.all && rv.i < rv.clips.length - 1) { rv.i++; v.src = rv.urls[rv.i]; v.play(); } else if (rv) rv.all = false; }; v.src = rv.urls[0];
+    const box = $('reelbox'); if (!box) return; clips.sort((a, b) => a.at - b.at); if (rv) rv.urls.forEach(u => URL.revokeObjectURL(u));
+    rv = { id, clips, i: 0, urls: clips.map(c => URL.createObjectURL(c.blob)), on: clips.map(() => true), who: 'all', music: true, title: s.name + (s.champ ? ' · ' + ((FNT.team(s.champ) || {}).name || '') + ' are champions' : '') };
+    if (!clips.length) { box.innerHTML = '<h3>No highlights yet</h3><p class="muted">Clips are recorded when any player makes a big play (a touchdown, a long gain, an interception, a sack or a big hit) in a season game that you play yourself. Simulated games have no video. Then pick one player here to make a reel of just his plays.</p>'; return; }
+    reelDraw();
   });
+}
+const reelKey = c => c.meta.pid || c.meta.name;
+function reelDraw() {
+  const box = $('reelbox'), s = S().seasons.find(x => x.id === rv.id); if (!box || !s) return;
+  const clips = rv.clips, stars = []; clips.forEach(c => { if (!stars.find(x => reelKey(x) === reelKey(c))) stars.push(c); });
+  const n = rv.on.filter(Boolean).length;
+  box.innerHTML = '<div class="row" style="align-items:flex-start;gap:16px;flex-wrap:wrap"><div style="flex:2;min-width:320px"><video id="reelv" controls playsinline style="width:100%;border-radius:10px;background:#000"></video>' +
+    '<div class="row" style="margin-top:10px;align-items:flex-end"><label class="f">Whose reel<select onchange="FNT.ui.reel(\'who\',this.value)">' + opt('all', 'Everyone', rv.who) + stars.map(c => opt(reelKey(c), '#' + c.meta.num + ' ' + c.meta.name + ' only', rv.who)).join('') + '</select></label><label style="display:flex;gap:6px;align-items:center"><input type="checkbox"' + (rv.music ? ' checked' : '') + ' onchange="FNT.ui.reel(\'music\',this.checked)"> Music on the video</label></div>' +
+    '<div class="row" style="margin-top:10px"><button class="btn go" onclick="FNT.ui.reel(\'all\')">▶ Play the picked clips</button><button class="btn" onclick="FNT.ui.reel(\'save\')">⬇ Download as ' + (FNT.reel.mp4() ? 'an MP4' : 'a') + ' video</button><button class="btn sm bad" onclick="FNT.ui.reel(\'clear\')">Delete all clips</button></div><p class="muted" id="reelmsg" style="margin-top:8px">' + n + ' of ' + clips.length + (clips.length === 1 ? ' clip' : ' clips') + ' picked. The video opens with the school logo' + (FNT.reel.mp4() ? '' : '. This browser cannot record MP4, so the file will be a WebM') + '.</p></div>' +
+    '<div style="flex:1;min-width:260px"><h3 style="margin-bottom:6px">The stars</h3>' + FNT.reel.cardLines(clips, s).map(l => '<div class="muted" style="margin-bottom:4px">' + esc(l) + '</div>').join('') + '<h3 style="margin:12px 0 6px">Pick the clips</h3><div class="row" style="margin-bottom:6px"><button class="btn sm" onclick="FNT.ui.reel(\'pick\',1)">All</button><button class="btn sm" onclick="FNT.ui.reel(\'pick\',0)">None</button></div><div style="max-height:320px;overflow:auto">' +
+    clips.map((c, i) => '<div style="display:flex;gap:6px;align-items:center;margin-bottom:4px"><input type="checkbox" style="width:20px;height:20px"' + (rv.on[i] ? ' checked' : '') + ' onchange="FNT.ui.reel(\'tog\',' + i + ')"><button class="btn sm" style="flex:1;text-align:left" onclick="FNT.ui.reel(\'one\',' + i + ')">#' + c.meta.num + ' ' + esc(c.meta.name) + ': ' + esc(c.meta.what) + '</button></div>').join('') + '</div></div></div>';
+  const v = $('reelv'), next = from => { for (let i = from; i < clips.length; i++) if (rv.on[i]) return i; return -1; };
+  v.onended = () => { const k = rv && rv.all ? next(rv.i + 1) : -1; if (k >= 0) { rv.i = k; v.src = rv.urls[k]; v.play(); } else if (rv) rv.all = false; };
+  v.src = rv.urls[Math.max(0, next(0))];
 }
 U.reel = function (what, i) {
   const v = $('reelv'), msg = $('reelmsg'); if (!rv || !v) return;
+  if (rv.busy && what !== 'one' && what !== 'all') return;
+  const picked = () => rv.clips.filter((c, k) => rv.on[k]);
   if (what === 'one') { rv.all = false; rv.i = i; v.src = rv.urls[i]; v.play(); }
-  else if (what === 'all') { rv.all = true; rv.i = 0; v.src = rv.urls[0]; v.play(); }
+  else if (what === 'all') { const k = rv.on.indexOf(true); if (k < 0) return FNT.toast('Pick at least one clip.'); rv.all = true; rv.i = k; v.src = rv.urls[k]; v.play(); }
+  else if (what === 'tog') { rv.on[i] = !rv.on[i]; rv.file = null; reelDraw(); }
+  else if (what === 'pick') { rv.on = rv.clips.map(c => !!i && (rv.who === 'all' || reelKey(c) === rv.who)); rv.file = null; reelDraw(); }
+  else if (what === 'who') { rv.who = i; rv.on = rv.clips.map(c => i === 'all' || reelKey(c) === i); rv.file = null; reelDraw(); }
+  else if (what === 'music') { rv.music = !!i; rv.file = null; }
   else if (what === 'clear') { if (!confirm('Delete every clip for this season?')) return; FNT.reel.clear(rv.id).then(again); }
   else if (what === 'save') {
-    if (rv.busy) return; const s = S().seasons.find(x => x.id === rv.id), name = (rv.title.split(' · ')[0] || 'season').replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '-highlights';
+    const list = picked(); if (!list.length) return FNT.toast('Pick at least one clip.');
+    const s = S().seasons.find(x => x.id === rv.id), keys = [...new Set(list.map(reelKey))], solo = keys.length === 1 ? list[0].meta : null;
+    // the opening shows one school's logo: the player's school, or the school with the most clips
+    const count = {}; list.forEach(c => { const k = c.meta.tid || c.meta.team; count[k] = (count[k] || 0) + 1; });
+    const top = Object.keys(count).sort((a, b) => count[b] - count[a])[0], team = FNT.team(top) || S().teams.find(t => t.name === top), src = team && FNT.logoSrc(team);
+    const name = ((solo ? solo.name + ' ' : '') + (rv.title.split(' · ')[0] || 'season')).replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '-highlights';
     const give = blob => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name + (/mp4/.test(blob.type) ? '.mp4' : '.webm'); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
     if (rv.file) return give(rv.file);
     rv.busy = true; v.pause(); msg.textContent = 'Making your video. Keep this screen open: it takes about as long as the reel itself…';
-    FNT.reel.build(rv.clips, rv.title, FNT.reel.cardLines(rv.clips, s), (k, n) => { const m = $('reelmsg'); if (m) m.textContent = 'Making your video: clip ' + k + ' of ' + n + '. Keep this screen open…'; })
-      .then(blob => { rv.busy = false; rv.file = blob; const m = $('reelmsg'); if (m) m.textContent = 'Your video is ready and has been downloaded (' + (blob.size / 1048576).toFixed(1) + ' MB). Press Download again for another copy.'; give(blob); }, () => { rv.busy = false; const m = $('reelmsg'); if (m) m.textContent = 'The video could not be made in this browser.'; });
+    const o = { title: solo ? s.name : rv.title, lines: FNT.reel.cardLines(list, s), school: team ? team.name + ' ' + team.mascot : '', big: solo ? '#' + solo.num + ' ' + solo.name.toUpperCase() : '', color: team ? team.colors[0] : '', music: rv.music, logo: null };
+    const go = () => FNT.reel.build(list, o, (k, n) => { const m = $('reelmsg'); if (m) m.textContent = 'Making your video: clip ' + k + ' of ' + n + '. Keep this screen open…'; })
+      .then(blob => { rv.busy = false; rv.file = blob; const m = $('reelmsg'); if (m) m.textContent = 'Your ' + (/mp4/.test(blob.type) ? 'MP4' : 'WebM') + ' video is ready and is in your Downloads folder (' + (blob.size / 1048576).toFixed(1) + ' MB). Press Download again for another copy.'; give(blob); }, () => { rv.busy = false; const m = $('reelmsg'); if (m) m.textContent = 'The video could not be made in this browser.'; });
+    if (src) { const im = new Image(); im.onload = () => { o.logo = im; go(); }; im.onerror = go; im.src = src; } else go();
   }
 };
+
 U.delSeason = id => { if (!confirm('Delete this season?')) return; if (FNT.reel) FNT.reel.clear(id); S().seasons = S().seasons.filter(s => s.id !== id); FNT.store(); again(); };
 U.newSeason = function () { const bvc = S().teams.filter(t => /blanchard/i.test(t.conf)); ns = { name: 'BVC Season', mode: S().settings.mode, quarter: S().settings.quarter, ids: new Set((bvc.length > 1 ? bvc : S().teams).map(t => t.id)), playoffs: 212, weeks: 0 }; show(newSeasonScreen, []); };
 function newSeasonScreen() {
@@ -386,7 +413,7 @@ function playerEdit(t, p) {
     '<div class="card"><div class="row"><button class="btn sm" onclick="FNT.ui.pedit(null)">◀ Roster</button><span style="flex:1"></span><span class="muted">Overall</span><span class="ovr" id="povr">' + FNT.ovr(p) + '</span></div>' +
     '<div class="row" style="margin-top:8px"><label class="f">Name<input type="text" value="' + esc(p.name) + '" onchange="FNT.ui.pset(\'name\',this.value)"></label><label class="f" style="max-width:110px">Jersey number<input type="number" min="0" max="99" value="' + p.num + '" onchange="FNT.ui.pset(\'num\',Math.max(0,Math.min(99,+this.value||0)))"></label><label class="f" style="max-width:190px">Position<select onchange="FNT.ui.pset(\'pos\',this.value)">' + FNT.POSITIONS.map(x => opt(x, FNT.POS_NAMES[x], p.pos)).join('') + '</select></label></div>' +
     '<h3 style="margin-top:14px">Stats</h3>' + FNT.STATS.map(s => '<div class="stat"><span>' + s[1] + '</span><input type="range" min="10" max="99" value="' + p.stats[s[0]] + '" oninput="FNT.ui.pstat(\'' + s[0] + '\',+this.value,this)"><b>' + p.stats[s[0]] + '</b></div>').join('') +
-    '<div style="margin-top:12px"><label class="chk"><input type="checkbox"' + (p.made ? ' checked' : '') + ' onchange="FNT.ui.pset(\'made\',this.checked)"><b>Highlight reel star</b>: record his big plays in season games for the end-of-season video</label></div>' +
+    '<div style="margin-top:12px"><label class="chk"><input type="checkbox"' + (p.made ? ' checked' : '') + ' onchange="FNT.ui.pset(\'made\',this.checked)"><b>Highlight reel star</b>: his name goes on the clip first when he shares a big play, and his 20-yard gains are recorded too</label></div>' +
     '<div style="margin-top:12px"><label class="f">Touchdown celebration<select onchange="FNT.ui.pset(\'celeb\',this.value)">' + opt('', 'A different one every time', p.celeb || '') + FNT.CELEBS.map(c => opt(c[0], c[1], p.celeb || '')).join('') + '</select></label></div>' +
     '<h3 style="margin-top:14px">Special powers</h3><div>' + FNT.POWERS.map(w => '<label class="chk" title="' + esc(w[2]) + '"><input type="checkbox"' + (p.pow && p.pow[w[0]] ? ' checked' : '') + ' onchange="FNT.ui.pset(\'pow.' + w[0] + '\',this.checked)"><b>' + w[1] + '</b>: ' + w[2] + '</label>').join('<br>') + '</div>' +
     '<div class="row" style="margin-top:10px"><button class="btn sm" onclick="FNT.ui.pfill(\'scratch\')">Start from scratch (all 40)</button><button class="btn sm" onclick="FNT.ui.pfill(\'base\')">Typical ' + p.pos + '</button><button class="btn sm" onclick="FNT.ui.pfill(\'rand\')">Roll the dice</button><button class="btn sm" onclick="FNT.ui.pfill(\'max\')">Superstar</button><button class="btn sm go" onclick="FNT.ui.pfill(\'legend\')">★ Legend (all 99, every power)</button><span style="flex:1"></span><button class="btn sm bad" onclick="FNT.ui.pfill(\'delete\')">Delete player</button></div></div></div>';

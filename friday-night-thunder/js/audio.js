@@ -33,7 +33,11 @@ FNT.crowd = function (on) {
   crowd = ac.createBufferSource(); crowd.buffer = noise; crowd.loop = true; const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 700; f.Q.value = .5; crowdGain = ac.createGain(); crowdGain.gain.value = .06; crowd.connect(f); f.connect(crowdGain); crowdGain.connect(ac.destination); crowd.start();
 };
 /* ----- music: an original stadium beat, sequenced in code. Full in the menus, drums and bass under the game. ----- */
-let inGame = false, mg = null, mode = null, step = 0, nextT = 0;
+let inGame = false, mg = null, mOut = null, tap = null, mode = null, step = 0, nextT = 0;
+// the music's own wiring: speakers, plus a tap a highlight video can record from
+function mWire() { if (mg || !ac) return; mg = ac.createGain(); mg.gain.value = 0; const c = ac.createDynamicsCompressor(); mOut = ac.createGain(); mg.connect(c); c.connect(mOut); mOut.connect(ac.destination); if (ac.createMediaStreamDestination) { tap = ac.createMediaStreamDestination(); c.connect(tap); } }
+// a highlight video asks for the music: it plays the full menu beat (silently, if sound is off) and hands back a stream to record
+FNT.reelMusic = function (on) { FNT.reelMusicOn = !!on; if (!on) return null; if (!ctx()) return null; mWire(); mode = null; return tap ? tap.stream : null; };
 const BPM = 138, S16 = 60 / BPM / 4, ROOTS = [82.41, 82.41, 65.41, 73.42, 82.41, 82.41, 98, 73.42];           // E E C D | E E G D
 const BASS = [0, 0, 12, 0, 0, 12, 0, 7, 0, 0, 12, 0, 7, 12, 10, 7], STAB = [0, 3, 6, 10, 12], PENT = [0, 3, 5, 7, 10, 12, 15];
 const LEAD = [5, -1, 5, 4, -1, 5, -1, 6, 5, -1, 4, -1, 2, -1, 4, -1, 5, -1, 5, 4, -1, 2, -1, 0, 2, -1, 4, -1, 5, 6, 5, -1];
@@ -55,9 +59,9 @@ function mStep(i, t) {
   if (full && bar % 16 >= 8) { const n = LEAD[(bar % 2) * 16 + s]; if (n >= 0) mNote(164.81 * 2 * semi(PENT[n]), t, S16 * 1.8, 'square', .075, 3000); }
 }
 function musicTick() {
-  const st = FNT.save && FNT.save.settings, want = st && st.sound && st.music !== false && ac && ac.state === 'running' ? (inGame ? 'game' : 'menu') : null;
+  const st = FNT.save && FNT.save.settings, heard = st && st.sound && st.music !== false, want = FNT.reelMusicOn && ac && ac.state === 'running' ? 'menu' : heard && ac && ac.state === 'running' ? (inGame ? 'game' : 'menu') : null;
   if (!want) { if (mg) { mg.gain.setTargetAtTime(0, ac.currentTime, .08); mode = null; } return; }
-  if (!mg) { mg = ac.createGain(); mg.gain.value = 0; const c = ac.createDynamicsCompressor(); mg.connect(c); c.connect(ac.destination); }
+  mWire(); mOut.gain.value = heard ? 1 : 0;
   if (!mode) { step = 0; nextT = ac.currentTime + .08; }
   if (mode !== want) { mode = want; mg.gain.setTargetAtTime(want === 'menu' ? .5 : .16, ac.currentTime, .4); }
   if (nextT < ac.currentTime - .3) nextT = ac.currentTime + .05;           // the tab was asleep: pick the beat back up
