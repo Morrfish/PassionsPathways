@@ -114,6 +114,8 @@ The hit stick fires once per push: the right stick has to come back near the mid
   or any special power; there is a "Highlight reel star" box in the player editor) is recorded as a video clip with his number and name on it.
   Clips are kept in the browser (IndexedDB `fnt-reel`, 40 a season) and are not in the backup file. The season screen has a Highlight reel
   button to watch them and to join them into one downloadable video. Needs MediaRecorder (Chrome, Chromebooks).
-  Not built yet: Ohio's running-clock (point differential) rule.
+  **Region 28 playoffs.** The game has all 27 schools in Hardin Northern's playoff region (Division VII, Region 28 on the state's 2026 list). Pick "Region 28 playoffs" for a season and, after the regular season, every school in the region is ranked by record, in your league or not; schools outside the league get a ten-game season simmed for them. The best 12 get in, the top four sit out the first round, and it ends with the Regional Final.
+
+Not built yet: Ohio's running-clock (point differential) rule.
 
 Checks: `node tests/hitstick-check.js` feeds a pretend controller through the input code. `node tests/replay-check.js` plays the same game with and without replays and confirms the result is identical. `node tests/calls-check.js` confirms play calling is varied and repeatable from a seed. `node tests/movement-check.js` (needs a local web server at the repo root) confirms movement is the same at 30, 60 and 120 frames a second. Add `?debug=1` to the page address for a small panel showing player state, the last tackle and the plays called, and `?seed=123` to replay the same dice.

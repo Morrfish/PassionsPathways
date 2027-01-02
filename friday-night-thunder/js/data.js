@@ -130,8 +130,33 @@ FNT.SCHOOLS = [
   { id: 'fostoria', name: 'Fostoria', mascot: 'Redmen', abbr: 'FOS', town: 'Fostoria', county: 'Seneca', conf: 'Northern Buckeye Conference', colors: ['#e9191c', '#111111', '#ffffff'] },
   { id: 'bellefontaine', name: 'Bellefontaine', mascot: 'Chieftains', abbr: 'BEL', town: 'Bellefontaine', county: 'Logan', conf: 'Central Buckeye Conference', colors: ['#111111', '#c8102e', '#ffffff'] },
   { id: 'benjamin-logan', name: 'Benjamin Logan', mascot: 'Raiders', abbr: 'BL', town: 'Bellefontaine', county: 'Logan', conf: 'Central Buckeye Conference', colors: ['#111111', '#c79d33', '#ffffff'] },
-  { id: 'indian-lake', name: 'Indian Lake', mascot: 'Lakers', abbr: 'IL', town: 'Lewistown', county: 'Logan', conf: 'Central Buckeye Conference', colors: ['#c8102e', '#ffffff', '#111111'] }
+  { id: 'indian-lake', name: 'Indian Lake', mascot: 'Lakers', abbr: 'IL', town: 'Lewistown', county: 'Logan', conf: 'Central Buckeye Conference', colors: ['#c8102e', '#ffffff', '#111111'] },
+  // the rest of Hardin Northern's playoff region (Division VII, Region 28 on the state's 2026 list)
+  { id: 'triad', name: 'Triad', mascot: 'Cardinals', abbr: 'TRI', town: 'North Lewisburg', county: 'Champaign', conf: 'Ohio Heritage Conference', colors: ['#cc0022', '#ffffff', '#222222'] },
+  { id: 'new-bremen', name: 'New Bremen', mascot: 'Cardinals', abbr: 'NBR', town: 'New Bremen', county: 'Auglaize', conf: 'Midwest Athletic Conference', colors: ['#9b1b30', '#f2b632', '#ffffff'] },
+  { id: 'manchester', name: 'Manchester', mascot: 'Greyhounds', abbr: 'MAN', town: 'Manchester', county: 'Adams', conf: 'Southern Hills Athletic Conference', colors: ['#1f4fb0', '#e0b020', '#ffffff'] },
+  { id: 'ansonia', name: 'Ansonia', mascot: 'Tigers', abbr: 'ANS', town: 'Ansonia', county: 'Darke', conf: 'Western Ohio Athletic Conference', colors: ['#f26a1b', '#111111', '#ffffff'] },
+  { id: 'cincinnati-country-day', name: 'Cincinnati Country Day', mascot: 'Nighthawks', abbr: 'CCD', town: 'Cincinnati', county: 'Hamilton', conf: 'Miami Valley Conference', colors: ['#022c66', '#ffffff', '#5d9be0'] },
+  { id: 'twin-valley-south', name: 'Twin Valley South', mascot: 'Panthers', abbr: 'TVS', town: 'West Alexandria', county: 'Preble', conf: 'Western Ohio Athletic Conference', colors: ['#cc0022', '#8a8d8f', '#ffffff'] },
+  { id: 'tri-county-north', name: 'Tri-County North', mascot: 'Panthers', abbr: 'TCN', town: 'Lewisburg', county: 'Preble', conf: 'Western Ohio Athletic Conference', colors: ['#b8102a', '#6e7174', '#ffffff'] },
+  { id: 'minster', name: 'Minster', mascot: 'Wildcats', abbr: 'MIN', town: 'Minster', county: 'Auglaize', conf: 'Midwest Athletic Conference', colors: ['#f26a1b', '#111111', '#ffffff'] },
+  { id: 'southeastern', name: 'Southeastern', mascot: 'Trojans', abbr: 'SE', town: 'South Charleston', county: 'Clark', conf: 'Ohio Heritage Conference', colors: ['#c8102e', '#9aa0a6', '#ffffff'] },
+  { id: 'paint-valley', name: 'Paint Valley', mascot: 'Bearcats', abbr: 'PV', town: 'Bainbridge', county: 'Ross', conf: 'Scioto Valley Conference', colors: ['#111111', '#f2c200', '#ffffff'] },
+  { id: 'marion-local', name: 'Marion Local', mascot: 'Flyers', abbr: 'ML', town: 'Maria Stein', county: 'Mercer', conf: 'Midwest Athletic Conference', colors: ['#1d4fb5', '#f2c230', '#ffffff'] },
+  { id: 'fort-loramie', name: 'Fort Loramie', mascot: 'Redskins', abbr: 'FL', town: 'Fort Loramie', county: 'Shelby', conf: 'Western Ohio Athletic Conference', colors: ['#b8102a', '#111111', '#ffffff'] },
+  { id: 'lehman-catholic', name: 'Lehman Catholic', mascot: 'Cavaliers', abbr: 'LEH', town: 'Sidney', county: 'Shelby', conf: 'Three Rivers Conference', colors: ['#1f4fb0', '#e0b020', '#ffffff'] },
+  { id: 'cedarville', name: 'Cedarville', mascot: 'Indians', abbr: 'CED', town: 'Cedarville', county: 'Greene', conf: 'Ohio Heritage Conference', colors: ['#cc0022', '#ffffff', '#111111'] },
+  { id: 'lockland', name: 'Lockland', mascot: 'Panthers', abbr: 'LOC', town: 'Lockland', county: 'Hamilton', conf: 'Miami Valley Conference', colors: ['#14284b', '#e0b020', '#ffffff'] },
+  { id: 'fort-recovery', name: 'Fort Recovery', mascot: 'Indians', abbr: 'FR', town: 'Fort Recovery', county: 'Mercer', conf: 'Midwest Athletic Conference', colors: ['#5b2d90', '#ffffff', '#111111'] },
+  { id: 'new-miami', name: 'New Miami', mascot: 'Vikings', abbr: 'NM', town: 'Hamilton', county: 'Butler', conf: 'Miami Valley Conference', colors: ['#00824b', '#ffffff', '#e0b020'] },
+  { id: 'mississinawa-valley', name: 'Mississinawa Valley', mascot: 'Blackhawks', abbr: 'MV', town: 'Union City', county: 'Darke', conf: 'Western Ohio Athletic Conference', colors: ['#111111', '#ffffff', '#cc0022'] },
+  { id: 'catholic-central', name: 'Catholic Central', mascot: 'Irish', abbr: 'SCC', town: 'Springfield', county: 'Clark', conf: 'Ohio Heritage Conference', colors: ['#00824b', '#e0b020', '#ffffff'] },
+  { id: 'bradford', name: 'Bradford', mascot: 'Railroaders', abbr: 'BRA', town: 'Bradford', county: 'Miami', conf: 'Western Ohio Athletic Conference', colors: ['#f26a1b', '#111111', '#ffffff'] },
+  { id: 'riverside', name: 'Riverside', mascot: 'Pirates', abbr: 'RSD', town: 'De Graff', county: 'Logan', conf: 'Three Rivers Conference', colors: ['#cc0022', '#14284b', '#ffffff'] },
+  { id: 'jefferson-township', name: 'Jefferson Township', mascot: 'Broncos', abbr: 'JT', town: 'Dayton', county: 'Montgomery', conf: 'Independent', colors: ['#14284b', '#e0b020', '#ffffff'] }
 ];
+// the schools that play for the same regional title as Hardin Northern, and how many of them make the playoffs
+FNT.REGION = { name: 'Division VII · Region 28', short: 'Region 28', spots: 12, ids: ['hardin-northern', 'usv', 'ridgemont', 'ridgedale', 'waynesfield-goshen', 'triad', 'new-bremen', 'manchester', 'ansonia', 'cincinnati-country-day', 'twin-valley-south', 'tri-county-north', 'minster', 'southeastern', 'paint-valley', 'marion-local', 'fort-loramie', 'lehman-catholic', 'cedarville', 'lockland', 'fort-recovery', 'new-miami', 'mississinawa-valley', 'catholic-central', 'bradford', 'riverside', 'jefferson-township'] };
 FNT.LOGO_FILES = window.FNT_LOGOS || {};   // school id -> picture in logos/ (filled in by logos/logos.js when the pictures are there)
 
 FNT.lum = function (hex) { const c = parseInt(hex.slice(1), 16); return (0.299 * (c >> 16 & 255) + 0.587 * (c >> 8 & 255) + 0.114 * (c & 255)) / 255; };
@@ -197,8 +222,8 @@ FNT.backyard = kind => { const y = FNT.YARDS[kind] || FNT.YARDS.yard; return Obj
 FNT.yardSpot = (st, x, z) => { const pr = (st.props || []).find(q => q.side === (x < 0 ? -1 : 1) && Math.abs(z - q.z) < q.len / 2 + 1); return (pr ? pr.t : st.wallName || 'wall').toUpperCase(); };
 // which costume a team's mascot wears, worked out from the mascot's name unless the team picked one
 FNT.MASCOT_TYPES = [['bear', 'Bear'], ['dog', 'Bulldog'], ['cat', 'Wildcat / Panther'], ['tiger', 'Tiger'], ['devil', 'Devil'], ['hornet', 'Hornet'], ['viking', 'Viking'], ['bird', 'Eagle / Falcon'], ['knight', 'Knight / Trojan'], ['ram', 'Ram'], ['pirate', 'Pirate'], ['rocket', 'Rocket'], ['gopher', 'Gopher'], ['horse', 'Mustang'], ['cowboy', 'Cowboy'], ['lion', 'Lion / Royal'], ['star', 'Comet / Star'], ['ball', 'Football Head']];
-const MASCOT_WORDS = [[/tiger/, 'tiger'], [/bearcat|wildcat|panther|cougar|jaguar|lynx|cat\b|cats\b/, 'cat'], [/bear/, 'bear'], [/dog|husk|wol[fv]/, 'dog'], [/devil|demon/, 'devil'], [/hornet|bee\b|bees\b|wasp|jacket/, 'hornet'], [/viking|norse/, 'viking'],
-  [/eagle|falcon|hawk|bird|jay|cardinal|owl/, 'bird'], [/knight|trojan|spartan|titan|warrior|crusader|lancer|gladiator/, 'knight'], [/\brams?\b/, 'ram'], [/pirate|commodore|raider|buccaneer|laker|sailor|admiral/, 'pirate'], [/rocket|jet\b|jets\b/, 'rocket'],
+const MASCOT_WORDS = [[/tiger/, 'tiger'], [/bearcat|wildcat|panther|cougar|jaguar|lynx|cat\b|cats\b/, 'cat'], [/bear/, 'bear'], [/dog|hound|husk|wol[fv]/, 'dog'], [/devil|demon/, 'devil'], [/hornet|bee\b|bees\b|wasp|jacket/, 'hornet'], [/viking|norse/, 'viking'],
+  [/eagle|falcon|hawk|bird|jay|cardinal|owl/, 'bird'], [/knight|trojan|spartan|titan|warrior|crusader|lancer|gladiator|cavalier/, 'knight'], [/\brams?\b/, 'ram'], [/pirate|commodore|raider|buccaneer|laker|sailor|admiral/, 'pirate'], [/rocket|jet\b|jets\b/, 'rocket'],
   [/gopher|beaver/, 'gopher'], [/mustang|horse|bronco|colt|stallion/, 'horse'], [/roughrider|cowboy|ranger|wrangler/, 'cowboy'], [/royal|lion|king/, 'lion'], [/comet|star|meteor/, 'star']];
 FNT.mascotType = function (t) { if (t.mascotType) return t.mascotType; const n = (t.mascot || '').toLowerCase(); for (const [re, k] of MASCOT_WORDS) if (re.test(n)) return k; return 'ball'; };
 FNT.stadiumOf = t => Object.assign(FNT.defaultStadium(t ? t.name + ' Field' : ''), (t && t.stadium) || {});

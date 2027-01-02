@@ -50,7 +50,7 @@ FNT.newSeason = function (name, teamIds, o) {
     for (let i = 0; i < n / 2; i++) { const a = ids[i], b = ids[n - 1 - i]; if (a && b) games.push((w + i) % 2 ? { h: a, a: b } : { h: b, a: a }); }
     weeks.push(games); ids.splice(1, 0, ids.pop());
   }
-  return { id: FNT.uid(), name, mode: o.mode || 'arcade', quarter: o.quarter, teams: teamIds.slice(), weeks, week: 0, playoffs: null, champ: null, playoffSize: (() => { let want = o.playoffs == null ? 4 : o.playoffs, n = teamIds.length; while (want > n) want /= 2; return want < 2 ? 0 : want; })(), state: !!o.state, pstats: {} };
+  return { id: FNT.uid(), name, mode: o.mode || 'arcade', quarter: o.quarter, teams: teamIds.slice(), weeks, week: 0, playoffs: null, champ: null, playoffSize: o.region ? FNT.REGION.spots : (() => { let want = o.playoffs == null ? 4 : o.playoffs, n = teamIds.length; while (want > n) want /= 2; return want < 2 ? 0 : want; })(), state: !!o.state, region: !!o.region, pstats: {} };
 };
 FNT.standings = function (s) {
   const m = {}; s.teams.forEach(id => m[id] = { id, w: 0, l: 0, pf: 0, pa: 0 });
@@ -68,6 +68,7 @@ FNT.advanceSeason = function (s) {
   if (!s.playoffs) {
     while (s.week < s.weeks.length && s.weeks[s.week].every(g => g.score)) s.week++;
     if (s.week < s.weeks.length) return;
+    if (s.region) return FNT.regionBracket(s);
     const st = FNT.standings(s);
     if (s.playoffSize < 2) { s.champ = st[0].id; return; }
     // seed 1 hosts the last seed, 2 hosts the next to last, and so on; winners then meet so the top seeds stay apart
@@ -75,9 +76,34 @@ FNT.advanceSeason = function (s) {
   }
   const rd = s.playoffs[s.playoffs.length - 1]; if (!rd.every(g => g.score)) return;
   const win = rd.map(g => g.score[0] > g.score[1] ? g.h : g.a);
+  /* the four top seeds sat out the first round; now each one hosts a first-round winner */
+  if (s.byes && s.playoffs.length === 1) { s.playoffs.push(s.byes.map((id, i) => ({ h: id, a: win[i], seed: [i + 1, 0] }))); return; }
   if (win.length === 1) s.champ = win[0]; else { const nx = []; for (let i = 0; i < win.length / 2; i++) nx.push({ h: win[i], a: win[win.length - 1 - i] }); s.playoffs.push(nx); }
 };
+// Regional playoffs: every school in Hardin Northern's region is ranked, whether it is in this league or not.
+// League teams bring the record they earned; the other schools get a ten-game season simmed against each other.
+FNT.regionBracket = function (s) {
+  const all = FNT.REGION.ids.filter(id => FNT.team(id)), mine = {}, T = {};
+  FNT.standings(s).forEach(r => mine[r.id] = r);
+  const out = all.filter(id => !mine[id]);
+  out.forEach(id => T[id] = { id, w: 0, l: 0, pf: 0, pa: 0, sim: true });
+  if (out.length > 1) for (let wk = 0; wk < 10; wk++) {
+    const o = out.slice().sort(() => Math.random() - .5);
+    for (let i = 0; i + 1 < o.length; i += 2) { const h = T[o[i]], a = T[o[i + 1]], sc = FNT.simGame(FNT.team(h.id), FNT.team(a.id), s.mode).score; h.pf += sc[0]; h.pa += sc[1]; a.pf += sc[1]; a.pa += sc[0]; if (sc[0] > sc[1]) { h.w++; a.l++; } else { a.w++; h.l++; } }
+  }
+  all.forEach(id => { if (mine[id]) T[id] = Object.assign({}, mine[id]); });
+  const pct = r => r.w / Math.max(1, r.w + r.l), per = r => (r.pf - r.pa) / Math.max(1, r.w + r.l);
+  const tab = Object.values(T).sort((a, b) => pct(b) - pct(a) || per(b) - per(a));
+  s.regionTable = tab;
+  if (tab.length < 2) { s.champ = tab.length ? tab[0].id : FNT.standings(s)[0].id; return; }
+  if (tab.length >= 12) {
+    s.byes = tab.slice(0, 4).map(r => r.id);
+    s.playoffs = [[[8, 9], [7, 10], [6, 11], [5, 12]].map(p => ({ h: tab[p[0] - 1].id, a: tab[p[1] - 1].id, seed: p }))]; return;
+  }
+  let n = 2; while (n * 2 <= tab.length) n *= 2;
+  const rd = []; for (let i = 0; i < n / 2; i++) rd.push({ h: tab[i].id, a: tab[n - 1 - i].id, seed: [i + 1, n - i] }); s.playoffs = [rd];
+};
 // what a playoff round is called, by how many games it has
-FNT.roundName = function (s, games) { const n = games.length; return s.state ? (n === 1 ? 'State Championship' : n === 2 ? 'State Semifinals' : n === 4 ? 'Regional Finals' : 'Regional Semifinals') : (n === 1 ? 'Championship game' : n === 2 ? 'Semifinals' : n === 4 ? 'Quarterfinals' : 'First round'); };
+FNT.roundName = function (s, games) { const n = games.length; if (s.region) return n === 1 ? 'Regional Final' : n === 2 ? 'Regional Semifinals' : s.byes && s.playoffs && games === s.playoffs[0] ? 'Regional First Round' : n === 4 ? 'Regional Quarterfinals' : 'Regional First Round'; return s.state ? (n === 1 ? 'State Championship' : n === 2 ? 'State Semifinals' : n === 4 ? 'Regional Finals' : 'Regional Semifinals') : (n === 1 ? 'Championship game' : n === 2 ? 'Semifinals' : n === 4 ? 'Quarterfinals' : 'First round'); };
 FNT.simSeasonGame = function (s, g) { const h = FNT.team(g.h), a = FNT.team(g.a); if (!h || !a) { g.score = h ? [2, 0] : [0, 2]; FNT.advanceSeason(s); return; } FNT.recordGame(s, g, FNT.simGame(h, a, s.mode)); };
 })();
