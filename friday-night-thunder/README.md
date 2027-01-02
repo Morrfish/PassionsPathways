@@ -100,6 +100,8 @@ The hit stick fires once per push: the right stick has to come back near the mid
 - **Turnover camera** (`G.flip`, `TUNE.flip`): on an interception or a fumble recovered by the other team, the game drops into slow motion
   for a beat while the camera swings half a circle around the player who took the ball and ends up behind him.
 - **Juke animation:** `jukeGo()` slides the runner about two yards sideways (`TUNE.juke`) and the `jukeL` / `jukeR` poses lean the whole body into the cut.
+- **Touchdown cutscene** (`G.cine`, `TUNE.celeb`): a touchdown cuts to the scorer with movie bars and his number and name. Three camera shots
+  cover the whole celebration; the instant replay of the play comes after it (the celebration itself is not recorded into the replay).
 - **Touchdown celebrations** (`FNT.CELEBS`, poses `c_*` in `js/models.js`): fifteen of them. Each player can be given one in the player editor;
   otherwise the scorer does a different one each time. A person on the scoring team changes it with A, B, X, Y, LB or RB. The camera comes around in front of the scorer.
 - **Highlights:** in season games a 20-yard catch, throw or run by a highlight-reel star is replayed and recorded too (`BIG PLAY`), along with

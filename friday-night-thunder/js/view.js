@@ -230,7 +230,12 @@ function camera(dt) {
   if (G.phase === 'final' || G.phase === 'pat') { const a = G.t * .25; camPos.set(focus.x + Math.sin(a) * 26, 12, focus.z + Math.cos(a) * 26); look.set(focus.x, 1.5, focus.z); }
   const s = camSnap || G.phase === 'final' ? 1 : 1 - Math.exp(-dt * 5); cam.position.lerp(camPos, s); lookNow.lerp(look, camSnap ? 1 : 1 - Math.exp(-dt * 7));
   if (G.shake > 0) { cam.position.x += (Math.random() - .5) * G.shake * 1.6; cam.position.y += (Math.random() - .5) * G.shake * 1.6; }
-  { const sc = G.scorer; if (sc && !G.show && !G.rp && G.phase === 'dead' && G.result && G.result.type === 'td' && sc.state === 'celeb') { const a = sc.face + Math.sin(G.phaseT * .9) * .5; cam.position.set(sc.x + Math.sin(a) * 6.5, 2.7, sc.z + Math.cos(a) * 6.5); lookNow.set(sc.x, 2.1, sc.z); camSnap = true; } }   // touchdown: the camera comes around in front of the scorer for his celebration
+  // the touchdown cutscene: three shots of the scorer's celebration. A low push-in from the front, a slow walk around him, then a close-up from below
+  { const sc = G.scorer; if (sc && G.cine && !G.show && !G.rp && G.phase === 'dead') { const t = G.phaseT, L = FNT.TUNE.celeb.secs, f = sc.face; let a, r, h, ly;
+      if (t < L * .28) { const k = t / (L * .28); a = f + .25; r = 10 - k * 4.5; h = 1.1 + k * .6; ly = 1.5; }
+      else if (t < L * .68) { const k = (t - L * .28) / (L * .4); a = f - .9 + k * 1.8; r = 6; h = 2.4; ly = 1.5; }
+      else { const k = (t - L * .68) / (L * .32); a = f - .35 + k * .3; r = 4 - k * .5; h = .8; ly = 1.75; }
+      cam.position.set(sc.x + Math.sin(a) * r, h, sc.z + Math.cos(a) * r); lookNow.set(sc.x, ly, sc.z); camSnap = true; } }
   // a turnover: the camera swings half a circle around the player who took the ball, and ends up behind him going the other way
   { const f = G.flip, side = FNT.save.settings.camera === 'side';
     if (f && f.from == null) { f.from = camDir; if (side || G.show) { f.from = f.dir; if (!side) camDir = f.dir; } V.flipTo = f.dir; }      // a big-play moment is already circling him: just come out facing the new way
@@ -328,7 +333,7 @@ V.score = function () {
   [0, 1].forEach(i => { const x = i ? 384 : 128; g.fillStyle = t[i].team.colors[0]; g.fillRect(i ? 266 : 10, 10, 236, 70); g.fillStyle = FNT.lum(t[i].team.colors[0]) > .6 ? '#111' : '#fff'; g.font = '900 40px Impact, Arial'; g.fillText(t[i].team.name.toUpperCase().slice(0, 12), x, 47, 220); g.fillStyle = '#ffb020'; g.font = '900 120px Impact, Arial'; g.fillText(t[i].score, x, 165); });
   g.fillStyle = '#fff'; g.font = '900 30px Arial'; g.fillText(q, 256, 120); g.fillStyle = '#ffb020'; g.font = '900 24px Arial'; g.fillText(G.arcade ? 'THUNDER BALL' : 'CLASSIC', 256, 232); scoreTex.needsUpdate = true;
 };
-V.moment = function (big, small) { const e = $('moment'); if (!e) return; $('hud').classList.toggle('moment', !!big); if (!big) { e.classList.add('hide'); return; } e.children[1].textContent = big; e.children[2].textContent = small || ''; e.classList.remove('hide'); e.children[1].style.animation = 'none'; void e.offsetWidth; e.children[1].style.animation = ''; };
+V.moment = function (big, small, cine, keep) { const e = $('moment'); if (!e) return; $('hud').classList.toggle('moment', !!big); if (!big) { e.classList.add('hide'); return; } e.classList.toggle('cine', !!cine); e.children[1].textContent = big; e.children[2].textContent = small || ''; e.classList.remove('hide'); if (keep) return; e.children[1].style.animation = 'none'; void e.offsetWidth; e.children[1].style.animation = ''; };
 V.banner = function (m) { const e = $('banner'); if (!m) { e.classList.add('hide'); return; } e.classList.remove('hide'); e.innerHTML = '<b>' + esc(m.big) + '</b>' + (m.small ? '<span>' + esc(m.small) + '</span>' : ''); e.classList.remove('slam'); void e.offsetWidth; e.classList.add('slam'); };
 V.meter = function (m) {
   const e = $('meter'); if (!m) { e.classList.add('hide'); return; } e.classList.remove('hide');
