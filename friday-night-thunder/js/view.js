@@ -231,6 +231,11 @@ function camera(dt) {
   const s = camSnap || G.phase === 'final' ? 1 : 1 - Math.exp(-dt * 5); cam.position.lerp(camPos, s); lookNow.lerp(look, camSnap ? 1 : 1 - Math.exp(-dt * 7));
   if (G.shake > 0) { cam.position.x += (Math.random() - .5) * G.shake * 1.6; cam.position.y += (Math.random() - .5) * G.shake * 1.6; }
   { const sc = G.scorer; if (sc && !G.show && !G.rp && G.phase === 'dead' && G.result && G.result.type === 'td' && sc.state === 'celeb') { const a = sc.face + Math.sin(G.phaseT * .9) * .5; cam.position.set(sc.x + Math.sin(a) * 6.5, 2.7, sc.z + Math.cos(a) * 6.5); lookNow.set(sc.x, 2.1, sc.z); camSnap = true; } }   // touchdown: the camera comes around in front of the scorer for his celebration
+  // a turnover: the camera swings half a circle around the player who took the ball, and ends up behind him going the other way
+  { const f = G.flip, side = FNT.save.settings.camera === 'side';
+    if (f && f.from == null) { f.from = camDir; if (side || G.show) { f.from = f.dir; if (!side) camDir = f.dir; } V.flipTo = f.dir; }      // a big-play moment is already circling him: just come out facing the new way
+    if (f && f.from !== f.dir && !G.show) { const k = Math.min(1, f.t / f.len), e = k * k * (3 - 2 * k), a = (f.from > 0 ? Math.PI : 0) + e * Math.PI, r = 11 - Math.sin(e * Math.PI) * 3; cam.position.set(f.pl.x + Math.sin(a) * r, 5.5 - Math.sin(e * Math.PI) * 2, f.pl.z + Math.cos(a) * r); lookNow.set(f.pl.x, 1.4, f.pl.z); }
+    if (!f && V.flipTo) { if (!side && G.phase === 'live') { camDir = V.flipTo; camSnap = true; } V.flipTo = 0; } }
   if (G.show) { const k = G.show.t / G.show.len, a = k * Math.PI * 2 + (camDir > 0 ? Math.PI : 0), r = 7.5 - Math.sin(k * Math.PI) * 2; cam.position.set(G.show.x + Math.sin(a) * r, 2.4 + Math.sin(k * Math.PI) * 1.2, G.show.z + Math.cos(a) * r); lookNow.set(G.show.x, 1.3, G.show.z); }   // big-play moment: one full circle around the player
   if (V.yardSides) { V.yardSides[0].visible = cam.position.x > -27.6; V.yardSides[1].visible = cam.position.x < 27.6; }      // never look through the back of a building
   cam.lookAt(lookNow); camSnap = false;
@@ -261,7 +266,7 @@ V.draw = function (g, dt) {
     const sp = Math.hypot(pl.vx, pl.vz); let a;
     switch (pl.state) {
       case 'down': a = pl.downAnim || 'down'; break; case 'getup': a = 'getup'; break; case 'dive': a = 'dive'; break; case 'hitstick': a = 'hitstick'; break; case 'stumble': a = 'stumble'; break;
-      case 'jump': a = 'jump'; break; case 'spin': a = 'spin'; break; case 'hurdle': a = 'hurdle'; break; case 'stiff': a = 'stiff'; break; case 'throw': a = 'throw'; break; case 'kick': a = 'kick'; break; case 'celeb': a = pl.celebA || 'celebrate'; break;
+      case 'jump': a = 'jump'; break; case 'spin': a = 'spin'; break; case 'hurdle': a = 'hurdle'; break; case 'stiff': a = 'stiff'; break; case 'truck': a = 'truck'; break; case 'throw': a = 'throw'; break; case 'kick': a = 'kick'; break; case 'celeb': a = pl.celebA || 'celebrate'; break;
       case 'engaged': case 'blocking': a = 'block'; break;
       default: a = sp > .9 ? (pl.hasBall ? 'carry' : 'run') : G.phase === 'presnap' || G.phase === 'meter' ? pl.stance : (b.state === 'air' && b.target === pl && b.dur - b.t < .4 ? 'catch' : pl.hasBall ? 'idle' : live ? 'ready' : 'idle');
     }

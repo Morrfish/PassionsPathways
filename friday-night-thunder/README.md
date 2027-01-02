@@ -95,6 +95,10 @@ The hit stick fires once per push: the right stick has to come back near the mid
   The Alleyway and The Cage (a fenced blacktop court). `walls: [left, right]` turns a sideline into a wall or fence: nobody goes out of
   bounds there (`G.wall`), and a runner next to it presses Y to jump off the wall, a parked car, a dumpster or the bus (`leap()`, `TUNE.yard`).
   Nobody can tackle him in the air. `buildYard()` in `js/view.js` makes the buildings, cars and fences; `FNT.drawField` paints the ground.
+- **Truck** (`truck()`, `truckOver()`, `TUNE.truck`): flick the right stick up (or click it; H on the keyboard) while running with the ball to lower the
+  shoulder. A tackler in front is run over and lands on his back if the runner wins the strength contest, with a big-play moment.
+- **Turnover camera** (`G.flip`, `TUNE.flip`): on an interception or a fumble recovered by the other team, the game drops into slow motion
+  for a beat while the camera swings half a circle around the player who took the ball and ends up behind him.
 - **Juke animation:** `jukeGo()` slides the runner about two yards sideways (`TUNE.juke`) and the `jukeL` / `jukeR` poses lean the whole body into the cut.
 - **Touchdown celebrations** (`FNT.CELEBS`, poses `c_*` in `js/models.js`): fifteen of them. Each player can be given one in the player editor;
   otherwise the scorer does a different one each time. A person on the scoring team changes it with A, B, X, Y, LB or RB. The camera comes around in front of the scorer.

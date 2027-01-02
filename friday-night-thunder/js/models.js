@@ -204,6 +204,7 @@ function target(anim, t, sp, o) {
     case 'getup': { const k = Math.min(1, t / .7); o.tilt = .9 * (1 - k); o.y = -.45 * (1 - k); o.hips = -.2 * (1 - k); o.thL = -1.1 * (1 - k); o.shL = 1.4 * (1 - k); o.uaL = o.uaR = -.8 * (1 - k); break; }
     case 'stumble': { const f = t * 16; o.lean = .7; o.thL = -s(f) * .7; o.thR = s(f) * .7; o.shL = o.shR = .7; o.uaL = -1.5; o.uaR = -1.2; o.uaLz = -.6; o.uaRz = .6; break; }
     case 'spin': o.lean = .15; o.uaL = o.uaR = -.5; o.uaLz = -.7; o.uaRz = .3; o.faR = -1.9; o.thL = -.4; o.thR = .3; o.shR = .6; break;
+    case 'truck': { const f = t * 15; o.thL = -.5 - s(f) * .9; o.thR = -.5 + s(f) * .9; o.shL = Math.max(0, c(f) * 1.2 + .3); o.shR = Math.max(0, -c(f) * 1.2 + .3); o.lean = .85; o.head = -.55; o.twist = .4; o.hips = -.1; o.uaL = -1.1; o.uaLz = .5; o.faL = -1.7; o.uaR = -.6; o.uaRz = -.3; o.faR = -1.9; break; }
     case 'stiff': { const f = t * 12; o.thL = -s(f) * .9; o.thR = s(f) * .9; o.shL = Math.max(0, c(f) * 1.2 + .2); o.shR = Math.max(0, -c(f) * 1.2 + .2); o.uaL = -1.5; o.uaLz = -.5; o.faL = -.05; o.uaR = -.35; o.faR = -1.9; o.lean = .2; break; }
     case 'hurdle': o.y = .75 * Math.sin(Math.min(1, t / .55) * Math.PI); o.thL = -1.5; o.shL = .5; o.thR = .9; o.shR = 1.3; o.uaR = -.35; o.faR = -1.9; o.uaL = -1.2; o.lean = .3; break;
     case 'kick': { const k = Math.min(1, t / .3); o.thR = .9 - k * 2.5; o.shR = .9 * (1 - k); o.thL = .15; o.uaL = -1.2; o.uaLz = -.8; o.uaR = .5; o.lean = -.15; break; }
